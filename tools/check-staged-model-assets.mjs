@@ -11,6 +11,12 @@ if(!sourceArg||!publishedArg)throw Error('Usage: node tools/check-staged-model-a
 const source=resolve(sourceArg,'platform/assets'),published=resolve(publishedArg,'platform/assets');
 const walk=async function*(dir){for(const entry of await readdir(dir,{withFileTypes:true})){const path=join(dir,entry.name);if(entry.isDirectory())yield*walk(path);else if(entry.isFile())yield path;}};
 const hash=data=>createHash('sha256').update(data).digest('hex'),rows=[];
+// Large Buffer assertion diffs can allocate far more memory than the inputs.
+// Keep the exact comparison while reporting only bounded content receipts.
+const assertBytes=(actual,expected,message)=>{
+  const a=Buffer.isBuffer(actual)?actual:Buffer.from(actual),b=Buffer.isBuffer(expected)?expected:Buffer.from(expected);
+  if(!a.equals(b))assert.fail(`${message}; expected ${b.length} bytes sha256=${hash(b)}; received ${a.length} bytes sha256=${hash(a)}`);
+};
 const transport=await readReferencePhotoTransport(published),usedAliases=new Set();
 let textures=0,references=0,geometryTransports=0;
 for await(const file of walk(source)){
@@ -25,10 +31,10 @@ for await(const file of walk(source)){
   for(const [name,digest]of Object.entries(oldArtifacts||{}))assert.equal(newArtifacts?.[name],digest,path+' original source digest');
   const read=async(root,base,model,isPublished)=>readModelBinary(new Response(await readReferenceAsset(root,dirname(base),model.binary,{published:isPublished})),model.binaryCompression);
   const a=Buffer.from(await read(source,file,original,false)),b=Buffer.from(await read(published,target,staged,true));
-  assert.deepEqual(b,a,path+' decoded vertex bytes');
+  assertBytes(b,a,path+' decoded vertex bytes');
   if(original.binary!==staged.binary||original.binaryCompression!==staged.binaryCompression)geometryTransports++;
   const declared=[...[...(original.parts||[]),...(original.derivedParts||[]),...(original.derivedSurfaces||[])].map(part=>typeof part.texture==='string'?part.texture:part.texture?.file),...(original.textures||[]).map(texture=>texture.file)].filter(Boolean);
-  for(const name of new Set(declared)){assert.deepEqual(await readReferenceAsset(published,dirname(target),name,{published:true}),await readReferenceAsset(source,dirname(file),name),path+' texture '+name);textures++;}
+  for(const name of new Set(declared)){assertBytes(await readReferenceAsset(published,dirname(target),name,{published:true}),await readReferenceAsset(source,dirname(file),name),path+' texture '+name);textures++;}
   for(const [index,photo]of (original.referencePhotos||[]).entries())if(photo?.file){
     const bytes=await readOriginalReference(source,file,photo),key=path+'\0'+index,alias=transport?.aliases.get(key),publishedPhoto=staged.referencePhotos?.[index];
     if(alias){
@@ -36,7 +42,7 @@ for await(const file of walk(source)){
       assert.equal(publishedPhoto?.file,alias.publishedFile,path+' reference alias');usedAliases.add(key);
       newRest.referencePhotos[index].file=photo.file;
     }else assert.equal(publishedPhoto?.file,photo.file,path+' unmapped reference path');
-    assert.deepEqual(await readReferenceAsset(published,dirname(target),publishedPhoto.file,{published:true}),bytes,path+' exact reference bytes '+photo.file);references++;
+    assertBytes(await readReferenceAsset(published,dirname(target),publishedPhoto.file,{published:true}),bytes,path+' exact reference bytes '+photo.file);references++;
   }
   assert.deepEqual(newRest,oldRest,path+' model geometry, transforms and all nontransport provenance');
   const packed=await readReferenceAsset(published,dirname(target),staged.binary,{published:true});

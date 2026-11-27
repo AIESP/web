@@ -1002,7 +1002,7 @@
     "baseline": "67dcd54488750d46e7f466030a3142b3c57571e3",
     "contentCheckpoint": "eaf2117d3949e00aee1561164b9e7945915d32eb",
     "m5stackCommit": "22a64f528e9c7070b69b815fec3c42ecc7a817cf",
-    "researchEvidenceCommit": "529e0aca9b051f5c6769550a5bf6a2e919640b49",
+    "researchEvidenceCommit": "bc6102bf0c02ee1961d2e126d5c3ae8129de9462",
     "researchEvidenceVisibility": "private",
     "publicationStatusAuthority": "GitHub Actions ci/pages for the final main tip; no deployment success inferred from this source receipt.",
     "preserved": [
@@ -1016,7 +1016,8 @@
   "validation": {
     "repository": "https://github.com/AIESP/research-evidence",
     "logicalPath": "docs/platform/evidence/m5stack-accessory-part7-import-20261128/checks.json",
-    "frozenManifestPath": "docs/platform/evidence/m5stack-accessory-part7-import-20261128/delivery-manifest.json"
+    "frozenManifestPath": "docs/platform/evidence/m5stack-accessory-part7-import-20261128/delivery-manifest.json",
+    "binaryErrorDiagnosticsPath": "docs/platform/evidence/m5stack-accessory-part7-import-20261128/binary-error-diagnostics.json"
   },
   "limits": [
     "Twenty new entries remain visual-only; no new guest protocol, pin1, mating or physical hardware acceptance.",

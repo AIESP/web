@@ -11,7 +11,9 @@ const stage=new URL('./stage-platform-pages.mjs',import.meta.url),checker=new UR
 test('Pages aliases only identical unprotected reference bytes and verifies every source reference offline',async()=>{
  const root=await mkdtemp(join(tmpdir(),'reference-photo-transport-')),source=join(root,'web'),published=join(root,'public'),assets=join(published,'platform/assets');
  const put=async(name,body)=>{const path=join(source,name);await mkdir(dirname(path),{recursive:true});await writeFile(path,body);};
- const bytes=Buffer.from('identical official photo bytes\n'.repeat(4096)),different=Buffer.from('same filename, different photograph\n'.repeat(2048)),originals=new Map();
+ // A few KiB also catches unbounded assertion diffs without making a regression
+ // deliberately allocate tens of GiB in the hosted runner.
+ const bytes=Buffer.from('identical official photo bytes\n'.repeat(256)),different=Buffer.from('same filename, different photograph\n'.repeat(2048)),originals=new Map();
  try{
   await put('platform/catalog/products.json',JSON.stringify({items:[]}));await put('platform/catalog/firmwares.json',JSON.stringify({items:[]}));await put('platform/catalog/accessories.json',JSON.stringify({items:[{id:'catalog',image:'./assets/catalog/photo.png'}]}));await put('wasm/fw/public/public.bin','public');
   await put('index.html','<img src="platform/assets/direct/photo.png">');await put('platform/review-lane-01.js',"const id='m5stack-legacy-photo';");
@@ -30,9 +32,13 @@ test('Pages aliases only identical unprotected reference bytes and verifies ever
   for(const id of ['a','b','shared'])await assert.rejects(access(join(assets,id,'photo.png')),{code:'ENOENT'});
   for(const id of ['texture','direct','catalog','m5stack-legacy-photo']){assert.deepEqual(await readFile(join(assets,id,'photo.png')),bytes);assert.equal(JSON.parse(await readFile(join(assets,id,'model.json'))).referencePhotos[0].file,'photo.png');}
   assert.deepEqual(await readFile(join(assets,'different/photo.png')),different,'Same filenames cannot merge different image bytes');
-  const bad=()=>assert.throws(()=>execFileSync(process.execPath,[checker.pathname,source,published],{stdio:'pipe'}));
+  const bad=expected=>assert.throws(()=>execFileSync(process.execPath,['--max-old-space-size=128',checker.pathname,source,published],{stdio:'pipe',timeout:10000,maxBuffer:32768}),error=>{
+   assert.equal(error.signal,null,'Validation must reject normally, without a timeout or killed child');assert.equal(error.status,1);
+   const diagnostic=String(error.stderr);assert.ok(Buffer.byteLength(diagnostic)<8192,'Validation errors must not dump source bytes');if(expected)assert.match(diagnostic,expected);return true;
+  });
   const alias=map.references[0],modelPath=join(assets,alias.model),descriptor=await readFile(modelPath),model=JSON.parse(descriptor),canonical=referenceAssetPath(assets,dirname(modelPath),alias.publishedFile),canonicalBytes=await readFile(canonical);
-  await writeFile(canonical,'tampered image');bad();await writeFile(canonical,canonicalBytes);
+  await writeFile(canonical,'tampered image');bad(/exact reference bytes.*expected \d+ bytes sha256=/);await writeFile(canonical,canonicalBytes);
+  const changed=Buffer.from(canonicalBytes);changed[0]^=1;await writeFile(canonical,changed);bad(/exact reference bytes.*expected \d+ bytes sha256=/);await writeFile(canonical,canonicalBytes);
   model.referencePhotos[0].sourceId='forged source';await writeFile(modelPath,JSON.stringify(model));bad();await writeFile(modelPath,descriptor);
   const escaped=structuredClone(map);escaped.references[0].publishedFile='../../../escaped.png';await writeFile(mapPath,JSON.stringify(escaped));bad();await writeFile(mapPath,mapBytes);
   const forged=structuredClone(map);forged.references[0].sha256='0'.repeat(64);const forgedBytes=Buffer.from(JSON.stringify(forged));await writeFile(mapPath,forgedBytes);
