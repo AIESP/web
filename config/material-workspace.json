@@ -1875,15 +1875,15 @@
     },
     {
       "path": "docs/platform/m5stack-accessory-patch-import-20261127.json",
-      "sha256": "b781884f1bd220601dad98943454567be03eae511854d325fab5bb8757b52cca",
-      "bytes": 50332,
+      "sha256": "53a2a11fa55766d01c8638613874831663b81f3359263ef725df1c13f33fa3e5",
+      "bytes": 50370,
       "mode": 420,
       "originalSha256": "e9d969db84eeab598e2b6060954342a2c16d17ab6fd888fc10118001e4e6460c"
     },
     {
       "path": "docs/platform/m5stack-accessory-patch-import-20261127.md",
-      "sha256": "ceaba39741d5429a449f2c8aeacf0f39cd3120bd6b6f65a6dcd917e12254dfa1",
-      "bytes": 11439,
+      "sha256": "417d61ef593e1288bc9b4f1248a6c2a2f1938e3825664dd5eac843124f0b8ec4",
+      "bytes": 11451,
       "mode": 420,
       "originalSha256": "205e6a3b585ec100a758b0a41bb672305b991252781b0ed33d27381eaa67bbac"
     },
@@ -20912,7 +20912,7 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "d64fe5bb2de633c2b1685e03ba97accfc273f5f7176be5f1859c1e8137677682",
+      "sha256": "8a910ed5786df8f5c58c1aaa3539de0b34613983eb4ff2f9881b397dba222dca",
       "bytes": 2289073,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"

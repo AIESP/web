@@ -2,7 +2,7 @@
 
 本轮来源：[Part7交付页](https://m5-accessory-batches-20261126-part7.zhuzhe1983.chatgpt.site/)的固定46批清单，SHA-256 `4351e54643781e717445ffb65b7fa4d4757cecb962ad933307bbb13ade0230a9`。先补齐Part6的042、043，再合入Part7的044–046。001–041原始hash与tree均与已留存记录一致；五个新增中间tree逐一验证，最终tree `ad85a79745b83e7c3acd8478b1a0de1cb56983fc`。原始分片、gzip和解压diff分别核对，不将下载缓存或旧定制Git历史带入AIESP主仓。
 
-**最后导入：`m5-accessory-046.diff`；下一批：047。** 当前内容检查点：本地内容检查点待写入。完整编号、下载来源、原始hash、父/目标tree和模块固定提交见[机器记录](m5stack-accessory-patch-import-20261127.json)。生产方commit标识不冒充AIESP提交。
+**最后导入：`m5-accessory-046.diff`；下一批：047。** 当前内容检查点：`eaf2117d3949e00aee1561164b9e7945915d32eb`。完整编号、下载来源、原始hash、父/目标tree和模块固定提交见[机器记录](m5stack-accessory-patch-import-20261127.json)。生产方commit标识不冒充AIESP提交。
 
 | 交付批次 | 原始diff | SHA-256 |
 | --- | --- | --- |

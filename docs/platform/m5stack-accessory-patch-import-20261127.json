@@ -1000,7 +1000,7 @@
   "integration": {
     "repository": "https://github.com/AIESP/web",
     "baseline": "67dcd54488750d46e7f466030a3142b3c57571e3",
-    "contentCheckpoint": null,
+    "contentCheckpoint": "eaf2117d3949e00aee1561164b9e7945915d32eb",
     "m5stackCommit": "22a64f528e9c7070b69b815fec3c42ecc7a817cf",
     "researchEvidenceCommit": "529e0aca9b051f5c6769550a5bf6a2e919640b49",
     "researchEvidenceVisibility": "private",
