@@ -654,6 +654,23 @@ class MaterialWorkspaceTests(unittest.TestCase):
                         changed.write_bytes(data)
                         changed.chmod(mode)
 
+    def test_new_baseline_copy_retains_old_object_when_original_logical_file_changes(self):
+        workspace.assemble(self.core, 'full')
+        original = workspace.ASSETS + 'm5stack-u202/model.json'
+        baseline = workspace.ASSETS + 'm5stack-u202/legacy-baseline-model.json'
+        before = (self.core / original).read_bytes()
+        model = json.loads(before)
+        model['reviewedRevision'] = 'new revision'
+        plan = self.material_plan({original: workspace.json_bytes(model), baseline: before})
+        workspace.update_materials(self.core, plan)
+        _, entries = workspace.load_workspace(self.core, 'full')
+        records = {entry['path']: entry for entry, _ in entries}
+        self.assertEqual(records[baseline]['storage']['path'], 'models/m5stack-u202/model.json')
+        self.assertTrue(records[original]['storage']['path'].startswith('objects/'))
+        self.assertEqual((self.core / baseline).read_bytes(), before)
+        self.assertEqual((self.core / original).read_bytes(), workspace.json_bytes(model))
+        self.assertTrue(workspace.verify(self.core, 'full')['allBytesAndModesVerified'])
+
     def test_import_audit_rejects_forged_original_or_unexplained_new_material(self):
         _, records = workspace.tracked_snapshot(self.source)
         original = {entry['path']: entry for entry in records}

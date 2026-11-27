@@ -149,7 +149,7 @@ python3 tools/material-workspace.py verify --profile full
 
 Python API 为 `update_materials(root: Path, plan: dict, source_base: Path | None = None, dry_run: bool = False)`；直接调用时，相对 `source` 必须提供 `source_base`。返回值包含 `changes`（前后完整收据）、`reclassified`（前后 module）、`metadataChanges`（索引及计数 README 的新 hash）、`modules`（新 manifest hash）和 `writeFiles`。`dry_run=True` 仍执行全部预检，磁盘不变；实际执行使用相同计划。`inventory(root, records, read_overrides={logical_path: staged_file})` 可读取暂存的 material JSON，无需复制整个源树。
 
-命令依据当前核心目录重新生成受影响品牌两个 module 的主控、配件、shared owners 和计数 README；原迁移快照的 130/215 等统计仍是历史基线，新数量以当前生成索引为准。新增模型依赖可使现有文件在同品牌 runtime/sources 之间重新归类。相同 SHA-256 的当前条目共用一份对象，runtime 优先；runtime 不依赖 sources。内容未变时优先复用现有存储路径，修改 JSON 时尽量保留原逻辑对应的存储路径；冲突、未审阅 module 变化和未知 metadata 均拒绝写入。没有被本轮引用的旧对象保留，命令不进行垃圾回收。未涉及的其他品牌与内部资料保持原字节。
+命令依据当前核心目录重新生成受影响品牌两个 module 的主控、配件、shared owners 和计数 README；原迁移快照的 130/215 等统计仍是历史基线，新数量以当前生成索引为准。新增模型依赖可使现有文件在同品牌 runtime/sources 之间重新归类。相同 SHA-256 的当前条目共用一份对象，runtime 优先；runtime 不依赖 sources。内容未变时优先复用现有存储路径，修改 JSON 时尽量保留原逻辑对应的存储路径；若旧对象仍供新增基线副本使用，新字节改用 SHA-256 命名对象。未知目标冲突、未审阅 module 变化和未知 metadata 均拒绝写入。没有被本轮引用的旧对象保留，命令不进行垃圾回收。未涉及的其他品牌与内部资料保持原字节。
 
 已有导入条目第一次有意修改时，保存 `migrationSource: {sha256, bytes, mode}`，后续修改永不覆盖它；新条目标记 `addedAfterImport: true`，不虚构迁移来源。每次明确 upsert 的来源依据追加到 `updateProvenance`。`check-material-import.py` 仍用原始快照检查这些迁移身份，另行报告 `materialOverlays` 和 `addedMaterialFiles`，存在增量材料时将 `materialBytesAndModesUnchanged` 报为 false。新增来源检查点可能记录公开 API、仓库和新交付版本，但这些不是原始迁移 Git 对象，不能取代原 `sourceCommit` 或源清单。`research/` 与其他研究路径一起归入本地忽略的内部 `research-evidence`，不能通过 `--add-core` 登记。
 

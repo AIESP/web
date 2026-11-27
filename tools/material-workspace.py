@@ -336,13 +336,13 @@ def module_path(module):
     return f'materials/{brand}/{kind}'
 
 
-def storage_name(record):
+def storage_name(record, hashed=False):
     path = record['path']
-    if path.startswith(ASSETS):
+    if not hashed and path.startswith(ASSETS):
         suffix = path.removeprefix(ASSETS)
         if re.search(r'\.(?:json|md|txt|svg)$', suffix, re.I):
             return 'models/' + suffix
-    if path.startswith(KNOWLEDGE):
+    if not hashed and path.startswith(KNOWLEDGE):
         return 'knowledge/' + path.removeprefix(KNOWLEDGE)
     extension = ''.join(PurePosixPath(path).suffixes[-2:]) if path.endswith('.gz') else PurePosixPath(path).suffix
     return 'objects/' + record['sha256'][:2] + '/' + record['sha256'] + extension.lower()
@@ -809,15 +809,24 @@ def update_materials(root, plan, source_base=None, dry_run=False):
     existing_storage = collections.defaultdict(set)
     for entry, _, _ in previous.values():
         existing_storage[(entry['storage']['module'], entry['sha256'])].add(entry['storage']['path'])
+    storage_groups = []
     for names in grouped.values():
         names.sort(key=lambda name: (not destinations[name].endswith('-runtime'), name))
         owner = destinations[names[0]]
         # Reuse an existing matching object in its permitted owner module. A
         # newly live dependency promotes sources bytes into runtime as needed.
         candidates = sorted(existing_storage[(owner, current[names[0]]['sha256'])])
+        storage_groups.append((owner, names, candidates))
+    # Reserve surviving existing identities first. An added baseline copy can
+    # still need the old bytes at a changed logical file's conventional path.
+    storage_groups.sort(key=lambda group: not bool(group[2]))
+    for owner, names, candidates in storage_groups:
         stored = candidates[0] if candidates else storage_name(current[names[0]])
         identity = (owner, stored)
         receipt = (current[names[0]]['sha256'], current[names[0]]['bytes'])
+        if not candidates and identity in storage_claims and storage_claims[identity] != receipt:
+            stored = storage_name(current[names[0]], hashed=True)
+            identity = (owner, stored)
         if identity in storage_claims and storage_claims[identity] != receipt:
             raise ValueError('Conflicting planned material storage: ' + stored)
         storage_claims[identity] = receipt
@@ -854,6 +863,7 @@ def update_materials(root, plan, source_base=None, dry_run=False):
         registry[name]['manifestSha256'] = digest(data)
     for change in changes:
         name = change['path']
+        change.update(module=destinations[name], storage=current[name]['storage'])
         prepare(safe_path(root, name), payload(name), current[name]['mode'], replace=name in previous)
     prepare(safe_path(root, LAYOUT), json_bytes(layout), replace=True)
     result = {'sourceCommit': layout['sourceCommit'], 'dryRun': dry_run, 'verifiedMaterialFiles': len(entries),
