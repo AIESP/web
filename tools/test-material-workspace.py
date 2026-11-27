@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Round-trip real files, shared accessory roles, integrity and overwrite boundaries."""
 import importlib.util
+import copy
 import json
 from pathlib import Path
 import subprocess
@@ -11,6 +12,9 @@ import unittest
 spec = importlib.util.spec_from_file_location('material_workspace', Path(__file__).with_name('material-workspace.py'))
 workspace = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(workspace)
+audit_spec = importlib.util.spec_from_file_location('check_material_import', Path(__file__).with_name('check-material-import.py'))
+import_audit = importlib.util.module_from_spec(audit_spec)
+audit_spec.loader.exec_module(import_audit)
 
 
 class MaterialWorkspaceTests(unittest.TestCase):
@@ -517,6 +521,161 @@ class MaterialWorkspaceTests(unittest.TestCase):
         other.write_text('{}\n')
         with self.assertRaisesRegex(ValueError, 'material, generated, archive or self'):
             workspace.refresh_core_lock(self.core, [workspace.KNOWLEDGE + 'other.json'])
+
+    def material_plan(self, files, archive=False):
+        layout, entries = workspace.load_workspace(self.core, 'full')
+        prior = {entry['path']: entry for entry, _ in entries}
+        updates = []
+        for name, data in files.items():
+            staged = self.base / 'staged' / name
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            staged.write_bytes(data)
+            staged.chmod(0o644)
+            updates.append({'path': name, 'source': str(staged),
+                            'expectedOld': workspace.content_receipt(prior[name]) if name in prior else None,
+                            'sha256': workspace.digest(data), 'bytes': len(data), 'mode': 0o644,
+                            'provenance': {'repository': 'https://example.invalid/material-source', 'revision': 'reviewed-fixture'}})
+        allowed = {'m5stack-runtime', 'm5stack-sources'} | ({'research-evidence'} if archive else set())
+        return {'schemaVersion': 1, 'sourceCommit': layout['sourceCommit'],
+                'modules': [{'id': module['id'], 'manifestSha256': module['manifestSha256']}
+                            for module in layout['modules'] if module['id'] in allowed], 'updates': updates}
+
+    def tree_receipts(self):
+        return {path.relative_to(self.core).as_posix(): (workspace.digest(path.read_bytes()), path.stat().st_mode & 0o777)
+                for path in self.core.rglob('*') if path.is_file()}
+
+    def test_material_upsert_rebuilds_indexes_reclassifies_deduplicates_and_preserves_import_identity(self):
+        workspace.assemble(self.core, 'full')
+        original_layout, original_entries = workspace.load_workspace(self.core, 'full')
+        before = self.tree_receipts()
+        model_path = workspace.ASSETS + 'm5stack-u202/model.json'
+        model = json.loads((self.core / model_path).read_text())
+        model['binary'] = 'source.step'
+        catalog_path = self.core / 'web/platform/catalog/accessories.json'
+        catalog = json.loads(catalog_path.read_text())
+        catalog['items'].append({'id': 'm5stack-added', 'manufacturer': 'M5Stack', 'name': 'New reviewed unit',
+                                 'visual': {'modelUrl': './assets/m5stack-added/model.json'}})
+        workspace.write_json(catalog_path, catalog)
+        files = {model_path: workspace.json_bytes(model),
+                 workspace.ASSETS + 'm5stack-added/model.json': workspace.json_bytes({'binary': 'geometry.bin', 'parts': []}),
+                 workspace.ASSETS + 'm5stack-added/geometry.bin': b'geometry bytes',
+                 workspace.ASSETS + 'm5stack-added/duplicate.step': b'original CAD',
+                 workspace.KNOWLEDGE + 'm5stack-added.json': b'{"reviewed":true}\n',
+                 'research/new-private-evidence.json': b'{"evidence":"retained privately"}\n'}
+        plan = self.material_plan(files, archive=True)
+        pending = self.tree_receipts()
+        preview = workspace.update_materials(self.core, plan, dry_run=True)
+        self.assertEqual(self.tree_receipts(), pending)
+        self.assertTrue(any(row['path'].endswith('/source.step') and row['module'] == 'm5stack-runtime'
+                            for row in preview['reclassified']))
+        self.assertTrue(any(row['path'] == 'accessories/m5stack-added/index.json' for row in preview['metadataChanges']))
+        result = workspace.update_materials(self.core, plan)
+        self.assertEqual(result['modules'], preview['modules'])
+        layout, entries = workspace.load_workspace(self.core, 'full')
+        records = {entry['path']: entry for entry, _ in entries}
+        old = next(entry for entry, _ in original_entries if entry['path'] == model_path)
+        self.assertEqual(records[model_path]['migrationSource'], workspace.content_receipt(old))
+        self.assertEqual(layout['sourceCommit'], original_layout['sourceCommit'])
+        self.assertEqual(layout['coreFiles'], original_layout['coreFiles'])
+        self.assertTrue(records['research/new-private-evidence.json']['addedAfterImport'])
+        self.assertNotIn('migrationSource', records['research/new-private-evidence.json'])
+        self.assertEqual(records[workspace.ASSETS + 'm5stack-added/duplicate.step']['storage'],
+                         records[workspace.ASSETS + 'm5stack-u202/source.step']['storage'])
+        self.assertEqual(records[workspace.ASSETS + 'm5stack-added/geometry.bin']['storage'],
+                         records[workspace.ASSETS + 'm5stack-u202/geometry.bin']['storage'])
+        self.assertEqual(records[workspace.ASSETS + 'm5stack-u202/source.step']['storage']['module'], 'm5stack-runtime')
+        for kind in ('runtime', 'sources'):
+            module = self.module('m5stack-' + kind)
+            self.assertIn('2 current catalog entries', (module / 'accessories/README.md').read_text())
+            self.assertTrue((module / 'accessories/m5stack-added/index.json').is_file())
+            owners = json.loads((module / 'shared/model-owners.json').read_text())
+            self.assertEqual(owners['m5stack-added'][0]['id'], 'm5stack-added')
+        after = self.tree_receipts()
+        for name, receipt in before.items():
+            if name.startswith(('materials/waveshare/', 'materials/lilygo/', 'materials/espressif/',
+                                'materials/seeed/', 'materials/cloudzao/')) or name.endswith('result-copy.json'):
+                self.assertEqual(after[name], receipt)
+        # Audit verifies original source identities while describing overlays and
+        # additions honestly. Current catalogs are intentional core edits.
+        workspace.refresh_core_lock(self.core)
+        workspace.assemble(self.core, 'full')
+        self.assertTrue(workspace.verify(self.core, 'full')['allBytesAndModesVerified'])
+        _, source_records = workspace.tracked_snapshot(self.source)
+        layout, entries = workspace.load_workspace(self.core, 'full')
+        _, _, overlays, added = import_audit.audit_mapping({row['path']: row for row in source_records}, layout, entries)
+        self.assertEqual([row['path'] for row in overlays], [model_path])
+        self.assertEqual(len(added), 5)
+        # A second intentional edit preserves the first imported identity.
+        second = self.material_plan({model_path: workspace.json_bytes({**model, 'review': 'second'})})
+        workspace.update_materials(self.core, second)
+        _, entries = workspace.load_workspace(self.core, 'full')
+        revised = next(entry for entry, _ in entries if entry['path'] == model_path)
+        self.assertEqual(revised['migrationSource'], workspace.content_receipt(old))
+        self.assertEqual(len(revised['updateProvenance']), 2)
+
+    def test_reviewed_upsert_rejects_tampering_before_any_write(self):
+        workspace.assemble(self.core, 'full')
+        path = workspace.KNOWLEDGE + 'm5stack-u202.json'
+        old_model = workspace.ASSETS + 'm5stack-u202/model.json'
+        plan = self.material_plan({path: b'{"new":true}\n', old_model: (self.core / old_model).read_bytes()})
+        manifest = self.module('m5stack-runtime') / 'manifest.json'
+        entry = next(entry for entry in json.loads(manifest.read_text())['files'] if entry['path'] == old_model)
+        obj = self.module(entry['storage']['module']) / entry['storage']['path']
+        metadata = self.module('m5stack-runtime') / 'controllers/m5stack-u202/index.json'
+        for kind in ('expected-old', 'module-hash', 'source', 'object', 'metadata', 'alias', 'alias-mode', 'new-alias', 'collision'):
+            with self.subTest(kind=kind):
+                altered = copy.deepcopy(plan)
+                restore = None
+                if kind == 'expected-old':
+                    altered['updates'][1]['expectedOld']['sha256'] = '0' * 64
+                elif kind == 'module-hash':
+                    altered['modules'][0]['manifestSha256'] = '0' * 64
+                elif kind == 'source':
+                    altered['updates'][0]['sha256'] = '0' * 64
+                else:
+                    changed = {'object': obj, 'metadata': metadata, 'alias': self.core / old_model,
+                               'alias-mode': self.core / old_model, 'new-alias': self.core / path,
+                               'collision': self.module('m5stack-runtime') / 'knowledge/m5stack-u202.json'}[kind]
+                    if changed.exists():
+                        restore = (changed, changed.read_bytes(), changed.stat().st_mode & 0o777)
+                    else:
+                        restore = (changed, None, 0o644)
+                    changed.parent.mkdir(parents=True, exist_ok=True)
+                    if kind == 'alias-mode': changed.chmod(0o755)
+                    else: changed.write_bytes(b'unreviewed local bytes')
+                before = self.tree_receipts()
+                with self.assertRaises(ValueError):
+                    workspace.update_materials(self.core, altered)
+                self.assertEqual(self.tree_receipts(), before)
+                if restore:
+                    changed, data, mode = restore
+                    if data is None: changed.unlink()
+                    else:
+                        changed.write_bytes(data)
+                        changed.chmod(mode)
+
+    def test_import_audit_rejects_forged_original_or_unexplained_new_material(self):
+        _, records = workspace.tracked_snapshot(self.source)
+        original = {entry['path']: entry for entry in records}
+        path = workspace.ASSETS + 'm5stack-u202/model.json'
+        workspace.update_materials(self.core, self.material_plan({path: b'{"parts":[]}\n'}))
+        layout, entries = workspace.load_workspace(self.core, 'full')
+        # No core edits happened, so this check does not need a core refresh.
+        import_audit.audit_mapping(original, layout, entries)
+        for kind in ('original-hash', 'original-bytes', 'original-mode', 'new-flag'):
+            altered = copy.deepcopy(entries)
+            entry = next(entry for entry, _ in altered if entry['path'] == path)
+            if kind == 'new-flag': entry['addedAfterImport'] = True
+            else:
+                field = kind.removeprefix('original-')
+                field = 'sha256' if field == 'hash' else field
+                entry['migrationSource'][field] = '0' * 64 if field == 'sha256' else 1
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, 'Original material provenance'):
+                import_audit.audit_mapping(original, layout, altered)
+        with self.assertRaisesRegex(ValueError, 'material, generated, archive or self'):
+            (self.core / 'research').mkdir(exist_ok=True)
+            (self.core / 'research/new.json').write_text('{}')
+            workspace.core_path(self.core, 'research/new.json')
 
 
 if __name__ == '__main__':

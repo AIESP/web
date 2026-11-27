@@ -98,7 +98,62 @@ git diff -- config/material-workspace.json
 
 ## 更新素材仓库
 
-先在对应品牌仓库更新原始材料、索引和 module 清单，检查字节、来源、许可及具体产品验收，再提交并发布品牌仓库。回到核心，更新该品牌 submodule 指针及 `config/material-workspace.json` 中经审阅的 `manifestSha256`；核心刷新命令不会代替这一步，也不会自动接受素材清单变化。然后在干净装配目录还原并验证 full profile，运行相关目录、模型、平台与发布检查，将指针和 lock 一起提交。
+增量导入使用 `update-materials`，先将核心目录的有意修改合并到工作区，再准备逐文件审阅的 JSON 计划。新素材保存在独立暂存目录，现有装配副本必须仍与当前清单一致，不能先用新文件覆盖旧副本。此命令要求全部品牌及内部归档均已就位；它在任何写入前校验所有已固定的清单、metadata、对象、既有逻辑副本，以及本次全部来源文件的 hash、字节数和 mode。核心目录可以已有待提交修改，命令不会刷新或接受它们的 `coreFiles` 收据。
+
+计划的精确结构如下；示例中的 hash 占位符必须替换为完整的 64 位小写 SHA-256。`sourceCommit` 始终使用原始迁移快照，不改成新补丁的提交。每个受影响品牌必须同时列出 runtime 和 sources 两个 module；内部研究资料单独列出 `research-evidence`。`modules[].manifestSha256` 必须等于当前核心 lock 固定的旧 hash。
+
+```json
+{
+  "schemaVersion": 1,
+  "sourceCommit": "cecd0261cfd5f05d47d45057b28a7e3cb8215149",
+  "modules": [
+    {"id": "m5stack-runtime", "manifestSha256": "<current-runtime-manifest-sha256>"},
+    {"id": "m5stack-sources", "manifestSha256": "<current-sources-manifest-sha256>"},
+    {"id": "research-evidence", "manifestSha256": "<current-private-manifest-sha256>"}
+  ],
+  "updates": [
+    {
+      "path": "web/platform/assets/m5stack-example/model.json",
+      "source": "incoming/web/platform/assets/m5stack-example/model.json",
+      "expectedOld": {"sha256": "<current-logical-sha256>", "bytes": 1234, "mode": 420},
+      "sha256": "<reviewed-new-sha256>",
+      "bytes": 1250,
+      "mode": 420,
+      "provenance": {"repository": "https://example.invalid/vendor-materials", "revision": "<reviewed-revision>", "basis": "Reviewed incremental delivery"}
+    },
+    {
+      "path": "research/new-source-checkpoint.json",
+      "source": "incoming/research/new-source-checkpoint.json",
+      "expectedOld": null,
+      "sha256": "<reviewed-new-sha256>",
+      "bytes": 128,
+      "mode": 420,
+      "provenance": {"basis": "Reviewed private research checkpoint", "revision": "<reviewed-revision>"}
+    }
+  ]
+}
+```
+
+`path` 是现有兼容路径，不能指向核心实现或配置；`source` 是明确的普通文件路径，相对路径以计划文件所在目录为基准。`expectedOld` 必须完整匹配当前逻辑条目的 SHA-256、字节数和 mode，不能用交付补丁较早基线中的值代替；新增逻辑路径必须尚不存在，并明确写 `null`。新旧 mode 使用 JSON 整数 `420`（0644）或 `493`（0755），来源文件本身也必须匹配。每项都须提供非空的 `provenance` 对象，记录审阅的源仓库、版本、收据或其他依据；工具保留该对象，不推断来源真实性。计划只支持 upsert；删除素材或生成索引需要另行审阅策略。
+
+```sh
+# 先查看路径、前后收据、重新归类和生成 metadata 的变化，不写入。
+python3 tools/material-workspace.py update-materials --plan <reviewed-plan.json> --dry-run
+# 审阅同一计划后执行。命令不会提交、推送、更新 gitlink 或访问远端。
+python3 tools/material-workspace.py update-materials --plan <reviewed-plan.json>
+# 核心实现与目录的有意修改另行刷新，再装配和严格验证。
+python3 tools/material-workspace.py refresh-core-lock
+python3 tools/material-workspace.py assemble --profile full
+python3 tools/material-workspace.py verify --profile full
+```
+
+Python API 为 `update_materials(root: Path, plan: dict, source_base: Path | None = None, dry_run: bool = False)`；直接调用时，相对 `source` 必须提供 `source_base`。返回值包含 `changes`（前后完整收据）、`reclassified`（前后 module）、`metadataChanges`（索引及计数 README 的新 hash）、`modules`（新 manifest hash）和 `writeFiles`。`dry_run=True` 仍执行全部预检，磁盘不变；实际执行使用相同计划。`inventory(root, records, read_overrides={logical_path: staged_file})` 可读取暂存的 material JSON，无需复制整个源树。
+
+命令依据当前核心目录重新生成受影响品牌两个 module 的主控、配件、shared owners 和计数 README；原迁移快照的 130/215 等统计仍是历史基线，新数量以当前生成索引为准。新增模型依赖可使现有文件在同品牌 runtime/sources 之间重新归类。相同 SHA-256 的当前条目共用一份对象，runtime 优先；runtime 不依赖 sources。内容未变时优先复用现有存储路径，修改 JSON 时尽量保留原逻辑对应的存储路径；冲突、未审阅 module 变化和未知 metadata 均拒绝写入。没有被本轮引用的旧对象保留，命令不进行垃圾回收。未涉及的其他品牌与内部资料保持原字节。
+
+已有导入条目第一次有意修改时，保存 `migrationSource: {sha256, bytes, mode}`，后续修改永不覆盖它；新条目标记 `addedAfterImport: true`，不虚构迁移来源。每次明确 upsert 的来源依据追加到 `updateProvenance`。`check-material-import.py` 仍用原始快照检查这些迁移身份，另行报告 `materialOverlays` 和 `addedMaterialFiles`，存在增量材料时将 `materialBytesAndModesUnchanged` 报为 false。新增来源检查点可能记录公开 API、仓库和新交付版本，但这些不是原始迁移 Git 对象，不能取代原 `sourceCommit` 或源清单。`research/` 与其他研究路径一起归入本地忽略的内部 `research-evidence`，不能通过 `--add-core` 登记。
+
+完成字节、来源、许可及具体产品验收后，提交并发布受影响品牌仓库；内部归档按授权的私有流程固定。命令已经有意更新核心 lock 中本计划 module 的 manifest hash，但不会更新 submodule 指针，也不会改动原始迁移身份。回到核心更新品牌 gitlink，检查新的 `manifestSha256` 和另行刷新的 core 收据，再运行相关目录、模型、平台与发布检查，将指针和 lock 一起提交。`refresh-core-lock` 仍不会自动接受未审阅的素材清单变化。
 
 核心 `.gitignore` 排除普通素材 payload 和装配副本；真实 submodule 由核心 Git 索引固定。用 `git submodule status` 与 `git ls-files --stage materials` 核对六个品牌的注册；`archives/research-evidence` 不应出现公开 gitlink。不把普通目录误当 submodule，不提交占位 URL，也不覆盖尚未保存的素材目录。
 

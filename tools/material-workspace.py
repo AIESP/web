@@ -16,7 +16,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-ARCHIVES = ('docs/research/', 'docs/platform/research/', 'docs/platform/evidence/', 'docs/evidence/')
+ARCHIVES = ('docs/research/', 'docs/platform/research/', 'docs/platform/evidence/', 'docs/evidence/', 'research/')
 BRANDS = {
     'waveshare': {'name': 'Waveshare', 'prefixes': ['waveshare-']},
     'm5stack': {'name': 'M5Stack', 'prefixes': ['m5stack-', 'm5-', 'arduino-nesso']},
@@ -115,14 +115,20 @@ def asset_reference(value):
     return None
 
 
-def inventory(root, records):
+def inventory(root, records, read_overrides=None):
+    # Incremental imports inspect staged JSON and existing pinned objects without
+    # copying or first modifying the assembled compatibility tree.
+    read_overrides = read_overrides or {}
+    def read(name):
+        override = read_overrides.get(name)
+        return override if isinstance(override, bytes) else Path(override or safe_path(root, name)).read_bytes()
     paths = {r['path'] for r in records}
     folders = {p.split('/')[3] for p in paths if p.startswith(ASSETS) and not p.startswith(FIRMWARE_PROFILES)}
     owners = collections.defaultdict(list)
     entities = {brand: {'controllers': [], 'accessories': []} for brand in BRANDS}
     name_brands = {v['name']: k for k, v in BRANDS.items()}
     overrides_path = root / 'tools/material-role-overrides.json'
-    overrides = json.loads(overrides_path.read_text()) if overrides_path.exists() else {'schemaVersion': 1, 'products': {}}
+    overrides = json.loads(read('tools/material-role-overrides.json')) if overrides_path.exists() else {'schemaVersion': 1, 'products': {}}
     if overrides.get('schemaVersion') != 1:
         raise ValueError('Unsupported material role overrides')
     product_ids = set()
@@ -130,7 +136,7 @@ def inventory(root, records):
     visual_variants = []
     live = set()
     for catalog, role in [('products', 'controllers'), ('accessories', 'accessories')]:
-        items = json.loads((root / f'web/platform/catalog/{catalog}.json').read_text())['items']
+        items = json.loads(read(f'web/platform/catalog/{catalog}.json'))['items']
         for item in items:
             identity = item['id']
             if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', identity):
@@ -232,7 +238,7 @@ def inventory(root, records):
         profile_path = FIRMWARE_PROFILES + identity + '/profile.json'
         if profile_path not in paths:
             raise ValueError('Firmware profile needs tracked ownership metadata: ' + profile_path)
-        profile = json.loads(safe_path(root, profile_path).read_text())
+        profile = json.loads(read(profile_path))
         if profile.get('schemaVersion') != 1 or profile.get('id') != identity:
             raise ValueError('Invalid firmware profile ownership metadata: ' + profile_path)
         board = profile.get('board')
@@ -253,7 +259,7 @@ def inventory(root, records):
     for path in paths:
         if not path.startswith(ASSETS) or not path.endswith('/model.json'):
             continue
-        model = json.loads((root / path).read_text())
+        model = json.loads(read(path))
         parent = PurePosixPath(path).parent
         dependencies = [model.get('binary')]
         dependencies += [part['texture'].get('file') for part in model.get('parts', [])
@@ -279,14 +285,14 @@ def inventory(root, records):
                 raise ValueError('Missing tracked reference photograph: ' + dependency)
             # Local crops can cite their original photo hash. Only a shared-file
             # fallback uses sourceSha256 as the identity of the bytes loaded here.
-            if shared and digest((root / dependency).read_bytes()) != photo.get('sourceSha256'):
+            if shared and digest(read(dependency)) != photo.get('sourceSha256'):
                 raise ValueError('Shared reference photograph identity mismatch: ' + dependency)
             live.add(dependency)
     # Keep existing review downloads and image galleries working.
     retained = {'m5stack-stopwatch', 'm5stack-papermono', 'm5stack-gps-u032-v11', 'm5stack-mosaico'}
     for path in paths:
         if path.startswith('web/platform/') and re.search(r'(?:model-review|review-lane-\d+)\.js$', path):
-            retained.update(re.findall(r'[\'"](m5stack-[a-z0-9-]+)[\'"]', (root / path).read_text()))
+            retained.update(re.findall(r'[\'"](m5stack-[a-z0-9-]+)[\'"]', read(path).decode()))
     live.update({ASSETS + 'm5stack-stopwatch/source.stl', ASSETS + 'm5stack-papermono/source.stl'} & paths)
     return {'entities': entities, 'owners': dict(owners), 'folderBrands': folder_brands,
             'profileBrands': profile_brands,
@@ -594,6 +600,8 @@ def load_workspace(root, profile):
             if metadata['path'] != 'README.md' and not metadata['path'].startswith(('controllers/', 'accessories/', 'shared/')):
                 raise ValueError('Unexpected material index path')
             checked_file(safe_path(location, metadata['path']), metadata)
+            if safe_path(location, metadata['path']).stat().st_mode & 0o777 != 0o644:
+                raise ValueError('Material metadata mode mismatch: ' + metadata['path'])
         if not set(manifest.get('dependencies', [])).issubset(chosen):
             raise ValueError('Missing required material dependency: ' + name)
         for entry in manifest['files']:
@@ -618,6 +626,248 @@ def load_workspace(root, profile):
 def checked_file(path, entry):
     if not path.is_file() or path.stat().st_size != entry['bytes'] or digest(path.read_bytes()) != entry['sha256']:
         raise ValueError('Material bytes/hash mismatch: ' + entry['path'])
+
+
+def check_material_state(root, entries):
+    """Check pinned payload and every existing alias without accepting core edits."""
+    checked = set()
+    for entry, source in entries:
+        identity = (source, entry['sha256'], entry['bytes'])
+        if identity not in checked:
+            checked_file(source, entry)
+            if source.stat().st_mode & 0o777 != 0o644:
+                raise ValueError('Stored material mode mismatch: ' + entry['path'])
+            checked.add(identity)
+        target = safe_path(root, entry['path'])
+        if target.exists():
+            checked_file(target, entry)
+            if target.stat().st_mode & 0o777 != entry['mode']:
+                raise ValueError('Assembled executable mode mismatch: ' + entry['path'])
+
+
+def content_receipt(entry):
+    return {key: entry[key] for key in ('sha256', 'bytes', 'mode')}
+
+
+def validate_receipt(entry):
+    if (not isinstance(entry, dict) or not isinstance(entry.get('sha256'), str) or
+            not re.fullmatch(r'[a-f0-9]{64}', entry['sha256']) or
+            type(entry.get('bytes')) is not int or entry['bytes'] < 0 or
+            type(entry.get('mode')) is not int or entry['mode'] not in (0o644, 0o755)):
+        raise ValueError('Invalid reviewed material receipt')
+
+
+def json_bytes(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode()
+
+
+def entity_metadata(module, info):
+    brand, _ = module.rsplit('-', 1)
+    generated = {'README.md': module_readme(module).encode()}
+    for role, entities in info['entities'][brand].items():
+        generated[role + '/README.md'] = (
+            f'# {BRANDS[brand]["name"]} {role}\n\n'
+            f'{len(entities)} current catalog entries. This directory is reserved even when empty.\n'
+            'Catalog role is preserved; presence here does not establish firmware or physical compatibility.\n').encode()
+        for entity in entities:
+            generated[role + '/' + entity['id'] + '/index.json'] = json_bytes(entity)
+    shared = {folder: info['owners'].get(folder, []) for folder, owner in sorted(info['folderBrands'].items()) if owner == brand}
+    generated['shared/model-owners.json'] = json_bytes(shared)
+    return generated
+
+
+def update_materials(root, plan, source_base=None, dry_run=False):
+    """Apply an explicit upsert plan after validating the entire pinned workspace.
+
+    Core catalogs are read in their current form; coreFiles are deliberately not
+    refreshed. Every write, including metadata and module hashes, is prepared and
+    collision-checked before the first destination is changed. No garbage
+    collection, deletion, Git operation or remote access is performed.
+    """
+    layout, entries = load_workspace(root, 'full')
+    check_material_state(root, entries)
+    if plan.get('schemaVersion') != 1 or plan.get('sourceCommit') != layout['sourceCommit']:
+        raise ValueError('Reviewed plan must retain the original sourceCommit')
+    registry = {module['id']: module for module in layout['modules']}
+    reviewed = plan.get('modules', [])
+    allowed = {module['id'] for module in reviewed}
+    if not allowed or len(allowed) != len(reviewed):
+        raise ValueError('Reviewed plan needs unique, explicit modules')
+    for module in reviewed:
+        if module['id'] not in registry or module.get('manifestSha256') != registry[module['id']]['manifestSha256']:
+            raise ValueError('Reviewed prior module hash mismatch: ' + module['id'])
+        if module['id'] != 'research-evidence':
+            brand, _ = module['id'].rsplit('-', 1)
+            if brand not in BRANDS or not {brand + '-runtime', brand + '-sources'}.issubset(allowed):
+                raise ValueError('Review both runtime and sources modules for each affected brand')
+    manifests = {name: json.loads((safe_path(root, registry[name]['path']) / 'manifest.json').read_bytes())
+                 for name in registry}
+    previous = {entry['path']: (entry, source, name)
+                for name, manifest in manifests.items() for entry in manifest['files']
+                for source in [safe_path(safe_path(root, registry[entry['storage']['module']]['path']), entry['storage']['path'])]}
+    current = {name: dict(row[0]) for name, row in previous.items()}
+    sources = {name: row[1] for name, row in previous.items()}
+    payloads = {}
+    changes = []
+    seen = set()
+    if plan.get('deletes'):
+        raise ValueError('Material deletions need a separately reviewed policy')
+    for update in plan.get('updates', []):
+        name = update['path']
+        safe_path(root, name)
+        if name in seen:
+            raise ValueError('Duplicate reviewed material update: ' + name)
+        seen.add(name)
+        try:
+            validate_receipt(update)
+        except ValueError as error:
+            raise ValueError(str(error) + ': ' + name) from error
+        if not isinstance(update.get('provenance'), dict) or not update['provenance']:
+            raise ValueError('Reviewed update needs explicit provenance: ' + name)
+        # Also reject non-JSON values before any payload write.
+        json_bytes(update['provenance'])
+        if 'expectedOld' not in update:
+            raise ValueError('Reviewed update needs expectedOld (null for additions): ' + name)
+        old = previous.get(name)
+        if old:
+            if old[2] not in allowed or update['expectedOld'] != content_receipt(old[0]):
+                raise ValueError('Reviewed prior material receipt mismatch: ' + name)
+        elif update['expectedOld'] is not None or safe_path(root, name).exists():
+            raise ValueError('New material needs a new logical path and null expectedOld: ' + name)
+        source_name = update.get('source')
+        if not isinstance(source_name, str) or not source_name:
+            raise ValueError('Reviewed update needs an explicit source file: ' + name)
+        source = Path(source_name)
+        if not source.is_absolute():
+            if source_base is None:
+                raise ValueError('Relative source needs an explicit source_base: ' + name)
+            source = Path(source_base) / source
+        if source.is_symlink():
+            raise ValueError('Refusing symlink update source: ' + name)
+        data = source.read_bytes()
+        if len(data) != update['bytes'] or digest(data) != update['sha256']:
+            raise ValueError('Reviewed source bytes/hash mismatch: ' + name)
+        if source.stat().st_mode & 0o777 != update['mode']:
+            raise ValueError('Reviewed source mode mismatch: ' + name)
+        record = dict(old[0]) if old else {'path': name, 'addedAfterImport': True}
+        if old and not record.get('addedAfterImport'):
+            record.setdefault('migrationSource', content_receipt(old[0]))
+        record.update(content_receipt(update))
+        record.setdefault('updateProvenance', [])
+        record['updateProvenance'] = [*record['updateProvenance'], update['provenance']]
+        current[name] = record
+        sources[name] = source
+        payloads[name] = data
+        changes.append({'path': name, 'kind': 'updated' if old else 'added',
+                        'previous': content_receipt(old[0]) if old else None,
+                        'current': content_receipt(update)})
+    # Inventory gets real current catalogs but staged material JSON through read
+    # overrides, so dependency checks do not depend on assembled old aliases.
+    info = inventory(root, [*layout['coreFiles'], *current.values()], {**sources, **payloads})
+    destinations = {}
+    reclassified = []
+    for name, entry in current.items():
+        module = classify(entry, info)
+        prior = previous.get(name)
+        if module not in registry:
+            raise ValueError('Updated logical file is not a registered material: ' + name)
+        if prior and module != prior[2]:
+            if module not in allowed or prior[2] not in allowed:
+                raise ValueError('Classification would change an unreviewed module: ' + name)
+            if module.rsplit('-', 1)[0] != prior[2].rsplit('-', 1)[0]:
+                raise ValueError('Cross-brand material reclassification: ' + name)
+            reclassified.append({'path': name, 'previousModule': prior[2], 'module': module})
+        if not prior and module not in allowed:
+            raise ValueError('New material belongs to an unreviewed module: ' + name)
+        destinations[name] = module
+    grouped = collections.defaultdict(list)
+    for name, entry in current.items():
+        module = destinations[name]
+        if module in allowed:
+            brand = module.rsplit('-', 1)[0] if module != 'research-evidence' else module
+            grouped[(brand, entry['sha256'])].append(name)
+    writes = {}
+    original_paths = {source for _, source in entries}
+    metadata_changes = []
+    def prepare(path, data, mode=0o644, replace=False):
+        if path in writes and writes[path] != (data, mode):
+            raise ValueError('Conflicting planned material storage: ' + str(path))
+        if path.exists():
+            if path.read_bytes() == data and path.stat().st_mode & 0o777 == mode:
+                return
+            if not replace:
+                raise ValueError('Unreviewed material destination collision: ' + str(path))
+        writes[path] = (data, mode)
+    storage_claims = {}
+    def payload(name):
+        data = payloads.get(name)
+        if data is None:
+            data = sources[name].read_bytes()
+        if len(data) != current[name]['bytes'] or digest(data) != current[name]['sha256']:
+            raise ValueError('Prepared material bytes/hash mismatch: ' + name)
+        return data
+    existing_storage = collections.defaultdict(set)
+    for entry, _, _ in previous.values():
+        existing_storage[(entry['storage']['module'], entry['sha256'])].add(entry['storage']['path'])
+    for names in grouped.values():
+        names.sort(key=lambda name: (not destinations[name].endswith('-runtime'), name))
+        owner = destinations[names[0]]
+        # Reuse an existing matching object in its permitted owner module. A
+        # newly live dependency promotes sources bytes into runtime as needed.
+        candidates = sorted(existing_storage[(owner, current[names[0]]['sha256'])])
+        stored = candidates[0] if candidates else storage_name(current[names[0]])
+        identity = (owner, stored)
+        receipt = (current[names[0]]['sha256'], current[names[0]]['bytes'])
+        if identity in storage_claims and storage_claims[identity] != receipt:
+            raise ValueError('Conflicting planned material storage: ' + stored)
+        storage_claims[identity] = receipt
+        path = safe_path(safe_path(root, registry[owner]['path']), stored)
+        prepare(path, payload(names[0]), replace=path in original_paths)
+        for name in names:
+            current[name]['storage'] = {'module': owner, 'path': stored}
+    for name in sorted(allowed):
+        manifest = manifests[name]
+        location = safe_path(root, registry[name]['path'])
+        generated = ({'README.md': module_readme(name).encode()} if name == 'research-evidence'
+                     else entity_metadata(name, info))
+        old_metadata = {entry['path'] for entry in manifest['metadataFiles']}
+        if old_metadata - set(generated):
+            raise ValueError('Metadata deletions need a separately reviewed policy: ' + name)
+        found = {path.relative_to(location).as_posix() for section in ('controllers', 'accessories', 'shared')
+                 for path in (location / section).rglob('*') if path.is_file()}
+        if found - old_metadata:
+            raise ValueError('Unreviewed material metadata files: ' + name)
+        metadata = []
+        for relative, data in sorted(generated.items()):
+            target = safe_path(location, relative)
+            if not target.exists() or target.read_bytes() != data:
+                metadata_changes.append({'module': name, 'path': relative, 'sha256': digest(data), 'bytes': len(data)})
+            prepare(target, data, replace=relative in old_metadata)
+            metadata.append({'path': relative, 'sha256': digest(data), 'bytes': len(data)})
+        manifest['files'] = sorted([entry for path, entry in current.items() if destinations[path] == name], key=lambda entry: entry['path'])
+        manifest['dependencies'] = sorted({entry['storage']['module'] for entry in manifest['files']} - {name})
+        if name.endswith('-runtime') and any(dependency.endswith('-sources') for dependency in manifest['dependencies']):
+            raise ValueError('Runtime cannot depend on optional source modules')
+        manifest['metadataFiles'] = metadata
+        data = json_bytes(manifest)
+        prepare(safe_path(location, 'manifest.json'), data, replace=True)
+        registry[name]['manifestSha256'] = digest(data)
+    for change in changes:
+        name = change['path']
+        prepare(safe_path(root, name), payload(name), current[name]['mode'], replace=name in previous)
+    prepare(safe_path(root, LAYOUT), json_bytes(layout), replace=True)
+    result = {'sourceCommit': layout['sourceCommit'], 'dryRun': dry_run, 'verifiedMaterialFiles': len(entries),
+              'changes': changes, 'reclassified': reclassified, 'metadataChanges': metadata_changes,
+              'modules': [registry[name] for name in sorted(allowed)], 'writeFiles': len(writes),
+              'coreReceiptRefreshed': False}
+    if not dry_run:
+        # Source bytes and every collision have already been checked. Keep old
+        # objects which are no longer referenced; this command has no delete policy.
+        for path, (data, mode) in writes.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            path.chmod(mode)
+    return result
 
 
 def assemble(root, profile):
@@ -681,17 +931,7 @@ def refresh_core_lock(root, add_core=()):
     # indexes or any already-assembled alias. Missing aliases can be assembled
     # afterwards; all original objects are required even for this core-only edit.
     layout, entries = load_workspace(root, 'full')
-    checked = set()
-    for entry, source in entries:
-        identity = (source, entry['sha256'], entry['bytes'])
-        if identity not in checked:
-            checked_file(source, entry)
-            checked.add(identity)
-        target = safe_path(root, entry['path'])
-        if target.exists():
-            checked_file(target, entry)
-            if target.stat().st_mode & 0o777 != entry['mode']:
-                raise ValueError('Assembled executable mode mismatch: ' + entry['path'])
+    check_material_state(root, entries)
     names = [entry['path'] for entry in layout['coreFiles']]
     if len(names) != len(set(names)):
         raise ValueError('Duplicate core lock paths')
@@ -727,17 +967,21 @@ def refresh_core_lock(root, add_core=()):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['export', 'assemble', 'verify', 'refresh-core-lock'])
+    parser.add_argument('command', choices=['export', 'assemble', 'verify', 'refresh-core-lock', 'update-materials'])
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--destination', type=Path)
     parser.add_argument('--profile', choices=['runtime', 'full'], default='runtime',
                         help='assemble/verify profile; refresh-core-lock always checks full')
     parser.add_argument('--add-core', action='append', default=[], metavar='PATH',
                         help='explicitly register a new core file with refresh-core-lock (repeatable)')
+    parser.add_argument('--plan', type=Path, help='reviewed JSON upsert plan for update-materials')
+    parser.add_argument('--dry-run', action='store_true', help='validate and report update-materials without writing')
     args = parser.parse_args()
     root = args.root.resolve()
     if args.add_core and args.command != 'refresh-core-lock':
         parser.error('--add-core is only supported by refresh-core-lock')
+    if (args.plan or args.dry_run) and args.command != 'update-materials':
+        parser.error('--plan/--dry-run are only supported by update-materials')
     if args.command == 'export':
         if args.destination is None:
             parser.error('export requires --destination (a new, non-existing directory)')
@@ -746,6 +990,10 @@ def main():
         result = assemble(root, args.profile)
     elif args.command == 'refresh-core-lock':
         result = refresh_core_lock(root, args.add_core)
+    elif args.command == 'update-materials':
+        if args.plan is None:
+            parser.error('update-materials requires --plan')
+        result = update_materials(root, json.loads(args.plan.read_bytes()), args.plan.resolve().parent, args.dry_run)
     else:
         result = verify(root, args.profile)
     print(json.dumps(result, ensure_ascii=False, indent=2))
