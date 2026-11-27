@@ -29,6 +29,74 @@ pub(super) struct Spi2DmaCompletion {
 
 
 impl SocBus {
+    /// IDF v5.5.1 lcd_ll.h and esp_lcd/i80/esp_lcd_panel_io_i80.c: LCD_USER START
+    /// starts command/dummy/data phases; DMA trigger5 supplies data until EOF in ALWAYS_OUT.
+    /// This digital subset completes at the START write, not cycle-accurate pixel timing.
+    /// No new tick polling; RGB continues through dma_lcd_step unchanged.
+    #[cold]
+    #[inline(never)]
+    pub(super) fn lcd_i80_start(&mut self) {
+        // RGB EPD gate clocks are sampled only at a real START write. The existing
+        // RGB DMA service still supplies every source byte and completion interrupt.
+        if self.periph.lcd_cam.lcd_running() && self.periph.lcd_cam.lcd_user&(1<<28)==0 {
+            let (w,h,bpp,_)=self.periph.lcd_cam.lcd_geometry();
+            let routes=esp_soc::pins::ChipPins::S3.routes(&self.periph.gpio,&self.periph.io_mux);
+            let rmt=&self.periph.rmt;
+            self.board.lcd_rgb_start(self.cycles,w,h,bpp,&|pin| {
+                (0..4).find_map(|ch|routes.matrix_output(pin as usize,81+ch as u32).then(||rmt.finite_clock(ch)).flatten())
+            });
+            return;
+        }
+        if !self.periph.lcd_cam.i80_started() { return; }
+        let user = self.periph.lcd_cam.lcd_user;
+        if user & (1 << 28) != 0 { return; }
+        let wide = user & (1 << 23) != 0;
+        let mut bytes = Vec::new();
+        if user & (1 << 24) != 0 {
+            let Some(ch) = self.periph.gdma.out_channel_for(5) else { return; };
+            // Bound allocations independently of descriptor count. Reject overlong frames rather
+            // than publish partial data or pretend a malformed/unowned chain completed.
+            let result = esp_periph::gdma::gather_out(&mut LcdDmaOut { bus: self, channel: ch }, 1_048_577, &mut bytes);
+            let expected = ((user & 0x1fff) as usize + 1) * if wide { 2 } else { 1 };
+            let valid = bytes.len() <= 1_048_576 && (!wide || bytes.len() & 1 == 0)
+                && (user & (1 << 13) != 0 || bytes.len() == expected);
+            match result {
+                Ok(next) if valid => {
+                    let c = &mut self.periph.gdma.out[ch]; c.desc = next; c.running = false;
+                    c.int_raw |= 1 << 3; // IDF v5.5.1 gdma_reg.h OUT_TOTAL_EOF_CH0_INT_RAW; same bit as v5.5.5.
+                }
+                _ => { self.fail_dma_out(ch); return; }
+            }
+        }
+        let routes = esp_soc::pins::ChipPins::S3.routes(&self.periph.gpio, &self.periph.io_mux);
+        // IDF v5.5.1 soc/esp32s3/include/soc/gpio_sig_map.h, LCD_CS132, DATA0..15
+        // 133..148, DC153, PCLK154; identical in IDF v4.4.4 gpio_sig_map.h.
+        // Inverted or disabled routes are deliberately not physical outputs.
+        let mask = |signal| routes.output_pins(signal).fold(0u64, |m, p| m | (1 << p));
+        let mut pins = esp_soc::board::LcdI80Pins { data: std::array::from_fn(|i| mask(133 + i as u32)), clock: mask(154), select: mask(132), width: if wide { 16 } else { 8 }, dc: mask(153), dc_high: false };
+        // IDF v4.4.4 lcd_cam_reg.h LCD_MISC +0x18: idle DC bit31, command/data
+        // XOR toggles bit30/28 (lcd_ll_set_dc_level). Same fields in v5.5.1.
+        let misc = self.periph.lcd_cam.ram.read(0x18);
+        let dc_level = |bit:u32| ((misc >> 31) ^ (misc >> bit)) & 1u32 != 0;
+        if user & (1 << 26) != 0 {
+            let cmd = self.periph.lcd_cam.ram.read(0x28);
+            let words = if wide { [cmd as u16, (cmd >> 16) as u16] } else { [cmd as u8 as u16, (cmd >> 8) as u8 as u16] };
+            pins.dc_high = dc_level(30);
+            self.board.lcd_i80(pins, false, &words[..if user & (1 << 31) != 0 { 2 } else { 1 }]);
+        }
+        if !bytes.is_empty() {
+            // LCD_BYTE_ORDER swaps adjacent bytes; BIT_ORDER reverses each bus word.
+            if user & (1 << if wide { 22 } else { 19 }) != 0 { for pair in bytes.as_chunks_mut::<2>().0 { pair.swap(0, 1); } }
+            let mut words: Vec<u16> = if wide { bytes.as_chunks::<2>().0.iter().map(|b| u16::from_le_bytes([b[0],b[1]])).collect() } else { bytes.iter().map(|&b| u16::from(b)).collect() };
+            if user & (1 << 21) != 0 { for word in &mut words { *word = if wide { word.reverse_bits() } else { (*word as u8).reverse_bits() as u16 }; } }
+            pins.dc_high = dc_level(28);
+            self.board.lcd_i80(pins, true, &words);
+        }
+        self.periph.lcd_cam.lcd_user &= !(1 << 27);
+        self.periph.lcd_cam.int_raw |= 1 << 1; // LCD_TRANS_DONE; includes the driver's no-data priming transfer.
+        self.irq_dirty = true;
+    }
+
     /// IDF v5.5.4 components/soc/esp32s3/include/soc/gdma_channel.h:21: trigger 9.
     /// Error bit: register/soc/rmt_reg.h:1650-1656. GDMA writeback/owner:
     /// register/soc/gdma_reg.h:585-618; OUT interrupts:649-678.
@@ -120,6 +188,8 @@ impl SocBus {
             // like a descriptor failure so firmware can issue a later CPU command.
             // A stopped channel with a descriptor remains bound and can be restarted.
             self.periph.gpspi_mut(host).fail_dma_tx();
+            let pins = if host == 2 { &mut self.spi2_pins } else { &mut self.spi3_pins };
+            if matches!(pins, Some(super::SpiRouteSnapshot::Phases(_))) { *pins = None; }
             self.irq_dirty = true;
             return;
         }
@@ -174,6 +244,8 @@ impl SocBus {
         gdma.running = false;
         gdma.int_raw |= 1 << 2;                                         // OUT_DSCR_ERR
         self.periph.gpspi_mut(host).fail_dma_tx();
+        let pins = if host == 2 { &mut self.spi2_pins } else { &mut self.spi3_pins };
+        if matches!(pins, Some(super::SpiRouteSnapshot::Phases(_))) { *pins = None; }
         self.irq_dirty = true;
     }
 
@@ -204,11 +276,14 @@ impl SocBus {
             self.periph.gpio.changes.clear();
         }
         let pins = if host == 2 { self.spi2_pins.take() } else { self.spi3_pins.take() };
-        let rx = if let Some(pins) = pins {
-            self.board.spi_transfer_pins(host, pins, &transfer.tx, transfer.rx_len)
-        } else {
-            self.board.spi_transfer(host, &transfer.tx, transfer.rx_len)
+        let rx = match pins {
+            Some(super::SpiRouteSnapshot::Phases(pins)) => self.board.spi_transfer_qspi_pins(host, pins, &transfer.tx, transfer.rx_len),
+            Some(super::SpiRouteSnapshot::Single(pins)) => self.board.spi_transfer_pins(host, pins, &transfer.tx, transfer.rx_len),
+            None => self.board.spi_transfer(host, &transfer.tx, transfer.rx_len),
         };
+        if transfer.rx_len != 0 && self.periph.gpspi(host).regs.read(0x30) & (1 << 27) != 0 {
+            self.complete_gpspi_rx(host, transfer.rx_len, &rx);
+        }
         self.periph.gpspi_mut(host).finish_transfer(transfer, &rx);
     }
 
@@ -247,7 +322,12 @@ impl SocBus {
                     address,
                     fault,
                 })?;
-                channel.buf_pos += remaining as u32;                     // GDMA drains the descriptor
+                // A GP-SPI USR data phase can end inside a descriptor. Keep the
+                // unread bytes for the next USR without restarting OUT_LINK.
+                // M5GFX 0.2.15 execDMAQueue uses this for >32768-byte S3 writes
+                // (IDF v5.4.2 spi_reg.h MS_DATA_BITLEN is 18 bits).
+                channel.buf_pos += count as u32;
+                if count < remaining { break; }
             }
             if channel.conf0 & (1 << 2) != 0 {
                 let writable = current.desc.checked_add(4).is_some_and(|end| {
@@ -322,11 +402,22 @@ impl SocBus {
         let signals = esp_periph::i2s::RxSignals { data: if port == 0 { 25 } else { 30 }, clock: if port == 0 { [26, 27] } else { [31, 32] }, input_select_bit: 7, output_mask: 0x3ff };
         let mut bank = self.periph.i2s0.take_pcm_bank();
         let i2s = if port == 0 { &mut self.periph.i2s0 } else { &mut self.periph.i2s1 };
-        let bytes = i2s.receive(cycles, self.cycles, port == 0, &self.periph.gpio, signals, bank.as_deref_mut());
+        let mut bytes = i2s.receive(cycles, self.cycles, port == 0, &self.periph.gpio, signals, bank.as_deref_mut());
         let eof = i2s.read(0x64);
+        let bits = if i2s.read(0x20) & (1 << 20) != 0 { 0 } else { ((i2s.read(0x28) >> 13) & 31) + 1 };
+        let sample_bytes = if bits == 24 && i2s.read(0x20) & (1 << 16) != 0 { 4 } else { bits.div_ceil(8) as usize };
+        if !bytes.is_empty() {
+            let routes = esp_soc::pins::ChipPins::S3.routes(&self.periph.gpio, &self.periph.io_mux);
+            self.board.i2s_rx_pcm(port as usize, &routes, bits, sample_bytes, &mut bytes);
+        }
         self.periph.i2s0.restore_pcm_bank(bank);
-        let _ = self.scatter_dma_in(ch, &bytes, Some(eof), false);
+        let mut channel = self.periph.gdma.inp[ch];
+        let mut irq_changed = false;
+        let (_, written) = channel.receive_counted(self, &bytes, Some(eof), false, Self::is_periph, &mut irq_changed);
+        self.irq_dirty |= irq_changed;
+        self.periph.gdma.inp[ch] = channel;
         let i2s = if port == 0 { &mut self.periph.i2s0 } else { &mut self.periph.i2s1 };
+        i2s.bytes_in = i2s.bytes_in.saturating_add(written as u64);
         i2s.recycle_rx_buffer(bytes);
     }
 
@@ -386,6 +477,12 @@ impl SocBus {
             }
             self.periph.gdma.out[ch].buf_pos += take as u32;
             need -= take;
+        }
+        if !samples.is_empty() {
+            let i2s = if which == 0 { &self.periph.i2s0 } else { &self.periph.i2s1 };
+            let bits = if i2s.tx_tdm_ctrl & 1 == 0 || i2s.read(0x24) & ((1 << 20) | (1 << 18) | (3 << 10) | (1 << 7)) != 0 { 0 } else { ((i2s.tx_conf1 >> 13) & 31) + 1 };
+            let routes = esp_soc::pins::ChipPins::S3.routes(&self.periph.gpio, &self.periph.io_mux);
+            self.board.i2s_tx_pcm(which, &routes, bits, &mut samples);
         }
         if !samples.is_empty() { let i2s = if which == 0 { &mut self.periph.i2s0 } else { &mut self.periph.i2s1 }; i2s.frames_out += samples.len() as u64; i2s.pcm.extend_from_slice(&samples); }
     }
@@ -577,14 +674,39 @@ impl SocBus {
     /// unchanged in v4.4.8 components/soc/esp32s3/include/soc/lcd_cam_reg.h.
     pub(super) fn dma_cam_step(&mut self, cycles: u64) {
         if !self.periph.lcd_cam.cam_clock_active() { return; }
+        // Opt-in exact board DVP route gate. CAM signals are matrix-only on S3:
+        // IDF v5.5.4 gpio_sig_map.h DATA0..7=133..140, PCLK149, HREF150,
+        // VSYNC152; CAM_CLK output149. VSYNC input inversion selects the edge
+        // and is accepted; inverting data/HREF/PCLK is outside this byte subset.
+        let wired=self.board.camera_dvp_pins();
+        let live=if let Some(pins)=wired {
+            let p=&self.periph;let routes=esp_soc::pins::ChipPins::S3.routes(&p.gpio,&p.io_mux);
+            let data=(0..8).all(|i|routes.matrix_input(133+i)==Some(pins[i]));
+            let vs=p.gpio.func_in_sel[152];let vs_pin=(vs&63)as usize;
+            data&&routes.matrix_input(149)==Some(pins[8])&&routes.matrix_input(150)==Some(pins[9])
+                &&vs&0x80!=0&&vs_pin==usize::from(pins[10])&&routes.input_function(vs_pin,1)
+        }else{true};
+        let frame=if wired.is_some()&&live {
+            let p=&self.periph;let routes=esp_soc::pins::ChipPins::S3.routes(&p.gpio,&p.io_mux);
+            self.board.camera_frame_with_clock(&|pin| {
+                if routes.matrix_output(usize::from(pin),149){p.lcd_cam.cam_xclk_hz().map(|hz|(hz,32768))}
+                else if routes.function(usize::from(pin),1)&&p.gpio.func_out_sel[usize::from(pin)]&(1<<11)==0{p.ledc.output(&p.gpio,pin)}else{None}
+            }).map(|(_,_,frame)|frame)
+        }else{None};
+        // A reset, stopped sensor or disconnected data/clock route cannot leak
+        // previously snapshotted bytes into guest RAM later in the frame.
+        if wired.is_some()&&(!live||frame.is_none()){self.periph.lcd_cam.set_cam_frame(None);}
         let before = self.periph.lcd_cam.acc;
         if self.periph.lcd_cam.frame_due(cycles) {
-            if self.periph.lcd_cam.cam_ctrl() & (1 << 8) != 0 {
+            // A disconnected/powered-down opt-in sensor does not emit VSYNC.
+            // In VS_EOF mode the periodic model must not close a partial node
+            // merely because LCD_CAM's own clock is still running.
+            if self.periph.lcd_cam.cam_ctrl() & (1 << 8) != 0 && (wired.is_none() || frame.is_some()) {
                 if let Some(ch) = self.periph.gdma.in_channel_for(5) {
                     self.camera_dma_in(ch, &[], None, true);
                 }
             }
-            let frame = if self.periph.lcd_cam.cam_active() { self.board.camera_frame().map(|(_, _, frame)| frame) } else { None };
+            let frame = if self.periph.lcd_cam.cam_active() { if wired.is_some(){frame}else{self.board.camera_frame().map(|(_, _, frame)| frame)} } else { None };
             let cam = &mut self.periph.lcd_cam;
             cam.set_cam_frame(frame);
             cam.frame_dropped = false;
@@ -631,25 +753,35 @@ impl SocBus {
         self.irq_dirty = true;
     }
 
-    /// LCD RGB output: consume the GDMA out-channel bound to LCD (trigger 5) at the panel's pixel rate,
-    /// assemble frames, publish each completed frame to the board and raise LCD_VSYNC.
     /// LCD RGB output. The LCD engine's async FIFO (16 words) is kept full ahead of the pixel clock,
     /// so a DMA link restart mid-frame (the RGB driver skips LCD_FIFO_PRESERVE_SIZE_PX pixels then)
-    /// behaves as on silicon. Frames are published to the board and raise LCD_VSYNC.
+    /// retains the existing 34-byte lookahead. Each service ends at a frame boundary so a
+    /// VSYNC ISR can restart DMA without already-consumed next-frame bytes. Unspent clock
+    /// credit remains for the next service, equally with interrupts enabled or disabled.
     pub(super) fn dma_lcd_step(&mut self, cycles: u64) {
         if !self.periph.lcd_cam.lcd_running() { return; }
+        if !self.periph.lcd_cam.lcd_clock_active() { return; }
         let (ha, va, bpp, frame_cycles) = self.periph.lcd_cam.lcd_geometry();
         let frame_bytes = (ha * va * bpp) as usize;
         if frame_bytes == 0 { return; }
+        let sync_due = self.periph.lcd_cam.lcd_sync_step(cycles, frame_cycles);
         const FIFO_BYTES: usize = 17 * 2;
-        self.periph.lcd_cam.lcd_acc += cycles;
-        let due = (self.periph.lcd_cam.lcd_acc as u128 * frame_bytes as u128 / frame_cycles as u128) as usize;
-        if due < 512 { return; }
-        self.periph.lcd_cam.lcd_acc = 0;
+        // Even u64::MAX elapsed cycles fit this wide product. Repeated out-of-domain
+        // host steps saturate credit rather than wrap; service/allocation stays bounded.
+        self.periph.lcd_cam.lcd_acc = self.periph.lcd_cam.lcd_acc.saturating_add(u128::from(cycles) * frame_bytes as u128);
+        let remaining = frame_bytes.saturating_sub(self.periph.lcd_cam.lcd_line.len());
+        // LCD_2BYTE_EN transfers a whole RGB565 pixel, never half a pixel clock.
+        // Bound in u128 before narrowing, and prefetch only beyond this frame's end.
+        let due = ((self.periph.lcd_cam.lcd_acc / u128::from(frame_cycles)).min(remaining as u128) as usize / bpp as usize) * bpp as usize;
+        if due < 512.min(remaining) {
+            if sync_due && (self.periph.lcd_cam.lcd_underflow || (self.periph.lcd_cam.lcd_fifo.is_empty() && self.periph.gdma.out_channel_for(5).is_none())) { self.lcd_starved_vsync(); }
+            return;
+        }
+        self.periph.lcd_cam.lcd_acc -= due as u128 * u128::from(frame_cycles);
         let log = self.periph.lcd_cam.lcd_log;
         // 1) top the FIFO up from DMA so that it holds `due` + lookahead bytes
         if let Some(ch) = self.periph.gdma.out_channel_for(5) {
-            let mut want = (due + FIFO_BYTES).saturating_sub(self.periph.lcd_cam.lcd_fifo.len());
+            let mut want = due.saturating_add(FIFO_BYTES).saturating_sub(self.periph.lcd_cam.lcd_fifo.len());
             let mut walk = DescriptorWalk::new(GDMA_DESCRIPTOR_STEP_BUDGET);
             while want > 0 {
                 let c = self.periph.gdma.out[ch];
@@ -679,15 +811,36 @@ impl SocBus {
         }
         // 2) the panel consumes `due` bytes from the FIFO
         let n = due.min(self.periph.lcd_cam.lcd_fifo.len());
-        for _ in 0..n { let b = self.periph.lcd_cam.lcd_fifo.pop_front().unwrap(); self.periph.lcd_cam.lcd_line.push(b); }
-        while self.periph.lcd_cam.lcd_line.len() >= frame_bytes {
+        for _ in 0..n {
+            let b = self.periph.lcd_cam.lcd_fifo.pop_front().unwrap();
+            if !self.periph.lcd_cam.lcd_underflow { self.periph.lcd_cam.lcd_line.push(b); }
+        }
+        let mut completed = false;
+        if self.periph.lcd_cam.lcd_line.len() >= frame_bytes {
             let frame = std::mem::take(&mut self.periph.lcd_cam.lcd_line);
             self.board.lcd_frame(ha, va, &frame[..frame_bytes]);
-            if frame.len() > frame_bytes { self.periph.lcd_cam.lcd_line.extend_from_slice(&frame[frame_bytes..]); }
             self.periph.lcd_cam.lcd_frames += 1;
+            completed = true;
+            // A late service may retain time beyond VSYNC. Preserve that phase instead
+            // of charging the same elapsed cycles again when a later scan is starved.
+            self.periph.lcd_cam.lcd_sync_acc = (self.periph.lcd_cam.lcd_acc / frame_bytes as u128 % u128::from(frame_cycles)) as u64;
             self.periph.lcd_cam.int_raw |= 1 << 0;                                    // LCD_VSYNC_INT
             self.irq_dirty = true;
         }
+        if n < due { self.periph.lcd_cam.lcd_underflow = true; self.periph.lcd_cam.lcd_line.clear(); }
+        if sync_due && !completed && self.periph.lcd_cam.lcd_underflow { self.lcd_starved_vsync(); }
+    }
+
+    /// IDF v5.0.6 lcd.rst documents S3 dummy output on DMA starvation and restart in
+    /// VSYNC. IDF v4.4.7 lcd_ll.h defines VSYNC_END bit0 and MISC.NEXT_FRAME bit25.
+    /// Discard an incomplete scan instead of joining bytes from two scans or filling it.
+    #[cold]
+    fn lcd_starved_vsync(&mut self) {
+        let lcd = &mut self.periph.lcd_cam;
+        lcd.lcd_line.clear(); lcd.lcd_underflow = false; lcd.lcd_acc = 0;
+        lcd.int_raw |= 1;
+        if lcd.ram.read(0x18) & (1 << 25) == 0 { lcd.lcd_user &= !(1 << 27); lcd.lcd_sync_acc = 0; }
+        self.irq_dirty = true;
     }
 
     fn scatter_dma_in(&mut self, ch: usize, data: &[u8], eof_bytes: Option<u32>, finish: bool) -> Result<(), ()> {
@@ -765,4 +918,14 @@ impl esp_periph::gdma::OutMemory for RmtDmaOut<'_> {
         self.bus.append_mapped_bytes(address, count, out)
     }
     fn writeback(&mut self, address: u32, value: u32) -> Result<(), Fault> { self.bus.write32_unpriced(address, value) }
+}
+
+/// Byte-oriented LCD DMA. Descriptor structures stay in memory; unlike crypto's legacy
+/// adapter, they cannot recurse through peripheral START registers during a gather.
+struct LcdDmaOut<'a> { bus: &'a mut SocBus, channel: usize }
+impl esp_periph::gdma::OutMemory for LcdDmaOut<'_> {
+    fn out_channel(&mut self) -> &mut esp_periph::GdmaOutCh { &mut self.bus.periph.gdma.out[self.channel] }
+    fn word(&mut self, address: u32) -> Result<u32, Fault> { if SocBus::is_periph(address) { Err(Fault::Prohibited) } else { self.bus.read32_unpriced(address) } }
+    fn append(&mut self, address: u32, count: usize, out: &mut Vec<u8>) -> Result<(), (u32, Fault)> { self.bus.append_mapped_bytes(address, count, out) }
+    fn writeback(&mut self, address: u32, value: u32) -> Result<(), Fault> { if SocBus::is_periph(address) { Err(Fault::Prohibited) } else { self.bus.write32_unpriced(address, value) } }
 }

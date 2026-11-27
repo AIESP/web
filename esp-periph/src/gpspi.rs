@@ -1,4 +1,4 @@
-//! GP-SPI2/3 master. The same register block on the S3, C3 and C6.
+//! GP-SPI2/3 master. S3/C6/P4 have INT_SET; C3 has writable RAW instead.
 use crate::device::{Device, WriteEffect};
 use crate::regram::RegRam;
 
@@ -32,7 +32,7 @@ pub struct GpSpiTransfer {
 /// supplies any DMA data, asks its board for the MISO response, then finishes the transfer.
 pub struct GpSpi { pub regs: RegRam, pub w: [u32; 16], pub int_raw: u32, pub int_ena: u32, pub transfers: u64, pub log: bool,
                    /// the controller's number in log lines: 2 (SPI2 / FSPI, the default) or 3 (the S3's SPI3 / HSPI)
-                   pub host: u8,
+                   pub host: u8, software_set: bool,
                    /// bit length of a MOSI phase that DMA must supply, until the bus completes it
                    pub dma_tx_pending: Option<u32>, pending: Option<GpSpiTransfer>,
                    /// MISO bytes of a finished transfer with DMA_RX_ENA: the bus scatters them through GDMA.
@@ -43,7 +43,10 @@ pub struct GpSpi { pub regs: RegRam, pub w: [u32; 16], pub int_raw: u32, pub int
 impl Default for GpSpi { fn default() -> Self { Self::new() } }
 
 impl GpSpi {
-    pub fn new() -> Self { GpSpi { regs: RegRam::new(), w: [0; 16], int_raw: 0, int_ena: 0, transfers: 0, log: false, host: 2, dma_tx_pending: None, pending: None, dma_rx: None, dma_rx_divert: false } }
+    pub fn new() -> Self { GpSpi { regs: RegRam::new(), w: [0; 16], int_raw: 0, int_ena: 0, transfers: 0, log: false, host: 2, software_set: true, dma_tx_pending: None, pending: None, dma_rx: None, dma_rx_divert: false } }
+    /// C3 has no DMA_INT_SET register. Its existing RAW write behavior is
+    /// deliberately unchanged here; do not alias a reserved address to SET.
+    pub fn new_c3() -> Self { Self { software_set: false, ..Self::new() } }
     /// The same block as GP-SPI `host` (2 or 3), for its log lines.
     pub fn with_host(host: u8) -> Self { GpSpi { host, ..Self::new() } }
     /// The bus collects DMA-received MISO (`dma_rx`) instead of W0..W15 (see `dma_rx_divert`).
@@ -54,6 +57,7 @@ impl GpSpi {
             0x00 => (self.regs.read(0) & !((1 << 23) | (1 << 24)))
                 | if self.pending.is_some() { 1 << 24 } else { 0 }, // USR stays busy until completion
             0x34 => self.int_ena, 0x3c => self.int_raw, 0x40 => self.int_raw & self.int_ena,
+            0x44 if self.software_set => 0,
             0x98..=0xd4 => self.w[((off - 0x98) / 4) as usize],
             0xf0 => 0x2101_0100,
             _ => self.regs.read(off),
@@ -63,17 +67,10 @@ impl GpSpi {
         match off {
             0x00 => { self.regs.write(0, v & !((1 << 23) | (1 << 24))); if v & (1 << 24) != 0 && self.pending.is_none() { self.transfer(); } }
             0x34 => self.int_ena = v, 0x38 => self.int_raw &= !v,
-            // SPI_DMA_INT_SET_REG (0x44, bit 12 SPI_TRANS_DONE_INT_SET: "the software set bit for
-            // SPI_TRANS_DONE_INT"; components/soc/esp32s3/register/soc/spi_reg.h, IDF v5.5.2) raises
-            // raw status. The IDF driver depends on it: spi_hal_init forces TRANS_DONE through
-            // spi_ll_set_int_stat (components/hal/esp32s3/include/hal/spi_ll.h,
-            // `hw->dma_int_set.trans_done_int_set = 1`) with the interrupt allocated disabled, and
-            // spi_device_queue_trans only enqueues and lets the bus lock enable the interrupt; the ISR
-            // then starts the transaction (spi_new_trans -> spi_hal_user_start,
-            // components/esp_driver_spi/src/gpspi/spi_master.c, IDF v5.5.2). Without the set bit the
-            // ISR never runs and the first queued transfer never starts; polling transfers
-            // (spi_device_polling_transmit, Arduino's SPI) set USR themselves and never noticed.
-            0x44 => self.int_raw |= v,
+            // ESP-IDF v5.5.1 {esp32s3,esp32c6,esp32p4}/register/soc/spi_reg.h:
+            // DMA_INT_SET +0x44, WT bits0..20, TRANS_DONE bit12. The HAL uses
+            // this to kick the first queued transaction before any wire work.
+            0x44 if self.software_set => self.int_raw |= v & 0x1f_ffff,
             0x98..=0xd4 => self.w[((off - 0x98) / 4) as usize] = v,
             _ => self.regs.write(off, v),
         }
@@ -195,6 +192,20 @@ impl Device for GpSpi {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn software_interrupt_set_latches_raw_masks_status_and_clears_without_wire_work() {
+        let mut spi=GpSpi::new();let done=1<<12;let segment=1<<13;
+        spi.write(0x44,done);assert_eq!(spi.read(0x3c),done);assert_eq!(spi.read(0x40),0);assert!(!spi.irq());
+        assert_eq!(spi.read(0x44),0,"write-trigger register is not a stored command");assert_eq!(spi.transfers,0);assert!(spi.take_transfer().is_none());
+        spi.write(0x34,done);assert!(spi.irq());assert_eq!(spi.read(0x40),done);
+        spi.write(0x44,segment);spi.write(0x44,0);assert_eq!(spi.read(0x3c),done|segment,"SET accumulates; zero does not clear");
+        spi.write(0x38,done);assert!(!spi.irq());assert_eq!(spi.read(0x3c),segment);
+        spi.write(0x34,segment);assert!(spi.irq());spi.write(0x38,segment);assert!(!spi.irq());
+        spi.write(0x44,u32::MAX);assert_eq!(spi.read(0x3c),0x1f_ffff,"reserved SET bits cannot create interrupts");
+        spi.write(0x38,u32::MAX);assert_eq!(spi.read(0x3c),0);assert_eq!(spi.read(0x40),0);
+        let mut c3=GpSpi::new_c3();c3.write(0x34,done);c3.write(0x44,done);assert_eq!(c3.read(0x3c),0);assert!(!c3.irq(),"C3 reserved +0x44 is not S3/C6/P4 INT_SET");
+    }
 
     #[test]
     fn wire_time_uses_read_lanes_and_duplex_phase_order() {

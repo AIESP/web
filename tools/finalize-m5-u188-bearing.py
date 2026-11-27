@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Curate and bind the narrow bearing correction; retain prior failures verbatim."""
+import argparse,hashlib,json,math,pathlib
+from m5_qa_fixtures import historical_blob
+from PIL import Image,ImageDraw,ImageFont,ImageOps
+from jsonschema import Draft202012Validator,FormatChecker
+from referencing import Registry,Resource
+R=pathlib.Path(__file__).resolve().parents[1];ID='m5stack-unit-rollercan-lite-u188';A=R/'web/platform/assets'/ID;E=R/'docs/platform/evidence'/ID;C=E/'bearing-correction';B=R/'docs/platform/evidence/m5-accessory-batch38';BASE='b085f700cfeb0053d704ca34636c30dd4b12c2b3'
+p=argparse.ArgumentParser();p.add_argument('--scenes',type=pathlib.Path,required=True);p.add_argument('--renders',type=pathlib.Path,required=True);p.add_argument('--opposite',type=pathlib.Path,required=True);p.add_argument('--baseline-renders',type=pathlib.Path,required=True);p.add_argument('--schemas',type=pathlib.Path,required=True);a=p.parse_args();sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def load(p):return json.loads(p.read_text())
+def write(p,d):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+def original(path):return json.loads(historical_blob(BASE,path.relative_to(R).as_posix()))
+modelsha=sha(A/'model.json');plan=load(A/'model-plan.json');meta=load(A/'model.json');scene=load(a.scenes/(ID+'.json'));assert scene['modelSha256']==modelsha
+checks=load(C/'visibility-frontside-check.json');assert checks['modelSha256']==modelsha
+for f in ['assembly-check.json','cavity-check.json','verification.json','plate-frontside-check.json','plate-solids-check.json']:assert load(E/f)['modelSha256']==modelsha,f
+schema={p.name:load(p)for p in a.schemas.glob('*.json')};registry=Registry().with_resources((n,Resource.from_contents(s))for n,s in schema.items());knowledge=load(R/'web/platform/knowledge'/(ID+'.json'));validator=Draft202012Validator(schema['knowledge.schema.json'],registry=registry,format_checker=FormatChecker());validator.validate(knowledge);ids={s['id']for s in knowledge['sources']};assert all(set(f['sourceIds'])<=ids for f in knowledge['facts']+knowledge['unknowns'])
+sourcechecks=[]
+for s in knowledge['sources']:
+ if s.get('archiveName')and(A/s['archiveName']).is_file():
+  f=A/s['archiveName'];assert sha(f)==s['sha256']and f.stat().st_size==s['bytes'],s['id'];sourcechecks.append({'id':s['id'],'file':f.name,'sha256':sha(f),'bytes':f.stat().st_size})
+# Existing historical source audit stays archived, while current recipe identity is accurate.
+audit=original(E/'source-audit.json');audit['simulatorCorrectionHistory']=[audit.pop('simulatorCorrection')];audit['modelPlanSha256']=sha(A/'model-plan.json');audit['limits']=plan['limitations'];audit['simulatorCorrection']={'baselineCommit':BASE,'modelSha256':modelsha,'rebuildToolSha256':sha(R/'tools/rebuild-m5-accessory-batch38.py'),'officialSources':'all original fetch times, URLs, hashes, bytes and texture/source artifacts retained','planChange':'Only front cap split to two supported annular solids and separate source-visible metallic lip; 31 other native/generated parts byte-identical. Earlier sidewall correction retained.','scope':'Visible lip/support-pocket bounded reconstruction, not hidden bearing supplier CAD, full bearing assembly or hardware fit.'};audit['bearingReconstruction']=plan['bearingReconstruction'];write(E/'source-audit.json',audit)
+# Curate every newly rendered view, with unchanged official photo references.
+files=[(f.name[len(ID)+1:-4],f)for f in sorted(a.renders.glob(ID+'-*.png'))];files.extend((f.name[len(ID)+1:-4],f)for f in sorted(a.opposite.glob(ID+'-opposite-original.png')));assert len(files)==12,len(files)
+font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',13)
+def contact(items,path,title):
+ sheet=Image.new('RGB',(960,65+math.ceil(len(items)/3)*320),'#20282e');d=ImageDraw.Draw(sheet);d.text((8,8),title,fill='white',font=font);d.text((8,30),'Actual Three + CPU; photos unaligned; lip only, hidden bearing/fit unknown.',fill='#c4ccd1',font=font)
+ for i,(label,file)in enumerate(items):
+  x=i%3*320;y=65+i//3*320;d.text((x+6,y+5),label,fill='white',font=font);im=ImageOps.contain(Image.open(file).convert('RGB'),(310,285));sheet.paste(im,(x+(320-im.width)//2,y+29+(285-im.height)//2))
+ sheet.save(path,quality=92,method=6)
+references=[('official front',A/'reference-front-photo.jpg'),('official oblique',A/'reference-oblique-photo.jpg')];contact(references+files,E/'cpu-contact.webp',ID+' | '+modelsha[:16]);negative=[]
+for v in ['original-front','bearing-front-closeup','bearing-oblique-closeup']:
+ src=a.baseline_renders/(ID+'-'+v+'.png');dst=C/('negative-b085-'+v+'.webp');Image.open(src).save(dst,quality=94,method=6);negative.append({'view':v,'file':dst.name,'sha256':sha(dst)})
+comparison=[('source front',A/'reference-front-photo.jpg'),('baseline: buried ring',C/'negative-b085-bearing-front-closeup.webp'),('corrected: actual lip',a.renders/(ID+'-bearing-front-closeup.png')),('source oblique',A/'reference-oblique-photo.jpg'),('baseline: occluded',C/'negative-b085-bearing-oblique-closeup.webp'),('corrected: recessed lip',a.renders/(ID+'-bearing-oblique-closeup.png'))];contact(comparison,C/'before-after-source.webp','Retained failure and narrow front-bearing correction')
+tools=['export-accessory-review.mjs','render-accessory-review.py','render-accessory-opposite-review.py','render-m5-u188-bearing.py','measure-m5-u188-bearing.py','verify-m5-u188-bearing.mjs','check-m5-u188-bearing.py','finalize-m5-u188-bearing.py','rebuild-m5-accessory-batch38.py']
+review={'schemaVersion':'1','id':ID,'modelSha256':modelsha,'geometrySha256':meta['artifacts']['geometry.bin'],'method':'Actual complete createManufacturerModel triangles, UVs, textures, original/gold/purple/inspection transforms; Blender Cycles CPU independent review. Camera-only bearing closeups retain all assembly objects.','renderConfiguration':{'renderer':'Blender4.3.2/Cycles CPU','samples':12,'imageSizePixels':640,'cpuAffinity':'1-8','threads':2},'toolSha256':{t:sha(R/'tools'/t)for t in tools},'renders':[{'view':v,'file':f.name,'sha256':sha(f)}for v,f in files],'curatedEvidence':{n:sha(E/n)for n in ['cpu-contact.webp','texture-calibration.webp']},'newBearingEvidence':{'before-after-source.webp':sha(C/'before-after-source.webp'),'baselineNegativeRenders':negative},'reviewChecks':['Front metal ring is visible around nominal12.6 bore in actual whole assembly; baseline0/24 vs corrected24/24 first hits.','Independent metal lip is seated at39.2 and recessed below blackcap40; no shared observable planar carrier, no photo substituted for ring geometry.','Four M3 mounting cavities retained; no borrowed mounted-host screws or deep6mm magnet/hidden rolling elements invented.','Case, labels, port mouths, dark unpowered OLED/lightpipe and inspection UNKNOWN remain intact.','Gold/purple affect shell only; motor/metal/photos remain isolated.','Source-visible inner/deeper bearing assembly is incomplete and explicitly unknown; only lip and display-estimated support seat reconstructed.'],'limits':['No browser/WebGL/GPU or aligned1:1fit acceptance.','OD15±.5mm from exactphoto/official12.6 bore; ringdepth.65±.3 and seatdepth.8±.4 are display estimates, not supplier tolerances.','No fit, bearing type, hidden balls/seals/deepmagnet pose, physical rotation, electrical or hardware validation.']};write(E/'cpu-review.json',review)
+# Refresh ONLY the affected rows, retaining the other four reviews at their existing identities.
+for name in ['visual-review.json','negative-findings.json']:
+ path=B/name;d=original(path);d['finalModels'][ID]=modelsha;d['bearingCorrection']={'id':ID,'baselineCommit':BASE,'baselineModelSha256':checks['versions'][0]['modelSha256'],'modelSha256':modelsha,'evidence':'../'+ID+'/bearing-correction/','otherFour':'unchanged retained reviews; no new rendering claim'}
+ if name=='negative-findings.json':d['findings'].append({'id':'u188-buried-bearing-rim','baselineCommit':BASE,'observation':'An existing metal annulus39.65..39.95 was fully hidden by opaque blackcap37.5..40; source-visible lip missing. Actual whole-scene0/24 ray hits confirm.','fix':'Real two-height pocket floor + independent metallic lip at39.2..39.85; 24/24 front,8seat,4inner-wall and18FrontSide boundary probes;3closed solidspositive volume.31otherpartsbyte-identical.'})
+ else:d['reviewed']+=' U188 front-bearing occlusion was subsequently identified and narrowly corrected; only its12 current CPU views and three solid identities supersede the previous U188 review. Its exact source/negative failure remains archived; the other4 retained reviews are unchanged.'
+ write(path,d)
+path=B/'cpu-review-summary.json';d=original(path)
+for row in d['models']:
+ if row['id']==ID:row.update(modelSha256=modelsha,renders=len(files),contactSha256=sha(E/'cpu-contact.webp'))
+d['renderCount']=sum(r['renders']for r in d['models']);d['bearingCorrectionScope']='U188 only regenerated12frames; other4 rows retain previous evidence.';write(path,d)
+path=B/'offline-rebuild.json';d=original(path);row=load(C/'offline-rebuild.json')['results'][0];d['results']=[row if x['id']==ID else x for x in d['results']];d['subsequentU188Correction']='Only target rechecked32files current unchanged builder, same complete empty-output/every-byte protocol; other4 source and evidence unchanged.';write(path,d)
+path=B/'plate-normal-correction.json';d=original(path)
+for row in d['currentModels']:
+ if row['id']==ID:row.update(modelSha256=modelsha,plates=2,currentPassed=3,subsequentBearingCorrection='two stepped cap plates plus independent annular metal; originalnormalfailure retained')
+write(path,d)
+result={'schemaVersion':'1','targetSku':'U188-LITE','id':ID,'newCatalogEntries':0,'modifiedExistingModels':1,'baselineCommit':BASE,'modelSha256':modelsha,'geometrySha256':meta['artifacts']['geometry.bin'],'planSha256':sha(A/'model-plan.json'),'visibilityBeforeAfter':[v['visible']for v in checks['versions']],'newCpuFrames':len(files),'closedSolids':3,'unchangedNativeAndOtherGeometryParts':31,'offlineFiles':32,'strictKnowledge':{'draft':'2020-12','formatChecker':True,'registry':True,'errors':0,'schemaSha256':sha(a.schemas/'knowledge.schema.json'),'sourceReferencesExact':True},'sourceArtifactChecks':sourcechecks,'claims':review['limits'],'sourceReceiptHistory':'No fetch timestamp changed; originalsource/texture bytes retained. Negativeb085model/plan/bin/receiptsand910normalfailure retained under bearing-correction/.','changedSharedCatalogOrKnowledgeIndex':False};write(C/'correction-results.json',result)
+print(json.dumps({k:result[k]for k in ['id','modelSha256','visibilityBeforeAfter','newCpuFrames','offlineFiles','closedSolids']},indent=2))

@@ -11,7 +11,7 @@ mod counts;
 
 fn flow() -> Tcp {
     Tcp { guest_mac: [2; 6], guest_ip: [10, 0, 2, 15], guest_port: 1234,
-        dst_ip: [127, 0, 0, 1], dst_port: 80, inbound: false, state: FlowState::Closed,
+        dst_ip: [127, 0, 0, 1], dst_port: 80, inbound: false, host_port: 0, state: FlowState::Closed,
         guest_write: GuestWrite::Open, host_closed: false,
         our_seq: 100, guest_seq: 200, guest_window: WINDOW,
         to_host: VecDeque::new(), unacked: VecDeque::new(), last_activity_us: 0 }
@@ -775,6 +775,48 @@ fn hostfwd_holds_until_the_station_mac_is_known_then_relays_both_ways() {
         }
     }
     assert_eq!(&got[..2], b"ok");
+}
+
+#[test]
+fn host_mapping_rejects_bad_syn_ack_and_unlisten_releases_connections() {
+    let mut nat=Nat::new(false);nat.set_station([2;6]);nat.gateway_ip=[192,168,4,2];
+    let addr=nat.listen(&HostFwdSpec {bind:(Ipv4Addr::LOCALHOST,0).into(),guest_ip:[192,168,4,1],guest_port:80}).unwrap();
+    let _host=TcpStream::connect(addr).unwrap();let frames=poll_ready(&mut nat,1);let frame=&frames[0];assert_eq!(&frame[26..30],&[192,168,4,2]);
+    let port=u16::from_be_bytes(frame[34..36].try_into().unwrap());let seq=u32::from_be_bytes(frame[38..42].try_into().unwrap());
+    nat.tcp_in(&[2;6],&[192,168,4,1],&[192,168,4,2],&segment_ports(80,port,10,seq,SYN|ACK,&[]),2);assert_eq!(nat.tcp_accepted,0);
+    nat.tcp_in(&[2;6],&[192,168,4,1],&[192,168,4,2],&segment_ports(80,port,10,seq+1,SYN|ACK,&[]),3);assert_eq!(nat.tcp_accepted,1);
+    assert!(nat.unlisten(addr.port()));assert!(nat.tcp.is_empty());assert!(TcpListener::bind(addr).is_ok());assert!(!nat.unlisten(addr.port()));
+}
+
+#[test]
+fn removing_a_mapping_closes_its_pending_flows_and_preserves_other_mappings() {
+    let mut nat = Nat::new(false);
+    let spec = |guest_port| HostFwdSpec { bind: (Ipv4Addr::LOCALHOST, 0).into(), guest_ip: STATION_IP, guest_port };
+    let first = nat.listen(&spec(80)).unwrap();
+    let second = nat.listen(&spec(81)).unwrap();
+    let _a = TcpStream::connect(first).unwrap();
+    let _b = TcpStream::connect(second).unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(1);
+    while nat.pending.len() < 2 {
+        assert!(nat.poll(0).is_empty(), "the station MAC is not known yet");
+        assert!(std::time::Instant::now() < deadline, "host accepts timed out");
+        std::thread::yield_now();
+    }
+    let first_id = nat.pending.iter().find(|p| p.host_port == first.port()).unwrap().id;
+    assert!(nat.unlisten(first.port()));
+    assert_eq!(nat.pending.len(), 1);
+    assert_eq!(nat.pending[0].host_port, second.port());
+    assert_eq!(nat.transport.tcp_state(first_id), Connect::Failed(ErrorKind::NotConnected));
+    assert!(TcpListener::bind(first).is_ok());
+    assert!(!nat.unlisten(0), "an absent mapping cannot close untagged flows");
+    nat.set_station([2; 6]);
+    let frames = nat.poll(1);
+    assert_eq!(frames.len(), 1);
+    assert_eq!(u16::from_be_bytes(frames[0][36..38].try_into().unwrap()), 81);
+    assert_eq!(nat.tcp.len(), 1);
+    assert!(nat.unlisten(second.port()));
+    assert!(nat.tcp.is_empty());
+    assert!(TcpListener::bind(second).is_ok());
 }
 
 #[test]

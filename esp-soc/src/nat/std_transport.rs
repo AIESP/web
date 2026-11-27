@@ -52,6 +52,7 @@ pub struct StdTransport {
     tcp: HashMap<FlowId, StdTcp>,
     udp: HashMap<FlowId, UdpSocket>,
     forwards: Vec<HostFwd>,
+    inbound_ports: HashMap<FlowId, u16>,
     next: FlowId,
     resolver: [u8; 4],
 }
@@ -61,7 +62,7 @@ impl Default for StdTransport {
 }
 
 impl StdTransport {
-    pub fn new() -> Self { Self { tcp: HashMap::new(), udp: HashMap::new(), forwards: Vec::new(), next: 0, resolver: host_resolver() } }
+    pub fn new() -> Self { Self { tcp: HashMap::new(), udp: HashMap::new(), forwards: Vec::new(), inbound_ports: HashMap::new(), next: 0, resolver: host_resolver() } }
 
     /// Bind one host TCP port; its connections reach the NAT through `tcp_accept`, which delivers
     /// each as a SYN to `spec.guest_ip:guest_port`.
@@ -103,6 +104,14 @@ impl StdTransport {
 }
 
 impl NatTransport for StdTransport {
+    fn listen(&mut self, spec: &HostFwdSpec) -> io::Result<SocketAddr> { StdTransport::listen(self, spec) }
+    fn unlisten(&mut self, port: u16) -> bool {
+        let before = self.forwards.len();
+        self.forwards.retain(|f| f.listener.local_addr().is_ok_and(|a| a.port() != port));
+        before != self.forwards.len()
+    }
+    fn tcp_listener_port(&self, id: FlowId) -> Option<u16> { self.inbound_ports.get(&id).copied() }
+
     fn tcp_connect(&mut self, dst: SocketAddrV4) -> Option<FlowId> {
         let pending = connect(SocketAddr::V4(dst))?;
         let id = self.id();
@@ -135,7 +144,7 @@ impl NatTransport for StdTransport {
     }
 
     /// Dropping the socket closes it; std has no portable abortive close, so `abort` closes too.
-    fn tcp_close(&mut self, id: FlowId, _abort: bool) { self.tcp.remove(&id); }
+    fn tcp_close(&mut self, id: FlowId, _abort: bool) { self.tcp.remove(&id); self.inbound_ports.remove(&id); }
 
     /// A connected socket, which accepts replies only from its peer.
     fn udp_open(&mut self, dst: SocketAddrV4) -> io::Result<FlowId> {
@@ -161,8 +170,10 @@ impl NatTransport for StdTransport {
                     Ok((sock, _)) => {
                         if sock.set_nonblocking(true).is_err() || sock.set_nodelay(true).is_err() { continue; }
                         let (guest_ip, guest_port) = (fwd.guest_ip, fwd.guest_port);
+                        let host_port = fwd.listener.local_addr().map_or(0, |a| a.port());
                         let id = self.id();
                         self.tcp.insert(id, StdTcp::Connected(sock));
+                        self.inbound_ports.insert(id, host_port);
                         return Some((id, guest_ip, guest_port));
                     }
                     Err(e) if e.kind() == ErrorKind::Interrupted => continue,

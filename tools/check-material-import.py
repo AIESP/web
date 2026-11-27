@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Compare an explicit legacy checkout with a fresh material workspace.
+
+Read-only apart from --out. No old Git objects are fetched or imported. Core
+migration overlays require retained originalSha256; materials must match exactly.
+"""
+import argparse, hashlib, importlib.util, json, re, subprocess
+from pathlib import Path
+
+def sha(data): return hashlib.sha256(data).hexdigest()
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-root',type=Path,required=True)
+    parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
+    parser.add_argument('--out',type=Path)
+    args=parser.parse_args(); root=args.root.resolve(); source=args.source_root.resolve()
+    spec=importlib.util.spec_from_file_location('materials',root/'tools/material-workspace.py')
+    materials=importlib.util.module_from_spec(spec); spec.loader.exec_module(materials)
+    revision,records=materials.tracked_snapshot(source)
+    original={row['path']:row for row in records}
+    layout,entries=materials.load_workspace(root,'full')
+    if revision!=layout['sourceCommit']: raise ValueError('Legacy checkout does not match the recorded source snapshot')
+    covered=set(); overlays=[]; new_core=[]
+    for entry in layout['coreFiles']:
+        name=entry['path']
+        if name not in original:
+            if not entry.get('addedAfterImport'): raise ValueError('Unexplained new core receipt: '+name)
+            new_core.append(name); continue
+        before=original[name]
+        if entry.get('originalSha256',entry['sha256'])!=before['sha256']:
+            raise ValueError('Original core provenance differs: '+name)
+        if entry['sha256']!=before['sha256']:
+            overlays.append({'path':name,'originalSha256':before['sha256'],'currentSha256':entry['sha256']})
+        covered.add(name)
+    for entry,_ in entries:
+        name=entry['path']; before=original.get(name)
+        if before is None or any(entry[k]!=before[k]for k in ('sha256','bytes','mode')):
+            raise ValueError('Imported material differs from legacy source: '+name)
+        if name in covered: raise ValueError('Duplicated import mapping: '+name)
+        covered.add(name)
+    if covered!=set(original): raise ValueError('Legacy paths missing from import mapping')
+    verification=materials.verify(root,'full')
+    roots=subprocess.check_output(['git','-C',str(root),'rev-list','--max-parents=0','HEAD'],text=True).split()
+    old_object=subprocess.run(['git','-C',str(root),'cat-file','-e',revision+'^{commit}'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    if old_object.returncode==0: raise ValueError('Legacy commit object unexpectedly exists in new Git database')
+    history=layout.get('historyPolicy',{'mode':'fresh-snapshot'})
+    if history['mode']=='upstream-fork':
+        base,tip=history['upstreamBaseCommit'],history['upstreamTipAtMigration']
+        if not all(re.fullmatch(r'[a-f0-9]{40}',ref)for ref in (base,tip)):raise ValueError('Invalid pinned upstream revision')
+        def commits(where,ref):return set(subprocess.check_output(['git','-C',str(where),'rev-list',ref],text=True).split())
+        official=commits(root,tip);current=commits(root,'HEAD')
+        if base not in official or base not in current:raise ValueError('The real upstream baseline is not retained')
+        legacy_specific=commits(source,revision)-official
+        if current&legacy_specific:raise ValueError('Old fork-specific commit history was imported')
+        official_roots=subprocess.check_output(['git','-C',str(root),'rev-list','--max-parents=0',tip],text=True).split()
+        if set(roots)!=set(official_roots):raise ValueError('Fork must retain the official upstream roots')
+    elif history['mode']!='fresh-snapshot':raise ValueError('Unknown Git history policy')
+    canonical=json.dumps(sorted(records,key=lambda row:row['path']),ensure_ascii=False,separators=(',',':')).encode()
+    result={'schemaVersion':1,'legacyRepository':layout.get('legacySource',{}).get('repository'),
+            'legacyRevision':revision,'legacyRevisionScope':'Local source snapshot; old remote availability is not asserted.',
+            'sourceFiles':len(records),'sourceBytes':sum(row['bytes']for row in records),
+            'sourceManifestSha256':sha(canonical),'allLegacyPathsMappedExactlyOnce':True,
+            'materialBytesAndModesUnchanged':True,'materialFiles':len(entries),'coreOverlays':overlays,
+            'addedCoreFiles':new_core,'freshGitRoots':roots,'gitHistoryPolicy':history,'legacyCommitObjectPresent':False,
+            'workspaceVerification':verification}
+    if args.out:
+        args.out.parent.mkdir(parents=True,exist_ok=True)
+        args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps({'sourceFiles':result['sourceFiles'],'materialFiles':len(entries),
+                      'coreOverlays':len(overlays),'allLegacyPathsMappedExactlyOnce':True,
+                      'legacyCommitObjectPresent':False,'sourceManifestSha256':result['sourceManifestSha256']}))
+
+if __name__=='__main__': main()

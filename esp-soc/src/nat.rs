@@ -109,11 +109,13 @@ struct Pending {
     id: FlowId,
     guest_ip: [u8; 4],
     guest_port: u16,
+    host_port: u16,
 }
 
 struct Tcp {
     guest_mac: [u8; 6], guest_ip: [u8; 4], guest_port: u16, dst_ip: [u8; 4], dst_port: u16,
     inbound: bool,
+    host_port: u16,
     state: FlowState,
     guest_write: GuestWrite,
     host_closed: bool,
@@ -264,6 +266,8 @@ pub struct Nat {
     next_eph: u16,
     isn: u32,
     pub resolver: [u8; 4],
+    /// Address used as the source of inbound connections on this virtual interface.
+    pub gateway_ip: [u8; 4],
     pub log: bool,
     pub tcp_opened: u64, pub tcp_refused: u64, pub tcp_accepted: u64,
     /// `--hostfwd` listeners on the transport (`StdTransport::listen`), for the report line
@@ -283,7 +287,7 @@ impl Nat {
     /// The NAT over another host transport.
     pub fn with_transport(log: bool, transport: Box<dyn NatTransport>) -> Self {
         Self { tcp: Vec::new(), udp: Vec::new(), dns: VecDeque::new(), resolver: transport.resolver(), transport,
-            pending: Vec::new(), sta_mac: [0; 6], next_eph: INBOUND_PORT_BASE, isn: 0x1000, log,
+            pending: Vec::new(), sta_mac: [0; 6], next_eph: INBOUND_PORT_BASE, isn: 0x1000, gateway_ip: GATEWAY_IP, log,
             tcp_opened: 0, tcp_refused: 0, tcp_accepted: 0, hostfwd: 0,
             udp_flows: 0, udp_evicted: 0, udp_send_errors: 0, bytes_to_host: 0, bytes_to_guest: 0,
             dns_answers: 0 }
@@ -292,6 +296,30 @@ impl Nat {
     /// The station MAC learned from the virtual network; inbound SYNs wait until it is known.
     pub fn set_station(&mut self, mac: [u8; 6]) {
         if mac != [0; 6] { self.sta_mac = mac; }
+    }
+
+    /// Bind one host TCP port through the transport, retaining the helper's dynamic mapping API.
+    pub fn listen(&mut self, spec: &HostFwdSpec) -> io::Result<SocketAddr> {
+        let bound = self.transport.listen(spec)?;
+        self.hostfwd += 1;
+        if self.log { eprintln!("[nat] hostfwd tcp {} -> {}:{}", bound, ip(&spec.guest_ip), spec.guest_port); }
+        Ok(bound)
+    }
+
+    /// Release one mapping and its accepted connections. Other mappings and outbound flows remain.
+    pub fn unlisten(&mut self, port: u16) -> bool {
+        let removed = self.transport.unlisten(port);
+        if !removed { return false; }
+        let transport = &mut *self.transport;
+        self.pending.retain(|p| {
+            if p.host_port != port { return true; }
+            transport.tcp_close(p.id, true); false
+        });
+        self.tcp.retain_mut(|c| {
+            if !c.inbound || c.host_port != port { return true; }
+            c.release(transport, FlowState::Closed, true); false
+        });
+        removed
     }
 
     /// Snapshot TCP transport state without polling sockets, retransmitting or expiring flows.
@@ -389,7 +417,7 @@ impl Nat {
             if let Some(i) = evict { self.tcp.remove(i); }
             self.isn = self.isn.wrapping_add(0x10000);
             self.tcp.push(Tcp { guest_mac: *gmac, guest_ip: *gip, guest_port: sport, dst_ip: *dip, dst_port: dport,
-                inbound: false, state: FlowState::Connecting(id), guest_write: GuestWrite::Open, host_closed: false,
+                inbound: false, host_port: 0, state: FlowState::Connecting(id), guest_write: GuestWrite::Open, host_closed: false,
                 our_seq: self.isn, guest_seq: seq.wrapping_add(1), guest_window: window,
                 to_host: VecDeque::new(), unacked: VecDeque::new(), last_activity_us: now_us });
             if self.log { eprintln!("[nat] TCP {}:{} -> {}:{} connecting", ip(gip), sport, ip(dip), dport); }
@@ -399,7 +427,7 @@ impl Nat {
         let inbound_accept = {
             let c = &mut self.tcp[i];
             c.last_activity_us = now_us;
-            c.inbound && c.handshake_pending() && flags & (SYN | ACK) == SYN | ACK
+            c.inbound && c.handshake_pending() && flags & (SYN | ACK | RST) == SYN | ACK && ack == c.our_seq
         };
         if inbound_accept {
             let (reply, gip, gport) = {
@@ -453,7 +481,8 @@ impl Nat {
     /// Take the connections the transport accepted; past `MAX_PENDING` the oldest is closed.
     fn accept_inbound(&mut self) {
         while let Some((id, guest_ip, guest_port)) = self.transport.tcp_accept() {
-            self.pending.push(Pending { id, guest_ip, guest_port });
+            let host_port = self.transport.tcp_listener_port(id).unwrap_or(0);
+            self.pending.push(Pending { id, guest_ip, guest_port, host_port });
         }
         if self.pending.len() > MAX_PENDING {
             for p in self.pending.drain(0..self.pending.len() - MAX_PENDING) { self.transport.tcp_close(p.id, false); }
@@ -472,10 +501,10 @@ impl Nat {
             let Some(eph) = self.alloc_eph() else { self.pending.push(p); continue; };
             self.isn = self.isn.wrapping_add(0x10000);
             let mut c = Tcp { guest_mac: self.sta_mac, guest_ip: p.guest_ip, guest_port: p.guest_port,
-                dst_ip: GATEWAY_IP, dst_port: eph, inbound: true, state: FlowState::Connected(p.id),
+                dst_ip: self.gateway_ip, dst_port: eph, inbound: true, host_port: p.host_port, state: FlowState::Connected(p.id),
                 guest_write: GuestWrite::Open, host_closed: false, our_seq: self.isn, guest_seq: 0,
                 guest_window: WINDOW, to_host: VecDeque::new(), unacked: VecDeque::new(), last_activity_us: now_us };
-            if self.log { eprintln!("[nat] TCP hostfwd SYN {}:{} -> {}:{}", ip(&GATEWAY_IP), eph, ip(&c.guest_ip), c.guest_port); }
+            if self.log { eprintln!("[nat] TCP hostfwd SYN {}:{} -> {}:{}", ip(&self.gateway_ip), eph, ip(&c.guest_ip), c.guest_port); }
             out.push(c.send(SYN, Vec::new(), now_us));
             self.tcp.push(c);
         }

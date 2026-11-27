@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "products": {
+    "lilygo-t-radar": {
+      "roles": [
+        "accessories"
+      ],
+      "basis": "现有官方来源记录将其定义为 A121 雷达扩展模块，需要外部主机；保留 products 目录中的既有身份，不新增可执行主控或配件行为。",
+      "references": [
+        "web/platform/knowledge/lilygo-t-radar.json"
+      ],
+      "sourceUrl": "https://lilygo.cc/products/t-radar"
+    },
+    "lilygo-watch-keyboard-c3-v1-0": {
+      "roles": [
+        "controllers",
+        "accessories"
+      ],
+      "basis": "现有硬件版次记录明确为带 ESP32-C3 的 Watch 键盘配件；保留其独立 MCU 调试入口，同时增加素材层的配件索引，不新增运行时配件定义或键盘行为。",
+      "references": [
+        "web/platform/knowledge/lilygo-watch-keyboard-c3-v1-0.json"
+      ],
+      "sourceUrl": "https://lilygo.cc/products/watch-keyboard-c3-v1-0"
+    },
+    "m5stack-u120": {
+      "roles": [
+        "accessories"
+      ],
+      "accessoryId": "m5stack-unit-lcd-u120",
+      "basis": "官方将 U120 定义为 I²C 扩展显示配件；内部 ESP32 负责接收外部主机指令。保留内部固件调试目标，素材合并到已有配件身份，不重复登记为主控。",
+      "references": [
+        "web/platform/knowledge/m5stack-u120.json",
+        "web/platform/knowledge/m5stack-unit-lcd-u120.json"
+      ],
+      "sourceUrl": "https://docs.m5stack.com/en/unit/Unit_LCD"
+    }
+  }
+}

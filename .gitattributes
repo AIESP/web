@@ -1,0 +1,128 @@
+# Manufacturer CAD and photographs are byte-pinned source artifacts.
+# Preserve original line endings and avoid treating STEP/STL as source-code diffs.
+web/platform/assets/**/source*.step binary
+web/platform/assets/**/source*.stp binary
+web/platform/assets/**/source*.stl binary
+web/platform/assets/**/source*.obj binary
+web/platform/assets/**/source*.kicad_mod binary
+# Source schematic PDFs can contain textual PDF syntax; retain original bytes.
+web/platform/assets/**/schematic*.pdf binary
+# RFC-style CSV records may use CRLF; their archived hashes remain unchanged.
+*.csv whitespace=cr-at-eol
+# This generated inventory report is retained verbatim with SHA256SUMS.
+docs/platform/research/m5-hardware-inventory-2026-10-26/changes.md whitespace=-blank-at-eof
+# LILYGO CAD keeps the upstream filenames and exact bytes.
+web/platform/assets/lilygo-*/*.step binary
+web/platform/assets/lilygo-*/*.stp binary
+# Preserve byte-pinned manufacturer keymap sources, including upstream spacing.
+web/platform/assets/m5stack-u215/*-source.[ch] -text whitespace=-trailing-space,-blank-at-eof
+# Preserve the upstream CRLF license bytes covered by the source receipt.
+docs/platform/evidence/m5-classic-paper-runtime/LICENSE-LovyanGFX.txt binary
+
+# Byte-pinned upstream driver evidence retains its original whitespace.
+docs/platform/evidence/vameter-xiaozhi-card-20261126/*.[ch] -text whitespace=-trailing-space,-blank-at-eof
+docs/platform/evidence/vameter-xiaozhi-card-20261126/*.h.in -text whitespace=-trailing-space,-blank-at-eof
+docs/platform/evidence/vameter-xiaozhi-card-20261126/*.cpp -text whitespace=-trailing-space,-blank-at-eof
+docs/platform/evidence/vameter-xiaozhi-card-20261126/*.cc -text whitespace=-trailing-space,-blank-at-eof
+# Byte-pinned KMeter manufacturer sources keep CRLF and upstream spacing.
+docs/platform/evidence/m5-edge-runtime-20261126/kmeter-*.cpp -text whitespace=-trailing-space,-blank-at-eof
+docs/platform/evidence/m5-edge-runtime-20261126/kmeter-platformio.ini -text whitespace=-trailing-space,-blank-at-eof
+# Preserve byte-pinned upstream product-article excerpts, including end padding.
+docs/platform/evidence/m5stack-accessory-batch22/blocked-strips/A093/docs.article.html whitespace=-blank-at-eol
+docs/platform/evidence/m5stack-accessory-batch22/blocked-strips/A093-B/docs.article.html whitespace=-blank-at-eol
+docs/platform/evidence/m5stack-accessory-batch22/blocked-strips/A093-C/docs.article.html whitespace=-blank-at-eol
+
+# Preserve this byte-pinned upstream QR protocol PDF as binary.
+web/platform/assets/m5stack-unit-qrcode-u173/reference-datasheet-1.pdf binary
+
+# Preserve this byte-pinned upstream README and its three original trailing spaces.
+web/platform/assets/m5stack-unit-extio2-u011b/internal-fw-README.md whitespace=-blank-at-eol
+
+# Preserve this exact upstream compatibility JSON, including padding after K048.
+web/platform/assets/m5stack-hat-speaker2-u055-b/vendor-hat-compatibility.json whitespace=-blank-at-eol
+
+# Preserve exact upstream Roller family firmware documentation padding.
+web/platform/assets/m5stack-unit-rollercan-lite-u188/internal-fw-README.md whitespace=-blank-at-eol
+
+# Exact manufacturer artifacts imported with the accessory delivery. Do not normalize their pinned bytes.
+docs/platform/evidence/m5stack-led-strip-geometry-blockers-20261126/official-docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-atom-mate-a086/Atom_Mate_Board-pads.step binary
+web/platform/assets/m5stack-atom-mate-a086/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-atom-tail485-t002/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-atom-tailbat-t001/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-atomic-battery-base-a151/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-atomic-canbus-a103/common-atomic-type-a.step binary
+web/platform/assets/m5stack-atomic-portabc-a130/common-atomic-type-a.step binary
+web/platform/assets/m5stack-atomic-rs232-a136/common-atomic-type-a.step binary
+web/platform/assets/m5stack-atomic-rs485-a131/common-atomic-type-a.step binary
+web/platform/assets/m5stack-atomic-tfcard-a135/common-atomic-type-a.step binary
+web/platform/assets/m5stack-atomic-voice-base-a149/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-angle-u208/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-angle-u208/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-blank-u210/reference-docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-encoder-u207/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-encoder-u207/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-env-u234/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-joystick-u205/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-joystick-u205/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-key-u206/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-key-u206/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-mic-u226/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-mount-u211/reference-docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-return-a154/reference-docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-switch-u227/internal-readme.md -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-tof-u209/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-chain-tof-u209/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-adc-v11-u069v11/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-adc-v11-u069v11/product_hat_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-adc-v11-u069v11/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-dlight-u134/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-dlight-u134/product_hat_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-dlight-u134/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-env-iii-u053d/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-heart-u118/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-heart-u118/product_hat_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-heart-u118/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-joystick-u073/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-joystick-u073/product_hat_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-joystick-u073/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-mini-encoder-u157/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-mini-joyc-u156/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-ncir-u061/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-ncir-u061/product_hat_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-ncir-u061/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-pir-u054/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-pir-u054/product_hat_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-pir-u054/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-speaker-u055/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-speaker-u055/product_hat_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-speaker-u055/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-thermal-u062/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-thermal-u062/product_hat_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-thermal-u062/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-tof-u072/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-tof-u072/product_hat_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-hat-tof-u072/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-joyc-u079/docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-joyc-u079/product_hat_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-joyc-u079/shop.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-unit-grove2grove-u148/reference-docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-unit-typec2grove-u151/reference-docs.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+# Preserve this byte-pinned manufacturer STEP, including original CRLF.
+web/platform/assets/m5stack-unit-neco-u163/cad-linked.stp binary
+
+# Preserve byte-pinned batch041 vendor originals; never normalize their whitespace.
+web/platform/assets/m5stack-base-btc-a011b/product_base_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-base-btc-a011b/product_core_define.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-base-btc-a011b/product_module_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-module-battery-m120/Module_Type_A.step -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-module-battery-m120/Module_Type_B.step -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-module-battery-m120/product_base_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-module-battery-m120/product_core_define.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-module-battery-m120/product_module_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-module-commu-m011/Module_Type_A.step -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-module-commu-m011/Module_Type_B.step -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-module-commu-m011/product_base_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-module-commu-m011/product_core_define.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-module-commu-m011/product_module_compatible.json -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab
+web/platform/assets/m5stack-unit-encoder-motor-u232/internal-firmware.html -text whitespace=-trailing-space,-blank-at-eof,-space-before-tab

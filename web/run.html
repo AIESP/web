@@ -76,12 +76,13 @@
 .bare main { grid-template-columns: 1fr; }
 .bare .right { max-width: 1100px; }
 #term { display:none; background:#0b0d10; border-radius:8px; padding:8px; height:436px; overflow:auto; }
-</style><link rel="stylesheet" href="vendor/xterm/xterm.css"><link rel="stylesheet" href="workbench.css"></head>
+</style><link rel="stylesheet" href="vendor/xterm/xterm.css"><link rel="stylesheet" href="workbench.css"><script type="module" src="./platform/analytics.js"></script>
+</head>
 <body>
 <script src="emu.js"></script>
 <script src="vendor/xterm/xterm.js"></script>
 <header><h1>ESP32 emulator</h1><span class="st" id="status">connecting…</span><span style="flex:1"></span>
-  <span class="st" id="stat"></span><button class="act" id="audioBtn">🔇 enable audio</button></header>
+  <span class="st" id="stat"></span><a class="st" href="./platform/" title="3D product models and firmware library">Product workbench</a><button class="act" id="audioBtn">🔇 enable audio</button></header>
 <main>
   <section class="boardwrap">
     <div class="stage"><div class="board" id="board"></div>

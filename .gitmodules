@@ -1,0 +1,24 @@
+[submodule "waveshare"]
+	path = materials/waveshare
+	url = https://github.com/AIESP/waveshare.git
+	branch = main
+[submodule "m5stack"]
+	path = materials/m5stack
+	url = https://github.com/AIESP/m5stack.git
+	branch = main
+[submodule "seeed"]
+	path = materials/seeed
+	url = https://github.com/AIESP/seeed.git
+	branch = main
+[submodule "lilygo"]
+	path = materials/lilygo
+	url = https://github.com/AIESP/lilygo.git
+	branch = main
+[submodule "cloudzao"]
+	path = materials/cloudzao
+	url = https://github.com/AIESP/cloudzao.git
+	branch = main
+[submodule "espressif"]
+	path = materials/espressif
+	url = https://github.com/AIESP/espressif.git
+	branch = main

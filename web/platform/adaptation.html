@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>设备适配评估 · ESP Workbench</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="./adaptation.css">
+</head>
+<body data-catalog-open="false">
+  <header class="top"><a href="./" class="brand">ESP <strong>WORKBENCH</strong></a><a href="./">返回工作台 ↗</a></header>
+  <main>
+    <div class="intro"><div><span class="eyebrow">ADAPTATION / 设备适配</span><h1>每一项完成度，都有依据。</h1><p>分别查看外观、主要器件、功能仿真和固件验收。未完成盘点的项目保留未知。</p></div><div id="catalog-summary" class="catalog-summary" role="status">正在读取评估目录…</div></div>
+    <div id="page-error" class="notice error" role="alert" hidden></div>
+    <button id="catalog-toggle" class="catalog-toggle" type="button" aria-expanded="false" aria-controls="catalog-panel">筛选与切换设备</button>
+    <div class="layout">
+      <aside id="catalog-panel" class="catalog" aria-label="设备筛选与列表">
+        <label>搜索型号<input id="search" type="search" placeholder="型号、SKU、品牌…" autocomplete="off"></label>
+        <div class="filter-row"><label>品牌<select id="brand"><option value="">不限</option></select></label><label>类别<select id="kind"><option value="">主控与配件</option><option value="controller">主控</option><option value="accessory">配件</option><option value="internal-product">内部／衍生记录</option></select></label></div>
+        <label>系列<select id="family"><option value="">不限</option></select></label>
+        <div class="list-heading"><strong>设备目录</strong><span id="result-count"></span></div>
+        <div id="device-list" class="device-list"></div>
+        <div class="pagination"><button id="previous" type="button">上一页</button><span id="page-label"></span><button id="next" type="button">下一页</button></div>
+      </aside>
+      <section id="detail" class="detail" aria-label="当前设备适配评估"><p>正在读取设备资料…</p></section>
+    </div>
+    <details class="rubric"><summary>评分标准与计算方法 · completion-v1 / appearance-v1</summary><div class="rubric-copy"><p>外观按外形比例 25、开孔缺口 25、接口 25、表面 15、渲染缺陷 10 加权，每项 0–4 分；0 为可见严重缺失，1 为明显偏差，2 为部分符合，3 为基本符合，4 为所见范围内符合。看不到的项目填未知，五项未全评时不形成外观总分。截图不能证明精确尺寸、隐藏结构、插合公差或电气兼容。</p><p>主要器件统计有来源的装配／功能单元，与 3D mesh 数和完整电子 BOM 分开。功能与固件验收必须先定义对象、版次、完整用例清单及通过条件；已验证为 1、部分完成为 0.5、明确缺失／失败为 0，未知项不赋分。只有清单确认完整、每项有保留依据且无未知项，才形成该维度的百分比。</p><p>整机指数只有在四个维度都可评分时才计算：外观 25%、主要器件 25%、功能 30%、固件 20%。导入的外观分是待复核草稿，指数也仅为草稿，不能用作兼容认证。历史执行证据不等于当前构建已重跑；同板型的结果不自动转给其他型号。</p></div></details>
+  </main>
+  <input id="review-file" type="file" accept=".json,application/json" hidden>
+  <footer>评审文件仅保存在当前浏览器；不会上传，也不会修改公共目录。</footer>
+  <script type="module" src="./adaptation-page.js"></script>
+</body>
+</html>

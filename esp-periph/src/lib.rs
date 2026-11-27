@@ -9,6 +9,7 @@ pub mod mmio;
 pub mod regram;
 pub mod crypto;
 pub mod i2c;
+pub mod keypad;
 pub mod uart;
 pub mod usb_serial_jtag;
 pub mod systimer;
@@ -36,6 +37,7 @@ pub mod rng;
 pub mod intmtx;
 pub mod clic;
 pub mod sdmmc;
+pub mod emac;
 pub mod usb_otg;
 
 pub use device::{Device, WriteEffect};
@@ -72,3 +74,5 @@ pub const RTC_SLOW_HZ: u64 = 150_000;
 mod clocked_queue;
 pub mod regi2c;
 pub use regi2c::Regi2c;
+
+pub mod power;

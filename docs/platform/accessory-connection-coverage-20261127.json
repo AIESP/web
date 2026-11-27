@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "scope": "Declared catalog metadata only. Counts do not certify mating fit, electrical compatibility, automatic attachment or guest execution.",
+  "inputSha256": {
+    "web/platform/catalog/products.json": "a7ad4969b4916e9f1574b2d4d92122aa6501a253f0da035c1c799a649f8053cc",
+    "web/platform/catalog/accessories.json": "52e2c5c71a85d8704b682e5c9c5302dab3837b55853346da802dc93cc65e364b",
+    "web/platform/catalog/accessory-connections.json": "4608ae34b2855c8b9973d45e195314b5cd1af919377a536cdac6a54ececcfae3",
+    "web/platform/catalog/accessory-audit.json": "2f9504557309363f3cb0124676028aa9193560f81cad2d218311cc34016fe680"
+  },
+  "products": {
+    "allBrands": 728,
+    "m5stack": 141,
+    "defaultPickerVisible": 717,
+    "m5stackDefaultPickerVisible": 130
+  },
+  "accessories": {
+    "total": 210,
+    "byManufacturer": {
+      "M5Stack": 210
+    },
+    "byDeclaredSupportStatus": {
+      "logical-input": 2,
+      "partial": 9,
+      "visual-only": 199
+    },
+    "withExplicitFamily": 5,
+    "byDeclaredConnectorType": {
+      "HY2.0-4P": 161,
+      "ATOMIC-9P": 8,
+      "M5Stick-HAT-8P": 13,
+      "M-BUS": 10,
+      "USB-C+HY2.0-4P-tail": 2,
+      "M5-CHAIN-UART-HY2.0-4P": 2,
+      "M5StickC-HAT-1x8": 5,
+      "3-wire-strip-lead": 1,
+      "factory-2-wire-battery": 1,
+      "Stick-HAT-8P": 3,
+      "FPC+2.54-pin-bus": 1,
+      "CSI24P+9+6headers": 1,
+      "Atom9pin+Grove+RS485": 2
+    },
+    "withManufacturerModelUrl": 209,
+    "modelsWithExplicitlyEnabledGroveAnchor": 9,
+    "explicitlyEnabledGroveAnchorRecords": 9
+  },
+  "officialCollectionMapping": {
+    "coveredAccessoryIds": 208,
+    "byCollection": {
+      "unit": 150,
+      "for-stick": 21,
+      "for-stack": 10,
+      "for-atom": 12,
+      "for-chain": 15
+    },
+    "missingAccessoryIds": [
+      "m5stack-gps-u032",
+      "m5stack-unit-env4-u001d"
+    ],
+    "counting": "Distinct accessory IDs per official storefront collection; these are browsing groups, not compatibility declarations."
+  },
+  "connectionProfiles": {
+    "hostProfiles": 130,
+    "accessoryProfiles": 208,
+    "distinctCatalogAccessoriesCovered": 207,
+    "missingAccessoryIds": [
+      "m5stack-gps-u032",
+      "m5stack-module-proto-m001",
+      "m5stack-module-proto132-m032"
+    ],
+    "portRecords": 244,
+    "byDirection": {
+      "in": 208,
+      "out": 36
+    },
+    "byConnectorType": {
+      "HY2.0-4P": 195,
+      "ATOMIC-9P": 8,
+      "M5Stick-HAT-8P": 13,
+      "M-BUS": 8,
+      "undeclared": 20
+    },
+    "byDeclaredBridgeKind": {
+      "passive": 4,
+      "passive-series": 2,
+      "none": 187,
+      "mcu-expander": 1,
+      "i2c-mux": 1,
+      "chain": 13
+    },
+    "directMatingFamilies": {
+      "ATOMIC-9P": {
+        "profiles": 8,
+        "withDeclaredDownstreamPort": 0,
+        "ids": [
+          "m5stack-atomic-portabc-a130",
+          "m5stack-atomic-rs485-a131",
+          "m5stack-atomic-rs232-a136",
+          "m5stack-atomic-tfcard-a135",
+          "m5stack-atomic-canbus-a103",
+          "m5stack-atomic-voice-base-a149",
+          "m5stack-atomic-battery-base-a151",
+          "m5stack-atom-mate-a086"
+        ]
+      },
+      "M5Stick-HAT-8P": {
+        "profiles": 13,
+        "withDeclaredDownstreamPort": 0,
+        "ids": [
+          "m5stack-hat-pir-u054",
+          "m5stack-hat-speaker-u055",
+          "m5stack-hat-tof-u072",
+          "m5stack-hat-joystick-u073",
+          "m5stack-hat-dlight-u134",
+          "m5stack-hat-ncir-u061",
+          "m5stack-hat-thermal-u062",
+          "m5stack-hat-heart-u118",
+          "m5stack-hat-adc-v11-u069v11",
+          "m5stack-joyc-u079",
+          "m5stack-hat-env-iii-u053d",
+          "m5stack-hat-mini-joyc-u156",
+          "m5stack-hat-mini-encoder-u157"
+        ]
+      },
+      "M-BUS": {
+        "profiles": 8,
+        "withDeclaredDownstreamPort": 0,
+        "ids": [
+          "m5stack-module-bus-m024",
+          "m5stack-module-extport-core2-m123",
+          "m5stack-module-servo2-m014b",
+          "m5stack-base-m5go-bottom3-a014d",
+          "m5stack-base-din-m132",
+          "m5stack-base-plc-k011b-v11",
+          "m5stack-base-x-k037",
+          "m5stack-llm-kit-k144"
+        ]
+      }
+    },
+    "counting": "Profiles can include multiple variants of one catalog accessory. Family counts are exact declared connector strings; aliases and unknowns are not guessed."
+  },
+  "designGaps": [
+    "Direct-mating profiles above do not declare downstream ports; M-BUS pass-through cannot be inferred from the connector name.",
+    "Mechanical mating frames, keying/gender, pair-specific fit evidence and cable endpoint definitions need separate audited data.",
+    "Chain topology/direction and direct/cable presentation are separate dimensions.",
+    "One valid target is a scene-dependent candidate count, not the number of input ports on an accessory."
+  ]
+}

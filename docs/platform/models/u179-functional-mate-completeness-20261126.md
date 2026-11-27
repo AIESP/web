@@ -1,0 +1,11 @@
+# U179 included functional mating plug: completeness correction
+
+Exact official Includes lists one Unit Mini CAN, one Grove cable and one HT3.96-4P. Original official photos2/8 show the loose orange screw mating plug. Existing model represents the installed fixed terminal carrier only. Summary, first limitation, model/plan partial completeness and an independent omitted functional component now disclose this main-unit-only preview. The mating plug is not a consumable; cable/SKU-count policy does not remove a functional assembly gap.
+
+No original hardware facts, null unknowns, source IDs/receipts/bytes, geometry, textures, marker, connector orientation or inspection parameters changed. The new knowledge completeness fact and collection note disclose local preview scope. Nominal3.96pitch and oblique bundle pictures do not establish loose plug body depth/screw bores/hidden clips or insertion geometry; no shape or fitted connector was invented.
+
+The product-specific `tools/rebuild-accessory-u179.py` preserves the existing batch026 geometric engine and adds only the completeness metadata output. Shared026 builder and the other four accessories remain unchanged. Fifteen current assets and model JSON reproduce byte-for-byte offline. `tools/verify-u179-completeness.mjs` compares actual Three before/after scene geometry/UVs/matrices/materials, original/gold/purple variants, inspection transforms/bounds, reference pictures and texture bytes. CPU inputs and both original curated images are identical; their original rendered-model receipts are retained and bound to the new model identity by `metadata-completeness-binding.json`. No new CPU render is claimed.
+
+Knowledge passes real Draft2020-12 schema with format checks and Node reference/UTC validation. This correction does not implement CAN transport or certify connector fit. Existing source-backed visual/physical/guest limitations remain.
+
+The historical all-five batch026 command remains pinned to its original shared engine; current U179 must use the reproducer declared in its updated model-plan. The other four still use the unchanged batch026 file/hash. The registrar must refresh the knowledge index timestamp and catalog summary/completeness from the separate entry overlay; this lane does not edit shared catalogs/index.

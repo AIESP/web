@@ -1,0 +1,4787 @@
+{
+  "schemaVersion": "1",
+  "generatedAt": "2026-11-26T17:35:23Z",
+  "classificationSource": "docs/platform/research/m5-accessory-remaining-queue-20261126.json",
+  "classificationSnapshotAt": "2026-11-26T07:24:17.243950+00:00",
+  "uniqueSkus": 326,
+  "categories": {
+    "electronic-accessory": {
+      "skus": 282,
+      "withReferencedModel": 202,
+      "withoutReferencedModel": 80
+    },
+    "cable-or-adapter-resource": {
+      "skus": 17,
+      "withReferencedModel": 9,
+      "withoutReferencedModel": 8
+    },
+    "controller-or-controller-kit": {
+      "skus": 27,
+      "withReferencedModel": 4,
+      "withoutReferencedModel": 23
+    }
+  },
+  "accessoryCatalogEntries": 215,
+  "currentDeliveryScope": {
+    "source": "docs/platform/research/m5-accessory-resource-scope-20261126.json",
+    "reviewedAt": "2026-11-26",
+    "baselineTargetSkus": 292,
+    "scopeCorrections": [
+      {
+        "sku": "M033",
+        "from": "target-electronic-accessory",
+        "to": "excluded-standalone-diy",
+        "beforeTargetSkus": 292,
+        "afterTargetSkus": 291,
+        "completedDelta": 0,
+        "evidence": "docs/platform/research/m5-accessory-proto-meas-scope-overlay-20261126.json",
+        "reason": "Official source describes a perforated DIY board for user-built circuits and supplies M-Bus, connecting wires, probes/sockets and a DCsocket as kit components. Target bare PCB photos show unpopulated headers/prototyping footprints. This is user-wired construction, within the same DIY-template boundary as the existing seven entries.",
+        "evidenceSha256": "bdcffecdffd4a3fe0758d66894813f732a3e609dc61015783818bc1d6b0b1c6a"
+      }
+    ],
+    "targetSkus": 291,
+    "targetWithReferencedModel": 209,
+    "targetWithoutReferencedModel": 82,
+    "targetElectronicAccessorySkus": 281,
+    "targetFunctionalResourceSkus": [
+      "A016",
+      "A086",
+      "A154",
+      "A155",
+      "M024",
+      "M123",
+      "U006",
+      "U020",
+      "U210",
+      "U211"
+    ],
+    "excludedSkus": 35,
+    "excludedStandaloneDiySkus": [
+      "A077",
+      "K039",
+      "M001",
+      "M032",
+      "M033",
+      "U022",
+      "U060",
+      "U064"
+    ],
+    "excludedControllerSkus": [
+      "U202",
+      "U082-F",
+      "U082-X",
+      "U138",
+      "U078-D",
+      "U174-B",
+      "U213",
+      "U215",
+      "U078-M12",
+      "U078-V-M12",
+      "U195",
+      "U078-C",
+      "U082",
+      "U121-B-V11",
+      "U078-USB",
+      "K126",
+      "K144",
+      "M141",
+      "K119",
+      "K055",
+      "K042",
+      "K042-D",
+      "K044",
+      "K137-V11",
+      "K059-B",
+      "C147",
+      "C160"
+    ],
+    "retainedHistoricalExcludedModelSkus": [
+      "U202",
+      "M001",
+      "M032",
+      "K144",
+      "C147",
+      "C160"
+    ],
+    "notIndependentlyCataloged": [
+      "Bundled Grove/USB cables",
+      "Loose screws, nuts, hex keys, tape and pads",
+      "AtomMount and generic mounting brackets when they have no separate electrical role",
+      "Blank/user-unwired prototype areas and loose solder-in connectors"
+    ],
+    "limitations": [
+      "Target model presence is a geometry/knowledge coverage measure, not completed electrical or firmware simulation.",
+      "Excluded historical models remain in the catalog and frozen inventory counts; they do not count toward the current target.",
+      "LED strips remain functional output accessories; missing geometric evidence blocks adaptation rather than excluding them as consumables."
+    ]
+  },
+  "rows": [
+    {
+      "sku": "U031-B",
+      "name": "RFID 2 Unit (WS1850S)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-rfid2-u031b",
+          "modelUrl": "./assets/m5stack-unit-rfid2-u031b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U006",
+      "name": "1 to 3 HUB Expansion Unit",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "target-functional-resource",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-hub-u006",
+          "modelUrl": "./assets/m5stack-unit-hub-u006/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U002",
+      "name": "Mini Infrared Emitter & Receiver Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ir-u002",
+          "modelUrl": "./assets/m5stack-unit-ir-u002/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U001-C",
+      "name": "ENV III Unit with Temperature Humidity Air Pressure Sensor (SHT30+QMP6988)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-env-iii-u001c",
+          "modelUrl": "./assets/m5stack-unit-env-iii-u001c/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U025",
+      "name": "Mini Dual Button Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-dual-button-u025",
+          "modelUrl": "./assets/m5stack-unit-dual-button-u025/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U004",
+      "name": "PIR Motion Sensor (AS312)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-pir-u004",
+          "modelUrl": "./assets/m5stack-unit-pir-u004/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U114",
+      "name": "RF UNIT 433MHz Transmitter (SYN115)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-rf433t-u114",
+          "modelUrl": "./assets/m5stack-unit-rf433t-u114/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U032-V11",
+      "name": "GPS/BDS Unit v1.1 (AT6668)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-gps-u032-v11",
+          "modelUrl": "./assets/m5stack-gps-u032-v11/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "logical-input"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U035-B",
+      "name": "CardKB Mini Keyboard Programmable Unit V1.1 (MEGA8A)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-cardkb-u035b-v11",
+          "modelUrl": "./assets/m5stack-unit-cardkb-u035b-v11/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U113",
+      "name": "RF UNIT 433MHz Receiver (SYN513R)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-rf433r-u113",
+          "modelUrl": "./assets/m5stack-unit-rf433r-u113/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U023",
+      "name": "Mini 3A Relay Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-relay-u023",
+          "modelUrl": "./assets/m5stack-unit-relay-u023/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U216",
+      "name": "NFC Universal Unit (ST25R3916)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-nfc-u216",
+          "modelUrl": "./assets/m5stack-unit-nfc-u216/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U010",
+      "name": "Time-of-Flight Distance Ranging Sensor Unit (VL53L0X)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-tof-u010",
+          "modelUrl": "./assets/m5stack-unit-tof-u010/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U097",
+      "name": "4-Relay Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-4relay-u097",
+          "modelUrl": "./assets/m5stack-unit-4relay-u097/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U040-B-V21",
+      "name": "I2C Hub 1 to 6 Expansion Unit v2.1 with DIP Switch (PCA9548A)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-pahub-u040b-v21",
+          "modelUrl": "./assets/m5stack-unit-pahub-u040b-v21/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U019",
+      "name": "Earth Moisture Sensor Unit Analog and Digital Output",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-earth-u019",
+          "modelUrl": "./assets/m5stack-unit-earth-u019/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U101",
+      "name": "Watering Unit with Mositure Sensor and Pump",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-watering-u101",
+          "modelUrl": "./assets/m5stack-unit-watering-u101/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U169",
+      "name": "ENV Pro Unit with Temperature, Humidity, Pressure and Gas Sensor (BME688)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-env-pro-u169",
+          "modelUrl": "./assets/m5stack-unit-env-pro-u169/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U088",
+      "name": "TVOC/eCO2 Gas Sensor Unit (SGP30)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-tvoc-u088",
+          "modelUrl": "./assets/m5stack-unit-tvoc-u088/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U021",
+      "name": "Light Sensor Unit with Photo-resistance",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-light-u021",
+          "modelUrl": "./assets/m5stack-unit-light-u021/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U098-B1",
+      "name": "Ultrasonic Distance Unit I2C (RCWL-9620)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ultrasonic-i2c-u098-b1",
+          "modelUrl": "./assets/m5stack-unit-ultrasonic-i2c-u098-b1/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U041-B",
+      "name": "I/O Hub 1 to 6 Expansion Unit (STM32F0)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-pbhub-u041b",
+          "modelUrl": "./assets/m5stack-unit-pbhub-u041b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U202",
+      "name": "M5Stack C6L Unit for Meshtastic (SX1262, ESP32-C6)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-c6l-u202",
+          "modelUrl": "./assets/m5stack-u202/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        },
+        {
+          "kind": "products",
+          "id": "m5stack-u202",
+          "modelUrl": "./assets/m5stack-u202/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U082-F",
+      "name": "ESP32 PSRAM Timer Camera Fisheye (OV3660)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U003",
+      "name": "RGB LED Unit (SK6812)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-rgb-u003",
+          "modelUrl": "./assets/m5stack-unit-rgb-u003/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A035",
+      "name": "SK6812 Digital RGB LED Strip",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A035-B",
+      "name": "SK6812 Digital RGB LED Strip",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A035-C",
+      "name": "SK6812 Digital RGB LED Strip",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A035-D",
+      "name": "SK6812 Digital RGB LED Strip",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A035-E",
+      "name": "SK6812 Digital RGB LED Strip",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U136",
+      "name": "Dlight Unit - Ambient Light Sensor (BH1750FVI-TR)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-dlight-u136",
+          "modelUrl": "./assets/m5stack-unit-dlight-u136/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U095",
+      "name": "6-Axis IMU Unit(MPU6886)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-imu-u095",
+          "modelUrl": "./assets/m5stack-unit-imu-u095/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U066",
+      "name": "Laser.Tx - a Laser Emitter Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-laser-tx-u066",
+          "modelUrl": "./assets/m5stack-unit-laser-tx-u066/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U005",
+      "name": "Mini Angle Unit Rotary Switch with Potentiometer",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-angle-u005",
+          "modelUrl": "./assets/m5stack-unit-angle-u005/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U082-X",
+      "name": "ESP32 PSRAM Timer Camera X (OV3660)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U172",
+      "name": "Time-of-Flight Distance Unit (VL53L1X)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-tof4m-u172",
+          "modelUrl": "./assets/m5stack-unit-tof4m-u172/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A045",
+      "name": "HEX RGB LED Board (SK6812)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-hex-rgb-a045",
+          "modelUrl": "./assets/m5stack-unit-hex-rgb-a045/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U056",
+      "name": "3-Axis Digital Accelerometer Unit (ADXL345)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-accel-u056",
+          "modelUrl": "./assets/m5stack-unit-accel-u056/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U138",
+      "name": "ESP32 Ethernet Unit with PoE",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U009",
+      "name": "Color Sensor RGB Unit (TCS3472)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-color-u009",
+          "modelUrl": "./assets/m5stack-unit-color-u009/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U022",
+      "name": "2.54mm Mini Proto Unit 70 Holes",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "excluded-standalone-diy",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A093",
+      "name": "Digital RGB LED Weatherproof Strip SK6812",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A093-B",
+      "name": "Digital RGB LED Weatherproof Strip SK6812",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A093-C",
+      "name": "Digital RGB LED Weatherproof Strip SK6812",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A093-D",
+      "name": "Digital RGB LED Weatherproof Strip SK6812",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-led-strip-a093d",
+          "modelUrl": "./assets/m5stack-led-strip-a093d/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U065",
+      "name": "Laser.Rx - a Laser Receiver Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-laser-rx-u065",
+          "modelUrl": "./assets/m5stack-unit-laser-rx-u065/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U084",
+      "name": "Hall Effect Unit (A3144E Hall Sensor)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-hall-u084",
+          "modelUrl": "./assets/m5stack-unit-hall-u084/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U190",
+      "name": "GPS/BDS Unit with SMA Antenna (AT6668)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-gps-sma-u190",
+          "modelUrl": "./assets/m5stack-unit-gps-sma-u190/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U078-D",
+      "name": "M5Stack UnitV2 - The standalone AI Camera for Edge Computing (SSD202D) TinyML",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U144",
+      "name": "Mechanical Key Button Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-key-u144",
+          "modelUrl": "./assets/m5stack-unit-key-u144/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U131",
+      "name": "2-Channel SPST Relay Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-2relay-u131",
+          "modelUrl": "./assets/m5stack-unit-2relay-u131/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U085",
+      "name": "CANBus Unit(CA-IS3050G)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-can-u085",
+          "modelUrl": "./assets/m5stack-unit-can-u085/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U096",
+      "name": "Microphone Unit (LM393)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-mic-u096",
+          "modelUrl": "./assets/m5stack-unit-mic-u096/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U089",
+      "name": "PDM MEMS Microphone Unit (SPM1423)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-mini-pdm-u089",
+          "modelUrl": "./assets/m5stack-unit-mini-pdm-u089/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U094",
+      "name": "Isolated RS485 Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-rs485-iso-u094",
+          "modelUrl": "./assets/m5stack-unit-rs485-iso-u094/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U087",
+      "name": "Voltmeter Unit (ADS1115)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-voltmeter-u087",
+          "modelUrl": "./assets/m5stack-unit-voltmeter-u087/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U127",
+      "name": "Unit - Gesture recognition sensor (PAJ7620U2)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-gesture-u127",
+          "modelUrl": "./assets/m5stack-unit-gesture-u127/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U153",
+      "name": "8-Encoder Unit (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-8encoder-u153",
+          "modelUrl": "./assets/m5stack-unit-8encoder-u153/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U103",
+      "name": "CO2 Unit with Temperature and humidity Sensor (SCD40)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-co2-u103",
+          "modelUrl": "./assets/m5stack-unit-co2-u103/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U177",
+      "name": "Mini Scales Unit (HX711)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-mini-scales-u177",
+          "modelUrl": "./assets/m5stack-unit-mini-scales-u177/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U174-B",
+      "name": "Unit CamS3 Wi-Fi Camera 5MP",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U064",
+      "name": "New Mini Proto Unit 40 Holes",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "excluded-standalone-diy",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U186",
+      "name": "Scroll Unit with Hollow Shaft Encoder (EC10E1220501)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-scroll-u186",
+          "modelUrl": "./assets/m5stack-unit-scroll-u186/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U126",
+      "name": "Real Time Clock (RTC) Unit (HYM8563)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-rtc-u126",
+          "modelUrl": "./assets/m5stack-unit-rtc-u126/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U028",
+      "name": "NCIR Non-Contact Infrared Thermometer Sensor Unit (MLX90614)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ncir-u028",
+          "modelUrl": "./assets/m5stack-unit-ncir-u028/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U178",
+      "name": "MIDI Synthesizer Unit (SAM2695)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-synth-u178",
+          "modelUrl": "./assets/m5stack-unit-synth-u178/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U034",
+      "name": "RS485 to TTL Converter Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-rs485-u034",
+          "modelUrl": "./assets/m5stack-unit-rs485-u034/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U030",
+      "name": "Mini Weight Unit (HX711) Load Cell Amplifier",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-weight-u030",
+          "modelUrl": "./assets/m5stack-unit-weight-u030/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U119",
+      "name": "OLED Unit 1.3\" 128 × 64 Display",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-oled-u119",
+          "modelUrl": "./assets/m5stack-unit-oled-u119/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U179",
+      "name": "Mini CAN Unit (TJA1051T/3)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-mini-can-u179",
+          "modelUrl": "./assets/m5stack-unit-mini-can-u179/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U024-V2",
+      "name": "I2C Joystick 2 Unit (STM32G030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-joystick2-u024v2",
+          "modelUrl": "./assets/m5stack-unit-joystick2-u024v2/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U135",
+      "name": "Encoder Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-encoder-u135",
+          "modelUrl": "./assets/m5stack-unit-encoder-u135/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U185",
+      "name": "TMOS PIR Unit (STHS34PF80)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-tmos-pir-u185",
+          "modelUrl": "./assets/m5stack-unit-tmos-pir-u185/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U151",
+      "name": "Unit TypeC to Grove",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-typec2grove-u151",
+          "modelUrl": "./assets/m5stack-unit-typec2grove-u151/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U107",
+      "name": "UHF RFID Unit (JRD-4035)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-uhf-rfid-u107",
+          "modelUrl": "./assets/m5stack-unit-uhf-rfid-u107/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U059",
+      "name": "Vibration Motor Unit (N20)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-vibration-motor-u059",
+          "modelUrl": "./assets/m5stack-unit-vibration-motor-u059/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U165",
+      "name": "8-Channel Servo Driver Unit (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-8servos-u165",
+          "modelUrl": "./assets/m5stack-unit-8servos-u165/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U213",
+      "name": "Unit PoE with ESP32-P4",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U152",
+      "name": "Flashlight Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-flashlight-u152",
+          "modelUrl": "./assets/m5stack-unit-flashlight-u152/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U027",
+      "name": "Mini Button Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-button-u027",
+          "modelUrl": "./assets/m5stack-unit-button-u027/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U122",
+      "name": "Solid State Relay Unit (BT136S)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ssr-u122",
+          "modelUrl": "./assets/m5stack-unit-ssr-u122/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U011-B",
+      "name": "Extend I/O 2 Unit (STM32F0)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-extio2-u011b",
+          "modelUrl": "./assets/m5stack-unit-extio2-u011b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U197",
+      "name": "Audio Player Unit (N9301)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-audio-player-u197",
+          "modelUrl": "./assets/m5stack-unit-audio-player-u197/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U187",
+      "name": "Midi Unit with DIN Connector (SAM2695)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-midi-u187",
+          "modelUrl": "./assets/m5stack-unit-midi-u187/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A068",
+      "name": "M5Stack Battery Base for cameras",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-camera-battery-a068",
+          "modelUrl": "./assets/m5stack-camera-battery-a068/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U008",
+      "name": "Finger Print Sensor Unit (FPC1020A)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-finger-u008",
+          "modelUrl": "./assets/m5stack-unit-finger-u008/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U175",
+      "name": "Infrared Reflective Sensor Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-reflective-ir-u175",
+          "modelUrl": "./assets/m5stack-unit-reflective-ir-u175/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U215",
+      "name": "CardKB2 Keyboard Unit (ESP32-C61)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U125",
+      "name": "5V Buck Converter Unit(ME3116AM6G)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-power-u125",
+          "modelUrl": "./assets/m5stack-unit-power-u125/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U098-B2",
+      "name": "Ultrasonic Distance Unit I/O (RCWL-9620)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ultrasonic-io-u098b2",
+          "modelUrl": "./assets/m5stack-unit-ultrasonic-io-u098b2/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U145",
+      "name": "Limit Switch Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-limit-u145",
+          "modelUrl": "./assets/m5stack-unit-limit-u145/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U078-M12",
+      "name": "M5Stack UnitV2 M12 Version with Cameras",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U123",
+      "name": "Fader Unit with B10K Potentiometer (SK6812)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-fader-u123",
+          "modelUrl": "./assets/m5stack-unit-fader-u123/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U078-V-M12",
+      "name": "UnitV K210 AI Camera M12 Version (OV7740)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U132",
+      "name": "Passive Buzzer Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-buzzer-u132",
+          "modelUrl": "./assets/m5stack-unit-buzzer-u132/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U154",
+      "name": "8-Angle Unit with Potentiometer",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-8angle-u154",
+          "modelUrl": "./assets/m5stack-unit-8angle-u154/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U104",
+      "name": "CO2L Unit with Temperature and Humidity Sensor (SCD41)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-co2l-u104",
+          "modelUrl": "./assets/m5stack-unit-co2l-u104/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U173",
+      "name": "QR Code Scanner Unit (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-qrcode-u173",
+          "modelUrl": "./assets/m5stack-unit-qrcode-u173/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U194",
+      "name": "ASR Unit with Offline Voice Module (CI-03T)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-asr-u194",
+          "modelUrl": "./assets/m5stack-unit-asr-u194/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U120",
+      "name": "LCD Unit 1.14'' 135 × 240 Pixels Display",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-lcd-u120",
+          "modelUrl": "./assets/m5stack-unit-lcd-u120/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U170-433",
+      "name": "LoRa Unit 433MHz with Antenna (E220)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-lorae220-433-u170-433",
+          "modelUrl": "./assets/m5stack-unit-lorae220-433-u170-433/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U130",
+      "name": "Tube/Air Pressure Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-tube-pressure-u130",
+          "modelUrl": "./assets/m5stack-unit-tube-pressure-u130/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U020",
+      "name": "VH3.96 - 4Pin Transfer Module Unit",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "target-functional-resource",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U016",
+      "name": "Thermal Camera Unit (MLX90640)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-thermal-u016",
+          "modelUrl": "./assets/m5stack-unit-thermal-u016/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U166",
+      "name": "Mini OLED Unit 0.42\" 72x40 Display",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-mini-oled-u166",
+          "modelUrl": "./assets/m5stack-unit-mini-oled-u166/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A045-B",
+      "name": "Neo HEX 37 RGB LED Board (WS2812)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-neo-hex-a045b",
+          "modelUrl": "./assets/m5stack-neo-hex-a045b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U063",
+      "name": "Mini Fan Unit - N20 Magnetic Motor with Propellers",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-mini-fan-u063",
+          "modelUrl": "./assets/m5stack-unit-mini-fan-u063/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U148",
+      "name": "Unit Grove to Grove",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-grove2grove-u148",
+          "modelUrl": "./assets/m5stack-unit-grove2grove-u148/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U128",
+      "name": "SIM7080G CAT-M/NB-IoT Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-catm-u128",
+          "modelUrl": "./assets/m5stack-unit-catm-u128/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U158-B",
+      "name": "Glass 2 Unit w/ 1.51inch Transparent OLED",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-glass2-u158-b",
+          "modelUrl": "./assets/m5stack-unit-glass2-u158-b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U195",
+      "name": "ESP32-H2 Thread/Zigbee Gateway Unit",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U146",
+      "name": "Red 7-Segment Digit Clock Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-digiclock-u146",
+          "modelUrl": "./assets/m5stack-unit-digiclock-u146/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U133-V11",
+      "name": "Kmeter Isolation Unit with Thermocouple Temperature Sensor (MAX31855)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-kmeter-iso-u133-v11",
+          "modelUrl": "./assets/m5stack-unit-kmeter-iso-u133-v11/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U193",
+      "name": "Puzzle Unit 8x8 LED Matrix (WS2812E)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-puzzle-u193",
+          "modelUrl": "./assets/m5stack-unit-puzzle-u193/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U058",
+      "name": "180° Infrared Reflective Unit (ITR9606)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-op180-u058",
+          "modelUrl": "./assets/m5stack-unit-op180-u058/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U086",
+      "name": "Ammeter Unit (ADS1115)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ammeter-u086",
+          "modelUrl": "./assets/m5stack-unit-ammeter-u086/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U203",
+      "name": "Fingerprint 2 Unit (A-K323CP)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-fingerprint2-u203",
+          "modelUrl": "./assets/m5stack-unit-fingerprint2-u203/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U162",
+      "name": "Analog to I2C Unit 4-20mA Input (STM32G030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ain420ma-u162",
+          "modelUrl": "./assets/m5stack-unit-ain420ma-u162/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U012-B",
+      "name": "DAC 2 I2C Unit (GP8413)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-dac2-u012b",
+          "modelUrl": "./assets/m5stack-unit-dac2-u012b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U124",
+      "name": "Crypto Authentication Unit (ATECC608B)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-id-u124",
+          "modelUrl": "./assets/m5stack-unit-id-u124/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U078-C",
+      "name": "UnitV K210 Edge Computing AI Camera(OV7740)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U170",
+      "name": "LoRa Unit with Antenna (E220)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-lora-e220-920-u170",
+          "modelUrl": "./assets/m5stack-unit-lora-e220-920-u170/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U024-C",
+      "name": "I2C Joystick Unit V1.1 (MEGA8A)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-joystick-v11-u024c",
+          "modelUrl": "./assets/m5stack-unit-joystick-v11-u024c/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U013-V11",
+      "name": "ADC I2C Unit v1.1 (ADS1110)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-adc-v11-u013v11",
+          "modelUrl": "./assets/m5stack-unit-adc-v11-u013v11/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U192",
+      "name": "Byte Button Unit with 8x Buttons (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-bytebutton-u192",
+          "modelUrl": "./assets/m5stack-unit-bytebutton-u192/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U184-US915",
+      "name": "LoRaWAN Unit US915 (STM32WLE5) with Antenna",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-lorawan-us915-u184",
+          "modelUrl": "./assets/m5stack-unit-lorawan-us915-u184/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U100",
+      "name": "Ultra-Wideband (UWB) Unit Indoor Positioning module (DW1000)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-uwb-u100",
+          "modelUrl": "./assets/m5stack-unit-uwb-u100/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U082",
+      "name": "ESP32 PSRAM Timer Camera (OV3660)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U149",
+      "name": "Thermal Camera 2 Unit (MLX90640) - 110 Degree FoV",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-thermal2-u149",
+          "modelUrl": "./assets/m5stack-unit-thermal2-u149/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U057",
+      "name": "90° Infrared Reflective Unit (ITR9606)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-op90-u057",
+          "modelUrl": "./assets/m5stack-unit-op90-u057/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U183",
+      "name": "DMX Unit with Isolated RS-485 Transceiver (CA-IS3092W)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-dmx-u183",
+          "modelUrl": "./assets/m5stack-unit-dmx-u183/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U090-B",
+      "name": "Barometric Pressure 2 Unit (QMP6988)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-mini-bps-v11-u090-b",
+          "modelUrl": "./assets/m5stack-unit-mini-bps-v11-u090-b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U164",
+      "name": "AC Measure Unit (HLW8032)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ac-measure-u164",
+          "modelUrl": "./assets/m5stack-unit-ac-measure-u164/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U160-V11",
+      "name": "H-bridge Unit v1.1 (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-hbridge-v11-u160-v11",
+          "modelUrl": "./assets/m5stack-unit-hbridge-v11-u160-v11/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U155",
+      "name": "RCA Audio/Video Composite Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-rca-u155",
+          "modelUrl": "./assets/m5stack-unit-rca-u155/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U199",
+      "name": "M5Stack MQ-5 Gas Unit (STM32G030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-mq5-u199",
+          "modelUrl": "./assets/m5stack-unit-mq5-u199/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U196",
+      "name": "Mini ToF Unit in 90 Degree (VL53L0CXV0DH)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-mini-tof90-u196",
+          "modelUrl": "./assets/m5stack-unit-mini-tof90-u196/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U110",
+      "name": "Zigbee Unit (CC2630F128) with Antenna",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-zigbee-u110",
+          "modelUrl": "./assets/m5stack-unit-zigbee-u110/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U121-B-V11",
+      "name": "M5Stack PoE Camera with Wi-Fi (OV3660)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U180",
+      "name": "Weight I2C Unit (HX711)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-weight-i2c-u180",
+          "modelUrl": "./assets/m5stack-unit-weight-i2c-u180/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U137",
+      "name": "SIM7080G CAT-M/NB-IoT+GNSS Unit with Telec Antenna",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-sim7080g-u137",
+          "modelUrl": "./assets/m5stack-unit-sim7080g-u137/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U188",
+      "name": "RollerCAN Unit with BLDC Motor (STM32)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-rollercan-u188",
+          "modelUrl": "./assets/m5stack-unit-rollercan-u188/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U200",
+      "name": "INA226-10A Current Voltage Power Monitor Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ina226-10a-u200",
+          "modelUrl": "./assets/m5stack-unit-ina226-10a-u200/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U189",
+      "name": "Timer Power Unit with OLED Display (INA3221)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-timerpwr-u189",
+          "modelUrl": "./assets/m5stack-unit-timerpwr-u189/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U161",
+      "name": "M5Stack Ext Encoder Unit (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-extencoder-u161",
+          "modelUrl": "./assets/m5stack-unit-extencoder-u161/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U182",
+      "name": "Roller485 Unit with BLDC Motor (STM32)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-roller485-u182",
+          "modelUrl": "./assets/m5stack-unit-roller485-u182/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U191",
+      "name": "Byte Switch Unit with 8x Switches (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-byteswitch-u191",
+          "modelUrl": "./assets/m5stack-unit-byteswitch-u191/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U198",
+      "name": "Step16 Unit with 16-bit Rotary Encoder (GSMR-16)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-step16-u198",
+          "modelUrl": "./assets/m5stack-unit-step16-u198/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U212",
+      "name": "Unit ChainBUS (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-chainbus-u212",
+          "modelUrl": "./assets/m5stack-unit-chainbus-u212/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U150",
+      "name": "NCIR 2 Thermometer Unit (MLX90614)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ncir2-u150",
+          "modelUrl": "./assets/m5stack-unit-ncir2-u150/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U184-EU868",
+      "name": "LoRaWAN Unit EU868 (STM32WLE5) with Antenna",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-lorawan-eu868-u184",
+          "modelUrl": "./assets/m5stack-unit-lorawan-eu868-u184/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U158",
+      "name": "Glass Unit w/ 1.51inch Transparent OLED",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-glass-u158",
+          "modelUrl": "./assets/m5stack-unit-glass-u158/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U181",
+      "name": "BLDC Motor Driver Unit (STM32)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-bldc-driver-u181",
+          "modelUrl": "./assets/m5stack-unit-bldc-driver-u181/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U139",
+      "name": "Single-phase AC SSR Unit (CDG1-1DA-10A)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-acssr-u139",
+          "modelUrl": "./assets/m5stack-unit-acssr-u139/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U188-LITE",
+      "name": "RollerCAN Lite Unit without Slip Ring (STM32)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-rollercan-lite-u188",
+          "modelUrl": "./assets/m5stack-unit-rollercan-lite-u188/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U182-LITE",
+      "name": "Roller485 Lite Unit without Slip Ring (STM32)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-roller485-lite-u182lite",
+          "modelUrl": "./assets/m5stack-unit-roller485-lite-u182lite/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U230",
+      "name": "10-DoF IMU Unit (BMI270, BMM350, SPA06-003)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-dof10-u230",
+          "modelUrl": "./assets/m5stack-unit-dof10-u230/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U163",
+      "name": "Neco Unit with LED (WS2812C)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-neco-u163",
+          "modelUrl": "./assets/m5stack-unit-neco-u163/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U160",
+      "name": "H-bridge Unit(STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-hbridge-u160",
+          "modelUrl": "./assets/m5stack-unit-hbridge-u160/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U221",
+      "name": "Add-on Display Out for PoE-P4 (LT8912B)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-addon-display-out-poep4-u221",
+          "modelUrl": "./assets/m5stack-addon-display-out-poep4-u221/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U111-B",
+      "name": "NB-IoT 2 Unit Golbal Version (SIM7028) with Antenna",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-nbiot2-u111b",
+          "modelUrl": "./assets/m5stack-unit-nbiot2-u111b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U200-1A",
+      "name": "INA226-1A Current Voltage Power Monitor Unit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-ina226-1a-u200-1a",
+          "modelUrl": "./assets/m5stack-unit-ina226-1a-u200-1a/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U105",
+      "name": "DDS Unit (AD9833)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-dds-u105",
+          "modelUrl": "./assets/m5stack-unit-dds-u105/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U129-B",
+      "name": "MQTT PoE Unit with PoE Port (W5500)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-mqtt-poe-u129-b",
+          "modelUrl": "./assets/m5stack-unit-mqtt-poe-u129-b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U222",
+      "name": "8-Channel Servo2 I2C Unit (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-8servos2-i2c-u222",
+          "modelUrl": "./assets/m5stack-unit-8servos2-i2c-u222/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U108",
+      "name": "Scales Unit with 20kgs Range (HX711)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-scales-u108",
+          "modelUrl": "./assets/m5stack-unit-scales-u108/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U220",
+      "name": "Add-on Display In for PoE-P4 (LT6911D)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-addon-display-in-poe-p4-u220",
+          "modelUrl": "./assets/m5stack-addon-display-in-poe-p4-u220/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U140",
+      "name": "Single-phase DC SSR Unit (CDG1. 1DD-10A)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-dcssr-u140",
+          "modelUrl": "./assets/m5stack-unit-dcssr-u140/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U184-AS923",
+      "name": "LoRaWAN Unit AS923 (STM32WLE5) with Antenna",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-lorawan-as923-u184",
+          "modelUrl": "./assets/m5stack-unit-lorawan-as923-u184/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U229",
+      "name": "9-DoF IMU Unit (BMI270, BMM350)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-dof9-u229",
+          "modelUrl": "./assets/m5stack-unit-dof9-u229/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U078-USB",
+      "name": "M5Stack UnitV2 USB Version without Camera",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U231",
+      "name": "3-Axis Magnetometer Unit (BMM350)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-bmm350-u231",
+          "modelUrl": "./assets/m5stack-unit-bmm350-u231/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U228",
+      "name": "6-DoF IMU Unit (BMI270)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-dof6-u228",
+          "modelUrl": "./assets/m5stack-unit-dof6-u228/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U223",
+      "name": "8-Channel Servo2 Chain (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-servo2-u223",
+          "modelUrl": "./assets/m5stack-chain-servo2-u223/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U233",
+      "name": "4-Encoder Motor Driver Unit (DRV8837DSGR)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-encoder4-motor-u233",
+          "modelUrl": "./assets/m5stack-unit-encoder4-motor-u233/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U232",
+      "name": "Encoder Motor Driver Unit (DRV8837DSGR)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-encoder-motor-u232",
+          "modelUrl": "./assets/m5stack-unit-encoder-motor-u232/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U184-CN470",
+      "name": "LoRaWAN Unit CN470 (STM32WLE5) with Antenna",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-unit-lorawan-cn470-u184",
+          "modelUrl": "./assets/m5stack-unit-lorawan-cn470-u184/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "K126",
+      "name": "M5Stick T-Lite Thermal Camera Dev Kit (MLX90640)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U060",
+      "name": "M5StickC Proto Hat",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "excluded-standalone-diy",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U054",
+      "name": "M5StickC PIR Hat (AS312)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-pir-u054",
+          "modelUrl": "./assets/m5stack-hat-pir-u054/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U055",
+      "name": "M5StickC Speaker Hat (PAM8303)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-speaker-u055",
+          "modelUrl": "./assets/m5stack-hat-speaker-u055/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U079",
+      "name": "JoyC (W/O M5StickC) Omni-directional Controller",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-joyc-u079",
+          "modelUrl": "./assets/m5stack-joyc-u079/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U156",
+      "name": "M5StickC Mini JoyC HAT (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-mini-joyc-u156",
+          "modelUrl": "./assets/m5stack-hat-mini-joyc-u156/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U072",
+      "name": "M5StickC ToF HAT(VL53L0X)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-tof-u072",
+          "modelUrl": "./assets/m5stack-hat-tof-u072/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U055-B",
+      "name": "M5StickCPLUS Speaker 2 Hat (MAX98357)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-speaker2-u055-b",
+          "modelUrl": "./assets/m5stack-hat-speaker2-u055-b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U073",
+      "name": "M5StickC Joystick HAT",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-joystick-u073",
+          "modelUrl": "./assets/m5stack-hat-joystick-u073/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U053-D",
+      "name": "M5StickC ENV III HAT (SHT30, QMP6988)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-env-iii-u053d",
+          "modelUrl": "./assets/m5stack-hat-env-iii-u053d/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U159",
+      "name": "M5StickC Vibration HAT",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-vibrator-u159",
+          "modelUrl": "./assets/m5stack-hat-vibrator-u159/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U067",
+      "name": "M5StickC RS485 HAT AOZ1282CI",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-rs485-u067",
+          "modelUrl": "./assets/m5stack-hat-rs485-u067/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U157",
+      "name": "M5Stickc Mini Encoder HAT (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-mini-encoder-u157",
+          "modelUrl": "./assets/m5stack-hat-mini-encoder-u157/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U061",
+      "name": "M5StickC NCIR Hat(MLX90614)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-ncir-u061",
+          "modelUrl": "./assets/m5stack-hat-ncir-u061/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A100",
+      "name": "C-Back HAT with Servo Driver (STM32F0)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-cback-driver-a100",
+          "modelUrl": "./assets/m5stack-hat-cback-driver-a100/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U134",
+      "name": "M5StickC HAT - Ambient Light Sensor",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-dlight-u134",
+          "modelUrl": "./assets/m5stack-hat-dlight-u134/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U070",
+      "name": "M5StickC Yun Hat (SHT20,BMP280,SK6812)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-yun-u070",
+          "modelUrl": "./assets/m5stack-hat-yun-u070/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U075",
+      "name": "M5StickC SERVO HAT",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-servo-u075",
+          "modelUrl": "./assets/m5stack-hat-servo-u075/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U076-B",
+      "name": "M5StickC 8-Channel Servo Driver HAT",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-8servos-u076b",
+          "modelUrl": "./assets/m5stack-hat-8servos-u076b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U062",
+      "name": "M5StickC Thermal Camera Hat(MLX90640)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-thermal-u062",
+          "modelUrl": "./assets/m5stack-hat-thermal-u062/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U118",
+      "name": "M5StickC Heart Rate Hat (MAX30102)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-heart-u118",
+          "modelUrl": "./assets/m5stack-hat-heart-u118/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U068-B",
+      "name": "M5StickC DAC 2 Hat (GP8413)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-dac2-u068b",
+          "modelUrl": "./assets/m5stack-hat-dac2-u068b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U069-V11",
+      "name": "M5StickC ADC Hat ADS1110 V1.1",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-hat-adc-v11-u069v11",
+          "modelUrl": "./assets/m5stack-hat-adc-v11-u069v11/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A014-C",
+      "name": "M5GO Battery Bottom2 (for Core2 only)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A016",
+      "name": "M5GO/FIRE Battery Bottom Charging Base",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "target-functional-resource",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M002",
+      "name": "Battery Module for ESP32 Core Development Kit",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M120",
+      "name": "Battery Module 13.2 (1500mAh)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-battery-m120",
+          "modelUrl": "./assets/m5stack-module-battery-m120/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "M001",
+      "name": "Proto Module with Extension & Bus Socket",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "excluded-standalone-diy",
+      "inCurrentTarget": false,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-proto-m001",
+          "modelUrl": "./assets/m5stack-module-proto-m001/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A014-D",
+      "name": "M5GO Battery Bottom3 (for CoreS3 only)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-base-m5go-bottom3-a014d",
+          "modelUrl": "./assets/m5stack-base-m5go-bottom3-a014d/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "M011",
+      "name": "COMMU Module Extend RS485/TTL CAN/I2C Port",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-commu-m011",
+          "modelUrl": "./assets/m5stack-module-commu-m011/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "M032",
+      "name": "Proto Pegboard Module - 13.2",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "excluded-standalone-diy",
+      "inCurrentTarget": false,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-proto132-m032",
+          "modelUrl": "./assets/m5stack-module-proto132-m032/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "M024",
+      "name": "BUS Module M5STACK M-BUS Connection",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "target-functional-resource",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-bus-m024",
+          "modelUrl": "./assets/m5stack-module-bus-m024/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "M123",
+      "name": "Extension Port Module for Core2",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "target-functional-resource",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-extport-core2-m123",
+          "modelUrl": "./assets/m5stack-module-extport-core2-m123/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A011-B",
+      "name": "BTC Standing Base for M5 Core with SHT30",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-base-btc-a011b",
+          "modelUrl": "./assets/m5stack-base-btc-a011b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A122",
+      "name": "Base AAA Battery Holder",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M014-B",
+      "name": "SERVO2 Module 16 Channels - 13.2 (PCA9685)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-servo2-m014b",
+          "modelUrl": "./assets/m5stack-module-servo2-m014b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "K144",
+      "name": "M5Stack LLM (large language model) Module Kit (AX630C)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-llm-kit-k144",
+          "modelUrl": "./assets/m5stack-llm-kit-k144/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "M003-V21",
+      "name": "GPS Module v2.1 with Antenna (ATGM336H)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K116",
+      "name": "M5Stack AC Power Base",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M012",
+      "name": "Stepmotor Module with MEGA328P (DRV8825) (Optional: 12V Power Adapter)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A024-B",
+      "name": "Stepmotor Module with MEGA328P (DRV8825) (Optional: 12V Power Adapter)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A024-C",
+      "name": "Stepmotor Module with MEGA328P (DRV8825) (Optional: 12V Power Adapter)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A024-D",
+      "name": "Stepmotor Module with MEGA328P (DRV8825) (Optional: 12V Power Adapter)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A168",
+      "name": "M5STACK Faces 3 Bottom Board",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M136",
+      "name": "LAN Module 13.2 (W5500)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M146",
+      "name": "M5Stack CC1101 Module (855-925MHz)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M144",
+      "name": "M5Stack Audio Module (ES8388)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M025-B",
+      "name": "Goplus2 DC Motor and Servo Driver Module (STM32F0)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M135",
+      "name": "GNSS Module with Barometric Pressure, IMU, Magnetometer Sensors (NEO-M9N, BMP280, BMI270, BMM150)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K012-C-V12",
+      "name": "LAN Module W5500 with PoE V12",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K037",
+      "name": "BaseX EV3 motor compatible base RJ11 interface",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-base-x-k037",
+          "modelUrl": "./assets/m5stack-base-x-k037/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A004-V3",
+      "name": "M5STACK Faces Gamepad Panel v3.0",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A003-V3",
+      "name": "M5STACK Faces KeyBoard Panel v3.0",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M122",
+      "name": "4IN8OUT Multi-channel DC Drive Module (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M139",
+      "name": "PWRCAN 13.2 Module with Isolated 2-Ch CAN & 1-Ch RS485",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M031-A",
+      "name": "COM.LTE Module(SIM7600G)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M035",
+      "name": "GRBL Module 13.2 Stepmotor Driver (DRV8825)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M132",
+      "name": "Din Base with 500mAh Battery",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-base-din-m132",
+          "modelUrl": "./assets/m5stack-base-din-m132/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "C001-C2",
+      "name": "Battery Bottom 110mAh for M5Stack Basic V1.1",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M121-V11",
+      "name": "4-Channel Relay 13.2 Module V1.1 (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M137",
+      "name": "Programmable Power Supply Module 13.2",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A014",
+      "name": "M5GO/FIRE Battery Bottom",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A180",
+      "name": "StackChan Body",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M005-V11",
+      "name": "M5Stack LoRa Module (433MHz) v1.1",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M126",
+      "name": "Display Module 13.2",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M124",
+      "name": "2-Channel AC Relay Module 13.2 (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M119",
+      "name": "IoT Base with CAT-M Module (SIM7080G)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A005-V3",
+      "name": "M5STACK Faces Calculator Panel v3.0",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M141",
+      "name": "ESP32-H2 Thread/Zigbee Gateway Module",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M031-B",
+      "name": "COM.NB-IoT Module(SIM7020G)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K011-B-V11",
+      "name": "PLC Proto Industrial Board Module V11",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-base-plc-k011b-v11",
+          "modelUrl": "./assets/m5stack-base-plc-k011b-v11/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "M031-Z",
+      "name": "COM.Zigbee module (CC2630F128) with Antenna",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M133",
+      "name": "4-Channel Analog to I2C 13.2 Module 4-20mA Input(ST32G030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M020-V12",
+      "name": "USB Module with MAX3421E v1.2",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M039-V11",
+      "name": "Stepmotor Driver Module v1.1 (HR8825)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M129",
+      "name": "HMI Module with Encoder and 500mAh Battery (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M034",
+      "name": "ECG Module13.2 (AD8232) with cables and pads",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M125",
+      "name": "RCA Audio/Video Composite Module 13.2",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M013-V11",
+      "name": "M5Stack Fan Module v1.1 (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K012-B-V12",
+      "name": "LAN Module with W5500 V12",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M145",
+      "name": "QR Code Scanner Module 13.2",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M128",
+      "name": "M5Stack DMX Base",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M033",
+      "name": "COM.PROTO-MEAS Module-13.2",
+      "category": "electronic-accessory",
+      "scopeDecision": "excluded-standalone-diy",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M147",
+      "name": "M5Stack ASR Module (CI1302)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A179",
+      "name": "Base Dual 16340 (1400 mAh)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M149",
+      "name": "LoRa Module 13.2 (SX1262)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M138",
+      "name": "4-Channel Encoder Motor Driver Module (STM32F030)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M134",
+      "name": "PM2.5 Air Quality Module (PMSA003)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M131",
+      "name": "RS232 Module 13.2 with DB9 Male Connector",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M138-V11",
+      "name": "4-Channel Encoder Motor Driver Module (STM32F030) v1.1",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K026-B",
+      "name": "Base26 Proto Industrial Board Module v1.1",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M130",
+      "name": "RS232 Module 13.2 with DB9 Female Connector",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K025-B",
+      "name": "Base15 Proto Industrial Board Module v1.1",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M127",
+      "name": "Dual Kemter Module 13.2 (MAX31855)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M148",
+      "name": "M5Stack LoRaWAN EU868 Module (STM32WLE5)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A014-C-V13",
+      "name": "M5GO Battery Bottom2 (for Core2 only) V1.3",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "M036",
+      "name": "BLDC Driver 13.2 Module (DRV8301DCA)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K119",
+      "name": "IoT Base CAT-M Kit (SIM7080G) with Thermal Camera (MLX90640)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A131",
+      "name": "ATOMIC RS485 Base",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atomic-rs485-a131",
+          "modelUrl": "./assets/m5stack-atomic-rs485-a131/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "T001",
+      "name": "ATOM TailBat - Battery Accessory for ATOM",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atom-tailbat-t001",
+          "modelUrl": "./assets/m5stack-atom-tailbat-t001/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A151",
+      "name": "Atomic Battery Base (200mAh)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atomic-battery-base-a151",
+          "modelUrl": "./assets/m5stack-atomic-battery-base-a151/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "T002",
+      "name": "ATOM Tail485 - RS485 Converter for ATOM",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atom-tail485-t002",
+          "modelUrl": "./assets/m5stack-atom-tail485-t002/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A077",
+      "name": "ATOMIC DIY Proto Kit for ATOM series",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "excluded-standalone-diy",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A086",
+      "name": "ATOM Mate Adapter DIY Expansion Kit",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "target-functional-resource",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atom-mate-a086",
+          "modelUrl": "./assets/m5stack-atom-mate-a086/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "K039",
+      "name": "ATOM HUB DIY Proto Board Kit",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "excluded-standalone-diy",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A091",
+      "name": "ATOMIC PoE Base W5500",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A149",
+      "name": "Atomic Voice Base with Microphone and Speaker",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atomic-voice-base-a149",
+          "modelUrl": "./assets/m5stack-atomic-voice-base-a149/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A103",
+      "name": "ATOMIC CANBus Base (CA-IS3050G)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atomic-canbus-a103",
+          "modelUrl": "./assets/m5stack-atomic-canbus-a103/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A130",
+      "name": "ATOMIC PortABC Extension Base",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atomic-portabc-a130",
+          "modelUrl": "./assets/m5stack-atomic-portabc-a130/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A167",
+      "name": "Voice Pyramid Smart Speaker Base without M5Atom",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A098",
+      "name": "ATOMIC Speaker Base (NS4168)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K055",
+      "name": "ATOM Socket Kit (HLW8023) - JP&US",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K042",
+      "name": "ATOM HUB AC/DC Remote Control Switch Kit",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A136",
+      "name": "ATOMIC RS232 Base W/O Atom lite",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atomic-rs232-a136",
+          "modelUrl": "./assets/m5stack-atomic-rs232-a136/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A090-V12",
+      "name": "ATOMIC Motion Base v1.2 with Power Monitor (INA226AIDGSR)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A134-V2",
+      "name": "ATOMIC GPS Base v2.0 (ATGM336H)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A133-B",
+      "name": "ATOMIC Barcode/QR-Code Scanner 2 Base",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A135",
+      "name": "ATOMIC TF-Card Reader",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atomic-tfcard-a135",
+          "modelUrl": "./assets/m5stack-atomic-tfcard-a135/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "K042-D",
+      "name": "ATOM HUB SwitchD 2-Relay Kit",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K044",
+      "name": "ATOM TF-Card Reader Development Kit up to 16GB",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A114",
+      "name": "ATOMIC PWM Base (EG27324)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A166",
+      "name": "Atomic Audio 3.5 Base",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A132",
+      "name": "ATOMIC Stepmotor Base (DRV8825)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A092",
+      "name": "ATOMIC H-Bridge Driver Base (DRV8876)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A115",
+      "name": "ATOMIC Display Base (GW1NR)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "K137-V11",
+      "name": "M5Atom Joystick with M5AtomS3R V1.1",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A152-US915",
+      "name": "Atomic DTU LoRaWAN Base - US915 (STM32WLE5CC)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A152-EU868",
+      "name": "Atomic DTU LoRaWAN Base - EU868 (STM32WLE5CC)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atomic-dtu-lorawan-eu868-a152",
+          "modelUrl": "./assets/m5stack-atomic-dtu-lorawan-eu868-a152/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "K059-B",
+      "name": "ATOM DTU NB-IoT2 Kit Global Version (SIM7028)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A106-V21",
+      "name": "ATOMIC DTU NB-IoT2 Global Version v1.1 (SIM7028)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-atomic-dtu-nbiot2-v11-a106-v21",
+          "modelUrl": "./assets/m5stack-atomic-dtu-nbiot2-v11-a106-v21/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A152-CN470",
+      "name": "Atomic DTU LoRaWAN Base - CN470 (STM32WLE5CC)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "C147",
+      "name": "Chain Dual Key with ESP32-S3",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [
+        {
+          "kind": "products",
+          "id": "m5stack-c147",
+          "modelUrl": "./assets/m5stack-c147/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U205",
+      "name": "Chain Joystick (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-joystick-u205",
+          "modelUrl": "./assets/m5stack-chain-joystick-u205/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U206",
+      "name": "Chain Mechanical Key Button (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-key-u206",
+          "modelUrl": "./assets/m5stack-chain-key-u206/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U207",
+      "name": "Chain Encoder (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-encoder-u207",
+          "modelUrl": "./assets/m5stack-chain-encoder-u207/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U218",
+      "name": "Chain RGB Matrix with 8x8 LEDs",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-rgb-u218",
+          "modelUrl": "./assets/m5stack-chain-rgb-u218/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "C160",
+      "name": "Chain Captain Dev Kit (ESP32-S3)",
+      "category": "controller-or-controller-kit",
+      "scopeDecision": "excluded-controller",
+      "inCurrentTarget": false,
+      "catalogReferences": [
+        {
+          "kind": "products",
+          "id": "m5stack-c160",
+          "modelUrl": "./assets/m5stack-c160/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "partial"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U208",
+      "name": "Chain Angle (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-angle-u208",
+          "modelUrl": "./assets/m5stack-chain-angle-u208/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "A155",
+      "name": "Chain Bridge",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "target-functional-resource",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "A154",
+      "name": "Chain Return",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "target-functional-resource",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-return-a154",
+          "modelUrl": "./assets/m5stack-chain-return-a154/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U217",
+      "name": "Chain Mono Matrix with 8x8 LEDs - White",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-mono-u217",
+          "modelUrl": "./assets/m5stack-chain-mono-u217/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U209",
+      "name": "Chain ToF (VL53L0)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-tof-u209",
+          "modelUrl": "./assets/m5stack-chain-tof-u209/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U211",
+      "name": "Chain Mount",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "target-functional-resource",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-mount-u211",
+          "modelUrl": "./assets/m5stack-chain-mount-u211/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U224",
+      "name": "Chain Buzzer",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-buzzer-u224",
+          "modelUrl": "./assets/m5stack-chain-buzzer-u224/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U225",
+      "name": "Chain PIR (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-pir-u225",
+          "modelUrl": "./assets/m5stack-chain-pir-u225/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U210",
+      "name": "Chain Blank",
+      "category": "cable-or-adapter-resource",
+      "scopeDecision": "target-functional-resource",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-blank-u210",
+          "modelUrl": "./assets/m5stack-chain-blank-u210/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U227",
+      "name": "Chain Switch (STM32G031)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-switch-u227",
+          "modelUrl": "./assets/m5stack-chain-switch-u227/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U234",
+      "name": "Chain ENV with Temperature Humidity Air Pressure Sensor (AHT2+SPA06-003)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-env-u234",
+          "modelUrl": "./assets/m5stack-chain-env-u234/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    },
+    {
+      "sku": "U226",
+      "name": "Chain Microphone (GMI4015P)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-chain-mic-u226",
+          "modelUrl": "./assets/m5stack-chain-mic-u226/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
+    }
+  ],
+  "limitations": [
+    "Presence of a local referenced model is not appearance acceptance or firmware compatibility.",
+    "Declared model status is copied from the exact catalog entry, not inferred from brand, SKU family or connector.",
+    "Protocol support remains limited to independently implemented and verified host/route combinations.",
+    "The source classification and its original model-coverage snapshot remain unchanged."
+  ]
+}

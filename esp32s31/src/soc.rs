@@ -37,6 +37,9 @@ pub fn machine(mac: [u8; 6], flash_size: usize) -> Machine {
 const TIME_HZ: u64 = crate::periph::CPU_HZ;
 /// Modem TSF timer latch request (bits 0-3); the latched value follows at +0xC/+0x10.
 const TSF_LATCH: u32 = 0x2010_d814;
+const POLL_SDMMC: u8 = 1;
+const POLL_RMT: u8 = 2;
+const POLL_LCD: u8 = 4;
 
 impl Soc for S31 {
     type Core = Cpu;
@@ -130,7 +133,10 @@ pub struct SocBus {
     /// Board-level inputs replayed after every chip reset (they model the PCB, not the SoC).
     pub board_inputs: Option<BoardInputs>,
     /// The pad levels last given to the board (`Pads::board_levels`).
-    pin_levels: u64,
+    pin_levels: u64, pin_enabled: u64,
+    /// SD/LCD/RMT need scheduler time only after a command/start. Updated at their MMIO,
+    /// host card changes, reboot and completion; avoids probing three idle blocks per tick.
+    peripheral_poll: u8,
     /// Device state may differ from what the last interrupt refresh saw: set at every dispatch
     /// (`select_core`) and by every access that is not plain memory or that faults; cleared by a
     /// refresh. See `memory_written`.
@@ -256,7 +262,7 @@ impl SocBus {
             mac,
             rom_image: None,
             board_inputs: None,
-            pin_levels: !0,
+            pin_levels: !0, pin_enabled: 0, peripheral_poll: 0,
         }
     }
 
@@ -326,13 +332,79 @@ impl SocBus {
         }
     }
 
+    /// Cold physical removal; return the device so callers can retain its modified storage.
+    pub fn eject_sd_card(&mut self) -> Option<Box<dyn esp_periph::sdmmc::SdDevice>> {
+        let card = self.inner.sdmmc.eject(); self.board.set_sd_card_present(false); self.refresh_peripheral_poll(); self.irq_dirty = true; card
+    }
+
     /// After a store: pad level changes, then a finished GP-SPI2 transaction, to the board. Only
     /// GPIO stores and a started transfer do any work here.
     fn deliver_board_events(&mut self, address: u32) {
         if address >> 24 != 0x20 { return; }
         if address & !3 == TSF_LATCH { self.latch_tsf(); }
         if crate::pads::Pads::is_mmio(address) { self.deliver_pin_levels(); self.irq_dirty = true; }
+        let sdmmc_mmio = crate::sdmmc::SdmmcS31::is_mmio(address);
+        if sdmmc_mmio && self.inner.sdmmc.pending() {
+            self.inner.run_sdmmc(self.board_ns, self.board.sd_card_slot()); self.irq_dirty = true;
+        }
+        let lcd_start = self.inner.lcd.start_pending;
+        if lcd_start {
+            let pll160 = self.inner.mspi.bbpll_root_hz().map(|hz| hz / 3);
+            if let Some((w, h, bpp)) = self.inner.lcd.begin(pll160) {
+                let pins = self.inner.pads.lcd_rgb_pins((bpp * 8) as u8);
+                self.board.lcd_rgb_pins(pins);
+                let rmt = &self.inner.rmt; let pads = &self.inner.pads;
+                let pll80 = self.inner.mspi.bbpll_root_hz().map(|hz| hz / 6); let rc_fast = self.inner.clocks.rc_fast_hz();
+                self.board.lcd_rgb_start(self.board_ns, w, h, bpp, &|pin| {
+                    (0..4).find_map(|ch| pads.matrix_output(usize::from(pin), crate::rmt::SIGNAL0 + ch as u32)
+                        .then(|| rmt.finite_clock(ch, pll80, rc_fast)).flatten())
+                });
+            }
+            self.irq_dirty = true;
+        }
+        if sdmmc_mmio || lcd_start || crate::lcd::Lcd::is_mmio(address) || crate::rmt::Rmt::is_mmio(address) { self.refresh_peripheral_poll(); }
         self.deliver_spi();
+    }
+
+    fn refresh_peripheral_poll(&mut self) {
+        self.peripheral_poll = (u8::from(self.inner.sdmmc.pending()) * POLL_SDMMC)
+            | (u8::from(self.inner.rmt.running()) * POLL_RMT) | (u8::from(self.inner.lcd.running()) * POLL_LCD);
+    }
+
+    // Completed pixel transfers are rare relative to peripheral clock updates.
+    // Keep their pin routing and board dispatch out of the clock polling body.
+    #[inline(never)]
+    fn deliver_completed_rmt(&mut self) {
+        for (channel, bits) in self.inner.rmt.inner.done.drain(..) {
+            for pin in 0..62 {
+                if self.inner.pads.matrix_output(pin, crate::rmt::SIGNAL0 + channel as u32) {
+                    self.board.rmt_frame(pin as u8, &bits);
+                }
+            }
+        }
+    }
+
+    /// EX260/EX265 follow-up: keep newly added, opt-in peripheral work out of the idle
+    /// tick body. The order, time and completion/IRQ actions match the uncached path.
+    #[inline(never)]
+    fn tick_optional_peripherals(&mut self, cycles: u32) {
+        if self.peripheral_poll & POLL_SDMMC != 0 { self.inner.run_sdmmc(self.board_ns, self.board.sd_card_slot()); self.irq_dirty = true; }
+        if self.peripheral_poll & POLL_RMT != 0 {
+            let before = self.inner.rmt.irq();
+            self.inner.rmt.tick(u64::from(cycles), self.inner.mspi.bbpll_root_hz().map(|hz| hz / 6), self.inner.clocks.rc_fast_hz());
+            // Continuous/finite-loop gate clocks produce no completed pixel frame.
+            // Completed non-loop TX reaches only physical, uninverted GPIO-matrix routes.
+            if !self.inner.rmt.inner.done.is_empty() { self.deliver_completed_rmt(); }
+            if before != self.inner.rmt.irq() { self.irq_dirty = true; }
+        }
+        if self.peripheral_poll & POLL_LCD != 0 {
+            if self.inner.lcd_dma_step(u64::from(cycles)) { self.irq_dirty = true; }
+            if let Some((w, h, data)) = self.inner.lcd.finish() {
+                self.board.lcd_rgb_pins(self.inner.pads.lcd_rgb_pins((self.inner.lcd.geometry.2 * 8) as u8));
+                self.board.lcd_frame(w, h, &data); self.irq_dirty = true;
+            }
+        }
+        self.refresh_peripheral_poll();
     }
 
     /// GP-SPI2 and GP-SPI3 transactions: the DMA data phase first (when the channel runs), then the board.
@@ -388,11 +460,12 @@ impl SocBus {
     fn deliver_pin_levels(&mut self) {
         let levels = self.inner.pads.board_levels();
         let diff = levels ^ self.pin_levels;
-        if diff == 0 { return; }
-        self.pin_levels = levels;
+        let (enabled, output) = self.inner.pads.gpio_outputs();
+        if diff == 0 && enabled == self.pin_enabled { return; }
+        self.pin_levels = levels; self.pin_enabled = enabled;
         let changes: Vec<(u8, bool)> = (0..64u8).filter(|&p| diff >> p & 1 != 0).map(|p| (p, levels >> p & 1 != 0)).collect();
         if let Some(ev) = &mut self.gpio_events { for &(pin, level) in &changes { ev.push((self.cycles, pin, level)); } }
-        self.board.gpio_changes(&changes);
+        self.board.gpio_output_at(self.board_ns, &changes, enabled, output);
     }
 
     /// Emulated microseconds, on the run's time base (`cycles` at `periph::CPU_HZ`).
@@ -498,6 +571,8 @@ impl esp_soc::SocBus for SocBus {
             let dt = u128::from(ns.saturating_sub(self.board_ns)) * u128::from(hz);
             (dt.div_ceil(1_000_000_000).min(u128::from(u64::MAX)) as u64).max(1)
         });
+        // Active streaming must yield to its EOF ISR/refill even while both harts idle.
+        let board = if self.peripheral_poll & (POLL_LCD | POLL_RMT) != 0 { Some(board.unwrap_or(64).min(64)) } else { board };
         let Some(ticks) = self.inner.periph.systimer.ticks_until_irq(stalled) else { return board };
         if ticks == 0 { return Some(1); }
         let source = if self.inner.periph.systimer.source_rc_fast() {
@@ -526,6 +601,10 @@ impl esp_soc::SocBus for SocBus {
         self.inner.wifi_mac.link.attach_new(cfg, nat, &self.debug);
         Ok(())
     }
+    // Cold browser transports reuse the same digital Wi-Fi link as the native virtual AP.
+    fn set_ethernet_relay(&mut self, enabled: bool) -> Result<(), String> { self.inner.wifi_mac.link.set_relay(enabled); Ok(()) }
+    fn take_ethernet_frames(&mut self) -> Vec<Vec<u8>> { self.inner.wifi_mac.link.take_relay_frames() }
+    fn receive_ethernet_frame(&mut self, frame: &[u8]) -> Result<(), String> { self.inner.wifi_mac.link.receive_relay_frame(frame) }
     /// The host on the other end of the high-speed USB-OTG port (DR_REG_USB_OTGHS_BASE).
     fn attach_usb_host(&mut self, timing: esp_periph::usb_otg::UsbTiming) -> Result<(), String> {
         let now = self.cycles;
@@ -633,7 +712,8 @@ impl esp_soc::SocBus for SocBus {
         if let Some(b) = &self.board_inputs { let _ = b.apply(&mut inner, mac); }
         // The virtual AP is outside the chip: it survives the reset, as on the C6 (surviving_reboot).
         inner.wifi_mac.link = std::mem::take(&mut self.inner.wifi_mac.link).surviving_reboot();
-        self.inner = inner;
+        inner.sdmmc = std::mem::take(&mut self.inner.sdmmc); inner.sdmmc.reset();
+        self.inner = inner; self.peripheral_poll = 0;
         self.attach_board_devices();                     // the board's I2C devices, on the new controllers
         self.deliver_pin_levels();                       // the pads are back to their reset state
         self.mac = mac;
@@ -690,12 +770,11 @@ impl esp_soc::SocBus for SocBus {
     }
 
     fn uart_input(&mut self, n: usize, data: &[u8]) {
-        if n != 0 {
-            return;
-        }
-        let before = self.inner.periph.uart0.irq();
-        let _ = self.inner.uart_input(data);
-        self.irq_dirty |= before != self.inner.periph.uart0.irq();
+        if n == 0 {
+            let before = self.inner.periph.uart0.irq();
+            let _ = self.inner.uart_input(data);
+            self.irq_dirty |= before != self.inner.periph.uart0.irq();
+        } else if n < 4 && self.inner.uart_port_input(n as u8, data).is_ok() { self.irq_dirty = true; }
     }
 
     fn gpio_set_input(&mut self, pin: u8, level: bool) {
@@ -745,6 +824,8 @@ impl esp_soc::SocBus for SocBus {
         (&a.pcm, a.sample_rate)
     }
 
+    fn clear_audio_capture(&mut self) { for i in &mut self.inner.i2s { i.pcm.clear(); } }
+
     fn irq_sources_of(&self, core: usize, line: u32) -> Vec<usize> {
         let id = line + CLIC_EXT_OFFSET;
         (0..interrupts::SOURCE_COUNT)
@@ -752,11 +833,20 @@ impl esp_soc::SocBus for SocBus {
             .collect()
     }
 
+    fn attach_sd_card(&mut self, image: Box<dyn esp_periph::sdmmc::SdStore>, config: esp_periph::sdmmc::SdCardConfig) -> Result<String, String> {
+        if self.board.sd_card_slot().map(|(pins, _)| pins) != Some(crate::sdmmc::SLOT0_PINS) {
+            return Err("this S31 board has no modeled SDMMC slot on its dedicated pads".into());
+        }
+        let info = self.inner.sdmmc.attach(image, config)?;
+        self.board.set_sd_card_present(true); self.refresh_peripheral_poll(); self.irq_dirty = true; Ok(info)
+    }
+
     fn set_debug(&mut self, f: &esp_soc::DebugFlags) {
         self.debug = f.clone();
         self.misc.log_all = f.has("mmio");
         self.misc.log_unknown = f.has("mmio");
         self.inner.spi2.log = f.has("spi"); self.inner.spi3.log = f.has("spi");
+        esp_periph::Device::debug(&mut self.inner.sdmmc.host, f.has("sdmmc"));
         esp_periph::Device::debug(&mut self.inner.axi_dma, f.has("dma"));
         esp_periph::Device::debug(&mut self.inner.dma2d, f.has("dma2d")); esp_periph::Device::debug(&mut self.inner.ppa, f.has("ppa"));
         for i in &mut self.inner.i2c { i.log = f.has("i2c"); }
@@ -777,7 +867,11 @@ impl esp_soc::SocBus for SocBus {
     }
 
     fn report(&self) -> String {
-        let board = self.board.report();
+        let mut board = self.board.report();
+        if self.inner.sdmmc.present() || self.inner.sdmmc.host.stats.commands != 0 {
+            let s = &self.inner.sdmmc.host.stats;
+            board += &format!("\n[sdmmc] commands={} timeouts={} read={} written={}", s.commands, s.timeouts, s.bytes_read, s.bytes_written);
+        }
         let u = &self.inner.unmodelled;
         let list: Vec<String> = u.iter().take(48).map(|(a, v)| format!("{a:#010x}={v:#x}")).collect();
         format!(
@@ -789,12 +883,15 @@ impl esp_soc::SocBus for SocBus {
             list.join(" "),
             self.inner.refused.len(),
             self.inner.refused.iter().take(48).map(|(a, (n, v))| format!("{a:#010x}x{n}(last write {v:#x})")).collect::<Vec<_>>().join(" ")
-        ) + &format!("\nesp32s31: GP-SPI2 {} transfers", self.inner.spi2.transfers) + &self.inner.i2s.iter().enumerate().filter(|(_, i)| i.frames_out != 0 || i.bytes_in != 0 || i.rx_running())
+        ) + &if self.inner.lcd.frames != 0 || self.inner.lcd.faults != 0 || self.inner.rmt.inner.tx_count != 0 {
+            format!("\nesp32s31: LCD {} frames, {} faults; RMT {} transfers", self.inner.lcd.frames, self.inner.lcd.faults, self.inner.rmt.inner.tx_count)
+        } else { String::new() } + &format!("\nesp32s31: GP-SPI2 {} transfers", self.inner.spi2.transfers) + &self.inner.i2s.iter().enumerate().filter(|(_, i)| i.frames_out != 0 || i.bytes_in != 0 || i.rx_running())
             .map(|(n, i)| format!("\nesp32s31: I2S{n} TX {} frames at {} Hz, RX {} bytes to DMA (RX rate {:?}, RX_CONF {:#x}, RX_CONF1 {:#x})", i.frames_out, i.sample_rate, i.bytes_in, i.rx_rate(), i.read(0x20), i.read(0x28))).collect::<String>() + if board.is_empty() { "" } else { "\n" } + &board
     }
 }
 
 impl Bus for SocBus {
+    fn check_atomic32(&mut self, address: u32, read: bool, write: bool) -> Result<(), Fault> { self.inner.check_atomic32(address, read, write) }
     fn reserve(&mut self, address: u32) {
         self.inner.reserve(address);
     }
@@ -960,6 +1057,7 @@ impl Bus for SocBus {
         let t = u128::from(cycles) * 1_000_000_000 + u128::from(self.board_ns_frac);
         self.board_ns += (t / u128::from(hz)) as u64; self.board_ns_frac = (t % u128::from(hz)) as u64;
         self.board.advance_to(self.board_ns);
+        if self.peripheral_poll != 0 { self.tick_optional_peripherals(cycles); }
         let edges = self.board.take_edges();
         if !edges.is_empty() {
             for e in edges { let _ = self.inner.pads.set_input(usize::from(e.pin), Some(e.level)); }
@@ -993,6 +1091,133 @@ impl Bus for SocBus {
 mod tests {
     use super::*;
     use esp_soc::SocBus as _;
+
+    #[test]
+    fn optional_rmt_poll_follows_start_clock_gates_completion_and_reset() {
+        use crate::rmt::{BASE, CLOCK};
+        let mut b = SocBus::new(1 << 20, [0; 6]);
+        assert_eq!(b.peripheral_poll, 0); assert_eq!(b.next_deadline(), None);
+        b.write32(BASE + 0x800, 0x8000 | 10 | (20 << 16)).unwrap();
+        b.write32(BASE + 0xa0, (2 << 9) | (1 << 19) | (1 << 21)).unwrap();
+        b.write32(BASE + 0x78, 1 << 12).unwrap();
+        b.write32(BASE + 0x20, (4 << 8) | (1 << 16) | (1 << 3) | 1).unwrap();
+        b.tick(10_000); assert_eq!(b.inner.rmt.inner.ch[0].rd, 0, "a start with its group clock stopped must wait");
+        b.write32(CLOCK, 0x21).unwrap(); assert_eq!(b.next_deadline(), Some(64));
+        b.tick(961); assert!(b.inner.rmt.running());
+        b.write32(CLOCK, 0).unwrap(); assert_eq!(b.next_deadline(), None);
+        let phase = b.inner.rmt.inner.ch[0].acc_cycles; b.tick(10_000); assert_eq!(b.inner.rmt.inner.ch[0].acc_cycles, phase);
+        b.write32(CLOCK, 0x21).unwrap(); b.tick(10_000);
+        assert!(b.inner.rmt.irq()); assert!(!b.inner.rmt.running()); assert_eq!(b.peripheral_poll, 0); assert_eq!(b.next_deadline(), None);
+        b.write32(BASE + 0x20, (4 << 8) | (1 << 16) | (1 << 3) | 1).unwrap(); assert_eq!(b.next_deadline(), Some(64));
+        b.write32(CLOCK, 0x23).unwrap(); assert_eq!(b.peripheral_poll, 0); assert_eq!(b.next_deadline(), None);
+    }
+
+    #[test]
+    fn optional_lcd_poll_preserves_dma_progress_across_clock_pause_and_frame_end() {
+        use crate::lcd::{BASE, BUS_CLOCK, PIXEL_CLOCK, SHARED_CLOCK, USER};
+        let mut b = SocBus::new(1 << 20, [0; 6]); let desc = bus::SRAM_BASE + 0x100; let buf = bus::SRAM_BASE + 0x200;
+        for (a, v) in [(desc, (1 << 31) | (1 << 30) | (2 << 12) | 2), (desc + 4, buf), (desc + 8, 0), (buf, 0x2211),
+            (bus::AXI_DMA + 0x138 + 0x44, 0), (bus::AXI_DMA + 0x138 + 0x24, desc), (bus::AXI_DMA + 0x138 + 0x20, 2),
+            (BUS_CLOCK, 5), (PIXEL_CLOCK, 4), (SHARED_CLOCK, 4), (BASE + 0x18, 8), (BASE + 0x20, 1 | (1 << 16)), (BASE + 0x1c, 0),
+            (BASE + 0x64, 3), (USER, (1 << 27) | (1 << 24))] { b.write32(a, v).unwrap(); }
+        assert_eq!(b.next_deadline(), Some(64)); b.tick(8); assert_eq!(b.inner.lcd.data, [0x11]);
+        b.write32(PIXEL_CLOCK, 0).unwrap(); assert_eq!(b.next_deadline(), None); b.tick(10_000); assert_eq!(b.inner.lcd.data, [0x11]);
+        b.write32(PIXEL_CLOCK, 4).unwrap(); b.tick(8); assert_eq!(b.inner.lcd.frames, 1); assert!(b.inner.lcd.irq());
+        assert_eq!(b.peripheral_poll, 0); assert_eq!(b.next_deadline(), None);
+        b.write32(USER, (1 << 27) | (1 << 24)).unwrap(); assert_eq!(b.next_deadline(), Some(64));
+        b.write32(USER, 0).unwrap(); assert_eq!(b.next_deadline(), None);
+        b.write32(USER, (1 << 27) | (1 << 24)).unwrap(); b.write32(USER, 1 << 28).unwrap(); assert_eq!(b.peripheral_poll, 0);
+        b.write32(USER, (1 << 27) | (1 << 24)).unwrap(); b.reboot([0; 6]); assert_eq!(b.peripheral_poll, 0); assert_eq!(b.next_deadline(), None);
+    }
+
+    #[test]
+    fn optional_sdmmc_poll_keeps_stalled_commands_until_clock_or_reset_changes() {
+        use crate::sdmmc::{BASE, CLOCK, PHASE, PAD_CTRL, RESET};
+        use esp_periph::sdmmc::{reg, CMD_START, CMD_RESP, CTRL_INT_ENABLE};
+        let mut b = SocBus::new(1 << 20, [0; 6]);
+        for (a, v) in [(PHASE, 7 << 22), (PAD_CTRL, 1), (BASE + reg::CLKENA, 1),
+            (BASE + reg::CTRL, CTRL_INT_ENABLE), (BASE + reg::INTMASK, u32::MAX),
+            (BASE + reg::CMDARG, 0x1aa), (BASE + reg::CMD, CMD_START | CMD_RESP | 8)] { b.write32(a, v).unwrap(); }
+        b.tick(64); assert!(b.inner.sdmmc.pending()); assert_eq!(b.peripheral_poll, POLL_SDMMC);
+        // Opening the peripheral gate is still not a fabricated MPLL input.
+        b.write32(CLOCK, 9).unwrap(); b.tick(64); assert!(b.inner.sdmmc.pending());
+        b.inner.clocks.mpll.set_power(true); b.inner.clocks.mpll.advance(16, true);
+        b.tick(64); assert!(!b.inner.sdmmc.pending()); assert!(b.inner.sdmmc.irq()); assert_eq!(b.peripheral_poll, 0);
+        assert_ne!(b.read32(BASE + reg::RINTSTS).unwrap() & esp_periph::sdmmc::int::RTO, 0, "absent board/card must timeout");
+        b.write32(CLOCK, 0).unwrap(); b.write32(BASE + reg::CMD, CMD_START | CMD_RESP | 8).unwrap(); assert!(b.inner.sdmmc.pending());
+        b.write32(RESET, 1 << 30).unwrap(); assert!(!b.inner.sdmmc.pending()); assert_eq!(b.peripheral_poll, 0);
+    }
+
+    #[test]
+    fn sdmmc_soc_attachment_mmio_interrupt_and_reboot_keep_the_card() {
+        use crate::sdmmc::{BASE, CLOCK, PHASE, PAD_CTRL, SLOT0_PINS};
+        use esp_periph::sdmmc::{reg, SdStore, SdCardConfig, CMD_START, CMD_RESP, CTRL_INT_ENABLE};
+        use std::sync::{Arc, Mutex};
+        struct Store;
+        impl SdStore for Store {
+            fn len(&self) -> u64 { 1 << 20 }
+            fn read(&mut self, _: u64, b: &mut [u8; 512]) -> std::io::Result<()> { b.fill(0); Ok(()) }
+            fn write(&mut self, _: u64, _: &[u8; 512]) -> std::io::Result<()> { Ok(()) }
+        }
+        struct Board(Arc<Mutex<bool>>);
+        impl esp_soc::board::BoardModel for Board {
+            fn name(&self) -> &'static str { "s31-card-test" }
+            fn sd_card_slot(&self) -> Option<([u8; 6], bool)> { Some((SLOT0_PINS, true)) }
+            fn set_sd_card_present(&mut self, present: bool) { *self.0.lock().unwrap() = present; }
+        }
+        let mut b = SocBus::new(1 << 20, [0; 6]);
+        assert!(b.attach_sd_card(Box::new(Store), SdCardConfig::default()).is_err());
+        let present = Arc::new(Mutex::new(false)); b.board = Box::new(Board(present.clone()));
+        b.attach_sd_card(Box::new(Store), SdCardConfig::default()).unwrap(); assert!(*present.lock().unwrap());
+        b.inner.clocks.mpll.set_power(true); b.inner.clocks.mpll.advance(16, true);
+        for (a, v) in [(CLOCK, 9), (PHASE, 7 << 22), (PAD_CTRL, 1), (BASE + reg::CLKENA, 1),
+            (BASE + reg::CTRL, CTRL_INT_ENABLE), (BASE + reg::INTMASK, u32::MAX),
+            (BASE + reg::CMDARG, 0x1aa), (BASE + reg::CMD, CMD_START | CMD_RESP | 8)] { b.write32(a, v).unwrap(); }
+        assert_eq!(b.read32(BASE + reg::RESP0), Ok(0x1aa)); assert!(b.inner.peripheral_irqs().sources().contains(&(3, true)));
+        assert!(!b.inner.sdmmc.pending()); assert_eq!(b.inner.sdmmc.host.stats.commands, 1);
+        assert!(b.inner.unmodelled.is_empty() && b.inner.refused.is_empty());
+        b.reboot([0; 6]); assert!(b.inner.sdmmc.present()); assert!(*present.lock().unwrap());
+        assert_eq!(b.inner.sdmmc.host.stats.commands, 1); assert_eq!(b.read32(CLOCK), Ok(0));
+        b.write32(BASE + reg::CMD, CMD_START | CMD_RESP | 8).unwrap(); assert!(b.inner.sdmmc.pending());
+        assert_eq!(b.peripheral_poll, POLL_SDMMC);
+        b.attach_sd_card(Box::new(Store), SdCardConfig::default()).unwrap(); assert_eq!(b.peripheral_poll, 0);
+        b.write32(BASE + reg::CMD, CMD_START | CMD_RESP | 8).unwrap();
+        assert!(b.eject_sd_card().is_some()); assert_eq!(b.peripheral_poll, POLL_SDMMC); assert!(!*present.lock().unwrap()); assert!(!b.inner.sdmmc.present());
+    }
+
+    #[test]
+    fn gpio_and_rgb_board_events_share_nanosecond_time_and_live_routes() {
+        use std::sync::{Arc, Mutex};
+        use crate::{pads::{GPIO_BASE, IO_MUX_BASE}, lcd, rmt};
+        type Start = (u64, u32, u32, Option<(u64, u32)>);
+        #[derive(Default)]
+        struct Seen { gpio: Vec<(u64, u64, u64)>, start: Option<Start>, pins: Option<esp_soc::board::LcdRgbPins> }
+        struct Board(Arc<Mutex<Seen>>);
+        impl esp_soc::board::BoardModel for Board {
+            fn name(&self) -> &'static str { "s31-scan-test" }
+            fn gpio_output_at(&mut self, t: u64, _: &[(u8, bool)], en: u64, out: u64) { self.0.lock().unwrap().gpio.push((t, en, out)); }
+            fn lcd_rgb_pins(&mut self, pins: esp_soc::board::LcdRgbPins) { self.0.lock().unwrap().pins = Some(pins); }
+            fn lcd_rgb_start(&mut self, t: u64, w: u32, h: u32, _: u32, clock: &dyn Fn(u8) -> Option<(u64, u32)>) { self.0.lock().unwrap().start = Some((t, w, h, clock(40))); }
+        }
+        let seen = Arc::new(Mutex::new(Seen::default())); let mut b = SocBus::new(1 << 20, [0; 6]); b.board = Box::new(Board(seen.clone()));
+        b.tick(320); // one microsecond, not 320 nanoseconds
+        b.write32(IO_MUX_BASE + 35 * 4, 1 << 12).unwrap(); b.write32(GPIO_BASE + 0x44, 1 << 3).unwrap();
+        b.write32(GPIO_BASE + 0x14, 1 << 3).unwrap(); b.write32(GPIO_BASE + 0x48, 1 << 3).unwrap();
+        assert_eq!(seen.lock().unwrap().gpio, [(1000, 1 << 35, 0), (1000, 1 << 35, 1 << 35), (1000, 0, 0)]);
+        for pin in 8..16 { b.write32(IO_MUX_BASE + pin * 4, 3 << 12).unwrap(); }
+        for (pin, signal) in [(16, 149), (17, 152), (4, 151), (40, 247)] {
+            b.write32(IO_MUX_BASE + pin * 4, 1 << 12).unwrap(); b.write32(GPIO_BASE + 0xaf4 + pin * 4, signal).unwrap();
+        }
+        b.write32(rmt::CLOCK, 0x21).unwrap(); // XTAL, per-channel /4 -> 10 MHz
+        b.write32(rmt::BASE + 0x800 + 48 * 4, 0x8000 | 159 | (11 << 16)).unwrap();
+        b.write32(rmt::BASE + 0xa4, (10 << 9) | (1 << 19) | (1 << 21)).unwrap();
+        b.write32(rmt::BASE + 0x24, (4 << 8) | (2 << 16) | (1 << 3) | 1).unwrap();
+        for (a, v) in [(lcd::BUS_CLOCK, 5), (lcd::PIXEL_CLOCK, 4), (lcd::SHARED_CLOCK, 4), (lcd::BASE + 0x18, 8),
+            (lcd::BASE + 0x20, 3 | (3 << 16)), (lcd::BASE + 0x1c, 1 | (1 << 16)), (lcd::USER, (1 << 27) | (1 << 24))] { b.write32(a, v).unwrap(); }
+        let state = seen.lock().unwrap();
+        assert_eq!(state.start, Some((1000, 4, 2, Some((17_000, 10)))));
+        assert_eq!(state.pins.unwrap().clock, 1 << 16);
+    }
 
     /// EX265: a store to plain memory no longer ends the dispatch when the interrupt refresh it
     /// would have caused cannot change anything; after a device access it refreshes on the spot.
@@ -1087,6 +1312,20 @@ mod tests {
         assert_eq!(bus.reset_cause, esp_periph::RST_SW_CPU);
         let raw = bus.read32(crate::interrupts::RESET_CAUSE0).unwrap();
         assert_eq!((raw >> 1) & 0x3f, esp_periph::RST_SW_CPU);
+    }
+
+    #[test]
+    fn auxiliary_uart_host_input_and_tx_capture_do_not_enter_the_console() {
+        let mut b = SocBus::new(1 << 20, [0; 6]);
+        for (i, base) in bus::AUX_UART_BASE.into_iter().enumerate() {
+            b.write32(base, b'A' as u32 + i as u32).unwrap();
+            b.write32(base + 0x24, 1).unwrap(); b.write32(base + 0xc, 1).unwrap();
+            b.irq_dirty = false; esp_soc::SocBus::uart_input(&mut b, i + 1, &[1 + i as u8]); assert!(b.irq_dirty);
+            assert_eq!(b.read32(base), Ok(1 + i as u32));
+        }
+        assert_eq!(b.console_take(), [Vec::<u8>::new(), Vec::new(), Vec::new(), Vec::new()]);
+        for (i, uart) in b.inner.periph.uart_aux.iter().enumerate() { assert_eq!(uart.tx_out, [b'A' + i as u8]); }
+        esp_soc::SocBus::uart_input(&mut b, usize::MAX, b"bad");
     }
 
     #[test]

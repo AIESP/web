@@ -7,6 +7,13 @@ name = "emu-core"
 version = "0.3.0"
 
 [[package]]
+name = "esp-network-backend"
+version = "0.3.0"
+dependencies = [
+ "esp-soc",
+]
+
+[[package]]
 name = "esp-periph"
 version = "0.3.0"
 dependencies = [
@@ -42,7 +49,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "esp32c5"
+version = "0.3.0"
+dependencies = [
+ "emu-core",
+ "esp-periph",
+ "esp-soc",
+ "riscv-rv32",
+]
+
+[[package]]
 name = "esp32c6"
+version = "0.3.0"
+dependencies = [
+ "emu-core",
+ "esp-periph",
+ "esp-soc",
+ "riscv-rv32",
+]
+
+[[package]]
+name = "esp32c61"
+version = "0.3.0"
+dependencies = [
+ "emu-core",
+ "esp-periph",
+ "esp-soc",
+ "riscv-rv32",
+]
+
+[[package]]
+name = "esp32h2"
 version = "0.3.0"
 dependencies = [
  "emu-core",
@@ -60,6 +97,16 @@ dependencies = [
  "esp-soc",
  "esp32c6",
  "riscv-rv32",
+]
+
+[[package]]
+name = "esp32s2"
+version = "0.3.0"
+dependencies = [
+ "emu-core",
+ "esp-periph",
+ "esp-soc",
+ "xtensa-lx7",
 ]
 
 [[package]]
@@ -91,8 +138,12 @@ dependencies = [
  "esp-soc",
  "esp32",
  "esp32c3",
+ "esp32c5",
  "esp32c6",
+ "esp32c61",
+ "esp32h2",
  "esp32p4",
+ "esp32s2",
  "esp32s3",
  "esp32s31",
 ]
@@ -105,9 +156,14 @@ dependencies = [
  "esp-soc",
  "esp32",
  "esp32c3",
+ "esp32c5",
  "esp32c6",
+ "esp32c61",
+ "esp32h2",
  "esp32p4",
+ "esp32s2",
  "esp32s3",
+ "esp32s31",
  "esp32sim-wasm-jit",
  "xtensa-lx7",
 ]

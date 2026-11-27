@@ -16,6 +16,8 @@ use esp_periph::{RST_POWERON, RST_SW_CPU, RST_SW_SYS};
 /// The emulator's time base: the rev < 3 application clock, CPLL 360 MHz
 /// (IDF v5.5.3 sdkconfig CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_360). One instruction is one cycle.
 pub const CPU_HZ: u64 = 360_000_000;
+/// P4 GPIO matrix/pad layout, ESP-IDF v5.5.3 gpio_sig_map.h and gpio_reg.h.
+pub const GPIO_PINS: esp_soc::pins::ChipPins = esp_soc::pins::ChipPins { valid: (1u64 << 57) - 1, input_select: 0x80, output_mask: 0x3ff };
 
 /// Interrupt sources, numbered as IDF v5.5.3 components/soc/esp32p4/include/soc/interrupts.h
 /// numbers them; the interrupt matrix has one map register per source at 4 * n
@@ -24,6 +26,7 @@ pub mod src {
     pub const USB_SERIAL_JTAG: usize = 22;
     /// ETS_SPI2_INTR_SOURCE: GPSPI2
     pub const GPSPI2: usize = 25;
+    pub const I2C0: usize = 44;
     pub const I2C1: usize = 45;
     pub const LEDC: usize = 52;
     pub const I2S1: usize = 28;
@@ -44,11 +47,18 @@ pub mod src {
     pub const FROM_CPU0: usize = 79;
     /// ETS_USB_OTG_INTR_SOURCE: the high-speed USB-OTG core
     pub const USB_OTG: usize = 93;
+    pub const ETH_MAC: usize = 92;
+    /// ESP-IDF v5.4.2 esp32p4/include/soc/interrupts.h.
+    pub const DW_GDMA: usize = 24;
+    pub const DSI_BRIDGE: usize = 86;
+    pub const PPA: usize = 96;
+    pub const DMA2D_IN: usize = 104;
+    pub const DMA2D_OUT: usize = 106;
     pub const COUNT: usize = 128;
     /// The name IDF gives a source, for diagnostics.
     pub fn name(s: usize) -> &'static str {
         match s {
-            USB_SERIAL_JTAG => "USB_SERIAL_JTAG", SDIO_HOST => "SDIO_HOST", GPSPI2 => "SPI2", I2C1 => "I2C1", LEDC => "LEDC",
+            USB_SERIAL_JTAG => "USB_SERIAL_JTAG", SDIO_HOST => "SDIO_HOST", GPSPI2 => "SPI2", I2C0 => "I2C0", I2C1 => "I2C1", LEDC => "LEDC",
             I2S1 => "I2S1", 56..=58 => "AHB_PDMA_IN", 59..=61 => "AHB_PDMA_OUT", 62..=64 => "AXI_PDMA_IN", 65..=67 => "AXI_PDMA_OUT", UART0 => "UART0", UART1 => "UART1", TG0_T0 => "TG0_T0", TG0_T1 => "TG0_T1",
             TG1_T0 => "TG1_T0", TG1_T1 => "TG1_T1", 53 => "SYSTIMER_TARGET0", 54 => "SYSTIMER_TARGET1", 55 => "SYSTIMER_TARGET2",
             GPIO_INTR0 => "GPIO_INTR0", 79 => "FROM_CPU_INTR0", 80 => "FROM_CPU_INTR1", 81 => "FROM_CPU_INTR2", 82 => "FROM_CPU_INTR3",
@@ -518,6 +528,14 @@ pub const SIG_SD_WRITE_PRT: [usize; SLOTS] = [130, 131];
 fn pad_function(io_mux: &RegRam, pin: u8) -> u32 { io_mux.read(4 + 4 * pin as u32) >> 12 & 7 }
 
 pub struct Peripherals {
+    pub emac: esp_periph::emac::Emac,
+    pub dsi: crate::dsi::Dsi,
+    pub dw_dma: crate::dw_gdma::DwGdma,
+    pub dma2d: esp_periph::dma2d::Dma2d,
+    pub ppa: esp_periph::ppa::Ppa,
+    /// PMU registers, including LDO3 digital enable and voltage selector. The
+    /// analog regulator transient/current/trim model is outside this subset.
+    pub pmu: RegRam,
     pub uart: [Uart; 2],
     pub usb: UsbSerialJtag,
     pub systimer: SystimerP4,
@@ -577,6 +595,11 @@ pub struct Peripherals {
     /// chip reset, and the SD bus's time (its card's busy period, a co-processor's clock) does not
     pub cycle_base: u64,
     last_status: [u32; 4],
+    /// I2C0 at 0x500C4000. Optional dispatch keeps idle boards out of its deadline work.
+    /// T-Display-P4's XL9535 uses this controller, not Waveshare's I2C1.
+    pub i2c0: esp_periph::i2c::I2c,
+    /// Optional board wiring: a socket is reachable only when this pad drives its active level.
+    pub sd_power_enable: Option<(u8, bool)>,
 }
 
 // Every peripheral, its 4 KB block (address >> 12) and its interrupt sources.
@@ -590,6 +613,12 @@ device_set! { Peripherals; clock: (clock) CPU_HZ, [(ClockDomain::Xtal, 9), (Cloc
     0x20811 "CLIC_OTHER_CTRL" alias (clic) delta 0x11000 => [];
     0x3ff06 "ASSIST_DEBUG" (assist_debug) => [];
     0x3ff10 "CACHE" (cache) => [];
+    0x50081 "DW_GDMA" optional (dw_dma) => [src::DW_GDMA];
+    0x50087 "PPA" optional (ppa) => [src::PPA];
+    0x50088 "DMA2D" optional (dma2d) => [src::DMA2D_IN, src::DMA2D_IN + 1, NO_SOURCE, src::DMA2D_OUT, src::DMA2D_OUT + 1, src::DMA2D_OUT + 2, NO_SOURCE];
+    0x500a0 "DSI" optional (dsi) => [src::DSI_BRIDGE];
+    0x50098 "EMAC_MAC" optional (emac) => [src::ETH_MAC];
+    0x50099 "EMAC_DMA" alias (emac) delta 0x1000 => [];
     0x50083 "SDMMC" (sdmmc) => [src::SDIO_HOST];
     0x50085 "AHB_DMA" (ahb_dma) => [src::AHB_DMA_OUT_CH0, src::AHB_DMA_OUT_CH0 + 1, src::AHB_DMA_OUT_CH0 + 2, NO_SOURCE, NO_SOURCE,
                                     src::AHB_DMA_IN_CH0, src::AHB_DMA_IN_CH0 + 1, src::AHB_DMA_IN_CH0 + 2, NO_SOURCE, NO_SOURCE];
@@ -622,8 +651,10 @@ device_set! { Peripherals; clock: (clock) CPU_HZ, [(ClockDomain::Xtal, 9), (Cloc
     0x50110 "LP_SYS" (lp) => [];
     0x50111 "LP_CLKRST" alias (lp) delta 0x1000 => [];
     0x50112 "LP_TIMER" alias (lp) delta 0x2000 => [];
+    0x50115 "PMU" (pmu) => [];
     0x50124 "I2C_ANA_MST" (ana_mst) => [];
     0x5012d "EFUSE" (efuse) => [];
+    0x500c4 "I2C0" optional (i2c0) => [src::I2C0];
 }
 
 impl DeviceSet for Peripherals {
@@ -638,10 +669,27 @@ impl DeviceSet for Peripherals {
         // I2C1's clock: HP_SYS_CLKRST PERI_CLK_CTRL10 I2C1_CLK_SRC_SEL bit 26 (1 = RC_FAST),
         // PERI_CLK_CTRL11 I2C1_CLK_DIV_NUM 7:0, NUMERATOR 15:8, DENOMINATOR 23:16
         // (register/hw_ver3/soc/hp_sys_clkrst_reg.h:1443-1470; hal/i2c_ll.h:186-226 writes div_a to
-        // the numerator), repacked into the shared S3 CLK_CONF layout.
+        // the numerator). Preserve both full 8-bit fractional fields.
         if block == 0x500c5 {
             let (c10, c11) = (self.hp_clkrst.read(0x40), self.hp_clkrst.read(0x44));
-            self.i2c1.set_external_clock_config(Some((c11 & 255) | (c11 >> 8 & 63) << 8 | (c11 >> 16 & 63) << 14 | (c10 >> 26 & 1) << 20));
+            self.i2c1.set_external_clock_parameters(c11 as u8, (c11 >> 8) as u8, (c11 >> 16) as u8, c10 & (1 << 26) != 0);
+            if write && off == 4 && self.i2c1.has_pinned_devices() {
+                // ESP-IDF v5.5.3 2c211b23 gpio_sig_map.h: I2C1 SDA71/SCL70.
+                // Sample the physical pad routes only when starting a command list.
+                let routes = GPIO_PINS.routes(&self.gpio.g, &self.io_mux);
+                self.i2c1.set_pins(routes.i2c_pin(71).zip(routes.i2c_pin(70)));
+            }
+        }
+        if block == 0x500c4 {
+            // IDF v5.5.3 hw_ver1: CTRL10 packs I2C0's source/divisor/fraction.
+            let c10=self.hp_clkrst.read(0x40);
+            self.i2c0.set_external_clock_parameters((c10 >> 2) as u8, (c10 >> 10) as u8, (c10 >> 18) as u8, c10 & 1 != 0);
+            if write && off==4 && self.i2c0.has_pinned_devices() {
+                // GPIO matrix indices 68/69, physical pad mux and input/output enables.
+                // Only an I2C register access decodes these routes; no CPU/tick polling.
+                let routes=GPIO_PINS.routes(&self.gpio.g,&self.io_mux);
+                self.i2c0.set_pins(routes.i2c_pin(69).zip(routes.i2c_pin(68)));
+            }
         }
         if block == 0x50083 { self.sdmmc.now_ns = self.now_ns(); if self.sdmmc.timed { self.sdmmc.ciu_hz = self.hp_clkrst.sdio_ls_hz(); } }
         // CDETECT and WRTPRT read the card-detect and write-protect signals of the GPIO matrix.
@@ -659,6 +707,8 @@ impl Peripherals {
     /// GPIO_STRAP_REG reads 0x30F, SPI fast flash boot (include/soc/boot_mode.h).
     pub fn new(mac: [u8; 6], wafer: (u32, u32)) -> Self {
         Peripherals {
+            emac: Default::default(),
+            dsi: crate::dsi::Dsi::new(), dw_dma: crate::dw_gdma::DwGdma::new(), dma2d: esp_periph::dma2d::Dma2d::new(), ppa: esp_periph::ppa::Ppa::new(), pmu: RegRam::new(),
             uart: [Uart::new(UartLayout::C6), Uart::new(UartLayout::C6)], usb: UsbSerialJtag::new(CPU_HZ), systimer: SystimerP4::default(),
             timg: [TimerGroup::new(), TimerGroup::new()], gpio: GpioP4::new(), io_mux: RegRam::new(),
             sdmmc: Sdmmc::new(SdmmcLayout::Esp32p4), sd_pins: Vec::new(), has_sdio: false, usb_otg: Dwc2::new(Dwc2Config::esp32p4_hs(CPU_HZ)),
@@ -667,7 +717,7 @@ impl Peripherals {
             sha: Sha::new(), intmtx: IntMatrix::new(), clic: Clic::default(), cache: Cache::new(), hp_sys: HpSys::default(), hp_clkrst: HpClkRst::new(),
             lp: LpAon::new(), ana_mst: AnaMst::default(), assist_debug: AssistDebug::default(), rng: Rng::new(),
             spi2: GpSpi::new(), i2c1: esp_periph::i2c::I2c::new(), axi_dma: AxiDma::new(), ahb_dma: AhbDma::new(), i2s1: esp_periph::I2s::new(CPU_HZ), ledc: Ledc::new(LedcLayout::P4),
-            misc: Misc::new(), spi_exec: false, psram_exec: false, clock: Self::new_clock(), cycle_base: 0, last_status: [0; 4],
+            misc: Misc::new(), spi_exec: false, psram_exec: false, clock: Self::new_clock(), cycle_base: 0, last_status: [0; 4], i2c0: esp_periph::i2c::I2c::new(), sd_power_enable: None,
         }
     }
 
@@ -703,6 +753,14 @@ impl Peripherals {
 
     pub fn write32(&mut self, addr: u32, v: u32) {
         let fx = mmio::write32(self, addr, v);
+        if addr == 0x5011_104c && v & (1 << 30) != 0 { self.emac.reset(); Dispatch::refresh_optional(self, 0x50098); }
+        if addr == 0x500e_60c0 {
+            if v & (1 << 26) != 0 { self.dsi.reset(); }
+            if v & (1 << 21) != 0 { self.dw_dma = crate::dw_gdma::DwGdma::new(); Dispatch::refresh_optional(self, 0x50081); }
+            if v & (1 << 31) != 0 { self.dma2d = esp_periph::dma2d::Dma2d::new(); Dispatch::refresh_optional(self, 0x50088); }
+        }
+        if addr == 0x500e_60c4 && v & 1 != 0 { self.ppa = esp_periph::ppa::Ppa::new(); Dispatch::refresh_optional(self, 0x50087); }
+        if matches!(addr >> 12, 0x500e6 | 0x50115) { self.sync_dsi_environment(); }
         if addr == 0x500e_609c { self.ledc_clock(v); }
         if fx.contains(WriteEffect::SPI_EXEC | WriteEffect::PERIPH_RESET) {
             if fx.contains(WriteEffect::PERIPH_RESET) {
@@ -730,6 +788,9 @@ impl Peripherals {
     pub fn sd_routes(&self) -> [Option<usize>; SLOTS] {
         let mut r = [None; SLOTS];
         for (i, p) in self.sd_pins.iter().enumerate() {
+            if *p == SdPins::SOCKET && self.sd_power_enable.is_some_and(|(pin, active)| GPIO_PINS.routes(&self.gpio.g, &self.io_mux).software_output(pin) != Some(active)) {
+                continue;
+            }
             match pad_function(&self.io_mux, p.clk) {
                 0 if *p == SdPins::SOCKET => r[0] = Some(i),
                 1 if self.gpio.out_signal(p.clk) == SIG_SD_CCLK_2 => r[1] = Some(i),
@@ -763,6 +824,23 @@ impl Peripherals {
 
     /// Emulated time in nanoseconds since power-on, from the device clock.
     pub fn now_ns(&self) -> u64 { ((self.cycle_base + self.clock.cycles()) as u128 * 1_000_000_000 / CPU_HZ as u128) as u64 }
+
+    /// ESP-IDF v5.4.2 hp_sys_clkrst_reg.h SOC_CLK_CTRL1.DSI_SYS_CLK_EN,
+    /// PERI_CLK_CTRL03.{DPHY_CFG,DPHY_PLL_REF,DPI}_CLK_EN, DPI source/divider;
+    /// pmu_reg.h EXT_LDO_P0_0P2A is physical VO3 (ldo_ll index map {0,3,1,4}).
+    pub fn sync_dsi_environment(&mut self) {
+        let clocks = self.hp_clkrst.read(0x3c);
+        let bus = self.hp_clkrst.read(0x18) & (1 << 12) != 0 && self.hp_clkrst.read(0xc0) & (1 << 26) == 0;
+        let ldo = self.pmu.read(0x1c0); let ana = self.pmu.read(0x1c4);
+        let dref = ana >> 28; let mul = ana >> 23 & 7;
+        let vref_mv = if dref < 9 { 500 + dref * 50 } else { 1000 + (dref - 9) * 100 };
+        let mv = vref_mv * (4 + mul) / 4;
+        let supply = ldo & (1 << 8) != 0 && ldo & (1 << 14) == 0 && mv == 2500;
+        let src = match clocks >> 5 & 3 { 0 => 40_000_000, 1 => 240_000_000, 2 => 160_000_000, _ => 0 };
+        let dpi = if clocks & (1 << 7) != 0 { src / ((clocks >> 8 & 255) as u64 + 1) } else { 0 };
+        self.dsi.set_environment(bus, clocks & 3 == 3, supply, dpi);
+        Dispatch::refresh_optional(self, 0x500a0);
+    }
 
     /// Advance every clocked device by `cycles` CPU cycles.
     pub fn tick(&mut self, cycles: u64) { Dispatch::tick(self, cycles); }
@@ -910,6 +988,50 @@ mod tests {
     }
 
     #[test]
+    fn i2c1_physical_routes_use_its_own_matrix_signals() {
+        use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
+        struct Probe(Arc<AtomicUsize>);
+        impl esp_periph::i2c::I2cDevice for Probe {
+            fn pins(&self) -> Option<(u8, u8)> { Some((7, 8)) }
+            fn start(&mut self, _read: bool) -> bool { self.0.fetch_add(1, Ordering::Relaxed); true }
+            fn write(&mut self, _byte: u8) -> bool { true }
+            fn read(&mut self) -> u8 { 0x83 }
+        }
+        fn send(p: &mut Peripherals) {
+            let base = 0x500c_5000;
+            for (off, value) in [(0x24, u32::MAX), (0x18, 3 << 12), (0x1c, 0x30),
+                (0x58, 6 << 11), (0x5c, (1 << 11) | (1 << 8) | 1), (0x60, 2 << 11), (4, 1 << 5)] {
+                p.write32(base + off, value);
+            }
+            esp_periph::Device::tick(&mut p.i2c1, u64::MAX);
+        }
+        let mut p = Peripherals::new([0; 6], (3, 2));
+        let seen = Arc::new(AtomicUsize::new(0));
+        p.i2c1.attach(0x18, Box::new(Probe(seen.clone())));
+        send(&mut p);
+        assert_ne!(p.i2c1.int_raw & esp_periph::i2c::INT_NACK, 0);
+        // I2C0 selectors do not connect I2C1 to the same pads.
+        for (pin, signal) in [(7, 69), (8, 68)] {
+            p.io_mux.write(4 + pin * 4, (1 << 12) | (1 << 9));
+            p.gpio.g.func_in_sel[signal] = 0x80 | pin;
+            p.gpio.g.func_out_sel[pin as usize] = signal as u32;
+        }
+        send(&mut p);
+        assert_eq!(seen.load(Ordering::Relaxed), 0);
+        for (pin, signal) in [(7, 71), (8, 70)] {
+            p.gpio.g.func_in_sel[signal] = 0x80 | pin;
+            p.gpio.g.func_out_sel[pin as usize] = signal as u32;
+        }
+        send(&mut p);
+        assert_eq!(seen.load(Ordering::Relaxed), 1);
+        assert_eq!(p.i2c1.int_raw & esp_periph::i2c::INT_NACK, 0);
+        p.io_mux.write(4 + 7 * 4, 1 << 12); // missing SDA input enable
+        send(&mut p);
+        assert_eq!(seen.load(Ordering::Relaxed), 1);
+        assert_ne!(p.i2c1.int_raw & esp_periph::i2c::INT_NACK, 0);
+    }
+
+    #[test]
     fn both_revisions_random_sources_read_the_generator() {
         // WDEV_RND_REG: LP_SYSTEM RNG_DATA on rev < 3, LP_TRNG RNG_DATA on rev >= 3.
         let mut p = Peripherals::new([0; 6], (3, 1));
@@ -1002,6 +1124,25 @@ mod tests {
         p.write32(0x500e_1000 + 4 + 4 * 18, 1 << 12);
         p.write32(0x500e_0558 + 4 * 18, SIG_SD_CCLK_2);
         assert_eq!(p.sd_routes(), [Some(0), Some(1)], "the socket on slot 0, the other device on slot 1");
+    }
+
+    #[test]
+    fn optional_socket_power_gate_requires_a_routed_active_pad() {
+        let mut p = Peripherals::new([0; 6], (3, 2));
+        p.attach_sd(SdPins::SOCKET, card());
+        assert_eq!(p.sd_routes(), [Some(0), None]);
+        p.sd_power_enable = Some((45, false));
+        assert_eq!(p.sd_routes(), [None, None]);
+        p.io_mux.write(4 + 45 * 4, 1 << 12);
+        p.gpio.g.enable |= 1 << 45;
+        assert_eq!(p.sd_routes(), [Some(0), None]);
+        p.gpio.g.out |= 1 << 45;
+        assert_eq!(p.sd_routes(), [None, None]);
+        p.gpio.g.out &= !(1 << 45);
+        p.gpio.g.func_out_sel[45] = 70; // A peripheral route cannot act as the GPIO power latch.
+        assert_eq!(p.sd_routes(), [None, None]);
+        p.sd_power_enable = None;
+        assert_eq!(p.sd_routes(), [Some(0), None], "unconfigured older boards retain their route contract");
     }
 
     #[test]

@@ -147,7 +147,7 @@ impl SocBus {
         let drive = (self.periph.gpio.enable, self.periph.gpio.out);
         // Reuse the peripheral's pin-block classification; only those blocks start or stop I2C/RMT.
         if self.periph.write32(a, v) { self.pins_active = self.pins_active(); }
-        if matches!(a & !0xfff, 0x6000_4000 | 0x6000_9000) && self.board.uses_gpio_waveform() {
+        if matches!(a & !0xfff, 0x6000_4000 | 0x6000_9000) && self.board.uses_gpio_routes() {
             self.board.gpio_waveform_at(self.cycles, esp_soc::pins::ChipPins::C3.routes(&self.periph.gpio, &self.periph.io_mux));
         }
         if self.periph.sha.dma_pending { self.sha_dma_write(a); }
@@ -218,10 +218,11 @@ impl SocBus {
 
     /// Attach controller 0 devices and reconnect board inputs after a reset.
     pub fn attach_board_devices(&mut self) {
-        if self.board.uses_gpio_waveform() {
+        if self.board.uses_gpio_routes() {
             self.board.gpio_waveform_at(self.cycles, esp_soc::pins::ChipPins::C3.routes(&self.periph.gpio, &self.periph.io_mux));
         }
         self.uart_pins = self.board.uses_uart_pins();
+        self.periph.spi2.dma_rx_divert = self.board.uses_qspi_pins();
         self.board_edges = self.board.uses_gpio_edges();
         self.pins_active = self.pins_active();
         for (bus, address, device) in self.board.i2c_devices() {
@@ -244,12 +245,24 @@ impl SocBus {
 
     fn deliver_spi2_transfer(&mut self) {
         let Some(transfer) = self.periph.spi2.take_transfer() else { return };
-        let rx = if self.board.uses_spi_pins() {
+        let rx = if self.board.uses_qspi_pins() {
+            self.board.spi_transfer_qspi_pins(2, self.periph.spi2_phase_pins(), &transfer.tx, transfer.rx_len)
+        } else if self.board.uses_spi_pins() {
             self.board.spi_transfer_pins(2, self.periph.spi2_pins(), &transfer.tx, transfer.rx_len)
         } else {
             self.board.spi_transfer(2, &transfer.tx, transfer.rx_len)
         };
         self.periph.spi2.finish_transfer(transfer, &rx);
+        if let Some(data) = self.periph.spi2.dma_rx.take() {
+            // C3 SPI_DMA_CONF.DMA_RX_ENA bit27, GDMA peripheral0. The shared
+            // receiver keeps descriptor bounds, owner and EOF/error semantics.
+            if let Some(ch) = self.periph.gdma.gdma.in_channel_for(0) {
+                let mut channel = self.periph.gdma.gdma.inp[ch];
+                let mut changed = false;
+                let _ = channel.receive(self, &data, Some(data.len() as u32), false, Self::is_periph, &mut changed);
+                self.periph.gdma.gdma.inp[ch] = channel;
+            }
+        }
         self.irq_dirty = true;
     }
 
@@ -384,7 +397,7 @@ impl SocBus {
         if self.periph.wifi.rx_next == 0 { self.periph.wifi.link.drop_rx_unarmed(); return; }
         let Some((desc, dw0, buf, next)) = armed else { self.periph.wifi.link.drop_rx(); return; };
         // A network around's frames carry its own channel and signal (`VirtualAp::rx_meta`)
-        let (chan, rssi, log) = { let link = &self.periph.wifi.link; let (c, r) = link.rx_meta(frame); (c as u32, r, link.ap().unwrap().log) };
+        let (chan, rssi, log) = { let link = &self.periph.wifi.link; let (c, r, _) = link.rx_meta(frame); (c as u32, r, link.ap().unwrap().log) };
         let mut b = Vec::with_capacity(total);
         let bcast = frame.len() >= 5 && frame[4] & 1 == 1;
         // filter-match nibble: bit 28 is the "accepted by the address filter" bit the blob's RX path

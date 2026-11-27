@@ -11,6 +11,8 @@ pub enum Stop {
     Halted,
     Breakpoint(u32),
     Unimplemented(u32, u32),
+    /// A model boundary; guest exception state has not been manufactured.
+    ModelLimit { core: usize, pc: u32 },
     /// a chip reset was requested (software, watchdog): `reboot()` and run again
     SwReset,
     /// `simcall` — Xtensa semihosting
@@ -48,6 +50,9 @@ pub trait Soc: 'static {
     const BOOTLOADER_OFFSET: usize = 0;
     /// The mask ROM ELF's file name in espressif/esp-rom-elfs.
     const ROM_ELF: &'static str;
+    /// A chip-specific, transactional ROM loader can replace the default ELF
+    /// staging path. This cold hook may also attach that chip's observers.
+    fn load_rom_override(_machine: &mut crate::machine::Machine<Self>, _bytes: &[u8]) -> Option<Result<(), String>> where Self: Sized { None }
     const CPU_HZ: u64;
     const CORES: usize;
     /// How far time jumps when every core sleeps (at most; deadlines and limits cut it).
@@ -55,6 +60,10 @@ pub trait Soc: 'static {
     /// Whether a run boots from the mask ROM and shows UART0 unless told otherwise; the others
     /// default to `--boot app` and both consoles.
     const ROM_BOOT_DEFAULT: bool = Self::CORES == 1;
+    /// Optional fresh exception allowance after a successful app-direct start or chip reset.
+    /// Totals remain cumulative; only the debug stop ceiling is rebased at these cold boundaries.
+    /// None preserves the existing lifetime ceiling for every chip that does not opt in.
+    const EXCEPTION_BUDGET_AFTER_RESET: Option<u64> = None;
     /// Symbols, in order of preference, that start the ROM's RAM-initialiser table.
     const ROM_DATA_TABLE: &'static [&'static str];
     /// Symbols, in order of preference, that end it.
@@ -91,10 +100,16 @@ pub trait Soc: 'static {
     /// addresses to learn whose they are.
     #[inline(always)]
     fn select_core(_bus: &mut Self::Bus, _core: usize) {}
+    /// An observer ended the instruction callback chain. Drop any chip-private
+    /// transient CPU context before returning control to the host.
+    fn observer_stopped(_bus: &mut Self::Bus) {}
     /// Refuse a bootloader or application image (an `esp_image_header_t` first) this model cannot
     /// run, such as one built for another silicon revision; the error completes "the image ...".
     /// The front ends call it for the images they load, before the first instruction.
     fn check_image(_image: &[u8]) -> Result<(), String> { Ok(()) }
+    /// Optional cold image validation with actual capacity, mode and placement.
+    /// Raw Flash page writes/restores do not use this image-only hook.
+    fn check_image_at(_bus: &Self::Bus, _kind: crate::load::LoadKind, _offset: usize, _data: &[u8]) -> Option<Result<(), String>> { None }
 }
 
 /// Programmed GPIO state, not the resolved electrical level or peripheral-matrix output.
@@ -146,6 +161,12 @@ pub trait SocBus: Bus {
     /// Queue a 14..=1518-byte Ethernet frame without FCS. Requires relay mode and an AP.
     /// At most 64 frames may await delivery; a full queue returns an error without changing it.
     fn receive_ethernet_frame(&mut self, _frame: &[u8]) -> Result<(), String> { Err("this chip has no Ethernet transport".into()) }
+    /// Virtual station talking to the guest's own SoftAP, independent of the STA relay.
+    fn configure_softap_client(&mut self, _cfg: Option<crate::wifi::softap::ClientConfig>) -> Result<(), String> { Err("SoftAP client is unsupported on this chip".into()) }
+    fn poll_softap_client(&mut self) {}
+    fn softap_client_status(&mut self) -> String { "{\"enabled\":false,\"state\":\"unsupported\"}".into() }
+    fn take_softap_frames(&mut self) -> Vec<Vec<u8>> { Vec::new() }
+    fn receive_softap_frame(&mut self, _frame: &[u8]) -> Result<(), String> { Err("SoftAP client is unsupported on this chip".into()) }
     fn cycles(&self) -> u64;
     /// Convert a positive bus-reference interval to CPU clocks, rounding up to
     /// the first CPU boundary at/after it. Fixed-clock chips compile to identity.
@@ -229,6 +250,9 @@ pub trait SocBus: Bus {
     fn attach_pcm_sources(&mut self) -> Option<&mut esp_periph::i2s::PcmSources> { None }
     /// Captured audio so far (left channel) and its sample rate.
     fn audio(&self) -> (&[i16], u32);
+    /// Discard published TX capture, retaining hardware counters. Only explicit live streaming
+    /// uses this; native WAV capture keeps its complete history by default.
+    fn clear_audio_capture(&mut self) {}
     fn camera_frames(&self) -> u64 { 0 }
     /// Peripheral source numbers routed to CPU interrupt `line` of `core` (for the end-of-run report).
     fn irq_sources_of(&self, core: usize, line: u32) -> Vec<usize>;
@@ -252,6 +276,8 @@ pub trait SocBus: Bus {
     fn attach_usb_host(&mut self, _timing: esp_periph::usb_otg::UsbTiming) -> Result<(), String> { Err("this chip has no USB-OTG device port".into()) }
     /// The cable `attach_usb_host` plugged in.
     fn usb_link(&mut self) -> Option<&mut esp_periph::usb_otg::UsbLink> { None }
+    /// Refresh derived board outputs from current peripheral state before host capture. No time advances.
+    fn refresh_board_outputs(&mut self) {}
 }
 
 /// Attach and synchronize the shared host source bank without adding device-tick work.

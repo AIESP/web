@@ -3,24 +3,53 @@ on:
   push:
     branches: ['**']
   pull_request:
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Node 24 LTS, not the runner image's Node 22: on 22, V8 holds the modules the WASM JIT
-      # releases, and tools/wasm-jit-test.mjs grows to 4.7 GB in 210 s (on an M-series Mac; on the
-      # runner 9 minutes, and out of memory once the module grows). On 24 the same run takes 0.2 GB
-      # and 14 s.
+        with:
+          submodules: recursive
+      - name: Require private evidence credentials for full validation
+        env:
+          MATERIAL_ARCHIVE_KEY_PRESENT: ${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY != '' }}
+        run: |
+          if [ "$MATERIAL_ARCHIVE_KEY_PRESENT" != 'true' ]; then
+            echo '::error::Full validation requires the read-only MATERIAL_ARCHIVE_DEPLOY_KEY secret for the private research archive. Fork pull requests do not receive this credential; an authorized maintainer must run full validation.'
+            exit 1
+          fi
+      - name: Check out pinned private research evidence
+        uses: actions/checkout@v4
+        with:
+          repository: AIESP/research-evidence
+          ref: 9ff82cb130ab75ff4301d8b8837e076eb69f29b9
+          path: archives/research-evidence
+          ssh-key: ${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY }}
+          persist-credentials: false
+      - name: Assemble pinned material repositories
+        run: python3 tools/material-workspace.py assemble --profile full
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install platform test dependencies
+        run: python -m pip install -r tools/requirements-platform-test.txt
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
+      - name: Migration fixtures and workflow contracts
+        run: |
+          python3 tools/material-workspace.py verify --profile full
+          node --test tools/check-evidence-privacy-test.mjs
+          python3 tools/test-migration-workflows.py
+      - name: Verify download receipt schema
+        run: python tools/test-catalog-download-receipt.py
       - name: Evidence privacy patterns
-        run: node tools/check-evidence-privacy.mjs
+        run: node tools/check-evidence-privacy.mjs --material-manifest config/material-workspace.json docs/evidence 'docs/platform/evidence/seeed*'
       - name: Retained x5 receipt contracts
         run: |
           node --test docs/evidence/perf-x5-2026-09-22/verify-results.test.mjs
@@ -57,6 +86,10 @@ jobs:
         run: cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings
       - name: Test (hermetic + golden outputs)
         run: ESP32SIM_ROM_DIR=$PWD/roms cargo test --release --workspace -- --include-ignored --skip external_
+      - name: Browser network helper (real TCP, TLS, UDP and port mapping)
+        run: |
+          node tools/network-helper-test.mjs
+          node --test tools/network-relay-test.mjs
       - name: Virtual-quantum scheduler (native opt-in)
         run: ESP32SIM_VQ_NATIVE=1 cargo test --release -p esp32s3 --test machine --test virtual_stops
       - name: Build the wasm module
@@ -65,6 +98,13 @@ jobs:
         run: node tools/check-wasm-sections.mjs web/wasm/esp32sim.wasm
       - name: Test the wasm module (the real build, under Node, through the page's manifests)
         run: ESP32SIM_ROM_DIR=$PWD/roms node tools/wasm-test.mjs hello c3-hello c6-hello c6-xiao p4-hello p4-c6-hosted p4-lcd35-synth c6-energy-scan c6-contiki c6-contiki-net c6-rpl-net panel tdisplay-prices tdisplay-schematik
+      - name: Product platform contracts and real worker execution
+        run: |
+          ESP32SIM_ROM_DIR=$PWD/roms node --test tools/platform-*-test.mjs
+          ESP32SIM_ROM_DIR=$PWD/roms node tools/check-waveshare-stat-order.mjs
+          ESP32SIM_ROM_DIR=$PWD/roms node tools/platform-recording-test.mjs --real
+          ESP32SIM_ROM_DIR=$PWD/roms node tools/wasm-test.mjs demo-stopwatch
+          ESP32SIM_ROM_DIR=$PWD/roms node tools/probe-hardware-diagnostics.mjs tools/fixtures/stopwatch-hardware-checks.json /tmp/stopwatch-hardware-checks.json
       - name: Timing and BLE observation ABI (real wasm exports)
         run: |
           node wasm/tests/timing-api.mjs web/wasm/esp32sim.wasm
@@ -93,6 +133,26 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Require private evidence credentials for full validation
+        env:
+          MATERIAL_ARCHIVE_KEY_PRESENT: ${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY != '' }}
+        run: |
+          if [ "$MATERIAL_ARCHIVE_KEY_PRESENT" != 'true' ]; then
+            echo '::error::Full validation requires the read-only MATERIAL_ARCHIVE_DEPLOY_KEY secret for the private research archive. Fork pull requests do not receive this credential; an authorized maintainer must run full validation.'
+            exit 1
+          fi
+      - name: Check out pinned private research evidence
+        uses: actions/checkout@v4
+        with:
+          repository: AIESP/research-evidence
+          ref: 9ff82cb130ab75ff4301d8b8837e076eb69f29b9
+          path: archives/research-evidence
+          ssh-key: ${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY }}
+          persist-credentials: false
+      - name: Assemble pinned material repositories
+        run: python3 tools/material-workspace.py assemble --profile full
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: actions/cache@v4
@@ -109,3 +169,8 @@ jobs:
         run: cargo test --release -p xtensa-lx7 -p emu-core
       - name: Golden outputs with the native JIT
         run: ESP32SIM_ROM_DIR=$PWD/roms cargo test --release -p esp32sim --test goldens -- --include-ignored --skip external_
+      - name: Guarded native short calls (explicit opt-in)
+        run: |
+          cargo clippy -p xtensa-lx7 -p esp32s3 -p esp32sim --features native-short-call --all-targets -- -D warnings
+          ESP32SIM_ROM_DIR=$PWD/roms cargo test --release -p xtensa-lx7 -p esp32s3 --features native-short-call -- --include-ignored --skip external_
+          ESP32SIM_ROM_DIR=$PWD/roms cargo test --release -p esp32sim --test goldens --features native-short-call -- --include-ignored --skip external_

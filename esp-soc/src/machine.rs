@@ -57,7 +57,7 @@ pub struct Realtime {
 }
 
 struct WebState { last_push_cycles: u64, /// EX170: `CPU_HZ / display_push_hz()` as of the last evaluation (0 = not evaluated yet); boards are fixed once booted.
-    push_interval: u64, audio_sent: usize, ring_updates: u64, grid_updates: Vec<u64>, px_pending: u64, px_sent: u64, px_deferred: bool, cam_pushed: u64, cam_sent: bool }
+    push_interval: u64, audio_sent: usize, audio_streaming: bool, ring_updates: u64, grid_updates: Vec<u64>, px_pending: u64, px_sent: u64, px_deferred: bool, cam_pushed: u64, cam_sent: bool }
 
 pub struct Machine<S: Soc> {
     pub mac: [u8; 6],
@@ -158,7 +158,7 @@ impl<S: Soc> Machine<S> {
             exceptions: 0, interrupts: 0, irq_hist: vec![[0; 32]; S::CORES],
             script: Script { events: Vec::new(), pos: 0, log: true, knob_next: 0, uart0_seen: Vec::new(), wait_mark: None }, max_cycles: u64::MAX,
             console: Console { all: Vec::new(), usb: Vec::new(), uart0: Vec::new(), mask: 3, prefix: false, capture: false },
-            camera_input: None, net_tap: None, web: None, ws: WebState { last_push_cycles: 0, push_interval: 0, audio_sent: 0, ring_updates: 0, grid_updates: Vec::new(), px_pending: 0, px_sent: 0, px_deferred: false, cam_pushed: u64::MAX, cam_sent: false },
+            camera_input: None, net_tap: None, web: None, ws: WebState { last_push_cycles: 0, push_interval: 0, audio_sent: 0, audio_streaming: false, ring_updates: 0, grid_updates: Vec::new(), px_pending: 0, px_sent: 0, px_deferred: false, cam_pushed: u64::MAX, cam_sent: false },
             rt: Realtime { enabled: false, wall_start: None, last_check: 0, behind: 0.0, resyncs: 0, speed: None, speed_mark: None, log: false, log_last: None, log_insns: (0, 0) },
             debug_rom: false, cost: None, model_accesses: Vec::new(), approximate_jit_timing: None, approximate_jit_frontiers: false, model_ready_at: vec![0; S::CORES], model_stop: None, model_attach_error: None,
         }
@@ -237,6 +237,7 @@ impl<S: Soc> Machine<S> {
 
     // ------------------------------------------------------------------ images
     pub fn load_rom(&mut self, rom_elf: &[u8]) -> Result<(), String> {
+        if let Some(result) = S::load_rom_override(self, rom_elf) { return result; }
         let e = elf::parse(rom_elf)?;
         for s in &e.segments {
             if s.data.is_empty() { continue; }
@@ -271,10 +272,12 @@ impl<S: Soc> Machine<S> {
             }
             if dbg { eprintln!("[emu] rom: back-filled {} initialiser blocks into ROM from table {:#x}..{:#x}", n, ds, de); }
         }
-        // C3 rev3 btdm_controller_rom_data_init (0x40002d20) copies this
-        // initializer through a ROM pointer, outside the reset-handler table.
-        // The ELF contains .data_btdm at its RAM address but omits that ROM copy.
-        if S::NAME == "esp32c3" {
+        // C3 rev3 btdm_controller_rom_data_init (0x40002d20), and classic
+        // ESP32 IDF 85c43024c bt.c:btdm_controller_mem_init, copy this initializer
+        // through a ROM pointer, outside the reset-handler table. The ELF
+        // contains .data_btdm at its RAM address but omits that ROM copy.
+        // Without it the guest overwrites valid RAM with zero ROM bytes.
+        if matches!(S::NAME, "esp32c3" | "esp32") {
             if let (Some(pointer), Some(section)) = (find("_data_start_btdm_rom"), e.sections.iter().find(|s| s.name == ".data_btdm")) {
                 let source = self.bus.read32_unpriced(pointer).map_err(|e| format!("BT initializer pointer: {e:?}"))?;
                 self.bus.load_bytes(source, &section.data)?;
@@ -297,6 +300,7 @@ impl<S: Soc> Machine<S> {
         self.model_attach_error = Some("cost model attachment after synthetic app boot is unsupported without a configuration snapshot");
         let entry = self.bus.boot_app(app_off)?;
         S::boot_core(&mut self.cores[0], entry);
+        if let Some(budget) = S::EXCEPTION_BUDGET_AFTER_RESET { self.dbg.stop_after_exceptions = self.exceptions.saturating_add(budget); }
         Ok(entry)
     }
 
@@ -314,6 +318,7 @@ impl<S: Soc> Machine<S> {
         self.bus.note_core_pcs(&pcs);
         let cause = self.bus.reboot(self.mac);
         for (i, c) in self.cores.iter_mut().enumerate() { S::reset_core_with_bus(c, &mut self.bus, i); if i > 0 { self.core_held[i] = true; } }
+        if let Some(budget) = S::EXCEPTION_BUDGET_AFTER_RESET { self.dbg.stop_after_exceptions = self.exceptions.saturating_add(budget); }
         self.reboots += 1;
         self.model_ready_at.fill(self.bus.cycles());
         if let Some(model) = &mut self.cost {
@@ -401,6 +406,10 @@ impl<S: Soc> Machine<S> {
     #[cfg_attr(all(target_arch = "wasm32", not(feature = "wasm-cpu-profile")), inline)]
     #[cfg_attr(not(target_arch = "wasm32"), inline(always))]
     fn step_blocks(&mut self, core: usize, budget: u32) -> (u32, Option<Stop>) {
+        // A primary clock gate can be entered by an MMIO store inside this round.
+        // Consume its remaining slots without retiring instructions or CCOUNT.
+        // The first test folds away for chips whose primary is always Running.
+        if S::core_state(&self.bus, 0) == CoreState::Held && S::core_state(&self.bus, core) == CoreState::Held { return (budget, None); }
         // Core::run returns a trap without its faulting PC. One-instruction fragments make
         // the entry PC exact while retaining callbacks for combined BLOCK/TRAP observers.
         let budget = if self.probes.contains(Wants::TRAP_PC) { budget.min(1) } else { budget };
@@ -451,6 +460,7 @@ impl<S: Soc> Machine<S> {
             Some(Trap::Exception(_)) => { self.exceptions += 1; }
             Some(Trap::Interrupt(irq)) => { self.interrupts += 1; self.irq_hist[core][(irq & 31) as usize] += 1; S::interrupt_taken(&mut self.bus, core, irq); }
             Some(Trap::Unimplemented(p, raw)) => { if self.dbg.stop_on_unimplemented { return Some(Stop::Unimplemented(p, raw)); } }
+            Some(Trap::ModelLimit(pc)) => return Some(Stop::ModelLimit { core, pc }),
             Some(Trap::Simcall) => return Some(Stop::Simcall(pc)),
             Some(Trap::Ebreak(p)) => { self.exceptions += 1; if !self.cores[core].has_trap_handler() { return Some(Stop::Ebreak(p)); } }
         }
@@ -466,7 +476,7 @@ impl<S: Soc> Machine<S> {
             if enabled && cpu.waiting() && !cpu.irq_pending() {
                 for observer in &mut self.observers {
                     if observer.wants().contains(Wants::IDLE_PC) {
-                        if let Some(stop) = observer.on_insn(&cx, i, cpu, &mut self.bus, cpu.pc()) { return Some(stop); }
+                        if let Some(stop) = observer.on_insn(&cx, i, cpu, &mut self.bus, cpu.pc()) { S::observer_stopped(&mut self.bus); return Some(stop); }
                     }
                 }
             }
@@ -477,6 +487,7 @@ impl<S: Soc> Machine<S> {
     /// Execute one instruction on `core` with every per-instruction observer; returns Some(stop) if the run must end.
     #[inline]
     fn step_core(&mut self, core: usize) -> Option<Stop> {
+        if S::core_state(&self.bus, 0) == CoreState::Held && S::core_state(&self.bus, core) == CoreState::Held { return None; }
         S::select_core(&mut self.bus, core);
         let cpu = &mut self.cores[core];
         let pc = cpu.pc();
@@ -492,7 +503,7 @@ impl<S: Soc> Machine<S> {
         }
         {
             let cx = Ctx { symbols: &self.symbols, cycles: self.bus.cycles(), cpu_hz: S::CPU_HZ };
-            for o in &mut self.observers { if o.wants().contains(Wants::INSN) { if let Some(stop) = o.on_insn(&cx, core, &self.cores[core], &mut self.bus, pc) { return Some(stop); } } }
+            for o in &mut self.observers { if o.wants().contains(Wants::INSN) { if let Some(stop) = o.on_insn(&cx, core, &self.cores[core], &mut self.bus, pc) { S::observer_stopped(&mut self.bus); return Some(stop); } } }
         }
         let cpu = &mut self.cores[core];
         self.bus.note_pc(pc);
@@ -501,7 +512,7 @@ impl<S: Soc> Machine<S> {
         self.refresh_irq();
         {
             let cx = Ctx { symbols: &self.symbols, cycles: self.bus.cycles(), cpu_hz: S::CPU_HZ };
-            for o in &mut self.observers { if o.wants().contains(Wants::INSN) { if let Some(stop) = o.after_insn(&cx, core, &self.cores[core], &mut self.bus) { return Some(stop); } } }
+            for o in &mut self.observers { if o.wants().contains(Wants::INSN) { if let Some(stop) = o.after_insn(&cx, core, &self.cores[core], &mut self.bus) { S::observer_stopped(&mut self.bus); return Some(stop); } } }
         }
         if self.exceptions >= self.dbg.stop_after_exceptions { return Some(Stop::Exceptions(self.exceptions)); }
         None
@@ -590,7 +601,7 @@ impl<S: Soc> Machine<S> {
             self.refresh_irq();
             if self.bus.sw_reset() { self.drain_console(); return Stop::SwReset; }
             if self.bus.cycles() >= self.max_cycles { self.drain_console(); return Stop::Halted; }
-            for (i, state) in on.iter_mut().enumerate().take(S::CORES).skip(1) {
+            for (i, state) in on.iter_mut().enumerate().take(S::CORES) {
                 *state = match S::core_state(&self.bus, i) {
                     CoreState::Reset => { self.core_held[i] = true; false }
                     CoreState::Held => false,
@@ -702,7 +713,7 @@ impl<S: Soc> Machine<S> {
             let mut stalls = [0u64; 4];
             let mut round_elapsed = 0;
             for i in 0..S::CORES {
-                if !on[i] { continue; }
+                if !on[i] || S::core_state(&self.bus, 0) == CoreState::Held && S::core_state(&self.bus, i) == CoreState::Held { continue; }
                 if idle[i] && !slow_path {
                     self.cores[i].idle_advance(elapsed as u32);
                     if i == 0 { self.run_steps += quantum; }
@@ -878,7 +889,7 @@ impl<S: Soc> Machine<S> {
                 // batch-s1: the accesses may have moved a device deadline or a core's run state. Re-bound
                 // from this round's start (core 0 already counted it in `n`); the loop top would re-plan.
                 open = false;
-                if (1..S::CORES).any(|i| on[i] != (S::core_state(&self.bus, i) == CoreState::Running)) { break; }
+                if (0..S::CORES).any(|i| on[i] != (S::core_state(&self.bus, i) == CoreState::Running)) { break; }
                 k = self.bb_quanta(k * q, *n - q);
                 self.bus.set_defer(true);
             }
@@ -958,9 +969,10 @@ impl<S: Soc> Machine<S> {
             if let Some(stop) = self.observe_idle_pcs(&[true]) { self.drain_console(); return RunUntil::Stop(stop); }
             let left = target - now;
             let core = &self.cores[0];
-            if core.waiting() && !core.irq_pending() && !no_skip {
-                let chunk = self.idle_budget(left, &[true]);
-                self.cores[0].idle_advance(chunk as u32);
+            let held = S::core_state(&self.bus, 0) == CoreState::Held;
+            if held || core.waiting() && !core.irq_pending() && !no_skip {
+                let chunk = self.idle_budget(left, &[!held]);
+                if !held { self.cores[0].idle_advance(chunk as u32); }
                 if self.after_round(chunk) { self.drain_console(); return RunUntil::Stop(Stop::Halted); }
                 if self.bus.take_host_event() { return RunUntil::Yield; }
             } else {
@@ -1175,7 +1187,7 @@ impl<S: Soc> Machine<S> {
                 "knob" => {
                     let mut p = rest.split_whitespace(); let dir = p.next().unwrap_or("cw"); let n: usize = p.next().map(|x| x.parse().unwrap_or(1)).unwrap_or(1);
                     let (clk, dt) = board.encoder().ok_or_else(|| format!("line {}: this board has no encoder", ln + 1))?;
-                    let step = (0.002 * hz) as u64;   // 2 ms per quadrature phase
+                    let step = (f64::from(board.encoder_phase_ms().max(1)) * hz / 1000.) as u64;
                     let mut tc = c;
                     for _ in 0..n {
                         for (pn, l) in Self::quadrature(clk, dt, dir == "cw") { ev.push((tc, ScriptAction::Gpio(pn, l))); tc += step; }
@@ -1228,7 +1240,8 @@ impl<S: Soc> Machine<S> {
     }
 
     /// Save the board's display (scaled) as PNG.
-    pub fn write_tft_png(&self, path: &str, scale: usize) -> std::io::Result<()> {
+    pub fn write_tft_png(&mut self, path: &str, scale: usize) -> std::io::Result<()> {
+        self.bus.refresh_board_outputs();
         let Some((w, h, px, _)) = self.bus.board_ref().display() else { return Err(std::io::Error::other("this board has no display")) };
         png::write_png_rgb565(path, &px, w as usize, h as usize, if w > 200 { 1 } else { scale })
     }

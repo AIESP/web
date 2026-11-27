@@ -14,6 +14,8 @@ pub const PERIPH_END: u32 = 0x600D_0000;
 
 // interrupt sources (soc/interrupts.h, with the enum's explicit gaps)
 pub const SRC_GPIO: usize = 16;
+/// ESP-IDF v5.5.2 soc/esp32s3/include/soc/interrupts.h: ETS_RTC_CORE_INTR_SOURCE.
+pub const SRC_RTC_CORE: usize = 39;
 pub const SRC_UART0: usize = 27;
 pub const SRC_UART1: usize = 28;
 pub const SRC_UART2: usize = 29;
@@ -21,6 +23,8 @@ pub const SRC_SPI2: usize = 21;
 /// ETS_SPI3_INTR_SOURCE (IDF v5.5.5 components/soc/esp32s3/include/soc/interrupts.h:41; v4.4.8
 /// components/soc/esp32s3/include/soc/periph_defs.h:81).
 pub const SRC_SPI3: usize = 22;
+/// IDF v5.5.1 soc/esp32s3/include/soc/interrupts.h:48.
+pub const SRC_SDIO_HOST: usize = 30;
 pub const SRC_PWM0: usize = 31;
 pub const SRC_PWM1: usize = 32;
 pub const SRC_LEDC: usize = 35;
@@ -100,7 +104,7 @@ impl Pcnt {
         match off {
             0x00..=0x2c => { let u = (off / 12) as usize; self.conf[u][((off % 12) / 4) as usize] = v; }
             0x48 => self.int_ena = v, 0x4c => self.int_raw &= !v,
-            0x60 => { self.ctrl = v; for (u, cnt) in self.cnt.iter_mut().enumerate() { if v & (1 << (2 * u)) != 0 { *cnt = 0; } } }
+            0x60 => { self.ctrl = v; for (u, count) in self.cnt.iter_mut().enumerate() { if v & (1 << (2 * u)) != 0 { *count = 0; } } }
             _ => self.ram.write(off, v),
         }
     }
@@ -144,17 +148,34 @@ impl Pcnt {
 pub struct LcdCam { pub ram: RegRam, cam_ctrl: u32, pub cam_ctrl1: u32, pub int_raw: u32, int_ena: u32, running: bool,
                     pub frame_cycles: u64, pub acc: u64, pub frames: u64, pub dropped: u64,
                     // LCD side (RGB / DPI mode): the panel is refreshed from a GDMA out-channel on trigger 5
-                    pub lcd_clock: u32, pub lcd_user: u32, pub lcd_ctrl: u32, pub lcd_ctrl1: u32, pub lcd_acc: u64, pub lcd_frames: u64, pub lcd_line: Vec<u8>, pub lcd_fifo: std::collections::VecDeque<u8>, pub lcd_log: bool,
+                    pub lcd_clock: u32, pub lcd_user: u32, pub lcd_ctrl: u32, pub lcd_ctrl1: u32,
+                    // Byte-cycle credit: add elapsed CPU cycles * frame bytes; spend bytes * frame cycles.
+                    pub lcd_acc: u128, pub lcd_frames: u64, pub lcd_line: Vec<u8>, pub lcd_fifo: std::collections::VecDeque<u8>, pub lcd_log: bool,
                     cam_frame: Option<std::sync::Arc<Vec<u8>>>, cam_active: bool, cam_clock_active: bool,
-                    clock_enabled: bool, pub frame_dropped: bool, pub frame_start: u64 }
+                    clock_enabled: bool, pub frame_dropped: bool, pub frame_start: u64,
+                    // RGB timing must continue when GDMA cannot supply a complete scan.
+                    pub lcd_sync_acc: u64, pub lcd_underflow: bool }
 impl Default for LcdCam { fn default() -> Self { Self::new() } }
 
 impl LcdCam {
     pub fn new() -> Self { LcdCam { ram: RegRam::new(), cam_ctrl: 0, cam_ctrl1: 0, int_raw: 0, int_ena: 0, running: false, cam_active: false, cam_clock_active: false, cam_frame: None, clock_enabled: false, frame_dropped: false, frame_start: 0, frame_cycles: CPU_HZ / 10, acc: 0, frames: 0, dropped: 0,
-                                    lcd_clock: 0, lcd_user: 0, lcd_ctrl: 0, lcd_ctrl1: 0, lcd_acc: 0, lcd_frames: 0, lcd_line: Vec::new(), lcd_fifo: std::collections::VecDeque::new(), lcd_log: false } }
+                                    lcd_clock: 0, lcd_user: 0, lcd_ctrl: 0, lcd_ctrl1: 0, lcd_acc: 0, lcd_frames: 0, lcd_line: Vec::new(), lcd_fifo: std::collections::VecDeque::new(), lcd_log: false, lcd_sync_acc: 0, lcd_underflow: false } }
     pub fn irq(&self) -> bool { self.int_raw & self.int_ena != 0 }
     /// LCD RGB mode running: LCD_START (USER bit 27) with LCD_RGB_MODE_EN (CTRL bit 31).
     pub fn lcd_running(&self) -> bool { self.lcd_user & (1 << 27) != 0 && self.lcd_ctrl & (1 << 31) != 0 }
+    /// IDF v4.4.7 lcd_ll.h: CLK_EN bit31 and nonzero CLK_SEL supply LCD's clock.
+    /// Its CLK_SEL implementation is authoritative; that version's register comment is stale.
+    pub fn lcd_clock_active(&self) -> bool { self.clock_enabled && self.lcd_clock & (1 << 31) != 0 && self.lcd_clock & (3 << 29) != 0 }
+    /// A timing edge is independent of GDMA bytes. Called only for running, clocked RGB.
+    pub fn lcd_sync_step(&mut self, cycles: u64, period: u64) -> bool {
+        let total = u128::from(self.lcd_sync_acc) + u128::from(cycles);
+        let period = u128::from(period.max(1));
+        let due = total >= period;
+        self.lcd_sync_acc = if due { (total % period) as u64 } else { total as u64 };
+        due
+    }
+    /// IDF v5.5.1 lcd_cam_reg.h: LCD_START bit27, RGB_MODE bit31, CLK_SEL bits29..30.
+    pub fn i80_started(&self) -> bool { self.clock_enabled && self.lcd_clock & (3 << 29) != 0 && self.lcd_user & (1 << 27) != 0 && self.lcd_ctrl & (1 << 31) == 0 }
     /// (active width, active height, bytes per pixel, CPU cycles per frame) from the timing registers.
     pub fn lcd_geometry(&self) -> (u32, u32, u32, u64) {
         // the registers hold (value - 1): lcd_ll_set_horizontal/vertical_timing
@@ -178,8 +199,9 @@ impl LcdCam {
         match off {
             0x00 => self.lcd_clock = v,
             0x14 => { let was = self.lcd_running(); self.lcd_user = v;
-                      if v & (1 << 28) != 0 { self.lcd_line.clear(); self.lcd_fifo.clear(); self.lcd_acc = 0; }                       // LCD_RESET
+                      if v & (1 << 28) != 0 { self.lcd_line.clear(); self.lcd_fifo.clear(); self.lcd_acc = 0; self.lcd_sync_acc = 0; self.lcd_underflow = false; }                       // LCD_RESET
                       if !was && self.lcd_running() { self.lcd_line.clear(); self.lcd_acc = 0; }
+                      if was != self.lcd_running() { self.lcd_sync_acc = 0; self.lcd_underflow = false; }
                       if self.lcd_log { eprintln!("[lcd] USER <- {:#010x} (start {} reset {} update {})", v, v >> 27 & 1, v >> 28 & 1, v >> 20 & 1); } }
             0x18 => { if v & (1 << 27) != 0 { self.lcd_fifo.clear(); if self.lcd_log { eprintln!("[lcd] AFIFO reset"); } } self.ram.write(off, v); }   // LCD_MISC.AFIFO_RESET
             0x1c => self.lcd_ctrl = v, 0x20 => self.lcd_ctrl1 = v,
@@ -192,12 +214,24 @@ impl LcdCam {
     /// Cache activity at register/frame changes so idle ticks only read a flag.
     fn refresh_cam_active(&mut self) {
         // IDF v5.5.4 soc/lcd_cam_reg.h: CAM_CLK_SEL bits 29..30, zero disables XCLK.
+        // Clock loss discards the in-flight snapshot; a resumed clock waits for
+        // the next frame, never replaying bytes from before the interruption.
+        if !self.clock_enabled || (self.cam_ctrl >> 29) & 3 == 0 {self.cam_frame=None;}
         self.cam_active = self.clock_enabled && (self.cam_ctrl >> 29) & 3 != 0 && (self.running || self.int_ena & (1 << 2) != 0);
         self.cam_clock_active = self.clock_enabled && (self.cam_ctrl >> 29) & 3 != 0 && (self.cam_active || self.cam_frame.is_some());
     }
     pub fn cam_ctrl(&self) -> u32 { self.cam_ctrl }
     pub fn cam_active(&self) -> bool { self.cam_active }
     pub fn cam_clock_active(&self) -> bool { self.cam_clock_active }
+    /// IDF v5.5.4 lcd_cam_reg.h: CLK_SEL XTAL40 / PLL_D2(240M) /
+    /// PLL_F160M, integer divider [16:9], fractional B/A [22:17]/[28:23].
+    /// Driver v2.1.4 ll_cam.c uses source 3 and divider 8 for 20 MHz XCLK.
+    pub fn cam_xclk_hz(&self) -> Option<f64> {
+        if !self.clock_enabled {return None;}
+        let src=match self.cam_ctrl>>29&3 {1=>40_000_000.,2=>240_000_000.,3=>160_000_000.,_=>return None};
+        let n=(self.cam_ctrl>>9&255)as f64;let a=(self.cam_ctrl>>23&63)as f64;let b=(self.cam_ctrl>>17&63)as f64;
+        (n>=1.&&!(a==0.&&b!=0.)).then(||src/(n+if a!=0.{b/a}else{0.}))
+    }
     pub fn running(&self) -> bool { self.running }
     pub fn cam_frame(&self) -> Option<&std::sync::Arc<Vec<u8>>> { self.cam_frame.as_ref() }
     pub fn set_cam_frame(&mut self, frame: Option<std::sync::Arc<Vec<u8>>>) { self.cam_frame = frame; self.frame_start = self.acc; self.refresh_cam_active(); }
@@ -314,7 +348,7 @@ pub struct Peripherals {
     pub timg: [TimerGroup; 2],
     pub intmatrix: IntMatrix,
     pub gpio: Gpio,
-    pub rtc: RtcCntl,
+    pub rtc: crate::sleep::S3Rtc,
     pub efuse: Efuse,
     pub system: SystemRegs,
     pub extmem: Extmem,
@@ -349,6 +383,7 @@ pub struct Peripherals {
     pub intmatrix_dirty: bool,
     pub ledc: Ledc,
     pub mcpwm: [Mcpwm; 2],
+    pub sdmmc: esp_periph::sdmmc::Sdmmc,
 }
 
 // Every peripheral, where it sits, and its interrupt source numbers. Entries for one block are
@@ -366,7 +401,7 @@ device_set! { Peripherals; clock: (clock) CPU_HZ, [(ClockDomain::Systimer, 15), 
     0x2c "MCPWM1" optional (mcpwm[1]) => [SRC_PWM1];
     0xc2 "INTERRUPT" (intmatrix) => [];
     0x04 "GPIO" (gpio) => [SRC_GPIO];
-    0x08 "RTC" (rtc) => [];
+    0x08 "RTC" (rtc) => [SRC_RTC_CORE];
     0x07 "EFUSE" (efuse) => [];
     0xc0 "SYSTEM" (system) => [SRC_FROM_CPU0, SRC_FROM_CPU0 + 1, SRC_FROM_CPU0 + 2, SRC_FROM_CPU0 + 3];
     0xc4 "EXTMEM" (extmem) => [];
@@ -385,6 +420,8 @@ device_set! { Peripherals; clock: (clock) CPU_HZ, [(ClockDomain::Systimer, 15), 
     0x41 "LCD_CAM" (lcd_cam) => [SRC_LCD_CAM];
     0x24 "SPI2" (spi2) => [SRC_SPI2];
     0x25 "SPI3" (spi3) => [SRC_SPI3];
+    // IDF v5.5.1 ESP32-S3 sdmmc_struct.h: native DesignWare host at 0x60028000.
+    0x28 "SDMMC" optional (sdmmc) => [SRC_SDIO_HOST];
     0x17 "PCNT" (pcnt) => [SRC_PCNT];
     0x33 "WIFI_MAC" (wifi) => [SRC_WIFI_MAC];
     0x34 "WIFI_MAC" alias (wifi) delta 0x1000 => [];
@@ -417,15 +454,32 @@ impl DeviceSet for Peripherals {
 impl Peripherals {
     /// CPU cycles since this peripheral set was built.
     pub(crate) fn clock_cycles(&self) -> u64 { self.clock.cycles() }
+    /// IDF v5.5.2 sleep_modes.c: digital clocks stop, RTC measures elapsed sleep.
+    /// Advance all clock accounting so gated domains never catch up after wake.
+    pub(crate) fn tick_light_sleep(&mut self, cycles: u64) {
+        let rtc = &mut self.rtc;
+        self.clock.advance(&Self::CLOCKS, cycles, |domain, ticks| {
+            if domain == ClockDomain::RtcSlow {
+                rtc.slow_ticks += ticks;
+                // S3 WDTCONFIG0.WDT_PAUSE_IN_SLP is bit9, not classic's bit7.
+                if rtc.ram.read(0x98) & (1 << 9) == 0 { rtc.wdt_tick(ticks); }
+            }
+        });
+    }
+    // Existing CLOCKS model: 240 MHz CPU / nominal 150 kHz RTC slow clock = 1600.
+    pub(crate) fn sleep_timer_cycles(&self, ticks: u64) -> u64 {
+        ticks.saturating_mul(1600).saturating_sub(self.clock.cycles() % 1600).max(1)
+    }
     pub fn new(mac: [u8; 6]) -> Self {
         Peripherals {
             usb: UsbSerialJtag::new(CPU_HZ), uart: [Uart::new(UartLayout::S3), Uart::new(UartLayout::S3), Uart::new(UartLayout::S3)], systimer: Systimer::new(),
-            timg: [TimerGroup::new(), TimerGroup::new()], intmatrix: IntMatrix::new(), gpio: Gpio::new(), ledc: Ledc::new(LedcLayout::S3), mcpwm: [Mcpwm::new(160, 9), Mcpwm::new(166, 9)], rtc: RtcCntl::new(),
+            timg: [TimerGroup::new(), TimerGroup::new()], intmatrix: IntMatrix::new(), gpio: Gpio::new(), ledc: Ledc::new(LedcLayout::S3), mcpwm: [Mcpwm::new(160, 9), Mcpwm::new(166, 9)], rtc: crate::sleep::S3Rtc(RtcCntl::new()),
             efuse: Efuse::new(mac), system: SystemRegs::new(0x30), extmem: Extmem::new(), spi0: SpiMem::new(false), spi1: SpiMem::new(true),
             i2c: [crate::i2c::I2c::new(), crate::i2c::I2c::new()], lcd_cam: LcdCam::new(), spi2: GpSpi::new(), spi3: GpSpi::with_host(3), pcnt: Pcnt::new(), wifi: WifiMac::new(CPU_HZ), fe: FeIq { word: 0 },
             aes: Aes::new(), rsa: Rsa::new(), sha: Sha::new(), wdev: Wdev::new(), i2c_mst: I2cMst::new(), gdma: Gdma::new(), i2s0: I2s::new(CPU_HZ), i2s1: I2s::new(CPU_HZ), rmt: Rmt::new(CPU_HZ),
             io_mux: RegRam::new(), misc: Misc::new(), fake_reads: std::env::var("ESP_EMU_FAKE_READ").ok().map(|v| v.split(',').filter_map(|e| { let mut p = e.split(':'); let a = u32::from_str_radix(p.next()?.trim_start_matches("0x"), 16).ok()?; let o = u32::from_str_radix(p.next().unwrap_or("0").trim_start_matches("0x"), 16).ok()?; let m = u32::from_str_radix(p.next().unwrap_or("ffffffff").trim_start_matches("0x"), 16).ok()?; Some((a, (o, m))) }).collect()).unwrap_or_default(),
             clock: Self::new_clock(),
+            sdmmc: esp_periph::sdmmc::Sdmmc::new(esp_periph::sdmmc::SdmmcLayout::Esp32),
             spi_exec: false, last_status: [0; 4], intmatrix_dirty: false,
         }
     }
@@ -464,6 +518,12 @@ impl Peripherals {
     }
 
     pub fn write32(&mut self, addr: u32, v: u32) {
+        // IDF v5.5.1 esp32s3/register/soc/spi_reg.h: DMA_INT_SET +0x44,
+        // bits 20:0 are write-one software interrupt triggers. spi_hal_init uses
+        // TRANS_DONE (bit 12) to start the first queued transaction. Keep this S3
+        // specific: C3's spi_ll_set_int_stat instead writes DMA_INT_RAW +0x3c.
+        if addr==0x6002_4044 {self.spi2.int_raw|=v&0x1f_ffff;return;}
+        if addr==0x6002_5044 {self.spi3.int_raw|=v&0x1f_ffff;return;}
         // IDF v5.5.4 components/soc/esp32s3/register/soc/io_mux_reg.h:42-50 (FUN_PD/PU).
         if (0x60009004..=0x600090c4).contains(&addr) {
             self.gpio.set_pad(((addr - 0x60009004) / 4) as u8, v);

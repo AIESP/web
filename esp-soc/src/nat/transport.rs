@@ -2,7 +2,8 @@
 //! flows over its own network.
 
 use std::io;
-use std::net::SocketAddrV4;
+use std::net::{SocketAddr, SocketAddrV4};
+use super::HostFwdSpec;
 
 /// A flow of the transport, chosen by the transport.
 pub type FlowId = u32;
@@ -28,6 +29,12 @@ pub enum Resolve {
 /// The NAT calls `tcp_close` exactly once for every flow `tcp_connect` or `tcp_accept` returned,
 /// and `udp_close` once for every flow `udp_open` returned, when it forgets the flow.
 pub trait NatTransport {
+    /// Optional host listeners used by the native helper's dynamic port mappings.
+    fn listen(&mut self, _spec: &HostFwdSpec) -> io::Result<SocketAddr> { Err(io::ErrorKind::Unsupported.into()) }
+    fn unlisten(&mut self, _port: u16) -> bool { false }
+    /// The listener that accepted this flow, when the transport supports removable mappings.
+    fn tcp_listener_port(&self, _id: FlowId) -> Option<u16> { None }
+
     /// Begin a TCP connection; None when no more may be opened now (the guest's SYN is dropped
     /// and its retransmission tries again).
     fn tcp_connect(&mut self, dst: SocketAddrV4) -> Option<FlowId>;

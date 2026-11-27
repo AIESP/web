@@ -1,0 +1,801 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scene.schema.json",
+  "title": "ESP Online Tester portable scene v1",
+  "description": "Structural contract. validateScene additionally checks catalog references, controls, physical connectors and support warnings. The UTF-8 JSON payload is limited to 65536 bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "productId",
+    "firmware",
+    "accessories",
+    "keyMapping",
+    "view"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1"
+    },
+    "productId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+    },
+    "c5WifiDriverCompat": {
+      "const": "waveshare-lcd273-idf553-offline-v1",
+      "description": "Explicit offline Wi-Fi driver compatibility; omit for strict hardware simulation. ROM startup and a supported merged image are checked at load time."
+    },
+    "firmware": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "manifestUrl": {
+              "$ref": "#/$defs/url"
+            },
+            "url": {
+              "$ref": "#/$defs/url"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{64}$"
+            },
+            "bootMode": {
+              "enum": [
+                "rom",
+                "app-direct"
+              ]
+            },
+            "archive": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "format",
+                    "entry"
+                  ],
+                  "properties": {
+                    "format": {
+                      "const": "zip"
+                    },
+                    "entry": {
+                      "type": "string",
+                      "maxLength": 180,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_. -]*\\.[bB][iI][nN]$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "format",
+                    "entry",
+                    "sha256"
+                  ],
+                  "properties": {
+                    "format": {
+                      "const": "zip-bundle"
+                    },
+                    "entry": {
+                      "type": "string",
+                      "maxLength": 512,
+                      "pattern": "^[^/\\\\:\\x00-\\x1f\\x7f-\\x9f]+(?:/[^/\\\\:\\x00-\\x1f\\x7f-\\x9f]+)*\\.[bB][iI][nN]$",
+                      "not": {
+                        "pattern": "(^|/)(\\.|\\.\\.)(/|$)"
+                      }
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-fA-F0-9]{64}$"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "manifestUrl"
+              ],
+              "not": {
+                "required": [
+                  "url"
+                ]
+              }
+            },
+            {
+              "required": [
+                "url"
+              ],
+              "not": {
+                "required": [
+                  "manifestUrl"
+                ]
+              }
+            }
+          ],
+          "dependentRequired": {
+            "bootMode": [
+              "url"
+            ],
+            "archive": [
+              "url",
+              "sha256"
+            ]
+          }
+        }
+      ]
+    },
+    "accessories": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "catalogId",
+          "parameters",
+          "wiring"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+          },
+          "catalogId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+          },
+          "parameters": {
+            "$ref": "#/$defs/parameters"
+          },
+          "wiring": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode",
+                  "port"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "logical"
+                  },
+                  "port": {
+                    "const": "uart1"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode",
+                  "port",
+                  "connectorId",
+                  "rx",
+                  "tx"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "physical"
+                  },
+                  "port": {
+                    "enum": [
+                      "uart0",
+                      "uart1",
+                      "uart2"
+                    ]
+                  },
+                  "connectorId": {
+                    "type": "string"
+                  },
+                  "rx": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "tx": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "visual"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode",
+                  "interfaceId"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "physical"
+                  },
+                  "interfaceId": {
+                    "const": "grove"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode",
+                  "viaAccessoryId",
+                  "portId"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "physical"
+                  },
+                  "viaAccessoryId": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+                  },
+                  "portId": {
+                    "enum": [
+                      "port-1",
+                      "port-2",
+                      "port-3"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "localAccessories": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "$ref": "local-accessory.schema.json"
+      }
+    },
+    "keyMapping": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9]{0,39}$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "deviceView"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "studio",
+            "embed"
+          ]
+        },
+        "deviceView": {
+          "enum": [
+            "2d",
+            "3d"
+          ]
+        },
+        "appearance": {
+          "$ref": "#/$defs/appearance"
+        }
+      }
+    },
+    "flight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "model"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "model": {
+          "const": "stampfly-rigid-body-v1"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "power"
+      ],
+      "properties": {
+        "power": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "batteryVoltageUv",
+            "batteryPresent",
+            "vbusVoltageUv",
+            "vbusPresent",
+            "vbusValid",
+            "charging"
+          ],
+          "properties": {
+            "batteryVoltageUv": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000000
+            },
+            "vbusVoltageUv": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7000000
+            },
+            "batteryPresent": {
+              "type": "boolean"
+            },
+            "vbusPresent": {
+              "type": "boolean"
+            },
+            "vbusValid": {
+              "type": "boolean"
+            },
+            "charging": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "thermalEnvironment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "background",
+        "hotspot",
+        "centerX",
+        "centerY",
+        "radius"
+      ],
+      "properties": {
+        "background": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32767
+        },
+        "hotspot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32767
+        },
+        "centerX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 159
+        },
+        "centerY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 119
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 160
+        }
+      }
+    },
+    "assembly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "revision",
+        "devices",
+        "links"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "appliedRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "devices": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "catalogId",
+              "parameters"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+              },
+              "catalogId": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+              },
+              "parameters": {
+                "$ref": "#/$defs/parameters"
+              },
+              "binding": {
+                "const": "logical-uart1"
+              }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "a",
+              "b"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+              },
+              "kind": {
+                "enum": [
+                  "cable",
+                  "direct",
+                  "stack",
+                  "bridge"
+                ]
+              },
+              "a": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/assemblyEndpoint"
+                  }
+                ]
+              },
+              "b": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/assemblyEndpoint"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "positions": {
+          "type": "object",
+          "maxProperties": 33,
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shell"
+      ],
+      "properties": {
+        "shell": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "opacity",
+            "finish"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "finish": {
+              "enum": [
+                "plastic",
+                "glossy-plastic",
+                "frosted-plastic",
+                "clear-resin",
+                "rubber",
+                "metal",
+                "brushed-metal",
+                "ceramic",
+                "iridescent-titanium"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 4096,
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1|\\[::1\\])(:[0-9]+)?/)"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "baudRate": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4000000
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "altitude": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 100000
+        },
+        "speedKnots": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "course": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "satellites": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "positionSource": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "manual",
+                "ip-estimate"
+              ]
+            },
+            "provider": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "city": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "region": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "country": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "fetchedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        }
+      }
+    },
+    "assemblyEndpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodeId",
+        "portId"
+      ],
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+        },
+        "portId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "c5WifiDriverCompat"
+        ]
+      },
+      "then": {
+        "properties": {
+          "productId": {
+            "enum": [
+              "waveshare-esp32-c5-lcd-2-73",
+              "waveshare-esp32-c5-lcd-2-73-en"
+            ]
+          },
+          "firmware": {
+            "not": {
+              "type": "object",
+              "required": [
+                "bootMode"
+              ],
+              "properties": {
+                "bootMode": {
+                  "const": "app-direct"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "environment"
+        ]
+      },
+      "then": {
+        "properties": {
+          "productId": {
+            "const": "m5stack-k016-p"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "thermalEnvironment"
+        ]
+      },
+      "then": {
+        "properties": {
+          "productId": {
+            "enum": [
+              "m5stack-k016-t2",
+              "m5stack-u149",
+              "m5stack-k016-t",
+              "m5stack-k126"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "productId": {
+            "enum": [
+              "m5stack-k016-t2",
+              "m5stack-k016-t",
+              "m5stack-k126"
+            ]
+          }
+        },
+        "required": [
+          "productId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "thermalEnvironment": {
+            "properties": {
+              "background": {
+                "minimum": 1,
+                "maximum": 16383
+              },
+              "hotspot": {
+                "minimum": 1,
+                "maximum": 16383
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "productId": {
+            "const": "m5stack-u149"
+          }
+        },
+        "required": [
+          "productId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "thermalEnvironment": {
+            "properties": {
+              "centerX": {
+                "minimum": 0,
+                "maximum": 31
+              },
+              "centerY": {
+                "minimum": 0,
+                "maximum": 23
+              },
+              "radius": {
+                "minimum": 0,
+                "maximum": 32
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

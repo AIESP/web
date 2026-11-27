@@ -1,0 +1,59 @@
+# 工作台拼搭与自动连线
+
+主工作台已接入通用前端连接编辑器。选择流程为「品牌（含不限）→ 官方系列／接口 → 配件」，未分系列条目始终可达。添加时计算整个场景的兼容位置，包含已占用插口：唯一空位自动连接；唯一占用位和多位置均由用户选择，替换后保留旧配件、参数及悬空线端。
+
+在「拼搭与连线」中点击输出口，再点击另一设备的输入口，也可使用连接位置列表。展开后可拖动卡片，标题获得键盘焦点后用方向键移动。连接可换端、拔下一端、重接或拆开；撤销和重做恢复完整操作。手机使用相同按钮，不依赖拖拽。
+
+## 草稿、3D 与客体
+
+`scene.assembly` 保存稳定设备 ID、参数、线缆／装配边、可为空的线缆端点与布局；旧 scene v1 仍可读取。首次编辑时转换已有逐型号物理路由，GPS 逻辑注入保持独立。
+
+`scene.accessories` 是当前已应用客体配置。草稿编辑仅更新 metadata，不中断客体、不换固件、不清空持久 Flash 或 TF 卡。「应用接线到运行设备」才重新配置客体，此后需重新启动固件。投影器仅接入既有 StopWatch／CoreMatrix 等逐型号路径；不能执行的配件仍保留为 `visual`。每个连接单独标出待应用或尚无传输适配。
+
+场景目前仍是单个执行主控加多个配件节点。换端可以改到 Hub、Chain 等已声明输出口的节点；切换主控不等于多个 MCU 同时运行。
+
+GPS 使用显式 `binding: "logical-uart1"`，不生成物理线缆。停止逻辑绑定或移除后，再应用就不会继续注入。逻辑注入、物理连接和仅外观不会自动互换。
+
+3D 仅在草稿有完整 `cable` 边，且两侧模型均有已核实 Grove 锚点、方向及线序时画线。拔端、删除、直插／堆叠／Chain 桥接或未知锚点不会继承旧的自动 Grove 线。运行输入能力仍按已应用客体配置判断。缺少装配坐标时只显示可编辑拓扑，不假装完成 3D 插合。
+
+## 品牌接口扩展
+
+| 数据／规则 | 文件 | 内容 |
+| --- | --- | --- |
+| 通用图与原子命令 | `web/platform/assembly.js` | 候选、占用、换端、替换、循环防护、历史 |
+| 接插件族与品牌规则 | `web/platform/assembly-connectors.js` | Grove 别名、ATOMIC／HAT 直插、M-BUS 堆叠、Chain 桥接／线缆、逐 SKU 限制 |
+| 端口／针序／方向／电压／转发 | `web/platform/catalog/accessory-connections.json` | 采用已有来源，不从品牌或系列猜兼容 |
+| 系列与不兼容名单 | `web/platform/catalog/accessory-audit.json` | 按精确 `catalogIds` 关联，使用 `officialIncompatibilities`／`blockedHostSkus` |
+| 其他品牌显式外部口 | 产品 `interfaces` | 内部总线不作为插口；USB／通用排针角色未知时不推定输出 |
+| 3D 插接依据 | 型号 `model.json` 的 `derivedParts`／`sourceIds` | 逐口核准锚点；缺资料只操作拓扑 |
+| 运行投影 | `web/platform/assembly-runtime.js` | 复用已有适配，不因线可见增加客体驱动 |
+
+真实 Seeed Watcher／Indicator 的 Grove 声明可和 M5 Unit 形成明确标记的连接草稿；别名只映射四针连接器族，不复制 M5 针序、电压或 transport。LILYGO 的 JST-SH／Micro-USB 不会当成 Grove；USB 角色未知不自动配对。当前公开配件目录主体仍是 M5Stack，其他品牌产品角色索引不能算作已存在的配件目录。
+
+M024 明确声明库存透传接头，因此拓扑可继续添加一层；没有逐针转发表，不向客体传输。其他仅声明单个 M-BUS 输入的模块不会自动产生下游口。M123 保留 Core2 的精确型号限制。端口图的 `in`／`out` 是规划方向，不等于电源方向，也不能推断机械父对象。
+
+新增品牌优先补有来源的端口记录；别名、连接形式及 SKU 限制集中在独立适配规则中。新增真实装配需要局部坐标与插合证据，新增客体传输另需运行适配和输出验收。
+
+## Agent 与嵌入
+
+工作台、嵌入页的 `window.espTester` 与 origin-bound iframe RPC 共用编辑命令：
+
+```js
+await espTester.assemblyAdd('m5stack-unit-button-u027');
+const draft = espTester.assemblyObserve();
+await espTester.assemblyEdit({type:'unplug',id:draft.graph.links[0].id,side:'b'});
+await espTester.assemblyUndo();
+await espTester.assemblyApply(); // 显式重新配置，此后需重新启动固件
+```
+
+`assemblyObserve()` 返回 `{graph,ports,pending}`。编辑命令有 `connect`、`unplug`、`delete-link`、`remove`、`clear`、`position`、`parameters` 和 GPS 的 `binding`。连接使用 `{id,kind,a:{nodeId,portId},b:{nodeId,portId},replace?}`；主控 ID 是 `device:host`。命令在复制图上校验，失败不先释放原端点，并发 API 编辑排队。
+
+## 检查与当前边界
+
+边界测试覆盖唯一空位／占用、多口仅一空位、替换保留、同 SKU 多实例、松端、Atom／Stick、M024 两层、Chain 拆中间件不旁路、Hub 保留下游、重复地址、闭环、真实 Seeed／LILYGO、GPS 停止逻辑绑定与分享。真实 Three.js 生命周期验证拔端清线，真实客体输出 Hello 后的 metadata 编辑验证不中断运行。
+
+无头浏览器在主工作台原厂默认场景验证添加、替换、撤销／重做、拔端重接、点口连 Chain、Atom 直插、Stack 两层、dirty graph 分享、390 px 手机、Seeed 草稿及显式应用到已有路由。见[检查记录](evidence/playable-connections-20261127/checks.json)。
+
+尚未实现任意组合的精确 3D 吸附、保留两侧的自动 Stack 插层、未知模块电气转发及通用客体热插拔。当前通过逐端拆接／替换编辑拓扑；这些属于实现边界。
+
+外形族依据：[Seeed Grove](https://wiki.seeedstudio.com/Grove_System/)、[M5 Unit Hub](https://docs.m5stack.com/en/unit/Unit_Hub)。[来源抓取摘要](evidence/playable-connections-20261127/sources.json)保留原始字节校验。

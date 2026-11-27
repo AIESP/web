@@ -1,0 +1,9 @@
+# Batch 027 document retention repair
+
+U165/U152/U128/U158-B/U146 omit five public raw HTML documents. Each exact original HTTP byte stream and receipt remains in the acquisition cache; original URL/UTC/SHA/bytes/archiveName are unchanged. The public `documentation-evidence.json` files are separately hashed derived complete product article text/tables/image+link URLs. Original archive names do not claim public asset URLs; raw footers, navigation and scripts are not mirrored.
+
+Actual Three before/after CPU exports prove byte-equivalent geometry, UVs, world matrices, original/gold/purple materials, expanded assembly, texture inputs and bounds. Native CAD, all source photos, every derived texture, Clock vendor CRLF source/config and all runtime descriptors are unchanged. The current model hashes bind to the historical **64** CPU views (63 ordinary plus one Clock detail) in `document-retention-review.json`. Six JPG sheets, two Clock CPU detail PNGs and one Glass drawing crop remain byte-identical. Missing ordinary single-view PNGs are not rehashed or claimed as new acceptance; no Blender, browser/GPU/guest or physical-fit claim is added.
+
+All **106** public output files match an independent offline rebuild byte-for-byte, including verification sidecars, `.gitattributes`/vendor source bytes, CAD/photos/excerpts, model plan/metadata, binary and every texture. All five asset and documentation verification mirrors are refreshed. Current actual Three assembly/port tests, 711-record knowledge, candidate catalog and scoped privacy checks pass. Shared catalog/index, Glass dimension/active-area conflict, Clock DIP mapping unknown, and CatM unmodeled functional antenna limitations remain unchanged. Integration entries: `research/batch27-retention-entries.json`.
+
+The shared lane checker now also binds retained detail PNG/source-crop roles and the optional historical detail render, without changing earlier source-only results or model generation.

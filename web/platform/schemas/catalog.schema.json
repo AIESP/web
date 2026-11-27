@@ -1,0 +1,904 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "catalog.schema.json",
+  "title": "Public product, accessory or firmware catalog v1",
+  "description": "PR contributions must identify their primary sources and distinguish available models from references. All items in one document use the same category.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "revision",
+    "items"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1"
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/product"
+          },
+          {
+            "$ref": "#/$defs/accessory"
+          },
+          {
+            "$ref": "#/$defs/firmware"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "sources",
+        "limitations"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "url",
+              "checkedAt"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              },
+              "checkedAt": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "product": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/entry"
+        },
+        {
+          "type": "object",
+          "required": [
+            "manufacturer",
+            "sku",
+            "chip",
+            "hardwareRevision",
+            "runtime",
+            "display",
+            "controls",
+            "interfaces"
+          ],
+          "properties": {
+            "manufacturer": {
+              "type": "string"
+            },
+            "sku": {
+              "type": "string"
+            },
+            "chip": {
+              "type": "string"
+            },
+            "hardwareRevision": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 1200
+            },
+            "knowledgeUrl": {
+              "type": "string",
+              "pattern": "^\\./knowledge/[a-z0-9-]+\\.json$"
+            },
+            "dimensions": {
+              "type": "object",
+              "required": [
+                "width",
+                "height",
+                "depth",
+                "unit",
+                "basis",
+                "sourceId"
+              ],
+              "properties": {
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "height": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "depth": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "mm"
+                },
+                "basis": {
+                  "enum": [
+                    "official",
+                    "image-measurement",
+                    "cad-measurement"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string"
+                }
+              }
+            },
+            "runtime": {
+              "type": "object",
+              "required": [
+                "board",
+                "flashMb",
+                "psramMb",
+                "status"
+              ],
+              "properties": {
+                "board": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "flashMb": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "psramMb": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "psramMbBasis": {
+                  "const": "simulation",
+                  "description": "When present, psramMb is a simulator configuration, not a verified physical capacity. Physical memory facts remain in product knowledge."
+                },
+                "flashMbBasis": {
+                  "enum": [
+                    "simulation",
+                    "manufacturer-build-configuration"
+                  ],
+                  "description": "When present, flashMb is a selected runtime or manufacturer build configuration; it is not a verified physical capacity."
+                },
+                "status": {
+                  "enum": [
+                    "partial",
+                    "unavailable",
+                    "diagnostic",
+                    "verified"
+                  ]
+                },
+                "touch": {
+                  "type": "boolean"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "status": {
+                        "const": "unavailable"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "board": {
+                        "type": "null"
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "board": {
+                        "type": "string"
+                      },
+                      "flashMb": {
+                        "type": "integer"
+                      },
+                      "psramMb": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "display": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "debugLayout": {
+                  "const": "horizontal-composite"
+                },
+                "physicalPanels": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "width",
+                      "height"
+                    ],
+                    "properties": {
+                      "width": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "height": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  }
+                }
+              },
+              "dependentRequired": {
+                "debugLayout": [
+                  "physicalPanels"
+                ]
+              }
+            },
+            "controls": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "button",
+                      "touch",
+                      "matrix-key",
+                      "encoder"
+                    ]
+                  },
+                  "pin": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "activeLow": {
+                    "type": "boolean"
+                  },
+                  "row": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "column": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 13
+                  },
+                  "defaultKeyCode": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "detents": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 256
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "const": "matrix-key"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "row",
+                        "column"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "const": "encoder"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "pins",
+                        "detents"
+                      ],
+                      "properties": {
+                        "pins": {
+                          "type": "object",
+                          "required": [
+                            "a",
+                            "b"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "a": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 63
+                            },
+                            "b": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 63
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "interfaces": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "external",
+                  "pins"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "external": {
+                    "type": "boolean"
+                  },
+                  "pins": {
+                    "type": "array"
+                  }
+                }
+              }
+            },
+            "visualVariantOf": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$",
+              "description": "Parent product ID for a reviewed assembly/kit model. Enables visual-only preview from that parent's 3D menu; never inherits or changes runtime identity, interfaces or scene productId."
+            },
+            "pickerVisible": {
+              "type": "boolean",
+              "default": true,
+              "description": "False hides an assembly or kit variant from ordinary device pickers, search and counts. The full catalog, exact product ID, model, API configuration and shared scenes remain available."
+            },
+            "family": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              "description": "Grouping identity, not a runnable product. Provider-backed families retain the upstream group key."
+            },
+            "providers": {
+              "type": "object",
+              "properties": {
+                "lilygo-spark": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "productId",
+                    "groupId",
+                    "mappingScope",
+                    "catalogRevision"
+                  ],
+                  "properties": {
+                    "productId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,100}$"
+                    },
+                    "groupId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,100}$"
+                    },
+                    "mappingScope": {
+                      "enum": [
+                        "product",
+                        "hardware-variant"
+                      ]
+                    },
+                    "catalogRevision": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{40}$"
+                    }
+                  },
+                  "description": "Exact product_id and group.id from the pinned official Spark catalog. A hardware-variant is narrower than the upstream product listing. Neither scope proves firmware compatibility."
+                }
+              }
+            },
+            "chronology": {
+              "type": "object",
+              "required": [
+                "date",
+                "basis",
+                "sourceId",
+                "sourceUrl",
+                "confidence",
+                "notes"
+              ],
+              "properties": {
+                "date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "basis": {
+                  "enum": [
+                    "hardware-release",
+                    "official-announcement",
+                    "storefront-publication",
+                    "repository-first-seen",
+                    "unknown"
+                  ]
+                },
+                "sourceId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri"
+                },
+                "confidence": {
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low",
+                    "unknown"
+                  ]
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "hardwareRevision": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "description": "Newest-first ordering evidence. Storefront publication and repository-first-seen are explicit proxies, not confirmed launch dates. Unknown dates sort last."
+            },
+            "displayStatus": {
+              "enum": [
+                "known",
+                "none",
+                "unknown"
+              ],
+              "description": "Optional inventory distinction: display:null with unknown means not yet researched, never evidence of no screen."
+            },
+            "firmwareTargetId": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$",
+              "description": "Canonical product ID for shared firmware discovery; defaults to self. Must exist, match chip and point directly to self. Does not inherit hardware, factory identity or verification."
+            },
+            "firmwareEdition": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Commercial preloaded-software edition label, not an exact firmware image, version or hardware equivalence declaration."
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "displayStatus"
+            ],
+            "properties": {
+              "displayStatus": {
+                "enum": [
+                  "none",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "display": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "accessory": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/entry"
+        },
+        {
+          "type": "object",
+          "required": [
+            "schemaVersion",
+            "manufacturer",
+            "sku",
+            "type",
+            "model",
+            "parameters",
+            "connector"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "const": "1"
+            },
+            "manufacturer": {
+              "type": "string"
+            },
+            "sku": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "model": {
+              "type": "object",
+              "required": [
+                "id",
+                "status"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "logical-input",
+                    "visual-only",
+                    "unavailable",
+                    "verified",
+                    "partial"
+                  ]
+                }
+              }
+            },
+            "parameters": {
+              "$ref": "scene.schema.json#/$defs/parameters"
+            },
+            "connector": {
+              "type": "object",
+              "required": [
+                "type",
+                "voltage"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "voltage": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "firmware": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/entry"
+        },
+        {
+          "type": "object",
+          "required": [
+            "productIds",
+            "status",
+            "source"
+          ],
+          "properties": {
+            "productIds": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "enum": [
+                "available",
+                "trial",
+                "reference"
+              ]
+            },
+            "downloadAccess": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sourceUrl",
+                "officialUrl",
+                "checkedAt",
+                "status"
+              ],
+              "properties": {
+                "sourceUrl": {
+                  "type": "string",
+                  "pattern": "^https://burner\\.m5stack\\.com/api/v1/firmwares/[0-9]{1,30}/versions/[0-9]{1,30}/download$"
+                },
+                "officialUrl": {
+                  "type": "string",
+                  "pattern": "^https://burner\\.m5stack\\.com/firmware/[0-9]{1,30}$"
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "status": {
+                  "enum": [
+                    "resolved",
+                    "verification-required",
+                    "no-public-redirect",
+                    "http-error",
+                    "unstable-or-untrusted-redirect",
+                    "cdn-unavailable",
+                    "invalid-download-response",
+                    "check-failed"
+                  ]
+                },
+                "directUrl": {
+                  "type": "string",
+                  "pattern": "^https://m5burner-cdn\\.m5stack\\.com/(firmware|community|official)/[A-Za-z0-9/_.-]+\\.bin$"
+                },
+                "providerCode": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z_]{0,79}$"
+                },
+                "httpStatus": {
+                  "type": "integer",
+                  "minimum": 100,
+                  "maximum": 599
+                },
+                "verifiedDownload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["checkedAt", "sha256", "bytes", "method", "receipt"],
+                  "properties": {
+                    "checkedAt": { "type": "string", "format": "date" },
+                    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                    "bytes": { "type": "integer", "minimum": 1, "maximum": 268435456 },
+                    "method": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "receipt": { "type": "string", "pattern": "^docs/platform/evidence/[a-z0-9][a-z0-9/_-]*\\.json$" }
+                  }
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "status": {
+                        "const": "resolved"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "directUrl"
+                    ]
+                  },
+                  "else": {
+                    "not": {
+                      "required": [
+                        "directUrl"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "source": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "manifestUrl": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-fA-F0-9]{64}$"
+                },
+                "bootMode": {
+                  "enum": [
+                    "rom",
+                    "app-direct"
+                  ]
+                },
+                "archive": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "format",
+                        "entry"
+                      ],
+                      "properties": {
+                        "format": {
+                          "const": "zip"
+                        },
+                        "entry": {
+                          "type": "string",
+                          "maxLength": 180,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_. -]*\\.[bB][iI][nN]$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "format",
+                        "entry",
+                        "sha256"
+                      ],
+                      "properties": {
+                        "format": {
+                          "const": "zip-bundle"
+                        },
+                        "entry": {
+                          "type": "string",
+                          "maxLength": 512,
+                          "pattern": "^[^/\\\\:\\x00-\\x1f\\x7f-\\x9f]+(?:/[^/\\\\:\\x00-\\x1f\\x7f-\\x9f]+)*\\.[bB][iI][nN]$",
+                          "not": {
+                            "pattern": "(^|/)(\\.|\\.\\.)(/|$)"
+                          }
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[a-fA-F0-9]{64}$"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "dependentRequired": {
+                "bootMode": [
+                  "url"
+                ],
+                "archive": [
+                  "url",
+                  "sha256"
+                ]
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "reference"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source": {
+                    "type": "null"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "source": {
+                    "type": "object",
+                    "oneOf": [
+                      {
+                        "required": [
+                          "manifestUrl"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "url"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

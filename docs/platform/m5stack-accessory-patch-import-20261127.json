@@ -1,0 +1,846 @@
+{
+  "schemaVersion": 1,
+  "sourceUrl": "https://m5-accessory-batches-20261126-part6.zhuzhe1983.chatgpt.site/",
+  "sourceManifestUrl": "https://m5-accessory-batches-20261126-part6.zhuzhe1983.chatgpt.site/manifest.json",
+  "sourceManifestSha256": "66b94398e0e757e49aed478419a812b3e3bc52b36488bd5e83bbfb8250b80db5",
+  "capturedManifestBatches": 41,
+  "scope": "Frozen at verified 001–041 manifest. Existing 001–040 raw byte and tree identities match the earlier part5 snapshot. Later publications resume from nextBatch; no recurring polling is configured.",
+  "baselineCommit": "81bc93c0333a9fd13c16565b245b3d1c0d7ce237",
+  "baselineTree": "00df6e809ef73d2a7ad5944bf873ea70933c4fe3",
+  "lastImported": "041",
+  "lastFile": "m5-accessory-041.diff",
+  "lastDiffSha256": "3cfeb803e0f52f38a2d531980229d16787e8ce39add874e9f25747775131ad2f",
+  "finalDeliveryTree": "907a0ff255a4dbbe6d5bc46466c0c4ff4b02bf0c",
+  "localRawBranch": "codex/m5-accessory-part6-delivery-20261127",
+  "localRawCommit": "dd34c8d7f48d56d249811b5fe4603c6bb1aad955",
+  "sourceCommitMeaning": "sourceCommit fields are producer-declared provenance; localRawCommit fields are actual commits retained in this repository. Their trees match; commit identities need not match.",
+  "integrationBranch": "codex/m5-accessory-import-20261127",
+  "integrationCommits": {
+    "through038": "b83481ed0fd95782577dfb7e93e850d726de0ecd",
+    "through040": "d6cc99e639f1b12fe4e7a94aa1c3ffe11ff786bf",
+    "brandPicker": "8f0d24e2444ba968bc2e8461fafddf98dd84ff2b",
+    "taxonomyAndCameraFix": "a2245baf1",
+    "declaredPhotoRebuildRecipe": "a0aea4bf3c6d35e74f58b77113d202821ec0bdb2",
+    "through041": "7b6b43406"
+  },
+  "integrationParents": "The integration retains the controller audit work and material-split tools already present at bb90e3021be1fc932e8ac36df8d2e097f1edcaf4. Main is preserved at 242fc5b8f1da2ee9b686f304d81bb349c473d8f8.",
+  "batches": [
+    {
+      "number": "001",
+      "file": "m5-accessory-001.diff",
+      "bytes": 10235465,
+      "sha256": "a7bffde85e91b4f20e2e00d7a7dc5195488ed7023edd2705b6f81e76c0172261",
+      "baseTree": "00df6e809ef73d2a7ad5944bf873ea70933c4fe3",
+      "tree": "46efe4e02cb1eba9a63478ba8edfb439bb3580ea",
+      "sourceCommit": "a248a1512a0a5164bb902d092c82f08b807a1fe9",
+      "localRawCommit": "886b7cb1dac935315ad9e90a2b8f38c1ace161b6",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "002",
+      "file": "m5-accessory-002.diff",
+      "bytes": 8507285,
+      "sha256": "c3e7f3f5d4d2ccd72035ef07b7d2da67d81cf0bf7fe6983fd47be7490bab634e",
+      "baseTree": "46efe4e02cb1eba9a63478ba8edfb439bb3580ea",
+      "tree": "aaa4d7428a29492b5c5207265c40fbd5424c5613",
+      "sourceCommit": "622f6a0358d474e35eb1423d43fb2bf813823e40",
+      "localRawCommit": "efb0b37ec3312626f065c14fd92ad85ad42a5ce8",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "003",
+      "file": "m5-accessory-003.diff",
+      "bytes": 12246473,
+      "sha256": "ad474950cb2f29963aa1091cce2aebbbaeb3359f73d3f32e7fd243024f5f23ed",
+      "baseTree": "aaa4d7428a29492b5c5207265c40fbd5424c5613",
+      "tree": "170c579e4f65ae635fddf0b18a847e07c6d6bb86",
+      "sourceCommit": "d06c816faef1980c5dacc2d1a9a16c7d48e65895",
+      "localRawCommit": "3bf6d3205463ab05dbc4ad9d2368065674bb4dc5",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "004",
+      "file": "m5-accessory-004.diff",
+      "bytes": 8016406,
+      "sha256": "05442bef3b22e591ab3d2a08df39d5d0d141deb9de22ac17d02f389de70d2575",
+      "baseTree": "170c579e4f65ae635fddf0b18a847e07c6d6bb86",
+      "tree": "bf57e4c40d1c1a2b0a11690c1bcb6887c099165d",
+      "sourceCommit": "01f9741448026726646c5c54453dae32ae345e25",
+      "localRawCommit": "149827eae9524d995638136f85f97ffcf93968bd",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "005",
+      "file": "m5-accessory-005.diff",
+      "bytes": 10986536,
+      "sha256": "e8fab88fcedc1b29834544d1f6ca8d075c0f933e9320b01997bf342d117b4c75",
+      "baseTree": "bf57e4c40d1c1a2b0a11690c1bcb6887c099165d",
+      "tree": "99f3475e8b35f36944c360fe82972190657ac2c3",
+      "sourceCommit": "5503c920563331d08fc4a20e48345bd3dde1455d",
+      "localRawCommit": "ebf2d6a995c2f26e8ee08d0df50e272572923296",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "006",
+      "file": "m5-accessory-006.diff",
+      "bytes": 9303533,
+      "sha256": "b22e853ea9c0ddccb8e81190026fba0fa15c368c20beab023ce93b0f06c9eac1",
+      "baseTree": "99f3475e8b35f36944c360fe82972190657ac2c3",
+      "tree": "daf29b5ed957cf15f719c7522022beff0723b244",
+      "sourceCommit": "2ecb72f86c0abd9f0b80a14a39415813f5773a12",
+      "localRawCommit": "b9e901a1bcf983b520723caa85d57ed633e14aca",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "007",
+      "file": "m5-accessory-007.diff",
+      "bytes": 10229132,
+      "sha256": "204d8de299deca3c68bdcb783de96e61e599266f6e9e19b5af2a56af196849e6",
+      "baseTree": "daf29b5ed957cf15f719c7522022beff0723b244",
+      "tree": "1c1d7508e594d41620e6d0b28fd6412aec021873",
+      "sourceCommit": "e04f7e95e57defde9642382744cdea1b010fd07c",
+      "localRawCommit": "eae5d16d169bb3b6b22a4553bed2e7d98ca81c1d",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "008",
+      "file": "m5-accessory-008.diff",
+      "bytes": 10855983,
+      "sha256": "dc4caeee0a547653d2e7f95fb9c0436d8f3d0b8f22480f02503d42371d995c63",
+      "baseTree": "1c1d7508e594d41620e6d0b28fd6412aec021873",
+      "tree": "e872d796fc5c8ed10d587c1404efa1f8a0b9baa0",
+      "sourceCommit": "43e7ee4646f126e5389d9ddd5bd5fe24f87cdf62",
+      "localRawCommit": "d76a54ea8a861520d316545a267889a235c43f7c",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "009",
+      "file": "m5-accessory-009.diff",
+      "bytes": 14070125,
+      "sha256": "c4c1f8b7eb4f930368571e860a7e9b65288453e91d9f8e3ba13cdd1298254e6c",
+      "baseTree": "e872d796fc5c8ed10d587c1404efa1f8a0b9baa0",
+      "tree": "88a2fe39687671b4365a3071617ba31a4e28069c",
+      "sourceCommit": "27cd30b2942aeae32d8ca246c7b1379ff9c40595",
+      "localRawCommit": "942d8a91b32ff7895808df89f6780262a03e7e21",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "010",
+      "file": "m5-accessory-010.diff",
+      "bytes": 31350860,
+      "sha256": "3a81a3d23d30f443cd14fc62b456f6de3c84bf18c34e0c6db9c6ce989de3021e",
+      "baseTree": "88a2fe39687671b4365a3071617ba31a4e28069c",
+      "tree": "47d6221b61a47db528882b80909017e5543c605a",
+      "sourceCommit": "35d3623036109ea859bb842d8aa43af96bdff75b",
+      "localRawCommit": "08a91fe814e1a7f6ebee4453609e673967bbd06c",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-010.diff.gz",
+        "encoding": "gzip",
+        "bytes": 24289656,
+        "sha256": "aafabc46c37c4f8ec13e0a519f5d4b2cd04b429b43c4f513783221962f939f93",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply"
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "011",
+      "file": "m5-accessory-011.diff",
+      "bytes": 9286474,
+      "sha256": "95a1cf4d900b09712f212b64f024ad350905be39517540e17885fb5f6103623d",
+      "baseTree": "47d6221b61a47db528882b80909017e5543c605a",
+      "tree": "28c6d3846d6c5bbadedfcfccfd3bf0b55e6875d8",
+      "sourceCommit": "e9a6d8036678830173846c1d4f110ec62b5a1bc3",
+      "localRawCommit": "2efc3e664c082dd5f8b88fb6ee33f4d124ab1612",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "012",
+      "file": "m5-accessory-012.diff",
+      "bytes": 12638635,
+      "sha256": "03ef233d36afdc76b20e0abb39f653291fe4eb9af615417993b6261c828e296a",
+      "baseTree": "28c6d3846d6c5bbadedfcfccfd3bf0b55e6875d8",
+      "tree": "2f8073b947b47ddc2e69e204d2c2519684dfa71e",
+      "sourceCommit": "aebefba48731797df07941b15d68fa7171cdeaaa",
+      "localRawCommit": "7a83720621f1ecc78ad37436784f46acbc7b9dc8",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "013",
+      "file": "m5-accessory-013.diff",
+      "bytes": 7097826,
+      "sha256": "d5e551a9448ecc370033c749505ab7e43ed78e7270e97e9cf698a368467cc034",
+      "baseTree": "2f8073b947b47ddc2e69e204d2c2519684dfa71e",
+      "tree": "2e3c63d88533b7b54f3181b9df9980b6eb609648",
+      "sourceCommit": "5602adc05cbbb87c217f89b3afcbf15d9d965d8d",
+      "localRawCommit": "44765924e5418f9d0b63889a0c08e97927f00370",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part2.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "014",
+      "file": "m5-accessory-014.diff",
+      "bytes": 12232663,
+      "sha256": "3a7dbdf6d20e3f20426dae72fb1f8e045ce6e69ae9adffae86b583b14e1686a6",
+      "baseTree": "2e3c63d88533b7b54f3181b9df9980b6eb609648",
+      "tree": "5b8b8e24e31a2a57be7516885ee2173589ec7e4f",
+      "sourceCommit": "e964fb85841aa05b69d8cc5f1f166d74edc40bf4",
+      "localRawCommit": "3a4266a2517db6b3cf6348d98dcc2002db9d9533",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part2.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "015",
+      "file": "m5-accessory-015.diff",
+      "bytes": 27179872,
+      "sha256": "c4a868d9286056b5eb1f194122dad21b79373ac2cd587adce86b9836072a5b32",
+      "baseTree": "5b8b8e24e31a2a57be7516885ee2173589ec7e4f",
+      "tree": "e855d32c9f04da5d100b68595c4221ea16222392",
+      "sourceCommit": "42919e1bc84cd1925216dd01a226f629add18f2e",
+      "localRawCommit": "fd798c54692cd20f75b38de8fb98d6d7753fee2c",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part2.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-015.diff.gz",
+        "encoding": "gzip",
+        "bytes": 21661922,
+        "sha256": "f0c7255468b39b1845329c9d82cd3e0ee410ead1312d3343e64d494ce48e1730",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply"
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "016",
+      "file": "m5-accessory-016.diff",
+      "bytes": 11579234,
+      "sha256": "9528b952b0a022e448d47939ce81fbf14a09e85102da5ee838ac8b2d1469f1a4",
+      "baseTree": "e855d32c9f04da5d100b68595c4221ea16222392",
+      "tree": "57fd9e7d46500b5fb19b6f5a4bbe91e858d3ad9e",
+      "sourceCommit": "32b3e2646b6c04f61e09b2a65efddb4161077a88",
+      "localRawCommit": "564b1dae9465ff677d76ab50a178f188a41e17ae",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part2.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "017",
+      "file": "m5-accessory-017.diff",
+      "bytes": 20987817,
+      "sha256": "1179938f255a1cd6a2c6c370d9c3b3b8693eb58fbfd40892caf4d94db604413e",
+      "baseTree": "57fd9e7d46500b5fb19b6f5a4bbe91e858d3ad9e",
+      "tree": "51a33e8bf42b06d2830fa70f8f3d3ba7a0ded1f2",
+      "sourceCommit": "d612575c9da46afa908b6314810374bb0c4f7a2f",
+      "localRawCommit": "0ab860d190762eec4f2bdf037b14b05766dfc0f4",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part2.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "018",
+      "file": "m5-accessory-018.diff",
+      "bytes": 12049317,
+      "sha256": "e315f0ede2a0482e6b8c7b701bb03538f5698851963a1af3152d34eb967e5967",
+      "baseTree": "51a33e8bf42b06d2830fa70f8f3d3ba7a0ded1f2",
+      "tree": "4d253b41dd0c03c9ff9d685b225a7c96193e7b0e",
+      "sourceCommit": "9fda19583234c0951e1e07e1c1a5c0e9edce576d",
+      "localRawCommit": "dd4e37fdd5e8959d89fb77bf7221567b14512a0c",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part2.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "019",
+      "file": "m5-accessory-019.diff",
+      "bytes": 9173835,
+      "sha256": "9f8cf423badfcdac9c313e2c0bde51ab8ce2ea862e6a2871dfefc05f07433553",
+      "baseTree": "4d253b41dd0c03c9ff9d685b225a7c96193e7b0e",
+      "tree": "d5e41a6b8ee2e6971ff76927b4e35b3428a03eb1",
+      "sourceCommit": "73cc5b32d1a04df19ffec414227020a222b19fc8",
+      "localRawCommit": "b0b604bf748fe21157fe688bbf3c78838bb42523",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part2.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "020",
+      "file": "m5-accessory-020.diff",
+      "bytes": 35972926,
+      "sha256": "2458a7f5be6ebe91afc579126bea3bcf341a3d3cbff944675bceb0961e04a27e",
+      "baseTree": "d5e41a6b8ee2e6971ff76927b4e35b3428a03eb1",
+      "tree": "4f9f2ab6adbcc4493103e97de37afed315c558ae",
+      "sourceCommit": "7006382c536e8fc9c21abfea54672f76ccb0a5a6",
+      "localRawCommit": "6a14f96289f4a6a345c07bb9b50b8f3106e66b35",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part2.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-020.diff.gz",
+        "encoding": "gzip",
+        "bytes": 28583344,
+        "sha256": "d9dcb1c0516c9834e61c87a88b592a6a5c8afa9070389b7dee7528709d2fce1b",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-020.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "38274092ca03210a904e39932107cebe1aa2e5c88f2da5e6e005802770ac783b"
+          },
+          {
+            "file": "m5-accessory-020.diff.gz.part02",
+            "bytes": 4583344,
+            "sha256": "ff31a02ffad743990d1aa6595e133494b26c94ccaef389f35e78ad10960f58a8"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "021",
+      "file": "m5-accessory-021.diff",
+      "bytes": 16679233,
+      "sha256": "1e33e476baf27f20a83da6ef9519ab5d65e262618edb881a0d17c7e07b8cc5a5",
+      "baseTree": "4f9f2ab6adbcc4493103e97de37afed315c558ae",
+      "tree": "ce3c88659f5ed61ddd59c58ff3c6c044cf2f8738",
+      "sourceCommit": "97ad1a3c3149205e8f5ac68d312fcb16e971d26f",
+      "localRawCommit": "8a711972152a07a5bfbc292726a937b951e5ca21",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part2.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "022",
+      "file": "m5-accessory-022.diff",
+      "bytes": 13736383,
+      "sha256": "54a19332ae973f4a0982dfc23d985711d21f570c0da25490bb1a024903d5f6d7",
+      "baseTree": "ce3c88659f5ed61ddd59c58ff3c6c044cf2f8738",
+      "tree": "ee8c1246f0e182c945427542c54d14eb71e7967d",
+      "sourceCommit": "5c508ed1b73283dca4221ee41ca46701ab1d2915",
+      "localRawCommit": "6634cb8b502db3aa06f6e48e39339d6b643c5242",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part2.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "023",
+      "file": "m5-accessory-023.diff",
+      "bytes": 9382104,
+      "sha256": "eb148c8b5792eb5f3529211a8d8ff8750ab08470fba13082b089afedf32ba263",
+      "baseTree": "ee8c1246f0e182c945427542c54d14eb71e7967d",
+      "tree": "aeaf57d4ee82ae4b1e9b3f6b3a0ad620490abd3e",
+      "sourceCommit": "3c4d205b15e5d52fd007ab207d441f42e8e7cb9c",
+      "localRawCommit": "7459ed51470b8b8c803d4cdb5163658f9a1a3fa4",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part3.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "024",
+      "file": "m5-accessory-024.diff",
+      "bytes": 8775782,
+      "sha256": "b3d9428dd644103de13beaf06646cdd84103fb1a6b660034a200ce47a7eec339",
+      "baseTree": "aeaf57d4ee82ae4b1e9b3f6b3a0ad620490abd3e",
+      "tree": "583ca3aa1ace44b98500e5e262d4d339e74dc9e3",
+      "sourceCommit": "0d21b2b3e548644329df6a90ba5670af8b7efa80",
+      "localRawCommit": "fa4faf3a4b9720e0e78a728c12c8cea310a235db",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part3.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "025",
+      "file": "m5-accessory-025.diff",
+      "bytes": 44339505,
+      "sha256": "31718f8a9aeca36f150cc03c7afce0c2510a237bd3e404bec30be84d4e46d1b2",
+      "baseTree": "583ca3aa1ace44b98500e5e262d4d339e74dc9e3",
+      "tree": "c519405220db8765f532498b78d4b42d657573f8",
+      "sourceCommit": "6bfcd5d7aa1d02932b53196da0a8c973a4dba0c4",
+      "localRawCommit": "a3b0494f77af79bb8356516e7aab394b300264aa",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part3.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-025.diff.gz",
+        "encoding": "gzip",
+        "bytes": 35649460,
+        "sha256": "260e89090adebe5352503ec9456e73bee085891d656d0e0d3d392eb128f54439",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-025.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "e57a2609642a2fabf3d7f6d81436c0bb662adf00d7138e10896f377fff57de4f"
+          },
+          {
+            "file": "m5-accessory-025.diff.gz.part02",
+            "bytes": 11649460,
+            "sha256": "155778699cf1311d9882f440ff44ced4b652f338c1c94ddcfa232e7b6db586f1"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "026",
+      "file": "m5-accessory-026.diff",
+      "bytes": 24627787,
+      "sha256": "d847383a66b2ee761eae83a95c1effac9b90eece44fe4b37598f8614b2329c36",
+      "baseTree": "c519405220db8765f532498b78d4b42d657573f8",
+      "tree": "0a3e3c2826ec00b96e7cd3eced2e534b3cc20532",
+      "sourceCommit": "1d538c301444b6c44b8bebd7365b22f94b3a25dc",
+      "localRawCommit": "981cb5036c09cc04d527bb67eac70447845d58e9",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part3.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "027",
+      "file": "m5-accessory-027.diff",
+      "bytes": 25089085,
+      "sha256": "3f4fd7336f774ac21400ca47bc4653858607068c7b416a24160191d0ebc225fd",
+      "baseTree": "0a3e3c2826ec00b96e7cd3eced2e534b3cc20532",
+      "tree": "3f4ca018e79655b634683cb3dc13f9aa1912467f",
+      "sourceCommit": "8f36b10cabb8bc30a54bbad0f6789f83e4f221e5",
+      "localRawCommit": "7cc0774324b9a391e174598c93ba1ee5b29ffb01",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part3.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "028",
+      "file": "m5-accessory-028.diff",
+      "bytes": 11408250,
+      "sha256": "2aca0ed64e995254096f060b5263881e98d5a0bb0a23e41bd4cdb0e896e84e67",
+      "baseTree": "3f4ca018e79655b634683cb3dc13f9aa1912467f",
+      "tree": "8af1abfbc25f47f0b352d9ba89fd53f81f9af8fc",
+      "sourceCommit": "116edfe1776e760a9883609eca0072440d5ecb89",
+      "localRawCommit": "b8ae698b0244cf0b9d5c39189e02910e186911a8",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part3.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "029",
+      "file": "m5-accessory-029.diff",
+      "bytes": 5996229,
+      "sha256": "c3dbc425c34dc9361e13e8b32413d54553d4691a08bfeb2fbc265e97a98b8942",
+      "baseTree": "8af1abfbc25f47f0b352d9ba89fd53f81f9af8fc",
+      "tree": "4695ab8ccbdd1b357466d243d735650757e9c5f7",
+      "sourceCommit": "3be4e713ae5f3c47d5801d066ddc6b49fce1df58",
+      "localRawCommit": "2a6a82172189d1b5cedc53001fae395e763526b7",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part3.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "030",
+      "file": "m5-accessory-030.diff",
+      "bytes": 61276939,
+      "sha256": "007cc62a054aeab47a0bd3e520b95ee59019c19c777e0a74927b373829b91914",
+      "baseTree": "4695ab8ccbdd1b357466d243d735650757e9c5f7",
+      "tree": "acc5d64d1e382f80dbf018d1e74c3e35c80da319",
+      "sourceCommit": "a321793eb4a20493d13722d9c6e1867af1adf14c",
+      "localRawCommit": "214ebb14224287d782d98ae9ae7d6c0301f45da2",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part3.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-030.diff.gz",
+        "encoding": "gzip",
+        "bytes": 49349932,
+        "sha256": "7ed2a16a24376a87a3d434f464fc5d9db55b03c86ad4accb5aec8dc5341c4522",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-030.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "fa28737658517fde371d56ba04ddd94573c48860ca9a289ad20788cf868154b8"
+          },
+          {
+            "file": "m5-accessory-030.diff.gz.part02",
+            "bytes": 24000000,
+            "sha256": "678de8989c47eb56b1f6113f997e0fadc0a3972b08192f907b66cbc6fe83c9a3"
+          },
+          {
+            "file": "m5-accessory-030.diff.gz.part03",
+            "bytes": 1349932,
+            "sha256": "8b389bdc4b1382600113b3902ea3f0aa2399e819ab3a1aa7a4e9256d1d121d53"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "031",
+      "file": "m5-accessory-031.diff",
+      "bytes": 41557819,
+      "sha256": "2a213228cc3d54127ce8a076acc6d21728ce304f0a8f37af58255094b22104f8",
+      "baseTree": "acc5d64d1e382f80dbf018d1e74c3e35c80da319",
+      "tree": "e474aaddc35b90b7bb29464c89667bc90c1af934",
+      "sourceCommit": "75c48ba53ea48bc544ea8eedc756a368d36882e6",
+      "localRawCommit": "72ed05b1129f50373990d2e8b88dfe4084a163ef",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part4.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-031.diff.gz",
+        "encoding": "gzip",
+        "bytes": 32168706,
+        "sha256": "de6234a8d2e62db4ba098453f3973da1afb14b39dcd2a53f5c2edf19dc6ab6b4",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-031.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "fbd916a765c7aec97e8c013a4902926a6e7dae3b3aa67aa586ca7236f1b9b960"
+          },
+          {
+            "file": "m5-accessory-031.diff.gz.part02",
+            "bytes": 8168706,
+            "sha256": "f8e011a52f1d757a1c6089a5d9947b46b202199d9d6c3eb1ef828e72d4bd4b9b"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "032",
+      "file": "m5-accessory-032.diff",
+      "bytes": 36060784,
+      "sha256": "fa0754d8ef44fcfab0a587b3561f2c4eda0850f264705bc65c7a65fd8941c65e",
+      "baseTree": "e474aaddc35b90b7bb29464c89667bc90c1af934",
+      "tree": "0b5c24dfa49ed431f2644740dbc102415a1f7925",
+      "sourceCommit": "3f55492de57074e019a064d4586f344908a9631b",
+      "localRawCommit": "06fa82ee9a15728651d766be02911f53f5621a61",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part4.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-032.diff.gz",
+        "encoding": "gzip",
+        "bytes": 28337810,
+        "sha256": "8a0d88b1de0f25cd5ba19b90002afa1652348060622d8bcf877301d48ec06213",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-032.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "f0e9798687794e87641978cc3747e72f50945df98a81ee35ad11ca1751169358"
+          },
+          {
+            "file": "m5-accessory-032.diff.gz.part02",
+            "bytes": 4337810,
+            "sha256": "3777279134ffbeef08ce07361961e27ca978bcde3ac6b9821403582e725cbcb5"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "033",
+      "file": "m5-accessory-033.diff",
+      "bytes": 21404159,
+      "sha256": "943803f448d40fc153b688f9e61850f9fff12466c55ef55a895e34e7d573a7ba",
+      "baseTree": "0b5c24dfa49ed431f2644740dbc102415a1f7925",
+      "tree": "0063c565f341b2da3c4b34032653de696118e080",
+      "sourceCommit": "8b67311a8dafc137351b9ca1d672724bfe84ae2f",
+      "localRawCommit": "fb3bf62f2b594f6f2dd2f1bd8dd96066dda56f84",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part4.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "034",
+      "file": "m5-accessory-034.diff",
+      "bytes": 10212947,
+      "sha256": "b487a402923b0ca247bc744a6728c4135f83609d79e77d3942bd65ea88c5b5ca",
+      "baseTree": "0063c565f341b2da3c4b34032653de696118e080",
+      "tree": "bf8e5096906e6444a7938050f869f213cde52b65",
+      "sourceCommit": "015373b9178371920b3a9d684451911edcad93fb",
+      "localRawCommit": "ca4c3b95f353eff5e88737b8a1695c0959df6996",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part4.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "035",
+      "file": "m5-accessory-035.diff",
+      "bytes": 51965160,
+      "sha256": "f5728b8dbf0b30fa21dd8d93ad7b094db6e3852d16faf8c33504a5f6206e0359",
+      "baseTree": "bf8e5096906e6444a7938050f869f213cde52b65",
+      "tree": "77f02eefe15645339ce577bb6622c5cf43d3c534",
+      "sourceCommit": "1efc64b2e3d73c478eeacc809ec5fe92704867c7",
+      "localRawCommit": "a753dd0df96d44bfad0782d5b748fb0fb1244d29",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part4.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-035.diff.gz",
+        "encoding": "gzip",
+        "bytes": 41711036,
+        "sha256": "59c83550c8a0e82928547d83e32190b7f5025ceaaf13c96d73dff1159b781823",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-035.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "f28cd5286c5a42c1aae0b9317489ec407a140e4479ad9c4bd97b2c704283e6b9"
+          },
+          {
+            "file": "m5-accessory-035.diff.gz.part02",
+            "bytes": 17711036,
+            "sha256": "bbaaaf87a065403fd0e59dbe853b475ea49aabedddb13b23a9c37fd5318b8366"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "036",
+      "file": "m5-accessory-036.diff",
+      "bytes": 39371818,
+      "sha256": "45b4f0def70deefe67385461739b0d2ef9856c634c684864174b63702c9d43f9",
+      "baseTree": "77f02eefe15645339ce577bb6622c5cf43d3c534",
+      "tree": "c3e3a9a4686f859819a8f96f63634ee630ffec47",
+      "sourceCommit": "b5361c0d8b9113edcec3b056732b6fd3e2fec242",
+      "localRawCommit": "3d513c382a5889e919d4cb1ff2a8403f1ab55d0c",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part4.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-036.diff.gz",
+        "encoding": "gzip",
+        "bytes": 28324798,
+        "sha256": "6ff550103d007f7a17929077161e7a32f42e70ead60168319b6935316c6d821a",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-036.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "886b8d044aabe72ac0884c6f812b694f984526adc5065f1d922d490d51895841"
+          },
+          {
+            "file": "m5-accessory-036.diff.gz.part02",
+            "bytes": 4324798,
+            "sha256": "bcaa056f0589f55a443e8a835f819c9aaafdaf7d724c935121723ac02538b33d"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "037",
+      "file": "m5-accessory-037.diff",
+      "bytes": 38943747,
+      "sha256": "573cd3a223063f09515c1fc195e0e7d969cc21d763751c76e92bad0233c2c94c",
+      "baseTree": "c3e3a9a4686f859819a8f96f63634ee630ffec47",
+      "tree": "25e0eb76cf5cf152e4cc5262457f8cbf59214e05",
+      "sourceCommit": "213422ada0171b9705bd69c45f1d7263e4814f11",
+      "localRawCommit": "f89ef3a1a0a4843f1da1552fcf7f7741448f30e2",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part5.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-037.diff.gz",
+        "encoding": "gzip",
+        "bytes": 30831391,
+        "sha256": "882723d87ee4f89ff79a90b314f525a43d19bd7124f69ee067ae25d7a1a0e78e",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-037.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "af609d54f93d07cca3f884ff2460cec80fec8332fbc625e8b0286e27cc70bb39"
+          },
+          {
+            "file": "m5-accessory-037.diff.gz.part02",
+            "bytes": 6831391,
+            "sha256": "c30d76870a1d53742c47e707a333ce90e4a0568fe65bd8efff69f9a817555c84"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "038",
+      "file": "m5-accessory-038.diff",
+      "bytes": 49624463,
+      "sha256": "f7ca1c93ac3f94099d83426b909eb8c79d00141ac1a56a55ea617a96ef5f3dfa",
+      "baseTree": "25e0eb76cf5cf152e4cc5262457f8cbf59214e05",
+      "tree": "9ccff7b42b088e0696b9b60c579081ae9c691960",
+      "sourceCommit": "1c1b9c7b1d999f98f4dedb37074a6bcc361449db",
+      "localRawCommit": "d28bfcbd1a417341527da8e451ff934633417272",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part5.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-038.diff.gz",
+        "encoding": "gzip",
+        "bytes": 38231797,
+        "sha256": "bfd88ef25553d7941232dde6a329f5a41cc5498fd305fd282f0894ceb9afc7c5",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-038.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "a1a5fe479680da84060bbdfe4ce8777a80c2db4f6cf9f53cb0e9cca50be7ced8"
+          },
+          {
+            "file": "m5-accessory-038.diff.gz.part02",
+            "bytes": 14231797,
+            "sha256": "59d8b7be493e54cb3544a6c537e9ed1cee68de22b0f92f319b03903cac976bcd"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "039",
+      "file": "m5-accessory-039.diff",
+      "bytes": 25425543,
+      "sha256": "72cb9f205fac1399dcb80ca7ef84add74d41dd38cc542e9080921b6bcd590247",
+      "baseTree": "9ccff7b42b088e0696b9b60c579081ae9c691960",
+      "tree": "39f3d19042c956080b17ff85baa852f5d837c113",
+      "sourceCommit": "9d7dcbebf2f1d7d61760fbd0dc3b0c2110607d96",
+      "localRawCommit": "4c9df8c9296a31d9850d82ad3f155fd38efd957d",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part5.zhuzhe1983.chatgpt.site",
+      "transport": null,
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "040",
+      "file": "m5-accessory-040.diff",
+      "bytes": 58762184,
+      "sha256": "6f9a1c8c7b071a291a46c0cb24ef89c57a6e4860dc79d099e7e6eb8a92489cb6",
+      "baseTree": "39f3d19042c956080b17ff85baa852f5d837c113",
+      "tree": "ae5096b54b11b99a1020c8d41abaab0a9fa9b621",
+      "sourceCommit": "3cb8c9d1173ed46924176fee7821b5338d0353e0",
+      "localRawCommit": "e89ab245a6adf08b7ad95c1b123a6b5cc927b467",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part5.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-040.diff.gz",
+        "encoding": "gzip",
+        "bytes": 46489169,
+        "sha256": "8dbe7a19afc9ef58595a852de39993f5efa19e750e690eed0f27343324327f8a",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-040.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "5a1bfe5ec4b6a980f8800711f11982dee975041d7c846f0eb0f4ff4026ead1ff"
+          },
+          {
+            "file": "m5-accessory-040.diff.gz.part02",
+            "bytes": 22489169,
+            "sha256": "2744a851d6943d4400e53ca9c4d52a316003dad13e199f5eab7c5a77440fa75d"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    },
+    {
+      "number": "041",
+      "file": "m5-accessory-041.diff",
+      "bytes": 42490891,
+      "sha256": "3cfeb803e0f52f38a2d531980229d16787e8ce39add874e9f25747775131ad2f",
+      "baseTree": "ae5096b54b11b99a1020c8d41abaab0a9fa9b621",
+      "tree": "907a0ff255a4dbbe6d5bc46466c0c4ff4b02bf0c",
+      "sourceCommit": "0ea4c8e703a939d8201e648e6848e96e8f73b3e6",
+      "localRawCommit": "dd34c8d7f48d56d249811b5fe4603c6bb1aad955",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part6.zhuzhe1983.chatgpt.site",
+      "transport": {
+        "file": "m5-accessory-041.diff.gz",
+        "encoding": "gzip",
+        "bytes": 27814371,
+        "sha256": "c737bfde7d7e39744552a65586086b26fa5ec69821881532b7c6bdd2c68b1043",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-041.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "639f5702d06e02069ada12134537e9b0ae833a4ed3121c767d3353220600bd7e"
+          },
+          {
+            "file": "m5-accessory-041.diff.gz.part02",
+            "bytes": 3814371,
+            "sha256": "29659ea968a122ce016f97e612758222ff823036b3f94d18ebea4897d9bfe33a"
+          }
+        ]
+      },
+      "downloadVerified": true,
+      "treeVerified": true
+    }
+  ],
+  "nextBatch": "042",
+  "sourceRawBytes": 921131209,
+  "catalogCounts": {
+    "products": 728,
+    "m5stackProducts": 141,
+    "accessories": 215,
+    "firmwares": 670,
+    "knowledge": 941
+  },
+  "validation": "evidence/m5stack-accessory-part6-import-20261127/checks.json",
+  "localOnly": true,
+  "mainMerged": false,
+  "githubPush": false,
+  "pagesDeployment": false,
+  "manifestSnapshots": [
+    {
+      "sourceUrl": "https://m5-accessory-batches-20261126-part5.zhuzhe1983.chatgpt.site/",
+      "sourceManifestUrl": "https://m5-accessory-batches-20261126-part5.zhuzhe1983.chatgpt.site/manifest.json",
+      "sourceManifestSha256": "06fafbfe2e382041023c59bfc3d2be9f9148fce528a5f4bbda6143defe101100",
+      "capturedManifestBatches": 40,
+      "lastImported": "040",
+      "finalDeliveryTree": "ae5096b54b11b99a1020c8d41abaab0a9fa9b621",
+      "localRawBranch": "codex/m5-accessory-delivery-20261127",
+      "localRawCommit": "e89ab245a6adf08b7ad95c1b123a6b5cc927b467"
+    }
+  ],
+  "integrationWorkBranch": "codex/m5-accessory-part6-20261127",
+  "priorValidation": "evidence/m5stack-accessory-import-20261127/checks.json"
+}

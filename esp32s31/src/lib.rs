@@ -1,9 +1,15 @@
 //! ESP32-S31 on `esp_soc::Machine` / `Soc` (same path as C3/C6/P4).
-//! Dual HP harts, SRAM/ROM, UART0/USB console and CLIC; not a product runtime.
+//! Dual HP harts, SRAM/ROM, UART0/USB console, CLIC and native board runtimes.
+/// Strict register diagnostics and retained guest fixtures; not the product machine.
+pub mod bringup;
+pub use bringup::{Bringup, PcWatch, Run, Stop};
+pub mod usb_console;
+pub mod systimer;
 pub mod board;
 pub mod bq27220;
 pub mod cst9220;
 pub mod spi_nand;
+pub mod sdmmc;
 pub mod bus;
 pub mod soc;
 pub mod interrupts;
@@ -11,6 +17,8 @@ pub mod trng;
 pub mod rtc_wdt;
 pub mod cache;
 pub mod pads;
+pub mod lcd;
+pub mod rmt;
 pub mod efuse;
 pub mod clocks;
 pub mod bus_monitor;

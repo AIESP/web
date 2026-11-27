@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "reviews": [],
+  "attempts": [
+    {
+      "id": "tsingfly-a149-multiview-20261127",
+      "subjectId": "m5stack-atomic-voice-base-a149",
+      "reviewedAt": "2026-11-27T04:25:23.785997Z",
+      "reviewer": {"kind":"model","name":"Qwen/Qwen3-VL-32B-Instruct","version":"vllm-0.28.0-tp4-7858b9df"},
+      "status": "calibration-failed",
+      "reason": "多视图盲评答复外层 JSON 错误；把实际 4+5 公针误数为 4+4，把方针误说应为圆柱，未识别旧版底部排母缺失。保留意见和负面校准证据，不采用分数。",
+      "evidence": [
+        {"path":"docs/platform/evidence/appearance-review-20261127/first-review.json","sha256":"268a5aa9a66561deded7a95e8082c296b19985c247eecebd4d6073347f09597c"},
+        {"path":"docs/platform/evidence/appearance-review-20261127/acceptance.json","sha256":"9ddb5e86551a6783297f9792db6b846f58b118dffccd5319fd8c44cd7b8a8360"}
+      ]
+    },
+    {
+      "id": "tsingfly-a130-multiview-20261127",
+      "subjectId": "m5stack-atomic-portabc-a130",
+      "reviewedAt": "2026-11-27T04:25:23.785997Z",
+      "reviewer": {"kind":"model","name":"Qwen/Qwen3-VL-32B-Instruct","version":"vllm-0.28.0-tp4-7858b9df"},
+      "status": "calibration-failed",
+      "reason": "多视图盲评答复外层 JSON 错误；未识别旧版插座遮挡、穿插和接口后视颜色顺序问题。当前外观维持未评分。",
+      "evidence": [
+        {"path":"docs/platform/evidence/appearance-review-20261127/first-review.json","sha256":"268a5aa9a66561deded7a95e8082c296b19985c247eecebd4d6073347f09597c"},
+        {"path":"docs/platform/evidence/appearance-review-20261127/acceptance.json","sha256":"9ddb5e86551a6783297f9792db6b846f58b118dffccd5319fd8c44cd7b8a8360"}
+      ]
+    },
+    {
+      "id": "tsingfly-a149-aligned-detail-20261127",
+      "subjectId": "m5stack-atomic-voice-base-a149",
+      "reviewedAt": "2026-11-27T04:29:44.199650Z",
+      "reviewer": {"kind":"model","name":"Qwen/Qwen3-VL-32B-Instruct","version":"vllm-0.28.0-tp4-7858b9df"},
+      "status": "calibration-failed",
+      "reason": "局部对齐图校准能正确区分旧版缺失的底部 4 孔排母与新版 4 孔排母，但仍把官方和新版右侧 5 针误数成 4 针；在视角不足及已知简化下给新版全项满分、无任何限制。发现的问题可供人工参考，分数不采用。",
+      "evidence": [
+        {"path":"docs/platform/evidence/appearance-review-20261127/calibration-review.json","sha256":"0baff019c1214f964ce7ba33683b8d6f9ba3c2502b7611bd2fe4ef06511caf16"},
+        {"path":"docs/platform/evidence/appearance-review-20261127/acceptance.json","sha256":"9ddb5e86551a6783297f9792db6b846f58b118dffccd5319fd8c44cd7b8a8360"}
+      ]
+    }
+  ]
+}

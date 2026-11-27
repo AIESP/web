@@ -1,0 +1,30 @@
+// Source-review-specific actual Three.js mouth directions, cavity rays and mesh holes.
+// No local pin mapping, connected cable, guest protocol or physical-fit approval.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import * as THREE from '../web/platform/vendor/three.module.min.js';
+import {createManufacturerModel} from '../web/platform/manufacturer-model.js';
+const expected=['m5stack-unit-rtc-u126','m5stack-unit-ncir-u028','m5stack-unit-synth-u178','m5stack-unit-buzzer-u132','m5stack-unit-qrcode-u173'].map(id=>[id,[0,-1,0]]);
+const base=new URL('../web/platform/',import.meta.url),old={fetch:globalThis.fetch,document:globalThis.document,load:THREE.TextureLoader.prototype.loadAsync},results=[];
+try{
+ globalThis.fetch=async input=>new Response(await readFile(new URL(input)));globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillRect(){},fillText(){},measureText:()=>({width:10})})})};THREE.TextureLoader.prototype.loadAsync=async()=>new THREE.Texture();
+ for(const [id,direction]of expected){
+  const bytes=await readFile(new URL(`assets/${id}/model.json`,base)),metadata=JSON.parse(bytes),model=createManufacturerModel({id,model:{url:`./assets/${id}/model.json`}});
+  try{
+   await model.ready;model.group.updateMatrixWorld(true);const socket=model.group.getObjectByName('grove-host'),board=model.group.getObjectByName('pcb-main'),normal=new THREE.Vector3(0,0,1).transformDirection(socket.matrixWorld),center=socket.getWorldPosition(new THREE.Vector3());assert.ok(normal.distanceTo(new THREE.Vector3(...direction))<1e-10,'Source-confirmed edge-mouth direction');let pins=0;socket.traverse(o=>{if(/^socket-pin-\d$/.test(o.name))pins++;});assert.equal(pins,4);assert.equal(Object.keys(model.connectors).length,0);
+   const start=new THREE.Vector3(0,0,1).applyMatrix4(socket.matrixWorld),ray=new THREE.Raycaster(start,normal.clone().negate(),.0001,20);const hit=ray.intersectObject(model.group,true)[0];const mouthFreeDepthMm=hit?hit.distance-1:null;assert.ok(mouthFreeDepthMm!==null&&mouthFreeDepthMm>2.5,'Complete assembly must leave the center of the photographed socket mouth open');
+   const relative=center.clone().sub(board.getWorldPosition(new THREE.Vector3()));model.group.userData.inspection.setProgress(1);model.group.updateMatrixWorld(true);assert.ok(socket.getWorldPosition(new THREE.Vector3()).sub(board.getWorldPosition(new THREE.Vector3())).distanceTo(relative)<1e-10);model.group.userData.inspection.setProgress(0);model.group.updateMatrixWorld(true);
+   const screwY={'u126':-12,'u028':-4,'u178':-12,'u132':0,'u173':-20.9104}[id.split('-').at(-1)];
+   const screwRay=new THREE.Raycaster(new THREE.Vector3(1.1,screwY,-2),new THREE.Vector3(0,0,1),.001,15),screwHit=screwRay.intersectObject(model.group,true)[0];assert.equal(screwHit?.object.name,'rear-screw-head','Exact native/source-visible rear head must be visible through its own central recess');
+   const visible=[{rearHeadYmm:screwY,firstBacksideHit:screwHit.object.name,firstBacksideZmm:screwHit.point.z}];
+   for(const x of[-8,8])for(let i=0;i<13;i++){const angle=i*Math.PI/6,dx=i===12?0:2*Math.cos(angle),dy=i===12?0:2*Math.sin(angle),rr=new THREE.Raycaster(new THREE.Vector3(x+dx,screwY+dy,25),new THREE.Vector3(0,0,-1),.001,50),hit=rr.intersectObject(model.group,true)[0];assert.ok(!hit,`${id}: bounded carrier may not obstruct the source-native LEGO bore at ${x+dx},${screwY+dy}: ${hit?.object.name}`);visible.push({legoBoreCenterXmm:x,offsetXYmm:[dx,dy],throughOpening:true});}
+   if(id.endsWith('u132'))for(const x of[-4,-2,0,2,4]){const rr=new THREE.Raycaster(new THREE.Vector3(x,9.5,9),new THREE.Vector3(0,0,-1),.001,20),first=rr.intersectObject(model.group,true)[0];assert.ok(first&&first.point.z<7.75,'Native buzzer slits remain open below the roof');visible.push({xMm:x,yMm:9.5,firstSolidZmm:first.point.z});}
+   if(id.endsWith('u178'))for(const [x,y]of[[-9.2,5.33],[-6.9,3.83],[-4.6,5.33],[4.6,5.33],[6.9,3.83],[9.2,5.33]]){const rr=new THREE.Raycaster(new THREE.Vector3(x,y,17),new THREE.Vector3(0,0,-1),.001,30),first=rr.intersectObject(model.group,true)[0];assert.ok(first&&first.point.z<15.0,'Native Synth vent remains a literal opening');visible.push({xMm:x,yMm:y,firstSolidZmm:first.point.z});}
+   if(id.endsWith('u173'))for(const x of[-6.6,0,6.6]){const rr=new THREE.Raycaster(new THREE.Vector3(x,20,9.4),new THREE.Vector3(0,-1,0),.001,10),first=rr.intersectObject(model.group,true)[0];assert.ok(first&&first.point.y>15.1,'Photographed visible engine face is not covered by native shell');visible.push({xMm:x,zMm:9.4,visiblePart:first.object.name,firstSolidYmm:first.point.y});}
+   if(id.endsWith('u173')){const paper=model.group.getObjectByName('mode-paper'),normal=new THREE.Vector3(0,0,1).transformDirection(paper.matrixWorld);for(const x of[-2.25,0,2.25])for(const y of[-1.35,0,1.35]){const point=new THREE.Vector3(x,y,0).applyMatrix4(paper.matrixWorld),ray=new THREE.Raycaster(point.clone().addScaledVector(normal,1),normal.clone().negate(),.001,2),hit=ray.intersectObject(model.parts['shell-front'])[0];assert.ok(hit&&hit.distance-1>0&&hit.distance-1<.04,'Side mode paper must follow native draft without floating/intersection');visible.push({sidePaperLocalMm:[x,y],sourceSurfaceGapMm:hit.distance-1,nativeNormal:normal.toArray()});}}
+   results.push({id,modelSha256:createHash('sha256').update(bytes).digest('hex'),sourceDirection:direction,actualMouthNormal:normal.toArray(),mouthCenterMm:center.toArray(),contactCount:pins,centerCavityFreeDepthMm:mouthFreeDepthMm,rigidUnknownCarrier:'passed',connectedCabling:false,visible});
+  }finally{model.dispose();}
+ }
+}finally{globalThis.fetch=old.fetch;globalThis.document=old.document;THREE.TextureLoader.prototype.loadAsync=old.load;}
+console.log(JSON.stringify({method:'Actual createManufacturerModel world transforms, complete-assembly cavity rays and source-specific literal openings/visible optical faces; image decoding double; no GPU/physical/guest/audio/optics approval',results},null,2));

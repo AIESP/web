@@ -1,0 +1,5 @@
+# Metadata overlay itself needs only Python3.12.14 standard library.
+# Self-contained strict validation and evidence curation dependencies.
+jsonschema==4.26.0
+referencing==0.37.0
+pillow==13.0.0

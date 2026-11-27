@@ -1,0 +1,9 @@
+numpy==2.3.5
+opencv-python-headless==4.12.0.88
+pillow==13.0.0
+scipy==1.17.0
+trimesh==5.2.0
+networkx==3.4.2
+shapely==2.2.0
+jsonschema==4.26.0
+referencing==0.37.0

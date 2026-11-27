@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "requiredLogicalEvidenceScan": "passed",
+  "extendedScan": {
+    "scope": [
+      "docs/evidence",
+      "docs/platform/evidence",
+      "docs/research",
+      "docs/platform/research"
+    ],
+    "rawPatternResult": "34 matches; not claimed as a clean pattern pass",
+    "manualReview": "Every match reviewed as upstream attribution/contact, example config or filename. No private local captures/cache/firmware are added.",
+    "sourceMatches": [
+      {
+        "path": "docs/platform/evidence/core-family/firmware-audit.json",
+        "artifactSha256": "3ee563371555d8f5b73531f5b04d79f117b134b8b43273d27f3a4e0ec22f72fa",
+        "rule": "local hostname",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Local binary layout filenames, not host identities."
+      },
+      {
+        "path": "docs/platform/evidence/core-family/layouts.json",
+        "artifactSha256": "c9828666f853d997cd875610ca851dae07287570f28919314671644dbaf218c3",
+        "rule": "local hostname",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Local binary layout filenames, not host identities."
+      },
+      {
+        "path": "docs/platform/research/m5-cams3-runtime-20261126/m5_sensor.h.gz",
+        "artifactSha256": "706989eb695fe2515834f78d159d66627ea9db67c2be633ac9c3d9b90131622e",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/m5-cams3-runtime-20261126/ov3660.c.gz",
+        "artifactSha256": "b39771d964bf787119d7c5a510c8803590a1e83c50b2c962a1ef93b58091d18f",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-fifth-five-sources/ESP32-C6-LCD-1.9_files_02_Example_ESP-IDF_08_FactoryProgram_components_button_bsp_multi_button.c.gz",
+        "artifactSha256": "ce6a675f08b666b200798d21006afb4078ee0ae3c38269226c41827d33721e7a",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-fifth-five-sources/ESP32-C6-LCD-1.9_files_02_Example_ESP-IDF_08_FactoryProgram_components_button_bsp_multi_button.h.gz",
+        "artifactSha256": "81c8374099d8d90c13da32c6083286d3de60244a032173fe5b4ab131a0d21b20",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-fourth-five-sources/ESP32-C6-Touch-AMOLED-1.43_files_Example_Arduino_11_FactoryProgram_src_port_bsp_lib_src_multi_button.c.gz",
+        "artifactSha256": "d4e19e598ad9ef18b089cd665c5d1cd653bf669661b55d6b0e6f3439941164da",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-fourth-five-sources/ESP32-C6-Touch-AMOLED-1.43_files_Example_Arduino_11_FactoryProgram_src_port_bsp_lib_src_multi_button.h.gz",
+        "artifactSha256": "30d8db9380188aa6a4ceae9ea52441b9c2c4695f7055416d8becfad91507b704",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-third-five-sources/ESP32-C6-Touch-AMOLED-1.8_files_examples_arduino_libraries_SensorLib_src_TouchDrvCSTXXX.cpp.gz",
+        "artifactSha256": "5b45877988d93188a8d1ae2af9ea97ed581257da998e9aafc0fc14bfdef0037e",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-third-five-sources/ESP32-C6-Touch-AMOLED-1.8_files_examples_arduino_libraries_SensorLib_src_touch_TouchDrvCST226.cpp.gz",
+        "artifactSha256": "db5c6d725c5ef3d6cebb023c41cb32f25f3048081d715875b6bba239ee80489c",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-third-five-sources/ESP32-C6-Touch-AMOLED-1.8_files_examples_arduino_libraries_SensorLib_src_touch_TouchDrvCST226.h.gz",
+        "artifactSha256": "d40b6be47c54957f92c0e89ea2cf2cfd4cc64339d0ad3058418df100d5d2985c",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-third-five-sources/ESP32-C6-Touch-AMOLED-1.8_files_examples_arduino_libraries_SensorLib_src_touch_TouchDrvCST816.cpp.gz",
+        "artifactSha256": "168ea07da9d8215e027470b8f6b516f774b9a7a5255053f4e348ee9152ede36d",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-third-five-sources/ESP32-C6-Touch-AMOLED-1.8_files_examples_arduino_libraries_SensorLib_src_touch_TouchDrvCST816.h.gz",
+        "artifactSha256": "c07b9ecf4b5e38ef9800a71445704fabee2c6ee5bac6d81ebb011d382ca1ef01",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-third-five-sources/ESP32-C6-Touch-AMOLED-1.8_files_examples_arduino_libraries_SensorLib_src_touch_TouchDrvCST92xx.cpp.gz",
+        "artifactSha256": "c621e3d3c2a04e6292c8b69f7c14bbaa188cadba9f03710c08dccb659c0d7969",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-c6-third-five-sources/ESP32-C6-Touch-AMOLED-1.8_files_examples_arduino_libraries_SensorLib_src_touch_TouchDrvCST92xx.h.gz",
+        "artifactSha256": "051374b841b4881d93864479c47b2184ad4c6effd403c68757f4e1162562d2ff",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-s3-tail-first-five-sources/ESP32-S3-LCD-2.8_files_examples_esp-idf_ESP32-S3-LCD-2.8-Test_main_Button_Driver_multi_button.c.gz",
+        "artifactSha256": "ce6a675f08b666b200798d21006afb4078ee0ae3c38269226c41827d33721e7a",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-s3-tail-first-five-sources/ESP32-S3-LCD-2.8_files_examples_esp-idf_ESP32-S3-LCD-2.8-Test_main_Button_Driver_multi_button.h.gz",
+        "artifactSha256": "81c8374099d8d90c13da32c6083286d3de60244a032173fe5b4ab131a0d21b20",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/platform/research/waveshare-s3-tail-second-five-sources/ESP32-S3-GEEK_files_archive-members_ESP32-S3-GEEK-Demo_ESP32-S3-GEEK-Demo_Arduino_libraries_TFT_eSPI_examples_Generic_Sketch_with_tft_setup_Read_Me.ino.gz",
+        "artifactSha256": "3221800c2cc3f9f693c691e303ec4e03248c0b21c30960aec3eea469e4ce352c",
+        "rule": "local hostname",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Public upstream Arduino local-config filenames, not machine hostnames."
+      },
+      {
+        "path": "docs/platform/research/waveshare-shared-ecosystem-sources/uiflow-micropython-board-tree.json",
+        "artifactSha256": "89e3e536a9d32f98a0ad477ca5fa2a4bb386bf3d28cf61be6b922be9635a72c3",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Public upstream image filenames with at-sign pixel coordinates, not emails."
+      },
+      {
+        "path": "docs/research/axp2101-sources/XPowersAXP2101.tpp.gz",
+        "artifactSha256": "49f6c377d2301e76c9673932ebd2ae1e543e3783f9ee9a7093d8630b2e825fe7",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-c5-touch28-sources-2026-11-23/examples__factory__sdkconfig.gz",
+        "artifactSha256": "2a5165f376d1effa3b72fa4a2ee74ad290fd4ddb8dccf5a2d92462cb9769f30a",
+        "rule": "local hostname",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Unmodified upstream factory config contains an explicit example hostname."
+      },
+      {
+        "path": "docs/research/waveshare-c6-lcd-sources-2026-11-23/ESP32-C6-LCD-1.9__c6-lcd-batch_ESP32-C6-LCD-1.9_02_Example_ESP-IDF_08_FactoryProgram_components_button_bsp_multi_button.c.gz",
+        "artifactSha256": "ce6a675f08b666b200798d21006afb4078ee0ae3c38269226c41827d33721e7a",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-c6-lcd-sources-2026-11-23/ESP32-C6-LCD-1.9__c6-lcd-batch_ESP32-C6-LCD-1.9_02_Example_ESP-IDF_08_FactoryProgram_components_button_bsp_multi_button.h.gz",
+        "artifactSha256": "81c8374099d8d90c13da32c6083286d3de60244a032173fe5b4ab131a0d21b20",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/2c3d55e996e576e9e1-registry-s3-am18-1.1.4.html.gz",
+        "artifactSha256": "682902819c273ea752253becdc3e6bbbee9ac6ccb6c7a89dc76c9e5eee4f12d1",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Public component-registry abuse contact in cached upstream HTML."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/3ac7e35bc345f4e0af-registry-s3-am18-2.0.3.html.gz",
+        "artifactSha256": "57eebc9e96012ed0a009191d30c7b45046a92e814f5475bbf71536ab34069ab8",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Public component-registry abuse contact in cached upstream HTML."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/511f062147b5d274-TouchDrvCST92xx.h.gz",
+        "artifactSha256": "051374b841b4881d93864479c47b2184ad4c6effd403c68757f4e1162562d2ff",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/5ab07884f011fa7e-TouchDrvCST92xx.h.gz",
+        "artifactSha256": "376c71dcad8ac5f5e65946e07283dc208e923a835fd3c20c6d4740878cb6175f",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/6b2f4320e7a12a2d-CST9xxConstants.h.gz",
+        "artifactSha256": "9d8631579772541532a8aec774fc7765a148bb7388a2618cad88d7a249bbb0a1",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/b8f420cbde7d1da0-TouchDrvCST92xx.cpp.gz",
+        "artifactSha256": "c621e3d3c2a04e6292c8b69f7c14bbaa188cadba9f03710c08dccb659c0d7969",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/c43bdb36f850e17e-TouchDrvCST92xx.cpp.gz",
+        "artifactSha256": "152deedfbf584957786d28205ea2701a8fe9c681c99b9de0f22a0a0bb0834358",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/cc23058be945db3a25-multi_button.h.gz",
+        "artifactSha256": "81c8374099d8d90c13da32c6083286d3de60244a032173fe5b4ab131a0d21b20",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/d6da9c446faf4173e2-multi_button.c.gz",
+        "artifactSha256": "ce6a675f08b666b200798d21006afb4078ee0ae3c38269226c41827d33721e7a",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/e917e8d4a2602788-CST9xxConstants.h.gz",
+        "artifactSha256": "143a62396a4796e27176b12827b8373d99669206e013f5bfb4331eed83d486b4",
+        "rule": "email or personal SSH target",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Required public upstream copyright/author attribution in retained code."
+      },
+      {
+        "path": "docs/research/waveshare-s3-20261123/seventh-original-archive-audit.json",
+        "artifactSha256": "9c1e94d375cd6859038de9381dd22b5e1927dd1ec7a6b7f321c4a0bcedf02d7f",
+        "rule": "local hostname",
+        "classification": "reviewed-public-source-or-filename-match",
+        "reason": "Public upstream Arduino local-config filenames, not machine hostnames."
+      }
+    ]
+  },
+  "redactions": "None: original attribution and artifact hashes retained; matched values are not duplicated here."
+}

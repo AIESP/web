@@ -1,4 +1,8 @@
 target/
+output/
+.venv-model/
+.playwright-cli/
+.butler/
 # the Atech firmware moved to github.com/joakimeriksson/atech-firmware; an existing
 # checkout keeps a local build tree here, which is no longer this repo's
 /boards/
@@ -7,6 +11,8 @@ target/
 *.wav
 *.png
 !web/assets/*
+!web/platform/assets/**/*.png
+!docs/platform/evidence/**/*.png
 hw/*.bin
 hw/*.dump
 hw/*trace*.txt
@@ -54,3 +60,20 @@ esp32s31/firmware/*.bin
 # the IDF v6.1 hello_world the S31 golden boots: CI has no IDF v6.1 to build it
 !esp32s31/firmware/s31-hello-*.bin
 !esp32s31/firmware/s31-hello_world.bin
+
+# Material module payloads and assembled compatibility paths
+/materials/
+/archives/research-evidence/
+/web/platform/assets/
+/web/platform/knowledge/*
+/docs/research/
+/docs/platform/research/
+/docs/platform/evidence/
+/docs/evidence/
+
+# Preserve explicitly tracked inputs in the new initial index.
+!/docs/assets/esp32sim-logo-icon.png
+!/docs/assets/esp32sim-logo.png
+
+# Small shared knowledge index belongs to the core.
+!/web/platform/knowledge/index.json

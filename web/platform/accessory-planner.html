@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="M5Stack 配件资料审计、多模块连接规划与来源可追溯的 3D 外观预览。">
+  <title>M5Stack 配件 · 兼容与连接规划</title>
+  <link rel="stylesheet" href="./accessory-planner.css">
+</head>
+<body>
+  <header class="page-header"><a class="brand" href="./">ESP Online Tester</a><a href="./agents.html">开发指南</a></header>
+  <main>
+    <section class="intro"><p class="eyebrow">M5STACK / ACCESSORIES</p><h1>配件、接口与连接。</h1><p>逐 SKU 查看官方资料，规划多模块、Hub 和菊链。电气兼容、3D 外观与客体模拟分别显示。</p><div id="collection-counts" class="collection-counts" aria-label="官方分类商品数量"></div></section>
+    <nav class="tabs" aria-label="页面分区"><button type="button" class="active" data-tab="audit" aria-pressed="true">配件审计</button><button type="button" data-tab="plan" aria-pressed="false">连接规划</button></nav>
+    <p id="load-status" class="status" role="status">正在读取审计与连接资料…</p>
+    <section id="audit-panel" aria-label="配件审计">
+      <div class="filters"><label class="search">搜索名称、SKU 或接口<input id="audit-search" type="search" placeholder="例如 U025、Chain、I²C" autocomplete="off"></label><label>官方分类<select id="collection-filter"><option value="">全部分类</option></select></label><label>协议<select id="protocol-filter"><option value="">全部协议</option></select></label><label>条目范围<select id="scope-filter"><option value="">全部范围</option><option value="electronic-accessory">电子配件</option><option value="cable-or-adapter-resource">线材 / 被动互连</option><option value="controller-or-controller-kit">主控 / 主控套装</option></select></label><label>适配状态<select id="support-filter"><option value="">全部状态</option><option value="pending">待适配</option><option value="catalogued">已收录</option></select></label></div>
+      <div class="section-line"><p id="audit-count" role="status"></p><label>参照主控<select id="audit-host"><option value="">未指定主控</option></select></label><p class="muted">商品条目含主控、套件及机械件；不等同于独立配件 SKU 数。</p></div>
+      <div class="table-scroll"><table><thead><tr><th scope="col">商品与 SKU</th><th scope="col">接口 / 协议</th><th scope="col">收录与限制</th><th scope="col">资料</th></tr></thead><tbody id="audit-rows"></tbody></table></div>
+      <div class="pagination"><button id="previous-page" type="button">上一页</button><span id="page-count"></span><button id="next-page" type="button">下一页</button></div>
+    </section>
+    <section id="plan-panel" aria-label="连接规划" hidden>
+      <div class="plan-heading"><div><h2>连接规划</h2><p class="muted">建立连接草稿并检查电气条件。规划结果不会更改正在运行的模拟器。</p></div><div class="actions"><button id="save-plan" type="button">保存到本机</button><button id="export-plan" type="button">导出 JSON</button><label class="file-button">导入 JSON<input id="import-plan" type="file" accept="application/json,.json"></label><button id="clear-plan" type="button" class="quiet">清空</button></div></div>
+      <div class="plan-selectors"><label>主控设备<select id="plan-host"></select></label><label>添加配件<select id="plan-definition"></select></label><button id="add-node" type="button" class="primary">添加模块</button></div>
+      <p class="note">Grove 的插头形状不能证明协议或电压兼容。Qwiic 需要明确的 I²C、3.3 V 和转接线序；被动 Hub、I²C 多路器、I/O 扩展器及 Chain 分别建模。</p>
+      <div class="plan-layout"><div><div id="plan-nodes" class="plan-nodes"></div><div class="topology-wrap"><h3>拓扑草图</h3><p class="muted">方框与关系线表示规划关系，不表示已经插好的实体线缆。</p><div id="topology" class="topology" aria-label="规划拓扑"></div></div></div><aside class="result-panel" aria-label="兼容分析"><h3>检查结果</h3><dl class="result-summary"><div><dt>电气兼容</dt><dd id="electrical-result">尚未建立连接</dd></div><div><dt>客体模拟</dt><dd id="simulation-result">未接入运行</dd></div></dl><p id="plan-status" class="muted" role="status"></p><ul id="plan-diagnostics" class="diagnostics"></ul><details><summary>分析 JSON</summary><pre id="analysis-json"></pre></details></aside></div>
+    </section>
+    <section class="preview-section" aria-label="配件 3D 外观预览"><div class="section-line"><div><p class="eyebrow">SOURCE-BACKED PREVIEW</p><h2 id="preview-title">选择一件已收录配件查看 3D</h2></div><span class="badge neutral">外观预览 · 不运行固件</span></div><div class="preview-layout"><div><div class="preview-tools"><button id="preview-front" type="button">正面</button><button id="preview-back" type="button">背面</button><button id="preview-side" type="button">侧面</button><label>外壳展示<select id="preview-appearance"><option value="original">原厂外观</option><option value="gold">香槟金</option><option value="purple-clear">紫透</option></select></label><label id="inspection-control" hidden>展开<input id="preview-inspection" type="range" min="0" max="100" value="0" step="1"></label></div><div class="preview-stage"><div id="preview-mount"></div><p id="preview-status" role="status">从商品列表或连接节点选择“查看模型”。</p></div></div><div class="preview-info"><p id="preview-description" class="muted">仅展示有本地模型资产的条目。连接器针序未核实时，不显示已连接线缆。</p><div id="preview-links" class="preview-links"></div><ul id="preview-limitations" class="diagnostics"></ul><a class="workbench-link" href="./">在工作台选择设备与添加配件</a></div></div></section>
+  </main>
+  <footer>资料有缺项或版本冲突时保留“未知”。请按实际硬件版次核对；当前页面不写入硬件，也不下载固件。</footer>
+  <script type="module" src="./accessory-planner.js"></script>
+</body>
+</html>

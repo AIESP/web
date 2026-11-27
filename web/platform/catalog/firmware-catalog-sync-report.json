@@ -1,0 +1,5533 @@
+{
+  "schemaVersion": "1",
+  "checkedAt": "2026-11-26T12:52:27.017Z",
+  "policy": "Metadata only. Exact device/channel/format selectors; missing SHA-256 retains the pinned artifact except reviewed official M5Burner v1 fixed-version identities, updated as unverified trials. No firmware execution.",
+  "entries": [
+    {
+      "watchlistId": "m5stack-stopwatch-official",
+      "firmwareId": "m5stack-stopwatch-official",
+      "productIds": [
+        "m5stack-stopwatch"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "V0.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "V0.5",
+        "publishedAt": "2026-05-28T09:29:52Z",
+        "assetName": "C152-StopWatch-UserDemo-V0.5-20260528_0x0.bin",
+        "url": "https://github.com/m5stack/M5StopWatch-UserDemo/releases/download/V0.5/C152-StopWatch-UserDemo-V0.5-20260528_0x0.bin",
+        "sha256": "6395799089341e0ae96072c2a3418d469d6797b2ab8ee0cab1c9ed24a42acbbe"
+      }
+    },
+    {
+      "watchlistId": "m5stack-papermono-official",
+      "firmwareId": "m5stack-papermono-official",
+      "productIds": [
+        "m5stack-papermono",
+        "m5stack-c153-lite"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "1.2.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "1.2.0",
+        "publishedAt": "2026-08-24",
+        "assetName": "376080df0d31b0026e9a67a75d02d571.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/376080df0d31b0026e9a67a75d02d571.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "uiflow2",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "wled",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "tasmota",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "meshtastic",
+      "firmwareId": "m5stack-u202-meshtastic-stable",
+      "productIds": [
+        "m5stack-u202"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "v2.7.26.54e0d8d",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.7.26.54e0d8d",
+        "publishedAt": "2026-06-24T11:19:27Z",
+        "assetName": "firmware-m5stack-unitc6l-2.7.26.54e0d8d.factory.bin",
+        "url": "https://release.meshtastic.org/2.7.26.54e0d8d/firmware-m5stack-unitc6l-2.7.26.54e0d8d.factory.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "meshtastic",
+      "firmwareId": "m5stack-u202-meshtastic-alpha",
+      "productIds": [
+        "m5stack-u202"
+      ],
+      "channel": "prerelease",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "v2.8.1.8e6a88d",
+      "status": "retained",
+      "reason": "candidate-missing-sha256",
+      "candidate": {
+        "version": "v2.8.2.d5f1619",
+        "publishedAt": "2026-11-04T00:09:53Z",
+        "assetName": "firmware-m5stack-unitc6l-2.8.2.d5f1619.factory.bin",
+        "url": "https://release.meshtastic.org/2.8.2.d5f1619/firmware-m5stack-unitc6l-2.8.2.d5f1619.factory.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "meshtastic",
+      "firmwareId": "m5stack-k152-meshtastic-stable",
+      "productIds": [
+        "m5stack-k152"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "v2.7.26.54e0d8d",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.7.26.54e0d8d",
+        "publishedAt": "2026-06-24T11:19:27Z",
+        "assetName": "firmware-m5stack-cardputer-adv-2.7.26.54e0d8d.factory.bin",
+        "url": "https://release.meshtastic.org/2.7.26.54e0d8d/firmware-m5stack-cardputer-adv-2.7.26.54e0d8d.factory.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "meshtastic",
+      "firmwareId": "m5stack-k152-meshtastic-alpha",
+      "productIds": [
+        "m5stack-k152"
+      ],
+      "channel": "prerelease",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "v2.8.1.8e6a88d",
+      "status": "retained",
+      "reason": "candidate-missing-sha256",
+      "candidate": {
+        "version": "v2.8.2.d5f1619",
+        "publishedAt": "2026-11-04T00:09:53Z",
+        "assetName": "firmware-m5stack-cardputer-adv-2.8.2.d5f1619.factory.bin",
+        "url": "https://release.meshtastic.org/2.8.2.d5f1619/firmware-m5stack-cardputer-adv-2.8.2.d5f1619.factory.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "meshtastic",
+      "firmwareId": "lilygo-t-deck-meshtastic-stable",
+      "productIds": [
+        "lilygo-t-deck"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "2.7.26.54e0d8d",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.7.26.54e0d8d",
+        "publishedAt": "2026-06-24T11:19:27Z",
+        "assetName": "firmware-t-deck-2.7.26.54e0d8d.factory.bin",
+        "url": "https://release.meshtastic.org/2.7.26.54e0d8d/firmware-t-deck-2.7.26.54e0d8d.factory.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "meshtastic",
+      "firmwareId": "lilygo-t-beam-v1-2-meshtastic-stable",
+      "productIds": [
+        "lilygo-t-beam-v1-2"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "2.7.26.54e0d8d",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.7.26.54e0d8d",
+        "publishedAt": "2026-06-24T11:19:27Z",
+        "assetName": "firmware-tbeam-2.7.26.54e0d8d.factory.bin",
+        "url": "https://release.meshtastic.org/2.7.26.54e0d8d/firmware-tbeam-2.7.26.54e0d8d.factory.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "meshtastic",
+      "firmwareId": "lilygo-t-watch-s3-meshtastic-stable",
+      "productIds": [
+        "lilygo-t-watch-s3"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "2.7.26.54e0d8d",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.7.26.54e0d8d",
+        "publishedAt": "2026-06-24T11:19:27Z",
+        "assetName": "firmware-t-watch-s3-2.7.26.54e0d8d.factory.bin",
+        "url": "https://release.meshtastic.org/2.7.26.54e0d8d/firmware-t-watch-s3-2.7.26.54e0d8d.factory.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "micropython",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "m5stack-cardputer-adv-official",
+      "firmwareId": "m5stack-k132-adv-official",
+      "productIds": [
+        "m5stack-k132-adv"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.3",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.3",
+        "publishedAt": "2025-11-17",
+        "assetName": "4ed4ab3a388a74e805971f37d6adcc9f.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/4ed4ab3a388a74e805971f37d6adcc9f.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5stack-cardputer-official",
+      "firmwareId": "m5stack-cardputer-official",
+      "productIds": [
+        "m5stack-k132",
+        "m5stack-k132-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.1",
+        "publishedAt": "2025-01-11",
+        "assetName": "7c269fa466d3b5069e891ba6dce8fe8f.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/7c269fa466d3b5069e891ba6dce8fe8f.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "crosspoint-reader",
+      "firmwareId": "papermono-crosspoint",
+      "productIds": [
+        "m5stack-papermono"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "1.5.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "1.5.0",
+        "publishedAt": "2026-08-21",
+        "assetName": "868fe0ed4ada7f4e3dcf7b39013f54a1.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/868fe0ed4ada7f4e3dcf7b39013f54a1.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "crosspoint-reader",
+      "firmwareId": "m5stack-c153-lite-crosspoint",
+      "productIds": [
+        "m5stack-c153-lite"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "1.5.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "1.5.0",
+        "publishedAt": "2026-08-21",
+        "assetName": "868fe0ed4ada7f4e3dcf7b39013f54a1.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/868fe0ed4ada7f4e3dcf7b39013f54a1.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-7887d6b1e61cd18e2d6e2d92526b5f29",
+      "firmwareId": "m5stack-c145-official-reference",
+      "productIds": [
+        "m5stack-c145"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.4",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.4",
+        "publishedAt": "2026-06-04",
+        "assetName": "608b6b248c443db5d050882724c8a090.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/608b6b248c443db5d050882724c8a090.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-d7437f47285e12c397377fb53ff9f96e",
+      "firmwareId": "m5stack-k141-official-reference",
+      "productIds": [
+        "m5stack-k141"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.2",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.2",
+        "publishedAt": "2025-03-27",
+        "assetName": "714fd486771a7a4aec72e54cb6031570.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/714fd486771a7a4aec72e54cb6031570.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-89c292ee5d61635f2f259ed90acb71d7",
+      "firmwareId": "m5stack-k049-b-factory-reference",
+      "productIds": [
+        "m5stack-k049-b"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.1",
+        "publishedAt": "2023-04-06",
+        "assetName": "3cefb67da1256e6b7e41b560a84b6353.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/3cefb67da1256e6b7e41b560a84b6353.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-65b098b5cf443956c6475a727f7b14a8",
+      "firmwareId": "m5stack-k048-factory-reference",
+      "productIds": [
+        "m5stack-k048"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.0.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.0.1",
+        "publishedAt": "2025-06-12",
+        "assetName": "c95323ca0f145cb15b98d4f87ceb078d.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/c95323ca0f145cb15b98d4f87ceb078d.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-8bd6c4700f806c806b98e9c8ec716c00",
+      "firmwareId": "m5stack-c151-official-reference",
+      "productIds": [
+        "m5stack-c151"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.0.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.0.1",
+        "publishedAt": "2026-05-19",
+        "assetName": "5177aa6732f01298583509e9ac07c7cc.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/5177aa6732f01298583509e9ac07c7cc.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-bbb47b2c310a17a21815fded729482e1",
+      "firmwareId": "m5stack-c139-factory-reference",
+      "productIds": [
+        "m5stack-c139"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.5",
+        "publishedAt": "2025-10-23",
+        "assetName": "16287f6984f8ec7fe8058a6c3497b3b4.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/16287f6984f8ec7fe8058a6c3497b3b4.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-6846a9ac4fd546ad9b48baf9b374e52d",
+      "firmwareId": "m5stack-k134-factory-reference",
+      "productIds": [
+        "m5stack-k134"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.1",
+        "publishedAt": "2025-03-31",
+        "assetName": "fc3c7b0f51aa57c5ec0b04b7f4ce8084.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/fc3c7b0f51aa57c5ec0b04b7f4ce8084.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-6846a9ac4fd546ad9b48baf9b374e52d",
+      "firmwareId": "m5stack-k134-v11-official-reference",
+      "productIds": [
+        "m5stack-k134-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.1",
+        "publishedAt": "2025-03-31",
+        "assetName": "fc3c7b0f51aa57c5ec0b04b7f4ce8084.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/fc3c7b0f51aa57c5ec0b04b7f4ce8084.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-c4dce0a2fbb839e71a7e1ce44108d41a",
+      "firmwareId": "m5stack-k131-factory-reference",
+      "productIds": [
+        "m5stack-k131"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.2.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.2.0",
+        "publishedAt": "2026-06-09",
+        "assetName": "a9499d06eab7cfbe2789905eed454d85.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/a9499d06eab7cfbe2789905eed454d85.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-c4dce0a2fbb839e71a7e1ce44108d41a",
+      "firmwareId": "m5stack-k131-v11-official-reference",
+      "productIds": [
+        "m5stack-k131-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.2.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.2.0",
+        "publishedAt": "2026-06-09",
+        "assetName": "a9499d06eab7cfbe2789905eed454d85.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/a9499d06eab7cfbe2789905eed454d85.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-2108b3f2a532a5547eeaab4c60054de2",
+      "firmwareId": "m5stack-k152-official-factory",
+      "productIds": [
+        "m5stack-k152"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.7.22",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.7.22",
+        "publishedAt": "2026-04-30",
+        "assetName": "356178f5b7eff8f4114c462bf2203bd8.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/356178f5b7eff8f4114c462bf2203bd8.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-7f6c7acb9cfd3d0aa051ba3830a75fd5",
+      "firmwareId": "m5stack-c126-factory-reference",
+      "productIds": [
+        "m5stack-c126"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.3",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.3",
+        "publishedAt": "2026-06-15",
+        "assetName": "dc58e57a732c92030d3502db407ddb81.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/dc58e57a732c92030d3502db407ddb81.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-476a75ab7404402c4651606d80686a17",
+      "firmwareId": "m5stack-c123-official-reference",
+      "productIds": [
+        "m5stack-c123"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.1",
+        "publishedAt": "2023-06-09",
+        "assetName": "ffd26b8ba73aefa2a964e2f56d39f1e6.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/ffd26b8ba73aefa2a964e2f56d39f1e6.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-78b1ffce115a35308b558323d323778b",
+      "firmwareId": "m5stack-c126-cam-official-factory",
+      "productIds": [
+        "m5stack-c126-cam"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.1",
+        "publishedAt": "2024-11-11",
+        "assetName": "11e8034ac701333027baf3b01f46bb09.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/11e8034ac701333027baf3b01f46bb09.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-0facba8295ac5547acc9dbc8b326f447",
+      "firmwareId": "m5stack-c126-m12-official-factory",
+      "productIds": [
+        "m5stack-c126-m12"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.1",
+        "publishedAt": "2024-11-11",
+        "assetName": "1b10ef1ebf96562ab98113bec1f4158b.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/1b10ef1ebf96562ab98113bec1f4158b.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-ad32239e5b8177b358b1488168e02b58",
+      "firmwareId": "m5stack-c008-official-factory",
+      "productIds": [
+        "m5stack-c008"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.0",
+        "publishedAt": "2025-01-03",
+        "assetName": "863975d5491b3e07aec72d90518afd6e.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/863975d5491b3e07aec72d90518afd6e.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-c496984bd4f905e2fe45d2f3a7fe1cae",
+      "firmwareId": "m5stack-c008-b-official-factory",
+      "productIds": [
+        "m5stack-c008-b"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.0",
+        "publishedAt": "2025-01-03",
+        "assetName": "100dd8d63b862f38d8c9c1b96a4706ce.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/100dd8d63b862f38d8c9c1b96a4706ce.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-5fc0406f725cf94d240e7c3ade99078a",
+      "firmwareId": "m5stack-c008-c-factory-reference",
+      "productIds": [
+        "m5stack-c008-c"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.0.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.0.0",
+        "publishedAt": "2026-05-18",
+        "assetName": "776bd8c3e6b5b3ca14ea7ef8c0da304a.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/776bd8c3e6b5b3ca14ea7ef8c0da304a.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-0605437981c9f061b88bf6e6516b7d33",
+      "firmwareId": "m5stack-k016-p-factory-reference",
+      "productIds": [
+        "m5stack-k016-p"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.0",
+        "publishedAt": "2022-04-19",
+        "assetName": "4c032a3757ed3cf2419f4bd7623afd2c.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/4c032a3757ed3cf2419f4bd7623afd2c.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-8f339a3d2b3a9bdb1b693eddecb756c1",
+      "firmwareId": "m5stack-k016-t2-official-factory",
+      "productIds": [
+        "m5stack-k016-t2"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.0",
+        "publishedAt": "2025-01-03",
+        "assetName": "8babd7ac4c0a36ae63b4d0127e2c2e63.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/8babd7ac4c0a36ae63b4d0127e2c2e63.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-46ecde582ec690c2945c61870fa8af9f",
+      "firmwareId": "m5stack-k010-official-factory",
+      "productIds": [
+        "m5stack-k010"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2",
+        "publishedAt": "2023-11-17",
+        "assetName": "050cf382ce10e7ab39b6a7489a8531dc.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/050cf382ce10e7ab39b6a7489a8531dc.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-46ecde582ec690c2945c61870fa8af9f",
+      "firmwareId": "m5stack-k010-v11-official-factory",
+      "productIds": [
+        "m5stack-k010-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2",
+        "publishedAt": "2023-11-17",
+        "assetName": "050cf382ce10e7ab39b6a7489a8531dc.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/050cf382ce10e7ab39b6a7489a8531dc.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-2d32776dcf4ea6991bb8358a1bec6d05",
+      "firmwareId": "m5stack-k010-aws-factory-reference",
+      "productIds": [
+        "m5stack-k010-aws"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.0.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.0.1",
+        "publishedAt": "2021-03-18",
+        "assetName": "xodrou5fx5e3p5himv8ioqgokmsctkfl.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/xodrou5fx5e3p5himv8ioqgokmsctkfl.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-0b0a084640694dc159305d082e4bac89",
+      "firmwareId": "m5stack-k149-official-factory",
+      "productIds": [
+        "m5stack-k149"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.0",
+        "publishedAt": "2025-12-25",
+        "assetName": "38d8476af0d7cc3a212f251df4c7bc57.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/38d8476af0d7cc3a212f251df4c7bc57.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-e5e989a848b75a1e6f04f6412cad36db",
+      "firmwareId": "m5stack-k128-factory-reference",
+      "productIds": [
+        "m5stack-k128"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.12",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.12",
+        "publishedAt": "2026-06-04",
+        "assetName": "814dba58deaf2918cc19b8088e3f602f.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/814dba58deaf2918cc19b8088e3f602f.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-e5e989a848b75a1e6f04f6412cad36db",
+      "firmwareId": "m5stack-k128-lite-official-reference",
+      "productIds": [
+        "m5stack-k128-lite"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.12",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.12",
+        "publishedAt": "2026-06-04",
+        "assetName": "814dba58deaf2918cc19b8088e3f602f.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/814dba58deaf2918cc19b8088e3f602f.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-5a2a93e0dc74bbb244708ea64d9631a4",
+      "firmwareId": "m5stack-k128-se-official-reference",
+      "productIds": [
+        "m5stack-k128-se"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.6",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.6",
+        "publishedAt": "2024-05-24",
+        "assetName": "fed93812db65b5347b706d1f237021b9.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/fed93812db65b5347b706d1f237021b9.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-b181a9558bf3e36e53ce79018cb11805",
+      "firmwareId": "m5stack-k136-official-reference",
+      "productIds": [
+        "m5stack-k136"
+      ],
+      "channel": "prerelease",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.2.2-pre",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.2.2-pre",
+        "publishedAt": "2024-07-08",
+        "assetName": "b8fb2d74c1ae39637d2b27a72c211597.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/b8fb2d74c1ae39637d2b27a72c211597.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-ec3017841bbecce55be14023f4ba8c2e",
+      "firmwareId": "m5stack-c148-factory-reference",
+      "productIds": [
+        "m5stack-c148"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.2",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.2",
+        "publishedAt": "2025-10-24",
+        "assetName": "007dcd59e96960235a507f1476add8de.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/007dcd59e96960235a507f1476add8de.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-0d0d044eae3b505164c4072658cfb62c",
+      "firmwareId": "m5stack-c125-official-factory",
+      "productIds": [
+        "m5stack-c125"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.1",
+        "publishedAt": "2024-04-26",
+        "assetName": "33240c7c06126409d439ef7ff7c41f3f.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/33240c7c06126409d439ef7ff7c41f3f.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-a0873b3516e945f28d39a0870736a017",
+      "firmwareId": "m5stack-k151-official-factory",
+      "productIds": [
+        "m5stack-k151"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "V1.5.1",
+      "status": "retained",
+      "reason": "candidate-missing-sha256",
+      "candidate": {
+        "version": "V1.6.2",
+        "publishedAt": "2026-11-03",
+        "assetName": "5eb96dafe0492d55cb2ac53e714798e0.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/5eb96dafe0492d55cb2ac53e714798e0.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-8dfe576c365e8b6a4510f1cb4ffa7594",
+      "firmwareId": "m5stack-k138-official-factory",
+      "productIds": [
+        "m5stack-k138"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.1.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.1.0",
+        "publishedAt": "2024-08-13",
+        "assetName": "f62f9d3a62b18d530e8a5a1281312aac.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/f62f9d3a62b18d530e8a5a1281312aac.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-a02a71fc4c86f8dfa0bf73f928b3f44b",
+      "firmwareId": "m5stack-k016-c-official-factory",
+      "productIds": [
+        "m5stack-k016-c"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "V0.0.1",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "V0.0.1",
+        "publishedAt": "2025-01-03",
+        "assetName": "691fd90c716a33efe43b85d61c8e89a4.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/691fd90c716a33efe43b85d61c8e89a4.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-55b2ee0f3f573f8f4a0b6043d22ffe4e",
+      "firmwareId": "m5stack-k001-official-factory",
+      "productIds": [
+        "m5stack-k001"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.4",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.4",
+        "publishedAt": "2025-01-03",
+        "assetName": "151beb97001ecb71090320eb514d43c6.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/151beb97001ecb71090320eb514d43c6.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "factory-55b2ee0f3f573f8f4a0b6043d22ffe4e",
+      "firmwareId": "m5stack-k001-v27-official-factory",
+      "productIds": [
+        "m5stack-k001-v27"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v0.4",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v0.4",
+        "publishedAt": "2025-01-03",
+        "assetName": "151beb97001ecb71090320eb514d43c6.bin",
+        "url": "https://m5burner-cdn.m5stack.com/firmware/151beb97001ecb71090320eb514d43c6.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "crosspoint-reader-upstream",
+      "firmwareId": "papermono-crosspoint-1-6-5",
+      "productIds": [
+        "m5stack-papermono",
+        "m5stack-c153-lite"
+      ],
+      "channel": "stable",
+      "format": "app",
+      "sourceType": "upstream-release",
+      "previousVersion": "2.0.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "2.0.0",
+        "publishedAt": "2026-11-01T13:52:36Z",
+        "assetName": "crosspoint-2.0.0-papermono.bin",
+        "url": "https://github.com/crosspoint-reader/crosspoint-reader/releases/download/2.0.0/crosspoint-2.0.0-papermono.bin",
+        "sha256": "ffb6ffdfab742fa12feaea5abf005648e6ad5de0399d65437ec478398ccf053b"
+      }
+    },
+    {
+      "watchlistId": "crosspoint-reader-rc",
+      "firmwareId": "papermono-crosspoint-2-0-0rc",
+      "productIds": [
+        "m5stack-papermono",
+        "m5stack-c153-lite"
+      ],
+      "channel": "rc",
+      "format": "app",
+      "sourceType": "upstream-release",
+      "previousVersion": "2.0.0rc",
+      "status": "updated",
+      "reason": "new-device-release-with-sha256",
+      "candidate": {
+        "version": "2.1.0rc",
+        "publishedAt": "2026-11-25T21:16:54Z",
+        "assetName": "crosspoint-2.1.0rc-papermono.bin",
+        "url": "https://github.com/crosspoint-reader/crosspoint-reader/releases/download/2.1.0rc/crosspoint-2.1.0rc-papermono.bin",
+        "sha256": "cdfc4c0bd4adb5ccb7db836799f9853cf9384bedd7567879635e3ada3d4bc735"
+      }
+    },
+    {
+      "watchlistId": "metalio-ink4-official",
+      "firmwareId": "metalio-ink4-official",
+      "productIds": [
+        "metalio-ink4"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "2.0.53",
+      "status": "retained",
+      "reason": "candidate-missing-sha256",
+      "candidate": {
+        "version": "2.0.79",
+        "publishedAt": "2026-11-16T13:40:51.000Z",
+        "assetName": "56d6a4f1-2cb3-49cb-9790-b9f572032bdd.bin",
+        "url": "https://cloudzaoai.oss-rg-china-mainland.aliyuncs.com/OTA/xiaozhi/56d6a4f1-2cb3-49cb-9790-b9f572032bdd.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "metalio-ink4-official",
+      "firmwareId": "metalio-ink4-official-test",
+      "productIds": [
+        "metalio-ink4"
+      ],
+      "channel": "prerelease",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "2.0.63",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "2.0.63",
+        "publishedAt": "2026-10-13T12:59:53.000Z",
+        "assetName": "38afcf6e-812d-4520-804d-5e1a44cad4cc.bin",
+        "url": "https://cloudzaoai.oss-rg-china-mainland.aliyuncs.com/OTA/xiaozhi/38afcf6e-812d-4520-804d-5e1a44cad4cc.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "metalio-ink4-plus-official",
+      "firmwareId": "metalio-ink4-plus-official",
+      "productIds": [
+        "metalio-ink4-plus"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "2.0.79",
+      "status": "retained",
+      "reason": "candidate-missing-sha256",
+      "candidate": {
+        "version": "2.0.83",
+        "publishedAt": "2026-11-21T11:08:52.000Z",
+        "assetName": "91237e88-9a8e-442e-b85d-c398a57954d4.bin",
+        "url": "https://cloudzaoai.oss-rg-china-mainland.aliyuncs.com/OTA/xiaozhi/91237e88-9a8e-442e-b85d-c398a57954d4.bin",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k132-adv",
+      "firmwareId": "m5stack-k132-adv-uiflow2",
+      "productIds": [
+        "m5stack-k132-adv"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:06:05Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-cardputeradv-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000936/versions/2122949439364481025/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-stopwatch",
+      "firmwareId": "m5stack-stopwatch-uiflow2",
+      "productIds": [
+        "m5stack-stopwatch"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:59:03Z",
+        "assetName": "m5stack__build-M5STACK_StopWatch__uiflow-2d611096-esp32s3-spiram-16mb-stopwatch-v2.5.5-20261117.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002172/versions/2122962770586451969/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k150",
+      "firmwareId": "m5stack-k150-uiflow2",
+      "productIds": [
+        "m5stack-k150"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:58:33Z",
+        "assetName": "m5stack__build-M5STACK_StickS3__uiflow-2d611096-esp32s3-spiram-8mb-sticks3-v2.5.5-20261117.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001693/versions/2122962646011428866/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k159-b",
+      "firmwareId": "m5stack-k159-b-uiflow2",
+      "productIds": [
+        "m5stack-k159-b"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:14Z",
+        "assetName": "uiflow-2d611096-esp32s3-spiram-16mb-paperdiy-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/2110563172188712962/versions/2122949726909186050/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k128",
+      "firmwareId": "m5stack-k128-uiflow2-reference",
+      "productIds": [
+        "m5stack-k128"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:57:34Z",
+        "assetName": "m5stack__build-M5STACK_CoreS3__uiflow-2d611096-esp32s3-spiram-16mb-cores3-v2.5.5-20261117.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001950/versions/2122962394541932546/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c126-cam",
+      "firmwareId": "m5stack-c126-cam-uiflow2",
+      "productIds": [
+        "m5stack-c126-cam"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:05:21Z",
+        "assetName": "uiflow-2d611096-esp32s3-spiram-8mb-atoms3r_cam-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003117/versions/2122949254232096769/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c126-cam",
+      "firmwareId": "m5stack-c126-m12-uiflow2-reference",
+      "productIds": [
+        "m5stack-c126-m12"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:05:21Z",
+        "assetName": "uiflow-2d611096-esp32s3-spiram-8mb-atoms3r_cam-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003117/versions/2122949254232096769/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-s015",
+      "firmwareId": "m5stack-s015-uiflow2",
+      "productIds": [
+        "m5stack-s015"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:50Z",
+        "assetName": "uiflow-2d611096-esp32s3-spiram-8mb-stamps3bat-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003091/versions/2122949882232651778/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-s015",
+      "firmwareId": "m5stack-s015-dip-uiflow2",
+      "productIds": [
+        "m5stack-s015-dip"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:50Z",
+        "assetName": "uiflow-2d611096-esp32s3-spiram-8mb-stamps3bat-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003091/versions/2122949882232651778/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-dk001",
+      "firmwareId": "m5stack-dk001-uiflow2",
+      "productIds": [
+        "m5stack-dk001"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:09:06Z",
+        "assetName": "uiflow-2d611096-esp32c6-16mb-nesso-n1-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002638/versions/2122950196969029633/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-u202",
+      "firmwareId": "m5stack-u202-uiflow2",
+      "productIds": [
+        "m5stack-u202"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T08:41:53Z",
+        "assetName": "UiFlow2-Unit_C6L-V2.5.5-16MB_0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002059/versions/2122973546466459650/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k034",
+      "firmwareId": "m5stack-k034-uiflow2-reference",
+      "productIds": [
+        "m5stack-k034"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:08:48Z",
+        "assetName": "uiflow-2d611096-esp32-spiram-16mb-tough-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000006/versions/2122950124407570434/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c145",
+      "firmwareId": "m5stack-c145-uiflow2",
+      "productIds": [
+        "m5stack-c145"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:08:39Z",
+        "assetName": "uiflow-2d611096-esp32p4-16mb-tab5-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002379/versions/2122950087187316737/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k016-p",
+      "firmwareId": "m5stack-k016-p-uiflow2-reference",
+      "productIds": [
+        "m5stack-k016-p"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:08:26Z",
+        "assetName": "uiflow-2d611096-esp32-4mb-stickcplus-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003037/versions/2122950031046557698/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k016-c",
+      "firmwareId": "m5stack-k016-c-uiflow2",
+      "productIds": [
+        "m5stack-k016-c"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:08:20Z",
+        "assetName": "uiflow-2d611096-esp32-4mb-stickc-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002182/versions/2122950005327085569/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k124-b",
+      "firmwareId": "m5stack-k124-b-uiflow2-reference",
+      "productIds": [
+        "m5stack-k124-b"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:08:13Z",
+        "assetName": "uiflow-2d611096-esp32-16mb-station-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001469/versions/2122949975908237314/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-s013",
+      "firmwareId": "m5stack-s013-uiflow2-reference",
+      "productIds": [
+        "m5stack-s013"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:08:06Z",
+        "assetName": "uiflow-2d611096-esp32p4-16mb-stampp4-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001079/versions/2122949948246802433/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-s007",
+      "firmwareId": "m5stack-s007-uiflow2",
+      "productIds": [
+        "m5stack-s007",
+        "m5stack-s007-pin127",
+        "m5stack-s007-pin254"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:45Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-stamps3-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000020/versions/2122949858195095553/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-s007",
+      "firmwareId": "m5stack-s007-v033-uiflow2",
+      "productIds": [
+        "m5stack-s007-v033",
+        "m5stack-s007-pin127-v033",
+        "m5stack-s007-pin254-v033"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:45Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-stamps3-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000020/versions/2122949858195095553/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-github-stamps3",
+      "firmwareId": "m5stack-stamps3-uiflow2-github",
+      "productIds": [
+        "m5stack-s007",
+        "m5stack-s007-pin127",
+        "m5stack-s007-pin254",
+        "m5stack-s007-v033",
+        "m5stack-s007-pin127-v033",
+        "m5stack-s007-pin254-v033"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "2.5.5",
+        "publishedAt": "2026-11-18T17:15:29Z",
+        "assetName": "uiflow-a61a294-esp32s3-8mb-stamps3-v2.5.5-20261118.bin",
+        "url": "https://github.com/m5stack/uiflow-micropython/releases/download/2.5.5/uiflow-a61a294-esp32s3-8mb-stamps3-v2.5.5-20261118.bin",
+        "sha256": "f9c6073650aa46b3ad648ee2352b7d549eb89557e4c4674512e05d531e9c1a83"
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k141",
+      "firmwareId": "m5stack-k141-uiflow2",
+      "productIds": [
+        "m5stack-k141"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:39Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-stamplc-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001222/versions/2122949834350477314/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-s016",
+      "firmwareId": "m5stack-s016-uiflow2",
+      "productIds": [
+        "m5stack-s016"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:32Z",
+        "assetName": "uiflow-2d611096-esp32c5-4mb-stampc5-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001048/versions/2122949805896318978/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c050-b",
+      "firmwareId": "m5stack-c050-b-uiflow2",
+      "productIds": [
+        "m5stack-c050-b",
+        "m5stack-k051",
+        "m5stack-k051-b"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:28Z",
+        "assetName": "uiflow-2d611096-esp32-4mb-stamppico-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002849/versions/2122949787491713026/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k151",
+      "firmwareId": "m5stack-k151-uiflow2-reference",
+      "productIds": [
+        "m5stack-k151"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:58:00Z",
+        "assetName": "m5stack__build-M5STACK_StackChan__uiflow-2d611096-esp32s3-spiram-16mb-stackchan-v2.5.5-20261117.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002716/versions/2122962502742392834/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c148",
+      "firmwareId": "m5stack-c148-uiflow2-reference",
+      "productIds": [
+        "m5stack-c148"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T08:41:10Z",
+        "assetName": "UiFlow2-PowerHub-V2.5.5-16MB_0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001183/versions/2122973368644747266/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-papermono",
+      "firmwareId": "papermono-uiflow2",
+      "productIds": [
+        "m5stack-papermono"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:20Z",
+        "assetName": "uiflow-2d611096-esp32s3-spiram-16mb-papermono-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/2089633464953118721/versions/2122949752049844225/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c151",
+      "firmwareId": "m5stack-c151-uiflow2",
+      "productIds": [
+        "m5stack-c151"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:06Z",
+        "assetName": "uiflow-2d611096-esp32s3-spiram-16mb-papercolor-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002033/versions/2122949696710197249/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c139",
+      "firmwareId": "m5stack-c139-uiflow2-reference",
+      "productIds": [
+        "m5stack-c139"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:22:52Z",
+        "assetName": "UiFlow2-PaperS3-V2.5.5-16MB-pack_all_0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000284/versions/2122953662202331137/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c125",
+      "firmwareId": "m5stack-c125-uiflow2",
+      "productIds": [
+        "m5stack-c125"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:06:46Z",
+        "assetName": "uiflow-2d611096-esp32c6-4mb-nanoc6-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001159/versions/2122949615055486978/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k134",
+      "firmwareId": "m5stack-k134-uiflow2-reference",
+      "productIds": [
+        "m5stack-k134",
+        "m5stack-k134-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:06:33Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-dinmeter-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000874/versions/2122949556503003138/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k130",
+      "firmwareId": "m5stack-k130-uiflow2",
+      "productIds": [
+        "m5stack-k130"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:06:28Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-dial-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000879/versions/2122949537481834498/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k048",
+      "firmwareId": "m5stack-k048-uiflow2-reference",
+      "productIds": [
+        "m5stack-k048"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:06:18Z",
+        "assetName": "uiflow-2d611096-esp32-4mb-coreink-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001513/versions/2122949496000167938/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k010",
+      "firmwareId": "m5stack-k010-uiflow2-reference",
+      "productIds": [
+        "m5stack-k010"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:06:13Z",
+        "assetName": "uiflow-2d611096-esp32-spiram-16mb-core2-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003470/versions/2122949474026209282/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k010",
+      "firmwareId": "m5stack-k010-v11-uiflow2",
+      "productIds": [
+        "m5stack-k010-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:06:13Z",
+        "assetName": "uiflow-2d611096-esp32-spiram-16mb-core2-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003470/versions/2122949474026209282/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k132",
+      "firmwareId": "m5stack-k132-uiflow2-reference",
+      "productIds": [
+        "m5stack-k132"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:05:59Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-cardputer-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000718/versions/2122949414366429186/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k129",
+      "firmwareId": "m5stack-k129-uiflow2-reference",
+      "productIds": [
+        "m5stack-k129"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:05:47Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-capsule-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000709/versions/2122949364861059073/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k001",
+      "firmwareId": "m5stack-k001-uiflow2-reference",
+      "productIds": [
+        "m5stack-k001"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5-16MB",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5-16MB",
+        "publishedAt": "2026-11-18T07:05:35Z",
+        "assetName": "uiflow-2d611096-esp32-16mb-basic-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000786/versions/2122949314256781313/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k001",
+      "firmwareId": "m5stack-k001-v27-uiflow2-reference",
+      "productIds": [
+        "m5stack-k001-v27"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5-16MB",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5-16MB",
+        "publishedAt": "2026-11-18T07:05:35Z",
+        "assetName": "uiflow-2d611096-esp32-16mb-basic-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000786/versions/2122949314256781313/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k001",
+      "firmwareId": "m5stack-k006-v27-uiflow2-reference",
+      "productIds": [
+        "m5stack-k006-v27"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5-16MB",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5-16MB",
+        "publishedAt": "2026-11-18T07:05:35Z",
+        "assetName": "uiflow-2d611096-esp32-16mb-basic-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000786/versions/2122949314256781313/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k001",
+      "firmwareId": "m5stack-k005-uiflow2",
+      "productIds": [
+        "m5stack-k005"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5-16MB",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5-16MB",
+        "publishedAt": "2026-11-18T07:05:35Z",
+        "assetName": "uiflow-2d611096-esp32-16mb-basic-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000786/versions/2122949314256781313/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k125",
+      "firmwareId": "m5stack-k125-uiflow2",
+      "productIds": [
+        "m5stack-k125"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:05:27Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-atoms3u-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000005/versions/2122949279855099906/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c126",
+      "firmwareId": "m5stack-c126-uiflow2-reference",
+      "productIds": [
+        "m5stack-c126",
+        "m5stack-k147"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:05:14Z",
+        "assetName": "uiflow-2d611096-esp32s3-spiram-8mb-atoms3r-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001772/versions/2122949224620310530/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c124",
+      "firmwareId": "m5stack-c124-uiflow2-reference",
+      "productIds": [
+        "m5stack-c124"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:05:06Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-atoms3-lite-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000004/versions/2122949193527934978/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c123",
+      "firmwareId": "m5stack-c123-uiflow2",
+      "productIds": [
+        "m5stack-c123"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:30:28Z",
+        "assetName": "UiFlow2-AtomS3-V2.5.5-no-webrepl-default-console-ack-off-pack_all_0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002444/versions/2122955576574951425/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c008-b",
+      "firmwareId": "m5stack-c008-b-uiflow2-reference",
+      "productIds": [
+        "m5stack-c008-b",
+        "m5stack-c008-b-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:04:54Z",
+        "assetName": "uiflow-2d611096-esp32-4mb-atommatrix-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000002/versions/2122949144702042114/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c008",
+      "firmwareId": "m5stack-c008-uiflow2",
+      "productIds": [
+        "m5stack-c008"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:04:49Z",
+        "assetName": "uiflow-2d611096-esp32-4mb-atom-lite-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002571/versions/2122949122090549250/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c126-echo",
+      "firmwareId": "m5stack-c126-echo-uiflow2-reference",
+      "productIds": [
+        "m5stack-c126-echo"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:04:44Z",
+        "assetName": "uiflow-2d611096-esp32s3-spiram-8mb-atom_echos3r-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000775/versions/2122949101580402689/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k131",
+      "firmwareId": "m5stack-k131-uiflow2-reference",
+      "productIds": [
+        "m5stack-k131",
+        "m5stack-k131-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:04:38Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-airq-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002050/versions/2122949075441500161/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k048",
+      "firmwareId": "m5stack-k048-uiflow1-reference",
+      "productIds": [
+        "m5stack-k048"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:59:23Z",
+        "assetName": "UIFlow-coreink-v1.15.5-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003268/versions/2117074051576467458/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k001",
+      "firmwareId": "m5stack-k001-uiflow1-reference",
+      "productIds": [
+        "m5stack-k001"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:51:26Z",
+        "assetName": "UIFlow-core-v1.15.5-en-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003173/versions/2117072049891020802/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k001",
+      "firmwareId": "m5stack-k001-v27-uiflow1-reference",
+      "productIds": [
+        "m5stack-k001-v27"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:51:26Z",
+        "assetName": "UIFlow-core-v1.15.5-en-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003173/versions/2117072049891020802/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k001",
+      "firmwareId": "m5stack-k006-v27-uiflow1-reference",
+      "productIds": [
+        "m5stack-k006-v27"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:51:26Z",
+        "assetName": "UIFlow-core-v1.15.5-en-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003173/versions/2117072049891020802/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k001",
+      "firmwareId": "m5stack-k005-uiflow1",
+      "productIds": [
+        "m5stack-k005"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:51:26Z",
+        "assetName": "UIFlow-core-v1.15.5-en-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003173/versions/2117072049891020802/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k010",
+      "firmwareId": "m5stack-k010-uiflow1-reference",
+      "productIds": [
+        "m5stack-k010"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:52:56Z",
+        "assetName": "UIFlow-core2-v1.15.5-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002280/versions/2117072426812149762/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k010",
+      "firmwareId": "m5stack-k010-v11-uiflow1",
+      "productIds": [
+        "m5stack-k010-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:52:56Z",
+        "assetName": "UIFlow-core2-v1.15.5-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002280/versions/2117072426812149762/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k016-p",
+      "firmwareId": "m5stack-k016-p-uiflow1-reference",
+      "productIds": [
+        "m5stack-k016-p"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:54:18Z",
+        "assetName": "UIFlow-stickc-plus-v1.15.5-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001805/versions/2117072771420360705/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-c008-b",
+      "firmwareId": "m5stack-c008-b-uiflow1-reference",
+      "productIds": [
+        "m5stack-c008-b",
+        "m5stack-c008-b-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:58:44Z",
+        "assetName": "UIFlow-atom-v1.15.5-lite-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001508/versions/2117073885842739201/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k016-c",
+      "firmwareId": "m5stack-k016-c-uiflow1",
+      "productIds": [
+        "m5stack-k016-c"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:53:58Z",
+        "assetName": "UIFlow-stickc-v1.15.5-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001221/versions/2117072688809349121/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-c008",
+      "firmwareId": "m5stack-c008-uiflow1",
+      "productIds": [
+        "m5stack-c008"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:54:34Z",
+        "assetName": "UIFlow-atom-v1.15.5-lite-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001028/versions/2117072840936755201/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-c050-b",
+      "firmwareId": "m5stack-c050-b-uiflow1",
+      "productIds": [
+        "m5stack-c050-b",
+        "m5stack-k051",
+        "m5stack-k051-b"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T02:00:03Z",
+        "assetName": "UIFlow-PICO-v1.15.5-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000758/versions/2117074218652372993/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k034",
+      "firmwareId": "m5stack-k034-uiflow1-reference",
+      "productIds": [
+        "m5stack-k034"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T02:00:25Z",
+        "assetName": "UIFlow-Tough-v1.15.5-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000594/versions/2117074309089955841/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-xiaozhi-c145",
+      "firmwareId": "m5stack-c145-xiaozhi",
+      "productIds": [
+        "m5stack-c145"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2.6",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2.6",
+        "publishedAt": "2026-06-16T16:00:00Z",
+        "assetName": "7019245ce21c8b01811811004c4f4f54.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000491/versions/1897300000000000879/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-xiaozhi-k150",
+      "firmwareId": "m5stack-k150-xiaozhi",
+      "productIds": [
+        "m5stack-k150"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2.6",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2.6",
+        "publishedAt": "2026-06-14T16:00:00Z",
+        "assetName": "c92cfbbb653418a3377b23b1961ec301.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001480/versions/1897300000000003049/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-xiaozhi-stopwatch",
+      "firmwareId": "m5stack-stopwatch-xiaozhi",
+      "productIds": [
+        "m5stack-stopwatch"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2.6",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2.6",
+        "publishedAt": "2026-05-21T16:00:00Z",
+        "assetName": "05a2cf9f8c71e46dbd0dca65137ad0c1.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000855/versions/1897300000000001856/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-xiaozhi-k146",
+      "firmwareId": "m5stack-k146-official-reference",
+      "productIds": [
+        "m5stack-k146"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.9.4",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.9.4",
+        "publishedAt": "2026-03-10T16:00:00Z",
+        "assetName": "47f666abe3b7ab5b8610a4ab94ce0cba.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002463/versions/1897300000000005416/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-xiaozhi-c126-cam",
+      "firmwareId": "m5stack-c126-cam-xiaozhi",
+      "productIds": [
+        "m5stack-c126-cam"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2.2",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2.2",
+        "publishedAt": "2026-02-05T16:00:00Z",
+        "assetName": "b03d4f79269627e1be2e50d66469b713.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002138/versions/1897300000000004618/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-xiaozhi-c126-cam",
+      "firmwareId": "m5stack-c126-m12-xiaozhi",
+      "productIds": [
+        "m5stack-c126-m12"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2.2",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2.2",
+        "publishedAt": "2026-02-05T16:00:00Z",
+        "assetName": "b03d4f79269627e1be2e50d66469b713.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002138/versions/1897300000000004618/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-xiaozhi-k128",
+      "firmwareId": "m5stack-k128-xiaozhi",
+      "productIds": [
+        "m5stack-k128"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2.2-NiHaoXiaoZhi",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2.2-NiHaoXiaoZhi",
+        "publishedAt": "2026-02-05T16:00:00Z",
+        "assetName": "c9097a020bbe49eaaf256241358cbc96.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001077/versions/1897300000000002335/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-xiaozhi-c126-echo",
+      "firmwareId": "m5stack-c126-echo-xiaozhi",
+      "productIds": [
+        "m5stack-c126-echo"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2.2",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2.2",
+        "publishedAt": "2026-02-05T16:00:00Z",
+        "assetName": "f13042daa59e1da1543c91546460db72.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000395/versions/1897300000000000728/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-xiaozhi-echo-base-c126",
+      "firmwareId": "m5stack-c126-xiaozhi-echo-base",
+      "productIds": [
+        "m5stack-c126",
+        "m5stack-k147"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2.6-NiHaoXiaoZhi",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2.6-NiHaoXiaoZhi",
+        "publishedAt": "2026-06-14T16:00:00Z",
+        "assetName": "b08be8489c313266a33ec1681bc616d2.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002559/versions/1897300000000005568/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-xiaozhi-echo-base-c123",
+      "firmwareId": "m5stack-c123-xiaozhi-echo-base",
+      "productIds": [
+        "m5stack-c123"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.2.6-AtomS3",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.2.6-AtomS3",
+        "publishedAt": "2026-06-14T16:00:00Z",
+        "assetName": "a7d93a13e80836e4efce7c9caff23bbc.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002559/versions/1897300000000005569/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5stack-dial-v11-uiflow2",
+      "firmwareId": "m5stack-k130-v11-uiflow2-reference",
+      "productIds": [
+        "m5stack-k130-v11"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.3",
+      "status": "retained",
+      "reason": "metadata-unavailable"
+    },
+    {
+      "watchlistId": "m5stack-paperdiy-userdemo",
+      "firmwareId": "m5stack-k159-b-factory-reference",
+      "productIds": [
+        "m5stack-k159-b"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.0",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.0",
+        "publishedAt": "2026-10-14T10:00:35Z",
+        "assetName": "K159-PaperDIY-ESP32S3R8-UserDemo-V1.0-yaozhenquan-1ddda47f-20260805_0x00.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/2110309776206622722/versions/2110309776210817025/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "lilygo-factory-s3",
+      "firmwareId": "lilygo-t-display-s3-factory",
+      "productIds": [
+        "lilygo-t-display-s3"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "20231013",
+      "status": "retained",
+      "reason": "metadata-unavailable"
+    },
+    {
+      "watchlistId": "lilygo-factory-original",
+      "firmwareId": "lilygo-ttgo-t-display-factory",
+      "productIds": [
+        "lilygo-ttgo-t-display"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "repo-6f89cddc",
+      "status": "retained",
+      "reason": "metadata-unavailable"
+    },
+    {
+      "watchlistId": "lilygo-factory-beam",
+      "firmwareId": "lilygo-t-beam-v1-2-factory",
+      "productIds": [
+        "lilygo-t-beam-v1-2"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "20260817",
+      "status": "retained",
+      "reason": "metadata-unavailable"
+    },
+    {
+      "watchlistId": "lilygo-factory-deck",
+      "firmwareId": "lilygo-t-deck-factory",
+      "productIds": [
+        "lilygo-t-deck"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "20261024",
+      "status": "retained",
+      "reason": "metadata-unavailable"
+    },
+    {
+      "watchlistId": "lilygo-factory-embed",
+      "firmwareId": "lilygo-t-embed-cc1101-factory",
+      "productIds": [
+        "lilygo-t-embed-cc1101"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "repo-c36826e0",
+      "status": "retained",
+      "reason": "metadata-unavailable"
+    },
+    {
+      "watchlistId": "lilygo-factory-watch",
+      "firmwareId": "lilygo-t-watch-s3-factory",
+      "productIds": [
+        "lilygo-t-watch-s3"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "20260919",
+      "status": "retained",
+      "reason": "no-matching-device-asset"
+    },
+    {
+      "watchlistId": "bruce",
+      "firmwareId": "lilygo-ttgo-t-display-bruce",
+      "productIds": [
+        "lilygo-ttgo-t-display"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "1.17",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "1.17",
+        "publishedAt": "2026-11-12T22:26:17Z",
+        "assetName": "Bruce-lilygo-t-display-ttgo.bin",
+        "url": "https://github.com/BruceDevices/firmware/releases/download/1.17/Bruce-lilygo-t-display-ttgo.bin",
+        "sha256": "f99e2cd789bb622f4d769f5dc30277300eff519cf620b5fb736a4e68cd0541c9"
+      }
+    },
+    {
+      "watchlistId": "bruce",
+      "firmwareId": "lilygo-t-display-s3-bruce",
+      "productIds": [
+        "lilygo-t-display-s3"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "1.17",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "1.17",
+        "publishedAt": "2026-11-12T22:26:17Z",
+        "assetName": "Bruce-lilygo-t-display-s3.bin",
+        "url": "https://github.com/BruceDevices/firmware/releases/download/1.17/Bruce-lilygo-t-display-s3.bin",
+        "sha256": "8ee56e60ca334c074afb2c02f99c32b074ab646c1a8e739dfedd8a69ffc3258e"
+      }
+    },
+    {
+      "watchlistId": "bruce",
+      "firmwareId": "lilygo-t-deck-bruce",
+      "productIds": [
+        "lilygo-t-deck"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "1.17",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "1.17",
+        "publishedAt": "2026-11-12T22:26:17Z",
+        "assetName": "Bruce-lilygo-t-deck.bin",
+        "url": "https://github.com/BruceDevices/firmware/releases/download/1.17/Bruce-lilygo-t-deck.bin",
+        "sha256": "0f380e5659289843ef7c560617d6a4e69ff7624d6ed2c982522d3aad80888b4b"
+      }
+    },
+    {
+      "watchlistId": "bruce",
+      "firmwareId": "lilygo-t-embed-cc1101-bruce",
+      "productIds": [
+        "lilygo-t-embed-cc1101"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "1.17",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "1.17",
+        "publishedAt": "2026-11-12T22:26:17Z",
+        "assetName": "Bruce-lilygo-t-embed-cc1101.bin",
+        "url": "https://github.com/BruceDevices/firmware/releases/download/1.17/Bruce-lilygo-t-embed-cc1101.bin",
+        "sha256": "cbf90284729c3b57a5a7833f39b2bb6534525724c5a32d72d92347606641abe6"
+      }
+    },
+    {
+      "watchlistId": "bruce",
+      "firmwareId": "lilygo-t-watch-s3-bruce",
+      "productIds": [
+        "lilygo-t-watch-s3"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "1.17",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "1.17",
+        "publishedAt": "2026-11-12T22:26:17Z",
+        "assetName": "Bruce-lilygo-t-watch-s3.bin",
+        "url": "https://github.com/BruceDevices/firmware/releases/download/1.17/Bruce-lilygo-t-watch-s3.bin",
+        "sha256": "a73058c82c09d4cb5c714f278759201dddd93ea8cac4cef06f382b172f23285a"
+      }
+    },
+    {
+      "watchlistId": "xiaozhi-stackchan-k151",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "stampfly-v11-official-factory",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "m5-official-stampc3-examples",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-github-stamppico",
+      "firmwareId": "m5stack-stamppico-uiflow2-github",
+      "productIds": [
+        "m5stack-c050-b",
+        "m5stack-k051",
+        "m5stack-k051-b"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "2.5.5",
+        "publishedAt": "2026-11-18T17:15:29Z",
+        "assetName": "uiflow-a61a294-esp32-4mb-stamppico-v2.5.5-20261118.bin",
+        "url": "https://github.com/m5stack/uiflow-micropython/releases/download/2.5.5/uiflow-a61a294-esp32-4mb-stamppico-v2.5.5-20261118.bin",
+        "sha256": "72988abf355677ec1cb60bf82e4828ad7ced75d34b95942f48c24f0cb8051686"
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-s016-dip",
+      "firmwareId": "m5stack-s016-dip-uiflow2",
+      "productIds": [
+        "m5stack-s016-dip"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:07:32Z",
+        "assetName": "uiflow-2d611096-esp32c5-4mb-stampc5-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001048/versions/2122949805896318978/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5stack-dial-userdemo-community",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-github-corematrix",
+      "firmwareId": "m5stack-c158-uiflow2-github",
+      "productIds": [
+        "m5stack-c158"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "2.5.5",
+        "publishedAt": "2026-11-18T17:15:29Z",
+        "assetName": "uiflow-a61a294-esp32c61-16mb-corematrix-v2.5.5-20261118.bin",
+        "url": "https://github.com/m5stack/uiflow-micropython/releases/download/2.5.5/uiflow-a61a294-esp32c61-16mb-corematrix-v2.5.5-20261118.bin",
+        "sha256": "6b638c9d4884f29f789b11bc779e9a9ee935edf3cd93aed566e6f0cb33215690"
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-corematrix",
+      "firmwareId": "m5stack-c158-uiflow2",
+      "productIds": [
+        "m5stack-c158"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:06:24Z",
+        "assetName": "uiflow-2d611096-esp32c61-16mb-corematrix-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/2104482080746106881/versions/2122949518179647490/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "espressif-mosaico-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "xiaozhi-esp-mosaico",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "m5-official-github-userdemo-c160",
+      "firmwareId": "m5stack-c160-userdemo-v0-2",
+      "productIds": [
+        "m5stack-c160"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "V0.2",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "V0.2",
+        "publishedAt": "2026-10-12T08:39:06Z",
+        "assetName": "C160-M5Chain-Captain-UserDemo-V0.2_0x0.bin",
+        "url": "https://github.com/m5stack/M5Chain-Captain-UserDemo/releases/download/V0.2/C160-M5Chain-Captain-UserDemo-V0.2_0x0.bin",
+        "sha256": "fe8404adc64c12638eeec92be6fd545ec456a257bd784509b6c269ee6edc67b0"
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow1-k007-v27",
+      "firmwareId": "m5stack-k007-v27-uiflow1",
+      "productIds": [
+        "m5stack-k007-v27"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v1.15.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v1.15.5",
+        "publishedAt": "2026-11-02T01:53:40Z",
+        "assetName": "UIFlow-core-v1.15.5-fire-0x0.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003188/versions/2117072612951166978/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-k007-v27",
+      "firmwareId": "m5stack-k007-v27-uiflow2",
+      "productIds": [
+        "m5stack-k007-v27"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:06:43Z",
+        "assetName": "uiflow-2d611096-esp32-spiram-16mb-fire-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003412/versions/2122949597049339905/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "m5-official-github-userdemo-c147",
+      "firmwareId": "m5stack-c147-userdemo-v0-8",
+      "productIds": [
+        "m5stack-c147"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "upstream-release",
+      "previousVersion": "V0.8",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "V0.8",
+        "publishedAt": "2026-09-29T06:13:41Z",
+        "assetName": "C147-Chain_DualKey-esp32s3-UserDemo-82d7fa60-V0.8-LHY-20260924_0x00.bin",
+        "url": "https://github.com/m5stack/M5DualKey-UserDemo/releases/download/V0.8/C147-Chain_DualKey-esp32s3-UserDemo-82d7fa60-V0.8-LHY-20260924_0x00.bin",
+        "sha256": "49d35ccde7a5f352ebaca3a874e53d67a150abf077b0abc8aa958173d11b65be"
+      }
+    },
+    {
+      "watchlistId": "m5-official-uiflow2-c147",
+      "firmwareId": "m5stack-c147-uiflow2",
+      "productIds": [
+        "m5stack-c147"
+      ],
+      "channel": "stable",
+      "format": "merged",
+      "sourceType": "manufacturer-distribution",
+      "previousVersion": "v2.5.5",
+      "status": "retained",
+      "reason": "current-version",
+      "candidate": {
+        "version": "v2.5.5",
+        "publishedAt": "2026-11-18T07:06:37Z",
+        "assetName": "uiflow-2d611096-esp32s3-8mb-dualkey-v2.5.5-20261118.bin",
+        "url": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002911/versions/2122949576170094593/download",
+        "sha256": null
+      }
+    },
+    {
+      "watchlistId": "seeed-xiao-ips-147-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "seeed-xiao-ips-114-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "seeed-xiao-ips-096-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "seeed-reterminal-e-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-reterminal-d1001-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "seeed-sensecap-watcher-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "seeed-sensecap-indicator-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-75-trmnl-release",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee04-p075-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee05-p075-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee04-p073-sp6-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee02-p133-sp6-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee03-p103-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee04-p0426-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee05-p0426-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee04-p029-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee05-p029-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee04-p029-quad-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee05-p029-quad-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee04-p0213-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee05-p0213-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee04-p0213-quad-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee05-p0213-quad-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee04-p0154-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-xiao-epaper-ee05-p0154-mono-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-sensecap-watcher-xiaozhi-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "seeed-sensecap-indicator-meshtastic-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "stickt2-uiflow-investigation",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "stickt2-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-epaper-13-3e6-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-1-28-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-1-28-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c5-lcd147-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-2-1-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-2-8b-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-2-8c-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-platform-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-db-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-nano-wifi6-db-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c5-touch169-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "xiaozhi-waveshare-c5-touch169",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-p4-lcd35-v13-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-p4-lcd35-v32-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c5-touch28-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "xiaozhi-waveshare-c5-touch28",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-1-43c-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c5-touch35-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "xiaozhi-waveshare-c5-touch35",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-c5-lcd273-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-lcd-085-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-lcd-19-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-lcd-169-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-lcd-147-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rgb-matrix-px-demo-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lr1121-epaper-2-9-demo-esp32-s3-lr1121-epaper-2-9-hf-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lr1121-epaper-2-9-demo-esp32-s3-lr1121-epaper-2-9-lf-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lr1121-oled-1-54-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-1-85b-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-2-06-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-lcd128-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-lcd128-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-lcd273-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch28-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-lcd154-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-lcd154-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-s31-touch-lcd43c-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-knob-touch-amoled-1-75-20261103-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-4-3-20260206-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-4-3-20261106-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-5-20261110-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-5-20261119-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-2-16-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-1-54-factory-esp32-s3-lcd-1-54-factoryonly-20260319-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-1-54-factory-2-s3-touch-lcd-1-54-factoryonly-20260319-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-0-85-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c3-lcd147-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-lcd085-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-epaper154-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-amoled216-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-amoled164-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-7c-box-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-epaper-1-54g-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-epaper-3-97-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-4-3c-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-1-75c-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-s31-zero-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-x-20261105-8-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-x-20261105-7-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-x-20261105-10-1-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-7b-20261105-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-4b-20261104-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-4b-20261113-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-xc-20261106-3-4c-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-touch-lcd-xc-20261106-4c-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-core-dev-kit-factory-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-nano-wifi6-db-factory-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-db-factory-101-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-db-factory-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-poe-eth-factory-101-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-poe-eth-factory-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-geek-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-lcd-13-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-amoled-18-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-lcd-183-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-amoled-132-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rlcd-4-2-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-1-32-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-1-83-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-3-49-demo-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-epaper-1-54-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-amoled-206-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-c6-touch-amoled-143-example-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-c6-lcd-169-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dualeye-touch-lcd-1-28-factory-leye-touch-lcd--8ca31a89-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dualeye-touch-lcd-1-28-demo-s3-dualeye-touch-l-1511dfb5-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-4b-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-3-16-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-7b-demo-16-lvgl-ui-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-7b-demo-06-lcd-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-knob-touch-lcd-1-8-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-eth-factory-101-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-eth-factory-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-dev-kit-factory-101-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-dev-kit-factory-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-factory-101-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-wifi6-factory-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-module-dev-kit-factory-101-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-module-dev-kit-factory-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-c5-mini-kit-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-c5-pico-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-c5-zero-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-c5-wifi6-kit-official",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-nano-factory-101-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-p4-nano-factory-official",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-servo-driver-with-esp32-official-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-servo-driver-with-esp32-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-servo-driver-with-esp32-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s2-official-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s2-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s2-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-dev-kit-wroxx-official-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-dev-kit-wroxx-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-dev-kit-wroxx-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-general-driver-for-robots-official-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-general-driver-for-robots-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-general-driver-for-robots-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-e-paper-esp32-driver-board-official-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-e-paper-esp32-driver-board-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-e-paper-esp32-driver-board-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-c3-lcd-071-example-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-c6-lcd-147-example-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-c6-zero-b-example-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-c6-zero-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-1-47b-demo-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-3-5b-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-1-47-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-1-75-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-1-64-demo-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rs485-wled-official-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rs485-wled-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rs485-wled-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-can-2ch-official-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-can-2ch-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-can-2ch-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rgb-matrix-official-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rgb-matrix-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rgb-matrix-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-cam-ov5640-official-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-cam-ov5640-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-cam-ov5640-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lr1121-official-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lr1121-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lr1121-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-c6-pico-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-c6-dev-kit-n8-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-c3-zero-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-h2-zero-example-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-h2-zero-example-watch-arduino-display",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-h2-zero-example-watch-idf-core",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-h2-zero-example-watch-idf-display",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-h2-dev-kit-n4-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-touch-lcd-3-5-factory-20261021-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-thermal-desktop-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-thermal-web-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-zero-basic-kit-tutorial-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-c6-zero-basic-kit-tutorial-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-c3-zero-basic-kit-tutorial-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-1-9-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-3-5-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-1-3-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-1-85c-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-2-41-factory-watch",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "failed"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-audio-board-official-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-audio-board-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-audio-board-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rs485-can-official-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rs485-can-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-rs485-can-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-relay-1ch-official-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-relay-1ch-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-relay-1ch-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-poe-eth-8di-8do-official-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-poe-eth-8di-8do-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-poe-eth-8di-8do-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-8di-8ro-c-official-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-8di-8ro-c-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-8di-8ro-c-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-tail-touch28-v1-example-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-tail-touch28-v2-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-tail-lcd28-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-2-8-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-2-8-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-tail-touch169-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-1-69-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-1-69-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-matrix-source-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-matrix-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-matrix-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-tail-touch7-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-tail-lcd7-example-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-7-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-7-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-tail-touch128-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-1-28-b-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-1-28-b-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-1-28-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-lcd-1-28-b-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-lcd-1-28-b-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-lcd-1-28-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-lcd-1-28-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-tail-geek-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-geek-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-geek-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-tail-touch43-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-tail-lcd43-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-4-3-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-4-3-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-1-28-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-1-28-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-tail-esp32-s3-touch-lcd-1-28-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-1-69-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-8di-8ro-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-8di-8ro-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-8di-8ro-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-onboard-test-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-camera-test-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-eth-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-driver-board-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-driver-board-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-driver-board-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-tiny-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-tiny-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-tiny-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-relay-6ch-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-relay-6ch-micropython-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-relay-6ch-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-relay-6ch-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-2-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-2-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-2-8b-factory-esp32-s3-lcd-2-8b-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-2-8b-factory-esp32-s3-touch-lcd-2-8b-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-1-43-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-1-8-factory-s3-touch-amoled-1-8-f-a14c4a2f-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-amoled-1-8-factory-s3-touch-amoled-1-8-f-f970670d-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-5-integrated-lvgl-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-5b-integrated-lvgl-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-5-integrated-lvgl-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-5b-integrated-lvgl-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-4-3b-integrated-lvgl-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-4-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-4-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-a7670e-4g-official-example-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "esp32-s3-a7670e-4g-factory-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "esp32-s3-a7670e-4g-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "esp32-s3-a7670e-4g-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-s3-sim7670g-4g-official-example-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "esp32-s3-sim7670g-4g-factory-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "esp32-s3-sim7670g-4g-xiaozhi-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "esp32-s3-sim7670g-4g-uiflow-investigation",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-1-46b-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-2-8c-factory-esp32-s3-lcd-2-8c-facto-63f8b89c-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-2-8c-factory-2-s3-touch-lcd-2-8c-fac-62f382ee-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-2-8c-demo-esp32-s3-lcd-2-8c-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-2-8c-demo-esp32-s3-touch-lcd-2-8c-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-amoled-1-91-factory-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-touch-lcd-1-85-demo-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-lcd-1-47-demo-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "cloudzao-claw-154-official-github",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "cloudzao-claw4-official-github",
+      "status": "retained",
+      "reason": "no-explicit-device-targets",
+      "metadataStatus": "checked"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-nano-factory-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-nano-official-test-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-nano-m-official-test-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-nano-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-nano-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-zero-factory-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-zero-blinkrgb-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-zero-m-blinkrgb-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-zero-micropython-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-zero-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-zero-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dev-kit-n8r8-factory-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dev-kit-n8r8-micropython-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dev-kit-n8r8-m-micropython-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dev-kit-n16r8-micropython-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dev-kit-n16r8-m-micropython-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dev-kit-n16r8-u-micropython-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dev-kit-n16r8-um-micropython-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dev-kit-n8r8-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-dev-kit-n8r8-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-pico-factory-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-pico-micropython-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-pico-m-micropython-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-pico-uiflow-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    },
+    {
+      "watchlistId": "waveshare-esp32-s3-pico-xiaozhi-reference-watch",
+      "status": "retained",
+      "reason": "manual-review-required",
+      "metadataStatus": "manual"
+    }
+  ],
+  "summary": {
+    "watchEntries": 443,
+    "upstreamRepositories": 204,
+    "deviceTargets": 146,
+    "updated": 1,
+    "retained": 471,
+    "firmwareBodiesDownloaded": 0,
+    "firmwaresExecuted": 0,
+    "downloadsResolved": 1,
+    "downloadsNeedVerification": 72,
+    "downloadChecksFailed": 0
+  },
+  "downloads": {
+    "policy": "Public M5Burner redirect plus CDN HEAD only; no credentials, firmware bodies or execution. Existing direct URLs and hashes are retained.",
+    "entries": [
+      {
+        "firmwareId": "m5stack-k159-b-factory-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2110309776206622722/versions/2110309776210817025/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/2110309776206622722",
+        "checkedAt": "2026-11-13T09:25:12.251Z",
+        "status": "resolved",
+        "directUrl": "https://m5burner-cdn.m5stack.com/community/1/2110309776206622722/2110309776210817025/bin/2110309776210817026.bin",
+        "httpStatus": 200
+      },
+      {
+        "firmwareId": "papers3-edcbook",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000015/versions/2113660506860756993/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000015",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k146-official-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002463/versions/1897300000000005416/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002463",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "papermono-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2089633464953118721/versions/2122949752049844225/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/2089633464953118721",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k124-b-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001469/versions/2122949975908237314/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001469",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c139-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000284/versions/2122953662202331137/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000284",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k131-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002050/versions/2122949075441500161/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002050",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k132-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000718/versions/2122949414366429186/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000718",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c126-m12-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003117/versions/2122949254232096769/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003117",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c126-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001772/versions/2122949224620310530/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001772",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c124-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000004/versions/2122949193527934978/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/2099000000000000004",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k034-uiflow1-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000594/versions/2117074309089955841/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000594",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k034-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000006/versions/2122950124407570434/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/2099000000000000006",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k016-p-uiflow1-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001805/versions/2117072771420360705/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001805",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k016-p-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003037/versions/2122950031046557698/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003037",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k006-v27-uiflow1-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003173/versions/2117072049891020802/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003173",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k006-v27-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000786/versions/2122949314256781313/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000786",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k128-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001950/versions/2122962394541932546/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001950",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k151-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002716/versions/2122962502742392834/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002716",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k001-v27-uiflow1-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003173/versions/2117072049891020802/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003173",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k001-v27-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000786/versions/2122949314256781313/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000786",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k048-uiflow1-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003268/versions/2117074051576467458/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003268",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k048-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001513/versions/2122949496000167938/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001513",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k134-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000874/versions/2122949556503003138/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000874",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k129-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000709/versions/2122949364861059073/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000709",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c126-echo-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000775/versions/2122949101580402689/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000775",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c008-b-uiflow1-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001508/versions/2117073885842739201/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001508",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c008-b-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000002/versions/2122949144702042114/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/2099000000000000002",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k010-uiflow1-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002280/versions/2117072426812149762/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002280",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k010-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003470/versions/2122949474026209282/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003470",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c148-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001183/versions/2122973368644747266/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001183",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-s013-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001079/versions/2122949948246802433/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001079",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k001-uiflow1-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003173/versions/2117072049891020802/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003173",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k001-uiflow2-reference",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000786/versions/2122949314256781313/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000786",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-s007-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000020/versions/2122949858195095553/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000020",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k132-adv-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000936/versions/2122949439364481025/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000936",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-stopwatch-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002172/versions/2122962770586451969/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002172",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k150-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001693/versions/2122962646011428866/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001693",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k159-b-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2110563172188712962/versions/2122949726909186050/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/2110563172188712962",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c126-cam-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003117/versions/2122949254232096769/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003117",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-s015-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003091/versions/2122949882232651778/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003091",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-s015-dip-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003091/versions/2122949882232651778/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003091",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-dk001-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002638/versions/2122950196969029633/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002638",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-u202-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002059/versions/2122973546466459650/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002059",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c145-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002379/versions/2122950087187316737/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002379",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k016-c-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002182/versions/2122950005327085569/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002182",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k141-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001222/versions/2122949834350477314/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001222",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-s016-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001048/versions/2122949805896318978/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001048",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c050-b-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002849/versions/2122949787491713026/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002849",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c151-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002033/versions/2122949696710197249/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002033",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c125-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001159/versions/2122949615055486978/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001159",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k130-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000879/versions/2122949537481834498/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000879",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k010-v11-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003470/versions/2122949474026209282/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003470",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k125-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000005/versions/2122949279855099906/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/2099000000000000005",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c123-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002444/versions/2122955576574951425/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002444",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c008-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002571/versions/2122949122090549250/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002571",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k010-v11-uiflow1",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002280/versions/2117072426812149762/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002280",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k016-c-uiflow1",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001221/versions/2117072688809349121/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001221",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c008-uiflow1",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001028/versions/2117072840936755201/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001028",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c050-b-uiflow1",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000758/versions/2117074218652372993/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000758",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c145-xiaozhi",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000491/versions/1897300000000000879/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000491",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k150-xiaozhi",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001480/versions/1897300000000003049/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001480",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-stopwatch-xiaozhi",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000855/versions/1897300000000001856/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000855",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c126-cam-xiaozhi",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002138/versions/1897300000000004618/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002138",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c126-m12-xiaozhi",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002138/versions/1897300000000004618/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002138",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-k128-xiaozhi",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001077/versions/1897300000000002335/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001077",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c126-echo-xiaozhi",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000395/versions/1897300000000000728/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000395",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c126-xiaozhi-echo-base",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002559/versions/1897300000000005568/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002559",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c123-xiaozhi-echo-base",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002559/versions/1897300000000005569/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002559",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-s007-v033-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000020/versions/2122949858195095553/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000020",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-s016-dip-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001048/versions/2122949805896318978/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001048",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c158-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2104482080746106881/versions/2122949518179647490/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/2104482080746106881",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      },
+      {
+        "firmwareId": "m5stack-c147-uiflow2",
+        "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002911/versions/2122949576170094593/download",
+        "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002911",
+        "checkedAt": "2026-11-26T12:52:27.017Z",
+        "status": "verification-required",
+        "providerCode": "BURN_CAPTCHA_INVALID",
+        "httpStatus": 400
+      }
+    ]
+  }
+}

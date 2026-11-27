@@ -9,6 +9,8 @@
 //! answers everything on the local subnet.
 
 pub(crate) mod packet;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod helper;
 use packet::{checksum, dns_question, dns_reply, ethernet, ip_packet, transport_checksum, udp_packet, GATEWAY_MAC};
 
 /// `epoch=S` as `--wifi` and `--net` take it: seconds since 1970, at most 32 bits of them

@@ -1,0 +1,722 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "933756c822d4b409eefbcd2f8b0527000580b110",
+  "rows": [
+    {
+      "id": "m5stack-c158",
+      "sku": "C158",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-papermono",
+      "sku": "C153",
+      "beforeFamily": {
+        "id": "m5-paper",
+        "name": "Paper / CoreInk 墨水屏"
+      },
+      "afterFamily": {
+        "id": "m5-paper",
+        "name": "Paper 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-c153-lite",
+      "sku": "C153-Lite",
+      "beforeFamily": {
+        "id": "m5-paper",
+        "name": "Paper / CoreInk 墨水屏"
+      },
+      "afterFamily": {
+        "id": "m5-paper",
+        "name": "Paper 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k159-b",
+      "sku": "K159-B",
+      "beforeFamily": {
+        "id": "m5-paper",
+        "name": "Paper / CoreInk 墨水屏"
+      },
+      "afterFamily": {
+        "id": "m5-paper",
+        "name": "Paper 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-c145",
+      "sku": "C145",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-dk001",
+      "sku": "DK001",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-stick",
+        "name": "Stick 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k141",
+      "sku": "K141",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-stamp",
+        "name": "Stamp 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k049-b",
+      "sku": "K049-B",
+      "beforeFamily": {
+        "id": "m5-paper",
+        "name": "Paper / CoreInk 墨水屏"
+      },
+      "afterFamily": {
+        "id": "m5-paper",
+        "name": "Paper 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k048",
+      "sku": "K048",
+      "beforeFamily": {
+        "id": "m5-paper",
+        "name": "Paper / CoreInk 墨水屏"
+      },
+      "afterFamily": {
+        "id": "m5-paper",
+        "name": "Paper 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-c151",
+      "sku": "C151",
+      "beforeFamily": {
+        "id": "m5-paper",
+        "name": "Paper / CoreInk 墨水屏"
+      },
+      "afterFamily": {
+        "id": "m5-paper",
+        "name": "Paper 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-c139",
+      "sku": "C139",
+      "beforeFamily": {
+        "id": "m5-paper",
+        "name": "Paper / CoreInk 墨水屏"
+      },
+      "afterFamily": {
+        "id": "m5-paper",
+        "name": "Paper 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k134",
+      "sku": "K134",
+      "beforeFamily": {
+        "id": "m5-dinmeter",
+        "name": "DinMeter 系列"
+      },
+      "afterFamily": {
+        "id": "m5-stamp",
+        "name": "Stamp 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k134-v11",
+      "sku": "K134-V11",
+      "beforeFamily": {
+        "id": "m5-dinmeter",
+        "name": "DinMeter 系列"
+      },
+      "afterFamily": {
+        "id": "m5-stamp",
+        "name": "Stamp 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k131",
+      "sku": "K131",
+      "beforeFamily": {
+        "id": "m5-air-quality",
+        "name": "Air Quality 系列"
+      },
+      "afterFamily": {
+        "id": "m5-stamp",
+        "name": "Stamp 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k131-v11",
+      "sku": "K131-V11",
+      "beforeFamily": {
+        "id": "m5-air-quality",
+        "name": "Air Quality 系列"
+      },
+      "afterFamily": {
+        "id": "m5-stamp",
+        "name": "Stamp 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k130",
+      "sku": "K130",
+      "beforeFamily": {
+        "id": "m5-dial",
+        "name": "Dial 系列"
+      },
+      "afterFamily": {
+        "id": "m5-stamp",
+        "name": "Stamp 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k130-v11",
+      "sku": "K130-V11",
+      "beforeFamily": {
+        "id": "m5-dial",
+        "name": "Dial 系列"
+      },
+      "afterFamily": {
+        "id": "m5-stamp",
+        "name": "Stamp 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k129",
+      "sku": "K129",
+      "beforeFamily": {
+        "id": "m5-capsule",
+        "name": "Capsule 系列"
+      },
+      "afterFamily": {
+        "id": "m5-stamp",
+        "name": "Stamp 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k129-v11",
+      "sku": "K129-V11",
+      "beforeFamily": {
+        "id": "m5-capsule",
+        "name": "Capsule 系列"
+      },
+      "afterFamily": {
+        "id": "m5-stamp",
+        "name": "Stamp 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k034",
+      "sku": "K034",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k010",
+      "sku": "K010",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k010-v11",
+      "sku": "K010-V11",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k010-aws",
+      "sku": "K010-AWS",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k010-aws-v13",
+      "sku": "K010-AWS-V13",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k007-v27",
+      "sku": "K007-V27",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k006-v27",
+      "sku": "K006-V27",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k149",
+      "sku": "K149",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k128",
+      "sku": "K128",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k128-se",
+      "sku": "K128-SE",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k128-lite",
+      "sku": "K128-Lite",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k010-v13",
+      "sku": "K010-V13",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-c148",
+      "sku": "C148",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k148",
+      "sku": "K148",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k151",
+      "sku": "K151/K151-R",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k005",
+      "sku": "K005",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k001-v27",
+      "sku": "K001-V27",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k001",
+      "sku": "K001",
+      "beforeFamily": {
+        "id": "m5-core",
+        "name": "Core / Basic / FIRE / M5GO"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u202",
+      "sku": "U202",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-unit-controllers",
+        "name": "Unit 主控"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-c156",
+      "sku": "C156",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-k049",
+      "sku": "K049",
+      "beforeFamily": {
+        "id": "m5-paper",
+        "name": "Paper / CoreInk 墨水屏"
+      },
+      "afterFamily": {
+        "id": "m5-paper",
+        "name": "Paper 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u215",
+      "sku": "U215",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-unit-controllers",
+        "name": "Unit 主控"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u213",
+      "sku": "U213",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-unit-controllers",
+        "name": "Unit 主控"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u017",
+      "sku": "U017",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-camera",
+        "name": "Camera 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u109",
+      "sku": "U109",
+      "beforeFamily": {
+        "id": "m5-other",
+        "name": "其他主控"
+      },
+      "afterFamily": {
+        "id": "m5-camera",
+        "name": "Camera 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u007",
+      "sku": "U007",
+      "beforeFamily": {
+        "id": "m5-camera",
+        "name": "Camera 相机系列"
+      },
+      "afterFamily": {
+        "id": "m5-camera",
+        "name": "Camera 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u082",
+      "sku": "U082",
+      "beforeFamily": {
+        "id": "m5-camera",
+        "name": "Camera 相机系列"
+      },
+      "afterFamily": {
+        "id": "m5-camera",
+        "name": "Camera 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u109-x",
+      "sku": "U109-X",
+      "beforeFamily": {
+        "id": "m5-camera",
+        "name": "Camera 相机系列"
+      },
+      "afterFamily": {
+        "id": "m5-camera",
+        "name": "Camera 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u082-x",
+      "sku": "U082-X",
+      "beforeFamily": {
+        "id": "m5-unit-controllers",
+        "name": "Unit 主控"
+      },
+      "afterFamily": {
+        "id": "m5-camera",
+        "name": "Camera 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u120",
+      "sku": "U120",
+      "beforeFamily": {
+        "id": "m5-unit-controllers",
+        "name": "Unit 主控"
+      },
+      "afterFamily": {
+        "id": "m5-unit-accessory-firmware",
+        "name": "Unit 配件内部固件"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": false
+    },
+    {
+      "id": "m5stack-u037",
+      "sku": "U037",
+      "beforeFamily": {
+        "id": "m5-camera",
+        "name": "Camera 相机系列"
+      },
+      "afterFamily": {
+        "id": "m5-camera",
+        "name": "Camera 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    },
+    {
+      "id": "m5stack-u109-b",
+      "sku": "U109-B",
+      "beforeFamily": {
+        "id": "m5-camera",
+        "name": "Camera 相机系列"
+      },
+      "afterFamily": {
+        "id": "m5-camera",
+        "name": "Camera 系列"
+      },
+      "beforePickerVisible": true,
+      "afterPickerVisible": true
+    }
+  ],
+  "scope": "Workbench browsing groups, including user-requested ecosystem grouping. Firmware identity, board pins and original manufacturer source timestamps are preserved. Nesso N1 is grouped with Stick for browsing/HAT ecosystem; official M5 classification remains Other.",
+  "sourceSha256": "a7ad4969b4916e9f1574b2d4d92122aa6501a253f0da035c1c799a649f8053cc"
+}

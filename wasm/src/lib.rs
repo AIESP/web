@@ -10,14 +10,26 @@ use esp_soc::web::{json_escape, WebServer};
 use esp_soc::{Machine, Soc, SocBus};
 
 mod machine;
+mod storage;
+pub use storage::*;
 #[cfg(any(test, feature = "psram-tests"))]
 pub mod psram_tests;
 mod network;
 mod ethernet;
+mod softap;
+pub use softap::*;
 mod ble;
 pub use ble::*;
+mod c5_wifi;
+pub use c5_wifi::*;
 pub use ethernet::*;
 mod s3;
+mod lora;
+mod motion;
+mod hardware_diagnostics;
+mod sdio_host;
+mod audio;
+pub use audio::*;
 #[cfg(target_arch = "wasm32")]
 mod browser_jit;
 use machine::MachineKind;
@@ -48,7 +60,11 @@ pub struct Emu {
     /// the last drained outbox: (1 text | 2 binary, payload), addressed by index from JS
     out: Vec<(u8, Vec<u8>)>,
     ethernet_out: Vec<Vec<u8>>,
+    softap_out: Vec<Vec<u8>>,
+    softap_status: String,
     ble_out: String,
+    audio_state: String,
+    sd_image: Option<std::sync::Arc<std::sync::Mutex<Vec<u8>>>>,
     booted: bool,
     /// a mask ROM ELF was loaded: a ROM boot without one would run from empty memory and print nothing
     rom_loaded: bool,
@@ -95,13 +111,13 @@ unsafe fn text<'a>(ptr: *const u8, len: usize) -> &'a str {
 
 /// `board` is a CLI board name (atech14, waveshare-cam, waveshare-lcd4b,
 /// waveshare-amoled18-v2, none) for the ESP32-S3, `esp32` (the bare esp32dev module) or a classic
-/// board such as `ttgo-tdisplay` for the classic ESP32, `esp32c6`, `waveshare-c6-lcd147` or
-/// `xiao-esp32c6` for the C6, `esp32c3` for the C3, or `esp32p4` (rev < 3) or `esp32p4-rev3` for the
-/// P4, with `+c6` for its C6 co-processor, which are console-only and take no board, or
-/// `waveshare-p4-lcd35` for that P4 rev >= 3 board (its panel, touch and codec). Null on failure.
+/// board such as `ttgo-tdisplay` for the classic ESP32, `esp32c6`, `waveshare-c6-lcd147` or `xiao-esp32c6` for the
+/// C6, `esp32c3` for the C3, or `esp32p4` (rev < 3) or `esp32p4-rev3` for the P4, with `+c6` for its C6
+/// co-processor, which are console-only and take no board, or `waveshare-p4-lcd35` for that P4
+/// rev >= 3 board (its panel, touch and codec). Null on failure.
 /// Flash and PSRAM are each limited to 32 MiB, matching the browser configuration form.
-/// Classic ESP32 enables PSRAM only at 4 MiB; other sizes within the cap start without
-/// PSRAM (0 is the default), preserving existing callers' configurations.
+/// Classic ESP32 accepts 0, 2, 4 or 8 MiB PSRAM. Unsupported capacities fail
+/// construction; the virtual data window remains 4 MiB even with 8 MiB backing.
 ///
 /// # Safety
 /// For nonzero `board_len`, `board` must be non-null and readable for `board_len` bytes throughout
@@ -115,6 +131,62 @@ pub unsafe extern "C" fn esp32sim_new(board: *const u8, board_len: usize, flash_
     let board = unsafe { text(board, board_len) }.to_string();
     let Some(flash_bytes) = mib_bytes(flash_mb.max(1)) else { log("[emu] flash size exceeds the supported memory range"); return std::ptr::null_mut() };
     let Some(psram_bytes) = mib_bytes(psram_mb) else { log("[emu] PSRAM size exceeds the supported memory range"); return std::ptr::null_mut() };
+    if esp_soc::waveshare_profiles::memory_mib(&board).is_some_and(|expected| expected != (flash_mb as usize, psram_mb as usize)) {
+        log("[emu] This exact Waveshare board requires its documented Flash and PSRAM capacity"); return std::ptr::null_mut();
+    }
+    let m5_edge_memory=match board.as_str() {
+        "m5-acssr"|"m5stack-u139"|"m5-dcssr"|"m5stack-u140"|"m5-kmeter"|"m5stack-u133"|"m5-switchc6"|"m5stack-k140"|"m5-stamp-addon-c6"|"m5stack-a172"|"m5-cardkb2"|"m5stack-u215"=>Some((4,0)),
+        "m5-unit-gateway-h2"|"m5stack-u195"|"m5-module-gateway-h2"|"m5stack-m141"=>Some((2,0)),
+        "m5-tough-c5"|"m5stack-k162"=>Some((16,8)),_=>None,
+    };
+    if m5_edge_memory.is_some_and(|expected|expected!=(flash_mb,psram_mb)) {log("[emu] This M5 edge profile requires its documented or explicitly virtual memory capacity");return std::ptr::null_mut();}
+    let c3_board=if matches!(board.as_str(),"esp32c3"|"c3") {esp32c3::board::make_board("none")}else if matches!(board.as_str(),"none"|"bare") {None}else{esp32c3::board::make_board(&board)};
+    let c5_board = if matches!(board.as_str(), "none" | "bare") { None } else { esp32c5::board::make_board(&board) };
+    let h2_board = if board == "esp32h2" { esp32h2::board::make_board("none") } else if matches!(board.as_str(), "none" | "bare") { None } else { esp32h2::board::make_board(&board) };
+    let h2_flash=if matches!(board.as_str(),"m5-unit-gateway-h2"|"m5stack-u195"|"m5-module-gateway-h2"|"m5stack-m141") {2}else{4};
+    if h2_board.is_some() && (flash_mb, psram_mb) != (h2_flash, 0) {
+        log("[emu] H2 profiles require their documented Flash capacity and no PSRAM"); return std::ptr::null_mut();
+    }
+    let s2_board = if board == "esp32s2" { esp32s2::board::make_board("none") } else if esp32s2::waveshare::memory_mib(&board).is_some() || matches!(board.as_str(), "lilygo-esp32-s2-woor" | "lilygo-esp32-s2" | "lilygo-t-dongle-esp32-s2-1-14-inch-lcd-board") { esp32s2::board::make_board(&board) } else { None };
+    let c61_board = if board == "esp32c61" { esp32c61::board::make_board("none") } else if matches!(board.as_str(), "none" | "bare") { None } else { esp32c61::board::make_board(&board) };
+    let s31_board = if board == "esp32s31" { esp32s31::board::make_board("none") } else if matches!(board.as_str(), "none" | "bare") { None } else { esp32s31::board::make_board(&board) };
+    if s31_board.as_ref().is_some_and(|b| b.name() == "mosaico") && (flash_mb != 16 || psram_mb != 16) {
+        log("[emu] ESP-Mosaico V1.2 requires 16 MiB Flash and 16 MiB PSRAM"); return std::ptr::null_mut();
+    }
+    if s31_board.as_ref().is_some_and(|b| b.name() == "metalio-ink4-plus") && flash_mb != 16 {
+        log("[emu] Metalio INK4 Plus requires 16 MiB Flash; PSRAM capacity is a simulation setting"); return std::ptr::null_mut();
+    }
+    let c5_memory = esp_soc::waveshare_profiles::memory_mib(&board).map(|(f,p)|(f as u32,p as u32)).unwrap_or(match board.as_str() { "waveshare-c5-touch169" | "m5-tough-c5" | "m5stack-k162" => (16, 8), "waveshare-c5-touch28" | "waveshare-c5-touch35" | "waveshare-c5-lcd273" => (32, 8), "lilygo-t-dongle-c5" => (16, 0), _ => (4, 0) });
+    if c5_board.is_some() && (flash_mb, psram_mb) != c5_memory {
+        log("[emu] C5 board requires its documented Flash and PSRAM capacity"); return std::ptr::null_mut();
+    }
+    let s2_memory = esp32s2::waveshare::memory_mib(&board).unwrap_or((4,0));
+    if s2_board.is_some() && (flash_mb as usize,psram_mb as usize) != s2_memory {
+        log("[emu] S2 profile requires its explicit Flash staging and PSRAM configuration; Waveshare Pico/LCD require4/8MiB"); return std::ptr::null_mut();
+    }
+    if board == "waveshare-s3-epaper133e6" && (flash_mb != 32 || psram_mb != 16) {
+        log("[emu] ESP32-S3-ePaper-13.3E6 WROOM-2-N32R16V requires 32 MiB Flash and 16 MiB PSRAM"); return std::ptr::null_mut();
+    }
+    if matches!(board.as_str(), "waveshare-s3-lcd128" | "waveshare-s3-touch-lcd128") && (flash_mb != 16 || psram_mb != 2) {
+        log("[emu] Waveshare S3 1.28-inch profiles require 16 MiB Flash and 2 MiB Quad PSRAM"); return std::ptr::null_mut();
+    }
+    if matches!(board.as_str(), "waveshare-s3-touch-lcd21" | "waveshare-s3-touch-lcd21b" | "waveshare-s3-lcd28b" | "waveshare-s3-touch-lcd28b" | "waveshare-s3-lcd28c" | "waveshare-s3-touch-lcd28c") && (flash_mb != 16 || psram_mb != 8) {
+        log("[emu] Waveshare S3 TCA RGB profiles require 16 MiB Flash and 8 MiB Octal PSRAM"); return std::ptr::null_mut();
+    }
+    if let Some(variant) = esp32s3::board::waveshare_core::variant(&board) {
+        if (flash_mb as usize, psram_mb as usize) != variant.memory_mib() {
+            log("[emu] Waveshare S3 core profile requires its exact documented Flash and PSRAM capacity"); return std::ptr::null_mut();
+        }
+    }
+    if let Some(memory)=esp32s3::board::waveshare_industrial::memory_mib(&board).or_else(||esp32s3::board::waveshare_rgb_matrix::memory_mib(&board)) {
+        if (flash_mb as usize,psram_mb as usize)!=memory {log("[emu] Exact Waveshare S3 controller memory is required");return std::ptr::null_mut();}
+    }
+    if board=="waveshare-s3-touch-amoled143c" && (flash_mb,psram_mb)!=(8,8) {
+        log("[emu] Waveshare S3 AMOLED1.43C requires 8 MiB Flash and 8 MiB Octal PSRAM");return std::ptr::null_mut();
+    }
+    if let Some(variant)=esp32c6::board::waveshare_lcd_family::LcdVariant::from_name(&board) {
+        if flash_mb as usize!=variant.flash_mb()||psram_mb!=0 {log("[emu] Exact Waveshare C6 Flash capacity and zero PSRAM are required");return std::ptr::null_mut();}
+    }
     let c6_board = if matches!(board.as_str(), "esp32c6" | "c6") {
         esp32c6::board::make_board("none")
     } else if matches!(board.as_str(), "none" | "bare") {
@@ -127,40 +199,108 @@ pub unsafe extern "C" fn esp32sim_new(board: *const u8, board_len: usize, flash_
     // `esp32p4` is rev < 3, `esp32p4-rev3` rev >= 3; `+c6` adds the ESP32-C6 co-processor on SDIO
     // (`esp32p4::coproc`), whose images load with `COPROC_KIND` / `COPROC_FLASH`.
     let (p4_name, coproc) = board.strip_suffix("+c6").map_or((board.as_str(), false), |b| (b, true));
+    let p4_profile = esp32p4::board::waveshare_platform::profile(p4_name);
+    let p4_lcd35_revision = esp32p4::board::lcd35_virtual_revision(p4_name);
+    let p4_exact_revision = esp_soc::waveshare_profiles::virtual_revision(p4_name).or(p4_lcd35_revision);
+    if p4_exact_revision.is_some() && (coproc || esp_soc::waveshare_profiles::memory_mib(p4_name).is_some_and(|memory|memory!=(flash_mb as usize,psram_mb as usize))) {
+        log("[emu] Exact Waveshare P4 profiles require their documented memory and do not imply a verified co-simulation topology"); return std::ptr::null_mut();
+    }
+    if p4_lcd35_revision.is_some() && ((flash_mb, psram_mb) != (16, 32) || coproc) {
+        log("[emu] Exact Waveshare P4 LCD3.5 profiles require 16 MiB Flash, 32 MiB PSRAM and no unverified coprocessor topology"); return std::ptr::null_mut();
+    }
+    if let Some(p) = p4_profile {
+        if (flash_mb as usize, psram_mb as usize) != (p.flash_mib, p.psram_mib) {
+            log("[emu] Waveshare P4 profile requires its exact documented Flash and PSRAM capacity"); return std::ptr::null_mut();
+        }
+        if coproc {
+            log("[emu] This Waveshare P4 profile has no verified co-simulation topology"); return std::ptr::null_mut();
+        }
+    }
     let p4_board = esp32p4::board::make_board(p4_name).filter(|_| !matches!(p4_name, "none" | "bare"));
-    let p4_rev3 = p4_board.is_some() || matches!(p4_name, "esp32p4-rev3" | "p4-rev3");   // the board has a v3.2 chip
-    let p4 = p4_rev3 || matches!(p4_name, "esp32p4" | "p4");
+    if esp32p4::board::m5_memory_mib(p4_name).is_some_and(|m| m!=(flash_mb as usize,psram_mb as usize)) || esp32p4::board::m5_memory_mib(p4_name).is_some() && coproc {
+        log("[emu] M5 P4 profiles require 16 MiB Flash, 32 MiB PSRAM and their implemented main-controller topology"); return std::ptr::null_mut();
+    }
+    let p4_rev3 = p4_exact_revision.map_or_else(||p4_profile.is_some() || matches!(p4_name, "waveshare-p4-lcd35" | "p4-lcd35" | "lcd35" | "esp32p4-rev3" | "p4-rev3"),|revision|revision>=300); // Explicit virtual wafer family; not a claim about every physical unit.
+    let p4 = p4_board.is_some() || p4_rev3 || matches!(p4_name, "esp32p4" | "p4");
     let classic_board = if board == "esp32" {
         esp32::board::make_board("esp32dev")
-    } else if p4 || c6_board.is_some() || matches!(board.as_str(), "none" | "bare") {
+    } else if p4 || s2_board.is_some() || h2_board.is_some() || c6_board.is_some() || c61_board.is_some() || s31_board.is_some() || matches!(board.as_str(), "none" | "bare") {
         None
     } else {
         esp32::board::make_board(&board)
     };
     let m = if let Some(b) = classic_board {
+        let classic_memory = esp32::board::documented_memory_mib(b.name());
+        if classic_memory.is_some_and(|m| (flash_mb as usize,psram_mb as usize) != m) {
+            log("[emu] selected classic ESP32 board requires its documented Flash/PSRAM capacities"); return std::ptr::null_mut();
+        }
         let mut m = esp32::machine([0x24, 0x6f, 0x28, 0, 0x11, 0x22], flash_bytes);
         m.bus.board = b;
         m.bus.attach_board_devices();
         m.bus.set_flash_size(flash_bytes);
-        let classic_psram_bytes = if matches!(psram_mb, 0 | 4) {
-            psram_bytes
-        } else {
-            log("[emu] classic ESP32 PSRAM is 0 or 4 MiB; starting without PSRAM");
-            0
-        };
-        if let Err(reason) = m.bus.set_psram_size(classic_psram_bytes) {
+        if let Err(reason) = m.bus.set_psram_size(psram_bytes) {
             log(&format!("[emu] {}", reason));
             return std::ptr::null_mut();
         }
         m.console.mask = 2;
         prepare(&mut m);
         MachineKind::Esp32(Box::new(m))
-    } else if board == "esp32c3" || board == "c3" {
+    } else if let Some(b) = c3_board {
         let mut m = esp32c3::machine([0x3c, 0x84, 0x27, 0xb6, 0xa7, 0x1c], flash_bytes);
+        m.bus.board=b;
+        m.bus.attach_board_devices();
         m.bus.set_flash_size(flash_bytes);
         m.console.mask = 2;                                  // the ROM mirrors its console to UART0 and USB-Serial/JTAG
         prepare(&mut m);
         MachineKind::C3(Box::new(m))
+    } else if let Some(b) = s2_board {
+        let mut m = esp32s2::machine([0x30, 0xed, 0xa0, 0x00, 0x11, 0x02], flash_bytes);
+        if let Err(reason) = m.bus.set_psram_size(psram_bytes) {log(&format!("[emu] {reason}"));return std::ptr::null_mut();}
+        m.bus.board = b;
+        m.bus.attach_board_devices();
+        m.console.mask = 2;
+        prepare(&mut m);
+        MachineKind::S2(Box::new(m))
+    } else if let Some(b) = h2_board {
+        let mut m = esp32h2::machine([0x30, 0xed, 0xa0, 0x00, 0x11, 0x16], flash_bytes);
+        m.bus.attach_board(b);
+        m.console.mask = 2;
+        prepare(&mut m);
+        MachineKind::H2(Box::new(m))
+    } else if let Some(b) = c5_board {
+        let mut m = esp32c5::machine([0x30, 0xed, 0xa0, 0x00, 0x11, 0x25], flash_bytes);
+        if let Err(reason) = m.bus.set_psram_size(psram_bytes) {
+            log(&format!("[emu] {}", reason)); return std::ptr::null_mut();
+        }
+        m.bus.board = b;
+        m.bus.attach_board_devices();
+        m.console.mask = 2;
+        prepare(&mut m);
+        MachineKind::C5(Box::new(m))
+    } else if let Some(b) = c61_board {
+        let mut m = esp32c61::machine([0x30, 0xed, 0xa0, 0x00, 0x11, 0x61], flash_bytes);
+        m.bus.board = b;
+        m.bus.attach_board_devices();
+        m.bus.set_flash_size(flash_bytes);
+        if let Err(reason) = m.bus.set_psram_size(psram_bytes) {
+            log(&format!("[emu] {}", reason)); return std::ptr::null_mut();
+        }
+        m.console.mask = 2;
+        prepare(&mut m);
+        MachineKind::C61(Box::new(m))
+    } else if let Some(b) = s31_board {
+        let mut m = esp32s31::machine([0x30, 0xed, 0xa0, 0x00, 0x11, 0x31], flash_bytes);
+        let mut inputs = if let Some(inputs) = esp32s31::board::waveshare_zero::inputs(b.name()) { inputs } else if b.name() == "waveshare-s31-touch-lcd43c" { esp32s31::board::waveshare_touch43c::inputs() } else if b.name() == "metalio-ink4-plus" { esp32s31::board::ink4_plus_inputs(psram_bytes) } else if b.name() == "mosaico" { esp32s31::soc::BoardInputs::mosaico_gd25q128() } else if flash_mb == 2 { esp32s31::soc::BoardInputs::hello_w25q16() } else { esp32s31::soc::BoardInputs::devkit_w25q128() };
+        inputs.psram_bytes = psram_bytes;
+        if let Err(reason) = m.bus.set_board_inputs(inputs) {
+            log(&format!("[emu] {}", reason)); return std::ptr::null_mut();
+        }
+        m.bus.board = b;
+        m.bus.attach_board_devices();
+        m.bus.set_strap(0x10);
+        m.console.mask = 2;
+        prepare(&mut m);
+        MachineKind::S31(Box::new(m))
     } else if p4 {
         fn p4_machine<R: esp32p4::Revision>(flash_bytes: usize, psram_bytes: usize, board: Option<esp_soc::Board>) -> Machine<esp32p4::Esp32p4<R>> {
             let mut m = esp32p4::machine_rev::<R>([0x30, 0xed, 0xa0, 0x00, 0x11, 0x22], flash_bytes);
@@ -189,9 +329,13 @@ pub unsafe extern "C" fn esp32sim_new(board: *const u8, board_len: usize, flash_
         let mut m = esp32s3::machine([0x44, 0x1b, 0xf6, 0x75, 0xdc, 0xe0]);
         let Some(b) = esp32s3::board::make_board(&board) else { log(&format!("[emu] unknown board '{}'", board)); return std::ptr::null_mut() };
         m.bus.board = b;
+        esp32s3::board::configure_chip_identity(m.bus.board.name(), &mut m.bus.periph.efuse);
         m.bus.attach_board_devices();
         m.bus.set_flash_size(flash_bytes);
+        // Exact RGB Matrix and DEV-KIT N32R16V profiles use WROOM-2-N32R16V.
+        // Its physical octal flash and FLASH_TYPE eFuse must agree before boot.
         let _ = m.bus.set_psram_size(psram_bytes);
+        if esp32s3::board::waveshare_rgb_matrix::memory_mib(&board).is_some() || esp32s3::board::waveshare_core::variant(&board).is_some_and(|v|v.flash_octal()) { m.bus.set_flash_octal(true); }
         m.bus.periph.lcd_cam.frame_cycles = esp32s3::periph::CPU_HZ / 10;
         prepare(&mut m);
         MachineKind::S3(Box::new(m))
@@ -208,8 +352,8 @@ pub unsafe extern "C" fn esp32sim_new(board: *const u8, board_len: usize, flash_
     }
     Box::into_raw(Box::new(Emu {
         m,
-        out: Vec::new(), ethernet_out: Vec::new(), ble_out: String::new(),
-        booted: false, rom_loaded: false,
+        out: Vec::new(), ethernet_out: Vec::new(), softap_out: Vec::new(), softap_status: String::new(), ble_out: String::new(), audio_state: String::new(),
+        booted: false, rom_loaded: false, sd_image: None,
         #[cfg(target_arch = "wasm32")]
         jit: BrowserJit::default(),
     }))
@@ -262,6 +406,7 @@ pub unsafe extern "C" fn esp32sim_load(e: *mut Emu, kind: u32, ptr: *const u8, l
     let e = unsafe { &mut *e };
     // SAFETY: The caller provides a readable input buffer for this call.
     let data = unsafe { bytes(ptr, len) };
+    if kind==8 {return storage::load_sd(e,data);}
     match e.m.load(kind, data) { Ok(()) => { if kind == 0 { e.rom_loaded = true; } 0 } Err(msg) => { log(&format!("[emu] load kind {}: {}", kind, msg)); 1 } }
 }
 
@@ -341,9 +486,9 @@ pub unsafe extern "C" fn esp32sim_reports(e: *mut Emu) {
 pub unsafe extern "C" fn esp32sim_boot(e: *mut Emu, app_direct: u32) -> u32 {
     // SAFETY: The caller provides exclusive access to a live emulator.
     let e = unsafe { &mut *e };
-    // a ROM boot without a ROM runs from empty memory and prints nothing: say so (the page refuses it
-    // earlier; the ABI stays permissive for callers that drive the machine another way)
-    if app_direct == 0 && !e.rom_loaded { log("[emu] boot: no mask ROM loaded: the run will print nothing (pick the chip's ROM ELF, or boot the app directly)"); }
+    // Legacy machines keep their permissive warning. C5's MachineKind boot
+    // boundary instead requires the bus's currently validated MP ROM profile.
+    if app_direct == 0 && !e.rom_loaded && !matches!(&e.m, MachineKind::C5(_)) { log("[emu] boot: no mask ROM loaded: the run will print nothing (pick the chip's ROM ELF, or boot the app directly)"); }
     if let Err(msg) = e.m.boot(app_direct != 0) { log(&format!("[emu] boot: {}", msg)); return 1; }
     // the WebSocket server announces the board in its per-client hello; here there is one client
     let name = e.m.board_name();
@@ -507,6 +652,26 @@ pub extern "C" fn esp32sim_test_block_jit() -> u32 {
     xtensa_lx7::jit::tests::run_tests() + jit_tests::run() + jit_memory_tests::run()
 }
 
+/// Test-only groups let Node release V8's generated-module metadata between processes.
+#[cfg(all(target_arch = "wasm32", feature = "jit-tests"))]
+#[no_mangle]
+pub extern "C" fn esp32sim_test_block_jit_group_count() -> u32 {
+    xtensa_lx7::jit::tests::test_group_count() + 2
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "jit-tests"))]
+#[no_mangle]
+pub extern "C" fn esp32sim_test_block_jit_group(group: u32) -> u32 {
+    std::panic::set_hook(Box::new(move |info| log(&format!("[jit test group {group}] {info}"))));
+    let core_groups = xtensa_lx7::jit::tests::test_group_count();
+    match group.checked_sub(core_groups) {
+        None => xtensa_lx7::jit::tests::run_test_group(group),
+        Some(0) => jit_tests::run(),
+        Some(1) => jit_memory_tests::run(),
+        _ => panic!("invalid JIT test group"),
+    }
+}
+
 #[cfg(all(target_arch = "wasm32", feature = "jit-tests"))]
 #[path = "../../tests/gpio_waveform.rs"]
 mod gpio_waveform_tests;
@@ -518,3 +683,12 @@ pub extern "C" fn esp32sim_test_gpio_waveform() -> u32 {
     gpio_waveform_tests::run();
     24
 }
+
+#[cfg(test)]
+mod s31_tests;
+
+#[cfg(test)]
+mod waveshare_factory_tests;
+
+#[cfg(test)]
+mod c5_tests;

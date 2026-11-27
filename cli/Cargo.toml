@@ -35,7 +35,15 @@ esp-periph = { path = "../esp-periph" }
 esp-soc = { path = "../esp-soc" }
 esp32s3 = { path = "../esp32s3" }
 esp32c3 = { path = "../esp32c3" }
+esp32c5 = { path = "../esp32c5" }
+esp32h2 = { path = "../esp32h2" }
 esp32 = { path = "../esp32" }
 esp32c6 = { path = "../esp32c6" }
 esp32p4 = { path = "../esp32p4" }
+
+esp32c61 = { path = "../esp32c61" }
 esp32s31 = { path = "../esp32s31" }
+esp32s2 = { path = "../esp32s2" }
+
+[features]
+native-short-call = ["esp32s3/native-short-call"]

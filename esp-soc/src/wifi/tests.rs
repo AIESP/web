@@ -480,7 +480,7 @@ fn a_scan_hears_both_access_points() {
     assert!(resp.iter().any(|r| r.0 == open && !r.3) && resp.iter().any(|r| r.0 == psk && r.3));
     // a frame from the second carries its channel
     let mut f = vec![0x80, 0, 0, 0]; f.resize(24, 0); f[10..16].copy_from_slice(&psk);
-    assert_eq!(l.rx_meta(&f), (6, -40));
+    assert_eq!(l.rx_meta(&f), (6, -40, false));
 }
 
 #[test]
@@ -631,4 +631,25 @@ fn epoch_belongs_in_the_first_wifi_spec_only() {
     assert_eq!(ApConfig::parse_all(&["ssid=a,epoch=1000".into(), "ssid=b".into()]).unwrap()[0].epoch_s, Some(1000));
     let e = ApConfig::parse_all(&["ssid=a".into(), "ssid=b,epoch=1000".into()]).unwrap_err();
     assert!(e.contains("epoch"), "{e}");
+}
+
+#[test]
+fn switching_joinable_access_points_preserves_the_guest_softap_client() {
+    let mut l = two_ap_link();
+    let first = l.aps()[0].cfg.bssid;
+    let second = l.aps()[1].cfg.bssid;
+    l.configure_softap(Some(Default::default())).unwrap();
+    join(&mut l, first, 0);
+    l.poll_softap(1_000_000);
+    assert!(l.aps()[0].queue.iter().any(|a| a.frame.get(10..16) == Some(&softap::CLIENT_MAC)));
+    l.station_tx(&frame_to(11 << 4, second, &[0, 0, 1, 0, 0, 0]), 1_000_100);
+    l.station_tx(&frame_to(0, second, &[1, 0, 0, 0]), 1_001_000);
+    assert_eq!(l.aps()[0].state, StaState::Idle);
+    assert_eq!(l.aps()[1].state, StaState::Associated);
+    let client_frame = &l.aps()[0].queue.iter().find(|a| a.frame.get(10..16) == Some(&softap::CLIENT_MAC)).unwrap().frame;
+    assert_eq!(l.rx_meta(client_frame), (1, -40, true));
+    let reset = l.surviving_reboot();
+    assert_eq!(reset.aps().len(), 2);
+    assert!(reset.softap_status().contains("discovering"));
+    assert!(reset.aps().iter().all(|ap| ap.queue.iter().all(|a| a.frame.get(10..16) != Some(&softap::CLIENT_MAC))));
 }

@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+"""Whole source-preserved scene, focused port cameras; CPU review only."""
+from pathlib import Path
+p=Path(__file__).with_name('render-accessory-review.py');s=p.read_text();mark="    if data.get('expanded'):";assert s.count(mark)==1;s=s.replace(mark,"    views += [('grove-mouth-original','original',(-1,0,.04)),('grove-mouth-gold','gold',(-1,-.25,.15)),('ht-mouth-original','original',(0,-1,.1))]\n"+mark);mark='        point_camera(camera,review_center,direction)';assert s.count(mark)==1;s=s.replace(mark,"        if view.startswith('grove-mouth-'):\n            review_center=Vector((-.020,0,.0049));camera_data.ortho_scale=.016\n        if view.startswith('ht-mouth-'):\n            review_center=Vector((0,-.020,.00425));camera_data.ortho_scale=.023\n"+mark);exec(compile(s,str(p),'exec'))

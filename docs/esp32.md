@@ -5,7 +5,10 @@ rev-3 mask ROM through the second-stage bootloader into an unchanged application
 It reports silicon revision v3.0, the ECO3 that ROM belongs to: eFuse CHIP_VER_REV1 and REV2,
 and bit 31 of SYSCON_DATE, so an image built with `CONFIG_ESP32_REV_MIN_3` boots.
 The shared Xtensa core enables DFP context registers only for this target.
-Double-precision arithmetic is not modeled.
+Double-precision arithmetic is not modeled. Optional 4 MiB quad data PSRAM is
+available through `--psram-mb 4` and the WASM factory, with 32 KiB MMU pages and
+normal/low-high cache modes. Other nonzero capacities, PSRAM execution and external
+DMA remain unsupported; see [qualification and limits](evidence/classic-psram-followup/README.md).
 
 ## Clock model
 

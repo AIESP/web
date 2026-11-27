@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "rubricVersion": "completion-v1",
+  "subjects": {
+    "m5stack-c123": {
+      "updatedAt": "2026-11-27T00:00:00Z",
+      "notes": [
+        "主要器件按有来源的功能单元盘点，不是电阻、电容等完整 BOM，也不是 3D mesh 数量。",
+        "清单尚未完整核对，三项完成度均不计算整机百分比。历史执行证据没有在本次页面建设中重新运行。"
+      ],
+      "components": {
+        "complete": false,
+        "scope": "AtomS3 C123 GC9107 版主要可辨识单元的三维覆盖，尚未核对完整装配/BOM。",
+        "items": [
+          {"id":"case","name":"外壳","status":"partial","note":"厂家 CAD 与保留变换有依据，内部装配及照片拟合仍有边界。","evidencePaths":["docs/platform/evidence/atoms3-runtime/model-rebuild.json"]},
+          {"id":"front-cover","name":"屏幕盖板／按压面","status":"partial","note":"照片推算部件，尺寸约 ±1 mm；不是精确部件 CAD。","evidencePaths":["docs/platform/evidence/atoms3-runtime/model-rebuild.json"]},
+          {"id":"gc9107","name":"GC9107 屏幕","status":"partial","note":"显示承载面和真实帧缓冲已接入，不代表完整屏幕实体及 FPC。","evidencePaths":["docs/platform/evidence/atoms3-runtime/model-rebuild.json"]},
+          {"id":"esp32s3","name":"ESP32-S3FN8 主芯片","status":"unknown","note":"未逐件核验三维封装与坐标。","evidencePaths":[]},
+          {"id":"mpu6886","name":"MPU6886 IMU 芯片","status":"unknown","note":"I²C 仿真实现不证明三维元件已还原。","evidencePaths":[]},
+          {"id":"sy8089","name":"SY8089 电源芯片","status":"unknown","note":"知识库有器件身份，未逐件核验三维封装与坐标。","evidencePaths":[]}
+        ]
+      },
+      "functions": {
+        "complete": false,
+        "scope": "数字执行、显示、按键和 IMU 的已核验子集；无线、电源和外接口仍待完整盘点。",
+        "items": [
+          {"id":"cpu","name":"CPU／ROM／Flash 启动","status":"partial","note":"实际客体启动；不代表全部 SoC 外设。","evidencePaths":["docs/platform/evidence/atoms3-runtime/fixture.json"]},
+          {"id":"display","name":"GC9107 显示","status":"partial","note":"验证 RGB565 像素输出；PWM、gamma 等缺项。","evidencePaths":["docs/platform/evidence/atoms3-runtime/fixture.json"]},
+          {"id":"button","name":"GPIO41 按下和释放","status":"verified","note":"内部 fixture 的客体 GPIO 读值与浏览器输入闭环。机械行程不在此数字用例内。","evidencePaths":["docs/platform/evidence/atoms3-runtime/fixture.json","docs/platform/evidence/atoms3-runtime/browser.json"]},
+          {"id":"imu","name":"MPU6886 I²C 采样","status":"partial","note":"虚拟轴可读；FIFO、ODR、中断及物理轴未完整实现。","evidencePaths":["docs/platform/evidence/atoms3-runtime/fixture.json"]},
+          {"id":"backlight","name":"背光 PWM","status":"missing","note":"板级说明明确未实现。","evidencePaths":["docs/platform/atoms3-runtime.md"]},
+          {"id":"power","name":"物理电源行为","status":"unknown","note":"尚未建立完整可执行验收清单。","evidencePaths":[]}
+        ]
+      },
+      "firmware": {
+        "complete": false,
+        "scope": "官方 AtomS3 v0.1 的保留执行检查；全应用功能尚未验收，目录仍为 trial。",
+        "items": [
+          {"id":"boot","name":"原厂镜像启动至菜单","status":"verified","note":"原生和 WASM 均观察到真实画面。","evidencePaths":["docs/platform/evidence/atoms3-official-firmware/verification.json"]},
+          {"id":"navigation","name":"屏幕按钮／键盘切换菜单","status":"verified","note":"客体按钮处理导致真实菜单变化。","evidencePaths":["docs/platform/evidence/atoms3-official-firmware/verification.json"]},
+          {"id":"imu-page","name":"IMU 页面随注入姿态变化","status":"verified","note":"固件自行读取 MPU6886 并绘图；虚拟轴未实物校准。","evidencePaths":["docs/platform/evidence/atoms3-official-firmware/verification.json"]},
+          {"id":"other-apps","name":"Wi-Fi／外接 I²C／UART／PWM／ADC／IR 应用","status":"unknown","note":"进入菜单不是这些功能通过的证据。","evidencePaths":[]}
+        ]
+      }
+    }
+  }
+}

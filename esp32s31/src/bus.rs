@@ -32,6 +32,8 @@ pub const LP_SIZE: usize = 0x8000;
 pub const ROM_BASE: u32 = 0x2f80_0000;
 pub const ROM_SIZE: usize = 0x50000;
 pub const UART0_BASE: u32 = 0x2038_a000;
+/// IDF v6.1 reg_base.h/interrupts.h: four HP UARTs, IRQ9..12. LP UART is NUM4.
+pub const AUX_UART_BASE: [u32; 3] = [0x2038_b000, 0x2038_c000, 0x2038_d000];
 const UART_SIZE: usize = 0xa0;
 // S31 v6.1 lp_system_reg.h: sixteen R/W LP_SCRATCH registers, POR reset0.
 // rtc.h names STORE4 bit0 ROM_LOG_CTRL. No reset/sleep domain sequencing is
@@ -180,6 +182,7 @@ pub struct S31Bus {
     pub i2c: [esp_periph::i2c::I2c; 2],
     /// AXI-GDMA: GP-SPI2's DMA (IRQ sources 48-50 IN, 51-53 OUT).
     pub axi_dma: esp_periph::gdma::AxiDma,
+    pub lcd: crate::lcd::Lcd, pub rmt: crate::rmt::Rmt, pub sdmmc: crate::sdmmc::SdmmcS31,
     /// 2D-DMA (IRQ sources 105-107 IN, 108-111 OUT) and the PPA (source 102) it feeds.
     pub dma2d: esp_periph::dma2d::Dma2d,
     pub ppa: esp_periph::ppa::Ppa,
@@ -260,7 +263,7 @@ impl S31Bus {
             // Same HS UTMI DWC2 instance as the P4 (esp_hal_usb/esp32s31/usb_dwc_periph.c); its
             // GHWCFG words are assumed equal to the P4's until read from an S31.
             usb_otg: esp_periph::usb_otg::Dwc2::new(esp_periph::usb_otg::Dwc2Config::esp32p4_hs(crate::periph::CPU_HZ)),
-            spi2: esp_periph::GpSpi::new().diverting_dma_rx(), spi3: esp_periph::GpSpi::with_host(3).diverting_dma_rx(), i2c: [esp_periph::i2c::I2c::new(), esp_periph::i2c::I2c::new()], i2c_frac: 0, axi_dma: esp_periph::gdma::AxiDma::new(), dma2d: esp_periph::dma2d::Dma2d::new(), ppa: esp_periph::ppa::Ppa::new(),
+            spi2: esp_periph::GpSpi::new().diverting_dma_rx(), spi3: esp_periph::GpSpi::with_host(3).diverting_dma_rx(), i2c: [esp_periph::i2c::I2c::new(), esp_periph::i2c::I2c::new()], i2c_frac: 0, axi_dma: esp_periph::gdma::AxiDma::new(), lcd: Default::default(), rmt: Default::default(), sdmmc: Default::default(), dma2d: esp_periph::dma2d::Dma2d::new(), ppa: esp_periph::ppa::Ppa::new(),
             ahb_dma: esp_periph::gdma::AhbDmaV2::new(), i2s: [esp_periph::I2s::new_v2(crate::periph::CPU_HZ), esp_periph::I2s::new_v2(crate::periph::CPU_HZ)] }
     }
     fn memory(&self, address: u32, bytes: usize) -> Option<&[u8]> {
@@ -332,6 +335,29 @@ impl S31Bus {
         let conf = self.periph.uart0.read(0x20); self.periph.uart0.write(0x20, conf | 1 << 22); self.periph.uart0.write(0x20, conf);
         self.periph.uart0.int_raw = (1 << 14) | 2;
     }
+    fn aux_uart_ready(&self, index: usize) -> (bool, bool, u64) {
+        let (bus, core, hz) = self.clocks.aux_uart_clock_with_pll(index, self.mspi.bbpll_root_hz().map(|hz| hz / 6)).unwrap_or((false, false, 0));
+        (bus, bus && core && hz != 0 && self.clocks.aux_uart_mem_on(index), hz)
+    }
+    fn aux_uart_reset(&mut self, index: usize, apb: bool) {
+        let uart = &mut self.periph.uart_aux[index];
+        if apb { let output = std::mem::take(&mut uart.tx_out); *uart = crate::periph::new_uart(); uart.tx_out = output; self.periph.uart_aux_update[index] = false; }
+        else { let conf = uart.read(0x20); uart.write(0x20, conf | 1 << 22); uart.write(0x20, conf); uart.int_raw = (1 << 14) | 2; }
+    }
+    /// Cold host endpoint only. No board peer or module response is synthesized.
+    pub fn uart_port_input(&mut self, port: u8, bytes: &[u8]) -> Result<(), Fault> {
+        if port == 0 { return self.uart_input(bytes); }
+        let i = usize::from(port - 1); if i >= 3 { return Err(Fault::Unmapped); }
+        if !self.aux_uart_ready(i).1 || self.periph.uart_aux[i].read(0x88) & (1 << 25 | 1 << 27) != 1 << 25 { return Err(Fault::Prohibited); }
+        self.periph.uart_aux[i].host_input(bytes); Ok(())
+    }
+    pub fn uart_port_baud(&mut self, port: u8) -> Option<u64> {
+        if port == 0 { return self.uart_baud(); }
+        let i = usize::from(port - 1); if i >= 3 { return None; }
+        let (bus, ready, hz) = self.aux_uart_ready(i); let div = self.periph.uart_aux[i].read(0x14);
+        let divisor = u64::from(div & 0xfff) * 16 + u64::from(div >> 20 & 15);
+        (bus && ready && divisor != 0).then(|| hz * 16 / divisor)
+    }
     /// A GP-SPI's DMA data phase: the AXI-GDMA OUT channel on its trigger (SPI2 1, SPI3 2) gathers the bytes from
     /// internal SRAM / LP RAM, then the transfer goes on as on the P4 (esp32p4 bus.rs spi2_dma_tx).
     /// A channel not started yet is retried at the next tick.
@@ -375,6 +401,40 @@ impl S31Bus {
         self.periph.aes.int_raw |= 1;
     }
 
+    /// One LCD descriptor (or its currently due prefix) per scheduler turn. Even a circular
+    /// bounce chain yields at EOF, and a pending enabled EOF waits for the guest ISR. This
+    /// provides refill backpressure; it does not claim a cycle-exact LCD FIFO underrun model.
+    /// v6.1 axi_dma_reg.h: CHECK_OWNER bit12, AUTO_WRBACK bit2; OUT IRQ bits0..3.
+    pub(crate) fn lcd_dma_step(&mut self, cycles: u64) -> bool {
+        use esp_periph::gdma::OutMemory;
+        self.lcd.advance(cycles);
+        let due = self.lcd.due();
+        if due == 0 { return false; }
+        let Some(ch) = self.axi_dma.gdma.out_channel_for(crate::lcd::DMA_TRIGGER) else { return false };
+        let c = self.axi_dma.gdma.out[ch];
+        if c.int_raw & c.int_ena & 2 != 0 { return false; }
+        let mut memory = AxiOut { mem: Dma2dMem { mem: UsbDma { sram: &mut self.sram, lp: &mut self.lp, ver: &mut self.code_ver }, cache: &mut self.cache }, channel: &mut self.axi_dma.gdma.out[ch] };
+        let result = (|| -> Result<(), Fault> {
+            if c.desc == 0 || c.desc & 3 != 0 { return Err(Fault::Misaligned); }
+            let (control, d) = esp_periph::gdma::DescriptorWalk::new(1).read_with(c.desc, |a| memory.word(a)).map_err(|_| Fault::Prohibited)?;
+            if d.length == 0 || d.length > d.size || c.buf_pos > d.length || c.conf1 & (1 << 12) != 0 && !d.owner_dma { return Err(Fault::Prohibited); }
+            let take = due.min((d.length - c.buf_pos) as usize);
+            let address = d.buf.checked_add(c.buf_pos).ok_or(Fault::Unmapped)?;
+            memory.append(address, take, &mut self.lcd.data).map_err(|(_, fault)| fault)?;
+            memory.channel.buf_pos += take as u32;
+            if memory.channel.buf_pos == d.length {
+                if c.conf0 & (1 << 2) != 0 { memory.writeback(c.desc, control & !(1 << 31))?; }
+                let c = &mut memory.channel;
+                c.int_raw |= 1;
+                if d.eof { c.int_raw |= 2; c.eof_desc = c.desc; }
+                c.desc = d.next; c.buf_pos = 0;
+                if d.next == 0 { c.running = false; if d.eof { c.int_raw |= 8; } }
+            }
+            Ok(())
+        })();
+        if result.is_err() { memory.channel.running = false; memory.channel.int_raw |= 4; self.lcd.fail(); }
+        memory.channel.int_raw != c.int_raw || result.is_err()
+    }
     /// I2Sn's transmit DMA through the AHB-GDMA, paced by the frame rate, as the P4 runs its
     /// I2S1 (esp32p4 bus.rs `i2s1_tx`): the frames due since the last call are taken from the OUT
     /// channel bound to one of the controller's four triggers (I2S0 1-4, I2S1 5-8; IDF's driver
@@ -457,6 +517,12 @@ impl S31Bus {
     }
     /// What the WiFi MAC's DMA sees: internal SRAM and LP RAM, PSRAM and flash through the MMU.
     fn wifi_mem(&mut self) -> Dma2dMem<'_> { Dma2dMem { mem: UsbDma { sram: &mut self.sram, lp: &mut self.lp, ver: &mut self.code_ver }, cache: &mut self.cache } }
+    /// SDMMC uses the same AXI SRAM/PSRAM DMA view as Wi-Fi and LCD, including code-page
+    /// invalidation on IDMAC writes. Called only for a pending command or resumed transfer.
+    pub(crate) fn run_sdmmc(&mut self, now_ns: u64, slot: Option<([u8; 6], bool)>) {
+        let mut host = std::mem::take(&mut self.sdmmc); let mpll = self.clocks.mpll.output_hz();
+        host.run(&mut self.wifi_mem(), now_ns, slot, mpll); self.sdmmc = host;
+    }
     fn wifi_word(&mut self, addr: u32) -> u32 {
         let mut b = [0u8; 4];
         let _ = esp_periph::sdmmc::SdmmcMemory::read(&mut self.wifi_mem(), addr, &mut b);
@@ -525,7 +591,7 @@ impl S31Bus {
         let mut dma = UsbDma { sram: &mut self.sram, lp: &mut self.lp, ver: &mut self.code_ver };
         self.usb_otg.run(&mut dma);
     }
-    pub(crate) fn peripheral_irqs(&self) -> crate::interrupts::Irqs { crate::interrupts::Irqs { uart: self.uart_irq(), wdt: self.rtc_wdt.irq(), efuse: self.periph.efuse.irq(), usb: self.periph.usb.irq(), monitor: self.bus_monitor.irq(), cache: self.cache.irq(), mwdt: [self.periph.timg[0].irq_wdt(), self.periph.timg[1].irq_wdt()], systimer: self.periph.systimer.irqs(), psram: self.psram_controller.irq(), brownout: self.power.mode0.irq(), from_cpu: self.cores.from_cpu_irqs(), usb_otg: self.usb_otg.irq(), spi2: self.spi2.irq(), spi3: self.spi3.irq(), i2c: [self.i2c[0].irq(), self.i2c[1].irq()], gpio: self.pads.irq_lines(), axi_dma: esp_periph::Device::irq_sources(&self.axi_dma), aes: self.periph.aes.irq(), dma2d: self.dma2d.irq_bits() as u8, ppa: self.ppa.irq(), wifi_mac: self.wifi_mac.irq(), ahb_dma: esp_periph::Device::irq_sources(&self.ahb_dma), i2s: [self.i2s[0].irq(), self.i2s[1].irq()] } }
+    pub(crate) fn peripheral_irqs(&self) -> crate::interrupts::Irqs { crate::interrupts::Irqs { uart: self.uart_irq(), uart_aux: std::array::from_fn(|i| self.periph.uart_aux[i].irq() && self.aux_uart_ready(i).1), wdt: self.rtc_wdt.irq(), efuse: self.periph.efuse.irq(), usb: self.periph.usb.irq(), monitor: self.bus_monitor.irq(), cache: self.cache.irq(), mwdt: [self.periph.timg[0].irq_wdt(), self.periph.timg[1].irq_wdt()], systimer: self.periph.systimer.irqs(), psram: self.psram_controller.irq(), brownout: self.power.mode0.irq(), from_cpu: self.cores.from_cpu_irqs(), usb_otg: self.usb_otg.irq(), spi2: self.spi2.irq(), spi3: self.spi3.irq(), i2c: [self.i2c[0].irq(), self.i2c[1].irq()], gpio: self.pads.irq_lines(), axi_dma: esp_periph::Device::irq_sources(&self.axi_dma), aes: self.periph.aes.irq(), dma2d: self.dma2d.irq_bits() as u8, ppa: self.ppa.irq(), wifi_mac: self.wifi_mac.irq(), ahb_dma: esp_periph::Device::irq_sources(&self.ahb_dma), i2s: [self.i2s[0].irq(), self.i2s[1].irq()], lcd: self.lcd.irq(), rmt: self.rmt.irq(), sdmmc: self.sdmmc.irq() } }
     pub(crate) fn set_hart(&mut self, hart: usize) { self.hart = hart; }
     pub(crate) fn reset_hart(&mut self, hart: usize) { self.reservations[hart] = None; self.interrupts.clic[hart] = Default::default(); }
     pub fn refresh_irq(&mut self, threshold: u32) -> Option<u32> {
@@ -671,6 +737,14 @@ impl S31Bus {
     fn read_modelled(&mut self, address: u32, bytes: usize) -> Result<u32, Fault> {
         if let Err(e) = self.apm.check(address, bytes, 2) { return self.fault(address, bytes, false, false, e); }
         if let Err(e) = self.permissions.check(address, false) { return self.fault(address, bytes, false, false, e); }
+        if crate::sdmmc::SdmmcS31::is_mmio(address) {
+            if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, false, false, Fault::Misaligned); }
+            return match self.sdmmc.read(address) { Ok(v) => Ok(v), Err(e) => self.fault(address, bytes, false, false, e) };
+        }
+        if crate::lcd::Lcd::is_mmio(address) || crate::rmt::Rmt::is_mmio(address) {
+            if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, false, false, Fault::Misaligned); }
+            return Ok(if crate::lcd::Lcd::is_mmio(address) { self.lcd.read(address) } else { self.rmt.read(address) });
+        }
         if (USB_OTG..USB_OTG + 0x4_0000).contains(&address) {
             if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, false, false, Fault::Misaligned); }
             return Ok(esp_periph::Device::read(&mut self.usb_otg, address - USB_OTG));
@@ -818,6 +892,10 @@ impl S31Bus {
             if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, false, false, Fault::Misaligned); }
             return match self.periph.efuse.read(address & 0xfff) { Ok(v) => Ok(v), Err(e) => self.fault(address, bytes, false, false, e) };
         }
+        if let Some(i) = Clocks::aux_uart_mem_index(address & !3) {
+            if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, false, false, Fault::Misaligned); }
+            return Ok(self.clocks.aux_uart_mem_read(i));
+        }
         if matches!(address & !3, crate::clocks::UART0_CTRL | crate::clocks::UART0_MEM) {
             if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, false, false, Fault::Misaligned); }
             return Ok(self.clocks.uart_read(address));
@@ -900,6 +978,13 @@ impl S31Bus {
             let word = self.interrupts.clic[core].read(off & !3);
             return Ok((word >> ((off & 3) * 8)) & ((1u64 << (bytes * 8)) - 1) as u32);
         }
+        if let Some((i, o)) = AUX_UART_BASE.iter().enumerate().find_map(|(i, &base)| offset(address, base, bytes, UART_SIZE).map(|o| (i, o))) {
+            if bytes != 4 || o & 3 != 0 { return self.fault(address, bytes, false, false, Fault::Misaligned); }
+            let (bus, ready, _) = self.aux_uart_ready(i);
+            if !bus || o == 0 && !ready { return self.fault(address, bytes, false, false, Fault::Prohibited); }
+            if o == 0x98 { if ready { self.periph.uart_aux_update[i] = false; } return Ok(u32::from(self.periph.uart_aux_update[i])); }
+            return Ok(self.periph.uart_aux[i].read(o as u32));
+        }
         if let Some(o) = offset(address, UART0_BASE, bytes, UART_SIZE) {
             if bytes == 4 && o.is_multiple_of(4) {
                 if !self.clocks.uart_bus_on() || o == 0 && !self.clocks.uart_core_on() { return self.fault(address, bytes, false, false, Fault::Prohibited); }
@@ -912,6 +997,15 @@ impl S31Bus {
     fn write_modelled(&mut self, address: u32, value: u32, bytes: usize) -> Result<(), Fault> {
         if let Err(e) = self.apm.check(address, bytes, 1) { return self.fault(address, bytes, true, false, e); }
         if let Err(e) = self.permissions.check(address, true) { return self.fault(address, bytes, true, false, e); }
+        if crate::sdmmc::SdmmcS31::is_mmio(address) {
+            if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, true, false, Fault::Misaligned); }
+            return match self.sdmmc.write(address, value) { Ok(()) => Ok(()), Err(e) => self.fault(address, bytes, true, false, e) };
+        }
+        if crate::lcd::Lcd::is_mmio(address) || crate::rmt::Rmt::is_mmio(address) {
+            if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, true, false, Fault::Misaligned); }
+            if crate::lcd::Lcd::is_mmio(address) { self.lcd.write(address, value); } else { self.rmt.write(address, value); }
+            return Ok(());
+        }
         if (USB_OTG..USB_OTG + 0x4_0000).contains(&address) {
             if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, true, false, Fault::Misaligned); }
             esp_periph::Device::write(&mut self.usb_otg, address - USB_OTG, value);
@@ -961,6 +1055,7 @@ impl S31Bus {
         for (n, base) in [I2C0, I2C1].into_iter().enumerate() {
             if let Some(off) = offset(address, base, bytes, 0x100) {
                 if bytes != 4 || off & 3 != 0 { return self.fault(address, bytes, true, false, Fault::Misaligned); }
+                if self.i2c[n].has_pinned_devices() { self.i2c[n].set_pins(self.pads.i2c_pins(n)); }
                 self.i2c[n].write(off as u32, value);
                 return Ok(());
             }
@@ -1073,6 +1168,10 @@ impl S31Bus {
                 Err(e) => self.fault(address, bytes, true, false, e),
             };
         }
+        if let Some(i) = Clocks::aux_uart_mem_index(address & !3) {
+            if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, true, false, Fault::Misaligned); }
+            self.clocks.aux_uart_mem_write(i, value); return Ok(());
+        }
         if matches!(address & !3, crate::clocks::UART0_CTRL | crate::clocks::UART0_MEM) {
             if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, true, false, Fault::Misaligned); }
             if let Err(e) = self.clocks.uart_write(address, value) { return self.fault(address, bytes, true, false, e); }
@@ -1110,7 +1209,12 @@ impl S31Bus {
         }
         if Clocks::is_mmio(address) {
             if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, true, false, Fault::Misaligned); }
-            return match self.clocks.write(address - crate::clocks::BASE, value) { Ok(()) => { if address == crate::clocks::BASE + 0x68 && value & 4 != 0 { self.psram_controller.reset(); } Ok(()) }, Err(e) => self.fault(address, bytes, true, false, e) };
+            return match self.clocks.write(address - crate::clocks::BASE, value) { Ok(()) => {
+                if address == crate::clocks::BASE + 0x68 && value & 4 != 0 { self.psram_controller.reset(); }
+                if (crate::clocks::UART0_CTRL + 4..=crate::clocks::UART0_CTRL + 12).contains(&address) && value & 12 != 0 {
+                    self.aux_uart_reset(((address - crate::clocks::UART0_CTRL) / 4 - 1) as usize, value & 8 != 0);
+                }
+                Ok(()) }, Err(e) => self.fault(address, bytes, true, false, e) };
         }
         if StartupClocks::is_mmio(address) {
             if bytes != 4 || address & 3 != 0 { return self.fault(address, bytes, true, false, Fault::Misaligned); }
@@ -1169,6 +1273,14 @@ impl S31Bus {
             if !Self::clic_register(off) { return self.fault(address, bytes, true, false, Fault::Unmapped); }
             let lane = off & 3;
             self.interrupts.clic[core].write(off & !3, value << (lane * 8), ((1u32 << bytes) - 1) << lane); return Ok(());
+        }
+        if let Some((i, o)) = AUX_UART_BASE.iter().enumerate().find_map(|(i, &base)| offset(address, base, bytes, UART_SIZE).map(|o| (i, o))) {
+            if bytes != 4 || o & 3 != 0 { return self.fault(address, bytes, true, false, Fault::Misaligned); }
+            let (bus, ready, _) = self.aux_uart_ready(i);
+            if !bus || o == 0 && (!ready || self.periph.uart_aux[i].read(0x88) & (1 << 24 | 1 << 26) != 1 << 24) { return self.fault(address, bytes, true, false, Fault::Prohibited); }
+            if o == 0x88 && value & (1 << 27) != 0 { self.aux_uart_reset(i, false); }
+            if o == 0x98 { self.periph.uart_aux_update[i] = value & 1 != 0 && !ready; }
+            self.periph.uart_aux[i].write(o as u32, value); return Ok(());
         }
         if let Some(o) = offset(address, UART0_BASE, bytes, UART_SIZE) {
             if bytes == 4 && o.is_multiple_of(4) {
@@ -1246,6 +1358,80 @@ impl Bus for S31Bus {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn hp_uart_ports_apply_update_route_irqs_and_never_invent_peer_responses() {
+        let mut b = S31Bus::new(); b.mspi.set_bbpll_input(Some(480_000_000)).unwrap();
+        b.write32(UART0_BASE, b'X' as u32).unwrap();
+        for (i, base) in AUX_UART_BASE.into_iter().enumerate() {
+            let clock = crate::clocks::UART0_CTRL + 4 * (i as u32 + 1);
+            b.write32(clock, 0xc3).unwrap(); // PLL_F80M, bus/core enabled
+            b.write32(base + 0x88, 3 << 24).unwrap();
+            b.write32(base + 0x14, 694 | (7 << 20)).unwrap();
+            b.write32(base + 0x98, 1).unwrap(); assert_eq!(b.read32(base + 0x98), Ok(0));
+            assert_eq!(b.uart_port_baud(i as u8 + 1), Some(115201));
+            for byte in b"AT\r\n" { b.write32(base, u32::from(*byte)).unwrap(); }
+            assert_eq!(b.periph.uart_aux[i].tx_out, b"AT\r\n");
+            assert_eq!(b.read32(base + 0x1c).unwrap() & 255, 0, "no attached module, no invented AT response");
+            b.write32(base + 0x24, 1).unwrap(); b.write32(base + 0xc, 1).unwrap();
+            b.uart_port_input(i as u8 + 1, &[0x40 + i as u8]).unwrap();
+            assert!(b.peripheral_irqs().sources().contains(&(10 + i, true)));
+            assert_eq!(b.read32(base), Ok(0x40 + i as u32));
+            assert!(!b.peripheral_irqs().sources().contains(&(10 + i, true)));
+        }
+        assert_eq!(b.periph.uart0.tx_out, b"X"); assert!(b.periph.usb.usj.tx_out.is_empty());
+        assert_eq!(b.uart_port_input(4, b"bad"), Err(Fault::Unmapped)); assert_eq!(b.uart_port_baud(255), None);
+        assert!(b.unmodelled.is_empty() && b.refused.is_empty());
+    }
+    #[test]
+    fn hp_uart_clock_memory_and_resets_gate_fifo_and_pending_update() {
+        let mut b = S31Bus::new(); let base = AUX_UART_BASE[0]; let clock = crate::clocks::UART0_CTRL + 4;
+        let mem = crate::clocks::AUX_UART_MEM[0]; assert_eq!(b.read32(mem), Ok(6));
+        b.write32(base + 0x24, 1).unwrap(); b.write32(base + 0xc, 1).unwrap(); b.uart_port_input(1, b"A").unwrap();
+        b.write32(clock, 0x3).unwrap(); // bus alive, core clock disabled
+        assert!(!b.peripheral_irqs().uart_aux[0]); assert_eq!(b.uart_port_input(1, b"B"), Err(Fault::Prohibited));
+        b.write32(base + 0x98, 1).unwrap(); assert_eq!(b.read32(base + 0x98), Ok(1));
+        b.write32(clock, 0x83).unwrap(); assert_eq!(b.read32(base + 0x98), Ok(0)); assert_eq!(b.read32(base), Ok(65));
+        b.uart_port_input(1, b"RX").unwrap(); b.write32(clock, 0x87).unwrap(); b.write32(clock, 0x83).unwrap();
+        assert_eq!(b.periph.uart_aux[0].rx_pending(), 0); assert_eq!(b.read32(base + 0xc), Ok(1), "core reset retains APB config");
+        b.write32(base, 67).unwrap(); b.write32(clock, 0x8b).unwrap(); b.write32(clock, 0x83).unwrap();
+        assert_eq!(b.read32(base + 0xc), Ok(0)); assert_eq!(b.periph.uart_aux[0].tx_out, b"C", "transmitted capture survives APB reset");
+        b.write32(mem, 14).unwrap(); assert_eq!(b.uart_port_input(1, b"D"), Err(Fault::Prohibited));
+        b.write32(base + 0x98, 1).unwrap(); assert_eq!(b.read32(base + 0x98), Ok(1));
+        b.write32(mem, 10).unwrap(); assert_eq!(b.read32(base + 0x98), Ok(0));
+        b.write32(clock, 0xc3).unwrap(); // PLL source absent: sync really waits
+        b.write32(base + 0x98, 1).unwrap(); assert_eq!(b.read32(base + 0x98), Ok(1));
+        b.mspi.set_bbpll_input(Some(480_000_000)).unwrap(); assert_eq!(b.read32(base + 0x98), Ok(0));
+        b.write32(clock, 0xa3).unwrap(); assert_eq!(b.clocks.aux_uart_clock(0), Ok((true, true, 17_500_000)));
+        b.clocks.set_fosc_power(false); assert_eq!(b.uart_port_input(1, b"E"), Err(Fault::Prohibited));
+        assert_eq!(b.periph.uart_aux[1].rx_pending(), 0); assert_eq!(b.clocks.aux_uart_mem_read(1), 6);
+        assert!(b.refused.is_empty() && b.unmodelled.is_empty());
+    }
+    #[test]
+    fn lcd_circular_bounces_yield_at_eof_and_require_refill_before_reuse() {
+        use crate::lcd::{BASE, BUS_CLOCK, PIXEL_CLOCK, SHARED_CLOCK, USER};
+        let mut b = S31Bus::new();
+        let (d0, d1, buf0, buf1) = (SRAM_BASE + 0x1000, SRAM_BASE + 0x1010, SRAM_BASE + 0x2000, SRAM_BASE + 0x2010);
+        let control = (1 << 31) | (1 << 30) | (4 << 12) | 4;
+        for (desc, buf, next, value) in [(d0, buf0, d1, 0x04030201), (d1, buf1, d0, 0x08070605)] {
+            b.write32(desc, control).unwrap(); b.write32(desc + 4, buf).unwrap(); b.write32(desc + 8, next).unwrap(); b.write32(buf, value).unwrap();
+        }
+        let out = AXI_DMA + 0x138;
+        for (address, value) in [(out + 8, 2), (out + 0x10, 4), (out + 0x14, 1 << 12), (out + 0x44, 0), (out + 0x24, d0), (out + 0x20, 2),
+            (BUS_CLOCK, 5), (PIXEL_CLOCK, 4), (SHARED_CLOCK, 4), (BASE + 0x18, 8), (BASE + 0x20, 11 | (11 << 16)), (BASE + 0x1c, 0), (BASE + 0x64, 3), (USER, (1 << 27) | (1 << 24))] { b.write32(address, value).unwrap(); }
+        assert_eq!(b.lcd.begin(None), Some((12, 1, 1)));
+        assert!(b.lcd_dma_step(96)); assert_eq!(b.lcd.data, [1, 2, 3, 4]); assert_eq!(b.read32(d0).unwrap() >> 31, 0);
+        assert!(!b.lcd_dma_step(96)); assert_eq!(b.lcd.data.len(), 4); assert!(!b.lcd.irq());
+        assert!(b.peripheral_irqs().sources().contains(&(51, true)));
+        b.write32(out + 12, 2).unwrap(); assert!(b.lcd_dma_step(0)); assert_eq!(b.lcd.data, [1, 2, 3, 4, 5, 6, 7, 8]);
+        // The guest refills buffer0 before returning its owner bit to DMA.
+        b.write32(buf0, 0x0c0b0a09).unwrap(); b.write32(d0, control).unwrap(); b.write32(out + 12, 2).unwrap();
+        assert!(b.lcd_dma_step(0)); let (_, _, frame) = b.lcd.finish().unwrap(); assert_eq!(frame, (1u8..=12).collect::<Vec<_>>());
+        assert!(b.peripheral_irqs().sources().contains(&(13, true))); assert_eq!(b.lcd.frames, 1);
+        assert!(b.unmodelled.is_empty() && b.refused.is_empty());
+        // A new scan of a descriptor still owned by the CPU faults, never republishes old data.
+        b.write32(USER, (1 << 27) | (1 << 24)).unwrap(); assert!(b.lcd.begin(None).is_some()); b.write32(out + 12, 2).unwrap();
+        assert!(b.lcd_dma_step(96)); assert_eq!(b.lcd.faults, 1); assert!(b.lcd.data.is_empty()); assert!(b.lcd.finish().is_none());
+    }
     /// I2S0 TX through the AHB-GDMA (OUT ch1 on trigger 1) from a descriptor in SRAM: the frames
     /// due go to the audio sink, the channel ends with OUT_EOF/OUT_TOTAL_EOF on source 42, and the
     /// rate comes from the HP_SYS_CLKRST divider words.

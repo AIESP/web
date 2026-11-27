@@ -61,6 +61,11 @@ impl Dport {
     fn new() -> Self {
         let mut ram = RegRam::new();
         ram.write(0xcc, 0xfffc_e030); // IDF v5.5.4 dport_reg.h:1031-1037.
+        // IDF 85c43024c (factory SDK v3.3.5-1), dport_reg.h:1095-1145;
+        // ESP32 TRM v5.9, DPORT_BT_LPCK_DIV_FRAC: RC_FAST, A=1, B=1.
+        // Register reset defaults only: this does not model BT native-clock sampling.
+        ram.write(0xd4, 255);
+        ram.write(0xd8, (1<<25)|(1<<12)|1);
         ram.write(0x2c, 1); // APP CPU held in reset
         Self {
             ram,
@@ -810,6 +815,11 @@ impl Device for ClassicSlc {
 
 pub struct Peripherals {
     pub dport: Dport,
+    pub bt_clock: crate::bt_clock::BtNativeClock,
+    pub phy_noise: crate::phy_noise::PhyNoise,
+    pub bt_init: crate::bt_init::BtInit,
+    pub ble_clock: crate::ble_clock::BleClock,
+    pub bt_sleep: crate::bt_sleep::BtSleep,
     pub uart: [ClassicUart; 3],
     pub spi0: ClassicSpi,
     pub spi1: ClassicSpi,
@@ -823,6 +833,7 @@ pub struct Peripherals {
     pub slc: ClassicSlc,
     pub sha: ClassicSha,
     pub timg: [ClassicTimer; 2],
+    pub frc2: crate::frc::Frc2,
     pub i2c: [esp_periph::i2c::I2c<16>; 2],
     pub misc: Misc,
     pub spi_exec: bool,
@@ -833,6 +844,7 @@ pub struct Peripherals {
     pub rsa: ClassicRsa,
     pub(crate) crypto_enabled: [bool; 3],
     pub wifi: crate::wifi::WifiMac,
+    pub emac: esp_periph::emac::Emac,
     pub analog: crate::wifi::Analog,
     pub fe: crate::wifi::FrontEnd,
     pub adc: ClassicAdc,
@@ -851,6 +863,8 @@ device_set! { Peripherals; clock: (clock) CPU_HZ, [(ClockDomain::RtcSlow, 1600)]
     0x4f "I2S0" (i2s[0]) => [32];
     0x6d "I2S1" (i2s[1]) => [33];
     0x46 "FE" (fe) => [];
+    // ESP-IDF v3.2.3 soc.h:92,384: FRC2 base and ETS_TIMER2_INTR_SOURCE.
+    0x47 "FRC2" (frc2) => [57];
     0x4e "I2C_MST" (analog) => [];
     0x73 "WIFI_MAC" (wifi) => [SRC_WIFI_MAC];
     0x74 "WIFI_MAC" alias (wifi) delta 0x1000 => [];
@@ -872,6 +886,9 @@ device_set! { Peripherals; clock: (clock) CPU_HZ, [(ClockDomain::RtcSlow, 1600)]
     0x66 "SYSCON" (syscon) => [];
     0x67 "I2C1" (i2c[1]) => [SRC_I2C1];
     0x6e "UART2" (uart[2]) => [SRC_UART2];
+    0x69 "EMAC_MAC" (emac) => [38];
+    0x6a "EMAC_DMA" alias (emac) delta 0x1000 => [];
+    0x6b "EMAC_EXT" alias (emac) delta 0x2000 => [];
 }
 
 impl DeviceSet for Peripherals {
@@ -901,6 +918,11 @@ impl Peripherals {
         gpio.gpio.strap = 0x13; // normal SPI-fast-flash boot, with ROM messages enabled
         let mut p = Self {
             dport: Dport::new(),
+            bt_clock: crate::bt_clock::BtNativeClock::default(),
+            phy_noise: crate::phy_noise::PhyNoise::default(),
+            bt_init: crate::bt_init::BtInit::default(),
+            ble_clock: crate::ble_clock::BleClock::default(),
+            bt_sleep: crate::bt_sleep::BtSleep::default(),
             uart: [
                 ClassicUart::new(uart),
                 ClassicUart::new(uart),
@@ -918,6 +940,7 @@ impl Peripherals {
             slc: ClassicSlc::new(),
             sha: ClassicSha::new(),
             timg: [ClassicTimer::new(0), ClassicTimer::new(1)],
+            frc2: crate::frc::Frc2::default(),
             i2c: [esp_periph::i2c::I2c::new_classic(), esp_periph::i2c::I2c::new_classic()],
             misc: Misc::new(),
             spi_exec: false,
@@ -927,6 +950,7 @@ impl Peripherals {
             rsa: ClassicRsa::new(),
             crypto_enabled: [false; 3],
             wifi: crate::wifi::WifiMac::default(),
+            emac: Default::default(),
             analog: crate::wifi::Analog::default(),
             fe: crate::wifi::FrontEnd::default(),
             adc: ClassicAdc::new(),
@@ -983,6 +1007,11 @@ impl Peripherals {
         self.gpio.refresh_level_status();
     }
     pub fn read32(&mut self, addr: u32) -> u32 {
+        if matches!(addr,0x3ff7_100c|0x3ff7_1010|0x3ff7_1014|0x3ff7_1018|0x3ff7_1030|0x3ff7_1034|0x3ff7_1038|0x3ff7_1040|0x3ff7_1044) {return self.bt_sleep.read(addr&0xfff);}
+        if matches!(addr,0x3ff7_121c|0x3ff7_1220) {return self.ble_clock.read(addr&0xfff);}
+        if matches!(addr,0x3ff7_1000|0x3ff7_1004|0x3ff7_1200|0x3ff7_1204) {return self.bt_init.read(addr&0xfff);}
+        if matches!(addr, 0x3ff5_c018 | 0x3ff5_c038 | 0x3ff5_c050 | 0x3ff5_c080) {return self.phy_noise.read(addr&0xfff);}
+        if matches!(addr, 0x3ff7_101c | 0x3ff7_1020) { return self.bt_clock.read(addr & 0xfff); }
         if (0x3ff0_00ec..=0x3ff0_0100).contains(&addr) {
             let (core, word) = if addr < 0x3ff0_00f8 {
                 (0, ((addr - 0x3ff0_00ec) / 4) as usize)
@@ -994,6 +1023,11 @@ impl Peripherals {
         mmio::read32(self, addr)
     }
     pub fn write32(&mut self, addr: u32, mut v: u32) {
+        if matches!(addr,0x3ff7_100c|0x3ff7_1010|0x3ff7_1014|0x3ff7_1018|0x3ff7_1030|0x3ff7_1034|0x3ff7_1038|0x3ff7_1040|0x3ff7_1044) {self.bt_sleep.write(addr&0xfff,v);return;}
+        if matches!(addr,0x3ff7_121c|0x3ff7_1220) {self.ble_clock.write(addr&0xfff,v);return;}
+        if matches!(addr,0x3ff7_1000|0x3ff7_1004|0x3ff7_1200|0x3ff7_1204) {self.bt_init.write(addr&0xfff,v);return;}
+        if matches!(addr, 0x3ff5_c018 | 0x3ff5_c038 | 0x3ff5_c050 | 0x3ff5_c080) {self.phy_noise.write(addr&0xfff,v);return;}
+        if matches!(addr, 0x3ff7_101c | 0x3ff7_1020) { self.bt_clock.write(addr & 0xfff, v); return; }
         let crypto = match addr {
             0x3ff0_1000 => Some(0),
             0x3ff0_3080..=0x3ff0_30b8 => Some(1),
@@ -1035,6 +1069,7 @@ impl Peripherals {
         }
         // IDF v5.5.4 dport_reg.h:1064,1069: DPORT_CORE_RST_EN_REG bit 2 is DPORT_WIFIMAC_RST.
         if addr == 0x3ff0_00d0 && v & (1 << 2) != 0 { self.wifi.reset(); }
+        if addr == 0x3ff0_00d0 && v & (1 << 7) != 0 { self.emac.reset(); }
         if addr == 0x3ff0_00c4 && v & (1 << 11) != 0 {
             self.ledc = ClassicLedc::new();
         }
@@ -1069,15 +1104,68 @@ impl Peripherals {
         }
         if matches!(addr >> 12, 0x3ff00 | 0x3ff59) { self.sync_ledc_outputs(); }
         if matches!(addr, 0x3ff0_00cc | 0x3ff0_00d0) {
+            // Functional RX measurement domain: BT BB or WiFi clocks. Reset union
+            // includes BB reset0; exact analog domain topology is not modeled.
+            let clk=self.dport.ram.read(0xcc);let rst=self.dport.ram.read(0xd0);
+            self.phy_noise.set_control(clk&(1<<11)!=0 || clk&0x406==0x406,rst&0x619!=0);
+            // IDF85c43024c dport_reg.h:1060-1090, dedicated BB/LC enables,
+            // BT/BTMAC/RW_BTMAC/BTLP reset bits. Conservative functional reset
+            // union, not a claim about each physical subdomain's reset wiring.
+            let mask=(1<<11)|(1<<16)|(1<<17);
+            self.ble_clock.set_control(clk&mask==mask,rst&0x618!=0);
+            self.bt_init.set_control(clk&mask==mask,rst&0x618!=0);
+            self.bt_sleep.set_control(clk&(1<<11)!=0,rst&0x618!=0);
+            self.bt_clock.set_control(self.dport.ram.read(0xcc)&mask==mask,
+                self.dport.ram.read(0xd0)&((1<<3)|(1<<4)|(1<<9)|(1<<10))!=0);
             // IDF v5.5.4 dport_reg.h:1040-1043,1064,1069.
             self.wifi.clock_enabled = self.dport.ram.read(0xcc) & 0x406 == 0x406
                 && self.dport.ram.read(0xd0) & (1 << 2) == 0;
         }
+        if matches!(addr,0x3ff0_00cc|0x3ff0_00d0|0x3ff0_00d4|0x3ff0_00d8) {
+            self.bt_sleep.configure_lp_clock(self.dport.ram.read(0xd4),self.dport.ram.read(0xd8));
+        }
         if matches!(addr >> 12, 0x3ff00 | 0x3ff56) { self.sync_rmt_outputs(); }
     }
+    /// Light sleep gates the digital clocks. Preserve fractional RTC phase across
+    /// entry/exit, and respect WDT_PAUSE_IN_SLP (IDF v3.2.3 rtc_cntl_reg.h bit 7).
+    /// The watchdog remains enabled and resumes its count after wake.
+    pub(crate) fn tick_light_sleep(&mut self, cycles: u64) {
+        let rtc = &mut self.rtc.0;
+        self.clock.advance(&[(ClockDomain::RtcSlow, 1600)], cycles, |_, ticks| {
+            rtc.slow_ticks += ticks;
+            if rtc.ram.read(0x8c) & (1 << 7) == 0 { rtc.wdt_tick(ticks); }
+        });
+    }
+    pub(crate) fn sleep_timer_cycles(&self, ticks: u64) -> u64 {
+        ticks.saturating_mul(1600).saturating_sub(self.clock.cycles() % 1600).max(1)
+    }
+    #[cold]
+    #[inline(never)]
+    fn tick_native_bt(&mut self, mut remaining: u64) -> bool {
+        let irq_before = self.bt_sleep.irq();
+        while remaining > 0 {
+            let step = self.bt_sleep.next_event_ticks().map_or(remaining, |deadline| deadline.min(remaining));
+            let entries = self.bt_sleep.entries;
+            self.bt_clock.advance(step);
+            if self.bt_sleep.active() { self.bt_sleep.advance(step); }
+            if self.bt_clock.take_slot_event() { self.bt_sleep.native_clock_event(); }
+            if self.bt_sleep.entries != entries { self.bt_clock.enter_lp_sleep(); }
+            if let Some(delta) = self.bt_sleep.take_native_correction() {
+                self.bt_clock.apply_lp_correction(delta);
+            }
+            remaining -= step;
+        }
+        irq_before != self.bt_sleep.irq()
+    }
     pub fn tick(&mut self, cycles: u64) -> bool {
+        if self.ble_clock.clock_enabled() {self.ble_clock.advance(cycles);}
+        if self.bt_init.active() {self.bt_init.advance(cycles);}
+        let bt_irq_changed = cycles != 0
+            && (self.bt_clock.needs_service() || self.bt_sleep.needs_service())
+            && self.tick_native_bt(cycles);
+        if self.phy_noise.advancing() {self.phy_noise.advance(cycles);}
         let gpio_before = self.gpio.raw_status();
-        let mut irq_changed = Dispatch::tick(self, cycles);
+        let mut irq_changed = Dispatch::tick(self, cycles) || bt_irq_changed;
         let phase = self.apb_phase + cycles * (6 / self.apb_divider());
         self.apb_phase = phase % 6;
         let ticks = phase / 6;
@@ -1088,6 +1176,9 @@ impl Peripherals {
             timer.tick(ticks);
             irq_changed |= before != timer.irq_sources();
         }
+        let frc_before = self.frc2.irq_sources();
+        self.frc2.tick(ticks);
+        irq_changed |= frc_before != self.frc2.irq_sources();
         // Pace queued host bytes. Only when some UART has any (off the hot path); cpu_scale_half() is half reference
         // ticks per CPU clock (12/6/3/2 = 40/80/160/240 MHz), so this is the current CPU clock.
         if self.uart.iter().any(|u| u.has_queued()) {
@@ -1129,6 +1220,8 @@ impl Peripherals {
     }
     fn with_gpio_sources(&self, core: usize, all: &[u32; 4]) -> [u32; 3] {
         let mut status = [all[0], all[1], all[2]];
+        // Factory SDK soc.h: ETS_RWBT_INTR_SOURCE=6 (native slot and wake status).
+        if self.bt_sleep.irq() { status[0] |= 1 << 6; }
         if self.gpio.irq(core, false) {
             status[SRC_GPIO / 32] |= 1 << (SRC_GPIO % 32);
         }
@@ -1163,7 +1256,7 @@ impl Peripherals {
                 best = best.min(t.saturating_sub(1).saturating_mul(self.apb_divider()));
             }
         }
-        for device in [&self.ledc as &dyn Device, &self.rmt as &dyn Device] {
+        for device in [&self.ledc as &dyn Device, &self.rmt as &dyn Device, &self.frc2 as &dyn Device] {
             if let Some(t) = device.next_deadline() {
                 best = best.min(t.saturating_sub(1).saturating_mul(self.apb_divider()));
             }
@@ -1203,6 +1296,21 @@ impl Peripherals {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bt_low_power_clock_reset_defaults_and_source_rmw() {
+        let mut d=Dport::new();
+        assert_eq!(d.read(0xd4),255);assert_eq!(d.read(0xd8),0x02001001);
+        // A source-mux-only RMW retains A/B reset fields. This is a register
+        // storage test, not a claim that the guest never reprograms dividers.
+        let sources=15<<24;let value=(d.read(0xd8)&!sources)|(1<<26);
+        d.write(0xd8,value);d.write(0xd4,0x33);
+        assert_eq!(d.read(0xd8),0x04001001);assert_eq!(d.read(0xd4),0x33);
+        let mut reset=Dport::new();assert_eq!(reset.read(0xd4),255);assert_eq!(reset.read(0xd8),0x02001001);
+        // Do not claim that these storage defaults implement the unmodeled
+        // 0x3ff7101c sample-completion handshake or BT MAC reset behavior.
+    }
+
 
     #[test]
     fn classic_reports_eco3_silicon_revision_v3_0() {
@@ -1450,6 +1558,26 @@ mod tests {
         p.write32(BASE + 0x04, 1 << 5);
         assert_ne!(p.source_status(0)[SRC_I2C1 / 32] & (1 << (SRC_I2C1 % 32)), 0);
         assert_ne!(p.cpu_lines(0) & (1 << 9), 0);
+    }
+
+    #[test]
+    fn legacy_frc2_uses_apb_and_routes_source57_to_both_cores() {
+        let mut p = Peripherals::new([0; 6]);
+        p.write32(0x3ff0_0104 + 57 * 4, 9);
+        p.write32(0x3ff0_0218 + 57 * 4, 13);
+        p.write32(0x3ff4_7030, 10);
+        p.write32(0x3ff4_7028, 0x81);
+        assert_eq!(p.cycles_until_timer(), 54);
+        p.tick(30); assert_eq!(p.read32(0x3ff4_7024), 5);
+        assert_eq!(p.read32(0x3ff4_7024), 5, "reads alone never advance clock");
+        p.write32(0x3ff4_8070, 1 << 27);
+        assert_eq!(p.cycles_until_timer(), 12);
+        assert!(p.tick(15));
+        assert_ne!(p.cpu_lines(0) & (1 << 9), 0);
+        assert_ne!(p.cpu_lines(1) & (1 << 13), 0);
+        p.write32(0x3ff4_702c, 1);
+        assert_eq!(p.cpu_lines(0) & (1 << 9), 0);
+        assert_eq!(p.cpu_lines(1) & (1 << 13), 0);
     }
 
     #[test]

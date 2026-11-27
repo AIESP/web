@@ -1,4 +1,25 @@
+# AIESP product platform
+
+- Mission: an agent-configurable, human-playable and website-embeddable platform for product-level ESP32 devices.
+- Product adaptation may use up to ten concurrent subagents, subject to the active session's actual tool limit. The primary coordinates integration and user requests; keep controller and accessory adaptation progressing while assigning independent fixes to available lanes. Give each coding lane an isolated worktree and explicit ownership; coordinate shared builds and CPU benchmarks. Save unfinished work before switching assignments; continue each queue one product at a time.
+- Fresh checkout: initialize pinned submodules with `git submodule update --init --recursive`; run `python3 tools/material-workspace.py assemble --profile runtime` before serving and `--profile full` before complete tests/evidence checks. Verify the same profile; after intentional core changes, run `refresh-core-lock` and commit `config/material-workspace.json`. Never add assembled compatibility paths to the core index.
+- Current project: `https://github.com/AIESP/web`; entry: `https://aiesp.github.io/` redirects to `/web/platform/`. A fresh scene defaults to complete StackChan `m5stack-k151`. Pages deploys the triggering snapshot; the separate manual/daily firmware watch refreshes metadata and the core lock before explicitly dispatching Pages.
+- Preserve the official `mikroverk/esp32sim` fork relationship and ancestry. The migration baseline is `3bdb9582a910974e4e025d274d6ec61e5c481be6`; `upstream-main` retains the captured official tip. Importing the snapshot does not adopt later upstream code changes: use GitHub Sync fork or a reviewed upstream merge to resolve pending commits. Do not import the old customized fork's large history.
+- Fork-specific historical source/evidence IDs belong to `https://github.com/zhuzhe1983/esp-online-tester`; initial AIESP snapshot revisions are retained in `https://github.com/AIESP/web-snapshot-20261127`. Run legacy audits requiring those objects against the retained original source checkout with explicit source-root/ref options.
+- Platform UI and API: `web/platform/`; current scope and setup: `docs/platform/README.md`.
+- To configure or operate the system, read `skills/esp-online-tester/SKILL.md`. It documents the implemented API; `docs/platform/research/` contains historical drafts.
+- To add or refresh products, modules, 3D assets or remote firmware, read `skills/esp-product-onboarding/SKILL.md`. Prefer manufacturer CAD, retain source timestamps and verify dimensions plus photo overlays.
+- Humans, embedded parents and agents use the same runtime. Verify firmware output after inputs; a 3D preview or queued input is not evidence of execution.
+- Every product with a declared TF/microSD slot starts with a prepared 64 MiB FAT32 card. Preserve existing card data; allow local IMG import and explicit FAT32/exFAT empty-card creation. A prepared card is not proof of a modeled transport: expose guest mounting only on independently implemented boards. See `docs/platform/tf-cards.md`.
+- Keep product-specific support truthful. PaperMono/Lite and StopWatch are partial; other catalog entries need individual runtime verification; GPS injection bypasses physical routing and timing.
+- Public catalogs accept PRs; private DIY definitions stay local unless exported or shared. See `docs/platform/contributing.md`.
+- Preserve buildless static deployment under a GitHub Pages repository subpath. Runtime dependencies and assets must be local or explicitly declared user firmware sources.
+- 每次修改完成并通过必要检查后，自动提交本次任务的改动并推送到 `origin/main`，触发 GitHub Pages（github.io）部署并确认结果，无需再次询问。
+- Platform checks: `node --test tools/platform-config-test.mjs tools/platform-runtime-test.mjs tools/platform-input-test.mjs tools/platform-view-test.mjs` and a real browser check for UI changes. Build WASM and fetch ROMs first as documented.
+
 # Checks before a pull request
+
+- Waveshare 批量补丁续接：先读 `docs/platform/waveshare-patch-import-20261124.md` 及同名 JSON。001–030 已导入，后续从记录的下一批继续；先导入本轮全部新增批次，再统一测试，不逐批运行测试。下载地址、校验值、精确交付 tree 与本地提交均见该记录。
 
 - Run what CI runs, with the newest stable Rust (`rustup update stable`): CI lints and tests with it, so an older local toolchain can pass where CI fails. [CONTRIBUTING.md](CONTRIBUTING.md) lists the commands; [.github/workflows/ci.yml](.github/workflows/ci.yml) is the full set.
 - Both Clippy steps must pass with warnings denied: `cargo clippy --workspace --all-targets -- -D warnings` and `cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings`. Clippy runs before the tests in CI, so a lint failure hides every test result.
@@ -29,7 +50,7 @@
 - Keep curated evidence needed to reproduce or challenge a conclusion: source revisions, commands, inputs, artifact hashes, numeric samples, correctness checks, relevant machine/software configuration and limitations. Retain negative results.
 - Minimize personal information before committing. Omit application/process inventories, command lines unrelated to the experiment, login names, hostnames, email addresses, device identifiers and session details. Keep aggregate load or anonymous CPU samples when needed to explain measurement noise. `/Users/alice` and `/home/alice` are normalized labels, not host identities.
 - Review text, JSON, scripts and compressed profiles. Require caller-supplied remote targets in reusable harnesses. Do not retain raw private captures just because they were collected; do not add private originals or backups to Git.
-- Evidence is reproducible facts: commands, inputs, hashes, numbers, outcomes. No agent-session narrative; cite commits that exist in this repository or name the public repository. A new `docs/experiments.md` row goes directly below the previous one (a blank line ends the table).
+- Evidence is reproducible facts: commands, inputs, hashes, numbers, outcomes. No agent-session narrative; cite commits that exist in this repository or name the original public repository for pre-migration commits. A new `docs/experiments.md` row goes directly below the previous one (a blank line ends the table).
 - Document redactions and their effect on evidence. Preserve measured values and historical artifact hashes; when sanitizing an existing receipt, record its original and sanitized file hashes so provenance remains explicit. Follow [the evidence guide](docs/evidence/README.md) and run `node tools/check-evidence-privacy.mjs` before publishing. The pattern check supplements manual review.
 
 # GitHub pull request stacks

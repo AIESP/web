@@ -1,6 +1,18 @@
 use super::*;
 
 #[test]
+fn c61_keeps_repeatable_wifi_and_capture_after_the_shared_cli_migration() {
+    let o = parse(&["esp32sim".into(), "--chip".into(), "c61".into(), "--wifi".into(),
+        "ssid=first".into(), "--wifi".into(), "ssid=second,channel=11".into()], "esp32s3");
+    let mut m = setup_c61(&o);
+    let aps = m.bus.periph.wifi_mac.link.aps();
+    assert_eq!(aps.iter().map(|ap| ap.cfg.ssid.as_str()).collect::<Vec<_>>(), ["first", "second"]);
+    assert_eq!(aps[1].cfg.channel, 11);
+    let tap = std::sync::Arc::new(std::sync::Mutex::new(esp_soc::netcap::NetCapture::default()));
+    m.bus.set_net_tap(tap).unwrap();
+}
+
+#[test]
 fn stopwatch_memory_defaults_preserve_other_boards_and_explicit_overrides() {
     for (board, flash, psram) in [("stopwatch", 16, 8), ("waveshare-amoled18-v2", 8, 2)] {
         let options = parse(&["esp32sim".into(), "--board".into(), board.into()], "esp32s3");

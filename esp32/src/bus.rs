@@ -59,6 +59,8 @@ pub struct SocBus {
     pub mmu: [[u32; 2048]; 2],
     pub periph: Peripherals,
     pub board: esp_soc::Board,
+    pub(crate) emac_config: Option<esp_soc::board::EmacConfig>,
+    pub(crate) wired_link: Option<esp_soc::ethernet::EthernetLink>,
     pub cycles: u64,
     pub last_fault: Option<(u32, bool)>,
     pub irq_dirty: bool,
@@ -70,6 +72,7 @@ pub struct SocBus {
     pub(crate) pins_active: bool,
     pub ble: esp_soc::ble::vhci::Ble,
     pub(crate) deep_sleep: bool,
+    pub(crate) light_sleep: bool,
     // One allocation shared by CPU translation and the command adapter (no flat CPU window).
     pub(crate) psram: Vec<u8>,
 }
@@ -89,6 +92,7 @@ impl SocBus {
             mmu: [[MMU_INVALID; 2048]; 2],
             periph: Peripherals::new(mac),
             board: Box::new(esp_soc::NoBoard),
+            emac_config: None, wired_link: None,
             cycles: 0,
             last_fault: None,
             irq_dirty: true,
@@ -99,6 +103,7 @@ impl SocBus {
             pins_active: false,
             ble: Default::default(),
             deep_sleep: false,
+            light_sleep: false,
             psram: Vec::new(),
         }
     }
@@ -254,6 +259,10 @@ impl SocBus {
         // Every FIFO is at offset 0 of its block, so one mask test keeps this off other reads.
         let uart_fifo = if a & 0xfff == 0 { [0x3ff4_0000, 0x3ff5_0000, 0x3ff6_e000].iter().position(|&base| a == base) } else { None };
         let uart_level = uart_fifo.map(|i| self.periph.uart[i].irq_sources());
+        // Classic I2C RX_FULL also follows FIFO occupancy. Only its DATA
+        // register read can lower that source; keep ordinary reads cold.
+        let i2c_fifo = if a & 0xfff == 0x1c { [0x3ff5_301c,0x3ff6_701c].iter().position(|&data|a==data) } else { None };
+        let i2c_level = i2c_fifo.map(|i|self.periph.i2c[i].irq_sources());
         let w = if a == WDEV_RND {
             self.rng.now = self.cycles as u32;
             self.rng.read(0)
@@ -262,6 +271,9 @@ impl SocBus {
         };
         if let (Some(i), Some(before)) = (uart_fifo, uart_level) {
             if self.periph.uart[i].irq_sources() != before { self.irq_dirty = true; }
+        }
+        if let (Some(i),Some(before))=(i2c_fifo,i2c_level) {
+            if self.periph.i2c[i].irq_sources()!=before {self.irq_dirty=true;}
         }
         match size {
             1 => (w >> ((addr & 3) * 8)) & 0xff,
@@ -279,6 +291,7 @@ impl SocBus {
         if a == WDEV_RND {
             return;
         }
+        if (0x3ff6_9000..0x3ff6_c000).contains(&a) && self.emac_config.is_some() { self.emac_routes(); }
         // A byte/halfword store merges into the register's current value, but reading a UART FIFO pops a received byte:
         // TX FIFO writes merge into 0 instead.
         let fifo = matches!(a, 0x3ff4_0000 | 0x3ff5_0000 | 0x3ff6_e000);
@@ -308,13 +321,13 @@ impl SocBus {
         if a == 0x3ff4_8100 && v & (1 << 8) != 0 {
             self.periph.rtc.memory_crc(&self.rtc_fast);
         }
-        if matches!(a & !0xfff, 0x3ff4_4000 | 0x3ff4_9000) && self.board.uses_gpio_waveform() {
+        if matches!(a & !0xfff, 0x3ff4_4000 | 0x3ff4_9000) && self.board.uses_gpio_routes() {
             self.board.gpio_waveform_at(self.cycles, self.periph.gpio.routes());
         }
         // IDF v5.5.4 rtc_cntl_reg.h:247-252,1281-1287: SLEEP_EN and
         // DIG_PWC.DG_WRAP_PD_EN distinguish deep sleep from light sleep.
         if a == 0x3ff4_8018 && v & (1 << 31) != 0 {
-            self.enter_deep_sleep();
+            self.enter_sleep();
         }
         if self.pins_active {
             if let Some(port) = [0x3ff4_0000, 0x3ff5_0000, 0x3ff6_e000].iter().position(|&base| a == base) {
@@ -422,8 +435,20 @@ impl SocBus {
         Some((w, h, frame))
     }
     pub fn attach_board_devices(&mut self) {
+        self.attach_emac();
+        // Cold package setup for these boards, as listed in the M5Stack specifications.
+        // Factory IDF 85c43024c and IDF v5.5.1 efuse_reg.h: RDATA3 package bits [11:9].
+        // Espressif esptool v4.7.0, targets/esp32.py: the PICO-D4 package code is 5.
+        if matches!(self.board.name(), "atomu" | "unit-thermal2" | "atom-matrix-v11" | "stamppico" | "stickc" | "stickc-plus" | "stickc-plus-se" | "tlite" | "stickt2" | "stickt-original" | "coreink-d67") {
+            let value = self.periph.efuse.ram.read(0x0c);
+            self.periph.efuse.ram.write(0x0c, (value & !(7 << 9)) | (5 << 9));
+        }
+        if matches!(self.board.name(), "stickc-plus2" | "atom-psram-display") {
+            let value = self.periph.efuse.ram.read(0x0c);
+            self.periph.efuse.ram.write(0x0c, (value & !(7 << 9)) | (6 << 9));
+        }
         self.irq_dirty = true;
-        if self.board.uses_gpio_waveform() {
+        if self.board.uses_gpio_routes() {
             self.board.gpio_waveform_at(self.cycles, self.periph.gpio.routes());
         }
         self.pins_active = self.board.uses_gpio_edges() || self.board.uses_uart_pins();
@@ -549,12 +574,20 @@ impl SocBus {
                     .set_output_signal(cs_signals[cs], polarity, true);
             }
             self.flush_gpio();
-            let rx = if self.board.uses_spi_pins() {
+            let rx = if self.board.uses_qspi_pins() {
+                let gpio=&self.periph.gpio;
+                let mut pins=self.periph.spi[index].phase_snapshot(&transfer);
+                pins.sclk=gpio.output_pins(clock_signal);pins.data[0]=gpio.output_pins(mosi_signal);pins.input[1]=gpio.input_pin(miso_signal);pins.cs=gpio.low_outputs();
+                if let Some((cs,polarity))=transfer.cs {if !polarity {pins.hardware_cs=gpio.output_pins(cs_signals[cs]);}}
+                let routes=gpio.routes();for pin in 0..40 {if routes.software_output(pin)==Some(false){pins.software_cs|=1<<pin;}}
+                self.board.spi_transfer_qspi_pins(host as u8,pins,&transfer.tx,transfer.rx_len)
+            } else if self.board.uses_spi_pins() {
             let gpio = &self.periph.gpio;
             let pins = esp_soc::board::SpiPins {
                 sclk: gpio.output_pins(clock_signal), mosi: gpio.output_pins(mosi_signal),
                 miso: gpio.input_pin(miso_signal),
                 cs: gpio.low_outputs(),
+                keep_cs: false,
             };
             self.board.spi_transfer_pins(host as u8, pins, &transfer.tx, transfer.rx_len)
             } else { self.board.spi_transfer(host as u8, &transfer.tx, transfer.rx_len) };
@@ -643,9 +676,15 @@ impl Bus for SocBus {
         self.clock_half = half & 1;
         let elapsed = half >> 1;
         self.cycles += elapsed;
+        let sleeping = self.light_sleep;
         if self.pins_active {
             self.deliver_board_inputs();
             for input in self.board.uart_rx(self.cycles) { self.periph.uart_pin_input(&input); self.irq_dirty = true; }
+        }
+        if sleeping {
+            self.periph.tick_light_sleep(elapsed);
+            self.sleep_timer_wake();
+            return u32::from(self.irq_dirty);
         }
         let irq_changed = self.periph.tick(elapsed);
         self.irq_dirty |= irq_changed;
@@ -655,6 +694,7 @@ impl Bus for SocBus {
         self.flush_gpio();
 
         if self.periph.wifi.clock_enabled { self.wifi_step(); }
+        if self.emac_config.is_some() { self.emac_step(); }
         u32::from(self.irq_dirty)
     }
 }
@@ -883,6 +923,43 @@ mod tests {
         assert_eq!(b.page_versions()[rom], 0);
     }
 
+    #[test]
+    fn pico_d4_board_attachment_sets_only_the_package_bits() {
+        struct NamedBoard(&'static str);
+        impl esp_soc::BoardModel for NamedBoard {
+            fn name(&self) -> &'static str { self.0 }
+        }
+
+        const EFUSE_RDATA3: u32 = 0x3ff5_a00c;
+        let mut bare = SocBus::new(4 << 20, [0; 6]);
+        let default_word = bare.read32(EFUSE_RDATA3).unwrap();
+        bare.attach_board_devices();
+        assert_eq!(bare.read32(EFUSE_RDATA3).unwrap(), default_word);
+        assert_eq!((default_word >> 9) & 7, 0);
+
+        for name in ["stickc", "stickc-plus", "stickt2", "atom-matrix-v11", "stamppico"] {
+            let mut bus = SocBus::new(4 << 20, [0; 6]);
+            bus.board = Box::new(NamedBoard(name));
+            bus.attach_board_devices();
+            assert_eq!(bus.read32(EFUSE_RDATA3).unwrap(), default_word | (5 << 9), "{name}");
+        }
+    }
+
+    #[test]
+    fn i2c_fifo_read_presents_the_falling_level_on_both_aliases() {
+        for (base,alias,index) in [(0x3ff5_3000,0x6001_3000,0),(0x3ff6_7000,0x6002_7000,1)] {
+            for data_addr in [base+0x1c,alias+0x1c] {
+                let mut b=SocBus::new(4<<20,[0;6]);let p=&mut b.periph.i2c[index];
+                p.attach(0x68,Box::new(esp_periph::i2c::Reg8Device::new("fixture",&[(0,0x19),(1,0x20)])));
+                // Direct controller setup avoids depending on GPIO routing for
+                // this IRQ-cache regression; the DATA pop itself uses the bus.
+                p.write(0x18,0);p.write(0x1c,0xd1);p.write(0x58,0);p.write(0x5c,0x901);p.write(0x60,0x1002);p.write(0x64,0x1800);p.write(4,32);p.write(0x28,1);
+                assert_eq!(p.read(0x20)&1,1);b.irq_dirty=false;
+                assert_eq!(b.read32(data_addr).unwrap(),0x19);assert!(!b.irq_dirty,"one byte remains above threshold zero");
+                assert_eq!(b.read32(data_addr).unwrap(),0x20);assert!(b.irq_dirty,"last byte lowers live source on both aliases");assert!(!b.periph.i2c[index].irq());
+            }
+        }
+    }
     #[test]
     fn i2c_ahb_alias_and_board_devices_reach_both_controllers() {
         let mut b = SocBus::new(4 << 20, [0; 6]);

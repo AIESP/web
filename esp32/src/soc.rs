@@ -9,6 +9,11 @@ pub struct Esp32;
 pub type Machine = esp_soc::Machine<Esp32>;
 pub fn machine(mac: [u8; 6], flash_size: usize) -> Machine {
     let mut m = Machine::new(mac, SocBus::new(flash_size, mac));
+    // Retain the native granularity in browsers too. IDF v3.2.3's DPORT
+    // two-core handshake stalls with the shared WASM default of 256, but not
+    // 64, with VQ both on and off. See atom-voice-runtime.md for controls.
+    // This does not alter other chips or assert cycle-accurate timing.
+    m.quantum = 64;
     m.set_debug(&esp_soc::DebugFlags::from_env());
     m
 }
@@ -67,7 +72,9 @@ impl Soc for Esp32 {
         }
     }
     fn core_state(bus: &SocBus, core: usize) -> CoreState {
-        if core == 0 {
+        if bus.light_sleep {
+            CoreState::Held
+        } else if core == 0 {
             CoreState::Running
         } else {
             let (clock, reset, stall) = bus.periph.dport.core1_control();
@@ -88,23 +95,31 @@ impl esp_soc::SocBus for SocBus {
     fn ble_log_take(&mut self) -> Option<String> { self.ble.lines.take() }
     fn ble_nearby(&mut self, list: Vec<esp_soc::ble::peer::Nearby>) -> Result<(), String> { self.ble.set_nearby(list, self.cycles, periph::CPU_HZ) }
     fn set_net_tap(&mut self, tap: esp_soc::netcap::NetTap) -> Result<(), String> {
-        self.periph.wifi.link.set_tap(tap);
+        if let Some(link)=self.wired_link.as_mut(){link.set_tap(tap);}
+        else if let Some(link)=self.board.ethernet_link(){link.set_tap(tap);}
+        else{self.periph.wifi.link.set_tap(tap);}
         Ok(())
     }
     fn add_wifi_ap(&mut self, cfg: esp_soc::wifi::ApConfig) -> Result<(), String> {
         self.periph.wifi.link.add_ap(cfg, &self.debug)
     }
     fn attach_wifi(&mut self, cfg: esp_soc::wifi::ApConfig, nat: Option<esp_soc::nat::Nat>) -> Result<(), String> {
-        self.periph.wifi.link.attach_new(cfg, nat, &self.debug);
+        if let Some(link)=self.wired_link.as_mut(){link.configure(nat,cfg.epoch_s);}
+        else if let Some(link)=self.board.ethernet_link(){link.configure(nat,cfg.epoch_s);}
+        else{self.periph.wifi.link.attach_new(cfg, nat, &self.debug);}
         Ok(())
     }
     fn set_ethernet_relay(&mut self, enabled: bool) -> Result<(), String> {
-        self.periph.wifi.link.set_relay(enabled);
+        if let Some(link)=self.wired_link.as_mut(){link.set_relay(enabled);}
+        else if let Some(link)=self.board.ethernet_link(){link.set_relay(enabled);}
+        else{self.periph.wifi.link.set_relay(enabled);}
         Ok(())
     }
-    fn take_ethernet_frames(&mut self) -> Vec<Vec<u8>> { self.periph.wifi.link.take_relay_frames() }
+    fn take_ethernet_frames(&mut self) -> Vec<Vec<u8>> {
+        if let Some(link)=self.wired_link.as_mut(){link.take_frames()}else if let Some(link)=self.board.ethernet_link(){link.take_frames()}else{self.periph.wifi.link.take_relay_frames()}
+    }
     fn receive_ethernet_frame(&mut self, frame: &[u8]) -> Result<(), String> {
-        self.periph.wifi.link.receive_relay_frame(frame)
+        if let Some(link)=self.wired_link.as_mut(){link.receive(frame)}else if let Some(link)=self.board.ethernet_link(){link.receive(frame)}else{self.periph.wifi.link.receive_relay_frame(frame)}
     }
     fn cycles(&self) -> u64 {
         self.cycles
@@ -113,10 +128,13 @@ impl esp_soc::SocBus for SocBus {
         cycles.saturating_mul(2).saturating_sub(self.clock_half).div_ceil(self.periph.cpu_scale_half())
     }
     fn next_deadline(&self) -> Option<u64> {
-        let timer = match self.periph.cycles_until_timer() {
+        let timer = if self.light_sleep {
+            (self.periph.rtc.0.ram.read(0x34) & (8 << 11) != 0)
+                .then(|| self.cpu_cycles_for_bus(self.periph.sleep_timer_cycles(self.sleep_timer_remaining())).max(1))
+        } else { match self.periph.cycles_until_timer() {
             u32::MAX => None,
             n => Some(self.cpu_cycles_for_bus(u64::from(n)).max(1)),
-        };
+        } };
         let uart = self.periph.uart_input_deadline().map(|n| self.cpu_cycles_for_bus(n).max(1));
         let timer = timer.into_iter().chain(uart).min();
         if !self.pins_active { return timer; }
@@ -142,11 +160,13 @@ impl esp_soc::SocBus for SocBus {
     }
     fn reboot(&mut self, mac: [u8; 6]) -> u32 {
         self.deep_sleep = false;
+        self.light_sleep = false;
         self.reset_psram();
         self.ble.restore_flash(&mut self.flash);
         self.ble.reset();
         let cause = self.periph.rtc.0.reset_cause;
         let mut old = std::mem::replace(&mut self.periph, Peripherals::new(mac));
+        self.periph.phy_noise=old.phy_noise.reset_for_reboot();
         for port in 0..2 { self.periph.i2s[port].inner.keep_rx_input(&mut old.i2s[port].inner); }
         self.periph.restore_rtc_analog(old.adc);
         self.periph.gpio.restore_inputs(&old.gpio);
@@ -235,6 +255,14 @@ impl esp_soc::SocBus for SocBus {
     fn pwm_output(&self, pin: u8) -> Option<(f64, u32)> {
         self.periph.pwm_output(pin as u32)
     }
+    fn refresh_board_outputs(&mut self) {
+        if !self.board.uses_gpio_pwm() { return; }
+        let periph = &self.periph;
+        self.board.gpio_pwm_at(self.cycles, &|pin| periph.pwm_output(u32::from(pin)));
+    }
+    fn attach_sd_card(&mut self, image: Box<dyn esp_periph::sdmmc::SdStore>, config: esp_periph::sdmmc::SdCardConfig) -> Result<String, String> {
+        self.board.attach_spi_sd_card(image, config)
+    }
     fn observe_gpio(&mut self, on: bool) {
         self.gpio_events = on.then(Vec::new);
     }
@@ -259,8 +287,10 @@ impl esp_soc::SocBus for SocBus {
         self.periph.i2s.get_mut(port).map(|i| i.inner.rx_input())
     }
     fn audio(&self) -> (&[i16], u32) {
-        (&[], 44_100)
+        let (pcm, rate) = self.board.audio();
+        if rate > 0 { (pcm, rate) } else { (&[], 44_100) }
     }
+    fn clear_audio_capture(&mut self) { self.board.clear_audio_capture(); }
     fn irq_sources_of(&self, core: usize, line: u32) -> Vec<usize> {
         (0..periph::NUM_SOURCES)
             .filter(|&source| self.periph.dport.map[core][source] == line)

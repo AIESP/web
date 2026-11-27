@@ -3,6 +3,7 @@ use super::log;
 use esp_soc::observers::{BlockProfile, Coverage, IrqLatency};
 use esp_soc::web::{json_escape, WebServer};
 use esp_soc::{Machine, Soc, SocBus, Stop};
+use xtensa_lx7::Core;
 
 /// The chip-neutral operations the ABI uses.
 pub(super) trait MachineApi {
@@ -34,6 +35,7 @@ impl<S: Soc> MachineApi for Machine<S> {
     }
     fn write_flash(&mut self, off: usize, d: &[u8]) -> Result<(), String> { Machine::write_flash(self, off, d) }
     fn boot(&mut self, app_direct: bool) -> Result<(), String> {
+        if matches!(S::NAME, "esp32s2" | "esp32h2") && !app_direct { return Err(format!("{} currently supports SRAM app-direct images; ROM/Flash boot is not implemented", S::NAME)); }
         // A ROM boot can come back up through the ROM, so the page's `reset` message is honoured (run_slice reboots on
         // the reset; the flash and the strap survive). An app-mode run has no ROM to take a reset through.
         self.web_restart = !app_direct;
@@ -49,6 +51,7 @@ impl<S: Soc> MachineApi for Machine<S> {
                 Stop::Halted | Stop::MaxInsns => return 0,
                 Stop::SwReset => reboot(self),
                 Stop::Unimplemented(pc, raw) => { log(&format!("[emu] unimplemented instruction at {:08x} {} (raw {:#x})", pc, self.sym(pc), raw)); return 2; }
+                Stop::ModelLimit { core, pc } => { log(&format!("[emu] model limit at {pc:08x}, core{core}; {}{}",self.cores[core].dump(core,&|a|self.sym(a)),self.bus.report()));return 2; }
                 Stop::Ebreak(pc) => { log(&format!("[emu] ebreak at {:08x} {}", pc, self.sym(pc))); return 3; }
                 Stop::Breakpoint(_) => return 3,
                 Stop::Exceptions(_) => return 4,
@@ -80,7 +83,7 @@ impl<S: Soc> MachineApi for Machine<S> {
     fn approximate_jit_timing(&mut self, cpi: u32, quantum: u32) -> u32 {
         match self.set_approximate_jit_timing(cpi, quantum) { Ok(()) => 0, Err(reason) => { log(&reason); 1 } }
     }
-    fn set_jit(&mut self, enabled: bool) { for core in &mut self.cores { xtensa_lx7::Core::set_jit(core, enabled); } }
+    fn set_jit(&mut self, enabled: bool) { for core in &mut self.cores { xtensa_lx7::Core::set_jit(core, enabled && !matches!(S::NAME, "esp32c5" | "esp32s2" | "esp32h2")); } }
 }
 
 /// A load kind or flash offset with this bit set goes to the co-processor (`esp32sim_load`,
@@ -147,8 +150,13 @@ impl<R: esp32p4::Revision> MachineApi for esp32p4::coproc::CoSim<R> {
 /// Chip-specific ABI calls borrow an S3 directly; no runtime type erasure or downcasts.
 pub(super) enum MachineKind {
     S3(Box<esp32s3::Machine>),
+    S2(Box<esp32s2::Machine>),
     C3(Box<esp32c3::Machine>),
+    C5(Box<esp32c5::Machine>),
+    H2(Box<esp32h2::Machine>),
     C6(Box<esp32c6::Machine>),
+    C61(Box<esp32c61::Machine>),
+    S31(Box<esp32s31::Machine>),
     Esp32(Box<esp32::Machine>),
     P4(Box<esp32p4::Machine>),
     P4Rev3(Box<esp_soc::Machine<esp32p4::P4Rev3>>),
@@ -157,6 +165,20 @@ pub(super) enum MachineKind {
 }
 
 impl MachineKind {
+    pub fn boot(&mut self, app_direct: bool) -> Result<(), String> {
+        // The flag on Emu records a past successful load, but SRAM startup can
+        // disable the audited MP profile afterwards. Ask the actual C5 bus.
+        if let Self::C5(m) = self {
+            if !app_direct && !m.bus.has_validated_rom() { return Err("C5 ROM boot requires the validated MP revision100 mask ROM at a fresh VM/chip epoch; after SRAM app-direct, create a fresh VM before loading the ROM".into()); }
+        }
+        std::ops::DerefMut::deref_mut(self).boot(app_direct)
+    }
+    /// Read-only primary-chip flash export; a co-processor has its own flash and is not
+    /// included. No guest instruction, tick or cache state changes.
+    pub fn flash(&self) -> &[u8] {
+        match self { Self::S3(m) => &m.bus.flash, Self::S2(m) => &m.bus.flash, Self::C3(m) => &m.bus.flash, Self::C5(m) => &m.bus.flash, Self::H2(m) => &m.bus.flash, Self::C6(m) => &m.bus.flash, Self::Esp32(m) => &m.bus.flash, Self::P4(m) => &m.bus.flash,
+            Self::C61(m) => &m.bus.flash, Self::S31(m) => &m.bus.flash, Self::P4Rev3(m) => &m.bus.flash, Self::P4C6(m) => &m.p4.bus.flash, Self::P4Rev3C6(m) => &m.p4.bus.flash }
+    }
     pub fn s3_mut(&mut self) -> Option<&mut esp32s3::Machine> {
         match self { Self::S3(m) => Some(m), _ => None }
     }
@@ -165,15 +187,15 @@ impl MachineKind {
 impl std::ops::Deref for MachineKind {
     type Target = dyn MachineApi;
     fn deref(&self) -> &Self::Target {
-        match self { Self::S3(m) => m.as_ref(), Self::C3(m) => m.as_ref(), Self::C6(m) => m.as_ref(), Self::Esp32(m) => m.as_ref(), Self::P4(m) => m.as_ref(),
-            Self::P4Rev3(m) => m.as_ref(), Self::P4C6(m) => m.as_ref(), Self::P4Rev3C6(m) => m.as_ref() }
+        match self { Self::S3(m) => m.as_ref(), Self::S2(m) => m.as_ref(), Self::C3(m) => m.as_ref(), Self::C5(m) => m.as_ref(), Self::H2(m) => m.as_ref(), Self::C6(m) => m.as_ref(), Self::Esp32(m) => m.as_ref(), Self::P4(m) => m.as_ref(),
+            Self::C61(m) => m.as_ref(), Self::S31(m) => m.as_ref(), Self::P4Rev3(m) => m.as_ref(), Self::P4C6(m) => m.as_ref(), Self::P4Rev3C6(m) => m.as_ref() }
     }
 }
 
 impl std::ops::DerefMut for MachineKind {
     fn deref_mut(&mut self) -> &mut Self::Target {
-        match self { Self::S3(m) => m.as_mut(), Self::C3(m) => m.as_mut(), Self::C6(m) => m.as_mut(), Self::Esp32(m) => m.as_mut(), Self::P4(m) => m.as_mut(),
-            Self::P4Rev3(m) => m.as_mut(), Self::P4C6(m) => m.as_mut(), Self::P4Rev3C6(m) => m.as_mut() }
+        match self { Self::S3(m) => m.as_mut(), Self::S2(m) => m.as_mut(), Self::C3(m) => m.as_mut(), Self::C5(m) => m.as_mut(), Self::H2(m) => m.as_mut(), Self::C6(m) => m.as_mut(), Self::Esp32(m) => m.as_mut(), Self::P4(m) => m.as_mut(),
+            Self::C61(m) => m.as_mut(), Self::S31(m) => m.as_mut(), Self::P4Rev3(m) => m.as_mut(), Self::P4C6(m) => m.as_mut(), Self::P4Rev3C6(m) => m.as_mut() }
     }
 }
 
