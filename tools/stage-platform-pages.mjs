@@ -5,6 +5,7 @@ import {resolve, join, relative, extname, dirname, sep} from 'node:path';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {packModelGeometry} from './model-geometry-pack.mjs';
+import {deduplicateReferencePhotos,modelJson} from './reference-photo-transport.mjs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const hash=data=>createHash('sha256').update(data).digest('hex');
@@ -25,7 +26,7 @@ const sourceFormats=new Set(['.step','.stp','.stl','.kicad_pcb','.kicad_sch','.k
 // Preserve those exact user-facing targets, not every source mesh in Git.
 const retainedSourceDownloadPaths=new Set(['platform/assets/m5stack-stopwatch/source.stl','platform/assets/m5stack-papermono/source.stl']);
 const walk=async function*(directory){for(const entry of await readdir(directory,{withFileTypes:true})){const path=join(directory,entry.name);if(entry.isDirectory())yield*walk(path);else if(entry.isFile())yield path;}};
-const assetsRoot=join(source,'platform/assets'),liveAssets=new Set(),assetFiles=new Set(),models=[],sharedReferencePhotos=[];
+const assetsRoot=join(source,'platform/assets'),liveAssets=new Set(),protectedReferencePhotos=new Set(),assetFiles=new Set(),models=[],sharedReferencePhotos=[];
 const reviewImages=new Set(['m5stack-stopwatch','m5stack-papermono','m5stack-gps-u032-v11','m5stack-mosaico']);
 for(const name of await readdir(join(source,'platform')))if(/(?:model-review|review-lane-\d+)\.js$/.test(name)){
   const text=await readFile(join(source,'platform',name),'utf8');
@@ -51,10 +52,10 @@ for await(const path of walk(assetsRoot)){
       liveAssets.add(original);sharedReferencePhotos.push({path:relative(source,asset),sourcePath:relative(source,original),sha256});
     }
   }
-  for(const name of [model.binary,...(model.parts||[]).map(part=>part.texture?.file),...(model.derivedParts||[]).filter(part=>['label','photo-surface'].includes(part.kind)).map(part=>part.texture),...(model.textures||[]).map(texture=>texture.file)].filter(Boolean)){
+  for(const name of [model.binary,...[...(model.parts||[]),...(model.derivedParts||[]),...(model.derivedSurfaces||[])].map(part=>typeof part.texture==='string'?part.texture:part.texture?.file),...(model.textures||[]).map(texture=>texture.file)].filter(Boolean)){
     const asset=assetPath(dirname(path),name);
     if(sourceFormats.has(extname(asset).toLowerCase()))throw new Error(`A live model dependency uses an excluded source format: ${relative(source,asset)}`);
-    await access(asset);liveAssets.add(asset);
+    await access(asset);liveAssets.add(asset);protectedReferencePhotos.add(asset);
   }
 }
 // Firmware profiles load pinned symbol ELFs independently of model.json.
@@ -69,11 +70,26 @@ for(const path of assetFiles)if(relative(assetsRoot,path).startsWith('firmware-p
 const collect=value=>{
   if(typeof value==='string'&&/^(?:\.\/)?assets\//.test(value)){
     const path=resolve(source,'platform',value.split(/[?#]/)[0]);
-    if(path.startsWith(assetsRoot+sep))liveAssets.add(path);
+    if(path.startsWith(assetsRoot+sep)){liveAssets.add(path);protectedReferencePhotos.add(path);}
   }else if(Array.isArray(value))value.forEach(collect);
   else if(value&&typeof value==='object')Object.values(value).forEach(collect);
 };
 for(const name of await readdir(join(source,'platform/catalog')))if(name.endsWith('.json'))collect(JSON.parse(await readFile(join(source,'platform/catalog',name),'utf8')));
+// Literal HTML/JS/CSS and retained Markdown/SVG links keep their image paths. Dynamic legacy review
+// filenames are protected separately by the existing review-folder inventory.
+for await(const path of walk(source)){
+  const extension=extname(path);
+  if(path.startsWith(assetsRoot+sep)&&!['.md','.svg'].includes(extension)||/(?:^|\/)vendor\//.test(path)||!['.html','.js','.mjs','.css','.md','.svg'].includes(extension))continue;
+  const text=await readFile(path,'utf8');
+  for(const match of text.matchAll(/(?:^|[\s"'`(,=])([^"'`()\s<>]+\.(?:png|jpe?g|webp|gif|avif|svg)(?:[?#][^"'`()\s<>]*)?)/gi)){
+    const name=match[1].split(/[?#]/)[0];if(/^[a-z]+:|^\/\//i.test(name)||name.includes('${'))continue;
+    for(const base of [dirname(path),source]){
+      const asset=resolve(base,name.replace(/^\//,''));
+      if(asset.startsWith(assetsRoot+sep)){liveAssets.add(asset);protectedReferencePhotos.add(asset);}
+    }
+  }
+}
+for(const path of assetFiles)if(reviewImages.has(relative(assetsRoot,path).split(sep)[0])&&/\.(?:png|jpe?g|webp|gif|avif|svg)$/i.test(path))protectedReferencePhotos.add(path);
 const sourceArchive=path=>{
   const name=relative(source,path),asset=relative(assetsRoot,path);
   if(!name.startsWith('platform/assets/'))return false;
@@ -100,10 +116,6 @@ for(const photo of sharedReferencePhotos)await cp(join(source,photo.sourcePath),
 // the three older specialized loaders still need their original arrayBuffer.
 const rawLoaderDirectories=new Set(['m5stack-stopwatch','m5stack-papermono','m5stack-gps-u032-v11']);
 const compressedGeometry=[],compressedPaths=new Map(),rawStillNeeded=new Set(),packedCache=new Map();let packedCacheBytes=0;
-const modelJson=model=>{
-  const text=JSON.stringify(model);let marker='__model_negative_zero__';while(text.includes(marker))marker+='0';
-  return JSON.stringify(model,(_key,value)=>Object.is(value,-0)?marker:value,2).replaceAll(JSON.stringify(marker),'-0')+'\n';
-};
 for(const {path,model}of models){
   if(!model.binary)continue;
   const raw=assetPath(dirname(path),model.binary);
@@ -124,6 +136,7 @@ for(const {path,model}of models){
   await writeFile(join(destination,relative(source,path)),modelJson(model));
 }
 for(const raw of compressedPaths.keys())if(!rawStillNeeded.has(raw))await rm(join(destination,relative(source,raw)));
+const referencePhotoTransport=await deduplicateReferencePhotos({sourceAssetsRoot:assetsRoot,publishedAssetsRoot:join(destination,'platform/assets'),models,protectedFiles:new Set([...protectedReferencePhotos].map(path=>relative(assetsRoot,path).split(sep).join('/')))});
 const excluded = ['wasm/fw/demo-stopwatch.json'];
 for (const name of await readdir(join(destination, 'platform/firmware')).catch(error => { if (error.code === 'ENOENT') return []; throw error; })) if (/^waveshare-c5-.*-probe\.bin$/.test(name)) excluded.push(`platform/firmware/${name}`);
 for (const name of await readdir(join(destination, 'wasm/fw/public'))) if (name.startsWith('platform-stopwatch')) excluded.push(`wasm/fw/public/${name}`);
@@ -148,8 +161,8 @@ for await(const path of walk(destination)){
   if(path.endsWith('.html'))updated=updated.replace(/(\b(?:src|href)=["'])([^"':?#]+\.(?:js|mjs|css))(["'])/g,(all,start,url,end)=>/(?:^|\/)vendor\//.test(url)?all:`${start}${url}?v=${cacheVersion}${end}`);
   if(updated!==text)await writeFile(path,updated);
 }
-// Packing changes model manifests/binary transports and cache rewriting changes
-// renderer bytes. Bind the staged audit to these published bytes, after both.
+// Geometry/reference transport changes model manifests and cache rewriting changes
+// renderer bytes. Bind the staged audit to the final published bytes.
 let adaptationAudit=null;
 try{await access(join(destination,'platform/catalog/adaptation-audit.json'));adaptationAudit=true;}catch(error){if(error.code!=='ENOENT')throw error;}
 if(adaptationAudit){
@@ -160,4 +173,4 @@ if(adaptationAudit){
 let publishedBytes=0;
 for await(const path of walk(destination))publishedBytes+=(await stat(path)).size;
 if(publishedBytes>1_000_000_000)throw new Error(`Published site exceeds the conservative 1 GB Pages budget: ${publishedBytes} bytes.`);
-console.log(JSON.stringify({publicSite: destinationArg,cacheVersion,excludedInternalFixtures: excluded,omittedSourceArchives,sourceArchiveBytes,retainedSourceDownloads,retainedSourceDownloadBytes,sharedReferencePhotos,compressedGeometry,adaptationAudit,publishedBytes,publishedByteLimit:1_000_000_000}, null, 2));
+console.log(JSON.stringify({publicSite: destinationArg,cacheVersion,excludedInternalFixtures: excluded,omittedSourceArchives,sourceArchiveBytes,retainedSourceDownloads,retainedSourceDownloadBytes,sharedReferencePhotos,referencePhotoTransport,compressedGeometry,adaptationAudit,publishedBytes,publishedByteLimit:1_000_000_000}, null, 2));

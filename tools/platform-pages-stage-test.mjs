@@ -112,7 +112,10 @@ test('Pages rebuilds adaptation bindings after packing and versioning the real p
     await put('platform/manufacturer-model.js',"import {color} from './surface.js'; export const value=color;");
     await put('platform/scene-view.js',"import {value} from './manufacturer-model.js'; export const view=value;");
     await put('platform/surface.js',"export const color='native';");
-    await put('platform/assets/device/model.json',JSON.stringify({binary:'geometry.bin',parts:[]}));
+    const photo=Buffer.from('identical official reference\n'.repeat(2048));
+    await put('platform/assets/device/model.json',JSON.stringify({binary:'geometry.bin',parts:[],referencePhotos:[{file:'photo.png',view:'front',sourceId:'retained-official'}]}));
+    await put('platform/assets/canonical/model.json',JSON.stringify({binary:'geometry.bin',parts:[],referencePhotos:[{file:'photo.png',view:'front',sourceId:'retained-official'}]}));
+    await put('platform/assets/device/photo.png',photo);await put('platform/assets/canonical/photo.png',photo);await put('platform/assets/canonical/geometry.bin',Buffer.alloc(288,1));
     await put('platform/assets/device/geometry.bin',Buffer.alloc(288,1));
     const sourceAsset=await fingerprintAsset(pathToFileURL(join(source,'platform/assets/device/model.json')),{read,hashBytes}),sourceRenderer=await fingerprintRenderer(pathToFileURL(join(source,'platform')+'/'),{read,hashBytes});
     const receipt=JSON.parse(execFileSync(process.execPath,[script.pathname,source,destination],{encoding:'utf8'})),audit=JSON.parse(await readFile(join(destination,'platform/catalog/adaptation-audit.json'),'utf8'));
@@ -120,6 +123,9 @@ test('Pages rebuilds adaptation bindings after packing and versioning the real p
     const publishedAsset=await fingerprintAsset(pathToFileURL(join(destination,'platform/assets/device/model.json')),{read,hashBytes}),publishedRenderer=await fingerprintRenderer(pathToFileURL(join(destination,'platform')+'/'),{read,hashBytes});
     assert.notEqual(sourceAsset.sha256,publishedAsset.sha256);assert.notEqual(sourceRenderer.sha256,publishedRenderer.sha256);
     assert.equal(audit.subjects[0].asset.sha256,publishedAsset.sha256);assert.equal(audit.renderer.sha256,publishedRenderer.sha256);assert.equal(audit.renderer.files.length,3,'Versioned imports remain in the dependency graph');
+    const publishedModel=JSON.parse(await readFile(join(destination,'platform/assets/device/model.json'))),map=await readFile(join(destination,'platform/assets/reference-photo-transport.json'));
+    assert.equal(receipt.referencePhotoTransport.aliases,1);assert.equal(publishedModel.referencePhotos[0].file,'../canonical/photo.png');assert.equal(publishedModel.referencePhotoTransport.sha256,hashBytes(map),'The fingerprinted descriptor binds the exact transport map');
+    assert.equal(publishedAsset.files.find(file=>file.file==='model.json').sha256,hashBytes(await readFile(join(destination,'platform/assets/device/model.json'))));
     assert.ok(audit.inputs.every(x=>!x.path.includes(root)),'No staging machine path is retained in public bindings');
   }finally{await rm(root,{recursive:true,force:true});}
 });
