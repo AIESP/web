@@ -546,6 +546,11 @@ class MaterialWorkspaceTests(unittest.TestCase):
 
     def test_material_upsert_rebuilds_indexes_reclassifies_deduplicates_and_preserves_import_identity(self):
         workspace.assemble(self.core, 'full')
+        archive_readme = self.module('research-evidence') / 'README.md'
+        archive_readme.write_bytes(b'Retained internal archive instructions\n')
+        self.change_manifest('research-evidence', lambda manifest: next(
+            entry for entry in manifest['metadataFiles'] if entry['path'] == 'README.md').update(
+                sha256=workspace.digest(archive_readme.read_bytes()), bytes=archive_readme.stat().st_size))
         original_layout, original_entries = workspace.load_workspace(self.core, 'full')
         before = self.tree_receipts()
         model_path = workspace.ASSETS + 'm5stack-u202/model.json'
@@ -593,7 +598,8 @@ class MaterialWorkspaceTests(unittest.TestCase):
         after = self.tree_receipts()
         for name, receipt in before.items():
             if name.startswith(('materials/waveshare/', 'materials/lilygo/', 'materials/espressif/',
-                                'materials/seeed/', 'materials/cloudzao/')) or name.endswith('result-copy.json'):
+                                'materials/seeed/', 'materials/cloudzao/')) or name.endswith('result-copy.json') or (
+                    name.startswith('archives/research-evidence/') and not name.endswith('/manifest.json')):
                 self.assertEqual(after[name], receipt)
         # Audit verifies original source identities while describing overlays and
         # additions honestly. Current catalogs are intentional core edits.

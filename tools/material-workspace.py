@@ -837,7 +837,8 @@ def update_materials(root, plan, source_base=None, dry_run=False):
     for name in sorted(allowed):
         manifest = manifests[name]
         location = safe_path(root, registry[name]['path'])
-        generated = ({'README.md': module_readme(name).encode()} if name == 'research-evidence'
+        generated = ({entry['path']: safe_path(location, entry['path']).read_bytes() for entry in manifest['metadataFiles']}
+                     if name == 'research-evidence'
                      else entity_metadata(name, info))
         old_metadata = {entry['path'] for entry in manifest['metadataFiles']}
         if old_metadata - set(generated):
