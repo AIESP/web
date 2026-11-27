@@ -62,7 +62,7 @@ if(explicitManifest||existsSync(resolve(root,manifest))){
       safePath(root,entry.path);validReceipt(entry);
       if(logicalPaths.has(entry.path)||![0o644,0o755].includes(entry.mode))throw Error('Duplicate or invalid logical material path: '+entry.path);
       logicalPaths.add(entry.path);
-      const allowed=id==='research-evidence'?/^docs\/(research|platform\/(research|evidence)|evidence)\//:/^web\/platform\/(assets|knowledge)\//;
+      const allowed=id==='research-evidence'?/^(research\/|docs\/(research|platform\/(research|evidence)|evidence)\/)/:/^web\/platform\/(assets|knowledge)\//;
       if(!allowed.test(entry.path))throw Error('Material cannot replace core content: '+entry.path);
       const owner=entry.storage?.module;
       if(!modules.has(owner)||(owner!==id&&!value.dependencies.includes(owner)))throw Error('Undeclared material dependency: '+id);

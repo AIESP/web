@@ -1,0 +1,16 @@
+// Reproduce the rejected20.9mm coordinate from complete retained old models.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import * as THREE from '../web/platform/vendor/three.module.min.js';
+import {createManufacturerModel} from '../web/platform/manufacturer-model.js';
+const root=new URL('../docs/platform/evidence/accessory-recovery-lane2-r42/mbus-coordinate-correction/',import.meta.url),source=JSON.parse(await readFile(new URL('source-measurements.json',root))),old=JSON.parse(await readFile(new URL('negative-state.json',root))),sha=b=>createHash('sha256').update(b).digest('hex'),saved={fetch:globalThis.fetch,document:globalThis.document,load:THREE.TextureLoader.prototype.loadAsync},rows=[];
+let fixtureRequests=new Map();
+try{
+ globalThis.fetch=async u=>{const url=new URL(u);url.search='';assert.ok(fixtureRequests.has(url.href),'Unexpected historical fixture loader request');return new Response(fixtureRequests.get(url.href));};globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillRect(){},fillText(){},measureText:()=>({width:10})})})};THREE.TextureLoader.prototype.loadAsync=async()=>new THREE.Texture();
+ for(const s of source.models){
+  const url=new URL(`negative-assets/${s.id}/model.json`,root),bytes=await readFile(url),meta=JSON.parse(bytes),expected=old.models.find(r=>r.id===s.id);assert.equal(sha(bytes),expected.currentModelSha256);assert.equal(sha(await readFile(new URL(meta.binary,url))),meta.artifacts[meta.binary]);const virtual=new URL(`../web/platform/assets/${s.id}/model.json`,import.meta.url);fixtureRequests=new Map([[virtual.href,bytes],[new URL(meta.binary,virtual).href,await readFile(new URL(meta.binary,url))]]);const model=createManufacturerModel({id:s.id,model:{url:`./assets/${s.id}/model.json`}});
+  try{await model.ready;model.group.updateMatrixWorld(true);const body=model.group.getObjectByName('mbus-male-insulator'),pins=[];model.group.traverse(o=>{if(o.isMesh&&/^mbus-male-pin-\d+-\d+$/.test(o.name))pins.push(new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).x);});assert.equal(pins.length,30);const centers=[new THREE.Box3().setFromObject(body).getCenter(new THREE.Vector3()).x,pins.reduce((a,b)=>a+b,0)/30];for(const x of centers)assert.ok(Math.abs(x-s.measuredCenterXMm)>s.toleranceMm,'Old geometry must still fail the independent own-source bound');rows.push({id:s.id,rejectedModelSha256:sha(bytes),oldActualBodyAnd30PinMeanXMm:centers,ownSourceCenterXMm:s.measuredCenterXMm,toleranceMm:s.toleranceMm,sourceId:s.sourceId,sourceSha256:s.sourceSha256,rejectedChecks:2});}finally{model.dispose();}
+ }
+ assert.equal(rows.length,5);console.log(JSON.stringify({method:'Actual complete retained old createManufacturerModel meshes and all30pin world centers, no old Git objects/current asset replacement. Exact owned metadata/binary requests are explicitly mapped to retained fixture bytes; every other loader request is rejected. Texture decoding testdouble. Source-position negatives only; not new physical-fit or GPU tests.',oldGeometryChecksRejected:10,models:rows},null,2));
+}finally{globalThis.fetch=saved.fetch;globalThis.document=saved.document;THREE.TextureLoader.prototype.loadAsync=saved.load;}

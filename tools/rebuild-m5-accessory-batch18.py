@@ -29,6 +29,11 @@ def build(id,src,out):
  import cv2
  p=json.loads((src/'model-plan.json').read_text());out.mkdir(parents=True,exist_ok=True);allowed=set(p['inputs'])|{'model-plan.json','model.json','geometry.bin'}|{t['file']for t in p['textures']};extra={f.name for f in out.iterdir()if f.is_file()}-allowed
  if extra:raise ValueError('Use empty output; unexpected files '+str(sorted(extra)))
+ dimension_id='dimensions'
+ if id in IDS[2:]:
+  drawings=[s for s in p['sources']if s['id']=='dimension-image'];assert len(drawings)==1,'Missing exact-SKU dimension source'
+  drawing=drawings[0];assert drawing['archiveName']=='dimensions-0.jpg'and drawing['sha256']==p['inputs']['dimensions-0.jpg'],'Dimension source/input mismatch'
+  dimension_id='dimension-image'
  for f,h in p['inputs'].items():
   assert sha((src/f).read_bytes())==h,'Changed source '+f
   if src.resolve()!=out.resolve():shutil.copyfile(src/f,out/f)
@@ -36,19 +41,19 @@ def build(id,src,out):
  parts=[];buf=[];offset=0;derived=[];textures=[];shells=[];cad=[];nativeMeshes=[];moving=[]
  def add(name,m,color,role='mechanical',refs=None,note='',basis='image-measurement',texture=None):
   nonlocal offset
-  v=m.vertices[m.faces].reshape(-1,3);n=np.repeat(m.face_normals,3,axis=0);a=np.concatenate([v,n],axis=1).astype('<f4');part={'name':name,'role':role,'color':color,'byteOffset':offset,'vertexCount':len(v),'boundsMm':[v.min(0).tolist(),v.max(0).tolist()],'basis':basis,'sourceIds':refs or['front-photo','dimensions'],'notes':note or'Exact-SKU visible envelope approximation; concealed fit, thread and contact geometry unknown.'}
+  v=m.vertices[m.faces].reshape(-1,3);n=np.repeat(m.face_normals,3,axis=0);a=np.concatenate([v,n],axis=1).astype('<f4');part={'name':name,'role':role,'color':color,'byteOffset':offset,'vertexCount':len(v),'boundsMm':[v.min(0).tolist(),v.max(0).tolist()],'basis':basis,'sourceIds':refs or['front-photo',dimension_id],'notes':note or'Exact-SKU visible envelope approximation; concealed fit, thread and contact geometry unknown.'}
   if texture:part['texture']=texture
   parts.append(part);buf.append(a.tobytes());offset+=a.nbytes
   if role=='shell':shells.append(name)
  def plate(name,o,z,depth,color,holes=(),role='mechanical',refs=None,note=''):
-  derived.append({'id':name,'kind':'plate','role':role,'color':color,'geometry':{'outlineMm':o,'holesMm':list(holes),'depthMm':depth,'centerMm':[0,0,z]},'basis':'image-measurement','sourceIds':refs or['front-photo','dimensions'],'notes':note or'Source-visible reconstructed part; no exact component CAD or hidden detail claim.'})
+  derived.append({'id':name,'kind':'plate','role':role,'color':color,'geometry':{'outlineMm':o,'holesMm':list(holes),'depthMm':depth,'centerMm':[0,0,z]},'basis':'image-measurement','sourceIds':refs or['front-photo',dimension_id],'notes':note or'Source-visible reconstructed part; no exact component CAD or hidden detail claim.'})
   if role=='shell':shells.append(name)
  source=trimesh.load(src/'source.stl',process=True);cs=source.split(only_watertight=False)
  for c in p['nativeParts']:
   m=cs[c['index']].copy();M=np.asarray(c['matrix']);assert np.allclose(M[:3,:3].T@M[:3,:3],np.eye(3))and np.isclose(np.linalg.det(M[:3,:3]),1);before=m.vertices.copy();m.apply_transform(M);nativeMeshes.append(m);add(c['id'],m,c['color'],'shell',['manufacturer-cad'],c['note'],'cad-measurement');moving.append(c['id']);cad.append({'sourceId':'manufacturer-cad','sourceComponent':c['index'],'sourceComponents':len(cs),'sourceBoundsMm':cs[c['index']].bounds.tolist(),'matrixRows':M.tolist(),'scale':1,'preservedTriangles':len(m.faces),'rigidTransformMaxErrorMm':float(np.abs(m.vertices-(before@M[:3,:3].T+M[:3,3])).max()),'float32ExportMaxErrorMm':float(np.abs(m.vertices.astype(np.float32)-m.vertices).max()),'scope':c['note']})
- b=p['board'];board={'id':'pcb-main','kind':'pcb-placeholder','color':b['color'],'geometry':{'sizeMm':[2*max(abs(x)for x,y in b['outline']),2*max(abs(y)for x,y in b['outline']),b['thickness']],'shape':'polygon','outlineMm':b['outline'],'holesMm':b.get('holes',[]),'centerMm':b['center'],'labelSide':'back','labelSizeMm':b.get('labelSize',[14,3]),'labelOffsetMm':b.get('labelOffset',[0,0])},'basis':'image-measurement','sourceIds':['board-photo']if p.get('boardPhoto')else['front-photo','dimensions'],'notes':'Photo/mechanical envelope only. Reverse UNKNOWN; exact populated layout, copper layers and hidden wires unverified.'};derived.append(board)
+ b=p['board'];board={'id':'pcb-main','kind':'pcb-placeholder','color':b['color'],'geometry':{'sizeMm':[2*max(abs(x)for x,y in b['outline']),2*max(abs(y)for x,y in b['outline']),b['thickness']],'shape':'polygon','outlineMm':b['outline'],'holesMm':b.get('holes',[]),'centerMm':b['center'],'labelSide':'back','labelSizeMm':b.get('labelSize',[14,3]),'labelOffsetMm':b.get('labelOffset',[0,0])},'basis':'image-measurement','sourceIds':['board-photo']if p.get('boardPhoto')else['front-photo',dimension_id],'notes':'Photo/mechanical envelope only. Reverse UNKNOWN; exact populated layout, copper layers and hidden wires unverified.'};derived.append(board)
  for a in p['grove']:
-  derived.append({'id':a['id'],'kind':'connector-visual','connectorType':'HY2.0-4P','housingColor':a['color'],'geometry':{'centerMm':a['center'],'rotation':[math.pi/2,0,0]},'basis':'image-measurement','sourceIds':['front-photo','dimensions'],'allowConnections':False,'notes':'Individual source-confirmed mouth axis and color, real hollow cavity. 3D pin1 mirror, exact insertion fit and voltage tolerance not jointly verified; no cable.'})
+  derived.append({'id':a['id'],'kind':'connector-visual','connectorType':'HY2.0-4P','housingColor':a['color'],'geometry':{'centerMm':a['center'],'rotation':[math.pi/2,0,0]},'basis':'image-measurement','sourceIds':['front-photo',dimension_id],'allowConnections':False,'notes':'Individual source-confirmed mouth axis and color, real hollow cavity. 3D pin1 mirror, exact insertion fit and voltage tolerance not jointly verified; no cable.'})
  def terminal(a):
   x,y,z=a['center'];axis=a['axis'];w=16.0;dep=7.4;h=a['height'];metal=[];shell=[]
   for k in range(4):

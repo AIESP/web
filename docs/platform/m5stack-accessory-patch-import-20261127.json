@@ -1,29 +1,19 @@
 {
-  "schemaVersion": 1,
-  "sourceUrl": "https://m5-accessory-batches-20261126-part6.zhuzhe1983.chatgpt.site/",
-  "sourceManifestUrl": "https://m5-accessory-batches-20261126-part6.zhuzhe1983.chatgpt.site/manifest.json",
-  "sourceManifestSha256": "66b94398e0e757e49aed478419a812b3e3bc52b36488bd5e83bbfb8250b80db5",
-  "capturedManifestBatches": 41,
-  "scope": "Frozen at verified 001–041 manifest. Existing 001–040 raw byte and tree identities match the earlier part5 snapshot. Later publications resume from nextBatch; no recurring polling is configured.",
+  "schemaVersion": 2,
+  "sourceUrl": "https://m5-accessory-batches-20261126-part7.zhuzhe1983.chatgpt.site/",
+  "sourceManifestUrl": "https://m5-accessory-batches-20261126-part7.zhuzhe1983.chatgpt.site/manifest.json",
+  "sourceManifestSha256": "4351e54643781e717445ffb65b7fa4d4757cecb962ad933307bbb13ade0230a9",
+  "capturedManifestBatches": 46,
+  "scope": "Frozen through046.001–041 identities match the earlier verified receipt;042–046 downloaded and sequentially verified. No recurring polling configured.",
   "baselineCommit": "81bc93c0333a9fd13c16565b245b3d1c0d7ce237",
+  "baselineCommitNamespace": "https://github.com/zhuzhe1983/esp-online-tester; legacy retained source only, remote availability not asserted.",
   "baselineTree": "00df6e809ef73d2a7ad5944bf873ea70933c4fe3",
-  "lastImported": "041",
-  "lastFile": "m5-accessory-041.diff",
-  "lastDiffSha256": "3cfeb803e0f52f38a2d531980229d16787e8ce39add874e9f25747775131ad2f",
-  "finalDeliveryTree": "907a0ff255a4dbbe6d5bc46466c0c4ff4b02bf0c",
-  "localRawBranch": "codex/m5-accessory-part6-delivery-20261127",
-  "localRawCommit": "dd34c8d7f48d56d249811b5fe4603c6bb1aad955",
-  "sourceCommitMeaning": "sourceCommit fields are producer-declared provenance; localRawCommit fields are actual commits retained in this repository. Their trees match; commit identities need not match.",
-  "integrationBranch": "codex/m5-accessory-import-20261127",
-  "integrationCommits": {
-    "through038": "b83481ed0fd95782577dfb7e93e850d726de0ecd",
-    "through040": "d6cc99e639f1b12fe4e7a94aa1c3ffe11ff786bf",
-    "brandPicker": "8f0d24e2444ba968bc2e8461fafddf98dd84ff2b",
-    "taxonomyAndCameraFix": "a2245baf1",
-    "declaredPhotoRebuildRecipe": "a0aea4bf3c6d35e74f58b77113d202821ec0bdb2",
-    "through041": "7b6b43406"
-  },
-  "integrationParents": "The integration retains the controller audit work and material-split tools already present at bb90e3021be1fc932e8ac36df8d2e097f1edcaf4. Main is preserved at 242fc5b8f1da2ee9b686f304d81bb349c473d8f8.",
+  "lastImported": "046",
+  "lastFile": "m5-accessory-046.diff",
+  "lastDiffSha256": "b3b3b9f91f79840bc6293f1b6524e1399e9c59c311eec14b4a59f432ba593daa",
+  "finalDeliveryTree": "ad85a79745b83e7c3acd8478b1a0de1cb56983fc",
+  "nextBatch": "047",
+  "sourceCommitMeaning": "sourceCommit identifies producer provenance. Historical localRawCommit fields refer to the retained original repository, not current AIESP history. Current raw trees are independently verified in the retained private patch cache; no legacy commit history is imported.",
   "batches": [
     {
       "number": "001",
@@ -813,34 +803,279 @@
       },
       "downloadVerified": true,
       "treeVerified": true
+    },
+    {
+      "number": "042",
+      "file": "m5-accessory-042.diff",
+      "bytes": 40038652,
+      "sha256": "591b69a9267a5c2b83bae22aba51efa980f529117a76c5516e0f54752699b469",
+      "baseTree": "907a0ff255a4dbbe6d5bc46466c0c4ff4b02bf0c",
+      "tree": "ec905879b8b1cfe66f7b46187e1e571d752d505c",
+      "sourceCommit": "05b24752746f402d2f1d7b71e2edd8d6cd89c026",
+      "sourceCommitNamespace": "Producer-declared delivery identifier, not an AIESP commit.",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part6.zhuzhe1983.chatgpt.site",
+      "downloadVerified": true,
+      "treeVerified": true,
+      "transport": {
+        "file": "m5-accessory-042.diff.gz",
+        "encoding": "gzip",
+        "bytes": 28130353,
+        "sha256": "a31ea2e0a584ab96a155f1e5a8145ef65787741dfcb4f95e54abd072d2992a29",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-042.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "9615d7cf6eec0c6be8e236d28b02e8ab0707084974d388629b70f7080703962a"
+          },
+          {
+            "file": "m5-accessory-042.diff.gz.part02",
+            "bytes": 4130353,
+            "sha256": "1bfb930ee0da5e7f8eaff580bddd18d53dbe91424d4afb3c305ac09662f5589b"
+          }
+        ]
+      },
+      "sourceProposal": "051",
+      "scope": "Source051五款Module的精确来源与有限外观模型；可选部件近看、来源引用修正和新增两款Chain库存登记均不增加客体行为，已有001–041逐字节保留。"
+    },
+    {
+      "number": "043",
+      "file": "m5-accessory-043.diff",
+      "bytes": 67893454,
+      "sha256": "3dd0505167b995d37e0f0cdeb775f834f34a7c5cf085af723323e631d5cb8f15",
+      "baseTree": "ec905879b8b1cfe66f7b46187e1e571d752d505c",
+      "tree": "e219d620f14b07f2098317609a514b0ce1364c19",
+      "sourceCommit": "01547f1111f2a826924ec477c30833f63d63053d",
+      "sourceCommitNamespace": "Producer-declared delivery identifier, not an AIESP commit.",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part6.zhuzhe1983.chatgpt.site",
+      "downloadVerified": true,
+      "treeVerified": true,
+      "transport": {
+        "file": "m5-accessory-043.diff.gz",
+        "encoding": "gzip",
+        "bytes": 53948088,
+        "sha256": "f1d7012fb8f49309ec5c1cabdc7237f8b0022d57ad868316cda26e48539f9e18",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-043.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "477f9b8b5e7fb435900c79e95ac4f25f963d7ccd42bd798a5ac605dd3f9491ae"
+          },
+          {
+            "file": "m5-accessory-043.diff.gz.part02",
+            "bytes": 24000000,
+            "sha256": "317c65eb6dd406ac1db2ff71eb32e66b4513b5c101f31cdd55eedee5460781c0"
+          },
+          {
+            "file": "m5-accessory-043.diff.gz.part03",
+            "bytes": 5948088,
+            "sha256": "e4eccb2fe45809f22e77e39fb338b2083dbaaa16b7ca5d48fcefb8b4cdd9667d"
+          }
+        ]
+      },
+      "sourceProposal": "060",
+      "scope": "Source060复评五种长度RGB灯带：实际数量、来源有界估计、两端UNKNOWN和部件近看；新80个更近异实例反例、可离线复查的CPU身份链。仅partial外观，无新增客体LED输出或插合认证。"
+    },
+    {
+      "number": "044",
+      "file": "m5-accessory-044.diff",
+      "bytes": 67636842,
+      "sha256": "6c8bf544d760efd8cf461ad355248d9f550448f5cac2373d5f7ca8aaf68d1622",
+      "baseTree": "e219d620f14b07f2098317609a514b0ce1364c19",
+      "tree": "37fedb8616c041af58cf3459ef0d57c38d2e39d4",
+      "sourceCommit": "ec38632f7970fdbd8c61adb24c1ce0c4b77f856e",
+      "sourceCommitNamespace": "Producer-declared delivery identifier, not an AIESP commit.",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part7.zhuzhe1983.chatgpt.site",
+      "downloadVerified": true,
+      "treeVerified": true,
+      "transport": {
+        "file": "m5-accessory-044.diff.gz",
+        "encoding": "gzip",
+        "bytes": 50432352,
+        "sha256": "ff693a24f32934e2b969333e7a0535586c0e53b1bd9e72fb6d697673b0dca320",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-044.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "ca780bd75579507aa5858eeb781eb470ca3dcc4a33dbd110756aba6fcc850cbb"
+          },
+          {
+            "file": "m5-accessory-044.diff.gz.part02",
+            "bytes": 24000000,
+            "sha256": "c452ede9148bfd5c46c4e2b653b0008c7f7d52aa960d4d3a308edc29d614efdb"
+          },
+          {
+            "file": "m5-accessory-044.diff.gz.part03",
+            "bytes": 2432352,
+            "sha256": "2c0b1738ce558f3d829d5f80c6149cfeb1b333b1178a51d787b71f88bd795910"
+          }
+        ]
+      },
+      "sourceProposal": "046",
+      "scope": "Source046五件精确来源与有限外观：A122/M003-V21/M137/A014/A180，330全文件离线字节一致；GPS天线、500mAh隐藏续体及StackChan电池/舵机缺项继续前置partial。多SKU商品新增型号选择，不增加guest或pin1认证。"
+    },
+    {
+      "number": "045",
+      "file": "m5-accessory-045.diff",
+      "bytes": 14035356,
+      "sha256": "51878d8ca3868789456103e79469bdb5df623c2f16eb1bc163df1d64388e4bce",
+      "baseTree": "37fedb8616c041af58cf3459ef0d57c38d2e39d4",
+      "tree": "fe1939d0bab5f392e55d94d90b50fc03618ba687",
+      "sourceCommit": "04c1e8746a84f11cb7db7906c109e7ff5044acab",
+      "sourceCommitNamespace": "Producer-declared delivery identifier, not an AIESP commit.",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part7.zhuzhe1983.chatgpt.site",
+      "downloadVerified": true,
+      "treeVerified": true,
+      "sourceProposal": "legacy-a",
+      "scope": "五款既有配件 U003/U004/U005/U006/U027 外观复核：0新增、5复核；原行为ID/锚点/参数保留，18,154原厂三角/99资产字节与81张CPU图独立核验。当前293目标中已处理主项单列，未将历史3项范围排除计入完成；不增加guest或pin1能力。"
+    },
+    {
+      "number": "046",
+      "file": "m5-accessory-046.diff",
+      "bytes": 57428247,
+      "sha256": "b3b3b9f91f79840bc6293f1b6524e1399e9c59c311eec14b4a59f432ba593daa",
+      "baseTree": "fe1939d0bab5f392e55d94d90b50fc03618ba687",
+      "tree": "ad85a79745b83e7c3acd8478b1a0de1cb56983fc",
+      "sourceCommit": "b3bd92187985d17399cfe3c98596bfc50096dd82",
+      "sourceCommitNamespace": "Producer-declared delivery identifier, not an AIESP commit.",
+      "downloadBaseUrl": "https://m5-accessory-batches-20261126-part7.zhuzhe1983.chatgpt.site",
+      "downloadVerified": true,
+      "treeVerified": true,
+      "transport": {
+        "file": "m5-accessory-046.diff.gz",
+        "encoding": "gzip",
+        "bytes": 42728073,
+        "sha256": "2b22fa9aba3dd9c323d186c3c0085a45c7e07b7c6f04541e1ee7f2874b00433e",
+        "method": "gzip level9, empty filename, mtime0; decompress before Git apply; concatenate the ordered binary parts into one gzip file before decompressing; each part is not an independent gzip",
+        "parts": [
+          {
+            "file": "m5-accessory-046.diff.gz.part01",
+            "bytes": 24000000,
+            "sha256": "9b847979eafa76c685e109bc0d034050e7f949c655004e87ab93d7de192b0732"
+          },
+          {
+            "file": "m5-accessory-046.diff.gz.part02",
+            "bytes": 18728073,
+            "sha256": "b48cf38fa3ba92b851481371a0639efe9990f55e35e72158dbddaeb606c7e746"
+          }
+        ]
+      },
+      "sourceProposal": "057",
+      "scope": "Source057/052五款全新有限预览：A014-C-V13/M036/M031-B/M127/M148。M-Bus按各自图纸/照片重新测量与修正；108全文件逐字节一致、808整机场景/源位置检查、67张全新CPU图无旧图复用。M127随附探头及M031-B天线/coax缺项维持首要partial；不增加guest、pin1或物理插合能力。"
     }
   ],
-  "nextBatch": "042",
-  "sourceRawBytes": 921131209,
+  "sourceRawBytes": 1168163760,
   "catalogCounts": {
     "products": 728,
-    "m5stackProducts": 141,
-    "accessories": 215,
+    "accessories": 235,
     "firmwares": 670,
-    "knowledge": 941
+    "watchlist": 537,
+    "knowledge": 961
   },
-  "validation": "evidence/m5stack-accessory-part6-import-20261127/checks.json",
-  "localOnly": true,
-  "mainMerged": false,
-  "githubPush": false,
-  "pagesDeployment": false,
-  "manifestSnapshots": [
-    {
-      "sourceUrl": "https://m5-accessory-batches-20261126-part5.zhuzhe1983.chatgpt.site/",
-      "sourceManifestUrl": "https://m5-accessory-batches-20261126-part5.zhuzhe1983.chatgpt.site/manifest.json",
-      "sourceManifestSha256": "06fafbfe2e382041023c59bfc3d2be9f9148fce528a5f4bbda6143defe101100",
-      "capturedManifestBatches": 40,
-      "lastImported": "040",
-      "finalDeliveryTree": "ae5096b54b11b99a1020c8d41abaab0a9fa9b621",
-      "localRawBranch": "codex/m5-accessory-delivery-20261127",
-      "localRawCommit": "e89ab245a6adf08b7ad95c1b123a6b5cc927b467"
+  "thisImport": {
+    "newAccessories": 20,
+    "reviewedExistingAccessories": 5,
+    "sourceLogicalUpdates": 1366,
+    "newGuestBehaviors": 0,
+    "modelsChecked": 25,
+    "knowledgeSchemasChecked": 25,
+    "originalBrowserViews": 75,
+    "extraMaterialBrowserViews": 50,
+    "publicModels": 812,
+    "publicTextures": 1020,
+    "publicReferencePhotos": 2329,
+    "publishedByteCheck": 943410453,
+    "byteBudget": 1000000000,
+    "duplicatePhotoAliases": 296,
+    "duplicatePhotoBytesOmitted": 65202409,
+    "fullPlatformTests": {
+      "tests": 784,
+      "passed": 778,
+      "skipped": 6,
+      "failed": 0
     }
+  },
+  "integration": {
+    "repository": "https://github.com/AIESP/web",
+    "baseline": "67dcd54488750d46e7f466030a3142b3c57571e3",
+    "contentCheckpoint": null,
+    "m5stackCommit": "22a64f528e9c7070b69b815fec3c42ecc7a817cf",
+    "researchEvidenceCommit": "529e0aca9b051f5c6769550a5bf6a2e919640b49",
+    "researchEvidenceVisibility": "private",
+    "publicationStatusAuthority": "GitHub Actions ci/pages for the final main tip; no deployment success inferred from this source receipt.",
+    "preserved": [
+      "official fork ancestry and pending upstream changes",
+      "existing product/firmware identities and local model fixes",
+      "8 MiB accessory catalog limit",
+      "legacy five accessory runtime/parameter contracts",
+      "original source data and rights; photo aliases only in published transport"
+    ]
+  },
+  "validation": {
+    "repository": "https://github.com/AIESP/research-evidence",
+    "logicalPath": "docs/platform/evidence/m5stack-accessory-part7-import-20261128/checks.json",
+    "frozenManifestPath": "docs/platform/evidence/m5stack-accessory-part7-import-20261128/delivery-manifest.json"
+  },
+  "limits": [
+    "Twenty new entries remain visual-only; no new guest protocol, pin1, mating or physical hardware acceptance.",
+    "Source geometry/UV/texture/reference bytes preserved; no fresh full-CAD byte rebuild or Blender rerender claimed.",
+    "Node24 exact retained renderer inputs match four reviewed legacy models; Angle has host-dependent matrix tail differences, with identical float32 inputs. Strict original checker and negative results retained."
   ],
-  "integrationWorkBranch": "codex/m5-accessory-part6-20261127",
-  "priorValidation": "evidence/m5stack-accessory-import-20261127/checks.json"
+  "historicalCheckpoint041": {
+    "schemaVersion": 1,
+    "sourceUrl": "https://m5-accessory-batches-20261126-part6.zhuzhe1983.chatgpt.site/",
+    "sourceManifestUrl": "https://m5-accessory-batches-20261126-part6.zhuzhe1983.chatgpt.site/manifest.json",
+    "sourceManifestSha256": "66b94398e0e757e49aed478419a812b3e3bc52b36488bd5e83bbfb8250b80db5",
+    "capturedManifestBatches": 41,
+    "scope": "Frozen at verified 001–041 manifest. Existing 001–040 raw byte and tree identities match the earlier part5 snapshot. Later publications resume from nextBatch; no recurring polling is configured.",
+    "baselineCommit": "81bc93c0333a9fd13c16565b245b3d1c0d7ce237",
+    "baselineTree": "00df6e809ef73d2a7ad5944bf873ea70933c4fe3",
+    "lastImported": "041",
+    "lastFile": "m5-accessory-041.diff",
+    "lastDiffSha256": "3cfeb803e0f52f38a2d531980229d16787e8ce39add874e9f25747775131ad2f",
+    "finalDeliveryTree": "907a0ff255a4dbbe6d5bc46466c0c4ff4b02bf0c",
+    "localRawBranch": "codex/m5-accessory-part6-delivery-20261127",
+    "localRawCommit": "dd34c8d7f48d56d249811b5fe4603c6bb1aad955",
+    "sourceCommitMeaning": "sourceCommit fields are producer-declared provenance; localRawCommit fields are actual commits retained in this repository. Their trees match; commit identities need not match.",
+    "integrationBranch": "codex/m5-accessory-import-20261127",
+    "integrationCommits": {
+      "through038": "b83481ed0fd95782577dfb7e93e850d726de0ecd",
+      "through040": "d6cc99e639f1b12fe4e7a94aa1c3ffe11ff786bf",
+      "brandPicker": "8f0d24e2444ba968bc2e8461fafddf98dd84ff2b",
+      "taxonomyAndCameraFix": "a2245baf1",
+      "declaredPhotoRebuildRecipe": "a0aea4bf3c6d35e74f58b77113d202821ec0bdb2",
+      "through041": "7b6b43406"
+    },
+    "integrationParents": "The integration retains the controller audit work and material-split tools already present at bb90e3021be1fc932e8ac36df8d2e097f1edcaf4. Main is preserved at 242fc5b8f1da2ee9b686f304d81bb349c473d8f8.",
+    "nextBatch": "042",
+    "sourceRawBytes": 921131209,
+    "catalogCounts": {
+      "products": 728,
+      "m5stackProducts": 141,
+      "accessories": 215,
+      "firmwares": 670,
+      "knowledge": 941
+    },
+    "validation": "evidence/m5stack-accessory-part6-import-20261127/checks.json",
+    "localOnly": true,
+    "mainMerged": false,
+    "githubPush": false,
+    "pagesDeployment": false,
+    "manifestSnapshots": [
+      {
+        "sourceUrl": "https://m5-accessory-batches-20261126-part5.zhuzhe1983.chatgpt.site/",
+        "sourceManifestUrl": "https://m5-accessory-batches-20261126-part5.zhuzhe1983.chatgpt.site/manifest.json",
+        "sourceManifestSha256": "06fafbfe2e382041023c59bfc3d2be9f9148fce528a5f4bbda6143defe101100",
+        "capturedManifestBatches": 40,
+        "lastImported": "040",
+        "finalDeliveryTree": "ae5096b54b11b99a1020c8d41abaab0a9fa9b621",
+        "localRawBranch": "codex/m5-accessory-delivery-20261127",
+        "localRawCommit": "e89ab245a6adf08b7ad95c1b123a6b5cc927b467"
+      }
+    ],
+    "integrationWorkBranch": "codex/m5-accessory-part6-20261127",
+    "priorValidation": "evidence/m5stack-accessory-import-20261127/checks.json"
+  }
 }

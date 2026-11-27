@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: AIESP/research-evidence
-          ref: 9ff82cb130ab75ff4301d8b8837e076eb69f29b9
+          ref: 529e0aca9b051f5c6769550a5bf6a2e919640b49
           path: archives/research-evidence
           ssh-key: ${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY }}
           persist-credentials: false

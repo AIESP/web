@@ -40,7 +40,8 @@ class Asset:
    a=Image.new('L',im.size,0);ImageDraw.Draw(a).rounded_rectangle([0,0,im.width-1,im.height-1],radius=round(radiusMm/size[0]*im.width),fill=255);im.putalpha(a)
   im.save(self.out/(name+'.webp'),lossless=True);self.textures.append(dict(file=name+'.webp',sourceId='photo-'+str(n),cropXYXY=crop,physicalSizeMm=size,alpha='Source paper/surface region only; rounded alpha where noted',method='Deterministic target-specific source crop, no generated printing or full-product stretch'));return name+'.webp'
  def paper(self,name,n,crop,size,center,rotation=(0,0,0),radiusMm=.4,notes='Independent exact-SKU paper region; photo-measured size/placement, hidden adhesive/deformation unverified.'):
-  texture=self.crop(name,n,crop,radiusMm=radiusMm,size=size);self.derived.append(dict(id=name,kind='label',texture=texture,geometry=dict(sizeMm=size,centerMm=center,rotation=list(rotation)),basis='image-measurement',sourceIds=['photo-'+str(n),'manufacturer-cad'],notes=notes));return name
+  known={source['id']for source in self.plan['sources']};photo='photo-'+str(n);scale_source='manufacturer-cad'if'manufacturer-cad'in known else self.plan['dimensionsSourceId'];assert photo in known and scale_source in known,'Paper requires retained photo and actual size source'
+  texture=self.crop(name,n,crop,radiusMm=radiusMm,size=size);self.derived.append(dict(id=name,kind='label',texture=texture,geometry=dict(sizeMm=size,centerMm=center,rotation=list(rotation)),basis='image-measurement',sourceIds=[photo,scale_source],notes=notes));return name
  def pcb(self,size,center,*,id='pcb-main',outline=None,holes=None,labelSide='both',labelSize=None,labelOffset=None,color='#526e5b',notes='Partial UNKNOWN carrier; hidden board outline, components and routing unverified.'):
   g=dict(sizeMm=size,centerMm=center,labelSide=labelSide)
   if outline is not None:g.update(shape='polygon',outlineMm=outline,holesMm=holes or [])

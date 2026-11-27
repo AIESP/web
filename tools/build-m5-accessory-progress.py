@@ -9,6 +9,7 @@ import json
 from collections import Counter
 from pathlib import Path
 from m5_accessory_scope import scope_overlays
+from m5_accessory_inventory import current_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORM = ROOT / 'web/platform'
@@ -28,10 +29,11 @@ def main():
     assert not functional_resources & excluded_diy
     assert functional_resources | excluded_diy == resource_skus, 'Every classified resource needs an explicit current scope decision'
     corrections = scope_overlays(ROOT, queue)
+    records, inventory = current_inventory(ROOT, queue)
     excluded_diy |= {item['sku'] for item in corrections}
     catalogs = {kind: read(PLATFORM / 'catalog' / (kind + '.json'))['items'] for kind in ('accessories', 'products')}
     rows = []
-    for record in queue['records']:
+    for record in records:
         references = []
         for kind, entries in catalogs.items():
             for entry in entries:
@@ -49,7 +51,7 @@ def main():
         rows.append({'sku': record['sku'], 'name': record['canonicalName'], 'category': record['category'],
                      'scopeDecision': decision, 'inCurrentTarget': decision.startswith('target-'),
                      'catalogReferences': references, 'hasReferencedModel': any(r['referencedModelExists'] for r in references)})
-    assert len(rows) == len({r['sku'] for r in rows}) == 326
+    assert len(rows) == len({r['sku'] for r in rows}) == inventory['currentSkus']
     counts = Counter(r['category'] for r in rows)
     categories = {category: {'skus': total, 'withReferencedModel': sum(r['hasReferencedModel'] for r in rows if r['category'] == category)}
                   for category, total in counts.items()}
@@ -59,7 +61,7 @@ def main():
     excluded = [r for r in rows if not r['inCurrentTarget']]
     current_scope = {
         'source': scope_path, 'reviewedAt': scope['reviewedAt'],
-        'baselineTargetSkus': 292, 'scopeCorrections': corrections,
+        'baselineTargetSkus': 292, 'scopeCorrections': corrections, 'inventoryDelta': inventory,
         'targetSkus': len(target), 'targetWithReferencedModel': sum(r['hasReferencedModel'] for r in target),
         'targetWithoutReferencedModel': sum(not r['hasReferencedModel'] for r in target),
         'targetElectronicAccessorySkus': sum(r['scopeDecision'] == 'target-electronic-accessory' for r in rows),
@@ -73,7 +75,7 @@ def main():
                         'LED strips remain functional output accessories; missing geometric evidence blocks adaptation rather than excluding them as consumables.']}
     result = {'schemaVersion': '1', 'generatedAt': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
               'classificationSource': 'docs/platform/research/m5-accessory-remaining-queue-20261126.json',
-              'classificationSnapshotAt': queue['generatedAt'], 'uniqueSkus': len(rows), 'categories': categories,
+              'classificationSnapshotAt': queue['generatedAt'], 'inventoryDelta': inventory, 'uniqueSkus': len(rows), 'categories': categories,
               'accessoryCatalogEntries': len(catalogs['accessories']), 'currentDeliveryScope': current_scope, 'rows': rows,
               'limitations': ['Presence of a local referenced model is not appearance acceptance or firmware compatibility.',
                               'Declared model status is copied from the exact catalog entry, not inferred from brand, SKU family or connector.',

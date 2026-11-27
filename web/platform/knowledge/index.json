@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "updatedAt": "2026-11-26T17:42:49Z",
+  "updatedAt": "2026-11-27T14:06:51Z",
   "entries": [
     {
       "id": "m5stack-stopwatch",
@@ -688,7 +688,7 @@
       "catalogId": "m5stack-unit-button-u027",
       "name": "M5Stack Unit Button · U027",
       "url": "./m5stack-unit-button-u027.json",
-      "updatedAt": "2026-11-26T10:44:25Z"
+      "updatedAt": "2026-11-27T13:20:15Z"
     },
     {
       "id": "m5stack-unit-angle-u005",
@@ -696,7 +696,7 @@
       "catalogId": "m5stack-unit-angle-u005",
       "name": "M5Stack Unit Angle · U005",
       "url": "./m5stack-unit-angle-u005.json",
-      "updatedAt": "2026-11-26T10:44:25Z"
+      "updatedAt": "2026-11-27T12:51:58Z"
     },
     {
       "id": "m5stack-unit-rgb-u003",
@@ -704,7 +704,7 @@
       "catalogId": "m5stack-unit-rgb-u003",
       "name": "M5Stack Unit RGB · U003",
       "url": "./m5stack-unit-rgb-u003.json",
-      "updatedAt": "2026-11-26T10:44:25Z"
+      "updatedAt": "2026-11-27T12:31:41Z"
     },
     {
       "id": "m5stack-u202",
@@ -736,7 +736,7 @@
       "catalogId": "m5stack-unit-hub-u006",
       "name": "M5Stack Unit Hub · U006",
       "url": "./m5stack-unit-hub-u006.json",
-      "updatedAt": "2026-11-26T10:44:25Z"
+      "updatedAt": "2026-11-27T13:15:44Z"
     },
     {
       "id": "lilygo-t-display-s3",
@@ -1776,7 +1776,7 @@
       "catalogId": "m5stack-unit-pir-u004",
       "name": "M5Stack Unit PIR · U004",
       "url": "./m5stack-unit-pir-u004.json",
-      "updatedAt": "2026-11-26T10:44:25Z"
+      "updatedAt": "2026-11-27T12:35:15Z"
     },
     {
       "id": "m5stack-k138-v11",
@@ -7134,6 +7134,166 @@
       "name": "LoRaWAN CN470 / RAK3172(L)",
       "url": "./m5stack-unit-lorawan-cn470-u184.json",
       "updatedAt": "2026-11-26T15:27:13Z"
+    },
+    {
+      "id": "m5stack-module-lora433-v11-m005",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-lora433-v11-m005",
+      "name": "M5Stack Module LoRa433 v1.1 · M005-V11",
+      "url": "./m5stack-module-lora433-v11-m005.json",
+      "updatedAt": "2026-11-27T11:56:03Z"
+    },
+    {
+      "id": "m5stack-module-display-m126",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-display-m126",
+      "name": "M5Stack Module13.2 Display · M126",
+      "url": "./m5stack-module-display-m126.json",
+      "updatedAt": "2026-11-27T11:56:03Z"
+    },
+    {
+      "id": "m5stack-module-air-quality-m134",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-air-quality-m134",
+      "name": "M5Stack Module Air Quality · M134",
+      "url": "./m5stack-module-air-quality-m134.json",
+      "updatedAt": "2026-11-27T11:56:03Z"
+    },
+    {
+      "id": "m5stack-module-rs232-m131",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-rs232-m131",
+      "name": "M5Stack Module13.2 RS232M · M131",
+      "url": "./m5stack-module-rs232-m131.json",
+      "updatedAt": "2026-11-27T11:56:03Z"
+    },
+    {
+      "id": "m5stack-module-4encodermotor-v11-m138",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-4encodermotor-v11-m138",
+      "name": "M5Stack Module 4EncoderMotor v1.1 · M138-V11",
+      "url": "./m5stack-module-4encodermotor-v11-m138.json",
+      "updatedAt": "2026-11-27T11:56:03Z"
+    },
+    {
+      "id": "m5stack-led-strip-a035",
+      "kind": "accessory",
+      "catalogId": "m5stack-led-strip-a035",
+      "name": "M5Stack Unit RGB LED 100mm / 15 LEDs · A035",
+      "url": "./m5stack-led-strip-a035.json",
+      "updatedAt": "2026-11-27T11:27:27Z"
+    },
+    {
+      "id": "m5stack-led-strip-a035b",
+      "kind": "accessory",
+      "catalogId": "m5stack-led-strip-a035b",
+      "name": "M5Stack Unit RGB LED 200mm / 29 LEDs · A035-B",
+      "url": "./m5stack-led-strip-a035b.json",
+      "updatedAt": "2026-11-27T11:27:27Z"
+    },
+    {
+      "id": "m5stack-led-strip-a035c",
+      "kind": "accessory",
+      "catalogId": "m5stack-led-strip-a035c",
+      "name": "M5Stack Unit RGB LED 500mm / 72 LEDs · A035-C",
+      "url": "./m5stack-led-strip-a035c.json",
+      "updatedAt": "2026-11-27T11:27:27Z"
+    },
+    {
+      "id": "m5stack-led-strip-a035d",
+      "kind": "accessory",
+      "catalogId": "m5stack-led-strip-a035d",
+      "name": "M5Stack Unit RGB LED 1000mm / 144 LEDs · A035-D",
+      "url": "./m5stack-led-strip-a035d.json",
+      "updatedAt": "2026-11-27T11:27:27Z"
+    },
+    {
+      "id": "m5stack-led-strip-a035e",
+      "kind": "accessory",
+      "catalogId": "m5stack-led-strip-a035e",
+      "name": "M5Stack Unit RGB LED 2000mm / 288 LEDs · A035-E",
+      "url": "./m5stack-led-strip-a035e.json",
+      "updatedAt": "2026-11-27T11:27:27Z"
+    },
+    {
+      "id": "m5stack-base-aaa-a122",
+      "kind": "accessory",
+      "catalogId": "m5stack-base-aaa-a122",
+      "name": "Base AAA Battery Holder",
+      "url": "./m5stack-base-aaa-a122.json",
+      "updatedAt": "2026-11-27T11:55:44Z"
+    },
+    {
+      "id": "m5stack-module-gps-m003v21",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-gps-m003v21",
+      "name": "Module GPS v2.1 with Antenna / ATGM336H",
+      "url": "./m5stack-module-gps-m003v21.json",
+      "updatedAt": "2026-11-27T11:55:44Z"
+    },
+    {
+      "id": "m5stack-module-pps-m137",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-pps-m137",
+      "name": "Module13.2 PPS Programmable Power Supply",
+      "url": "./m5stack-module-pps-m137.json",
+      "updatedAt": "2026-11-27T11:55:44Z"
+    },
+    {
+      "id": "m5stack-base-m5go-bottom-a014",
+      "kind": "accessory",
+      "catalogId": "m5stack-base-m5go-bottom-a014",
+      "name": "Base M5GO/FIRE Battery Bottom",
+      "url": "./m5stack-base-m5go-bottom-a014.json",
+      "updatedAt": "2026-11-27T11:55:44Z"
+    },
+    {
+      "id": "m5stack-stackchan-body-a180",
+      "kind": "accessory",
+      "catalogId": "m5stack-stackchan-body-a180",
+      "name": "StackChan Body Replacement",
+      "url": "./m5stack-stackchan-body-a180.json",
+      "updatedAt": "2026-11-27T11:55:44Z"
+    },
+    {
+      "id": "m5stack-module-dual-kmeter-m127",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-dual-kmeter-m127",
+      "name": "M5Stack Module13.2 Dual Kmeter · M127",
+      "url": "./m5stack-module-dual-kmeter-m127.json",
+      "updatedAt": "2026-11-27T13:32:35Z"
+    },
+    {
+      "id": "m5stack-module-lorawan-eu868-m148",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-lorawan-eu868-m148",
+      "name": "M5Stack Module LoRaWAN-EU868 · M148",
+      "url": "./m5stack-module-lorawan-eu868-m148.json",
+      "updatedAt": "2026-11-27T13:32:35Z"
+    },
+    {
+      "id": "m5stack-base-m5go-bottom2-v13-a014-c-v13",
+      "kind": "accessory",
+      "catalogId": "m5stack-base-m5go-bottom2-v13-a014-c-v13",
+      "name": "M5Stack Base M5GO Bottom2 v1.3 · A014-C-V13",
+      "url": "./m5stack-base-m5go-bottom2-v13-a014-c-v13.json",
+      "updatedAt": "2026-11-27T13:32:35Z"
+    },
+    {
+      "id": "m5stack-module-bldc-driver-m036",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-bldc-driver-m036",
+      "name": "M5Stack Module13.2 BLDC Driver · M036",
+      "url": "./m5stack-module-bldc-driver-m036.json",
+      "updatedAt": "2026-11-27T13:32:35Z"
+    },
+    {
+      "id": "m5stack-module-comx-nbiot-m031-b",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-comx-nbiot-m031-b",
+      "name": "M5Stack Module COMX NBIoT · M031-B",
+      "url": "./m5stack-module-comx-nbiot-m031-b.json",
+      "updatedAt": "2026-11-27T13:32:35Z"
     }
   ]
 }

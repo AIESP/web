@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from m5_protocol_facts import corrected_interface_facts, validate_protocol_overlay
 from m5_protocol_facets import protocol_facets, communication_note
+from m5_accessory_inventory import audit_additions, current_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'docs/platform/research'
@@ -34,11 +35,13 @@ def main():
     protocol_overlay = load(BASE / 'm5-accessory-protocol-fact-overlays-20261126.json')
     validate_protocol_overlay(protocol_overlay, (BASE / 'm5-accessories-20261126-unit.json').read_bytes(),
                               (BASE / 'm5-accessory-remaining-queue-20261126.json').read_bytes())
-    sku_categories = {item['sku']: item['category'] for item in queue['records']}
+    records, inventory = current_inventory(ROOT, queue)
+    added, _ = audit_additions(ROOT, queue)
+    sku_categories = {item['sku']: item['category'] for item in records}
     catalogs = {kind: load(PLATFORM / 'catalog' / f'{kind}.json')['items']
                 for kind in ('products', 'accessories')}
     listings = []
-    for item in unit['items'] + expansions['records']:
+    for item in unit['items'] + expansions['records'] + added:
         identity_reviews = [corrections[sku] for sku in item['skus'] if sku in corrections]
         found = matches(item['skus'], catalogs)
         visual = [entry for kind, entry in found if kind == 'accessories' and entry.get('visual', {}).get('modelUrl')]
@@ -107,17 +110,17 @@ def main():
                                 if sku in data.get('skuRecords', {})],
             'officialIncompatibilities': [pair for pair in official['explicitIncompatiblePairs'] if pair['layerSku'] in item['skus'] or pair['hostSku'] in item['skus']],
             'compatibilitySourceUrl': 'https://docs.m5stack.com/en/compatible_stack',
-            'repositoryAuditPath': 'docs/platform/research/m5-accessories-20261126-' + ('unit' if item['collections'][0] == 'unit' else 'expansions') + '.json',
+            'repositoryAuditPath': inventory['file'] if item in added else 'docs/platform/research/m5-accessories-20261126-' + ('unit' if item['collections'][0] == 'unit' else 'expansions') + '.json',
         })
-    assert len(listings) == 316 and len({v['handle'] for v in listings}) == 316
+    assert len(listings) == len({v['handle'] for v in listings}) == inventory['currentListings']
     collections = [{'id': name, 'count': sum(item['collection'] == name for item in listings)}
                    for name in ('unit', 'for-stick', 'for-stack', 'for-atom', 'for-chain')]
     output = {
         'schemaVersion': '1',
         'generatedAt': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        'scope': '316 official storefront listings; not a claim that all are accessories or simulated',
-        'uniqueSkuCount': queue['summary']['uniqueSkuCount'],
-        'skuCategoryCounts': queue['summary']['categoryCounts'],
+        'scope': f"{inventory['currentListings']} official storefront listings including an explicit additive inventory delta; not a claim that all are accessories or simulated",
+        'uniqueSkuCount': len(records), 'inventoryDelta': inventory,
+        'skuCategoryCounts': {key: sum(r['category'] == key for r in records) for key in queue['summary']['categoryCounts']},
         'collections': collections, 'listings': listings,
     }
     path = PLATFORM / 'catalog/accessory-audit.json'

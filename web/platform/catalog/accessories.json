@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "revision": "2026-11-26-m5-accessories-batch041",
+  "revision": "2026-11-26-m5-accessories-batch046",
   "items": [
     {
       "schemaVersion": "1",
@@ -20320,6 +20320,2060 @@
         "外壳/可见部件来源与PCB工程证据分开；明确UNKNOWN载板不证明完整真实轮廓、层叠、走线、钻孔公差、隐藏安装或插合公差。",
         "原型逻辑针表不等于3D局部pin1/镜像/插合认证；禁用已连接锚点、未实现按钮/编码器/RGB输出与虚构线缆。",
         "CPU定性与实际Three验证不替代校准同视角照片拟合、浏览器WebGL/工作台/iframe、固件执行或实物验收。"
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-lora433-v11-m005",
+      "name": "M5Stack Module LoRa433 v1.1 · M005-V11",
+      "manufacturer": "M5Stack",
+      "sku": "M005-V11",
+      "hardwareRevision": "M005-V11; exactinternalPCB revision/componenttolerances unresolved",
+      "type": "electronic-accessory",
+      "controller": "Ra-02 / SX1278",
+      "summary": "433MHz SX1278 SPI模块与随附110mm天线分离展示；按精确主机核DIP，未模拟射频。",
+      "knowledgeUrl": "./knowledge/m5stack-module-lora433-v11-m005.json",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-BUS-2x15",
+        "voltage": 5,
+        "voltageScope": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+        "pin1Verified3d": false
+      },
+      "visual": {
+        "status": "photo-drawing-reconstruction",
+        "modelUrl": "./assets/m5stack-module-lora433-v11-m005/model.json",
+        "limitations": [
+          "PARTIAL：本型号尺寸/照片有界外观；隐藏PCB布局、器件高度、接触件及插合未知，所有锚点禁连，无客体行为或伪输入。",
+          "原厂固定完整树与KiCad目录无本SKU CAD/footprint；不借相近Unit/Kit/旧版几何冒充精确型号。",
+          "原色/金色/紫透仅改外壳，PCB/金属/插头/纸贴保持独立；CPU/实际Three不代表GPU、同视角1:1制造精度或实机验证。"
+        ],
+        "completeness": {
+          "status": "partial",
+          "scope": "source-visible module and explicitly listed included-resource exteriors; hiddenlayout/contact/mating unknown",
+          "fullIncludedProductModeled": false,
+          "noBehaviorImplemented": true,
+          "includedAntennaQuantity": 1,
+          "modeledAntennaQuantity": 1,
+          "antennaNominalLengthMm": 110,
+          "internalAntennaAndFitVerified": false
+        }
+      },
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 13.1,
+        "unit": "mm",
+        "basis": "official"
+      },
+      "limitations": [
+        "PARTIAL：本型号尺寸/照片有界外观；隐藏PCB布局、器件高度、接触件及插合未知，所有锚点禁连，无客体行为或伪输入。",
+        "原厂固定完整树与KiCad目录无本SKU CAD/footprint；不借相近Unit/Kit/旧版几何冒充精确型号。",
+        "原色/金色/紫透仅改外壳，PCB/金属/插头/纸贴保持独立；CPU/实际Three不代表GPU、同视角1:1制造精度或实机验证。"
+      ],
+      "sources": [
+        {
+          "title": "M005-V11 officialdocumentation",
+          "url": "https://docs.m5stack.com/en/products/sku/M005-V11",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-display-m126",
+      "name": "M5Stack Module13.2 Display · M126",
+      "manufacturer": "M5Stack",
+      "sku": "M126",
+      "hardwareRevision": "M126; exactinternalPCB revision/componenttolerances unresolved",
+      "type": "electronic-accessory",
+      "controller": "GW1NR-LV9QN88C6-I5 + LT8618SXB",
+      "summary": "FPGA/LT8618SXB显示输出模块；I²C0x39与9–24V独立供电分开，未实现音视频输出。",
+      "knowledgeUrl": "./knowledge/m5stack-module-display-m126.json",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-BUS-2x15",
+        "voltage": 5,
+        "voltageScope": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+        "pin1Verified3d": false
+      },
+      "visual": {
+        "status": "photo-drawing-reconstruction",
+        "modelUrl": "./assets/m5stack-module-display-m126/model.json",
+        "limitations": [
+          "PARTIAL：本型号尺寸/照片有界外观；隐藏PCB布局、器件高度、接触件及插合未知，所有锚点禁连，无客体行为或伪输入。",
+          "原厂固定完整树与KiCad目录无本SKU CAD/footprint；不借相近Unit/Kit/旧版几何冒充精确型号。",
+          "原色/金色/紫透仅改外壳，PCB/金属/插头/纸贴保持独立；CPU/实际Three不代表GPU、同视角1:1制造精度或实机验证。"
+        ],
+        "completeness": {
+          "status": "partial",
+          "scope": "source-visible module and explicitly listed included-resource exteriors; hiddenlayout/contact/mating unknown",
+          "fullIncludedProductModeled": false,
+          "noBehaviorImplemented": true
+        }
+      },
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 19.8,
+        "unit": "mm",
+        "basis": "official"
+      },
+      "limitations": [
+        "PARTIAL：本型号尺寸/照片有界外观；隐藏PCB布局、器件高度、接触件及插合未知，所有锚点禁连，无客体行为或伪输入。",
+        "原厂固定完整树与KiCad目录无本SKU CAD/footprint；不借相近Unit/Kit/旧版几何冒充精确型号。",
+        "原色/金色/紫透仅改外壳，PCB/金属/插头/纸贴保持独立；CPU/实际Three不代表GPU、同视角1:1制造精度或实机验证。"
+      ],
+      "sources": [
+        {
+          "title": "M126 officialdocumentation",
+          "url": "https://docs.m5stack.com/en/products/sku/M126",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-air-quality-m134",
+      "name": "M5Stack Module Air Quality · M134",
+      "manufacturer": "M5Stack",
+      "sku": "M134",
+      "hardwareRevision": "M134; exactinternalPCB revision/componenttolerances unresolved",
+      "type": "electronic-accessory",
+      "controller": "PMSA003 + SHT20",
+      "summary": "PMSA003颗粒物与独立SHT20温湿度模块；USB-C仅5V供电，UART/电平与扩展脚位分别核对，未输出测量数据。",
+      "knowledgeUrl": "./knowledge/m5stack-module-air-quality-m134.json",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-BUS-2x15",
+        "voltage": 5,
+        "voltageScope": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+        "pin1Verified3d": false
+      },
+      "visual": {
+        "status": "photo-drawing-reconstruction",
+        "modelUrl": "./assets/m5stack-module-air-quality-m134/model.json",
+        "limitations": [
+          "PARTIAL：本型号尺寸/照片有界外观；隐藏PCB布局、器件高度、接触件及插合未知，所有锚点禁连，无客体行为或伪输入。",
+          "原厂固定完整树与KiCad目录无本SKU CAD/footprint；不借相近Unit/Kit/旧版几何冒充精确型号。",
+          "原色/金色/紫透仅改外壳，PCB/金属/插头/纸贴保持独立；CPU/实际Three不代表GPU、同视角1:1制造精度或实机验证。"
+        ],
+        "completeness": {
+          "status": "partial",
+          "scope": "source-visible module and explicitly listed included-resource exteriors; hiddenlayout/contact/mating unknown",
+          "fullIncludedProductModeled": false,
+          "noBehaviorImplemented": true,
+          "excludedOrdinaryHardware": [
+            "twoM3x14installation screws",
+            "2.5mmhexkey"
+          ],
+          "sensorHiddenInternalStructureModeled": false
+        }
+      },
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 18.7,
+        "unit": "mm",
+        "basis": "official"
+      },
+      "limitations": [
+        "PARTIAL：本型号尺寸/照片有界外观；隐藏PCB布局、器件高度、接触件及插合未知，所有锚点禁连，无客体行为或伪输入。",
+        "原厂固定完整树与KiCad目录无本SKU CAD/footprint；不借相近Unit/Kit/旧版几何冒充精确型号。",
+        "原色/金色/紫透仅改外壳，PCB/金属/插头/纸贴保持独立；CPU/实际Three不代表GPU、同视角1:1制造精度或实机验证。"
+      ],
+      "sources": [
+        {
+          "title": "M134 officialdocumentation",
+          "url": "https://docs.m5stack.com/en/products/sku/M134",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-rs232-m131",
+      "name": "M5Stack Module13.2 RS232M · M131",
+      "manufacturer": "M5Stack",
+      "sku": "M131",
+      "hardwareRevision": "M131; exactinternalPCB revision/componenttolerances unresolved",
+      "type": "electronic-accessory",
+      "controller": "TD301D232H + F0505S-2WR3",
+      "summary": "隔离RS232 DB9公头模块及随附HT3.96-4P插头分离展示；RS232与主机TTL电平不互代。",
+      "knowledgeUrl": "./knowledge/m5stack-module-rs232-m131.json",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-BUS-2x15",
+        "voltage": 5,
+        "voltageScope": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+        "pin1Verified3d": false
+      },
+      "visual": {
+        "status": "photo-drawing-reconstruction",
+        "modelUrl": "./assets/m5stack-module-rs232-m131/model.json",
+        "limitations": [
+          "PARTIAL：本型号尺寸/照片有界外观；隐藏PCB布局、器件高度、接触件及插合未知，所有锚点禁连，无客体行为或伪输入。",
+          "原厂固定完整树与KiCad目录无本SKU CAD/footprint；不借相近Unit/Kit/旧版几何冒充精确型号。",
+          "原色/金色/紫透仅改外壳，PCB/金属/插头/纸贴保持独立；CPU/实际Three不代表GPU、同视角1:1制造精度或实机验证。"
+        ],
+        "completeness": {
+          "status": "partial",
+          "scope": "source-visible module and explicitly listed included-resource exteriors; hiddenlayout/contact/mating unknown",
+          "fullIncludedProductModeled": false,
+          "noBehaviorImplemented": true,
+          "includedTerminalQuantity": 1,
+          "modeledTerminalQuantity": 1,
+          "plugContactsAndFitVerified": false
+        }
+      },
+      "dimensions": {
+        "width": 63,
+        "height": 54,
+        "depth": 19.7,
+        "unit": "mm",
+        "basis": "official"
+      },
+      "limitations": [
+        "PARTIAL：本型号尺寸/照片有界外观；隐藏PCB布局、器件高度、接触件及插合未知，所有锚点禁连，无客体行为或伪输入。",
+        "原厂固定完整树与KiCad目录无本SKU CAD/footprint；不借相近Unit/Kit/旧版几何冒充精确型号。",
+        "原色/金色/紫透仅改外壳，PCB/金属/插头/纸贴保持独立；CPU/实际Three不代表GPU、同视角1:1制造精度或实机验证。"
+      ],
+      "sources": [
+        {
+          "title": "M131 officialdocumentation",
+          "url": "https://docs.m5stack.com/en/products/sku/M131",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-4encodermotor-v11-m138",
+      "name": "M5Stack Module 4EncoderMotor v1.1 · M138-V11",
+      "manufacturer": "M5Stack",
+      "sku": "M138-V11",
+      "hardwareRevision": "M138-V11; exactinternalPCB revision/componenttolerances unresolved",
+      "type": "electronic-accessory",
+      "controller": "STM32F030C8T6 + BL5617 + INA199",
+      "summary": "PARTIAL：四路电机模块；4套随附线束/PH壳各展示1份代表，电源转换线仅近似外形；未模拟电机或编码器。",
+      "knowledgeUrl": "./knowledge/m5stack-module-4encodermotor-v11-m138.json",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-BUS-2x15",
+        "voltage": 5,
+        "voltageScope": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+        "pin1Verified3d": false
+      },
+      "visual": {
+        "status": "photo-drawing-reconstruction",
+        "modelUrl": "./assets/m5stack-module-4encodermotor-v11-m138/model.json",
+        "limitations": [
+          "PARTIAL：4套随附线束与4个PH壳各展示1份代表，另外各3份功能件未实例化；电源转换线仅近似外形，实际线长/逐脚连续性未知，非整包完整还原。",
+          "PARTIAL：本型号尺寸/照片有界外观；隐藏PCB布局、器件高度、接触件及插合未知，所有锚点禁连，无客体行为或伪输入。",
+          "原厂固定完整树与KiCad目录无本SKU CAD/footprint；不借相近Unit/Kit/旧版几何冒充精确型号。",
+          "原色/金色/紫透仅改外壳，PCB/金属/插头/纸贴保持独立；CPU/实际Three不代表GPU、同视角1:1制造精度或实机验证。"
+        ],
+        "completeness": {
+          "status": "partial",
+          "scope": "module-body withone representative harness andonePHshell of4each; poweradapterapproximateexterior",
+          "fullIncludedProductModeled": false,
+          "noBehaviorImplemented": true,
+          "unmodeledIncludedResources": [
+            {
+              "type": "HY2.0-6P-single-ended-harness",
+              "packageQuantity": 4,
+              "modeledQuantity": 1,
+              "unmodeledQuantity": 3,
+              "modelInstanceRepresents": "oneHarness",
+              "nominalLengthMm": 200,
+              "excludedAsConsumable": false,
+              "sourceIds": [
+                "official-docs",
+                "harness-sequence-image"
+              ]
+            },
+            {
+              "type": "PH2.0-6P-empty-housing",
+              "packageQuantity": 4,
+              "modeledQuantity": 1,
+              "unmodeledQuantity": 3,
+              "modelInstanceRepresents": "oneHousing",
+              "excludedAsConsumable": false,
+              "sourceIds": [
+                "official-docs",
+                "harness-sequence-image"
+              ]
+            }
+          ],
+          "includedPowerAdapter": {
+            "quantity": 1,
+            "modeledQuantity": 1,
+            "geometryScope": "approximatehousing+displaylead only",
+            "officialExactLeadLengthMm": null,
+            "physicalPin1ContinuityVerified": false
+          }
+        }
+      },
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 13.1,
+        "unit": "mm",
+        "basis": "official"
+      },
+      "limitations": [
+        "PARTIAL：4套随附线束与4个PH壳各展示1份代表，另外各3份功能件未实例化；电源转换线仅近似外形，实际线长/逐脚连续性未知，非整包完整还原。",
+        "PARTIAL：本型号尺寸/照片有界外观；隐藏PCB布局、器件高度、接触件及插合未知，所有锚点禁连，无客体行为或伪输入。",
+        "原厂固定完整树与KiCad目录无本SKU CAD/footprint；不借相近Unit/Kit/旧版几何冒充精确型号。",
+        "原色/金色/紫透仅改外壳，PCB/金属/插头/纸贴保持独立；CPU/实际Three不代表GPU、同视角1:1制造精度或实机验证。"
+      ],
+      "sources": [
+        {
+          "title": "M138-V11 officialdocumentation",
+          "url": "https://docs.m5stack.com/en/products/sku/M138-V11",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-led-strip-a035",
+      "name": "M5Stack Unit RGB LED 100mm / 15 LEDs · A035",
+      "manufacturer": "M5Stack",
+      "sku": "A035",
+      "hardwareRevision": "A035; exact LED/package/gallery production revision unknown",
+      "type": "digital-led-strip",
+      "summary": "100mm、15颗LED的SK6812灯带。3D为部分平直展示：厚度/端板用共享家族照片估计，旧镜头照片与3535文字可能不同版。白板输入、黑板扩展，5V单线而非I²C；逐针插合与客体灯光执行未验证。",
+      "knowledgeUrl": "./knowledge/m5stack-led-strip-a035.json",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "HY2.0-4P directional LED input/extension",
+        "voltage": 5,
+        "pins": []
+      },
+      "dimensions": {
+        "width": 10,
+        "height": 100,
+        "depth": null,
+        "unit": "mm",
+        "sourceId": "official-docs",
+        "scope": "Nominal width/length; thickness and adapter inclusion unknown"
+      },
+      "visual": {
+        "status": "partial-family-photo-estimate",
+        "modelUrl": "./assets/m5stack-led-strip-a035/model.json",
+        "completeness": {
+          "status": "partial",
+          "manufacturerCAD": false,
+          "scope": "Exact SKU count/nominal length with shared-family appearance in flat inspection pose",
+          "includedFunctionalAssemblyComplete": false,
+          "missingOrUnknown": [
+            "Actual flex/LED/adapter thickness and per-variant production revision",
+            "PCB layout, small passive/pad coordinates and adhesive stack",
+            "Local contact numbering, mechanical fit and logic/current compatibility",
+            "Guest LED color/timing/power execution"
+          ]
+        },
+        "limitations": [
+          "Partial family-based visual reconstruction in a flat inspection pose. Exact SKU length and LED count are confirmed; package height, flex thickness, adapter dimensions and LED margins are bounded estimates, not calibrated manufacturing geometry.",
+          "The gallery is shared across all five variants without individual image assignment. Current text specifies SK6812(3535), while older close-ups show a larger round-lens appearance. The installed subpart/production revision is unresolved; displayed3.5mm footprint follows current text and family appearance remains illustrative.",
+          "Official nominal lengths do not specify whether end boards/connectors are included. The display applies that length to an illustrative flexible span and adds estimated end assemblies. The calculated inspection envelope is not an official complete-product measurement or factory reel/bend pose.",
+          "Flex0.4±0.3mm, LEDbodyheight1.2±0.8mm and adapter10×16×0.8mm (at least±1/±3/±0.7mm) are estimates. Actual PCB routing/passive coordinates, layer stack, adhesive, component profiles and tolerances are unknown. Uniform spacing and visible pad/passive patterns are illustrative, not a PCB netlist.",
+          "White end PCB is signal input; black end PCB extends the LED chain. HY2 color table: blackGND/red5V/yellowLEDsignal/whiteNC. This is a directional digital LED strip, not I2C or a bus hub. Qwiic3.3V, other-brand logic thresholds and current budgets are unverified.",
+          "Local3Dpin1/mirror/contact order, latch details and insertion depth are unverified; both cable anchors are disabled. Printed signal labels do not prove physical mating. Long chains require added power per source notes, with no established host budget, voltage-drop or safe supply-paralleling model.",
+          "Official fixed M5Core example uses GPIO21, NUM_LEDS30 and a FastLED WS2811/GRB template. These are source-specific example defaults, not exact SKU counts, verified PORT.B host wiring, package identity or factory firmware.",
+          "Visual/catalog only: no guest LED timing decoder, frame/color animation, electrical regeneration, emitted light, current draw or connected chain/hub behavior is implemented. The known U003 route is not inherited."
+        ]
+      },
+      "limitations": [
+        "Partial family-based visual reconstruction in a flat inspection pose. Exact SKU length and LED count are confirmed; package height, flex thickness, adapter dimensions and LED margins are bounded estimates, not calibrated manufacturing geometry.",
+        "The gallery is shared across all five variants without individual image assignment. Current text specifies SK6812(3535), while older close-ups show a larger round-lens appearance. The installed subpart/production revision is unresolved; displayed3.5mm footprint follows current text and family appearance remains illustrative.",
+        "Official nominal lengths do not specify whether end boards/connectors are included. The display applies that length to an illustrative flexible span and adds estimated end assemblies. The calculated inspection envelope is not an official complete-product measurement or factory reel/bend pose.",
+        "Flex0.4±0.3mm, LEDbodyheight1.2±0.8mm and adapter10×16×0.8mm (at least±1/±3/±0.7mm) are estimates. Actual PCB routing/passive coordinates, layer stack, adhesive, component profiles and tolerances are unknown. Uniform spacing and visible pad/passive patterns are illustrative, not a PCB netlist.",
+        "White end PCB is signal input; black end PCB extends the LED chain. HY2 color table: blackGND/red5V/yellowLEDsignal/whiteNC. This is a directional digital LED strip, not I2C or a bus hub. Qwiic3.3V, other-brand logic thresholds and current budgets are unverified.",
+        "Local3Dpin1/mirror/contact order, latch details and insertion depth are unverified; both cable anchors are disabled. Printed signal labels do not prove physical mating. Long chains require added power per source notes, with no established host budget, voltage-drop or safe supply-paralleling model.",
+        "Official fixed M5Core example uses GPIO21, NUM_LEDS30 and a FastLED WS2811/GRB template. These are source-specific example defaults, not exact SKU counts, verified PORT.B host wiring, package identity or factory firmware.",
+        "Visual/catalog only: no guest LED timing decoder, frame/color animation, electrical regeneration, emitted light, current draw or connected chain/hub behavior is implemented. The known U003 route is not inherited."
+      ],
+      "sources": [
+        {
+          "title": "M5Stack Unit RGB LED official-docs",
+          "url": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M5Stack Unit RGB LED storefront-original",
+          "url": "https://shop.m5stack.com/products/sk6812-rgb-led-flex-strip.json",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-led-strip-a035b",
+      "name": "M5Stack Unit RGB LED 200mm / 29 LEDs · A035-B",
+      "manufacturer": "M5Stack",
+      "sku": "A035-B",
+      "hardwareRevision": "A035-B; exact LED/package/gallery production revision unknown",
+      "type": "digital-led-strip",
+      "summary": "200mm、29颗LED的SK6812灯带。3D为部分平直展示：厚度/端板用共享家族照片估计，旧镜头照片与3535文字可能不同版。白板输入、黑板扩展，5V单线而非I²C；逐针插合与客体灯光执行未验证。",
+      "knowledgeUrl": "./knowledge/m5stack-led-strip-a035b.json",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "HY2.0-4P directional LED input/extension",
+        "voltage": 5,
+        "pins": []
+      },
+      "dimensions": {
+        "width": 10,
+        "height": 200,
+        "depth": null,
+        "unit": "mm",
+        "sourceId": "official-docs",
+        "scope": "Nominal width/length; thickness and adapter inclusion unknown"
+      },
+      "visual": {
+        "status": "partial-family-photo-estimate",
+        "modelUrl": "./assets/m5stack-led-strip-a035b/model.json",
+        "completeness": {
+          "status": "partial",
+          "manufacturerCAD": false,
+          "scope": "Exact SKU count/nominal length with shared-family appearance in flat inspection pose",
+          "includedFunctionalAssemblyComplete": false,
+          "missingOrUnknown": [
+            "Actual flex/LED/adapter thickness and per-variant production revision",
+            "PCB layout, small passive/pad coordinates and adhesive stack",
+            "Local contact numbering, mechanical fit and logic/current compatibility",
+            "Guest LED color/timing/power execution"
+          ]
+        },
+        "limitations": [
+          "Partial family-based visual reconstruction in a flat inspection pose. Exact SKU length and LED count are confirmed; package height, flex thickness, adapter dimensions and LED margins are bounded estimates, not calibrated manufacturing geometry.",
+          "The gallery is shared across all five variants without individual image assignment. Current text specifies SK6812(3535), while older close-ups show a larger round-lens appearance. The installed subpart/production revision is unresolved; displayed3.5mm footprint follows current text and family appearance remains illustrative.",
+          "Official nominal lengths do not specify whether end boards/connectors are included. The display applies that length to an illustrative flexible span and adds estimated end assemblies. The calculated inspection envelope is not an official complete-product measurement or factory reel/bend pose.",
+          "Flex0.4±0.3mm, LEDbodyheight1.2±0.8mm and adapter10×16×0.8mm (at least±1/±3/±0.7mm) are estimates. Actual PCB routing/passive coordinates, layer stack, adhesive, component profiles and tolerances are unknown. Uniform spacing and visible pad/passive patterns are illustrative, not a PCB netlist.",
+          "White end PCB is signal input; black end PCB extends the LED chain. HY2 color table: blackGND/red5V/yellowLEDsignal/whiteNC. This is a directional digital LED strip, not I2C or a bus hub. Qwiic3.3V, other-brand logic thresholds and current budgets are unverified.",
+          "Local3Dpin1/mirror/contact order, latch details and insertion depth are unverified; both cable anchors are disabled. Printed signal labels do not prove physical mating. Long chains require added power per source notes, with no established host budget, voltage-drop or safe supply-paralleling model.",
+          "Official fixed M5Core example uses GPIO21, NUM_LEDS30 and a FastLED WS2811/GRB template. These are source-specific example defaults, not exact SKU counts, verified PORT.B host wiring, package identity or factory firmware.",
+          "Visual/catalog only: no guest LED timing decoder, frame/color animation, electrical regeneration, emitted light, current draw or connected chain/hub behavior is implemented. The known U003 route is not inherited."
+        ]
+      },
+      "limitations": [
+        "Partial family-based visual reconstruction in a flat inspection pose. Exact SKU length and LED count are confirmed; package height, flex thickness, adapter dimensions and LED margins are bounded estimates, not calibrated manufacturing geometry.",
+        "The gallery is shared across all five variants without individual image assignment. Current text specifies SK6812(3535), while older close-ups show a larger round-lens appearance. The installed subpart/production revision is unresolved; displayed3.5mm footprint follows current text and family appearance remains illustrative.",
+        "Official nominal lengths do not specify whether end boards/connectors are included. The display applies that length to an illustrative flexible span and adds estimated end assemblies. The calculated inspection envelope is not an official complete-product measurement or factory reel/bend pose.",
+        "Flex0.4±0.3mm, LEDbodyheight1.2±0.8mm and adapter10×16×0.8mm (at least±1/±3/±0.7mm) are estimates. Actual PCB routing/passive coordinates, layer stack, adhesive, component profiles and tolerances are unknown. Uniform spacing and visible pad/passive patterns are illustrative, not a PCB netlist.",
+        "White end PCB is signal input; black end PCB extends the LED chain. HY2 color table: blackGND/red5V/yellowLEDsignal/whiteNC. This is a directional digital LED strip, not I2C or a bus hub. Qwiic3.3V, other-brand logic thresholds and current budgets are unverified.",
+        "Local3Dpin1/mirror/contact order, latch details and insertion depth are unverified; both cable anchors are disabled. Printed signal labels do not prove physical mating. Long chains require added power per source notes, with no established host budget, voltage-drop or safe supply-paralleling model.",
+        "Official fixed M5Core example uses GPIO21, NUM_LEDS30 and a FastLED WS2811/GRB template. These are source-specific example defaults, not exact SKU counts, verified PORT.B host wiring, package identity or factory firmware.",
+        "Visual/catalog only: no guest LED timing decoder, frame/color animation, electrical regeneration, emitted light, current draw or connected chain/hub behavior is implemented. The known U003 route is not inherited."
+      ],
+      "sources": [
+        {
+          "title": "M5Stack Unit RGB LED official-docs",
+          "url": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M5Stack Unit RGB LED storefront-original",
+          "url": "https://shop.m5stack.com/products/sk6812-rgb-led-flex-strip.json",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-led-strip-a035c",
+      "name": "M5Stack Unit RGB LED 500mm / 72 LEDs · A035-C",
+      "manufacturer": "M5Stack",
+      "sku": "A035-C",
+      "hardwareRevision": "A035-C; exact LED/package/gallery production revision unknown",
+      "type": "digital-led-strip",
+      "summary": "500mm、72颗LED的SK6812灯带。3D为部分平直展示：厚度/端板用共享家族照片估计，旧镜头照片与3535文字可能不同版。白板输入、黑板扩展，5V单线而非I²C；逐针插合与客体灯光执行未验证。",
+      "knowledgeUrl": "./knowledge/m5stack-led-strip-a035c.json",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "HY2.0-4P directional LED input/extension",
+        "voltage": 5,
+        "pins": []
+      },
+      "dimensions": {
+        "width": 10,
+        "height": 500,
+        "depth": null,
+        "unit": "mm",
+        "sourceId": "official-docs",
+        "scope": "Nominal width/length; thickness and adapter inclusion unknown"
+      },
+      "visual": {
+        "status": "partial-family-photo-estimate",
+        "modelUrl": "./assets/m5stack-led-strip-a035c/model.json",
+        "completeness": {
+          "status": "partial",
+          "manufacturerCAD": false,
+          "scope": "Exact SKU count/nominal length with shared-family appearance in flat inspection pose",
+          "includedFunctionalAssemblyComplete": false,
+          "missingOrUnknown": [
+            "Actual flex/LED/adapter thickness and per-variant production revision",
+            "PCB layout, small passive/pad coordinates and adhesive stack",
+            "Local contact numbering, mechanical fit and logic/current compatibility",
+            "Guest LED color/timing/power execution"
+          ]
+        },
+        "limitations": [
+          "Partial family-based visual reconstruction in a flat inspection pose. Exact SKU length and LED count are confirmed; package height, flex thickness, adapter dimensions and LED margins are bounded estimates, not calibrated manufacturing geometry.",
+          "The gallery is shared across all five variants without individual image assignment. Current text specifies SK6812(3535), while older close-ups show a larger round-lens appearance. The installed subpart/production revision is unresolved; displayed3.5mm footprint follows current text and family appearance remains illustrative.",
+          "Official nominal lengths do not specify whether end boards/connectors are included. The display applies that length to an illustrative flexible span and adds estimated end assemblies. The calculated inspection envelope is not an official complete-product measurement or factory reel/bend pose.",
+          "Flex0.4±0.3mm, LEDbodyheight1.2±0.8mm and adapter10×16×0.8mm (at least±1/±3/±0.7mm) are estimates. Actual PCB routing/passive coordinates, layer stack, adhesive, component profiles and tolerances are unknown. Uniform spacing and visible pad/passive patterns are illustrative, not a PCB netlist.",
+          "White end PCB is signal input; black end PCB extends the LED chain. HY2 color table: blackGND/red5V/yellowLEDsignal/whiteNC. This is a directional digital LED strip, not I2C or a bus hub. Qwiic3.3V, other-brand logic thresholds and current budgets are unverified.",
+          "Local3Dpin1/mirror/contact order, latch details and insertion depth are unverified; both cable anchors are disabled. Printed signal labels do not prove physical mating. Long chains require added power per source notes, with no established host budget, voltage-drop or safe supply-paralleling model.",
+          "Official fixed M5Core example uses GPIO21, NUM_LEDS30 and a FastLED WS2811/GRB template. These are source-specific example defaults, not exact SKU counts, verified PORT.B host wiring, package identity or factory firmware.",
+          "Visual/catalog only: no guest LED timing decoder, frame/color animation, electrical regeneration, emitted light, current draw or connected chain/hub behavior is implemented. The known U003 route is not inherited."
+        ]
+      },
+      "limitations": [
+        "Partial family-based visual reconstruction in a flat inspection pose. Exact SKU length and LED count are confirmed; package height, flex thickness, adapter dimensions and LED margins are bounded estimates, not calibrated manufacturing geometry.",
+        "The gallery is shared across all five variants without individual image assignment. Current text specifies SK6812(3535), while older close-ups show a larger round-lens appearance. The installed subpart/production revision is unresolved; displayed3.5mm footprint follows current text and family appearance remains illustrative.",
+        "Official nominal lengths do not specify whether end boards/connectors are included. The display applies that length to an illustrative flexible span and adds estimated end assemblies. The calculated inspection envelope is not an official complete-product measurement or factory reel/bend pose.",
+        "Flex0.4±0.3mm, LEDbodyheight1.2±0.8mm and adapter10×16×0.8mm (at least±1/±3/±0.7mm) are estimates. Actual PCB routing/passive coordinates, layer stack, adhesive, component profiles and tolerances are unknown. Uniform spacing and visible pad/passive patterns are illustrative, not a PCB netlist.",
+        "White end PCB is signal input; black end PCB extends the LED chain. HY2 color table: blackGND/red5V/yellowLEDsignal/whiteNC. This is a directional digital LED strip, not I2C or a bus hub. Qwiic3.3V, other-brand logic thresholds and current budgets are unverified.",
+        "Local3Dpin1/mirror/contact order, latch details and insertion depth are unverified; both cable anchors are disabled. Printed signal labels do not prove physical mating. Long chains require added power per source notes, with no established host budget, voltage-drop or safe supply-paralleling model.",
+        "Official fixed M5Core example uses GPIO21, NUM_LEDS30 and a FastLED WS2811/GRB template. These are source-specific example defaults, not exact SKU counts, verified PORT.B host wiring, package identity or factory firmware.",
+        "Visual/catalog only: no guest LED timing decoder, frame/color animation, electrical regeneration, emitted light, current draw or connected chain/hub behavior is implemented. The known U003 route is not inherited."
+      ],
+      "sources": [
+        {
+          "title": "M5Stack Unit RGB LED official-docs",
+          "url": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M5Stack Unit RGB LED storefront-original",
+          "url": "https://shop.m5stack.com/products/sk6812-rgb-led-flex-strip.json",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-led-strip-a035d",
+      "name": "M5Stack Unit RGB LED 1000mm / 144 LEDs · A035-D",
+      "manufacturer": "M5Stack",
+      "sku": "A035-D",
+      "hardwareRevision": "A035-D; exact LED/package/gallery production revision unknown",
+      "type": "digital-led-strip",
+      "summary": "1000mm、144颗LED的SK6812灯带。3D为部分平直展示：厚度/端板用共享家族照片估计，旧镜头照片与3535文字可能不同版。白板输入、黑板扩展，5V单线而非I²C；逐针插合与客体灯光执行未验证。",
+      "knowledgeUrl": "./knowledge/m5stack-led-strip-a035d.json",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "HY2.0-4P directional LED input/extension",
+        "voltage": 5,
+        "pins": []
+      },
+      "dimensions": {
+        "width": 10,
+        "height": 1000,
+        "depth": null,
+        "unit": "mm",
+        "sourceId": "official-docs",
+        "scope": "Nominal width/length; thickness and adapter inclusion unknown"
+      },
+      "visual": {
+        "status": "partial-family-photo-estimate",
+        "modelUrl": "./assets/m5stack-led-strip-a035d/model.json",
+        "completeness": {
+          "status": "partial",
+          "manufacturerCAD": false,
+          "scope": "Exact SKU count/nominal length with shared-family appearance in flat inspection pose",
+          "includedFunctionalAssemblyComplete": false,
+          "missingOrUnknown": [
+            "Actual flex/LED/adapter thickness and per-variant production revision",
+            "PCB layout, small passive/pad coordinates and adhesive stack",
+            "Local contact numbering, mechanical fit and logic/current compatibility",
+            "Guest LED color/timing/power execution"
+          ]
+        },
+        "limitations": [
+          "Partial family-based visual reconstruction in a flat inspection pose. Exact SKU length and LED count are confirmed; package height, flex thickness, adapter dimensions and LED margins are bounded estimates, not calibrated manufacturing geometry.",
+          "The gallery is shared across all five variants without individual image assignment. Current text specifies SK6812(3535), while older close-ups show a larger round-lens appearance. The installed subpart/production revision is unresolved; displayed3.5mm footprint follows current text and family appearance remains illustrative.",
+          "Official nominal lengths do not specify whether end boards/connectors are included. The display applies that length to an illustrative flexible span and adds estimated end assemblies. The calculated inspection envelope is not an official complete-product measurement or factory reel/bend pose.",
+          "Flex0.4±0.3mm, LEDbodyheight1.2±0.8mm and adapter10×16×0.8mm (at least±1/±3/±0.7mm) are estimates. Actual PCB routing/passive coordinates, layer stack, adhesive, component profiles and tolerances are unknown. Uniform spacing and visible pad/passive patterns are illustrative, not a PCB netlist.",
+          "White end PCB is signal input; black end PCB extends the LED chain. HY2 color table: blackGND/red5V/yellowLEDsignal/whiteNC. This is a directional digital LED strip, not I2C or a bus hub. Qwiic3.3V, other-brand logic thresholds and current budgets are unverified.",
+          "Local3Dpin1/mirror/contact order, latch details and insertion depth are unverified; both cable anchors are disabled. Printed signal labels do not prove physical mating. Long chains require added power per source notes, with no established host budget, voltage-drop or safe supply-paralleling model.",
+          "Official fixed M5Core example uses GPIO21, NUM_LEDS30 and a FastLED WS2811/GRB template. These are source-specific example defaults, not exact SKU counts, verified PORT.B host wiring, package identity or factory firmware.",
+          "Visual/catalog only: no guest LED timing decoder, frame/color animation, electrical regeneration, emitted light, current draw or connected chain/hub behavior is implemented. The known U003 route is not inherited."
+        ]
+      },
+      "limitations": [
+        "Partial family-based visual reconstruction in a flat inspection pose. Exact SKU length and LED count are confirmed; package height, flex thickness, adapter dimensions and LED margins are bounded estimates, not calibrated manufacturing geometry.",
+        "The gallery is shared across all five variants without individual image assignment. Current text specifies SK6812(3535), while older close-ups show a larger round-lens appearance. The installed subpart/production revision is unresolved; displayed3.5mm footprint follows current text and family appearance remains illustrative.",
+        "Official nominal lengths do not specify whether end boards/connectors are included. The display applies that length to an illustrative flexible span and adds estimated end assemblies. The calculated inspection envelope is not an official complete-product measurement or factory reel/bend pose.",
+        "Flex0.4±0.3mm, LEDbodyheight1.2±0.8mm and adapter10×16×0.8mm (at least±1/±3/±0.7mm) are estimates. Actual PCB routing/passive coordinates, layer stack, adhesive, component profiles and tolerances are unknown. Uniform spacing and visible pad/passive patterns are illustrative, not a PCB netlist.",
+        "White end PCB is signal input; black end PCB extends the LED chain. HY2 color table: blackGND/red5V/yellowLEDsignal/whiteNC. This is a directional digital LED strip, not I2C or a bus hub. Qwiic3.3V, other-brand logic thresholds and current budgets are unverified.",
+        "Local3Dpin1/mirror/contact order, latch details and insertion depth are unverified; both cable anchors are disabled. Printed signal labels do not prove physical mating. Long chains require added power per source notes, with no established host budget, voltage-drop or safe supply-paralleling model.",
+        "Official fixed M5Core example uses GPIO21, NUM_LEDS30 and a FastLED WS2811/GRB template. These are source-specific example defaults, not exact SKU counts, verified PORT.B host wiring, package identity or factory firmware.",
+        "Visual/catalog only: no guest LED timing decoder, frame/color animation, electrical regeneration, emitted light, current draw or connected chain/hub behavior is implemented. The known U003 route is not inherited."
+      ],
+      "sources": [
+        {
+          "title": "M5Stack Unit RGB LED official-docs",
+          "url": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M5Stack Unit RGB LED storefront-original",
+          "url": "https://shop.m5stack.com/products/sk6812-rgb-led-flex-strip.json",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-led-strip-a035e",
+      "name": "M5Stack Unit RGB LED 2000mm / 288 LEDs · A035-E",
+      "manufacturer": "M5Stack",
+      "sku": "A035-E",
+      "hardwareRevision": "A035-E; exact LED/package/gallery production revision unknown",
+      "type": "digital-led-strip",
+      "summary": "2000mm、288颗LED的SK6812灯带。3D为部分平直展示：厚度/端板用共享家族照片估计，旧镜头照片与3535文字可能不同版。白板输入、黑板扩展，5V单线而非I²C；逐针插合与客体灯光执行未验证。",
+      "knowledgeUrl": "./knowledge/m5stack-led-strip-a035e.json",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "HY2.0-4P directional LED input/extension",
+        "voltage": 5,
+        "pins": []
+      },
+      "dimensions": {
+        "width": 10,
+        "height": 2000,
+        "depth": null,
+        "unit": "mm",
+        "sourceId": "official-docs",
+        "scope": "Nominal width/length; thickness and adapter inclusion unknown"
+      },
+      "visual": {
+        "status": "partial-family-photo-estimate",
+        "modelUrl": "./assets/m5stack-led-strip-a035e/model.json",
+        "completeness": {
+          "status": "partial",
+          "manufacturerCAD": false,
+          "scope": "Exact SKU count/nominal length with shared-family appearance in flat inspection pose",
+          "includedFunctionalAssemblyComplete": false,
+          "missingOrUnknown": [
+            "Actual flex/LED/adapter thickness and per-variant production revision",
+            "PCB layout, small passive/pad coordinates and adhesive stack",
+            "Local contact numbering, mechanical fit and logic/current compatibility",
+            "Guest LED color/timing/power execution"
+          ]
+        },
+        "limitations": [
+          "Partial family-based visual reconstruction in a flat inspection pose. Exact SKU length and LED count are confirmed; package height, flex thickness, adapter dimensions and LED margins are bounded estimates, not calibrated manufacturing geometry.",
+          "The gallery is shared across all five variants without individual image assignment. Current text specifies SK6812(3535), while older close-ups show a larger round-lens appearance. The installed subpart/production revision is unresolved; displayed3.5mm footprint follows current text and family appearance remains illustrative.",
+          "Official nominal lengths do not specify whether end boards/connectors are included. The display applies that length to an illustrative flexible span and adds estimated end assemblies. The calculated inspection envelope is not an official complete-product measurement or factory reel/bend pose.",
+          "Flex0.4±0.3mm, LEDbodyheight1.2±0.8mm and adapter10×16×0.8mm (at least±1/±3/±0.7mm) are estimates. Actual PCB routing/passive coordinates, layer stack, adhesive, component profiles and tolerances are unknown. Uniform spacing and visible pad/passive patterns are illustrative, not a PCB netlist.",
+          "White end PCB is signal input; black end PCB extends the LED chain. HY2 color table: blackGND/red5V/yellowLEDsignal/whiteNC. This is a directional digital LED strip, not I2C or a bus hub. Qwiic3.3V, other-brand logic thresholds and current budgets are unverified.",
+          "Local3Dpin1/mirror/contact order, latch details and insertion depth are unverified; both cable anchors are disabled. Printed signal labels do not prove physical mating. Long chains require added power per source notes, with no established host budget, voltage-drop or safe supply-paralleling model.",
+          "Official fixed M5Core example uses GPIO21, NUM_LEDS30 and a FastLED WS2811/GRB template. These are source-specific example defaults, not exact SKU counts, verified PORT.B host wiring, package identity or factory firmware.",
+          "Visual/catalog only: no guest LED timing decoder, frame/color animation, electrical regeneration, emitted light, current draw or connected chain/hub behavior is implemented. The known U003 route is not inherited."
+        ]
+      },
+      "limitations": [
+        "Partial family-based visual reconstruction in a flat inspection pose. Exact SKU length and LED count are confirmed; package height, flex thickness, adapter dimensions and LED margins are bounded estimates, not calibrated manufacturing geometry.",
+        "The gallery is shared across all five variants without individual image assignment. Current text specifies SK6812(3535), while older close-ups show a larger round-lens appearance. The installed subpart/production revision is unresolved; displayed3.5mm footprint follows current text and family appearance remains illustrative.",
+        "Official nominal lengths do not specify whether end boards/connectors are included. The display applies that length to an illustrative flexible span and adds estimated end assemblies. The calculated inspection envelope is not an official complete-product measurement or factory reel/bend pose.",
+        "Flex0.4±0.3mm, LEDbodyheight1.2±0.8mm and adapter10×16×0.8mm (at least±1/±3/±0.7mm) are estimates. Actual PCB routing/passive coordinates, layer stack, adhesive, component profiles and tolerances are unknown. Uniform spacing and visible pad/passive patterns are illustrative, not a PCB netlist.",
+        "White end PCB is signal input; black end PCB extends the LED chain. HY2 color table: blackGND/red5V/yellowLEDsignal/whiteNC. This is a directional digital LED strip, not I2C or a bus hub. Qwiic3.3V, other-brand logic thresholds and current budgets are unverified.",
+        "Local3Dpin1/mirror/contact order, latch details and insertion depth are unverified; both cable anchors are disabled. Printed signal labels do not prove physical mating. Long chains require added power per source notes, with no established host budget, voltage-drop or safe supply-paralleling model.",
+        "Official fixed M5Core example uses GPIO21, NUM_LEDS30 and a FastLED WS2811/GRB template. These are source-specific example defaults, not exact SKU counts, verified PORT.B host wiring, package identity or factory firmware.",
+        "Visual/catalog only: no guest LED timing decoder, frame/color animation, electrical regeneration, emitted light, current draw or connected chain/hub behavior is implemented. The known U003 route is not inherited."
+      ],
+      "sources": [
+        {
+          "title": "M5Stack Unit RGB LED official-docs",
+          "url": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M5Stack Unit RGB LED storefront-original",
+          "url": "https://shop.m5stack.com/products/sk6812-rgb-led-flex-strip.json",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-base-aaa-a122",
+      "name": "M5Stack Base AAA Battery Holder · A122",
+      "manufacturer": "M5Stack",
+      "sku": "A122",
+      "hardwareRevision": "A122; purchased revision unknown",
+      "summary": "Base AAA Battery Holder：有来源静态3D、接口与拓扑知识，客体行为尚未实现。",
+      "type": "battery-power-expansion-base",
+      "controller": "MP1470 DC-DC; no accessory MCU",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M5-Bus-30P",
+        "voltage": 4,
+        "protocol": "power",
+        "pins": [
+          {
+            "name": "MBUS30 BAT",
+            "signal": "fourAAA approximately6V to4V via MP1470"
+          },
+          {
+            "name": "PORT.B",
+            "signal": "hostGPIO/digital"
+          },
+          {
+            "name": "PORT.C",
+            "signal": "hostUART"
+          },
+          {
+            "name": "12P",
+            "signal": "passive taps of MBUS/power, not extraGPIO"
+          }
+        ]
+      },
+      "knowledgeUrl": "./knowledge/m5stack-base-aaa-a122.json",
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 22.5,
+        "unit": "mm",
+        "basis": "drawing-derived",
+        "sourceId": "dimensions"
+      },
+      "visual": {
+        "status": "target-drawing-photo-reconstruction",
+        "modelUrl": "./assets/m5stack-base-aaa-a122/model.json",
+        "limitations": [
+          "Static visual-only accessory preview. No guest protocol, power conversion, GNSS/RF, motion, LED or electrical simulation implemented.",
+          "PCB engineering/hidden routing, full mounting and purchased hardware revision UNKNOWN; visible photo envelope/height estimates do not establish full PCB CAD.",
+          "No per-port physical pin1/mating certification; allowConnections=false and no connected cables. Interface knowledge does not certify host/electrical compatibility.",
+          "CPU render/Three checks are qualitative geometry review only; no browser/WebGL/1:1fit or physical hardware verification."
+        ]
+      },
+      "sources": [
+        {
+          "title": "Base AAA Battery Holder official docs",
+          "url": "https://docs.m5stack.com/en/products/sku/A122",
+          "checkedAt": "2026-11-27"
+        }
+      ],
+      "limitations": [
+        "Static visual-only accessory preview. No guest protocol, power conversion, GNSS/RF, motion, LED or electrical simulation implemented.",
+        "PCB engineering/hidden routing, full mounting and purchased hardware revision UNKNOWN; visible photo envelope/height estimates do not establish full PCB CAD.",
+        "No per-port physical pin1/mating certification; allowConnections=false and no connected cables. Interface knowledge does not certify host/electrical compatibility.",
+        "CPU render/Three checks are qualitative geometry review only; no browser/WebGL/1:1fit or physical hardware verification."
+      ],
+      "compatibility": {
+        "hardwareCompatibility": "conditional-source-research",
+        "simulationSupport": "unavailable"
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-gps-m003v21",
+      "name": "M5Stack Module GPS v2.1 with Antenna / ATGM336H · M003-V21",
+      "manufacturer": "M5Stack",
+      "sku": "M003-V21",
+      "hardwareRevision": "M003-V21; purchased revision unknown",
+      "summary": "未装附送功能天线的机身有限预览；随附1m有源GPS/BD天线头几何尚未建模（非耗材）。 Module GPS v2.1 with Antenna / ATGM336H：有来源静态3D、接口与拓扑知识，客体行为尚未实现。",
+      "type": "gnss-uart-pps-module",
+      "controller": "ATGM336H-6N-74 GNSS module / AT6668 SoC",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only",
+        "completeness": {
+          "status": "partial",
+          "scope": "main-module-without-included-functional-antenna",
+          "fullIncludedProductModeled": false
+        }
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M5-Bus-30P",
+        "voltage": 5,
+        "protocol": "uart",
+        "pins": [
+          {
+            "name": "MBUS UART",
+            "signal": "DIP-selectable GNSS RX/TX"
+          },
+          {
+            "name": "PPS",
+            "signal": "DIP-selectable timing output"
+          },
+          {
+            "name": "SMA",
+            "signal": "included active antenna, head unmodeled"
+          },
+          {
+            "name": "30P pass-through",
+            "signal": "shared host bus, not an independent UART expander"
+          }
+        ]
+      },
+      "knowledgeUrl": "./knowledge/m5stack-module-gps-m003v21.json",
+      "dimensions": {
+        "width": 54,
+        "height": 63.6,
+        "depth": 13.1,
+        "unit": "mm",
+        "basis": "drawing-derived",
+        "sourceId": "dimensions"
+      },
+      "visual": {
+        "status": "target-drawing-photo-reconstruction",
+        "modelUrl": "./assets/m5stack-module-gps-m003v21/model.json",
+        "limitations": [
+          "未装附送功能天线的机身有限预览；随附1m有源GPS/BD天线头几何尚未建模（非耗材）。",
+          "Static visual-only accessory preview. No guest protocol, power conversion, GNSS/RF, motion, LED or electrical simulation implemented.",
+          "PCB engineering/hidden routing, full mounting and purchased hardware revision UNKNOWN; visible photo envelope/height estimates do not establish full PCB CAD.",
+          "No per-port physical pin1/mating certification; allowConnections=false and no connected cables. Interface knowledge does not certify host/electrical compatibility.",
+          "CPU render/Three checks are qualitative geometry review only; no browser/WebGL/1:1fit or physical hardware verification."
+        ],
+        "completeness": {
+          "status": "partial",
+          "scope": "main-module-without-included-functional-antenna",
+          "fullIncludedProductModeled": false
+        }
+      },
+      "sources": [
+        {
+          "title": "Module GPS v2.1 with Antenna / ATGM336H official docs",
+          "url": "https://docs.m5stack.com/en/products/sku/M003-V21",
+          "checkedAt": "2026-11-27"
+        }
+      ],
+      "limitations": [
+        "未装附送功能天线的机身有限预览；随附1m有源GPS/BD天线头几何尚未建模（非耗材）。",
+        "Static visual-only accessory preview. No guest protocol, power conversion, GNSS/RF, motion, LED or electrical simulation implemented.",
+        "PCB engineering/hidden routing, full mounting and purchased hardware revision UNKNOWN; visible photo envelope/height estimates do not establish full PCB CAD.",
+        "No per-port physical pin1/mating certification; allowConnections=false and no connected cables. Interface knowledge does not certify host/electrical compatibility.",
+        "CPU render/Three checks are qualitative geometry review only; no browser/WebGL/1:1fit or physical hardware verification."
+      ],
+      "compatibility": {
+        "hardwareCompatibility": "conditional-source-research",
+        "simulationSupport": "unavailable"
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-pps-m137",
+      "name": "M5Stack Module13.2 PPS Programmable Power Supply · M137",
+      "manufacturer": "M5Stack",
+      "sku": "M137",
+      "hardwareRevision": "M137; purchased revision unknown",
+      "summary": "Module13.2 PPS Programmable Power Supply：有来源静态3D、接口与拓扑知识，客体行为尚未实现。",
+      "type": "programmable-buck-power-module",
+      "controller": "STM32G030F6P6 + AD8418 + CA-IS3020S/B0505S-1WR3",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M5-Bus-30P",
+        "voltage": 5,
+        "protocol": "i2c",
+        "pins": [
+          {
+            "name": "MBUS17/18",
+            "signal": "isolated control I2C default0x35"
+          },
+          {
+            "name": "DC5521",
+            "signal": "DC9–36V input center positive"
+          },
+          {
+            "name": "banana pair",
+            "signal": "4mm outputs at19mm pitch; voltage/current constrained"
+          }
+        ]
+      },
+      "knowledgeUrl": "./knowledge/m5stack-module-pps-m137.json",
+      "dimensions": {
+        "width": 54,
+        "height": 68.5,
+        "depth": 19.7,
+        "unit": "mm",
+        "basis": "drawing-derived",
+        "sourceId": "dimensions"
+      },
+      "visual": {
+        "status": "target-drawing-photo-reconstruction",
+        "modelUrl": "./assets/m5stack-module-pps-m137/model.json",
+        "limitations": [
+          "Static visual-only accessory preview. No guest protocol, power conversion, GNSS/RF, motion, LED or electrical simulation implemented.",
+          "PCB engineering/hidden routing, full mounting and purchased hardware revision UNKNOWN; visible photo envelope/height estimates do not establish full PCB CAD.",
+          "No per-port physical pin1/mating certification; allowConnections=false and no connected cables. Interface knowledge does not certify host/electrical compatibility.",
+          "CPU render/Three checks are qualitative geometry review only; no browser/WebGL/1:1fit or physical hardware verification.",
+          "Output extends beyond54x54raw table; exact source side dimension/photo68.5mm is retained separately.100Wcontinuous150Wpeak and Vin-Vout constraints are hardware documentation, not simulated power behavior."
+        ]
+      },
+      "sources": [
+        {
+          "title": "Module13.2 PPS Programmable Power Supply official docs",
+          "url": "https://docs.m5stack.com/en/products/sku/M137",
+          "checkedAt": "2026-11-27"
+        }
+      ],
+      "limitations": [
+        "Static visual-only accessory preview. No guest protocol, power conversion, GNSS/RF, motion, LED or electrical simulation implemented.",
+        "PCB engineering/hidden routing, full mounting and purchased hardware revision UNKNOWN; visible photo envelope/height estimates do not establish full PCB CAD.",
+        "No per-port physical pin1/mating certification; allowConnections=false and no connected cables. Interface knowledge does not certify host/electrical compatibility.",
+        "CPU render/Three checks are qualitative geometry review only; no browser/WebGL/1:1fit or physical hardware verification.",
+        "Output extends beyond54x54raw table; exact source side dimension/photo68.5mm is retained separately.100Wcontinuous150Wpeak and Vin-Vout constraints are hardware documentation, not simulated power behavior."
+      ],
+      "compatibility": {
+        "hardwareCompatibility": "conditional-source-research",
+        "simulationSupport": "unavailable"
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-base-m5go-bottom-a014",
+      "name": "M5Stack Base M5GO/FIRE Battery Bottom · A014",
+      "manufacturer": "M5Stack",
+      "sku": "A014",
+      "hardwareRevision": "A014; purchased revision unknown",
+      "summary": "主体与可见电池包覆的有限预览；内置500mAh功能电池的隐藏延续/完整厚度尚未建模（非耗材），不能将可见3mm露出高度当整电池厚度。 Base M5GO/FIRE Battery Bottom：有来源静态3D、接口与拓扑知识，客体行为尚未实现。",
+      "type": "battery-microphone-rgb-expansion-base",
+      "controller": "500mAh LiPo/TP4057 +10SK6812 +SPQ2410/MAX4466; no standalone ESP controller",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only",
+        "completeness": {
+          "status": "partial",
+          "scope": "main-unit-and-source-visible-installed-battery-wrapper",
+          "fullIncludedProductModeled": false
+        }
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M5-Bus-30P",
+        "voltage": 3.7,
+        "protocol": "multi",
+        "pins": [
+          {
+            "name": "MBUS30 BAT",
+            "signal": "installed500mAh battery"
+          },
+          {
+            "name": "PORT.B/C",
+            "signal": "host-specific GPIO/UART"
+          },
+          {
+            "name": "pogo",
+            "signal": "shared hostI2C/power contacts; pin1uncertified"
+          },
+          {
+            "name": "IR/RGB/MIC",
+            "signal": "host GPIO, no extra accessoryGPIO channels"
+          }
+        ]
+      },
+      "knowledgeUrl": "./knowledge/m5stack-base-m5go-bottom-a014.json",
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 15,
+        "unit": "mm",
+        "basis": "drawing-derived",
+        "sourceId": "dimensions"
+      },
+      "visual": {
+        "status": "target-drawing-photo-reconstruction",
+        "modelUrl": "./assets/m5stack-base-m5go-bottom-a014/model.json",
+        "limitations": [
+          "主体与可见电池包覆的有限预览；内置500mAh功能电池的隐藏延续/完整厚度尚未建模（非耗材），不能将可见3mm露出高度当整电池厚度。",
+          "Static visual-only accessory preview. No guest protocol, power conversion, GNSS/RF, motion, LED or electrical simulation implemented.",
+          "PCB engineering/hidden routing, full mounting and purchased hardware revision UNKNOWN; visible photo envelope/height estimates do not establish full PCB CAD.",
+          "No per-port physical pin1/mating certification; allowConnections=false and no connected cables. Interface knowledge does not certify host/electrical compatibility.",
+          "CPU render/Three checks are qualitative geometry review only; no browser/WebGL/1:1fit or physical hardware verification."
+        ],
+        "completeness": {
+          "status": "partial",
+          "scope": "main-unit-and-source-visible-installed-battery-wrapper",
+          "fullIncludedProductModeled": false
+        }
+      },
+      "sources": [
+        {
+          "title": "Base M5GO/FIRE Battery Bottom official docs",
+          "url": "https://docs.m5stack.com/en/products/sku/A014",
+          "checkedAt": "2026-11-27"
+        }
+      ],
+      "limitations": [
+        "主体与可见电池包覆的有限预览；内置500mAh功能电池的隐藏延续/完整厚度尚未建模（非耗材），不能将可见3mm露出高度当整电池厚度。",
+        "Static visual-only accessory preview. No guest protocol, power conversion, GNSS/RF, motion, LED or electrical simulation implemented.",
+        "PCB engineering/hidden routing, full mounting and purchased hardware revision UNKNOWN; visible photo envelope/height estimates do not establish full PCB CAD.",
+        "No per-port physical pin1/mating certification; allowConnections=false and no connected cables. Interface knowledge does not certify host/electrical compatibility.",
+        "CPU render/Three checks are qualitative geometry review only; no browser/WebGL/1:1fit or physical hardware verification."
+      ],
+      "compatibility": {
+        "hardwareCompatibility": "conditional-source-research",
+        "simulationSupport": "unavailable"
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-stackchan-body-a180",
+      "name": "M5Stack StackChan Body Replacement · A180",
+      "manufacturer": "M5Stack",
+      "sku": "A180",
+      "hardwareRevision": "A180; purchased revision unknown",
+      "summary": "机身有限预览；内置550mAh功能电池、偏航与俯仰反馈舵机完整几何尚未建模（非耗材），结构CAD不代表全套完整。 StackChan Body Replacement：有来源静态3D、接口与拓扑知识，客体行为尚未实现。",
+      "type": "robot-body-functional-expansion",
+      "controller": "PY32L020 +Si12T +ST25R3916 +INA226 +twoSCS0009 servos",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only",
+        "completeness": {
+          "status": "partial",
+          "scope": "body-limited-with-incomplete-included-functional-components",
+          "fullIncludedProductModeled": false
+        }
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M5-Bus-30P",
+        "voltage": 5,
+        "protocol": "multi",
+        "pins": [
+          {
+            "name": "M-BUS30",
+            "signal": "host-facing power/data, exactCoreS3StackChan relationship conditional"
+          },
+          {
+            "name": "PORT.B",
+            "signal": "CoreS3GPIO8/9 source mapping"
+          },
+          {
+            "name": "PORT.C",
+            "signal": "CoreS3UART17/18 source mapping"
+          },
+          {
+            "name": "internalI2C",
+            "signal": "SDA12/SCL11 shared body devices"
+          },
+          {
+            "name": "servoUART",
+            "signal": "halfduplex1Mbps TX6/RX7 with IDs1/2"
+          },
+          {
+            "name": "1.25-4P",
+            "signal": "USB5V/G/DM/DP, not Grove/UART"
+          }
+        ]
+      },
+      "knowledgeUrl": "./knowledge/m5stack-stackchan-body-a180.json",
+      "dimensions": {
+        "width": 54,
+        "height": 60.11,
+        "depth": 70.47,
+        "unit": "mm",
+        "basis": "drawing-derived",
+        "sourceId": "dimensions"
+      },
+      "visual": {
+        "status": "document-linked-native-and-target-photo-reconstruction",
+        "modelUrl": "./assets/m5stack-stackchan-body-a180/model.json",
+        "limitations": [
+          "机身有限预览；内置550mAh功能电池、偏航与俯仰反馈舵机完整几何尚未建模（非耗材），结构CAD不代表全套完整。",
+          "Static visual-only accessory preview. No guest protocol, power conversion, GNSS/RF, motion, LED or electrical simulation implemented.",
+          "PCB engineering/hidden routing, full mounting and purchased hardware revision UNKNOWN; visible photo envelope/height estimates do not establish full PCB CAD.",
+          "No per-port physical pin1/mating certification; allowConnections=false and no connected cables. Interface knowledge does not certify host/electrical compatibility.",
+          "CPU render/Three checks are qualitative geometry review only; no browser/WebGL/1:1fit or physical hardware verification."
+        ],
+        "completeness": {
+          "status": "partial",
+          "scope": "body-limited-with-incomplete-included-functional-components",
+          "fullIncludedProductModeled": false
+        }
+      },
+      "sources": [
+        {
+          "title": "StackChan Body Replacement official docs",
+          "url": "https://docs.m5stack.com/en/products/sku/A180",
+          "checkedAt": "2026-11-27"
+        }
+      ],
+      "limitations": [
+        "机身有限预览；内置550mAh功能电池、偏航与俯仰反馈舵机完整几何尚未建模（非耗材），结构CAD不代表全套完整。",
+        "Static visual-only accessory preview. No guest protocol, power conversion, GNSS/RF, motion, LED or electrical simulation implemented.",
+        "PCB engineering/hidden routing, full mounting and purchased hardware revision UNKNOWN; visible photo envelope/height estimates do not establish full PCB CAD.",
+        "No per-port physical pin1/mating certification; allowConnections=false and no connected cables. Interface knowledge does not certify host/electrical compatibility.",
+        "CPU render/Three checks are qualitative geometry review only; no browser/WebGL/1:1fit or physical hardware verification."
+      ],
+      "compatibility": {
+        "hardwareCompatibility": "conditional-source-research",
+        "simulationSupport": "unavailable"
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-dual-kmeter-m127",
+      "name": "M5Stack Module13.2 Dual Kmeter · M127",
+      "manufacturer": "M5Stack",
+      "sku": "M127",
+      "type": "module-dual-kmeter-m127",
+      "controller": "STM32F030F4P6",
+      "hardwareRevision": "Unspecified supplied revision; exactSKU documentation/schematic version kept separately",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-BUS",
+        "contactCount": 30,
+        "voltage": 5,
+        "voltageScope": "Scalar names host5V rail only;3V3/BAT/HPWR/targetsignal and individual powerdirection are separate. Not uniform30pinvoltage/5Vlogic/backfeedacceptance.",
+        "pin1Verified3d": false
+      },
+      "knowledgeUrl": "./knowledge/m5stack-module-dual-kmeter-m127.json",
+      "summary": "主体有限预览，随附两支功能热电偶探头未建模。双路K型热电偶采集模块，MAX31855与STM32F030方案，用继电器交替采样；可配置I2C地址，9–24V直流输入。没有传感、隔离或电源模拟。",
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 13.2,
+        "unit": "mm",
+        "sourceId": "docs",
+        "basis": "official source-scoped body; preview/fullheader/layout separate in modelplan"
+      },
+      "visual": {
+        "status": "source-backed-bounded-reconstruction",
+        "modelUrl": "./assets/m5stack-module-dual-kmeter-m127/model.json",
+        "limitations": [
+          "主体有限预览，随附两支功能热电偶探头未建模。双路K型热电偶采集模块，MAX31855与STM32F030方案，用继电器交替采样；可配置I2C地址，9–24V直流输入。没有传感、隔离或电源模拟。",
+          "主体有限预览，随附功能件未建模：included-k-type-probes",
+          "仅外观适配；没有客体行为、固件或实机验证。",
+          "局部逐脚pin1、键槽、插深和插合未知，禁止显示已连接线缆。",
+          "主板仅照片有界的partial UNKNOWN载板；真实轮廓/层叠/隐藏元件和装配深度未知。",
+          "尺寸和照片拟合不代表1:1制造精度；材质/色彩/光学为展示近似。",
+          "Multiple different I2C addresses may share a documented host bus. Default0x11;4DIP offsets0..15 produce0x11..0x20. Address/pin/powerbudget must be reviewed per stack, not passive UART/HUB behavior.",
+          "DC9–24V→ME3116→5V_VCC tied host5V; rawDC also HPWR. No source arbitration or batterycharger. Host3V3 supplies primary I2Cisolator side; isolated5VISO/GNDISO fromB0505. One ADC with relay alternates2channels.",
+          "Doc64KBFlash/8KBSRAM conflicts with linked ST table2 STM32F030F4 16KB/4KB. Temperature−270..1800 table vs−200..1350description and includedprobe−50..250hero;±2C description vs±2%feature. Actual population, probe calibration and shippedfirmware unknown.",
+          "ProtocolV1(2022-11-11): select0x20 0/1; ready0x30 0=ready; integer temperatures/100. These registers are documentation only, not implemented guest transport."
+        ]
+      },
+      "limitations": [
+        "主体有限预览，随附两支功能热电偶探头未建模。双路K型热电偶采集模块，MAX31855与STM32F030方案，用继电器交替采样；可配置I2C地址，9–24V直流输入。没有传感、隔离或电源模拟。",
+        "主体有限预览，随附功能件未建模：included-k-type-probes",
+        "仅外观适配；没有客体行为、固件或实机验证。",
+        "局部逐脚pin1、键槽、插深和插合未知，禁止显示已连接线缆。",
+        "主板仅照片有界的partial UNKNOWN载板；真实轮廓/层叠/隐藏元件和装配深度未知。",
+        "尺寸和照片拟合不代表1:1制造精度；材质/色彩/光学为展示近似。",
+        "Multiple different I2C addresses may share a documented host bus. Default0x11;4DIP offsets0..15 produce0x11..0x20. Address/pin/powerbudget must be reviewed per stack, not passive UART/HUB behavior.",
+        "DC9–24V→ME3116→5V_VCC tied host5V; rawDC also HPWR. No source arbitration or batterycharger. Host3V3 supplies primary I2Cisolator side; isolated5VISO/GNDISO fromB0505. One ADC with relay alternates2channels.",
+        "Doc64KBFlash/8KBSRAM conflicts with linked ST table2 STM32F030F4 16KB/4KB. Temperature−270..1800 table vs−200..1350description and includedprobe−50..250hero;±2C description vs±2%feature. Actual population, probe calibration and shippedfirmware unknown.",
+        "ProtocolV1(2022-11-11): select0x20 0/1; ready0x30 0=ready; integer temperatures/100. These registers are documentation only, not implemented guest transport."
+      ],
+      "compatibility": {
+        "family": "M-BUS",
+        "protocol": "i2c",
+        "internalHub": false,
+        "localPinPose": "unknown",
+        "simulationSupport": "unavailable",
+        "sourceIds": [
+          "docs",
+          "schematic-pdf"
+        ],
+        "hostScope": "Perhost GPIO/address/powerreview required; no universalStack acceptance"
+      },
+      "sources": [
+        {
+          "title": "M127 official exact-SKU documentation",
+          "url": "https://docs.m5stack.com/en/products/sku/M127",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 exact product listing",
+          "url": "https://shop.m5stack.com/products/dual-kemter-module-13-2-max31855.js",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 current official gallery 0",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/DualKmeter%20Module13.2/img-91942504-2fb3-4d8e-90d2-fbf0761bb1d1.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 current official gallery 1",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/DualKmeter%20Module13.2/img-1dae3c86-d038-4451-8009-6e454ce141eb.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 current official gallery 2",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/DualKmeter%20Module13.2/img-2d93739a-460b-44a9-97ad-78c470e51eee.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 current official gallery 3",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/DualKmeter%20Module13.2/img-989af2ea-8de0-4f19-9963-420ef22bd6cf.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 current official gallery 4",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/DualKmeter%20Module13.2/img-b5b6da8a-3ffd-4d16-a0c9-fe6685ca728b.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 current official gallery 5",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/DualKmeter%20Module13.2/img-759ea6d0-018d-46bf-adb8-b7abe0a04960.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 current official gallery 6",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/DualKmeter%20Module13.2/img-d9b3f638-258b-4aab-8c52-a5f8349189fe.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 current official gallery 7",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/DualKmeter%20Module13.2/img-fea0c719-1d64-4244-8cb1-6b449e5a5537.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 current official gallery 8",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/DualKmeter%20Module13.2/img-f7090344-96b9-4fb9-ba44-6d78005a2754.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 schematic",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/554/SCH_Module13.2_Dualkmeter_V1.0._sch_01.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 dimensions",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1028/M127-dualkmeter_page_01.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 protocol-image",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1028/M127-Module-DualKmeter-I2C-Protocol_page_01.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 schematic-pdf",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/554/SCH_Module13.2_Dualkmeter_V1.0..pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 dimensions-pdf",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1028/M127-dualkmeter.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 protocol-pdf",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1028/M127-Module-DualKmeter-I2C-Protocol.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 mcu-datasheet",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/STM32F030F4P6.PDF",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 B0505LS-1WR2",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/module/M127%20DualKmeter%20Module13.2/B0505LS-1WR2.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 CA-IS3020S",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/module/M127%20DualKmeter%20Module13.2/CA-IS3020S.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 HX6306P332",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/module/M127%20DualKmeter%20Module13.2/HX6306P332.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 MAX31855KASA",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/module/M127%20DualKmeter%20Module13.2/MAX31855KASA.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 MD5333",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/module/M127%20DualKmeter%20Module13.2/MD5333.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M127 ME3116AM6G",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/module/M127%20DualKmeter%20Module13.2/ME3116AM6G.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "Official M5-Bus interface guide:2x15P@2.54mm, fixedpower and host-specific GPIO",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/static/pdf/static/en/learn/interface/mbus.pdf",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-lorawan-eu868-m148",
+      "name": "M5Stack Module LoRaWAN-EU868 · M148",
+      "manufacturer": "M5Stack",
+      "sku": "M148",
+      "type": "module-lorawan-eu868-m148",
+      "controller": "RAK3172-8-SM-I",
+      "hardwareRevision": "Unspecified supplied revision; exactSKU documentation/schematic version kept separately",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-BUS",
+        "contactCount": 30,
+        "voltage": 5,
+        "voltageScope": "Scalar names host5V rail only;3V3/BAT/HPWR/targetsignal and individual powerdirection are separate. Not uniform30pinvoltage/5Vlogic/backfeedacceptance.",
+        "pin1Verified3d": false
+      },
+      "knowledgeUrl": "./knowledge/m5stack-module-lorawan-eu868-m148.json",
+      "summary": "EU868 LoRaWAN模块，RAK3172-8-SM-I及STM32WLE5，UART AT通信。天线采用独立未插合查看布局。公开派生照片仅遮样例唯一标识，品牌、认证和白纸边界保留。板级内部及插合未知，没有无线模拟。",
+      "dimensions": {
+        "width": 54,
+        "height": 63.6,
+        "depth": 7.6,
+        "unit": "mm",
+        "sourceId": "docs",
+        "basis": "official source-scoped body; preview/fullheader/layout separate in modelplan"
+      },
+      "visual": {
+        "status": "source-backed-bounded-reconstruction",
+        "modelUrl": "./assets/m5stack-module-lorawan-eu868-m148/model.json",
+        "limitations": [
+          "EU868 LoRaWAN模块，RAK3172-8-SM-I及STM32WLE5，UART AT通信。天线采用独立未插合查看布局。公开派生照片仅遮样例唯一标识，品牌、认证和白纸边界保留。板级内部及插合未知，没有无线模拟。",
+          "仅外观适配；没有客体行为、固件或实机验证。",
+          "局部逐脚pin1、键槽、插深和插合未知，禁止显示已连接线缆。",
+          "主板仅照片有界的partial UNKNOWN载板；真实轮廓/层叠/隐藏元件和装配深度未知。",
+          "尺寸和照片拟合不代表1:1制造精度；材质/色彩/光学为展示近似。",
+          "TXDIP1..6 selects G1/G17/G15/G12/G0/G3;RXDIP7..10 G16/G13/G34/G35;RST11..12 G13/G25. ModuleTX/RX perspective,22ohm series resistors. Multipleclosures join GPIOs; no passive multidrop or hub safety.",
+          "Host5V→LP5907→radio3V3. Linked RAK operating supply2.0–3.6V, not5V logic tolerance. BUS_3V3 andBAT unconnected; separate VCC/HPWR net not inferred as5Vinput.",
+          "Linked component/manual URL contains UnitLoRaWAN-CN470 family name, but exactM148 is EU868. Do not inherit CN470frequency or relatedU184CAD. Own7.6mm drawing excludes modeled maleheader tip; additional5.5mm is ownphoto estimate.",
+          "Included198x13 rubberduck functional antenna retained as independent unmated resource. Profile/taper/hinge estimate±1.5mm, hiddenradiator unknown. Only publicphoto8 uniqueDevEUI/QR redacted; RAK/model/certification and paperoutline retained."
+        ]
+      },
+      "limitations": [
+        "EU868 LoRaWAN模块，RAK3172-8-SM-I及STM32WLE5，UART AT通信。天线采用独立未插合查看布局。公开派生照片仅遮样例唯一标识，品牌、认证和白纸边界保留。板级内部及插合未知，没有无线模拟。",
+        "仅外观适配；没有客体行为、固件或实机验证。",
+        "局部逐脚pin1、键槽、插深和插合未知，禁止显示已连接线缆。",
+        "主板仅照片有界的partial UNKNOWN载板；真实轮廓/层叠/隐藏元件和装配深度未知。",
+        "尺寸和照片拟合不代表1:1制造精度；材质/色彩/光学为展示近似。",
+        "TXDIP1..6 selects G1/G17/G15/G12/G0/G3;RXDIP7..10 G16/G13/G34/G35;RST11..12 G13/G25. ModuleTX/RX perspective,22ohm series resistors. Multipleclosures join GPIOs; no passive multidrop or hub safety.",
+        "Host5V→LP5907→radio3V3. Linked RAK operating supply2.0–3.6V, not5V logic tolerance. BUS_3V3 andBAT unconnected; separate VCC/HPWR net not inferred as5Vinput.",
+        "Linked component/manual URL contains UnitLoRaWAN-CN470 family name, but exactM148 is EU868. Do not inherit CN470frequency or relatedU184CAD. Own7.6mm drawing excludes modeled maleheader tip; additional5.5mm is ownphoto estimate.",
+        "Included198x13 rubberduck functional antenna retained as independent unmated resource. Profile/taper/hinge estimate±1.5mm, hiddenradiator unknown. Only publicphoto8 uniqueDevEUI/QR redacted; RAK/model/certification and paperoutline retained."
+      ],
+      "compatibility": {
+        "family": "M-BUS",
+        "protocol": "uart",
+        "internalHub": false,
+        "localPinPose": "unknown",
+        "simulationSupport": "unavailable",
+        "sourceIds": [
+          "docs",
+          "schematic-pdf"
+        ],
+        "hostScope": "Perhost GPIO/address/powerreview required; no universalStack acceptance"
+      },
+      "sources": [
+        {
+          "title": "M148 official exact-SKU documentation",
+          "url": "https://docs.m5stack.com/en/products/sku/M148",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 exact product listing",
+          "url": "https://shop.m5stack.com/products/m5stack-lorawan-eu868-module-stm32wle5.js",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 0",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_01.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 1",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_02.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 2",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_03.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 3",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_04.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 4",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_05.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 5",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_06.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 6",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_07.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 7",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_08.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 8",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_09.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 9",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_10.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 10",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_11.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 11",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_12.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 12",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_13.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 13",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-Module-LoRaWAN-EU868-main-pictures_14.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 current official gallery 14",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/M148-weight.jpg",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 schematic",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/SCH_LoRaWAN868_HW1.0_2026_04_20_16_29_29_page_01.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 dimensions",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/m148-module-lorawan-eu868-model-size_page_01.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 schematic-pdf",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/SCH_LoRaWAN868_HW1.0_2026_04_20_16_29_29.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 dimensions-pdf",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1235/m148-module-lorawan-eu868-model-size.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 radio-datasheet",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/unit/Unit%20LoRaWAN-CN470/data%20sheet.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M148 Module LoRaWAN-EU868 AT Command Manual",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/unit/Unit%20LoRaWAN-CN470/AT%20command%20manual.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "Official M5-Bus interface guide:2x15P@2.54mm, fixedpower and host-specific GPIO",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/static/pdf/static/en/learn/interface/mbus.pdf",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-base-m5go-bottom2-v13-a014-c-v13",
+      "name": "M5Stack Base M5GO Bottom2 v1.3 · A014-C-V13",
+      "manufacturer": "M5Stack",
+      "sku": "A014-C-V13",
+      "type": "base-m5go-bottom2-v13-a014-c-v13",
+      "controller": "BMI270",
+      "hardwareRevision": "v1.3 (A014-C-V13)",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-BUS",
+        "contactCount": 30,
+        "voltage": 5,
+        "voltageScope": "Scalar names host5V rail only;3V3/BAT/HPWR/targetsignal and individual powerdirection are separate. Not uniform30pinvoltage/5Vlogic/backfeedacceptance.",
+        "pin1Verified3d": false
+      },
+      "knowledgeUrl": "./knowledge/m5stack-base-m5go-bottom2-v13-a014-c-v13.json",
+      "summary": "仅适配Core2系列的M5GO Bottom2 v1.3底座，BMI270、PDM麦克风、十颗SK6812和500mAh电池。原位电池、六外盲孔及四中央盲孔依据本版本资料；隐藏深度为有界估计，没有充电、传感或灯光行为。",
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 15,
+        "unit": "mm",
+        "sourceId": "docs",
+        "basis": "official source-scoped body; preview/fullheader/layout separate in modelplan"
+      },
+      "visual": {
+        "status": "source-backed-bounded-reconstruction",
+        "modelUrl": "./assets/m5stack-base-m5go-bottom2-v13-a014-c-v13/model.json",
+        "limitations": [
+          "仅适配Core2系列的M5GO Bottom2 v1.3底座，BMI270、PDM麦克风、十颗SK6812和500mAh电池。原位电池、六外盲孔及四中央盲孔依据本版本资料；隐藏深度为有界估计，没有充电、传感或灯光行为。",
+          "仅外观适配；没有客体行为、固件或实机验证。",
+          "局部逐脚pin1、键槽、插深和插合未知，禁止显示已连接线缆。",
+          "主板仅照片有界的partial UNKNOWN载板；真实轮廓/层叠/隐藏元件和装配深度未知。",
+          "尺寸和照片拟合不代表1:1制造精度；材质/色彩/光学为展示近似。",
+          "Two Groveports expose different host GPIOs; they are not an I2C hub. BMI270/pogo share hostG21/G22 with4.7k3V3pullups;default0x68(SDOground). Different Core/Bottom2/CoreS3 pinmaps cannot be substituted.",
+          "PDM microphone dataG34/clockG0;10SK6812 chainG25 throughSS8550 network. PhysicalLEDpositions and guest behavior uncalibrated. PogoVIN→TP4057 PROG2k;BATdirecthostBAT, no boost/sourcearbitration claim.",
+          "Linked UMW TP4057 datasheet declares nominal4.24V and500mA with2kPROG. Actual populated maker/accuracy/hostPMIC powerinteraction unknown. Source blackroundcovers are not openmagnetpockets; hidden magnet/material geometry unknown.",
+          "Installed battery uses602535code/photo25x35x6±0.8mm. Sixouter/fourcentral BLIND wells have explicit estimateddepths constrained outside the battery. Fourblackcaps, brass/silverinserts and floorfixedchargingends retained; only looseM3screws/hexkey omitted as consumables."
+        ]
+      },
+      "limitations": [
+        "仅适配Core2系列的M5GO Bottom2 v1.3底座，BMI270、PDM麦克风、十颗SK6812和500mAh电池。原位电池、六外盲孔及四中央盲孔依据本版本资料；隐藏深度为有界估计，没有充电、传感或灯光行为。",
+        "仅外观适配；没有客体行为、固件或实机验证。",
+        "局部逐脚pin1、键槽、插深和插合未知，禁止显示已连接线缆。",
+        "主板仅照片有界的partial UNKNOWN载板；真实轮廓/层叠/隐藏元件和装配深度未知。",
+        "尺寸和照片拟合不代表1:1制造精度；材质/色彩/光学为展示近似。",
+        "Two Groveports expose different host GPIOs; they are not an I2C hub. BMI270/pogo share hostG21/G22 with4.7k3V3pullups;default0x68(SDOground). Different Core/Bottom2/CoreS3 pinmaps cannot be substituted.",
+        "PDM microphone dataG34/clockG0;10SK6812 chainG25 throughSS8550 network. PhysicalLEDpositions and guest behavior uncalibrated. PogoVIN→TP4057 PROG2k;BATdirecthostBAT, no boost/sourcearbitration claim.",
+        "Linked UMW TP4057 datasheet declares nominal4.24V and500mA with2kPROG. Actual populated maker/accuracy/hostPMIC powerinteraction unknown. Source blackroundcovers are not openmagnetpockets; hidden magnet/material geometry unknown.",
+        "Installed battery uses602535code/photo25x35x6±0.8mm. Sixouter/fourcentral BLIND wells have explicit estimateddepths constrained outside the battery. Fourblackcaps, brass/silverinserts and floorfixedchargingends retained; only looseM3screws/hexkey omitted as consumables."
+      ],
+      "compatibility": {
+        "family": "M-BUS",
+        "protocol": "multi",
+        "internalHub": false,
+        "localPinPose": "unknown",
+        "simulationSupport": "unavailable",
+        "sourceIds": [
+          "docs",
+          "schematic-pdf"
+        ],
+        "hostScope": "Core2onlyv1.3"
+      },
+      "sources": [
+        {
+          "title": "A014-C-V13 official exact-SKU documentation",
+          "url": "https://docs.m5stack.com/en/products/sku/A014-C-V13",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 exact product listing",
+          "url": "https://shop.m5stack.com/products/m5go-battery-bottom2-for-core2-only-v1-3.js",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 current official gallery 0",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_main_pictures_01.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 current official gallery 1",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_main_pictures_02.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 current official gallery 2",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_main_pictures_03.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 current official gallery 3",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_main_pictures_04.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 current official gallery 4",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_main_pictures_05.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 current official gallery 5",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_main_pictures_06.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 current official gallery 6",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_main_pictures_07.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 current official gallery 7",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_main_pictures_08.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 current official gallery 8",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_main_pictures_09.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 current official gallery 9",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_weight.jpg",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 schematic",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/SCH_M5GO_Bottom2_SCH_Main_V1.31_2026_03_16_10_32_04_page_01.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 dimensions",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_model_size_page_01.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 schematic-pdf",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/SCH_M5GO-Bottom2_SCH_Main_V1.31_2026_03_16_10_32_04.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 dimensions-pdf",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/A014-C-V13_Base_M5GO_Bottom2_v1.3_model_size.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 charger-datasheet",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/base/M5GO%20BATT%20Bottom3/7EEA633644BAFD22D2FBC132F5380171.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 mic-datasheet",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1227/LMD4020T261-OAC23_Datasheet.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "A014-C-V13 BMI270",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/core/K128%20CoreS3/BMI270.PDF",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "Official M5-Bus interface guide:2x15P@2.54mm, fixedpower and host-specific GPIO",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/static/pdf/static/en/learn/interface/mbus.pdf",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-bldc-driver-m036",
+      "name": "M5Stack Module13.2 BLDC Driver · M036",
+      "manufacturer": "M5Stack",
+      "sku": "M036",
+      "type": "module-bldc-driver-m036",
+      "controller": "STM32F405RGT6",
+      "hardwareRevision": "Unspecified supplied revision; exactSKU documentation/schematic version kept separately",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-BUS",
+        "contactCount": 30,
+        "voltage": 5,
+        "voltageScope": "Scalar names host5V rail only;3V3/BAT/HPWR/targetsignal and individual powerdirection are separate. Not uniform30pinvoltage/5Vlogic/backfeedacceptance.",
+        "pin1Verified3d": false
+      },
+      "knowledgeUrl": "./knowledge/m5stack-module-bldc-driver-m036.json",
+      "summary": "BLDC驱动模块，STM32F405与DRV8301方案，12–24V输入。保留2P/3P 3.96mm及5P 2.54mm三个随附功能插头的未插合查看布局。5A为厂商峰值口径，没有电机、编码器、USB或电源行为。",
+      "dimensions": {
+        "width": 54.2,
+        "height": 54.2,
+        "depth": 19.7,
+        "unit": "mm",
+        "sourceId": "docs",
+        "basis": "official source-scoped body; preview/fullheader/layout separate in modelplan"
+      },
+      "visual": {
+        "status": "source-backed-bounded-reconstruction",
+        "modelUrl": "./assets/m5stack-module-bldc-driver-m036/model.json",
+        "limitations": [
+          "BLDC驱动模块，STM32F405与DRV8301方案，12–24V输入。保留2P/3P 3.96mm及5P 2.54mm三个随附功能插头的未插合查看布局。5A为厂商峰值口径，没有电机、编码器、USB或电源行为。",
+          "仅外观适配；没有客体行为、固件或实机验证。",
+          "局部逐脚pin1、键槽、插深和插合未知，禁止显示已连接线缆。",
+          "主板仅照片有界的partial UNKNOWN载板；真实轮廓/层叠/隐藏元件和装配深度未知。",
+          "尺寸和照片拟合不代表1:1制造精度；材质/色彩/光学为展示近似。",
+          "UART/TXD-STEP/RXD-DIR are host-routed signals, not a Grove/I2C hub or passive daisychain. JP1G13TX/STEP andJP2G5RX/DIR0ohm;JP3G26RX/4G0TX/5G12TX/6G15RX DNP.",
+          "MotorPBUS12–24V→SY8303A→FU1 0.5A→CORE_P050 tiedMbus5V andencoder5V;SPX3819→3V3. These are not independent islands. USB VCC unconnected in target schematic; TypeCshape does not imply USBpower.",
+          "Article54.2x54.2x19.7 versus own drawing54x54body and13.2case/19.7fullheader. Geometry preserves drawingwithoutscale; manufacturer5Apeak is not verifiedcontinuouscurrent. ODriveHW3.5-24V/FW0.5.1 are vendor claims, not actualshipped/runtime acceptance.",
+          "All3 included functional loosemates retained at their respective pitches with realcavities/clamps/screws, separate inspectionlayout, no mating/newSKU. Only encoderleadwires excluded as consumables. USB has realhollowcavity/rear/tongue, no inventedcontactcount or connectoranchor."
+        ]
+      },
+      "limitations": [
+        "BLDC驱动模块，STM32F405与DRV8301方案，12–24V输入。保留2P/3P 3.96mm及5P 2.54mm三个随附功能插头的未插合查看布局。5A为厂商峰值口径，没有电机、编码器、USB或电源行为。",
+        "仅外观适配；没有客体行为、固件或实机验证。",
+        "局部逐脚pin1、键槽、插深和插合未知，禁止显示已连接线缆。",
+        "主板仅照片有界的partial UNKNOWN载板；真实轮廓/层叠/隐藏元件和装配深度未知。",
+        "尺寸和照片拟合不代表1:1制造精度；材质/色彩/光学为展示近似。",
+        "UART/TXD-STEP/RXD-DIR are host-routed signals, not a Grove/I2C hub or passive daisychain. JP1G13TX/STEP andJP2G5RX/DIR0ohm;JP3G26RX/4G0TX/5G12TX/6G15RX DNP.",
+        "MotorPBUS12–24V→SY8303A→FU1 0.5A→CORE_P050 tiedMbus5V andencoder5V;SPX3819→3V3. These are not independent islands. USB VCC unconnected in target schematic; TypeCshape does not imply USBpower.",
+        "Article54.2x54.2x19.7 versus own drawing54x54body and13.2case/19.7fullheader. Geometry preserves drawingwithoutscale; manufacturer5Apeak is not verifiedcontinuouscurrent. ODriveHW3.5-24V/FW0.5.1 are vendor claims, not actualshipped/runtime acceptance.",
+        "All3 included functional loosemates retained at their respective pitches with realcavities/clamps/screws, separate inspectionlayout, no mating/newSKU. Only encoderleadwires excluded as consumables. USB has realhollowcavity/rear/tongue, no inventedcontactcount or connectoranchor."
+      ],
+      "compatibility": {
+        "family": "M-BUS",
+        "protocol": "uart",
+        "internalHub": false,
+        "localPinPose": "unknown",
+        "simulationSupport": "unavailable",
+        "sourceIds": [
+          "docs",
+          "schematic"
+        ],
+        "hostScope": "Perhost GPIO/address/powerreview required; no universalStack acceptance"
+      },
+      "sources": [
+        {
+          "title": "M036 official exact-SKU documentation",
+          "url": "https://docs.m5stack.com/en/products/sku/M036",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 exact product listing",
+          "url": "https://shop.m5stack.com/products/odrive-13-2-module-drv8301dca.js",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 current official gallery 0",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/964/M036-Module13.2-ODrive_01.jpg",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 current official gallery 1",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/odrive/odrive_02.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 current official gallery 2",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/odrive/odrive_05.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 current official gallery 3",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/odrive/odrive_06.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 current official gallery 4",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/odrive/odrive_07.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 current official gallery 5",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/odrive/odrive_08.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 current official gallery 6",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/odrive/odrive_09.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 schematic",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/odrive/odrive_sch_01.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 schematic-1",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/odrive/odrive_sch_02.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 dimensions",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/964/module-odrive_page_01.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 dimensions-pdf",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/964/module-odrive.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 driver-datasheet",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/module/DRV8301.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 Thermistor SDNT1608X103F3450FTF",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/module/odrive/SDNT1608X103F3450FTF_datasheet.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M036 MOSFET NTMFS5C430NLT1G",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/module/odrive/C194661_NTMFS5C430NLT1G_2018-06-29.PDF",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "Official M5-Bus interface guide:2x15P@2.54mm, fixedpower and host-specific GPIO",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/static/pdf/static/en/learn/interface/mbus.pdf",
+          "checkedAt": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-comx-nbiot-m031-b",
+      "name": "M5Stack Module COMX NBIoT · M031-B",
+      "manufacturer": "M5Stack",
+      "sku": "M031-B",
+      "type": "module-comx-nbiot-m031-b",
+      "controller": "SIM7020G",
+      "hardwareRevision": "Unspecified supplied revision; exactSKU documentation/schematic version kept separately",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-BUS",
+        "contactCount": 30,
+        "voltage": 5,
+        "voltageScope": "Scalar names host5V rail only;3V3/BAT/HPWR/targetsignal and individual powerdirection are separate. Not uniform30pinvoltage/5Vlogic/backfeedacceptance.",
+        "pin1Verified3d": false
+      },
+      "knowledgeUrl": "./knowledge/m5stack-module-comx-nbiot-m031-b.json",
+      "summary": "主体有限预览，随附功能天线及隐藏同轴路线未建模。COM.X NB-IoT模块采用SIM7020G，UART 115200，5–12V直流输入。主板白色印字面以自身照片校正，子板为有界UNKNOWN近似；没有无线、电源或GPIO路由模拟。",
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 13.2,
+        "unit": "mm",
+        "sourceId": "docs",
+        "basis": "official source-scoped body; preview/fullheader/layout separate in modelplan"
+      },
+      "visual": {
+        "status": "source-backed-bounded-reconstruction",
+        "modelUrl": "./assets/m5stack-module-comx-nbiot-m031-b/model.json",
+        "limitations": [
+          "主体有限预览，随附功能天线及隐藏同轴路线未建模。COM.X NB-IoT模块采用SIM7020G，UART 115200，5–12V直流输入。主板白色印字面以自身照片校正，子板为有界UNKNOWN近似；没有无线、电源或GPIO路由模拟。",
+          "主体有限预览，随附功能件未建模：external-antenna, hidden-coax-route",
+          "仅外观适配；没有客体行为、固件或实机验证。",
+          "局部逐脚pin1、键槽、插深和插合未知，禁止显示已连接线缆。",
+          "主板仅照片有界的partial UNKNOWN载板；真实轮廓/层叠/隐藏元件和装配深度未知。",
+          "尺寸和照片拟合不代表1:1制造精度；材质/色彩/光学为展示近似。",
+          "ModuleRXroute G17/G0/G13;TXrouteG16/G5/G15. FirePSRAM conflicts G16/G17. MultipleDIPclosures joinGPIOs; no UARTmultidrop/I2C hub/Grovebus. NB-IoT wireless network is separate from physicalstacking.",
+          "DC5–12V→JW5033H5.4V;SPDT selects rawDC or5.4V daughterVIN, not logicvoltage. SS54 D1/D2 anti-parallel5.4V↔host5V have diode drop, not isolation/idealOR/sourcearbitration.",
+          "Official13.2mm body callout does not prove19.7mm fullheader; maleextension is ownphoto estimate. Daughter32.5x36.5 and package pose are bounded estimates, not boardCAD. Sourcehero with sample identifiers is not publicretained; moduleprinting omitted rather than fabricated.",
+          "主体有限预览，随附功能天线及隐藏同轴路线未建模。 Both are functional/nonconsumable gaps, not counted as loosewires excluded. Mainboard/daughterUNKNOWN retained, no fakeRFroute or modem behavior."
+        ]
+      },
+      "limitations": [
+        "主体有限预览，随附功能天线及隐藏同轴路线未建模。COM.X NB-IoT模块采用SIM7020G，UART 115200，5–12V直流输入。主板白色印字面以自身照片校正，子板为有界UNKNOWN近似；没有无线、电源或GPIO路由模拟。",
+        "主体有限预览，随附功能件未建模：external-antenna, hidden-coax-route",
+        "仅外观适配；没有客体行为、固件或实机验证。",
+        "局部逐脚pin1、键槽、插深和插合未知，禁止显示已连接线缆。",
+        "主板仅照片有界的partial UNKNOWN载板；真实轮廓/层叠/隐藏元件和装配深度未知。",
+        "尺寸和照片拟合不代表1:1制造精度；材质/色彩/光学为展示近似。",
+        "ModuleRXroute G17/G0/G13;TXrouteG16/G5/G15. FirePSRAM conflicts G16/G17. MultipleDIPclosures joinGPIOs; no UARTmultidrop/I2C hub/Grovebus. NB-IoT wireless network is separate from physicalstacking.",
+        "DC5–12V→JW5033H5.4V;SPDT selects rawDC or5.4V daughterVIN, not logicvoltage. SS54 D1/D2 anti-parallel5.4V↔host5V have diode drop, not isolation/idealOR/sourcearbitration.",
+        "Official13.2mm body callout does not prove19.7mm fullheader; maleextension is ownphoto estimate. Daughter32.5x36.5 and package pose are bounded estimates, not boardCAD. Sourcehero with sample identifiers is not publicretained; moduleprinting omitted rather than fabricated.",
+        "主体有限预览，随附功能天线及隐藏同轴路线未建模。 Both are functional/nonconsumable gaps, not counted as loosewires excluded. Mainboard/daughterUNKNOWN retained, no fakeRFroute or modem behavior."
+      ],
+      "compatibility": {
+        "family": "M-BUS",
+        "protocol": "uart",
+        "internalHub": false,
+        "localPinPose": "unknown",
+        "simulationSupport": "unavailable",
+        "sourceIds": [
+          "docs",
+          "schematic"
+        ],
+        "hostScope": "Perhost GPIO/address/powerreview required; no universalStack acceptance"
+      },
+      "sources": [
+        {
+          "title": "M031-B official exact-SKU documentation",
+          "url": "https://docs.m5stack.com/en/products/sku/M031-B",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B current official gallery 0",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/comx_nb-iot/comx_nb-iot_01.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B current official gallery 1",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/comx_nb-iot/comx_nb-iot_02.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B current official gallery 2",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/944/M031-Bpackage-ZHENG.jpg",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B current official gallery 3",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/944/M031-Bpackage-FAN.jpg",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B current official gallery 4",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/944/M031-B-weight.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B schematic",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/module/comx_nb-iot/comx_nb-iot_sch_01.webp",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B dimensions",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/935/MODLUE-COMX_page_01.png",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B Module COMX NBIoT Model Size PDF",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/935/MODLUE-COMX.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series datasheet",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020_Series_SPEC_20201104.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_Ayla_Application Note_V1.03",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_Ayla_Application%20Note_V1.03.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_CTBURST_Application Note_V1.01",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_CTBURST_Application%20Note_V1.01.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_CoAP_Application Note_V1.03",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_CoAP_Application%20Note_V1.03.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_EAT_Environment & Compilation & Burning Guide_V1.02.",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_EAT_Environment%20%26amp%3B%20Compilation%20%26amp%3B%20Burning%20Guide_V1.02.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_FOTA_Application_Note_V1.02",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_FOTA_Application_Note_V1.02.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_HTTP(S)_Application Note_V1.04",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_HTTP(S)_Application%20Note_V1.04.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_LWM2M_Application Note_V1.03",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_LWM2M_Application%20Note_V1.03.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_Low Power Mode_Application Note_V1.05",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_Low%20Power%20Mode_Application%20Note_V1.05.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_MQTT(S)_Application Note_V1.05",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_MQTT(S)_Application%20Note_V1.05.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_NVRAM_Application Note_V1.02",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_NVRAM_Application%20Note_V1.02.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_SAT_Application Note_V1.01",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_SAT_Application%20Note_V1.01.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_SNTP_Application Note_V1.03",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_SNTP_Application%20Note_V1.03.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_TCPIP_Application Note_V1.04",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_TCPIP_Application%20Note_V1.04.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "M031-B SIM7020 Series_AT Command Manual_V1.05",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/nbiot/SIM7020%20Series_AT%20Command%20Manual_V1.05.pdf",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "title": "Official M5-Bus interface guide:2x15P@2.54mm, fixedpower and host-specific GPIO",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/static/pdf/static/en/learn/interface/mbus.pdf",
+          "checkedAt": "2026-11-27"
+        }
       ]
     }
   ]

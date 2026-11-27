@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Independently match existing exported native triangles to global binary-STL faces.
+Never uses trimesh connected-component ordering, and never rewrites any buffer.
+"""
+import argparse,gzip,hashlib,itertools,json,pathlib,struct
+import numpy as np
+from scipy.spatial import cKDTree
+R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--id',required=True);a=p.parse_args();A=R/'web/platform/assets'/a.id;D=R/'docs/platform/evidence'/a.id/'legacy-a';D.mkdir(parents=True,exist_ok=True);sha=lambda b:hashlib.sha256(b).hexdigest();source=(A/'source.stl').read_bytes();count=struct.unpack_from('<I',source,80)[0];assert len(source)==84+50*count;raw=np.frombuffer(source,dtype=np.dtype([('normal','<f4',(3,)),('v','<f4',(3,3)),('attr','<u2')]),count=count,offset=84)['v'].astype(float);plan=json.loads((A/'model-plan.json').read_bytes());M=np.asarray(plan['matrixRows'],float);assert np.allclose(M[:3,:3].T@M[:3,:3],np.eye(3))and np.isclose(np.linalg.det(M[:3,:3]),1);world=raw@M[:3,:3].T+M[:3,3];centroids=world.mean(1);tree=cKDTree(centroids);metadata=json.loads((A/'model.json').read_bytes());binary=(A/'geometry.bin').read_bytes();nativeNames={q['name']for q in plan['parts']};detail=[];rows=[];tolerance=5e-5
+for part in metadata['parts']:
+ if part['name']not in nativeNames:continue
+ data=np.frombuffer(binary,dtype='<f4',count=part['vertexCount']*6,offset=part['byteOffset']).reshape(-1,3,6).astype(float);tri=data[:,:,:3];dist,near=tree.query(tri.mean(1),k=min(12,count));assert np.all(dist[:,0]<tolerance),(a.id,part['name'],'centroid mismatch');mapping=[];maximum=0;minimumDot=1.
+ for i,buf in enumerate(tri):
+  best=None
+  for faceIndex in np.atleast_1d(near[i]):
+   if np.linalg.norm(centroids[faceIndex]-buf.mean(0))>tolerance:continue
+   for permutation in[(0,1,2),(1,2,0),(2,0,1)]:
+    error=float(np.abs(world[faceIndex,list(permutation)]-buf).max())
+    if best is None or error<best[0]:best=(error,int(faceIndex),permutation)
+  assert best is not None and best[0]<tolerance,(a.id,part['name'],i,best)
+  error,index,permutation=best;cross=np.cross(world[index,1]-world[index,0],world[index,2]-world[index,0]);norm=float(np.linalg.norm(cross));stored=data[i,:,3:].mean(0);dot=float(np.dot(cross/norm,stored)/np.linalg.norm(stored))if norm else 1.;assert dot>0,(a.id,part['name'],i,'sourceface/mean-smoothnormal-hemisphere',dot);assert np.allclose(np.linalg.norm(data[i,:,3:],axis=1),1,atol=1e-5),'Nonunitstoredsmoothnormal';maximum=max(maximum,error);minimumDot=min(minimumDot,dot);mapping.append([index,list(permutation)])
+ rows.append({'part':part['name'],'triangles':len(tri),'maximumSourceToBufferErrorMm':maximum,'minimumSourceFaceToMeanSmoothNormalDot':minimumDot,'sourceGlobalFaceIndexing':'binary-STL inputorder before anyprocessing','bufferCoordinatesUnchanged':True,'controlId':part.get('controlId'),'ledIndex':part.get('ledIndex'),'boundsMm':[tri.min((0,1)).tolist(),tri.max((0,1)).tolist()]});detail.append({'part':part['name'],'rows':mapping})
+payload={'schemaVersion':'1','id':a.id,'sourceSha256':sha(source),'geometrySha256':sha(binary),'matrixRows':M.tolist(),'mappingColumns':['globalRawStlFaceIndex','cyclicSourceCornerPermutation'],'parts':detail};encoded=(json.dumps(payload,separators=(',',':'))+'\n').encode();compressed=gzip.compress(encoded,mtime=0);(D/'native-face-map.json.gz').write_bytes(compressed);report={'schemaVersion':'1','id':a.id,'modelSha256':sha((A/'model.json').read_bytes()),'geometrySha256':sha(binary),'sourceSha256':sha(source),'sourceRawTriangles':count,'method':'Read raw50byte binarySTLrecords without meshprocessing/componentorder. Apply retainedrigidmatrix, match each exportednative triangle cycliccorners/globalrawface with unchangedsourcewinding; storedpervertexsmoothnormals checkedunit/finite/meanoutsidehemisphere (not wronglycompared asflatfacenormals). No geometryor orderingmutations. Thisproves nativefacetidentity, not populatedPCB/contact/LEDchain calibration.','toleranceMm':tolerance,'nativeTrianglesMatched':sum(x['triangles']for x in rows),'mappingFile':'native-face-map.json.gz','mappingSha256':sha(compressed),'mappingBytes':len(compressed),'rows':rows,'generatedNonCadPartsSeparatelyReviewed':[p['name']for p in metadata['parts']if p['name']not in nativeNames]};(D/'native-face-check.json').write_text(json.dumps(report,indent=2)+'\n');print(a.id,report['nativeTrianglesMatched'],'globalrawSTL triangles matched; currentbuffers untouched')

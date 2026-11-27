@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-11-27T02:47:04Z",
-  "scope": "316 official storefront listings; not a claim that all are accessories or simulated",
-  "uniqueSkuCount": 326,
+  "generatedAt": "2026-11-27T14:06:52Z",
+  "scope": "318 official storefront listings including an explicit additive inventory delta; not a claim that all are accessories or simulated",
+  "uniqueSkuCount": 328,
   "skuCategoryCounts": {
-    "electronic-accessory": 282,
+    "electronic-accessory": 284,
     "cable-or-adapter-resource": 17,
     "mechanical-only": 0,
     "controller-or-controller-kit": 27,
@@ -29,7 +29,7 @@
     },
     {
       "id": "for-chain",
-      "count": 18
+      "count": 20
     }
   ],
   "listings": [
@@ -11357,8 +11357,14 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-led-strip-a035",
+        "m5stack-led-strip-a035b",
+        "m5stack-led-strip-a035c",
+        "m5stack-led-strip-a035d",
+        "m5stack-led-strip-a035e"
+      ],
+      "support": "3d-only",
       "notes": [
         "Individual connector cavity orientation and local pin1 direction require photo/CAD verification.",
         "Host-specific GPIO routes, pull-ups, voltage tolerance, power budget and firmware driver compatibility are not established by catalog presence."
@@ -16427,8 +16433,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base-aaa-a122"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -16745,8 +16753,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-gps-m003v21"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Method: UART 115200bps @ 8N1"
@@ -19087,8 +19097,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-pps-m137"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C Communication @0x35；Power and Communication Bus Isolation Chips: CA-IS3020S and B0505S-1WR3"
@@ -19158,8 +19170,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base-m5go-bottom-a014"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -19285,8 +19299,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-stackchan-body-a180"
+      ],
+      "support": "3d-only",
       "notes": [
         "No PinMap text table extracted; drawing/schematic and connector orientation require review",
         "Supply/logic voltage not extracted; do not assume mechanical connector defines voltage",
@@ -19333,8 +19349,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-lora433-v11-m005"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication interface: SPI"
@@ -19467,8 +19485,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-display-m126"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -20054,8 +20074,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-comx-nbiot-m031-b"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication method: UART 115200bps"
@@ -21884,8 +21906,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-air-quality-m134"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -21996,8 +22020,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-rs232-m131"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Speed: Up to 115200bps；Communication Method: DB9 male interface, supports full-duplex communication, interface conversion between RS232 and TTL/CMOS logic level signals"
@@ -22126,8 +22152,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-4encodermotor-v11-m138"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Port: I2C @0x24"
@@ -22416,8 +22444,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-dual-kmeter-m127"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -22488,8 +22518,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-lorawan-eu868-m148"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Mode: LoRaWAN and Point-to-Point (P2P)"
@@ -22631,8 +22663,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base-m5go-bottom2-v13-a014-c-v13"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -22758,8 +22792,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-bldc-driver-m036"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -26489,6 +26525,118 @@
       "officialIncompatibilities": [],
       "compatibilitySourceUrl": "https://docs.m5stack.com/en/compatible_stack",
       "repositoryAuditPath": "docs/platform/research/m5-accessories-20261126-expansions.json"
+    },
+    {
+      "id": "m5-shop-chain-imu-lsm6ds3tr-c",
+      "handle": "chain-imu-lsm6ds3tr-c",
+      "title": "Chain IMU (LSM6DS3TR-C)",
+      "skus": [
+        "U235"
+      ],
+      "collection": "for-chain",
+      "docsUrl": "https://docs.m5stack.com/en/chain/Chain_IMU",
+      "productUrl": "https://shop.m5stack.com/products/chain-imu-lsm6ds3tr-c",
+      "protocols": [
+        "UART"
+      ],
+      "sourceCommunicationSpecifications": {
+        "Communication": "UART 115200bps@8N1"
+      },
+      "connectors": [
+        "HY2.0-4P"
+      ],
+      "classification": "electronic-accessory",
+      "skuCategories": [
+        "electronic-accessory"
+      ],
+      "catalogIds": [],
+      "support": "not-adapted",
+      "notes": [
+        "New exact-SKU inventory addition; source work is active and no model, pin1, electrical route or guest behavior is accepted.",
+        "原始通信参数（不代表接线或兼容已验证）：Communication: UART 115200bps@8N1"
+      ],
+      "sources": [
+        {
+          "id": "U235-doc",
+          "url": "https://docs.m5stack.com/en/products/sku/U235",
+          "resolvedUrl": "https://docs.m5stack.com/en/chain/Chain_IMU",
+          "fetchedAt": "2026-11-27T11:57:25.795908+00:00",
+          "bytes": 142170,
+          "sha256": "fa2cf5a4319cdabcd9da65f930d5d7f3134093cd041e503dc4846cb665604f57",
+          "mediaType": "text/html",
+          "status": "fetched"
+        }
+      ],
+      "simulationPlan": "Unimplemented; inventory membership and documented UART do not certify host compatibility.",
+      "officialPinMaps": [],
+      "officialIncompatibilities": [],
+      "compatibilitySourceUrl": "https://docs.m5stack.com/en/compatible_stack",
+      "repositoryAuditPath": "docs/platform/research/m5-accessory-inventory-delta-20261127.json"
+    },
+    {
+      "id": "m5-shop-chain-dlight-ltr-308als-01",
+      "handle": "chain-dlight-ltr-308als-01",
+      "title": "Chain DLight (LTR-308ALS-01)",
+      "skus": [
+        "U236"
+      ],
+      "collection": "for-chain",
+      "docsUrl": "https://docs.m5stack.com/en/chain/Chain_DLight",
+      "productUrl": "https://shop.m5stack.com/products/chain-dlight-ltr-308als-01",
+      "protocols": [
+        "UART"
+      ],
+      "sourceCommunicationSpecifications": {
+        "Communication": "UART 115200bps@8N1"
+      },
+      "connectors": [
+        "HY2.0-4P"
+      ],
+      "classification": "electronic-accessory",
+      "skuCategories": [
+        "electronic-accessory"
+      ],
+      "catalogIds": [],
+      "support": "not-adapted",
+      "notes": [
+        "New exact-SKU inventory addition; source work is active and no model, pin1, electrical route or guest behavior is accepted.",
+        "原始通信参数（不代表接线或兼容已验证）：Communication: UART 115200bps@8N1"
+      ],
+      "sources": [
+        {
+          "id": "U236-doc",
+          "url": "https://docs.m5stack.com/en/products/sku/U236",
+          "resolvedUrl": "https://docs.m5stack.com/en/chain/Chain_DLight",
+          "fetchedAt": "2026-11-27T11:57:25.797256+00:00",
+          "bytes": 142517,
+          "sha256": "535614cc1cc29daa5aeef442bcca1e84dd8bd3fc734666858751429fac2d7197",
+          "mediaType": "text/html",
+          "status": "fetched"
+        }
+      ],
+      "simulationPlan": "Unimplemented; inventory membership and documented UART do not certify host compatibility.",
+      "officialPinMaps": [],
+      "officialIncompatibilities": [],
+      "compatibilitySourceUrl": "https://docs.m5stack.com/en/compatible_stack",
+      "repositoryAuditPath": "docs/platform/research/m5-accessory-inventory-delta-20261127.json"
     }
-  ]
+  ],
+  "inventoryDelta": {
+    "frozenListings": 316,
+    "currentListings": 318,
+    "frozenSkus": 326,
+    "currentSkus": 328,
+    "scopeAdjustedTargetsBefore": 291,
+    "currentTargets": 293,
+    "addedTargets": 2,
+    "removedTargets": 0,
+    "newModelCount": 0,
+    "newBehaviorCount": 0,
+    "file": "docs/platform/research/m5-accessory-inventory-delta-20261127.json",
+    "sha256": "845e0e53fb71d847f968ffeefd2e4c2c391463eb2c12befea24ad501fe3ff06a",
+    "addedSkus": [
+      "U235",
+      "U236"
+    ]
+  }
 }

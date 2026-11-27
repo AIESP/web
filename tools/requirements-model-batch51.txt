@@ -1,0 +1,12 @@
+# Historical environment pins to restore; not an assertion about the cold environment.
+# Python3.12.14; GEOS3.14.1 via Shapely2.2.0; Blender4.3.2; Node24.22.3.
+numpy==2.3.5
+opencv-python-headless==4.12.0.88
+pillow==13.0.0
+scipy==1.17.0
+trimesh==5.2.0
+networkx==3.4.2
+shapely==2.2.0
+jsonschema==4.26.0
+referencing==0.37.0
+lxml==6.1.1

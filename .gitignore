@@ -70,6 +70,7 @@ esp32s31/firmware/*.bin
 /docs/platform/research/
 /docs/platform/evidence/
 /docs/evidence/
+/research/
 
 # Preserve explicitly tracked inputs in the new initial index.
 !/docs/assets/esp32sim-logo-icon.png

@@ -37,6 +37,15 @@ test('ignored CAS evidence is scanned by logical name, including gzip and depend
 test('sensitive compressed object fails without exposing the sensitive value',()=>{
   const f=fixture();try{const data=gzipSync('/home/private-operator/input');f.put('materials/common/runtime/objects/sample.json.gz',data);f.update('research-evidence',m=>Object.assign(m.files[0],{bytes:data.length,sha256:hash(data)}));const result=f.run();assert.equal(result.status,1);assert.match(result.stderr,/docs\/evidence\/sample.json.gz: personal home-directory label/);assert.doesNotMatch(result.stderr,/private-operator/);}finally{f.close();}
 });
+test('root research stays private material and compressed content is inspected',()=>{
+  const f=fixture();try{
+    f.update('research-evidence',m=>{m.files[0].path='research/sample.json.gz';});
+    let result=f.run(['research']);assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/1 logical material files/);
+    const data=gzipSync('/home/private-researcher/input');f.put('materials/common/runtime/objects/sample.json.gz',data);
+    f.update('research-evidence',m=>Object.assign(m.files[0],{bytes:data.length,sha256:hash(data)}));
+    result=f.run(['research']);assert.equal(result.status,1);assert.match(result.stderr,/research\/sample.json.gz: personal home-directory label/);assert.doesNotMatch(result.stderr,/private-researcher/);
+  }finally{f.close();}
+});
 test('material metadata is scanned as well as evidence objects',()=>{
   check(f=>{const bytes='contact person@private.example';f.put('materials/common/runtime/README.md',bytes);f.update('common-runtime',m=>Object.assign(m.metadataFiles[0],{bytes:Buffer.byteLength(bytes),sha256:hash(bytes)}));},/README.md: email or personal SSH target/);
 });

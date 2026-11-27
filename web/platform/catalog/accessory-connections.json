@@ -3548,6 +3548,281 @@
       "sha256": "33a4cbc18174b61297f816fb271fbcd15256503d1ebba254be18e810f3245fcf"
     },
     {
+      "url": "https://docs.m5stack.com/en/products/sku/M005-V11",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module_LoRa433_v1.1",
+      "kind": "product-documentation-extract",
+      "status": "fetched",
+      "mediaType": "application/json",
+      "sha256": "b0b7dfbc8bce659ab2da5f8f63387ddd0a6eadaefb95fb2bda6cbaab5debf1e9",
+      "bytes": 4010,
+      "fetchedAt": "2026-11-27T11:20:26Z",
+      "id": "draft-source-f6a767a4b748529ccfd811e4",
+      "title": "M5Stack official official-docs",
+      "archiveName": "official-docs-extract.json",
+      "notes": "{\"rawAcquisition\": {\"id\": \"official-docs\", \"url\": \"https://docs.m5stack.com/en/products/sku/M005-V11\", \"archiveName\": \"official-docs.html\", \"kind\": \"product-documentation\", \"attemptedAt\": \"2026-11-27T11:20:12Z\", \"status\": \"fetched\", \"resolvedUrl\": \"https://docs.m5stack.com/en/module/Module_LoRa433_v1.1\", \"fetchedAt\": \"2026-11-27T11:20:26Z\", \"bytes\": 135367, \"sha256\": \"afad4d1594edeb31532f4ced63a91eee7ff68d07cf5c44596030f89034520a0b\", \"mediaType\": \"text/html\"}, \"method\": \"Retain exactSKU tables/includes/technical links only; generic footer/contact/comments omitted.\"}"
+    },
+    {
+      "url": "https://docs.m5stack.com/en/products/sku/M126",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module13.2_Display",
+      "kind": "product-documentation-extract",
+      "status": "fetched",
+      "mediaType": "application/json",
+      "sha256": "ea1de5fd6e9aef44e6dc3f1a2b1adac4a33ba576b1a72f56dcbe603f72bc2df3",
+      "bytes": 4090,
+      "fetchedAt": "2026-11-27T11:20:26Z",
+      "id": "draft-source-36c25c234e36c3b2482dacaf",
+      "title": "M5Stack official official-docs",
+      "archiveName": "official-docs-extract.json",
+      "notes": "{\"rawAcquisition\": {\"id\": \"official-docs\", \"url\": \"https://docs.m5stack.com/en/products/sku/M126\", \"archiveName\": \"official-docs.html\", \"kind\": \"product-documentation\", \"attemptedAt\": \"2026-11-27T11:20:12Z\", \"status\": \"fetched\", \"resolvedUrl\": \"https://docs.m5stack.com/en/module/Module13.2_Display\", \"fetchedAt\": \"2026-11-27T11:20:26Z\", \"bytes\": 138044, \"sha256\": \"c6e2f95f3f95f40ec86187602a3a895594912674299f2abc992b7199f8de295e\", \"mediaType\": \"text/html\"}, \"method\": \"Retain exactSKU tables/includes/technical links only; generic footer/contact/comments omitted.\"}"
+    },
+    {
+      "url": "https://docs.m5stack.com/en/products/sku/M134",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module_Air_Quality",
+      "kind": "product-documentation-extract",
+      "status": "fetched",
+      "mediaType": "application/json",
+      "sha256": "2c3af7b6c837162ecf12ea39f64d2b51e7285343efc80d7d841f28d9b239c688",
+      "bytes": 3319,
+      "fetchedAt": "2026-11-27T11:20:26Z",
+      "id": "draft-source-6c08c51aaf6025cda6407631",
+      "title": "M5Stack official official-docs",
+      "archiveName": "official-docs-extract.json",
+      "notes": "{\"rawAcquisition\": {\"id\": \"official-docs\", \"url\": \"https://docs.m5stack.com/en/products/sku/M134\", \"archiveName\": \"official-docs.html\", \"kind\": \"product-documentation\", \"attemptedAt\": \"2026-11-27T11:20:12Z\", \"status\": \"fetched\", \"resolvedUrl\": \"https://docs.m5stack.com/en/module/Module_Air_Quality\", \"fetchedAt\": \"2026-11-27T11:20:26Z\", \"bytes\": 136990, \"sha256\": \"56523a496ae17d94bc60443e03f82a18a624bdab1a67443e76f8e7d5597b4020\", \"mediaType\": \"text/html\"}, \"method\": \"Retain exactSKU tables/includes/technical links only; generic footer/contact/comments omitted.\"}"
+    },
+    {
+      "url": "https://docs.m5stack.com/en/products/sku/M131",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module13.2_RS232M",
+      "kind": "product-documentation-extract",
+      "status": "fetched",
+      "mediaType": "application/json",
+      "sha256": "a3b5fd8a206902ee3a2066989a601ab36c654a2c1e488019b96a2562710c87e5",
+      "bytes": 3464,
+      "fetchedAt": "2026-11-27T11:20:26Z",
+      "id": "draft-source-8359c30ff4178adb45376a6b",
+      "title": "M5Stack official official-docs",
+      "archiveName": "official-docs-extract.json",
+      "notes": "{\"rawAcquisition\": {\"id\": \"official-docs\", \"url\": \"https://docs.m5stack.com/en/products/sku/M131\", \"archiveName\": \"official-docs.html\", \"kind\": \"product-documentation\", \"attemptedAt\": \"2026-11-27T11:20:17Z\", \"status\": \"fetched\", \"resolvedUrl\": \"https://docs.m5stack.com/en/module/Module13.2_RS232M\", \"fetchedAt\": \"2026-11-27T11:20:26Z\", \"bytes\": 137322, \"sha256\": \"a78879af9a809f62bec786140cc6c6644b3e8858f7b860eebe07bceb1446799a\", \"mediaType\": \"text/html\"}, \"method\": \"Retain exactSKU tables/includes/technical links only; generic footer/contact/comments omitted.\"}"
+    },
+    {
+      "url": "https://docs.m5stack.com/en/products/sku/M138-V11",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module_4EncoderMotor_v1.1",
+      "kind": "product-documentation-extract",
+      "status": "fetched",
+      "mediaType": "application/json",
+      "sha256": "57e2c7dd1a23b81e7868aea9d9d7733b07587b31cdda9d753ef052a5bc131230",
+      "bytes": 6514,
+      "fetchedAt": "2026-11-27T11:20:38Z",
+      "id": "draft-source-f7ea2d4478e96967f6e24522",
+      "title": "M5Stack official official-docs",
+      "archiveName": "official-docs-extract.json",
+      "notes": "{\"rawAcquisition\": {\"id\": \"official-docs\", \"url\": \"https://docs.m5stack.com/en/products/sku/M138-V11\", \"archiveName\": \"official-docs.html\", \"kind\": \"product-documentation\", \"attemptedAt\": \"2026-11-27T11:20:26Z\", \"status\": \"fetched\", \"resolvedUrl\": \"https://docs.m5stack.com/en/module/Module_4EncoderMotor_v1.1\", \"fetchedAt\": \"2026-11-27T11:20:38Z\", \"bytes\": 141144, \"sha256\": \"271eb97be8828d790e8cf6752c9c8c50db28cdc0e5269c36518d34199f8606cf\", \"mediaType\": \"text/html\"}, \"method\": \"Retain exactSKU tables/includes/technical links only; generic footer/contact/comments omitted.\"}"
+    },
+    {
+      "id": "draft-source-bea68a2cf35dda0789fae993",
+      "url": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:20:54Z",
+      "mediaType": "text/html",
+      "bytes": 128528,
+      "sha256": "dfeec4d1c16b55bfe8a3f5cc224fc8b7adbe3727c68d9076553b63a316cee7a4",
+      "archiveName": "official-docs.html",
+      "resolvedUrl": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+      "title": "M5Stack Unit RGB LED official-docs",
+      "kind": "product-doc",
+      "notes": "Original HTTP bytes and acquisition receipt retained unchanged in the caller source cache. Raw HTML/JSON/code/tree are not public mirrors or frozen geometry inputs. Public product facts/identity excerpts are separately derived and hashed."
+    },
+    {
+      "id": "draft-source-e1df61f7975ab843a034b6e1",
+      "url": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:20:54Z",
+      "mediaType": "text/html",
+      "bytes": 128528,
+      "sha256": "dfeec4d1c16b55bfe8a3f5cc224fc8b7adbe3727c68d9076553b63a316cee7a4",
+      "archiveName": "official-docs.html",
+      "resolvedUrl": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+      "title": "M5Stack Unit RGB LED official-docs",
+      "kind": "product-doc",
+      "notes": "Original HTTP bytes and acquisition receipt retained unchanged in the caller source cache. Raw HTML/JSON/code/tree are not public mirrors or frozen geometry inputs. Public product facts/identity excerpts are separately derived and hashed."
+    },
+    {
+      "id": "draft-source-e4bb8245890646146fdbd6a7",
+      "url": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:20:54Z",
+      "mediaType": "text/html",
+      "bytes": 128528,
+      "sha256": "dfeec4d1c16b55bfe8a3f5cc224fc8b7adbe3727c68d9076553b63a316cee7a4",
+      "archiveName": "official-docs.html",
+      "resolvedUrl": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+      "title": "M5Stack Unit RGB LED official-docs",
+      "kind": "product-doc",
+      "notes": "Original HTTP bytes and acquisition receipt retained unchanged in the caller source cache. Raw HTML/JSON/code/tree are not public mirrors or frozen geometry inputs. Public product facts/identity excerpts are separately derived and hashed."
+    },
+    {
+      "id": "draft-source-688f17beb1bb346b7d47d861",
+      "url": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:20:54Z",
+      "mediaType": "text/html",
+      "bytes": 128528,
+      "sha256": "dfeec4d1c16b55bfe8a3f5cc224fc8b7adbe3727c68d9076553b63a316cee7a4",
+      "archiveName": "official-docs.html",
+      "resolvedUrl": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+      "title": "M5Stack Unit RGB LED official-docs",
+      "kind": "product-doc",
+      "notes": "Original HTTP bytes and acquisition receipt retained unchanged in the caller source cache. Raw HTML/JSON/code/tree are not public mirrors or frozen geometry inputs. Public product facts/identity excerpts are separately derived and hashed."
+    },
+    {
+      "id": "draft-source-5a0fcf79bf100e884666716c",
+      "url": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:20:54Z",
+      "mediaType": "text/html",
+      "bytes": 128528,
+      "sha256": "dfeec4d1c16b55bfe8a3f5cc224fc8b7adbe3727c68d9076553b63a316cee7a4",
+      "archiveName": "official-docs.html",
+      "resolvedUrl": "https://docs.m5stack.com/en/unit/Unit_RGB_LED",
+      "title": "M5Stack Unit RGB LED official-docs",
+      "kind": "product-doc",
+      "notes": "Original HTTP bytes and acquisition receipt retained unchanged in the caller source cache. Raw HTML/JSON/code/tree are not public mirrors or frozen geometry inputs. Public product facts/identity excerpts are separately derived and hashed."
+    },
+    {
+      "id": "draft-source-2c4e0d69004303fc8db34d00",
+      "title": "M5Stack official exact SKU A122",
+      "url": "https://docs.m5stack.com/en/products/sku/A122",
+      "kind": "official-docs",
+      "archiveName": "official-docs.html",
+      "status": "fetched",
+      "resolvedUrl": "https://docs.m5stack.com/en/base/Base_AAA",
+      "fetchedAt": "2026-11-27T11:20:44Z",
+      "mediaType": "text/html",
+      "bytes": 136179,
+      "sha256": "8a19c30974cf6cf76be3bece9437a0ec4bcba84923ad2ec4fb3adf068e84a451",
+      "notes": "Lossless source metadata: {\"archiveIdentityNote\": \"fetchedAt/SHA/bytes/archiveName identify original raw HTTP acquisition. localUrl may identify explicitly separate product-article/code derivative with own SHA. Do not compare derivative SHA to original raw HTTP SHA.\", \"publicArchiveDerivative\": {\"file\": \"official-docs-excerpt.json\", \"method\": \"product article extraction, separate derived archive, original HTTP receipt unchanged\", \"originalBytes\": 136179, \"originalHttpSha256\": \"8a19c30974cf6cf76be3bece9437a0ec4bcba84923ad2ec4fb3adf068e84a451\", \"sha256\": \"05ad68509fd8b053bd1368e9ad1b8fa79169c8154d36278a9f2a9a5181fd9ac5\"}}"
+    },
+    {
+      "id": "draft-source-35c94e5bad5b2d45a04ed8dd",
+      "title": "M5Stack official exact SKU M003-V21",
+      "url": "https://docs.m5stack.com/en/products/sku/M003-V21",
+      "kind": "official-docs",
+      "archiveName": "official-docs.html",
+      "status": "fetched",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module_GPS_v2.1",
+      "fetchedAt": "2026-11-27T11:20:57Z",
+      "mediaType": "text/html",
+      "bytes": 137586,
+      "sha256": "28b430ba75587ac7a76daacb3fec22d43dbd6ef3bcd9d4059f19ca9d3eec1a88",
+      "notes": "Lossless source metadata: {\"archiveIdentityNote\": \"fetchedAt/SHA/bytes/archiveName identify original raw HTTP acquisition. localUrl may identify explicitly separate product-article/code derivative with own SHA. Do not compare derivative SHA to original raw HTTP SHA.\", \"publicArchiveDerivative\": {\"file\": \"official-docs-excerpt.json\", \"method\": \"product article extraction, separate derived archive, original HTTP receipt unchanged\", \"originalBytes\": 137586, \"originalHttpSha256\": \"28b430ba75587ac7a76daacb3fec22d43dbd6ef3bcd9d4059f19ca9d3eec1a88\", \"sha256\": \"0da24616a43d385f6b9d076c3e567df3570a5733c139e1bdfc6c894441ae171c\"}}"
+    },
+    {
+      "id": "draft-source-7adf12185d0d16995ceaaf1a",
+      "title": "M5Stack official exact SKU M137",
+      "url": "https://docs.m5stack.com/en/products/sku/M137",
+      "kind": "official-docs",
+      "archiveName": "official-docs.html",
+      "status": "fetched",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module13.2_PPS",
+      "fetchedAt": "2026-11-27T11:21:11Z",
+      "mediaType": "text/html",
+      "bytes": 142568,
+      "sha256": "e9352dc5c3c4729ebf10326c9b23a6f3e682495086c154eeb16e614f448a1b44",
+      "notes": "Lossless source metadata: {\"archiveIdentityNote\": \"fetchedAt/SHA/bytes/archiveName identify original raw HTTP acquisition. localUrl may identify explicitly separate product-article/code derivative with own SHA. Do not compare derivative SHA to original raw HTTP SHA.\", \"publicArchiveDerivative\": {\"file\": \"official-docs-excerpt.json\", \"method\": \"product article extraction, separate derived archive, original HTTP receipt unchanged\", \"originalBytes\": 142568, \"originalHttpSha256\": \"e9352dc5c3c4729ebf10326c9b23a6f3e682495086c154eeb16e614f448a1b44\", \"sha256\": \"eda8b984d8c19606986a1cce5908daed36c23f040f51561b7c9d065254126357\"}}"
+    },
+    {
+      "id": "draft-source-573bba6b78165338c5365301",
+      "title": "M5Stack official exact SKU A014",
+      "url": "https://docs.m5stack.com/en/products/sku/A014",
+      "kind": "official-docs",
+      "archiveName": "official-docs.html",
+      "status": "fetched",
+      "resolvedUrl": "https://docs.m5stack.com/en/base/Base_M5GO_Bottom",
+      "fetchedAt": "2026-11-27T11:21:24Z",
+      "mediaType": "text/html",
+      "bytes": 133768,
+      "sha256": "3040515447a7a11e2a5159aa573869e3b6bf3ef6768b98d67cbf87da8bb9df74",
+      "notes": "Lossless source metadata: {\"archiveIdentityNote\": \"fetchedAt/SHA/bytes/archiveName identify original raw HTTP acquisition. localUrl may identify explicitly separate product-article/code derivative with own SHA. Do not compare derivative SHA to original raw HTTP SHA.\", \"publicArchiveDerivative\": {\"file\": \"official-docs-excerpt.json\", \"method\": \"product article extraction, separate derived archive, original HTTP receipt unchanged\", \"originalBytes\": 133768, \"originalHttpSha256\": \"3040515447a7a11e2a5159aa573869e3b6bf3ef6768b98d67cbf87da8bb9df74\", \"sha256\": \"cdc15589385ea1e0f0e33b0f17ff6e5dd95feb6c3dc34c311c5a3003520e2d77\"}}"
+    },
+    {
+      "id": "draft-source-e79a0c5333b4177a1b8fc9e9",
+      "title": "M5Stack official exact SKU A180",
+      "url": "https://docs.m5stack.com/en/products/sku/A180",
+      "kind": "official-docs",
+      "archiveName": "official-docs.html",
+      "status": "fetched",
+      "resolvedUrl": "https://docs.m5stack.com/en/base/StackChan_Body",
+      "fetchedAt": "2026-11-27T11:21:37Z",
+      "mediaType": "text/html",
+      "bytes": 138730,
+      "sha256": "ecdb55c4f42c4675576a36fbb4fa9d9778632effac0c17dd5d6bfe3748e6fc9f",
+      "notes": "Lossless source metadata: {\"archiveIdentityNote\": \"fetchedAt/SHA/bytes/archiveName identify original raw HTTP acquisition. localUrl may identify explicitly separate product-article/code derivative with own SHA. Do not compare derivative SHA to original raw HTTP SHA.\", \"publicArchiveDerivative\": {\"file\": \"official-docs-excerpt.json\", \"method\": \"product article extraction, separate derived archive, original HTTP receipt unchanged\", \"originalBytes\": 138730, \"originalHttpSha256\": \"ecdb55c4f42c4675576a36fbb4fa9d9778632effac0c17dd5d6bfe3748e6fc9f\", \"sha256\": \"c07badacbae165e16d3b55e04b15184d5cdb395a22a0e8d1d4aeefc5b0f8beda\"}}"
+    },
+    {
+      "id": "draft-source-34ba9c7eb270cd2162716619",
+      "title": "M127 official exact-SKU documentation",
+      "url": "https://docs.m5stack.com/en/products/sku/M127",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module13.2_Dual_Kmeter",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:29:15Z",
+      "mediaType": "text/html",
+      "bytes": 139179,
+      "sha256": "6d7d69be5dec5358739a3c3db1dad5f0dd2cce20c9adc524a05331158dc2444f",
+      "archiveName": "docs.html",
+      "kind": "product-doc"
+    },
+    {
+      "id": "draft-source-ff373500fff75165dd73acf5",
+      "title": "M148 official exact-SKU documentation",
+      "url": "https://docs.m5stack.com/en/products/sku/M148",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module_LoRaWAN-EU868",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:29:41Z",
+      "mediaType": "text/html",
+      "bytes": 138574,
+      "sha256": "f76b0beb596e691184d07a59a0e140753ebac56dec20af8bf08bc6cf390ea449",
+      "archiveName": "docs.html",
+      "kind": "product-doc"
+    },
+    {
+      "id": "draft-source-fd5600396a5abcf5e9284185",
+      "title": "A014-C-V13 official exact-SKU documentation",
+      "url": "https://docs.m5stack.com/en/products/sku/A014-C-V13",
+      "resolvedUrl": "https://docs.m5stack.com/en/base/Base_M5GO_Bottom2_v1.3",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:29:42Z",
+      "mediaType": "text/html",
+      "bytes": 139464,
+      "sha256": "5e2fd0d187d3cbb850edb1e43ac8293827706fc631d2f9dba7c6234777bc165e",
+      "archiveName": "docs.html",
+      "kind": "product-doc"
+    },
+    {
+      "id": "draft-source-fb399147908339ac6c2dcc5c",
+      "title": "M036 official exact-SKU documentation",
+      "url": "https://docs.m5stack.com/en/products/sku/M036",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module13.2_BLDC_Driver",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:29:41Z",
+      "mediaType": "text/html",
+      "bytes": 138975,
+      "sha256": "8dc95758b3750569691e7deef761ae0c3f5de99a50b7a59268f8e5832b83978e",
+      "archiveName": "docs.html",
+      "kind": "product-doc"
+    },
+    {
+      "id": "draft-source-095cdb3d1c9648d184faba97",
+      "title": "M031-B official exact-SKU documentation",
+      "url": "https://docs.m5stack.com/en/products/sku/M031-B",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module_COMX_NBIoT",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:29:41Z",
+      "mediaType": "text/html",
+      "bytes": 137367,
+      "sha256": "defe900a671f86610b9c75d30f35fcd509061cb4a7d7b5fbd65a0405e4ff61a8",
+      "archiveName": "docs.html",
+      "kind": "product-doc"
+    },
+    {
       "id": "draft-source-06cd6ef6a88c2c5cfff7e129",
       "title": "M5Stack UIFlow1 官方设备入口",
       "url": "https://docs.m5stack.com/en/uiflow/uiflow_web",
@@ -28885,6 +29160,720 @@
       "coverageDraft": true,
       "sourceIds": [
         "draft-source-8c63d2526b28fd049a8a193a"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-lora433-v11-m005",
+      "catalogId": "m5stack-module-lora433-v11-m005",
+      "sku": "M005-V11",
+      "name": "M5Stack Module LoRa433 v1.1 · M005-V11 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-f6a767a4b748529ccfd811e4"
+          ],
+          "interfaceAudit": {
+            "type": "M-BUS-2x15",
+            "voltage": 5,
+            "voltageScope": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+            "pin1Verified3d": false
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-f6a767a4b748529ccfd811e4"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-display-m126",
+      "catalogId": "m5stack-module-display-m126",
+      "sku": "M126",
+      "name": "M5Stack Module13.2 Display · M126 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-36c25c234e36c3b2482dacaf"
+          ],
+          "interfaceAudit": {
+            "type": "M-BUS-2x15",
+            "voltage": 5,
+            "voltageScope": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+            "pin1Verified3d": false
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-36c25c234e36c3b2482dacaf"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-air-quality-m134",
+      "catalogId": "m5stack-module-air-quality-m134",
+      "sku": "M134",
+      "name": "M5Stack Module Air Quality · M134 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-6c08c51aaf6025cda6407631"
+          ],
+          "interfaceAudit": {
+            "type": "M-BUS-2x15",
+            "voltage": 5,
+            "voltageScope": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+            "pin1Verified3d": false
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-6c08c51aaf6025cda6407631"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-rs232-m131",
+      "catalogId": "m5stack-module-rs232-m131",
+      "sku": "M131",
+      "name": "M5Stack Module13.2 RS232M · M131 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-8359c30ff4178adb45376a6b"
+          ],
+          "interfaceAudit": {
+            "type": "M-BUS-2x15",
+            "voltage": 5,
+            "voltageScope": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+            "pin1Verified3d": false
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-8359c30ff4178adb45376a6b"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-4encodermotor-v11-m138",
+      "catalogId": "m5stack-module-4encodermotor-v11-m138",
+      "sku": "M138-V11",
+      "name": "M5Stack Module 4EncoderMotor v1.1 · M138-V11 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-f7ea2d4478e96967f6e24522"
+          ],
+          "interfaceAudit": {
+            "type": "M-BUS-2x15",
+            "voltage": 5,
+            "voltageScope": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+            "pin1Verified3d": false
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-f7ea2d4478e96967f6e24522"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-led-strip-a035",
+      "catalogId": "m5stack-led-strip-a035",
+      "sku": "A035",
+      "name": "M5Stack Unit RGB LED 100mm / 15 LEDs · A035 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-bea68a2cf35dda0789fae993"
+          ],
+          "interfaceAudit": {
+            "type": "HY2.0-4P directional LED input/extension",
+            "voltage": 5,
+            "pins": []
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-bea68a2cf35dda0789fae993"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-led-strip-a035b",
+      "catalogId": "m5stack-led-strip-a035b",
+      "sku": "A035-B",
+      "name": "M5Stack Unit RGB LED 200mm / 29 LEDs · A035-B · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-e1df61f7975ab843a034b6e1"
+          ],
+          "interfaceAudit": {
+            "type": "HY2.0-4P directional LED input/extension",
+            "voltage": 5,
+            "pins": []
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-e1df61f7975ab843a034b6e1"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-led-strip-a035c",
+      "catalogId": "m5stack-led-strip-a035c",
+      "sku": "A035-C",
+      "name": "M5Stack Unit RGB LED 500mm / 72 LEDs · A035-C · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-e4bb8245890646146fdbd6a7"
+          ],
+          "interfaceAudit": {
+            "type": "HY2.0-4P directional LED input/extension",
+            "voltage": 5,
+            "pins": []
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-e4bb8245890646146fdbd6a7"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-led-strip-a035d",
+      "catalogId": "m5stack-led-strip-a035d",
+      "sku": "A035-D",
+      "name": "M5Stack Unit RGB LED 1000mm / 144 LEDs · A035-D · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-688f17beb1bb346b7d47d861"
+          ],
+          "interfaceAudit": {
+            "type": "HY2.0-4P directional LED input/extension",
+            "voltage": 5,
+            "pins": []
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-688f17beb1bb346b7d47d861"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-led-strip-a035e",
+      "catalogId": "m5stack-led-strip-a035e",
+      "sku": "A035-E",
+      "name": "M5Stack Unit RGB LED 2000mm / 288 LEDs · A035-E · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-5a0fcf79bf100e884666716c"
+          ],
+          "interfaceAudit": {
+            "type": "HY2.0-4P directional LED input/extension",
+            "voltage": 5,
+            "pins": []
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-5a0fcf79bf100e884666716c"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-base-aaa-a122",
+      "catalogId": "m5stack-base-aaa-a122",
+      "sku": "A122",
+      "name": "M5Stack Base AAA Battery Holder · A122 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-2c4e0d69004303fc8db34d00"
+          ],
+          "interfaceAudit": {
+            "type": "M5-Bus-30P",
+            "voltage": 4,
+            "protocol": "power",
+            "pins": [
+              {
+                "name": "MBUS30 BAT",
+                "signal": "fourAAA approximately6V to4V via MP1470"
+              },
+              {
+                "name": "PORT.B",
+                "signal": "hostGPIO/digital"
+              },
+              {
+                "name": "PORT.C",
+                "signal": "hostUART"
+              },
+              {
+                "name": "12P",
+                "signal": "passive taps of MBUS/power, not extraGPIO"
+              }
+            ]
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-2c4e0d69004303fc8db34d00"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-gps-m003v21",
+      "catalogId": "m5stack-module-gps-m003v21",
+      "sku": "M003-V21",
+      "name": "M5Stack Module GPS v2.1 with Antenna / ATGM336H · M003-V21 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-35c94e5bad5b2d45a04ed8dd"
+          ],
+          "interfaceAudit": {
+            "type": "M5-Bus-30P",
+            "voltage": 5,
+            "protocol": "uart",
+            "pins": [
+              {
+                "name": "MBUS UART",
+                "signal": "DIP-selectable GNSS RX/TX"
+              },
+              {
+                "name": "PPS",
+                "signal": "DIP-selectable timing output"
+              },
+              {
+                "name": "SMA",
+                "signal": "included active antenna, head unmodeled"
+              },
+              {
+                "name": "30P pass-through",
+                "signal": "shared host bus, not an independent UART expander"
+              }
+            ]
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-35c94e5bad5b2d45a04ed8dd"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-pps-m137",
+      "catalogId": "m5stack-module-pps-m137",
+      "sku": "M137",
+      "name": "M5Stack Module13.2 PPS Programmable Power Supply · M137 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-7adf12185d0d16995ceaaf1a"
+          ],
+          "interfaceAudit": {
+            "type": "M5-Bus-30P",
+            "voltage": 5,
+            "protocol": "i2c",
+            "pins": [
+              {
+                "name": "MBUS17/18",
+                "signal": "isolated control I2C default0x35"
+              },
+              {
+                "name": "DC5521",
+                "signal": "DC9–36V input center positive"
+              },
+              {
+                "name": "banana pair",
+                "signal": "4mm outputs at19mm pitch; voltage/current constrained"
+              }
+            ]
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-7adf12185d0d16995ceaaf1a"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-base-m5go-bottom-a014",
+      "catalogId": "m5stack-base-m5go-bottom-a014",
+      "sku": "A014",
+      "name": "M5Stack Base M5GO/FIRE Battery Bottom · A014 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-573bba6b78165338c5365301"
+          ],
+          "interfaceAudit": {
+            "type": "M5-Bus-30P",
+            "voltage": 3.7,
+            "protocol": "multi",
+            "pins": [
+              {
+                "name": "MBUS30 BAT",
+                "signal": "installed500mAh battery"
+              },
+              {
+                "name": "PORT.B/C",
+                "signal": "host-specific GPIO/UART"
+              },
+              {
+                "name": "pogo",
+                "signal": "shared hostI2C/power contacts; pin1uncertified"
+              },
+              {
+                "name": "IR/RGB/MIC",
+                "signal": "host GPIO, no extra accessoryGPIO channels"
+              }
+            ]
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-573bba6b78165338c5365301"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-stackchan-body-a180",
+      "catalogId": "m5stack-stackchan-body-a180",
+      "sku": "A180",
+      "name": "M5Stack StackChan Body Replacement · A180 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-e79a0c5333b4177a1b8fc9e9"
+          ],
+          "interfaceAudit": {
+            "type": "M5-Bus-30P",
+            "voltage": 5,
+            "protocol": "multi",
+            "pins": [
+              {
+                "name": "M-BUS30",
+                "signal": "host-facing power/data, exactCoreS3StackChan relationship conditional"
+              },
+              {
+                "name": "PORT.B",
+                "signal": "CoreS3GPIO8/9 source mapping"
+              },
+              {
+                "name": "PORT.C",
+                "signal": "CoreS3UART17/18 source mapping"
+              },
+              {
+                "name": "internalI2C",
+                "signal": "SDA12/SCL11 shared body devices"
+              },
+              {
+                "name": "servoUART",
+                "signal": "halfduplex1Mbps TX6/RX7 with IDs1/2"
+              },
+              {
+                "name": "1.25-4P",
+                "signal": "USB5V/G/DM/DP, not Grove/UART"
+              }
+            ]
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-e79a0c5333b4177a1b8fc9e9"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-dual-kmeter-m127",
+      "catalogId": "m5stack-module-dual-kmeter-m127",
+      "sku": "M127",
+      "name": "M5Stack Module13.2 Dual Kmeter · M127 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-34ba9c7eb270cd2162716619"
+          ],
+          "interfaceAudit": {
+            "type": "M-BUS",
+            "contactCount": 30,
+            "voltage": 5,
+            "voltageScope": "Scalar names host5V rail only;3V3/BAT/HPWR/targetsignal and individual powerdirection are separate. Not uniform30pinvoltage/5Vlogic/backfeedacceptance.",
+            "pin1Verified3d": false
+          },
+          "connector": "M-BUS"
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-34ba9c7eb270cd2162716619"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-lorawan-eu868-m148",
+      "catalogId": "m5stack-module-lorawan-eu868-m148",
+      "sku": "M148",
+      "name": "M5Stack Module LoRaWAN-EU868 · M148 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-ff373500fff75165dd73acf5"
+          ],
+          "interfaceAudit": {
+            "type": "M-BUS",
+            "contactCount": 30,
+            "voltage": 5,
+            "voltageScope": "Scalar names host5V rail only;3V3/BAT/HPWR/targetsignal and individual powerdirection are separate. Not uniform30pinvoltage/5Vlogic/backfeedacceptance.",
+            "pin1Verified3d": false
+          },
+          "connector": "M-BUS"
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-ff373500fff75165dd73acf5"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-base-m5go-bottom2-v13-a014-c-v13",
+      "catalogId": "m5stack-base-m5go-bottom2-v13-a014-c-v13",
+      "sku": "A014-C-V13",
+      "name": "M5Stack Base M5GO Bottom2 v1.3 · A014-C-V13 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-fd5600396a5abcf5e9284185"
+          ],
+          "interfaceAudit": {
+            "type": "M-BUS",
+            "contactCount": 30,
+            "voltage": 5,
+            "voltageScope": "Scalar names host5V rail only;3V3/BAT/HPWR/targetsignal and individual powerdirection are separate. Not uniform30pinvoltage/5Vlogic/backfeedacceptance.",
+            "pin1Verified3d": false
+          },
+          "connector": "M-BUS"
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-fd5600396a5abcf5e9284185"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-bldc-driver-m036",
+      "catalogId": "m5stack-module-bldc-driver-m036",
+      "sku": "M036",
+      "name": "M5Stack Module13.2 BLDC Driver · M036 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-fb399147908339ac6c2dcc5c"
+          ],
+          "interfaceAudit": {
+            "type": "M-BUS",
+            "contactCount": 30,
+            "voltage": 5,
+            "voltageScope": "Scalar names host5V rail only;3V3/BAT/HPWR/targetsignal and individual powerdirection are separate. Not uniform30pinvoltage/5Vlogic/backfeedacceptance.",
+            "pin1Verified3d": false
+          },
+          "connector": "M-BUS"
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-fb399147908339ac6c2dcc5c"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-comx-nbiot-m031-b",
+      "catalogId": "m5stack-module-comx-nbiot-m031-b",
+      "sku": "M031-B",
+      "name": "M5Stack Module COMX NBIoT · M031-B · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-095cdb3d1c9648d184faba97"
+          ],
+          "interfaceAudit": {
+            "type": "M-BUS",
+            "contactCount": 30,
+            "voltage": 5,
+            "voltageScope": "Scalar names host5V rail only;3V3/BAT/HPWR/targetsignal and individual powerdirection are separate. Not uniform30pinvoltage/5Vlogic/backfeedacceptance.",
+            "pin1Verified3d": false
+          },
+          "connector": "M-BUS"
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-095cdb3d1c9648d184faba97"
       ],
       "simulation": {
         "status": "unavailable"

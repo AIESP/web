@@ -1,14 +1,32 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-11-26T17:35:23Z",
+  "generatedAt": "2026-11-27T14:06:52Z",
   "classificationSource": "docs/platform/research/m5-accessory-remaining-queue-20261126.json",
   "classificationSnapshotAt": "2026-11-26T07:24:17.243950+00:00",
-  "uniqueSkus": 326,
+  "inventoryDelta": {
+    "frozenListings": 316,
+    "currentListings": 318,
+    "frozenSkus": 326,
+    "currentSkus": 328,
+    "scopeAdjustedTargetsBefore": 291,
+    "currentTargets": 293,
+    "addedTargets": 2,
+    "removedTargets": 0,
+    "newModelCount": 0,
+    "newBehaviorCount": 0,
+    "file": "docs/platform/research/m5-accessory-inventory-delta-20261127.json",
+    "sha256": "845e0e53fb71d847f968ffeefd2e4c2c391463eb2c12befea24ad501fe3ff06a",
+    "addedSkus": [
+      "U235",
+      "U236"
+    ]
+  },
+  "uniqueSkus": 328,
   "categories": {
     "electronic-accessory": {
-      "skus": 282,
-      "withReferencedModel": 202,
-      "withoutReferencedModel": 80
+      "skus": 284,
+      "withReferencedModel": 222,
+      "withoutReferencedModel": 62
     },
     "cable-or-adapter-resource": {
       "skus": 17,
@@ -21,7 +39,7 @@
       "withoutReferencedModel": 23
     }
   },
-  "accessoryCatalogEntries": 215,
+  "accessoryCatalogEntries": 235,
   "currentDeliveryScope": {
     "source": "docs/platform/research/m5-accessory-resource-scope-20261126.json",
     "reviewedAt": "2026-11-26",
@@ -39,10 +57,28 @@
         "evidenceSha256": "bdcffecdffd4a3fe0758d66894813f732a3e609dc61015783818bc1d6b0b1c6a"
       }
     ],
-    "targetSkus": 291,
-    "targetWithReferencedModel": 209,
-    "targetWithoutReferencedModel": 82,
-    "targetElectronicAccessorySkus": 281,
+    "inventoryDelta": {
+      "frozenListings": 316,
+      "currentListings": 318,
+      "frozenSkus": 326,
+      "currentSkus": 328,
+      "scopeAdjustedTargetsBefore": 291,
+      "currentTargets": 293,
+      "addedTargets": 2,
+      "removedTargets": 0,
+      "newModelCount": 0,
+      "newBehaviorCount": 0,
+      "file": "docs/platform/research/m5-accessory-inventory-delta-20261127.json",
+      "sha256": "845e0e53fb71d847f968ffeefd2e4c2c391463eb2c12befea24ad501fe3ff06a",
+      "addedSkus": [
+        "U235",
+        "U236"
+      ]
+    },
+    "targetSkus": 293,
+    "targetWithReferencedModel": 229,
+    "targetWithoutReferencedModel": 64,
+    "targetElectronicAccessorySkus": 283,
     "targetFunctionalResourceSkus": [
       "A016",
       "A086",
@@ -546,8 +582,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-led-strip-a035",
+          "modelUrl": "./assets/m5stack-led-strip-a035/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "A035-B",
@@ -555,8 +599,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-led-strip-a035b",
+          "modelUrl": "./assets/m5stack-led-strip-a035b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "A035-C",
@@ -564,8 +616,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-led-strip-a035c",
+          "modelUrl": "./assets/m5stack-led-strip-a035c/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "A035-D",
@@ -573,8 +633,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-led-strip-a035d",
+          "modelUrl": "./assets/m5stack-led-strip-a035d/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "A035-E",
@@ -582,8 +650,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-led-strip-a035e",
+          "modelUrl": "./assets/m5stack-led-strip-a035e/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "U136",
@@ -3476,8 +3552,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-base-aaa-a122",
+          "modelUrl": "./assets/m5stack-base-aaa-a122/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M014-B",
@@ -3519,8 +3603,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-gps-m003v21",
+          "modelUrl": "./assets/m5stack-module-gps-m003v21/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "K116",
@@ -3742,8 +3834,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-pps-m137",
+          "modelUrl": "./assets/m5stack-module-pps-m137/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "A014",
@@ -3751,8 +3851,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-base-m5go-bottom-a014",
+          "modelUrl": "./assets/m5stack-base-m5go-bottom-a014/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "A180",
@@ -3760,8 +3868,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-stackchan-body-a180",
+          "modelUrl": "./assets/m5stack-stackchan-body-a180/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M005-V11",
@@ -3769,8 +3885,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-lora433-v11-m005",
+          "modelUrl": "./assets/m5stack-module-lora433-v11-m005/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M126",
@@ -3778,8 +3902,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-display-m126",
+          "modelUrl": "./assets/m5stack-module-display-m126/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M124",
@@ -3823,8 +3955,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-comx-nbiot-m031-b",
+          "modelUrl": "./assets/m5stack-module-comx-nbiot-m031-b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "K011-B-V11",
@@ -3993,8 +4133,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-air-quality-m134",
+          "modelUrl": "./assets/m5stack-module-air-quality-m134/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M131",
@@ -4002,8 +4150,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-rs232-m131",
+          "modelUrl": "./assets/m5stack-module-rs232-m131/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M138-V11",
@@ -4011,8 +4167,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-4encodermotor-v11-m138",
+          "modelUrl": "./assets/m5stack-module-4encodermotor-v11-m138/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "K026-B",
@@ -4047,8 +4211,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-dual-kmeter-m127",
+          "modelUrl": "./assets/m5stack-module-dual-kmeter-m127/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M148",
@@ -4056,8 +4228,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-lorawan-eu868-m148",
+          "modelUrl": "./assets/m5stack-module-lorawan-eu868-m148/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "A014-C-V13",
@@ -4065,8 +4245,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-base-m5go-bottom2-v13-a014-c-v13",
+          "modelUrl": "./assets/m5stack-base-m5go-bottom2-v13-a014-c-v13/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M036",
@@ -4074,8 +4262,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-bldc-driver-m036",
+          "modelUrl": "./assets/m5stack-module-bldc-driver-m036/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "K119",
@@ -4776,6 +4972,24 @@
         }
       ],
       "hasReferencedModel": true
+    },
+    {
+      "sku": "U235",
+      "name": "Chain IMU (LSM6DS3TR-C)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
+    },
+    {
+      "sku": "U236",
+      "name": "Chain DLight (LTR-308ALS-01)",
+      "category": "electronic-accessory",
+      "scopeDecision": "target-electronic-accessory",
+      "inCurrentTarget": true,
+      "catalogReferences": [],
+      "hasReferencedModel": false
     }
   ],
   "limitations": [
