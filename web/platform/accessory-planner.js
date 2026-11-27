@@ -9,6 +9,12 @@ const classificationNames={accessory:'配件',controller:'主控','controller-ki
 Object.assign(classificationNames,{'human-input':'人机输入','passive-parallel-hub':'被动并联 Hub','i2c-channel-multiplexer':'I²C 多路器','active-uart-chain-bridge':'UART Chain 桥','i2c-controlled-gpio-expander':'I²C 控制的 GPIO 扩展','active-uart-chain-node':'UART Chain 节点','sensor':'传感器','actuator':'执行器','power':'电源','peripheral':'外设','standalone-controller':'独立主控','requires-role-review':'类别待核对'});
 Object.assign(classificationNames,{'active-peripheral':'有源外设','analog-input-converter':'模拟输入转换','analog-output-generator':'模拟输出','audio-input':'音频输入','audio-output':'音频输出','battery-base':'电池底座','bridge-connector':'桥接连接件','controller-module':'主控模块','credential-id-reader':'卡片与身份读取','current-voltage-power-sensor':'电流、电压与功率测量','dc-dc-power-converter':'直流电源转换','display-output':'显示输出','distance-ranging-sensor':'测距传感器','embedded-controller-camera':'含主控的摄像设备','embedded-controller-keyboard':'含主控的键盘设备','embedded-controller-network':'含主控的联网设备','environment-sensor':'环境传感器','gesture-sensor':'手势传感器','gnss-positioning-peripheral':'卫星定位外设','host-specific-fpc-video-expansion':'指定主机的 FPC 视频扩展','i2c-servo-driver':'I²C 舵机驱动','infrared-reflective-receiver':'红外反射接收','infrared-temperature-sensor':'红外测温','infrared-tx-rx':'红外收发','light-color-sensor':'光照与颜色传感器','light-led-laser-output':'灯光与激光输出','logic-to-fieldbus-transceiver':'逻辑电平与现场总线收发','magnetic-switch-sensor':'磁感应与开关传感器','mcu-remote-io-expander':'MCU 远端 I/O 扩展','mechanical-prototype':'机械与原型件','moisture-sensor-pump':'湿度与泵控制','motion-orientation-sensor':'运动与姿态传感器','motor-driver-output':'电机驱动','motor-vibration-fan-output':'振动、电机与风扇','passive-terminal-adapter':'被动端子转接','power-injection-signal-splitter':'电源注入与信号分线','power-or-mechanical':'电源或机械件','pressure-sensor':'压力传感器','programmable-power-controller':'可编程电源控制','prototype':'原型板','prototyping-board':'原型板','radio-network-peripheral':'无线与网络外设','relay-switch-output':'继电器与开关输出','return-routing-connector':'回转连接件','rtc-timekeeper':'实时时钟','secure-authentication':'安全认证外设','smart-motor-node':'智能电机节点','switched-power-current-sense':'电源开关与电流采样','uart-chain-servo-driver':'UART Chain 舵机驱动','voice-recognition-peripheral':'语音识别外设','weight-force-sensor':'称重与力传感器'});
 const strings=value=>Array.isArray(value)?value.filter(item=>typeof item==='string'):typeof value==='string'?[value]:[];
+export const accessoryPreviewLimitations=entry=>[...new Set([...strings(entry?.limitations),...strings(entry?.visual?.limitations)])].slice(0,7);
+export function auditPreviewSelection(item,accessories,search='') {
+  const ids=new Set(strings(item.catalogIds)),entries=accessories.filter(entry=>ids.has(entry.id)&&(typeof entry.visual?.modelUrl==='string'||typeof entry.visual?.previewUrl==='string'));
+  const query=search.trim().toLowerCase(),requestedSku=strings(item.skus).find(sku=>sku.toLowerCase()===query),exact=entries.find(entry=>typeof entry.sku==='string'&&entry.sku.toLowerCase()===query);
+  return {entries,requestedSku:requestedSku||null,selectedId:exact?.id||(requestedSku?null:entries.find(entry=>entry.visual?.modelUrl)?.id||entries[0]?.id||null)};
+}
 const catalogued=item=>strings(item.catalogIds).length>0;
 const supportText=item=>typeof item.support==='string'?supportNames[item.support]||item.support:item.support?.label||supportNames[item.support?.status]||(catalogued(item)?'已收录':'待适配');
 export function filterAuditListings(listings,{search='',collection='',protocol='',support='',scope=''}={}) {
@@ -70,10 +76,10 @@ export function initialAccessoryPreview(accessories,definitions,requestedId,plat
   return accessories.find(item=>item.id===requestedId&&local(item))||accessories.find(item=>local(item)&&definitions.some(definition=>definition.id===item.id||definition.catalogId===item.id));
 }
 
-export function createAccessoryPreviewFeedback({mount,status,controls,inspectionControl,inspectionInput}) {
-  let mode='pending',webglUnavailable=false,inspectionAvailable=false;
+export function createAccessoryPreviewFeedback({mount,status,controls,inspectionControl,inspectionInput,focusControl,focusInput,setFocusOptions=()=>{}}) {
+  let mode='pending',webglUnavailable=false,inspectionAvailable=false,focusAvailable=false;
   const unavailableMessage='当前浏览器无法创建 WebGL，暂时不能显示 3D。仍可查看产品资料与模型来源 JSON。';
-  const refreshControls=()=>{for(const control of controls)control.disabled=mode!=='3d'||webglUnavailable;inspectionControl.hidden=mode!=='3d'||webglUnavailable||!inspectionAvailable;};
+  const refreshControls=()=>{for(const control of controls)control.disabled=mode!=='3d'||webglUnavailable;inspectionControl.hidden=mode!=='3d'||webglUnavailable||!inspectionAvailable;if(focusControl)focusControl.hidden=mode!=='3d'||webglUnavailable||!focusAvailable;};
   const modelStateChanged=()=>{
     if(webglUnavailable){status.textContent=unavailableMessage;return;}
     if(mount.dataset.modelStatus==='ready'&&mode==='3d')status.textContent='拖动旋转 · 滚轮缩放 · 仅外观预览';
@@ -81,10 +87,11 @@ export function createAccessoryPreviewFeedback({mount,status,controls,inspection
   };
   refreshControls();
   return {
-    loading(){mode='pending';refreshControls();status.textContent=webglUnavailable?unavailableMessage:'正在加载本地模型与纹理…';},
+    loading(){mode='pending';focusAvailable=false;setFocusOptions([]);if(focusInput)focusInput.value='';refreshControls();status.textContent=webglUnavailable?unavailableMessage:'正在加载本地模型与纹理…';},
     onModeChange(value,unavailable){mode=value;webglUnavailable=unavailable;refreshControls();modelStateChanged();},
     onModelReady:modelStateChanged,
     onInspectionChange(value){inspectionAvailable=value.available;inspectionInput.value=String(Math.round((value.progress||0)*100));refreshControls();},
+    onFocusChange(value){const targets=Array.isArray(value.targets)?value.targets:[];focusAvailable=targets.length>0;setFocusOptions(targets);if(focusInput)focusInput.value=value.selectedId||'';refreshControls();},
     modelStateChanged,
     error(error){mode='pending';refreshControls();status.textContent=webglUnavailable?unavailableMessage:`模型预览不可用：${error.message}。仍可打开模型来源 JSON。`;},
   };
@@ -93,7 +100,7 @@ export function createAccessoryPreviewFeedback({mount,status,controls,inspection
 async function initialize() {
   const $=id=>document.getElementById(id),element=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=String(text);return node;};
   let audit={listings:[],collections:[]},connections={hosts:[],definitions:[],sources:[]},accessories=[],products=[],page=0,plan={format:'esp-accessory-plan',schemaVersion:'1',hostId:'',nodes:[]},analysis=null,analyze=null,selectedId=null,viewer=null,viewerPromise=null,previewGeneration=0;
-  const previewFeedback=createAccessoryPreviewFeedback({mount:$('preview-mount'),status:$('preview-status'),controls:['preview-front','preview-back','preview-side','preview-appearance','preview-inspection'].map($),inspectionControl:$('inspection-control'),inspectionInput:$('preview-inspection')});
+  const previewFeedback=createAccessoryPreviewFeedback({mount:$('preview-mount'),status:$('preview-status'),controls:['preview-front','preview-back','preview-side','preview-appearance','preview-inspection','preview-focus'].map($).filter(Boolean),inspectionControl:$('inspection-control'),inspectionInput:$('preview-inspection'),focusControl:$('focus-control'),focusInput:$('preview-focus'),setFocusOptions(targets){const input=$('preview-focus');if(!input)return;input.replaceChildren();for(const target of [{id:'',label:'整件'},...targets]){const option=element('option','',target.label);option.value=target.id;input.append(option);}}});
   const status=(message,error=false)=>{$('load-status').textContent=message;$('load-status').classList.toggle('error',error);};
   const safeUrl=(value,local=false)=>{
     if(typeof value!=='string'||!value.trim())return null;
@@ -128,9 +135,14 @@ async function initialize() {
         const toolSource=link('官方兼容工具来源',item.compatibilitySourceUrl);if(toolSource)details.append(toolSource);support.append(details);
       }
       const actions=element('div','source-links');for(const [title,url] of [['官方商品',item.productUrl],['官方文档',item.docsUrl]]){const source=link(title,url);if(source)actions.append(source);}
-      const models=strings(item.catalogIds).map(accessoryFor),model=models.find(entry=>entry?.visual?.modelUrl)||models.find(entry=>entry?.visual?.previewUrl);
-      if(model?.visual?.modelUrl){const show=element('button','','查看模型');show.type='button';show.addEventListener('click',()=>void preview(model.id,true));actions.append(show);}
-      else if(model?.visual?.previewUrl){const previous=link('前批模型',model.visual.previewUrl);if(previous)actions.append(previous);}
+      const choice=auditPreviewSelection(item,accessories,currentFilter().search);
+      if(choice.entries.length){
+        const picker=choice.entries.length>1||!choice.selectedId?select(choice.entries.map(entry=>({id:entry.id,name:`${entry.sku||entry.id} · ${entry.name}`})),choice.selectedId,choice.selectedId?undefined:`${choice.requestedSku||'此型号'} 尚无模型，请选其他型号`):null;
+        if(picker)actions.append(field('型号预览',picker));
+        const selected=()=>choice.entries.find(entry=>entry.id===(picker?picker.value:choice.selectedId)),show=element('button'),previous=element('a');show.type='button';previous.target='_blank';previous.rel='noopener noreferrer';
+        const refresh=()=>{const entry=selected(),local=safeUrl(entry?.visual?.modelUrl,true),remote=safeUrl(entry?.visual?.previewUrl);show.hidden=!local;show.textContent=`查看模型 · ${entry?.sku||''}`;previous.hidden=!!local||!remote;previous.textContent=`前批模型 · ${entry?.sku||''}`;if(remote)previous.href=remote;else previous.removeAttribute('href');};
+        show.addEventListener('click',()=>{const entry=selected();if(entry)void preview(entry.id,true);});if(picker)picker.addEventListener('change',refresh);refresh();actions.append(show,previous);
+      }
       sources.append(actions);row.append(identity,protocol,support,sources);rows.append(row);
     }
     if(!items.length){const row=element('tr'),cell=element('td','muted','没有符合这些条件的条目。');cell.colSpan=4;row.append(cell);rows.append(row);}
@@ -201,13 +213,14 @@ async function initialize() {
     if(!entry||!url)return;selectedId=id;$('preview-title').textContent=entry.name;previewFeedback.loading();$('preview-description').textContent=entry.summary||'来源可追溯的配件外观。尺寸、内部未知项与模拟边界以资料记录为准。';$('preview-appearance').value='original';$('preview-links').replaceChildren();$('preview-limitations').replaceChildren();
     const metadata=link('模型来源 JSON',entry.visual.modelUrl,true);if(metadata)$('preview-links').append(metadata);
     for(const source of (entry.sources||[]).slice(0,2)){const item=link(source.title||'官方来源',source.url);if(item)$('preview-links').append(item);}
-    for(const note of [...strings(entry.limitations),...strings(entry.visual.limitations)].slice(0,7))$('preview-limitations').append(element('li','',note));
+    for(const note of accessoryPreviewLimitations(entry))$('preview-limitations').append(element('li','',note));
     if(scroll)document.querySelector('.preview-section').scrollIntoView({behavior:'smooth',block:'start'});
     try{const stage=await getViewer();if(token!==previewGeneration)return;stage.setProduct({id:entry.id,name:entry.name,model:{url:entry.visual.modelUrl},display:null,controls:[],runtime:{}},{previewOnly:true});stage.setMode('3d');}catch(error){if(token===previewGeneration)previewFeedback.error(error);}
     for(const card of $('plan-nodes').children)card.classList.toggle('selected',plan.nodes.find(node=>node.id===card.dataset.nodeId)?.definitionId===id);
   }
   $('preview-front').addEventListener('click',()=>viewer?.setOrientation([0,0,0,1],{notify:false}));$('preview-back').addEventListener('click',()=>viewer?.setOrientation([0,1,0,0],{notify:false}));$('preview-side').addEventListener('click',()=>viewer?.setOrientation([0,Math.SQRT1_2,0,Math.SQRT1_2],{notify:false}));
   $('preview-appearance').addEventListener('change',event=>{const presets={gold:{shell:{color:'#d7ab52',opacity:1,finish:'metal'}},'purple-clear':{shell:{color:'#8456cf',opacity:.36,finish:'plastic'}}};viewer?.setAppearance(presets[event.target.value]||null);});$('preview-inspection').addEventListener('input',event=>viewer?.setInspectionProgress(Number(event.target.value)/100));
+  $('preview-focus')?.addEventListener('change',event=>{try{viewer?.focusTarget(event.target.value);}catch{if(viewer?.focusTarget(''))$('preview-status').textContent='该部件当前不可近看，已回到整件预览。';}});
   const previewObserver=new MutationObserver(previewFeedback.modelStateChanged);previewObserver.observe($('preview-mount'),{attributes:true,attributeFilter:['data-model-status']});
   window.addEventListener('pagehide',()=>{previewGeneration++;previewObserver.disconnect();viewer?.dispose();});
   async function read(path){const response=await fetch(new URL(path,import.meta.url),{cache:'no-store'});if(!response.ok)throw Error(`${path.split('/').pop()} HTTP ${response.status}`);return response.json();}

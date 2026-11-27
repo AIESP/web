@@ -14,6 +14,7 @@ import {normalizeOrientation} from './imu.js';
 import {frameAssembly} from './viewer-camera.js';
 import {createPinchGesture} from './viewer-gestures.js';
 import {planVisualAccessoryLayout} from './accessory-layout.js';
+import {createModelFocus} from './model-focus.js';
 
 // Uploaded WebGL textures have fixed storage dimensions. A resized canvas needs a fresh
 // texture, even though the canvas object itself is unchanged (e.g. StopWatch -> PaperMono).
@@ -85,7 +86,7 @@ export function createHumanButtonController({send, isRunning, onVisual = () => {
 }
 
 // Product-specific CAD stays separate from runtime support; missing models stay empty.
-export function createSceneView(mount, {onInput = () => {}, onModeChange = () => {}, onUnsupported = () => {}, onOrientation = () => {}, onModelReady = () => {}, onInspectionChange = () => {}} = {}) {
+export function createSceneView(mount, {onInput = () => {}, onModeChange = () => {}, onUnsupported = () => {}, onOrientation = () => {}, onModelReady = () => {}, onInspectionChange = () => {}, onFocusChange = () => {}} = {}) {
   const display = document.createElement('canvas');
   display.className = 'flat-display';
   display.setAttribute('aria-label', '设备实际帧缓冲；按住或拖动以发送触摸');
@@ -126,6 +127,14 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if (notify) publishOrientation(false); frameCamera(); draw(); return getOrientation();
   }
   let parts = {}, connectors = {}, shellMeshes = [], customizedAppearance = false, appearanceReady = false, appearanceValue = null, appearanceDefaults = DEFAULT_STOPWATCH_APPEARANCE, appearance = normalizeShellAppearance(null), accessoryDefinitions = [];
+  const modelFocus = createModelFocus();
+  const focusState = () => ({targets: modelFocus.getTargets(), selectedId: modelFocus.getSelectedId()});
+  function focusTarget(id = '') {
+    modelFocus.validate(id);
+    if (!renderer || mode !== '3d') return false;
+    releaseInputs(); modelFocus.select(id); zoom = 1;
+    onFocusChange(focusState()); frameCamera(); draw(); return true;
+  }
   let rgbLedMeshes = [], rgbValues = [], accessoryOutputs = [], servoJoints = [], servoValues = [], motorRotors = [], motorValues = [], motorOutput = null, motorsRunning = false;
   function updateServos(values) {if(previewOnly)return;servoValues = values || []; applyServoValues(servoJoints, servoValues); clearHover(); draw(); }
   function updateMotors(values,output) {if(previewOnly)return;motorValues=values||[];motorOutput=output||null;applyMotorValues(motorRotors,motorValues,motorOutput,{running:motorsRunning});clearHover();draw();}
@@ -169,7 +178,9 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   }
   const stickers = createStickerController({draw,onChange:state=>mount.dispatchEvent?.(new CustomEvent('stickerschange',{detail:state}))});
   function frameCamera() {
-    frameAssembly(camera,group,{zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
+    const focused = modelFocus.getObject();
+    if (modelFocus.getSelectedId() && !focused) {modelFocus.reset(); onFocusChange(focusState());}
+    frameAssembly(camera,focused || group,{zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
   }
   function resize() {
     const width = mount.clientWidth || 500, height = mount.clientHeight || 450;
@@ -178,6 +189,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   }
   const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(mount);
   function clearGroup() {
+    modelFocus.setModel(null); onFocusChange(focusState());
     void stickers.setModel(null);
     updateFlight(null);
     inspection = null; onInspectionChange(getInspection());
@@ -222,6 +234,8 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
         servoJoints = model.group.userData.servoJoints || []; applyServoValues(servoJoints, servoValues);
         motorRotors = model.group.userData.motorRotors || []; applyMotorValues(motorRotors,motorValues,motorOutput,{running:motorsRunning});
         inspection = model.group.userData.inspection || null; onInspectionChange(getInspection());
+        modelFocus.setModel(model.group, parts, model.group.userData.provenance?.presentation?.focusTargets);
+        onFocusChange(focusState());
         // The grid sits below the assembled object in its original local coordinates.
         // It is a view reference, not a new collider or a change to native CAD.
         orbitGroup.updateMatrixWorld(true);
@@ -365,6 +379,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     inspection.setProgress(progress);
     const state = getInspection();
     onInspectionChange(state);
+    onFocusChange(focusState());
     frameCamera(); draw();
     return state;
   }
@@ -372,7 +387,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if (typeof expanded !== 'boolean') throw Error('Model inspection state must be boolean');
     return setInspectionProgress(expanded ? 1 : 0);
   }
-  function resetView() { releaseInputs(); inspection?.setExpanded(false); onInspectionChange(getInspection()); orbitGroup.rotation.set(...(flightActive?[-1,-.2,0]:[-.13,-.25,.025])); zoom = 1; publishOrientation(false); resize(); }
+  function resetView() { releaseInputs(); modelFocus.reset(); onFocusChange(focusState()); inspection?.setExpanded(false); onInspectionChange(getInspection()); orbitGroup.rotation.set(...(flightActive?[-1,-.2,0]:[-.13,-.25,.025])); zoom = 1; publishOrientation(false); resize(); }
   function setMode(next) {
     releaseInputs();
     mode = next === '3d' && renderer ? '3d' : '2d';
@@ -494,7 +509,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   window.addEventListener('blur', releaseInputs);
   function wheel(event) { if (mode !== '3d') return; event.preventDefault(); clearHover(); zoom = Math.max(.4, Math.min(3,zoom + event.deltaY * .001)); resize(); }
   mount.addEventListener('wheel', wheel, {passive: false});
-  return {stickers,setProduct, setAccessories, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, get previewOnly() { return previewOnly; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
+  return {stickers,setProduct, setAccessories, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
     dispose() { disposed = true; stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel); clearGroup();flightGround.traverse(object=>{object.geometry?.dispose();for(const material of [].concat(object.material||[]))material.dispose();}); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
   };
 }

@@ -1,6 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {filterAuditListings,validateSavedPlan,buildConnectionGraph,officialPairAssessment,definitionWithAddressOption,createAccessoryPreviewFeedback} from '../web/platform/accessory-planner.js';
+import {filterAuditListings,validateSavedPlan,buildConnectionGraph,officialPairAssessment,definitionWithAddressOption,createAccessoryPreviewFeedback,accessoryPreviewLimitations,auditPreviewSelection} from '../web/platform/accessory-planner.js';
+
+test('preview limitations deduplicate before the display cap without altering source notes',()=>{
+  const entry={limitations:['Model appearance only','Firmware unverified'],visual:{limitations:['Model appearance only','Internal layout unknown']}};
+  const original=JSON.stringify(entry),expected=[...new Set([...entry.limitations,...entry.visual.limitations])];assert.equal(expected.length,3);assert.deepEqual(accessoryPreviewLimitations(entry),expected);assert.equal(JSON.stringify(entry),original);
+  const notes=Array.from({length:8},(_,i)=>`Distinct limitation ${i}`);assert.deepEqual(accessoryPreviewLimitations({limitations:notes.slice(0,3),visual:{limitations:notes}}),notes.slice(0,7),'Duplicates must not consume the slots for later distinct scope gaps');assert.deepEqual(accessoryPreviewLimitations(null),[]);
+});
+test('family rows expose each actual SKU and exact searches never choose a sibling model',()=>{
+  const skus=['A035-A','A035-B','A035-C','A035-D','A035-E'],modelsForFamily=skus.map((sku,i)=>({id:`strip-${i}`,sku,visual:{modelUrl:`./assets/strip-${i}/model.json`}})),row={skus,catalogIds:[...modelsForFamily.map(entry=>entry.id),'missing-model']},original=JSON.stringify(row);
+  const choice=auditPreviewSelection(row,[...modelsForFamily,{id:'unrelated',sku:'OTHER',visual:{modelUrl:'./assets/other/model.json'}}],' a035-e ');assert.equal(choice.entries.length,5);assert.equal(choice.entries.find(entry=>entry.id===choice.selectedId).sku,'A035-E');assert.equal(choice.entries.find(entry=>entry.id===choice.selectedId).visual.modelUrl,'./assets/strip-4/model.json');assert.equal(JSON.stringify(row),original);
+  const family={skus:['module','PSU'],catalogIds:['module-model']},models=[{id:'module-model',sku:'module',visual:{modelUrl:'./assets/module/model.json'}}];assert.equal(auditPreviewSelection(family,models,'PSU').selectedId,null,'An unmodeled PSU must not open the same-listing module');
+  const remote={id:'previous-variant',sku:'R',visual:{previewUrl:'https://example.invalid/preview?model=R'}};assert.equal(auditPreviewSelection({skus:['R'],catalogIds:[remote.id]},[remote],'R').selectedId,remote.id,'A previous-volume variant remains explicitly selectable without WebGL');
+});
 
 const previewFixture=()=>{
   const elements={mount:{dataset:{}},status:{textContent:''},controls:Array.from({length:5},()=>({disabled:false})),inspectionControl:{hidden:false},inspectionInput:{value:'0'}};
