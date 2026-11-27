@@ -10737,14 +10737,15 @@
     },
     {
       "path": "skills/esp-online-tester/SKILL.md",
-      "sha256": "3fbfda16396639ab84cc0b264ca3e038967ac43c8c811988e21f1e6b632ed987",
-      "bytes": 33093,
-      "mode": 420
+      "sha256": "b8116d4ce7d96432ce58b4d24ea8bd7067465476bca585d3c937956e50eb49b3",
+      "bytes": 33282,
+      "mode": 420,
+      "originalSha256": "3fbfda16396639ab84cc0b264ca3e038967ac43c8c811988e21f1e6b632ed987"
     },
     {
       "path": "skills/esp-online-tester/references/agent-workflows.md",
-      "sha256": "55e034f8a80205f1717d6079ae2c2ce76ba661ef748046193be8e563ed3b2f43",
-      "bytes": 12136,
+      "sha256": "5d41e7c157414c7738ebedd2d0c3c929287adcc86c0f4d10d434221cfb532c51",
+      "bytes": 12320,
       "mode": 420,
       "originalSha256": "2363da1c7976f69a020160b19333fac9fe3c3951e12c0be3af1f55648963f4f3"
     },
