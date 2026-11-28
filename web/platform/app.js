@@ -721,7 +721,7 @@ function reflectMode(mode, unavailable = false) {
   for (const candidate of ['2d', '3d']) { const button = $(`view-${candidate}`); if (button) { button.classList.toggle('active', mode === candidate); button.setAttribute('aria-pressed', String(mode === candidate)); } }
   if ($('view-3d')) $('view-3d').disabled = unavailable;
   const touch = product()?.runtime?.board && (product()?.runtime?.touch ?? product()?.display?.touch);
-  text('stage-gesture', mode === '3d' ? `拖动模型旋转 · 滚轮缩放${touch ? ' · 点击或滑动触摸屏' : ''}` : touch ? '点击或滑动触摸屏 · 按键支持键盘映射' : '实际固件画面 · 按键支持键盘映射');
+  text('stage-gesture', mode === '3d' ? `拖动对象移动 · Alt＋拖动旋转 · Shift＋拖动平移 · 滚轮缩放${touch ? ' · 点击或滑动触摸屏' : ''}` : touch ? '点击或滑动触摸屏 · 按键支持键盘映射' : '实际固件画面 · 按键支持键盘映射');
 }
 async function configure(next, {reflectSource = false} = {}) {
   const validation = validateScene(next, catalog);
@@ -816,6 +816,7 @@ function renderAccessories() {
   const draftGraph=assemblyWorkbench?.observe().graph,visualDevices=draftGraph?.devices||scene.accessories;
   text('accessory-count', String(visualDevices.length));
   if ($('clear-accessories')) $('clear-accessories').disabled=!visualDevices.length;
+  sceneView?.setAssemblyPoses?.(draftGraph?.positions3d||{});
   sceneView?.setAssemblyPresentation?.(assemblyWorkbench?.presentation()||null);
   sceneView?.setAccessories(visualDevices.map(item => { const value = definition(item.catalogId),applied=scene.accessories.find(d=>d.id===item.id),wiring=applied?.wiring||{mode:'visual'},assemblyConnection=draftGraph?.links.find(link=>link.kind==='cable'&&link.a&&link.b?.nodeId===item.id)||null;return value && {...value, instanceId: item.id, wiring,assemblyManaged:!!assemblyWorkbench,assemblyConnection,physicalButtonSupported:!!(applied&&(unitButtonRoute(product(),applied,value,scene,catalog)||unitDualButtonRoute(product(),applied,value,scene,catalog))), physicalSupported:!!(applied&&physicalAccessoryRoute(product(),applied,value,scene,catalog)), connected:accessoryInputState.find(state=>state.accessoryId===item.id)?.connected ?? true,effectiveConnected:accessoryInputState.find(state=>state.accessoryId===item.id)?.effectiveConnected ?? true}; }).filter(Boolean));
   if (embedded && !$('accessory-list')) {
@@ -1191,7 +1192,7 @@ async function init() {
       if (!validation.valid) throw new Error(validation.errors.map(item => item.message).join(' ')); recordingDocument = recorded;
     } catch (error) { invalidRecording = true; report(error); log('[RECORDING] 共享录制无效，设备仍可手动操作。\n'); }
   }
-  sceneView = createSceneView($('scene-mount'), {onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady: renderAppearance, onInspectionChange: renderInspection});
+  sceneView = createSceneView($('scene-mount'), {onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady: renderAppearance, onInspectionChange: renderInspection,isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能移动对象。');return assemblyWorkbench.edit({type:'position3d',id:nodeId,position:positionMm});}});
   runtime = createPlatformRuntime({catalog, onEvent: onRuntimeEvent});
   imuLink = createSceneImuLink({getContext:imuLinkContext, send:sample => runtime.setImu(sample), onError:report});
   humanButtons = createHumanButtonController({send: event => runtime.input(controlInput(event,product())), isRunning: () => status === 'running' && !sceneView?.previewOnly, onError: report,

@@ -37,14 +37,24 @@ export function assemblyDisplayPorts(node) {
 export const ASSEMBLY_CARD_WIDTH=224;
 export const assemblyCardHeight=node=>102+assemblyDisplayPorts(node).length*34;
 export function layoutAssemblyDiagram(graph,ctx) {
-  const nodes=[...ctx.nodes.values()],depths=new Map([[HOST_NODE,0]]);
-  for(let round=0;round<nodes.length;round++)for(const link of graph.links)if(link.a&&link.b&&depths.has(link.a.nodeId)&&!depths.has(link.b.nodeId))depths.set(link.b.nodeId,depths.get(link.a.nodeId)+1);
-  const last=Math.max(0,...depths.values()),rows=new Map(),points=new Map();
-  for(const node of nodes){const depth=depths.get(node.id)??last+1;const row=rows.get(depth)||[];row.push(node);rows.set(depth,row);}
-  let y=24;
-  for(const [depth,row]of [...rows].sort((a,b)=>a[0]-b[0])){
-    row.forEach((node,index)=>points.set(node.id,graph.positions?.[node.id]||[24+index*(ASSEMBLY_CARD_WIDTH+44),y]));
-    y+=Math.max(...row.map(assemblyCardHeight))+72;
+  const nodes=[...ctx.nodes.values()],order=new Map(nodes.map((n,i)=>[n.id,i])),children=new Map(nodes.map(n=>[n.id,[]])),incoming=new Map(nodes.map(n=>[n.id,[]]));
+  for(const link of graph.links)if(link.a&&link.b&&children.has(link.a.nodeId)&&incoming.has(link.b.nodeId)){
+    const node=ctx.nodes.get(link.a.nodeId),port=node.ports.findIndex(p=>p.id===link.a.portId),edge={id:link.b.nodeId,from:link.a.nodeId,port};children.get(edge.from).push(edge);incoming.get(edge.id).push(edge);
   }
+  for(const row of children.values())row.sort((a,b)=>a.port-b.port||order.get(a.id)-order.get(b.id));
+  // A shared downstream device has one layout parent; every real edge remains
+  // in the graph. Breadth-first assignment picks its nearest upstream branch.
+  const assigned=new Set(),tree=new Map(nodes.map(n=>[n.id,[]])),roots=[];
+  const assign=root=>{roots.push(root);assigned.add(root);const queue=[root];for(let i=0;i<queue.length;i++)for(const edge of children.get(queue[i])||[])if(!assigned.has(edge.id)){assigned.add(edge.id);tree.get(queue[i]).push(edge.id);queue.push(edge.id);}};
+  if(ctx.nodes.has(HOST_NODE))assign(HOST_NODE);
+  while(assigned.size<nodes.length){const root=nodes.find(n=>!assigned.has(n.id)&&!incoming.get(n.id).some(e=>!assigned.has(e.from)))||nodes.find(n=>!assigned.has(n.id));assign(root.id);}
+  const heights=new Map(),gap=24,points=new Map();
+  const measure=id=>{const row=tree.get(id),height=Math.max(assemblyCardHeight(ctx.nodes.get(id)),row.reduce((sum,child)=>sum+measure(child),0)+Math.max(0,row.length-1)*gap);heights.set(id,height);return height;};
+  const place=(id,depth,top)=>{const node=ctx.nodes.get(id),height=heights.get(id),row=tree.get(id),childrenHeight=row.reduce((sum,child)=>sum+heights.get(child),0)+Math.max(0,row.length-1)*gap;
+    points.set(id,[24+depth*(ASSEMBLY_CARD_WIDTH+96),top+(height-assemblyCardHeight(node))/2]);let y=top+(height-childrenHeight)/2;
+    for(const child of row){place(child,depth+1,y);y+=heights.get(child)+gap;}
+  };
+  let top=24;for(const root of roots){measure(root);place(root,0,top);top+=heights.get(root)+48;}
+  for(const node of nodes)if(graph.positions?.[node.id])points.set(node.id,[...graph.positions[node.id]]);
   return {points,width:Math.max(272,...nodes.map(node=>points.get(node.id)[0]+ASSEMBLY_CARD_WIDTH+24)),height:Math.max(260,...nodes.map(node=>points.get(node.id)[1]+assemblyCardHeight(node)+30))};
 }

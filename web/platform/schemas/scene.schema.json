@@ -521,6 +521,20 @@
               "maximum": 10000
             }
           }
+        },
+        "positions3d": {
+          "type": "object",
+          "maxProperties": 33,
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            }
+          }
         }
       }
     }

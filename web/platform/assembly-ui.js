@@ -1,4 +1,5 @@
 import {HOST_NODE,initialAssembly,assemblyContext,assemblyPair,assemblyPort,assemblyOccupant,assemblyCandidates,editAssembly,addAssemblyDevice,addAssemblyDeviceAtPort,createAssemblyHistory,assemblyKindLabel,assemblyDiagnostics} from './assembly.js';
+import {assemblyWireRoute} from './assembly-wires.js';
 import {projectAssemblyScene} from './assembly-runtime.js';
 import {accessoriesForAssemblyPort,assemblyReachableNodes,assemblyDisplayPorts,layoutAssemblyDiagram,ASSEMBLY_CARD_WIDTH} from './assembly-picker.js';
 const svgNS='http://www.w3.org/2000/svg';
@@ -15,13 +16,16 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
   const expand=el('button','text-link','展开拼搭 ↗');expand.type='button';heading.append(expand);root.append(heading,body);container.append(root);
   const dialog=el('dialog','assembly-dialog'),close=el('button','button secondary','收起拼搭');dialog.setAttribute('aria-label','拼搭工作台');dialog.append(close);document.body.append(dialog);
   expand.onclick=()=>{dialog.append(body);dialog.showModal();};close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>root.append(body));
+  let lastBrowser={brand:'*',group:'*'};
+  try{const saved=JSON.parse(localStorage.getItem('aiesp:assembly-accessory-filter')||'null');if(saved&&typeof saved.brand==='string'&&saved.brand.length<120&&typeof saved.group==='string'&&saved.group.length<120)lastBrowser={brand:saved.brand,group:saved.group};}catch{}
+  const rememberBrowser=(brand,group)=>{lastBrowser={brand,group};try{localStorage.setItem('aiesp:assembly-accessory-filter',JSON.stringify(lastBrowser));}catch{}};
   let connections={},selected=null,pending=null,picker=null,portBrowser=null,selectedNode=null,selectedLink=null,productId='',sequence=0,loading=true,busy=false,ready,queue=Promise.resolve(),zoom=1,scroll=[0,0];
   const enqueue=callback=>{const task=queue.then(callback);queue=task.catch(()=>{});return task;};
   const run=async callback=>{if(busy||!canEdit())return;busy=true;try{await ready;await enqueue(callback);}catch(e){onError(e);}finally{busy=false;render();}};
   const current=()=>{const scene=getScene(),catalog={...getCatalog(),accessories:getDefinitions()},graph=initialAssembly(scene,catalog,connections);return {scene,catalog,graph,ctx:assemblyContext({...scene,assembly:graph},catalog,connections)};};
   const id=()=>`wire:${Date.now().toString(36)}:${++sequence}`;
   const resetSelection=()=>{selected=null;pending=null;picker=null;portBrowser=null;selectedLink=null;selectedNode=null;onSelectionChange(null);};
-  async function commit(next,{record=true,localDefinition}={}){const before=current().graph;if(!record)next={...next,revision:before.revision+1,appliedRevision:before.appliedRevision};await onUpdate(next,localDefinition);if(record)history.push(before);resetSelection();render();}
+  async function commit(next,{record=true,localDefinition}={}){const before=current().graph;if(record&&JSON.stringify(before)===JSON.stringify(next))return;if(!record)next={...next,revision:before.revision+1,appliedRevision:before.appliedRevision};await onUpdate(next,localDefinition);if(record)history.push(before);resetSelection();render();}
   async function command(value){const {graph,ctx}=current();await commit(editAssembly(graph,value,ctx));}
   function actionButton(text,callback,cls='button secondary'){const button=el('button',cls,text);button.type='button';button.disabled=busy||!canEdit();button.onclick=()=>void run(callback);return button;}
   function closePane(){resetSelection();render();}
@@ -44,7 +48,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
       propose(first.direction==='out'?selected:end,first.direction==='out'?end:selected);return;
     }
     resetSelection();selected=end;selectedNode=end.nodeId;onSelectionChange(end);
-    if(port?.direction==='out')portBrowser={target:end,brand:'*',group:'*',query:''};
+    if(port?.direction==='out')portBrowser={target:end,...lastBrowser,query:''};
     else if(port?.direction==='in')picker={pairs:assemblyCandidates(graph,ctx,end.nodeId).filter(pair=>same(pair.b,end)),nodeId:end.nodeId};
     else portBrowser={target:end,info:displayPort||port};
     render();
@@ -75,8 +79,8 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
     const choices=accessoriesForAssemblyPort(scene,graph,catalog,connections,target,portBrowser),occupied=choices.occupied;
     if(occupied){const other=ctx.nodes.get(same(occupied.a,target)?occupied.b?.nodeId:occupied.a?.nodeId);box.append(el('p','assembly-occupied',`当前连接：${other?shortName(other):'悬空线缆'} · 选择新配件可替换`));}
     const filters=el('div','assembly-browser-filters');
-    const brandLabel=el('label','','品牌'),brand=el('select');brand.setAttribute('aria-label','接口配件品牌');brand.append(new Option('不限','*'),...choices.brands.map(v=>new Option(v,v)));brand.value=choices.brand;brand.onchange=()=>{portBrowser={...portBrowser,brand:brand.value,group:'*',catalogId:null};render();};brandLabel.append(brand);
-    const groupLabel=el('label','',choices.groupLabel),group=el('select');group.setAttribute('aria-label','接口配件'+choices.groupLabel);group.append(new Option('不限'+choices.groupLabel,'*'),...choices.groups.map(v=>new Option(v.name,v.id)));group.value=choices.group;group.onchange=()=>{portBrowser={...portBrowser,group:group.value,catalogId:null};render();};groupLabel.append(group);filters.append(brandLabel,groupLabel);box.append(filters);
+    const brandLabel=el('label','','品牌'),brand=el('select');brand.setAttribute('aria-label','接口配件品牌');brand.append(new Option('不限','*'),...choices.brands.map(v=>new Option(v,v)));brand.value=choices.brand;brand.onchange=()=>{rememberBrowser(brand.value,'*');portBrowser={...portBrowser,brand:brand.value,group:'*',catalogId:null};render();};brandLabel.append(brand);
+    const groupLabel=el('label','',choices.groupLabel),group=el('select');group.setAttribute('aria-label','接口配件'+choices.groupLabel);group.append(new Option('不限'+choices.groupLabel,'*'),...choices.groups.map(v=>new Option(v.name,v.id)));group.value=choices.group;group.onchange=()=>{rememberBrowser(choices.brand,group.value);portBrowser={...portBrowser,group:group.value,catalogId:null};render();};groupLabel.append(group);filters.append(brandLabel,groupLabel);box.append(filters);
     const search=el('input','assembly-browser-search');search.type='search';search.placeholder='搜索名称或型号';search.setAttribute('aria-label','搜索接口配件');search.value=portBrowser.query||'';
     search.oninput=()=>{const at=search.selectionStart;portBrowser={...portBrowser,query:search.value,catalogId:null};render();const next=body.querySelector('.assembly-browser-search');next?.focus();try{next?.setSelectionRange(at,at);}catch{}};box.append(search);
     box.append(el('p','assembly-browser-count',`${choices.choices.length} 款匹配配件 · 添加后自动连接此接口`));
@@ -93,7 +97,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
       if(chosen.inputs.length>1){const label=el('label','assembly-browser-port','配件接入端口'),input=el('select');input.setAttribute('aria-label','配件接入端口');input.append(new Option('请选择输入口',''),...chosen.inputs.map(row=>new Option(row.port.name||row.port.id,row.port.id)));input.value=portBrowser.inputPortId||'';input.onchange=()=>{portBrowser={...portBrowser,inputPortId:input.value};render();};label.append(input);box.append(label);}
       const input=chosen.inputs.find(row=>row.port.id===portBrowser.inputPortId);
       if(input?.kinds.length>1){const label=el('label','assembly-browser-port','连接方式'),kind=el('select');kind.setAttribute('aria-label','配件连接方式');kind.append(...input.kinds.map(v=>new Option(assemblyKindLabel(v),v)));kind.value=portBrowser.kind||input.kinds[0];kind.onchange=()=>{portBrowser={...portBrowser,kind:kind.value};render();};label.append(kind);box.append(label);}
-      const add=actionButton(occupied?'替换连接':'添加并连接',()=>addDevice(chosen.definition.id,{target:portBrowser.target,inputPortId:portBrowser.inputPortId,kind:portBrowser.kind,replace:!!occupied}),'button primary wide');add.dataset.assemblyAddAtPort='';add.disabled||=!input||graph.devices.length>=32;box.append(add);
+      const add=actionButton(occupied?'替换连接':'添加并连接',()=>{rememberBrowser(choices.brand,choices.group);return addDevice(chosen.definition.id,{target:portBrowser.target,inputPortId:portBrowser.inputPortId,kind:portBrowser.kind,replace:!!occupied});},'button primary wide');add.dataset.assemblyAddAtPort='';add.disabled||=!input||graph.devices.length>=32;box.append(add);
       if(graph.devices.length>=32)box.append(el('p','helper','已达到 32 件配件上限。请先移除一件。'));
     }
     const existing=[];for(const candidate of ctx.nodes.values())if(candidate.id!==target.nodeId)for(const input of candidate.ports){const end={nodeId:candidate.id,portId:input.id},match=assemblyPair(ctx,target,end);if(match.allowed)existing.push({node:candidate,end,match});}
@@ -103,10 +107,10 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
   function renderMap(host,graph,ctx){
     const viewport=el('div','assembly-viewport'),sheet=el('div','assembly-sheet'),canvas=el('div','assembly-canvas'),svg=document.createElementNS(svgNS,'svg');
     viewport.setAttribute('aria-label','拼搭连接图，可拖动卡片或点击端口');viewport.tabIndex=0;svg.classList.add('assembly-wires');canvas.append(svg);sheet.append(canvas);viewport.append(sheet);host.append(viewport);
-    const {points,width,height}=layoutAssemblyDiagram(graph,ctx),ends=new Map(),reached=assemblyReachableNodes(graph);
+    const {points,width,height}=layoutAssemblyDiagram(graph,ctx),ends=new Map(),cards=new Map(),dragged=new Map(),reached=assemblyReachableNodes(graph);let reroute=()=>{};
     canvas.style.width=`${width}px`;canvas.style.height=`${height}px`;canvas.style.transform=`scale(${zoom})`;sheet.style.width=`${width*zoom}px`;sheet.style.height=`${height*zoom}px`;svg.setAttribute('width',width);svg.setAttribute('height',height);
     for(const node of ctx.nodes.values()){
-      const card=el('article',`assembly-node${node.host?' is-host':''}${selectedNode===node.id?' is-current':''}${!reached.has(node.id)?' is-detached':''}`);card.dataset.assemblyNode=node.id;const point=points.get(node.id);card.style.left=`${point[0]}px`;card.style.top=`${point[1]}px`;
+      const card=el('article',`assembly-node${node.host?' is-host':''}${selectedNode===node.id?' is-current':''}${!reached.has(node.id)?' is-detached':''}`);card.dataset.assemblyNode=node.id;const point=points.get(node.id);card.style.left=`${point[0]}px`;card.style.top=`${point[1]}px`;cards.set(node.id,{card,point});
       const handle=el('button','assembly-node-handle',shortName(node));handle.type='button';handle.title=node.name+' · 拖动卡片，方向键移动';handle.setAttribute('aria-label',`移动 ${node.name}`);card.append(handle);
       const role=node.host?'主控':node.instance?.binding?'逻辑 UART1 输入':node.profile?.bridge?.kind==='chain'?'Chain · 串接':node.profile?.bridge?.kind==='passive'?'Hub · 分支':node.profile?.bridge?.kind==='i2c-mux'?'I²C 多路器':'配件';card.append(el('span','assembly-node-role',`${role}${!reached.has(node.id)?' · 未接主控':''}`));
       for(const port of assemblyDisplayPorts(node)){
@@ -121,17 +125,36 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
       else footer.append(el('span','',node.definition?.sku||''));card.append(footer);
       const move=(x,y)=>command({type:'position',id:node.id,position:[Math.max(0,Math.min(9500,x)),Math.max(0,Math.min(9500,y))]});
       handle.onkeydown=event=>{const delta={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[event.key];if(delta){event.preventDefault();void run(()=>move(point[0]+delta[0],point[1]+delta[1]));}};
-      handle.onpointerdown=event=>{if(event.button!==0||!canEdit()||busy)return;event.preventDefault();handle.setPointerCapture(event.pointerId);const x=event.clientX,y=event.clientY;let dx=0,dy=0;const moving=e=>{dx=(e.clientX-x)/zoom;dy=(e.clientY-y)/zoom;card.style.transform=`translate(${dx}px,${dy}px)`;};const cleanup=e=>{handle.removeEventListener('pointermove',moving);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',cancel);if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);};const end=e=>{cleanup(e);if(Math.abs(dx)+Math.abs(dy)>3)void run(()=>move(point[0]+dx,point[1]+dy));};const cancel=e=>{cleanup(e);card.style.transform='';};handle.addEventListener('pointermove',moving);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',cancel);};canvas.append(card);
+      handle.onpointerdown=event=>{if(event.button!==0||!canEdit()||busy)return;event.preventDefault();handle.setPointerCapture(event.pointerId);const x=event.clientX,y=event.clientY;let dx=0,dy=0;const moving=e=>{dx=(e.clientX-x)/zoom;dy=(e.clientY-y)/zoom;card.style.transform=`translate(${dx}px,${dy}px)`;dragged.set(node.id,[dx,dy]);reroute();};const cleanup=e=>{handle.removeEventListener('pointermove',moving);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',cancel);if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);};const end=e=>{cleanup(e);if(Math.abs(dx)+Math.abs(dy)>3)void run(()=>move(point[0]+dx,point[1]+dy));else{card.style.transform='';dragged.delete(node.id);reroute();}};const cancel=e=>{cleanup(e);card.style.transform='';dragged.delete(node.id);reroute();};handle.addEventListener('pointermove',moving);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',cancel);};canvas.append(card);
     }
-    const positions=new Map();for(const [name,{button,point,port}]of ends)positions.set(name,[point[0]+(port.direction==='out'?ASSEMBLY_CARD_WIDTH:0),point[1]+button.offsetTop+button.offsetHeight/2]);
+    const defs=document.createElementNS(svgNS,'defs');svg.append(defs);
+    for(const kind of ['cable','direct','stack','bridge']){
+      const marker=document.createElementNS(svgNS,'marker');marker.id=`assembly-direction-${kind}`;for(const [key,value]of Object.entries({viewBox:'0 0 8 6',refX:8,refY:3,markerWidth:7,markerHeight:6,orient:'auto',markerUnits:'userSpaceOnUse'}))marker.setAttribute(key,value);
+      const arrow=document.createElementNS(svgNS,'path');arrow.setAttribute('d','M 0 0 L 8 3 L 0 6 Z');arrow.setAttribute('fill',({cable:'#639480',direct:'#7e829c',stack:'#7d8ea6',bridge:'#7e8cbd'})[kind]);marker.append(arrow);defs.append(marker);
+    }
+    const wires=[];
     for(const [index,link]of graph.links.entries()){
-      const a=link.a&&positions.get(link.a.nodeId+'/'+link.a.portId),b=link.b&&positions.get(link.b.nodeId+'/'+link.b.portId);if(!a&&!b)continue;
-      const start=a||[b[0]-50,b[1]-30],finish=b||[a[0]+50,a[1]+30],path=document.createElementNS(svgNS,'path'),lane=start[0]+20+(index%3)*7,middle=finish[1]>start[1]?Math.max(start[1]+20,finish[1]-34):Math.min(start[1]-20,finish[1]-24);
-      path.setAttribute('d',`M ${start} H ${lane} V ${middle} H ${finish[0]-16} V ${finish[1]} H ${finish[0]}`);path.classList.add('assembly-wire',`is-${link.kind}`);if(!a||!b)path.classList.add('is-loose');if(selectedLink===link.id)path.classList.add('is-selected');path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',`${assemblyKindLabel(link.kind)} ${link.id}`);
-      const focus=()=>{resetSelection();selectedLink=link.id;render();};path.onclick=focus;path.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focus();}};svg.append(path);
-      const label=document.createElementNS(svgNS,'text');label.setAttribute('x',lane+5);label.setAttribute('y',middle-7);label.textContent=assemblyKindLabel(link.kind);label.classList.add('assembly-wire-label');svg.append(label);
-      if(!a||!b){const circle=document.createElementNS(svgNS,'circle');circle.setAttribute('cx',a?finish[0]:start[0]);circle.setAttribute('cy',a?finish[1]:start[1]);circle.setAttribute('r','5');circle.classList.add('assembly-loose-end');svg.append(circle);}
+      const group=document.createElementNS(svgNS,'g'),path=document.createElementNS(svgNS,'path'),hit=document.createElementNS(svgNS,'path'),label=document.createElementNS(svgNS,'text');
+      group.classList.add('assembly-wire-group',`is-${link.kind}`);if(selectedLink===link.id)group.classList.add('is-selected');path.classList.add('assembly-wire',`is-${link.kind}`);hit.classList.add('assembly-wire-hit');hit.setAttribute('aria-hidden','true');
+      if(!link.a||!link.b)path.classList.add('is-loose');else path.setAttribute('marker-end',`url(#assembly-direction-${link.kind})`);
+      if(selectedLink===link.id)path.classList.add('is-selected');path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',`${assemblyKindLabel(link.kind)} ${link.id}`);
+      const focus=()=>{resetSelection();selectedLink=link.id;render();};path.onclick=hit.onclick=focus;path.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focus();}};
+      const title=document.createElementNS(svgNS,'title');title.textContent=assemblyKindLabel(link.kind);group.append(title,hit,path);label.textContent=assemblyKindLabel(link.kind);label.classList.add('assembly-wire-label');group.append(label);
+      let circle=null;if(!link.a||!link.b){circle=document.createElementNS(svgNS,'circle');circle.setAttribute('r','5');circle.classList.add('assembly-loose-end');group.append(circle);}
+      svg.append(group);wires.push({link,index,path,hit,label,circle,group});
     }
+    reroute=()=>{
+      let right=width,bottom=height;
+      const positions=new Map();for(const [name,{button,point,port}]of ends){const delta=dragged.get(name.slice(0,name.lastIndexOf('/')))||[0,0];positions.set(name,[point[0]+delta[0]+(port.direction==='out'?ASSEMBLY_CARD_WIDTH:0),point[1]+delta[1]+button.offsetTop+button.offsetHeight/2]);}
+      const box=id=>{const value=cards.get(id);if(!value)return;const delta=dragged.get(id)||[0,0];return {left:value.point[0]+delta[0],right:value.point[0]+delta[0]+ASSEMBLY_CARD_WIDTH,bottom:value.point[1]+delta[1]+value.card.offsetHeight};};
+      for(const {link,index,path,hit,label,circle,group}of wires){
+        const a=link.a&&positions.get(link.a.nodeId+'/'+link.a.portId),b=link.b&&positions.get(link.b.nodeId+'/'+link.b.portId);group.style.display=a||b?'':'none';if(!a&&!b)continue;
+        const route=assemblyWireRoute(a,b,{lane:index,sourceBox:box(link.a?.nodeId),targetBox:box(link.b?.nodeId)});right=Math.max(right,route.bounds.right+24);bottom=Math.max(bottom,route.bounds.bottom+24);path.setAttribute('d',route.d);hit.setAttribute('d',route.d);label.setAttribute('x',route.label[0]);label.setAttribute('y',route.label[1]);
+        if(circle){const loose=a?route.finish:route.start;circle.setAttribute('cx',loose[0]);circle.setAttribute('cy',loose[1]);}
+      }
+      for(const {card,point}of cards.values()){const delta=dragged.get(card.dataset.assemblyNode)||[0,0];right=Math.max(right,point[0]+delta[0]+ASSEMBLY_CARD_WIDTH+24);bottom=Math.max(bottom,point[1]+delta[1]+card.offsetHeight+24);}
+      canvas.style.width=`${right}px`;canvas.style.height=`${bottom}px`;svg.setAttribute('width',right);svg.setAttribute('height',bottom);sheet.style.width=`${right*zoom}px`;sheet.style.height=`${bottom*zoom}px`;
+    };reroute();
     viewport.scrollLeft=scroll[0];viewport.scrollTop=scroll[1];viewport.onscroll=()=>{scroll=[viewport.scrollLeft,viewport.scrollTop];};
     viewport.addEventListener('keydown',e=>{if(e.target===viewport&&e.key==='Escape'){closePane();}});
     return {viewport,width,height};
@@ -149,7 +172,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
     const {scene,graph,ctx}=current();if(productId!==scene.productId){history.clear();resetSelection();selectedNode=null;productId=scene.productId;scroll=[0,0];zoom=1;}
     if(selected&&!ctx.nodes.has(selected.nodeId))resetSelection();
     body.replaceChildren();const tools=el('div','assembly-toolbar'),undo=actionButton('↶ 撤销',async()=>{const next=history.undo(graph);if(next)await commit(next,{record:false});}),redo=actionButton('↷ 重做',async()=>{const next=history.redo(graph);if(next)await commit(next,{record:false});});undo.disabled||=!history.canUndo;redo.disabled||=!history.canRedo;
-    const arrange=actionButton('整理',()=>{const next=structuredClone(graph);next.positions={};next.revision++;if(graph.appliedRevision===graph.revision)next.appliedRevision=next.revision;return commit(next);});arrange.title='整理布局';
+    const arrange=actionButton('整理',()=>{scroll=[0,0];resetSelection();return command({type:'arrange'});});arrange.title='整理布局';
     tools.append(undo,redo,arrange);const zoomControls=el('div','assembly-zoom');for(const [label,delta]of [['−',-.1],['+',.1]]){const button=el('button','button tiny',label);button.type='button';button.setAttribute('aria-label',delta>0?'放大连接图':'缩小连接图');button.onclick=()=>{zoom=Math.max(.35,Math.min(1.5,zoom+delta));render();};zoomControls.append(button);}const fit=el('button','button tiny',`${Math.round(zoom*100)}%`);fit.type='button';fit.setAttribute('aria-label','适合连接图宽度');fit.onclick=()=>{const layout=layoutAssemblyDiagram(graph,ctx),view=body.querySelector('.assembly-viewport');zoom=Math.max(.35,Math.min(1,(view.clientWidth-12)/layout.width));scroll=[0,0];render();};zoomControls.append(fit);tools.append(zoomControls);body.append(tools);
     const reached=assemblyReachableNodes(graph),detached=graph.devices.filter(d=>!reached.has(d.id)).length,stats=el('div','assembly-stats');stats.append(el('span','',`${graph.devices.length} 件配件 · ${graph.links.length} 个连接${detached?` · ${detached} 件未接主控`:''}`));body.append(stats);
     const hint=el('p','assembly-hint',pending?`选择新的${pending.side==='a'?'上游':'配件'}端口，原连接会保留到确认。`:'点击接口选配件 · 拖动卡片整理 · 点击连线编辑');body.append(hint);

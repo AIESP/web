@@ -30,7 +30,7 @@ test('recursive hub endpoints and same-SKU instances stay distinct and layout av
  graph=addAssemblyDeviceAtPort(graph,device('hub:one',hub),{nodeId:HOST_NODE,portId:'grove-1'},scene,catalog,connections).graph;
  graph=addAssemblyDeviceAtPort(graph,device('hub:two',hub),{nodeId:'hub:one',portId:'port-2'},scene,catalog,connections).graph;
  graph=addAssemblyDeviceAtPort(graph,device('sensor:one',sensor),{nodeId:'hub:two',portId:'port-3'},scene,catalog,connections).graph;
- const ctx=assemblyContext({...scene,assembly:graph},catalog,connections),layout=layoutAssemblyDiagram(graph,ctx);assert.equal(assemblyReachableNodes(graph).size,4);assert.ok(layout.points.get('sensor:one')[1]>layout.points.get('hub:two')[1]);assert.equal(new Set([...layout.points.values()].map(String)).size,4);
+ const ctx=assemblyContext({...scene,assembly:graph},catalog,connections),layout=layoutAssemblyDiagram(graph,ctx);assert.equal(assemblyReachableNodes(graph).size,4);assert.ok(layout.points.get('sensor:one')[0]>layout.points.get('hub:two')[0]);assert.equal(new Set([...layout.points.values()].map(String)).size,4);
  assert.equal(graph.links.at(-1).a.portId,'port-3');assert.equal(graph.links.at(-1).a.nodeId,'hub:two');
 });
 test('ambiguous child inputs require a choice and rejected connector plans do not mutate the graph',()=>{
@@ -47,4 +47,9 @@ test('desktop connection panel clamps to 40 percent and automation forwards expl
  const options={target:{nodeId:HOST_NODE,portId:'grove-2'},replace:true};assert.deepEqual(await api.assemblyAdd(hub,options),{id:'one'});assert.deepEqual(calls,[[hub,options]]);
  const scene=sceneFor('m5stack-k151'),target=options.target,graph=addAssemblyDeviceAtPort(initialAssembly(scene,catalog,connections),device('hub:one',hub),target,scene,catalog,connections).graph;
  assert.throws(()=>addAssemblyDeviceAtPort(graph,device('hub:two',hub),target,scene,catalog,connections,{replace:'false'}),{code:'ASSEMBLY_OCCUPIED'});
+});
+
+test('remembered family is relaxed when the selected socket only accepts a different family',()=>{
+ const scene=sceneFor('m5stack-c123'),graph=initialAssembly(scene,catalog,connections),target={nodeId:HOST_NODE,portId:'atomic-bus'};
+ const choices=accessoriesForAssemblyPort(scene,graph,catalog,connections,target,{brand:'M5Stack',group:'unit'});assert.equal(choices.brand,'M5Stack');assert.equal(choices.group,'*');assert.ok(choices.choices.length);assert.ok(choices.choices.some(row=>row.definition.id==='m5stack-atomic-rs485-a131'));assert.ok(!choices.choices.some(row=>row.definition.id===hub));
 });

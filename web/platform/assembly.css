@@ -21,3 +21,10 @@
 .assembly-dialog{width:min(1180px,94vw);height:90dvh;padding:12px;border:1px solid #b8cbb5;border-radius:12px;background:#fafcf9}.assembly-dialog[open]{display:flex;flex-direction:column}.assembly-dialog>button{align-self:flex-end}.assembly-dialog::backdrop{background:#1c322840}.assembly-dialog .assembly-body{min-height:0}.assembly-dialog .assembly-picker{left:auto;right:14px;width:330px;max-height:calc(100% - 100px)}
 @media(max-width:960px){.assembly-workbench{min-height:510px}.assembly-body{min-height:440px}.assembly-viewport{min-height:350px;height:390px;max-height:55dvh;flex:none}.assembly-browser-list{max-height:180px}.assembly-picker{max-height:calc(100% - 75px)}}
 @media(max-width:640px){.assembly-dialog{width:100vw;height:94dvh;padding:8px}.assembly-dialog .assembly-picker{left:8px;right:8px;width:auto}.assembly-browser-list{max-height:190px}.assembly-toolbar>.button{min-height:32px}.assembly-zoom .button{min-height:30px}.assembly-picker .button{min-height:35px}.assembly-port{touch-action:manipulation}}
+
+/* Smooth directional edges keep the graph quiet until a wire is inspected. */
+.assembly-wire{stroke-width:1.7;vector-effect:non-scaling-stroke}
+.assembly-wire-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.assembly-wire-group .assembly-wire-label{opacity:0;transition:opacity .12s;dominant-baseline:central;text-anchor:middle}
+.assembly-wire-group:hover .assembly-wire-label,.assembly-wire-group:focus-within .assembly-wire-label,.assembly-wire-group.is-selected .assembly-wire-label{opacity:1}
+.assembly-wire-group:hover .assembly-wire,.assembly-wire-group:focus-within .assembly-wire{stroke:#d78b2d;stroke-width:2.5}

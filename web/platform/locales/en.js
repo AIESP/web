@@ -6,6 +6,7 @@ import deviceTools from './en-device-tools.js';
 import cloudzao from './en-cloudzao.js';
 
 export default {
+ "拖动对象移动 · Alt＋拖动旋转 · Shift＋拖动平移 · 滚轮缩放": "Drag objects to move · Alt+drag to orbit · Shift+drag to pan · Scroll to zoom",
  "连接工作台": "Connection workbench",
  "浏览全部配件": "Browse all accessories",
  "电源与配件控制": "Power and accessory controls",
