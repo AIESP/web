@@ -8,6 +8,8 @@ The product is the unit of configuration: chip, memory, display, controls, conne
 
 [M5Stack accessory deliveries 001–046](m5stack-accessory-patch-import-20261127.md) · [Accessory selection, direct mating, stacking and Chain design](accessory-connection-design-20261127.md) · [Machine-readable connection coverage](accessory-connection-coverage-20261127.json) · [Product families and camera review](m5-product-family-review-20261127.md) · [Material repository boundaries](material-repository-layout.md)
 
+[全品牌实体接口重新校准 TODO](connector-calibration-todo.md) tracks every product target (including internal targets), accessory and declared port/model record, including missing inventories and legacy anchors. All remain pending; new or changed admissions must meet the [per-port calibration requirements](../../skills/esp-product-onboarding/references/connector-calibration.md).
+
 [Device adaptation scoring](adaptation-scoring.md): `platform/adaptation.html` separates appearance, major-component coverage, functional emulation and exact-firmware acceptance. Unknown inventories stay unscored; imported human/vision reviews are local drafts bound to current assets, with rejected review attempts retained separately.
 
 ## Try it
