@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Context-recovered curator; only accepts a freshly bound model/render set."""
+import argparse,hashlib,json,textwrap
+from pathlib import Path
+from PIL import Image,ImageDraw,ImageFont,ImageOps
+ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--scenes',type=Path,required=True);ap.add_argument('--renders',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);a=ap.parse_args();a.output.mkdir(parents=True,exist_ok=True);sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',14)
+standard=['original-front','original-back','original-side','gold-oblique','gold-back','purple-oblique','purple-back','expanded-front','expanded-back']
+refs={'m5stack-module-rca-m125':[5,6,3,4,0],'m5stack-module-fan-v11-m013':[6,8,3,5,0],'m5stack-module-lan-v12-k012b':[7,3,5,2,6],'m5stack-module-qrcode-m145':[2,6,5,3,8,9],'m5stack-base-dmx-m128':[5,3,4,2,6,7,8]}
+receipt=json.loads((a.renders/'render-receipt.json').read_text());models=[]
+for path in sorted(a.scenes.glob('m5stack-*.json')):
+    scene=json.loads(path.read_text());model=Path(scene['sourceModelFile']);assert sha(model)==scene['modelSha256'],'Stale scene';meta=json.loads(model.read_text());sources={s['id']:s for s in meta['provenance']['sources']};record=next(r for r in receipt['models'] if r['id']==scene['id']);assert record['modelSha256']==scene['modelSha256'];reference=[];files=[]
+    for number in refs[scene['id']]:
+        source=sources['photo-'+str(number)];p=model.parent/source['archiveName'];assert sha(p)==source['sha256'];reference.append(dict(file=p.name,sourceId=source['id'],url=source['url'],resolvedUrl=source.get('resolvedUrl'),fetchedAt=source['fetchedAt'],sha256=sha(p)));files.append(('Official source photo'+str(number),p))
+    available={p.name.removeprefix(scene['id']+'-').removesuffix('.png'):p for p in a.renders.glob(scene['id']+'-*.png')};views=standard+sorted(v for v in available if v not in standard);assert all(v in available for v in standard);renderfiles=[(v,available[v])for v in views];assert len(renderfiles)==len(record['renders']);assert {p.name for _,p in renderfiles}==set(record['renders']);files+=renderfiles
+    rows=(len(files)+3)//4;sheet=Image.new('RGB',(1120,76+rows*315),'#182026');draw=ImageDraw.Draw(sheet);draw.text((12,9),scene['id']+' / model '+scene['modelSha256'][:16],fill='white',font=font);draw.text((12,32),'Actual Three UV/assembly, offline CPU. Source photos unaligned; no GPU/fit/guest acceptance.',fill='#c4ccd1',font=font)
+    for i,(label,p) in enumerate(files):
+        x,y=i%4*280,65+i//4*315;draw.multiline_text((x+8,y),'\n'.join(textwrap.wrap(label,34)[:2]),fill='white',font=font,spacing=1);im=ImageOps.contain(Image.open(p).convert('RGB'),(268,266));sheet.paste(im,(x+(280-im.width)//2,y+39+(266-im.height)//2))
+    target=a.output/(scene['id']+'-review.webp');sheet.save(target,quality=90,method=6);models.append(dict(id=scene['id'],modelSha256=scene['modelSha256'],geometrySha256=meta['artifacts'][meta['binary']],contactSheet=target.name,contactSheetSha256=sha(target),referencePhotos=reference,renders=[dict(view=v,file=p.name,sha256=sha(p))for v,p in renderfiles]));print(scene['id'],len(renderfiles),'current CPU views')
+(a.output/'contact-sheet-receipt.json').write_text(json.dumps(dict(schemaVersion='1',method='OwnSKU originals alongside currenthash CyclesCPU views of actual createManufacturerModel worldmesh/UV/alpha/fullassembly. Mixed42 fresh changedmodel views plus33 unchangedLAN/DMX views under complete actualpayload byteidentity; original run receipts retained. Detachedlayouts calculatedinspectionpositions, notmating/officialsize. No alignedphotofit/browser/GPU/firmware/hardware claim.',rendererReceiptSha256=sha(a.renders/'render-receipt.json'),models=models),indent=2)+'\n')

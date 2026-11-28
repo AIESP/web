@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-11-27T14:06:52Z",
+  "generatedAt": "2026-11-28T02:34:33Z",
   "classificationSource": "docs/platform/research/m5-accessory-remaining-queue-20261126.json",
   "classificationSnapshotAt": "2026-11-26T07:24:17.243950+00:00",
   "inventoryDelta": {
@@ -25,8 +25,8 @@
   "categories": {
     "electronic-accessory": {
       "skus": 284,
-      "withReferencedModel": 222,
-      "withoutReferencedModel": 62
+      "withReferencedModel": 227,
+      "withoutReferencedModel": 57
     },
     "cable-or-adapter-resource": {
       "skus": 17,
@@ -39,7 +39,7 @@
       "withoutReferencedModel": 23
     }
   },
-  "accessoryCatalogEntries": 235,
+  "accessoryCatalogEntries": 240,
   "currentDeliveryScope": {
     "source": "docs/platform/research/m5-accessory-resource-scope-20261126.json",
     "reviewedAt": "2026-11-26",
@@ -76,8 +76,8 @@
       ]
     },
     "targetSkus": 293,
-    "targetWithReferencedModel": 229,
-    "targetWithoutReferencedModel": 64,
+    "targetWithReferencedModel": 234,
+    "targetWithoutReferencedModel": 59,
     "targetElectronicAccessorySkus": 283,
     "targetFunctionalResourceSkus": [
       "A016",
@@ -4043,8 +4043,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-rca-m125",
+          "modelUrl": "./assets/m5stack-module-rca-m125/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M013-V11",
@@ -4052,8 +4060,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-fan-v11-m013",
+          "modelUrl": "./assets/m5stack-module-fan-v11-m013/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "K012-B-V12",
@@ -4061,8 +4077,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-lan-v12-k012b",
+          "modelUrl": "./assets/m5stack-module-lan-v12-k012b/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M145",
@@ -4070,8 +4094,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-module-qrcode-m145",
+          "modelUrl": "./assets/m5stack-module-qrcode-m145/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M128",
@@ -4079,8 +4111,16 @@
       "category": "electronic-accessory",
       "scopeDecision": "target-electronic-accessory",
       "inCurrentTarget": true,
-      "catalogReferences": [],
-      "hasReferencedModel": false
+      "catalogReferences": [
+        {
+          "kind": "accessories",
+          "id": "m5stack-base-dmx-m128",
+          "modelUrl": "./assets/m5stack-base-dmx-m128/model.json",
+          "referencedModelExists": true,
+          "declaredModelStatus": "visual-only"
+        }
+      ],
+      "hasReferencedModel": true
     },
     {
       "sku": "M033",

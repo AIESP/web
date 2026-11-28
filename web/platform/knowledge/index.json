@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "updatedAt": "2026-11-27T14:06:51Z",
+  "updatedAt": "2026-11-28T02:34:31Z",
   "entries": [
     {
       "id": "m5stack-stopwatch",
@@ -7294,6 +7294,46 @@
       "name": "M5Stack Module COMX NBIoT · M031-B",
       "url": "./m5stack-module-comx-nbiot-m031-b.json",
       "updatedAt": "2026-11-27T13:32:35Z"
+    },
+    {
+      "id": "m5stack-module-rca-m125",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-rca-m125",
+      "name": "M5Stack RCA Module13.2 · M125",
+      "url": "./m5stack-module-rca-m125.json",
+      "updatedAt": "2026-11-27T14:07:27Z"
+    },
+    {
+      "id": "m5stack-module-fan-v11-m013",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-fan-v11-m013",
+      "name": "M5Stack Fan Modulev1.1 · M013-V11",
+      "url": "./m5stack-module-fan-v11-m013.json",
+      "updatedAt": "2026-11-27T14:07:27Z"
+    },
+    {
+      "id": "m5stack-module-lan-v12-k012b",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-lan-v12-k012b",
+      "name": "M5Stack LAN Modulev1.2 · K012-B-V12",
+      "url": "./m5stack-module-lan-v12-k012b.json",
+      "updatedAt": "2026-11-27T13:06:35Z"
+    },
+    {
+      "id": "m5stack-module-qrcode-m145",
+      "kind": "accessory",
+      "catalogId": "m5stack-module-qrcode-m145",
+      "name": "M5Stack QR CodeModule · M145",
+      "url": "./m5stack-module-qrcode-m145.json",
+      "updatedAt": "2026-11-27T14:07:27Z"
+    },
+    {
+      "id": "m5stack-base-dmx-m128",
+      "kind": "accessory",
+      "catalogId": "m5stack-base-dmx-m128",
+      "name": "M5Stack DMXBase · M128",
+      "url": "./m5stack-base-dmx-m128.json",
+      "updatedAt": "2026-11-27T13:06:35Z"
     }
   ]
 }

@@ -3823,6 +3823,76 @@
       "kind": "product-doc"
     },
     {
+      "id": "draft-source-f51a5b02876dc1b83f4faae0",
+      "title": "official-docs",
+      "url": "https://docs.m5stack.com/en/products/sku/M125",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module13.2_RCA",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:32:59Z",
+      "mediaType": "text/html",
+      "bytes": 135391,
+      "sha256": "6b861a61fb19d3b76515477d3086621bfb0f6ccbad8ae56ead63e0edab98e00e",
+      "archiveName": "docs.html",
+      "kind": "product-doc",
+      "notes": "Original/receipt retained in caller research cache with originalURL/finalURL/UTC/SHA/bytes; rawHTML and thirdparty manuals/internalFWsource are research-only, not firmware binaries or frozen geometry dependencies."
+    },
+    {
+      "id": "draft-source-ccb387941dc5f45443ebf6d0",
+      "title": "official-docs",
+      "url": "https://docs.m5stack.com/en/products/sku/M013-V11",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module_Fan_v1.1",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:37:02Z",
+      "mediaType": "text/html",
+      "bytes": 139245,
+      "sha256": "06af866210b84917dca0c7113f5bba02af645c83cbe7998da351726640fe42f5",
+      "archiveName": "docs.html",
+      "kind": "product-doc",
+      "notes": "Original/receipt retained in caller research cache with originalURL/finalURL/UTC/SHA/bytes; rawHTML and thirdparty manuals/internalFWsource are research-only, not firmware binaries or frozen geometry dependencies."
+    },
+    {
+      "id": "draft-source-22af6ea31bda732a79101296",
+      "title": "official-docs",
+      "url": "https://docs.m5stack.com/en/products/sku/K012-B-V12",
+      "resolvedUrl": "https://docs.m5stack.com/en/base/Base_LAN_v1.2",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:37:02Z",
+      "mediaType": "text/html",
+      "bytes": 134267,
+      "sha256": "28d3b45c9e38e1325491db345b4ab59d63464dd165ab1e942860faafc5024658",
+      "archiveName": "docs.html",
+      "kind": "product-doc",
+      "notes": "Original/receipt retained in caller research cache with originalURL/finalURL/UTC/SHA/bytes; rawHTML and thirdparty manuals/internalFWsource are research-only, not firmware binaries or frozen geometry dependencies."
+    },
+    {
+      "id": "draft-source-69a84983399e0c3fe6eac5b2",
+      "title": "official-docs",
+      "url": "https://docs.m5stack.com/en/products/sku/M145",
+      "resolvedUrl": "https://docs.m5stack.com/en/module/Module13.2_QRCode",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:37:02Z",
+      "mediaType": "text/html",
+      "bytes": 141215,
+      "sha256": "4a453f4f584ec37598d718a63725af7a936d8302502f07bb9aa040f9b4698626",
+      "archiveName": "docs.html",
+      "kind": "product-doc",
+      "notes": "Original/receipt retained in caller research cache with originalURL/finalURL/UTC/SHA/bytes; rawHTML and thirdparty manuals/internalFWsource are research-only, not firmware binaries or frozen geometry dependencies."
+    },
+    {
+      "id": "draft-source-7ade5de002690c25f88675a4",
+      "title": "official-docs",
+      "url": "https://docs.m5stack.com/en/products/sku/M128",
+      "resolvedUrl": "https://docs.m5stack.com/en/base/Base_DMX",
+      "status": "fetched",
+      "fetchedAt": "2026-11-27T11:37:03Z",
+      "mediaType": "text/html",
+      "bytes": 138231,
+      "sha256": "f0d3ed0cefcee345182eea84f485c77b7a029d905a392edde2727df452537431",
+      "archiveName": "docs.html",
+      "kind": "product-doc",
+      "notes": "Original/receipt retained in caller research cache with originalURL/finalURL/UTC/SHA/bytes; rawHTML and thirdparty manuals/internalFWsource are research-only, not firmware binaries or frozen geometry dependencies."
+    },
+    {
       "id": "draft-source-06cd6ef6a88c2c5cfff7e129",
       "title": "M5Stack UIFlow1 官方设备入口",
       "url": "https://docs.m5stack.com/en/uiflow/uiflow_web",
@@ -29874,6 +29944,156 @@
       "coverageDraft": true,
       "sourceIds": [
         "draft-source-095cdb3d1c9648d184faba97"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-rca-m125",
+      "catalogId": "m5stack-module-rca-m125",
+      "sku": "M125",
+      "name": "M5Stack RCA Module13.2 · M125 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-f51a5b02876dc1b83f4faae0"
+          ],
+          "interfaceAudit": {
+            "type": "M-Bus30P",
+            "voltage": 5,
+            "voltageScope": "Nominal5V supply rail only;3V3logic/otherrails/source boundaries separatefacts, not allpin5Vtolerance."
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-f51a5b02876dc1b83f4faae0"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-fan-v11-m013",
+      "catalogId": "m5stack-module-fan-v11-m013",
+      "sku": "M013-V11",
+      "name": "M5Stack Fan Modulev1.1 · M013-V11 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-ccb387941dc5f45443ebf6d0"
+          ],
+          "interfaceAudit": {
+            "type": "M-Bus30P",
+            "voltage": 5,
+            "voltageScope": "Nominal5V supply rail only;3V3logic/otherrails/source boundaries separatefacts, not allpin5Vtolerance."
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-ccb387941dc5f45443ebf6d0"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-lan-v12-k012b",
+      "catalogId": "m5stack-module-lan-v12-k012b",
+      "sku": "K012-B-V12",
+      "name": "M5Stack LAN Modulev1.2 · K012-B-V12 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-22af6ea31bda732a79101296"
+          ],
+          "interfaceAudit": {
+            "type": "M-Bus30P",
+            "voltage": 5,
+            "voltageScope": "Nominal5V supply rail only;3V3logic/otherrails/source boundaries separatefacts, not allpin5Vtolerance."
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-22af6ea31bda732a79101296"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-module-qrcode-m145",
+      "catalogId": "m5stack-module-qrcode-m145",
+      "sku": "M145",
+      "name": "M5Stack QR CodeModule · M145 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-69a84983399e0c3fe6eac5b2"
+          ],
+          "interfaceAudit": {
+            "type": "M-Bus30P",
+            "voltage": 5,
+            "voltageScope": "Nominal5V supply rail only;3V3logic/otherrails/source boundaries separatefacts, not allpin5Vtolerance."
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-69a84983399e0c3fe6eac5b2"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    {
+      "id": "m5stack-base-dmx-m128",
+      "catalogId": "m5stack-base-dmx-m128",
+      "sku": "M128",
+      "name": "M5Stack DMXBase · M128 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-7ade5de002690c25f88675a4"
+          ],
+          "interfaceAudit": {
+            "type": "M-Bus30P",
+            "voltage": 5,
+            "voltageScope": "Nominal5V supply rail only;3V3logic/otherrails/source boundaries separatefacts, not allpin5Vtolerance."
+          }
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-7ade5de002690c25f88675a4"
       ],
       "simulation": {
         "status": "unavailable"

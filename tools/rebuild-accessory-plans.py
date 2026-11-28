@@ -129,7 +129,7 @@ def build(id,out):
     if out.resolve()!=base.resolve():atomic_bytes(out/'model-plan.json',(base/'model-plan.json').read_bytes())
     artifacts={p.name:digest(p)for p in sorted(out.iterdir(),key=lambda p:p.name)if p.name in ['geometry.bin.gz','model-plan.json']+[x['file']for x in plan['retainedInputs']]+[t['file']for t in textures]}
     meta=dict(schemaVersion='1',id=id,unit='mm',binary='geometry.bin.gz',binaryCompression='gzip',strideFloats=6,parts=parts,derivedParts=plan['derivedParts'],dimensions=plan['dimensions'],presentation=plan['presentation'],referencePhotos=plan['referencePhotos'],textures=textures,provenance=plan['provenance'],limitations=plan['limitations'],artifacts=artifacts,connectorAnchors={'status':'unverified','allowConnections':False,'notes':'No per-port mating orientation or electrical route is inferred from visual geometry.'})
-    for field in ['sourceCaseDimensionsMm','photoCalibration','sourceTrianglePartitions','completeness','omittedComponents']:
+    for field in ['sourceCaseDimensionsMm','photoCalibration','sourceTrianglePartitions','completeness','omittedComponents','manufacturerModuleDimensions','inspectionLayoutEnvelopeMm','subassemblies']:
         if field in plan:meta[field]=plan[field]
     coverage=[]
     for group in plan.get('sourceTrianglePartitions',[]):

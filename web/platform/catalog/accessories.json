@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "revision": "2026-11-26-m5-accessories-batch046",
+  "revision": "2026-11-26-m5-accessories-batch047",
   "items": [
     {
       "schemaVersion": "1",
@@ -22375,6 +22375,367 @@
           "checkedAt": "2026-11-27"
         }
       ]
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-rca-m125",
+      "name": "M5Stack RCA Module13.2 · M125",
+      "manufacturer": "M5Stack",
+      "sku": "M125",
+      "hardwareRevision": "M125; exact production subrevision unknown",
+      "summary": "PCM5102 / MP1584 功能配件，主机不随附。独立外观与接口知识；客体路由尚未实现。",
+      "type": "output",
+      "controller": "PCM5102 / MP1584",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-Bus30P",
+        "voltage": 5,
+        "voltageScope": "Nominal5V supply rail only;3V3logic/otherrails/source boundaries separatefacts, not allpin5Vtolerance."
+      },
+      "knowledgeUrl": "./knowledge/m5stack-module-rca-m125.json",
+      "dimensions": {
+        "width": 59.2,
+        "height": 54,
+        "depth": 19.7,
+        "unit": "mm"
+      },
+      "visual": {
+        "status": "estimated-source-geometry",
+        "modelUrl": "./assets/m5stack-module-rca-m125/model.json",
+        "limitations": [
+          "草稿预览：逐接口机械校准与必需针序证据尚待补齐，不授予自动插合或固件兼容结论。",
+          "独立外观与接口资料；本SKU客体协议/输入输出/自动插合尚未实现。",
+          "Geometry uses exactSKU photographs/dimensions and explicit estimates. WholeSKU nativeCAD not found within reviewed pinnedtree/docs/footprint investigation; no unrelatedUnit/CAD substitution.",
+          "Original/gold/transparentpurple case materials are separate from paper/sockets/contacts/PCB/components. PCBUNKNOWN is geometry status, not physicalsilkscreen.",
+          "No browser/GPU/WebGL/iframe, physicalhardware/mating, calibrated1:1camera, optical/thermal/RF or guest acceptance."
+        ]
+      },
+      "limitations": [
+        "草稿预览：逐接口机械校准与必需针序证据尚待补齐，不授予自动插合或固件兼容结论。",
+        "独立外观与接口资料；本SKU客体协议/输入输出/自动插合尚未实现。",
+        "Geometry uses exactSKU photographs/dimensions and explicit estimates. WholeSKU nativeCAD not found within reviewed pinnedtree/docs/footprint investigation; no unrelatedUnit/CAD substitution.",
+        "Original/gold/transparentpurple case materials are separate from paper/sockets/contacts/PCB/components. PCBUNKNOWN is geometry status, not physicalsilkscreen.",
+        "No browser/GPU/WebGL/iframe, physicalhardware/mating, calibrated1:1camera, optical/thermal/RF or guest acceptance."
+      ],
+      "sources": [
+        {
+          "title": "M125 official docs",
+          "url": "https://docs.m5stack.com/en/module/Module13.2_RCA",
+          "checkedAt": "2026-11-27"
+        }
+      ],
+      "compatibility": {
+        "simulationSupport": "unavailable",
+        "notes": "No exactSKU guest transport/firmware/output/input or verifiedphysicalmating."
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-fan-v11-m013",
+      "name": "M5Stack Fan Modulev1.1 · M013-V11",
+      "manufacturer": "M5Stack",
+      "sku": "M013-V11",
+      "hardwareRevision": "M013-V11; exact production subrevision unknown",
+      "summary": "STM32F030F4P6 / FAN3004 功能配件，主机不随附。独立外观与接口知识；客体路由尚未实现。",
+      "type": "output",
+      "controller": "STM32F030F4P6 / FAN3004",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-Bus30P",
+        "voltage": 5,
+        "voltageScope": "Nominal5V supply rail only;3V3logic/otherrails/source boundaries separatefacts, not allpin5Vtolerance."
+      },
+      "knowledgeUrl": "./knowledge/m5stack-module-fan-v11-m013.json",
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 13.1,
+        "unit": "mm"
+      },
+      "visual": {
+        "status": "estimated-source-geometry",
+        "modelUrl": "./assets/m5stack-module-fan-v11-m013/model.json",
+        "limitations": [
+          "草稿预览：逐接口机械校准与必需针序证据尚待补齐，不授予自动插合或固件兼容结论。",
+          "独立外观与接口资料；本SKU客体协议/输入输出/自动插合尚未实现。",
+          "Geometry uses exactSKU photographs/dimensions and explicit estimates. WholeSKU nativeCAD not found within reviewed pinnedtree/docs/footprint investigation; no unrelatedUnit/CAD substitution.",
+          "Original/gold/transparentpurple case materials are separate from paper/sockets/contacts/PCB/components. PCBUNKNOWN is geometry status, not physicalsilkscreen.",
+          "No browser/GPU/WebGL/iframe, physicalhardware/mating, calibrated1:1camera, optical/thermal/RF or guest acceptance."
+        ]
+      },
+      "limitations": [
+        "草稿预览：逐接口机械校准与必需针序证据尚待补齐，不授予自动插合或固件兼容结论。",
+        "独立外观与接口资料；本SKU客体协议/输入输出/自动插合尚未实现。",
+        "Geometry uses exactSKU photographs/dimensions and explicit estimates. WholeSKU nativeCAD not found within reviewed pinnedtree/docs/footprint investigation; no unrelatedUnit/CAD substitution.",
+        "Original/gold/transparentpurple case materials are separate from paper/sockets/contacts/PCB/components. PCBUNKNOWN is geometry status, not physicalsilkscreen.",
+        "No browser/GPU/WebGL/iframe, physicalhardware/mating, calibrated1:1camera, optical/thermal/RF or guest acceptance."
+      ],
+      "sources": [
+        {
+          "title": "M013-V11 official docs",
+          "url": "https://docs.m5stack.com/en/module/Module_Fan_v1.1",
+          "checkedAt": "2026-11-27"
+        }
+      ],
+      "compatibility": {
+        "simulationSupport": "unavailable",
+        "notes": "No exactSKU guest transport/firmware/output/input or verifiedphysicalmating."
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-lan-v12-k012b",
+      "name": "M5Stack LAN Modulev1.2 · K012-B-V12",
+      "manufacturer": "M5Stack",
+      "sku": "K012-B-V12",
+      "hardwareRevision": "K012-B-V12; exact production subrevision unknown",
+      "summary": "有限预览；随附1×HT3.96-4P、2×HT3.96-3P接插件及1×20P针条尚未建模（功能连接件，非耗材）。W5500 / TPS54360 sourceconflict 功能配件，主机不随附。独立外观与接口知识；客体路由尚未实现。",
+      "type": "communication",
+      "controller": "W5500 / TPS54360 sourceconflict",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-Bus30P",
+        "voltage": 5,
+        "voltageScope": "Nominal5V supply rail only;3V3logic/otherrails/source boundaries separatefacts, not allpin5Vtolerance."
+      },
+      "knowledgeUrl": "./knowledge/m5stack-module-lan-v12-k012b.json",
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 28,
+        "unit": "mm"
+      },
+      "visual": {
+        "status": "estimated-source-geometry",
+        "modelUrl": "./assets/m5stack-module-lan-v12-k012b/model.json",
+        "limitations": [
+          "草稿预览：逐接口机械校准与必需针序证据尚待补齐，不授予自动插合或固件兼容结论。",
+          "有限预览；随附1×HT3.96-4P、2×HT3.96-3P接插件及1×20P针条尚未建模（功能连接件，非耗材）。",
+          "独立外观与接口资料；本SKU客体协议/输入输出/自动插合尚未实现。",
+          "Geometry uses exactSKU photographs/dimensions and explicit estimates. WholeSKU nativeCAD not found within reviewed pinnedtree/docs/footprint investigation; no unrelatedUnit/CAD substitution.",
+          "Original/gold/transparentpurple case materials are separate from paper/sockets/contacts/PCB/components. PCBUNKNOWN is geometry status, not physicalsilkscreen.",
+          "No browser/GPU/WebGL/iframe, physicalhardware/mating, calibrated1:1camera, optical/thermal/RF or guest acceptance.",
+          "Complete detached functional boards displayed separately. Full layout bounds are calculated, not official product size/packing/mating pose; primary case/product checked independently."
+        ],
+        "completeness": {
+          "status": "partial",
+          "fullIncludedProductModeled": false,
+          "scope": "有限预览；随附1×HT3.96-4P、2×HT3.96-3P接插件及1×20P针条尚未建模（功能连接件，非耗材）。",
+          "omittedComponentIds": [
+            "included-ht396-4p-mate",
+            "included-ht396-3p-mates",
+            "included-20p-header"
+          ]
+        },
+        "omittedComponents": [
+          {
+            "id": "included-ht396-4p-mate",
+            "quantity": 1,
+            "role": "functional-connector-mate",
+            "basis": "official",
+            "sourceIds": [
+              "official-docs",
+              "photo-1"
+            ],
+            "reason": "Exact supplier/body/tail dimensions missing; no invented mating geometry, functionalnotconsumable."
+          },
+          {
+            "id": "included-ht396-3p-mates",
+            "quantity": 2,
+            "role": "functional-connector-mate",
+            "basis": "official",
+            "sourceIds": [
+              "official-docs",
+              "photo-1"
+            ],
+            "reason": "Exact supplier/body/tail dimensions missing; no invented mating geometry, functionalnotconsumable."
+          },
+          {
+            "id": "included-20p-header",
+            "quantity": 1,
+            "role": "functional-connector-header",
+            "basis": "official",
+            "sourceIds": [
+              "official-docs",
+              "photo-1"
+            ],
+            "reason": "Exact supplier/body/tail dimensions missing; no invented mating geometry, functionalnotconsumable."
+          }
+        ]
+      },
+      "limitations": [
+        "草稿预览：逐接口机械校准与必需针序证据尚待补齐，不授予自动插合或固件兼容结论。",
+        "有限预览；随附1×HT3.96-4P、2×HT3.96-3P接插件及1×20P针条尚未建模（功能连接件，非耗材）。",
+        "独立外观与接口资料；本SKU客体协议/输入输出/自动插合尚未实现。",
+        "Geometry uses exactSKU photographs/dimensions and explicit estimates. WholeSKU nativeCAD not found within reviewed pinnedtree/docs/footprint investigation; no unrelatedUnit/CAD substitution.",
+        "Original/gold/transparentpurple case materials are separate from paper/sockets/contacts/PCB/components. PCBUNKNOWN is geometry status, not physicalsilkscreen.",
+        "No browser/GPU/WebGL/iframe, physicalhardware/mating, calibrated1:1camera, optical/thermal/RF or guest acceptance.",
+        "Complete detached functional boards displayed separately. Full layout bounds are calculated, not official product size/packing/mating pose; primary case/product checked independently."
+      ],
+      "sources": [
+        {
+          "title": "K012-B-V12 official docs",
+          "url": "https://docs.m5stack.com/en/base/Base_LAN_v1.2",
+          "checkedAt": "2026-11-27"
+        }
+      ],
+      "compatibility": {
+        "simulationSupport": "unavailable",
+        "notes": "No exactSKU guest transport/firmware/output/input or verifiedphysicalmating."
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-module-qrcode-m145",
+      "name": "M5Stack QR CodeModule · M145",
+      "manufacturer": "M5Stack",
+      "sku": "M145",
+      "hardwareRevision": "M145; exact production subrevision unknown",
+      "summary": "M14-Pro / PI4IOE5V6408 功能配件，主机不随附。独立外观与接口知识；客体路由尚未实现。",
+      "type": "communication",
+      "controller": "M14-Pro / PI4IOE5V6408",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-Bus30P",
+        "voltage": 5,
+        "voltageScope": "Nominal5V supply rail only;3V3logic/otherrails/source boundaries separatefacts, not allpin5Vtolerance."
+      },
+      "knowledgeUrl": "./knowledge/m5stack-module-qrcode-m145.json",
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 19.7,
+        "unit": "mm"
+      },
+      "visual": {
+        "status": "estimated-source-geometry",
+        "modelUrl": "./assets/m5stack-module-qrcode-m145/model.json",
+        "limitations": [
+          "草稿预览：逐接口机械校准与必需针序证据尚待补齐，不授予自动插合或固件兼容结论。",
+          "独立外观与接口资料；本SKU客体协议/输入输出/自动插合尚未实现。",
+          "Geometry uses exactSKU photographs/dimensions and explicit estimates. WholeSKU nativeCAD not found within reviewed pinnedtree/docs/footprint investigation; no unrelatedUnit/CAD substitution.",
+          "Original/gold/transparentpurple case materials are separate from paper/sockets/contacts/PCB/components. PCBUNKNOWN is geometry status, not physicalsilkscreen.",
+          "No browser/GPU/WebGL/iframe, physicalhardware/mating, calibrated1:1camera, optical/thermal/RF or guest acceptance."
+        ]
+      },
+      "limitations": [
+        "草稿预览：逐接口机械校准与必需针序证据尚待补齐，不授予自动插合或固件兼容结论。",
+        "独立外观与接口资料；本SKU客体协议/输入输出/自动插合尚未实现。",
+        "Geometry uses exactSKU photographs/dimensions and explicit estimates. WholeSKU nativeCAD not found within reviewed pinnedtree/docs/footprint investigation; no unrelatedUnit/CAD substitution.",
+        "Original/gold/transparentpurple case materials are separate from paper/sockets/contacts/PCB/components. PCBUNKNOWN is geometry status, not physicalsilkscreen.",
+        "No browser/GPU/WebGL/iframe, physicalhardware/mating, calibrated1:1camera, optical/thermal/RF or guest acceptance."
+      ],
+      "sources": [
+        {
+          "title": "M145 official docs",
+          "url": "https://docs.m5stack.com/en/module/Module13.2_QRCode",
+          "checkedAt": "2026-11-27"
+        }
+      ],
+      "compatibility": {
+        "simulationSupport": "unavailable",
+        "notes": "No exactSKU guest transport/firmware/output/input or verifiedphysicalmating."
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "id": "m5stack-base-dmx-m128",
+      "name": "M5Stack DMXBase · M128",
+      "manufacturer": "M5Stack",
+      "sku": "M128",
+      "hardwareRevision": "M128; exact production subrevision unknown",
+      "summary": "有限预览；随附1×HT3.96-4P接插件尚未建模（功能连接件，非耗材）。SP3485/SP485E sourceconflict / EL0631+EL0600 功能配件，主机不随附。独立外观与接口知识；客体路由尚未实现。",
+      "type": "communication",
+      "controller": "SP3485/SP485E sourceconflict / EL0631+EL0600",
+      "model": {
+        "id": "visual-only",
+        "status": "visual-only"
+      },
+      "parameters": {},
+      "connector": {
+        "type": "M-Bus30P",
+        "voltage": 5,
+        "voltageScope": "Nominal5V supply rail only;3V3logic/otherrails/source boundaries separatefacts, not allpin5Vtolerance."
+      },
+      "knowledgeUrl": "./knowledge/m5stack-base-dmx-m128.json",
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 27,
+        "unit": "mm"
+      },
+      "visual": {
+        "status": "estimated-source-geometry",
+        "modelUrl": "./assets/m5stack-base-dmx-m128/model.json",
+        "limitations": [
+          "草稿预览：逐接口机械校准与必需针序证据尚待补齐，不授予自动插合或固件兼容结论。",
+          "有限预览；随附1×HT3.96-4P接插件尚未建模（功能连接件，非耗材）。",
+          "独立外观与接口资料；本SKU客体协议/输入输出/自动插合尚未实现。",
+          "Geometry uses exactSKU photographs/dimensions and explicit estimates. WholeSKU nativeCAD not found within reviewed pinnedtree/docs/footprint investigation; no unrelatedUnit/CAD substitution.",
+          "Original/gold/transparentpurple case materials are separate from paper/sockets/contacts/PCB/components. PCBUNKNOWN is geometry status, not physicalsilkscreen.",
+          "No browser/GPU/WebGL/iframe, physicalhardware/mating, calibrated1:1camera, optical/thermal/RF or guest acceptance.",
+          "Complete detached functional boards displayed separately. Full layout bounds are calculated, not official product size/packing/mating pose; primary case/product checked independently.",
+          "Default currentphotoZWEE5pin hasupperDC;3pin dimensionaldrawinglowerDC isdifferentconfiguration. RetainedNeutrikreferenceSTEP/PDF notproductiongeometry; NC3FAHdownload internallyFAH1. Included3pinboard54×23±3mm estimate; exactsupplier/physicalpin1/mating unverified."
+        ],
+        "completeness": {
+          "status": "partial",
+          "fullIncludedProductModeled": false,
+          "scope": "有限预览；随附1×HT3.96-4P接插件尚未建模（功能连接件，非耗材）。",
+          "omittedComponentIds": [
+            "included-ht396-4p-mate"
+          ]
+        },
+        "omittedComponents": [
+          {
+            "id": "included-ht396-4p-mate",
+            "quantity": 1,
+            "role": "functional-connector-mate",
+            "basis": "official",
+            "sourceIds": [
+              "official-docs",
+              "photo-1"
+            ],
+            "reason": "Exact supplier/body/tail dimensions missing; no invented mating geometry, functionalnotconsumable."
+          }
+        ]
+      },
+      "limitations": [
+        "草稿预览：逐接口机械校准与必需针序证据尚待补齐，不授予自动插合或固件兼容结论。",
+        "有限预览；随附1×HT3.96-4P接插件尚未建模（功能连接件，非耗材）。",
+        "独立外观与接口资料；本SKU客体协议/输入输出/自动插合尚未实现。",
+        "Geometry uses exactSKU photographs/dimensions and explicit estimates. WholeSKU nativeCAD not found within reviewed pinnedtree/docs/footprint investigation; no unrelatedUnit/CAD substitution.",
+        "Original/gold/transparentpurple case materials are separate from paper/sockets/contacts/PCB/components. PCBUNKNOWN is geometry status, not physicalsilkscreen.",
+        "No browser/GPU/WebGL/iframe, physicalhardware/mating, calibrated1:1camera, optical/thermal/RF or guest acceptance.",
+        "Complete detached functional boards displayed separately. Full layout bounds are calculated, not official product size/packing/mating pose; primary case/product checked independently.",
+        "Default currentphotoZWEE5pin hasupperDC;3pin dimensionaldrawinglowerDC isdifferentconfiguration. RetainedNeutrikreferenceSTEP/PDF notproductiongeometry; NC3FAHdownload internallyFAH1. Included3pinboard54×23±3mm estimate; exactsupplier/physicalpin1/mating unverified."
+      ],
+      "sources": [
+        {
+          "title": "M128 official docs",
+          "url": "https://docs.m5stack.com/en/base/Base_DMX",
+          "checkedAt": "2026-11-27"
+        }
+      ],
+      "compatibility": {
+        "simulationSupport": "unavailable",
+        "notes": "No exactSKU guest transport/firmware/output/input or verifiedphysicalmating."
+      }
     }
   ]
 }

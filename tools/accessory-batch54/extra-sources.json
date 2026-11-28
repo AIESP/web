@@ -1,0 +1,125 @@
+{
+  "M128": [
+    {
+      "id": "neutrik-nc5mah-cad",
+      "url": "https://www.neutrik.com/media/13293/download/3D%20File%20NC5MAH.stp?v=1",
+      "file": "nc5mah.stp",
+      "kind": "manufacturer-cad",
+      "title": "neutrik-nc5mah-cad"
+    },
+    {
+      "id": "neutrik-nc5mah-dimension",
+      "url": "https://www.neutrik.com/media/8325/download/nc5mah-2.pdf?v=1",
+      "file": "nc5mah-dimension.pdf",
+      "kind": "component-dimensional-drawing",
+      "title": "neutrik-nc5mah-dimension"
+    },
+    {
+      "id": "neutrik-nc5fah-cad",
+      "url": "https://www.neutrik.com/media/13230/download/3-D%20NC5FAH.stp?v=1",
+      "file": "nc5fah.stp",
+      "kind": "manufacturer-cad",
+      "title": "neutrik-nc5fah-cad"
+    },
+    {
+      "id": "neutrik-nc5fah-dimension",
+      "url": "https://www.neutrik.com/media/8323/download/nc5fah-3.pdf?v=1",
+      "file": "nc5fah-dimension.pdf",
+      "kind": "component-dimensional-drawing",
+      "title": "neutrik-nc5fah-dimension"
+    },
+    {
+      "id": "neutrik-nc3mah-cad",
+      "url": "https://www.neutrik.com/media/13337/download/nc3mah.stp?v=2",
+      "file": "nc3mah.stp",
+      "kind": "manufacturer-cad",
+      "title": "neutrik-nc3mah-cad"
+    },
+    {
+      "id": "neutrik-nc3mah-dimension",
+      "url": "https://www.neutrik.com/media/8308/download/nc3mah-2.pdf?v=1",
+      "file": "nc3mah-dimension.pdf",
+      "kind": "component-dimensional-drawing",
+      "title": "neutrik-nc3mah-dimension"
+    },
+    {
+      "id": "neutrik-nc3fah-cad",
+      "url": "https://www.neutrik.com/media/12666/download/d-nc3fah.stp?v=1",
+      "file": "nc3fah.stp",
+      "kind": "manufacturer-cad",
+      "title": "neutrik-nc3fah-cad"
+    },
+    {
+      "id": "neutrik-nc3fah-dimension",
+      "url": "https://www.neutrik.com/media/8288/download/st-nc3fah.PDF?v=2",
+      "file": "nc3fah-dimension.pdf",
+      "kind": "component-dimensional-drawing",
+      "title": "neutrik-nc3fah-dimension"
+    },
+    {
+      "id": "neutrik-nc5mah-product",
+      "url": "https://www.neutrik.com/en/product/nc5mah",
+      "file": "nc5mah-product.html",
+      "kind": "component-product-doc",
+      "title": "neutrik-nc5mah-product"
+    },
+    {
+      "id": "neutrik-nc5fah-product",
+      "url": "https://www.neutrik.com/en/product/nc5fah",
+      "file": "nc5fah-product.html",
+      "kind": "component-product-doc",
+      "title": "neutrik-nc5fah-product"
+    },
+    {
+      "id": "neutrik-nc3mah-product",
+      "url": "https://www.neutrik.com/en/product/nc3mah",
+      "file": "nc3mah-product.html",
+      "kind": "component-product-doc",
+      "title": "neutrik-nc3mah-product"
+    },
+    {
+      "id": "neutrik-nc3fah-product",
+      "url": "https://www.neutrik.com/en/product/nc3fah",
+      "file": "nc3fah-product.html",
+      "kind": "component-product-doc",
+      "title": "neutrik-nc3fah-product"
+    }
+  ],
+  "M013-V11": [
+    {
+      "id": "fan-firmware-tree",
+      "url": "https://api.github.com/repos/m5stack/M5Module-Fan-Internal-FW/git/trees/93506c94b68d6653160ff52470c1979b69235272?recursive=1",
+      "file": "fan-firmware-tree.json",
+      "kind": "repository-tree",
+      "title": "fan-firmware-tree"
+    },
+    {
+      "id": "fan-firmware-main",
+      "url": "https://raw.githubusercontent.com/m5stack/M5Module-Fan-Internal-FW/93506c94b68d6653160ff52470c1979b69235272/code/Module-FAN/Core/Src/main.c",
+      "file": "fan-firmware-main.c",
+      "kind": "software-source",
+      "title": "fan-firmware-main"
+    },
+    {
+      "id": "fan-firmware-i2c",
+      "url": "https://raw.githubusercontent.com/m5stack/M5Module-Fan-Internal-FW/93506c94b68d6653160ff52470c1979b69235272/code/Module-FAN/Core/Src/i2c_ex.c",
+      "file": "fan-firmware-i2c-ex.c",
+      "kind": "software-source",
+      "title": "fan-firmware-i2c"
+    },
+    {
+      "id": "fan-firmware-tim",
+      "url": "https://raw.githubusercontent.com/m5stack/M5Module-Fan-Internal-FW/93506c94b68d6653160ff52470c1979b69235272/code/Module-FAN/Core/Src/tim.c",
+      "file": "fan-firmware-tim.c",
+      "kind": "software-source",
+      "title": "fan-firmware-tim"
+    },
+    {
+      "id": "fan-firmware-license",
+      "url": "https://raw.githubusercontent.com/m5stack/M5Module-Fan-Internal-FW/93506c94b68d6653160ff52470c1979b69235272/LICENSE",
+      "file": "LICENSE-Fan-Internal.txt",
+      "kind": "license",
+      "title": "fan-firmware-license"
+    }
+  ]
+}

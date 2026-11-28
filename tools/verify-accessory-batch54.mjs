@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+// Context-recovered verifier. New source/asset hashes and fresh execution required.
+import assert from 'node:assert/strict';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import * as THREE from '../web/platform/vendor/three.module.min.js';
+import {createManufacturerModel} from '../web/platform/manufacturer-model.js';
+import {applyShellAppearance} from '../web/platform/shell-appearance.js';
+const argv=process.argv.slice(2),opt=n=>argv[argv.indexOf(n)+1];assert.ok(argv.includes('--ids'),'Use --ids ID,ID [--freeze-layout] [--write DIR]');const ids=opt('--ids').split(',');assert.ok(ids.every(id=>/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)));
+const layoutIds=['m5stack-module-lan-v12-k012b','m5stack-base-dmx-m128'],freeze=argv.includes('--freeze-layout');if(freeze)assert.ok(ids.every(id=>layoutIds.includes(id))&&!argv.includes('--write'),'Freeze is authoring only, never passing validation');
+const sha=b=>createHash('sha256').update(b).digest('hex'),platform=new URL('../web/platform/',import.meta.url),old={fetch:globalThis.fetch,document:globalThis.document,texture:THREE.TextureLoader.prototype.loadAsync},results=[];
+const near=(actual,expected,tolerance,label)=>actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<=tolerance,`${label} axis${i}: ${v} vs ${expected[i]}`));
+try{
+ globalThis.fetch=async input=>new Response(await readFile(new URL(input)));globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillRect(){},fillText(){},measureText:()=>({width:10})})})};THREE.TextureLoader.prototype.loadAsync=async()=>new THREE.Texture();
+ for(const id of ids){
+  const base=new URL(`assets/${id}/`,platform),raw=await readFile(new URL('model.json',base)),meta=JSON.parse(raw),model=createManufacturerModel({id,model:{url:`./assets/${id}/model.json`},controls:[]},null);
+  try{
+   for(const[f,digest]of Object.entries(meta.artifacts))assert.equal(sha(await readFile(new URL(f,base))),digest,`${id}/${f} immutable input`);
+   await model.ready;assert.equal(model.group.userData.inspectionError,undefined);assert.equal(model.buttons.length,0);assert.equal(Object.keys(model.connectors).length,0);assert.equal(meta.connectorAnchors.allowConnections,false);model.group.updateMatrixWorld(true);
+   const mainPcb=model.group.getObjectByName('pcb-main');assert.equal(mainPcb?.userData.label,'UNKNOWN');const pcbs=meta.derivedParts.filter(p=>p.kind==='pcb-placeholder');for(const p of pcbs){const obj=model.group.getObjectByName(p.id);assert.equal(obj.userData.label,'UNKNOWN');assert.ok(obj.children.some(c=>c.name.includes('-unknown-')),`${p.id} geometry status`);}
+   const bounds=new THREE.Box3().setFromObject(model.group),size=bounds.getSize(new THREE.Vector3()).toArray(),caseBounds=new THREE.Box3();for(const p of meta.parts.filter(p=>p.role==='shell'))caseBounds.union(new THREE.Box3().setFromObject(model.group.getObjectByName(p.name)));
+   const expectedCase=id.includes('fan-v11')?[54,54,6.6]:id.includes('lan-v12')?[54,54,21.5]:id.includes('base-dmx')?[54,54,26]:[54,54,13.2];near(caseBounds.getSize(new THREE.Vector3()).toArray(),expectedCase,.01,'All case/boss/post meshes');assert.deepEqual(meta.sourceCaseDimensionsMm,expectedCase);
+   if(freeze){const path=new URL('model-plan.json',base),plan=JSON.parse(await readFile(path));plan.dimensions={width:size[0],height:size[1],depth:size[2],unit:'mm',basis:'calculated',scope:'inspection-layout',notes:'ActualThree world extent of complete primary and separate suppliedfunctionalboards; not official product size/insertion/packing pose.'};plan.inspectionLayoutEnvelopeMm={min:bounds.min.toArray(),max:bounds.max.toArray(),size,basis:'calculated',scope:'inspection-layout',notes:'No official sourceId. Primary case/product checked independently.'};await writeFile(path,JSON.stringify(plan,null,2)+'\n');console.log(id,'layout authoring frozen; rebuild before acceptance');continue;}
+   const subsets=[];
+   if(layoutIds.includes(id)){
+    assert.equal(meta.dimensions.basis,'calculated');assert.equal(meta.dimensions.scope,'inspection-layout');assert.equal(meta.dimensions.sourceId,undefined);const groups=meta.subassemblies;assert.deepEqual(groups.map(g=>g.id),id.includes('lan-v12')?['main-body','adapter-rs485','adapter-rs232']:['main-body','adapter-3pin']);const members=new Set();
+    for(const group of groups){const box=new THREE.Box3();for(const n of group.parts){assert.ok(!members.has(n),'Disjoint groups');members.add(n);const o=model.group.getObjectByName(n);assert.ok(o,`${group.id}/${n}`);box.union(new THREE.Box3().setFromObject(o));}const dimensions=box.getSize(new THREE.Vector3()).toArray();
+     if(group.id==='main-body')near(dimensions,id.includes('lan-v12')?[54,54,28]:[56.465,54.015,32.5],.1,'Whole primary including ALL sockets/paper/boards');
+     else if(group.id==='adapter-3pin'){near(dimensions,[57,33.65,29.15],.15,'Complete estimated3pin kit; not official size');assert.equal(group.connectorPinCounts.length,2);assert.deepEqual(group.connectorPinCounts,[3,3]);assert.equal(group.estimateUncertaintyMm,3);}
+     else{assert.equal(group.actualInputPadCount,4);assert.equal(group.actualOutputPadCount,5);const pcb=meta.derivedParts.find(p=>p.id===group.id+'-pcb');assert.equal(pcb.geometry.holesMm.length,9);assert.ok(dimensions[0]>15&&dimensions[0]<19&&dimensions[1]>21&&dimensions[1]<25&&dimensions[2]>2&&dimensions[2]<5);}
+     subsets.push({id:group.id,parts:group.parts.length,min:box.min.toArray(),max:box.max.toArray(),size:dimensions});
+    }
+    for(const p of model.group.children)assert.ok(members.has(p.name),'Every top-level object belongs exactly once');near(size,['width','height','depth'].map(k=>meta.dimensions[k]),1e-5,'Full layout');near(bounds.min.toArray(),meta.inspectionLayoutEnvelopeMm.min,1e-5,'Layout min');near(bounds.max.toArray(),meta.inspectionLayoutEnvelopeMm.max,1e-5,'Layout max');
+   }else near(size,['width','height','depth'].map(k=>meta.dimensions[k]),.1,'Whole source drawing envelope');
+   if(id.includes('fan-v11')){assert.equal(meta.parts.filter(p=>/^blower-vane-\d+$/.test(p.name)).length,27);assert.equal(meta.photoCalibration.blower.grilleSlotCount,20);assert.ok(meta.parts.some(p=>p.name==='blower-front-casing'));assert.ok(meta.derivedParts.some(p=>p.id==='fan-side-paper'));}
+   if(id.includes('base-dmx')){assert.ok(meta.parts.every(p=>p.basis!=='manufacturer-cad'),'Rejected reference notproduction geometry');assert.equal(meta.parts.filter(p=>/^xlr5-female-contact-/.test(p.name)).length,5);assert.equal(meta.parts.filter(p=>/^xlr5-male-contact-/.test(p.name)).length,5);}
+   const positions=model.group.children.map(o=>[o,o.position.clone()]),pcbPosition=mainPcb.position.clone(),inspection=model.group.userData.inspection;assert.ok(inspection);inspection.setProgress(1);assert.deepEqual(mainPcb.position.toArray(),pcbPosition.toArray(),'MainPCB fixed');
+   for(const group of meta.presentation.inspectionGroups){const offsets=group.parts.map(n=>{const o=model.group.getObjectByName(n),prior=positions.find(([p])=>p===o);assert.ok(prior,`${group.id}/${n}`);return o.position.clone().sub(prior[1]).toArray();});for(const offset of offsets)near(offset,offsets[0],1e-10,'Rigid paper/component group');}inspection.setProgress(.4);inspection.setProgress(0);for(const[o,p]of positions)assert.deepEqual(o.position.toArray(),p.toArray());
+   const fixed=[];model.group.traverse(o=>{if(o.isMesh&&!(model.group.userData.shellMeshes||[]).includes(o))fixed.push([o,o.material.color?.getHex(),o.material.map,o.material.metalness]);});for(const shell of[{color:'#d7ab52',opacity:1,finish:'metal'},{color:'#8456cf',opacity:.36,finish:'plastic'}])for(const o of model.group.userData.shellMeshes||[])applyShellAppearance(o,{shell});for(const[o,color,map,metalness]of fixed){assert.equal(o.material.color?.getHex(),color);assert.equal(o.material.map,map);assert.equal(o.material.metalness,metalness);}
+   results.push({id,modelSha256:sha(raw),geometrySha256:meta.artifacts[meta.binary],wholeBoundsMm:{min:bounds.min.toArray(),max:bounds.max.toArray(),size},caseBoundsMm:{min:caseBounds.min.toArray(),max:caseBounds.max.toArray(),size:expectedCase},subassemblies:subsets,pcbStatus:pcbs.map(p=>p.id+' UNKNOWN'),controlsAndMatingAnchors:'none',inspectionAndExactReset:'passed',nonShellMaterialInvariance:'passed',sourceArtifacts:'passed'});
+  }catch(e){e.message=id+': '+e.message;throw e;}finally{model.dispose();}
+ }
+ if(argv.includes('--write')){const out=new URL(opt('--write').replace(/\/?$/,'/'),new URL('../',import.meta.url));await mkdir(out,{recursive:true});await writeFile(new URL('three-assembly-check.json',out),JSON.stringify({schemaVersion:'1',method:'New actual createManufacturerModel world meshes/Box3/materials/inspection with Canvas/TextureLoader shims. Strict primary and full detached layout. No old receipt, browser/GPU/physicalmating/guest acceptance.',results},null,2)+'\n');}
+ if(!freeze)console.log(JSON.stringify(results,null,2));
+}finally{globalThis.fetch=old.fetch;globalThis.document=old.document;THREE.TextureLoader.prototype.loadAsync=old.texture;}

@@ -1,0 +1,11 @@
+"""Source-plane pose audit fact; never a physical connector/stack-fit approval."""
+import hashlib,json
+from pathlib import Path
+
+def make_fact(repo,sku,registration):
+    pose=registration.get('mbusPose',{});lower=pose.get('bottomMeasurement')
+    if lower is None:return None
+    path=Path(repo)/lower['derivedMeasurementFile'];assert hashlib.sha256(path.read_bytes()).hexdigest()==lower['derivedMeasurementSha256']
+    audit=json.loads(path.read_text());front=next(r for r in audit['results']if r['sku']==sku and r['side']=='front');back=next(r for r in audit['results']if r['sku']==sku and r['side']=='back')
+    center=back['projectedCenterXmm'];pitch=back['columns'][1]['projectedXMeanMm']-back['columns'][0]['projectedXMeanMm'];scale_center=center/(pitch/2.54)
+    return dict(id='mbus-visible-pose-audit',label='上下排M-Bus可见位置与未知插合边界',value=dict(upperCenterXmm=pose['topCenterX'],upperObservedSourcePlaneXmm=front['projectedCenterXmm'],upperSourcePlaneDisplayFitToleranceMm=.8,lowerCenterXmm=pose['bottomCenterX'],lowerMeasurement=lower,rejectedLowerCenterXmm=21.6,sourcePlaneDisplayFitToleranceMm=.2,parallaxSensitivityScenario=dict(assumption='Illustrative weak-perspective local pitch rescale to nominal display2.54mm only; not actual camera calibration or a certified physical bound.',observedProjectedPitchMm=pitch,rescaledCenterXmm=scale_center,visualScenarioBracketMm=[min(center,scale_center)-.2,max(center,scale_center)+.2]),physicalPin1AndMating='unknown; anchors disabled; upper/lower visible seat offsets do not prove a pin/contact path'),basis='image-measurement',sourceIds=list(dict.fromkeys(pose['topSourceIds']+pose['bottomSourceIds'])),method='Own original pixel metal/well centroids remeasured independently through frozen four-hole reference homography. Visible lowerbody seats estimated flush below own PCB with explicitly bounded height. Wrong21.6 rejected, not retained under wider tolerance.',uncertainty='Projected source-plane display coordinates only: elevated/socket faces are not coplanar with referenceholes. Camera/parallax/hidden tails/partnumber/stacking and electrical connection remain unknown. Bodyheight bounds are visual estimates, not manufacturer dimensions.')

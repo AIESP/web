@@ -1,0 +1,6750 @@
+{
+  "M125": {
+    "reviewed": true,
+    "reviewedAt": "2026-11-27T11:51:26.380609+00:00",
+    "photoBindings": {
+      "photo-0": "shop-photo-0",
+      "photo-1": "shop-photo-1",
+      "photo-2": "shop-photo-2",
+      "photo-3": "shop-photo-3",
+      "photo-4": "shop-photo-4",
+      "photo-5": "shop-photo-5",
+      "photo-6": "shop-photo-6",
+      "photo-7": "shop-photo-7"
+    },
+    "cadReview": {
+      "repositoryRevision": "18de3bb3087ea617c38642ba3eedd10dc9f17cbf",
+      "completeTreeEntries": 996,
+      "truncated": false,
+      "matchedPaths": [
+        "Products/U155_Unit_RCA/Structures/Unit_RCA.stl"
+      ],
+      "finding": "DifferentSKU U155UnitRCA only; no exactModuleM125/nativeassembly/embeddedfootprint linked from current exactdocs. No unrelatedCADused.",
+      "sourceIds": [
+        "hardware-tree",
+        "official-docs"
+      ]
+    },
+    "front": {
+      "photo": 5,
+      "sourceSha256": "97b67f6b07a8af032915f747188e1728a8780fa281bd1005b85ecb939ea67463",
+      "quadPx": [
+        [
+          180.5908966064453,
+          158.00193786621094
+        ],
+        [
+          659.0582885742188,
+          153.04315185546875
+        ],
+        [
+          661.3115234375,
+          634.0350952148438
+        ],
+        [
+          182.81739807128906,
+          634.5950317382812
+        ]
+      ],
+      "boundsMm": [
+        -25.4,
+        -25.4,
+        25.4,
+        25.4
+      ],
+      "excludeMm": [
+        {
+          "kind": "rect",
+          "bounds": [
+            15.3,
+            -21,
+            23.3,
+            21
+          ]
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            -22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            -22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            22
+          ],
+          "radius": 2.2
+        }
+      ]
+    },
+    "back": {
+      "photo": 6,
+      "sourceSha256": "96d0e031904fb915de238ac01286b41bfdd10b3d45434e43f11483f74b126ba4",
+      "quadPx": [
+        [
+          145.12298583984375,
+          170.03170776367188
+        ],
+        [
+          611.3327026367188,
+          167.05743408203125
+        ],
+        [
+          616.9282836914062,
+          632.5659790039062
+        ],
+        [
+          149.22560119628906,
+          635.60693359375
+        ]
+      ],
+      "boundsMm": [
+        -25.4,
+        -25.4,
+        25.4,
+        25.4
+      ],
+      "excludeMm": [
+        {
+          "kind": "rect",
+          "bounds": [
+            17.0,
+            -21,
+            23.200000000000003,
+            21
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -7.3,
+            18.3,
+            9.3,
+            21.7
+          ]
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            -22
+          ],
+          "radius": 2.5
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            22
+          ],
+          "radius": 2.5
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            -22
+          ],
+          "radius": 2.5
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            22
+          ],
+          "radius": 2.5
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -1.4078404014829056,
+            6.98111551583309,
+            5.063641297175638,
+            11.263590397320039
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -5.379534151766864,
+            -8.320377378407118,
+            -0.8657313501820397,
+            -4.712465210720117
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -11.628128875482501,
+            -3.7812034320280112,
+            -6.907366900960648,
+            0.8121298533876552
+          ]
+        },
+        {
+          "kind": "circle",
+          "center": [
+            4.413899581892605,
+            -9.792360234942773
+          ],
+          "radius": 3.52
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -9.44912617643317,
+            -14.676197236527631
+          ],
+          "radius": 3.52
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -25.4,
+            -22,
+            -18.7,
+            22
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -14.9,
+            -25.4,
+            -3,
+            -18.3
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -3.5,
+            -25.4,
+            6,
+            -12.8
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            7.3,
+            -25.4,
+            14.7,
+            -15.8
+          ]
+        }
+      ]
+    },
+    "solids": [
+      {
+        "name": "board-head--18--22",
+        "kind": "shape",
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            -18,
+            -22,
+            14.45
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  0.75,
+                  0.0
+                ],
+                [
+                  0.3750000000000001,
+                  0.649519052838329
+                ],
+                [
+                  -0.37499999999999983,
+                  0.649519052838329
+                ],
+                [
+                  -0.75,
+                  9.184850993605148e-17
+                ],
+                [
+                  -0.37500000000000033,
+                  -0.6495190528383288
+                ],
+                [
+                  0.3749999999999995,
+                  -0.6495190528383292
+                ]
+              ],
+              "heightMm": 0.4,
+              "centerMm": [
+                -18,
+                -22,
+                14.7
+              ]
+            }
+          ]
+        },
+        "role": "fastener",
+        "color": "#9fa497",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.4
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-5",
+          "photo-6"
+        ],
+        "notes": "One of four actually visible installed heads at inner±18/±22 positions, not inferred from empty44mm mountingholes. Head/driveheight and hiddenthread estimate."
+      },
+      {
+        "name": "inner-case-post--18--22",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "cylinder",
+              "radiusMm": 2.3,
+              "heightMm": 13.2,
+              "centerMm": [
+                -18,
+                -22,
+                6.6
+              ],
+              "cuts": [
+                {
+                  "kind": "cylinder",
+                  "radiusMm": 0.9,
+                  "heightMm": 14,
+                  "centerMm": [
+                    -18,
+                    -22,
+                    6.6
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "sizeMm": [
+                3,
+                4,
+                13.2
+              ],
+              "centerMm": [
+                -18,
+                -24.8,
+                6.6
+              ]
+            }
+          ]
+        },
+        "role": "shell",
+        "color": "#222824",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.72
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "notes": "Own source inner post under visible head. Hidden rib/shaft/depth explicitly estimated; only supporthead count established."
+      },
+      {
+        "name": "board-head--18-22",
+        "kind": "shape",
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            -18,
+            22,
+            14.45
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  0.75,
+                  0.0
+                ],
+                [
+                  0.3750000000000001,
+                  0.649519052838329
+                ],
+                [
+                  -0.37499999999999983,
+                  0.649519052838329
+                ],
+                [
+                  -0.75,
+                  9.184850993605148e-17
+                ],
+                [
+                  -0.37500000000000033,
+                  -0.6495190528383288
+                ],
+                [
+                  0.3749999999999995,
+                  -0.6495190528383292
+                ]
+              ],
+              "heightMm": 0.4,
+              "centerMm": [
+                -18,
+                22,
+                14.7
+              ]
+            }
+          ]
+        },
+        "role": "fastener",
+        "color": "#9fa497",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.4
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-5",
+          "photo-6"
+        ],
+        "notes": "One of four actually visible installed heads at inner±18/±22 positions, not inferred from empty44mm mountingholes. Head/driveheight and hiddenthread estimate."
+      },
+      {
+        "name": "inner-case-post--18-22",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "cylinder",
+              "radiusMm": 2.3,
+              "heightMm": 13.2,
+              "centerMm": [
+                -18,
+                22,
+                6.6
+              ],
+              "cuts": [
+                {
+                  "kind": "cylinder",
+                  "radiusMm": 0.9,
+                  "heightMm": 14,
+                  "centerMm": [
+                    -18,
+                    22,
+                    6.6
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "sizeMm": [
+                3,
+                4,
+                13.2
+              ],
+              "centerMm": [
+                -18,
+                24.8,
+                6.6
+              ]
+            }
+          ]
+        },
+        "role": "shell",
+        "color": "#222824",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.72
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "notes": "Own source inner post under visible head. Hidden rib/shaft/depth explicitly estimated; only supporthead count established."
+      },
+      {
+        "name": "board-head-18--22",
+        "kind": "shape",
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            18,
+            -22,
+            14.45
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  0.75,
+                  0.0
+                ],
+                [
+                  0.3750000000000001,
+                  0.649519052838329
+                ],
+                [
+                  -0.37499999999999983,
+                  0.649519052838329
+                ],
+                [
+                  -0.75,
+                  9.184850993605148e-17
+                ],
+                [
+                  -0.37500000000000033,
+                  -0.6495190528383288
+                ],
+                [
+                  0.3749999999999995,
+                  -0.6495190528383292
+                ]
+              ],
+              "heightMm": 0.4,
+              "centerMm": [
+                18,
+                -22,
+                14.7
+              ]
+            }
+          ]
+        },
+        "role": "fastener",
+        "color": "#9fa497",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.4
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-5",
+          "photo-6"
+        ],
+        "notes": "One of four actually visible installed heads at inner±18/±22 positions, not inferred from empty44mm mountingholes. Head/driveheight and hiddenthread estimate."
+      },
+      {
+        "name": "inner-case-post-18--22",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "cylinder",
+              "radiusMm": 2.3,
+              "heightMm": 13.2,
+              "centerMm": [
+                18,
+                -22,
+                6.6
+              ],
+              "cuts": [
+                {
+                  "kind": "cylinder",
+                  "radiusMm": 0.9,
+                  "heightMm": 14,
+                  "centerMm": [
+                    18,
+                    -22,
+                    6.6
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "sizeMm": [
+                3,
+                4,
+                13.2
+              ],
+              "centerMm": [
+                18,
+                -24.8,
+                6.6
+              ]
+            }
+          ]
+        },
+        "role": "shell",
+        "color": "#222824",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.72
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "notes": "Own source inner post under visible head. Hidden rib/shaft/depth explicitly estimated; only supporthead count established."
+      },
+      {
+        "name": "board-head-18-22",
+        "kind": "shape",
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            18,
+            22,
+            14.45
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  0.75,
+                  0.0
+                ],
+                [
+                  0.3750000000000001,
+                  0.649519052838329
+                ],
+                [
+                  -0.37499999999999983,
+                  0.649519052838329
+                ],
+                [
+                  -0.75,
+                  9.184850993605148e-17
+                ],
+                [
+                  -0.37500000000000033,
+                  -0.6495190528383288
+                ],
+                [
+                  0.3749999999999995,
+                  -0.6495190528383292
+                ]
+              ],
+              "heightMm": 0.4,
+              "centerMm": [
+                18,
+                22,
+                14.7
+              ]
+            }
+          ]
+        },
+        "role": "fastener",
+        "color": "#9fa497",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.4
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-5",
+          "photo-6"
+        ],
+        "notes": "One of four actually visible installed heads at inner±18/±22 positions, not inferred from empty44mm mountingholes. Head/driveheight and hiddenthread estimate."
+      },
+      {
+        "name": "inner-case-post-18-22",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "cylinder",
+              "radiusMm": 2.3,
+              "heightMm": 13.2,
+              "centerMm": [
+                18,
+                22,
+                6.6
+              ],
+              "cuts": [
+                {
+                  "kind": "cylinder",
+                  "radiusMm": 0.9,
+                  "heightMm": 14,
+                  "centerMm": [
+                    18,
+                    22,
+                    6.6
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "sizeMm": [
+                3,
+                4,
+                13.2
+              ],
+              "centerMm": [
+                18,
+                24.8,
+                6.6
+              ]
+            }
+          ]
+        },
+        "role": "shell",
+        "color": "#222824",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.72
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "notes": "Own source inner post under visible head. Hidden rib/shaft/depth explicitly estimated; only supporthead count established."
+      }
+    ],
+    "solidOverrides": [
+      {
+        "name": "pcm5102-dac",
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            6.271481698658544,
+            4.0824748814869505,
+            1.3
+          ],
+          "centerMm": [
+            1.8279004478463665,
+            9.122352956576565,
+            12.549999999999999
+          ],
+          "radiusMm": 0.1
+        },
+        "sourceIds": [
+          "photo-6"
+        ],
+        "notes": "Fresh own source visible package footprint and calibratedXY; height is explicit estimate. Not a manufacturing footprint/hiddenpin mapping."
+      },
+      {
+        "name": "buck-regulator",
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            4.313802801584824,
+            3.4079121676870026,
+            1.5
+          ],
+          "centerMm": [
+            -3.122632750974452,
+            -6.516421294563617,
+            12.45
+          ],
+          "radiusMm": 0.1
+        },
+        "sourceIds": [
+          "photo-6"
+        ],
+        "notes": "Fresh own source visible package footprint and calibratedXY; height is explicit estimate. Not a manufacturing footprint/hiddenpin mapping."
+      },
+      {
+        "name": "buck-inductor",
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            4.520761974521855,
+            4.393333285415666,
+            4.0
+          ],
+          "centerMm": [
+            -9.267747888221574,
+            -1.484536789320178,
+            11.2
+          ],
+          "radiusMm": 0.1
+        },
+        "sourceIds": [
+          "photo-6"
+        ],
+        "notes": "Fresh own source visible package footprint and calibratedXY; height is explicit estimate. Not a manufacturing footprint/hiddenpin mapping."
+      },
+      {
+        "name": "capacitor-left",
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 3.4,
+          "heightMm": 6.0,
+          "centerMm": [
+            4.413899581892605,
+            -9.792360234942773,
+            10.2
+          ]
+        },
+        "sourceIds": [
+          "photo-6"
+        ],
+        "notes": "Own visible10035V capacitor envelope, calibratedXY; diameter/height and electricalBOMidentity unverified estimates."
+      },
+      {
+        "name": "capacitor-right",
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 3.4,
+          "heightMm": 6.0,
+          "centerMm": [
+            -9.44912617643317,
+            -14.676197236527631,
+            10.2
+          ]
+        },
+        "sourceIds": [
+          "photo-6"
+        ],
+        "notes": "Own visible10035V capacitor envelope, calibratedXY; diameter/height and electricalBOMidentity unverified estimates."
+      }
+    ],
+    "raisedFaces": [
+      {
+        "id": "pcm5102-dac-known-face",
+        "photo": 6,
+        "sourceSha256": "96d0e031904fb915de238ac01286b41bfdd10b3d45434e43f11483f74b126ba4",
+        "quadPx": [
+          [
+            334,
+            299
+          ],
+          [
+            392,
+            299
+          ],
+          [
+            392,
+            336
+          ],
+          [
+            334,
+            336
+          ]
+        ],
+        "sizeMm": [
+          6.111481698658544,
+          3.9224748814869503
+        ],
+        "centerMm": [
+          1.8279004478463665,
+          9.122352956576565,
+          11.887999999999998
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "buck-regulator-known-face",
+        "photo": 6,
+        "sourceSha256": "96d0e031904fb915de238ac01286b41bfdd10b3d45434e43f11483f74b126ba4",
+        "quadPx": [
+          [
+            390,
+            445
+          ],
+          [
+            430,
+            445
+          ],
+          [
+            430,
+            476
+          ],
+          [
+            390,
+            476
+          ]
+        ],
+        "sizeMm": [
+          4.153802801584824,
+          3.2479121676870024
+        ],
+        "centerMm": [
+          -3.122632750974452,
+          -6.516421294563617,
+          11.687999999999999
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "buck-inductor-known-face",
+        "photo": 6,
+        "sourceSha256": "96d0e031904fb915de238ac01286b41bfdd10b3d45434e43f11483f74b126ba4",
+        "quadPx": [
+          [
+            445,
+            394
+          ],
+          [
+            487,
+            394
+          ],
+          [
+            487,
+            434
+          ],
+          [
+            445,
+            434
+          ]
+        ],
+        "sizeMm": [
+          4.360761974521854,
+          4.233333285415666
+        ],
+        "centerMm": [
+          -9.267747888221574,
+          -1.484536789320178,
+          9.187999999999999
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "capacitor-left-known-face",
+        "photo": 6,
+        "sourceSha256": "96d0e031904fb915de238ac01286b41bfdd10b3d45434e43f11483f74b126ba4",
+        "quadPx": [
+          [
+            312,
+            462
+          ],
+          [
+            370,
+            462
+          ],
+          [
+            370,
+            520
+          ],
+          [
+            312,
+            520
+          ]
+        ],
+        "sizeMm": [
+          6.5,
+          6.5
+        ],
+        "centerMm": [
+          4.413899581892605,
+          -9.792360234942773,
+          7.188
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ],
+        "shape": "circle"
+      },
+      {
+        "id": "capacitor-right-known-face",
+        "photo": 6,
+        "sourceSha256": "96d0e031904fb915de238ac01286b41bfdd10b3d45434e43f11483f74b126ba4",
+        "quadPx": [
+          [
+            440,
+            506
+          ],
+          [
+            498,
+            506
+          ],
+          [
+            498,
+            564
+          ],
+          [
+            440,
+            564
+          ]
+        ],
+        "sizeMm": [
+          6.5,
+          6.5
+        ],
+        "centerMm": [
+          -9.44912617643317,
+          -14.676197236527631,
+          7.188
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ],
+        "shape": "circle"
+      }
+    ],
+    "boardCuts": [
+      {
+        "kind": "circle",
+        "center": [
+          -18,
+          -22
+        ],
+        "radius": 1
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -18,
+          22
+        ],
+        "radius": 1
+      },
+      {
+        "kind": "circle",
+        "center": [
+          18,
+          -22
+        ],
+        "radius": 1
+      },
+      {
+        "kind": "circle",
+        "center": [
+          18,
+          22
+        ],
+        "radius": 1
+      }
+    ],
+    "caseCuts": [
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          -19.6,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          -16.8,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          -14.0,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          -11.200000000000001,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          -8.4,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          -5.6,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          -2.8000000000000007,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          0.0,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          2.8000000000000007,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          5.600000000000001,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          8.400000000000002,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          11.200000000000003,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          14.0,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          16.800000000000004,
+          27,
+          6.6
+        ]
+      },
+      {
+        "kind": "box",
+        "sizeMm": [
+          1.55,
+          8,
+          9.1
+        ],
+        "centerMm": [
+          19.6,
+          27,
+          6.6
+        ]
+      }
+    ],
+    "sourceMeasurement": {
+      "mountPitchMm": 44,
+      "mountCentroidsPx": {
+        "5": [
+          [
+            212.49,
+            189.59
+          ],
+          [
+            626.91,
+            185.55
+          ],
+          [
+            628.86,
+            601.9
+          ],
+          [
+            214.42,
+            602.64
+          ]
+        ],
+        "6": [
+          [
+            176.61,
+            200.9
+          ],
+          [
+            580.5,
+            198.32
+          ],
+          [
+            585.26,
+            601.52
+          ],
+          [
+            180.25,
+            604.15
+          ]
+        ]
+      },
+      "method": "Own source white-hole connectedcomponent centroid threshold>235, explicit corner selections. Four-point projective map; not calibrated camera/opticalfit.",
+      "uncertainty": "+/-0.8mm XY/diameter, +/-1.5mm hidden heights, no physical mating."
+    },
+    "mbusPose": {
+      "topCenterX": 19.05,
+      "bottomCenterX": 20.1,
+      "sourceIds": [
+        "reference-1",
+        "photo-5",
+        "photo-6"
+      ],
+      "method": "Exactdrawing frontview male grid and ownphoto front/back observations treated separately. Different visible contact-seat X offsets; not a verified mechanicalmating/contactframe or inferred pin1.",
+      "uncertainty": "+/-0.8mm imageframe; hiddenbenttails/connectorseating unknown.",
+      "bottomBodyHeightMm": 5.4,
+      "topSourceIds": [
+        "photo-5",
+        "reference-1"
+      ],
+      "bottomSourceIds": [
+        "photo-6",
+        "reference-1"
+      ],
+      "notes": "Own upper19.05 retained by all30source silverpoints within0.8mm. Lowercommon21.6 rejected by ownback imageface; new lowercenters are bounded visual sourceplane estimates, not physicalstackfit/camera/pin1 certification.",
+      "bottomMeasurement": {
+        "sourceId": "photo-6",
+        "sourceSha256": "96d0e031904fb915de238ac01286b41bfdd10b3d45434e43f11483f74b126ba4",
+        "sampleCount": 30,
+        "originalColumnMeanPx": [
+          [
+            207.5429289391063,
+            400.6197557751368
+          ],
+          [
+            183.6058874365398,
+            400.5673860016044
+          ]
+        ],
+        "projectedColumnMeansMm": [
+          18.831409327189128,
+          21.435098139444985
+        ],
+        "projectedCenterXmm": 20.133253733317055,
+        "sourcePlaneXYDisplayFitToleranceMm": 0.2,
+        "physicalCameraCalibration": "unknown; lowerface is not coplanar with source4hole reference, so projectedXY is not certifiedphysicalXYZ.",
+        "nominalContactPitchMm": 2.54,
+        "pitchBasis": "Nominaldisplay grid, measured sourcepitch/height/parallax differs; not a manufacturing tolerance.",
+        "bodyHeightEstimateMm": 5.4,
+        "bodyHeightUncertaintyMm": 1,
+        "bodyTop": "Estimated ownPCB underside, nogap",
+        "bodyFaceZmm": 7.8,
+        "hiddenContactRear": "Estimated ending flush at PCBunderside; no inferred electricalconnection.",
+        "componentPartNumber": "unknown; no generic supplier component accepted as exactSKU",
+        "referenceRoles": {
+          "ownBackPhoto": "visibleXYwell/body fit",
+          "ownModelSize": "caseenvelope/referencehole pitch only; lower socket itself not drawn"
+        },
+        "derivedMeasurementFile": "docs/platform/research/accessory-batch54-mbus-source-register.json",
+        "derivedMeasurementSha256": "b74a1123fdb7b3367dd65c0b313d9e2ac5cab4366feae89052bf0522adbc5615"
+      }
+    },
+    "frontPortPose": {
+      "sourceIds": [
+        "reference-1",
+        "technical-image-0",
+        "photo-3",
+        "photo-4"
+      ],
+      "basis": "image-measurement",
+      "sourceProfileRawCropPx": [
+        2432,
+        900,
+        4583,
+        1600
+      ],
+      "sourceProfileReviewScale": {
+        "widthPx": 1600,
+        "caseLeftX": 242,
+        "caseRightX": 1509,
+        "caseTopY": 167,
+        "caseBottomY": 477,
+        "sourceCaseWidthMm": 54,
+        "sourceCaseHeightMm": 13.2
+      },
+      "portCentersScaledPx": {
+        "groveC": [
+          666,
+          233
+        ],
+        "dc": [
+          876,
+          250
+        ],
+        "trs": [
+          1132,
+          239
+        ]
+      },
+      "adoptedAxisMm": {
+        "groveC": [
+          -8.9,
+          -27,
+          10.3
+        ],
+        "dc": [
+          0,
+          -27,
+          9.7
+        ],
+        "trs": [
+          11,
+          -27,
+          10.1
+        ]
+      },
+      "uncertainty": "+/-0.8mm source-image position/size and unknownhiddenconnector profiles; not officially annotated center dimensions or a calibratedcamera/physicalmating proof.",
+      "rejectedEarlierEstimate": {
+        "trsAxisX": 17,
+        "reason": "Not the source aperture; whole scene firsthit is supportingcasepost. Preserve as outside-aperture negative, do not cut sourcepost or claim old pointpassed."
+      }
+    }
+  },
+  "M013-V11": {
+    "reviewed": true,
+    "reviewedAt": "2026-11-27T12:18:18.921841+00:00",
+    "photoBindings": {
+      "photo-0": "shop-photo-0",
+      "photo-1": "shop-photo-1",
+      "photo-2": "shop-photo-2",
+      "photo-3": "shop-photo-3",
+      "photo-4": "shop-photo-4",
+      "photo-5": "shop-photo-5",
+      "photo-6": "shop-photo-6",
+      "photo-7": "shop-photo-7",
+      "photo-8": "shop-photo-8",
+      "photo-9": "shop-photo-9"
+    },
+    "pcbColor": "#20443d",
+    "pcbColorSourceIds": [
+      "photo-8"
+    ],
+    "cadReview": {
+      "completeTreeEntries": 996,
+      "revision": "18de3bb3087ea617c38642ba3eedd10dc9f17cbf",
+      "finding": "OnlyU063UnitFan STL in bounded complete tree; differentSKU, notused. No exactM013V11native/footprint or structure link in reviewedcurrentdocs.",
+      "sourceIds": [
+        "hardware-tree",
+        "official-docs"
+      ]
+    },
+    "mbusPose": {
+      "topCenterX": 19.05,
+      "bottomCenterX": 19.3,
+      "headerBodyLengthMm": 38.1,
+      "sourceIds": [
+        "photo-6",
+        "photo-8",
+        "reference-1"
+      ],
+      "method": "Own source front/back geometry/drawing observations; mechanicalpin1 and benttail/physicalmating frame unverified.",
+      "bottomBodyHeightMm": 5.4,
+      "topSourceIds": [
+        "photo-6",
+        "reference-1"
+      ],
+      "bottomSourceIds": [
+        "photo-8",
+        "reference-1"
+      ],
+      "notes": "Own upper19.05 retained by all30source silverpoints within0.8mm. Lowercommon21.6 rejected by ownback imageface; new lowercenters are bounded visual sourceplane estimates, not physicalstackfit/camera/pin1 certification.",
+      "bottomMeasurement": {
+        "sourceId": "photo-8",
+        "sourceSha256": "f2586ad765691985c66b83557bfd1ff1700d073a23dfc47f3b6c10cc3f9944ff",
+        "sampleCount": 30,
+        "originalColumnMeanPx": [
+          [
+            252.4587793408879,
+            399.37347414170205
+          ],
+          [
+            231.54034919820398,
+            399.38639666429737
+          ]
+        ],
+        "projectedColumnMeansMm": [
+          18.073192469278972,
+          20.619326909383137
+        ],
+        "projectedCenterXmm": 19.346259689331056,
+        "sourcePlaneXYDisplayFitToleranceMm": 0.2,
+        "physicalCameraCalibration": "unknown; lowerface is not coplanar with source4hole reference, so projectedXY is not certifiedphysicalXYZ.",
+        "nominalContactPitchMm": 2.54,
+        "pitchBasis": "Nominaldisplay grid, measured sourcepitch/height/parallax differs; not a manufacturing tolerance.",
+        "bodyHeightEstimateMm": 5.4,
+        "bodyHeightUncertaintyMm": 0.8,
+        "bodyTop": "Estimated ownPCB underside, nogap",
+        "bodyFaceZmm": 1.2,
+        "hiddenContactRear": "Estimated ending flush at PCBunderside; no inferred electricalconnection.",
+        "componentPartNumber": "unknown; no generic supplier component accepted as exactSKU",
+        "referenceRoles": {
+          "ownBackPhoto": "visibleXYwell/body fit",
+          "ownModelSize": "caseenvelope/referencehole pitch only; lower socket itself not drawn"
+        },
+        "derivedMeasurementFile": "docs/platform/research/accessory-batch54-mbus-source-register.json",
+        "derivedMeasurementSha256": "b74a1123fdb7b3367dd65c0b313d9e2ac5cab4366feae89052bf0522adbc5615"
+      }
+    },
+    "front": {
+      "photo": 6,
+      "sourceSha256": "7a7955c3048a07dabc497a85355cd83201a55ce003120e9269774ae9b6936942",
+      "quadPx": [
+        [
+          192.64804077148438,
+          183.4590301513672
+        ],
+        [
+          623.0200805664062,
+          183.0955810546875
+        ],
+        [
+          621.7120971679688,
+          615.0399780273438
+        ],
+        [
+          193.1129150390625,
+          615.150146484375
+        ]
+      ],
+      "excludeMm": [
+        {
+          "kind": "rect",
+          "bounds": [
+            15.3,
+            -21,
+            23.3,
+            21
+          ]
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            -22
+          ],
+          "radius": 2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            22
+          ],
+          "radius": 2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            -22
+          ],
+          "radius": 2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            22
+          ],
+          "radius": 2
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -13.029183137490795,
+            -23.892185853322438,
+            6.770816862509205,
+            -10.592185853322436
+          ]
+        }
+      ]
+    },
+    "back": {
+      "photo": 8,
+      "sourceSha256": "f2586ad765691985c66b83557bfd1ff1700d073a23dfc47f3b6c10cc3f9944ff",
+      "quadPx": [
+        [
+          191.838623046875,
+          191.1762237548828
+        ],
+        [
+          608.767333984375,
+          190.0894012451172
+        ],
+        [
+          609.4378051757812,
+          605.3810424804688
+        ],
+        [
+          192.66909790039062,
+          607.1343383789062
+        ]
+      ],
+      "excludeMm": [
+        {
+          "kind": "circle",
+          "center": [
+            -9.75,
+            1.25
+          ],
+          "radius": 15.6
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -25.4,
+            -14.4,
+            -9,
+            17
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            16.2,
+            -21,
+            22.400000000000002,
+            21
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -17.3,
+            -21.6,
+            1.3,
+            -18.4
+          ]
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            -22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            -22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            5.46246042738906,
+            12.930824813465016,
+            12.230591512497424,
+            17.547998525178755
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            9.489148291836331,
+            8.788971767648862,
+            11.877420494255231,
+            10.950430290997415
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            4.602197383495782,
+            -22.466281615305085,
+            12.002197383495783,
+            -16.466281615305085
+          ]
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            [
+              9.87982430220447,
+              -16.282189923731075
+            ],
+            [
+              12.55074406670451,
+              -11.75017648888716
+            ],
+            [
+              14.856227727039254,
+              -7.464930059356652
+            ],
+            [
+              14.971446892101678,
+              -4.0435120262628965
+            ],
+            [
+              13.749439075310542,
+              -1.7264653513530888
+            ],
+            [
+              11.070452898323293,
+              -1.735769612030941
+            ],
+            [
+              8.030371712990544,
+              -4.312533157027095
+            ],
+            [
+              5.354861568374788,
+              -6.766346069533118
+            ],
+            [
+              2.799096047882586,
+              -8.364601144128123
+            ]
+          ],
+          "radius": 0.4
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            [
+              9.14897815249394,
+              -16.28506432508353
+            ],
+            [
+              11.57670317660688,
+              -11.876070741199207
+            ],
+            [
+              14.004593214746142,
+              -7.834599533687927
+            ],
+            [
+              14.119608005765057,
+              -4.290890740194733
+            ],
+            [
+              13.383453245099453,
+              -1.3612058247053327
+            ],
+            [
+              10.946830884835503,
+              -0.7587131348055277
+            ],
+            [
+              7.784710089282497,
+              -3.2135834267431638
+            ],
+            [
+              4.866407872820661,
+              -6.157026151748453
+            ],
+            [
+              2.6770209632494804,
+              -8.242820023001299
+            ]
+          ],
+          "radius": 0.4
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            [
+              8.17446406204836,
+              -16.288897066927582
+            ],
+            [
+              10.724165704431543,
+              -11.879305123395289
+            ],
+            [
+              13.273055953022618,
+              -7.348528014008677
+            ],
+            [
+              13.873525695268865,
+              -2.9477987279961013
+            ],
+            [
+              12.772536360077819,
+              -0.2637194916624036
+            ],
+            [
+              10.09249761356018,
+              0.21584403204866173
+            ],
+            [
+              7.41701156758882,
+              -1.9928591846980797
+            ],
+            [
+              4.6220649500924225,
+              -5.791252374703358
+            ],
+            [
+              2.5549451600108095,
+              -8.121038184999366
+            ]
+          ],
+          "radius": 0.4
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            [
+              7.443539073053276,
+              -16.291771778353155
+            ],
+            [
+              9.74886555537354,
+              -11.394167645553912
+            ],
+            [
+              12.299092374789637,
+              -7.474275600797036
+            ],
+            [
+              13.144792168919626,
+              -3.927807946032925
+            ],
+            [
+              12.045143983147478,
+              -1.9767496652408365
+            ],
+            [
+              9.731475927325807,
+              -2.106994919716712
+            ],
+            [
+              6.9347388874532205,
+              -4.683048772932786
+            ],
+            [
+              4.1378468638430785,
+              -7.504102437323551
+            ],
+            [
+              2.314123068891217,
+              -9.710953185760482
+            ]
+          ],
+          "radius": 0.4
+        }
+      ]
+    },
+    "solids": [
+      {
+        "name": "board-head--18--22",
+        "kind": "shape",
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.85,
+          "heightMm": 0.65,
+          "centerMm": [
+            -18,
+            -22,
+            7.85
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  0.7,
+                  0.0
+                ],
+                [
+                  0.35000000000000003,
+                  0.606217782649107
+                ],
+                [
+                  -0.3499999999999998,
+                  0.6062177826491071
+                ],
+                [
+                  -0.7,
+                  8.572527594031472e-17
+                ],
+                [
+                  -0.3500000000000003,
+                  -0.6062177826491069
+                ],
+                [
+                  0.34999999999999953,
+                  -0.6062177826491073
+                ]
+              ],
+              "heightMm": 0.4,
+              "centerMm": [
+                -18,
+                -22,
+                8.1
+              ]
+            }
+          ]
+        },
+        "role": "fastener",
+        "color": "#a0a69b",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.4
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "photo-8"
+        ],
+        "notes": "Actually visible innerhead, not inferredfrom emptyholes; hidden shaft/thread/head profile estimate."
+      },
+      {
+        "name": "inner-case-post--18--22",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "cylinder",
+              "radiusMm": 2.3,
+              "heightMm": 6.6,
+              "centerMm": [
+                -18,
+                -22,
+                3.3
+              ],
+              "cuts": [
+                {
+                  "kind": "cylinder",
+                  "radiusMm": 0.9,
+                  "heightMm": 7,
+                  "centerMm": [
+                    -18,
+                    -22,
+                    3.3
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "sizeMm": [
+                3,
+                4,
+                6.6
+              ],
+              "centerMm": [
+                -18,
+                -24.8,
+                3.3
+              ]
+            }
+          ]
+        },
+        "role": "shell",
+        "color": "#b8beb4",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.72
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Source innerpost/gray support below visiblehead; hiddenrib geometry estimated."
+      },
+      {
+        "name": "board-head--18-22",
+        "kind": "shape",
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.85,
+          "heightMm": 0.65,
+          "centerMm": [
+            -18,
+            22,
+            7.85
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  0.7,
+                  0.0
+                ],
+                [
+                  0.35000000000000003,
+                  0.606217782649107
+                ],
+                [
+                  -0.3499999999999998,
+                  0.6062177826491071
+                ],
+                [
+                  -0.7,
+                  8.572527594031472e-17
+                ],
+                [
+                  -0.3500000000000003,
+                  -0.6062177826491069
+                ],
+                [
+                  0.34999999999999953,
+                  -0.6062177826491073
+                ]
+              ],
+              "heightMm": 0.4,
+              "centerMm": [
+                -18,
+                22,
+                8.1
+              ]
+            }
+          ]
+        },
+        "role": "fastener",
+        "color": "#a0a69b",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.4
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "photo-8"
+        ],
+        "notes": "Actually visible innerhead, not inferredfrom emptyholes; hidden shaft/thread/head profile estimate."
+      },
+      {
+        "name": "inner-case-post--18-22",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "cylinder",
+              "radiusMm": 2.3,
+              "heightMm": 6.6,
+              "centerMm": [
+                -18,
+                22,
+                3.3
+              ],
+              "cuts": [
+                {
+                  "kind": "cylinder",
+                  "radiusMm": 0.9,
+                  "heightMm": 7,
+                  "centerMm": [
+                    -18,
+                    22,
+                    3.3
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "sizeMm": [
+                3,
+                4,
+                6.6
+              ],
+              "centerMm": [
+                -18,
+                24.8,
+                3.3
+              ]
+            }
+          ]
+        },
+        "role": "shell",
+        "color": "#b8beb4",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.72
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Source innerpost/gray support below visiblehead; hiddenrib geometry estimated."
+      },
+      {
+        "name": "board-head-18--22",
+        "kind": "shape",
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.85,
+          "heightMm": 0.65,
+          "centerMm": [
+            18,
+            -22,
+            7.85
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  0.7,
+                  0.0
+                ],
+                [
+                  0.35000000000000003,
+                  0.606217782649107
+                ],
+                [
+                  -0.3499999999999998,
+                  0.6062177826491071
+                ],
+                [
+                  -0.7,
+                  8.572527594031472e-17
+                ],
+                [
+                  -0.3500000000000003,
+                  -0.6062177826491069
+                ],
+                [
+                  0.34999999999999953,
+                  -0.6062177826491073
+                ]
+              ],
+              "heightMm": 0.4,
+              "centerMm": [
+                18,
+                -22,
+                8.1
+              ]
+            }
+          ]
+        },
+        "role": "fastener",
+        "color": "#a0a69b",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.4
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "photo-8"
+        ],
+        "notes": "Actually visible innerhead, not inferredfrom emptyholes; hidden shaft/thread/head profile estimate."
+      },
+      {
+        "name": "inner-case-post-18--22",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "cylinder",
+              "radiusMm": 2.3,
+              "heightMm": 6.6,
+              "centerMm": [
+                18,
+                -22,
+                3.3
+              ],
+              "cuts": [
+                {
+                  "kind": "cylinder",
+                  "radiusMm": 0.9,
+                  "heightMm": 7,
+                  "centerMm": [
+                    18,
+                    -22,
+                    3.3
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "sizeMm": [
+                3,
+                4,
+                6.6
+              ],
+              "centerMm": [
+                18,
+                -24.8,
+                3.3
+              ]
+            }
+          ]
+        },
+        "role": "shell",
+        "color": "#b8beb4",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.72
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Source innerpost/gray support below visiblehead; hiddenrib geometry estimated."
+      },
+      {
+        "name": "board-head-18-22",
+        "kind": "shape",
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.85,
+          "heightMm": 0.65,
+          "centerMm": [
+            18,
+            22,
+            7.85
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  0.7,
+                  0.0
+                ],
+                [
+                  0.35000000000000003,
+                  0.606217782649107
+                ],
+                [
+                  -0.3499999999999998,
+                  0.6062177826491071
+                ],
+                [
+                  -0.7,
+                  8.572527594031472e-17
+                ],
+                [
+                  -0.3500000000000003,
+                  -0.6062177826491069
+                ],
+                [
+                  0.34999999999999953,
+                  -0.6062177826491073
+                ]
+              ],
+              "heightMm": 0.4,
+              "centerMm": [
+                18,
+                22,
+                8.1
+              ]
+            }
+          ]
+        },
+        "role": "fastener",
+        "color": "#a0a69b",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.4
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "photo-8"
+        ],
+        "notes": "Actually visible innerhead, not inferredfrom emptyholes; hidden shaft/thread/head profile estimate."
+      },
+      {
+        "name": "inner-case-post-18-22",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "cylinder",
+              "radiusMm": 2.3,
+              "heightMm": 6.6,
+              "centerMm": [
+                18,
+                22,
+                3.3
+              ],
+              "cuts": [
+                {
+                  "kind": "cylinder",
+                  "radiusMm": 0.9,
+                  "heightMm": 7,
+                  "centerMm": [
+                    18,
+                    22,
+                    3.3
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "sizeMm": [
+                3,
+                4,
+                6.6
+              ],
+              "centerMm": [
+                18,
+                24.8,
+                3.3
+              ]
+            }
+          ]
+        },
+        "role": "shell",
+        "color": "#b8beb4",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.72
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Source innerpost/gray support below visiblehead; hiddenrib geometry estimated."
+      },
+      {
+        "name": "stm32",
+        "kind": "shape",
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            6.568131085108364,
+            4.41717371171374,
+            1.2
+          ],
+          "centerMm": [
+            8.846525969943242,
+            15.239411669321886,
+            6.0
+          ],
+          "radiusMm": 0.08
+        },
+        "role": "component",
+        "color": "#1b251e",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.7
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Own visible package, XY from own44mm frame; height and pin/PCBengineering unknown."
+      },
+      {
+        "name": "pwm-level-package",
+        "kind": "shape",
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            2.188272202418899,
+            1.9614585233485524,
+            0.9
+          ],
+          "centerMm": [
+            10.683284393045781,
+            9.869701029323139,
+            6.1499999999999995
+          ],
+          "radiusMm": 0.08
+        },
+        "role": "component",
+        "color": "#1b251e",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.7
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Own visible package, XY from own44mm frame; height and pin/PCBengineering unknown."
+      },
+      {
+        "name": "fan-4p-seat",
+        "kind": "shape",
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            6.8,
+            5,
+            3.4
+          ],
+          "centerMm": [
+            8.302197383495782,
+            -19.466281615305085,
+            4.8
+          ],
+          "radiusMm": 0.15
+        },
+        "role": "connector",
+        "color": "#dde1d5",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.7
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Own white4P seat and hiddenheight estimate; no external/mated cable claim."
+      },
+      {
+        "name": "fan-lead-0",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "rod",
+              "startMm": [
+                9.87982430220447,
+                -16.282189923731075,
+                3.6
+              ],
+              "endMm": [
+                12.55074406670451,
+                -11.75017648888716,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                12.55074406670451,
+                -11.75017648888716,
+                3.6
+              ],
+              "endMm": [
+                14.856227727039254,
+                -7.464930059356652,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                14.856227727039254,
+                -7.464930059356652,
+                3.6
+              ],
+              "endMm": [
+                14.971446892101678,
+                -4.0435120262628965,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                14.971446892101678,
+                -4.0435120262628965,
+                3.6
+              ],
+              "endMm": [
+                13.749439075310542,
+                -1.7264653513530888,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                13.749439075310542,
+                -1.7264653513530888,
+                3.6
+              ],
+              "endMm": [
+                11.070452898323293,
+                -1.735769612030941,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                11.070452898323293,
+                -1.735769612030941,
+                3.6
+              ],
+              "endMm": [
+                8.030371712990544,
+                -4.312533157027095,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                8.030371712990544,
+                -4.312533157027095,
+                3.6
+              ],
+              "endMm": [
+                5.354861568374788,
+                -6.766346069533118,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                5.354861568374788,
+                -6.766346069533118,
+                3.6
+              ],
+              "endMm": [
+                2.799096047882586,
+                -8.364601144128123,
+                3.6
+              ],
+              "radiusMm": 0.24
+            }
+          ]
+        },
+        "role": "internal-cable",
+        "color": "#b72e26",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.7
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Only photographed installedwire centerline/colors, own sourceframe; bend/depth/length estimates, no standaloneconsumableSKU or simulated electricalroute."
+      },
+      {
+        "name": "fan-lead-1",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "rod",
+              "startMm": [
+                9.14897815249394,
+                -16.28506432508353,
+                3.6
+              ],
+              "endMm": [
+                11.57670317660688,
+                -11.876070741199207,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                11.57670317660688,
+                -11.876070741199207,
+                3.6
+              ],
+              "endMm": [
+                14.004593214746142,
+                -7.834599533687927,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                14.004593214746142,
+                -7.834599533687927,
+                3.6
+              ],
+              "endMm": [
+                14.119608005765057,
+                -4.290890740194733,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                14.119608005765057,
+                -4.290890740194733,
+                3.6
+              ],
+              "endMm": [
+                13.383453245099453,
+                -1.3612058247053327,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                13.383453245099453,
+                -1.3612058247053327,
+                3.6
+              ],
+              "endMm": [
+                10.946830884835503,
+                -0.7587131348055277,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                10.946830884835503,
+                -0.7587131348055277,
+                3.6
+              ],
+              "endMm": [
+                7.784710089282497,
+                -3.2135834267431638,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                7.784710089282497,
+                -3.2135834267431638,
+                3.6
+              ],
+              "endMm": [
+                4.866407872820661,
+                -6.157026151748453,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                4.866407872820661,
+                -6.157026151748453,
+                3.6
+              ],
+              "endMm": [
+                2.6770209632494804,
+                -8.242820023001299,
+                3.6
+              ],
+              "radiusMm": 0.24
+            }
+          ]
+        },
+        "role": "internal-cable",
+        "color": "#1d2822",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.7
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Only photographed installedwire centerline/colors, own sourceframe; bend/depth/length estimates, no standaloneconsumableSKU or simulated electricalroute."
+      },
+      {
+        "name": "fan-lead-2",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "rod",
+              "startMm": [
+                8.17446406204836,
+                -16.288897066927582,
+                3.6
+              ],
+              "endMm": [
+                10.724165704431543,
+                -11.879305123395289,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                10.724165704431543,
+                -11.879305123395289,
+                3.6
+              ],
+              "endMm": [
+                13.273055953022618,
+                -7.348528014008677,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                13.273055953022618,
+                -7.348528014008677,
+                3.6
+              ],
+              "endMm": [
+                13.873525695268865,
+                -2.9477987279961013,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                13.873525695268865,
+                -2.9477987279961013,
+                3.6
+              ],
+              "endMm": [
+                12.772536360077819,
+                -0.2637194916624036,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                12.772536360077819,
+                -0.2637194916624036,
+                3.6
+              ],
+              "endMm": [
+                10.09249761356018,
+                0.21584403204866173,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                10.09249761356018,
+                0.21584403204866173,
+                3.6
+              ],
+              "endMm": [
+                7.41701156758882,
+                -1.9928591846980797,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                7.41701156758882,
+                -1.9928591846980797,
+                3.6
+              ],
+              "endMm": [
+                4.6220649500924225,
+                -5.791252374703358,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                4.6220649500924225,
+                -5.791252374703358,
+                3.6
+              ],
+              "endMm": [
+                2.5549451600108095,
+                -8.121038184999366,
+                3.6
+              ],
+              "radiusMm": 0.24
+            }
+          ]
+        },
+        "role": "internal-cable",
+        "color": "#d1b638",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.7
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Only photographed installedwire centerline/colors, own sourceframe; bend/depth/length estimates, no standaloneconsumableSKU or simulated electricalroute."
+      },
+      {
+        "name": "fan-lead-3",
+        "kind": "shape",
+        "shape": {
+          "kind": "compound",
+          "children": [
+            {
+              "kind": "rod",
+              "startMm": [
+                7.443539073053276,
+                -16.291771778353155,
+                3.6
+              ],
+              "endMm": [
+                9.74886555537354,
+                -11.394167645553912,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                9.74886555537354,
+                -11.394167645553912,
+                3.6
+              ],
+              "endMm": [
+                12.299092374789637,
+                -7.474275600797036,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                12.299092374789637,
+                -7.474275600797036,
+                3.6
+              ],
+              "endMm": [
+                13.144792168919626,
+                -3.927807946032925,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                13.144792168919626,
+                -3.927807946032925,
+                3.6
+              ],
+              "endMm": [
+                12.045143983147478,
+                -1.9767496652408365,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                12.045143983147478,
+                -1.9767496652408365,
+                3.6
+              ],
+              "endMm": [
+                9.731475927325807,
+                -2.106994919716712,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                9.731475927325807,
+                -2.106994919716712,
+                3.6
+              ],
+              "endMm": [
+                6.9347388874532205,
+                -4.683048772932786,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                6.9347388874532205,
+                -4.683048772932786,
+                3.6
+              ],
+              "endMm": [
+                4.1378468638430785,
+                -7.504102437323551,
+                3.6
+              ],
+              "radiusMm": 0.24
+            },
+            {
+              "kind": "rod",
+              "startMm": [
+                4.1378468638430785,
+                -7.504102437323551,
+                3.6
+              ],
+              "endMm": [
+                2.314123068891217,
+                -9.710953185760482,
+                3.6
+              ],
+              "radiusMm": 0.24
+            }
+          ]
+        },
+        "role": "internal-cable",
+        "color": "#1b7890",
+        "material": {
+          "metalness": 0,
+          "roughness": 0.7
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-8"
+        ],
+        "notes": "Only photographed installedwire centerline/colors, own sourceframe; bend/depth/length estimates, no standaloneconsumableSKU or simulated electricalroute."
+      }
+    ],
+    "raisedFaces": [
+      {
+        "id": "stm32-known-face",
+        "photo": 8,
+        "sourceSha256": "f2586ad765691985c66b83557bfd1ff1700d073a23dfc47f3b6c10cc3f9944ff",
+        "quadPx": [
+          [
+            301,
+            256
+          ],
+          [
+            355,
+            256
+          ],
+          [
+            355,
+            292
+          ],
+          [
+            301,
+            292
+          ]
+        ],
+        "sizeMm": [
+          6.448131085108364,
+          4.29717371171374
+        ],
+        "centerMm": [
+          8.846525969943242,
+          15.239411669321886,
+          5.388
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "pwm-level-package-known-face",
+        "photo": 8,
+        "sourceSha256": "f2586ad765691985c66b83557bfd1ff1700d073a23dfc47f3b6c10cc3f9944ff",
+        "quadPx": [
+          [
+            304,
+            310
+          ],
+          [
+            322,
+            310
+          ],
+          [
+            322,
+            326
+          ],
+          [
+            304,
+            326
+          ]
+        ],
+        "sizeMm": [
+          2.068272202418899,
+          1.8414585233485523
+        ],
+        "centerMm": [
+          10.683284393045781,
+          9.869701029323139,
+          5.688
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "blower-hub-label",
+        "photo": 6,
+        "sourceSha256": "7a7955c3048a07dabc497a85355cd83201a55ce003120e9269774ae9b6936942",
+        "quadPx": [
+          [
+            274,
+            338
+          ],
+          [
+            379,
+            338
+          ],
+          [
+            379,
+            443
+          ],
+          [
+            274,
+            443
+          ]
+        ],
+        "sizeMm": [
+          12.1,
+          12.1
+        ],
+        "centerMm": [
+          -9.75,
+          1.25,
+          6.465
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "shape": "circle"
+      }
+    ],
+    "papers": [
+      {
+        "id": "fan-front-pin-paper",
+        "photo": 6,
+        "quadPx": [
+          [
+            298,
+            491
+          ],
+          [
+            464,
+            491
+          ],
+          [
+            464,
+            601
+          ],
+          [
+            298,
+            601
+          ]
+        ],
+        "sizeMm": [
+          19.5,
+          13
+        ],
+        "centerMm": [
+          -3.129183137490795,
+          -17.242185853322436,
+          7.615
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "boardCuts": [
+      {
+        "kind": "circle",
+        "center": [
+          -18,
+          -22
+        ],
+        "radius": 0.9
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -18,
+          22
+        ],
+        "radius": 0.9
+      },
+      {
+        "kind": "circle",
+        "center": [
+          18,
+          -22
+        ],
+        "radius": 0.9
+      },
+      {
+        "kind": "circle",
+        "center": [
+          18,
+          22
+        ],
+        "radius": 0.9
+      }
+    ],
+    "sourceMeasurement": {
+      "mountPitchMm": 44,
+      "mountCentroidsPx": {
+        "6": [
+          [
+            221.46,
+            212.44
+          ],
+          [
+            594.12,
+            212.14
+          ],
+          [
+            593.09,
+            586.25
+          ],
+          [
+            221.76,
+            586.36
+          ]
+        ],
+        "8": [
+          [
+            219.84,
+            218.95
+          ],
+          [
+            580.95,
+            217.97
+          ],
+          [
+            581.54,
+            577.71
+          ],
+          [
+            220.55,
+            579.19
+          ]
+        ]
+      },
+      "method": "Own original source, selectedwhitehole centroids; independentfront/back maps. Source dimensions distinguish30mmblower,19.5mmPCB inlet,54mmcase. No calibrated camera/hiddenPCB accuracy.",
+      "uncertainty": "+/-0.8mm visible XY/outline,+/-1.5mm hiddenheights/leaddepth."
+    }
+  },
+  "K012-B-V12": {
+    "reviewed": true,
+    "reviewedAt": "2026-11-27T12:35:19.314829+00:00",
+    "photoBindings": {
+      "photo-0": "shop-photo-0",
+      "photo-1": "shop-photo-1",
+      "photo-2": "shop-photo-2",
+      "photo-3": "shop-photo-3",
+      "photo-4": "shop-photo-4",
+      "photo-5": "shop-photo-5",
+      "photo-6": "shop-photo-6",
+      "photo-7": "shop-photo-7",
+      "photo-8": "shop-photo-8",
+      "photo-9": "shop-photo-9",
+      "photo-10": "shop-photo-10"
+    },
+    "cadReview": {
+      "repositoryRevision": "18de3bb3087ea617c38642ba3eedd10dc9f17cbf",
+      "completeTreeEntries": 996,
+      "truncated": false,
+      "matchedPaths": [],
+      "finding": "Exact non-PoE K012-B-V12 Module/Base LAN: bounded complete pinnedhardwaretree and exactdocs show no nativewholeassembly/PCB/embeddedfootprint. No K012-C PoE/CAN/CAD substitution.",
+      "sourceIds": [
+        "hardware-tree",
+        "official-docs"
+      ]
+    },
+    "front": {
+      "photo": 7,
+      "sourceSha256": "712926b3970e36446ecff11a13a872781c636d038320ec1eed08647ca0016bd5",
+      "quadPx": [
+        [
+          175.2193145751953,
+          181.16127014160156
+        ],
+        [
+          617.4302978515625,
+          178.5465087890625
+        ],
+        [
+          619.9157104492188,
+          619.5654296875
+        ],
+        [
+          178.86441040039062,
+          621.9268798828125
+        ]
+      ],
+      "boundsMm": [
+        -25.4,
+        -25.4,
+        25.4,
+        25.4
+      ],
+      "excludeMm": [
+        {
+          "kind": "rect",
+          "bounds": [
+            15.2,
+            -21,
+            23.2,
+            21
+          ]
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -9.214181900024414,
+            -16.10671043395996
+          ],
+          "radius": 1.9
+        },
+        {
+          "kind": "circle",
+          "center": [
+            2.9440011978149414,
+            -16.241296768188477
+          ],
+          "radius": 1.9
+        }
+      ]
+    },
+    "back": {
+      "photo": 3,
+      "sourceSha256": "9c995408b79ea6f0d27a507773e8a1074b1cf7a36127e1070290eb06a6b28693",
+      "quadPx": [
+        [
+          117.33536529541016,
+          261.4991455078125
+        ],
+        [
+          498.1393127441406,
+          139.69850158691406
+        ],
+        [
+          659.9923706054688,
+          509.7358703613281
+        ],
+        [
+          275.1835632324219,
+          659.54345703125
+        ]
+      ],
+      "boundsMm": [
+        -25.4,
+        -25.4,
+        25.4,
+        25.4
+      ],
+      "excludeMm": [
+        {
+          "kind": "rect",
+          "bounds": [
+            -1.366800000000002,
+            -0.24919999999999892,
+            6.395999999999998,
+            6.904000000000001
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            3.713200000000003,
+            17.632399999999997,
+            11.730000000000002,
+            24.5824
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -6.802399999999999,
+            17.429199999999998,
+            -2.3415999999999997,
+            23.0076
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -8.3,
+            13.2,
+            8.3,
+            16.8
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -12.3,
+            -25.4,
+            7.8,
+            -3.2
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -25.4,
+            -20,
+            -16.5,
+            6
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -25.4,
+            7.5,
+            -12,
+            23.5
+          ]
+        }
+      ]
+    },
+    "sourceMeasurement": {
+      "mountPitchMm": 44,
+      "mountCentroidsPx": {
+        "7": [
+          [
+            205.04,
+            210.56
+          ],
+          [
+            587.99,
+            208.31
+          ],
+          [
+            590.21,
+            590.28
+          ],
+          [
+            208.13,
+            592.34
+          ]
+        ],
+        "3": [
+          [
+            154.5,
+            278.5
+          ],
+          [
+            484.5,
+            171.5
+          ],
+          [
+            624.5,
+            493.5
+          ],
+          [
+            291.5,
+            621.5
+          ]
+        ]
+      },
+      "method": "Own exactSKU fourempty mountingholes; 44mm assumed M5 frame spacing constrained by54mm published envelope. Rearphoto perspective manually/Hough estimated; elevated packages rectified independently, +/-0.8mm XY and1.5mm height; no1:1 optical/engineering/fit acceptance."
+    },
+    "pcbColor": "#c6a32c",
+    "pcbColorSourceIds": [
+      "photo-3",
+      "photo-5"
+    ],
+    "mbusPose": {
+      "topCenterX": 19.05,
+      "bottomCenterX": 21.6,
+      "sourceIds": [
+        "photo-7",
+        "photo-3"
+      ],
+      "notes": "Only upper2x15 male observed; no lower passthrough asserted. 2.54mm pitch estimate, physicalpin1/mating unverified."
+    },
+    "solids": [
+      {
+        "name": "front-installed-head-0",
+        "role": "fastener",
+        "color": "#333934",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-7"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.7,
+          "heightMm": 0.55,
+          "centerMm": [
+            -9.214181900024414,
+            -16.10671043395996,
+            22.775
+          ],
+          "cuts": [
+            {
+              "kind": "box",
+              "sizeMm": [
+                0.45,
+                2.5,
+                1
+              ],
+              "centerMm": [
+                -9.214181900024414,
+                -16.10671043395996,
+                22.975
+              ]
+            }
+          ]
+        },
+        "notes": "One of two actual lower visible slotted heads; hidden screwthread/depth estimated. Empty cornerholes not populated."
+      },
+      {
+        "name": "front-installed-head-1",
+        "role": "fastener",
+        "color": "#333934",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-7"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.7,
+          "heightMm": 0.55,
+          "centerMm": [
+            2.9440011978149414,
+            -16.241296768188477,
+            22.775
+          ],
+          "cuts": [
+            {
+              "kind": "box",
+              "sizeMm": [
+                0.45,
+                2.5,
+                1
+              ],
+              "centerMm": [
+                2.9440011978149414,
+                -16.241296768188477,
+                22.975
+              ]
+            }
+          ]
+        },
+        "notes": "One of two actual lower visible slotted heads; hidden screwthread/depth estimated. Empty cornerholes not populated."
+      }
+    ],
+    "solidOverrides": [
+      {
+        "name": "w5500",
+        "sourceIds": [
+          "photo-3",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            7.1628,
+            6.5531999999999995,
+            1.4
+          ],
+          "centerMm": [
+            2.514599999999998,
+            3.327400000000001,
+            20.8
+          ],
+          "radiusMm": 0.08
+        },
+        "notes": "Own source3 elevatedpackage face/pose estimate; rear perspective/parallax is not PCB CAD, hiddenheight +/-1.5mm."
+      },
+      {
+        "name": "buck-inductor",
+        "sourceIds": [
+          "photo-3",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            7.416799999999999,
+            6.35,
+            5
+          ],
+          "centerMm": [
+            7.721600000000002,
+            21.1074,
+            19.0
+          ],
+          "radiusMm": 0.08
+        },
+        "notes": "Own source3 elevatedpackage face/pose estimate; rear perspective/parallax is not PCB CAD, hiddenheight +/-1.5mm."
+      },
+      {
+        "name": "buck-package",
+        "sourceIds": [
+          "photo-3",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            3.8608,
+            4.9784,
+            1.5
+          ],
+          "centerMm": [
+            -4.571999999999999,
+            20.2184,
+            20.75
+          ],
+          "radiusMm": 0.08
+        },
+        "notes": "Own source3 elevatedpackage face/pose estimate; rear perspective/parallax is not PCB CAD, hiddenheight +/-1.5mm."
+      }
+    ],
+    "raisedFaces": [
+      {
+        "id": "w5500-known-face",
+        "photo": 3,
+        "sourceSha256": "9c995408b79ea6f0d27a507773e8a1074b1cf7a36127e1070290eb06a6b28693",
+        "quadPx": [
+          [
+            325.1269836425781,
+            353.4426574707031
+          ],
+          [
+            379.3097839355469,
+            334.7728271484375
+          ],
+          [
+            399.87310791015625,
+            383.9295654296875
+          ],
+          [
+            345.615478515625,
+            403.10699462890625
+          ]
+        ],
+        "sizeMm": [
+          7.0428,
+          6.433199999999999
+        ],
+        "centerMm": [
+          2.514599999999998,
+          3.327400000000001,
+          20.088
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "buck-inductor-known-face",
+        "photo": 3,
+        "sourceSha256": "9c995408b79ea6f0d27a507773e8a1074b1cf7a36127e1070290eb06a6b28693",
+        "quadPx": [
+          [
+            229.99676513671875,
+            234.82598876953125
+          ],
+          [
+            286.5752868652344,
+            216.6478271484375
+          ],
+          [
+            305.96209716796875,
+            263.45001220703125
+          ],
+          [
+            249.30209350585938,
+            282.121826171875
+          ]
+        ],
+        "sizeMm": [
+          7.296799999999999,
+          6.2299999999999995
+        ],
+        "centerMm": [
+          7.721600000000002,
+          21.1074,
+          16.488
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "buck-package-known-face",
+        "photo": 3,
+        "sourceSha256": "9c995408b79ea6f0d27a507773e8a1074b1cf7a36127e1070290eb06a6b28693",
+        "quadPx": [
+          [
+            341.3184814453125,
+            212.0657958984375
+          ],
+          [
+            369.9443054199219,
+            202.81031799316406
+          ],
+          [
+            385.24517822265625,
+            239.01187133789062
+          ],
+          [
+            356.5899353027344,
+            248.46258544921875
+          ]
+        ],
+        "sizeMm": [
+          3.7407999999999997,
+          4.8584
+        ],
+        "centerMm": [
+          -4.571999999999999,
+          20.2184,
+          19.988
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      }
+    ],
+    "boardCuts": [
+      {
+        "kind": "circle",
+        "center": [
+          -8.626899719238281,
+          12.553621292114258
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -5.867685794830322,
+          12.53768253326416
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -3.338550090789795,
+          12.523072242736816
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -0.8095517158508301,
+          12.508462905883789
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -12.611285209655762,
+          2.6740329265594482
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -12.631415367126465,
+          0.02405359037220478
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -12.650675773620605,
+          -2.5113909244537354
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -12.670817375183105,
+          -5.162795543670654
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -12.69008731842041,
+          -7.699604034423828
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -12.708486557006836,
+          -10.121725082397461
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -12.727766990661621,
+          -12.65983772277832
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -12.747929573059082,
+          -15.314032554626465
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      },
+      {
+        "kind": "circle",
+        "center": [
+          -12.766343116760254,
+          -17.738065719604492
+        ],
+        "radius": 0.56,
+        "sourceIds": [
+          "photo-7"
+        ]
+      }
+    ],
+    "adapters": {
+      "rs485": {
+        "outlineMm": [
+          [
+            -8.56074074074074,
+            11.618148148148148
+          ],
+          [
+            3.951111111111111,
+            11.618148148148148
+          ],
+          [
+            3.951111111111111,
+            0.7055555555555555
+          ],
+          [
+            8.654814814814815,
+            0.7055555555555555
+          ],
+          [
+            8.654814814814815,
+            -11.618148148148148
+          ],
+          [
+            4.421481481481481,
+            -11.618148148148148
+          ],
+          [
+            4.421481481481481,
+            -8.043333333333333
+          ],
+          [
+            -8.56074074074074,
+            -8.043333333333333
+          ]
+        ],
+        "holesMm": [
+          [
+            -6.114814814814815,
+            9.736666666666666
+          ],
+          [
+            -3.6688888888888886,
+            9.736666666666666
+          ],
+          [
+            -1.1288888888888888,
+            9.736666666666666
+          ],
+          [
+            1.411111111111111,
+            9.736666666666666
+          ],
+          [
+            5.644444444444444,
+            -0.32925925925925925
+          ],
+          [
+            5.644444444444444,
+            -2.869259259259259
+          ],
+          [
+            5.644444444444444,
+            -5.315185185185185
+          ],
+          [
+            5.644444444444444,
+            -7.761111111111111
+          ],
+          [
+            5.644444444444444,
+            -10.395185185185184
+          ]
+        ],
+        "inputPadCount": 4,
+        "sidePadCount": 5,
+        "sourcePhoto": 5,
+        "sourceSha256": "cae34eeb78bd51dd69806d7c94c7d53e5d424ea93c23d8036c88a564a3939354",
+        "sourceQuadPx": [
+          [
+            169,
+            280
+          ],
+          [
+            352,
+            280
+          ],
+          [
+            352,
+            527
+          ],
+          [
+            169,
+            527
+          ]
+        ],
+        "sourceRectifiedBoundsMm": [
+          -8.56074074074074,
+          -11.618148148148148,
+          8.654814814814815,
+          11.618148148148148
+        ],
+        "components": [
+          {
+            "id": "ic",
+            "centerMm": [
+              -5.268148148148148,
+              4.0451851851851846
+            ],
+            "sizeMm": [
+              4.515555555555555,
+              3.8570370370370366
+            ],
+            "heightMm": 1.5
+          },
+          {
+            "id": "protect-a",
+            "centerMm": [
+              -4.797777777777777,
+              -2.728148148148148
+            ],
+            "sizeMm": [
+              4.515555555555555,
+              2.728148148148148
+            ],
+            "heightMm": 1.5
+          },
+          {
+            "id": "protect-b",
+            "centerMm": [
+              -4.844814814814814,
+              -6.255925925925926
+            ],
+            "sizeMm": [
+              4.609629629629629,
+              2.634074074074074
+            ],
+            "heightMm": 1.5
+          },
+          {
+            "id": "protect-c",
+            "centerMm": [
+              0.4703703703703703,
+              -4.233333333333333
+            ],
+            "sizeMm": [
+              2.634074074074074,
+              3.6688888888888886
+            ],
+            "heightMm": 1.8
+          }
+        ],
+        "measurement": {
+          "scalePxPerMm": 10.62992125984252,
+          "pitchMm": 2.54,
+          "reference": "Own4input pads adjacentcenters ~27px, declarednominal2.54pitch, manufacturingpitch notindependentlymeasured",
+          "originPx": [
+            260,
+            403.5
+          ],
+          "outlinePx": [
+            [
+              169,
+              280
+            ],
+            [
+              302,
+              280
+            ],
+            [
+              302,
+              396
+            ],
+            [
+              352,
+              396
+            ],
+            [
+              352,
+              527
+            ],
+            [
+              307,
+              527
+            ],
+            [
+              307,
+              489
+            ],
+            [
+              169,
+              489
+            ]
+          ],
+          "holesPx": [
+            [
+              195,
+              300
+            ],
+            [
+              221,
+              300
+            ],
+            [
+              248,
+              300
+            ],
+            [
+              275,
+              300
+            ],
+            [
+              320,
+              407
+            ],
+            [
+              320,
+              434
+            ],
+            [
+              320,
+              460
+            ],
+            [
+              320,
+              486
+            ],
+            [
+              320,
+              514
+            ]
+          ],
+          "thicknessMm": 1,
+          "uncertainty": "0.3mm outline/0.5mm thickness/1mm elevatedparts; no PCBengineering/mating acceptance."
+        }
+      },
+      "rs232": {
+        "outlineMm": [
+          [
+            -8.654814814814815,
+            11.57111111111111
+          ],
+          [
+            4.0451851851851846,
+            11.57111111111111
+          ],
+          [
+            4.0451851851851846,
+            0.7525925925925926
+          ],
+          [
+            8.654814814814815,
+            0.7525925925925926
+          ],
+          [
+            8.654814814814815,
+            -11.57111111111111
+          ],
+          [
+            4.327407407407407,
+            -11.57111111111111
+          ],
+          [
+            4.327407407407407,
+            -7.996296296296296
+          ],
+          [
+            -8.654814814814815,
+            -7.996296296296296
+          ]
+        ],
+        "holesMm": [
+          [
+            -6.020740740740741,
+            9.689629629629628
+          ],
+          [
+            -3.4807407407407407,
+            9.689629629629628
+          ],
+          [
+            -0.9407407407407407,
+            9.689629629629628
+          ],
+          [
+            1.6933333333333331,
+            9.689629629629628
+          ],
+          [
+            6.491111111111111,
+            -0.2822222222222222
+          ],
+          [
+            6.491111111111111,
+            -2.822222222222222
+          ],
+          [
+            6.491111111111111,
+            -5.362222222222222
+          ],
+          [
+            6.491111111111111,
+            -7.996296296296296
+          ],
+          [
+            6.491111111111111,
+            -10.536296296296296
+          ]
+        ],
+        "inputPadCount": 4,
+        "sidePadCount": 5,
+        "sourcePhoto": 5,
+        "sourceSha256": "cae34eeb78bd51dd69806d7c94c7d53e5d424ea93c23d8036c88a564a3939354",
+        "sourceQuadPx": [
+          [
+            446,
+            276
+          ],
+          [
+            630,
+            276
+          ],
+          [
+            630,
+            522
+          ],
+          [
+            446,
+            522
+          ]
+        ],
+        "sourceRectifiedBoundsMm": [
+          -8.654814814814815,
+          -11.57111111111111,
+          8.654814814814815,
+          11.57111111111111
+        ],
+        "components": [
+          {
+            "id": "ic",
+            "centerMm": [
+              -1.364074074074074,
+              -3.1044444444444443
+            ],
+            "sizeMm": [
+              10.442222222222222,
+              5.08
+            ],
+            "heightMm": 1.5
+          }
+        ],
+        "measurement": {
+          "scalePxPerMm": 10.62992125984252,
+          "pitchMm": 2.54,
+          "reference": "Own4input pads adjacentcenters ~27px, declarednominal2.54pitch, manufacturingpitch notindependentlymeasured",
+          "originPx": [
+            538,
+            399
+          ],
+          "outlinePx": [
+            [
+              446,
+              276
+            ],
+            [
+              581,
+              276
+            ],
+            [
+              581,
+              391
+            ],
+            [
+              630,
+              391
+            ],
+            [
+              630,
+              522
+            ],
+            [
+              584,
+              522
+            ],
+            [
+              584,
+              484
+            ],
+            [
+              446,
+              484
+            ]
+          ],
+          "holesPx": [
+            [
+              474,
+              296
+            ],
+            [
+              501,
+              296
+            ],
+            [
+              528,
+              296
+            ],
+            [
+              556,
+              296
+            ],
+            [
+              607,
+              402
+            ],
+            [
+              607,
+              429
+            ],
+            [
+              607,
+              456
+            ],
+            [
+              607,
+              484
+            ],
+            [
+              607,
+              511
+            ]
+          ],
+          "thicknessMm": 1,
+          "uncertainty": "0.3mm outline/0.5mm thickness/1mm elevatedparts; no PCBengineering/mating acceptance."
+        }
+      }
+    }
+  },
+  "M145": {
+    "reviewed": true,
+    "reviewedAt": "2026-11-27T12:41:35.840640+00:00",
+    "photoBindings": {
+      "photo-0": "shop-photo-0",
+      "photo-1": "shop-photo-1",
+      "photo-2": "shop-photo-2",
+      "photo-3": "shop-photo-3",
+      "photo-4": "shop-photo-4",
+      "photo-5": "shop-photo-5",
+      "photo-6": "shop-photo-6",
+      "photo-7": "shop-photo-7",
+      "photo-8": "shop-photo-8",
+      "photo-9": "shop-photo-9",
+      "photo-10": "shop-photo-10"
+    },
+    "cadReview": {
+      "repositoryRevision": "18de3bb3087ea617c38642ba3eedd10dc9f17cbf",
+      "completeTreeEntries": 996,
+      "truncated": false,
+      "matchedPaths": [
+        "Products/U173_Unit_QRCode",
+        "Products/U173_Unit_QRCode/Structures",
+        "Products/U173_Unit_QRCode/Structures/Unit_QRCode.stl"
+      ],
+      "finding": "Only unrelated U173 UnitQRCode candidates, not M145 Module. Exactdocs/modelsize/linkedresources show no exact mechanicalassembly/PCBengineering/embeddedfootprint. No unrelatedUnitCAD substituted.",
+      "sourceIds": [
+        "hardware-tree",
+        "official-docs"
+      ]
+    },
+    "front": {
+      "photo": 2,
+      "sourceSha256": "beacaf48971f4785890e7581634018dd569ea4eda15768ed5f2f2f7026b2459e",
+      "quadPx": [
+        [
+          278.45281982421875,
+          277.6850891113281
+        ],
+        [
+          919.2257080078125,
+          277.7742919921875
+        ],
+        [
+          920.3802490234375,
+          916.1488647460938
+        ],
+        [
+          279.60736083984375,
+          917.3926391601562
+        ]
+      ],
+      "boundsMm": [
+        -25.4,
+        -25.4,
+        25.4,
+        25.4
+      ],
+      "excludeMm": [
+        {
+          "kind": "rect",
+          "bounds": [
+            15.3,
+            -21,
+            23.3,
+            21
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -11.764,
+            -18.875999999999998,
+            14.456399999999999,
+            24.870399999999997
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -2.6708000000000034,
+            -24.870400000000004,
+            2.8231999999999964,
+            -19.528800000000004
+          ]
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            -22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            -22
+          ],
+          "radius": 2.2
+        }
+      ]
+    },
+    "back": {
+      "photo": 6,
+      "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+      "quadPx": [
+        [
+          277.0627136230469,
+          286.67401123046875
+        ],
+        [
+          894.6583251953125,
+          291.64764404296875
+        ],
+        [
+          892.4370727539062,
+          907.8211059570312
+        ],
+        [
+          273.5084228515625,
+          908.1793823242188
+        ]
+      ],
+      "boundsMm": [
+        -25.4,
+        -25.4,
+        25.4,
+        25.4
+      ],
+      "excludeMm": [
+        {
+          "kind": "rect",
+          "bounds": [
+            15.700000000000001,
+            -21,
+            21.900000000000002,
+            21
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -7.7,
+            -11.6,
+            5.7,
+            -8.4
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -11,
+            8,
+            11,
+            25.4
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -25.4,
+            7.5,
+            -18,
+            20.5
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -25.4,
+            -6.2,
+            -18,
+            6.2
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -25.4,
+            -20.5,
+            -18,
+            -8
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -4.9,
+            -25.4,
+            5,
+            -13.0
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -4.3,
+            -7.9,
+            4.3,
+            10.9
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -16.456000000000003,
+            9.3504,
+            -12.906400000000005,
+            18.3864
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            5.9468000000000005,
+            -1.3683999999999996,
+            11.6808,
+            5.5848
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            5.9468000000000005,
+            -9.293200000000002,
+            11.6808,
+            -2.238400000000002
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            0.05399999999999755,
+            3.3052,
+            3.6035999999999975,
+            5.4324
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -13.560400000000003,
+            -13.103199999999996,
+            -9.655200000000006,
+            -8.283599999999998
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            -14.678,
+            -4.009999999999998,
+            -9.350400000000004,
+            1.5208000000000015
+          ]
+        },
+        {
+          "kind": "rect",
+          "bounds": [
+            7.064400000000001,
+            -23.4664,
+            13.509599999999999,
+            -17.0212
+          ]
+        }
+      ]
+    },
+    "sourceMeasurement": {
+      "mountPitchMm": 44,
+      "mountCentroidsPx": {
+        "2": [
+          [
+            321.5,
+            320.5
+          ],
+          [
+            876.5,
+            320.5
+          ],
+          [
+            877.5,
+            873.5
+          ],
+          [
+            322.5,
+            874.5
+          ]
+        ],
+        "6": [
+          [
+            318.5,
+            328.5
+          ],
+          [
+            853.5,
+            332.5
+          ],
+          [
+            851.5,
+            866.5
+          ],
+          [
+            315.5,
+            866.5
+          ]
+        ]
+      },
+      "method": "Own exactSKU source mountingholes/published54mm dimensions. Flat source-calibrated display projection; heights/ribbon/hiddengeometry estimated +/-1.5mm; XY +/-0.8mm. No1:1camera/physicalfit."
+    },
+    "pcbColor": "#222824",
+    "pcbColorSourceIds": [
+      "photo-2",
+      "photo-6"
+    ],
+    "mbusPose": {
+      "topCenterX": 19.05,
+      "bottomCenterX": 18.8,
+      "sourceIds": [
+        "photo-2",
+        "photo-6"
+      ],
+      "notes": "Own upper19.05 retained by all30source silverpoints within0.8mm. Lowercommon21.6 rejected by ownback imageface; new lowercenters are bounded visual sourceplane estimates, not physicalstackfit/camera/pin1 certification.",
+      "bottomBodyHeightMm": 5.4,
+      "topSourceIds": [
+        "photo-2",
+        "reference-1"
+      ],
+      "bottomSourceIds": [
+        "photo-6",
+        "reference-1"
+      ],
+      "bottomMeasurement": {
+        "sourceId": "photo-6",
+        "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+        "sampleCount": 29,
+        "originalColumnMeanPx": [
+          [
+            372.22869743582993,
+            611.0187106503365
+          ],
+          [
+            340.780869418052,
+            595.0120472354571
+          ]
+        ],
+        "projectedColumnMeansMm": [
+          17.486529758998326,
+          20.061082331339517
+        ],
+        "projectedCenterXmm": 18.77380604516892,
+        "sourcePlaneXYDisplayFitToleranceMm": 0.2,
+        "physicalCameraCalibration": "unknown; lowerface is not coplanar with source4hole reference, so projectedXY is not certifiedphysicalXYZ.",
+        "nominalContactPitchMm": 2.54,
+        "pitchBasis": "Nominaldisplay grid, measured sourcepitch/height/parallax differs; not a manufacturing tolerance.",
+        "bodyHeightEstimateMm": 5.4,
+        "bodyHeightUncertaintyMm": 1,
+        "bodyTop": "Estimated ownPCB underside, nogap",
+        "bodyFaceZmm": 7.8,
+        "hiddenContactRear": "Estimated ending flush at PCBunderside; no inferred electricalconnection.",
+        "componentPartNumber": "unknown; no generic supplier component accepted as exactSKU",
+        "referenceRoles": {
+          "ownBackPhoto": "visibleXYwell/body fit",
+          "ownModelSize": "caseenvelope/referencehole pitch only; lower socket itself not drawn"
+        },
+        "derivedMeasurementFile": "docs/platform/research/accessory-batch54-mbus-source-register.json",
+        "derivedMeasurementSha256": "b74a1123fdb7b3367dd65c0b313d9e2ac5cab4366feae89052bf0522adbc5615"
+      }
+    },
+    "solids": [
+      {
+        "name": "front-installed-hex-head-0",
+        "role": "fastener",
+        "color": "#b7bbb0",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.38
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-2"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            -18,
+            22,
+            14.525
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  -17.08,
+                  22.0
+                ],
+                [
+                  -17.54,
+                  22.796743371481682
+                ],
+                [
+                  -18.46,
+                  22.796743371481682
+                ],
+                [
+                  -18.92,
+                  22.0
+                ],
+                [
+                  -18.46,
+                  21.203256628518318
+                ],
+                [
+                  -17.54,
+                  21.203256628518318
+                ]
+              ],
+              "heightMm": 0.6,
+              "centerMm": [
+                0,
+                0,
+                14.65
+              ]
+            }
+          ]
+        },
+        "notes": "One of four actual installed hexrecess heads. Hiddenthreads/depth estimate, not inferred from empty mountingholes."
+      },
+      {
+        "name": "front-installed-hex-head-1",
+        "role": "fastener",
+        "color": "#b7bbb0",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.38
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-2"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            18,
+            22,
+            14.525
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  18.92,
+                  22.0
+                ],
+                [
+                  18.46,
+                  22.796743371481682
+                ],
+                [
+                  17.54,
+                  22.796743371481682
+                ],
+                [
+                  17.08,
+                  22.0
+                ],
+                [
+                  17.54,
+                  21.203256628518318
+                ],
+                [
+                  18.46,
+                  21.203256628518318
+                ]
+              ],
+              "heightMm": 0.6,
+              "centerMm": [
+                0,
+                0,
+                14.65
+              ]
+            }
+          ]
+        },
+        "notes": "One of four actual installed hexrecess heads. Hiddenthreads/depth estimate, not inferred from empty mountingholes."
+      },
+      {
+        "name": "front-installed-hex-head-2",
+        "role": "fastener",
+        "color": "#b7bbb0",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.38
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-2"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            -18,
+            -22,
+            14.525
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  -17.08,
+                  -22.0
+                ],
+                [
+                  -17.54,
+                  -21.203256628518318
+                ],
+                [
+                  -18.46,
+                  -21.203256628518318
+                ],
+                [
+                  -18.92,
+                  -22.0
+                ],
+                [
+                  -18.46,
+                  -22.796743371481682
+                ],
+                [
+                  -17.54,
+                  -22.796743371481682
+                ]
+              ],
+              "heightMm": 0.6,
+              "centerMm": [
+                0,
+                0,
+                14.65
+              ]
+            }
+          ]
+        },
+        "notes": "One of four actual installed hexrecess heads. Hiddenthreads/depth estimate, not inferred from empty mountingholes."
+      },
+      {
+        "name": "front-installed-hex-head-3",
+        "role": "fastener",
+        "color": "#b7bbb0",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.38
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-2"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            18,
+            -22,
+            14.525
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  18.92,
+                  -22.0
+                ],
+                [
+                  18.46,
+                  -21.203256628518318
+                ],
+                [
+                  17.54,
+                  -21.203256628518318
+                ],
+                [
+                  17.08,
+                  -22.0
+                ],
+                [
+                  17.54,
+                  -22.796743371481682
+                ],
+                [
+                  18.46,
+                  -22.796743371481682
+                ]
+              ],
+              "heightMm": 0.6,
+              "centerMm": [
+                0,
+                0,
+                14.65
+              ]
+            }
+          ]
+        },
+        "notes": "One of four actual installed hexrecess heads. Hiddenthreads/depth estimate, not inferred from empty mountingholes."
+      },
+      {
+        "name": "uart-mode-slide",
+        "role": "component",
+        "color": "#cfcec3",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            3.1496,
+            8.636,
+            2.3
+          ],
+          "centerMm": [
+            -14.681200000000004,
+            13.8684,
+            12.049999999999999
+          ],
+          "radiusMm": 0.08
+        },
+        "notes": "Own newly reviewed source6 visible package/pose. Height +/-1.5mm/XY+/-0.8mm; no engineeringlayout/physicalfit."
+      },
+      {
+        "name": "uart-usb-actuator",
+        "role": "switch",
+        "color": "#172019",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            1.5,
+            3.4,
+            0.8
+          ],
+          "centerMm": [
+            -14.732,
+            13.766799999999998,
+            10.5
+          ]
+        },
+        "notes": "Static observed slideactuator position, no liveinput/mode selection/mating."
+      },
+      {
+        "name": "tx-dip",
+        "role": "component",
+        "color": "#252d27",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            5.334,
+            6.5531999999999995,
+            2.2
+          ],
+          "centerMm": [
+            8.8138,
+            2.1082,
+            12.1
+          ],
+          "radiusMm": 0.08
+        },
+        "notes": "Own newly reviewed source6 visible package/pose. Height +/-1.5mm/XY+/-0.8mm; no engineeringlayout/physicalfit."
+      },
+      {
+        "name": "tx-dip-white-tab-0",
+        "role": "switch",
+        "color": "#d8dace",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            0.85,
+            0.7,
+            0.4
+          ],
+          "centerMm": [
+            8.8138,
+            0.18820000000000014,
+            10.8
+          ]
+        },
+        "notes": "Four visible static actuators, no interaction/multipleON electricalrouting acceptance."
+      },
+      {
+        "name": "tx-dip-white-tab-1",
+        "role": "switch",
+        "color": "#d8dace",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            0.85,
+            0.7,
+            0.4
+          ],
+          "centerMm": [
+            8.8138,
+            1.4682,
+            10.8
+          ]
+        },
+        "notes": "Four visible static actuators, no interaction/multipleON electricalrouting acceptance."
+      },
+      {
+        "name": "tx-dip-white-tab-2",
+        "role": "switch",
+        "color": "#d8dace",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            0.85,
+            0.7,
+            0.4
+          ],
+          "centerMm": [
+            8.8138,
+            2.7482,
+            10.8
+          ]
+        },
+        "notes": "Four visible static actuators, no interaction/multipleON electricalrouting acceptance."
+      },
+      {
+        "name": "tx-dip-white-tab-3",
+        "role": "switch",
+        "color": "#d8dace",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            0.85,
+            0.7,
+            0.4
+          ],
+          "centerMm": [
+            8.8138,
+            4.0282,
+            10.8
+          ]
+        },
+        "notes": "Four visible static actuators, no interaction/multipleON electricalrouting acceptance."
+      },
+      {
+        "name": "rx-dip",
+        "role": "component",
+        "color": "#252d27",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            5.334,
+            6.6548,
+            2.2
+          ],
+          "centerMm": [
+            8.8138,
+            -5.765800000000002,
+            12.1
+          ],
+          "radiusMm": 0.08
+        },
+        "notes": "Own newly reviewed source6 visible package/pose. Height +/-1.5mm/XY+/-0.8mm; no engineeringlayout/physicalfit."
+      },
+      {
+        "name": "rx-dip-white-tab-0",
+        "role": "switch",
+        "color": "#d8dace",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            0.85,
+            0.7,
+            0.4
+          ],
+          "centerMm": [
+            8.8138,
+            -7.685800000000002,
+            10.8
+          ]
+        },
+        "notes": "Four visible static actuators, no interaction/multipleON electricalrouting acceptance."
+      },
+      {
+        "name": "rx-dip-white-tab-1",
+        "role": "switch",
+        "color": "#d8dace",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            0.85,
+            0.7,
+            0.4
+          ],
+          "centerMm": [
+            8.8138,
+            -6.405800000000002,
+            10.8
+          ]
+        },
+        "notes": "Four visible static actuators, no interaction/multipleON electricalrouting acceptance."
+      },
+      {
+        "name": "rx-dip-white-tab-2",
+        "role": "switch",
+        "color": "#d8dace",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            0.85,
+            0.7,
+            0.4
+          ],
+          "centerMm": [
+            8.8138,
+            -5.125800000000003,
+            10.8
+          ]
+        },
+        "notes": "Four visible static actuators, no interaction/multipleON electricalrouting acceptance."
+      },
+      {
+        "name": "rx-dip-white-tab-3",
+        "role": "switch",
+        "color": "#d8dace",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            0.85,
+            0.7,
+            0.4
+          ],
+          "centerMm": [
+            8.8138,
+            -3.8458000000000023,
+            10.8
+          ]
+        },
+        "notes": "Four visible static actuators, no interaction/multipleON electricalrouting acceptance."
+      },
+      {
+        "name": "pi4io",
+        "role": "component",
+        "color": "#252d27",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            3.1496,
+            1.7271999999999998,
+            1.1
+          ],
+          "centerMm": [
+            1.8287999999999975,
+            4.3688,
+            12.649999999999999
+          ],
+          "radiusMm": 0.08
+        },
+        "notes": "Own newly reviewed source6 visible package/pose. Height +/-1.5mm/XY+/-0.8mm; no engineeringlayout/physicalfit."
+      },
+      {
+        "name": "buck-inductor",
+        "role": "component",
+        "color": "#252d27",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            3.5052,
+            4.4196,
+            3.0
+          ],
+          "centerMm": [
+            -11.607800000000005,
+            -10.693399999999997,
+            11.7
+          ],
+          "radiusMm": 0.08
+        },
+        "notes": "Own newly reviewed source6 visible package/pose. Height +/-1.5mm/XY+/-0.8mm; no engineeringlayout/physicalfit."
+      },
+      {
+        "name": "qr-buzzer",
+        "role": "component",
+        "color": "#252d27",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 2.4638,
+          "heightMm": 2.2,
+          "centerMm": [
+            -12.014200000000002,
+            -1.2445999999999984,
+            12.1
+          ]
+        },
+        "notes": "Own newly reviewed source6 visible package/pose. Height +/-1.5mm/XY+/-0.8mm; no engineeringlayout/physicalfit."
+      },
+      {
+        "name": "supply-cap",
+        "role": "component",
+        "color": "#777f74",
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 3.0225999999999997,
+          "heightMm": 6.5,
+          "centerMm": [
+            10.287,
+            -20.2438,
+            9.95
+          ]
+        },
+        "notes": "Own newly reviewed source6 visible package/pose. Height +/-1.5mm/XY+/-0.8mm; no engineeringlayout/physicalfit."
+      }
+    ],
+    "solidOverrides": [
+      {
+        "name": "engine-processor-package",
+        "sourceIds": [
+          "photo-6",
+          "official-docs"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            11.3284,
+            8.9916,
+            1
+          ],
+          "centerMm": [
+            2.971799999999998,
+            19.685,
+            1.8
+          ],
+          "radiusMm": 0.08
+        },
+        "notes": "Own source6 engine processor visiblepackage frame; offset/size displayestimate, no controlleridentity or PCBengineering inferred."
+      },
+      {
+        "name": "qr-engine-body",
+        "sourceIds": [
+          "photo-5",
+          "photo-6"
+        ],
+        "shape": {
+          "kind": "box",
+          "sizeMm": [
+            21.5,
+            16,
+            10
+          ],
+          "centerMm": [
+            0,
+            19,
+            7.3
+          ],
+          "radiusMm": 0.4,
+          "cuts": [
+            {
+              "kind": "box",
+              "sizeMm": [
+                19.7,
+                15.9,
+                12
+              ],
+              "centerMm": [
+                0,
+                18.8,
+                6.3
+              ]
+            },
+            {
+              "kind": "cylinder",
+              "radiusMm": 3.25,
+              "heightMm": 3,
+              "centerMm": [
+                0,
+                26.5,
+                9.3
+              ],
+              "rotationDegrees": [
+                90,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "box",
+              "sizeMm": [
+                5.4,
+                3,
+                4.5
+              ],
+              "centerMm": [
+                7,
+                26.5,
+                9.3
+              ]
+            },
+            {
+              "kind": "box",
+              "sizeMm": [
+                4,
+                3,
+                3.6
+              ],
+              "centerMm": [
+                -7,
+                26.5,
+                9.3
+              ]
+            }
+          ]
+        },
+        "notes": "Source backengine PCB exposed; estimated openback rim does not cover the board/processor with a filled blackfloor. Hiddenwall/depth/assembly notCAD."
+      }
+    ],
+    "raisedFaces": [
+      {
+        "id": "uart-mode-slide-known-face",
+        "photo": 6,
+        "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+        "quadPx": [
+          [
+            745.8140258789062,
+            377.9718322753906
+          ],
+          [
+            783.9258422851562,
+            378.23211669921875
+          ],
+          [
+            783.508544921875,
+            483.0227355957031
+          ],
+          [
+            745.3827514648438,
+            482.8182373046875
+          ]
+        ],
+        "sizeMm": [
+          3.0296,
+          8.516
+        ],
+        "centerMm": [
+          -14.681200000000004,
+          13.8684,
+          10.887999999999998
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "tx-dip-known-face",
+        "photo": 6,
+        "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+        "quadPx": [
+          [
+            446.09124755859375,
+            532.0254516601562
+          ],
+          [
+            511.1872863769531,
+            532.3285522460938
+          ],
+          [
+            510.7947082519531,
+            612.2265625
+          ],
+          [
+            445.6805419921875,
+            611.995849609375
+          ]
+        ],
+        "sizeMm": [
+          5.2139999999999995,
+          6.433199999999999
+        ],
+        "centerMm": [
+          8.8138,
+          2.1082,
+          10.988
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "rx-dip-known-face",
+        "photo": 6,
+        "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+        "quadPx": [
+          [
+            445.6009216308594,
+            627.4990234375
+          ],
+          [
+            510.7186279296875,
+            627.7156982421875
+          ],
+          [
+            510.3197021484375,
+            708.9057006835938
+          ],
+          [
+            445.18353271484375,
+            708.7626953125
+          ]
+        ],
+        "sizeMm": [
+          5.2139999999999995,
+          6.5348
+        ],
+        "centerMm": [
+          8.8138,
+          -5.765800000000002,
+          10.988
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "pi4io-known-face",
+        "photo": 6,
+        "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+        "quadPx": [
+          [
+            544.6104125976562,
+            534.3410034179688
+          ],
+          [
+            582.9572143554688,
+            534.5185546875
+          ],
+          [
+            582.8590087890625,
+            555.5519409179688
+          ],
+          [
+            544.5093994140625,
+            555.3856201171875
+          ]
+        ],
+        "sizeMm": [
+          3.0296,
+          1.6071999999999997
+        ],
+        "centerMm": [
+          1.8287999999999975,
+          4.3688,
+          12.088
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "buck-inductor-known-face",
+        "photo": 6,
+        "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+        "quadPx": [
+          [
+            705.0528564453125,
+            701.914306640625
+          ],
+          [
+            747.5596923828125,
+            702.0120239257812
+          ],
+          [
+            747.3391723632812,
+            755.7760620117188
+          ],
+          [
+            704.8243408203125,
+            755.7102661132812
+          ]
+        ],
+        "sizeMm": [
+          3.3851999999999998,
+          4.2996
+        ],
+        "centerMm": [
+          -11.607800000000005,
+          -10.693399999999997,
+          10.187999999999999
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "qr-buzzer-known-face",
+        "photo": 6,
+        "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+        "quadPx": [
+          [
+            701.8623657226562,
+            582.6297607421875
+          ],
+          [
+            761.58544921875,
+            582.8666381835938
+          ],
+          [
+            761.33251953125,
+            645.2214965820312
+          ],
+          [
+            701.5964965820312,
+            645.0366821289062
+          ]
+        ],
+        "sizeMm": [
+          4.8076,
+          5.0108
+        ],
+        "centerMm": [
+          -12.014200000000002,
+          -1.2445999999999984,
+          10.988
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ],
+        "shape": "circle"
+      },
+      {
+        "id": "supply-cap-known-face",
+        "photo": 6,
+        "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+        "quadPx": [
+          [
+            422.30609130859375,
+            808.0590209960938
+          ],
+          [
+            496.1896667480469,
+            808.119140625
+          ],
+          [
+            495.8233337402344,
+            881.97509765625
+          ],
+          [
+            421.92071533203125,
+            881.9910278320312
+          ]
+        ],
+        "sizeMm": [
+          5.925199999999999,
+          5.925199999999999
+        ],
+        "centerMm": [
+          10.287,
+          -20.2438,
+          6.688
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ],
+        "shape": "circle"
+      },
+      {
+        "id": "engine-processor-known-face",
+        "photo": 6,
+        "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+        "quadPx": [
+          [
+            481.9728698730469,
+            303.167724609375
+          ],
+          [
+            619.84033203125,
+            304.24951171875
+          ],
+          [
+            619.343505859375,
+            413.5527038574219
+          ],
+          [
+            481.4234313964844,
+            412.680908203125
+          ]
+        ],
+        "sizeMm": [
+          11.1784,
+          8.8416
+        ],
+        "centerMm": [
+          2.971799999999998,
+          19.685,
+          1.288
+        ],
+        "rotation": [
+          0,
+          3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "engine-fpc-source-print",
+        "photo": 6,
+        "sourceSha256": "064c3904258266542c799082be0f6e072a3f5258bc4eec807fc7c6385e47946e",
+        "quadPx": [
+          [
+            624,
+            463
+          ],
+          [
+            707,
+            463
+          ],
+          [
+            713,
+            575
+          ],
+          [
+            633,
+            575
+          ]
+        ],
+        "sizeMm": [
+          6.4,
+          11.0
+        ],
+        "centerMm": [
+          0.0,
+          5.361507089554482,
+          6.6154456254450835
+        ],
+        "rotation": [
+          1.9430656579139436,
+          0,
+          0
+        ]
+      }
+    ],
+    "papers": [
+      {
+        "id": "qr-front-printed-film",
+        "photo": 2,
+        "quadPx": [
+          [
+            451.7389221191406,
+            285.38134765625
+          ],
+          [
+            780.4188232421875,
+            285.41888427734375
+          ],
+          [
+            781.409423828125,
+            833.391845703125
+          ],
+          [
+            452.7295227050781,
+            833.94091796875
+          ]
+        ],
+        "sizeMm": [
+          26.060399999999998,
+          43.5864
+        ],
+        "centerMm": [
+          1.3461999999999996,
+          2.9971999999999994,
+          14.218
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "attachTo": "pcb"
+      },
+      {
+        "id": "qr-front-dc-print",
+        "photo": 2,
+        "quadPx": [
+          [
+            567.5134887695312,
+            843.9749755859375
+          ],
+          [
+            634.7941284179688,
+            843.8602905273438
+          ],
+          [
+            634.9119262695312,
+            909.0352783203125
+          ],
+          [
+            567.6312255859375,
+            909.1641845703125
+          ]
+        ],
+        "sizeMm": [
+          5.334,
+          5.1815999999999995
+        ],
+        "centerMm": [
+          0.07619999999999649,
+          -22.199600000000004,
+          14.218
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "attachTo": "pcb"
+      }
+    ],
+    "extraDerivedParts": [
+      {
+        "id": "engine-known-back",
+        "kind": "photo-surface",
+        "texture": "pcb-known-back-rectified.webp",
+        "geometry": {
+          "outlineMm": [
+            [
+              -10.18,
+              25.18
+            ],
+            [
+              10.18,
+              25.18
+            ],
+            [
+              10.18,
+              10.52
+            ],
+            [
+              -10.18,
+              10.52
+            ]
+          ],
+          "holesMm": [
+            [
+              [
+                -2.892400000000002,
+                24.400799999999997
+              ],
+              [
+                -2.894360342806593,
+                24.40070369453344
+              ],
+              [
+                -2.8963018064403245,
+                24.40041570560806
+              ],
+              [
+                -2.8982056935450915,
+                24.39993880671464
+              ],
+              [
+                -2.900053668647304,
+                24.39927759065022
+              ],
+              [
+                -2.901827934736522,
+                24.398438425286965
+              ],
+              [
+                -2.903511404660394,
+                24.39742939224605
+              ],
+              [
+                -2.905087865683275,
+                24.39626020906725
+              ],
+              [
+                -2.906542135623733,
+                24.39494213562373
+              ],
+              [
+                -2.9078602090672567,
+                24.39348786568327
+              ],
+              [
+                -2.909029392246053,
+                24.39191140466039
+              ],
+              [
+                -2.9100384252869693,
+                24.39022793473652
+              ],
+              [
+                -2.910877590650228,
+                24.388453668647298
+              ],
+              [
+                -2.9115388067146464,
+                24.386605693545086
+              ],
+              [
+                -2.912015705608067,
+                24.38470180644032
+              ],
+              [
+                -2.912303694533446,
+                24.382760342806588
+              ],
+              [
+                -2.912400000000002,
+                24.380799999999997
+              ],
+              [
+                -2.912400000000002,
+                14.9892
+              ],
+              [
+                -2.912303694533446,
+                14.98723965719341
+              ],
+              [
+                -2.912015705608067,
+                14.985298193559677
+              ],
+              [
+                -2.9115388067146464,
+                14.983394306454912
+              ],
+              [
+                -2.910877590650228,
+                14.981546331352698
+              ],
+              [
+                -2.9100384252869693,
+                14.97977206526348
+              ],
+              [
+                -2.909029392246053,
+                14.978088595339608
+              ],
+              [
+                -2.9078602090672567,
+                14.976512134316728
+              ],
+              [
+                -2.906542135623733,
+                14.97505786437627
+              ],
+              [
+                -2.905087865683275,
+                14.973739790932745
+              ],
+              [
+                -2.903511404660394,
+                14.97257060775395
+              ],
+              [
+                -2.901827934736522,
+                14.971561574713034
+              ],
+              [
+                -2.900053668647304,
+                14.970722409349774
+              ],
+              [
+                -2.8982056935450915,
+                14.970061193285357
+              ],
+              [
+                -2.8963018064403245,
+                14.969584294391936
+              ],
+              [
+                -2.894360342806593,
+                14.969296305466557
+              ],
+              [
+                -2.892400000000002,
+                14.9692
+              ],
+              [
+                8.835999999999999,
+                14.9692
+              ],
+              [
+                8.83796034280659,
+                14.969296305466557
+              ],
+              [
+                8.839901806440322,
+                14.969584294391936
+              ],
+              [
+                8.841805693545087,
+                14.970061193285357
+              ],
+              [
+                8.8436536686473,
+                14.970722409349774
+              ],
+              [
+                8.845427934736518,
+                14.971561574713034
+              ],
+              [
+                8.84711140466039,
+                14.97257060775395
+              ],
+              [
+                8.84868786568327,
+                14.973739790932745
+              ],
+              [
+                8.850142135623729,
+                14.97505786437627
+              ],
+              [
+                8.851460209067254,
+                14.976512134316728
+              ],
+              [
+                8.85262939224605,
+                14.978088595339608
+              ],
+              [
+                8.853638425286965,
+                14.97977206526348
+              ],
+              [
+                8.854477590650225,
+                14.981546331352698
+              ],
+              [
+                8.855138806714642,
+                14.983394306454912
+              ],
+              [
+                8.855615705608063,
+                14.985298193559677
+              ],
+              [
+                8.855903694533442,
+                14.98723965719341
+              ],
+              [
+                8.855999999999998,
+                14.9892
+              ],
+              [
+                8.855999999999998,
+                24.380799999999997
+              ],
+              [
+                8.855903694533442,
+                24.382760342806588
+              ],
+              [
+                8.855615705608063,
+                24.38470180644032
+              ],
+              [
+                8.855138806714642,
+                24.386605693545086
+              ],
+              [
+                8.854477590650225,
+                24.388453668647298
+              ],
+              [
+                8.853638425286965,
+                24.39022793473652
+              ],
+              [
+                8.85262939224605,
+                24.39191140466039
+              ],
+              [
+                8.851460209067254,
+                24.39348786568327
+              ],
+              [
+                8.850142135623729,
+                24.39494213562373
+              ],
+              [
+                8.84868786568327,
+                24.39626020906725
+              ],
+              [
+                8.84711140466039,
+                24.39742939224605
+              ],
+              [
+                8.845427934736518,
+                24.398438425286965
+              ],
+              [
+                8.8436536686473,
+                24.39927759065022
+              ],
+              [
+                8.841805693545087,
+                24.39993880671464
+              ],
+              [
+                8.839901806440322,
+                24.40041570560806
+              ],
+              [
+                8.83796034280659,
+                24.40070369453344
+              ],
+              [
+                8.835999999999999,
+                24.400799999999997
+              ]
+            ],
+            [
+              [
+                7.22,
+                14.6
+              ],
+              [
+                7.2199036945334445,
+                14.60196034280659
+              ],
+              [
+                7.2196157056080645,
+                14.603901806440323
+              ],
+              [
+                7.2191388067146445,
+                14.605805693545088
+              ],
+              [
+                7.218477590650226,
+                14.607653668647302
+              ],
+              [
+                7.217638425286967,
+                14.60942793473652
+              ],
+              [
+                7.216629392246051,
+                14.611111404660392
+              ],
+              [
+                7.215460209067255,
+                14.612687865683272
+              ],
+              [
+                7.214142135623731,
+                14.61414213562373
+              ],
+              [
+                7.212687865683273,
+                14.615460209067255
+              ],
+              [
+                7.211111404660392,
+                14.61662939224605
+              ],
+              [
+                7.20942793473652,
+                14.617638425286966
+              ],
+              [
+                7.207653668647302,
+                14.618477590650226
+              ],
+              [
+                7.20580569354509,
+                14.619138806714643
+              ],
+              [
+                7.203901806440323,
+                14.619615705608064
+              ],
+              [
+                7.201960342806592,
+                14.619903694533443
+              ],
+              [
+                7.2,
+                14.62
+              ],
+              [
+                -7.2,
+                14.62
+              ],
+              [
+                -7.201960342806592,
+                14.619903694533443
+              ],
+              [
+                -7.203901806440323,
+                14.619615705608064
+              ],
+              [
+                -7.20580569354509,
+                14.619138806714643
+              ],
+              [
+                -7.207653668647302,
+                14.618477590650226
+              ],
+              [
+                -7.20942793473652,
+                14.617638425286966
+              ],
+              [
+                -7.211111404660392,
+                14.61662939224605
+              ],
+              [
+                -7.212687865683273,
+                14.615460209067255
+              ],
+              [
+                -7.214142135623731,
+                14.61414213562373
+              ],
+              [
+                -7.215460209067255,
+                14.612687865683272
+              ],
+              [
+                -7.216629392246051,
+                14.611111404660392
+              ],
+              [
+                -7.217638425286967,
+                14.60942793473652
+              ],
+              [
+                -7.218477590650226,
+                14.607653668647302
+              ],
+              [
+                -7.2191388067146445,
+                14.605805693545088
+              ],
+              [
+                -7.2196157056080645,
+                14.603901806440323
+              ],
+              [
+                -7.2199036945334445,
+                14.60196034280659
+              ],
+              [
+                -7.22,
+                14.6
+              ],
+              [
+                -7.22,
+                12.2
+              ],
+              [
+                -7.2199036945334445,
+                12.198039657193409
+              ],
+              [
+                -7.2196157056080645,
+                12.196098193559676
+              ],
+              [
+                -7.2191388067146445,
+                12.19419430645491
+              ],
+              [
+                -7.218477590650226,
+                12.192346331352697
+              ],
+              [
+                -7.217638425286967,
+                12.19057206526348
+              ],
+              [
+                -7.216629392246051,
+                12.188888595339607
+              ],
+              [
+                -7.215460209067255,
+                12.187312134316727
+              ],
+              [
+                -7.214142135623731,
+                12.185857864376269
+              ],
+              [
+                -7.212687865683273,
+                12.184539790932744
+              ],
+              [
+                -7.211111404660392,
+                12.183370607753949
+              ],
+              [
+                -7.20942793473652,
+                12.182361574713033
+              ],
+              [
+                -7.207653668647302,
+                12.181522409349773
+              ],
+              [
+                -7.20580569354509,
+                12.180861193285356
+              ],
+              [
+                -7.203901806440323,
+                12.180384294391935
+              ],
+              [
+                -7.201960342806592,
+                12.180096305466556
+              ],
+              [
+                -7.2,
+                12.18
+              ],
+              [
+                7.2,
+                12.18
+              ],
+              [
+                7.201960342806592,
+                12.180096305466556
+              ],
+              [
+                7.203901806440323,
+                12.180384294391935
+              ],
+              [
+                7.20580569354509,
+                12.180861193285356
+              ],
+              [
+                7.207653668647302,
+                12.181522409349773
+              ],
+              [
+                7.20942793473652,
+                12.182361574713033
+              ],
+              [
+                7.211111404660392,
+                12.183370607753949
+              ],
+              [
+                7.212687865683273,
+                12.184539790932744
+              ],
+              [
+                7.214142135623731,
+                12.185857864376269
+              ],
+              [
+                7.215460209067255,
+                12.187312134316727
+              ],
+              [
+                7.216629392246051,
+                12.188888595339607
+              ],
+              [
+                7.217638425286967,
+                12.19057206526348
+              ],
+              [
+                7.218477590650226,
+                12.192346331352697
+              ],
+              [
+                7.2191388067146445,
+                12.19419430645491
+              ],
+              [
+                7.2196157056080645,
+                12.196098193559676
+              ],
+              [
+                7.2199036945334445,
+                12.198039657193409
+              ],
+              [
+                7.22,
+                12.2
+              ]
+            ]
+          ],
+          "uvFromMm": [
+            -0.019681102362204727,
+            0,
+            0.5,
+            0,
+            0.019681102362204727,
+            0.5
+          ],
+          "side": "back",
+          "centerMm": [
+            0,
+            0,
+            2.288
+          ]
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-6"
+        ],
+        "notes": "Own source engine PCB face, independently placed below hostboard; masks package/UNKNOWN. No PCBengineering."
+      }
+    ]
+  },
+  "M128": {
+    "reviewed": true,
+    "reviewedAt": "2026-11-27T12:45:54.468980+00:00",
+    "photoBindings": {
+      "photo-0": "shop-photo-0",
+      "photo-1": "shop-photo-1",
+      "photo-2": "shop-photo-2",
+      "photo-3": "shop-photo-3",
+      "photo-4": "shop-photo-4",
+      "photo-5": "shop-photo-5",
+      "photo-6": "shop-photo-6",
+      "photo-7": "shop-photo-7",
+      "photo-8": "shop-photo-8",
+      "photo-9": "shop-photo-9",
+      "photo-10": "shop-photo-10"
+    },
+    "cadReview": {
+      "repositoryRevision": "18de3bb3087ea617c38642ba3eedd10dc9f17cbf",
+      "completeTreeEntries": 996,
+      "truncated": false,
+      "matchedPaths": [
+        "Products/U183_Unit_DMX",
+        "Products/U183_Unit_DMX/Structures",
+        "Products/U183_Unit_DMX/Structures/Unit_DMX.stl"
+      ],
+      "finding": "Only unrelated U183 UnitDMX. No exact M128 wholebody/installedPCB/embeddedfootprint in bounded complete hardwaretree or docs. Four retained exact Neutrik supplier STEPs inspected complete solid/openface/style; production5pin source ZWEE and NC3FAH download D-NC3FAH1 mismatch remain unresolved. References retained, no supplierCAD converted into productiongeometry.",
+      "sourceIds": [
+        "hardware-tree",
+        "official-docs",
+        "neutrik-nc5mah-cad",
+        "neutrik-nc5fah-cad",
+        "neutrik-nc3mah-cad",
+        "neutrik-nc3fah-cad"
+      ]
+    },
+    "front": {
+      "photo": 5,
+      "sourceSha256": "a9854df6d414b03315c4fa3a0c9305ea58434247b59eb4e73ab0b277b1ac0081",
+      "quadPx": [
+        [
+          151.29823303222656,
+          149.22190856933594
+        ],
+        [
+          652.017822265625,
+          150.2889862060547
+        ],
+        [
+          653.531005859375,
+          652.6091918945312
+        ],
+        [
+          147.47946166992188,
+          650.2091674804688
+        ]
+      ],
+      "boundsMm": [
+        -25.4,
+        -25.4,
+        25.4,
+        25.4
+      ],
+      "excludeMm": [
+        {
+          "kind": "rect",
+          "bounds": [
+            14.5,
+            -21,
+            23.3,
+            21
+          ]
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            -18,
+            -22
+          ],
+          "radius": 2.2
+        },
+        {
+          "kind": "circle",
+          "center": [
+            18,
+            -22
+          ],
+          "radius": 2.2
+        }
+      ]
+    },
+    "sourceMeasurement": {
+      "mountPitchMm": 44,
+      "mountCentroidsPx": {
+        "5": [
+          [
+            184.5,
+            182.5
+          ],
+          [
+            618.5,
+            183.5
+          ],
+          [
+            619.5,
+            618.5
+          ],
+          [
+            181.5,
+            616.5
+          ]
+        ]
+      },
+      "method": "Own exactSKU source4mount holes. Default5pin productionphoto/frame, source3pin dimensions retained as differentconfiguration not merged.4contact/5XLR and3XLR board geometry source-estimated, +/-0.8mm XY/1.5mm hidden depth;3pinboard ±3mm. No physicalpin1/supplier/mating/1:1camera acceptance."
+    },
+    "pcbColor": "#202824",
+    "pcbColorSourceIds": [
+      "photo-5",
+      "photo-0"
+    ],
+    "mbusPose": {
+      "topCenterX": 19.05,
+      "sourceIds": [
+        "photo-5",
+        "photo-0"
+      ],
+      "notes": "Only uppermale2x15 observed; no lowerMbus socket/passthrough inferred."
+    },
+    "solids": [
+      {
+        "name": "front-installed-hex-head-0",
+        "role": "fastener",
+        "color": "#b7bbb0",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.38
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-5"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            -18,
+            22,
+            27.325
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  -17.08,
+                  22.0
+                ],
+                [
+                  -17.54,
+                  22.796743371481682
+                ],
+                [
+                  -18.46,
+                  22.796743371481682
+                ],
+                [
+                  -18.92,
+                  22.0
+                ],
+                [
+                  -18.46,
+                  21.203256628518318
+                ],
+                [
+                  -17.54,
+                  21.203256628518318
+                ]
+              ],
+              "heightMm": 0.6,
+              "centerMm": [
+                0,
+                0,
+                27.45
+              ]
+            }
+          ]
+        },
+        "notes": "Four actually visible installed inner hexrecess heads, distinct from larger empty4mount holes; hidden screws are estimates."
+      },
+      {
+        "name": "front-installed-hex-head-1",
+        "role": "fastener",
+        "color": "#b7bbb0",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.38
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-5"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            18,
+            22,
+            27.325
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  18.92,
+                  22.0
+                ],
+                [
+                  18.46,
+                  22.796743371481682
+                ],
+                [
+                  17.54,
+                  22.796743371481682
+                ],
+                [
+                  17.08,
+                  22.0
+                ],
+                [
+                  17.54,
+                  21.203256628518318
+                ],
+                [
+                  18.46,
+                  21.203256628518318
+                ]
+              ],
+              "heightMm": 0.6,
+              "centerMm": [
+                0,
+                0,
+                27.45
+              ]
+            }
+          ]
+        },
+        "notes": "Four actually visible installed inner hexrecess heads, distinct from larger empty4mount holes; hidden screws are estimates."
+      },
+      {
+        "name": "front-installed-hex-head-2",
+        "role": "fastener",
+        "color": "#b7bbb0",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.38
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-5"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            -18,
+            -22,
+            27.325
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  -17.08,
+                  -22.0
+                ],
+                [
+                  -17.54,
+                  -21.203256628518318
+                ],
+                [
+                  -18.46,
+                  -21.203256628518318
+                ],
+                [
+                  -18.92,
+                  -22.0
+                ],
+                [
+                  -18.46,
+                  -22.796743371481682
+                ],
+                [
+                  -17.54,
+                  -22.796743371481682
+                ]
+              ],
+              "heightMm": 0.6,
+              "centerMm": [
+                0,
+                0,
+                27.45
+              ]
+            }
+          ]
+        },
+        "notes": "Four actually visible installed inner hexrecess heads, distinct from larger empty4mount holes; hidden screws are estimates."
+      },
+      {
+        "name": "front-installed-hex-head-3",
+        "role": "fastener",
+        "color": "#b7bbb0",
+        "material": {
+          "metalness": 0.7,
+          "roughness": 0.38
+        },
+        "basis": "image-measurement",
+        "sourceIds": [
+          "photo-5"
+        ],
+        "shape": {
+          "kind": "cylinder",
+          "radiusMm": 1.9,
+          "heightMm": 0.65,
+          "centerMm": [
+            18,
+            -22,
+            27.325
+          ],
+          "cuts": [
+            {
+              "kind": "polygon",
+              "outlineMm": [
+                [
+                  18.92,
+                  -22.0
+                ],
+                [
+                  18.46,
+                  -21.203256628518318
+                ],
+                [
+                  17.54,
+                  -21.203256628518318
+                ],
+                [
+                  17.08,
+                  -22.0
+                ],
+                [
+                  17.54,
+                  -22.796743371481682
+                ],
+                [
+                  18.46,
+                  -22.796743371481682
+                ]
+              ],
+              "heightMm": 0.6,
+              "centerMm": [
+                0,
+                0,
+                27.45
+              ]
+            }
+          ]
+        },
+        "notes": "Four actually visible installed inner hexrecess heads, distinct from larger empty4mount holes; hidden screws are estimates."
+      }
+    ]
+  }
+}

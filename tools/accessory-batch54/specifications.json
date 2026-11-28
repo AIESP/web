@@ -1,0 +1,1408 @@
+{
+  "schemaVersion": "1",
+  "status": "Draft explicit per-SKU reconstruction parameters. Revalidate every measurement against newly acquired official originals before acceptance.",
+  "models": [
+    {
+      "sku": "M125",
+      "id": "m5stack-module-rca-m125",
+      "fullDrawingMm": [
+        59.2,
+        54,
+        19.7
+      ],
+      "caseMm": [
+        54,
+        54,
+        13.2
+      ],
+      "pcbTopZ": 14.2,
+      "headerTopZ": 19.7,
+      "rca": {
+        "outerEnvelopeMinX": -32.2,
+        "bodyMaxX": 27,
+        "jackOuterDiameter": 9,
+        "centersYZ": [
+          [
+            14,
+            6.45
+          ],
+          [
+            0,
+            6.45
+          ],
+          [
+            -14,
+            6.45
+          ]
+        ],
+        "colors": [
+          "yellow-CVBS",
+          "white-L",
+          "red-R"
+        ],
+        "female": true,
+        "separateMeshes": [
+          "outer-metal",
+          "color-insulator",
+          "hollow-receiver",
+          "inner-black-seat"
+        ],
+        "innerSeatFrontX": -25.6,
+        "maxRcaBackZ": 13.2,
+        "rcaInnerBodyHeight": 8.4
+      },
+      "ports": {
+        "groveC": {
+          "center": [
+            -8.9,
+            -22.9,
+            10.3
+          ],
+          "outwardAxis": "-Y",
+          "socketHeight": 5.2,
+          "pinRowZ": 10.35
+        },
+        "dc": {
+          "center": [
+            0,
+            -22.5,
+            9.7
+          ],
+          "outwardAxis": "-Y",
+          "bodyMovedInwardMm": 3.4,
+          "bodyFrontY": -25.6
+        },
+        "trs": {
+          "center": [
+            11,
+            -23.5,
+            10.1
+          ],
+          "outwardAxis": "-Y",
+          "hollow": true
+        },
+        "basis": "Newly reviewed official orthographic modelsize profile/source photos; centers are image-measurements, not annotatedCAD or certifiedfit."
+      },
+      "photos": {
+        "front": 5,
+        "back": 6,
+        "own44mmMountQuad": "Exact corners lost; redetect from original photo, do not borrow otherSKU.",
+        "raisedComponentUvs": "Use same rectified texture as ownfront PCB frame, not rawphoto coordinates; source10035Vcap must remain readable."
+      },
+      "grille": {
+        "side": "+Y",
+        "slots": 15
+      },
+      "innerPosts": {
+        "sourcePhoto": 6,
+        "present": true,
+        "doNotGuessHiddenAssembly": true
+      },
+      "pcbUnknown": {
+        "side": "back",
+        "offsetMm": [
+          1,
+          20
+        ]
+      },
+      "electrical": {
+        "dac": "PCM5102 stereo I2S, not I2C amplifier",
+        "coreI2S": {
+          "BCK": 13,
+          "DIN": 15,
+          "LRCK": 0
+        },
+        "core2I2S": {
+          "BCK": 19,
+          "DIN": 2,
+          "LRCK": 0
+        },
+        "cvbs": "S1 GPIO25/26, L2 label4.7R not4.7k,75RtoAGND. Composite CVBS not Y/C.",
+        "power": "DC9–24V MP1584buck5V, BL8075LDO3V3 suppliesPCM5102.",
+        "grovePortC": {
+          "schematicJ1Pins": {
+            "1": "RX",
+            "2": "TX",
+            "3": "VCC_5V",
+            "4": "GND"
+          },
+          "classicHostNets": {
+            "TX": 17,
+            "RX": 16
+          },
+          "function": "Manufacturer documented hostUART breakout. It is not an independentI2C endpoint or MCUexpander/Hub. Future hostGPIO repurposing requires implementedrouting and verifiedvoltage/pin1; no directQwiic compatibility approved.",
+          "physicalFrame": "Schematic symbol pinlabels alone do not establish the3D socketfront/plugwireview. No matinganchor or colorwire routing approved."
+        },
+        "sourceNumberingConventions": {
+          "currentDocsMbus": {
+            "BCK": 22,
+            "DIN": 23,
+            "LRCK": 24,
+            "GND": [
+              1,
+              3,
+              5
+            ],
+            "5V": 28
+          },
+          "linkedSchematicJ3": {
+            "BCK": "pin21/G13",
+            "DIN": "pin24/G15",
+            "LRCK": "pin23/G0",
+            "GND": [
+              2,
+              4,
+              6
+            ],
+            "VCC_5V": 27
+          },
+          "boundary": "Each adjacent pair has opposite odd/even labeling between currentdocs grid and linkedSCH symbol. Preserve both sourceframes; GPIO13/15/0 currentprintedCore mapping agrees with SCHnetlabels. Do not infer physicalpin1/cable/mating or silentlyrenumber by one view."
+        }
+      },
+      "includedOmissions": []
+    },
+    {
+      "sku": "M013-V11",
+      "id": "m5stack-module-fan-v11-m013",
+      "fullDrawingMm": [
+        54,
+        54,
+        13.1
+      ],
+      "caseMm": [
+        54,
+        54,
+        6.6
+      ],
+      "pcbTopZ": 7.6,
+      "fan": {
+        "exactManualMm": [
+          30,
+          30,
+          4
+        ],
+        "axisXY": [
+          -9.75,
+          1.25
+        ],
+        "fullZ": [
+          2.6,
+          6.6
+        ],
+        "outline": "D-shaped radial blower; flatoutlet-X, opposite semicircle+X",
+        "pcbHoleDiameter": 19.5,
+        "rearMetalThickness": 0.35,
+        "rearMetalCenterZ": 2.775,
+        "rearCoverHoleRadius": 10.5,
+        "frontCasingThickness": 0.25,
+        "hubRadius": 6.8,
+        "vanes": 27,
+        "vaneAngularWidthRad": 0.07,
+        "periodRad": 0.23271056693257727,
+        "sourceMeasuredAtRadiusPx": [
+          68,
+          73
+        ],
+        "vaneMode": "Separate thin curved solids with real gaps; not blackdisk",
+        "originalWhiteBlueHubLabel": true
+      },
+      "grille": {
+        "axis": "-X",
+        "count": 20,
+        "probeY": [
+          -19,
+          19
+        ],
+        "probeZ": 4.1,
+        "sourcePattern": "3repeatedslots"
+      },
+      "sidePaper": {
+        "sourcePhoto": 5,
+        "quadPx": [
+          [
+            317,
+            413
+          ],
+          [
+            640,
+            413
+          ],
+          [
+            639,
+            465
+          ],
+          [
+            317,
+            466
+          ]
+        ],
+        "sizeMm": [
+          27.7,
+          4.5
+        ],
+        "centerMm": [
+          27.015,
+          6.7,
+          3.3
+        ],
+        "rotation": [
+          1.5707963267948966,
+          1.5707963267948966,
+          0
+        ],
+        "originalPrint": "FANV1.1"
+      },
+      "installedLeads": {
+        "count": 4,
+        "colors": [
+          "red",
+          "black",
+          "yellow",
+          "blue"
+        ],
+        "sourcePhoto": 8,
+        "pixelPolyline": "Lost exactpolyline; remeasure own backphoto under its own homography."
+      },
+      "pcbUnknown": {
+        "side": "back",
+        "offsetMm": [
+          -8,
+          -20
+        ],
+        "sizeMm": [
+          18,
+          2.8
+        ]
+      },
+      "electrical": {
+        "mcu": "STM32F030F4P6 onMbus3V3",
+        "fanSupply": "5V viaF1 6V/0.5A",
+        "i2c": "default0x18 configurable0x08–0x77; R7/R8 each10k3V3",
+        "pwm": "BSS138levelnetwork, FG100R+10kpull",
+        "registers": {
+          "00": "control",
+          "10": "frequency",
+          "20": "duty",
+          "30": "RPM LE16",
+          "40": "Hz LE16",
+          "F0": "flash",
+          "FD": "IAP",
+          "FE": "version",
+          "FF": "address"
+        },
+        "rpmRelation": "frequency*30",
+        "sourceConflicts": [
+          "manualtable1.23CFM15.58mmH2O vs curve1.13CFM10.58",
+          "FW1/12/24/48k vs manual18–30k recommended"
+        ],
+        "firmwareSource": "https://github.com/m5stack/M5Module-Fan-Internal-FW",
+        "firmwareRevision": "93506c94b68d6653160ff52470c1979b69235272",
+        "noBinaryExecutedOrRetained": true,
+        "productionPhotoBoardMarking": "CurrentexactSKU source photo8 showsPCB V1.3/5024 while sold module isv1.1; keep salesrevision and photoPCBmark distinct, exactelectronicsubvariant notverified."
+      },
+      "includedOmissions": []
+    },
+    {
+      "sku": "K012-B-V12",
+      "id": "m5stack-module-lan-v12-k012b",
+      "publishedMainMm": [
+        54,
+        54,
+        28
+      ],
+      "nativeDrawing": "None found. Case/header distribution estimated.",
+      "estimatedCaseMm": [
+        54,
+        54,
+        21.5
+      ],
+      "pcbTopZ": 22.5,
+      "headerTopZ": 28,
+      "ports": {
+        "fixedOrange": "6contacts, not4",
+        "fixedHeaderProbe": {
+          "originX": -29,
+          "ys": "-6.5+(i-2.5)*3.96 fori0..5",
+          "z": 13.8,
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        "dcAxis": {
+          "y": 14,
+          "z": 13.5,
+          "outward": "-X"
+        },
+        "rj45": {
+          "x": -3,
+          "outward": "-Y",
+          "separate8contacts": true,
+          "hollowMetalAndPlasticAndLatch": true
+        }
+      },
+      "clearFrontProtoHolesPx": [
+        [
+          322,
+          292
+        ],
+        [
+          346,
+          292
+        ],
+        [
+          368,
+          292
+        ],
+        [
+          390,
+          292
+        ],
+        [
+          288,
+          378
+        ],
+        [
+          288,
+          401
+        ],
+        [
+          288,
+          423
+        ],
+        [
+          288,
+          446
+        ],
+        [
+          288,
+          468
+        ],
+        [
+          288,
+          489
+        ],
+        [
+          288,
+          511
+        ],
+        [
+          288,
+          534
+        ],
+        [
+          288,
+          555
+        ]
+      ],
+      "pcbUnknown": {
+        "offsetMm": [
+          0,
+          15
+        ],
+        "sizeMm": [
+          16,
+          3
+        ],
+        "backPhotoExcludeMm": [
+          -8.2,
+          13.3,
+          8.2,
+          16.7
+        ]
+      },
+      "sidePaper": {
+        "sourcePhoto": 6,
+        "quadPx": [
+          [
+            245,
+            499
+          ],
+          [
+            279,
+            520
+          ],
+          [
+            279,
+            567
+          ],
+          [
+            246,
+            546
+          ]
+        ],
+        "sizeMm": [
+          6.5,
+          8.8
+        ],
+        "finalCenterMm": [
+          -15.7,
+          -27.015,
+          10.5
+        ],
+        "initialNegativeCenterX": -15,
+        "reason": "Move0.7mm fullyonto case; initial rightmost0.25mm enteredRJ45window."
+      },
+      "suppliedBoards": {
+        "count": 2,
+        "names": [
+          "rs485",
+          "rs232"
+        ],
+        "centersXY": [
+          [
+            49,
+            16
+          ],
+          [
+            49,
+            -16
+          ]
+        ],
+        "sourcePhoto": 5,
+        "scaleReference": "Own each-board2.54mm inputpad pitch; do notreuse mainbase scale or PoEC CAN geometry.",
+        "eachInputPadCount": 4,
+        "eachVisibleSidePadCount": 5,
+        "rearUnknownOffsetMm": [
+          -1,
+          0
+        ],
+        "rearUnknownSizeMm": [
+          10,
+          2.5
+        ],
+        "raisedICAndProtection": "Use source visible ownpackage face; unknown hiddenrear."
+      },
+      "electrical": {
+        "identity": "Non-PoE K012B, noCANadapter, notK012C",
+        "spiClassic": {
+          "MOSI": 23,
+          "MISO": 19,
+          "CLK": 18,
+          "CS": 26,
+          "RST": 13,
+          "INT": 34
+        },
+        "schVersion": "Linked LAN_W5500.SchDoc V1.0 2018",
+        "bom": "TPS54360+HR911105A schematic vs BUJY/HBJphoto magnetics/100inductor; do notinheritC MP1584/PoE.",
+        "iicSocket": "Historical4P breakout, notEthernet I2C"
+      },
+      "includedOmissions": [
+        {
+          "id": "included-ht396-4p-mate",
+          "quantity": 1
+        },
+        {
+          "id": "included-ht396-3p-mates",
+          "quantity": 2
+        },
+        {
+          "id": "included-20p-header",
+          "quantity": 1
+        }
+      ],
+      "completeness": "partial; fullIncludedProductModeledfalse; firstsummary/firstlimit+structuredomissions; functional resources notconsumables"
+    },
+    {
+      "sku": "M145",
+      "id": "m5stack-module-qrcode-m145",
+      "fullDrawingMm": [
+        54,
+        54,
+        19.7
+      ],
+      "publishedTableMm": [
+        54,
+        54,
+        13.2
+      ],
+      "caseMm": [
+        54,
+        54,
+        13.2
+      ],
+      "pcbTopZ": 14.2,
+      "optics": {
+        "lensDiameter": 6.3,
+        "opticalAxisZ": 9.3,
+        "notOpticalAxisZ": 6.6,
+        "mountHoleSpacing": 32,
+        "mountHoleAxisZ": 6.6,
+        "lensRingRadius": 3.15,
+        "recessRadius": 1.8,
+        "glassRadius": 0.7,
+        "axis": [
+          0,
+          27,
+          9.3
+        ],
+        "secondaryDarkWindow": {
+          "x": 7,
+          "sizeMm": [
+            5.2,
+            0.9,
+            4.3
+          ]
+        },
+        "paleYellowWindow": {
+          "x": -7,
+          "sizeMm": [
+            3.8,
+            0.9,
+            3.4
+          ]
+        },
+        "nonEmissiveAndNoLiveFeed": true,
+        "sourcePhoto": 5,
+        "engineFaceplateMm": [
+          20.5,
+          0.9,
+          10.5
+        ],
+        "caseOpening": {
+          "size": [
+            21,
+            11
+          ],
+          "centerZ": 7
+        }
+      },
+      "scanPaper": {
+        "sourcePhoto": 5,
+        "quadApproxPx": [
+          [
+            446,
+            658
+          ],
+          [
+            763,
+            658
+          ],
+          [
+            763,
+            732
+          ],
+          [
+            446,
+            732
+          ]
+        ],
+        "alphaExcludeOriginalCircle": {
+          "centerPx": [
+            607,
+            620
+          ],
+          "radiusPx": 54
+        },
+        "sizeMm": [
+          19.7,
+          4.6
+        ],
+        "centerMm": [
+          0,
+          27.015,
+          4.3
+        ],
+        "normal": "+Y",
+        "support": "engine-front-faceplate not graycase",
+        "inspectionGroup": "Fixed withengine, notcase"
+      },
+      "groves": {
+        "side": "-X",
+        "ys": [
+          14.3,
+          0,
+          -14.3
+        ],
+        "names": [
+          "C",
+          "B",
+          "A"
+        ],
+        "socketCenterZ": 10.4,
+        "socketHeight": 5.2,
+        "outerZ": [
+          7.8,
+          13
+        ],
+        "caseOpeningZ": [
+          7.65,
+          13.25
+        ],
+        "pinRowZ": 10.85,
+        "bottomKey": true
+      },
+      "portStrip": {
+        "sourcePhoto": 3,
+        "quadApproxPx": [
+          [
+            285,
+            625
+          ],
+          [
+            919,
+            625
+          ],
+          [
+            919,
+            702
+          ],
+          [
+            285,
+            702
+          ]
+        ],
+        "sizeMm": [
+          40,
+          4.8
+        ],
+        "centerMm": [
+          -27.015,
+          0,
+          5.2
+        ],
+        "rotation": [
+          1.5707963267948966,
+          -1.5707963267948966,
+          0
+        ],
+        "continuousWhiteBridges": true
+      },
+      "dc": {
+        "axis": [
+          -1,
+          -22.5,
+          6.6
+        ],
+        "paperPhoto": 8,
+        "paperQuadApproxPx": [
+          [
+            674,
+            549
+          ],
+          [
+            794,
+            549
+          ],
+          [
+            794,
+            719
+          ],
+          [
+            674,
+            719
+          ]
+        ],
+        "paperSizeMm": [
+          7.8,
+          10.6
+        ],
+        "paperCenterMm": [
+          8.6,
+          -27.015,
+          7.4
+        ]
+      },
+      "engineRear": {
+        "pcbCenterZ": 2.7,
+        "pcbThickness": 0.8,
+        "processorMm": [
+          9.4,
+          9.3
+        ],
+        "unknownOffset": [
+          0,
+          13.4
+        ],
+        "unknownSize": [
+          14,
+          2.2
+        ],
+        "bodyMustNotOccludeRear": true,
+        "unknownPlacementReason": "Fresh source processor offset makes oldy23.3 text occluded. New full enginePCBclear strip y12.3..14.5 between processor and FPCseat, not physicalsilkscreen."
+      },
+      "fpc": {
+        "segmentsYZ": [
+          [
+            10,
+            1.4
+          ],
+          [
+            7.5,
+            1.4
+          ],
+          [
+            3.4,
+            11.9
+          ],
+          [
+            1.5,
+            11.9
+          ]
+        ],
+        "physicalThickness": 0.16,
+        "photoOffset": 0.015,
+        "sourcePrint": "Ontilted middle physicalribbon; preserve installedhost andengine white seats."
+      },
+      "mainUnknown": {
+        "offsetMm": [
+          -1,
+          -10
+        ],
+        "sizeMm": [
+          13,
+          2.8
+        ],
+        "backPhotoExcludeMm": [
+          -7.7,
+          -11.6,
+          5.7,
+          -8.4
+        ]
+      },
+      "electrical": {
+        "controlI2C": "PI4IOE5V6408 default0x43 JP1high0x44,R19/R20each4.7k3V3;P0QR5VEN/P4TRIG",
+        "barcodeData": "UART/USB, notI2Cscalar",
+        "SW1": "BUS_RX fromQR_TX choicesclassic34/13/16/3",
+        "SW2": "BUS_TX toQR_RX choices12/15/17/1",
+        "multiOn": "Passivepossiblejoinoutputs, not routablemuxassumption",
+        "GroveA": [
+          "GND",
+          "5V",
+          "yellowSDA",
+          "whiteSCL"
+        ],
+        "GroveB": [
+          "GND",
+          "5V",
+          "yellowOUT26",
+          "whiteIN36"
+        ],
+        "GroveC": "S2 choosesyellowTX/USB D+ andwhiteRX/USB D− with22R; notgenericI2Chub/Qwiic",
+        "power": "DC9–24V FU1/SY8303→5V,ME6206→3V3,MT9700engine load switch"
+      },
+      "includedOmissions": []
+    },
+    {
+      "sku": "M128",
+      "id": "m5stack-base-dmx-m128",
+      "caseMm": [
+        54,
+        54,
+        26
+      ],
+      "pcbTopZ": 27,
+      "headerTopZ": 32.5,
+      "publishedTableMm": [
+        54,
+        54,
+        27
+      ],
+      "defaultConfiguration": "5pin ZWEE photographed faces, DCupperright; source dimensiondrawing3pinDClower isotherconfiguration notmerged.",
+      "sourceMainPhoto": 5,
+      "sourceMountQuadPx": [
+        [
+          184,
+          181
+        ],
+        [
+          620,
+          181
+        ],
+        [
+          620,
+          620
+        ],
+        [
+          181,
+          619
+        ]
+      ],
+      "sourceMountPitchMm": 44,
+      "defaultXlr": {
+        "axisYZ": [
+          4.8,
+          14.7
+        ],
+        "bodyRadius": 11.2,
+        "bodyHeightX": 10,
+        "bodyCenterX": 23.2,
+        "throatRadius": 9.5,
+        "throatDepth": 7,
+        "throatCenterX": 25.2,
+        "insertRadius": 8.3,
+        "insertThickness": 2,
+        "femaleInsertX": 26.2,
+        "maleInsertX": -21.6,
+        "finalPhotoRadius": 8.2,
+        "initialPhotoRadiusNegative": 8.3,
+        "femalePhotoX": 27.215,
+        "malePhotoX": -22.615,
+        "rotation": "[pi/2,side*pi/2,0]",
+        "worldContactPosition": "y=4.8+side*(sourcePxX-cx)/scale; z=14.7+(cy-sourcePxY)/scale. Originalsolidpositions retained.",
+        "femaleHoleRadius": 0.9,
+        "femaleReceiverOuterInnerR": [
+          0.85,
+          0.5
+        ],
+        "femaleReceiverCenterX": 24,
+        "femaleReceiverLengthX": 3,
+        "malePinRadius": 0.7,
+        "malePinLengthX": 4.8,
+        "malePinCenterX": -24.5,
+        "sources": [
+          {
+            "side": 1,
+            "photo": 3,
+            "centerPx": [
+              448,
+              421.5
+            ],
+            "pxPerMm": 11.65,
+            "contactsPx": [
+              [
+                445,
+                374
+              ],
+              [
+                485,
+                386
+              ],
+              [
+                503,
+                426
+              ],
+              [
+                483,
+                462
+              ],
+              [
+                435,
+                470
+              ]
+            ]
+          },
+          {
+            "side": -1,
+            "photo": 4,
+            "centerPx": [
+              340,
+              412
+            ],
+            "pxPerMm": 11.3,
+            "contactsPx": [
+              [
+                347,
+                357
+              ],
+              [
+                309,
+                371
+              ],
+              [
+                294,
+                408
+              ],
+              [
+                314,
+                444
+              ],
+              [
+                357,
+                449
+              ]
+            ]
+          }
+        ],
+        "uncertainty": "+/-0.8 transverse,+/-1.5 axial mm; supplierpin1 matingunknown"
+      },
+      "pushLeaf": {
+        "sizeMm": [
+          6,
+          10.2,
+          0.5
+        ],
+        "shapeCenterMm": [
+          28,
+          -9.8,
+          14.2
+        ],
+        "shapeRotationDegrees": [
+          90,
+          0,
+          90
+        ],
+        "radius": 1.5,
+        "sourcePhoto": 3,
+        "sourceCropPx": [
+          247,
+          376,
+          311,
+          480
+        ],
+        "photoSizeMm": [
+          5.6,
+          9.7
+        ],
+        "photoCenterMm": [
+          28.265,
+          -9.8,
+          14.2
+        ],
+        "metalNotPaper": true
+      },
+      "mainDc": {
+        "axis": [
+          -27,
+          -12.3,
+          19.6
+        ],
+        "internalBodySize": [
+          13,
+          9,
+          11.5
+        ],
+        "internalBodyCenter": [
+          -19.5,
+          -12.3,
+          20.25
+        ],
+        "frontSeatSize": [
+          1,
+          9,
+          11.5
+        ],
+        "frontSeatCenter": [
+          -26.5,
+          -12.3,
+          20.25
+        ],
+        "frontSeatBoreR": 2.6
+      },
+      "terminal": {
+        "fixedCount": 4,
+        "pitch": 3.96,
+        "center": [
+          0,
+          -22,
+          22
+        ],
+        "bodySize": [
+          17.6,
+          10,
+          7.2
+        ],
+        "openScallopProfile": "x±7.8,z±2.5 plus0.4cos(2pi*x/3.96) upperedge",
+        "fourPinsSize": [
+          0.6,
+          6,
+          0.6
+        ],
+        "fourPinsY": -23.5,
+        "notMated": true
+      },
+      "casePapers": [
+        {
+          "name": "terminal",
+          "photo": 2,
+          "quadPx": [
+            [
+              299,
+              446
+            ],
+            [
+              480,
+              446
+            ],
+            [
+              480,
+              534
+            ],
+            [
+              299,
+              534
+            ]
+          ],
+          "size": [
+            16.1,
+            7.8
+          ],
+          "center": [
+            0,
+            -27.015,
+            8.3
+          ],
+          "rotation": [
+            1.5707963267948966,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "dc",
+          "photo": 4,
+          "quadPx": [
+            [
+              491,
+              421
+            ],
+            [
+              588,
+              421
+            ],
+            [
+              588,
+              537
+            ],
+            [
+              491,
+              537
+            ]
+          ],
+          "size": [
+            8.8,
+            10.3
+          ],
+          "center": [
+            -27.015,
+            -12.3,
+            8.9
+          ],
+          "rotation": [
+            1.5707963267948966,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "name": "family",
+          "photo": 3,
+          "quadPx": [
+            [
+              198,
+              304
+            ],
+            [
+              305,
+              304
+            ],
+            [
+              305,
+              558
+            ],
+            [
+              198,
+              558
+            ]
+          ],
+          "excludePushQuadPx": [
+            [
+              247,
+              376
+            ],
+            [
+              311,
+              376
+            ],
+            [
+              311,
+              480
+            ],
+            [
+              247,
+              480
+            ]
+          ],
+          "size": [
+            9.25,
+            22
+          ],
+          "center": [
+            27.015,
+            -12.7,
+            13.6
+          ],
+          "rotation": [
+            1.5707963267948966,
+            1.5707963267948966,
+            0
+          ],
+          "note": "ESP32WiFiBASE text does not mean includedESP32host"
+        }
+      ],
+      "mainUnknown": {
+        "offset": [
+          -3,
+          12
+        ],
+        "size": [
+          17,
+          3
+        ]
+      },
+      "installed5pinBoard": {
+        "estimatedSize": [
+          48,
+          20.6,
+          1.2
+        ],
+        "center": [
+          0,
+          17.3,
+          14.7
+        ],
+        "rotation": [
+          1.5707963267948966,
+          0,
+          0
+        ],
+        "unknownSize": [
+          17,
+          3
+        ],
+        "neverCopy3pinRear": true
+      },
+      "adapter3pin": {
+        "quantity": 1,
+        "functionalNotConsumable": true,
+        "detached": true,
+        "sourcePhotos": [
+          6,
+          7,
+          8
+        ],
+        "estimatedPcbMm": [
+          54,
+          23,
+          1.2
+        ],
+        "uncertaintyMm": 3,
+        "boardLocalCenter": [
+          65,
+          -13.5,
+          13
+        ],
+        "boardRotation": [
+          1.5707963267948966,
+          0,
+          0
+        ],
+        "displayShift": [
+          0,
+          45,
+          4
+        ],
+        "sourceBoardQuadPx": [
+          [
+            143,
+            306
+          ],
+          [
+            651,
+            306
+          ],
+          [
+            651,
+            516
+          ],
+          [
+            143,
+            516
+          ]
+        ],
+        "rectifiedPixels": [
+          1080,
+          460
+        ],
+        "outlineNotches": [
+          "(-28,10.3,-18,12)",
+          "(18,10.3,28,12)",
+          "(-28,-12,-14,-10.5)",
+          "(14,-12,28,-10.5)"
+        ],
+        "clearOpenPadsPx": [
+          [
+            201,
+            332
+          ],
+          [
+            275,
+            421
+          ],
+          [
+            316,
+            465
+          ],
+          [
+            275,
+            500
+          ],
+          [
+            525,
+            380
+          ],
+          [
+            525,
+            422
+          ],
+          [
+            525,
+            465
+          ],
+          [
+            469,
+            500
+          ]
+        ],
+        "holeRadius": 0.65,
+        "padRadius": 1.15,
+        "header": "3columns×2rows2.54mm; sixpinsnot5",
+        "switch": "one redON1 termination switch, source6 crop[286,304,337,414],5×11.5 face, nottwopoles",
+        "componentsPx": [
+          {
+            "name": "protection-a",
+            "center": [
+              235,
+              353
+            ],
+            "size": [
+              2.8,
+              4.4
+            ]
+          },
+          {
+            "name": "protection-b",
+            "center": [
+              235,
+              402
+            ],
+            "size": [
+              2.8,
+              4.4
+            ]
+          },
+          {
+            "name": "protection-c",
+            "center": [
+              235,
+              468
+            ],
+            "size": [
+              2.8,
+              4.4
+            ]
+          },
+          {
+            "name": "protection-d",
+            "center": [
+              557,
+              464
+            ],
+            "size": [
+              2.8,
+              4.4
+            ]
+          },
+          {
+            "name": "resistor",
+            "center": [
+              509,
+              318
+            ],
+            "size": [
+              4,
+              2
+            ]
+          }
+        ],
+        "ownAppearanceOnly": true,
+        "connectorBodies": {
+          "outerR": 11.9,
+          "flangeR": 12.65,
+          "throatR": 9.7,
+          "maleAndFemaleCounts": [
+            3,
+            3
+          ],
+          "femaleInsertR": 9.4,
+          "femaleInsertThickness": 3,
+          "femaleBoreR": 1.5,
+          "contactLocalYZ": [
+            [
+              -3.4,
+              -1.8
+            ],
+            [
+              3.4,
+              -1.8
+            ],
+            [
+              0,
+              3.4
+            ]
+          ],
+          "malePinR": 0.9,
+          "femaleReceiverOuterInner": [
+            1.45,
+            1.0
+          ],
+          "supplierUnverified": true,
+          "NC3FAHDownloadInternallyFAH1": true
+        },
+        "unknownBackSize": [
+          13,
+          3
+        ],
+        "historicalAllGroupBounds": {
+          "min": [
+            37,
+            24,
+            0.5
+          ],
+          "max": [
+            94,
+            57.650001525878906,
+            29.649999618530273
+          ],
+          "size": [
+            57,
+            33.650001525878906,
+            29.149999618530273
+          ]
+        }
+      },
+      "electrical": {
+        "classic": {
+          "TX": 13,
+          "RX": 35,
+          "EN": 12
+        },
+        "core2": {
+          "TX": 19,
+          "RX": 35,
+          "EN": 27
+        },
+        "coreS3": {
+          "TX": 7,
+          "RX": 10,
+          "EN": 6
+        },
+        "isolation": "EL0631TX+enable, EL0600RX, B0505LS1WR2 supply;GNDISO separate fromGND",
+        "external4P": "GND(nonisolated), schematic netalias12V, A1,B1; manufacturerlabel/docs specify9–24V DCinput, no fixed12Voutput/inferredsourcecombining. NotXLRGNDISO.",
+        "transceiverConflict": "SCH SP3485EN-L/TR on5VISO; linkedSP485EEN isdifferent5Vpart. ProductionBOM/toleranceunresolved.",
+        "switches": "S1bias680R;S2separate/passA1/B1/A2/B2;adapterS1=120R termination",
+        "xlr5": "pin1GNDISO,2B,3A,4DATA4,5DATA5passthrough, notNC; logicalschematic notphysicalpin1acceptance",
+        "power": "DC9–24V MP1584→VCC5V→B0505→5VISOviaL2",
+        "protocol": "DMX512UART+direction/RS485, notI2C/Qwiic"
+      },
+      "includedOmissions": [
+        {
+          "id": "included-ht396-4p-mate",
+          "quantity": 1
+        }
+      ],
+      "completeness": "partial; fullIncludedProductModeledfalse; firstsummary/firstlimit/structuredomissions includingunresolved supplier/estimated3pin board."
+    }
+  ]
+}

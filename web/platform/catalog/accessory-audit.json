@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-11-27T14:06:52Z",
+  "generatedAt": "2026-11-28T02:34:32Z",
   "scope": "318 official storefront listings including an explicit additive inventory delta; not a claim that all are accessories or simulated",
   "uniqueSkuCount": 328,
   "skuCategoryCounts": {
@@ -20847,8 +20847,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-rca-m125"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -20979,8 +20981,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-fan-v11-m013"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication: I2C(0x18)"
@@ -21050,8 +21054,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-lan-v12-k012b"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -21168,8 +21174,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-qrcode-m145"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: USB or UART communication; the USB interface can be connected to a PC via a Grove to USB-C accessory"
@@ -21316,8 +21324,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base-dmx-m128"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：485 Communication: SP3485EN-L/TR"

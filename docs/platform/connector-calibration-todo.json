@@ -3,7 +3,7 @@
   "artifactType": "connector-calibration-todo-inventory",
   "scope": "All catalog subjects and exact-ID candidate rows, not a complete physical-port denominator or a runtime schema. All require fresh source-bound calibration review, including enabled legacy records.",
   "sourceRepository": "https://github.com/AIESP/web",
-  "sourceRevision": "106faf0016d52070c9c704f03817d5ab8d9a1cfa",
+  "sourceRevision": "bd70697121b3fb7ab262dda23a57ce8357245862",
   "productRoleRule": "catalog-selection.js:isPickerProduct: pickerVisible !== false; hidden/internal targets are retained",
   "defaults": {
     "calibrationStatus": "pending-recalibration",
@@ -16,20 +16,20 @@
     "allowConnectionsIsProofOfCalibration": false
   },
   "summary": {
-    "subjects": 963,
+    "subjects": 968,
     "productCatalogTargets": 728,
     "controllers": 717,
     "internalProducts": 11,
-    "accessories": 235,
-    "candidateRows": 1757,
+    "accessories": 240,
+    "candidateRows": 1762,
     "subjectsWithoutCandidateRows": 148,
     "modelStatus": {
-      "read": 961,
+      "read": 966,
       "undeclared": 2
     },
     "mappingStatus": {
       "graph-port-unmapped": 521,
-      "model-anchor-missing": 1091,
+      "model-anchor-missing": 1096,
       "same-id-candidate-unverified": 145
     },
     "legacyEnabledModelRecordReferencesToRecheck": 23,
@@ -51,8 +51,8 @@
         "subjectsWithoutCandidateRows": 59
       },
       "M5Stack": {
-        "accessory": 235,
-        "candidateRows": 1180,
+        "accessory": 240,
+        "candidateRows": 1185,
         "controller": 130,
         "internal-product": 11,
         "subjectsWithoutCandidateRows": 1
@@ -661,6 +661,10 @@
     "web/platform/assets/m5stack-base-din-m132/model.json": {
       "sha256": "b89eb5fb5cf36b3ca162ea6ddefb535bd890ca25bfff9670bb2757541075356b",
       "bytes": 38647
+    },
+    "web/platform/assets/m5stack-base-dmx-m128/model.json": {
+      "sha256": "b14419378054c3797cd46bebafdf5ba20165fe8a66abe8a53436a6fe7d1b279a",
+      "bytes": 537327
     },
     "web/platform/assets/m5stack-base-m5go-bottom-a014/model.json": {
       "sha256": "e0c640b881a324fd4ba31ad935002f27742eab47df501af26ccd5f0e89f08389",
@@ -1298,9 +1302,17 @@
       "sha256": "1144f149ffa49352bdc3640debad736546588fd34cbbeb2e517cc17cfac2e13b",
       "bytes": 45638
     },
+    "web/platform/assets/m5stack-module-fan-v11-m013/model.json": {
+      "sha256": "d289a4b01b6983be9fb0f354bcc364b441bd4925e40b163e54dca0ed9bc92b3c",
+      "bytes": 458358
+    },
     "web/platform/assets/m5stack-module-gps-m003v21/model.json": {
       "sha256": "e343ecf279fb07b5a6e2a2d7b2d2c982b4addc5a527f690b7fd820d78f951263",
       "bytes": 138809
+    },
+    "web/platform/assets/m5stack-module-lan-v12-k012b/model.json": {
+      "sha256": "dbd34a392234368dd553be67840e0fa5db80837031461a42d62a65f70b62abd3",
+      "bytes": 1072676
     },
     "web/platform/assets/m5stack-module-lora433-v11-m005/model.json": {
       "sha256": "72ecb1913ab1c827f9844a0697b5d9cc2044cb000aefc037633ebdc0dbad1d8f",
@@ -1321,6 +1333,14 @@
     "web/platform/assets/m5stack-module-proto132-m032/model.json": {
       "sha256": "7236577963a75f42e8a16ba757c6f32f818593898459697ec4b7626e48c1042a",
       "bytes": 37676
+    },
+    "web/platform/assets/m5stack-module-qrcode-m145/model.json": {
+      "sha256": "e9b745dcd50781df39854a6c9ecfccb0f186ec26ad45638368d5d219a0dac8ca",
+      "bytes": 425866
+    },
+    "web/platform/assets/m5stack-module-rca-m125/model.json": {
+      "sha256": "09d251a666ea2fdce4afb8a7e45abc5fae458121b2e2789a6153077a2a17327d",
+      "bytes": 411878
     },
     "web/platform/assets/m5stack-module-rs232-m131/model.json": {
       "sha256": "05845a265f6befd55fddbaf9ad6f8a4897ec0c8a06aca76db0f01765ec817b90",
@@ -3315,12 +3335,12 @@
       "bytes": 99475
     },
     "web/platform/catalog/accessories.json": {
-      "sha256": "cd66cf8105049c5f7c4265e28811d359367af42340e4a6d9f169eae17fa9ff23",
-      "bytes": 1265212
+      "sha256": "c83ac506e1f053a4d28b80cdaa9ffd32afccee84f35a9b5c840b1d005af7efd2",
+      "bytes": 1284778
     },
     "web/platform/catalog/accessory-connections.json": {
-      "sha256": "e3d45770fc46175f42be35fce4f3ad0c143768fce48fe48c7294611abb3e2a4c",
-      "bytes": 1040312
+      "sha256": "0e3f61baf55888dff5b562d4cb4fa2eb95103589d82dac5127bbc5585e83d557",
+      "bytes": 1049187
     },
     "web/platform/catalog/products.json": {
       "sha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248",
@@ -12598,6 +12618,72 @@
           "declaredConnectorTypes": [
             "M-BUS-2x15"
           ]
+        }
+      ]
+    },
+    {
+      "kind": "accessory",
+      "id": "m5stack-base-dmx-m128",
+      "name": "M5Stack DMXBase · M128",
+      "manufacturer": "M5Stack",
+      "sku": "M128",
+      "hardwareRevision": "M128; exact production subrevision unknown",
+      "catalogRef": {
+        "path": "web/platform/catalog/accessories.json",
+        "pointer": "/items/239"
+      },
+      "catalogSourceRefs": [
+        {
+          "id": null,
+          "pointer": "/items/239/sources/0"
+        }
+      ],
+      "calibrationStatus": "pending-recalibration",
+      "physicalInventoryStatus": "inventory-needed",
+      "model": {
+        "declaredUrl": "./assets/m5stack-base-dmx-m128/model.json",
+        "status": "read",
+        "path": "web/platform/assets/m5stack-base-dmx-m128/model.json",
+        "sha256": "b14419378054c3797cd46bebafdf5ba20165fe8a66abe8a53436a6fe7d1b279a",
+        "modelId": "m5stack-base-dmx-m128",
+        "hashScope": "model JSON only; binary/texture bytes not rehashed by this inventory"
+      },
+      "connectionProfileIds": [
+        "m5stack-base-dmx-m128"
+      ],
+      "excludedExplicitInternalInterfaceRecords": 0,
+      "connectorGeometryPartRecords": 21,
+      "aggregateDeclarations": [
+        {
+          "path": "web/platform/catalog/accessories.json",
+          "pointer": "/items/239/connector",
+          "connectorType": "M-Bus30P",
+          "declaredCount": null,
+          "sourceIds": [],
+          "status": "aggregate-declaration-needs-individual-port-inventory"
+        }
+      ],
+      "ports": [
+        {
+          "inventoryKey": "in",
+          "declaredId": "in",
+          "records": [
+            {
+              "kind": "connection-profile",
+              "path": "web/platform/catalog/accessory-connections.json",
+              "pointer": "/definitions/237/ports/0",
+              "profileId": "m5stack-base-dmx-m128",
+              "connectorType": null,
+              "direction": "in",
+              "protocols": [],
+              "sourceIds": [
+                "draft-source-7ade5de002690c25f88675a4"
+              ]
+            }
+          ],
+          "mappingStatus": "model-anchor-missing",
+          "calibrationStatus": "pending-recalibration",
+          "declaredConnectorTypes": []
         }
       ]
     },
@@ -23181,6 +23267,72 @@
     },
     {
       "kind": "accessory",
+      "id": "m5stack-module-fan-v11-m013",
+      "name": "M5Stack Fan Modulev1.1 · M013-V11",
+      "manufacturer": "M5Stack",
+      "sku": "M013-V11",
+      "hardwareRevision": "M013-V11; exact production subrevision unknown",
+      "catalogRef": {
+        "path": "web/platform/catalog/accessories.json",
+        "pointer": "/items/236"
+      },
+      "catalogSourceRefs": [
+        {
+          "id": null,
+          "pointer": "/items/236/sources/0"
+        }
+      ],
+      "calibrationStatus": "pending-recalibration",
+      "physicalInventoryStatus": "inventory-needed",
+      "model": {
+        "declaredUrl": "./assets/m5stack-module-fan-v11-m013/model.json",
+        "status": "read",
+        "path": "web/platform/assets/m5stack-module-fan-v11-m013/model.json",
+        "sha256": "d289a4b01b6983be9fb0f354bcc364b441bd4925e40b163e54dca0ed9bc92b3c",
+        "modelId": "m5stack-module-fan-v11-m013",
+        "hashScope": "model JSON only; binary/texture bytes not rehashed by this inventory"
+      },
+      "connectionProfileIds": [
+        "m5stack-module-fan-v11-m013"
+      ],
+      "excludedExplicitInternalInterfaceRecords": 0,
+      "connectorGeometryPartRecords": 3,
+      "aggregateDeclarations": [
+        {
+          "path": "web/platform/catalog/accessories.json",
+          "pointer": "/items/236/connector",
+          "connectorType": "M-Bus30P",
+          "declaredCount": null,
+          "sourceIds": [],
+          "status": "aggregate-declaration-needs-individual-port-inventory"
+        }
+      ],
+      "ports": [
+        {
+          "inventoryKey": "in",
+          "declaredId": "in",
+          "records": [
+            {
+              "kind": "connection-profile",
+              "path": "web/platform/catalog/accessory-connections.json",
+              "pointer": "/definitions/234/ports/0",
+              "profileId": "m5stack-module-fan-v11-m013",
+              "connectorType": null,
+              "direction": "in",
+              "protocols": [],
+              "sourceIds": [
+                "draft-source-ccb387941dc5f45443ebf6d0"
+              ]
+            }
+          ],
+          "mappingStatus": "model-anchor-missing",
+          "calibrationStatus": "pending-recalibration",
+          "declaredConnectorTypes": []
+        }
+      ]
+    },
+    {
+      "kind": "accessory",
       "id": "m5stack-module-gps-m003v21",
       "name": "M5Stack Module GPS v2.1 with Antenna / ATGM336H · M003-V21",
       "manufacturer": "M5Stack",
@@ -23236,6 +23388,72 @@
               "protocols": [],
               "sourceIds": [
                 "draft-source-35c94e5bad5b2d45a04ed8dd"
+              ]
+            }
+          ],
+          "mappingStatus": "model-anchor-missing",
+          "calibrationStatus": "pending-recalibration",
+          "declaredConnectorTypes": []
+        }
+      ]
+    },
+    {
+      "kind": "accessory",
+      "id": "m5stack-module-lan-v12-k012b",
+      "name": "M5Stack LAN Modulev1.2 · K012-B-V12",
+      "manufacturer": "M5Stack",
+      "sku": "K012-B-V12",
+      "hardwareRevision": "K012-B-V12; exact production subrevision unknown",
+      "catalogRef": {
+        "path": "web/platform/catalog/accessories.json",
+        "pointer": "/items/237"
+      },
+      "catalogSourceRefs": [
+        {
+          "id": null,
+          "pointer": "/items/237/sources/0"
+        }
+      ],
+      "calibrationStatus": "pending-recalibration",
+      "physicalInventoryStatus": "inventory-needed",
+      "model": {
+        "declaredUrl": "./assets/m5stack-module-lan-v12-k012b/model.json",
+        "status": "read",
+        "path": "web/platform/assets/m5stack-module-lan-v12-k012b/model.json",
+        "sha256": "dbd34a392234368dd553be67840e0fa5db80837031461a42d62a65f70b62abd3",
+        "modelId": "m5stack-module-lan-v12-k012b",
+        "hashScope": "model JSON only; binary/texture bytes not rehashed by this inventory"
+      },
+      "connectionProfileIds": [
+        "m5stack-module-lan-v12-k012b"
+      ],
+      "excludedExplicitInternalInterfaceRecords": 0,
+      "connectorGeometryPartRecords": 6,
+      "aggregateDeclarations": [
+        {
+          "path": "web/platform/catalog/accessories.json",
+          "pointer": "/items/237/connector",
+          "connectorType": "M-Bus30P",
+          "declaredCount": null,
+          "sourceIds": [],
+          "status": "aggregate-declaration-needs-individual-port-inventory"
+        }
+      ],
+      "ports": [
+        {
+          "inventoryKey": "in",
+          "declaredId": "in",
+          "records": [
+            {
+              "kind": "connection-profile",
+              "path": "web/platform/catalog/accessory-connections.json",
+              "pointer": "/definitions/235/ports/0",
+              "profileId": "m5stack-module-lan-v12-k012b",
+              "connectorType": null,
+              "direction": "in",
+              "protocols": [],
+              "sourceIds": [
+                "draft-source-22af6ea31bda732a79101296"
               ]
             }
           ],
@@ -23928,6 +24146,138 @@
           "declaredConnectorTypes": [
             "HY2.0-4P-footprint-unpopulated"
           ]
+        }
+      ]
+    },
+    {
+      "kind": "accessory",
+      "id": "m5stack-module-qrcode-m145",
+      "name": "M5Stack QR CodeModule · M145",
+      "manufacturer": "M5Stack",
+      "sku": "M145",
+      "hardwareRevision": "M145; exact production subrevision unknown",
+      "catalogRef": {
+        "path": "web/platform/catalog/accessories.json",
+        "pointer": "/items/238"
+      },
+      "catalogSourceRefs": [
+        {
+          "id": null,
+          "pointer": "/items/238/sources/0"
+        }
+      ],
+      "calibrationStatus": "pending-recalibration",
+      "physicalInventoryStatus": "inventory-needed",
+      "model": {
+        "declaredUrl": "./assets/m5stack-module-qrcode-m145/model.json",
+        "status": "read",
+        "path": "web/platform/assets/m5stack-module-qrcode-m145/model.json",
+        "sha256": "e9b745dcd50781df39854a6c9ecfccb0f186ec26ad45638368d5d219a0dac8ca",
+        "modelId": "m5stack-module-qrcode-m145",
+        "hashScope": "model JSON only; binary/texture bytes not rehashed by this inventory"
+      },
+      "connectionProfileIds": [
+        "m5stack-module-qrcode-m145"
+      ],
+      "excludedExplicitInternalInterfaceRecords": 0,
+      "connectorGeometryPartRecords": 9,
+      "aggregateDeclarations": [
+        {
+          "path": "web/platform/catalog/accessories.json",
+          "pointer": "/items/238/connector",
+          "connectorType": "M-Bus30P",
+          "declaredCount": null,
+          "sourceIds": [],
+          "status": "aggregate-declaration-needs-individual-port-inventory"
+        }
+      ],
+      "ports": [
+        {
+          "inventoryKey": "in",
+          "declaredId": "in",
+          "records": [
+            {
+              "kind": "connection-profile",
+              "path": "web/platform/catalog/accessory-connections.json",
+              "pointer": "/definitions/236/ports/0",
+              "profileId": "m5stack-module-qrcode-m145",
+              "connectorType": null,
+              "direction": "in",
+              "protocols": [],
+              "sourceIds": [
+                "draft-source-69a84983399e0c3fe6eac5b2"
+              ]
+            }
+          ],
+          "mappingStatus": "model-anchor-missing",
+          "calibrationStatus": "pending-recalibration",
+          "declaredConnectorTypes": []
+        }
+      ]
+    },
+    {
+      "kind": "accessory",
+      "id": "m5stack-module-rca-m125",
+      "name": "M5Stack RCA Module13.2 · M125",
+      "manufacturer": "M5Stack",
+      "sku": "M125",
+      "hardwareRevision": "M125; exact production subrevision unknown",
+      "catalogRef": {
+        "path": "web/platform/catalog/accessories.json",
+        "pointer": "/items/235"
+      },
+      "catalogSourceRefs": [
+        {
+          "id": null,
+          "pointer": "/items/235/sources/0"
+        }
+      ],
+      "calibrationStatus": "pending-recalibration",
+      "physicalInventoryStatus": "inventory-needed",
+      "model": {
+        "declaredUrl": "./assets/m5stack-module-rca-m125/model.json",
+        "status": "read",
+        "path": "web/platform/assets/m5stack-module-rca-m125/model.json",
+        "sha256": "09d251a666ea2fdce4afb8a7e45abc5fae458121b2e2789a6153077a2a17327d",
+        "modelId": "m5stack-module-rca-m125",
+        "hashScope": "model JSON only; binary/texture bytes not rehashed by this inventory"
+      },
+      "connectionProfileIds": [
+        "m5stack-module-rca-m125"
+      ],
+      "excludedExplicitInternalInterfaceRecords": 0,
+      "connectorGeometryPartRecords": 18,
+      "aggregateDeclarations": [
+        {
+          "path": "web/platform/catalog/accessories.json",
+          "pointer": "/items/235/connector",
+          "connectorType": "M-Bus30P",
+          "declaredCount": null,
+          "sourceIds": [],
+          "status": "aggregate-declaration-needs-individual-port-inventory"
+        }
+      ],
+      "ports": [
+        {
+          "inventoryKey": "in",
+          "declaredId": "in",
+          "records": [
+            {
+              "kind": "connection-profile",
+              "path": "web/platform/catalog/accessory-connections.json",
+              "pointer": "/definitions/233/ports/0",
+              "profileId": "m5stack-module-rca-m125",
+              "connectorType": null,
+              "direction": "in",
+              "protocols": [],
+              "sourceIds": [
+                "draft-source-f51a5b02876dc1b83f4faae0"
+              ]
+            }
+          ],
+          "mappingStatus": "model-anchor-missing",
+          "calibrationStatus": "pending-recalibration",
+          "declaredConnectorTypes": []
         }
       ]
     },
