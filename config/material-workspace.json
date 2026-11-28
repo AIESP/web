@@ -16017,8 +16017,8 @@
     },
     {
       "path": "tools/platform-pages-stage-test.mjs",
-      "sha256": "1c347284419f84bc7850777e32defa2a3c92a7c69c22d41a17aacec77f8db655",
-      "bytes": 14653,
+      "sha256": "398f3869ea0685dd9baba5104500f7f9b8c9e33ce7c102c2ff20af6d41872006",
+      "bytes": 15615,
       "mode": 420,
       "originalSha256": "74e83a2831ff8b5f4950f8492e02586952f487b262ce3c70da1b4274f565ec3a"
     },
@@ -17971,8 +17971,8 @@
     },
     {
       "path": "tools/stage-platform-pages.mjs",
-      "sha256": "c386ae1220084a50d1bf4bdc340621b9f025ceeb24d0f89fc951cb29fdec93d0",
-      "bytes": 14705,
+      "sha256": "52e73949482e0a637bfdfe0ea2aa2cf900736ff27f01365e2a0796043f7f8f6d",
+      "bytes": 14712,
       "mode": 420,
       "originalSha256": "d4b14bfa1e1c622d002c12522253f962ab516822932221b2f4ebb998ad4fd9d6"
     },
