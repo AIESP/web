@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../web/platform/vendor/three.module.min.js';
+import {normalizeAssemblyPresentation,planAssemblySceneLayout,createAssemblyPreview} from '../web/platform/assembly-preview.js';
+import {createSceneView} from '../web/platform/scene-view.js';
+const HOST='device:host',end=(nodeId,portId)=>({nodeId,portId}),port=(id,direction='out')=>({id,name:id,direction,connector:'HY2.0-4P'}),edge=(id,a,b,kind='cable')=>({id,a,b,kind});
+const presentation=(links,ids=['hub','chain','direct','stack','copy'])=>normalizeAssemblyPresentation({graph:{devices:ids.map(id=>({id})),links},ports:[{id:HOST,host:true,ports:[port('grove'),port('grove-1'),port('direct'),port('stack')]},...ids.map(id=>({id,ports:[port('in','in'),port('out'),port('unknown')]}))]});
+const model=(root,x,connectors={})=>{const part=new THREE.Group();part.add(new THREE.Mesh(new THREE.BoxGeometry(24,32,10),new THREE.MeshStandardMaterial()));part.position.set(x,0,0);root.add(part);return {root:part,ready:true,connectors,bounds:new THREE.Box3().setFromObject(part)};};
+function socket(model,id){const anchor=new THREE.Object3D();anchor.position.set(10,0,6);model.root.add(anchor);return model.connectors[id]={type:'HY2.0-4P',anchor,normal:new THREE.Vector3(0,0,1),allowConnections:true,pinOrder:['gnd','vcc','signal1','signal2'],sourceIds:['fixture']};}
+
+test('graph depth layout separates repeated instances and preserves measured CAD frames',()=>{
+  const p=presentation([edge('a',end(HOST,'grove'),end('hub','in')),edge('b',end('hub','out'),end('chain','in'),'bridge'),edge('c',end('chain','out'),end('copy','in'),'stack')]);
+  const items=['hub','chain','copy','direct','stack'].map((id,i)=>({id,bounds:{min:[100*i,-16,-5],max:[100*i+24,16,5]},position:[25,20,i]})),before=structuredClone(items),host={min:[-30,-20,-10],max:[30,20,10]},plan=planAssemblySceneLayout(p,items,host);
+  assert.deepEqual(plan.map(item=>item.column),[1,2,3,1,1]);assert.deepEqual(items,before);
+  const boxes=plan.map(item=>{const source=items.find(s=>s.id===item.id);return {min:source.bounds.min.map((v,i)=>v+item.position[i]),max:source.bounds.max.map((v,i)=>v+item.position[i])};});
+  for(let i=0;i<boxes.length;i++){const a=boxes[i];assert.ok(a.min[0]>=host.max[0]+24);for(const b of boxes.slice(i+1))assert.ok(a.max[0]+24<=b.min[0]||b.max[0]+24<=a.min[0]||a.max[1]+24<=b.min[1]||b.max[1]+24<=a.min[1]);}
+  assert.deepEqual(planAssemblySceneLayout(p,items.map(item=>({...item,position:plan.find(p=>p.id===item.id).position})),host),plan);
+  assert.throws(()=>planAssemblySceneLayout(p,[items[0],items[0]],host));assert.equal(normalizeAssemblyPresentation({graph:{devices:[],links:[]},ports:Array(34).fill({})}),null);
+});
+
+test('whole graph renders verified Grove, Hub/Chain, direct/stack and loose endpoints truthfully',()=>{
+  const root=new THREE.Group(),parent=new THREE.Group();root.add(parent);const models=new Map([[HOST,model(root,0)],...['hub','chain','direct','stack','copy'].map((id,i)=>[id,model(parent,80+i*55)])]);
+  for(const id of [HOST,'hub','copy']){socket(models.get(id),'in');socket(models.get(id),'out');socket(models.get(id),'grove');}
+  const links=[edge('verified',end(HOST,'grove'),end('hub','in')),edge('chain',end('hub','out'),end('chain','in'),'bridge'),edge('direct',end('chain','out'),end('direct','in'),'direct'),edge('stack',end('direct','out'),end('stack','in'),'stack'),edge('loose',end('copy','out'),null),edge('unknown',end(HOST,'grove-1'),end('copy','in'))],p=presentation(links),preview=createAssemblyPreview();
+  let state=preview.update({parent,relativeTo:root,presentation:p,models,selected:end(HOST,'grove-1')});
+  assert.deepEqual(state.links.map(l=>l.rendering),['verified-grove','schematic','schematic','schematic','loose-schematic','schematic']);
+  assert.equal(preview.group.getObjectByName('grove-cable-visual-only').userData.assemblyLinkId,'verified');
+  for(const kind of['bridge','direct','stack'])assert.ok(preview.group.getObjectByName(`assembly-mate-glyph:${kind}`));
+  assert.equal(state.ports.find(port=>port.nodeId===HOST&&port.portId==='grove-1').positionStatus,'schematic-position','numeric port must never be aliased to a different source socket');
+  assert.ok(preview.group.getObjectByName('assembly-preview-framing'));assert.ok(state.ports.some(port=>port.selected));
+  preview.updateScreenLabels(new THREE.PerspectiveCamera(32,1,.1,2000),600);const sprite=preview.group.children.find(object=>object.isSprite);if(sprite){assert.equal(sprite.material.sizeAttenuation,false);}
+  const old=preview.group;let disposed=0;old.traverse(object=>{object.geometry?.addEventListener('dispose',()=>disposed++);});
+  models.get('hub').ready=false;state=preview.update({parent,relativeTo:root,presentation:p,models});assert.equal(old.parent,null);assert.ok(disposed>0);assert.equal(state.links[0].rendering,'pending-model');assert.equal(preview.group.getObjectByName('grove-cable-visual-only'),undefined);
+  state=preview.update({parent,relativeTo:root,presentation:presentation([]),models,selected:end(HOST,'grove')});assert.equal(state.links.length,0);assert.equal(state.ports.length,1);assert.equal(state.ports[0].positionStatus,'source-anchor');
+  preview.dispose();assert.equal(preview.group,null);assert.deepEqual(preview.getState(),{links:[],ports:[],selected:null});
+});
+
+test('scene full graph callbacks survive async order, unplug, reparent, product reset and disposal',async()=>{
+  const saved=Object.fromEntries(['document','window','ResizeObserver','requestAnimationFrame','fetch'].map(key=>[key,globalThis[key]])),originalLoad=THREE.TextureLoader.prototype.loadAsync,originalAdd=THREE.Group.prototype.add;
+  const element=()=>({style:{},dataset:{},classList:{toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(){},removeEventListener(){},append(){},replaceChildren(){},getContext(){return {fillRect(){},fillText(){}};},clientWidth:800,clientHeight:600});
+  const geometry=new THREE.BoxGeometry(30,40,10).toNonIndexed(),p=geometry.attributes.position,n=geometry.attributes.normal,raw=[];for(let i=0;i<p.count;i++)raw.push(p.getX(i),p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i));const binary=new Float32Array(raw);
+  const loads=new Map(),roots=[];let view;const flush=async()=>{for(let i=0;i<10;i++)await new Promise(resolve=>setImmediate(resolve));};
+  const release=id=>{const callback=loads.get(id)?.shift();assert.ok(callback,`missing ${id}`);callback(new THREE.Texture());};
+  const def=id=>({id:'same-sku',instanceId:id,assemblyManaged:true,connector:{type:'HY2.0-4P'},visual:{modelUrl:`./assets/test-preview-${id}/model.json`},wiring:{mode:'visual'}});
+  const payload=links=>({graph:{devices:['hub','chain'].map(id=>({id,catalogId:'same-sku'})),links},ports:[{id:HOST,host:true,ports:[port('grove'),port('grove-1')]},...['hub','chain'].map(id=>({id,ports:[port('in','in'),port('grove')]}))]});
+  try{
+    globalThis.document={createElement:element,createElementNS(){throw Error('CPU fixture');}};globalThis.window={devicePixelRatio:1,addEventListener(){},removeEventListener(){}};globalThis.ResizeObserver=class{observe(){}disconnect(){}};globalThis.requestAnimationFrame=()=>1;
+    globalThis.fetch=async url=>new Response(new URL(url).pathname.endsWith('model.json')?JSON.stringify({unit:'mm',strideFloats:6,binary:'geometry.bin',parts:[{name:'body',role:'shell',byteOffset:0,vertexCount:binary.length/6,color:'#bbbbbb'}],derivedParts:[{id:'paper',kind:'label',texture:'paper.png',geometry:{sizeMm:[2,2],centerMm:[0,0,5.01]}},{id:'grove',kind:'connector-visual',connectorType:'HY2.0-4P',housingColor:'#eeeeeb',allowConnections:true,pinOrder:['gnd','vcc','signal1','signal2'],sourceIds:['fixture'],geometry:{centerMm:[0,-15,0]}}]}):binary.buffer);
+    THREE.TextureLoader.prototype.loadAsync=url=>{const id=new URL(url).pathname.split('/').at(-2).replace('test-preview-','');if(id==='host')return Promise.resolve(new THREE.Texture());return new Promise(resolve=>{const pending=loads.get(id)||[];pending.push(resolve);loads.set(id,pending);});};
+    THREE.Group.prototype.add=function(...objects){for(const object of objects)if(object.name==='accessory-assembly')roots.push(object);return originalAdd.apply(this,objects);};
+    const mount=element();view=createSceneView(mount);const product={id:'test-preview-host',model:{url:'./assets/test-preview-host/model.json'},runtime:{},controls:[]};view.setProduct(product);await flush();
+    const links=[edge('host-hub',end(HOST,'grove'),end('hub','in')),edge('hub-chain',end('hub','grove'),end('chain','in'))];view.setAssemblyPresentation(payload(links));view.setAccessories([def('hub'),def('chain')]);await flush();release('chain');await flush();assert.equal(view.getAssemblyPreview().links[0].rendering,'pending-model');release('hub');await flush();assert.deepEqual(view.getAssemblyPreview().links.map(l=>l.rendering),['verified-grove','verified-grove']);
+    const first=roots.at(-1),positions=first.children.filter(c=>c.name.startsWith('accessory:')).map(c=>c.position.toArray());assert.ok(positions[1][0]>positions[0][0]);
+    view.selectAssemblyPort(end(HOST,'grove-1'));assert.equal(view.getAssemblyPreview().ports.find(p=>p.portId==='grove-1').positionStatus,'schematic-position');
+    view.setAssemblyPresentation(payload([{...links[0],b:null},{...links[1],kind:'bridge'}]));assert.deepEqual(view.getAssemblyPreview().links.map(l=>l.rendering),['loose-schematic','schematic']);assert.equal(first.getObjectByName('grove-cable-visual-only'),undefined);
+    view.setAssemblyPresentation(payload([edge('reparent',end(HOST,'grove'),end('chain','in'))]));assert.equal(view.getAssemblyPreview().links[0].rendering,'verified-grove');assert.ok(first.getObjectByName('grove-cable-visual-only'));
+    view.setAssemblyPresentation(payload([]));view.setAccessories([]);assert.equal(view.getAssemblyPreview().links.length,0);assert.equal(view.getAssemblyPreview().ports.length,1,'selected empty host port stays visible without accessories');
+    view.selectAssemblyPort(null);view.setAccessories([def('hub')]);await flush();view.setAccessories([]);release('hub');await flush();assert.equal(view.getAssemblyPreview().links.length,0);assert.equal(roots.at(-1).getObjectByName('grove-cable-visual-only'),undefined);
+    view.setAccessories([def('hub')]);await flush();view.setProduct(product);release('hub');await flush();assert.deepEqual(view.getAssemblyPreview(),{links:[],ports:[],selected:null});assert.equal(view.getScaleRuler(),null,'2D/GPU fallback cannot claim physical scale');
+    view.setAssemblyPresentation(payload(links));view.setAccessories([def('chain')]);await flush();view.dispose();release('chain');await flush();assert.deepEqual(view.getAssemblyPreview(),{links:[],ports:[],selected:null});view=null;
+  }finally{view?.dispose();geometry.dispose();THREE.TextureLoader.prototype.loadAsync=originalLoad;THREE.Group.prototype.add=originalAdd;for(const[key,value]of Object.entries(saved))if(value===undefined)delete globalThis[key];else globalThis[key]=value;}
+});
+
+test('native mating input never borrows an unrelated primary Grove socket',()=>{
+  const root=new THREE.Group(),parent=new THREE.Group();root.add(parent);const host=model(root,0),base=model(parent,70),grove=socket(base,'grove');base.connector=grove;
+  const p=presentation([edge('mate',end(HOST,'direct'),end('direct','in'),'direct')]);p.nodes.get('direct').ports.find(p=>p.id==='in').connector='M5-ATOMIC';
+  const preview=createAssemblyPreview(),state=preview.update({parent,relativeTo:root,presentation:p,models:new Map([[HOST,host],['direct',base]])});
+  assert.equal(state.links[0].rendering,'schematic');assert.equal(state.ports.find(p=>p.nodeId==='direct').positionStatus,'schematic-position');assert.equal(preview.group.getObjectByName('grove-cable-visual-only'),undefined);preview.dispose();
+});

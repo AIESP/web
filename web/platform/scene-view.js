@@ -15,6 +15,8 @@ import {frameAssembly} from './viewer-camera.js';
 import {createPinchGesture} from './viewer-gestures.js';
 import {planVisualAccessoryLayout} from './accessory-layout.js';
 import {createModelFocus} from './model-focus.js';
+import {createAssemblyPreview,normalizeAssemblyPresentation,planAssemblySceneLayout} from './assembly-preview.js';
+import {createViewerScaleRuler,viewerReferencePoint} from './viewer-scale.js';
 
 // Uploaded WebGL textures have fixed storage dimensions. A resized canvas needs a fresh
 // texture, even though the canvas object itself is unchanged (e.g. StopWatch -> PaperMono).
@@ -106,7 +108,8 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   texture.colorSpace = THREE.SRGBColorSpace; texture.minFilter = THREE.LinearFilter; texture.magFilter = THREE.NearestFilter;
   let renderer, mode = '3d', product, screen, buttons = [], accessoryGroup, accessoryCount = 0, zoom = 1, frameWidth = 466, frameHeight = 466, previewOnly = false;
   let paintPending = false, disposed = false, modelCleanup = null, productGeneration = 0, accessoryGeneration = 0, accessoryCleanups = [];
-  let inspection = null;
+  let inspection = null,hostModelRoot=null,assemblyPresentation=null,selectedAssemblyPort=null,refreshAssemblyPreview=null;
+  const assemblyPreview=createAssemblyPreview();
   let orientationTimer = null, orientationIdle = null, lastOrientationAt = -Infinity, orientationEnabled = false;
   const getOrientation = () => orbitGroup.quaternion.toArray();
   function clearOrientationTimers() { clearTimeout(orientationTimer); clearTimeout(orientationIdle); orientationTimer = orientationIdle = null; }
@@ -170,17 +173,20 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     mount.append(renderer.domElement);
   } catch { mode = '2d'; }
   mount.append(display); display.hidden = mode !== '2d';
+  const scaleRuler=createViewerScaleRuler(mount,{onChange:()=>draw()});
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   function draw() {
     if (paintPending || disposed) return;
     paintPending = true;
-    requestAnimationFrame(() => { paintPending = false; if (!disposed && renderer && mode === '3d') renderer.render(scene, camera); });
+    requestAnimationFrame(() => { paintPending = false; if (!disposed && renderer && mode === '3d') {renderer.render(scene, camera);scaleRuler.render(renderer);} });
   }
   const stickers = createStickerController({draw,onChange:state=>mount.dispatchEvent?.(new CustomEvent('stickerschange',{detail:state}))});
   function frameCamera() {
     const focused = modelFocus.getObject();
     if (modelFocus.getSelectedId() && !focused) {modelFocus.reset(); onFocusChange(focusState());}
     frameAssembly(camera,focused || group,{zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
+    assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450);
+    scaleRuler.update({camera,reference:viewerReferencePoint(focused||group),width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d',immersive:!!mount.closest?.('.viewer-immersive')});
   }
   function resize() {
     const width = mount.clientWidth || 500, height = mount.clientHeight || 450;
@@ -189,6 +195,8 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   }
   const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(mount);
   function clearGroup() {
+    refreshAssemblyPreview=null;assemblyPreview.clear();assemblyPresentation=null;selectedAssemblyPort=null;hostModelRoot=null;
+    for(const key of ['assemblyPreviewLinks','assemblyPreviewPorts'])delete mount.dataset[key];
     modelFocus.setModel(null); onFocusChange(focusState());
     void stickers.setModel(null);
     updateFlight(null);
@@ -224,7 +232,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
       mount.dataset.modelStatus = 'unavailable'; display.hidden = true; onModelReady();
     } else {
       const token = productGeneration, model = product.id === 'm5stack-papermono' ? createPapermonoModel(texture) : product.id === 'm5stack-stopwatch' ? createStopwatchModel(texture) : createManufacturerModel(product, texture);
-      modelCleanup = model.dispose; group.add(model.group); screen = model.screen; buttons = model.buttons; parts = model.parts; connectors = model.connectors;
+      hostModelRoot=model.group;modelCleanup = model.dispose; group.add(model.group); screen = model.screen; buttons = model.buttons; parts = model.parts; connectors = model.connectors;
       mount.dataset.modelStatus = 'loading';
       model.ready.then(() => {
         if (disposed || productGeneration !== token) return;
@@ -259,9 +267,16 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if (screen) screen.userData.screen = true;
     resetView();
   }
+  function setAssemblyPresentation(value){
+    if(disposed)return;assemblyPresentation=normalizeAssemblyPresentation(value);refreshAssemblyPreview?.();
+  }
+  function selectAssemblyPort(value){
+    if(disposed)return;selectedAssemblyPort=value&&typeof value.nodeId==='string'&&typeof value.portId==='string'?{nodeId:value.nodeId,portId:value.portId}:null;refreshAssemblyPreview?.();
+  }
   function setAccessories(accessories = []) {
     if(previewOnly)accessories=[];
     releaseInputs();
+    refreshAssemblyPreview=null;assemblyPreview.clear();
     const token = ++accessoryGeneration;
     for (const cleanup of accessoryCleanups) cleanup(); accessoryCleanups = [];
     clearHover(); accessoryDefinitions = accessories;
@@ -318,7 +333,9 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
         return [{id:String(item.index),bounds:{min:box.min.toArray(),max:box.max.toArray()},position:item.accessory.group.position.toArray()}];
       });
       const byIndex=new Map(visual.map(item=>[String(item.index),item]));
-      for(const placement of planVisualAccessoryLayout(items,obstacles))byIndex.get(placement.id).accessory.group.position.fromArray(placement.position);
+      const placements=assemblyPresentation?planAssemblySceneLayout(assemblyPresentation,items.map(item=>({...item,id:byIndex.get(item.id).definition.instanceId||item.id})),hostBounds?{min:hostBounds.min.toArray(),max:hostBounds.max.toArray()}:null):planVisualAccessoryLayout(items,obstacles);
+      const byId=new Map(visual.map(item=>[item.definition.instanceId||String(item.index),item]));
+      for(const placement of placements)(assemblyPresentation?byId:byIndex).get(placement.id).accessory.group.position.fromArray(placement.position);
     };
     const attachCables = () => {
       // Rebuild in scene order, never in network completion order. The socket
@@ -327,9 +344,10 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
       for (const child of [...accessoryGroup.children]) if (child.name === 'grove-cable-visual-only') {
         child.traverse(object => { object.geometry?.dispose(); object.material?.dispose(); }); accessoryGroup.remove(child);
       }
-      occupiedSockets.clear();layoutNestedRoutes();layoutVisuals();
+      assemblyPreview.clear();occupiedSockets.clear();layoutNestedRoutes();layoutVisuals();
       for (const {definition, accessory} of [...loadedAccessories].sort((a,b)=>Number(!!b.definition.physicalSupported)-Number(!!a.definition.physicalSupported))) {
         if(definition.assemblyManaged){
+          if(assemblyPresentation){accessory.group.userData.connection='assembly-preview';continue;}
           const edge=definition.assemblyConnection;
           if(!edge?.a||!edge.b||edge.kind!=='cable'){accessory.group.userData.connection='unconnected-preview';continue;}
           const parent=edge.a.nodeId==='device:host'?null:loadedAccessories.find(item=>item.definition.instanceId===edge.a.nodeId);
@@ -353,6 +371,12 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
           else accessory.group.userData.connection = 'unverified-connector-preview';
         } else accessory.group.userData.connection = 'unconnected-preview';
       }
+      if(assemblyPresentation){
+        const models=new Map();if(hostModelRoot)models.set('device:host',{root:hostModelRoot,ready:mount.dataset.modelStatus==='ready',connectors,bounds:measuredBounds(hostModelRoot)});
+        for(const item of loadedAccessories)models.set(item.definition.instanceId||String(item.index),{root:item.accessory.group,ready:item.ready,connectors:item.accessory.connectors,connector:item.accessory.connector,bounds:measuredBounds(item.accessory.group)});
+        const state=assemblyPreview.update({parent:accessoryGroup,relativeTo:group,presentation:assemblyPresentation,models,selected:selectedAssemblyPort});
+        mount.dataset.assemblyPreviewLinks=String(state.links.length);mount.dataset.assemblyPreviewPorts=String(state.ports.length);
+      }else{delete mount.dataset.assemblyPreviewLinks;delete mount.dataset.assemblyPreviewPorts;}
       updateAccessoryOutputs(accessoryOutputs);updateAccessoryPositions(accessoryPositions);frameCamera(); draw();
     };
     for (let i = 0; i < accessoryCount; i++) {
@@ -362,7 +386,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
       if (accessory.dispose) accessoryCleanups.push(() => accessory.dispose());
       accessory.ready?.then(()=>{if(disposed||token!==accessoryGeneration)return;loaded.ready=true;attachCables();}).catch(error => { if (!disposed && token === accessoryGeneration) { console.error('Accessory model loading failed:', error); attachCables(); } });
     }
-    attachCables();
+    refreshAssemblyPreview=attachCables;attachCables();
   }
   function applyAppearance() { if(!appearanceReady)return; for(const mesh of shellMeshes)applyShellAppearance(mesh, customizedAppearance?appearance:mesh.userData.originalAppearance || appearance, {occluder: parts.occluder}); draw(); }
   function setAppearance(value) { const normalized = normalizeShellAppearance(value, appearanceDefaults); appearanceValue = value == null ? null : {shell: {...value.shell}}; customizedAppearance = value != null; appearance = normalized; applyAppearance(); return getAppearance(); }
@@ -395,7 +419,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     onInspectionChange(getInspection());
     if (renderer) renderer.domElement.hidden = mode !== '3d';
     display.hidden = previewOnly || mode !== '2d' || !product?.display || (!product.model && !product.runtime.board);
-    onModeChange(mode, !renderer); draw(); return mode;
+    onModeChange(mode, !renderer); frameCamera(); draw(); return mode;
   }
   function updateFrame({width, height, pixels}) {
     if(previewOnly)return;
@@ -509,7 +533,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   window.addEventListener('blur', releaseInputs);
   function wheel(event) { if (mode !== '3d') return; event.preventDefault(); clearHover(); zoom = Math.max(.4, Math.min(3,zoom + event.deltaY * .001)); resize(); }
   mount.addEventListener('wheel', wheel, {passive: false});
-  return {stickers,setProduct, setAccessories, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
-    dispose() { disposed = true; stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel); clearGroup();flightGround.traverse(object=>{object.geometry?.dispose();for(const material of [].concat(object.material||[]))material.dispose();}); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
+  return {stickers,setProduct, setAccessories, setAssemblyPresentation, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(), setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
+    dispose() { disposed = true; stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();flightGround.traverse(object=>{object.geometry?.dispose();for(const material of [].concat(object.material||[]))material.dispose();}); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
   };
 }

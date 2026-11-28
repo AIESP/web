@@ -1,0 +1,57 @@
+import * as THREE from './vendor/three.module.min.js';
+import {createViewerReference,VIEWER_REFERENCES} from './viewer-reference.js';
+
+// Model coordinates use millimetres. Perspective has no single global scale:
+// measure on the plane through the current framed centre, normal to the camera.
+export function measureViewerScale(camera,referencePoint,{width,height,targetPixels=100}={}){
+  if(!camera?.isPerspectiveCamera||!referencePoint?.isVector3||!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1||!Number.isFinite(targetPixels)||targetPixels<10||targetPixels>500)return null;
+  camera.updateMatrixWorld();
+  const origin=camera.getWorldPosition(new THREE.Vector3()),normal=camera.getWorldDirection(new THREE.Vector3()),depth=referencePoint.clone().sub(origin).dot(normal);
+  if(!Number.isFinite(depth)||depth<=camera.near)return null;
+  const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,referencePoint);
+  const at=x=>new THREE.Ray(origin,new THREE.Vector3(x,0,.5).unproject(camera).sub(origin).normalize()).intersectPlane(plane,new THREE.Vector3());
+  const a=at(0),b=at(2/width);if(!a||!b)return null;
+  const mmPerPixel=a.distanceTo(b);if(!Number.isFinite(mmPerPixel)||mmPerPixel<=0)return null;
+  const raw=mmPerPixel*targetPixels,power=10**Math.floor(Math.log10(raw)),candidates=[.1,.2,.5,1,2,5,10,20,50].map(v=>v*power).filter(v=>Number.isFinite(v)&&v>0);
+  const millimetres=candidates.reduce((best,value)=>Math.abs(Math.log(value/raw))<Math.abs(Math.log(best/raw))?value:best,candidates[0]);
+  const pixels=millimetres/mmPerPixel,unit=millimetres>=10?'cm':'mm',value=millimetres/(unit==='cm'?10:1),label=`${Number(value.toPrecision(4))} ${unit}`;
+  return {millimetres,pixels,mmPerPixel,label,referenceDepthMm:depth,referencePlane:'view-centre'};
+}
+
+export function viewerReferencePoint(root){
+  if(!root)return null;root.updateWorldMatrix(true,true);const bounds=new THREE.Box3();
+  root.traverseVisible(object=>{
+    if(!object.isMesh||!object.geometry||object.userData.pickIgnore||object.userData.framingIgnore||![].concat(object.material||[]).some(material=>material.visible))return;
+    object.geometry.computeBoundingBox();const box=object.geometry.boundingBox;if(box&&!box.isEmpty())bounds.union(box.clone().applyMatrix4(object.matrixWorld));
+  });
+  return bounds.isEmpty()?null:bounds.getCenter(new THREE.Vector3());
+}
+
+export function createViewerScaleRuler(mount,{onChange=()=>{}}={}){
+  const root=document.createElement('div'),bar=document.createElement('span'),text=document.createElement('span'),select=document.createElement('select'),stage=document.createElement('div'),caption=document.createElement('span'),notice=document.createElement('span'),reference=createViewerReference();
+  root.className='viewer-scale-ruler';root.hidden=true;root.title='透视视图：以当前视图中心平面为参考；不同深度的物体比例会变化。';
+  Object.assign(root.style,{position:'absolute',left:'16px',bottom:'48px',zIndex:'3',pointerEvents:'none',display:'none',gap:'4px',justifyItems:'center',color:'#567465',fontSize:'10px',lineHeight:'1.2',fontVariantNumeric:'tabular-nums',textShadow:'0 1px 2px #ffffff',maxWidth:'180px'});
+  Object.assign(bar.style,{display:'block',height:'6px',borderLeft:'1px solid currentColor',borderRight:'1px solid currentColor',borderBottom:'1px solid currentColor'});bar.className='viewer-scale-bar';text.className='viewer-scale-label';
+  select.className='viewer-scale-reference-select';select.setAttribute('aria-label','三维尺寸参照物');Object.assign(select.style,{pointerEvents:'auto',font:'inherit',color:'inherit',padding:'2px 6px',border:'1px solid #c6d3ca',borderRadius:'5px',background:'#f2f6f2',maxWidth:'180px'});
+  for(const [value,name]of [['usb-c','USB-C 插头'],['usb-a','USB-A 直插外形'],['','隐藏参照物']]){const option=document.createElement('option');option.value=value;option.textContent=name;select.append(option);}select.value='usb-c';
+  stage.className='viewer-scale-reference-stage';Object.assign(stage.style,{width:'160px',height:'80px',borderRadius:'7px',overflow:'hidden'});stage.setAttribute('role','img');stage.setAttribute('aria-label','与中心平面同尺度的三维参照物');caption.style.textAlign='center';notice.style.textAlign='center';notice.style.maxWidth='170px';
+  root.append(bar,text,select,stage,caption,notice);mount.append(root);let current=null,disposed=false;
+  function refreshReference(){
+    const spec=VIEWER_REFERENCES[select.value];stage.hidden=caption.hidden=!spec;stage.style.display=spec?'block':'none';caption.textContent=spec?spec.caption:'';
+    const result=current&&spec?reference.update(current.mmPerPixel,stage.clientWidth||160,stage.clientHeight||80):null;
+    notice.textContent=result?.clipped?'参照物超出视窗；缩小主视图可看全':'';notice.hidden=!notice.textContent;return result;
+  }
+  function changed(){reference.select(select.value);refreshReference();onChange();}select.addEventListener('change',changed);
+  function update(options){
+    if(disposed)return null;const{camera,reference:point,width,height,visible=true,immersive=false}=options;
+    current=visible&&point?measureViewerScale(camera,point,{width,height}):null;root.hidden=!current;root.style.display=current?'grid':'none';root.style.bottom=immersive?'16px':'48px';
+    if(!current){for(const key of ['scaleMm','scalePixels','scaleReference'])delete root.dataset[key];return null;}
+    bar.style.width=`${current.pixels}px`;text.textContent=`${current.label} · 中心平面`;
+    root.dataset.scaleMm=String(current.millimetres);root.dataset.scalePixels=String(current.pixels);root.dataset.scaleReference='view-centre';root.setAttribute('aria-label',`比例尺 ${current.label}，视图中心参考平面`);refreshReference();return {...current};
+  }
+  function render(renderer){
+    if(disposed||!current||!select.value||root.hidden)return;const r=stage.getBoundingClientRect?.(),m=mount.getBoundingClientRect?.();if(!r||!m)return;
+    reference.update(current.mmPerPixel,r.width,r.height);reference.render(renderer,{x:r.left-m.left,y:m.bottom-r.bottom,width:r.width,height:r.height});
+  }
+  return {update,render,getState:()=>current&&{...current,reference:reference.getState()},element:root,dispose(){if(disposed)return;disposed=true;select.removeEventListener('change',changed);reference.dispose();root.remove?.();current=null;}};
+}
