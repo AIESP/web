@@ -10,7 +10,7 @@ export function installAutomation(runtime, { target = globalThis.window, assembl
   const api = Object.freeze({
     ...runtime,
     ...recorder.api,
-    ...(assembly?{assemblyObserve:()=>assembly.observe(),assemblyEdit:command=>assembly.edit(command),assemblyAdd:catalogId=>assembly.add(catalogId),assemblyUndo:()=>assembly.undo(),assemblyApply:()=>assembly.apply()}:{}),
+    ...(assembly?{assemblyObserve:()=>assembly.observe(),assemblyEdit:command=>assembly.edit(command),assemblyAdd:(catalogId,options)=>assembly.add(catalogId,options),assemblyUndo:()=>assembly.undo(),assemblyApply:()=>assembly.apply()}:{}),
     subscribe(listener) {
       const stopRuntime = runtime.subscribe(listener), stopRecorder = recorder.subscribe(listener);
       return () => { stopRuntime(); stopRecorder(); };

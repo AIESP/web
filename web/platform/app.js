@@ -54,6 +54,7 @@ import {mountM5Burner} from './m5burner-ui.js';
 import {isLilygo} from './lilygo-spark.js';
 import {mountLilygoSpark} from './lilygo-spark-ui.js';
 import {mountAssemblyWorkbench} from './assembly-ui.js';
+import {mountConnectionResize} from './connection-resize.js';
 
 const $ = id => document.getElementById(id);
 const clone = value => structuredClone(value);
@@ -815,6 +816,7 @@ function renderAccessories() {
   const draftGraph=assemblyWorkbench?.observe().graph,visualDevices=draftGraph?.devices||scene.accessories;
   text('accessory-count', String(visualDevices.length));
   if ($('clear-accessories')) $('clear-accessories').disabled=!visualDevices.length;
+  sceneView?.setAssemblyPresentation?.(assemblyWorkbench?.presentation()||null);
   sceneView?.setAccessories(visualDevices.map(item => { const value = definition(item.catalogId),applied=scene.accessories.find(d=>d.id===item.id),wiring=applied?.wiring||{mode:'visual'},assemblyConnection=draftGraph?.links.find(link=>link.kind==='cable'&&link.a&&link.b?.nodeId===item.id)||null;return value && {...value, instanceId: item.id, wiring,assemblyManaged:!!assemblyWorkbench,assemblyConnection,physicalButtonSupported:!!(applied&&(unitButtonRoute(product(),applied,value,scene,catalog)||unitDualButtonRoute(product(),applied,value,scene,catalog))), physicalSupported:!!(applied&&physicalAccessoryRoute(product(),applied,value,scene,catalog)), connected:accessoryInputState.find(state=>state.accessoryId===item.id)?.connected ?? true,effectiveConnected:accessoryInputState.find(state=>state.accessoryId===item.id)?.effectiveConnected ?? true}; }).filter(Boolean));
   if (embedded && !$('accessory-list')) {
     const details = element('details', 'embed-accessories'); details.id = 'embed-accessories';
@@ -1195,11 +1197,13 @@ async function init() {
   humanButtons = createHumanButtonController({send: event => runtime.input(controlInput(event,product())), isRunning: () => status === 'running' && !sceneView?.previewOnly, onError: report,
     onVisual: (id, pressed) => document.querySelectorAll('.device-button').forEach(button => { if (button.dataset.control === id) button.classList.toggle('pressed', pressed); }),
   });
-  api = installAutomation(runtime, {target: window,assembly:{observe:()=>assemblyWorkbench?.observe(),edit:command=>assemblyWorkbench.edit(command),add:id=>assemblyWorkbench.add(id),undo:()=>assemblyWorkbench.undo(),apply:()=>assemblyWorkbench.apply()}});
-  const assemblyMount=element('div');
-  if($('accessory-list'))$('accessory-list').before(assemblyMount);else $('session-tools-mount')?.after(assemblyMount);
+  api = installAutomation(runtime, {target: window,assembly:{observe:()=>assemblyWorkbench?.observe(),edit:command=>assemblyWorkbench.edit(command),add:(id,options)=>assemblyWorkbench.add(id,options),undo:()=>assemblyWorkbench.undo(),apply:()=>assemblyWorkbench.apply()}});
+  const assemblyMount=$('connection-workbench-mount')||element('div');
+  if(!assemblyMount.isConnected){if($('accessory-list'))$('accessory-list').before(assemblyMount);else $('session-tools-mount')?.after(assemblyMount);}
   assemblyWorkbench=mountAssemblyWorkbench({container:assemblyMount,getScene:()=>scene,getCatalog:()=>catalog,getDefinitions:allDefinitions,
-    onUpdate:(assembly,definition)=>runtime.updateSceneMetadata({assembly,...(definition?{assemblyDefinitions:[definition]}:{})}),onApply:next=>configure(next),onError:report,onMessage:toast});
+    onUpdate:(assembly,definition)=>runtime.updateSceneMetadata({assembly,...(definition?{assemblyDefinitions:[definition]}:{})}),onApply:next=>configure(next),onError:report,onMessage:toast,onSelectionChange:end=>sceneView?.selectAssemblyPort?.(end),canEdit:()=>!busy&&status!=='loading'});
+  const connectionResize=mountConnectionResize({container:document.querySelector('.workbench'),panel:document.querySelector('.inspector'),onResize:()=>sceneView?.resize()});
+  window.addEventListener('pagehide',()=>connectionResize?.dispose(),{once:true});
   void assemblyWorkbench.ready.then(()=>renderAccessoryChoices());
   window.addEventListener('pagehide',()=>assemblyWorkbench?.dispose(),{once:true});
   c5WifiCompatUi=mountC5WifiDriverCompat({firmwareContainer:document.querySelector('.firmware-section'),stage:$('device-stage'),runtime:api,onChange:next=>action(async()=>{

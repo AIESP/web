@@ -194,6 +194,20 @@ export function addAssemblyDevice(graph,device,scene,catalog,connections) {
   return {graph:next,candidates,automatic:candidates.length===1&&!candidates[0].occupied};
 }
 
+// One user operation: adding a device at a chosen socket must never leave an
+// unconnected new instance behind when compatibility or replacement fails.
+export function addAssemblyDeviceAtPort(graph,device,target,scene,catalog,connections,{inputPortId,kind,replace=false}={}) {
+  const before=assemblyContext({...scene,assembly:graph},catalog,connections);
+  let next=editAssembly(graph,{type:'add',device},before);
+  const ctx=assemblyContext({...scene,assembly:next},catalog,connections),node=ctx.nodes.get(device.id);
+  const candidates=list(node?.ports).filter(port=>port.direction==='in').map(port=>({port,match:assemblyPair(ctx,target,{nodeId:device.id,portId:port.id})})).filter(row=>row.match.allowed);
+  const chosen=inputPortId?candidates.find(row=>row.port.id===inputPortId):candidates.length===1?candidates[0]:null;
+  if(!chosen)fail(candidates.length>1?'ASSEMBLY_INPUT_CHOICE':'ASSEMBLY_INCOMPATIBLE',candidates.length>1?'请选择配件的接入端口。':'这个接口没有匹配的配件输入口。');
+  const link={id:`link:${device.id}`,kind:kind||chosen.match.kinds[0],a:copy(target),b:{nodeId:device.id,portId:chosen.port.id}};
+  next=editAssembly(next,{type:'connect',...link,replace:replace===true},ctx);
+  return {graph:next,link,candidates,automatic:true};
+}
+
 export function createAssemblyHistory(limit=30){
   const undo=[],redo=[];return {push(before){undo.push(copy(before));if(undo.length>limit)undo.shift();redo.length=0;},undo(current){if(!undo.length)return null;redo.push(copy(current));return undo.pop();},redo(current){if(!redo.length)return null;undo.push(copy(current));return redo.pop();},clear(){undo.length=redo.length=0;},get canUndo(){return !!undo.length;},get canRedo(){return !!redo.length;}};
 }

@@ -1,127 +1,185 @@
-import {HOST_NODE,initialAssembly,assemblyContext,assemblyPair,assemblyPort,assemblyOccupant,assemblyCandidates,editAssembly,addAssemblyDevice,createAssemblyHistory,assemblyKindLabel,assemblyDiagnostics} from './assembly.js';
+import {HOST_NODE,initialAssembly,assemblyContext,assemblyPair,assemblyPort,assemblyOccupant,assemblyCandidates,editAssembly,addAssemblyDevice,addAssemblyDeviceAtPort,createAssemblyHistory,assemblyKindLabel,assemblyDiagnostics} from './assembly.js';
 import {projectAssemblyScene} from './assembly-runtime.js';
+import {accessoriesForAssemblyPort,assemblyReachableNodes,assemblyDisplayPorts,layoutAssemblyDiagram,ASSEMBLY_CARD_WIDTH} from './assembly-picker.js';
 const svgNS='http://www.w3.org/2000/svg';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const same=(a,b)=>a?.nodeId===b?.nodeId&&a?.portId===b?.portId;
+const portName=(node,port)=>port.name||port.interfaceAudit?.name||node.definition?.interfaces?.find(p=>p.id===port.id)?.name||({in:'IN',out:'OUT'}[port.id])||port.id;
+const shortName=node=>{const brand=node.definition?.manufacturer;return brand&&node.name.startsWith(brand+' ')?node.name.slice(brand.length+1):node.name;};
 
-export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinitions,onUpdate,onApply,onError,onMessage}) {
+export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinitions,onUpdate,onApply,onError,onMessage,onSelectionChange=()=>{},canEdit=()=>true}) {
   if(!container)return null;
   const css=el('link');css.rel='stylesheet';css.href=new URL('./assembly.css',import.meta.url);document.head.append(css);
   const root=el('section','assembly-workbench'),heading=el('div','assembly-heading'),body=el('div','assembly-body'),history=createAssemblyHistory();
-  root.id='assembly-workbench';heading.append(el('h3','','拼搭与连线'));
+  root.id='assembly-workbench';heading.append(el('h3','','接口连接图'));
   const expand=el('button','text-link','展开拼搭 ↗');expand.type='button';heading.append(expand);root.append(heading,body);container.append(root);
   const dialog=el('dialog','assembly-dialog'),close=el('button','button secondary','收起拼搭');dialog.setAttribute('aria-label','拼搭工作台');dialog.append(close);document.body.append(dialog);
-  expand.onclick=()=>{dialog.append(body);dialog.showModal();};const collapse=()=>root.append(body);close.onclick=()=>dialog.close();dialog.addEventListener('close',collapse);
-  let connections={},selected=null,pending=null,picker=null,productId='',sequence=0,loading=true,busy=false,ready,queue=Promise.resolve();
+  expand.onclick=()=>{dialog.append(body);dialog.showModal();};close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>root.append(body));
+  let connections={},selected=null,pending=null,picker=null,portBrowser=null,selectedNode=null,selectedLink=null,productId='',sequence=0,loading=true,busy=false,ready,queue=Promise.resolve(),zoom=1,scroll=[0,0];
   const enqueue=callback=>{const task=queue.then(callback);queue=task.catch(()=>{});return task;};
-  const run=async callback=>{if(busy)return;busy=true;try{await ready;await enqueue(callback);}catch(e){onError(e);}finally{busy=false;render();}};
-  const current=()=>{const scene=getScene(),catalog={...getCatalog(),accessories:getDefinitions()};const graph=initialAssembly(scene,catalog,connections);return {scene,catalog,graph,ctx:assemblyContext({...scene,assembly:graph},catalog,connections)};};
+  const run=async callback=>{if(busy||!canEdit())return;busy=true;try{await ready;await enqueue(callback);}catch(e){onError(e);}finally{busy=false;render();}};
+  const current=()=>{const scene=getScene(),catalog={...getCatalog(),accessories:getDefinitions()},graph=initialAssembly(scene,catalog,connections);return {scene,catalog,graph,ctx:assemblyContext({...scene,assembly:graph},catalog,connections)};};
   const id=()=>`wire:${Date.now().toString(36)}:${++sequence}`;
-  async function commit(next,{record=true,localDefinition}={}){const before=current().graph;if(!record)next={...next,revision:before.revision+1,appliedRevision:before.appliedRevision};await onUpdate(next,localDefinition);if(record)history.push(before);selected=null;pending=null;picker=null;render();}
+  const resetSelection=()=>{selected=null;pending=null;picker=null;portBrowser=null;selectedLink=null;selectedNode=null;onSelectionChange(null);};
+  async function commit(next,{record=true,localDefinition}={}){const before=current().graph;if(!record)next={...next,revision:before.revision+1,appliedRevision:before.appliedRevision};await onUpdate(next,localDefinition);if(record)history.push(before);resetSelection();render();}
   async function command(value){const {graph,ctx}=current();await commit(editAssembly(graph,value,ctx));}
-  function actionButton(text,callback,cls='button secondary'){const button=el('button',cls,text);button.type='button';button.onclick=()=>void run(callback);return button;}
+  function actionButton(text,callback,cls='button secondary'){const button=el('button',cls,text);button.type='button';button.disabled=busy||!canEdit();button.onclick=()=>void run(callback);return button;}
+  function closePane(){resetSelection();render();}
   async function connect(a,b,{linkId,kind,replace=false}={}){
     const {ctx}=current(),match=assemblyPair(ctx,a,b);if(!match.allowed)throw Error(match.reasons.join(' '));
-    await command({type:'connect',id:linkId||id(),kind:kind||match.kinds[0],a,b,replace});
-    onMessage(replace?'已替换连接；旧配件和参数已保留，可撤销。':'连接已保存。');
+    await command({type:'connect',id:linkId||id(),kind:kind||match.kinds[0],a,b,replace});onMessage(replace?'已替换连接；旧配件和参数保留，可撤销。':'连接已保存，3D 预览已同步。');
   }
   function propose(a,b,{linkId,kind}={}){
     const {graph,ctx}=current(),match=assemblyPair(ctx,a,b);if(!match.allowed){onMessage(match.reasons.join(' '));return;}
-    const occupied=[a,b].some(end=>assemblyOccupant(graph,end,linkId));
-    picker={pairs:[{a,b,...match,occupied,name:`${ctx.nodes.get(a.nodeId).name} · ${a.portId} → ${ctx.nodes.get(b.nodeId).name} · ${b.portId}`}],linkId,kind,occupied};render();
+    const occupied=[a,b].some(end=>assemblyOccupant(graph,end,linkId));portBrowser=null;
+    picker={pairs:[{a,b,...match,occupied,name:`${shortName(ctx.nodes.get(a.nodeId))} · ${a.portId} → ${shortName(ctx.nodes.get(b.nodeId))} · ${b.portId}`}],linkId,kind};render();
   }
-  function choosePort(end){
-    const {graph,ctx}=current();
+  function choosePort(end,displayPort){
+    const {graph,ctx}=current(),port=assemblyPort(ctx,end);
+    if(displayPort?.displayOnly){if(pending){onMessage('这个接口仅作资料展示，不能重接线缆。');return;}resetSelection();selected=end;portBrowser={target:end,info:displayPort};onSelectionChange(end);render();return;}
     if(pending){const link=graph.links.find(l=>l.id===pending.id);if(!link)return;const a=pending.side==='a'?end:link.a,b=pending.side==='b'?end:link.b;if(a&&b)propose(a,b,{linkId:link.id,kind:link.kind});return;}
-    if(!selected){selected=end;render();return;}
-    if(same(selected,end)){selected=null;render();return;}
-    const first=assemblyPort(ctx,selected),a=first?.direction==='out'?selected:end,b=first?.direction==='out'?end:selected;
-    propose(a,b);
+    if(same(selected,end)){closePane();return;}
+    const first=assemblyPort(ctx,selected);
+    if(first&&port&&selected.nodeId!==end.nodeId&&first.direction!==port.direction&&first.direction!=='unknown'&&port.direction!=='unknown'){
+      propose(first.direction==='out'?selected:end,first.direction==='out'?end:selected);return;
+    }
+    resetSelection();selected=end;selectedNode=end.nodeId;onSelectionChange(end);
+    if(port?.direction==='out')portBrowser={target:end,brand:'*',group:'*',query:''};
+    else if(port?.direction==='in')picker={pairs:assemblyCandidates(graph,ctx,end.nodeId).filter(pair=>same(pair.b,end)),nodeId:end.nodeId};
+    else portBrowser={target:end,info:displayPort||port};
+    render();
   }
-  function openPicker(nodeId){const {graph,ctx}=current();picker={pairs:assemblyCandidates(graph,ctx,nodeId),nodeId};selected=null;pending=null;render();}
+  function openPicker(nodeId){const {graph,ctx}=current();resetSelection();selectedNode=nodeId;picker={pairs:assemblyCandidates(graph,ctx,nodeId),nodeId};render();}
+  function pane(title){const box=el('section','assembly-picker');box.setAttribute('aria-label',title);const h=el('div','assembly-picker-heading');h.append(el('h4','',title));const close=el('button','icon-button','×');close.type='button';close.setAttribute('aria-label','关闭接口选择');close.onclick=closePane;h.append(close);box.append(h);return box;}
   function renderPicker(host){
     if(!picker)return;
-    const box=el('section','assembly-picker');box.setAttribute('aria-label','选择连接位置');
-    box.append(el('h4','',picker.nodeId?'选择连接位置':'确认连接'),el('p','helper',`${picker.pairs.length} 个位置 · 已占用的位置可替换；取消会保留原连接。`));
-    if(!picker.pairs.length)box.append(el('p','helper','没有明确匹配的端口。配件保留在未连接区，可点其他端口查看。'));
-    for(const pair of picker.pairs){
-      const row=el('div','assembly-choice');row.append(el('strong','',pair.name),el('p','helper',pair.status==='draft'?`示意拼搭 · ${pair.reasons.join('；')}`:'接口与已声明信号匹配；3D 插合及客体行为单独核对。'));
-      const occupied=pair.occupied||pair.own;
-      if(occupied)row.append(el('span','assembly-occupied','已占用 · 原配件保留为未连接'));
-      for(const kind of picker.kind?[picker.kind]:pair.kinds)row.append(actionButton(`${occupied?'替换并':''}${assemblyKindLabel(kind)}`,()=>connect(pair.a,pair.b,{linkId:picker.linkId,kind,replace:!!occupied}),occupied?'button assembly-replace':'button'));
-      box.append(row);
+    const box=pane(picker.nodeId?'选择连接位置':'确认连接');
+    box.append(el('p','helper',`${picker.pairs.length} 个位置 · 替换会保留原配件与参数。`));
+    if(!picker.pairs.length)box.append(el('p','helper','没有明确匹配的端口。可以选择其他接口或保留为未连接。'));
+    const list=el('div','assembly-choice-list');
+    for(const pair of picker.pairs){const row=el('div','assembly-choice');row.append(el('strong','',pair.name));const occupied=pair.occupied||pair.own;
+      row.append(el('p','helper',pair.status==='draft'?'示意连接 · 接口资料或插合位置待核对':'已声明接口匹配 · 固件行为另行适配'));
+      for(const kind of picker.kind?[picker.kind]:pair.kinds)row.append(actionButton(`${occupied?'替换并':''}${assemblyKindLabel(kind)}`,()=>connect(pair.a,pair.b,{linkId:picker.linkId,kind,replace:!!occupied}),occupied?'button assembly-replace':'button primary'));list.append(row);
+    }box.append(list);host.append(box);
+  }
+  function renderPortBrowser(host){
+    if(!portBrowser)return;
+    const {scene,graph,catalog,ctx}=current(),target=portBrowser.target,node=ctx.nodes.get(target.nodeId),port=assemblyPort(ctx,target)||portBrowser.info;
+    if(!node||!port){resetSelection();return;}
+    const box=pane(`${shortName(node)} · ${portName(node,port)}`);box.dataset.portPicker=target.nodeId+'/'+target.portId;
+    box.append(el('p','assembly-port-context',`${port.connector||port.type||'接口'}${port.displayOnly?' · 资料展示':''}`));
+    if(port.direction!=='out'){
+      box.append(el('p','helper',port.type==='microSD'?'存储卡可在设备存储中配置；此处保留卡槽位置，不作为配件连线。':'接口角色或用途尚未核对，暂不能自动匹配。'));
+      host.append(box);return;
     }
-    box.append(actionButton('取消',()=>{picker=null;pending=null;selected=null;}));host.append(box);
+    const choices=accessoriesForAssemblyPort(scene,graph,catalog,connections,target,portBrowser),occupied=choices.occupied;
+    if(occupied){const other=ctx.nodes.get(same(occupied.a,target)?occupied.b?.nodeId:occupied.a?.nodeId);box.append(el('p','assembly-occupied',`当前连接：${other?shortName(other):'悬空线缆'} · 选择新配件可替换`));}
+    const filters=el('div','assembly-browser-filters');
+    const brandLabel=el('label','','品牌'),brand=el('select');brand.setAttribute('aria-label','接口配件品牌');brand.append(new Option('不限','*'),...choices.brands.map(v=>new Option(v,v)));brand.value=choices.brand;brand.onchange=()=>{portBrowser={...portBrowser,brand:brand.value,group:'*',catalogId:null};render();};brandLabel.append(brand);
+    const groupLabel=el('label','',choices.groupLabel),group=el('select');group.setAttribute('aria-label','接口配件'+choices.groupLabel);group.append(new Option('不限'+choices.groupLabel,'*'),...choices.groups.map(v=>new Option(v.name,v.id)));group.value=choices.group;group.onchange=()=>{portBrowser={...portBrowser,group:group.value,catalogId:null};render();};groupLabel.append(group);filters.append(brandLabel,groupLabel);box.append(filters);
+    const search=el('input','assembly-browser-search');search.type='search';search.placeholder='搜索名称或型号';search.setAttribute('aria-label','搜索接口配件');search.value=portBrowser.query||'';
+    search.oninput=()=>{const at=search.selectionStart;portBrowser={...portBrowser,query:search.value,catalogId:null};render();const next=body.querySelector('.assembly-browser-search');next?.focus();try{next?.setSelectionRange(at,at);}catch{}};box.append(search);
+    box.append(el('p','assembly-browser-count',`${choices.choices.length} 款匹配配件 · 添加后自动连接此接口`));
+    const list=el('div','assembly-browser-list');list.setAttribute('role','list');
+    for(const option of choices.choices){
+      const definition=option.definition,active=portBrowser.catalogId===definition.id,row=el('div',`assembly-browser-item${active?' is-active':''}`);row.setAttribute('role','listitem');
+      const choose=el('button','assembly-browser-choice');choose.type='button';choose.dataset.assemblyCatalogId=definition.id;choose.setAttribute('aria-pressed',String(active));
+      const title=definition.name.startsWith(choices.brand+' ')?definition.name.slice(choices.brand.length+1):definition.name;choose.append(el('strong','',title),el('span','',`${definition.sku||''} · ${option.inputs.some(p=>p.status==='compatible')?'接口匹配':'连接示意'}`));
+      choose.onclick=()=>{portBrowser={...portBrowser,catalogId:definition.id,inputPortId:option.inputs.length===1?option.inputs[0].port.id:'',kind:option.inputs[0]?.kinds[0]};render();};row.append(choose);list.append(row);
+    }
+    if(!choices.choices.length)list.append(el('p','helper',choices.reason||'没有符合当前筛选的配件。试试“品牌不限”或清除搜索。'));box.append(list);
+    const chosen=choices.choices.find(row=>row.definition.id===portBrowser.catalogId);
+    if(chosen){
+      if(chosen.inputs.length>1){const label=el('label','assembly-browser-port','配件接入端口'),input=el('select');input.setAttribute('aria-label','配件接入端口');input.append(new Option('请选择输入口',''),...chosen.inputs.map(row=>new Option(row.port.name||row.port.id,row.port.id)));input.value=portBrowser.inputPortId||'';input.onchange=()=>{portBrowser={...portBrowser,inputPortId:input.value};render();};label.append(input);box.append(label);}
+      const input=chosen.inputs.find(row=>row.port.id===portBrowser.inputPortId);
+      if(input?.kinds.length>1){const label=el('label','assembly-browser-port','连接方式'),kind=el('select');kind.setAttribute('aria-label','配件连接方式');kind.append(...input.kinds.map(v=>new Option(assemblyKindLabel(v),v)));kind.value=portBrowser.kind||input.kinds[0];kind.onchange=()=>{portBrowser={...portBrowser,kind:kind.value};render();};label.append(kind);box.append(label);}
+      const add=actionButton(occupied?'替换连接':'添加并连接',()=>addDevice(chosen.definition.id,{target:portBrowser.target,inputPortId:portBrowser.inputPortId,kind:portBrowser.kind,replace:!!occupied}),'button primary wide');add.dataset.assemblyAddAtPort='';add.disabled||=!input||graph.devices.length>=32;box.append(add);
+      if(graph.devices.length>=32)box.append(el('p','helper','已达到 32 件配件上限。请先移除一件。'));
+    }
+    const existing=[];for(const candidate of ctx.nodes.values())if(candidate.id!==target.nodeId)for(const input of candidate.ports){const end={nodeId:candidate.id,portId:input.id},match=assemblyPair(ctx,target,end);if(match.allowed)existing.push({node:candidate,end,match});}
+    if(existing.length){const details=el('details','assembly-existing');details.append(el('summary','',`连接场景内设备（${existing.length}）`));for(const candidate of existing)details.append(actionButton(`${shortName(candidate.node)} · ${candidate.end.portId}`,()=>propose(target,candidate.end),'text-link'));box.append(details);}
+    host.append(box);
   }
   function renderMap(host,graph,ctx){
-    const viewport=el('div','assembly-viewport'),canvas=el('div','assembly-canvas'),svg=document.createElementNS(svgNS,'svg');
-    viewport.setAttribute('aria-label','拼搭连接图，可拖动卡片或点击端口');viewport.tabIndex=0;svg.classList.add('assembly-wires');canvas.append(svg);viewport.append(canvas);host.append(viewport);
-    const positions=new Map(),ends=new Map(),portButtons=new Map(),nodes=[...ctx.nodes.values()];
-    const depths=new Map([[HOST_NODE,0]]);for(let round=0;round<nodes.length;round++)for(const l of graph.links)if(l.a&&l.b&&depths.has(l.a.nodeId)&&!depths.has(l.b.nodeId))depths.set(l.b.nodeId,depths.get(l.a.nodeId)+1);
-    const rows=new Map();let maxX=600,maxY=280;
-    for(const node of nodes){const col=depths.get(node.id)??0,y=rows.get(col)||24,height=110+node.ports.length*34+Math.ceil(node.name.length/27)*18;rows.set(col,y+height+28);const point=graph.positions?.[node.id]||[24+col*258,y];positions.set(node.id,point);maxX=Math.max(maxX,point[0]+250);maxY=Math.max(maxY,point[1]+height+28);}
-    canvas.style.width=`${maxX}px`;canvas.style.height=`${maxY}px`;svg.setAttribute('width',maxX);svg.setAttribute('height',maxY);
-    for(const node of nodes){
-      const card=el('article',`assembly-node${node.host?' is-host':''}`);card.dataset.assemblyNode=node.id;const point=positions.get(node.id);card.style.left=`${point[0]}px`;card.style.top=`${point[1]}px`;
-      const handle=el('button','assembly-node-handle',node.name);handle.type='button';handle.title='拖动卡片，或用方向键移动';handle.setAttribute('aria-label',`移动 ${node.name}`);card.append(handle);
-      const kind=node.host?'主控':node.instance?.binding?'逻辑 UART1 输入 · 无物理线缆':node.profile?.bridge?.kind==='chain'?'Chain · 定向串接':node.profile?.bridge?.kind==='passive'?'Hub · 并联分支':node.profile?.bridge?.kind==='i2c-mux'?'I²C 多路器':'配件';card.append(el('span','assembly-node-role',kind));
-      for(const [index,port] of node.ports.entries()){
-        const end={nodeId:node.id,portId:port.id},used=assemblyOccupant(graph,end),button=el('button',`assembly-port ${port.direction==='out'?'is-out':port.direction==='in'?'is-in':'is-unknown'}${used?' is-used':''}${same(selected,end)?' is-selected':''}`,`${port.direction==='out'?'●':port.direction==='in'?'○':'?'} ${port.name||port.id} · ${port.connector||'未知接口'}${port.direction==='unknown'?' · 角色待核对':''}`);
-        button.type='button';button.dataset.assemblyPort=port.id;button.setAttribute('aria-pressed',String(same(selected,end)));button.title=used?'已占用，可选择替换':'点击开始连接';button.onclick=()=>choosePort(end);card.append(button);
-        portButtons.set(`${node.id}/${port.id}`,{button,card,point,port});
+    const viewport=el('div','assembly-viewport'),sheet=el('div','assembly-sheet'),canvas=el('div','assembly-canvas'),svg=document.createElementNS(svgNS,'svg');
+    viewport.setAttribute('aria-label','拼搭连接图，可拖动卡片或点击端口');viewport.tabIndex=0;svg.classList.add('assembly-wires');canvas.append(svg);sheet.append(canvas);viewport.append(sheet);host.append(viewport);
+    const {points,width,height}=layoutAssemblyDiagram(graph,ctx),ends=new Map(),reached=assemblyReachableNodes(graph);
+    canvas.style.width=`${width}px`;canvas.style.height=`${height}px`;canvas.style.transform=`scale(${zoom})`;sheet.style.width=`${width*zoom}px`;sheet.style.height=`${height*zoom}px`;svg.setAttribute('width',width);svg.setAttribute('height',height);
+    for(const node of ctx.nodes.values()){
+      const card=el('article',`assembly-node${node.host?' is-host':''}${selectedNode===node.id?' is-current':''}${!reached.has(node.id)?' is-detached':''}`);card.dataset.assemblyNode=node.id;const point=points.get(node.id);card.style.left=`${point[0]}px`;card.style.top=`${point[1]}px`;
+      const handle=el('button','assembly-node-handle',shortName(node));handle.type='button';handle.title=node.name+' · 拖动卡片，方向键移动';handle.setAttribute('aria-label',`移动 ${node.name}`);card.append(handle);
+      const role=node.host?'主控':node.instance?.binding?'逻辑 UART1 输入':node.profile?.bridge?.kind==='chain'?'Chain · 串接':node.profile?.bridge?.kind==='passive'?'Hub · 分支':node.profile?.bridge?.kind==='i2c-mux'?'I²C 多路器':'配件';card.append(el('span','assembly-node-role',`${role}${!reached.has(node.id)?' · 未接主控':''}`));
+      for(const port of assemblyDisplayPorts(node)){
+        const end={nodeId:node.id,portId:port.id},used=!port.displayOnly&&assemblyOccupant(graph,end),button=el('button',`assembly-port ${port.direction==='out'?'is-out':port.direction==='in'?'is-in':'is-unknown'}${used?' is-used':''}${same(selected,end)?' is-selected':''}`);
+        button.type='button';button.dataset.assemblyPort=port.id;button.setAttribute('aria-pressed',String(same(selected,end)));button.setAttribute('aria-label',`${shortName(node)} · ${portName(node,port)} · ${port.connector||port.type||'未知接口'}${used?' · 已占用':''}`);button.title=port.displayOnly?'接口信息':used?'已连接；点击更换配件或端口':port.direction==='out'?'点击选择配件':'点击选择上游连接';
+        button.append(el('span','assembly-port-dot',port.direction==='out'?'+':port.direction==='in'?'•':'i'),el('span','assembly-port-name',portName(node,port)),el('span','assembly-port-type',port.connector||port.type||'待核对'));button.onclick=()=>choosePort(end,port);card.append(button);
+        if(!port.displayOnly)ends.set(node.id+'/'+port.id,{button,point,port});
       }
       if(!node.ports.length&&!node.instance?.binding)card.append(el('p','helper','端口资料待补齐'));
-      if(!node.host&&!node.instance?.binding)card.append(actionButton('连接 / 换口',()=>openPicker(node.id),'text-link'));
+      const footer=el('div','assembly-node-footer');
+      if(!node.host){const inspect=el('button','text-link','管理');inspect.type='button';inspect.onclick=()=>{resetSelection();selectedNode=node.id;render();};footer.append(inspect);}
+      else footer.append(el('span','',node.definition?.sku||''));card.append(footer);
       const move=(x,y)=>command({type:'position',id:node.id,position:[Math.max(0,Math.min(9500,x)),Math.max(0,Math.min(9500,y))]});
       handle.onkeydown=event=>{const delta={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[event.key];if(delta){event.preventDefault();void run(()=>move(point[0]+delta[0],point[1]+delta[1]));}};
-      handle.onpointerdown=event=>{if(event.button!==0)return;event.preventDefault();handle.setPointerCapture(event.pointerId);const x=event.clientX,y=event.clientY;let dx=0,dy=0;const moving=e=>{dx=e.clientX-x;dy=e.clientY-y;card.style.transform=`translate(${dx}px,${dy}px)`;};const end=e=>{handle.removeEventListener('pointermove',moving);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',cancel);if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);if(Math.abs(dx)+Math.abs(dy)>3)void run(()=>move(point[0]+dx,point[1]+dy));};const cancel=()=>{card.style.transform='';handle.removeEventListener('pointermove',moving);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',cancel);};handle.addEventListener('pointermove',moving);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',cancel);};
-      canvas.append(card);
+      handle.onpointerdown=event=>{if(event.button!==0||!canEdit()||busy)return;event.preventDefault();handle.setPointerCapture(event.pointerId);const x=event.clientX,y=event.clientY;let dx=0,dy=0;const moving=e=>{dx=(e.clientX-x)/zoom;dy=(e.clientY-y)/zoom;card.style.transform=`translate(${dx}px,${dy}px)`;};const cleanup=e=>{handle.removeEventListener('pointermove',moving);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',cancel);if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);};const end=e=>{cleanup(e);if(Math.abs(dx)+Math.abs(dy)>3)void run(()=>move(point[0]+dx,point[1]+dy));};const cancel=e=>{cleanup(e);card.style.transform='';};handle.addEventListener('pointermove',moving);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',cancel);};canvas.append(card);
     }
-    for(const [name,{button,point,port}] of portButtons)ends.set(name,[point[0]+(port.direction==='out'?224:0),point[1]+button.offsetTop+button.offsetHeight/2]);
-    for(const link of graph.links){
-      const a=link.a&&ends.get(`${link.a.nodeId}/${link.a.portId}`),b=link.b&&ends.get(`${link.b.nodeId}/${link.b.portId}`);if(!a&&!b)continue;
-      const start=a||[b[0]-65,b[1]+45],finish=b||[a[0]+65,a[1]+45],path=document.createElementNS(svgNS,'path');
-      const middle=(start[0]+finish[0])/2;path.setAttribute('d',`M ${start} C ${middle},${start[1]} ${middle},${finish[1]} ${finish}`);path.classList.add('assembly-wire',`is-${link.kind}`);if(!a||!b)path.classList.add('is-loose');path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',`${assemblyKindLabel(link.kind)} ${link.id}`);const focus=()=>body.querySelector(`[data-link-id="${link.id}"]`)?.scrollIntoView({block:'nearest'});path.onclick=focus;path.onkeydown=e=>{if(e.key==='Enter')focus();};svg.append(path);
-      if(!a||!b){const circle=document.createElementNS(svgNS,'circle');circle.setAttribute('cx',a?finish[0]:start[0]);circle.setAttribute('cy',a?finish[1]:start[1]);circle.setAttribute('r','6');circle.classList.add('assembly-loose-end');svg.append(circle);}
+    const positions=new Map();for(const [name,{button,point,port}]of ends)positions.set(name,[point[0]+(port.direction==='out'?ASSEMBLY_CARD_WIDTH:0),point[1]+button.offsetTop+button.offsetHeight/2]);
+    for(const [index,link]of graph.links.entries()){
+      const a=link.a&&positions.get(link.a.nodeId+'/'+link.a.portId),b=link.b&&positions.get(link.b.nodeId+'/'+link.b.portId);if(!a&&!b)continue;
+      const start=a||[b[0]-50,b[1]-30],finish=b||[a[0]+50,a[1]+30],path=document.createElementNS(svgNS,'path'),lane=start[0]+20+(index%3)*7,middle=finish[1]>start[1]?Math.max(start[1]+20,finish[1]-34):Math.min(start[1]-20,finish[1]-24);
+      path.setAttribute('d',`M ${start} H ${lane} V ${middle} H ${finish[0]-16} V ${finish[1]} H ${finish[0]}`);path.classList.add('assembly-wire',`is-${link.kind}`);if(!a||!b)path.classList.add('is-loose');if(selectedLink===link.id)path.classList.add('is-selected');path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',`${assemblyKindLabel(link.kind)} ${link.id}`);
+      const focus=()=>{resetSelection();selectedLink=link.id;render();};path.onclick=focus;path.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focus();}};svg.append(path);
+      const label=document.createElementNS(svgNS,'text');label.setAttribute('x',lane+5);label.setAttribute('y',middle-7);label.textContent=assemblyKindLabel(link.kind);label.classList.add('assembly-wire-label');svg.append(label);
+      if(!a||!b){const circle=document.createElementNS(svgNS,'circle');circle.setAttribute('cx',a?finish[0]:start[0]);circle.setAttribute('cy',a?finish[1]:start[1]);circle.setAttribute('r','5');circle.classList.add('assembly-loose-end');svg.append(circle);}
     }
+    viewport.scrollLeft=scroll[0];viewport.scrollTop=scroll[1];viewport.onscroll=()=>{scroll=[viewport.scrollLeft,viewport.scrollTop];};
+    viewport.addEventListener('keydown',e=>{if(e.target===viewport&&e.key==='Escape'){closePane();}});
+    return {viewport,width,height};
+  }
+  function renderDetails(host,graph,ctx){
+    const link=graph.links.find(l=>l.id===selectedLink),node=ctx.nodes.get(selectedNode);
+    if(link){const box=pane(assemblyKindLabel(link.kind));box.dataset.linkId=link.id;const label=end=>end?`${shortName(ctx.nodes.get(end.nodeId))} · ${end.portId}`:'○ 悬空端';box.append(el('p','',`${label(link.a)} → ${label(link.b)}`));
+      for(const side of ['a','b']){if(link.kind==='cable'&&link[side])box.append(actionButton(`拔下${side==='a'?'输出':'输入'}端`,()=>command({type:'unplug',id:link.id,side}),'button'));box.append(actionButton(`${link[side]?'更换':'重接'}${side==='a'?'输出':'输入'}端`,()=>{resetSelection();pending={id:link.id,side};},'button'));}
+      box.append(actionButton(link.kind==='cable'?'删除线缆':'拆开装配',()=>command({type:'delete-link',id:link.id}),'text-link'));host.append(box);
+    }else if(node&&!node.host&&!selected&&!picker&&!portBrowser){const box=pane(shortName(node));box.append(el('p','helper','更换端口会保留设备；移除设备不会自动短接下游。'));if(node.definition?.model?.id==='uart-nmea')box.append(actionButton(node.instance.binding?'停止逻辑 UART 注入':'启用逻辑 UART 输入',()=>command({type:'binding',id:node.id,enabled:!node.instance.binding}),'button'));if(!node.instance.binding)box.append(actionButton('连接 / 换口',()=>openPicker(node.id),'button'));box.append(actionButton('移除配件',()=>{selectedNode=null;return command({type:'remove',id:node.id});},'text-link'));host.append(box);}
   }
   function render(){
+    const old=body.querySelector('.assembly-viewport');if(old)scroll=[old.scrollLeft,old.scrollTop];
     if(loading){body.replaceChildren(el('p','helper','正在读取连接资料…'));return;}
-    const {scene,graph,ctx}=current();if(productId!==scene.productId){history.clear();selected=null;picker=null;pending=null;productId=scene.productId;}
-    body.replaceChildren();const tools=el('div','assembly-toolbar'),undo=actionButton('↶ 撤销',async()=>{const next=history.undo(graph);if(next)await commit(next,{record:false});}),redo=actionButton('↷ 重做',async()=>{const next=history.redo(graph);if(next)await commit(next,{record:false});});undo.disabled=!history.canUndo;redo.disabled=!history.canRedo;tools.append(undo,redo,actionButton('整理布局',()=>{const next=structuredClone(graph);next.positions={};next.revision++;if(graph.appliedRevision===graph.revision)next.appliedRevision=next.revision;return commit(next);}));body.append(tools);
-    const connected=new Set(graph.links.filter(l=>l.a&&l.b).map(l=>l.b.nodeId));
-    body.append(el('p','assembly-stats',`${graph.devices.length} 件配件 · ${graph.links.length} 个连接 · ${graph.devices.filter(d=>!connected.has(d.id)).length} 件未连接`));
-    body.append(el('p','helper',pending?`正在更换${pending.side==='a'?'输出':'输入'}端：点击图中目标端口。`:selected?'已选端口：再点另一设备的端口，确认连接。':'点一个输出口，再点配件输入口。卡片可拖动；直插、堆叠、Chain 桥接与线缆使用各自标记。'));
-    body.append(el('p','assembly-boundary','这里编辑的是连接草稿。图中直插与堆叠为拓扑示意；未核准装配坐标的组合不会在 3D 中假装插合。'));
-    if(selected||pending)body.append(actionButton('取消选口',()=>{selected=null;pending=null;picker=null;},'text-link'));
-    renderPicker(body);renderMap(body,graph,ctx);
-    const diagnosis=assemblyDiagnostics(graph,ctx);
-    const errors=diagnosis.diagnostics.filter(d=>d.severity==='error');
-    if(errors.length){const notes=el('details','assembly-diagnostics');notes.append(el('summary','',`${errors.length} 项电气或拓扑问题 · 草稿仍保留`));for(const diagnostic of errors)notes.append(el('p','helper',`${diagnostic.code}: ${diagnostic.message}`));body.append(notes);}
-    const items=el('div','assembly-device-list');
-    for(const node of ctx.nodes.values())if(!node.host){const row=el('div','assembly-device-row');row.append(el('strong','',node.name));if(node.definition?.model?.id==='uart-nmea')row.append(actionButton(node.instance.binding?'停止逻辑 UART 注入':'启用逻辑 UART 输入',()=>command({type:'binding',id:node.id,enabled:!node.instance.binding}),'text-link'));if(!node.instance.binding)row.append(actionButton(connected.has(node.id)?'换口 / 替换':'选择连接位置',()=>openPicker(node.id),'text-link'));row.append(actionButton('移除',()=>command({type:'remove',id:node.id}),'text-link'));items.append(row);}body.append(items);
-    const links=el('div','assembly-link-list');
-    const projected=projectAssemblyScene(scene,graph,getCatalog());
-    for(const link of graph.links){const row=el('article','assembly-link');row.dataset.linkId=link.id;const label=end=>end?`${ctx.nodes.get(end.nodeId)?.name||end.nodeId} · ${end.portId}`:'○ 悬空端';row.append(el('strong','',assemblyKindLabel(link.kind)),el('p','',`${label(link.a)} → ${label(link.b)}`));
-      const match=link.a&&link.b?assemblyPair(ctx,link.a,link.b):null;row.append(el('p','helper',match?match.allowed?(match.status==='draft'?`接口草稿 · ${match.reasons.join('；')}`:'已声明接口与信号匹配；未核准 3D 插合'):`连接资料变化：${match.reasons.join('；')}`:'线缆保留在场景中，点击“重接”选择新端口。'));
-      const route=projected.accessories.find(d=>d.id===link.b?.nodeId)?.wiring,applied=scene.accessories.find(d=>d.id===link.b?.nodeId)?.wiring;
-      row.append(el('p','helper',route?.mode==='physical'?(graph.revision!==graph.appliedRevision||JSON.stringify(route)!==JSON.stringify(applied)?'客体：接线待应用':'客体：已配置部分路由，行为仍由固件驱动'):'客体：尚无传输适配，仅保存连接草稿'));
-      for(const side of ['a','b']){if(link.kind==='cable'&&link[side])row.append(actionButton(`拔下${side==='a'?'输出':'输入'}端`,()=>command({type:'unplug',id:link.id,side}),'text-link'));row.append(actionButton(`${link[side]?'更换':'重接'}${side==='a'?'输出':'输入'}端`,()=>{pending={id:link.id,side};picker=null;selected=null;},'text-link'));}
-      row.append(actionButton(link.kind==='cable'?'删除线缆':'拆开装配',()=>command({type:'delete-link',id:link.id}),'text-link'));links.append(row);
-    }body.append(links);
-    const pendingApply=graph.appliedRevision!==graph.revision;body.append(el('p','assembly-apply-note',pendingApply?'接线草稿尚未应用到运行设备。编辑不会中断当前固件。':'已保存的拼搭；客体只接入当前已实现的逐型号路由。'));
-    const apply=actionButton('应用接线到运行设备',async()=>{const {scene,graph,catalog}=current();await onApply(projectAssemblyScene(scene,graph,catalog));onMessage('接线已应用；设备已重新配置，点击运行加载固件。未实现的连接保留为外观。');},'button');apply.dataset.assemblyApply='';body.append(apply,el('p','helper','应用会重新配置设备，需重新启动固件；不会清空持久 Flash 或 TF 数据。GPIO / I²C 只接入已有适配，其余为外观连接。'));
+    const {scene,graph,ctx}=current();if(productId!==scene.productId){history.clear();resetSelection();selectedNode=null;productId=scene.productId;scroll=[0,0];zoom=1;}
+    if(selected&&!ctx.nodes.has(selected.nodeId))resetSelection();
+    body.replaceChildren();const tools=el('div','assembly-toolbar'),undo=actionButton('↶ 撤销',async()=>{const next=history.undo(graph);if(next)await commit(next,{record:false});}),redo=actionButton('↷ 重做',async()=>{const next=history.redo(graph);if(next)await commit(next,{record:false});});undo.disabled||=!history.canUndo;redo.disabled||=!history.canRedo;
+    const arrange=actionButton('整理',()=>{const next=structuredClone(graph);next.positions={};next.revision++;if(graph.appliedRevision===graph.revision)next.appliedRevision=next.revision;return commit(next);});arrange.title='整理布局';
+    tools.append(undo,redo,arrange);const zoomControls=el('div','assembly-zoom');for(const [label,delta]of [['−',-.1],['+',.1]]){const button=el('button','button tiny',label);button.type='button';button.setAttribute('aria-label',delta>0?'放大连接图':'缩小连接图');button.onclick=()=>{zoom=Math.max(.35,Math.min(1.5,zoom+delta));render();};zoomControls.append(button);}const fit=el('button','button tiny',`${Math.round(zoom*100)}%`);fit.type='button';fit.setAttribute('aria-label','适合连接图宽度');fit.onclick=()=>{const layout=layoutAssemblyDiagram(graph,ctx),view=body.querySelector('.assembly-viewport');zoom=Math.max(.35,Math.min(1,(view.clientWidth-12)/layout.width));scroll=[0,0];render();};zoomControls.append(fit);tools.append(zoomControls);body.append(tools);
+    const reached=assemblyReachableNodes(graph),detached=graph.devices.filter(d=>!reached.has(d.id)).length,stats=el('div','assembly-stats');stats.append(el('span','',`${graph.devices.length} 件配件 · ${graph.links.length} 个连接${detached?` · ${detached} 件未接主控`:''}`));body.append(stats);
+    const hint=el('p','assembly-hint',pending?`选择新的${pending.side==='a'?'上游':'配件'}端口，原连接会保留到确认。`:'点击接口选配件 · 拖动卡片整理 · 点击连线编辑');body.append(hint);
+    renderMap(body,graph,ctx);renderPortBrowser(body);renderPicker(body);renderDetails(body,graph,ctx);
+    if(selected||pending||picker){const cancel=el('button','assembly-cancel-selection','取消选口');cancel.type='button';cancel.onclick=closePane;body.append(cancel);}
+    const statusBar=el('div','assembly-status-bar');statusBar.append(el('span','',graph.appliedRevision!==graph.revision?'预览已更新 · 接线待应用':'接口位置与固件支持分别核对'));const runtime=el('details','assembly-runtime-details');runtime.append(el('summary','','运行接线'));
+    const diagnosis=assemblyDiagnostics(graph,ctx),errors=diagnosis.diagnostics.filter(d=>d.severity==='error');if(errors.length){const notes=el('details','assembly-diagnostics');notes.append(el('summary','',`${errors.length} 项电气或拓扑提示`));for(const diagnostic of errors)notes.append(el('p','helper',`${diagnostic.code}: ${diagnostic.message}`));runtime.append(notes);}
+    runtime.append(el('p','helper','3D 连线会自动预览；虚线端点表示位置待标定。应用接线会重新配置设备，需重新启动固件，不清空 Flash 或 TF。未实现的传输仍保留为外观。'));
+    const apply=actionButton('应用接线到运行设备',async()=>{const {scene,graph,catalog}=current();await onApply(projectAssemblyScene(scene,graph,catalog));onMessage('接线已应用；点击运行加载固件。');},'button');apply.dataset.assemblyApply='';runtime.append(apply);if(graph.devices.length)runtime.append(actionButton('清空拼搭',()=>{selectedNode=null;return command({type:'clear'});},'text-link'));statusBar.append(runtime);body.append(statusBar);
   }
-  ready=(async()=>{try{const response=await fetch(new URL('./catalog/accessory-connections.json',import.meta.url));if(!response.ok)throw Error(`连接资料 HTTP ${response.status}`);const text=await response.text();if(text.length>8*1024*1024)throw Error('连接资料超出 8 MiB。');connections=JSON.parse(text);try{const response=await fetch(new URL('./catalog/accessory-audit.json',import.meta.url));if(response.ok){const text=await response.text();if(text.length<=8*1024*1024)connections.audit=JSON.parse(text);}}catch{/* Explicit socket editing remains available without browsing categories. */}}catch(error){onMessage(`连接资料未加载，暂按显式接口编辑草稿：${error.message}`);}finally{loading=false;render();}})();
-  return {
-    ready,render,
-    async add(catalogId){await ready;return enqueue(async()=>{const {scene,catalog,graph}=current(),definition=getDefinitions().find(d=>d.id===catalogId);if(!definition)throw Error('请先选择配件。');const device={id:`accessory-${Date.now().toString(36)}-${++sequence}`,catalogId,parameters:structuredClone(definition.parameters||{}),...(definition.model?.id==='uart-nmea'?{binding:'logical-uart1'}:{})};const result=addAssemblyDevice(graph,device,scene,catalog,connections);await commit(result.graph,{localDefinition:catalogId.startsWith('local:')?definition:undefined});if(!result.automatic&&!device.binding)openPicker(device.id);onMessage(device.binding?'已加入逻辑 UART 输入；它不代表物理接线。':result.automatic?'已加入并自动连接到唯一位置，可撤销。':'配件已加入，请选择连接位置。');return {id:device.id,automatic:result.automatic,candidates:result.candidates.length};});},
+  async function addDevice(catalogId,options={}){
+    const {scene,catalog,graph}=current(),definition=getDefinitions().find(d=>d.id===catalogId);if(!definition)throw Error('请先选择配件。');
+    const device={id:`accessory-${Date.now().toString(36)}-${++sequence}`,catalogId,parameters:structuredClone(definition.parameters||{}),...(!options.target&&definition.model?.id==='uart-nmea'?{binding:'logical-uart1'}:{})};
+    const result=options.target?addAssemblyDeviceAtPort(graph,device,options.target,scene,catalog,connections,options):addAssemblyDevice(graph,device,scene,catalog,connections);
+    await commit(result.graph,{localDefinition:catalogId.startsWith('local:')?definition:undefined});render();
+    if(!result.automatic&&!device.binding)openPicker(device.id);
+    onMessage(device.binding?'已加入逻辑 UART 输入；它不代表物理接线。':result.automatic?'已添加并连接，点击新设备出口继续扩展。':'配件已加入，请选择连接位置。');
+    requestAnimationFrame(()=>{const node=body.querySelector(`[data-assembly-node="${device.id}"]`);const viewport=body.querySelector('.assembly-viewport');if(node&&viewport){viewport.scrollTop=Math.max(0,node.offsetTop*zoom-20);viewport.scrollLeft=Math.max(0,node.offsetLeft*zoom-20);}node?.querySelector('.assembly-port.is-out,.assembly-node-handle')?.focus({preventScroll:true});});
+    return {id:device.id,automatic:result.automatic,candidates:result.candidates.length};
+  }
+  ready=(async()=>{try{const response=await fetch(new URL('./catalog/accessory-connections.json',import.meta.url));if(!response.ok)throw Error(`连接资料 HTTP ${response.status}`);const text=await response.text();if(text.length>8*1024*1024)throw Error('连接资料超出 8 MiB。');connections=JSON.parse(text);try{const response=await fetch(new URL('./catalog/accessory-audit.json',import.meta.url));if(response.ok){const text=await response.text();if(text.length<=8*1024*1024)connections.audit=JSON.parse(text);}}catch{}}catch(error){onMessage(`连接资料未加载，暂按显式接口编辑：${error.message}`);}finally{loading=false;render();}})();
+  css.addEventListener('load',()=>{if(!loading)render();},{once:true});
+  return {ready,render,
+    async add(catalogId,options={}){await ready;return enqueue(()=>addDevice(catalogId,options));},
     async edit(value){await ready;await enqueue(()=>command(value));return this.observe();},
     observe(){const {graph,ctx}=current();return {graph:structuredClone(graph),ports:[...ctx.nodes.values()].map(n=>({id:n.id,name:n.name,ports:structuredClone(n.ports)})),pending:graph.revision!==graph.appliedRevision};},
+    presentation(){const {graph,ctx}=current();return {graph:structuredClone(graph),ports:[...ctx.nodes.values()].map(n=>({id:n.id,name:n.name,host:!!n.host,ports:structuredClone(n.ports)}))};},
     async undo(){await enqueue(async()=>{const {graph}=current(),next=history.undo(graph);if(next)await commit(next,{record:false});});return this.observe();},
     async apply(){await enqueue(async()=>{const {scene,graph,catalog}=current();await onApply(projectAssemblyScene(scene,graph,catalog));});return this.observe();},
-    visuals(){const {graph}=current();return graph.devices;},
-    families(){return connections.audit?.listings||[];},
+    visuals(){return current().graph.devices;},families(){return connections.audit?.listings||[];},
     dispose(){if(dialog.open)dialog.close();dialog.remove();root.remove();css.remove();},
   };
 }

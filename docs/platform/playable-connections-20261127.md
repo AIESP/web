@@ -2,7 +2,9 @@
 
 主工作台已接入通用前端连接编辑器。选择流程为「品牌（含不限）→ 官方系列／接口 → 配件」，未分系列条目始终可达。添加时计算整个场景的兼容位置，包含已占用插口：唯一空位自动连接；唯一占用位和多位置均由用户选择，替换后保留旧配件、参数及悬空线端。
 
-在「拼搭与连线」中点击输出口，再点击另一设备的输入口，也可使用连接位置列表。展开后可拖动卡片，标题获得键盘焦点后用方向键移动。连接可换端、拔下一端、重接或拆开；撤销和重做恢复完整操作。手机使用相同按钮，不依赖拖拽。
+右侧「连接工作台」以接口图为主，桌面可拖动分隔条扩展至页面宽度的 40%，宽度在本机记忆；手机显示在 3D 场景下方。分隔条支持方向键微调、Home 复位和 End 展开。点击输出接口，按品牌（默认不限）、官方系列／接口及型号搜索配件；确认后将添加和指定端口连接作为一步操作，可一次撤销。占用端口会明确显示「替换连接」，旧配件与下游连接保留。Hub／Chain 等设备的出口可以继续选配件。
+
+也可以点击输出口，再点击另一设备的输入口，或使用连接位置列表。USB／存储卡等已声明的外部接口会保留信息入口；没有明确角色或兼容配件时不自动连线。展开后可拖动卡片，标题获得键盘焦点后用方向键移动。连接可换端、拔下一端、重接或拆开；撤销和重做恢复完整操作。手机使用相同按钮，不依赖拖拽。
 
 ## 草稿、3D 与客体
 
@@ -40,13 +42,17 @@ M024 明确声明库存透传接头，因此拓扑可继续添加一层；没有
 
 ```js
 await espTester.assemblyAdd('m5stack-unit-button-u027');
+// 指定 StackChan 接口；多输入配件须指定 inputPortId，占用口须显式 replace:true。
+await espTester.assemblyAdd('m5stack-unit-hub-u006', {
+  target:{nodeId:'device:host',portId:'grove-2'}, replace:false
+});
 const draft = espTester.assemblyObserve();
 await espTester.assemblyEdit({type:'unplug',id:draft.graph.links[0].id,side:'b'});
 await espTester.assemblyUndo();
 await espTester.assemblyApply(); // 显式重新配置，此后需重新启动固件
 ```
 
-`assemblyObserve()` 返回 `{graph,ports,pending}`。编辑命令有 `connect`、`unplug`、`delete-link`、`remove`、`clear`、`position`、`parameters` 和 GPS 的 `binding`。连接使用 `{id,kind,a:{nodeId,portId},b:{nodeId,portId},replace?}`；主控 ID 是 `device:host`。命令在复制图上校验，失败不先释放原端点，并发 API 编辑排队。
+`assemblyObserve()` 返回 `{graph,ports,pending}`。编辑命令有 `connect`、`unplug`、`delete-link`、`remove`、`clear`、`position`、`parameters` 和 GPS 的 `binding`。连接使用 `{id,kind,a:{nodeId,portId},b:{nodeId,portId},replace?}`；主控 ID 是 `device:host`。命令在复制图上校验，失败不先释放原端点，并发 API 编辑排队。`assemblyAdd(catalogId, {target, inputPortId?, kind?, replace?})` 先校验指定端口，失败不留下新设备或释放旧连接；省略 options 保留旧的全场景候选流程。
 
 ## 检查与当前边界
 
