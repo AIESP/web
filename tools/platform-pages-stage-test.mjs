@@ -24,7 +24,9 @@ test('Pages retains live model bytes and source receipts while leaving large CAD
     await put('platform/assets/device/label.webp','live label');await put('platform/assets/device/board.png','live board photo');
     const rightsFiles=['LICENSE','LICENCE','NOTICE','COPYING','COPYRIGHT','RIGHTS-third-party'];
     for(const name of rightsFiles)await put(`platform/assets/device/${name}`,`retained ${name} attribution`);
-    await put('platform/main.js',"import {decode} from './model-binary.js'; import './vendor/three.module.min.js'; const wasm=new URL('../wasm/esp32sim.wasm',import.meta.url); const filename='guest.js';");
+    await put('platform/main.js',"import {decode} from './model-binary.js'; import './vendor/three.module.min.js'; const wasm=new URL('../wasm/esp32sim.wasm',import.meta.url); const filename='guest.js'; const sheet=new URL('./assembly.css',import.meta.url); const sibling=new URL('../styles/shell.css',import.meta.url); const vendor=new URL('./vendor/library.css',import.meta.url); const pinned=new URL('./fixed.css?v=manual',import.meta.url);");
+    await put('platform/assembly.css','.assembly-picker{position:absolute}.assembly-port{display:flex}');
+    await put('styles/shell.css','.shell{display:grid}');
     await put('platform/index.html','<script type="module" src="main.js"></script>');
     const retainedDownloads=[['platform/assets/m5stack-stopwatch/source.stl','downloadable StopWatch CAD'],['platform/assets/m5stack-papermono/source.stl','downloadable PaperMono CAD']];
     for(const [name,body]of retainedDownloads)await put(name,body);
@@ -44,6 +46,10 @@ test('Pages retains live model bytes and source receipts while leaving large CAD
     assert.equal(receipt.compressedGeometry.length,1);await assert.rejects(access(join(destination,'platform/assets/device/geometry.bin')),{code:'ENOENT'});
     const main=await readFile(join(destination,'platform/main.js'),'utf8');
     assert.ok(main.includes(`'./model-binary.js?v=${receipt.cacheVersion}'`));assert.ok(main.includes(`'../wasm/esp32sim.wasm?v=${receipt.cacheVersion}'`));
+    assert.ok(main.includes(`'./assembly.css?v=${receipt.cacheVersion}'`),'Dynamically loaded styles must bypass the old stylesheet cache together with their module');
+    assert.ok(main.includes(`'../styles/shell.css?v=${receipt.cacheVersion}'`));
+    assert.ok(main.includes("'./vendor/library.css'"));assert.ok(main.includes("'./fixed.css?v=manual'"),'An explicit stylesheet version must not be overwritten');
+    assert.equal(await readFile(join(destination,'platform/assembly.css'),'utf8'),await readFile(join(source,'platform/assembly.css'),'utf8'));
     assert.ok(main.includes("'./vendor/three.module.min.js'"));assert.ok(main.includes("filename='guest.js'"),'Guest filenames are not module URLs');
     assert.ok((await readFile(join(destination,'platform/index.html'),'utf8')).includes(`src="main.js?v=${receipt.cacheVersion}"`));
     for(const name of ['source.STEP','board.kicad_pcb','source.stl']){await access(join(source,'platform/assets/device',name));await assert.rejects(access(join(destination,'platform/assets/device',name)),{code:'ENOENT'});}

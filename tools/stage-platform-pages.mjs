@@ -147,7 +147,7 @@ for (const path of excluded) {
   if (present) throw new Error(`Test fixture leaked into public output: ${path}`);
 }
 // A new metadata transport must reach the same revision of its decoder, even
-// when the previous deployment's module or WASM URLs remain in browser caches.
+// when previous module, WASM or dynamically loaded stylesheet URLs remain cached.
 let cacheVersion;
 try{cacheVersion=execFileSync('git',['-C',source,'rev-parse','--short=12','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}
 catch{cacheVersion=hash(await readFile(new URL(import.meta.url))).slice(0,12);}
@@ -157,7 +157,7 @@ for await(const path of walk(destination)){
   const text=await readFile(path,'utf8');
   const versioned=(all,start,quote,url)=>/(?:^|\/)vendor\//.test(url)?all:`${start}${quote}${url}?v=${cacheVersion}${quote}`;
   let updated=text.replace(/(\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.{1,2}\/[a-zA-Z0-9_.\/-]+\.(?:js|mjs))\2/g,versioned);
-  updated=updated.replace(/(\b(?:new\s+(?:URL|Worker)|fetch)\s*\(\s*)(['"])((?:\.{1,2}\/)?[a-zA-Z0-9][a-zA-Z0-9_.\/-]*\.(?:js|mjs|wasm))\2/g,versioned);
+  updated=updated.replace(/(\b(?:new\s+(?:URL|Worker)|fetch)\s*\(\s*)(['"])((?:\.{1,2}\/)?[a-zA-Z0-9][a-zA-Z0-9_.\/-]*\.(?:js|mjs|wasm|css))\2/g,versioned);
   if(path.endsWith('.html'))updated=updated.replace(/(\b(?:src|href)=["'])([^"':?#]+\.(?:js|mjs|css))(["'])/g,(all,start,url,end)=>/(?:^|\/)vendor\//.test(url)?all:`${start}${url}?v=${cacheVersion}${end}`);
   if(updated!==text)await writeFile(path,updated);
 }
