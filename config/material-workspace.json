@@ -102,7 +102,7 @@
       "id": "research-evidence",
       "path": "archives/research-evidence",
       "profile": "full",
-      "manifestSha256": "821ae73b4c49c2b2cc119f5394fd7af7b27591d5f27206332ec3604fe6a61639"
+      "manifestSha256": "0fbd74bf3df96a34daaa79b5483c38ffa5f795dac75e8cb83232d84124ceb2bc"
     }
   ],
   "coreFiles": [
@@ -127,14 +127,14 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "bbb097b8617427a522eee529b4c8c8f6539c779248986b5bc8335d0329e2c62a",
+      "sha256": "d9549f79acb079c0347700996b347725d5fa4035f6ac7a8a878c15c18ae19d2f",
       "bytes": 9664,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "da799b478a8b704c8256020d584cc511cb99f967664f839425faf5e8096d034e",
+      "sha256": "b675731cf084d0c56c56e0e960f73b286a2051d492af44dedcb982326478f910",
       "bytes": 6808,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
