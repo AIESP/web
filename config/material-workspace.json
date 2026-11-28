@@ -21206,7 +21206,7 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "f9fd78139560bbce770d12a86018d4c6ec475ae08aa8ce7150cfe4c828a8204f",
+      "sha256": "a11ed25d6e9bfc166c16183c14e207c3beecac96231f2e6d367ddb8f45eb051d",
       "bytes": 2303408,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"
