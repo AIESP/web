@@ -29,3 +29,5 @@
 
 .connection-layout .transport{flex-wrap:wrap}.connection-layout .device-buttons{flex-wrap:wrap;max-width:100%}
 .connection-layout .serial-form input{min-width:0;flex:1}
+
+.workbench.connection-layout>.workspace>.transport{flex:0 0 auto}
