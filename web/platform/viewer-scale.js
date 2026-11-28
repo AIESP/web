@@ -48,7 +48,7 @@ export function createViewerScaleRuler(mount,{onChange=()=>{}}={}){
     current=visible&&point?measureViewerScale(camera,point,{width,height}):null;root.hidden=!current;root.style.display=current?'grid':'none';
     // A shallow workbench must keep its status/empty-state/footer legible.
     // Compact only the surrounding HUD, never the physical reference model.
-    legend.hidden=!assemblyHint;const compact=height<360;root.dataset.compact=String(compact);root.style.top=compact?'48px':'auto';root.style.bottom=compact?'auto':immersive?'16px':'48px';root.style.gap=compact?'2px':'4px';
+    legend.hidden=!assemblyHint;const compact=height<360||width<520;root.dataset.compact=String(compact);root.style.top=compact?'48px':'auto';root.style.bottom=compact?'auto':immersive?'16px':'48px';root.style.gap=compact?'2px':'4px';
     controls.style.flexDirection=compact?'row':'column';controls.style.gap=compact?'6px':'4px';select.style.width=compact?'88px':'160px';stage.style.width=compact?'76px':'160px';stage.style.height=compact?'32px':'80px';caption.style.fontSize=notice.style.fontSize=compact?'8px':'10px';
     if(!current){for(const key of ['scaleMm','scalePixels','scaleReference'])delete root.dataset[key];return null;}
     bar.style.width=`${current.pixels}px`;text.textContent=`${current.label} · 中心平面`;
