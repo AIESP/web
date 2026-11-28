@@ -89,7 +89,7 @@ export function createHumanButtonController({send, isRunning, onVisual = () => {
 }
 
 // Product-specific CAD stays separate from runtime support; missing models stay empty.
-export function createSceneView(mount, {onInput = () => {}, onModeChange = () => {}, onUnsupported = () => {}, onOrientation = () => {}, onModelReady = () => {}, onInspectionChange = () => {}, onFocusChange = () => {}, onAssemblyPoseChange = () => {}, isRunning = () => true} = {}) {
+export function createSceneView(mount, {onInput = () => {}, onModeChange = () => {}, onUnsupported = () => {}, onOrientation = () => {}, onModelReady = () => {}, onInspectionChange = () => {}, onFocusChange = () => {}, onAssemblyPoseChange = () => {}, onViewChange = () => {}, isRunning = () => true} = {}) {
   const display = document.createElement('canvas');
   display.className = 'flat-display';
   display.setAttribute('aria-label', '设备实际帧缓冲；按住或拖动以发送触摸');
@@ -111,15 +111,27 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   let paintPending = false, disposed = false, modelCleanup = null, productGeneration = 0, accessoryGeneration = 0, accessoryCleanups = [];
   let inspection = null,hostModelRoot=null,assemblyPresentation=null,selectedAssemblyPort=null,refreshAssemblyPreview=null;
   const assemblyPreview=createAssemblyPreview();
-  let assemblyPoses={},poseRevision=0,navigationFrame=null;const viewPan=new THREE.Vector3(),coverDrags=new Map(),poseVersions=new Map(),pendingPoseCommits=new Map();
+  let assemblyPoses={},poseRevision=0,navigationFrame=null,navigationRecipe=null,pendingFrameRecipe=null,pageAccessoryLoads=[];let pageViewSignature='';const viewPan=new THREE.Vector3(),coverDrags=new Map(),poseVersions=new Map(),pendingPoseCommits=new Map();
   const syncPoseSaving=()=>{if(pendingPoseCommits.size)mount.dataset.assemblyPoseSaving=String(pendingPoseCommits.size);else delete mount.dataset.assemblyPoseSaving;};
   const poseFor=id=>Object.hasOwn(assemblyPoses,id)?assemblyPoses[id]:null;
   const clonePoses=()=>Object.fromEntries(Object.entries(assemblyPoses).map(([id,p])=>[id,[...p]]));
-  function clearNavigationFrame(){if(navigationFrame){navigationFrame.traverse(o=>o.geometry?.dispose());navigationFrame.children[0]?.material?.dispose();navigationFrame=null;}viewPan.set(0,0,0);}
-  function holdCameraFrame(){
-    if(navigationFrame)return;group.updateWorldMatrix(true,true);const inverse=group.matrixWorld.clone().invert(),frame=new THREE.Group(),material=new THREE.MeshBasicMaterial({transparent:true,opacity:0});
-    (modelFocus.getObject()||group).traverseVisible(object=>{if(!object.isMesh||!object.geometry||object.userData.pickIgnore||object.userData.framingIgnore||![].concat(object.material||[]).some(m=>m.visible))return;object.geometry.computeBoundingBox();const b=object.geometry.boundingBox;if(!b||b.isEmpty())return;const mesh=new THREE.Mesh(new THREE.BoxGeometry(...b.getSize(new THREE.Vector3()).toArray()).translate(...b.getCenter(new THREE.Vector3()).toArray()),material);mesh.matrixAutoUpdate=false;mesh.matrix.multiplyMatrices(inverse,object.matrixWorld);frame.add(mesh);});
-    if(frame.children.length){frame.matrixAutoUpdate=false;frame.matrix.copy(group.matrixWorld);frame.updateMatrixWorld();navigationFrame=frame;}else material.dispose();
+  function clearNavigationFrame(){if(navigationFrame){navigationFrame.traverse(o=>o.geometry?.dispose());navigationFrame.children[0]?.material?.dispose();navigationFrame=null;}navigationRecipe=pendingFrameRecipe=null;viewPan.set(0,0,0);}
+  const pageRoots=()=>new Map([...(hostModelRoot?[['device:host',hostModelRoot]]:[]),...(accessoryGroup?.children||[]).filter(root=>root.name.startsWith('accessory:')).map(root=>[root.name.slice(10),root])]);
+  function holdCameraFrame(recipe=null){
+    if(navigationFrame)return;
+    const roots=pageRoots(),before=[...roots].map(([id,root])=>[id,root.position.clone()]),progress=inspection?.progress;
+    const captured=recipe||{poses:Object.fromEntries(before.map(([id,p])=>[id,p.toArray()])),inspection:progress??0};
+    try{
+      if(recipe){for(const [id,p]of Object.entries(recipe.poses))roots.get(id)?.position.fromArray(p);inspection?.setProgress(recipe.inspection);}
+      group.updateWorldMatrix(true,true);const inverse=group.matrixWorld.clone().invert(),frame=new THREE.Group(),material=new THREE.MeshBasicMaterial({transparent:true,opacity:0});
+      (modelFocus.getObject()||group).traverseVisible(object=>{if(!object.isMesh||!object.geometry||object.userData.pickIgnore||object.userData.framingIgnore||![].concat(object.material||[]).some(m=>m.visible))return;object.geometry.computeBoundingBox();const b=object.geometry.boundingBox;if(!b||b.isEmpty())return;const mesh=new THREE.Mesh(new THREE.BoxGeometry(...b.getSize(new THREE.Vector3()).toArray()).translate(...b.getCenter(new THREE.Vector3()).toArray()),material);mesh.matrixAutoUpdate=false;mesh.matrix.multiplyMatrices(inverse,object.matrixWorld);frame.add(mesh);});
+      if(frame.children.length){frame.matrixAutoUpdate=false;frame.matrix.copy(group.matrixWorld);frame.updateMatrixWorld();navigationFrame=frame;navigationRecipe=structuredClone(captured);}else material.dispose();
+    }finally{if(recipe){for(const [id,p]of before)roots.get(id)?.position.copy(p);if(progress!==undefined)inspection?.setProgress(progress);group.updateWorldMatrix(true,true);}}
+  }
+  function restoreFrame(){
+    if(!pendingFrameRecipe||mount.dataset.modelStatus!=='ready'||pageAccessoryLoads.some(item=>!item.ready))return;
+    const recipe=pendingFrameRecipe;pendingFrameRecipe=null;
+    if(Object.keys(recipe.poses).every(id=>pageRoots().has(id)))holdCameraFrame(recipe);
   }
   let orientationTimer = null, orientationIdle = null, lastOrientationAt = -Infinity, orientationEnabled = false;
   const getOrientation = () => orbitGroup.quaternion.toArray();
@@ -187,12 +199,14 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   const scaleRuler=createViewerScaleRuler(mount,{onChange:()=>draw()});
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   function draw() {
-    if (paintPending || disposed) return;
+    if(disposed)return;const signature=JSON.stringify(getPageView());if(signature!==pageViewSignature){pageViewSignature=signature;onViewChange();}
+    if (paintPending) return;
     paintPending = true;
     requestAnimationFrame(() => { paintPending = false; if (!disposed && renderer && mode === '3d') {renderer.render(scene, camera);scaleRuler.render(renderer);} });
   }
   const stickers = createStickerController({draw,onChange:state=>mount.dispatchEvent?.(new CustomEvent('stickerschange',{detail:state}))});
   function frameCamera() {
+    restoreFrame();
     const focused = modelFocus.getObject();
     if (modelFocus.getSelectedId() && !focused) {modelFocus.reset(); onFocusChange(focusState());}
     group.updateWorldMatrix(true,true);if(navigationFrame)navigationFrame.matrix.copy(group.matrixWorld);const framed=navigationFrame||focused||group;
@@ -307,7 +321,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     onInspectionChange(getInspection());
     accessoryGroup = new THREE.Group(); accessoryGroup.name = 'accessory-assembly'; group.add(accessoryGroup);
     const occupiedSockets = new Set();
-    const loadedAccessories = [];
+    const loadedAccessories = [];pageAccessoryLoads=loadedAccessories;
     const measuredBounds=(root,exclude=null,atOrigin=false)=>{
       group.updateWorldMatrix(true,true);
       const inverse=group.matrixWorld.clone().invert(),bounds=new THREE.Box3();
@@ -428,6 +442,15 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   function setInspection(expanded) {
     if (typeof expanded !== 'boolean') throw Error('Model inspection state must be boolean');
     return setInspectionProgress(expanded ? 1 : 0);
+  }
+  function getPageView(){return {orientation:getOrientation(),zoom,pan:viewPan.toArray(),focus:modelFocus.getSelectedId()||'',inspection:inspection?.progress??0,frame:structuredClone(pendingFrameRecipe||navigationRecipe)};}
+  function setPageView(value){
+    if(!value||!Number.isFinite(value.zoom)||value.zoom<.4||value.zoom>3||!Array.isArray(value.pan)||value.pan.length!==3||value.pan.some(n=>!Number.isFinite(n)||Math.abs(n)>100000)||!Number.isFinite(value.inspection)||value.inspection<0||value.inspection>1||typeof value.focus!=='string'||value.focus.length>160)throw Error('Invalid saved viewer state.');
+    const orientation=normalizeOrientation(value.orientation);let recipe=null;
+    if(value.frame){if(!Number.isFinite(value.frame.inspection)||value.frame.inspection<0||value.frame.inspection>1)throw Error('Invalid saved framing.');recipe={poses:normalizeAssemblyPoses(value.frame.poses),inspection:value.frame.inspection};}
+    releaseInputs();clearNavigationFrame();clearOrientationTimers();orbitGroup.quaternion.fromArray(orientation);
+    modelFocus.select(modelFocus.getTargets().some(target=>target.id===value.focus)?value.focus:'');zoom=value.zoom;viewPan.fromArray(value.pan);
+    setInspectionProgress(value.inspection);pendingFrameRecipe=recipe;frameCamera();draw();onFocusChange(focusState());return getPageView();
   }
   function resetView() { releaseInputs();clearNavigationFrame(); modelFocus.reset(); onFocusChange(focusState()); inspection?.setExpanded(false); onInspectionChange(getInspection()); orbitGroup.rotation.set(...(flightActive?[-1,-.2,0]:[-.13,-.25,.025])); zoom = 1; publishOrientation(false); resize(); }
   function setMode(next) {
@@ -576,7 +599,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   window.addEventListener('blur', releaseInputs);
   function wheel(event) { if (mode !== '3d') return; event.preventDefault(); clearHover(); zoom = Math.max(.4, Math.min(3,zoom + event.deltaY * .001)); resize(); }
   mount.addEventListener('wheel', wheel, {passive: false});
-  return {stickers,setProduct, setAccessories, setAssemblyPresentation, setAssemblyPoses, getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(), setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
+  return {stickers,getPageView,setPageView,setProduct, setAccessories, setAssemblyPresentation, setAssemblyPoses, getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(), setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
     dispose() { disposed = true; stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();flightGround.traverse(object=>{object.geometry?.dispose();for(const material of [].concat(object.material||[]))material.dispose();}); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
   };
 }

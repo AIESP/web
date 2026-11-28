@@ -48,18 +48,19 @@ test('C5 local segments and IDF build layouts preserve actual bootloader/table/a
  await assert.rejects(()=>assembleLocalFirmware({format:'segments',files:[{...segments[0],offset:0},...segments.slice(1)]},{board,flashBytes:32*MIB}),{code:'BOOTLOADER_REQUIRED'});
 });
 test('the local UI selector preserves C5 SRAM uploads while accepting complete ROM and IDF build inputs',async()=>{
- const source=await readFile(new URL('../web/platform/app.js',import.meta.url),'utf8'),errors=[];
+ const source=await readFile(new URL('../web/platform/app.js',import.meta.url),'utf8'),errors=[],remembered=[];
  const helpers=source.slice(source.indexOf('const sramProduct='),source.indexOf('const localFileHint='));
  const selector=source.slice(source.indexOf('async function selectLocalFiles('),source.indexOf('\nfunction onRuntimeEvent('));
- const ui=runInNewContext(`let localSelectionToken=0,localFiles=[],localFile=null,localSource=null;${helpers}\n${selector}\n({selectLocalFiles,source:()=>localSource,sramOption})`,{
+ const ui=runInNewContext(`let localSelectionToken=0,localFiles=[],localFile=null,localSource=null,localFileReference=null;${helpers}\n${selector}\n({selectLocalFiles,source:()=>localSource,sramOption})`,{
   product:()=>catalog.products.find(p=>p.id===productId),isC5Board,isSramOnlyBoard,validateAppImage,validateMergedImage,inspectLocalBuild,
-  MAX_FIRMWARE_FILE_BYTES:256*MIB,Uint8Array,Map,Set,text(){},renderTransport(){},toast(){},errorMessages:{},report:e=>errors.push(e),
+  MAX_FIRMWARE_FILE_BYTES:256*MIB,Uint8Array,Map,Set,text(){},renderTransport(){},rememberLocalFiles:token=>remembered.push(token),toast(){},errorMessages:{},report:e=>errors.push(e),
  });
  assert.equal(ui.sramOption(),true);await ui.selectLocalFiles([new File([image()],'sram.bin')],{replace:true});assert.equal(ui.source().bootMode,'app-direct');
  const l=layout();await ui.selectLocalFiles([new File([l.data],'merged.bin')],{replace:true});assert.equal(ui.source().format,'merged');
  const corrupt=image();corrupt[32]^=1;await ui.selectLocalFiles([new File([corrupt],'bad-sram.bin')],{replace:true});assert.equal(ui.source(),null);assert.equal(errors.at(-1).code,'APP_IMAGE_CHECKSUM');
  const config={extra_esptool_args:{chip:'esp32c5'},flash_files:{'0x2000':'boot.bin','0x8000':'table.bin','0x20000':'app.bin'}};
- await ui.selectLocalFiles([new File([JSON.stringify(config)],'flasher_args.json'),new File([l.boot],'boot.bin'),new File([l.table],'table.bin'),new File([l.app],'app.bin')],{replace:true});assert.equal(ui.source().format,'build');
+ await ui.selectLocalFiles([new File([JSON.stringify(config)],'flasher_args.json'),new File([l.boot],'boot.bin'),new File([l.table],'table.bin'),new File([l.app],'app.bin')],{replace:true});assert.equal(ui.source().format,'build');assert.equal(remembered.length,3);
+ await ui.selectLocalFiles([new File([l.data],'recovered.bin')],{replace:true,recovering:true});assert.equal(ui.source().format,'merged');assert.equal(remembered.length,3,'recovery must not duplicate the stored file set');
 });
 
 let sequence=0;

@@ -8,14 +8,17 @@ const same=(a,b)=>a?.nodeId===b?.nodeId&&a?.portId===b?.portId;
 const portName=(node,port)=>port.name||port.interfaceAudit?.name||node.definition?.interfaces?.find(p=>p.id===port.id)?.name||({in:'IN',out:'OUT'}[port.id])||port.id;
 const shortName=node=>{const brand=node.definition?.manufacturer;return brand&&node.name.startsWith(brand+' ')?node.name.slice(brand.length+1):node.name;};
 
-export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinitions,onUpdate,onApply,onError,onMessage,onSelectionChange=()=>{},canEdit=()=>true}) {
+export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinitions,onUpdate,onApply,onError,onMessage,onSelectionChange=()=>{},onViewChange=()=>{},canEdit=()=>true}) {
   if(!container)return null;
   const css=el('link');css.rel='stylesheet';css.href=new URL('./assembly.css',import.meta.url);document.head.append(css);
   const root=el('section','assembly-workbench'),heading=el('div','assembly-heading'),body=el('div','assembly-body'),history=createAssemblyHistory();
   root.id='assembly-workbench';heading.append(el('h3','','接口连接图'));
   const expand=el('button','text-link','展开拼搭 ↗');expand.type='button';heading.append(expand);root.append(heading,body);container.append(root);
   const dialog=el('dialog','assembly-dialog'),close=el('button','button secondary','收起拼搭');dialog.setAttribute('aria-label','拼搭工作台');dialog.append(close);document.body.append(dialog);
-  expand.onclick=()=>{dialog.append(body);dialog.showModal();};close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>root.append(body));
+  let previousOverflow=null,disposed=false;
+  const returnBody=()=>{if(dialog.open||disposed)return;root.append(body);if(previousOverflow!==null){document.documentElement.style.overflow=previousOverflow;previousOverflow=null;}render();onViewChange();};
+  const setExpanded=value=>{if(disposed)return;if(value&&!dialog.open){previousOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';(document.fullscreenElement||document.webkitFullscreenElement||document.body).append(dialog);dialog.append(body);dialog.showModal();render();}else if(!value&&dialog.open){dialog.close();returnBody();}onViewChange();};
+  expand.onclick=()=>setExpanded(true);close.onclick=()=>setExpanded(false);dialog.addEventListener('close',returnBody);
   let lastBrowser={brand:'*',group:'*'};
   try{const saved=JSON.parse(localStorage.getItem('aiesp:assembly-accessory-filter')||'null');if(saved&&typeof saved.brand==='string'&&saved.brand.length<120&&typeof saved.group==='string'&&saved.group.length<120)lastBrowser={brand:saved.brand,group:saved.group};}catch{}
   const rememberBrowser=(brand,group)=>{lastBrowser={brand,group};try{localStorage.setItem('aiesp:assembly-accessory-filter',JSON.stringify(lastBrowser));}catch{}};
@@ -155,7 +158,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
       for(const {card,point}of cards.values()){const delta=dragged.get(card.dataset.assemblyNode)||[0,0];right=Math.max(right,point[0]+delta[0]+ASSEMBLY_CARD_WIDTH+24);bottom=Math.max(bottom,point[1]+delta[1]+card.offsetHeight+24);}
       canvas.style.width=`${right}px`;canvas.style.height=`${bottom}px`;svg.setAttribute('width',right);svg.setAttribute('height',bottom);sheet.style.width=`${right*zoom}px`;sheet.style.height=`${bottom*zoom}px`;
     };reroute();
-    viewport.scrollLeft=scroll[0];viewport.scrollTop=scroll[1];viewport.onscroll=()=>{scroll=[viewport.scrollLeft,viewport.scrollTop];};
+    viewport.scrollLeft=scroll[0];viewport.scrollTop=scroll[1];viewport.onscroll=()=>{scroll=[viewport.scrollLeft,viewport.scrollTop];onViewChange();};
     viewport.addEventListener('keydown',e=>{if(e.target===viewport&&e.key==='Escape'){closePane();}});
     return {viewport,width,height};
   }
@@ -167,6 +170,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
     }else if(node&&!node.host&&!selected&&!picker&&!portBrowser){const box=pane(shortName(node));box.append(el('p','helper','更换端口会保留设备；移除设备不会自动短接下游。'));if(node.definition?.model?.id==='uart-nmea')box.append(actionButton(node.instance.binding?'停止逻辑 UART 注入':'启用逻辑 UART 输入',()=>command({type:'binding',id:node.id,enabled:!node.instance.binding}),'button'));if(!node.instance.binding)box.append(actionButton('连接 / 换口',()=>openPicker(node.id),'button'));box.append(actionButton('移除配件',()=>{selectedNode=null;return command({type:'remove',id:node.id});},'text-link'));host.append(box);}
   }
   function render(){
+    if(disposed)return;onViewChange();
     const old=body.querySelector('.assembly-viewport');if(old)scroll=[old.scrollLeft,old.scrollTop];
     if(loading){body.replaceChildren(el('p','helper','正在读取连接资料…'));return;}
     const {scene,graph,ctx}=current();if(productId!==scene.productId){history.clear();resetSelection();selectedNode=null;productId=scene.productId;scroll=[0,0];zoom=1;}
@@ -196,6 +200,8 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
   ready=(async()=>{try{const response=await fetch(new URL('./catalog/accessory-connections.json',import.meta.url));if(!response.ok)throw Error(`连接资料 HTTP ${response.status}`);const text=await response.text();if(text.length>8*1024*1024)throw Error('连接资料超出 8 MiB。');connections=JSON.parse(text);try{const response=await fetch(new URL('./catalog/accessory-audit.json',import.meta.url));if(response.ok){const text=await response.text();if(text.length<=8*1024*1024)connections.audit=JSON.parse(text);}}catch{}}catch(error){onMessage(`连接资料未加载，暂按显式接口编辑：${error.message}`);}finally{loading=false;render();}})();
   css.addEventListener('load',()=>{if(!loading)render();},{once:true});
   return {ready,render,
+    getViewState(){const view=body.querySelector('.assembly-viewport');return {expanded:dialog.open,zoom,scroll:view?[view.scrollLeft,view.scrollTop]:[...scroll],selectedNode,selectedLink,selected:selected?{...selected}:null,browser:portBrowser&&!portBrowser.info?{brand:portBrowser.brand,group:portBrowser.group,query:portBrowser.query}:null};},
+    async restoreViewState(value){await ready;if(!value||typeof value.expanded!=='boolean'||!Number.isFinite(value.zoom)||value.zoom<.35||value.zoom>1.5||!Array.isArray(value.scroll)||value.scroll.length!==2||value.scroll.some(n=>!Number.isFinite(n)||n<0||n>1000000))return;const {ctx,graph}=current();zoom=value.zoom;resetSelection();selectedNode=ctx.nodes.has(value.selectedNode)?value.selectedNode:null;selectedLink=graph.links.some(link=>link.id===value.selectedLink)?value.selectedLink:null;if(value.selected&&assemblyPort(ctx,value.selected))choosePort(value.selected);if(portBrowser&&value.browser)for(const key of ['brand','group','query'])if(typeof value.browser[key]==='string'&&value.browser[key].length<=120)portBrowser[key]=value.browser[key];setExpanded(value.expanded);render();scroll=[...value.scroll];const view=body.querySelector('.assembly-viewport');if(view){view.scrollLeft=scroll[0];view.scrollTop=scroll[1];}},
     async add(catalogId,options={}){await ready;return enqueue(()=>addDevice(catalogId,options));},
     async edit(value){await ready;await enqueue(()=>command(value));return this.observe();},
     observe(){const {graph,ctx}=current();return {graph:structuredClone(graph),ports:[...ctx.nodes.values()].map(n=>({id:n.id,name:n.name,ports:structuredClone(n.ports)})),pending:graph.revision!==graph.appliedRevision};},
@@ -203,6 +209,6 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
     async undo(){await enqueue(async()=>{const {graph}=current(),next=history.undo(graph);if(next)await commit(next,{record:false});});return this.observe();},
     async apply(){await enqueue(async()=>{const {scene,graph,catalog}=current();await onApply(projectAssemblyScene(scene,graph,catalog));});return this.observe();},
     visuals(){return current().graph.devices;},families(){return connections.audit?.listings||[];},
-    dispose(){if(dialog.open)dialog.close();dialog.remove();root.remove();css.remove();},
+    dispose(){disposed=true;if(dialog.open)dialog.close();if(previousOverflow!==null)document.documentElement.style.overflow=previousOverflow;dialog.remove();root.remove();css.remove();},
   };
 }

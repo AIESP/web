@@ -55,6 +55,9 @@ import {isLilygo} from './lilygo-spark.js';
 import {mountLilygoSpark} from './lilygo-spark-ui.js';
 import {mountAssemblyWorkbench} from './assembly-ui.js';
 import {mountConnectionResize} from './connection-resize.js';
+import {PAGE_STATE_KEY,pageStateIdentity,canRecoverPage,createPageStateStore,mountPageAutosave} from './page-state.js';
+import {capturePageUi,restorePageUi} from './page-ui-state.js';
+import {createPageFileStore} from './page-files.js';
 
 const $ = id => document.getElementById(id);
 const clone = value => structuredClone(value);
@@ -72,7 +75,8 @@ let productChoiceManufacturer = '', productFamilyFilter = '', productChoiceTarge
 let imuLink, imuSceneSession = 0;
 let visualVariantMenu, lastRuntimeState, viewerLayout, c5WifiCompatUi;
 let localFiles = [], localSource = null, localSelectionToken = 0;
-let assemblyWorkbench;
+let assemblyWorkbench,pageAutosave,pendingViewerRestore,localFileReference=null;
+const pageFiles=createPageFileStore();
 const gpsLookups = new Map(), gpsMessages = new Map();
 const heldKeys = new Map();
 const consoleBuffers = {usb: '', uart0: '', uart1: ''};
@@ -239,8 +243,9 @@ const sramProduct=()=>isSramOnlyBoard(product()?.runtime?.board||product()?.chip
 const c5Product=()=>isC5Board(product()?.runtime?.board||product()?.chip);
 const sramOption=()=>sramProduct()||c5Product();
 const localFileHint=()=>sramProduct()?'选择单个 SRAM 应用 .bin。采用 SRAM 直接启动；官方 ROM/普通 IDF 镜像尚不支持。':c5Product()?'可选择完整 Flash 镜像、flasher_args.json 构建目录，或单个 SRAM 诊断应用；加载时会校验对应启动方式。':'完整镜像可直接加载；应用镜像需要 flasher_args.json 和其中列出的文件。';
-function clearLocalFiles() { localSelectionToken++; localFiles=[];localSource=null;localFile=null;for(const id of ['firmware-file','firmware-folder'])if($(id))$(id).value='';text('local-file-name',sramProduct()?'SRAM 应用 .bin':'merged .bin、应用 .bin 或 flasher_args.json');text('local-build-status',localFileHint());renderTransport(); }
-async function selectLocalFiles(incoming, {replace=false}={}) {
+function clearLocalFiles() { localFileReference=null;localSelectionToken++; localFiles=[];localSource=null;localFile=null;for(const id of ['firmware-file','firmware-folder'])if($(id))$(id).value='';text('local-file-name',sramProduct()?'SRAM 应用 .bin':'merged .bin、应用 .bin 或 flasher_args.json');text('local-build-status',localFileHint());renderTransport(); }
+async function selectLocalFiles(incoming, {replace=false,recovering=false}={}) {
+  if(!recovering)localFileReference=null;
   const token=++localSelectionToken, accepted=[...incoming].filter(file=>/\.bin$/i.test(file.name)||file.name==='flasher_args.json');
   const seen=new Set();for(const file of accepted){const path=file.webkitRelativePath||file.name;if(seen.has(path)){toast('所选文件存在重名，请选择整个构建目录以保留路径。',true);return;}seen.add(path);}
   const existing=new Map((replace||sramProduct()?[]:localFiles).map(file=>[file.webkitRelativePath||file.name,file]));for(const file of accepted)existing.set(file.webkitRelativePath||file.name,file);
@@ -269,7 +274,7 @@ async function selectLocalFiles(incoming, {replace=false}={}) {
       catch(error){if(error.code!=='INCOMPLETE_IMAGE')throw error;text('local-build-status',`这不是完整合并镜像。请继续选择 flasher_args.json，再补齐其中列出的启动镜像和分区表；也可直接选择构建目录。`);}
     } else text('local-build-status','已选择多个镜像，请补选对应的 flasher_args.json，以读取实际烧录偏移。');
   } catch(error){if(token===localSelectionToken){text('local-build-status',errorMessages[error.code]||error.message);localSource=null;report(error);}}
-  finally {if(token===localSelectionToken)renderTransport();}
+  finally {if(token===localSelectionToken){renderTransport();if(!recovering&&localSource)void rememberLocalFiles(token);}}
 }
 
 function onRuntimeEvent(event) {
@@ -306,7 +311,7 @@ function onRuntimeEvent(event) {
     }
     if (['configured', 'loading', 'error', 'disposed'].includes(status)) text('runtime-speed', '');
     if(previousStatus!==status&&hasPowerEnvironment(product()))renderAccessories();
-    renderTransport(); renderEmpty(); renderDownloadProgress();
+    renderTransport(); renderEmpty(); renderDownloadProgress();pageAutosave?.schedule();
     if (status === 'ready') text('load-status', event.state.firmware?.sramApp?'SRAM 应用已校验，可直接启动；重启将重新加载同一镜像。':event.state.firmware?.appDirect?'应用镜像已校验，将跳过 bootloader 直接启动。':'固件已加载并校验，可以启动。');
     else if (status === 'running') text('load-status', event.state.firmware?.sramApp?'SRAM 应用正在本地 WebAssembly 解释执行。':event.state.firmware?.appDirect?'应用直启运行中；未提供 bootloader 和分区表，存储初始化与重启可能失败。':'固件正在本地 WebAssembly 中执行。');
     else if (status === 'loading') text('load-status', '正在读取固件并初始化 WebAssembly…');
@@ -1174,25 +1179,70 @@ function setupEvents() {
   window.addEventListener('pagehide', () => { for (const pending of gpsLookups.values()) pending.aborter.abort(); humanButtons?.invalidate(); transportUi?.dispose(); knowledgePanel?.dispose(); firmwareUpdates?.dispose(); detachBridge?.(); sceneView?.dispose(); runtime?.dispose(); }, {once: true});
 }
 
+async function rememberLocalFiles(token){
+  const files=localFiles,productId=scene.productId;
+  try{const reference=await pageFiles.save(files,productId);if(token===localSelectionToken&&productId===scene.productId&&files===localFiles){localFileReference=reference;pageAutosave?.flush();}}
+  catch{if(token===localSelectionToken)toast('本地固件文件未能自动保存，请保留原文件以便重新选择。',true);}
+}
+function restoreViewerPage(){
+  const saved=pendingViewerRestore;if(!saved||$('scene-mount')?.dataset.modelStatus!=='ready')return;
+  if($('scene-mount').dataset.visualProductId!==saved.productId)return;
+  pendingViewerRestore=null;
+  try{sceneView.setPageView(saved.state);renderInspection();}catch{log('[PAGE] 上次视角无法恢复，设备配置已保留。\n');}
+}
+function recoverySnapshot(){
+  const known=remoteHub()?.current(),source=known?.source;
+  const hub=source&&['m5burner','lilygo-spark'].includes(known.provider)?{url:source.manifestUrl||source.url,kind:source.manifestUrl?'manifest':'merged',sha256:source.sha256||'',productId:scene.productId,firmwareTargetId:known.sharedTargetId||scene.productId,lastUsedAt:Number.isFinite(known.lastUsedAt)?known.lastUsedAt:0,name:known.name||'',version:known.version||known.revision||'',provider:known.provider,deviceId:known.deviceId||'',firmwareId:known.firmwareId||'',...(source.bootMode?{bootMode:source.bootMode}:{}),...(source.archive?{archive:clone(source.archive)}:{})}:null;
+  return {scene:clone(scene),ui:{dom:capturePageUi(document,window),firmwareTab,hub,remoteModeSelection:remoteModeSelection||null,manufacturer:productChoiceManufacturer,family:productFamilyFilter,viewer:pendingViewerRestore||{productId:$('scene-mount')?.dataset.visualProductId||scene.productId,state:sceneView.getPageView()},layout:viewerLayout?.getPageState(),assembly:assemblyWorkbench?.getViewState(),recording:recordingDocument,logs:Object.fromEntries(Object.entries(consoleBuffers).map(([port,value])=>[port,value.slice(-16384)])),files:localFileReference,localFileNames:localFiles.map(file=>file.name),wasRunning:status==='running'}};
+}
+async function restorePage(saved){
+  const ui=saved.ui;
+  if(ui.manufacturer===product().manufacturer){$('manufacturer-select').value=ui.manufacturer;renderProductChoices(ui.manufacturer,{familyId:ui.family===product().family?.id||!ui.family?ui.family:'',selectedId:scene.productId});}
+  restorePageUi(document,window,ui.dom,{scroll:false});
+  if(ui.hub){if(ui.hub.provider==='m5burner')burnerUi?.restore(ui.hub);else if(ui.hub.provider==='lilygo-spark')sparkUi?.restore(ui.hub);}
+  remoteModeSelection=ui.remoteModeSelection||null;
+  if(ui.files){try{const files=await pageFiles.load(ui.files,scene.productId);localFileReference=ui.files;await selectLocalFiles(files,{replace:true,recovering:true});}catch{localFileReference=null;toast('上次的本地固件文件无法恢复，请重新选择文件；设备和配件配置已保留。',true);}}
+  else if(ui.localFileNames?.length)text('local-build-status','上次的本地固件尚未保存，请重新选择文件。');
+  if(['library','remote','local'].includes(ui.firmwareTab))setFirmwareTab(ui.firmwareTab);
+  renderFirmwareNote(scopedFirmwares().find(item=>item.id===$('firmware-select')?.value));
+  renderAccessoryChoices({brand:ui.dom?.inputs?.['accessory-brand'],group:ui.dom?.inputs?.['accessory-interface'],id:ui.dom?.inputs?.['accessory-select']});
+  if(ui.viewer?.productId&&ui.viewer.state){pendingViewerRestore=ui.viewer;if(ui.viewer.productId!==scene.productId&&!visualVariantMenu?.select(ui.viewer.productId))pendingViewerRestore={productId:scene.productId,state:ui.viewer.state};restoreViewerPage();}
+  viewerLayout?.restorePageState(ui.layout);
+  if(ui.assembly)await assemblyWorkbench.restoreViewState(ui.assembly);
+  for(const port of Object.keys(consoleBuffers))if(typeof ui.logs?.[port]==='string')consoleBuffers[port]=ui.logs[port].slice(-65536);
+  appendConsole();restorePageUi(document,window,ui.dom);sceneView.resize();
+  log('[PAGE] 已恢复上次页面配置；固件保持未启动，串口内容为上次记录。\n');
+  text('load-status','已恢复上次页面，点击启动以重新运行固件。');
+}
+function pageStoreFor(params){
+  if(embedded)return null;let storage,session;
+  try{storage=window.localStorage;}catch{}try{session=window.sessionStorage;}catch{}
+  return createPageStateStore({storage,sessionStorage:session,key:PAGE_STATE_KEY+':'+new URL('.',location.href).pathname,identity:pageStateIdentity(params.toString()),validateScene:next=>validateScene(next,catalog).valid});
+}
 async function init() {
   if(!embedded)text('serial-output',t('ESP Workbench 已准备好。固件在当前浏览器中执行。\n'));
   catalog = await loadCatalog();
   try { localDefinitions = listLocalAccessories(); } catch (error) { report(error); }
   let restored, invalidRecording = false;
   const params = new URLSearchParams(location.hash.slice(1));
-  if (params.has('scene')) {
+  const pageStore=pageStoreFor(params),navigationType=performance.getEntriesByType('navigation')[0]?.type||(performance.navigation?.type===1?'reload':'navigate'),savedPage=canRecoverPage(location.hash,navigationType)?pageStore?.read():null;
+  // Register before component teardown: pagehide listeners on Window run in registration order.
+  let pageRecoveryReady=false;
+  if(pageStore)pageAutosave=mountPageAutosave({window,snapshot:recoverySnapshot,store:pageStore,enabled:()=>pageRecoveryReady,onError:()=>toast('浏览器未能自动保存页面，请导出配置备份。',true)});
+  if (!savedPage&&params.has('scene')) {
     try { restored = decodeScene(params.get('scene')); validatePortable(restored); }
     catch (error) { restored = null; report(error); log('[SCENE] 无法加载共享配置，已回到默认设备。\n'); }
   }
-  scene = restored || defaultFirmware(createDefaultScene(catalog));
-  if (restored) preserveUnspecifiedFirmware = !restored.firmware;
-  if (params.has('recording')) {
+  scene = savedPage?.scene || restored || defaultFirmware(createDefaultScene(catalog));
+  if (savedPage||restored) preserveUnspecifiedFirmware = !scene.firmware;
+  if(savedPage?.ui.recording&&validateRecording(savedPage.ui.recording).valid)recordingDocument=clone(savedPage.ui.recording);
+  if (!savedPage&&params.has('recording')) {
     try {
       const recorded = decodeRecording(params.get('recording')), validation = validateRecording(recorded, {scene});
       if (!validation.valid) throw new Error(validation.errors.map(item => item.message).join(' ')); recordingDocument = recorded;
     } catch (error) { invalidRecording = true; report(error); log('[RECORDING] 共享录制无效，设备仍可手动操作。\n'); }
   }
-  sceneView = createSceneView($('scene-mount'), {onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady: renderAppearance, onInspectionChange: renderInspection,isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能移动对象。');return assemblyWorkbench.edit({type:'position3d',id:nodeId,position:positionMm});}});
+  sceneView = createSceneView($('scene-mount'), {onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能移动对象。');return assemblyWorkbench.edit({type:'position3d',id:nodeId,position:positionMm});}});
   runtime = createPlatformRuntime({catalog, onEvent: onRuntimeEvent});
   imuLink = createSceneImuLink({getContext:imuLinkContext, send:sample => runtime.setImu(sample), onError:report});
   humanButtons = createHumanButtonController({send: event => runtime.input(controlInput(event,product())), isRunning: () => status === 'running' && !sceneView?.previewOnly, onError: report,
@@ -1202,7 +1252,7 @@ async function init() {
   const assemblyMount=$('connection-workbench-mount')||element('div');
   if(!assemblyMount.isConnected){if($('accessory-list'))$('accessory-list').before(assemblyMount);else $('session-tools-mount')?.after(assemblyMount);}
   assemblyWorkbench=mountAssemblyWorkbench({container:assemblyMount,getScene:()=>scene,getCatalog:()=>catalog,getDefinitions:allDefinitions,
-    onUpdate:(assembly,definition)=>runtime.updateSceneMetadata({assembly,...(definition?{assemblyDefinitions:[definition]}:{})}),onApply:next=>configure(next),onError:report,onMessage:toast,onSelectionChange:end=>sceneView?.selectAssemblyPort?.(end),canEdit:()=>!busy&&status!=='loading'});
+    onUpdate:(assembly,definition)=>runtime.updateSceneMetadata({assembly,...(definition?{assemblyDefinitions:[definition]}:{})}),onApply:next=>configure(next),onError:report,onMessage:toast,onSelectionChange:end=>sceneView?.selectAssemblyPort?.(end),onViewChange:()=>pageAutosave?.schedule(),canEdit:()=>!busy&&status!=='loading'});
   const connectionResize=mountConnectionResize({container:document.querySelector('.workbench'),panel:document.querySelector('.inspector'),onResize:()=>sceneView?.resize()});
   window.addEventListener('pagehide',()=>connectionResize?.dispose(),{once:true});
   void assemblyWorkbench.ready.then(()=>renderAccessoryChoices());
@@ -1252,7 +1302,7 @@ async function init() {
     releaseInputs: releaseHumanInputs,
     recordingMatchesScene: recorded => validateRecording(recorded, {scene}).valid,
     onRecordingState: state => { recordingState = state; renderTransport(); },
-    onRecordingChange: value => { recordingDocument = value; if ($('edit-scene')) $('edit-scene').href = shareUrl('studio', {strictRecording: false, autostart: false}); },
+    onRecordingChange: value => { recordingDocument = value;pageAutosave?.schedule(); if ($('edit-scene')) $('edit-scene').href = shareUrl('studio', {strictRecording: false, autostart: false}); },
     onError: report, onLog: log,
   });
   const virtualConfigMount=document.createElement('section');
@@ -1265,7 +1315,7 @@ async function init() {
   window.addEventListener('pagehide',()=>virtualConfig.dispose(),{once:true});
   if ($('manufacturer-select')) { $('manufacturer-select').replaceChildren(...manufacturerNames(catalog.products).map(name => new Option(manufacturerLabel(name),name))); $('manufacturer-select').disabled = false; }
   mountAppearance();
-  viewerLayout=mountViewerLayout({workspace:$('device-stage').closest('.workspace'),button:$('fullscreen'),onChange:()=>sceneView?.resize()});
+  viewerLayout=mountViewerLayout({workspace:$('device-stage').closest('.workspace'),button:$('fullscreen'),onChange:()=>{sceneView?.resize();pageAutosave?.schedule();}});
   window.addEventListener('pagehide',()=>viewerLayout.dispose(),{once:true});
   visualVariantMenu=mountVisualVariantMenu({container:document.querySelector('.view-controls'),products:catalog.products,onSelect:showVisualProduct});
   window.addEventListener('pagehide',()=>visualVariantMenu?.dispose(),{once:true});
@@ -1275,7 +1325,9 @@ async function init() {
   if (embedded) {
     if (product().runtime.status !== 'unavailable') text('empty-description', scene.firmware ? '点击启动，执行此场景中的固件。' : '可在工作台为此设备选择固件。');
   }
-  const startup = sharedStartup(params, {restored, product: product(), recording: recordingDocument, invalidRecording});
+  if(savedPage)await restorePage(savedPage);
+  if(pageStore){window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});pageRecoveryReady=true;pageAutosave.schedule();}
+  const startup = sharedStartup(params, {restored:savedPage?null:restored, product: product(), recording: recordingDocument, invalidRecording});
   const describeStartup = message => { text('empty-description', message); text('load-status', message); };
   if (startup === 'unavailable') describeStartup('尚未完成适配，当前只能预览设备。');
   else if (startup === 'missing-firmware') describeStartup('分享链接未包含可加载的固件，请选择远程固件或本地文件。');
