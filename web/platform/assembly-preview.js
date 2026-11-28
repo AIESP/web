@@ -8,7 +8,6 @@ const endpoint=end=>end&&typeof end.nodeId==='string'&&typeof end.portId==='stri
 const key=end=>end?JSON.stringify([end.nodeId,end.portId]):'';
 const finitePoint=point=>Array.isArray(point)&&point.length===3&&point.every(n=>Number.isFinite(n)&&Math.abs(n)<=1e7);
 const box=value=>value&&finitePoint(value.min)&&finitePoint(value.max)&&value.min.every((v,i)=>v<=value.max[i]);
-const labels={cable:'连线示意',direct:'直插示意',stack:'堆叠示意',bridge:'Chain 桥接示意'};
 const colors={cable:0x699586,direct:0x508f9a,stack:0xa18b54,bridge:0x9273a8};
 
 // Only the editable graph and named sockets are projected here. No transport,
@@ -104,7 +103,7 @@ export function createAssemblyPreview(){
     const showPort=frame=>{
       const id=key(frame.end);if(used.has(id))return;
       const active=key(selected)===id,m=marker(frame.point,active,frame.sourceAnchor);m.name=`assembly-port-marker:${frame.end.nodeId}:${frame.end.portId}`;m.userData.assemblyPort={...frame.end};root.add(m);include(frame.point,3);
-      const text=`${frame.port.name}${frame.sourceAnchor?'':' · 位置示意'}`,tag=label(text);
+      const text=`${frame.port.name}${frame.sourceAnchor?'':' · 位置示意'}`,tag=active?label(text):null;
       if(tag){tag.name=`assembly-port-label:${frame.end.nodeId}:${frame.end.portId}`;tag.position.copy(frame.point).add(new THREE.Vector3(frame.left?-21:21,0,3));root.add(tag);include(tag.position,20);}
       used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position'});
     };
@@ -128,8 +127,6 @@ export function createAssemblyPreview(){
       const guide=line(points,color);guide.name=`assembly-preview-link:${link.id}`;guide.userData={pickIgnore:true,framingIgnore:true,assemblyLinkId:link.id,kind:link.kind,schematic:true};root.add(guide);for(const point of points)include(point);
       if(!a||!b){root.add(marker(a?finish:start,false,false));record.rendering='loose-schematic';}
       else record.rendering='schematic';
-      const middle=points[Math.floor(points.length/2)],tag=label(a&&b?`${labels[link.kind]} · 未标定插合`:'悬空端示意');
-      if(tag){tag.name=`assembly-link-label:${link.id}`;tag.position.copy(middle).add(new THREE.Vector3(0,4,3));root.add(tag);include(tag.position,20);}
       if(a&&b&&link.kind!=='cable'){
         // A small bracket/arrow glyph distinguishes rigid mates and Chain from
         // a flexible cable without changing either model's source transform.

@@ -67,3 +67,15 @@ test('native mating input never borrows an unrelated primary Grove socket',()=>{
   const preview=createAssemblyPreview(),state=preview.update({parent,relativeTo:root,presentation:p,models:new Map([[HOST,host],['direct',base]])});
   assert.equal(state.links[0].rendering,'schematic');assert.equal(state.ports.find(p=>p.nodeId==='direct').positionStatus,'schematic-position');assert.equal(preview.group.getObjectByName('grove-cable-visual-only'),undefined);preview.dispose();
 });
+
+test('full graph keeps endpoints and guides visible but labels only the selected port',()=>{
+  const saved=globalThis.document;let preview;
+  try{
+    globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillRect(){},fillText(){}})})};
+    const root=new THREE.Group(),parent=new THREE.Group();root.add(parent);const host=model(root,0),hub=model(parent,80);socket(host,'grove');socket(hub,'in');
+    const p=presentation([edge('cable',end(HOST,'grove'),end('hub','in')),edge('loose',end('hub','out'),null)]),models=new Map([[HOST,host],['hub',hub]]);preview=createAssemblyPreview();
+    let state=preview.update({parent,relativeTo:root,presentation:p,models});assert.equal(preview.group.children.filter(o=>o.isSprite).length,0);assert.equal(state.links.length,2);assert.equal(state.ports.length,3);assert.ok(preview.group.getObjectByName('assembly-preview-link:loose'));
+    state=preview.update({parent,relativeTo:root,presentation:p,models,selected:end(HOST,'grove-1')});const sprites=preview.group.children.filter(o=>o.isSprite);assert.equal(sprites.length,1);assert.equal(sprites[0].name,'assembly-port-label:device:host:grove-1');assert.equal(state.ports.find(p=>p.selected).positionStatus,'schematic-position');
+    let disposed=0;sprites[0].material.map.addEventListener('dispose',()=>disposed++);preview.update({parent,relativeTo:root,presentation:p,models});assert.equal(disposed,1);assert.equal(preview.group.children.filter(o=>o.isSprite).length,0);
+  }finally{preview?.dispose();if(saved===undefined)delete globalThis.document;else globalThis.document=saved;}
+});

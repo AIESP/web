@@ -186,7 +186,8 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if (modelFocus.getSelectedId() && !focused) {modelFocus.reset(); onFocusChange(focusState());}
     frameAssembly(camera,focused || group,{zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
     assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450);
-    scaleRuler.update({camera,reference:viewerReferencePoint(focused||group),width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d',immersive:!!mount.closest?.('.viewer-immersive')});
+    const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
+    scaleRuler.update({camera,assemblyHint,reference:viewerReferencePoint(focused||group),width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d',immersive:!!mount.closest?.('.viewer-immersive')});
   }
   function resize() {
     const width = mount.clientWidth || 500, height = mount.clientHeight || 450;
