@@ -2,9 +2,15 @@
 
 `sceneView.setAssemblyPresentation({graph,ports})` 接收当前编辑图及 `[{id,name,host,ports:[port]}]`；先调用它，再调用 `setAccessories`。`selectAssemblyPort({nodeId,portId}|null)` 高亮端口。`getAssemblyPreview()`、`getScaleRuler()` 返回只读诊断快照。省略 presentation 的旧调用保留既有布局和线缆规则。
 
-预览按连接深度摆放经过测量的模型；移动的是模型根节点，不改 CAD 的几何、旋转、比例、零点或可交互部件。重复产品按实例 ID 区分。Hub、Chain、直插和堆叠关系全部来自图；它们不证明固件已经接通。直插／堆叠当前用不同虚线关系标记表示，尚无经过核实的机械装配变换。
+预览按主控输出端口顺序排列分支，子节点对齐父分支；宽大的相邻配件不会把另一分支的所有后代推远。未连通设备单独排在下方。布局只使用经过测量的模型包围盒，移动的是模型根节点，不改 CAD 的几何、旋转、比例、零点或可交互部件。重复产品按实例 ID 区分。Hub、Chain、直插和堆叠关系全部来自图；它们不证明固件已经接通。直插／堆叠当前用不同虚线关系标记表示，尚无经过核实的机械装配变换。
 
-只有两个端点均满足现有 `verifiedGrove` 条件时才渲染 Grove 插头和四根线；这仍不证明电气路由或时序。端口只能按精确 ID 找源模型锚点；输入别名 `in` 仅在声明类型与主输入插口类型一致时使用。没有源锚点的端口在模型外侧显示「位置示意」，不能用 `grove-1` 猜测 `grove-a`。未加载的端点保持 `pending-model`，不凭空生成已插入的接头。真正拔空的端点显示悬空虚线。线和端点默认可见，只给当前选中的端口显示名称标签；比例尺区域统一说明「虚线为位置／装配示意」，不让多个标签遮挡模型。删除、改接、切主控和销毁都会清除预览资源，迟到的加载回调受 generation 保护。
+只有两个端点均满足现有 `verifiedGrove` 条件时才渲染 Grove 插头和四根线；这仍不证明电气路由或时序。端口只能按精确 ID 找源模型锚点；输入别名 `in` 仅在声明类型与主输入插口类型一致时使用。只要一端未满足已核准 Grove 规则，两端就统一使用模型外侧的语义端口轨道，避免把真实口位置和任意悬空点混画。淡色指示线只关联模型轮廓，不标定具体插口；选中时显示「位置示意」。不能用 `grove-1` 猜测 `grove-a`。未加载的端点保持 `pending-model`，不凭空生成已插入的接头。真正拔空的端点显示悬空虚线。示意边经过外侧正交通道，使用深度测试降低穿过模型的背景干扰；选中端口后降低其他边的强调。手工把模型叠在一起时不保证存在无遮挡通道，也不模拟碰撞、线长或拉力。线和端点默认可见，只给当前选中的端口显示名称标签；比例尺区域统一说明「虚线为位置／装配示意」，不让多个标签遮挡模型。删除、改接、切主控和销毁都会清除预览资源，迟到的加载回调受 generation 保护。
+
+普通左键拖动模型移动单个主控或配件，超过 6 个 CSS 像素才开始。未运行时正面屏幕也可抓取；传入 `isRunning:()=>status==='running'` 后，运行期间屏幕触摸、按钮和旋钮保留原有输入。Alt + 拖动旋转视角，Shift + 拖动平移视角，滚轮缩放；修饰键优先，不触发固件输入。移动端保留双指缩放。空白处的普通拖动不再旋转。
+
+`setAssemblyPoses({[nodeId]:[x,y,z]})` 接收 assembly 局部坐标中以 mm 表示的根节点绝对平移；`getAssemblyPoses()` 返回独立副本。主控 ID 为 `device:host`，配件用实例 ID，重复 SKU 分开保存。调用顺序为设置主控、poses、presentation、accessories。布局重算、异步模型到达和 2D 整理都不能覆盖显式 pose；CAD 旋转和比例保持不变。
+
+创建视图时可传 `onAssemblyPoseChange({nodeId,positionMm,phase})`，phase 为 `preview`、`commit` 或 `cancel`。拖动中实时重建线与端点，保持相机不自动重取景；主界面只应在 commit 保存图元数据。回调可返回 Promise；保存失败恢复已保存位置，保存期间同一节点不能叠加未完成的提交。Escape、pointer cancel、丢失捕获和窗口 blur 取消本次拖动并恢复起点。切主控、重载配件和销毁会取消旧手势，迟到的保存失败不会改动替换后的模型。恢复视角重置平移／取景，不清除 3D poses。
 
 比例尺在当前包围盒中心、法线平行相机方向的平面测量实际 mm/px，使用 1/2/5 的长度，选择最接近 100 px 的刻度；连续缩放时该离散序列不能始终落在 80–140 px 内，因此不拉伸标尺。单位为 mm 或 cm。缩放、尺寸变化、焦点和沉浸模式都会重算。透视图不同深度没有统一比例，标签明确写「中心平面」；2D 和无 GPU 模式不显示物理标尺。
 
@@ -22,7 +28,7 @@ USB-A 的长度指该文件给出的整个直插设备外形，不能当作普�
 必要检查：
 
 ```sh
-node --test tools/platform-assembly-preview-test.mjs tools/platform-viewer-scale-test.mjs tools/platform-accessory-layout-test.mjs tools/platform-view-test.mjs
+node --test tools/platform-assembly-preview-test.mjs tools/platform-assembly-neat-scene-test.mjs tools/platform-scene-edit-gestures-test.mjs tools/platform-viewer-scale-test.mjs tools/platform-accessory-layout-test.mjs tools/platform-view-test.mjs
 ```
 
-实浏览器还需检查主控／配件真实模型、缩放、窄视窗、选择／隐藏参照物、2D 切换、端点拔除和控制台。CPU 测试使用真实 Three 几何及连接数学；浏览器探针用测试外形验证 WebGL/HUD，不替代每款产品的模型校准或固件执行证据。
+实浏览器还需检查主控／配件真实模型、缩放、窄视窗、选择／隐藏参照物、2D 切换、端点拔除和控制台。CPU 测试使用真实 Three 几何及连接数学；四模型检查读取已装配的 StackChan、U097、U207、U230 资料，也验证 U207 OUT→另一 Chain 输入的合法分支，并拒绝把 Chain UART 当作 I2C。隔离工作树可用 `AIESP_SCENE_ASSET_ROOT` 指定已装配的 platform 目录。浏览器探针检查真实模型、拖动、修饰键、取消和保存失败；这些不是每款产品的插合校准或固件执行证据。

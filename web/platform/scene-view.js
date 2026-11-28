@@ -16,7 +16,8 @@ import {createPinchGesture} from './viewer-gestures.js';
 import {planVisualAccessoryLayout} from './accessory-layout.js';
 import {createModelFocus} from './model-focus.js';
 import {createAssemblyPreview,normalizeAssemblyPresentation,planAssemblySceneLayout} from './assembly-preview.js';
-import {createViewerScaleRuler,viewerReferencePoint} from './viewer-scale.js';
+import {createViewerScaleRuler,viewerReferencePoint,measureViewerScale} from './viewer-scale.js';
+import {normalizeAssemblyPoses,scenePointerIntent,createSceneEditGestures,dragOnCameraPlane} from './scene-edit-gestures.js';
 
 // Uploaded WebGL textures have fixed storage dimensions. A resized canvas needs a fresh
 // texture, even though the canvas object itself is unchanged (e.g. StopWatch -> PaperMono).
@@ -88,7 +89,7 @@ export function createHumanButtonController({send, isRunning, onVisual = () => {
 }
 
 // Product-specific CAD stays separate from runtime support; missing models stay empty.
-export function createSceneView(mount, {onInput = () => {}, onModeChange = () => {}, onUnsupported = () => {}, onOrientation = () => {}, onModelReady = () => {}, onInspectionChange = () => {}, onFocusChange = () => {}} = {}) {
+export function createSceneView(mount, {onInput = () => {}, onModeChange = () => {}, onUnsupported = () => {}, onOrientation = () => {}, onModelReady = () => {}, onInspectionChange = () => {}, onFocusChange = () => {}, onAssemblyPoseChange = () => {}, isRunning = () => true} = {}) {
   const display = document.createElement('canvas');
   display.className = 'flat-display';
   display.setAttribute('aria-label', '设备实际帧缓冲；按住或拖动以发送触摸');
@@ -110,6 +111,16 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   let paintPending = false, disposed = false, modelCleanup = null, productGeneration = 0, accessoryGeneration = 0, accessoryCleanups = [];
   let inspection = null,hostModelRoot=null,assemblyPresentation=null,selectedAssemblyPort=null,refreshAssemblyPreview=null;
   const assemblyPreview=createAssemblyPreview();
+  let assemblyPoses={},poseRevision=0,navigationFrame=null;const viewPan=new THREE.Vector3(),coverDrags=new Map(),poseVersions=new Map(),pendingPoseCommits=new Map();
+  const syncPoseSaving=()=>{if(pendingPoseCommits.size)mount.dataset.assemblyPoseSaving=String(pendingPoseCommits.size);else delete mount.dataset.assemblyPoseSaving;};
+  const poseFor=id=>Object.hasOwn(assemblyPoses,id)?assemblyPoses[id]:null;
+  const clonePoses=()=>Object.fromEntries(Object.entries(assemblyPoses).map(([id,p])=>[id,[...p]]));
+  function clearNavigationFrame(){if(navigationFrame){navigationFrame.traverse(o=>o.geometry?.dispose());navigationFrame.children[0]?.material?.dispose();navigationFrame=null;}viewPan.set(0,0,0);}
+  function holdCameraFrame(){
+    if(navigationFrame)return;group.updateWorldMatrix(true,true);const inverse=group.matrixWorld.clone().invert(),frame=new THREE.Group(),material=new THREE.MeshBasicMaterial({transparent:true,opacity:0});
+    (modelFocus.getObject()||group).traverseVisible(object=>{if(!object.isMesh||!object.geometry||object.userData.pickIgnore||object.userData.framingIgnore||![].concat(object.material||[]).some(m=>m.visible))return;object.geometry.computeBoundingBox();const b=object.geometry.boundingBox;if(!b||b.isEmpty())return;const mesh=new THREE.Mesh(new THREE.BoxGeometry(...b.getSize(new THREE.Vector3()).toArray()).translate(...b.getCenter(new THREE.Vector3()).toArray()),material);mesh.matrixAutoUpdate=false;mesh.matrix.multiplyMatrices(inverse,object.matrixWorld);frame.add(mesh);});
+    if(frame.children.length){frame.matrixAutoUpdate=false;frame.matrix.copy(group.matrixWorld);frame.updateMatrixWorld();navigationFrame=frame;}else material.dispose();
+  }
   let orientationTimer = null, orientationIdle = null, lastOrientationAt = -Infinity, orientationEnabled = false;
   const getOrientation = () => orbitGroup.quaternion.toArray();
   function clearOrientationTimers() { clearTimeout(orientationTimer); clearTimeout(orientationIdle); orientationTimer = orientationIdle = null; }
@@ -135,7 +146,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   function focusTarget(id = '') {
     modelFocus.validate(id);
     if (!renderer || mode !== '3d') return false;
-    releaseInputs(); modelFocus.select(id); zoom = 1;
+    releaseInputs();clearNavigationFrame(); modelFocus.select(id); zoom = 1;
     onFocusChange(focusState()); frameCamera(); draw(); return true;
   }
   let rgbLedMeshes = [], rgbValues = [], accessoryOutputs = [], servoJoints = [], servoValues = [], motorRotors = [], motorValues = [], motorOutput = null, motorsRunning = false;
@@ -168,7 +179,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     renderer = new THREE.WebGLRenderer({alpha: true, antialias: true, powerPreference: 'low-power'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.domElement.setAttribute('aria-label', '三维设备；拖动外壳旋转，滚轮缩放，点击按钮或屏幕交互');
+    renderer.domElement.setAttribute('aria-label', '三维设备；拖动外壳移动对象，Alt加拖动旋转，Shift加拖动平移，滚轮缩放；按钮和屏幕仍可交互');
     renderer.domElement.tabIndex = 0;
     mount.append(renderer.domElement);
   } catch { mode = '2d'; }
@@ -184,10 +195,12 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   function frameCamera() {
     const focused = modelFocus.getObject();
     if (modelFocus.getSelectedId() && !focused) {modelFocus.reset(); onFocusChange(focusState());}
-    frameAssembly(camera,focused || group,{zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
+    group.updateWorldMatrix(true,true);if(navigationFrame)navigationFrame.matrix.copy(group.matrixWorld);const framed=navigationFrame||focused||group;
+    frameAssembly(camera,framed,{zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
+    camera.position.add(viewPan);camera.updateMatrixWorld();
     assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450);
     const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
-    scaleRuler.update({camera,assemblyHint,reference:viewerReferencePoint(focused||group),width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d',immersive:!!mount.closest?.('.viewer-immersive')});
+    scaleRuler.update({camera,assemblyHint,reference:viewerReferencePoint(framed),width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d',immersive:!!mount.closest?.('.viewer-immersive')});
   }
   function resize() {
     const width = mount.clientWidth || 500, height = mount.clientHeight || 450;
@@ -196,7 +209,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   }
   const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(mount);
   function clearGroup() {
-    refreshAssemblyPreview=null;assemblyPreview.clear();assemblyPresentation=null;selectedAssemblyPort=null;hostModelRoot=null;
+    refreshAssemblyPreview=null;assemblyPreview.clear();assemblyPresentation=null;selectedAssemblyPort=null;hostModelRoot=null;assemblyPoses={};poseRevision++;poseVersions.clear();pendingPoseCommits.clear();delete mount.dataset.assemblyPoseSaving;clearNavigationFrame();
     for(const key of ['assemblyPreviewLinks','assemblyPreviewPorts'])delete mount.dataset[key];
     modelFocus.setModel(null); onFocusChange(focusState());
     void stickers.setModel(null);
@@ -268,6 +281,10 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if (screen) screen.userData.screen = true;
     resetView();
   }
+  function assemblyRoot(id){if(id==='device:host')return hostModelRoot;return accessoryGroup?.children.find(o=>o.name===`accessory:${id}`)||null;}
+  function setAssemblyPoses(value={}){
+    if(disposed)return;const next=normalizeAssemblyPoses(value);if(Object.keys(next).length===Object.keys(assemblyPoses).length&&Object.entries(next).every(([id,p])=>poseFor(id)?.every((n,i)=>n===p[i])))return;releaseInputs();if(mount.dataset.modelStatus==='ready')holdCameraFrame();for(const id of new Set([...Object.keys(assemblyPoses),...Object.keys(next)]))if(JSON.stringify(assemblyPoses[id])!==JSON.stringify(next[id])){poseVersions.set(id,++poseRevision);pendingPoseCommits.delete(id);}assemblyPoses=next;syncPoseSaving();if(hostModelRoot)hostModelRoot.position.fromArray(poseFor('device:host')||[0,0,0]);refreshAssemblyPreview?.({frame:false});draw();
+  }
   function setAssemblyPresentation(value){
     if(disposed)return;assemblyPresentation=normalizeAssemblyPresentation(value);refreshAssemblyPreview?.();
   }
@@ -325,7 +342,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     };
     const layoutVisuals=()=>{
       const visual=loadedAccessories.filter(item=>(item.definition.assemblyManaged||item.definition.wiring?.mode==='visual')&&item.ready),movable=new Set(visual.map(item=>item.accessory.group)),obstacles=[];
-      const hostBounds=measuredBounds(group,accessoryGroup);if(hostBounds)obstacles.push({min:hostBounds.min.toArray(),max:hostBounds.max.toArray()});
+      const hostBounds=assemblyPresentation&&hostModelRoot?measuredBounds(hostModelRoot,null,true):measuredBounds(group,accessoryGroup);if(hostBounds)obstacles.push({min:hostBounds.min.toArray(),max:hostBounds.max.toArray()});
       for(const item of loadedAccessories)if(!movable.has(item.accessory.group)){const box=measuredBounds(item.accessory.group);if(box)obstacles.push({min:box.min.toArray(),max:box.max.toArray()});}
       const items=visual.flatMap(item=>{
         // Measure at the root origin directly, rather than subtracting a
@@ -338,14 +355,14 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
       const byId=new Map(visual.map(item=>[item.definition.instanceId||String(item.index),item]));
       for(const placement of placements)(assemblyPresentation?byId:byIndex).get(placement.id).accessory.group.position.fromArray(placement.position);
     };
-    const attachCables = () => {
+    const attachCables = ({layout=true,frame=true}={}) => {
       // Rebuild in scene order, never in network completion order. The socket
       // anchors of manufacturer assets exist only after their CAD has loaded.
       if (disposed || token !== accessoryGeneration) return;
       for (const child of [...accessoryGroup.children]) if (child.name === 'grove-cable-visual-only') {
         child.traverse(object => { object.geometry?.dispose(); object.material?.dispose(); }); accessoryGroup.remove(child);
       }
-      assemblyPreview.clear();occupiedSockets.clear();layoutNestedRoutes();layoutVisuals();
+      assemblyPreview.clear();occupiedSockets.clear();if(layout){layoutNestedRoutes();layoutVisuals();if(hostModelRoot)hostModelRoot.position.fromArray(poseFor('device:host')||[0,0,0]);for(const item of loadedAccessories)if(poseFor(item.definition.instanceId))item.accessory.group.position.fromArray(poseFor(item.definition.instanceId));}
       for (const {definition, accessory} of [...loadedAccessories].sort((a,b)=>Number(!!b.definition.physicalSupported)-Number(!!a.definition.physicalSupported))) {
         if(definition.assemblyManaged){
           if(assemblyPresentation){accessory.group.userData.connection='assembly-preview';continue;}
@@ -378,7 +395,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
         const state=assemblyPreview.update({parent:accessoryGroup,relativeTo:group,presentation:assemblyPresentation,models,selected:selectedAssemblyPort});
         mount.dataset.assemblyPreviewLinks=String(state.links.length);mount.dataset.assemblyPreviewPorts=String(state.ports.length);
       }else{delete mount.dataset.assemblyPreviewLinks;delete mount.dataset.assemblyPreviewPorts;}
-      updateAccessoryOutputs(accessoryOutputs);updateAccessoryPositions(accessoryPositions);frameCamera(); draw();
+      updateAccessoryOutputs(accessoryOutputs);updateAccessoryPositions(accessoryPositions);if(frame)frameCamera();else assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450);draw();
     };
     for (let i = 0; i < accessoryCount; i++) {
       const definition = accessories[i], accessory = createIllustrativeAccessory(definition, i); accessoryGroup.add(accessory.group);
@@ -412,7 +429,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if (typeof expanded !== 'boolean') throw Error('Model inspection state must be boolean');
     return setInspectionProgress(expanded ? 1 : 0);
   }
-  function resetView() { releaseInputs(); modelFocus.reset(); onFocusChange(focusState()); inspection?.setExpanded(false); onInspectionChange(getInspection()); orbitGroup.rotation.set(...(flightActive?[-1,-.2,0]:[-.13,-.25,.025])); zoom = 1; publishOrientation(false); resize(); }
+  function resetView() { releaseInputs();clearNavigationFrame(); modelFocus.reset(); onFocusChange(focusState()); inspection?.setExpanded(false); onInspectionChange(getInspection()); orbitGroup.rotation.set(...(flightActive?[-1,-.2,0]:[-.13,-.25,.025])); zoom = 1; publishOrientation(false); resize(); }
   function setMode(next) {
     releaseInputs();
     mode = next === '3d' && renderer ? '3d' : '2d';
@@ -455,7 +472,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     return nativePoint((point.x - bounds.min.x) / (bounds.max.x - bounds.min.x), (bounds.max.y - point.y) / (bounds.max.y - bounds.min.y));
   }
   function surface(intersection) {
-    if(previewOnly)return {kind:'orbit'};
+    if(previewOnly||!isRunning())return {kind:'orbit'};
     const object = intersection?.object;
     if(object?.userData.potentiometer){const knob=object.userData.potentiometer;return {kind:'potentiometer',id:knob.id,accessoryId:knob.accessoryId,value:knob.pivot.userData.value,sweep:knob.pivot.userData.visualSweepRadians,message:'拖动旋钮调整官方标称曲线；显示转角未按实物校准。'};}
     if (object?.userData.encoder) {
@@ -475,17 +492,18 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     halo.clear(); delete mount.dataset.hover; mount.style.cursor = ''; mount.removeAttribute('title'); display.style.outline = ''; draw();
   }
   function hover(event) {
-    if (router.activeCount) return;
+    if (router.activeCount||editGestures.current) return;
     if (event.currentTarget === display) {
       const point = flatPoint(event), inside = point.u >= 0 && point.u <= 1 && point.v >= 0 && point.v <= 1 && (product?.display?.shape !== 'round' || (point.u - .5) ** 2 + (point.v - .5) ** 2 <= .25);
       clearHover(); if (inside && product?.runtime?.touch) { display.style.outline = '2px solid #ee857f55'; mount.dataset.hover = 'touch'; mount.style.cursor = 'crosshair'; } return;
     }
     const intersection = hit(event), role = surface(intersection);
+    if(event.altKey||event.shiftKey){clearHover();mount.style.cursor=event.altKey?'grab':'move';mount.title=event.altKey?'Alt + 拖动旋转视角':'Shift + 拖动平移视角';return;}
     if(stickers.placing){clearHover();if(intersection){halo.show(intersection.object,'orbit');mount.style.cursor=stickers.accepts(intersection.object)?'crosshair':'not-allowed';draw();}return;}
     if (!intersection) { clearHover(); return; }
     halo.show(intersection.object, role.kind); mount.dataset.hover = role.kind;
     mount.style.cursor = {button: 'pointer', touch: 'crosshair', unsupported: 'not-allowed', orbit: 'grab', encoder:'grab',potentiometer:'grab'}[role.kind];
-    if (role.message) mount.title = role.message; else mount.removeAttribute('title'); draw();
+    if(role.message)mount.title=role.message;else if(role.kind==='orbit')mount.title='拖动外壳移动对象；Alt + 拖动旋转，Shift + 拖动平移，滚轮缩放';else mount.removeAttribute('title');draw();
   }
   const router = createScenePointerRouter({onInput, onUnsupported, onError: error => console.error('Scene input failed:', error), onOrbit(dx, dy) {
     orbitGroup.rotation.y += dx * .01; orbitGroup.rotation.x += dy * .01;
@@ -504,37 +522,61 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if (!point) return null; mesh.worldToLocal(point).sub(center);
     return point.lengthSq() < .001 ? null : {angle:Math.atan2(point.y,point.x)};
   }
+  function grip(intersection){
+    for(let object=intersection?.object;object&&object!==group;object=object.parent){if(object===hostModelRoot)return {nodeId:'device:host',root:object};if(object.parent===accessoryGroup&&object.name.startsWith('accessory:'))return {nodeId:object.name.slice(10),root:object};}return null;
+  }
+  function notifyPose(value){try{return Promise.resolve(onAssemblyPoseChange(value));}catch(error){return Promise.reject(error);}}
+  function dragData(intersection,event){const target=grip(intersection);if(!target)return null;target.root.parent.updateWorldMatrix(true,true);return {...target,origin:target.root.position.clone(),point:intersection.point.clone(),inverse:target.root.parent.matrixWorld.clone().invert(),productToken:productGeneration};}
+  const editGestures=createSceneEditGestures({onBegin(g){clearHover();if(g.kind!=='orbit')holdCameraFrame();},onMove(g,{x,y,dx,dy}){
+    if(g.kind==='orbit'){orbitGroup.rotation.y+=dx*.01;orbitGroup.rotation.x+=dy*.01;orientationChanged();frameCamera();draw();return;}
+    if(g.kind==='pan'){const reference=viewerReferencePoint(navigationFrame||group),scale=reference&&measureViewerScale(camera,reference,{width:mount.clientWidth||500,height:mount.clientHeight||450});if(scale){viewPan.x-=dx*scale.mmPerPixel;viewPan.y+=dy*scale.mmPerPixel;frameCamera();draw();}return;}
+    const d=g.data;if(disposed||!d?.root.parent||d.productToken!==productGeneration)return;const point=dragOnCameraPlane(camera,renderer.domElement.getBoundingClientRect(),d.point,x,y);if(!point)return;
+    const delta=point.applyMatrix4(d.inverse).sub(d.point.clone().applyMatrix4(d.inverse)),position=d.origin.clone().add(delta);if(position.toArray().some(n=>Math.abs(n)>10000))return;d.root.position.copy(position);refreshAssemblyPreview?.({layout:false,frame:false});draw();void notifyPose({nodeId:d.nodeId,positionMm:position.toArray(),phase:'preview'}).catch(error=>console.error('Assembly preview callback failed:',error));
+  },onEnd(g,cancelled){
+    if(g.kind==='orbit'){clearOrientationTimers();publishOrientation(false);return;}if(g.kind!=='object')return;const d=g.data;if(disposed||!d?.root.parent||d.productToken!==productGeneration)return;
+    if(cancelled){d.root.position.copy(d.origin);refreshAssemblyPreview?.({layout:false,frame:false});draw();void notifyPose({nodeId:d.nodeId,positionMm:d.origin.toArray(),phase:'cancel'}).catch(error=>console.error('Assembly cancel callback failed:',error));return;}
+    const position=d.root.position.toArray(),before=poseFor(d.nodeId)&&[...poseFor(d.nodeId)],revision=++poseRevision;poseVersions.set(d.nodeId,revision);const saving={revision};pendingPoseCommits.set(d.nodeId,saving);syncPoseSaving();assemblyPoses={...assemblyPoses,[d.nodeId]:position};
+    void notifyPose({nodeId:d.nodeId,positionMm:[...position],phase:'commit'}).catch(error=>{
+      if(disposed||d.productToken!==productGeneration||revision!==poseVersions.get(d.nodeId))return;const next={...assemblyPoses};if(before)next[d.nodeId]=before;else delete next[d.nodeId];assemblyPoses=next;assemblyRoot(d.nodeId)?.position.copy(d.origin);refreshAssemblyPreview?.({layout:false,frame:false});draw();onUnsupported(`位置未能保存，已恢复：${error?.message||error}`);
+    }).finally(()=>{if(disposed||d.productToken!==productGeneration)return;if(pendingPoseCommits.get(d.nodeId)===saving)pendingPoseCommits.delete(d.nodeId);syncPoseSaving();});
+  }});
   let stickerPointer=null;
-  const pinch=createPinchGesture({onStart(){stickerPointer=null;router.releaseAll();encoderMeshes.clear();clearHover();},onScale(factor){zoom=Math.max(.4,Math.min(3,zoom/factor));resize();}});
+  const pinch=createPinchGesture({onStart(){stickerPointer=null;editGestures.release();coverDrags.clear();router.releaseAll();encoderMeshes.clear();clearHover();},onScale(factor){zoom=Math.max(.4,Math.min(3,zoom/factor));resize();}});
   function down(event) {
-    if (event.button !== 0) return;
+    if(event.button!==0)return;
     if(event.pointerType==='touch'&&mode==='3d'&&event.currentTarget!==display&&pinch.down(event.pointerId,event.clientX,event.clientY)){event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);return;}
-    const flat = event.currentTarget === display, intersection = flat ? {object: screen} : hit(event), role = surface(intersection);
+    const flat=event.currentTarget===display,intersection=flat?{object:screen}:hit(event),role=surface(intersection),intent=scenePointerIntent({flat,altKey:event.altKey,shiftKey:event.shiftKey,hit:!!intersection,role:role.kind});
+    if(intent!=='input'&&(!stickers.placing||event.altKey||event.shiftKey)){const data=intent==='object'?dragData(intersection,event):null;if(intent==='object'&&(!data||pendingPoseCommits.has(data.nodeId)))return;router.releaseAll();if(editGestures.down({pointerId:event.pointerId,x:event.clientX,y:event.clientY,kind:intent,data})){clearHover();event.preventDefault();event.currentTarget.focus?.({preventScroll:true});event.currentTarget.setPointerCapture(event.pointerId);mount.style.cursor=intent==='pan'?'move':'grabbing';}return;}
     if(stickers.placing&&!flat){stickerPointer={id:event.pointerId,x:event.clientX,y:event.clientY};event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);router.down({pointerId:event.pointerId,x:event.clientX,y:event.clientY,surface:{kind:'orbit'}});return;}
-    const point = role.kind === 'touch' ? screenPoint(event, intersection) : ['encoder','potentiometer'].includes(role.kind) ? encoderPoint(event,intersection.object) : null;
-    if (['encoder','potentiometer'].includes(role.kind)) encoderMeshes.set(event.pointerId,intersection.object);
-    if (flat && point && product?.display?.shape === 'round' && (point.u - .5) ** 2 + (point.v - .5) ** 2 > .25) return;
-    clearHover(); event.preventDefault(); event.currentTarget.focus?.({preventScroll: true});
-    const kind = router.down({pointerId: event.pointerId, x: event.clientX, y: event.clientY, surface: role, point});
-    if (!['ignored', 'unsupported'].includes(kind)) { event.currentTarget.setPointerCapture(event.pointerId); mount.style.cursor = kind === 'orbit' ? 'grabbing' : 'pointer'; }
+    if(!flat&&role.kind==='orbit')return;
+    const point=role.kind==='touch'?screenPoint(event,intersection):['encoder','potentiometer'].includes(role.kind)?encoderPoint(event,intersection.object):null;
+    if(['encoder','potentiometer'].includes(role.kind))encoderMeshes.set(event.pointerId,intersection.object);
+    if(flat&&point&&product?.display?.shape==='round'&&(point.u-.5)**2+(point.v-.5)**2>.25)return;
+    if(!flat&&role.kind==='button'&&role.dragToOrbit){const data=dragData(intersection,event);if(data)coverDrags.set(event.pointerId,{data,x:event.clientX,y:event.clientY});}
+    clearHover();event.preventDefault();event.currentTarget.focus?.({preventScroll:true});const kind=router.down({pointerId:event.pointerId,x:event.clientX,y:event.clientY,surface:role,point});if(!['ignored','unsupported'].includes(kind)){event.currentTarget.setPointerCapture(event.pointerId);mount.style.cursor='pointer';}
   }
   function move(event) {
     if(event.pointerType==='touch'&&pinch.move(event.pointerId,event.clientX,event.clientY)){event.preventDefault();return;}
-    const kind = router.kind(event.pointerId);
-    if (!kind) { hover(event); return; }
-    const next = router.move({pointerId: event.pointerId, x: event.clientX, y: event.clientY, point: kind === 'touch' ? screenPoint(event) : ['encoder','potentiometer'].includes(kind) ? encoderPoint(event,encoderMeshes.get(event.pointerId)) : null});
-    if (next === 'orbit') mount.style.cursor = 'grabbing';
+    if(editGestures.kind(event.pointerId)){editGestures.move({pointerId:event.pointerId,x:event.clientX,y:event.clientY});return;}
+    const cover=coverDrags.get(event.pointerId);if(cover&&pendingPoseCommits.has(cover.data.nodeId)){coverDrags.delete(event.pointerId);router.up(event.pointerId,true);return;}if(cover&&Math.hypot(event.clientX-cover.x,event.clientY-cover.y)>6){coverDrags.delete(event.pointerId);router.up(event.pointerId,true);editGestures.down({pointerId:event.pointerId,x:cover.x,y:cover.y,kind:'object',data:cover.data});editGestures.move({pointerId:event.pointerId,x:event.clientX,y:event.clientY});return;}
+    const kind=router.kind(event.pointerId);if(!kind){hover(event);return;}router.move({pointerId:event.pointerId,x:event.clientX,y:event.clientY,point:kind==='touch'?screenPoint(event):['encoder','potentiometer'].includes(kind)?encoderPoint(event,encoderMeshes.get(event.pointerId)):null});
   }
-  function up(event) { if(event.pointerType==='touch'&&pinch.up(event.pointerId)){clearHover();return;} if(stickerPointer?.id===event.pointerId){const tap=event.type==='pointerup'&&Math.hypot(event.clientX-stickerPointer.x,event.clientY-stickerPointer.y)<6;stickerPointer=null;if(tap)stickers.placeAt(hit(event));} const orbit = router.kind(event.pointerId) === 'orbit'; router.up(event.pointerId, event.type !== 'pointerup'); encoderMeshes.delete(event.pointerId); if (orbit) { clearOrientationTimers(); publishOrientation(false); } if (!router.activeCount) clearHover(); }
-  function releaseInputs() { stickerPointer=null;pinch.reset(); const hadMotion = orientationTimer !== null || orientationIdle !== null; clearOrientationTimers(); router.releaseAll(); encoderMeshes.clear(); if (hadMotion) publishOrientation(false); clearHover(); }
+  function up(event) {
+    if(event.pointerType==='touch'&&pinch.up(event.pointerId)){clearHover();return;}
+    if(editGestures.up(event.pointerId,event.type!=='pointerup')){clearHover();return;}
+    if(stickerPointer?.id===event.pointerId){const tap=event.type==='pointerup'&&Math.hypot(event.clientX-stickerPointer.x,event.clientY-stickerPointer.y)<6;stickerPointer=null;if(tap)stickers.placeAt(hit(event));}
+    coverDrags.delete(event.pointerId);const orbit=router.kind(event.pointerId)==='orbit';router.up(event.pointerId,event.type!=='pointerup');encoderMeshes.delete(event.pointerId);if(orbit){clearOrientationTimers();publishOrientation(false);}if(!router.activeCount)clearHover();
+  }
+  function releaseInputs(){stickerPointer=null;editGestures.release();coverDrags.clear();pinch.reset();const hadMotion=orientationTimer!==null||orientationIdle!==null;clearOrientationTimers();router.releaseAll();encoderMeshes.clear();if(hadMotion)publishOrientation(false);clearHover();}
+  function cancelSceneEdit(event){if(event.key==='Escape'&&editGestures.current){event.preventDefault();event.stopPropagation();releaseInputs();}}
   for (const canvas of [display, renderer?.domElement].filter(Boolean)) {
-    canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerleave', clearHover); canvas.addEventListener('blur', releaseInputs);
+    canvas.addEventListener('keydown',cancelSceneEdit);canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerleave', clearHover); canvas.addEventListener('blur', releaseInputs);
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('lostpointercapture', up);
   }
   window.addEventListener('blur', releaseInputs);
   function wheel(event) { if (mode !== '3d') return; event.preventDefault(); clearHover(); zoom = Math.max(.4, Math.min(3,zoom + event.deltaY * .001)); resize(); }
   mount.addEventListener('wheel', wheel, {passive: false});
-  return {stickers,setProduct, setAccessories, setAssemblyPresentation, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(), setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
+  return {stickers,setProduct, setAccessories, setAssemblyPresentation, setAssemblyPoses, getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(), setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
     dispose() { disposed = true; stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();flightGround.traverse(object=>{object.geometry?.dispose();for(const material of [].concat(object.material||[]))material.dispose();}); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
   };
 }

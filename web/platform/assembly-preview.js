@@ -17,38 +17,77 @@ export function normalizeAssemblyPresentation(value){
   const nodes=new Map();
   for(const node of value.ports){
     if(typeof node?.id!=='string'||nodes.has(node.id))continue;
-    const ports=list(node.ports).slice(0,128).filter(p=>typeof p?.id==='string').map(p=>({id:p.id,name:String(p.name||p.id).slice(0,100),direction:p.direction,connector:p.connector}));
+    const ports=list(node.ports).slice(0,128).filter(p=>typeof p?.id==='string').map(p=>({id:p.id,name:String(p.name||p.interfaceAudit?.name||p.id).slice(0,100),direction:p.direction,connector:p.connector}));
     nodes.set(node.id,{id:node.id,name:String(node.name||node.id).slice(0,100),host:node.host===true||node.id===HOST,ports});
   }
   const links=value.graph.links.filter(link=>typeof link?.id==='string'&&kinds.has(link.kind)).map(link=>({id:link.id,kind:link.kind,a:endpoint(link.a),b:endpoint(link.b)}));
   return {nodes,links,devices:value.graph.devices.map(device=>device?.id).filter(id=>typeof id==='string')};
 }
 
-/** Measured shelf by graph depth. These are separate model previews, not a
- * source-certified mating transform. Preserve CAD rotation/scale/origins. */
+const comparePath=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i]===undefined)return -1;if(b[i]===undefined)return 1;if(a[i]!==b[i])return a[i]-b[i];}return 0;};
+function graphTree(presentation){
+  const order=new Map(presentation.devices.map((id,i)=>[id,i])),out=new Map();
+  for(const link of presentation.links)if(link.a&&link.b&&link.a.nodeId!==link.b.nodeId){const entries=out.get(link.a.nodeId)||[];entries.push(link);out.set(link.a.nodeId,entries);}
+  for(const [id,links]of out){const ports=presentation.nodes.get(id)?.ports||[];links.sort((a,b)=>ports.findIndex(p=>p.id===a.a.portId)-ports.findIndex(p=>p.id===b.a.portId)||(order.get(a.b.nodeId)??32)-(order.get(b.b.nodeId)??32)||a.id.localeCompare(b.id));}
+  const nodes=new Map([[HOST,{id:HOST,depth:0,path:[],children:[]}]]),queue=[HOST];
+  for(let i=0;i<queue.length&&i<33;i++)for(const [slot,link]of(out.get(queue[i])||[]).entries())if(!nodes.has(link.b.nodeId)){
+    const parent=nodes.get(queue[i]),entry={id:link.b.nodeId,parent:parent.id,depth:parent.depth+1,path:[...parent.path,slot],children:[]};nodes.set(entry.id,entry);parent.children.push(entry.id);queue.push(entry.id);
+  }
+  return nodes;
+}
+
+/** Separate measured previews ordered by source port and branch. Descendants
+ * share their parent's row; wide siblings do not push every depth column out.
+ * Only root translations change: no guessed mating transform or CAD rotation. */
 export function planAssemblySceneLayout(presentation,items,hostBounds,{gapMm=24}={}){
   if(!presentation||!Array.isArray(items)||items.length>32||!Number.isFinite(gapMm)||gapMm<8||gapMm>1000)throw Error('Invalid bounded assembly preview layout');
-  const ids=new Set(),valid=items.map(item=>{
-    if(typeof item?.id!=='string'||ids.has(item.id)||!box(item.bounds)||!finitePoint(item.position))throw Error('Preview layout requires unique ids and measured bounds');
-    ids.add(item.id);return item;
-  });
-  const depth=new Map([[HOST,0]]);
-  for(let round=0;round<33;round++){
-    let changed=false;
-    for(const link of presentation.links)if(link.a&&link.b&&depth.has(link.a.nodeId)&&!depth.has(link.b.nodeId)){depth.set(link.b.nodeId,Math.min(32,depth.get(link.a.nodeId)+1));changed=true;}
-    if(!changed)break;
+  const ids=new Set(),valid=items.map(item=>{if(typeof item?.id!=='string'||ids.has(item.id)||!box(item.bounds)||!finitePoint(item.position))throw Error('Preview layout requires unique ids and measured bounds');ids.add(item.id);return item;});
+  const host=box(hostBounds)?hostBounds:{min:[-20,-20,-10],max:[20,20,10]},byId=new Map(valid.map(item=>[item.id,item])),tree=graphTree(presentation),heights=new Map(),placements=new Map();
+  const dimensions=id=>{const item=byId.get(id);return item?{w:item.bounds.max[0]-item.bounds.min[0],h:item.bounds.max[1]-item.bounds.min[1]}:{w:24,h:24};};
+  const height=id=>{if(heights.has(id))return heights.get(id);const entry=tree.get(id),children=entry?.children||[],total=children.reduce((sum,child)=>sum+height(child),0)+Math.max(0,children.length-1)*gapMm,result=Math.max(dimensions(id).h,total);heights.set(id,result);return result;};
+  const place=(id,left,centerY)=>{
+    const entry=tree.get(id),item=byId.get(id),size=dimensions(id);if(item){const position=[left-item.bounds.min[0],centerY-(item.bounds.min[1]+item.bounds.max[1])/2,item.position[2]];if(!finitePoint(position))throw Error('Assembly preview exceeds coordinate bounds');placements.set(id,{id,position,column:entry.depth,connected:true});}
+    const children=entry.children,total=children.reduce((sum,child)=>sum+height(child),0)+Math.max(0,children.length-1)*gapMm;let top=centerY+total/2;
+    for(const child of children){const h=height(child);place(child,left+size.w+gapMm,top-h/2);top-=h+gapMm;}
+  };
+  const connected=tree.get(HOST).children,total=connected.reduce((sum,id)=>sum+height(id),0)+Math.max(0,connected.length-1)*gapMm,center=(host.min[1]+host.max[1])/2;let top=center+total/2;
+  for(const id of connected){const h=height(id);place(id,host.max[0]+gapMm,top-h/2);top-=h+gapMm;}
+  let looseTop=Math.min(host.min[1],center-total/2)-gapMm;
+  for(const item of valid)if(!tree.has(item.id)){const size=dimensions(item.id);placements.set(item.id,{id:item.id,position:[host.max[0]+gapMm-item.bounds.min[0],looseTop-item.bounds.max[1],item.position[2]],column:1,connected:false});looseTop-=size.h+gapMm;}
+  return [...valid].sort((a,b)=>Number(!tree.has(a.id))-Number(!tree.has(b.id))||comparePath(tree.get(a.id)?.path||[],tree.get(b.id)?.path||[])).map(item=>placements.get(item.id));
+}
+
+const segmentClear=(a,b,obstacles)=>!obstacles.some(box=>{
+  if(Math.abs(a[0]-b[0])<1e-7)return a[0]>box.min[0]&&a[0]<box.max[0]&&Math.max(a[1],b[1])>box.min[1]&&Math.min(a[1],b[1])<box.max[1];
+  return a[1]>box.min[1]&&a[1]<box.max[1]&&Math.max(a[0],b[0])>box.min[0]&&Math.min(a[0],b[0])<box.max[0];
+});
+const simplify=points=>points.filter((p,i)=>i===0||i===points.length-1||Math.abs((p[0]-points[i-1][0])*(points[i+1][1]-p[1])-(p[1]-points[i-1][1])*(points[i+1][0]-p[0]))>1e-7);
+
+/** Orthogonal semantic guide through free XY corridors. It is deliberately
+ * not a cable/plug shape. A small bounded visibility grid handles manual poses
+ * and cross-branch links without drawing through another measured model. */
+export function planAssemblyGuidePath(from,to,modelBounds,{laneFraction=.5,clearanceMm=2}={}){
+  if(!Number.isFinite(laneFraction)||!Number.isFinite(clearanceMm)||clearanceMm<0||clearanceMm>20||!finitePoint(from)||!finitePoint(to)||!Array.isArray(modelBounds)||modelBounds.length>33||modelBounds.some(b=>!box(b)))throw Error('Invalid schematic guide bounds');
+  const obstacles=modelBounds.map(b=>({min:[b.min[0]-clearanceMm,b.min[1]-clearanceMm],max:[b.max[0]+clearanceMm,b.max[1]+clearanceMm]})),a=from.slice(0,2),b=to.slice(0,2),trunk=a[0]+(b[0]-a[0])*Math.max(.1,Math.min(.9,laneFraction));
+  let path=[a,[trunk,a[1]],[trunk,b[1]],b];
+  if(!path.slice(1).every((p,i)=>segmentClear(path[i],p,obstacles))){
+    const xs=[...new Set([a[0],b[0],trunk,...obstacles.flatMap(o=>[o.min[0],o.max[0]])])].sort((a,b)=>a-b),ys=[...new Set([a[1],b[1],...obstacles.flatMap(o=>[o.min[1],o.max[1]])])].sort((a,b)=>a-b),width=xs.length,start=ys.indexOf(a[1])*width+xs.indexOf(a[0]),finish=ys.indexOf(b[1])*width+xs.indexOf(b[0]),open=[{id:start,cost:0,score:Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])}],costs=new Map([[start,0]]),previous=new Map();
+    const point=id=>[xs[id%width],ys[Math.floor(id/width)]];let found=false;
+    for(let step=0;open.length&&step<12000;step++){
+      open.sort((a,b)=>a.score-b.score||a.id-b.id);const current=open.shift();if(current.cost!==costs.get(current.id))continue;if(current.id===finish){found=true;break;}
+      const x=current.id%width,y=Math.floor(current.id/width),p=point(current.id);
+      for(const [nx,ny]of[[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){
+        if(nx<0||ny<0||nx>=width||ny>=ys.length)continue;const id=ny*width+nx,q=point(id);if(!segmentClear(p,q,obstacles))continue;
+        const prior=previous.has(current.id)?point(previous.get(current.id)):null,bend=prior&&Math.abs((p[0]-prior[0])*(q[1]-p[1])-(p[1]-prior[1])*(q[0]-p[0]))>1e-7?3:0,cost=current.cost+Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])+bend;
+        if(cost<(costs.get(id)??Infinity)){costs.set(id,cost);previous.set(id,current.id);open.push({id,cost,score:cost+Math.abs(q[0]-b[0])+Math.abs(q[1]-b[1])});}
+      }
+    }
+    if(found){path=[];for(let id=finish;;id=previous.get(id)){path.unshift(point(id));if(id===start)break;}}
+    else{const top=Math.max(a[1],b[1],...obstacles.map(o=>o.max[1]))+4;path=[a,[a[0],top],[b[0],top],b];} // Overlapping hand-placed models can enclose a port. Depth
+    // testing still hides occluded portions; this never upgrades to a cable.
   }
-  const host=box(hostBounds)?hostBounds:{min:[-20,-20,-10],max:[20,20,10]},widths=new Map();
-  for(const item of valid){const column=depth.get(item.id)||1;widths.set(column,Math.max(widths.get(column)||0,item.bounds.max[0]-item.bounds.min[0]));}
-  const lefts=new Map();let left=host.max[0]+gapMm;
-  for(let column=1;column<=Math.max(1,...widths.keys());column++){lefts.set(column,left);left+=(widths.get(column)||24)+gapMm;}
-  const rows=new Map(),ordered=[...valid].sort((a,b)=>Number(!depth.has(a.id))-Number(!depth.has(b.id)));
-  return ordered.map(item=>{
-    const column=depth.get(item.id)||1,top=rows.get(column)??host.max[1],height=item.bounds.max[1]-item.bounds.min[1];rows.set(column,top-height-gapMm);
-    const position=[lefts.get(column)-item.bounds.min[0],top-item.bounds.max[1],item.position[2]];
-    if(!finitePoint(position))throw Error('Assembly preview exceeds coordinate bounds');
-    return {id:item.id,position,column,connected:depth.has(item.id)};
-  });
+  path=simplify(path);const lengths=path.slice(1).map((p,i)=>Math.hypot(p[0]-path[i][0],p[1]-path[i][1])),total=lengths.reduce((a,b)=>a+b,0);let distance=0;
+  return path.map((p,i)=>{if(i)distance+=lengths[i-1];return [p[0],p[1],from[2]+(to[2]-from[2])*(total?distance/total:0)];});
 }
 
 const removeOwned=root=>{
@@ -65,13 +104,29 @@ function label(text){
   texture.colorSpace=THREE.SRGBColorSpace;sprite.scale.set(38,5.5,1);sprite.userData.pickIgnore=true;sprite.userData.framingIgnore=true;
   return sprite;
 }
-function line(points,color,dashed=true){
-  const material=dashed?new THREE.LineDashedMaterial({color,dashSize:2,gapSize:1,transparent:true,opacity:.85,depthTest:false}):new THREE.LineBasicMaterial({color,transparent:true,opacity:.8,depthTest:false});
+function line(points,color,dashed=true,opacity=.5){
+  const material=dashed?new THREE.LineDashedMaterial({color,dashSize:2,gapSize:1,transparent:true,opacity,depthTest:true,depthWrite:false}):new THREE.LineBasicMaterial({color,transparent:true,opacity,depthTest:true,depthWrite:false});
   const object=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),material);object.computeLineDistances();object.userData.pickIgnore=true;object.userData.framingIgnore=true;return object;
 }
 function marker(point,selected,sourceAnchor){
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(selected?1.7:1.1,12,8),new THREE.MeshBasicMaterial({color:selected?0xe5a347:sourceAnchor?0x4c9d83:0x8b9a93,wireframe:!sourceAnchor,depthTest:false}));
+  const geometry=sourceAnchor?new THREE.SphereGeometry(selected?1.5:.9,12,8):new THREE.RingGeometry(selected?.8:.65,selected?1.5:1.1,16),mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:selected?0xd79b38:sourceAnchor?0x4c9d83:0x84988e,side:THREE.DoubleSide,depthTest:true,depthWrite:false,transparent:true,opacity:selected?1:.8}));
   mesh.position.copy(point);mesh.userData.pickIgnore=true;mesh.userData.framingIgnore=true;return mesh;
+}
+
+// An annotation leader may end at the *visible model envelope*, never at an
+// invented socket. Cache by unscaled shape/row so root translations are cheap.
+const outlineRows=new WeakMap();
+function modelOutlineX(frame,inverse){
+  const {model,point,left}=frame,center=model.bounds.getCenter(new THREE.Vector3()),size=model.bounds.getSize(new THREE.Vector3()),signature=[...model.root.quaternion.toArray(),...model.root.scale.toArray(),...size.toArray(),point.y-center.y].map(v=>v.toFixed(4)).join(',');
+  let cache=outlineRows.get(model.root);if(!cache){cache=new Map();outlineRows.set(model.root,cache);}if(cache.has(signature))return center.x+cache.get(signature)[left?0:1];
+  let low=Infinity,high=-Infinity;
+  model.root.traverseVisible(object=>{
+    if(!object.isMesh||!object.geometry||object.userData.pickIgnore||object.userData.framingIgnore||![].concat(object.material||[]).some(m=>m.visible&&m.opacity!==0))return;
+    const position=object.geometry.getAttribute('position');if(!position)return;const index=object.geometry.getIndex(),matrix=new THREE.Matrix4().multiplyMatrices(inverse,object.matrixWorld).elements,vertex=i=>{const at=index?index.getX(i):i,x=position.getX(at),y=position.getY(at),z=position.getZ(at);return [matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12],matrix[1]*x+matrix[5]*y+matrix[9]*z+matrix[13]];},count=index?index.count:position.count;
+    for(let i=0;i<count;i+=3){const triangle=[vertex(i),vertex(i+1),vertex(i+2)];for(let k=0;k<3;k++){const a=triangle[k],b=triangle[(k+1)%3];if(point.y<Math.min(a[1],b[1])-1e-7||point.y>Math.max(a[1],b[1])+1e-7)continue;if(Math.abs(a[1]-b[1])<1e-7){low=Math.min(low,a[0],b[0]);high=Math.max(high,a[0],b[0]);}else{const x=a[0]+(b[0]-a[0])*(point.y-a[1])/(b[1]-a[1]);low=Math.min(low,x);high=Math.max(high,x);}}}
+  });
+  if(!Number.isFinite(low)||!Number.isFinite(high)){low=model.bounds.min.x;high=model.bounds.max.x;}
+  if(cache.size>128)cache.clear();cache.set(signature,[low-center.x,high-center.x]);return left?low:high;
 }
 
 /** A disposable presentation layer. All coordinates are relative to the scene's
@@ -82,7 +137,7 @@ export function createAssemblyPreview(){
   function update({parent,relativeTo,presentation,models,selected=null}){
     clear();if(!presentation||!parent||!relativeTo)return state;
     root=new THREE.Group();root.name='assembly-connection-preview';root.userData={kind:'assembly-preview',schematic:true,description:'连接预览；虚线端口标记不代表已核准插接或客体接通。'};parent.add(root);
-    relativeTo.updateWorldMatrix(true,true);const inverse=relativeTo.matrixWorld.clone().invert(),frames=new Map(),used=new Map(),bounds=new THREE.Box3();
+    relativeTo.updateWorldMatrix(true,true);const inverse=relativeTo.matrixWorld.clone().invert(),frames=new Map(),used=new Map(),bounds=new THREE.Box3(),obstacles=[...models.values()].filter(model=>model.ready&&model.bounds&&!model.bounds.isEmpty()).map(model=>({min:model.bounds.min.toArray(),max:model.bounds.max.toArray()}));
     const include=(point,pad=2)=>bounds.expandByPoint(point.clone().addScalar(pad)).expandByPoint(point.clone().addScalar(-pad));
     const connector=(end,model,port)=>model?.connectors?.[end.portId]||(end.portId==='in'&&model?.connector?.type===(typeof port.connector==='string'?port.connector:port.connector?.type)?model.connector:null);
     const resolve=end=>{
@@ -96,44 +151,37 @@ export function createAssemblyPreview(){
         const anchor=model.root.getObjectByName(`connector:${end.portId}:mouth`);
         if(anchor?.userData.kind==='connector-anchor'&&anchor.parent?.userData.sourceIds?.length){anchor.updateWorldMatrix(true,false);point=anchor.getWorldPosition(new THREE.Vector3()).applyMatrix4(inverse);sourceAnchor=true;}
       }
-      const left=port.direction==='in',index=node.ports.filter(p=>(p.direction==='in')===left).findIndex(p=>p.id===port.id);
-      if(!point){const b=model.bounds;point=new THREE.Vector3(left?b.min.x-7:b.max.x+7,b.max.y-5-Math.max(0,index)*7,b.max.z+3);}
-      const frame={end:{...end},point,port,node,model,socket,sourceAnchor,left};frames.set(id,frame);return frame;
+      const left=port.direction==='in',railPorts=node.ports.filter(p=>left?p.direction==='in':p.direction==='out'||p.id===port.id),index=Math.max(0,railPorts.findIndex(p=>p.id===port.id)),b=model.bounds,center=b.getCenter(new THREE.Vector3()),pitch=Math.min(8,Math.max(0,b.max.y-b.min.y-8)/Math.max(1,railPorts.length-1));
+      const semanticPoint=new THREE.Vector3(left?b.min.x-4:b.max.x+4,center.y+((railPorts.length-1)/2-index)*pitch,center.z);
+      const frame={end:{...end},point,semanticPoint,port,node,model,socket,sourceAnchor,left,index,railCount:railPorts.length};frames.set(id,frame);return frame;
     };
+    const viewFrame=(frame,physical=false)=>frame&&({...frame,point:physical&&frame.sourceAnchor?frame.point:frame.semanticPoint,modelAnchorPosition:frame.sourceAnchor?frame.point.toArray():null,sourceAnchor:physical&&frame.sourceAnchor});
     const showPort=frame=>{
       const id=key(frame.end);if(used.has(id))return;
       const active=key(selected)===id,m=marker(frame.point,active,frame.sourceAnchor);m.name=`assembly-port-marker:${frame.end.nodeId}:${frame.end.portId}`;m.userData.assemblyPort={...frame.end};root.add(m);include(frame.point,3);
+      if(!frame.sourceAnchor){const near=frame.point.clone();near.x=modelOutlineX(frame,inverse)+(frame.left?-1:1);const leader=line([near,frame.point],0x8ea498,true,.3);leader.name=`assembly-port-leader:${frame.end.nodeId}:${frame.end.portId}`;leader.userData.envelopeOnly=true;root.add(leader);}
       const text=`${frame.port.name}${frame.sourceAnchor?'':' · 位置示意'}`,tag=active?label(text):null;
       if(tag){tag.name=`assembly-port-label:${frame.end.nodeId}:${frame.end.portId}`;tag.position.copy(frame.point).add(new THREE.Vector3(frame.left?-21:21,0,3));root.add(tag);include(tag.position,20);}
-      used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position'});
+      used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
     };
     for(const link of presentation.links){
-      const a=resolve(link.a),b=resolve(link.b),record={id:link.id,kind:link.kind,rendering:'pending-model'};state.links.push(record);
-      if(link.a&&!a||link.b&&!b)continue;
-      if(!a&&!b)continue;
+      const rawA=resolve(link.a),rawB=resolve(link.b),record={id:link.id,kind:link.kind,rendering:'pending-model'};state.links.push(record);
+      if(link.a&&!rawA||link.b&&!rawB)continue;
+      if(!rawA&&!rawB)continue;
+      const physical=rawA&&rawB&&link.kind==='cable'&&verifiedGrove(rawA.socket)&&verifiedGrove(rawB.socket),a=viewFrame(rawA,physical),b=viewFrame(rawB,physical);
       if(a)showPort(a);if(b)showPort(b);
-      if(a&&b&&link.kind==='cable'&&verifiedGrove(a.socket)&&verifiedGrove(b.socket)){
-        const cable=createGroveCable(a.socket,b.socket,relativeTo);
-        if(cable){cable.group.userData.assemblyLinkId=link.id;cable.group.userData.assemblyRendering='verified-grove';root.add(cable.group);record.rendering='verified-grove';continue;}
-      }
-      const start=a?.point||b.point.clone().add(new THREE.Vector3(-18,-10,8)),finish=b?.point||a.point.clone().add(new THREE.Vector3(18,-10,8)),color=colors[link.kind];
-      let points;
-      if(link.kind==='cable'){
-        const span=Math.min(30,Math.max(12,start.distanceTo(finish)*.25));
-        points=new THREE.CubicBezierCurve3(start,start.clone().add(new THREE.Vector3(span,0,8)),finish.clone().add(new THREE.Vector3(-span,0,8)),finish).getPoints(40);
-      }else{
-        const middle=(start.x+finish.x)/2;points=[start,new THREE.Vector3(middle,start.y,start.z+8),new THREE.Vector3(middle,finish.y,finish.z+8),finish];
-      }
-      const guide=line(points,color);guide.name=`assembly-preview-link:${link.id}`;guide.userData={pickIgnore:true,framingIgnore:true,assemblyLinkId:link.id,kind:link.kind,schematic:true};root.add(guide);for(const point of points)include(point);
-      if(!a||!b){root.add(marker(a?finish:start,false,false));record.rendering='loose-schematic';}
-      else record.rendering='schematic';
+      if(physical){const cable=createGroveCable(a.socket,b.socket,relativeTo);if(cable){cable.group.userData.assemblyLinkId=link.id;cable.group.userData.assemblyRendering='verified-grove';root.add(cable.group);record.rendering='verified-grove';continue;}}
+      const start=a?.point||b.point.clone().add(new THREE.Vector3(-14,0,0)),finish=b?.point||a.point.clone().add(new THREE.Vector3(14,0,0)),color=colors[link.kind],count=Math.max(1,a?.railCount||1),fraction=a?(finish.y>=start.y?a.index+1:count-a.index)/(count+1):.5;
+      const points=planAssemblyGuidePath(start.toArray(),finish.toArray(),obstacles,{laneFraction:fraction}).map(p=>new THREE.Vector3(...p)),active=key(selected)===key(link.a)||key(selected)===key(link.b),opacity=selected?(active?.85:.18):.48;
+      const guide=line(points,color,true,opacity);guide.name=`assembly-preview-link:${link.id}`;guide.userData={pickIgnore:true,framingIgnore:true,assemblyLinkId:link.id,kind:link.kind,schematic:true,routePoints:points.map(p=>p.toArray())};root.add(guide);for(const point of points)include(point);
+      if(!a||!b){root.add(marker(a?finish:start,false,false));record.rendering='loose-schematic';}else record.rendering='schematic';
       if(a&&b&&link.kind!=='cable'){
-        // A small bracket/arrow glyph distinguishes rigid mates and Chain from
-        // a flexible cable without changing either model's source transform.
-        const p=finish.clone().lerp(start,.12),glyph=line([p.clone().add(new THREE.Vector3(-3,3,0)),p,p.clone().add(new THREE.Vector3(-3,-3,0))],color,false);glyph.name=`assembly-mate-glyph:${link.kind}`;root.add(glyph);
+        // Relation glyph only, outside the model envelope; no invented rigid
+        // mating pose, plug, or conversion from Chain UART to passive Grove.
+        const p=finish.clone().add(new THREE.Vector3(-2,0,0)),glyph=line([p.clone().add(new THREE.Vector3(-2,2,0)),p,p.clone().add(new THREE.Vector3(-2,-2,0))],color,false,opacity);glyph.name=`assembly-mate-glyph:${link.kind}`;root.add(glyph);
       }
     }
-    if(selected){const frame=resolve(selected);if(frame)showPort(frame);}
+    if(selected){const raw=resolve(selected);if(raw)showPort(viewFrame(raw,verifiedGrove(raw.socket)));}
     if(!bounds.isEmpty()){
       const size=bounds.getSize(new THREE.Vector3()).max(new THREE.Vector3(.1,.1,.1)),proxy=new THREE.Mesh(new THREE.BoxGeometry(...size.toArray()),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
       proxy.name='assembly-preview-framing';proxy.position.copy(bounds.getCenter(new THREE.Vector3()));proxy.userData.assemblyFramingProxy=true;root.add(proxy);
