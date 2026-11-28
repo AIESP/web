@@ -48,7 +48,7 @@ export function createViewerReference(){
   function render(renderer,rect){
     if(disposed||!model||!state||!rect||rect.width<=0||rect.height<=0)return;
     const viewport=renderer.getViewport(new THREE.Vector4()),scissor=renderer.getScissor(new THREE.Vector4()),test=renderer.getScissorTest(),autoClear=renderer.autoClear,color=renderer.getClearColor(new THREE.Color()).clone(),alpha=renderer.getClearAlpha();
-    try{renderer.autoClear=false;renderer.setViewport(rect.x,rect.y,rect.width,rect.height);renderer.setScissor(rect.x,rect.y,rect.width,rect.height);renderer.setScissorTest(true);renderer.setClearColor(0xf2f6f2,.9);renderer.clear(true,true,false);renderer.render(scene,camera);}
+    try{renderer.autoClear=false;renderer.setViewport(rect.x,rect.y,rect.width,rect.height);renderer.setScissor(rect.x,rect.y,rect.width,rect.height);renderer.setScissorTest(true);renderer.clear(false,true,false);renderer.render(scene,camera);}
     finally{renderer.setViewport(viewport);renderer.setScissor(scissor);renderer.setScissorTest(test);renderer.setClearColor(color,alpha);renderer.autoClear=autoClear;}
   }
   select('usb-c');return {select,update,render,getState:()=>state&&{...state},get model(){return model?.root;},dispose(){if(disposed)return;disposed=true;model?.dispose();model=null;state=null;scene.clear();}};

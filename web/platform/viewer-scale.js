@@ -28,14 +28,14 @@ export function viewerReferencePoint(root){
 }
 
 export function createViewerScaleRuler(mount,{onChange=()=>{}}={}){
-  const root=document.createElement('div'),bar=document.createElement('span'),text=document.createElement('span'),select=document.createElement('select'),stage=document.createElement('div'),caption=document.createElement('span'),notice=document.createElement('span'),reference=createViewerReference();
+  const root=document.createElement('div'),bar=document.createElement('span'),text=document.createElement('span'),select=document.createElement('select'),controls=document.createElement('div'),stage=document.createElement('div'),caption=document.createElement('span'),notice=document.createElement('span'),reference=createViewerReference();
   root.className='viewer-scale-ruler';root.hidden=true;root.title='透视视图：以当前视图中心平面为参考；不同深度的物体比例会变化。';
   Object.assign(root.style,{position:'absolute',left:'16px',bottom:'48px',zIndex:'3',pointerEvents:'none',display:'none',gap:'4px',justifyItems:'center',color:'#567465',fontSize:'10px',lineHeight:'1.2',fontVariantNumeric:'tabular-nums',textShadow:'0 1px 2px #ffffff',maxWidth:'180px'});
   Object.assign(bar.style,{display:'block',height:'6px',borderLeft:'1px solid currentColor',borderRight:'1px solid currentColor',borderBottom:'1px solid currentColor'});bar.className='viewer-scale-bar';text.className='viewer-scale-label';
-  select.className='viewer-scale-reference-select';select.setAttribute('aria-label','三维尺寸参照物');Object.assign(select.style,{pointerEvents:'auto',font:'inherit',color:'inherit',padding:'2px 6px',border:'1px solid #c6d3ca',borderRadius:'5px',background:'#f2f6f2',maxWidth:'180px'});
+  select.className='viewer-scale-reference-select';select.setAttribute('aria-label','三维尺寸参照物');Object.assign(select.style,{pointerEvents:'auto',font:'inherit',color:'inherit',padding:'2px 6px',border:'1px solid #c6d3ca',borderRadius:'5px',background:'#f2f6f2',maxWidth:'180px',minHeight:'22px',height:'22px',lineHeight:'1.2',boxSizing:'border-box'});
   for(const [value,name]of [['usb-c','USB-C 插头'],['usb-a','USB-A 直插外形'],['','隐藏参照物']]){const option=document.createElement('option');option.value=value;option.textContent=name;select.append(option);}select.value='usb-c';
   stage.className='viewer-scale-reference-stage';Object.assign(stage.style,{width:'160px',height:'80px',borderRadius:'7px',overflow:'hidden'});stage.setAttribute('role','img');stage.setAttribute('aria-label','与中心平面同尺度的三维参照物');caption.style.textAlign='center';notice.style.textAlign='center';notice.style.maxWidth='170px';
-  root.append(bar,text,select,stage,caption,notice);mount.append(root);let current=null,disposed=false;
+  controls.className='viewer-scale-reference-controls';Object.assign(controls.style,{display:'flex',flexDirection:'column',alignItems:'center',gap:'4px'});controls.append(select,stage);root.append(bar,text,controls,caption,notice);mount.append(root);let current=null,disposed=false;
   function refreshReference(){
     const spec=VIEWER_REFERENCES[select.value];stage.hidden=caption.hidden=!spec;stage.style.display=spec?'block':'none';caption.textContent=spec?spec.caption:'';
     const result=current&&spec?reference.update(current.mmPerPixel,stage.clientWidth||160,stage.clientHeight||80):null;
@@ -44,7 +44,11 @@ export function createViewerScaleRuler(mount,{onChange=()=>{}}={}){
   function changed(){reference.select(select.value);refreshReference();onChange();}select.addEventListener('change',changed);
   function update(options){
     if(disposed)return null;const{camera,reference:point,width,height,visible=true,immersive=false}=options;
-    current=visible&&point?measureViewerScale(camera,point,{width,height}):null;root.hidden=!current;root.style.display=current?'grid':'none';root.style.bottom=immersive?'16px':'48px';
+    current=visible&&point?measureViewerScale(camera,point,{width,height}):null;root.hidden=!current;root.style.display=current?'grid':'none';
+    // A shallow workbench must keep its status/empty-state/footer legible.
+    // Compact only the surrounding HUD, never the physical reference model.
+    const compact=height<360;root.dataset.compact=String(compact);root.style.top=compact?'48px':'auto';root.style.bottom=compact?'auto':immersive?'16px':'48px';root.style.gap=compact?'2px':'4px';
+    controls.style.flexDirection=compact?'row':'column';controls.style.gap=compact?'6px':'4px';select.style.width=compact?'88px':'160px';stage.style.width=compact?'76px':'160px';stage.style.height=compact?'32px':'80px';caption.style.fontSize=notice.style.fontSize=compact?'8px':'10px';
     if(!current){for(const key of ['scaleMm','scalePixels','scaleReference'])delete root.dataset[key];return null;}
     bar.style.width=`${current.pixels}px`;text.textContent=`${current.label} · 中心平面`;
     root.dataset.scaleMm=String(current.millimetres);root.dataset.scalePixels=String(current.pixels);root.dataset.scaleReference='view-centre';root.setAttribute('aria-label',`比例尺 ${current.label}，视图中心参考平面`);refreshReference();return {...current};
