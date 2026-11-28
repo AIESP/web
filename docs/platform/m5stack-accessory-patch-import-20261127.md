@@ -2,7 +2,7 @@
 
 本次从 [Part8交付页](https://m5-accessory-batches-20261127-part8.zhuzhe1983.chatgpt.site/)续接047；冻结清单 SHA-256 `e122ee356efb21d69c1086f1877bc668ce292fb95f73802a76a8dcc7b152b772`。001–046的编号、原始字节数、hash及父/目标tree与既有记录一致。047的两个分片、gzip及58,615,810字节原始diff分别校验，独立索引从`ad85a79745b83e7c3acd8478b1a0de1cb56983fc`应用得到精确tree`260ca1d1914ac04a5a1ac20eb0a9af14aa687fbf`，没有导入旧定制Git历史。
 
-**最后导入：`m5-accessory-047.diff`；下一批：048。** 原始diff SHA-256：`7f0b46849dc75eb09a2a133368a939c642165a91b735d4d5fbc1b873837f1c59`。来源提交身份不等同于AIESP提交，见[机器记录](m5stack-accessory-patch-import-20261127.json)。
+**最后导入：`m5-accessory-047.diff`；下一批：048。** 原始diff SHA-256：`7f0b46849dc75eb09a2a133368a939c642165a91b735d4d5fbc1b873837f1c59`。AIESP内容检查点为`ed1ac5194d48d309f3538e01d197afd926765b73`。来源提交身份不等同于AIESP提交，见[机器记录](m5stack-accessory-patch-import-20261127.json)。
 
 本批新增M125 RCA、M013-V11 Fan、K012-B-V12 LAN、M145 QR Code和M128 DMXBase五款**草稿外观及知识预览**，配件总数240、知识索引966；728产品、670固件和537 watchlist身份不变。235款既有配件定义保持一致，近期连接图排列、组件位置保存及3D直接拖拽改动保留。素材进入M5Stack品牌仓，来源与研究证据保存在私有研究仓。
 

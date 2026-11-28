@@ -1284,7 +1284,7 @@
     },
     {
       "path": "docs/platform/connector-calibration-todo.json",
-      "sha256": "3b5af55b63947f331fca8dd1d8e5b54ce4f8d90cdca97609e230cf1d1c9400c9",
+      "sha256": "109b283d041318898f841968c937af4a93364c80ec9f8deefc7372125e15929f",
       "bytes": 3504144,
       "mode": 420,
       "addedAfterImport": true,
@@ -1292,8 +1292,8 @@
     },
     {
       "path": "docs/platform/connector-calibration-todo.md",
-      "sha256": "ecdb7ff95f0c11aa426d00b6edf5bd8e1a4a8197061eff99ee4a1602205bc142",
-      "bytes": 10140,
+      "sha256": "bf7bccbe7325ab688989f01cd86d5541d1890553385010d2bcb781198db6f829",
+      "bytes": 10128,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "334239c0e06e1fa52669aa1fb108aa6aa91f059650bcd4c15d723383ed4e7063"
@@ -1899,15 +1899,15 @@
     },
     {
       "path": "docs/platform/m5stack-accessory-patch-import-20261127.json",
-      "sha256": "83cb50735ed72122372099d4d8914c0c1e5796e39a3940077ab403eecf341a43",
-      "bytes": 55313,
+      "sha256": "55fc84411110b7ff9e7ed8dfe2795e046622c29ddc2c6e1efdae9faabfed5c01",
+      "bytes": 55351,
       "mode": 420,
       "originalSha256": "e9d969db84eeab598e2b6060954342a2c16d17ab6fd888fc10118001e4e6460c"
     },
     {
       "path": "docs/platform/m5stack-accessory-patch-import-20261127.md",
-      "sha256": "b31ae4536e8b43ef819934da5954199fac9b6e335435d560c40c3b207d58c67b",
-      "bytes": 14039,
+      "sha256": "bfba94822fa3fde7c7c672fb308983f531f1b5c29b3d5726b6b633a9a6d0d90b",
+      "bytes": 14107,
       "mode": 420,
       "originalSha256": "205e6a3b585ec100a758b0a41bb672305b991252781b0ed33d27381eaa67bbac"
     },
@@ -21190,7 +21190,7 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "6f688d19b09f82b4f3c1b86f7ee1f7056a6d4082bb8687650b6e9c2f9118826b",
+      "sha256": "5457c39bfff9372ac65ce2e6749fdeb6e83bebe8cf63fb12332c795b0854611c",
       "bytes": 2303408,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"
