@@ -855,8 +855,8 @@
     },
     {
       "path": "docs/platform/README.md",
-      "sha256": "ad2c91dc347fe65eba800e09407458dfaa607fad7f77130f265591aae19e5a4c",
-      "bytes": 44947,
+      "sha256": "2ecd4ff22d76ab0ec96bfe3a0c98edf02d66110829aaba0e0efbb2eef46be86e",
+      "bytes": 45340,
       "mode": 420,
       "originalSha256": "93e02fea1fb79cd0e5d4dd0a9906466a0c36b762af9eb00ab2558b31c7a4f544"
     },
@@ -1012,8 +1012,8 @@
     },
     {
       "path": "docs/platform/assembly-scene-preview.md",
-      "sha256": "8af3abc9b0265ff67ca757ff970db4110cebcd3222641e1748a89b16d60e10f1",
-      "bytes": 3801,
+      "sha256": "e9c06bd5b1316ea70cc707f7cfebb495d3c6e9a9512d0b126628df02495221b6",
+      "bytes": 6210,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "49a386dee720c5405592013bd9724ff67723a6629095c3e6d08ebe285cc178f4"
@@ -1281,6 +1281,20 @@
       "sha256": "961d009212832a09725a937ba17b4bbfb87c6baaf9f27aa7f20b0fce1a8a7b76",
       "bytes": 3382,
       "mode": 420
+    },
+    {
+      "path": "docs/platform/connector-calibration-todo.json",
+      "sha256": "fcd113bd43e99c6942ca4146c9696ee3bb6f2a0695bf82d19141e4f1a2a4fac1",
+      "bytes": 3491789,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/connector-calibration-todo.md",
+      "sha256": "334239c0e06e1fa52669aa1fb108aa6aa91f059650bcd4c15d723383ed4e7063",
+      "bytes": 9724,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "docs/platform/contributing.md",
@@ -2756,8 +2770,8 @@
     },
     {
       "path": "docs/platform/playable-connections-20261127.md",
-      "sha256": "fd76c917f93c0af4c4ee86c9ac1e07ea3525da1df7d4d787bca958741da1ead2",
-      "bytes": 7316,
+      "sha256": "f54ca7644c9aebf484b2ad704db6511f65dc6d0f4d7455f45932659e265b95ff",
+      "bytes": 8302,
       "mode": 420,
       "originalSha256": "e945abfc32eb1db9c16a6a0e095dbbf538a812df908eb7a9b847fa111fb1efa2"
     },
@@ -10825,15 +10839,23 @@
     },
     {
       "path": "skills/esp-product-onboarding/SKILL.md",
-      "sha256": "276be75a44d92a1fc3551acdf49ad90424e4a51ddfe8f23eba971c1c9605c16c",
-      "bytes": 21358,
-      "mode": 420
+      "sha256": "cea69061f02d7b9954423afaebc341ef1717bcd67c9dea5b906d474d013bd34b",
+      "bytes": 22089,
+      "mode": 420,
+      "originalSha256": "276be75a44d92a1fc3551acdf49ad90424e4a51ddfe8f23eba971c1c9605c16c"
     },
     {
       "path": "skills/esp-product-onboarding/agents/openai.yaml",
       "sha256": "fc6a9efcd6f824048e5d6e9ca7ae0475d50eb8eae5a9f5832cd69d47a0a4802e",
       "bytes": 369,
       "mode": 420
+    },
+    {
+      "path": "skills/esp-product-onboarding/references/connector-calibration.md",
+      "sha256": "55e549a413e529502fda464ef58c2cfc091e59b4fef5b3fedf386bb4e5b827ee",
+      "bytes": 9287,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "skills/esp-product-onboarding/references/firmware.md",
@@ -10849,9 +10871,10 @@
     },
     {
       "path": "skills/esp-product-onboarding/references/model-verification.md",
-      "sha256": "45340ef661da659ba0ffc69380cc9484d0089b7318d3ca777e02cab536e56a38",
-      "bytes": 13041,
-      "mode": 420
+      "sha256": "abb8985a2314753acae1307b303aeb991ce4acfce0154e5710e372a8c575661c",
+      "bytes": 13423,
+      "mode": 420,
+      "originalSha256": "45340ef661da659ba0ffc69380cc9484d0089b7318d3ca777e02cab536e56a38"
     },
     {
       "path": "tests/README.md",
@@ -15166,16 +15189,31 @@
       "originalSha256": "e4828f6f4208553a832cbbeeb897fca299e6a0286319e52a89bce782116dec62"
     },
     {
-      "path": "tools/platform-assembly-port-picker-test.mjs",
-      "sha256": "e8b1d8bf60aacbe5a7de55ba33074cb2cc7471e010310b0ab4c2a05dcf4404bb",
-      "bytes": 6631,
+      "path": "tools/platform-assembly-layout-test.mjs",
+      "sha256": "7ea3ff759260fd26fd90bf13975d8ddcc7216859b33640941763b12e6234e822",
+      "bytes": 5623,
       "mode": 420,
       "addedAfterImport": true
     },
     {
+      "path": "tools/platform-assembly-neat-scene-test.mjs",
+      "sha256": "cdd67e5c3a5e348cb8f1e3b0355b690ee29b751e8fe70f22f73240781dca3644",
+      "bytes": 11474,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-assembly-port-picker-test.mjs",
+      "sha256": "3138565e714301be6452d41d770b30e6b3eb3587ec81e226987b37fa0747dbe8",
+      "bytes": 7236,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "e8b1d8bf60aacbe5a7de55ba33074cb2cc7471e010310b0ab4c2a05dcf4404bb"
+    },
+    {
       "path": "tools/platform-assembly-preview-test.mjs",
-      "sha256": "3f0c021d2da8cb2aeb96324137009b4c17a03240dd46e93b837ef104caf0f2e1",
-      "bytes": 13446,
+      "sha256": "45a96627137d784379d2e289995051a23a00731ef5dbe59506d6f787c2a71d65",
+      "bytes": 14534,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "33eaf5b379211a6db78543de18ddf76845f39fc586ed77fff3176bb50661cd70"
@@ -16095,6 +16133,13 @@
       "sha256": "ff089a79530e0fb009f50b107880d75a805d318d8136cbbb1dd4e6764c53d945",
       "bytes": 3505,
       "mode": 420
+    },
+    {
+      "path": "tools/platform-scene-edit-gestures-test.mjs",
+      "sha256": "027ab003733d275b5d6d38384c4e08f6172c0effdb98a84b4b703b8614d4a258",
+      "bytes": 3929,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "tools/platform-scene-imu-test.mjs",
@@ -17721,6 +17766,13 @@
       "mode": 420
     },
     {
+      "path": "tools/report-connector-calibration-todo.py",
+      "sha256": "9f36f615f667f8f7d986ed2daddbdeb74b4bbb0f3823a1367293576062431952",
+      "bytes": 13911,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/report-lilygo-adaptations.py",
       "sha256": "3e8361af54b533248daa581e1f6c3a580a68309618f329c35a58b4442ed5ea1b",
       "bytes": 13357,
@@ -18058,6 +18110,13 @@
       "path": "tools/test-catalog-download-receipt.py",
       "sha256": "a84513e422decfbc24f88a3a22c4dd1104a9c25f4d0ff15f1caa4c5f1701080c",
       "bytes": 2830,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/test-connector-calibration-todo.py",
+      "sha256": "6c51905644a8667378a3bb1553c2523bc6fdfd1d30b823fa304b6f1baa0a9676",
+      "bytes": 8551,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -20778,8 +20837,8 @@
     },
     {
       "path": "web/platform/app.js",
-      "sha256": "addff664144ff9229f9bd7342edd5fc40574d548f433c1eda3dbc7cf7526c3d9",
-      "bytes": 121210,
+      "sha256": "f147a292942adda8cafa26239c581422481ac17cb0a82ba825c91a93fa928b6e",
+      "bytes": 121609,
       "mode": 420,
       "originalSha256": "6bec63a3ec5524f1787e465f84e48148503b9780ba51b09d0fa587e5f14f1841"
     },
@@ -20797,15 +20856,16 @@
     },
     {
       "path": "web/platform/assembly-picker.js",
-      "sha256": "cc1c5ac465de8e965d309eefe2936424954cea659657f33878bb4e3a89a6ec93",
-      "bytes": 4014,
+      "sha256": "fc3f283351ad09a93f0053dafb39bd0aac6d302ccd19df9dae07958bfbf24e54",
+      "bytes": 5485,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "cc1c5ac465de8e965d309eefe2936424954cea659657f33878bb4e3a89a6ec93"
     },
     {
       "path": "web/platform/assembly-preview.js",
-      "sha256": "ad038201e7af2d5762d6c18b69bb833efff47e1fe38e8028cdb7c31af6f40cd7",
-      "bytes": 12270,
+      "sha256": "abd72337a57e8ffbd95a122a3b50c0bab593f36dc3467db7c5ac2b29c4880b83",
+      "bytes": 21095,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "54b1ab9d07c2588854f8df4804fe8f7d6511a2aacb459187967e6ccf99bff5fa"
@@ -20818,22 +20878,29 @@
     },
     {
       "path": "web/platform/assembly-ui.js",
-      "sha256": "4374628600ce29c2d1004165b3308e9c14413f4f1269603d81d4091d2f797829",
-      "bytes": 28825,
+      "sha256": "c50747b60ab2ceb99b2e604a119135d7eea5a57776ba18bcce1fe1b831e1091c",
+      "bytes": 31954,
       "mode": 420,
       "originalSha256": "19c488388c3191062731dabfa588c9e4a668594326dde5a0efea7df4fca9e005"
     },
     {
+      "path": "web/platform/assembly-wires.js",
+      "sha256": "49db144cb3c720339c280384e2d274de656be7e3d31c6cec90d33e0cc6c8175f",
+      "bytes": 1777,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "web/platform/assembly.css",
-      "sha256": "236a4f8f17bce40a8f455a222669c45d889e95aaeed76edbae8bfb9267d8c800",
-      "bytes": 8832,
+      "sha256": "5d1817cb6c83863451fb2d124f7c74194b99f980f74aaccefd90219590d15221",
+      "bytes": 9494,
       "mode": 420,
       "originalSha256": "093262011cc7886afdb4754c4f7721ca33880db36fe6749061ed5cf7dc419d78"
     },
     {
       "path": "web/platform/assembly.js",
-      "sha256": "1702ebee7aa6a7c833d145fede8b85c5d80a990da9f96532a47399153096d9aa",
-      "bytes": 19498,
+      "sha256": "83edd1ff05614c31bd3405298e83058564859ccfada5f38eaac3b29f211a8fac",
+      "bytes": 20303,
       "mode": 420,
       "originalSha256": "51d350f854184e51bc9efdf27f44d5429f0cb598bd6ca27a890a52f9f074a083"
     },
@@ -20966,8 +21033,8 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "7761463c4f8b07cacd744c5e7a65baece144659f9afb76b43c941c096a63d27e",
-      "bytes": 2289390,
+      "sha256": "b75c51a47545f5405a57bb4ee9574e8d11f3cd1036b74fb041d3357ffc28685e",
+      "bytes": 2289500,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"
     },
@@ -21718,8 +21785,8 @@
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "65e4263dec3f726cfb02db49f37793b26f5c992a56f005c8b44325b4b48de61a",
-      "bytes": 112540,
+      "sha256": "cfc9bd32742cf328b1aa43257d7dcbfe5247fa87fcc5053e592baa18e07ebb90",
+      "bytes": 112709,
       "mode": 420,
       "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },
@@ -21996,6 +22063,13 @@
       "mode": 420
     },
     {
+      "path": "web/platform/scene-edit-gestures.js",
+      "sha256": "65dfd068b9e1519152be70ab516feb22ac3c4957dc1d5583213e5cca4d7b4583",
+      "bytes": 2522,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "web/platform/scene-interaction.js",
       "sha256": "8f285b219493c230389ac9126a326b2eb84e9d2caa9437494005374e474d31d6",
       "bytes": 8685,
@@ -22003,8 +22077,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "1198896fe837ffcf244dcb4d154fd8e00bd9838b394fd22d6ac24390c1c1ff63",
-      "bytes": 45456,
+      "sha256": "fbd81da3d87081f0a6bfdd9b1ccc39fb514de7da6a03e6ff447857162e2aa7aa",
+      "bytes": 54537,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
@@ -22041,9 +22115,10 @@
     },
     {
       "path": "web/platform/schemas/scene.schema.json",
-      "sha256": "ec115503f00d213d57424ef12b72d24f5c96a7db00c4c587089917d625490805",
-      "bytes": 19239,
-      "mode": 420
+      "sha256": "acb1e4e071e2a4885595e9a57aa47208cfae5760174ac781c8367efce607fcaa",
+      "bytes": 19598,
+      "mode": 420,
+      "originalSha256": "ec115503f00d213d57424ef12b72d24f5c96a7db00c4c587089917d625490805"
     },
     {
       "path": "web/platform/sd-card-image.js",
