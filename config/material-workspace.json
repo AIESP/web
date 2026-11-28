@@ -120,7 +120,7 @@
     },
     {
       "path": ".github/workflows/check-firmware-update.yml",
-      "sha256": "74fccaa90d43fa6b64e9c6a60eb30d790f4e97a7aad5c9faa654696c2f48bad9",
+      "sha256": "cf870f85bdfb05c011e2f19dd0ce209cd7284d61ea0c2528adb9b65acca16833",
       "bytes": 5403,
       "mode": 420,
       "originalSha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac"
@@ -18179,7 +18179,7 @@
     },
     {
       "path": "tools/test-migration-workflows.py",
-      "sha256": "2ad8ba9f6e76cee05d0d47d5a534c01dcdd1e61348930bde7f6bfe4a32b5742a",
+      "sha256": "48f25ede67b3bc016f07db5a830dc5c9f9fc1f592bd2e53777fb54714e9b1894",
       "bytes": 5791,
       "mode": 420,
       "addedAfterImport": true,
