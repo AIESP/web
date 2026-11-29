@@ -7761,32 +7761,38 @@
               {
                 "number": 13,
                 "name": "G38/RXD0",
-                "function": "UART_RX"
+                "function": "UART_RX",
+                "gpio": 38
               },
               {
                 "number": 14,
                 "name": "G37/TXD0",
-                "function": "UART_TX"
+                "function": "UART_TX",
+                "gpio": 37
               },
               {
                 "number": 15,
                 "name": "G7/PC_RX",
-                "function": "UART_RX"
+                "function": "UART_RX",
+                "gpio": 7
               },
               {
                 "number": 16,
                 "name": "G6/PC_TX",
-                "function": "UART_TX"
+                "function": "UART_TX",
+                "gpio": 6
               },
               {
                 "number": 17,
                 "name": "G31/In_SDA",
-                "function": "I2C_SDA"
+                "function": "I2C_SDA",
+                "gpio": 31
               },
               {
                 "number": 18,
                 "name": "G32/In_SCL",
-                "function": "I2C_SCL"
+                "function": "I2C_SCL",
+                "gpio": 32
               },
               {
                 "number": 19,
@@ -7852,7 +7858,7 @@
             "sourceIds": [
               "official-accessory-bus-pinmap"
             ],
-            "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。"
+            "notes": "背面 2×15 2.54mm M5-Bus 母座（BUS1），按精确 SKU 的官方兼容资料与原理图核对登记。编号不是模型局部针序；不据此启用 3D 堆叠插合或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。"
           },
           "notes": "物理接口草稿；原始目录针表在interfaceAudit保留。未知复用、供电方向、有效电平、负载和转发能力不从类型或品牌推断。",
           "connector": "M-BUS"

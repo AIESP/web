@@ -29,3 +29,42 @@ export function frameAssembly(camera, root, {zoom=1, fill=.86}={}) {
   camera.setViewOffset(2*camera.aspect,2,offset.x*camera.aspect,-offset.y,2*camera.aspect,2);
   return {center:offset.toArray(),size:projected.getSize(new THREE.Vector2()).toArray()};
 }
+
+// Orient the assembly orbit quaternion so a selected port faces the camera from
+// a clear three-quarter angle without flipping the device upside down.
+export function planPortCameraOrientation(normal, {offset = null, schematic = false} = {}) {
+  const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)
+    ? new THREE.Vector3(...v)
+    : v?.isVector3 && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z)
+      ? v.clone() : null;
+  const off = vector(offset), n = schematic ? null : vector(normal);
+  let viewDir, upHint;
+  if (!n || n.lengthSq() < 1e-8) {
+    const side = off && Math.abs(off.x) > 1 ? Math.sign(off.x) : 1;
+    viewDir = new THREE.Vector3(side * .22, .13, 1).normalize();
+    upHint = new THREE.Vector3(0, 1, 0);
+  } else {
+    n.normalize();
+    if (Math.abs(n.y) > .82) {
+      const sideBias = off && Math.abs(off.x) > 2 ? Math.sign(off.x) * .18 : .14;
+      viewDir = n.clone().add(new THREE.Vector3(sideBias, 0, .38)).normalize();
+      upHint = new THREE.Vector3(0, 0, n.y < 0 ? 1 : -1);
+    } else {
+      viewDir = n.clone();
+      if (Math.abs(n.z) > .82) {
+        const yawBias = off && Math.abs(off.x) > 2 ? Math.sign(off.x) * .18 : (n.z > 0 ? .2 : -.18);
+        viewDir.add(new THREE.Vector3(yawBias, .15, 0));
+      } else {
+        viewDir.add(new THREE.Vector3(0, .15, n.z > -.35 ? .34 : 0));
+      }
+      viewDir.normalize();
+      upHint = new THREE.Vector3(0, 1, 0);
+    }
+  }
+  const right = new THREE.Vector3().crossVectors(upHint, viewDir);
+  if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+  else right.normalize();
+  const up = new THREE.Vector3().crossVectors(viewDir, right).normalize();
+  const basis = new THREE.Matrix4().makeBasis(right, up, viewDir).transpose();
+  return new THREE.Quaternion().setFromRotationMatrix(basis).normalize();
+}

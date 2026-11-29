@@ -21,7 +21,7 @@ Components 0/3/4/7/8 share assembled bounds at x0..128,y0.889717..80.889717,z-12
 
 [正面](../evidence/m5stack-c145/front-comparison.webp)、[背面](../evidence/m5stack-c145/back-comparison.webp)、[侧面](../evidence/m5stack-c145/side-comparison.webp)对照和实际数值见 [verification.json](../evidence/m5stack-c145/verification.json)。正反外轮廓采用预置0.95 IoU门槛；侧面保留差异，只做定性检查。标签使用同张照片裁切，因此标签相似不是独立证据。相机按官方照片轮廓与独立尺寸标定，不能变形模型来拟合。
 
-内部主板为可见 `UNKNOWN` 空白占位，尺寸和位置是壳体空间估算；没有编造PCB走线或组件。屏幕、键盘、触摸、传感器与射频没有接入可执行板级模拟器，本条 runtime 为 unavailable；未做实机测量。固件入口仅保留官方发布来源，未验证的版本、镜像布局与hash不填写猜测值。
+内部主板为可见 `UNKNOWN` 空白占位，尺寸和位置是壳体空间估算；没有编造PCB走线或组件。外露物理端子与紧固件按原厂 `Tab5.stl` 壳体开口、官方尺寸图、官方原理图（`Tab5_Schematics_PDF.pdf`）与多视角官方照片补齐 11 处外露物理接口（底边 `USB-A`、`USB-C`、`3.5mm HEADSET`、红色 `PORT.A HY2.0-4P`；右侧 `Ext.Port1 2×5`、`microSD`；背面 `M-BUS 2×15`、`Ext.Port2 RS485/I²C 1.25mm-6P`、`USB Ext.Port 1.25mm-4P`；左侧 2× `MMCX`）以及 `485-SW` 终端开关、1/4" 三脚架螺母、背面 10 处 M3 铜嵌件、扬声器声学背衬与前置 2MP 摄像头模组；其中 `PORT.A` 经底视与背视实拍核验针序（自 `-X` 至 `+X`：`G54/G53/Ext5V/GND`）并启用 3D 线缆插接，其余端子隐藏深度仍为外观估算。屏幕、触摸、传感器、射频与外部接口运行时适配边界见 [m5stack-tab5-runtime.md](../m5stack-tab5-runtime.md)；未做实机测量。固件入口仅保留官方发布来源，未验证的版本、镜像布局与hash不填写猜测值。
 
 重生成（Python依赖见 tools/requirements-model.txt）：
 

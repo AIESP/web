@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
-import {frameAssembly} from '../web/platform/viewer-camera.js';
+import {frameAssembly,planPortCameraOrientation} from '../web/platform/viewer-camera.js';
 import {createPinchGesture} from '../web/platform/viewer-gestures.js';
 
 function projected(root,camera){
@@ -36,4 +36,36 @@ test('two fingers zoom after releasing guest input and do not resume a stale sin
   assert.equal(pinch.up(1),true);assert.equal(pinch.active,false);assert.equal(pinch.down(3,0,0),false);
   pinch.down(4,0,0);pinch.move(4,0,0);assert.ok(calls.every(value=>value==='release'||Number.isFinite(value)));
   pinch.reset();assert.equal(pinch.active,false);assert.equal(pinch.move(4,40,0),false);
+});
+
+test('planPortCameraOrientation turns any port normal toward the camera without gimbal singularities',()=>{
+  const z=new THREE.Vector3(0,0,1),y=new THREE.Vector3(0,1,0),x=new THREE.Vector3(1,0,0);
+  const cases=[
+    ['front',[0,0,1]],['back',[0,0,-1]],['right',[1,0,0]],['left',[-1,0,0]],
+    ['bottom',[0,-1,0]],['top',[0,1,0]],['oblique-45',[Math.SQRT1_2,-Math.SQRT1_2,0]],
+    ['oblique-3d',[.5,-.5,Math.SQRT1_2]],
+  ];
+  for(const [label,raw]of cases){
+    const q=planPortCameraOrientation(raw);
+    assert.ok(q&&[q.x,q.y,q.z,q.w].every(Number.isFinite),`${label}: finite quaternion`);
+    assert.ok(Math.abs(q.length()-1)<1e-6,`${label}: unit quaternion`);
+    const n=new THREE.Vector3(...raw).normalize(),turned=n.clone().applyQuaternion(q);
+    assert.ok(turned.dot(z)>0.85,`${label}: port normal faces +Z camera (dot=${turned.dot(z).toFixed(3)})`);
+    if(Math.abs(n.y)<=0.82){
+      const up=y.clone().applyQuaternion(q);
+      assert.ok(up.y>Math.sqrt(1-n.y*n.y)*0.82&&Math.abs(up.x)<0.3,`${label}: device stays upright without sideways roll (up=${up.toArray().map(v=>v.toFixed(3))})`);
+    }else{
+      assert.ok(x.clone().applyQuaternion(q).x>0.85,`${label}: top/bottom tilt preserves horizontal +X orientation`);
+    }
+  }
+  for(let phi=-80;phi<=80;phi+=20)for(let theta=0;theta<360;theta+=30){
+    const rPhi=phi*Math.PI/180,rTheta=theta*Math.PI/180;
+    const n=new THREE.Vector3(Math.cos(rPhi)*Math.sin(rTheta),Math.sin(rPhi),Math.cos(rPhi)*Math.cos(rTheta));
+    const q=planPortCameraOrientation(n);
+    assert.ok(Math.abs(q.length()-1)<1e-6);
+    assert.ok(n.clone().applyQuaternion(q).dot(z)>0.85);
+  }
+  const schematic=planPortCameraOrientation(null,{schematic:true});
+  assert.ok(Math.abs(schematic.length()-1)<1e-6);
+  assert.ok(z.clone().applyQuaternion(schematic).dot(z)>0.85);
 });

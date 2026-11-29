@@ -144,25 +144,40 @@ export function createAssemblyPreview(){
       if(!end)return null;const id=key(end);if(frames.has(id))return frames.get(id);
       const node=presentation.nodes.get(end.nodeId),model=models.get(end.nodeId),port=node?.ports.find(port=>port.id===end.portId);
       if(!node||!model?.ready||!port||!model.bounds||model.bounds.isEmpty())return null;
-      const socket=connector(end,model,port);let point=null,sourceAnchor=false;
-      if(socket?.anchor&&socket.normal?.isVector3&&Array.isArray(socket.sourceIds)&&socket.sourceIds.length){point=connectorFrame(socket,relativeTo).position;sourceAnchor=true;}
-      else{
+      const socket=connector(end,model,port);let point=null,normal=null,sourceAnchor=false;
+      if(socket?.anchor&&socket.normal?.isVector3&&Array.isArray(socket.sourceIds)&&socket.sourceIds.length){
+        const frame=connectorFrame(socket,relativeTo);point=frame.position;normal=frame.normal.normalize();sourceAnchor=true;
+      }else{
         // Exact id only. Never alias arbitrary numeric Grove ports to A/B/C.
         const anchor=model.root.getObjectByName(`connector:${end.portId}:mouth`);
-        if(anchor?.userData.kind==='connector-anchor'&&anchor.parent?.userData.sourceIds?.length){anchor.updateWorldMatrix(true,false);point=anchor.getWorldPosition(new THREE.Vector3()).applyMatrix4(inverse);sourceAnchor=true;}
+        if(anchor?.userData.kind==='connector-anchor'&&(anchor.parent?.userData.sourceIds?.length||Object.values(model.connectors||{}).some(c=>c?.anchor===anchor))){
+          anchor.updateWorldMatrix(true,false);
+          const matrix=inverse.clone().multiply(anchor.matrixWorld);
+          point=new THREE.Vector3().setFromMatrixPosition(matrix);
+          const localNormal=Array.isArray(anchor.userData.normal)&&anchor.userData.normal.length===3&&anchor.userData.normal.every(Number.isFinite)?anchor.userData.normal:[0,0,1];
+          normal=new THREE.Vector3(...localNormal).transformDirection(matrix).normalize();
+          sourceAnchor=true;
+        }
       }
       const left=port.direction==='in',railPorts=node.ports.filter(p=>left?p.direction==='in':p.direction==='out'||p.id===port.id),index=Math.max(0,railPorts.findIndex(p=>p.id===port.id)),b=model.bounds,center=b.getCenter(new THREE.Vector3()),pitch=Math.min(8,Math.max(0,b.max.y-b.min.y-8)/Math.max(1,railPorts.length-1));
       const semanticPoint=new THREE.Vector3(left?b.min.x-4:b.max.x+4,center.y+((railPorts.length-1)/2-index)*pitch,center.z);
-      const frame={end:{...end},point,semanticPoint,port,node,model,socket,sourceAnchor,left,index,railCount:railPorts.length};frames.set(id,frame);return frame;
+      const frame={end:{...end},point,normal,nodeCenter:center,semanticPoint,port,node,model,socket,sourceAnchor,left,index,railCount:railPorts.length};frames.set(id,frame);return frame;
     };
-    const viewFrame=(frame,physical=false)=>frame&&({...frame,point:physical&&frame.sourceAnchor?frame.point:frame.semanticPoint,modelAnchorPosition:frame.sourceAnchor?frame.point.toArray():null,sourceAnchor:physical&&frame.sourceAnchor});
+    const viewFrame=(frame,physical=false)=>frame&&({...frame,point:physical&&frame.sourceAnchor?frame.point:frame.semanticPoint,normal:physical&&frame.sourceAnchor?frame.normal:null,modelAnchorPosition:frame.sourceAnchor?frame.point.toArray():null,modelAnchorNormal:frame.sourceAnchor&&frame.normal?frame.normal.toArray():null,sourceAnchor:physical&&frame.sourceAnchor});
     const showPort=frame=>{
       const id=key(frame.end);if(used.has(id))return;
       const active=key(selected)===id,m=marker(frame.point,active,frame.sourceAnchor);m.name=`assembly-port-marker:${frame.end.nodeId}:${frame.end.portId}`;m.userData.assemblyPort={...frame.end};root.add(m);include(frame.point,3);
       if(!frame.sourceAnchor){const near=frame.point.clone();near.x=modelOutlineX(frame,inverse)+(frame.left?-1:1);const leader=line([near,frame.point],0x8ea498,true,.3);leader.name=`assembly-port-leader:${frame.end.nodeId}:${frame.end.portId}`;leader.userData.envelopeOnly=true;root.add(leader);}
       const text=`${frame.port.name}${frame.sourceAnchor?'':' · 位置示意'}`,tag=active?label(text):null;
-      if(tag){tag.name=`assembly-port-label:${frame.end.nodeId}:${frame.end.portId}`;tag.position.copy(frame.point).add(new THREE.Vector3(frame.left?-21:21,0,3));root.add(tag);include(tag.position,20);}
-      used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
+      if(tag){
+        tag.name=`assembly-port-label:${frame.end.nodeId}:${frame.end.portId}`;
+        if(frame.sourceAnchor&&frame.normal)tag.position.copy(frame.point).addScaledVector(frame.normal,7);
+        else tag.position.copy(frame.point).add(new THREE.Vector3(frame.left?-21:21,0,3));
+        root.add(tag);include(tag.position,frame.sourceAnchor?8:20);
+      }
+      const focusNormal=frame.normal?.toArray()||frame.modelAnchorNormal||null;
+      const focusPosition=frame.sourceAnchor?frame.point.toArray():frame.modelAnchorPosition||frame.point.toArray();
+      used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(focusNormal?{normal:focusNormal}:{}),...(active?{focusPosition,focusOffset:focusPosition.map((v,i)=>v-frame.nodeCenter.getComponent(i))}:{}),...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
     };
     for(const link of presentation.links){
       const rawA=resolve(link.a),rawB=resolve(link.b),record={id:link.id,kind:link.kind,rendering:'pending-model'};state.links.push(record);
@@ -181,7 +196,7 @@ export function createAssemblyPreview(){
         const p=finish.clone().add(new THREE.Vector3(-2,0,0)),glyph=line([p.clone().add(new THREE.Vector3(-2,2,0)),p,p.clone().add(new THREE.Vector3(-2,-2,0))],color,false,opacity);glyph.name=`assembly-mate-glyph:${link.kind}`;root.add(glyph);
       }
     }
-    if(selected){const raw=resolve(selected);if(raw)showPort(viewFrame(raw,verifiedGrove(raw.socket)));}
+    if(selected){const raw=resolve(selected);if(raw)showPort(viewFrame(raw,raw.sourceAnchor));}
     if(!bounds.isEmpty()){
       const size=bounds.getSize(new THREE.Vector3()).max(new THREE.Vector3(.1,.1,.1)),proxy=new THREE.Mesh(new THREE.BoxGeometry(...size.toArray()),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
       proxy.name='assembly-preview-framing';proxy.position.copy(bounds.getCenter(new THREE.Vector3()));proxy.userData.assemblyFramingProxy=true;root.add(proxy);

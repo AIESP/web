@@ -37,10 +37,100 @@ function flatLabel(text) {
   if(typeof document==='undefined')return null;
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const context=canvas.getContext('2d');context.fillStyle='#f2f2e9';context.font='bold 100px monospace';context.textAlign='center';context.textBaseline='middle';context.fillText(text,256,64);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture;
 }
+const CONNECTOR_VISUAL_TYPES=new Set(['USB-C','HY2.0-4P','USB-A','3.5mm-TRRS','microSD','M-BUS','2.54mm 2x5 female header','2.54mm-female-header','RS485','GH1.25-6P','GH1.25-4P','MMCX']);
 function visualConnector({connectorType, housingColor, housingVariant, geometry}) {
   if(connectorType==='HY2.0-4P') return createGroveSocket({color:housingColor,housingVariant});
-  const group=new THREE.Group(),standard=(color,metalness=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness:.55});
-  const add=(name,size,color,position)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),standard(color));mesh.name=name;mesh.position.set(...position);group.add(mesh);};
+  const group=new THREE.Group(),standard=(color,metalness=0,roughness=.55)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+  const add=(name,size,color,position,metalness=0,roughness=.55)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),standard(color,metalness,roughness));mesh.name=name;mesh.position.set(...position);group.add(mesh);return mesh;};
+  const rect=(w,h)=>{const shape=new THREE.Shape();shape.moveTo(-w/2,-h/2);shape.lineTo(w/2,-h/2);shape.lineTo(w/2,h/2);shape.lineTo(-w/2,h/2);shape.closePath();return shape;};
+  const rectHole=(x,y,w,h)=>{const hole=new THREE.Path();hole.moveTo(x-w/2,y-h/2);hole.lineTo(x+w/2,y-h/2);hole.lineTo(x+w/2,y+h/2);hole.lineTo(x-w/2,y+h/2);hole.closePath();return hole;};
+  const circleShape=(r)=>{const shape=new THREE.Shape();shape.absarc(0,0,r,0,Math.PI*2,false);return shape;};
+  const circleHole=(r)=>{const hole=new THREE.Path();hole.absarc(0,0,r,0,Math.PI*2,true);return hole;};
+  if(connectorType==='USB-A') {
+    const w=geometry?.widthMm??13.1,h=geometry?.heightMm??5.6,depth=geometry?.depthMm??6;
+    if(![w,h,depth].every(Number.isFinite)||w<10||w>16||h<4||h>8||depth<2||depth>16)throw Error('Invalid USB-A connector dimensions');
+    const wall=.42,shell=rect(w,h);shell.holes.push(rectHole(0,0,w-wall*2,h-wall*2));
+    const sleeve=new THREE.Mesh(new THREE.ExtrudeGeometry(shell,{depth,bevelEnabled:false}).translate(0,0,-depth),standard(0xaeb6bc,.82,.34));
+    sleeve.name='usb-a-sleeve';group.add(sleeve);
+    add('usb-a-rear',[w-wall,h-wall,.25],0x111517,[0,0,-depth-.08]);
+    const tongueY=h/2-wall-.82;
+    add('usb-a-tongue',[w-1.6,1.55,depth-.8],housingColor||'#1a1e21',[0,tongueY,-(depth+.7)/2],0,.65);
+    for(const [i,x]of [-3.5,-1,1,3.5].entries())add(`usb-a-contact-${i}`,[.75,.14,depth-1.5],0xd4b66a,[x,tongueY-.8,-(depth+1.2)/2],.78,.32);
+    return group;
+  }
+  if(connectorType==='3.5mm-TRRS') {
+    const outer=geometry?.outerRadiusMm??2.55,inner=geometry?.innerRadiusMm??1.82,depth=geometry?.depthMm??6;
+    if(![outer,inner,depth].every(Number.isFinite)||outer<1.8||outer>4||inner<1.2||inner>=outer-.25||depth<2||depth>16)throw Error('Invalid 3.5mm jack dimensions');
+    const barrel=circleShape(outer);barrel.holes.push(circleHole(inner));
+    const body=new THREE.Mesh(new THREE.ExtrudeGeometry(barrel,{depth,bevelEnabled:false,curveSegments:32}).translate(0,0,-depth),standard(housingColor||'#1e2226',.08,.52));
+    body.name='audio-jack-barrel';group.add(body);
+    const contact=circleShape(inner+.14);contact.holes.push(circleHole(inner));
+    const sleeve=new THREE.Mesh(new THREE.ExtrudeGeometry(contact,{depth:1.4,bevelEnabled:false,curveSegments:32}).translate(0,0,-1.8),standard(0xc2a660,.78,.34));
+    sleeve.name='audio-jack-contact';group.add(sleeve);
+    const rear=new THREE.Mesh(new THREE.CylinderGeometry(inner+.1,inner+.1,.25,24).rotateX(Math.PI/2),standard(0x090b0c));
+    rear.name='audio-jack-rear';rear.position.z=-depth+.12;group.add(rear);
+    return group;
+  }
+  if(connectorType==='microSD') {
+    const w=geometry?.widthMm??12.1,h=geometry?.heightMm??1.65,depth=geometry?.depthMm??4.5;
+    if(![w,h,depth].every(Number.isFinite)||w<10||w>15||h<1||h>3.2||depth<1.5||depth>12)throw Error('Invalid microSD slot dimensions');
+    const wall=.26,frame=rect(w,h);frame.holes.push(rectHole(0,0,w-wall*2,h-wall*2));
+    const bezel=new THREE.Mesh(new THREE.ExtrudeGeometry(frame,{depth,bevelEnabled:false}).translate(0,0,-depth),standard(0x9ea6ab,.78,.36));
+    bezel.name='microsd-bezel';group.add(bezel);
+    add('microsd-rear',[w-wall,h-wall,.25],0x0d1012,[0,0,-depth+.12]);
+    add('microsd-interior-top',[w-wall*2.1,.12,depth-.35],0x161a1d,[0,(h-wall*2)/2-.06,-depth/2]);
+    add('microsd-interior-bottom',[w-wall*2.1,.12,depth-.35],0x161a1d,[0,-(h-wall*2)/2+.06,-depth/2]);
+    return group;
+  }
+  if(['M-BUS','2.54mm 2x5 female header','2.54mm-female-header'].includes(connectorType)) {
+    const rows=geometry?.rows??2,cols=geometry?.cols??(connectorType==='M-BUS'?15:5),pitch=geometry?.pitchMm??2.54,depth=geometry?.depthMm??5.2;
+    if(!Number.isInteger(rows)||rows<1||rows>4||!Number.isInteger(cols)||cols<1||cols>32||!Number.isFinite(pitch)||pitch<1||pitch>5.08||!Number.isFinite(depth)||depth<1.5||depth>14)throw Error('Invalid female header dimensions');
+    const w=geometry?.widthMm??(cols*pitch+.4),h=geometry?.heightMm??(rows*pitch+.14);
+    if(![w,h].every(Number.isFinite)||w<cols*pitch||w>cols*pitch+4||h<rows*pitch||h>rows*pitch+3)throw Error('Invalid female header housing size');
+    const hole=Math.min(pitch*.48,1.24),bodyShape=rect(w,h);
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)bodyShape.holes.push(rectHole((c-(cols-1)/2)*pitch,(r-(rows-1)/2)*pitch,hole,hole));
+    const body=new THREE.Mesh(new THREE.ExtrudeGeometry(bodyShape,{depth,bevelEnabled:false}).translate(0,0,-depth),standard(housingColor||'#1e2225',0,.62));
+    body.name='header-housing';group.add(body);
+    add('header-rear',[w-.1,h-.1,.3],0x101315,[0,0,-depth-.1]);
+    for(let r=0;r<rows;r++){
+      const y=(r-(rows-1)/2)*pitch;
+      add(`header-contacts-row-${r}-top`,[(cols-1)*pitch+hole*.9,.18,1.6],0xc4ab68,[0,y+.28,-1.8],.75,.35);
+      add(`header-contacts-row-${r}-bot`,[(cols-1)*pitch+hole*.9,.18,1.6],0xc4ab68,[0,y-.28,-1.8],.75,.35);
+    }
+    return group;
+  }
+  if(['RS485','GH1.25-6P','GH1.25-4P'].includes(connectorType)) {
+    const pins=geometry?.pins??(connectorType==='GH1.25-4P'?4:6),pitch=geometry?.pitchMm??1.25,depth=geometry?.depthMm??3.6;
+    if(!Number.isInteger(pins)||pins<2||pins>16||!Number.isFinite(pitch)||pitch<.8||pitch>3.96||!Number.isFinite(depth)||depth<1.5||depth>10)throw Error('Invalid fine-pitch connector dimensions');
+    const w=geometry?.widthMm??(pins*pitch+2.2),h=geometry?.heightMm??3.6;
+    if(![w,h].every(Number.isFinite)||w<pins*pitch+.8||w>pins*pitch+8||h<2||h>8)throw Error('Invalid fine-pitch housing size');
+    const wall=.55,shroud=rect(w,h);shroud.holes.push(rectHole(0,0,w-wall*2,h-wall*2));
+    const color=housingColor||(connectorType==='GH1.25-4P'?'#ecebe2':'#222629');
+    const body=new THREE.Mesh(new THREE.ExtrudeGeometry(shroud,{depth,bevelEnabled:false}).translate(0,0,-depth),standard(color,0,.6));
+    body.name='shroud-housing';group.add(body);
+    add('shroud-rear',[w,h,.35],color,[0,0,-depth-.12],0,.65);
+    add('shroud-interior',[w-wall*2.05,h-wall*2.05,.12],0x161a1c,[0,0,-depth+.1]);
+    for(let i=0;i<pins;i++)add(`shroud-pin-${i}`,[.32,.32,depth-.9],0xcfb776,[(i-(pins-1)/2)*pitch,0,-(depth+.6)/2],.78,.32);
+    return group;
+  }
+  if(connectorType==='MMCX') {
+    const bodySize=geometry?.bodySizeMm??3.8,depth=geometry?.depthMm??4.2;
+    if(![bodySize,depth].every(Number.isFinite)||bodySize<2.6||bodySize>5.5||depth<2||depth>10)throw Error('Invalid MMCX dimensions');
+    const gold=standard(0xd4ad4f,.86,.26),ptfe=standard(0xefefe8,0,.55);
+    add('mmcx-base',[bodySize,bodySize,depth-.9],0xcba244,[0,0,-(depth+.9)/2],.85,.28);
+    const outer=circleShape(1.62);outer.holes.push(circleHole(1.24));
+    const collar=new THREE.Mesh(new THREE.ExtrudeGeometry(outer,{depth:1.3,bevelEnabled:false,curveSegments:32}).translate(0,0,-1.3),gold);
+    collar.name='mmcx-collar';group.add(collar);
+    const dielec=circleShape(1.23);dielec.holes.push(circleHole(.45));
+    const ins=new THREE.Mesh(new THREE.ExtrudeGeometry(dielec,{depth:1.4,bevelEnabled:false,curveSegments:28}).translate(0,0,-1.65),ptfe);
+    ins.name='mmcx-insulator';group.add(ins);
+    const center=circleShape(.44);center.holes.push(circleHole(.21));
+    const pin=new THREE.Mesh(new THREE.ExtrudeGeometry(center,{depth:1.45,bevelEnabled:false,curveSegments:24}).translate(0,0,-1.65),standard(0xe1be62,.9,.22));
+    pin.name='mmcx-center-pin';group.add(pin);
+    const bore=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.2,16).rotateX(Math.PI/2),standard(0x141414));
+    bore.name='mmcx-bore';bore.position.z=-1.6;group.add(bore);
+    return group;
+  }
   const capsule=(w,h)=>{const shape=new THREE.Shape(),r=h/2,l=(w-h)/2;shape.moveTo(-l,-r);shape.lineTo(l,-r);shape.absarc(l,0,r,-Math.PI/2,Math.PI/2);shape.lineTo(-l,r);shape.absarc(-l,0,r,Math.PI/2,Math.PI*1.5);return shape;};
   const rim=capsule(8.9,3.2);
   rim.holes.push(new THREE.Path(capsule(8.05,2.42).getPoints(32)));
@@ -175,11 +265,11 @@ export function createManufacturerModel(product, screenTexture) {
         if(part.geometry.uvRect!==undefined){const r=part.geometry.uvRect;if(!Array.isArray(r)||r.length!==4||r.some(v=>!Number.isFinite(v)||v<0||v>1)||r[2]<=r[0]||r[3]<=r[1])throw Error('Invalid label source UV rectangle');map.offset.set(r[0],1-r[3]);map.repeat.set(r[2]-r[0],r[3]-r[1]);}
         const face=new THREE.Mesh(new THREE.PlaneGeometry(...part.geometry.sizeMm),new THREE.MeshBasicMaterial({map,transparent:false,depthWrite:true,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));face.name=part.id;face.userData.stickerSurface=!/pcb|unknown/i.test(part.id);face.position.set(...center);face.rotation.set(...vector(part.geometry.rotation));face.userData.inputOccluder=true;parts[part.id]=face;group.add(face);continue;
       }
-      if(part.kind==='connector-visual'&&['USB-C','HY2.0-4P'].includes(part.connectorType)) {
+      if(part.kind==='connector-visual'&&CONNECTOR_VISUAL_TYPES.has(part.connectorType)) {
         if(part.housingColor!==undefined&&!/^#[a-fA-F0-9]{6}$/.test(part.housingColor))throw Error('Invalid connector housing color');
         if(part.housingVariant!==undefined&&part.housingVariant!=='open-roof'&&!(part.connectorType==='USB-C'&&part.housingVariant==='recessed'))throw Error('Invalid connector housing variant');
         const socket=visualConnector(part);socket.name=part.id;socket.position.set(...center);socket.rotation.set(...vector(part.geometry?.rotation));socket.userData={kind:'connector-visual',basis:part.basis,sourceIds:part.sourceIds};parts[part.id]=socket;group.add(socket);
-        const anchor=new THREE.Object3D();anchor.name=`connector:${part.id}:mouth`;anchor.userData={kind:'connector-anchor',type:part.connectorType,visualOnly:true};socket.add(anchor);const connector={type:part.connectorType,anchor,normal:new THREE.Vector3(0,0,1),allowConnections:part.allowConnections,pinOrder:part.pinOrder,sourceIds:part.sourceIds};if(part.connectorType==='USB-C'||verifiedGrove(connector))connectors[part.id]=connector;continue;
+        const anchor=new THREE.Object3D();anchor.name=`connector:${part.id}:mouth`;anchor.userData={kind:'connector-anchor',type:part.connectorType,normal:[0,0,1],visualOnly:true};socket.add(anchor);const connector={type:part.connectorType,anchor,normal:new THREE.Vector3(0,0,1),allowConnections:part.allowConnections,pinOrder:part.pinOrder,sourceIds:part.sourceIds};if(part.connectorType!=='HY2.0-4P'||verifiedGrove(connector))connectors[part.id]=connector;continue;
       }
       if(part.kind!=='pcb-placeholder')continue;
       if(part.color!==undefined&&!/^#[a-fA-F0-9]{6}$/.test(part.color))throw Error('Invalid PCB placeholder color');

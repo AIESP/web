@@ -81,3 +81,56 @@ test('full graph keeps endpoints and guides visible but labels only the selected
     let disposed=0;sprites[0].material.map.addEventListener('dispose',()=>disposed++);preview.update({parent,relativeTo:root,presentation:p,models});assert.equal(disposed,1);assert.equal(preview.group.children.filter(o=>o.isSprite).length,0);
   }finally{preview?.dispose();if(saved===undefined)delete globalThis.document;else globalThis.document=saved;}
 });
+
+test('selecting a source-anchored non-Grove port highlights its mouth and rotates the scene camera toward its normal',async()=>{
+  const saved=Object.fromEntries(['document','window','ResizeObserver','requestAnimationFrame','fetch'].map(key=>[key,globalThis[key]]));
+  const element=()=>({style:{},dataset:{},classList:{toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(){},removeEventListener(){},append(){},replaceChildren(){},getContext(){return {fillRect(){},fillText(){}};},clientWidth:800,clientHeight:600});
+  const geometry=new THREE.BoxGeometry(80,128,12).toNonIndexed(),pos=geometry.attributes.position,nor=geometry.attributes.normal,raw=[];
+  for(let i=0;i<pos.count;i++)raw.push(pos.getX(i),pos.getY(i),pos.getZ(i),nor.getX(i),nor.getY(i),nor.getZ(i));
+  const binary=new Float32Array(raw);
+  const flush=async()=>{for(let i=0;i<10;i++)await new Promise(resolve=>setImmediate(resolve));};
+  let view;
+  try{
+    globalThis.document={createElement:element,createElementNS(){throw Error('CPU fixture');}};
+    globalThis.window={devicePixelRatio:1,addEventListener(){},removeEventListener(){}};
+    globalThis.ResizeObserver=class{observe(){}disconnect(){}};
+    globalThis.requestAnimationFrame=()=>1;
+    globalThis.fetch=async url=>new Response(new URL(url).pathname.endsWith('model.json')?JSON.stringify({
+      unit:'mm',strideFloats:6,binary:'geometry.bin',
+      parts:[{name:'body',role:'shell',byteOffset:0,vertexCount:binary.length/6,color:'#c6c8c3'}],
+      derivedParts:[
+        {id:'usb-c',kind:'connector-visual',connectorType:'USB-C',housingVariant:'recessed',sourceIds:['fixture'],geometry:{centerMm:[0,-63.82,-2.43],rotation:[Math.PI/2,0,0],depthMm:5.5}},
+        {id:'rs485',kind:'connector-visual',connectorType:'RS485',sourceIds:['fixture'],geometry:{centerMm:[0,0.6,-5.85],rotation:[0,Math.PI,0],pins:6}},
+        {id:'micro-sd',kind:'connector-visual',connectorType:'microSD',sourceIds:['fixture'],geometry:{centerMm:[39.65,-15.25,-1.7],rotation:[Math.PI/2,Math.PI/2,0]}},
+      ],
+    }):binary.buffer);
+    const mount=element();view=createSceneView(mount);
+    view.setProduct({id:'test-port-focus',model:{url:'./assets/test-port-focus/model.json'},runtime:{},controls:[]});
+    await flush();
+    view.setAssemblyPresentation({
+      graph:{devices:[],links:[]},
+      ports:[{id:HOST,host:true,ports:[
+        {id:'usb-c',name:'USB2.0 OTG',direction:'unknown',connector:'USB-C',displayOnly:true},
+        {id:'rs485',name:'Ext.Port2',direction:'unknown',connector:'RS485',displayOnly:true},
+        {id:'micro-sd',name:'microSD',direction:'unknown',connector:'microSD',displayOnly:true},
+      ]}],
+    });
+    const dotFor=(portId,expectedNormal)=>{
+      const before=view.getOrientation();
+      view.selectAssemblyPort(end(HOST,portId),{focus:false});
+      assert.deepEqual(view.getOrientation(),before,'{focus:false} must preserve restored camera orientation');
+      const stateNoFocus=view.getAssemblyPreview().ports.find(p=>p.portId===portId);
+      assert.equal(stateNoFocus.positionStatus,'source-anchor',`${portId} highlights at source anchor`);
+      assert.ok(new THREE.Vector3(...stateNoFocus.normal).distanceTo(new THREE.Vector3(...expectedNormal))<1e-4);
+      view.selectAssemblyPort(end(HOST,portId),{focus:true});
+      const q=new THREE.Quaternion(...view.getOrientation());
+      return new THREE.Vector3(...expectedNormal).applyQuaternion(q).dot(new THREE.Vector3(0,0,1));
+    };
+    assert.ok(dotFor('rs485',[0,0,-1])>0.85,'back port rotates to face camera');
+    assert.ok(dotFor('usb-c',[0,-1,0])>0.85,'bottom port rotates to face camera');
+    assert.ok(dotFor('micro-sd',[1,0,0])>0.85,'right port rotates to face camera');
+  }finally{
+    view?.dispose();geometry.dispose();
+    for(const[key,value]of Object.entries(saved))if(value===undefined)delete globalThis[key];else globalThis[key]=value;
+  }
+});

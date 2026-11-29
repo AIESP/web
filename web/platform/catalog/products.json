@@ -8217,31 +8217,141 @@
             }
           ],
           "voltage": 5,
+          "knowledgeFactIds": [
+            "spec-0-14",
+            "table-11"
+          ],
           "sourceIds": [
-            "official-docs-20261126"
-          ]
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "底边红色 HY2.0-4P（J11 / PORT.A），正视底边自左(-X)向右(+X)为 G54(白)/G53(黄)/Ext5V(红)/GND(黑)；5V 经 PI4IOE5V6408-1 E1.P2 (EXT5V_EN) 控制，物理接线事实不代表已接入客体总线模拟。"
         },
         {
           "id": "usb-a",
           "type": "USB-A",
           "name": "USB Host",
           "external": true,
-          "pins": [],
+          "voltage": 5,
+          "pins": [
+            {
+              "number": 1,
+              "name": "VBUS",
+              "function": "SYS_USB5V (5V, E2.P3 USB5V_EN)"
+            },
+            {
+              "number": 2,
+              "name": "D-",
+              "function": "USB_HOST_DM"
+            },
+            {
+              "number": 3,
+              "name": "D+",
+              "function": "USB_HOST_DP"
+            },
+            {
+              "number": 4,
+              "name": "GND",
+              "function": "GND"
+            }
+          ],
+          "knowledgeFactIds": [
+            "spec-0-12",
+            "table-14",
+            "tab5-usb-ports"
+          ],
           "sourceIds": [
-            "official-docs-20261126"
-          ]
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "底边 USB Type-A Host（J10），USB 2.0 主机接口；5V 输出经 PI4IOE5V6408-2 E2.P3 (USB5V_EN) 控制，仅资料与 3D 端子位置，未模拟 USB Host。"
         },
         {
           "id": "usb-c",
           "type": "USB-C",
           "name": "USB2.0 OTG",
           "external": true,
-          "pins": [],
+          "voltage": 5,
+          "pins": [
+            {
+              "name": "VBUS",
+              "function": "USB_5VIN (5V)"
+            },
+            {
+              "name": "D-",
+              "function": "USB_DEVICE_DM"
+            },
+            {
+              "name": "D+",
+              "function": "USB_DEVICE_DP"
+            },
+            {
+              "name": "CC1",
+              "function": "5.1kΩ to GND"
+            },
+            {
+              "name": "CC2",
+              "function": "5.1kΩ to GND"
+            },
+            {
+              "name": "GND",
+              "function": "GND"
+            }
+          ],
+          "knowledgeFactIds": [
+            "spec-0-12",
+            "tab5-usb-ports"
+          ],
           "sourceIds": [
-            "official-docs-20261126"
-          ]
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "底边 USB Type-C（J8，16P），支持 5V 供电/充电及 USB 2.0 OTG/下载；仅资料与 3D 端子位置，未模拟 USB 传输。"
         },
         {
+          "id": "headset",
+          "type": "3.5mm-TRRS",
+          "name": "3.5mm 音频接口 (HEADSET)",
+          "external": true,
+          "pins": [
+            {
+              "name": "HPOUT_L",
+              "function": "ES8388 LOUT"
+            },
+            {
+              "name": "HPOUT_R",
+              "function": "ES8388 ROUT"
+            },
+            {
+              "name": "AGND",
+              "function": "Audio GND"
+            },
+            {
+              "name": "HPMIC",
+              "function": "ES7210 MIC_IN"
+            },
+            {
+              "name": "HP_DET",
+              "function": "PI4IOE5V6408-1 E1.P7"
+            }
+          ],
+          "knowledgeFactIds": [
+            "spec-0-11",
+            "table-2",
+            "table-3",
+            "table-13",
+            "tab5-headset-port"
+          ],
+          "sourceIds": [
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "底边 3.5mm 四段音频座（J5 / PJ-342），连接 ES8388 耳机输出、ES7210 麦克风输入及 E1.P7 插入检测；仅资料与 3D 端子位置，未模拟音频编解码。"
+        },
+        {
+          "id": "micro-sd",
+          "type": "microSD",
+          "name": "microSD 卡槽",
           "external": true,
           "pins": [
             {
@@ -8269,41 +8379,86 @@
               "gpio": 44
             }
           ],
-          "id": "micro-sd",
-          "type": "microSD",
-          "name": "microSD 卡槽",
           "knowledgeFactIds": [
             "spec-0-15",
             "table-9"
           ],
           "sourceIds": [
-            "official-docs-20261126"
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
           ],
-          "notes": "官方SPI/SDIO引脚；Tab5板级传输尚未实现，默认本地虚拟卡不表示已挂载给客体。"
+          "notes": "右侧边 microSD 卡槽（J2），官方 SPI/SDIO 引脚；Tab5 板级传输尚未实现，默认本地虚拟卡不表示已挂载给客体。"
         },
         {
-          "id": "rs485",
-          "type": "RS485",
-          "name": "SIT3088 RS485",
+          "id": "ext-port-1",
+          "type": "2.54mm 2x5 female header",
+          "name": "Ext.Port1 (GPIO_EXT 2×5)",
           "external": true,
           "pins": [
             {
-              "name": "RX",
-              "gpio": 21
+              "number": 1,
+              "name": "GND",
+              "function": "GND"
             },
             {
-              "name": "TX",
-              "gpio": 20
+              "number": 2,
+              "name": "HVIN",
+              "function": "6-24V (SYS_VIN)"
             },
             {
-              "name": "DIR",
-              "gpio": 34
+              "number": 3,
+              "name": "GND",
+              "function": "GND"
+            },
+            {
+              "number": 4,
+              "name": "GND",
+              "function": "GND"
+            },
+            {
+              "number": 5,
+              "name": "EXT5V",
+              "function": "SYS_EXT5VO (5V)"
+            },
+            {
+              "number": 6,
+              "name": "3V3",
+              "function": "SOC_3.3V"
+            },
+            {
+              "number": 7,
+              "name": "G0",
+              "gpio": 0,
+              "function": "GPIO"
+            },
+            {
+              "number": 8,
+              "name": "G1",
+              "gpio": 1,
+              "function": "GPIO"
+            },
+            {
+              "number": 9,
+              "name": "G49",
+              "gpio": 49,
+              "function": "GPIO"
+            },
+            {
+              "number": 10,
+              "name": "G50",
+              "gpio": 50,
+              "function": "GPIO"
             }
           ],
-          "sourceIds": [
-            "official-docs-20261126"
+          "knowledgeFactIds": [
+            "spec-0-14",
+            "tab5-ext-port-1"
           ],
-          "notes": "GPIO和方向控制为资料事实，未模拟收发器。"
+          "sourceIds": [
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "右侧边 2×5 2.54mm 母座（J9 / GPIO_EXT），引出 HVIN(6-24V)、EXT5V、3V3、GND 与 G0/G1/G49/G50；仅资料与 3D 端子位置，未接入客体总线模拟。"
         },
         {
           "id": "m5-bus",
@@ -8380,32 +8535,38 @@
             {
               "number": 13,
               "name": "G38/RXD0",
-              "function": "UART_RX"
+              "function": "UART_RX",
+              "gpio": 38
             },
             {
               "number": 14,
               "name": "G37/TXD0",
-              "function": "UART_TX"
+              "function": "UART_TX",
+              "gpio": 37
             },
             {
               "number": 15,
               "name": "G7/PC_RX",
-              "function": "UART_RX"
+              "function": "UART_RX",
+              "gpio": 7
             },
             {
               "number": 16,
               "name": "G6/PC_TX",
-              "function": "UART_TX"
+              "function": "UART_TX",
+              "gpio": 6
             },
             {
               "number": 17,
               "name": "G31/In_SDA",
-              "function": "I2C_SDA"
+              "function": "I2C_SDA",
+              "gpio": 31
             },
             {
               "number": 18,
               "name": "G32/In_SCL",
-              "function": "I2C_SCL"
+              "function": "I2C_SCL",
+              "gpio": 32
             },
             {
               "number": 19,
@@ -8468,10 +8629,221 @@
               "function": "BAT"
             }
           ],
-          "sourceIds": [
-            "official-accessory-bus-pinmap"
+          "knowledgeFactIds": [
+            "spec-0-14",
+            "table-15"
           ],
-          "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。"
+          "sourceIds": [
+            "official-accessory-bus-pinmap",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "背面 2×15 2.54mm M5-Bus 母座（BUS1），按精确 SKU 的官方兼容资料与原理图核对登记。编号不是模型局部针序；不据此启用 3D 堆叠插合或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。"
+        },
+        {
+          "id": "rs485",
+          "type": "RS485",
+          "name": "Ext.Port2 (RS485 / I²C / HVIN · 1.25mm-6P)",
+          "external": true,
+          "pins": [
+            {
+              "number": 1,
+              "name": "GND",
+              "function": "GND"
+            },
+            {
+              "number": 2,
+              "name": "HVIN",
+              "function": "6-24V (SYS_VIN)"
+            },
+            {
+              "number": 3,
+              "name": "485A",
+              "function": "RS485_A (SIT3088)"
+            },
+            {
+              "number": 4,
+              "name": "485B",
+              "function": "RS485_B (SIT3088)"
+            },
+            {
+              "number": 5,
+              "name": "SDA",
+              "gpio": 31,
+              "function": "I2C_SDA (G31)"
+            },
+            {
+              "number": 6,
+              "name": "SCL",
+              "gpio": 32,
+              "function": "I2C_SCL (G32)"
+            }
+          ],
+          "knowledgeFactIds": [
+            "spec-0-13",
+            "table-10",
+            "tab5-ext-port-2"
+          ],
+          "sourceIds": [
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "背面 1.25mm-6P 白色插座（J7 / Ext.Port2），引出 GND、HVIN(6-24V)、485A/485B 及内部 I²C SDA(G31)/SCL(G32)；板载 SIT3088 收发器内部接 ESP32-P4 TX(G20)/RX(G21)/DIR(G34)，旁设 120Ω 终端电阻开关 485-SW(S2)。仅资料与 3D 端子位置，未模拟收发器。"
+        },
+        {
+          "id": "usb-ext",
+          "type": "GH1.25-4P",
+          "name": "USB Ext.Port (1.25mm-4P)",
+          "external": true,
+          "voltage": 5,
+          "pins": [
+            {
+              "number": 1,
+              "name": "5VIN",
+              "function": "USB_5VIN (5V)"
+            },
+            {
+              "number": 2,
+              "name": "GND",
+              "function": "GND"
+            },
+            {
+              "number": 3,
+              "name": "USB1_D-",
+              "function": "USBIN_DM"
+            },
+            {
+              "number": 4,
+              "name": "USB1_D+",
+              "function": "USBIN_DP"
+            }
+          ],
+          "knowledgeFactIds": [
+            "tab5-usb-ports"
+          ],
+          "sourceIds": [
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "背面下侧 1.25mm-4P 白色插座（J6 / USB Ext.Port），引出 5VIN、GND 与 USB1_D-/D+；仅资料与 3D 端子位置，未模拟 USB 传输。"
+        },
+        {
+          "id": "mmcx-wifi",
+          "type": "MMCX",
+          "name": "MMCX 外置天线 (Wi-Fi / ESP32-C6)",
+          "external": true,
+          "pins": [
+            {
+              "name": "RF",
+              "function": "ESP32-C6 2.4GHz External Antenna (E1.P0 RF Switch)"
+            },
+            {
+              "name": "GND",
+              "function": "RF Shield GND"
+            }
+          ],
+          "knowledgeFactIds": [
+            "spec-0-5",
+            "table-13",
+            "tab5-mmcx-ports"
+          ],
+          "sourceIds": [
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "左侧边下方 MMCX 同轴接口（J15），连接 ESP32-C6 外置天线，经 PI4IOE5V6408-1 E1.P0 在板载 3D 天线与外置 MMCX 间切换；仅资料与 3D 端子位置，未模拟射频。"
+        },
+        {
+          "id": "mmcx-ext",
+          "type": "MMCX",
+          "name": "MMCX 外置天线 (COM.X 透传)",
+          "external": true,
+          "pins": [
+            {
+              "name": "RF",
+              "function": "STAMP / COM.X External Antenna Pass-through"
+            },
+            {
+              "name": "GND",
+              "function": "RF Shield GND"
+            }
+          ],
+          "knowledgeFactIds": [
+            "spec-0-5",
+            "spec-0-16",
+            "tab5-mmcx-ports"
+          ],
+          "sourceIds": [
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "左侧边中部 MMCX 同轴接口（J16），透传至背盖内 STAMP / COM.X 通信模块焊盘区（Cat.M / NB-IoT / LoRaWAN）；仅资料与 3D 端子位置，未模拟射频。"
+        },
+        {
+          "id": "stamp-comm",
+          "type": "castellated",
+          "name": "STAMP / COM.X 扩展焊盘 (内部)",
+          "external": false,
+          "pins": [
+            {
+              "name": "G46",
+              "gpio": 46
+            },
+            {
+              "name": "G6",
+              "gpio": 6
+            },
+            {
+              "name": "G31/SDA",
+              "gpio": 31,
+              "function": "I2C_SDA"
+            },
+            {
+              "name": "G32/SCL",
+              "gpio": 32,
+              "function": "I2C_SCL"
+            },
+            {
+              "name": "G33/CS",
+              "gpio": 33,
+              "function": "SPI_CS"
+            },
+            {
+              "name": "G5/SCK",
+              "gpio": 5,
+              "function": "SPI_SCK"
+            },
+            {
+              "name": "G18/MOSI",
+              "gpio": 18,
+              "function": "SPI_MOSI"
+            },
+            {
+              "name": "G19/MISO",
+              "gpio": 19,
+              "function": "SPI_MISO"
+            },
+            {
+              "name": "SYS_5V",
+              "function": "5V"
+            },
+            {
+              "name": "3V3",
+              "function": "3.3V"
+            },
+            {
+              "name": "GND",
+              "function": "GND"
+            }
+          ],
+          "knowledgeFactIds": [
+            "spec-0-16",
+            "tab5-stamp-comm"
+          ],
+          "sourceIds": [
+            "official-docs-20261126",
+            "schematic-72cc16c0ba"
+          ],
+          "notes": "背盖内预留 STAMP / COM.X 焊接扩展位，非外露插接端口。"
         }
       ],
       "model": {
@@ -8496,8 +8868,8 @@
         "PCB is an explicitly estimated UNKNOWN placeholder without invented components or traces.",
         "Source CAD does not supply calibrated material properties; colors are source-photo-informed display approximations.",
         "Front glass is an independent photo-informed flat surface, not manufacturer glass CAD; inset/radius +/-0.5mm, optical stack and thickness unknown.",
-        "已补microSD SPI/SDIO、RS485、I²C芯片和Grove逐针资料；物理接线事实不代表已接入客体。",
-        "检查零件将外壳/外部构件整体沿Z移开以露出UNKNOWN占位板；这是查看偏移，不宣称真实维修拆解步骤。"
+        "已按官方原理图、尺寸图、实拍照片与原厂壳体 STL 开口补齐 11 处外露物理接口（PORT.A、USB-A、USB-C、3.5mm 音频、microSD、Ext.Port1 2×5、M-BUS 2×15、Ext.Port2 RS485/I²C、USB Ext.Port 1.25mm-4P、2× MMCX）及 1 处内部 STAMP 焊盘资料与外观端子模型；端子隐藏深度为外观估算，物理接线与端子外观不代表已接入客体总线模拟。",
+        "检查零件将外壳与壳体附件整体沿Z移开以露出固定主板 UNKNOWN 占位及板上端子；这是查看偏移，不宣称真实维修拆解步骤。"
       ],
       "sources": [
         {
@@ -8541,6 +8913,21 @@
           "title": "M5Stack exact-SKU accessory bus pin data: C145/K145",
           "checkedAt": "2026-11-26",
           "kind": "official-compatibility-pin-data"
+        },
+        {
+          "id": "schematic-72cc16c0ba",
+          "title": "Tab5 Schematics PDF",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1132/Tab5_Schematics_PDF.pdf",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1132/Tab5_Schematics_PDF.pdf",
+          "kind": "schematic",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "schematic-72cc16c0ba.pdf",
+          "fetchedAt": "2026-10-26T17:16:15Z",
+          "bytes": 2319940,
+          "mediaType": "application/pdf",
+          "sha256": "13cf3fd9954d39aa198e57b1bb94ec56af7d49107c80a245acc5bd90ac8ea329",
+          "checkedAt": "2026-10-26"
         }
       ],
       "firmwareReferenceIds": [

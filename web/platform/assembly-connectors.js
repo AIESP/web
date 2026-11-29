@@ -6,7 +6,7 @@
 export const connectorFamily=type=>type==='Grove'?'HY2.0-4P':type;
 const mateKinds=new Map([['ATOMIC-9P','direct'],['M5Stick-HAT-8P','direct'],['M-BUS','stack']]);
 export const isMechanicalConnector=type=>mateKinds.has(type);
-export const unknownRoleConnector=type=>/usb|header|terminal|fpc/i.test(type||'');
+export const unknownRoleConnector=type=>/usb|header|terminal|fpc|3\.5mm|mmcx|ipex|1\.25mm|gh1\.25/i.test(type||'');
 export const draftPortDirection=(type,host)=>unknownRoleConnector(type)?'unknown':host?'out':'in';
 export function connectorForms(from,to){return mateKinds.has(from.connector)?[mateKinds.get(from.connector)]:(from.protocols||[]).includes('chain')&&(to.protocols||[]).includes('chain')?['bridge','cable']:['cable'];}
 

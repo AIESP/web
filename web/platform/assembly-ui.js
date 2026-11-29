@@ -27,7 +27,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
   const run=async callback=>{if(busy||!canEdit())return;busy=true;try{await ready;await enqueue(callback);}catch(e){onError(e);}finally{busy=false;render();}};
   const current=()=>{const scene=getScene(),catalog={...getCatalog(),accessories:getDefinitions()},graph=initialAssembly(scene,catalog,connections);return {scene,catalog,graph,ctx:assemblyContext({...scene,assembly:graph},catalog,connections)};};
   const id=()=>`wire:${Date.now().toString(36)}:${++sequence}`;
-  const resetSelection=()=>{selected=null;pending=null;picker=null;portBrowser=null;selectedLink=null;selectedNode=null;onSelectionChange(null);};
+  const resetSelection=({notify=true}={})=>{selected=null;pending=null;picker=null;portBrowser=null;selectedLink=null;selectedNode=null;if(notify)onSelectionChange(null);};
   async function commit(next,{record=true,localDefinition}={}){const before=current().graph;if(record&&JSON.stringify(before)===JSON.stringify(next))return;if(!record)next={...next,revision:before.revision+1,appliedRevision:before.appliedRevision};await onUpdate(next,localDefinition);if(record)history.push(before);resetSelection();render();}
   async function command(value){const {graph,ctx}=current();await commit(editAssembly(graph,value,ctx));}
   function actionButton(text,callback,cls='button secondary'){const button=el('button',cls,text);button.type='button';button.disabled=busy||!canEdit();button.onclick=()=>void run(callback);return button;}
@@ -41,16 +41,16 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
     const occupied=[a,b].some(end=>assemblyOccupant(graph,end,linkId));portBrowser=null;
     picker={pairs:[{a,b,...match,occupied,name:`${shortName(ctx.nodes.get(a.nodeId))} · ${a.portId} → ${shortName(ctx.nodes.get(b.nodeId))} · ${b.portId}`}],linkId,kind};render();
   }
-  function choosePort(end,displayPort){
+  function choosePort(end,displayPort,{focus=true}={}){
     const {graph,ctx}=current(),port=assemblyPort(ctx,end);
-    if(displayPort?.displayOnly){if(pending){onMessage('这个接口仅作资料展示，不能重接线缆。');return;}resetSelection();selected=end;portBrowser={target:end,info:displayPort};onSelectionChange(end);render();return;}
+    if(displayPort?.displayOnly){if(pending){onMessage('这个接口仅作资料展示，不能重接线缆。');return;}if(same(selected,end)){closePane();return;}resetSelection({notify:false});selected=end;selectedNode=end.nodeId;portBrowser={target:end,info:displayPort};onSelectionChange(end,{focus});render();return;}
     if(pending){const link=graph.links.find(l=>l.id===pending.id);if(!link)return;const a=pending.side==='a'?end:link.a,b=pending.side==='b'?end:link.b;if(a&&b)propose(a,b,{linkId:link.id,kind:link.kind});return;}
     if(same(selected,end)){closePane();return;}
     const first=assemblyPort(ctx,selected);
     if(first&&port&&selected.nodeId!==end.nodeId&&first.direction!==port.direction&&first.direction!=='unknown'&&port.direction!=='unknown'){
       propose(first.direction==='out'?selected:end,first.direction==='out'?end:selected);return;
     }
-    resetSelection();selected=end;selectedNode=end.nodeId;onSelectionChange(end);
+    resetSelection({notify:false});selected=end;selectedNode=end.nodeId;onSelectionChange(end,{focus});
     if(port?.direction==='out')portBrowser={target:end,...lastBrowser,query:''};
     else if(port?.direction==='in')picker={pairs:assemblyCandidates(graph,ctx,end.nodeId).filter(pair=>same(pair.b,end)),nodeId:end.nodeId};
     else portBrowser={target:end,info:displayPort||port};
@@ -201,11 +201,11 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
   css.addEventListener('load',()=>{if(!loading)render();},{once:true});
   return {ready,render,
     getViewState(){const view=body.querySelector('.assembly-viewport');return {expanded:dialog.open,zoom,scroll:view?[view.scrollLeft,view.scrollTop]:[...scroll],selectedNode,selectedLink,selected:selected?{...selected}:null,browser:portBrowser&&!portBrowser.info?{brand:portBrowser.brand,group:portBrowser.group,query:portBrowser.query}:null};},
-    async restoreViewState(value){await ready;if(!value||typeof value.expanded!=='boolean'||!Number.isFinite(value.zoom)||value.zoom<.35||value.zoom>1.5||!Array.isArray(value.scroll)||value.scroll.length!==2||value.scroll.some(n=>!Number.isFinite(n)||n<0||n>1000000))return;const {ctx,graph}=current();zoom=value.zoom;resetSelection();selectedNode=ctx.nodes.has(value.selectedNode)?value.selectedNode:null;selectedLink=graph.links.some(link=>link.id===value.selectedLink)?value.selectedLink:null;if(value.selected&&assemblyPort(ctx,value.selected))choosePort(value.selected);if(portBrowser&&value.browser)for(const key of ['brand','group','query'])if(typeof value.browser[key]==='string'&&value.browser[key].length<=120)portBrowser[key]=value.browser[key];setExpanded(value.expanded);render();scroll=[...value.scroll];const view=body.querySelector('.assembly-viewport');if(view){view.scrollLeft=scroll[0];view.scrollTop=scroll[1];}},
+    async restoreViewState(value){await ready;if(!value||typeof value.expanded!=='boolean'||!Number.isFinite(value.zoom)||value.zoom<.35||value.zoom>1.5||!Array.isArray(value.scroll)||value.scroll.length!==2||value.scroll.some(n=>!Number.isFinite(n)||n<0||n>1000000))return;const {ctx,graph}=current();zoom=value.zoom;resetSelection({notify:false});selectedNode=ctx.nodes.has(value.selectedNode)?value.selectedNode:null;selectedLink=graph.links.some(link=>link.id===value.selectedLink)?value.selectedLink:null;const selectedNodeObj=value.selected?ctx.nodes.get(value.selected.nodeId):null,selectedDisplayPort=selectedNodeObj?assemblyDisplayPorts(selectedNodeObj).find(port=>port.id===value.selected.portId):null;if(value.selected&&selectedDisplayPort)choosePort(value.selected,selectedDisplayPort,{focus:false});else onSelectionChange(null,{focus:false});if(portBrowser&&value.browser)for(const key of ['brand','group','query'])if(typeof value.browser[key]==='string'&&value.browser[key].length<=120)portBrowser[key]=value.browser[key];setExpanded(value.expanded);render();scroll=[...value.scroll];const view=body.querySelector('.assembly-viewport');if(view){view.scrollLeft=scroll[0];view.scrollTop=scroll[1];}},
     async add(catalogId,options={}){await ready;return enqueue(()=>addDevice(catalogId,options));},
     async edit(value){await ready;await enqueue(()=>command(value));return this.observe();},
     observe(){const {graph,ctx}=current();return {graph:structuredClone(graph),ports:[...ctx.nodes.values()].map(n=>({id:n.id,name:n.name,ports:structuredClone(n.ports)})),pending:graph.revision!==graph.appliedRevision};},
-    presentation(){const {graph,ctx}=current();return {graph:structuredClone(graph),ports:[...ctx.nodes.values()].map(n=>({id:n.id,name:n.name,host:!!n.host,ports:structuredClone(n.ports)}))};},
+    presentation(){const {graph,ctx}=current();return {graph:structuredClone(graph),ports:[...ctx.nodes.values()].map(n=>({id:n.id,name:n.name,host:!!n.host,ports:structuredClone(assemblyDisplayPorts(n))}))};},
     async undo(){await enqueue(async()=>{const {graph}=current(),next=history.undo(graph);if(next)await commit(next,{record:false});});return this.observe();},
     async apply(){await enqueue(async()=>{const {scene,graph,catalog}=current();await onApply(projectAssemblyScene(scene,graph,catalog));});return this.observe();},
     visuals(){return current().graph.devices;},families(){return connections.audit?.listings||[];},

@@ -1252,7 +1252,7 @@ async function init() {
   const assemblyMount=$('connection-workbench-mount')||element('div');
   if(!assemblyMount.isConnected){if($('accessory-list'))$('accessory-list').before(assemblyMount);else $('session-tools-mount')?.after(assemblyMount);}
   assemblyWorkbench=mountAssemblyWorkbench({container:assemblyMount,getScene:()=>scene,getCatalog:()=>catalog,getDefinitions:allDefinitions,
-    onUpdate:(assembly,definition)=>runtime.updateSceneMetadata({assembly,...(definition?{assemblyDefinitions:[definition]}:{})}),onApply:next=>configure(next),onError:report,onMessage:toast,onSelectionChange:end=>sceneView?.selectAssemblyPort?.(end),onViewChange:()=>pageAutosave?.schedule(),canEdit:()=>!busy&&status!=='loading'});
+    onUpdate:(assembly,definition)=>runtime.updateSceneMetadata({assembly,...(definition?{assemblyDefinitions:[definition]}:{})}),onApply:next=>configure(next),onError:report,onMessage:toast,onSelectionChange:(end,options)=>sceneView?.selectAssemblyPort?.(end,options),onViewChange:()=>pageAutosave?.schedule(),canEdit:()=>!busy&&status!=='loading'});
   const connectionResize=mountConnectionResize({container:document.querySelector('.workbench'),panel:document.querySelector('.inspector'),onResize:()=>sceneView?.resize()});
   window.addEventListener('pagehide',()=>connectionResize?.dispose(),{once:true});
   void assemblyWorkbench.ready.then(()=>renderAccessoryChoices());

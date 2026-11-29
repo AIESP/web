@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "updatedAt": "2026-11-28T02:34:31Z",
+  "updatedAt": "2026-11-29T03:00:00Z",
   "entries": [
     {
       "id": "m5stack-stopwatch",
@@ -48,7 +48,7 @@
       "catalogId": "m5stack-c145",
       "name": "M5Stack Tab5 · C145",
       "url": "./m5stack-c145.json",
-      "updatedAt": "2026-11-26T09:59:49Z"
+      "updatedAt": "2026-11-29T03:00:00Z"
     },
     {
       "id": "m5stack-dk001",

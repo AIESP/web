@@ -22,7 +22,7 @@
       "id": "m5stack-runtime",
       "path": "materials/m5stack/runtime",
       "profile": "runtime",
-      "manifestSha256": "ae92139dd4fe52a55d5874a758b07370a8b0bbbbfe10bfaeec1cac7935525eb4",
+      "manifestSha256": "69085af016ea4cdead5e232c0e6d6f659a2ea7eb1ed46c455c25cbe66ae3f885",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -30,7 +30,7 @@
       "id": "m5stack-sources",
       "path": "materials/m5stack/sources",
       "profile": "full",
-      "manifestSha256": "edad611f8583755b407c28b66ae443963abf1d40e26a8946ac00a95081e82e29",
+      "manifestSha256": "cdd15354ff30e788b31ddcde3ffd98e93398425c5b642a325ccf8baacf23ad56",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -2217,9 +2217,10 @@
     },
     {
       "path": "docs/platform/models/m5stack-c145.md",
-      "sha256": "79af0fcd5df70a78b3395e4dcfea841fbe59d3a67bfa1fdda545a53ef46a0020",
-      "bytes": 3961,
-      "mode": 420
+      "sha256": "cca1c7bee1bdd1006434a15b72f26bfa5cf862c07a9c520e67506e75e5d551a1",
+      "bytes": 4685,
+      "mode": 420,
+      "originalSha256": "79af0fcd5df70a78b3395e4dcfea841fbe59d3a67bfa1fdda545a53ef46a0020"
     },
     {
       "path": "docs/platform/models/m5stack-c148.md",
@@ -15326,8 +15327,8 @@
     },
     {
       "path": "tools/platform-assembly-preview-test.mjs",
-      "sha256": "45a96627137d784379d2e289995051a23a00731ef5dbe59506d6f787c2a71d65",
-      "bytes": 14534,
+      "sha256": "824cd7be48e932f25f179b58d240c87265dcb407194ffc6112fd5aa71580398f",
+      "bytes": 18421,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "33eaf5b379211a6db78543de18ddf76845f39fc586ed77fff3176bb50661cd70"
@@ -16355,6 +16356,13 @@
       "mode": 420
     },
     {
+      "path": "tools/platform-tab5-model-test.mjs",
+      "sha256": "75502ca2cef7d728e84364830f692ece031136f1d4cea03d4cd2d32a96885f4c",
+      "bytes": 6955,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/platform-triviapod-test.mjs",
       "sha256": "99ad997fe5d66c347814a084c9c012f929a4748910a24e7890c6821e1e1fd9ef",
       "bytes": 3405,
@@ -16440,9 +16448,10 @@
     },
     {
       "path": "tools/platform-viewer-camera-test.mjs",
-      "sha256": "3801bcf7fdc1dd46e806e7a54c5f3d619a0cacd61adcc281a9613329548bb551",
-      "bytes": 3393,
-      "mode": 420
+      "sha256": "a7e3d2d22c1b1114b1868e5f79e26eb4ea669012fc48ff3374007e0a97544b97",
+      "bytes": 5232,
+      "mode": 420,
+      "originalSha256": "3801bcf7fdc1dd46e806e7a54c5f3d619a0cacd61adcc281a9613329548bb551"
     },
     {
       "path": "tools/platform-viewer-scale-test.mjs",
@@ -21010,8 +21019,8 @@
     },
     {
       "path": "web/platform/app.js",
-      "sha256": "9537cc4a6416709c7aa4b39e78a49949bf089657da87d09642ac0fbce42140c1",
-      "bytes": 127850,
+      "sha256": "60e967765d035ac4c9cdd363dc9dac78c333a21048c7a300023c936a98aa3bbb",
+      "bytes": 127868,
       "mode": 420,
       "originalSha256": "6bec63a3ec5524f1787e465f84e48148503b9780ba51b09d0fa587e5f14f1841"
     },
@@ -21023,9 +21032,10 @@
     },
     {
       "path": "web/platform/assembly-connectors.js",
-      "sha256": "819941b8b38811cd9b528690155620e0128ffd05a60d84ecdebc82a6f9f19b34",
-      "bytes": 1900,
-      "mode": 420
+      "sha256": "68d812ff82bc11b5f1d048649cc657ba3863d42f5c45b551999ab2248ab78d06",
+      "bytes": 1933,
+      "mode": 420,
+      "originalSha256": "819941b8b38811cd9b528690155620e0128ffd05a60d84ecdebc82a6f9f19b34"
     },
     {
       "path": "web/platform/assembly-picker.js",
@@ -21037,8 +21047,8 @@
     },
     {
       "path": "web/platform/assembly-preview.js",
-      "sha256": "abd72337a57e8ffbd95a122a3b50c0bab593f36dc3467db7c5ac2b29c4880b83",
-      "bytes": 21095,
+      "sha256": "9a8189a6d53338229c6bc9816e22832b480666e9fd897574b779cb483178bd78",
+      "bytes": 22257,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "54b1ab9d07c2588854f8df4804fe8f7d6511a2aacb459187967e6ccf99bff5fa"
@@ -21051,8 +21061,8 @@
     },
     {
       "path": "web/platform/assembly-ui.js",
-      "sha256": "5afe9d2cd01882c67c7131f40a3399bf4a4397c6c22da84f54e9cdc91ed6eabe",
-      "bytes": 34024,
+      "sha256": "5c5073a55ca2bef8d9d7b46fc433888827d944950d30d70789090387dc4e5442",
+      "bytes": 34473,
       "mode": 420,
       "originalSha256": "19c488388c3191062731dabfa588c9e4a668594326dde5a0efea7df4fca9e005"
     },
@@ -21186,8 +21196,8 @@
     },
     {
       "path": "web/platform/catalog/accessory-connections.json",
-      "sha256": "0e3f61baf55888dff5b562d4cb4fa2eb95103589d82dac5127bbc5585e83d557",
-      "bytes": 1049187,
+      "sha256": "abbbefc57a43b954bc20954ed61c94c585cf62bc5acc2321d87b85cdeaccfcb5",
+      "bytes": 1049423,
       "mode": 420,
       "originalSha256": "5d2193b3940ea7ffa51d26056de4539bfcf8c3490d8195b8ca72c482c37c20fc"
     },
@@ -21206,8 +21216,8 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "a11ed25d6e9bfc166c16183c14e207c3beecac96231f2e6d367ddb8f45eb051d",
-      "bytes": 2303408,
+      "sha256": "8c86f8e1440c2a43dcd986f7381a5238692e8e0eb7819db889ecdc4807315491",
+      "bytes": 2303734,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"
     },
@@ -21249,9 +21259,10 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248",
-      "bytes": 5027314,
-      "mode": 420
+      "sha256": "45c0ed0fe20250a33fbb842624a482ee9d15efe31132221e4b9085047990d3fb",
+      "bytes": 5039542,
+      "mode": 420,
+      "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },
     {
       "path": "web/platform/connection-resize.js",
@@ -21884,7 +21895,7 @@
     },
     {
       "path": "web/platform/knowledge/index.json",
-      "sha256": "13ad93ea7c32cad9f34a65e3d8defd67a11fd42edc502af0f764721639b590f9",
+      "sha256": "e970a561054a6ad7302879106ce31bab490166a66291e3b056f03b6dd685943b",
       "bytes": 242796,
       "mode": 420,
       "originalSha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892"
@@ -21958,8 +21969,8 @@
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "a150c057f29b533b6e2fc46247e8b697dec23783942f8398640060bc04a80a75",
-      "bytes": 113598,
+      "sha256": "007792a3add1942673466d3c9c00525292bc1f3c2bb864d87818147e3fd2ad4a",
+      "bytes": 113916,
       "mode": 420,
       "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },
@@ -22025,9 +22036,10 @@
     },
     {
       "path": "web/platform/manufacturer-model.js",
-      "sha256": "c5efbe2b8789070f03ed690d0e6303cab355bd890c14ad6829a876a86dc9ad34",
-      "bytes": 29459,
-      "mode": 420
+      "sha256": "cd0d39e268e840c899b83c3c998169fe7eccfb6d690cf59cc267901e4367ff41",
+      "bytes": 37289,
+      "mode": 420,
+      "originalSha256": "c5efbe2b8789070f03ed690d0e6303cab355bd890c14ad6829a876a86dc9ad34"
     },
     {
       "path": "web/platform/model-binary.js",
@@ -22273,8 +22285,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "7dbdaf24b453a4d42470fa7024da62f28fdd0bd3308495daadd541a739859907",
-      "bytes": 57401,
+      "sha256": "5c742b8fb9ab264621a5188d3416f7b9ba8b823a24acf9fd8604a5b2e7af1772",
+      "bytes": 60002,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
@@ -22588,9 +22600,10 @@
     },
     {
       "path": "web/platform/viewer-camera.js",
-      "sha256": "792da573296b2207d25ff195b0622d9e1c0387d952024763af733be843fb0a96",
-      "bytes": 2229,
-      "mode": 420
+      "sha256": "81e2a3d0dcf2d7d3d5bf8a47f565e8ce173e24239a332ead6d27bc2e4c085a59",
+      "bytes": 4068,
+      "mode": 420,
+      "originalSha256": "792da573296b2207d25ff195b0622d9e1c0387d952024763af733be843fb0a96"
     },
     {
       "path": "web/platform/viewer-gestures.js",
