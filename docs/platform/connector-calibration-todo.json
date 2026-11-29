@@ -3,7 +3,7 @@
   "artifactType": "connector-calibration-todo-inventory",
   "scope": "All catalog subjects and exact-ID candidate rows, not a complete physical-port denominator or a runtime schema. All require fresh source-bound calibration review, including enabled legacy records.",
   "sourceRepository": "https://github.com/AIESP/web",
-  "sourceRevision": "ed1ac5194d48d309f3538e01d197afd926765b73",
+  "sourceRevision": "2bf528e4032da8f53191fc473b7d7a07e2e308f9",
   "productRoleRule": "catalog-selection.js:isPickerProduct: pickerVisible !== false; hidden/internal targets are retained",
   "defaults": {
     "calibrationStatus": "pending-recalibration",
@@ -21,7 +21,7 @@
     "controllers": 717,
     "internalProducts": 11,
     "accessories": 240,
-    "candidateRows": 1762,
+    "candidateRows": 1767,
     "subjectsWithoutCandidateRows": 148,
     "modelStatus": {
       "read": 966,
@@ -29,11 +29,11 @@
     },
     "mappingStatus": {
       "graph-port-unmapped": 521,
-      "model-anchor-missing": 1096,
-      "same-id-candidate-unverified": 145
+      "model-anchor-missing": 1090,
+      "same-id-candidate-unverified": 156
     },
-    "legacyEnabledModelRecordReferencesToRecheck": 23,
-    "distinctLegacyEnabledModelRecordsToRecheck": 22,
+    "legacyEnabledModelRecordReferencesToRecheck": 24,
+    "distinctLegacyEnabledModelRecordsToRecheck": 23,
     "byManufacturer": {
       "CloudZao": {
         "candidateRows": 8,
@@ -52,7 +52,7 @@
       },
       "M5Stack": {
         "accessory": 240,
-        "candidateRows": 1185,
+        "candidateRows": 1190,
         "controller": 130,
         "internal-product": 11,
         "subjectsWithoutCandidateRows": 1
@@ -755,8 +755,8 @@
       "bytes": 23140
     },
     "web/platform/assets/m5stack-c145/model.json": {
-      "sha256": "182d235e87c07c83edd43ead28a9a7eb021287e1bba65cb5ab692d5b52e7a50c",
-      "bytes": 38431
+      "sha256": "ab169f4f48b0460ffc47e8e307fa29117aef813415917b07a6430e420ca32f46",
+      "bytes": 70170
     },
     "web/platform/assets/m5stack-c147/model.json": {
       "sha256": "06c5f85f49c0fa3f631ee56c0338c6cca9477bf28545a0140e6d61dd22c162ff",
@@ -3339,12 +3339,12 @@
       "bytes": 1284778
     },
     "web/platform/catalog/accessory-connections.json": {
-      "sha256": "0e3f61baf55888dff5b562d4cb4fa2eb95103589d82dac5127bbc5585e83d557",
-      "bytes": 1049187
+      "sha256": "abbbefc57a43b954bc20954ed61c94c585cf62bc5acc2321d87b85cdeaccfcb5",
+      "bytes": 1049423
     },
     "web/platform/catalog/products.json": {
-      "sha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248",
-      "bytes": 5027314
+      "sha256": "45c0ed0fe20250a33fbb842624a482ee9d15efe31132221e4b9085047990d3fb",
+      "bytes": 5039542
     }
   },
   "subjects": [
@@ -47102,6 +47102,10 @@
         {
           "id": "official-accessory-bus-pinmap",
           "pointer": "/items/53/sources/2"
+        },
+        {
+          "id": "schematic-72cc16c0ba",
+          "pointer": "/items/53/sources/3"
         }
       ],
       "calibrationStatus": "pending-recalibration",
@@ -47110,17 +47114,54 @@
         "declaredUrl": "./assets/m5stack-c145/model.json",
         "status": "read",
         "path": "web/platform/assets/m5stack-c145/model.json",
-        "sha256": "182d235e87c07c83edd43ead28a9a7eb021287e1bba65cb5ab692d5b52e7a50c",
+        "sha256": "ab169f4f48b0460ffc47e8e307fa29117aef813415917b07a6430e420ca32f46",
         "modelId": "m5stack-c145",
         "hashScope": "model JSON only; binary/texture bytes not rehashed by this inventory"
       },
       "connectionProfileIds": [
         "m5stack-c145:physical-draft"
       ],
-      "excludedExplicitInternalInterfaceRecords": 0,
+      "excludedExplicitInternalInterfaceRecords": 1,
       "connectorGeometryPartRecords": 0,
       "aggregateDeclarations": [],
       "ports": [
+        {
+          "inventoryKey": "ext-port-1",
+          "declaredId": "ext-port-1",
+          "records": [
+            {
+              "kind": "catalog-interface",
+              "path": "web/platform/catalog/products.json",
+              "pointer": "/items/53/interfaces/5",
+              "connectorType": "2.54mm 2x5 female header",
+              "external": true,
+              "sourceIds": [
+                "official-docs-20261126",
+                "schematic-72cc16c0ba"
+              ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/7",
+              "connectorType": "2.54mm 2x5 female header",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-35a290709f",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": false,
+              "recordedPoseFields": [
+                "geometry"
+              ]
+            }
+          ],
+          "mappingStatus": "same-id-candidate-unverified",
+          "calibrationStatus": "pending-recalibration",
+          "declaredConnectorTypes": [
+            "2.54mm 2x5 female header"
+          ]
+        },
         {
           "inventoryKey": "grove",
           "declaredId": "grove",
@@ -47132,7 +47173,8 @@
               "connectorType": "HY2.0-4P",
               "external": true,
               "sourceIds": [
-                "official-docs-20261126"
+                "official-docs-20261126",
+                "schematic-72cc16c0ba"
               ]
             },
             {
@@ -47146,12 +47188,66 @@
               "sourceIds": [
                 "draft-source-c6421d7b4da2825b6ba46d7d"
               ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/2",
+              "connectorType": "HY2.0-4P",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-c593a9a14a",
+                "product-photo-531bf55037",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": true,
+              "recordedPoseFields": [
+                "geometry",
+                "pinOrder"
+              ]
             }
           ],
-          "mappingStatus": "model-anchor-missing",
+          "mappingStatus": "same-id-candidate-unverified",
           "calibrationStatus": "pending-recalibration",
           "declaredConnectorTypes": [
             "HY2.0-4P"
+          ]
+        },
+        {
+          "inventoryKey": "headset",
+          "declaredId": "headset",
+          "records": [
+            {
+              "kind": "catalog-interface",
+              "path": "web/platform/catalog/products.json",
+              "pointer": "/items/53/interfaces/3",
+              "connectorType": "3.5mm-TRRS",
+              "external": true,
+              "sourceIds": [
+                "official-docs-20261126",
+                "schematic-72cc16c0ba"
+              ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/5",
+              "connectorType": "3.5mm-TRRS",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-c593a9a14a",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": false,
+              "recordedPoseFields": [
+                "geometry"
+              ]
+            }
+          ],
+          "mappingStatus": "same-id-candidate-unverified",
+          "calibrationStatus": "pending-recalibration",
+          "declaredConnectorTypes": [
+            "3.5mm-TRRS"
           ]
         },
         {
@@ -47161,11 +47257,12 @@
             {
               "kind": "catalog-interface",
               "path": "web/platform/catalog/products.json",
-              "pointer": "/items/53/interfaces/5",
+              "pointer": "/items/53/interfaces/6",
               "connectorType": "M-BUS",
               "external": true,
               "sourceIds": [
-                "official-accessory-bus-pinmap"
+                "official-accessory-bus-pinmap",
+                "schematic-72cc16c0ba"
               ]
             },
             {
@@ -47180,9 +47277,24 @@
                 "draft-source-c6421d7b4da2825b6ba46d7d",
                 "draft-source-26e19e07cb7cd33b89273cf2"
               ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/8",
+              "connectorType": "M-BUS",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-531bf55037",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": false,
+              "recordedPoseFields": [
+                "geometry"
+              ]
             }
           ],
-          "mappingStatus": "model-anchor-missing",
+          "mappingStatus": "same-id-candidate-unverified",
           "calibrationStatus": "pending-recalibration",
           "declaredConnectorTypes": [
             "M-BUS"
@@ -47195,18 +47307,108 @@
             {
               "kind": "catalog-interface",
               "path": "web/platform/catalog/products.json",
-              "pointer": "/items/53/interfaces/3",
+              "pointer": "/items/53/interfaces/4",
               "connectorType": "microSD",
               "external": true,
               "sourceIds": [
-                "official-docs-20261126"
+                "official-docs-20261126",
+                "schematic-72cc16c0ba"
+              ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/6",
+              "connectorType": "microSD",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-35a290709f",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": false,
+              "recordedPoseFields": [
+                "geometry"
               ]
             }
           ],
-          "mappingStatus": "model-anchor-missing",
+          "mappingStatus": "same-id-candidate-unverified",
           "calibrationStatus": "pending-recalibration",
           "declaredConnectorTypes": [
             "microSD"
+          ]
+        },
+        {
+          "inventoryKey": "mmcx-ext",
+          "declaredId": "mmcx-ext",
+          "records": [
+            {
+              "kind": "catalog-interface",
+              "path": "web/platform/catalog/products.json",
+              "pointer": "/items/53/interfaces/10",
+              "connectorType": "MMCX",
+              "external": true,
+              "sourceIds": [
+                "official-docs-20261126",
+                "schematic-72cc16c0ba"
+              ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/12",
+              "connectorType": "MMCX",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-49ce31ceb2",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": false,
+              "recordedPoseFields": [
+                "geometry"
+              ]
+            }
+          ],
+          "mappingStatus": "same-id-candidate-unverified",
+          "calibrationStatus": "pending-recalibration",
+          "declaredConnectorTypes": [
+            "MMCX"
+          ]
+        },
+        {
+          "inventoryKey": "mmcx-wifi",
+          "declaredId": "mmcx-wifi",
+          "records": [
+            {
+              "kind": "catalog-interface",
+              "path": "web/platform/catalog/products.json",
+              "pointer": "/items/53/interfaces/9",
+              "connectorType": "MMCX",
+              "external": true,
+              "sourceIds": [
+                "official-docs-20261126",
+                "schematic-72cc16c0ba"
+              ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/11",
+              "connectorType": "MMCX",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-49ce31ceb2",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": false,
+              "recordedPoseFields": [
+                "geometry"
+              ]
+            }
+          ],
+          "mappingStatus": "same-id-candidate-unverified",
+          "calibrationStatus": "pending-recalibration",
+          "declaredConnectorTypes": [
+            "MMCX"
           ]
         },
         {
@@ -47216,15 +47418,31 @@
             {
               "kind": "catalog-interface",
               "path": "web/platform/catalog/products.json",
-              "pointer": "/items/53/interfaces/4",
+              "pointer": "/items/53/interfaces/7",
               "connectorType": "RS485",
               "external": true,
               "sourceIds": [
-                "official-docs-20261126"
+                "official-docs-20261126",
+                "schematic-72cc16c0ba"
+              ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/9",
+              "connectorType": "RS485",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-531bf55037",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": false,
+              "recordedPoseFields": [
+                "geometry"
               ]
             }
           ],
-          "mappingStatus": "model-anchor-missing",
+          "mappingStatus": "same-id-candidate-unverified",
           "calibrationStatus": "pending-recalibration",
           "declaredConnectorTypes": [
             "RS485"
@@ -47241,11 +47459,27 @@
               "connectorType": "USB-A",
               "external": true,
               "sourceIds": [
-                "official-docs-20261126"
+                "official-docs-20261126",
+                "schematic-72cc16c0ba"
+              ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/3",
+              "connectorType": "USB-A",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-c593a9a14a",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": false,
+              "recordedPoseFields": [
+                "geometry"
               ]
             }
           ],
-          "mappingStatus": "model-anchor-missing",
+          "mappingStatus": "same-id-candidate-unverified",
           "calibrationStatus": "pending-recalibration",
           "declaredConnectorTypes": [
             "USB-A"
@@ -47262,14 +47496,67 @@
               "connectorType": "USB-C",
               "external": true,
               "sourceIds": [
-                "official-docs-20261126"
+                "official-docs-20261126",
+                "schematic-72cc16c0ba"
+              ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/4",
+              "connectorType": "USB-C",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-c593a9a14a",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": false,
+              "recordedPoseFields": [
+                "geometry"
               ]
             }
           ],
-          "mappingStatus": "model-anchor-missing",
+          "mappingStatus": "same-id-candidate-unverified",
           "calibrationStatus": "pending-recalibration",
           "declaredConnectorTypes": [
             "USB-C"
+          ]
+        },
+        {
+          "inventoryKey": "usb-ext",
+          "declaredId": "usb-ext",
+          "records": [
+            {
+              "kind": "catalog-interface",
+              "path": "web/platform/catalog/products.json",
+              "pointer": "/items/53/interfaces/8",
+              "connectorType": "GH1.25-4P",
+              "external": true,
+              "sourceIds": [
+                "official-docs-20261126",
+                "schematic-72cc16c0ba"
+              ]
+            },
+            {
+              "kind": "source-model-record",
+              "path": "web/platform/assets/m5stack-c145/model.json",
+              "pointer": "/derivedParts/10",
+              "connectorType": "GH1.25-4P",
+              "sourceIds": [
+                "manufacturer-cad-b775479916",
+                "product-photo-531bf55037",
+                "schematic-72cc16c0ba"
+              ],
+              "allowConnections": false,
+              "recordedPoseFields": [
+                "geometry"
+              ]
+            }
+          ],
+          "mappingStatus": "same-id-candidate-unverified",
+          "calibrationStatus": "pending-recalibration",
+          "declaredConnectorTypes": [
+            "GH1.25-4P"
           ]
         }
       ]

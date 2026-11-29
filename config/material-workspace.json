@@ -1284,16 +1284,16 @@
     },
     {
       "path": "docs/platform/connector-calibration-todo.json",
-      "sha256": "109b283d041318898f841968c937af4a93364c80ec9f8deefc7372125e15929f",
-      "bytes": 3504144,
+      "sha256": "f7d7cbd9cf21820169ebfdb2a9bd81027a929b57a4127f592c16a3a347722c7e",
+      "bytes": 3513951,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "fcd113bd43e99c6942ca4146c9696ee3bb6f2a0695bf82d19141e4f1a2a4fac1"
     },
     {
       "path": "docs/platform/connector-calibration-todo.md",
-      "sha256": "bf7bccbe7325ab688989f01cd86d5541d1890553385010d2bcb781198db6f829",
-      "bytes": 10128,
+      "sha256": "6c7b1f8d2f40bd66204d9d7c71953a4cadcecb11db0b2deea59c05d719ed118c",
+      "bytes": 10120,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "334239c0e06e1fa52669aa1fb108aa6aa91f059650bcd4c15d723383ed4e7063"
@@ -21216,7 +21216,7 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "8c86f8e1440c2a43dcd986f7381a5238692e8e0eb7819db889ecdc4807315491",
+      "sha256": "d74a35a488d90ce0ab04dc7e74ce500bddd385d65bf20918706206e7b314a97a",
       "bytes": 2303734,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"
