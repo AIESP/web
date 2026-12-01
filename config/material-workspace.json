@@ -102,7 +102,7 @@
       "id": "research-evidence",
       "path": "archives/research-evidence",
       "profile": "full",
-      "manifestSha256": "ee4e56a7a7f07cbb9747a583b163e5ad3a3383f851db319099032f723a51045f"
+      "manifestSha256": "2b69aaa7570d7497622a89e4b90fa5ba06df36d6d12c51338bfbc8983c5e4237"
     }
   ],
   "coreFiles": [
@@ -120,21 +120,21 @@
     },
     {
       "path": ".github/workflows/check-firmware-update.yml",
-      "sha256": "cb6b39f59877b5f083ec8a2dd621544b50cab42ae38a925d13180af557bc8e5b",
+      "sha256": "d59f387057894a5f0e573c67e37ca457d5abb6e68f8daa3224c5ca2ed5d1f8fe",
       "bytes": 5403,
       "mode": 420,
       "originalSha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "88c86b148f33bc301eec4a876a599af2dd2d68258bcc63defcb3f6d036393122",
+      "sha256": "e5a0bf11bd51f7a3b9def86494847ec6def59c968786efc409ee0c00a769f13b",
       "bytes": 9664,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "9520b8a593839f99b2a98b6d87536a4ccb6ab7cb39099211b7871d2103705c1f",
+      "sha256": "99a4d473dd25cc7d6b9160a775cecded0f94de7ab8780046c9e28e6411183746",
       "bytes": 6808,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
@@ -2060,8 +2060,8 @@
     },
     {
       "path": "docs/platform/model-port-anchors.md",
-      "sha256": "503be106bcba2bcda4e5532c7ae251631c96d0ae385f6aba21f7a83a190f2654",
-      "bytes": 4743,
+      "sha256": "6a92eda5dec8c07fec27ff42f806969f71b29d651b91005b5a512544cdb71b6c",
+      "bytes": 5221,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "0d6ea50d1682aaf02977b45b67206f82964b7a2edac8d69e468746d1ec4884c2"
@@ -2844,8 +2844,8 @@
     },
     {
       "path": "docs/platform/port-model-repair-round02-20261201.md",
-      "sha256": "54b5c109938a7e3c1a9de0bd42aafbd18d93bd1ca6d7a8531690658108493154",
-      "bytes": 3667,
+      "sha256": "c6d13031f0314e8880408bf9c69e570b68987d38aae47cabf442e5cb0e8b0a8f",
+      "bytes": 4123,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "baaf80fc36681418abbbc58b6ac7e1f4f2c57c05dee2ad051386b19f8df82153"
@@ -13297,6 +13297,13 @@
       "mode": 420
     },
     {
+      "path": "tools/check-port-view-visibility.mjs",
+      "sha256": "2e58122212a350e7136dd3c0b7cb9cfa84e3023d53df9299fa3b1319160a5491",
+      "bytes": 5982,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/check-seeed-model-loading.mjs",
       "sha256": "4066d8493d9fde557f17d6df8971b0ee0fccb3f60d0ef2106590cb9fa831d43c",
       "bytes": 7600,
@@ -17745,6 +17752,13 @@
       "mode": 420
     },
     {
+      "path": "tools/platform-port-focus-framing-test.mjs",
+      "sha256": "04ae5b168bb51adbaf481b04a63a04cbfaff90347c92f846fb162aad76a860a6",
+      "bytes": 5346,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/platform-preview-archive-label-test.mjs",
       "sha256": "086b0a4dc28cb0604522c33f7fa2d9e906e25f1f6793b05874849f78024b7f5c",
       "bytes": 1081,
@@ -21856,7 +21870,7 @@
     },
     {
       "path": "tools/test-migration-workflows.py",
-      "sha256": "cb1478af9b7bb09ef28deb656e11ca6d884863a18dde1c71c10332a43bc37137",
+      "sha256": "4d4919f80c7de7ec23fdab4ec0eda7d0070ee884d07ac20be1139ec19175b1be",
       "bytes": 5791,
       "mode": 420,
       "addedAfterImport": true,
@@ -25421,7 +25435,7 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "d6ee91be02d69b842f92a2a190a2f8123e94231b7d321b8b631e2b401452eac7",
+      "sha256": "c78439573345278583c6761493ada8ef29124803dbaa1fdc51e5a007c56bf9bc",
       "bytes": 2469667,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"
@@ -26521,8 +26535,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "815c60dcf3c83f87cd3b73e52e71fa2f165933f919c28bb8c6915119075c6e8f",
-      "bytes": 60871,
+      "sha256": "c6c49dcd7ad50e4748776c2d00c37339ef823f7742c41976ce5db44bdb9797b8",
+      "bytes": 61237,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
