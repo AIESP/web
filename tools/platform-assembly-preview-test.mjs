@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
 import {normalizeAssemblyPresentation,planAssemblySceneLayout,createAssemblyPreview} from '../web/platform/assembly-preview.js';
 import {createSceneView} from '../web/platform/scene-view.js';
+import {planPortCameraOrientation} from '../web/platform/viewer-camera.js';
 const HOST='device:host',end=(nodeId,portId)=>({nodeId,portId}),port=(id,direction='out')=>({id,name:id,direction,connector:'HY2.0-4P'}),edge=(id,a,b,kind='cable')=>({id,a,b,kind});
 const presentation=(links,ids=['hub','chain','direct','stack','copy'])=>normalizeAssemblyPresentation({graph:{devices:ids.map(id=>({id})),links},ports:[{id:HOST,host:true,ports:[port('grove'),port('grove-1'),port('direct'),port('stack')]},...ids.map(id=>({id,ports:[port('in','in'),port('out'),port('unknown')]}))]});
 const model=(root,x,connectors={})=>{const part=new THREE.Group();part.add(new THREE.Mesh(new THREE.BoxGeometry(24,32,10),new THREE.MeshStandardMaterial()));part.position.set(x,0,0);root.add(part);return {root:part,ready:true,connectors,bounds:new THREE.Box3().setFromObject(part)};};
@@ -68,6 +69,31 @@ test('native mating input never borrows an unrelated primary Grove socket',()=>{
   const p=presentation([edge('mate',end(HOST,'direct'),end('direct','in'),'direct')]);p.nodes.get('direct').ports.find(p=>p.id==='in').connector='M5-ATOMIC';
   const preview=createAssemblyPreview(),state=preview.update({parent,relativeTo:root,presentation:p,models:new Map([[HOST,host],['direct',base]])});
   assert.equal(state.links[0].rendering,'schematic');assert.equal(state.ports.find(p=>p.nodeId==='direct').positionStatus,'schematic-position');assert.equal(preview.group.getObjectByName('grove-cable-visual-only'),undefined);preview.dispose();
+});
+
+test('position-only anchors infer camera facing in model space without inventing connector normals or mating',()=>{
+  const root=new THREE.Group(),parent=new THREE.Group();root.add(parent);
+  const modelRoot=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(80,128,12),new THREE.MeshStandardMaterial());body.position.set(90,-30,7);modelRoot.add(body);root.add(modelRoot);
+  const anchor=new THREE.Object3D();anchor.name='connector:position-only:mouth';anchor.userData.kind='connector-anchor';anchor.position.set(90,-29.4,1.15);modelRoot.add(anchor);
+  const host={root:modelRoot,ready:true,connectors:{'position-only':{type:'USB-C',anchor,sourceIds:['fixture']}},bounds:null};
+  const p=normalizeAssemblyPresentation({graph:{devices:[],links:[]},ports:[{id:HOST,host:true,ports:[{id:'position-only',name:'USB-C',direction:'unknown',connector:'USB-C'}]}]});
+  const preview=createAssemblyPreview();
+  try{
+    for(const angles of [[0,0,0],[.7,-1.1,.4],[Math.PI/2,0,0]]){
+      modelRoot.position.set(130,25,-40);modelRoot.rotation.set(...angles);root.updateMatrixWorld(true);host.bounds=new THREE.Box3().setFromObject(modelRoot);
+      const state=preview.update({parent,relativeTo:root,presentation:p,models:new Map([[HOST,host]]),selected:end(HOST,'position-only')}),selected=state.ports[0];
+      assert.equal(selected.positionStatus,'source-anchor');assert.equal(selected.normal,undefined,'a viewing estimate is not a physical connector normal');
+      assert.ok(new THREE.Vector3(...selected.position).distanceTo(anchor.getWorldPosition(new THREE.Vector3()))<1e-6,'marker stays at the actual port');
+      const q=planPortCameraOrientation(selected.focusDirection,{up:selected.focusUp,front:selected.focusFront}),rear=new THREE.Vector3(0,0,-1).applyQuaternion(modelRoot.quaternion);
+      assert.ok(rear.applyQuaternion(q).z>.9,'translated, off-origin and rotated CAD keeps its rear port facing the camera');
+      assert.equal(host.connectors['position-only'].allowConnections,undefined);assert.equal(host.connectors['position-only'].normal,undefined);assert.equal(state.links.length,0);
+    }
+    const input=model(parent,240);socket(input,'in');
+    Object.assign(host.connectors['position-only'],{type:'HY2.0-4P',allowConnections:true,pinOrder:['gnd','vcc','signal1','signal2']});
+    const linked=normalizeAssemblyPresentation({graph:{devices:[{id:'input'}],links:[edge('no-normal',end(HOST,'position-only'),end('input','in'))]},ports:[{id:HOST,host:true,ports:[port('position-only')]},{id:'input',ports:[port('in','in')]}]});
+    const state=preview.update({parent,relativeTo:root,presentation:linked,models:new Map([[HOST,host],['input',input]])});
+    assert.equal(state.links[0].rendering,'schematic','a position estimate never replaces the missing mating normal');
+  }finally{preview.dispose();body.geometry.dispose();body.material.dispose();}
 });
 
 test('full graph keeps endpoints and guides visible but labels only the selected port',()=>{

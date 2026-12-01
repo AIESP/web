@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
-import {createGroveCable,connectorFrame} from './accessory-view.js';
+import {createGroveCable} from './accessory-view.js';
 import {verifiedGrove} from './grove-geometry.js';
+import {inferPortViewDirection} from './viewer-camera.js';
 
 const HOST='device:host',kinds=new Set(['cable','direct','stack','bridge']);
 const list=value=>Array.isArray(value)?value:[];
@@ -140,13 +141,31 @@ export function createAssemblyPreview(){
     relativeTo.updateWorldMatrix(true,true);const inverse=relativeTo.matrixWorld.clone().invert(),frames=new Map(),used=new Map(),bounds=new THREE.Box3(),obstacles=[...models.values()].filter(model=>model.ready&&model.bounds&&!model.bounds.isEmpty()).map(model=>({min:model.bounds.min.toArray(),max:model.bounds.max.toArray()}));
     const include=(point,pad=2)=>bounds.expandByPoint(point.clone().addScalar(pad)).expandByPoint(point.clone().addScalar(-pad));
     const connector=(end,model,port)=>model?.connectors?.[end.portId]||(end.portId==='in'&&model?.connector?.type===(typeof port.connector==='string'?port.connector:port.connector?.type)?model.connector:null);
+    const modelFrames=new Map(),focusFrame=(model,point)=>{
+      let frame=modelFrames.get(model);
+      if(!frame){
+        model.root.updateWorldMatrix(true,true);const local=model.root.matrixWorld.clone().invert(),bounds=new THREE.Box3();
+        model.root.traverseVisible(object=>{
+          if(!object.isMesh||!object.geometry||object.userData.pickIgnore||object.userData.framingIgnore||![].concat(object.material||[]).some(m=>m.visible))return;
+          if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();if(object.geometry.boundingBox&&!object.geometry.boundingBox.isEmpty())bounds.union(object.geometry.boundingBox.clone().applyMatrix4(local.clone().multiply(object.matrixWorld)));
+        });
+        const matrix=inverse.clone().multiply(model.root.matrixWorld);
+        frame={bounds,matrix,inverse:matrix.clone().invert(),up:new THREE.Vector3(0,1,0).transformDirection(matrix),front:new THREE.Vector3(0,0,1).transformDirection(matrix)};modelFrames.set(model,frame);
+      }
+      const offset=point.clone().applyMatrix4(frame.inverse).sub(frame.bounds.getCenter(new THREE.Vector3()));
+      const direction=frame.bounds.isEmpty()?null:inferPortViewDirection(offset,frame.bounds.getSize(new THREE.Vector3()));
+      return {focusUp:frame.up.toArray(),focusFront:frame.front.toArray(),...(direction?{focusDirection:direction.transformDirection(frame.matrix).toArray()}:{})};
+    };
     const resolve=end=>{
       if(!end)return null;const id=key(end);if(frames.has(id))return frames.get(id);
       const node=presentation.nodes.get(end.nodeId),model=models.get(end.nodeId),port=node?.ports.find(port=>port.id===end.portId);
       if(!node||!model?.ready||!port||!model.bounds||model.bounds.isEmpty())return null;
       const socket=connector(end,model,port);let point=null,normal=null,sourceAnchor=false;
-      if(socket?.anchor&&socket.normal?.isVector3&&Array.isArray(socket.sourceIds)&&socket.sourceIds.length){
-        const frame=connectorFrame(socket,relativeTo);point=frame.position;normal=frame.normal.normalize();sourceAnchor=true;
+      if(socket?.anchor&&Array.isArray(socket.sourceIds)&&socket.sourceIds.length){
+        socket.anchor.updateWorldMatrix(true,false);const matrix=inverse.clone().multiply(socket.anchor.matrixWorld);
+        point=new THREE.Vector3().setFromMatrixPosition(matrix);
+        if(socket.normal?.isVector3&&[socket.normal.x,socket.normal.y,socket.normal.z].every(Number.isFinite)&&socket.normal.lengthSq()>1e-8)normal=socket.normal.clone().transformDirection(matrix);
+        sourceAnchor=true;
       }else{
         // Exact id only. Never alias arbitrary numeric Grove ports to A/B/C.
         const anchor=model.root.getObjectByName(`connector:${end.portId}:mouth`);
@@ -154,8 +173,8 @@ export function createAssemblyPreview(){
           anchor.updateWorldMatrix(true,false);
           const matrix=inverse.clone().multiply(anchor.matrixWorld);
           point=new THREE.Vector3().setFromMatrixPosition(matrix);
-          const localNormal=Array.isArray(anchor.userData.normal)&&anchor.userData.normal.length===3&&anchor.userData.normal.every(Number.isFinite)?anchor.userData.normal:[0,0,1];
-          normal=new THREE.Vector3(...localNormal).transformDirection(matrix).normalize();
+          const localNormal=Array.isArray(anchor.userData.normal)&&anchor.userData.normal.length===3&&anchor.userData.normal.every(Number.isFinite)?new THREE.Vector3(...anchor.userData.normal):null;
+          if(localNormal&&localNormal.lengthSq()>1e-8)normal=localNormal.transformDirection(matrix);
           sourceAnchor=true;
         }
       }
@@ -177,13 +196,13 @@ export function createAssemblyPreview(){
       }
       const focusNormal=frame.normal?.toArray()||frame.modelAnchorNormal||null;
       const focusPosition=frame.sourceAnchor?frame.point.toArray():frame.modelAnchorPosition||frame.point.toArray();
-      used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(focusNormal?{normal:focusNormal}:{}),...(active?{focusPosition,focusOffset:focusPosition.map((v,i)=>v-frame.nodeCenter.getComponent(i))}:{}),...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
+      used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(focusNormal?{normal:focusNormal}:{}),...(active?{focusPosition,focusOffset:focusPosition.map((v,i)=>v-frame.nodeCenter.getComponent(i)),...(frame.sourceAnchor||frame.modelAnchorPosition?focusFrame(frame.model,new THREE.Vector3(...focusPosition)):{} )}:{}),...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
     };
     for(const link of presentation.links){
       const rawA=resolve(link.a),rawB=resolve(link.b),record={id:link.id,kind:link.kind,rendering:'pending-model'};state.links.push(record);
       if(link.a&&!rawA||link.b&&!rawB)continue;
       if(!rawA&&!rawB)continue;
-      const physical=rawA&&rawB&&link.kind==='cable'&&verifiedGrove(rawA.socket)&&verifiedGrove(rawB.socket),a=viewFrame(rawA,physical),b=viewFrame(rawB,physical);
+      const physical=rawA&&rawB&&rawA.normal&&rawB.normal&&link.kind==='cable'&&verifiedGrove(rawA.socket)&&verifiedGrove(rawB.socket),a=viewFrame(rawA,physical),b=viewFrame(rawB,physical);
       if(a)showPort(a);if(b)showPort(b);
       if(physical){const cable=createGroveCable(a.socket,b.socket,relativeTo);if(cable){cable.group.userData.assemblyLinkId=link.id;cable.group.userData.assemblyRendering='verified-grove';root.add(cable.group);record.rendering='verified-grove';continue;}}
       const start=a?.point||b.point.clone().add(new THREE.Vector3(-14,0,0)),finish=b?.point||a.point.clone().add(new THREE.Vector3(14,0,0)),color=colors[link.kind],count=Math.max(1,a?.railCount||1),fraction=a?(finish.y>=start.y?a.index+1:count-a.index)/(count+1):.5;

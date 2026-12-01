@@ -310,7 +310,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   function orientToAssemblyPort(port,{animate=true}={}) {
     if(disposed||flightActive||(renderer&&mode!=='3d'))return;
     if(portFocusFrame!==null){if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(portFocusFrame);portFocusFrame=null;}
-    const targetQuat=planPortCameraOrientation(port.normal||null,{offset:port.focusOffset||null,schematic:!port.normal});
+    const targetQuat=planPortCameraOrientation(port.normal||port.focusDirection||null,{up:port.focusUp||null,front:port.focusFront||null,schematic:!port.normal&&!port.focusDirection});
     const startQuat=orbitGroup.quaternion.clone(),startPan=viewPan.clone();
     if(startQuat.angleTo(targetQuat)<1e-3&&startPan.lengthSq()<1e-6)return;
     const reduced=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;

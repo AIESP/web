@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
-import {frameAssembly,planPortCameraOrientation} from '../web/platform/viewer-camera.js';
+import {frameAssembly,inferPortViewDirection,planPortCameraOrientation} from '../web/platform/viewer-camera.js';
 import {createPinchGesture} from '../web/platform/viewer-gestures.js';
 
 function projected(root,camera){
@@ -68,4 +68,35 @@ test('planPortCameraOrientation turns any port normal toward the camera without 
   const schematic=planPortCameraOrientation(null,{schematic:true});
   assert.ok(Math.abs(schematic.length()-1)<1e-6);
   assert.ok(z.clone().applyQuaternion(schematic).dot(z)>0.85);
+});
+
+test('position-only port views account for thin models, corners, scale and missing directions',()=>{
+  const size=[80,128,12],cases=[
+    [[0,.6,-5.85],[0,0,-1]],[[39.65,-15.25,-1.7],[1,0,0]],
+    [[-15,-64,-2.15],[0,-1,0]],[[0,62,0],[0,1,0]],
+    [[-39.9,1,-1.2],[-1,0,0]],[[0,0,5.9],[0,0,1]],
+  ];
+  for(const [offset,expected]of cases)for(const scale of [.001,1,1000]){
+    const p=offset.map(n=>n*scale),s=size.map(n=>n*scale),normal=new THREE.Vector3(...expected),direction=inferPortViewDirection(p,s);
+    assert.ok(direction.dot(normal)>.99,'nearest model face, independent of absolute millimetres');
+    const q=planPortCameraOrientation(null,{offset:p,size:s});
+    assert.ok(normal.applyQuaternion(q).z>.9,'a position alone is sufficient to turn the port side toward the camera');
+  }
+  const corner=inferPortViewDirection([40,0,6],size);assert.ok(Math.abs(corner.x-corner.z)<1e-8,'corners show both faces');
+  assert.equal(inferPortViewDirection([0,0,0],size),null);
+  assert.equal(inferPortViewDirection([NaN,0,0],size),null);
+  for(const options of [{offset:[0,0,0],size},{offset:[Infinity,0,0],size},{offset:[-40,0,0],size,schematic:true}]){
+    const q=planPortCameraOrientation(null,options);assert.ok(Math.abs(q.length()-1)<1e-8);assert.ok(new THREE.Vector3(0,0,1).applyQuaternion(q).z>.9,'unknown and schematic locations retain a front view');
+  }
+});
+
+test('port views use the model horizontal plane after arbitrary root rotations',()=>{
+  for(const angles of [[0,0,0],[.7,-1.1,.4],[Math.PI/2,0,0],[0,0,Math.PI]]){
+    const rotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(...angles)),up=new THREE.Vector3(0,1,0).applyQuaternion(rotation),front=new THREE.Vector3(0,0,1).applyQuaternion(rotation);
+    for(const raw of [[1,0,0],[0,0,-1],[0,1,0],[0,-1,0],[.3,.5,.8]]){
+      const n=new THREE.Vector3(...raw).normalize(),expected=planPortCameraOrientation(n),actual=planPortCameraOrientation(n.clone().applyQuaternion(rotation),{up,front});
+      assert.ok(actual.clone().multiply(rotation).angleTo(expected)<1e-6,'turning is invariant under the model root transform');
+      assert.ok(up.clone().applyQuaternion(actual).y>0,'model up never flips below the horizon');
+    }
+  }
 });

@@ -30,41 +30,38 @@ export function frameAssembly(camera, root, {zoom=1, fill=.86}={}) {
   return {center:offset.toArray(),size:projected.getSize(new THREE.Vector2()).toArray()};
 }
 
-// Orient the assembly orbit quaternion so a selected port faces the camera from
-// a clear three-quarter angle without flipping the device upside down.
-export function planPortCameraOrientation(normal, {offset = null, schematic = false} = {}) {
-  const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)
-    ? new THREE.Vector3(...v)
-    : v?.isVector3 && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z)
-      ? v.clone() : null;
-  const off = vector(offset), n = schematic ? null : vector(normal);
-  let viewDir, upHint;
-  if (!n || n.lengthSq() < 1e-8) {
-    const side = off && Math.abs(off.x) > 1 ? Math.sign(off.x) : 1;
-    viewDir = new THREE.Vector3(side * .22, .13, 1).normalize();
-    upHint = new THREE.Vector3(0, 1, 0);
-  } else {
-    n.normalize();
-    if (Math.abs(n.y) > .82) {
-      const sideBias = off && Math.abs(off.x) > 2 ? Math.sign(off.x) * .18 : .14;
-      viewDir = n.clone().add(new THREE.Vector3(sideBias, 0, .38)).normalize();
-      upHint = new THREE.Vector3(0, 0, n.y < 0 ? 1 : -1);
-    } else {
-      viewDir = n.clone();
-      if (Math.abs(n.z) > .82) {
-        const yawBias = off && Math.abs(off.x) > 2 ? Math.sign(off.x) * .18 : (n.z > 0 ? .2 : -.18);
-        viewDir.add(new THREE.Vector3(yawBias, .15, 0));
-      } else {
-        viewDir.add(new THREE.Vector3(0, .15, n.z > -.35 ? .34 : 0));
-      }
-      viewDir.normalize();
-      upHint = new THREE.Vector3(0, 1, 0);
-    }
-  }
-  const right = new THREE.Vector3().crossVectors(upHint, viewDir);
-  if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
-  else right.normalize();
-  const up = new THREE.Vector3().crossVectors(viewDir, right).normalize();
-  const basis = new THREE.Matrix4().makeBasis(right, up, viewDir).transpose();
+const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)
+  ? new THREE.Vector3(...v)
+  : v?.isVector3 && [v.x,v.y,v.z].every(Number.isFinite) ? v.clone() : null;
+
+// A presentation direction, never a mating normal. Normalising by the model's
+// extents keeps a rear port on a thin tablet from looking like a top/bottom port.
+export function inferPortViewDirection(offset, size = null) {
+  const off=vector(offset),extent=vector(size);if(!off)return null;
+  if(extent&&[extent.x,extent.y,extent.z].every(n=>n>1e-8))off.divide(extent);
+  const largest=Math.max(Math.abs(off.x),Math.abs(off.y),Math.abs(off.z));
+  if(largest<1e-8)return null;
+  // Blend corners rather than switching abruptly between equally near faces.
+  return off.set(...off.toArray().map(n=>Math.sign(n)*(Math.abs(n)/largest)**8)).normalize();
+}
+
+// The model's own horizontal plane supplies up; no product or port-name cases.
+// Keep a small elevation and bound pole views so top/bottom selection stays level.
+export function planPortCameraOrientation(normal, {offset = null, size = null, up = null, front = null, schematic = false} = {}) {
+  const upHint=vector(up)||new THREE.Vector3(0,1,0);
+  if(upHint.lengthSq()<1e-8)upHint.set(0,1,0);upHint.normalize();
+  const forward=vector(front)||new THREE.Vector3(0,0,1);forward.addScaledVector(upHint,-forward.dot(upHint));
+  if(forward.lengthSq()<1e-8){forward.set(...(Math.abs(upHint.z)<.9?[0,0,1]:[1,0,0]));forward.addScaledVector(upHint,-forward.dot(upHint));}
+  forward.normalize();
+  let n=schematic?null:vector(normal);if(!n||n.lengthSq()<1e-8)n=schematic?null:inferPortViewDirection(offset,size);
+  if(!n)n=forward.clone();n.normalize();
+  const vertical=THREE.MathUtils.clamp(n.dot(upHint),-1,1),horizontal=n.clone().addScaledVector(upHint,-vertical);
+  if(horizontal.lengthSq()<1e-8)horizontal.copy(forward);else horizontal.normalize();
+  horizontal.addScaledVector(forward,.3*(1-Math.abs(horizontal.dot(forward)))).normalize();
+  const elevation=THREE.MathUtils.clamp(Math.asin(vertical)+.12,-1.2,1.2);
+  const viewDir=horizontal.multiplyScalar(Math.cos(elevation)).addScaledVector(upHint,Math.sin(elevation));
+  const right = new THREE.Vector3().crossVectors(upHint, viewDir).normalize();
+  const cameraUp = new THREE.Vector3().crossVectors(viewDir, right).normalize();
+  const basis = new THREE.Matrix4().makeBasis(right, cameraUp, viewDir).transpose();
   return new THREE.Quaternion().setFromRotationMatrix(basis).normalize();
 }

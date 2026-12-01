@@ -855,8 +855,8 @@
     },
     {
       "path": "docs/platform/README.md",
-      "sha256": "742f196a2bf046321f5dac6242a03c4d0c4fa16adcf90239dd2ee4ae978b0c32",
-      "bytes": 45826,
+      "sha256": "be082c81a9658936e27db3c3c39a8e1e975ea24a277fd82a7aaffa76cc9c9d3e",
+      "bytes": 46551,
       "mode": 420,
       "originalSha256": "93e02fea1fb79cd0e5d4dd0a9906466a0c36b762af9eb00ab2558b31c7a4f544"
     },
@@ -16441,8 +16441,8 @@
     },
     {
       "path": "tools/platform-assembly-preview-test.mjs",
-      "sha256": "824cd7be48e932f25f179b58d240c87265dcb407194ffc6112fd5aa71580398f",
-      "bytes": 18421,
+      "sha256": "8e71eed3aee71bd87e0804c3b393c032548c7967ff60336806fc83dfd2f5dabf",
+      "bytes": 21370,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "33eaf5b379211a6db78543de18ddf76845f39fc586ed77fff3176bb50661cd70"
@@ -17613,8 +17613,8 @@
     },
     {
       "path": "tools/platform-viewer-camera-test.mjs",
-      "sha256": "a7e3d2d22c1b1114b1868e5f79e26eb4ea669012fc48ff3374007e0a97544b97",
-      "bytes": 5232,
+      "sha256": "7522d9dd0046efd57ccaac95f664d7aabe59308637c1b8b3b54308acabc77d40",
+      "bytes": 7468,
       "mode": 420,
       "originalSha256": "3801bcf7fdc1dd46e806e7a54c5f3d619a0cacd61adcc281a9613329548bb551"
     },
@@ -24810,8 +24810,8 @@
     },
     {
       "path": "web/platform/assembly-preview.js",
-      "sha256": "9a8189a6d53338229c6bc9816e22832b480666e9fd897574b779cb483178bd78",
-      "bytes": 22257,
+      "sha256": "c7341b79987de96ba0c82d27e7210ae18902c773c95cb11613e4d236d91d6080",
+      "bytes": 24140,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "54b1ab9d07c2588854f8df4804fe8f7d6511a2aacb459187967e6ccf99bff5fa"
@@ -24979,7 +24979,7 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "b2460b68d266cf46b49081959f50aa8a7d8997f8b82febdb22f4b1f1dfa54f19",
+      "sha256": "429496f4776be51e27ccc1eae58e0e2407c71ef902bf00f19e6664af31280ae7",
       "bytes": 2468085,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"
@@ -26070,8 +26070,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "a69628ace3e685f2f93685d96b30d633a4668499d9d8b397f650d52226e5d7cd",
-      "bytes": 60277,
+      "sha256": "2e1a6a082ee5f23b96519eb5a63f63601086a149f62ae58c360ea305beb7636f",
+      "bytes": 60340,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
@@ -26386,8 +26386,8 @@
     },
     {
       "path": "web/platform/viewer-camera.js",
-      "sha256": "81e2a3d0dcf2d7d3d5bf8a47f565e8ce173e24239a332ead6d27bc2e4c085a59",
-      "bytes": 4068,
+      "sha256": "7a9d8395313afb3a7347f49b2f77bfe5f238900a652af147d395b2c50bc107ec",
+      "bytes": 4714,
       "mode": 420,
       "originalSha256": "792da573296b2207d25ff195b0622d9e1c0387d952024763af733be843fb0a96"
     },
