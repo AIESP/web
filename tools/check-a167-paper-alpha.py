@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""All opaque paper texel centres against actual exported carrier triangles."""
+import argparse,json,pathlib,numpy as np,shapely
+from PIL import Image
+from shapely.geometry import Polygon
+P=argparse.ArgumentParser();P.add_argument('--scene',type=pathlib.Path,required=True);P.add_argument('--receipt',type=pathlib.Path,required=True);a=P.parse_args();scene=json.loads(a.scene.read_text());g={x['name']:x for x in scene['geometry']};states={x['name']:x for x in scene['variants']['original']};records=[]
+def world(name):
+ q=g[name];v=np.array(q['vertices']).reshape(-1,3);M=np.array(states[name]['matrixWorld']).reshape(4,4).T;return(np.c_[v,np.ones(len(v))]@M.T)[:,:3]
+for name,carrier,plane,normal in[('bottom-voice-paper','case-base-rim',3.8,-1),('bottom-features-paper','case-base-rim',3.8,-1),('dock-rgb-paper','dock-visible-floor',49.2,1)]:
+ q=g[carrier];v=world(carrier);indices=np.array(q['index']if q['index']is not None else range(len(v))).reshape(-1,3);tri=v[indices];n=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);n/=np.maximum(np.linalg.norm(n,axis=1)[:,None],1e-30);chosen=tri[(normal*n[:,2]>.999)&(np.max(abs(tri[:,:,2]-plane),axis=1)<1e-5)];region=shapely.union_all([Polygon(t[:,:2])for t in chosen]);assert region.is_valid and not region.is_empty
+ paper=g[name];pos=world(name);uv=np.array(paper['uv']).reshape(-1,2);indices=np.array(paper['index']if paper['index']is not None else range(len(pos)));first=indices[:3];matrix=np.linalg.solve(np.c_[uv[first],np.ones(3)],pos[first]);assert np.max(abs(np.c_[uv,np.ones(len(uv))]@matrix-pos))<1e-9
+ texture=states[name]['material']['map'];assert texture['uvMatrix']==[1,0,0,0,1,0,0,0,1];im=Image.open(a.scene.parent/'textures'/f"{texture['id']}.png").convert('RGBA');alpha=np.array(im)[:,:,3];ys,xs=np.where(alpha>=128);pixels=np.c_[(xs+.5)/im.width,1-(ys+.5)/im.height,np.ones(len(xs))];points=pixels@matrix;covered=shapely.covers(region,shapely.points(points[:,:2]));bad=int((~covered).sum());assert bad==0,(name,bad);records.append(dict(paper=name,carrier=carrier,opaqueTexelCenters=len(xs),unsupported=bad,sourcePlaneZMm=plane,actualCarrierTriangleCount=len(chosen),pixelCenterMapping='Actual exported plane UV/world matrices, halftexel convention; no wholeimage shrink or support buffer.'))
+a.receipt.parent.mkdir(parents=True,exist_ok=True);a.receipt.write_text(json.dumps(dict(modelSha256=scene['modelSha256'],method='Vectorized containment in union of exact actual exported f32 carrier triangles at the real facing support plane.',papers=records,totalOpaqueTexels=sum(r['opaqueTexelCenters']for r in records),unsupported=0),indent=2)+'\n');print(sum(r['opaqueTexelCenters']for r in records))

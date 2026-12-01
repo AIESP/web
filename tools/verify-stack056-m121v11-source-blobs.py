@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Independently verify actual downloaded source bytes against exact immutable Git trees."""
+import argparse,hashlib,json,pathlib,datetime
+p=argparse.ArgumentParser();p.add_argument('--private',type=pathlib.Path,required=True);p.add_argument('--output',type=pathlib.Path,required=True);a=p.parse_args();trees={repo:json.loads((a.private/(repo+'-tree-connector.json')).read_text())for repo in['M5Module-4Relay','M5Module-4Relay-Internal-FW']};records=[]
+for original in [json.loads(l)for l in(a.private/'host-fetch.log').read_text().splitlines()]:
+ if not original['url'].startswith('https://raw.githubusercontent.com/m5stack/'):continue
+ repo,tree_sha,path=original['url'].split('/m5stack/',1)[1].split('/',2);tree=trees[repo];assert tree_sha==tree['sha'];entry=next(r for r in tree['tree']if r['path']==path);b=(a.private/original['archiveName']).read_bytes();assert len(b)==original['bytes']==entry['size'];digest=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest();assert digest==entry['sha'];assert hashlib.sha256(b).hexdigest()==original['sha256'];records.append(dict(url=original['url'],fetchedAt=original['fetchedAt'],repository=repo,gitTreeSha=tree_sha,path=path,gitBlobSha=digest,bytes=len(b),sha256=original['sha256'],exactGitBlobBytesVerified=True))
+assert len(records)==12
+report=dict(sku='M121-V11',generatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z'),verifiedFiles=len(records),files=records,scope='RawURLs resolved by immutableGit tree, eachactualfile bytes match treeentry GitblobSHA1 and ownHTTP SHA256. Theseare treeSHAs, not investigatedcommitSHAs. No source-to-devicefirmware/MCUversion/build/run equivalence inferred.');a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(verifiedFiles=len(records),scope='ActualGitblobbytesatpinnedtrees',pass_=True)))

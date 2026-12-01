@@ -6,7 +6,7 @@ The product is the unit of configuration: chip, memory, display, controls, conne
 
 ## Local integration and connection design
 
-[M5Stack accessory deliveries 001–046](m5stack-accessory-patch-import-20261127.md) · [Accessory selection, direct mating, stacking and Chain design](accessory-connection-design-20261127.md) · [Machine-readable connection coverage](accessory-connection-coverage-20261127.json) · [Product families and camera review](m5-product-family-review-20261127.md) · [Material repository boundaries](material-repository-layout.md)
+[M5Stack accessory deliveries 001–060](m5stack-accessory-patch-import-20261127.md) · [Accessory selection, direct mating, stacking and Chain design](accessory-connection-design-20261127.md) · [Machine-readable connection coverage](accessory-connection-coverage-20261127.json) · [Product families and camera review](m5-product-family-review-20261127.md) · [Material repository boundaries](material-repository-layout.md)
 
 [全品牌实体接口重新校准 TODO](connector-calibration-todo.md) tracks every product target (including internal targets), accessory and declared port/model record, including missing inventories and legacy anchors. All remain pending; new or changed admissions must meet the [per-port calibration requirements](../../skills/esp-product-onboarding/references/connector-calibration.md).
 
@@ -118,6 +118,8 @@ python3 -m http.server 8080 --directory web
 Open `http://localhost:8080/platform/`. Use HTTP serving rather than `file://`; modules, workers and resource loading need a normal web origin. There is no frontend dependency installation or bundler.
 
 The repository-only StopWatch test binaries come from [the diagnostic source](../../examples/platform-stopwatch/README.md). ROM files are fetched from Espressif by the existing asset script and checked against pinned hashes. CI builds the emulator, checks the platform, then stages a public copy of `web/` with `tools/stage-platform-pages.mjs`, excluding the internal StopWatch diagnostic manifest and binaries before publishing to Pages. Manufacturer STEP/STP/STL, KiCad, WRL and 3MF rebuilding sources remain in Git and are omitted only from the published asset copy. Exported geometry, live textures, model definitions, source manifests and rights records stay local on the site. Staging rejects any model whose live dependency would be removed and reports the final byte count against a conservative 1,000,000,000-byte [GitHub Pages limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Rebuilds use the repository's retained originals, as described in [model reproduction](model-reproduction.md). The root redirects to `platform/`; deployment works under the repository's Pages subpath.
+
+没有可靠实物尺度的外观资源只能使用[未校准展示单位](model-display-units.md)的独立预览分支；真实尺寸与线长保持未知，禁止进入物理装配或接线。
 
 ## Firmware manifests
 

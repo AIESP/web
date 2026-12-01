@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""A115 pinned hostcode and FPGA payload inventory; binaryarrays stay unfetched."""
+import pathlib,importlib.util,json,hashlib,argparse,concurrent.futures
+ap=argparse.ArgumentParser();ap.add_argument('--cache',type=pathlib.Path,required=True);args=ap.parse_args();R=pathlib.Path(__file__).resolve().parents[1];D=args.cache;spec=importlib.util.spec_from_file_location('acq',R/'tools/accessory-batch49/acquire-official-sources.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);commit='504242a08f9f0518455596316cd83e92c66aeb10';repo='m5stack/M5GFX';receipt=m.fetch(f'https://api.github.com/repos/{repo}/git/trees/{commit}?recursive=1',D/'host-tree.json','host-library-tree','host-source-tree','Pinned documented M5GFX complete tree',attempts=1);assert receipt['status']=='fetched';tree=json.loads((D/'host-tree.json').read_text());assert tree['truncated']is False
+paths=['docs/ATOMDisplay.md','src/M5AtomDisplay.h','src/lgfx/v1/panel/Panel_M5HDMI.cpp','src/lgfx/v1/panel/Panel_M5HDMI.hpp','examples/Demo/AtomDisplay_Factory/AtomDisplay_Factory.ino'];retained=[]
+for path in paths:
+ row=next(q for q in tree['tree']if q['path']==path);assert row['size']<60000;p=D/'host-text'/path;r=m.fetch(f'https://raw.githubusercontent.com/{repo}/{commit}/'+path,p,'host-code','host-source','Pinned A115 hostdisplay '+path,attempts=1);assert r['status']=='fetched';b=p.read_bytes();assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==row['sha'];retained.append(dict(path=path,gitBlob=row['sha'],acquisition=r))
+rows=[q for q in tree['tree']if any(k in q['path'].lower()for k in['atomdisplay','atom_display','lt8618','gowin','fpga','m5hdmi'])];attempts=[]
+for id,u in[('arduino-guide','https://docs.m5stack.com/en/arduino/projects/atomic/atomic_display_base'),('uiflow2','https://uiflow-micropython.readthedocs.io/en/latest/base/display.html')]:
+ r=m.fetch(u,D/(id+'.html'),id,'software-reference',id,attempts=1)
+ if r['status']=='failed':r.update(attemptedAt=m.utc(),error=json.loads((D/(id+'.html.failure.json')).read_text())['attempts'][-1]['error'])
+ attempts.append(r)
+m.put(D/'host-survey.json',dict(repository='https://github.com/'+repo,commit=commit,completeTreeEntries=len(tree['tree']),treeAcquisition=receipt,matchedRows=rows,retainedText=retained,softwareAttempts=attempts,unfetchedPayloads=[q for q in rows if q['path'].endswith(('Panel_M5HDMI_FS.h','jpg_image.h','png_logo.h'))],scope='Actualhostcode, PanelM5HDMI includes FPGAconfigurationheader as externalfile; that1.5MBencodedheader anddemoimagearrays inventoryonly unfetched. Factorydemo .ino is hostprogramsource, not ESP32factoryrestorebinary or verifiedexactmanufacturedFPGAimage. No firmwarebinaries/encodedconfigurationpayloads/execution.'))

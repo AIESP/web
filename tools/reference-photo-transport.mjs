@@ -8,9 +8,9 @@ export const REFERENCE_PHOTO_TRANSPORT='reference-photo-transport.json';
 const format='pages-reference-photo-transport',hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const portable=path=>path.split(sep).join('/');
 const images=new Set(['.png','.jpg','.jpeg','.webp','.gif','.avif','.svg']);
-export function modelJson(model){
+export function modelJson(model,{compact=false}={}){
   const text=JSON.stringify(model);let marker='__model_negative_zero__';while(text.includes(marker))marker+='0';
-  return JSON.stringify(model,(_key,value)=>Object.is(value,-0)?marker:value,2).replaceAll(JSON.stringify(marker),'-0')+'\n';
+  return JSON.stringify(model,(_key,value)=>Object.is(value,-0)?marker:value,compact?undefined:2).replaceAll(JSON.stringify(marker),'-0')+'\n';
 }
 export function referenceAssetPath(root,base,name){
   if(typeof name!=='string'||!name||name.includes('\\')||/[\x00-\x1f%?#:]/.test(name)||name.startsWith('/'))throw Error('Invalid local reference asset path');

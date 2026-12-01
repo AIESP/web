@@ -1,3 +1,4 @@
+import {manufacturerModelScale} from './model-scale.js';
 // Declarative manufacturer CAD loader. Source transforms and measurements live in model.json.
 // Catalog entries never load executable product scripts or remote texture URLs.
 import * as THREE from './vendor/three.module.min.js';
@@ -9,6 +10,7 @@ import {createServoJoints} from './servo-view.js';
 import {createMotorRotors} from './motor-view.js';
 import {createModelInspection} from './model-inspection.js';
 import {readModelBinary} from './model-binary.js';
+import {geometryAssetUrl} from './geometry-transport.js';
 import {partitionTextureTriangle} from './projected-texture.js';
 const safeAsset = (name, root) => {
   if (typeof name !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(name) || name.split('/').includes('..')) throw Error('Invalid local model asset');
@@ -150,15 +152,15 @@ function visualConnector({connectorType, housingColor, housingVariant, geometry}
   }
   return group;
 }
-export function createManufacturerModel(product, screenTexture) {
+export function createManufacturerModel(product, screenTexture, {isolatedPreview=false}={}) {
   const group=new THREE.Group();group.name=product.id;const parts={},buttons=[],connectors={},shells=[],textures=[],aborter=new AbortController();let disposed=false,screen=null;
   const modelUrl=new URL(product.model.url,import.meta.url),root=new URL('./',modelUrl),platform=new URL('./',import.meta.url);
   if(modelUrl.origin!==platform.origin||!modelUrl.pathname.startsWith(new URL('./assets/',platform).pathname))throw Error('Manufacturer models must be local platform assets');
   const ready=(async()=>{
-    const response=await fetch(modelUrl,{signal:aborter.signal,cache:'no-store'});if(!response.ok)throw Error(`Model metadata HTTP ${response.status}`);const metadata=await response.json();
+    const response=await fetch(modelUrl,{signal:aborter.signal,cache:'no-store'});if(!response.ok)throw Error(`Model metadata HTTP ${response.status}`);const originalMetadata=await response.json(),scale=manufacturerModelScale(originalMetadata,{isolatedPreview,product}),metadata=scale.metadata;if(scale.calibration)group.userData.scaleCalibration=scale.calibration;
     const asset=name=>{const url=safeAsset(name,root),hash=metadata.artifacts?.[name];if(typeof hash==='string'&&/^[a-f0-9]{64}$/.test(hash))url.searchParams.set('sha256',hash);return url;};
-    if(metadata.unit!=='mm'||metadata.strideFloats!==6||!Array.isArray(metadata.parts)||metadata.parts.length>512)throw Error('Invalid manufacturer model geometry contract');
-    const file=await fetch(asset(metadata.binary),{signal:aborter.signal});if(!file.ok)throw Error(`Model geometry HTTP ${file.status}`);const binary=await readModelBinary(file,metadata.binaryCompression);if(disposed)return;
+    if(!['mm','displayUnits'].includes(metadata.unit)||metadata.strideFloats!==6||!Array.isArray(metadata.parts)||metadata.parts.length>512)throw Error('Invalid manufacturer model geometry contract');
+    const file=await fetch(geometryAssetUrl(metadata,modelUrl),{signal:aborter.signal});if(!file.ok)throw Error(`Model geometry HTTP ${file.status}`);const binary=await readModelBinary(file,metadata.binaryCompression);if(disposed)return;
     for(const part of metadata.parts) {
       if(!Number.isInteger(part.byteOffset)||part.byteOffset<0||part.byteOffset%4||!Number.isInteger(part.vertexCount)||part.vertexCount<3||part.vertexCount%3||part.byteOffset+part.vertexCount*24>binary.byteLength)throw Error('Invalid model part bounds');
       const values=new Float32Array(binary,part.byteOffset,part.vertexCount*6);if(!values.every(Number.isFinite))throw Error('Invalid model coordinate');
@@ -330,7 +332,7 @@ export function createManufacturerModel(product, screenTexture) {
     createMotorRotors(group,metadata.presentation?.rotors);
     try {group.userData.inspection=createModelInspection(group,metadata.presentation?.inspectionGroups,metadata.provenance?.sources);}
     catch(error) {group.userData.inspectionError=error.message;console.warn(`${product.id}: model inspection unavailable: ${error.message}`);}
-    group.userData.provenance=metadata;return metadata;
+    group.userData.provenance=originalMetadata;return originalMetadata;
   })();
   return {group,get screen(){return screen;},buttons,parts,connectors,ready,dispose(){disposed=true;aborter.abort();for(const texture of textures)texture.dispose();}};
 }

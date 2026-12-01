@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-11-28T02:34:32Z",
+  "generatedAt": "2026-11-30T20:10:45Z",
   "scope": "318 official storefront listings including an explicit additive inventory delta; not a claim that all are accessories or simulated",
   "uniqueSkuCount": 328,
   "skuCategoryCounts": {
@@ -3150,7 +3150,10 @@
         "electronic-accessory"
       ],
       "catalogIds": [
-        "m5stack-led-strip-a093d"
+        "m5stack-led-strip-a093d",
+        "m5stack-unit-rgb-led-strip-a093",
+        "m5stack-unit-rgb-led-strip-a093-b",
+        "m5stack-unit-rgb-led-strip-a093-c"
       ],
       "support": "3d-only",
       "notes": [
@@ -13244,8 +13247,10 @@
       "skuCategories": [
         "cable-or-adapter-resource"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-unit-396-u020"
+      ],
+      "support": "3d-only",
       "notes": [
         "Individual connector cavity orientation and local pin1 direction require photo/CAD verification.",
         "Host-specific GPIO routes, pull-ups, voltage tolerance, power budget and firmware driver compatibility are not established by catalog presence.",
@@ -15539,8 +15544,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base-m5go-bottom2-a014-c"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -15666,8 +15673,10 @@
       "skuCategories": [
         "cable-or-adapter-resource"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base-m5go-charger-a016"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -15736,8 +15745,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-battery-m002"
+      ],
+      "support": "3d-only",
       "notes": [
         "No PinMap text table extracted; drawing/schematic and connector orientation require review",
         "Supply/logic voltage not extracted; do not assume mechanical connector defines voltage",
@@ -16886,8 +16897,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base-ac-power-k116"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -16973,8 +16986,13 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-stepmotor-m012",
+        "m5stack-psu-us-a024-b",
+        "m5stack-psu-eu-a024-c",
+        "m5stack-psu-uk-a024-d"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C Communication @0x70"
@@ -17044,8 +17062,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-faces-bottom3-a168"
+      ],
+      "support": "3d-only",
       "notes": [
         "No PinMap text table extracted; drawing/schematic and connector orientation require review",
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
@@ -17263,8 +17283,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-lan-module132-m136"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Method: SPI"
@@ -17388,8 +17410,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-cc1101-module-m146"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: SPI；Communication Range: 430m (Frequency: 868MHz, BW: 58kHz)"
@@ -17516,8 +17540,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-audio-module-m144"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -17633,8 +17659,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-goplus2-module-m025-b"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication: I2C Communication @0x38"
@@ -17722,8 +17750,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-gnss-m135"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -17849,8 +17879,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base-lan-poe-v12-k012-c"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -18089,8 +18121,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-faces-gamepad-v3-a004"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C @0x08"
@@ -18236,8 +18270,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-faces-keyboard-v3-a003"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C communication @ 0x08"
@@ -18383,8 +18419,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-4in8out-m122"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C @ 0x45 (configurable)"
@@ -18458,8 +18496,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-pwrcan-m139"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：CAN Communication: CA-IS3050G（1 isolated CAN channel, 2 connectors）；RS485 Communication: CA-IS3082W@single-channel"
@@ -18576,8 +18616,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-comx-lte-m031-a"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication method: UART 115200bps"
@@ -18682,8 +18724,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-grbl-m035"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C Communication @0x70, 0x71"
@@ -18861,8 +18905,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base-bottom-v11-c001-c2"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -19023,8 +19069,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-4relay-v11-m121"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C Communication @0x26"
@@ -19590,8 +19638,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-2relay-m124"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -19662,8 +19712,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-iot-base-catm-m119"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Module: SIM7080G, Communication Interface: UART baud 115200 8N1"
@@ -19798,8 +19850,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-calculator3-a005-v3"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C communication @ 0x08"
@@ -20255,8 +20309,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-comx-zigbee-m031-z"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Mode: UART 38400bps 8N1 (default)；Communication Distance: 1km (Open Area)"
@@ -20361,8 +20417,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-ain4-20ma-m133"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C Communication @ 0x55"
@@ -20432,8 +20490,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-usb-v12-m020-v12"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -20549,8 +20609,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-stepmotor-driver-v11-m039-v11"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C Communication @0x27"
@@ -20670,8 +20732,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-hmi-m129"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication: I2C @0x41"
@@ -20767,8 +20831,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-ecg-m034"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication: UART 115200bps"
@@ -21459,8 +21525,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-asr-m147"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication: UART serial communication, default baud rate: 115200@8N1"
@@ -21584,8 +21652,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base-dual16340-a179"
+      ],
+      "support": "3d-only",
       "notes": [
         "No PinMap text table extracted; drawing/schematic and connector orientation require review",
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
@@ -21631,8 +21701,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-lora1262-m149"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: SPI"
@@ -21845,8 +21917,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-4encodermotor-m138"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Port: I2C @0x24"
@@ -22235,8 +22309,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base26-proto-k026b"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -22282,8 +22358,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-module-rs232f-m130"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Speed: Up to 115200bps；Communication Method: DB9 female interface, supports full-duplex communication, interface conversion between RS232 and TTL/CMOS logic level signals"
@@ -22410,8 +22488,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-base15-v11-k025-b"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -23342,8 +23422,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-poe-base-a091"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -23730,8 +23812,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-voice-pyramid-a167"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -23833,8 +23917,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-spk-a098"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -24201,8 +24287,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-motion-v12-a090-v12"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: I2C Communication @0x38"
@@ -24272,8 +24360,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-gps-v2-a134-v2"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -24359,8 +24449,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-qrcode2-a133-b"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Interface: UART@115200"
@@ -24721,8 +24813,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-pwm-a114"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -24796,8 +24890,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-audio35-base-a166"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Audio Interface: 3.5mm headphone jack, 4-pole TRRS interface (CTIA standard), compatible with 15mm standard plug"
@@ -24900,8 +24996,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-stepmotor-base-a132"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -25003,8 +25101,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-hdriver-base-a092"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -25094,8 +25194,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-display-base-a115"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -25235,8 +25337,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atom-dtu-lorawan-a152-us915"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Modes: LoRaWAN and LoRa® P2P (point‑to‑point)"
@@ -25581,8 +25685,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-atomic-dtu-lorawan-cn470-a152"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit",
         "原始通信参数（不代表接线或兼容已验证）：Communication Modes: LoRaWAN and LoRa® P2P (point-to-point)"
@@ -26018,8 +26124,10 @@
       "skuCategories": [
         "cable-or-adapter-resource"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-chain-bridge-a155"
+      ],
+      "support": "3d-only",
       "notes": [
         "Full connector orientation, logical pin directions, current budget and mechanical interference are not validated by this inventory audit"
       ],
@@ -26559,8 +26667,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-chain-imu-u235"
+      ],
+      "support": "3d-only",
       "notes": [
         "New exact-SKU inventory addition; source work is active and no model, pin1, electrical route or guest behavior is accepted.",
         "原始通信参数（不代表接线或兼容已验证）：Communication: UART 115200bps@8N1"
@@ -26606,8 +26716,10 @@
       "skuCategories": [
         "electronic-accessory"
       ],
-      "catalogIds": [],
-      "support": "not-adapted",
+      "catalogIds": [
+        "m5stack-chain-dlight-u236"
+      ],
+      "support": "3d-only",
       "notes": [
         "New exact-SKU inventory addition; source work is active and no model, pin1, electrical route or guest behavior is accepted.",
         "原始通信参数（不代表接线或兼容已验证）：Communication: UART 115200bps@8N1"

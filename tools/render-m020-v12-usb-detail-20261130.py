@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Complete actualM020-V12 scene, sourcefeature closeups andliteralviewer camera."""
+from pathlib import Path
+p=Path(__file__).with_name('render-accessory-review.py');source=p.read_text();marker="    if data.get('expanded'):";assert source.count(marker)==1
+source=source.replace(marker,"    views += [('main-front-detail','original',(0,0,1)),('main-back-detail','original',(0,0,-1)),('usb-original','original',(0,-1,0)),('usb-purple','purple-clear',(0,-1,0)),('input-original','original',(-1,0,0)),('output-original','original',(0,1,0)),('battery-back-detail','original',(0,0,-1)),('viewer-unknown-expanded','viewer-focus',(0,0,1))]\n"+marker)
+source=source.replace("        point_camera(camera,review_center,direction)","        camera.rotation_mode='XYZ'\n        point_camera(camera,review_center,direction)")
+marker="        target = args.output/(data['id']+'-'+view+'.png')";assert source.count(marker)==1
+source=source.replace(marker,"""        camera_data.type='ORTHO'
+        camera_data.clip_start=.0001
+        scene.render.resolution_x=scene.render.resolution_y=args.size
+        if view.startswith('main-'):
+            camera_data.ortho_scale=.063
+            point_camera(camera,Vector((0,0,.003)),direction)
+        elif view.startswith('usb-'):
+            camera_data.ortho_scale=.024
+            point_camera(camera,Vector((0,-.027,.0002)),direction)
+        elif view=='input-original':
+            camera_data.ortho_scale=.030
+            point_camera(camera,Vector((-.027,0, .0018)),direction)
+        elif view=='output-original':
+            camera_data.ortho_scale=.030
+            point_camera(camera,Vector((0,.027, .0018)),direction)
+        elif view=='battery-back-detail':
+            camera_data.ortho_scale=.018
+            point_camera(camera,Vector((.0107,-.0188,.0005)),direction)
+        elif view=='viewer-unknown-expanded':
+            record=data['viewerFocusCamera']
+            camera_data.type='PERSP'
+            camera_data.sensor_fit='VERTICAL'
+            camera_data.sensor_height=32
+            camera_data.lens=32/(2*math.tan(math.radians(record['fov']/2)))
+            camera_data.clip_start=record['near']*.001
+            camera_data.clip_end=record['far']*.001
+            scene.render.resolution_y=round(args.size/record['aspect'])
+            camera.location=tuple(v*.001 for v in record['position'])
+            x,y,z,w=record['quaternion']
+            camera.rotation_mode='QUATERNION'
+            camera.rotation_quaternion=(w,x,y,z)
+"""+marker)
+exec(compile(source,str(p),'exec'))

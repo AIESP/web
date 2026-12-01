@@ -1,0 +1,11 @@
+# Actual isolated runtime pins. Install --no-deps; this exact NumPy/OpenCV
+# combination is imported and exercised, despite OpenCV's old upper-bound metadata.
+numpy==2.3.5
+scipy==1.17.0
+Pillow==13.0.0
+opencv-python-headless==4.12.0.88
+trimesh==5.2.0
+shapely==2.2.0
+jsonschema==4.26.0
+referencing==0.37.0
+lxml==6.1.1

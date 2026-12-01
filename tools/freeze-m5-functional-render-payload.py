@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""Portable current actual-render payload; no private Git/history or source URLs required."""
+import argparse,copy,gzip,hashlib,json,pathlib
+R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('id');p.add_argument('--scenes',type=pathlib.Path,required=True);a=p.parse_args();A=R/'web/platform/assets'/a.id;D=R/'docs/platform/evidence'/a.id/'functional-five';sha=lambda b:hashlib.sha256(b).hexdigest();enc=lambda v:(json.dumps(v,ensure_ascii=False,indent=2)+'\n').encode();scene=json.loads((a.scenes/(a.id+'.json')).read_bytes());cpu=json.loads((D/'cpu-review.json').read_bytes());assert scene['modelSha256']==cpu['modelSha256']==sha((A/'model.json').read_bytes());out={k:copy.deepcopy(scene[k])for k in ['schemaVersion','id','unit','geometry','variants','textures','expanded','boundsMm']}
+for t in out['textures']:
+ if 'sourceFile'in t:
+  f=pathlib.Path(t['sourceFile']);b=f.read_bytes();t['sourceFile']=f.name;t['sourceFileSha256']=sha(b);t['sourceFileBytes']=len(b)
+f=D/'frozen-render-payload.json.gz';b=enc(out);f.write_bytes(gzip.compress(b,mtime=0));cpu['portableFrozenRenderPayload']={'file':f.name,'sha256':sha(f.read_bytes()),'decompressedSha256':sha(b),'producerSha256':sha(pathlib.Path(__file__).read_bytes()),'scope':'All actual meshes/UV/normals/material and world appearance/expanded poses/bounds/used texture identities. Relative texture basenames plus byte hashes; verify by fresh actual export and bind-m5-functional-render-metadata.py --verify-only. No private history.'};(D/'cpu-review.json').write_bytes(enc(cpu));print(a.id,'frozen complete payload',sha(b))

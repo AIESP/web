@@ -32,7 +32,26 @@ try {
  globalThis.fetch = (_url, {signal}) => new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(new DOMException('Disposed', 'AbortError')), {once: true})); const aborted = createGpsUnitModel(); aborted.dispose(); await assert.rejects(aborted.ready, {name: 'AbortError'});
 } finally { globalThis.fetch = nativeFetch; }
 const report = JSON.parse(await readFile(new URL('../docs/platform/evidence/gps-model/verification.json', import.meta.url)));
-for (const [field, path] of [['modelSha256', '../web/platform/assets/m5stack-gps-u032-v11/model.json'], ['geometrySha256', '../web/platform/assets/m5stack-gps-u032-v11/geometry.bin'], ['connectorRendererSha256','../web/platform/grove-geometry.js'],['rendererSha256', '../web/platform/gps-model.js'], ['reviewSha256', '../web/platform/gps-model-review.js'], ['verificationScriptSha256', './verify-gps-model.py']]) assert.equal(report[field], sha(await readFile(new URL(path, import.meta.url))), `Re-run GPS verification after changing ${path}`);
+const legacy = metadata.provenance?.legacyVisualReview;
+let modelBinding='../web/platform/assets/m5stack-gps-u032-v11/model.json',rendererBinding='../web/platform/gps-model.js';
+if(legacy){
+ // Historical browser captures stay bound to their original exact model and
+ // factory. A new source-gray floor must never inherit their GPU acceptance.
+ modelBinding='../web/platform/assets/m5stack-gps-u032-v11/legacy-b-baseline-model.json';
+ rendererBinding='../docs/platform/evidence/m5stack-gps-u032-v11/legacy-b-20261130/legacy-b-baseline-factory.txt';
+ assert.equal(legacy.originalModelSha256,sha(await readFile(new URL(modelBinding,import.meta.url))));
+ const current=JSON.parse(await readFile(new URL('../docs/platform/evidence/m5stack-gps-u032-v11/legacy-b-20261130/actual-three.json',import.meta.url)));
+ assert.equal(current.modelSha256,sha(await readFile(new URL('../web/platform/assets/m5stack-gps-u032-v11/model.json',import.meta.url))));
+ assert.equal(current.geometrySha256,metadata.artifacts['geometry.bin']);
+ assert.equal(current.verifierSha256,sha(await readFile(new URL('../'+current.verifierFile,import.meta.url))));
+ assert.equal(current.browserGPU,false);assert.equal(current.newGuestExecution,false);
+ assert.equal(current.preservedWholeOriginalBuffer,true);assert.equal(current.preservedConnectorAndCatalogBehavior,true);
+ assert.equal(current.contactTests.length,5);assert.ok(current.contactTests.every(x=>x.ownExactObject&&x.closerCompleteSameNameForeignRejected));
+ assert.equal(current.strictSupportRayHits,6);assert.equal(current.originalPaperNumericalBoundary.length,6);
+ assert.ok(current.originalPaperNumericalBoundary.every(x=>x.actualRayHit===false&&x.lateralMm<=.001&&x.normalGapMm>=.014&&x.normalGapMm<=.026));
+ assert.equal(current.fullSceneFocus.find(x=>x.progress===1).markerPlaneFirstHits,9);
+}
+for (const [field, path] of [['modelSha256', modelBinding], ['geometrySha256', '../web/platform/assets/m5stack-gps-u032-v11/geometry.bin'], ['connectorRendererSha256','../web/platform/grove-geometry.js'],['rendererSha256', rendererBinding], ['reviewSha256', '../web/platform/gps-model-review.js'], ['verificationScriptSha256', './verify-gps-model.py']]) assert.equal(report[field], sha(await readFile(new URL(path, import.meta.url))), `Re-run GPS verification after changing ${path}`);
 assert.equal(report.dimensions.length, 10); assert.ok(report.dimensions.every(x => x.pass));
 assert.ok(report.photos.filter(x => ['front', 'back'].includes(x.view)).every(x => x.acceptance.pass));
 assert.ok(report.photos.filter(x => ['oblique', 'rear'].includes(x.view)).every(x => x.acceptance.status === 'qualitative-only'));

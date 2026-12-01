@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {filterAuditListings,validateSavedPlan,buildConnectionGraph,officialPairAssessment,definitionWithAddressOption,createAccessoryPreviewFeedback,accessoryPreviewLimitations,auditPreviewSelection} from '../web/platform/accessory-planner.js';
 
 test('preview limitations deduplicate before the display cap without altering source notes',()=>{
@@ -12,6 +13,29 @@ test('family rows expose each actual SKU and exact searches never choose a sibli
   const choice=auditPreviewSelection(row,[...modelsForFamily,{id:'unrelated',sku:'OTHER',visual:{modelUrl:'./assets/other/model.json'}}],' a035-e ');assert.equal(choice.entries.length,5);assert.equal(choice.entries.find(entry=>entry.id===choice.selectedId).sku,'A035-E');assert.equal(choice.entries.find(entry=>entry.id===choice.selectedId).visual.modelUrl,'./assets/strip-4/model.json');assert.equal(JSON.stringify(row),original);
   const family={skus:['module','PSU'],catalogIds:['module-model']},models=[{id:'module-model',sku:'module',visual:{modelUrl:'./assets/module/model.json'}}];assert.equal(auditPreviewSelection(family,models,'PSU').selectedId,null,'An unmodeled PSU must not open the same-listing module');
   const remote={id:'previous-variant',sku:'R',visual:{previewUrl:'https://example.invalid/preview?model=R'}};assert.equal(auditPreviewSelection({skus:['R'],catalogIds:[remote.id]},[remote],'R').selectedId,remote.id,'A previous-volume variant remains explicitly selectable without WebGL');
+});
+
+test('late source-bounded models remain reachable by exact SKU with their partial scope notes',async()=>{
+  const [audit,catalog]=await Promise.all(['accessory-audit','accessories'].map(name=>readFile(new URL(`../web/platform/catalog/${name}.json`,import.meta.url),'utf8').then(JSON.parse))),before=JSON.stringify(catalog);
+  for(const sku of ['K012-C-V12','M002','A004-V3','A098','A114','A003-V3','A167','A134-V2']){
+    const entry=catalog.items.find(item=>item.manufacturer==='M5Stack'&&item.sku===sku),rows=audit.listings.filter(item=>item.skus.includes(sku));assert.ok(entry,sku);assert.equal(rows.length,1,sku);
+    const row=rows[0],choice=auditPreviewSelection(row,catalog.items,sku.toLowerCase());assert.equal(choice.selectedId,entry.id,`${sku} must open its exact local model`);assert.equal(choice.requestedSku,sku);assert.equal(row.support,'3d-only',`${sku} must not inherit a behavior badge`);assert.equal(entry.model.status,'visual-only');assert.ok(entry.visual.modelUrl.startsWith('./assets/'));
+    assert.ok(filterAuditListings(audit.listings,{search:sku,support:'catalogued'}).includes(row));assert.ok(!filterAuditListings([row],{search:sku,support:'pending'}).length);
+    const notes=accessoryPreviewLimitations(choice.entries.find(item=>item.id===choice.selectedId));assert.match(notes[0],/PARTIAL/);assert.ok(notes.some(note=>/UNKNOWN|未知|未还原|未核/.test(note)),`${sku} must retain source/hidden-structure limitations`);
+  }
+  assert.equal(JSON.stringify(catalog),before,'Selecting previews must not enable or edit behavior definitions');
+});
+test('every cataloged exact-SKU audit model is linked and unmodeled variants never select a sibling',async()=>{
+  const [audit,catalog]=await Promise.all(['accessory-audit','accessories'].map(name=>readFile(new URL(`../web/platform/catalog/${name}.json`,import.meta.url),'utf8').then(JSON.parse)));
+  const hasPreview=entry=>typeof entry.visual?.modelUrl==='string'||typeof entry.visual?.previewUrl==='string';let checked=0,unmodeled=0;
+  for(const entry of catalog.items.filter(item=>item.manufacturer==='M5Stack'&&hasPreview(item))){
+    for(const row of audit.listings.filter(item=>item.skus.includes(entry.sku))){assert.ok(row.catalogIds.includes(entry.id),`${row.id} lacks exact ${entry.sku} mapping`);assert.equal(auditPreviewSelection(row,catalog.items,entry.sku).selectedId,entry.id);checked++;}
+  }
+  for(const row of audit.listings)for(const sku of row.skus){
+    if(catalog.items.some(entry=>entry.manufacturer==='M5Stack'&&entry.sku===sku&&hasPreview(entry)))continue;
+    assert.equal(auditPreviewSelection(row,catalog.items,sku).selectedId,null,`${sku} must not silently choose a modeled sibling`);unmodeled++;
+  }
+  assert.ok(checked>200);assert.ok(unmodeled>20);const psu=audit.listings.find(row=>row.skus.includes('A024-B'));assert.ok(psu);for(const sku of ['A024-B','A024-C','A024-D']){const entry=catalog.items.find(item=>item.sku===sku&&item.manufacturer==='M5Stack');assert.ok(entry,sku);assert.equal(auditPreviewSelection(psu,catalog.items,sku).selectedId,entry.id,'A reviewed PSU must open its own isolated appearance, never the same-listing stepmotor');assert.equal(entry.visual.unit,'displayUnits');assert.equal(entry.dimensions,null);assert.equal(entry.model.status,'visual-only');assert.equal(entry.visual.scaleCalibration.scope,'isolated-preview-only');assert.equal(entry.visual.scaleCalibration.physicalDimensionsMm,null);assert.equal(entry.visual.scaleCalibration.leadLengthMm,null);}
 });
 
 const previewFixture=()=>{

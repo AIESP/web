@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""RealBlenderCPU replay, completeportableinputs and everydecodedRGBAbyte compare."""
+from pathlib import Path
+import argparse,json,hashlib,tarfile,subprocess
+from PIL import Image
+from accessory_expansion_asset import write,sha
+p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--mode',choices=['final','rejected'],required=True);a=p.parse_args();R=Path(__file__).resolve().parents[1];ident='m5stack-module-ecg-m034';base=R/'docs/platform/evidence/module053/m034';D=base/('final'if a.mode=='final'else'rejected-v5-front-carrier');B=json.loads((D/('portable-render-binding.json'if a.mode=='final'else'rejected.json')).read_text());arc=D/'portable-render-inputs.tar.gz';assert sha(arc)==B['archiveSha256'];inp=a.work/'inputs';out=a.work/'outputs';assert not a.work.exists()or not list(a.work.iterdir());inp.mkdir(parents=True);frame='viewer-unknown-expanded'if a.mode=='final'else'main-front-detail'
+with tarfile.open(arc,'r:gz')as t:
+ for member in t.getmembers():assert not Path(member.name).is_absolute()and'..'not in Path(member.name).parts
+ t.extractall(inp,filter='data')
+scene=json.loads((inp/(ident+'.json')).read_text());assert scene['modelSha256']==B['modelSha256'];assert len(scene['geometry'])==(153 if a.mode=='final'else 152);subprocess.run(['blender','--background','--threads','2','--python-exit-code','1','--python',str(R/'tools/render-m034-ecg-detail-20261130.py'),'--','--input',str(inp),'--output',str(out),'--size','640','--samples','12','--views',frame],check=True)
+name=ident+'-'+frame+'.png';expected=D/'cpu'/name if a.mode=='final'else D/name;actual=out/name;x=Image.open(expected).convert('RGBA');y=Image.open(actual).convert('RGBA');assert x.size==y.size and x.tobytes()==y.tobytes();write(D/('portable-replay.json'if a.mode=='final'else'replay.json'),dict(modelSha256=B['modelSha256'],archiveSha256=sha(arc),frame=name,dimensions=list(x.size),everyDecodedRGBAByteEqual=True,decodedRGBASha256=hashlib.sha256(x.tobytes()).hexdigest(),completeGeometryCount=len(scene['geometry']),commands=['Extractportablearchiveintonewemptydirectory','blender --background --threads 2 --python-exit-code 1 --python tools/render-m034-ecg-detail-20261130.py -- --input EXTRACTED --output NEW --size 640 --samples 12 --views '+frame],scope='Completeactualgeometry/materials/UV/PNG/expanded/viewerfocus preserved, no texturebaking/subsampling. CPU/shadingfontapproximation disclosed; no browserGPU/guest/medical/physicalfit acceptance.'));print('AllRGBAequal',name,x.size)

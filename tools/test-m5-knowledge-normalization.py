@@ -35,7 +35,8 @@ class Normalization(unittest.TestCase):
         j = fixture(); j['sources'][0].update(checkedAt='2026-11-24T00:00:00Z', commit='b' * 40)
         out, _ = self.check_roundtrip(j)
         self.assertEqual(out['sources'][0]['fetchedAt'], j['sources'][0]['fetchedAt'])
-        self.assertIn('checkedAt', out['sources'][0]['notes'])
+        self.assertEqual(out['sources'][0]['checkedAt'], j['sources'][0]['checkedAt'])
+        self.assertIn('commit', out['sources'][0]['notes'])
 
     def test_aliases_update_active_refs_but_leave_raw_values_exact(self):
         j = fixture(); j['sources'][0]['id'] = 'Doc_Source'; j['summarySourceIds'] = ['Doc_Source']

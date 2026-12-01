@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Literal complete actual viewer focus and metadata-minimized prepared PNGs."""
+import argparse,copy,json,pathlib,subprocess,sys,hashlib
+from PIL import Image
+p=argparse.ArgumentParser();p.add_argument('--scenes',type=pathlib.Path,required=True);p.add_argument('--qa',type=pathlib.Path,required=True);a=p.parse_args();R=pathlib.Path(__file__).resolve().parents[1];id='m5stack-goplus2-module-m025-b';path=a.scenes/(id+'.json');s=json.loads(path.read_text());q=json.loads((a.qa/(id+'-actual-three.json')).read_text());assert s['modelSha256']==q['modelSha256'];focus=next(x for x in q['fullSceneFocus']if x['progress']==1);variant=copy.deepcopy(s['variants']['original']);assert len(variant)==len(focus['meshWorldMatrices'])==len(s['geometry'])
+for g,v,m in zip(s['geometry'],variant,focus['meshWorldMatrices']):assert g['name']==v['name']==m['name'];v['matrixWorld']=m['matrixWorld'];v['visible']=m['visible'];assert v['visible']
+s['variants']['viewer-focus']=variant;s['viewerFocusCamera']=focus['camera'];s['viewerFocusProvenance']='Literal actual frameAssembly on reverseUNKNOWN with full model rotatedYpi/progress1; every own GoPlus2 and functional battery mesh retained, no scene isolation.';path.write_text(json.dumps(s,separators=(',',':')));subprocess.run([sys.executable,str(R/'tools/render-accessory-review.py'),'--prepare',str(a.scenes)],check=True);rows=[];sha=lambda b:hashlib.sha256(b).hexdigest()
+for path in sorted((a.scenes/'textures').glob('*.png')):
+ before=path.read_bytes();im=Image.open(path).convert('RGBA');pixels=im.tobytes();Image.frombytes('RGBA',im.size,pixels).save(path);assert Image.open(path).convert('RGBA').tobytes()==pixels;rows.append(dict(file='textures/'+path.name,ordinaryPreparedSha256=sha(before),metadataMinimizedSha256=sha(path.read_bytes()),decodedRgbaSha256=sha(pixels),allDecodedPixelsExactEqual=True))
+(a.scenes/'prepared-pixel-proof.json').write_text(json.dumps(dict(modelSha256=s['modelSha256'],files=rows,method='Clear inherited ancillary metadata only; all actual RGBA pixels unchanged.'),indent=2)+'\n');print('M025-B literal completeviewerfocus and',len(rows),'safePNG inputs')

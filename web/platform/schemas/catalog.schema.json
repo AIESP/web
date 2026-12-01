@@ -657,12 +657,112 @@
                   "type": "string"
                 },
                 "voltage": {
-                  "type": "number",
-                  "exclusiveMinimum": 0
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Source-backed connector voltage in volts; null preserves an unverified value. Connector shape and this metadata do not approve electrical compatibility or physical wiring."
+                }
+              }
+            },
+            "visual": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "enum": [
+                    "mm",
+                    "displayUnits"
+                  ]
+                },
+                "scaleCalibration": {
+                  "$ref": "#/$defs/displayScaleCalibration"
+                }
+              },
+              "dependentRequired": {
+                "scaleCalibration": [
+                  "unit"
+                ]
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "unit"
+                    ],
+                    "properties": {
+                      "unit": {
+                        "const": "displayUnits"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "scaleCalibration"
+                    ]
+                  },
+                  "else": {
+                    "not": {
+                      "required": [
+                        "scaleCalibration"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "visual"
+                ],
+                "properties": {
+                  "visual": {
+                    "required": [
+                      "unit"
+                    ],
+                    "properties": {
+                      "unit": {
+                        "const": "displayUnits"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "dimensions"
+                ],
+                "properties": {
+                  "dimensions": {
+                    "type": "null"
+                  },
+                  "model": {
+                    "properties": {
+                      "status": {
+                        "const": "visual-only"
+                      }
+                    }
+                  },
+                  "parameters": {
+                    "maxProperties": 0
+                  },
+                  "connector": {
+                    "required": [
+                      "allowConnections"
+                    ],
+                    "properties": {
+                      "allowConnections": {
+                        "const": false
+                      }
+                    }
+                  }
                 }
               }
             }
-          }
+          ]
         }
       ]
     },
@@ -744,13 +844,36 @@
                 "verifiedDownload": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["checkedAt", "sha256", "bytes", "method", "receipt"],
+                  "required": [
+                    "checkedAt",
+                    "sha256",
+                    "bytes",
+                    "method",
+                    "receipt"
+                  ],
                   "properties": {
-                    "checkedAt": { "type": "string", "format": "date" },
-                    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-                    "bytes": { "type": "integer", "minimum": 1, "maximum": 268435456 },
-                    "method": { "type": "string", "minLength": 1, "maxLength": 160 },
-                    "receipt": { "type": "string", "pattern": "^docs/platform/evidence/[a-z0-9][a-z0-9/_-]*\\.json$" }
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 268435456
+                    },
+                    "method": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "receipt": {
+                      "type": "string",
+                      "pattern": "^docs/platform/evidence/[a-z0-9][a-z0-9/_-]*\\.json$"
+                    }
                   }
                 }
               },
@@ -899,6 +1022,37 @@
           ]
         }
       ]
+    },
+    "displayScaleCalibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "scope",
+        "physicalDimensionsMm",
+        "leadLengthMm",
+        "normalization"
+      ],
+      "properties": {
+        "status": {
+          "const": "uncalibrated"
+        },
+        "scope": {
+          "const": "isolated-preview-only"
+        },
+        "physicalDimensionsMm": {
+          "type": "null"
+        },
+        "leadLengthMm": {
+          "type": "null"
+        },
+        "normalization": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "maxLength": 1000
+        }
+      }
     }
   }
 }

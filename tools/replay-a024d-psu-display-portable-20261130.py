@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Complete public-consumer portableinputs, real independentCPU, everyRGBAbyte."""
+from pathlib import Path
+import argparse,json,tarfile,subprocess,hashlib
+from PIL import Image
+from accessory_expansion_asset import write,sha
+p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--frame',default='viewer-unknown-expanded');p.add_argument('--size',type=int,default=640);p.add_argument('--samples',type=int,default=12);a=p.parse_args();R=Path(__file__).resolve().parents[1];D=a.evidence;B=json.loads((D/'portable-render-binding.json').read_text());arc=D/'portable-render-inputs.tar.gz';assert sha(arc)==B['archiveSha256'];assert not a.work.exists()or not list(a.work.iterdir());inp=a.work/'inputs';inp.mkdir(parents=True)
+with tarfile.open(arc)as t:
+ for x in t.getmembers():assert not Path(x.name).is_absolute()and'..'not in Path(x.name).parts
+ t.extractall(inp,filter='data')
+paths=list(inp.glob('m5stack-*.json'));assert len(paths)==1;scene=json.loads(paths[0].read_text());assert scene['modelSha256']==B['modelSha256']and scene['unit']=='displayUnits';subprocess.run(['blender','--background','--threads','2','--python-exit-code','1','--python',str(R/'tools/render-a024d-psu-display-detail-20261130.py'),'--','--input',str(inp),'--output',str(a.work/'outputs'),'--size',str(a.size),'--samples',str(a.samples),'--views',a.frame],check=True);n=scene['id']+'-'+a.frame+'.png';x=Image.open(D/'cpu'/n).convert('RGBA');y=Image.open(a.work/'outputs'/n).convert('RGBA');assert x.size==y.size and x.tobytes()==y.tobytes();write(D/'portable-replay.json',dict(modelSha256=B['modelSha256'],unit='displayUnits',physicalDimensionsMm=None,leadLengthMm=None,archiveSha256=sha(arc),frame=n,dimensions=list(x.size),everyDecodedRGBAByteEqual=True,decodedRGBASha256=hashlib.sha256(x.tobytes()).hexdigest(),allGeometryMeshCount=len(scene['geometry']),preparedTextureCount=len(scene['textures']),publicConsumerBaseline=scene['publicConsumerBaseline'],scope='Completeactual currentpublicfactory geometry/materials/UV/pixels/expanded/camera, no sampling/baking/hiddenmeshes. CPU/shadingfont approximation only, no physicalscale/guest/GPU/1:1acceptance.'));print('EveryRGBAequal',n,x.size)

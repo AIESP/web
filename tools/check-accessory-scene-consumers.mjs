@@ -1,0 +1,33 @@
+// Real scene-view factory and local asset I/O; image decoding and GPU are not tested.
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {dirname} from 'node:path';
+import {createHash} from 'node:crypto';
+import * as THREE from '../web/platform/vendor/three.module.min.js';
+import {createSceneProductModel} from '../web/platform/scene-model-factory.js';
+const args=process.argv.slice(2);let isolatedPreview=false,entriesPath;
+for(let i=0;i<args.length;){if(args[i]==='--isolated-preview'){assert.equal(isolatedPreview,false,'Duplicate isolated preview flag');isolatedPreview=true;args.splice(i,1);}else if(args[i]==='--entries'){assert.equal(entriesPath,undefined,'Duplicate reviewed entries file');entriesPath=args[i+1];assert.ok(entriesPath&&!entriesPath.startsWith('--'),'Pass reviewed entries JSON');args.splice(i,2);}else i++;}
+const [output,...ids]=args;assert.ok(output&&ids.length,'Pass receipt path and explicit model IDs; displayUnits additionally requires --isolated-preview and an actual catalog/reviewed entry');
+assert.equal(new Set(ids).size,ids.length);const sha=bytes=>createHash('sha256').update(bytes).digest('hex'),platform=new URL('../web/platform/',import.meta.url),saved={fetch:globalThis.fetch,document:globalThis.document,load:THREE.TextureLoader.prototype.loadAsync};let reads=[],textures=[];
+async function asset(value){const url=new URL(value),hash=url.searchParams.get('sha256');url.search='';assert.equal(url.protocol,platform.protocol);assert.ok(url.pathname.startsWith(new URL('assets/',platform).pathname));const bytes=await readFile(url);if(hash)assert.equal(sha(bytes),hash);const item={file:url.pathname.split('/').slice(-2).join('/'),bytes:bytes.length,sha256:sha(bytes)};reads.push(item);return item;}
+const catalogBytes=await readFile(new URL('catalog/accessories.json',platform)),catalogItems=JSON.parse(catalogBytes).items,catalog=new Map(catalogItems.map(entry=>[entry.id,entry]));
+const entriesBytes=entriesPath?await readFile(entriesPath):null,suppliedEntries=entriesBytes?JSON.parse(entriesBytes).items:[];assert.ok(Array.isArray(suppliedEntries),'Reviewed entries file needs an items array');const supplied=new Map(suppliedEntries.map(entry=>[entry.id,entry]));assert.equal(supplied.size,suppliedEntries.length,'Duplicate reviewed entry ID');
+const rows=[];
+try{
+ globalThis.fetch=async value=>{const item=await asset(value);const url=new URL(value);url.search='';return new Response(await readFile(url));};globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillRect(){},fillText(){},measureText:()=>({width:10})})})};THREE.TextureLoader.prototype.loadAsync=async value=>{const item=await asset(value);textures.push(item);const texture=new THREE.Texture();texture.userData.assetFile=item.file;return texture;};
+ for(const id of ids){
+  assert.match(id,/^[a-z0-9][a-z0-9-]{0,100}$/);const url=new URL(`assets/${id}/model.json`,platform),bytes=await readFile(url),metadata=JSON.parse(bytes),entry=supplied.get(id)||catalog.get(id),displayOnly=metadata.unit==='displayUnits';if(supplied.has(id)&&catalog.has(id))assert.deepEqual(supplied.get(id),catalog.get(id),'Reviewed entry differs from current catalog');if(entry?.visual?.unit!==undefined)assert.equal(entry.visual.unit,metadata.unit,'Entry unit differs from actual model');
+  let product={id,model:{url:`./assets/${id}/model.json`},controls:[]},defaultPhysicalContextRejected=false;
+  if(displayOnly){
+   assert.equal(isolatedPreview,true,'Display models require explicit --isolated-preview');assert.ok(entry,'Display models require an actual catalog or --entries declaration');assert.equal(entry.visual.unit,'displayUnits');assert.equal(entry.dimensions,null);assert.equal(new URL(entry.visual.modelUrl,platform).href,url.href);product={...product,model:{...product.model,unit:entry.visual.unit,scaleCalibration:entry.visual.scaleCalibration},dimensions:entry.dimensions,display:null,runtime:{}};
+   const physical=createSceneProductModel(product);try{await assert.rejects(physical.ready,/Uncalibrated models require an isolated appearance preview/);defaultPhysicalContextRejected=true;}finally{physical.dispose();}
+  }
+  reads=[];textures=[];const model=displayOnly?createSceneProductModel(product,null,{isolatedPreview:true}):createSceneProductModel(product);
+  try{
+   await model.ready;assert.equal(model.group.userData.inspectionError,undefined,id);if(displayOnly){assert.deepEqual(model.group.userData.provenance,metadata);assert.deepEqual(model.group.userData.scaleCalibration,entry.visual.scaleCalibration);assert.equal(model.buttons.length,0);assert.equal(Object.keys(model.connectors).length,0);assert.equal(model.screen,null);}const bounds=new THREE.Box3().setFromObject(model.group);assert.ok(!bounds.isEmpty()&&[...bounds.min.toArray(),...bounds.max.toArray()].every(Number.isFinite),id);let meshes=0;const canvas=new Set();model.group.traverse(object=>{if(object.isMesh)meshes++;for(const material of[].concat(object.material||[]))if(material.map?.isCanvasTexture)canvas.add(material.map);});
+   const inspection=model.group.userData.inspection;for(const value of[0,.5,1,0])inspection?.setProgress(value);
+   rows.push({id,modelSha256:sha(bytes),meshCount:meshes,uniqueDiskTextureFiles:[...new Map(textures.map(item=>[item.file,item])).values()],canvasTextureCount:canvas.size,actualRequiredFileReads:reads,inspectionError:null,inspectionProgressReset:inspection?.progress??null,...(displayOnly?{unit:'displayUnits',finiteBoundsDisplayUnits:[bounds.min.toArray(),bounds.max.toArray()],physicalDimensionsMm:null,leadLengthMm:null,defaultPhysicalContextRejected,isolatedAppearanceOnly:true}:{finiteBoundsMm:[bounds.min.toArray(),bounds.max.toArray()]})});
+  }finally{model.dispose();}
+ }
+ const result={schemaVersion:'1',consumer:'createSceneProductModel, also called by scene-view.js',consumerFileSha256:sha(await readFile(new URL('../web/platform/scene-model-factory.js',import.meta.url))),checkerFileSha256:sha(await readFile(new URL(import.meta.url))),catalogSha256:sha(catalogBytes),reviewedEntriesSha256:entriesBytes?sha(entriesBytes):null,isolatedPreviewRequested:isolatedPreview,models:rows.length,rows,imageDecoding:'test double; actual disk bytes and cache hashes read',gpu:false,newGuestExecution:false};await mkdir(dirname(output),{recursive:true});await writeFile(output,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(rows.map(row=>({id:row.id,meshCount:row.meshCount,diskTextures:row.uniqueDiskTextureFiles.length,canvasTextures:row.canvasTextureCount,inspectionError:row.inspectionError}))));
+}finally{globalThis.fetch=saved.fetch;globalThis.document=saved.document;THREE.TextureLoader.prototype.loadAsync=saved.load;}

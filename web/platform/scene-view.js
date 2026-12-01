@@ -1,7 +1,6 @@
+import {createModelScaleNotice,validateDisplayCalibration} from './model-scale.js';
 import * as THREE from './vendor/three.module.min.js';
-import {createStopwatchModel} from './stopwatch-model.js';
-import {createPapermonoModel} from './papermono-model.js';
-import {createManufacturerModel} from './manufacturer-model.js';
+import {createSceneProductModel} from './scene-model-factory.js';
 import {pickVisibleSurface, createScenePointerRouter, createSurfaceHalo} from './scene-interaction.js';
 import {createIllustrativeAccessory, createGroveCable} from './accessory-view.js';
 import {applyRgbLedValues} from './rgb-led-view.js';
@@ -199,6 +198,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   } catch { mode = '2d'; }
   mount.append(display); display.hidden = mode !== '2d';
   const scaleRuler=createViewerScaleRuler(mount,{onChange:()=>draw()});
+  const scaleNotice=createModelScaleNotice(mount);
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   function draw() {
     if(disposed)return;const signature=JSON.stringify(getPageView());if(signature!==pageViewSignature){pageViewSignature=signature;onViewChange();}
@@ -216,7 +216,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     camera.position.add(viewPan);camera.updateMatrixWorld();
     assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450);
     const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
-    scaleRuler.update({camera,assemblyHint,reference:viewerReferencePoint(framed),width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d',immersive:!!mount.closest?.('.viewer-immersive')});
+    scaleRuler.update({camera,assemblyHint,reference:viewerReferencePoint(framed),width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d'&&mount.dataset.modelScale!=='uncalibrated',immersive:!!mount.closest?.('.viewer-immersive')});
   }
   function resize() {
     const width = mount.clientWidth || 500, height = mount.clientHeight || 450;
@@ -250,6 +250,8 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   }
   function setProduct(value, options = {}) {
     setOrientationEnabled(false); releaseInputs();previewOnly=options.previewOnly===true;mount.dataset.previewOnly=String(previewOnly);product = value; clearGroup(); clearDisplay();
+    scaleNotice.set(null);flightGround.visible=true;
+    if(previewOnly&&value.model?.unit==='displayUnits')scaleNotice.set(validateDisplayCalibration(value.model.scaleCalibration));
     accessoryDefinitions = [];
     appearanceDefaults = product.id === 'm5stack-papermono' ? {shell: {color: '#888d8e', opacity: 1, finish: 'plastic'}} : DEFAULT_STOPWATCH_APPEARANCE;
     appearance = normalizeShellAppearance(null, appearanceDefaults); appearanceValue = null; customizedAppearance = false;
@@ -261,11 +263,12 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if (!product.model && !['m5stack-stopwatch','m5stack-papermono'].includes(product.id)) {
       mount.dataset.modelStatus = 'unavailable'; display.hidden = true; onModelReady();
     } else {
-      const token = productGeneration, model = product.id === 'm5stack-papermono' ? createPapermonoModel(texture) : product.id === 'm5stack-stopwatch' ? createStopwatchModel(texture) : createManufacturerModel(product, texture);
+      const token = productGeneration, model = createSceneProductModel(product, texture, {isolatedPreview:previewOnly});
       hostModelRoot=model.group;modelCleanup = model.dispose; group.add(model.group); screen = model.screen; buttons = model.buttons; parts = model.parts; connectors = model.connectors;
       mount.dataset.modelStatus = 'loading';
       model.ready.then(() => {
         if (disposed || productGeneration !== token) return;
+        scaleNotice.set(model.group.userData.scaleCalibration||null);if(model.group.userData.scaleCalibration)flightGround.visible=false;
         screen = model.screen; if(screen)screen.userData.screen=true;
         shellMeshes = model.group.userData.shellMeshes || [parts.shell].filter(Boolean);
         rgbLedMeshes = model.group.userData.rgbLedMeshes || []; applyRgbLedValues(rgbLedMeshes, rgbValues);

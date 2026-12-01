@@ -4,26 +4,26 @@
 
 ## 可复现清单与范围
 
-[逐条机器清单](connector-calibration-todo.json)读取 `products.json`、`accessories.json`、`accessory-connections.json`，再读取每个条目声明的本地模型 JSON。输入来自 AIESP/web 的 `2bf528e4032da8f53191fc473b7d7a07e2e308f9` 已提交装配工作区；清单保存 819 个不同输入路径及 SHA-256，记录目录位置、模型 ID／JSON hash、接口来源 ID、连接配置 ID、模型记录位置和已有字段。复用同一模型的产品仍各有自己的待办，不能继承另一 SKU 的验收。
+[逐条机器清单](connector-calibration-todo.json)读取 `products.json`、`accessories.json`、`accessory-connections.json`，再读取每个条目声明的本地模型 JSON。输入来自 AIESP/web 的 `8f8f0b724373dd35700c2d11453efec6eb7cdf8e` 已提交装配工作区；清单保存 878 个不同输入路径及 SHA-256，记录目录位置、模型 ID／JSON hash、接口来源 ID、连接配置 ID、模型记录位置和已有字段。复用同一模型的产品仍各有自己的待办，不能继承另一 SKU 的验收。
 
-当前分母为 **968 个目录目标：728 个产品目录目标、240 个配件**。产品按现有 `catalog-selection.js:isPickerProduct` 的 `pickerVisible !== false` 规则区分，包含 **717 个可选主控及 11 个隐藏／内部目标**，后者也全部保留待办，不改变身份。共收集 1,767 条接口候选行，均为 `pending-recalibration`。候选行按原始 ID 的完全相同拼写合并资料，同名也只算待复核对应；**它不是实体插口数**。别名会保留多行，协议配置可能指向同一实体口，汇总 `connector.count` 不会自动展开成虚构插口。内部接口仅在明确 `external: false` 时排除；外露性不明的声明仍待核对。
+当前分母为 **1027 个目录目标：728 个产品目录目标、299 个配件**。产品按现有 `catalog-selection.js:isPickerProduct` 的 `pickerVisible !== false` 规则区分，包含 **717 个可选主控及 11 个隐藏／内部目标**，后者也全部保留待办，不改变身份。共收集 2,099 条接口候选行，均为 `pending-recalibration`。候选行按原始 ID 的完全相同拼写合并资料，同名也只算待复核对应；**它不是实体插口数**。别名会保留多行，协议配置可能指向同一实体口，汇总 `connector.count` 不会自动展开成虚构插口。内部接口仅在明确 `external: false` 时排除；外露性不明的声明仍待核对。
 
 | 品牌队列（全部待办） | 产品目录目标（含内部目标） | 配件条目 | 接口候选行 | 没有候选行的条目 |
 | --- | ---: | ---: | ---: | ---: |
-| M5Stack | 141 | 240 | 1,190 | 1 |
+| M5Stack | 141 | 299 | 1,522 | 1 |
 | Waveshare | 407 | 0 | 383 | 88 |
 | LILYGO | 127 | 0 | 80 | 59 |
 | Seeed Studio | 48 | 0 | 102 | 0 |
 | CloudZao | 4 | 0 | 8 | 0 |
 | Espressif | 1 | 0 | 4 | 0 |
-| 合计 | 728 | 240 | 1,767 | 148 |
+| 合计 | 728 | 299 | 2,099 | 148 |
 
-966 个条目声明的模型已读取，另有 2 个条目没有模型 URL。148 个条目没有接口候选行，**全部保持 `inventory-needed`，不能当作无接口或验收通过**。其他条目的外露插口分母也尚未经来源确认，均需补充完整盘点。
+1025 个条目声明的模型已读取，另有 2 个条目没有模型 URL。148 个条目没有接口候选行，**全部保持 `inventory-needed`，不能当作无接口或验收通过**。其他条目的外露插口分母也尚未经来源确认，均需补充完整盘点。
 
 | 对应状态 | 候选行数 | 下一步 |
 | --- | ---: | --- |
-| `model-anchor-missing` | 1,090 | 目录／连接配置有声明，尚无同 ID 模型记录；找真实锚点或记录缺失 |
-| `graph-port-unmapped` | 521 | 模型有连接器／接口复核记录，尚无同 ID 图端口声明；确认是否为独立实体口及其角色 |
+| `model-anchor-missing` | 1,149 | 目录／连接配置有声明，尚无同 ID 模型记录；找真实锚点或记录缺失 |
+| `graph-port-unmapped` | 794 | 模型有连接器／接口复核记录，尚无同 ID 图端口声明；确认是否为独立实体口及其角色 |
 | `same-id-candidate-unverified` | 156 | 仅拼写相同；核对型号、同一插口、刚体归属及姿态，不自动通过 |
 
 旧模型中带 `allowConnections: true` 的记录被条目引用了 24 次，按模型路径与 JSON 指针去重为 23 条；全部纳入重检，未据此通过机械、针序、电气、协议或固件验收。模型中的 `attachmentPoints`、可视连接器与复核记录有时重复描述同一个口，不能按行数补齐物理分母。
@@ -31,6 +31,8 @@
 本快照只哈希所读模型 JSON；未重新哈希几何二进制、纹理，也未重新抓取照片／CAD 或开展实物测量。模型内的来源 ID 保留原作用域；产品来源无 ID 时只记录其原始 JSON 指针，不补造来源 ID。它能复查“本次读了哪些声明”，不能证明来源正确、模型完整、插合通过或固件执行。正式校准须另外绑定几何、照片、导出脚本和测试产物的精确 hash。
 
 047 新增的 M125、M013-V11、K012-B-V12、M145、M128 均作为**草稿预览**纳入本清单；现有来源坐标检查不等于逐接口校准，仍须补齐外露口分母、图端口到模型锚点及承载刚体的映射、口沿架、插合和必需针序证据。五款保持自动插合关闭、客体模拟未实现；LAN 和 DMX 随附功能接头的缺项继续保留。
+
+048–060 新增的 59 款配件同样保持草稿外观／知识预览和逐接口待办；GPS、DLight 及五款旧配件的外观复核不改变既有行为合同，也不授予新的插合认证。三款尺寸未知的电源适配器仅提供未校准的独立外观预览，不进入物理装配和接线。
 
 ## 优先处理的真实产品
 
@@ -43,7 +45,7 @@
 
 ## 每个品牌都要完成的盘点与校准
 
-- [ ] **M5Stack 产品与配件**：保留全部 141 个产品目录目标（含内部目标）和 240 个配件的待办，逐 SKU／版次重检已有及缺失记录；Unit、Grove 分线器、Chain、Atom/ATOMIC 底座、Stick/HAT、Stack/Core M-BUS、面板端子及套件已装／未装插口分别登记。下游口和穿透口不继承上游校准。
+- [ ] **M5Stack 产品与配件**：保留全部 141 个产品目录目标（含内部目标）和 299 个配件的待办，逐 SKU／版次重检已有及缺失记录；Unit、Grove 分线器、Chain、Atom/ATOMIC 底座、Stick/HAT、Stack/Core M-BUS、面板端子及套件已装／未装插口分别登记。下游口和穿透口不继承上游校准。
 - [ ] **Waveshare 全部产品目标**：保留 407 条待办，优先补齐当前没有接口候选的 88 条。按精确型号盘点 USB、TF、排针、FPC、接线端子、音频／电源口等；不能从近似型号、批量模板或板载总线推导插口数。
 - [ ] **LILYGO 全部产品目标**：保留 127 条待办，优先补齐当前没有接口候选的 59 条。不同代次、Plus/Pro、预装固件版本与套件的接口、焊盘和已焊排针分别确认。
 - [ ] **Seeed Studio 全部产品目标**：保留 48 条待办，逐口区分 Grove、XIAO 焊盘／排针、USB、TF、FPC 与底板插合；来源确认的接口类型仍需三维锚点和插合验收。
@@ -72,7 +74,7 @@ python3 tools/test-connector-calibration-todo.py
 ```sh
 python3 tools/report-connector-calibration-todo.py \
   --source-root "$CALIBRATION_SOURCE_ROOT" \
-  --source-revision ed1ac5194d48d309f3538e01d197afd926765b73 \
+  --source-revision 8f8f0b724373dd35700c2d11453efec6eb7cdf8e \
   --output docs/platform/connector-calibration-todo.json --check
 ```
 

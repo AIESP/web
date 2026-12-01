@@ -1,3 +1,4 @@
+import {UNCALIBRATED_MODEL_NOTICE} from './model-scale.js';
 // A source-backed planning surface. No guest runtime or firmware loader is used here.
 const PAGE_SIZE=25,STORAGE_KEY='esp-online-tester:accessory-plan:v1';
 const collectionNames={unit:'Unit','for-stick':'For Stick','for-stack':'For Stack','for-atom':'For Atom','for-chain':'For Chain'};
@@ -14,6 +15,10 @@ export function auditPreviewSelection(item,accessories,search='') {
   const ids=new Set(strings(item.catalogIds)),entries=accessories.filter(entry=>ids.has(entry.id)&&(typeof entry.visual?.modelUrl==='string'||typeof entry.visual?.previewUrl==='string'));
   const query=search.trim().toLowerCase(),requestedSku=strings(item.skus).find(sku=>sku.toLowerCase()===query),exact=entries.find(entry=>typeof entry.sku==='string'&&entry.sku.toLowerCase()===query);
   return {entries,requestedSku:requestedSku||null,selectedId:exact?.id||(requestedSku?null:entries.find(entry=>entry.visual?.modelUrl)?.id||entries[0]?.id||null)};
+}
+export function accessoryPreviewLinkLabel(entry) {
+  const number=entry?.visual?.previewArchive?.number;
+  return typeof number==='string'&&/^\d{3}$/.test(number)?`批次 ${number} 下载`:'前批模型';
 }
 const catalogued=item=>strings(item.catalogIds).length>0;
 const supportText=item=>typeof item.support==='string'?supportNames[item.support]||item.support:item.support?.label||supportNames[item.support?.status]||(catalogued(item)?'已收录':'待适配');
@@ -82,7 +87,7 @@ export function createAccessoryPreviewFeedback({mount,status,controls,inspection
   const refreshControls=()=>{for(const control of controls)control.disabled=mode!=='3d'||webglUnavailable;inspectionControl.hidden=mode!=='3d'||webglUnavailable||!inspectionAvailable;if(focusControl)focusControl.hidden=mode!=='3d'||webglUnavailable||!focusAvailable;};
   const modelStateChanged=()=>{
     if(webglUnavailable){status.textContent=unavailableMessage;return;}
-    if(mount.dataset.modelStatus==='ready'&&mode==='3d')status.textContent='拖动旋转 · 滚轮缩放 · 仅外观预览';
+    if(mount.dataset.modelStatus==='ready'&&mode==='3d')status.textContent=mount.dataset.modelScale==='uncalibrated'?UNCALIBRATED_MODEL_NOTICE:'拖动旋转 · 滚轮缩放 · 仅外观预览';
     else if(mount.dataset.modelStatus==='error')status.textContent='模型或纹理加载失败，可打开来源 JSON 检查；未替换成通用示意模型。';
   };
   refreshControls();
@@ -140,7 +145,7 @@ async function initialize() {
         const picker=choice.entries.length>1||!choice.selectedId?select(choice.entries.map(entry=>({id:entry.id,name:`${entry.sku||entry.id} · ${entry.name}`})),choice.selectedId,choice.selectedId?undefined:`${choice.requestedSku||'此型号'} 尚无模型，请选其他型号`):null;
         if(picker)actions.append(field('型号预览',picker));
         const selected=()=>choice.entries.find(entry=>entry.id===(picker?picker.value:choice.selectedId)),show=element('button'),previous=element('a');show.type='button';previous.target='_blank';previous.rel='noopener noreferrer';
-        const refresh=()=>{const entry=selected(),local=safeUrl(entry?.visual?.modelUrl,true),remote=safeUrl(entry?.visual?.previewUrl);show.hidden=!local;show.textContent=`查看模型 · ${entry?.sku||''}`;previous.hidden=!!local||!remote;previous.textContent=`前批模型 · ${entry?.sku||''}`;if(remote)previous.href=remote;else previous.removeAttribute('href');};
+        const refresh=()=>{const entry=selected(),local=safeUrl(entry?.visual?.modelUrl,true),remote=safeUrl(entry?.visual?.previewUrl);show.hidden=!local;show.textContent=`查看模型 · ${entry?.sku||''}`;previous.hidden=!!local||!remote;previous.textContent=`${accessoryPreviewLinkLabel(entry)} · ${entry?.sku||''}`;if(remote)previous.href=remote;else previous.removeAttribute('href');};
         show.addEventListener('click',()=>{const entry=selected();if(entry)void preview(entry.id,true);});if(picker)picker.addEventListener('change',refresh);refresh();actions.append(show,previous);
       }
       sources.append(actions);row.append(identity,protocol,support,sources);rows.append(row);
@@ -160,7 +165,7 @@ async function initialize() {
       const definition=getDefinition(node.definitionId),card=element('article',`node-card${selectedId===node.definitionId?' selected':''}`),heading=element('div','node-heading'),identity=element('div'),actions=element('div','node-actions');
       card.dataset.nodeId=node.id;identity.append(element('h3','',definition?.name||node.definitionId),element('p','',node.id));heading.append(identity,actions);
       if(accessoryFor(node.definitionId)?.visual?.modelUrl){const show=element('button','','查看模型');show.type='button';show.addEventListener('click',()=>void preview(node.definitionId,true));actions.append(show);}
-      else {const previous=link('前批模型',accessoryFor(node.definitionId)?.visual?.previewUrl);if(previous)actions.append(previous);}
+      else {const entry=accessoryFor(node.definitionId),previous=link(accessoryPreviewLinkLabel(entry),entry?.visual?.previewUrl);if(previous)actions.append(previous);}
       const remove=element('button','','移除');remove.type='button';remove.addEventListener('click',()=>{plan.nodes=plan.nodes.filter(other=>other.id!==node.id).map(other=>other.parentId===node.id?{...other,parentId:'',fromPortId:''}:other);renderPlan();});actions.append(remove);
       const parents=[{id:plan.hostId,name:`主控 · ${host()?.name||plan.hostId}`},...plan.nodes.filter(other=>other.id!==node.id).map(other=>({id:other.id,name:`${other.id} · ${getDefinition(other.definitionId)?.name||other.definitionId}`}))];
       const parentInput=select(parents,node.parentId,'请选择上游'),fromInput=select((definitionForNode(node.parentId)?.ports||[]).filter(port=>port.direction==='out').map(port=>({id:port.id,name:port.name||port.label||port.id})),node.fromPortId,'请选择插口'),toInput=select((definition?.ports||[]).filter(port=>port.direction==='in').map(port=>({id:port.id,name:port.name||port.label||port.id})),node.toPortId,'请选择输入');
@@ -210,12 +215,12 @@ async function initialize() {
   }
   async function preview(id,scroll) {
     const entry=accessoryFor(id),url=safeUrl(entry?.visual?.modelUrl,true),token=++previewGeneration;
-    if(!entry||!url)return;selectedId=id;$('preview-title').textContent=entry.name;previewFeedback.loading();$('preview-description').textContent=entry.summary||'来源可追溯的配件外观。尺寸、内部未知项与模拟边界以资料记录为准。';$('preview-appearance').value='original';$('preview-links').replaceChildren();$('preview-limitations').replaceChildren();
+    if(!entry||!url)return;selectedId=id;$('preview-title').textContent=entry.name;previewFeedback.loading();$('preview-description').textContent=(entry.visual.unit==='displayUnits'?UNCALIBRATED_MODEL_NOTICE+'。':'')+(entry.summary||'来源可追溯的配件外观。尺寸、内部未知项与模拟边界以资料记录为准。');$('preview-appearance').value='original';$('preview-links').replaceChildren();$('preview-limitations').replaceChildren();
     const metadata=link('模型来源 JSON',entry.visual.modelUrl,true);if(metadata)$('preview-links').append(metadata);
     for(const source of (entry.sources||[]).slice(0,2)){const item=link(source.title||'官方来源',source.url);if(item)$('preview-links').append(item);}
     for(const note of accessoryPreviewLimitations(entry))$('preview-limitations').append(element('li','',note));
     if(scroll)document.querySelector('.preview-section').scrollIntoView({behavior:'smooth',block:'start'});
-    try{const stage=await getViewer();if(token!==previewGeneration)return;stage.setProduct({id:entry.id,name:entry.name,model:{url:entry.visual.modelUrl},display:null,controls:[],runtime:{}},{previewOnly:true});stage.setMode('3d');}catch(error){if(token===previewGeneration)previewFeedback.error(error);}
+    try{const stage=await getViewer();if(token!==previewGeneration)return;stage.setProduct({id:entry.id,name:entry.name,model:{url:entry.visual.modelUrl,...(entry.visual.unit?{unit:entry.visual.unit,...(entry.visual.unit==='displayUnits'?{scaleCalibration:entry.visual.scaleCalibration}:{})}:{})},...(entry.visual.unit==='displayUnits'?{dimensions:null}:{}),display:null,controls:[],runtime:{}},{previewOnly:true});stage.setMode('3d');}catch(error){if(token===previewGeneration)previewFeedback.error(error);}
     for(const card of $('plan-nodes').children)card.classList.toggle('selected',plan.nodes.find(node=>node.id===card.dataset.nodeId)?.definitionId===id);
   }
   $('preview-front').addEventListener('click',()=>viewer?.setOrientation([0,0,0,1],{notify:false}));$('preview-back').addEventListener('click',()=>viewer?.setOrientation([0,1,0,0],{notify:false}));$('preview-side').addEventListener('click',()=>viewer?.setOrientation([0,Math.SQRT1_2,0,Math.SQRT1_2],{notify:false}));

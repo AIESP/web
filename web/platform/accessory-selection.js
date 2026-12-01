@@ -28,9 +28,10 @@ export function accessoryChoicesForProduct(product,items,preferred={}) {
   const matching=connector===ALL_ACCESSORY_INTERFACES?items:connector?items.filter(item=>accessoryInterface(item)===connector):[];
   const brands=accessoryBrands(matching),brand=preferred.brand===ALL_ACCESSORY_BRANDS?ALL_ACCESSORY_BRANDS:brands.includes(preferred.brand)?preferred.brand:brands.includes(product?.manufacturer)?product.manufacturer:brands[0]||'';
   const choices=filterAccessories(matching,{brand:brand===ALL_ACCESSORY_BRANDS?'':brand}),id=choices.some(item=>item.id===preferred.id)?preferred.id:choices[0]?.id||'';
-  const notice=connector===ALL_ACCESSORY_INTERFACES?'正在浏览全部配件，未按当前设备接口筛选。':
+  let notice=connector===ALL_ACCESSORY_INTERFACES?'正在浏览全部配件，未按当前设备接口筛选。':
     !interfaces.length?'外部接口资料待核对；可选择“所有接口”浏览配件。':
     !matching.length?'此接口暂无收录配件。':'按当前设备的外部接口筛选；连接方式在加入后设置。';
+  if(choices.find(item=>item.id===id)?.connector?.voltage===null)notice+=' 连接电压资料待核实；接口名称相同不表示允许接线。';
   return {interfaces,connector,brands,brand,choices,id,notice};
 }
 

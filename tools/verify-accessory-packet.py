@@ -8,6 +8,7 @@ import argparse,datetime,hashlib,json,tempfile
 from pathlib import Path
 from jsonschema import Draft202012Validator,FormatChecker
 from referencing import Registry,Resource
+from accessory_source_archives import validate_source_archives,validate_source_provenance
 
 ROOT=Path(__file__).resolve().parents[1]
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -41,23 +42,20 @@ for entry in entries:
   if source['status']=='fetched':assert datetime.datetime.fromisoformat(source['fetchedAt'])<=datetime.datetime.fromisoformat(k['updatedAt']),'Acquisition chronology'
  meta=json.loads((folder/'model.json').read_text());plan=json.loads((folder/'model-plan.json').read_text());refs(meta,source_ids);refs(plan,source_ids)
  assert meta['id']==id and plan['id']==id and plan['sku']==entry['sku']
- assert meta['provenance']['sources']==k['sources'],'Knowledge/model provenance diverges'
+ canonical_acquisitions=validate_source_provenance(meta['provenance']['sources'],k['sources'])
  assert meta['connectorAnchors']['allowConnections']is False,'Unverified mating must not expose connection anchors'
  for filename,digest in meta['artifacts'].items():
   assert Path(filename).name==filename,'Only flat declared asset filenames permitted'
   assert sha(folder/filename)==digest,'Artifact hash mismatch: '+filename
  assert {p.name for p in folder.iterdir()if p.is_file()}==set(meta['artifacts'])|{'model.json','numeric-check.json'},'Undeclared or missing public asset'
- sources={s['id']:s for s in k['sources']}
- for item in plan['retainedInputs']:
-  path=folder/item['file'];assert sha(path)==item['sha256']
-  if item['file']!='source-inputs.json':
-   original=sources[item['sourceId']];assert item['file']==original['archiveName']and sha(path)==original['sha256']and path.stat().st_size==original['bytes'],'Retained source receipt mismatch'
+ source_archive_check=validate_source_archives(folder,plan,k)
+ source_archive_check['losslessAcquisitionTimestampNormalizations']=canonical_acquisitions
  for asset in k['assets']:
   if 'localUrl'in asset:
-   filename=asset['localUrl'].removeprefix('./assets/'+id+'/');assert filename in meta['artifacts'];assert sha(folder/filename)==sources[asset['sourceId']]['sha256']
+   filename=asset['localUrl'].removeprefix('./assets/'+id+'/');assert filename in meta['artifacts']
  numeric=json.loads((folder/'numeric-check.json').read_text());assert numeric['modelSha256']==sha(folder/'model.json')and numeric['sourceTrianglePreservation']=='passed'
- results.append(dict(id=id,sku=entry['sku'],modelSha256=sha(folder/'model.json'),knowledgeSha256=sha(kpath),planSha256=sha(folder/'model-plan.json'),sources=len(k['sources']),retainedInputs=len(plan['retainedInputs']),declaredArtifacts=len(meta['artifacts']),schema='passed',sourceReferences='passed',sourceReceiptsAndChronology='passed',publicFilesDeclared='passed',support='visual-only; guest unavailable'))
-report=dict(schemaVersion='1',method='Five public accessory schema items and knowledge schema via local Draft2020-12 registry/FormatChecker; all source IDs, acquisition chronology, retained-byte hashes/counts, artifact declarations and no unverified connected anchors. No network, optical fit, browser or guest behavior check.',entriesSha256=sha(a.entries),results=results)
+ results.append(dict(id=id,sku=entry['sku'],modelSha256=sha(folder/'model.json'),knowledgeSha256=sha(kpath),planSha256=sha(folder/'model-plan.json'),sources=len(k['sources']),retainedInputs=len(plan['retainedInputs']),declaredArtifacts=len(meta['artifacts']),schema='passed',sourceReferences='passed',sourceReceiptsAndChronology='passed',sourceArchives=source_archive_check,publicFilesDeclared='passed',support='visual-only; guest unavailable'))
+report=dict(schemaVersion='1',method='Five public accessory schema items and knowledge schema via local Draft2020-12 registry/FormatChecker; all source IDs, acquisition chronology, retained-byte hashes/counts, explicit safe image derivation ledgers, artifact declarations and no unverified connected anchors. No private raw-image mask recomputation, network, optical fit, browser or guest behavior check.',entriesSha256=sha(a.entries),results=results)
 a.write.parent.mkdir(parents=True,exist_ok=True);temporary=None
 try:
  with tempfile.NamedTemporaryFile(dir=a.write.parent,prefix=a.write.name+'.',suffix='.pending',delete=False)as f:temporary=Path(f.name);f.write((json.dumps(report,indent=2)+'\n').encode())

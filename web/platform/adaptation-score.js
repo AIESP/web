@@ -1,4 +1,5 @@
 // Scores are evidence summaries. Catalog/model presence never awards points.
+import {geometryAssetName,geometryAssetUrl} from './geometry-transport.js';
 export const COMPLETION_RUBRIC='completion-v1';
 export const APPEARANCE_RUBRIC='appearance-v1';
 export const APPEARANCE_ITEMS=Object.freeze([
@@ -12,18 +13,17 @@ export const RENDERER_ENTRIES=Object.freeze(['manufacturer-model.js','scene-view
 const hash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const text=(value,max=2000)=>typeof value==='string'&&value.length<=max;
 const strings=(value,max=40)=>Array.isArray(value)&&value.length<=max&&value.every(v=>text(v));
-const fileName=value=>text(value,200)&&value.length>0&&!value.includes('\\')&&!value.startsWith('/')&&!value.split('/').some(p=>p==='..'||p==='.'||!p)&&!/[?#:]/.test(value);
+const fileName=value=>text(value,200)&&value.length>0&&!value.includes('\\')&&!value.startsWith('/')&&!value.split('/').some(p=>p==='..'||p==='.'||!p)&&!/[\x00-\x1f%?#:]/.test(value);
 export const canonicalFileList=files=>JSON.stringify([...files].sort((a,b)=>a.file.localeCompare(b.file,'en')));
 export async function sha256(bytes){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');}
 
 export function assetFiles(metadata){
   const files=new Set();
-  if(metadata.binary)files.add(metadata.binary);
+  if(metadata.binary){try{files.add(geometryAssetName(metadata));}catch(error){throw Error('模型依赖路径无效。',{cause:error});}}
   for(const part of [...(metadata.parts||[]),...(metadata.derivedParts||[]),...(metadata.derivedSurfaces||[])]){
-    const texture=typeof part.texture==='string'?part.texture:part.texture?.file;if(texture)files.add(texture);
+    const texture=typeof part.texture==='string'?part.texture:part.texture?.file;if(texture){if(!fileName(texture))throw Error('模型依赖路径无效。');files.add(texture);}
   }
-  for(const texture of metadata.textures||[])if(texture.file)files.add(texture.file);
-  for(const file of files)if(!fileName(file))throw Error('模型依赖路径无效。');
+  for(const texture of metadata.textures||[])if(texture.file){if(!fileName(texture.file))throw Error('模型依赖路径无效。');files.add(texture.file);}
   return [...files].sort();
 }
 export async function fingerprintAsset(modelUrl,{read,hashBytes=sha256}={}){
@@ -31,7 +31,7 @@ export async function fingerprintAsset(modelUrl,{read,hashBytes=sha256}={}){
   const bytes=await read(modelUrl),plain=modelUrl.pathname.endsWith('.gz')?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes;
   const metadata=JSON.parse(new TextDecoder().decode(plain));
   const files=[{file:modelUrl.pathname.split('/').at(-1),sha256:await hashBytes(bytes)}];
-  for(const file of assetFiles(metadata))files.push({file,sha256:await hashBytes(await read(new URL(file,modelUrl)))});
+  for(const file of assetFiles(metadata))files.push({file,sha256:await hashBytes(await read(file===metadata.binary?geometryAssetUrl(metadata,modelUrl):new URL(file,modelUrl)))});
   files.sort((a,b)=>a.file.localeCompare(b.file,'en'));
   return {sha256:await hashBytes(new TextEncoder().encode(canonicalFileList(files))),files};
 }

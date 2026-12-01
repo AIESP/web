@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""One exact M121-V11 record/candidate; physical and guest routes remain disabled."""
+import copy,datetime,json,pathlib
+from jsonschema import Draft202012Validator,FormatChecker
+from referencing import Registry,Resource
+from accessory_expansion_asset import write,sha
+R=pathlib.Path(__file__).resolve().parents[1];P=R/'web/platform';ID='m5stack-module-4relay-v11-m121';A=P/'assets'/ID;D=R/'docs/platform/research/stack056-m121v11-20261130';D.mkdir(parents=True,exist_ok=True)
+m=json.loads((A/'model.json').read_text());sources=copy.deepcopy(m['provenance']['sources']);docs=json.loads((A/'official-docs-excerpt.json').read_text());review=json.loads((A/'reference-interface-review.json').read_text());host=json.loads((A/'reference-linked-firmware-excerpt.json').read_text());burner=json.loads((D/'burner-category-survey.json').read_text());cad=json.loads((D/'cad-search.json').read_text());s={k:v for k,v in burner['source'].items()if k in['id','url','resolvedUrl','status','fetchedAt','mediaType','bytes','sha256','archiveName']};s.update(title='Official M5Burner public category metadata',kind='firmware-metadata',notes=burner['scope']+' Original completeJSON private; queried aliases/categories only, no firmware-list traversal.');sources.append(s)
+treeSource={k:v for k,v in cad['source'].items()if k in['id','url','resolvedUrl','status','fetchedAt','mediaType','bytes','sha256','archiveName']};treeSource.update(id='manufacturer-hardware-tree-audit',title='Official M5_Hardware complete pinned tree',kind='technical-resource',notes=cad['scope']+' Complete originalJSON remains private; exact minimum audit receipt/matches in research/cad-search.json.');sources.append(treeSource)
+for s in sources:
+ if s.get('fetchedAt'):
+  original=s['fetchedAt'];stamp=datetime.datetime.fromisoformat(original.replace('Z','+00:00')).replace(microsecond=0).isoformat().replace('+00:00','Z')
+  if original!=stamp:s['acquisitionTimestampOriginal']=original;s['fetchedAt']=stamp
+clock=D/'knowledge-clock.json'
+if not clock.exists():write(clock,dict(updatedAt=datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace('+00:00','Z'),method='Actual first KB creation; retained once for deterministic metadata regeneration.'))
+updated=json.loads(clock.read_text())['updatedAt'];assert all(s.get('fetchedAt','')<=updated for s in sources)
+def fact(id,label,value,refs=None,basis='official',**extra):return dict(id=id,label=label,value=value,basis=basis,sourceIds=refs or['docs'],**extra)
+summary='PARTIAL：M121-V11模块、5松插端子与10跳帽有界外观；隐藏PCB/夹持/接点、继电器/ADC/I2C/跳帽/供电与客体未实现。'
+facts=[
+fact('identity','精确SKU/MCU源冲突',dict(sku='M121-V11',revision='Module13.2 4Relay v1.1',controllerSources=review['controllerSourceConflict']),['docs','interface-review','schematic','host-module-4relay-h','internal-main-h','internal-relayx4-uvprojx'],notes='Feature G030 vs specification/schematic/MDK F030；不将近似MCU或旧4Relay版次视为同一已核出厂设备。'),
+fact('dimensions','官方整模块与自身图层高',review['dimensions'],['docs','dimensions','interface-review'],unit='mm',notes='54平方/壳13.2/含针19.7，其他14.2与16.2层高单列。左侧包含件是分离检查排布，不是官方物理kit尺寸。'),
+fact('mass','官方模块净重',38,unit='g'),
+fact('functional-includes','随附功能资源',dict(includes=docs['includedResources'],model=m['modelCompleteness']['includedFunctionalResources']),['docs','photo-8'],notes='五KF2EDGK与十跳帽均是功能资源并建有界外观；隐藏夹持/导电桥/插合未知。接线说明书作技术来源，不当电子部件；不排除这些功能件为耗材。'),
+fact('interfaces','板座/MBus/跳帽/SWD',review['interfaces'],['docs','schematic','photo-0','photo-1','photo-7','interface-review'],notes='30上针、30后well、五2P板座、五2x2跳帽区。板背印LOAD/NO示意框不是第六只header。逻辑触点不认证3Dpin1/背视镜像。'),
+fact('host-pin-table','具体M5Core源表',docs['specificationAndPinTables'][1],notes='G22SCL/G21SDA/5V/GND为原文M5Core表，不自动扩展全部宿主机械或电气兼容。'),
+fact('mbus-table','文章MBus逻辑表',docs['specificationAndPinTables'][2],notes='SDA17/SCL18、HPWR25/27/29、5V28等为源逻辑位置，3D本地pin1/镜像未核。'),
+fact('relay-ratings','继电器能力/时序源声明',review['relay'],['docs','schematic','interface-review'],notes='四路COM/NO，模块限定DC24V1A每路；5V40mA/6ms/4ms为原厂声明，没有接点/时序/电流/热客体，也不从元件额定推模块AC或更大负载。'),
+fact('modes','模式来源分层',review['modeConflict'],['docs','photo-9','interface-review'],notes='active/passive两类与HPWR/NO/LOAD三种接线配置分别保留，未认证所有跳帽位置/闭合路线。'),
+fact('power','外部与内部电源域',review['power'],['schematic','photo-9','interface-review'],notes='VIN/HPWR/3.3V_VCC/+3.3V/+5V/GND分域，AOZ1282CI降压与SY7088升压是源网表；C15图100uF16V与5–24Vposter未决，不据此认证实机额定、仲裁/电流/热或限流。'),
+fact('jumper-nets','五2x2区逻辑网',review['jumperLogicalNets'],['schematic','photo-1','interface-review'],notes='P3/P5/P7/P9每区KxCOM/VIN/Kx/GND，P10 HPWR/VIN/GND/GND。仅逻辑脚1/2/3/4，不默认全装十帽或合并命名电源。'),
+fact('i2c-protocol','协议图与默认地址',review['I2C'],['protocol','docs','interface-review','host-module-4relay-h'],notes='0x26、控制0x10、8bitADC0x20、12bitADC0x30/31、版本0xFE、改址0xFF/1..127为协议/库；链接Internal-FW不完整对应，未实现或验证该行为。'),
+fact('topology','多模块/菊链/Hub/跨品牌方案',dict(multipleModules='同MBus逻辑I2C共享SDA/SCL，但同默认0x26不能直接并联为两个独立设备；协议虽称可改址，当前链接firmware对应未核，不视已能改址。',daisyChain='上下排是共享MBus接入，不是独立I2C路由器；须逐宿主、电源、GPIO与壳体间隙校核。',hub='主动I2Cmux可以作为隔离重复地址的待核方案；被动Hub不消除地址冲突、不增加GPIO，也不隔离VIN/HPWR。尚无本SKU已实现Hub路由。',crossBrand='无原生Grove/Qwiic。逻辑3.3VI2C可研究经核线序/电平/上拉/共地/电源的MBus转接；两针继电器端子与9V/24V负载侧不能当Grove/QwiicI2C。',power='5–24V输入/各继电器负载与主机逻辑电源分域，跳帽配置不由网表自动合并。',simulator='视觉检查资源分离排布，所有连接锚点禁用，无继电器/ADC/I2C/供电/客体后端。'),['docs','interface-review','schematic','protocol','host-module-4relay-h']),
+fact('linked-firmware','原厂链接源码/固件实查',host,['host-readme-md','host-module-4relay-cpp','host-module-4relay-h','host-module-4relay-m5core-ino','host-module-4relay-m5core2-ino','host-tutorial','internal-readme-md','internal-main-h','internal-main-c','internal-i2c-ex-c','internal-relayx4-uvprojx'],notes='宿主库02f9b3ad与Internal-FW8bdad17b真实固定源码；106项内部树无BIN/HEX，本次release空。不是全局无镜像结论。F030工程只注册控制10/版本FE；ADC20/30/改址FF及FE高半字节查找对应未决，不称完整v1.1 factory或已启动。'),
+fact('factory-boundary','逐固件调查边界',host['firmwareSurvey'],['docs','internal-readme-md','host-tutorial'],notes='源项目找到，不冒充固定出厂版本；UIFlow平台支持不等于精确host镜像，小智也未建立目标映射，全部未编译/刷写/执行。'),
+fact('cad-audit','实际原厂结构目录调查',dict(treeSha=cad['treeSha'],entries=cad['entryCount'],truncated=cad['truncated'],queries=cad['exactSkuQueries'],exactMatches=len(cad['exactMatches']),relatedExcluded=cad['relatedExcluded']),['manufacturer-hardware-tree-audit'],notes='复用真实1002项原UTC/SHA，无精确M121-V11；U097 Unit4Relay不能代本SKU。'),
+fact('burner-audit','M5Burner类别层实查',dict(categories=burner['returnedCategoryCount'],aliases=burner['queriedExactAliases'],matches=len(burner['exactMatches']),binaryDownloads=0),['manufacturer-burner-device-metadata'],notes='仅类别层，无firmware-list遍历或全球缺失声明；精确链接源码另查。'),
+fact('source-privacy','源最小化与URL复抓',review['sourcePrivacy'],['interface-review','photo-8','photo-9'],notes='首轮空格URL失败保留私有原记录，后续percent-encoded实际成功UTC/原URL/SHA分别保留；不以首次失败假造成功记录。八模组照片metadata-only逐RGBA同，两crop逐原像素同，未保包装/全海报/调试设备记录。'),
+fact('model-scope','模型完整度',m['modelCompleteness'],['docs','photo-1','photo-8']),
+fact('photo-estimates','照片几何与独立尺寸边界',dict(upperRowsXmm=[17.9,20.44],rearRowsXmm=[18.7,21.24],poseDepthUncertaintyMm=1.5,sourceCaseMm=[54,54,13.2],completeDetachedLayoutAABBmm=[104.512,107.25,19.7],sourceWholeModuleMm=[54,54,19.7],includedOuterResourcesUncertainty='Approx±20%, hiddenclamps/bridges/insertdepthunknown'),['photo-0','photo-1','photo-5','photo-7','photo-8','dimensions'],basis='image-measurement',method='正背独立44mm孔注册；orange relay是独立可见body，不将透过壳隙可见橙色误作FPC；名纸+X由15长排针和绿端子对面确认。',uncertainty='只来源有界可见外观，无制造CAD、内部层叠/电气布局、1:1相机或实机插合。')]
+unknowns=[fact(k,label,None,refs,basis='unknown')for k,label,refs in[('mcu-revision','G030/F030/实物与出厂版次对应',['interface-review','internal-main-h']),('hidden-pcb','真实PCB层叠/隐藏继电器接点/线圈/夹持/跳帽导电桥',['photo-1','photo-8','schematic']),('pin1','MBus/五2P/五2x2/SWD逐触点和背视镜像',['schematic','photo-0','photo-1']),('power','各电源域仲裁/额定差异/电流/热/夹线',['schematic','interface-review']),('firmware-version','协议ADC/地址/FE与链接旧内部源和精确镜像对应',['protocol','internal-main-c','internal-i2c-ex-c','host-module-4relay-h']),('guest','继电器/ADC/I2C/跳帽/供电/宿主行为及执行',['docs','interface-review']),('fit','实机宿主/堆叠/外部配件和包含件插合',['dimensions','photo-7','photo-8'])]]
+knowledge=dict(schemaVersion='1',id=ID,kind='accessory',catalogId=ID,title='M5Stack Module13.2 4Relay v1.1 · M121-V11',summary=summary,summarySourceIds=['docs','interface-review'],updatedAt=updated,hardwareRevision='ExactM121-V11; sourceFeatureG030 vs spec/schematic/F030project, exacthardware/firmware correspondenceunknown',identity=dict(manufacturer='M5Stack',sku='M121-V11',roles=['four-dc-relay-module','i2c-adc-power-interface','visual-only']),facts=facts,unknowns=unknowns,revisions=[],sources=sources,assets=[dict(id=s['id'],sourceId=s['id'],role='source-reference',url=s['url'],localUrl='./assets/'+ID+'/'+s['archiveName'])for s in m['provenance']['sources']],collectionNotes=m['limitations'])
+item=dict(schemaVersion='1',id=ID,name=knowledge['title'],manufacturer='M5Stack',sku='M121-V11',hardwareRevision=knowledge['hardwareRevision'],type='electronic-accessory',controller='STM32G030F6 feature / STM32F030F4P6 spec-schematic-project conflict; hostseparate',summary=summary,knowledgeUrl='./knowledge/'+ID+'.json',model=dict(id='visual-only',status='visual-only'),parameters={},connector=dict(type='MBUS-30P/5X-KF2EDGR-2.54-2P/5X-HEADER-2X2/SWD-5PAD',voltage=None,voltageScope='VIN/HPWR/3.3V_VCC/+3.3V/+5V/GND distinct; source5–24Vinput and16Vcapacitor discrepancyunresolved. No jumper/power/contactmap or acceptedroute.',pin1Verified3d=False,allowConnections=False),visual=dict(status='source-photo-estimate',modelUrl='./assets/'+ID+'/model.json',limitations=m['limitations'],completeness=m['modelCompleteness']),dimensions=dict(width=54,height=54,depth=19.7,unit='mm',basis='official'),limitations=m['limitations'],sources=[dict(title='ExactM121-V11 manufacturerarticle',url=next(s['url']for s in sources if s['id']=='docs'),checkedAt='2026-11-30')])
+schemas={p.name:json.loads(p.read_text())for p in(P/'schemas').glob('*.json')};registry=Registry().with_resources((n,Resource.from_contents(s))for n,s in schemas.items())
+for schema,obj in[(schemas['knowledge.schema.json'],knowledge),({'$ref':'catalog.schema.json#/$defs/accessory'},item)]:Draft202012Validator(schema,registry=registry,format_checker=FormatChecker()).validate(obj)
+known={s['id']for s in sources};assert len(known)==len(sources)
+def refs(obj):
+ if isinstance(obj,dict):
+  for k,v in obj.items():
+   if k=='sourceIds':assert set(v)<=known,v
+   refs(v)
+ elif isinstance(obj,list):
+  for v in obj:refs(v)
+refs(knowledge);write(P/'knowledge'/f'{ID}.json',knowledge);write(D/'candidate.json',dict(schemaVersion='1',sourceProposal='050',newCatalogCreditNow=0,items=[item]));print(json.dumps(dict(id=ID,modelSha256=sha(A/'model.json'),knowledgeSha256=sha(P/'knowledge'/f'{ID}.json'),strictErrors=0)))

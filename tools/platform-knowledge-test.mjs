@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 
 const root = new URL('../web/platform/', import.meta.url);
 const readJson = async url => JSON.parse(await readFile(url, 'utf8'));
-const utc = value => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(value) && Number.isFinite(Date.parse(value));
+const utc = value => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(value) && Number.isFinite(Date.parse(value));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 export function validateKnowledge(record) {
@@ -84,6 +84,12 @@ assert.deepEqual([product.dimensions.width,product.dimensions.height,product.dim
 assert.ok(stopwatch.sources.some(source => source.id === product.dimensions.sourceId));
 
 const invalidLink = structuredClone(stopwatch);
+const preciseReceipt = structuredClone(stopwatch), preciseSource = preciseReceipt.sources.find(source => source.status === 'fetched');
+preciseSource.fetchedAt = preciseSource.fetchedAt.replace('Z', '.123456Z');
+const originalTimestamp = preciseSource.fetchedAt; validateKnowledge(preciseReceipt);
+assert.equal(preciseSource.fetchedAt, originalTimestamp, 'Validation retains the original acquisition precision');
+preciseSource.fetchedAt = preciseSource.fetchedAt.slice(0, -1);
+assert.throws(() => validateKnowledge(preciseReceipt), /UTC receipt/);
 invalidLink.sources.find(source => source.status === 'linked').fetchedAt = stopwatch.updatedAt;
 assert.throws(() => validateKnowledge(invalidLink), /invent/);
 const missingEvidence = structuredClone(stopwatch); missingEvidence.facts[0].sourceIds = ['missing'];

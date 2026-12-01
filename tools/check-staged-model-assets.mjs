@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import {readFile,readdir,writeFile} from 'node:fs/promises';
 import {resolve,join,relative,dirname,sep} from 'node:path';
 import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
 import {readModelBinary} from '../web/platform/model-binary.js';
+import {geometryAssetUrl} from '../web/platform/geometry-transport.js';
+import {assetFiles} from '../web/platform/adaptation-score.js';
 import {readReferencePhotoTransport,readReferenceAsset,readOriginalReference,referenceTransportDescriptor,referenceAssetPath} from './reference-photo-transport.mjs';
 const [sourceArg,publishedArg,outputArg]=process.argv.slice(2);
 if(!sourceArg||!publishedArg)throw Error('Usage: node tools/check-staged-model-assets.mjs <source-web> <published-web> [receipt.json]');
@@ -18,7 +21,7 @@ const assertBytes=(actual,expected,message)=>{
   if(!a.equals(b))assert.fail(`${message}; expected ${b.length} bytes sha256=${hash(b)}; received ${a.length} bytes sha256=${hash(a)}`);
 };
 const transport=await readReferencePhotoTransport(published),usedAliases=new Set();
-let textures=0,references=0,geometryTransports=0;
+let textures=0,references=0,geometryTransports=0,geometryAliases=0;
 for await(const file of walk(source)){
   if(!file.endsWith('/model.json'))continue;
   const path=relative(source,file).split(sep).join('/'),target=referenceAssetPath(published,published,path),original=JSON.parse(await readFile(file,'utf8')),staged=JSON.parse(await readReferenceAsset(published,published,path,{published:true}));
@@ -29,7 +32,13 @@ for await(const file of walk(source)){
   if(mapped.length)assert.deepEqual(descriptor,referenceTransportDescriptor(path,transport.sha256),path+' reference transport map binding');
   else assert.equal(descriptor,undefined,path+' unneeded reference transport descriptor');
   for(const [name,digest]of Object.entries(oldArtifacts||{}))assert.equal(newArtifacts?.[name],digest,path+' original source digest');
-  const read=async(root,base,model,isPublished)=>readModelBinary(new Response(await readReferenceAsset(root,dirname(base),model.binary,{published:isPublished})),model.binaryCompression);
+  assetFiles(original);assetFiles(staged);
+  const read=async(root,base,model,isPublished)=>{
+    geometryAssetUrl(model,pathToFileURL(base));
+    const bytes=await readReferenceAsset(root,dirname(base),model.binary,{published:isPublished});
+    if(isPublished&&model.binary.startsWith('../_pages-geometry/')){assert.equal(hash(bytes),model.artifacts[model.binary],path+' canonical geometry hash');geometryAliases++;}
+    return readModelBinary(new Response(bytes),model.binaryCompression);
+  };
   const a=Buffer.from(await read(source,file,original,false)),b=Buffer.from(await read(published,target,staged,true));
   assertBytes(b,a,path+' decoded vertex bytes');
   if(original.binary!==staged.binary||original.binaryCompression!==staged.binaryCompression)geometryTransports++;
@@ -51,6 +60,6 @@ for await(const file of walk(source)){
 }
 assert.equal(usedAliases.size,transport?.aliases.size||0,'Every reference transport alias must match an actual source reference');
 rows.sort((a,b)=>a.path.localeCompare(b.path));
-const result={models:rows.length,textures,references,allDecodedGeometryBytesIdentical:true,allReferencePhotoBytesIdentical:true,metadataAndProvenancePreserved:true,transportChanges:{geometryModels:geometryTransports,referencePhotoAliases:usedAliases.size,referencePhotoMapSha256:transport?.sha256||null},metadataComparison:'All original fields are equal after validating only declared geometry transport and reference-photo file aliases plus their explicit map binding.',sourceAndPublishedManifestSha256:hash(JSON.stringify(rows)),source:sourceArg,published:publishedArg};
+const result={models:rows.length,textures,references,allDecodedGeometryBytesIdentical:true,allReferencePhotoBytesIdentical:true,metadataAndProvenancePreserved:true,transportChanges:{geometryModels:geometryTransports,sharedGeometryAliases:geometryAliases,referencePhotoAliases:usedAliases.size,referencePhotoMapSha256:transport?.sha256||null},metadataComparison:'All original fields are equal after validating only declared geometry transport and reference-photo file aliases plus their explicit map binding.',sourceAndPublishedManifestSha256:hash(JSON.stringify(rows)),source:sourceArg,published:publishedArg};
 if(outputArg)await writeFile(outputArg,JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

@@ -1,6 +1,7 @@
 // U032-V11 only. Manufacturer CAD in mm; provenance and limitations live beside the asset.
 import * as THREE from './vendor/three.module.min.js';
 import {createGroveSocket} from './grove-geometry.js';
+import {createModelInspection} from './model-inspection.js';
 const base = new URL('./assets/m5stack-gps-u032-v11/', import.meta.url);
 const material = (color, options = {}) => new THREE.MeshStandardMaterial({color, roughness: .62, ...options});
 function box(w, h, d, mat, x = 0, y = 0, z = 0) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); mesh.position.set(x, y, z); return mesh; }
@@ -15,7 +16,7 @@ export function createGpsUnitModel() {
     const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 128; const context = canvas.getContext('2d');
     context.fillStyle = '#ffffff'; context.font = 'bold 76px monospace'; context.textAlign = 'center'; context.textBaseline = 'middle'; context.fillText('UNKNOWN', 256, 64);
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; textures.add(texture);
-    for (const back of [false, true]) { const label = new THREE.Mesh(new THREE.PlaneGeometry(18, 4.5), new THREE.MeshBasicMaterial({map: texture, transparent: true, depthWrite: false})); label.name = 'pcb-unknown-label'; label.position.z = back ? -.515 : .515; if (back) label.rotation.y = Math.PI; pcb.add(label); }
+    for (const back of [false, true]) { const label = new THREE.Mesh(new THREE.PlaneGeometry(18, 4.5), new THREE.MeshBasicMaterial({map: texture, transparent: true, depthWrite: false})); label.name = back?'pcb-main-unknown-back':'pcb-main-unknown-front'; label.position.z = back ? -.515 : .515; if (back) label.rotation.y = Math.PI; pcb.add(label); parts[label.name]=label; }
   }
   // Opening 10 x 5.2 mm is dimensioned. Hidden insert details are photo-informed estimates.
   const socket = createGroveSocket({color:0x00a9c4}); socket.name = 'grove-insert'; socket.position.set(0, -24, 1.4); socket.rotation.x = Math.PI / 2;
@@ -24,7 +25,7 @@ export function createGpsUnitModel() {
   // Back label left-to-right is white TXD, yellow RXD, red 5V, black GND; back view reverses world X.
   const connector = {type: 'HY2.0-4P', anchor, normal: new THREE.Vector3(0, 0, 1),allowConnections:true,sourceIds:['official-docs','photo-6'],pinOrder:['gnd','vcc','signal1','signal2']};
   const screw = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.85, .28, 32), metal); screw.rotation.x = Math.PI / 2; screw.position.set(0, -12, -3.9); screw.name = 'rear-fastener'; group.add(screw); parts.fastener = screw;
-  const recess = new THREE.Mesh(new THREE.CircleGeometry(.8, 6), material(0x343a3b)); recess.rotation.y = Math.PI; recess.position.set(0, -12, -4.055); group.add(recess);
+  const recess = new THREE.Mesh(new THREE.CircleGeometry(.8, 6), material(0x343a3b)); recess.name='rear-fastener-visible-floor'; recess.rotation.y = Math.PI; recess.position.set(0, -12, -4.055); group.add(recess);
   const releaseObject = object => object.traverse(child => { child.geometry?.dispose(); if (child.material) for (const m of [].concat(child.material)) m.dispose(); });
   const ready = (async () => {
     const response = await fetch(new URL('model.json', base), {signal: aborter.signal}); if (!response.ok) throw new Error(`GPS model: HTTP ${response.status}`);
@@ -44,6 +45,22 @@ export function createGpsUnitModel() {
       textures.add(texture); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4;
       const label = new THREE.Mesh(new THREE.PlaneGeometry(...item.dimensionsMm), new THREE.MeshBasicMaterial({map: texture,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})); label.name = item.name; label.position.set(...item.centerMm); if (item.name.startsWith('back')) label.rotation.y = Math.PI; group.add(label); parts[item.name] = label;
     }
+    const floor=metadata.presentation?.rearFastenerVisibleFloor;
+    if(floor){
+      if(typeof floor.file!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(floor.file)||!Array.isArray(floor.sourceIds)||!floor.sourceIds.length||!floor.sourceIds.every(id=>metadata.provenance.sources.some(s=>s.id===id)))throw Error('Invalid GPS visible fastener source');
+      const url=new URL(floor.file,base),hash=metadata.artifacts?.[floor.file];if(!/^[a-f0-9]{64}$/.test(hash))throw Error('GPS visible fastener source has no artifact identity');url.searchParams.set('sha256',hash);
+      if(typeof document!=='undefined'){const texture=await new THREE.TextureLoader().loadAsync(url.href);if(disposed){texture.dispose();return;}texture.colorSpace=THREE.SRGBColorSpace;textures.add(texture);recess.material.dispose();recess.material=material(0xffffff,{map:texture,roughness:.95,metalness:0});}
+    }
+    group.userData.shellMeshes=[parts['shell-front'],parts['shell-back']];
+    // Each loader owns its actual paper/visible companions. Shared metadata
+    // names only the native owners, which exist in both render paths.
+    if(typeof document!=='undefined'){
+      parts['shell-front'].userData.inspectionCompanions=[parts['front-label']];
+      parts['shell-back'].userData.inspectionCompanions=[parts['back-label'],screw,recess];
+    }
+    // The geometry-only Node consumer omits paper and canvas objects. The UI and
+    // complete-scene review both provide document and retain every group member.
+    group.userData.inspection=typeof document==='undefined'?null:createModelInspection(group,metadata.presentation?.inspectionGroups,metadata.provenance.sources);
     return metadata;
   })();
   // Mark handled until a viewer installs its own error/fallback UI; still return the rejecting promise.

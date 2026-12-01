@@ -784,6 +784,19 @@
             "gitTreeSha": {
               "$ref": "#/$defs/gitOid"
             },
+            "rootTree": {
+              "$ref": "#/$defs/gitOid"
+            },
+            "gitBlobSha1Verified": {
+              "type": "boolean"
+            },
+            "entryCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "truncated": {
+              "type": "boolean"
+            },
             "componentVersion": {
               "type": "string",
               "minLength": 1
@@ -854,6 +867,11 @@
             "acquisition": {
               "$ref": "#/$defs/acquisition"
             }
+          },
+          "dependentRequired": {
+            "gitBlobSha1Verified": ["gitBlobSha1"],
+            "entryCount": ["rootTree"],
+            "truncated": ["rootTree"]
           }
         }
       ],

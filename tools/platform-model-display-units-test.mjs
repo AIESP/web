@@ -1,0 +1,56 @@
+// Actual factory/assembly/preview contract; synthetic geometry is NOT an A024 model.
+import assert from 'node:assert/strict';
+import {writeFile,mkdir,readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {createManufacturerModel} from '../web/platform/manufacturer-model.js';
+import {createSceneView} from '../web/platform/scene-view.js';
+import {createIllustrativeAccessory} from '../web/platform/accessory-view.js';
+import {manufacturerModelScale,createModelScaleNotice,UNCALIBRATED_MODEL_NOTICE} from '../web/platform/model-scale.js';
+import {createAccessoryPreviewFeedback} from '../web/platform/accessory-planner.js';
+const arg=process.argv.indexOf('--report'),out=arg<0?null:process.argv[arg+1];
+const calibration={status:'uncalibrated',scope:'isolated-preview-only',physicalDimensionsMm:null,leadLengthMm:null,normalization:'Synthetic fixture: longest visible span normalized to100 display units, not millimetres.'};
+const fixture=()=>({schemaVersion:'1',id:'synthetic-display-contract',unit:'displayUnits',strideFloats:6,binary:'geometry.bin',dimensions:null,scaleCalibration:structuredClone(calibration),parts:[{name:'synthetic-triangle-not-product',role:'source-visible-component',byteOffset:0,vertexCount:3,color:'#777777',boundsDisplayUnits:[[0,0,0],[100,100,0]]}],derivedParts:[{id:'synthetic-finite-plate',kind:'box',color:'#777777',geometry:{sizeDisplayUnits:[2,3,1],centerDisplayUnits:[4,5,6]}}],connectorAnchors:[{id:'disabled-only',type:'none',centerDisplayUnits:[0,0,0],allowConnections:false}],presentation:{bodySizeDisplayUnits:[100,100,1]}});
+const geometry=new Float32Array([0,0,0,0,0,1,100,0,0,0,0,1,0,100,0,0,0,1]);const original={fetch:globalThis.fetch};let current=fixture(),binaryFetches=0;
+const product=()=>({id:current.id,model:{url:`./assets/${current.id}/model.json`},controls:[],runtime:{}});
+const checks=[];
+async function rejects(name,mutate=()=>{},context={isolatedPreview:true},productMutate=()=>{},pattern=/./){current=fixture();mutate(current);const p=product();productMutate(p);binaryFetches=0;const m=createManufacturerModel(p,null,context);try{await assert.rejects(m.ready,pattern);assert.equal(binaryFetches,0,'Unsafe units/behavior must fail before binary loading');checks.push(name);}finally{m.dispose();}}
+try{
+ globalThis.fetch=async url=>String(url).includes('model.json')?Response.json(current):(binaryFetches++,new Response(geometry));
+ await rejects('display denied in default physical scene',()=>{},{},()=>{},/isolated/);
+ await rejects('string context is not permission',()=>{},{isolatedPreview:'true'},()=>{},/isolated/);
+ for(const unit of['cm','display','pixels',null])await rejects(`unknown unit ${unit} rejected`,m=>m.unit=unit,{},()=>{},/geometry contract/);
+ await rejects('missing scale calibration rejected',m=>delete m.scaleCalibration,undefined,()=>{},/scale contract/);
+ await rejects('claimed physical body size rejected',m=>m.scaleCalibration.physicalDimensionsMm=[1,2,3]);
+ await rejects('claimed lead length rejected',m=>m.scaleCalibration.leadLengthMm=100);
+ await rejects('wrong scope rejected',m=>m.scaleCalibration.scope='assembly');
+ await rejects('empty normalization rejected',m=>m.scaleCalibration.normalization='  ');
+ await rejects('undeclared calibration key rejected',m=>m.scaleCalibration.other=true);
+ await rejects('metadata physical dimensions rejected',m=>m.dimensions={width:1,height:2,depth:3});
+ await rejects('catalog physical dimensions rejected',()=>{},undefined,p=>p.dimensions={width:1});
+ await rejects('catalog unit mismatch rejected',()=>{},undefined,p=>p.model.unit='mm');
+ await rejects('catalog calibration mismatch rejected',()=>{},undefined,p=>p.model.scaleCalibration={...calibration,normalization:'Different calibration'});
+ await rejects('generic connector visual rejected even when disabled',m=>m.derivedParts=[{id:'usb',kind:'connector-visual',connectorType:'USB-C',allowConnections:false,geometry:{centerDisplayUnits:[0,0,0]}}]);
+ await rejects('legacy Mm geometry keys rejected',m=>m.derivedParts[0].geometry.sizeMm=[2,3,1]);
+ await rejects('enabled anchor rejected',m=>m.connectorAnchors[0].allowConnections=true);
+ await rejects('anchor missing explicit disable rejected',m=>delete m.connectorAnchors[0].allowConnections);
+ await rejects('runtime behavior rejected',()=>{},undefined,p=>p.runtime={uart:true});
+ await rejects('controls rejected',()=>{},undefined,p=>p.controls=[{id:'x',type:'button'}]);
+ await rejects('guest display rejected',()=>{},undefined,p=>p.display={width:1,height:1});
+ for(const key of['controlId','encoderId','encoderPress','ledIndex','servoId','motorId'])await rejects(`part ${key} rejected`,m=>m.parts[0][key]=key==='ledIndex'?0:'x');
+ for(const key of['buttons','potentiometers','servoJoints','rotors'])await rejects(`presentation ${key} rejected`,m=>m.presentation[key]=[{}]);
+ await rejects('mm cannot masquerade as uncalibrated',m=>m.unit='mm',{},()=>{},/masquerade/);
+ current=fixture();const before=JSON.stringify(current),model=createManufacturerModel({...product(),dimensions:null},null,{isolatedPreview:true});await model.ready;assert.equal(JSON.stringify(current),before);assert.deepEqual(model.group.userData.provenance.parts[0].boundsDisplayUnits,[[0,0,0],[100,100,0]]);assert.equal(model.group.userData.provenance.parts[0].boundsMm,undefined);assert.deepEqual(model.parts['synthetic-finite-plate'].position.toArray(),[4,5,6]);assert.equal(model.buttons.length,0);assert.equal(Object.keys(model.connectors).length,0);assert.deepEqual(model.group.userData.scaleCalibration,calibration);model.dispose();checks.push('explicit isolated display loads actual geometry, retains original unit metadata and disabled controls');
+ current=fixture();const assembly=createIllustrativeAccessory({id:current.id,visual:{modelUrl:`./assets/${current.id}/model.json`}},0);await assert.rejects(assembly.ready,/isolated/);assembly.dispose();checks.push('actual accessory assembly refuses display resource');
+ const mm={unit:'mm'};assert.equal(manufacturerModelScale(mm).metadata,mm);assert.equal(manufacturerModelScale(mm).calibration,null);checks.push('legacy mm metadata identity preserved');
+ const doc={createElement(){return{style:{},hidden:false,setAttribute(k,v){this[k]=v;}};}},mount={ownerDocument:doc,dataset:{modelStatus:'ready'},append(n){this.notice=n;}},status={textContent:''},notice=createModelScaleNotice(mount);notice.set(calibration);const feedback=createAccessoryPreviewFeedback({mount,status,controls:[],inspectionControl:{},inspectionInput:{}});feedback.onModeChange('3d',false);assert.equal(status.textContent,UNCALIBRATED_MODEL_NOTICE);assert.equal(notice.element.hidden,false);for(const invoke of[()=>feedback.onModelReady(),()=>feedback.onInspectionChange({available:true,progress:1}),()=>feedback.onModeChange('2d',true),()=>feedback.error(new Error('synthetic error'))]){invoke();assert.equal(notice.element.textContent,UNCALIBRATED_MODEL_NOTICE);assert.equal(notice.element.hidden,false);}assert.equal(notice.element.style.position,'absolute');assert.equal(notice.element.style.zIndex,'5');assert.equal(notice.element.style.color,'#ffe1a3');notice.set(null);assert.equal(notice.element.hidden,true);assert.equal(mount.dataset.modelScale,undefined);feedback.onModeChange('3d',false);assert.equal(status.textContent,'拖动旋转 · 滚轮缩放 · 仅外观预览');checks.push('persistent high contrast notice survives ready/inspection/WebGL fallback/error and clears on physical model switch');
+ // Exercise the actual SceneView previewOnly forwarding and model-switch cleanup, with WebGL deliberately unavailable.
+ const native={document:globalThis.document,window:globalThis.window,ResizeObserver:globalThis.ResizeObserver,requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame,error:console.error};let stage;
+ try{
+  const element=()=>({style:{},dataset:{},children:[],classList:{toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(){},removeEventListener(){},append(n){this.children.push(n);},replaceChildren(){this.children=[];},getContext(){return{fillRect(){}};},clientWidth:800,clientHeight:450});
+  globalThis.document={createElement:element,createElementNS(){throw Error('Deliberately unavailable WebGL in contract test');}};globalThis.window={devicePixelRatio:1,addEventListener(){},removeEventListener(){}};globalThis.ResizeObserver=class{observe(){}disconnect(){}};globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
+  const host=element();let ready,failed;stage=createSceneView(host,{onModelReady(){ready?.();},onUnsupported(message){failed?.(message);}});current=fixture();const isolatedProduct={...product(),model:{...product().model,unit:'displayUnits',scaleCalibration:calibration},dimensions:null};let done=new Promise(resolve=>ready=resolve);stage.setProduct(isolatedProduct,{previewOnly:true});await done;assert.equal(host.dataset.modelStatus,'ready');assert.equal(host.dataset.modelScale,'uncalibrated');const banner=host.children.find(n=>n.className==='model-scale-notice');assert.ok(banner&&!banner.hidden);assert.equal(banner.textContent,UNCALIBRATED_MODEL_NOTICE);stage.setAppearance({shell:{color:'#d7ab52',opacity:1,finish:'metal'}});stage.setMode('3d');assert.equal(banner.hidden,false);checks.push('actual SceneView forwards only explicit isolated preview and keeps notice through material/mode/WebGL fallback');
+  console.error=()=>{};stage.setProduct(isolatedProduct,{previewOnly:false});for(let i=0;i<30&&host.dataset.modelStatus!=='error';i++)await new Promise(resolve=>setImmediate(resolve));assert.equal(host.dataset.modelStatus,'error');assert.equal(host.dataset.modelScale,undefined);checks.push('actual SceneView physical context rejects same display resource and clears previous preview');
+  current=manufacturerModelScale(fixture(),{isolatedPreview:true}).metadata;current.unit='mm';delete current.scaleCalibration;current.dimensions={width:100,height:100,depth:1,unit:'mm'};done=new Promise(resolve=>ready=resolve);stage.setProduct(product(),{previewOnly:true});await done;assert.equal(host.dataset.modelStatus,'ready');assert.equal(banner.hidden,true);assert.equal(host.dataset.modelScale,undefined);checks.push('actual SceneView switch to legacy mm clears uncalibrated state');
+ }finally{stage?.dispose();for(const[key,value]of Object.entries(native))if(key!=='error')globalThis[key]=value;console.error=native.error;}
+ const files=['web/platform/model-scale.js','web/platform/manufacturer-model.js','web/platform/scene-view.js','web/platform/accessory-planner.js','web/platform/schemas/catalog.schema.json','tools/export-display-review.mjs','tools/render-display-review.py'],hashes={};for(const f of files)hashes[f]=createHash('sha256').update(await readFile(new URL('../'+f,import.meta.url))).digest('hex');const report={scope:'Actual production Node factory/assembly/real preview feedback with synthetic fixture only, not product geometry or browser GPU acceptance.',checks:checks.length,passed:checks,files:hashes};if(out){await mkdir(new URL('.',new URL(out,'file://'+process.cwd()+'/')),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+'\n');}console.log(`PASS: ${checks.length} display scale contract checks`);
+}finally{globalThis.fetch=original.fetch;}

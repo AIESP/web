@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Retain actual M119 full66mesh CPU inputs, two byte-exact builds, views and negative history."""
+import argparse,datetime,gzip,hashlib,io,json,pathlib,platform,shutil,tarfile
+import numpy as np,cv2,trimesh,cadquery,shapely
+from PIL import Image,__version__ as pillowVersion
+from accessory_expansion_asset import write,sha
+p=argparse.ArgumentParser();p.add_argument('--work',type=pathlib.Path,required=True);args=p.parse_args();W=args.work;R=pathlib.Path(__file__).resolve().parents[1];ID='m5stack-iot-base-catm-m119';A=R/'web/platform/assets'/ID;O=R/'docs/platform/evidence'/ID/'final';O.mkdir(parents=True,exist_ok=True);current=sha(A/'model.json');files=[]
+assert sorted(f.name for f in A.iterdir()if f.is_file())==sorted(f.name for f in(W/'m119-empty1').iterdir()if f.is_file())==sorted(f.name for f in(W/'m119-empty2').iterdir()if f.is_file())
+for f in sorted(A.iterdir()):
+ if not f.is_file():continue
+ assert f.read_bytes()==(W/'m119-empty1'/f.name).read_bytes()==(W/'m119-empty2'/f.name).read_bytes(),f.name;files.append(dict(file=f.name,bytes=f.stat().st_size,sha256=sha(f)))
+write(O/'offline-rebuild.json',dict(modelSha256=current,independentEmptyBuilds=2,fileCount=len(files),allFilesByteIdentical=True,files=files,method='All13retainedinputs+fixedplan/ownproducer/unmodifiedhelper/frozendependencies. Actualtwonewemptyoutputs compare EVERYfile byte, includingmodel/geometry/photocrops/UNKNOWNbitmap. No network.'))
+for src,name in[(W/'m119-final3-actual.json','actual-three.json'),(W/'m119-final3-solids.json','generated-solids.json'),(W/'m119-final3-photos.json','photo-support.json')]:assert json.loads(src.read_text())['modelSha256']==current;shutil.copyfile(src,O/name)
+F=W/'m119-final3-scene';scene=json.loads((F/f'{ID}.json').read_text());assert scene['modelSha256']==current and len(scene['geometry'])==66 and len(scene['textures'])==8
+for state in list(scene['variants'].values())+[scene['expanded']]:assert len(state)==66 and len({x['id']for x in state})==66 and all(x['visible']for x in state)
+receipt=json.loads((W/'m119-final3-cpu/render-receipt.json').read_text());assert receipt['models'][0]['modelSha256']==current and len(receipt['models'][0]['renders'])==28;shutil.copyfile(W/'m119-final3-cpu/render-receipt.json',O/'original-cpu-receipt.json');cpu=O/'cpu';cpu.mkdir(exist_ok=True);records=[]
+for name in receipt['models'][0]['renders']:
+ src=W/'m119-final3-cpu'/name;shutil.copyfile(src,cpu/name);records.append(dict(file='cpu/'+name,bytes=src.stat().st_size,sha256=sha(src),size=list(Image.open(src).size)))
+for page in['a','b']:shutil.copyfile(W/f'm119-final-source-cpu-contact-{page}.jpg',O/f'source-cpu-contact-{page}.jpg')
+def normalize(x):
+ if isinstance(x,dict):return{k:(pathlib.Path(v).name if k in['sourceFile','sourceModelFile']else normalize(v))for k,v in x.items()}
+ if isinstance(x,list):return[normalize(v)for v in x]
+ return x
+packed=normalize(scene);keys=['geometry','textures','variants','expanded','boundsMm','viewerFocusCamera','viewerFocusProvenance'];assert all(normalize(scene[k])==packed[k]for k in keys);entries={ID+'.json':json.dumps(packed,separators=(',',':')).encode()}
+for t in scene['textures']:
+ name='textures/'+t['id']+'.png';entries[name]=(F/name).read_bytes()
+entries['README.txt']=("Actual finalM119 complete66mesh loader export, allgeometry/UV/normal/material/matrix/variant/expanded/bounds/camera literalvalues retained. Only local sourceFile/sourceModelFile basenames normalized. All8preparedPNG byte-exact. No network/prepare/originalsourcefile required.\nReplay: blender --background --threads 2 --python tools/render-m119-iot-base-catm-detail.py -- --input EXTRACTED --output NEW --size 640 --samples 12 --views viewer-unknown-expanded\n28completeCPUviews actuallyrendered fromcurrentmodelhash inoneinvocation; nooldgeometry/metadata-only reuse. AllfunctionalPSU/antenna/2P4Pmates retained, independentparkingnotinstalled. Original/gold/purple/expanded/details/focus allretain66objects. Completefullscene rays prove105paperpoints andbothUNKNOWNfocus21points; generatedinternalcage/tagisNONPHYSICALunknownspace, notactualPCBcount/thickness/coordinates.\nPARTIAL:PSU42x62x26 andantenna~110 areuncalibratedrelativephotoestimates +/-10mm. OnlytwoobservedshortmetalACends, hiddenback/blades/radiocontacts/fitunknown. Drawing54squarecase15/maletip21.5 differs officialnominal80x54x33 unknownscope. Nointernalmodem/chipposition/hiddenPCBcount inferred. All12anchorsdisabled.\nCPUrendererusesresourcebboxscaledlighting andDejaVucanvasfontsubstitution, differs browserGPU. Nophysicalfit/calibrated1:1/guest/RF/network/powerthermal/firmwareacceptance.\n").encode();buf=io.BytesIO()
+with tarfile.open(fileobj=buf,mode='w')as tar:
+ seen={}
+ for name,data in sorted(entries.items()):
+  info=tarfile.TarInfo(name);info.mtime=0;info.mode=0o644;h=hashlib.sha256(data).hexdigest()
+  if name.endswith('.png')and h in seen:info.type=tarfile.LNKTYPE;info.linkname=seen[h];tar.addfile(info)
+  else:info.size=len(data);tar.addfile(info,io.BytesIO(data));seen[h]=name
+archive=O/'portable-render-inputs.tar.gz';archive.write_bytes(gzip.compress(buf.getvalue(),mtime=0,compresslevel=6))
+with tarfile.open(archive,'r:gz')as tar:
+ for name,data in entries.items():assert tar.extractfile(name).read()==data
+write(O/'portable-binding.json',dict(modelSha256=current,archiveFile=archive.name,archiveBytes=archive.stat().st_size,archiveSha256=sha(archive),renderKeys=keys,pathNormalizationOnly=['sourceFilebasename','sourceModelFilebasename'],everyCompleteRenderValueRetained=True,actualMeshes=66,preparedPngCount=8,entryHashes={n:hashlib.sha256(d).hexdigest()for n,d in entries.items()}))
+write(O/'cpu-review.json',dict(modelSha256=current,originalCpuReceiptSha256=sha(O/'original-cpu-receipt.json'),actualCurrentCompleteGeometryViews=28,actualRenderPass='Oneactual28viewinvocation, originalreceiptretained. NoindividualrenderUTCinstrumentationorfreshUTCclaim.',allMeshesPresentInEveryVariant=True,retainedAt=datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace('+00:00','Z'),files=records,producerSha256=sha(R/'tools/rebuild-m119-iot-base-catm.py'),exporterSha256=sha(R/'tools/export-accessory-review.mjs'),rendererSha256=sha(R/'tools/render-accessory-review.py'),detailRendererSha256=sha(R/'tools/render-m119-iot-base-catm-detail.py'),python=platform.python_version(),numpy=np.__version__,pillow=pillowVersion,opencv=cv2.__version__,trimesh=trimesh.__version__,cadquery=cadquery.__version__,shapely=shapely.__version__,blender='4.3.2 CyclesCPU,2threads',lighting='Areaenergies scale bymax(1,(fullresourcebboxspan/80mm)^2), allsamesceneviews. Notmanufacturerphotometry.',font='CoreUNKNOWNcanvasDejaVuSansMono-Bold substitution; internalspacemarker ownfixed5x7bitmap, NOTmanufacturerprinting.',browserGPU=False,guestExecution=False,physicalFit=False,sameViewPhotoFit='Uncalibrated sourcecomparison, notindependent1:1'))
+# Retain negative outcomes without raw logs that expose local workspace labels.
+N=O.parent/'negative';N.mkdir(exist_ok=True);negative=[]
+for source in[W/'m119-draft3-actual.log',W/'m119-draft5-focus-negative.log']:
+ raw=source.read_bytes();body=raw.decode().replace(str(W),'WORK').replace(str(R),'REPO');dest=N/source.name;dest.write_text(body);negative.append(dict(file=dest.name,originalSha256=hashlib.sha256(raw).hexdigest(),retainedSha256=sha(dest),redaction='NormalizeonlyabsoluteREPO/WORKpathprefixes; numericalvalues/names/assertions unchanged.'))
+for view in['hy-original','dc-sma-original','kit-original']:
+ source=W/'m119-draft3-quickcpu'/f'{ID}-{view}.png';dest=N/source.name;shutil.copyfile(source,dest);negative.append(dict(file=dest.name,sha256=sha(dest),modelSha256=json.loads((W/'m119-draft3-scene'/f'{ID}.json').read_text())['modelSha256'],outcome=dict(hy='PSUoccludedlowcamera',dc='paperupside-down',kit='antennaoverlappedmateandblockedactualscrewfirsthit')[view.split('-')[0]]))
+shutil.copyfile(W/'m119-mate-outline-correction.json',N/'mate-outline-correction.json')
+for src in [W/'m119-final2-actual.log',W/'m119-final3-actual.log']:
+ raw=src.read_bytes();dest=N/src.name;dest.write_text(raw.decode().replace(str(W),'WORK').replace(str(R),'REPO'));negative.append(dict(file=dest.name,originalSha256=hashlib.sha256(raw).hexdigest(),retainedSha256=sha(dest),outcome='Historicalmatewell/origincheckfailure, notfinalactual-v2success.',redaction='OnlyabsoluteREPO/WORKprefixesnormalized.'))
+sourceCrop=N/'own-source6-mates-crop.png';expected=Image.open(A/'reference-photo-6.webp').convert('RGBA').crop((365,105,550,275));assert expected.tobytes()==Image.open(sourceCrop).convert('RGBA').tobytes();negative.append(dict(file=sourceCrop.name,sha256=sha(sourceCrop),decodedRGBAEveryPixelIdenticalToRetainedSource6Crop=True,cropXYXY=[365,105,550,275]))
+write(N/'outcomes.json',dict(records=negative,scope='Historicalactualfailures/inspectionfindings, NOTfinalcurrentCPU. Oldscenegeometryhash/PNGhashpreserved. Currentfullsceneall66/28CPU arefreshcurrenthash.',closedBackLabelCorrection='Old6/21closedUNKNOWNhitswerelegitimateactualannularventviews, notshellleak. Oldassertionclosed0wasoverstrong. Noactualbottomholefilled. OnlyNONPHYSICALUIannotation enlarged/repositioned forusablecameraoutsidecaseat0/.5/1; final21/21expanded.',mateOutlineCorrection='OwnSOURCE6,4P2ribs/2P1centralrib/rearhighfrontlowstep/circularwireholes. Only6mate rawparts changed; other51rawparts andallderivedliteralvaluesunchanged. HistoricalflatbeforePNG/producer/completeportablekept. Finalown67rayoriginsoutsideeverymeshAABB; old2Poriginlaywithin4Pbounds correctedtophysicalgap.',cameraCorrections='Resourceparkingseparatedantennafrommate; DCpaperorientationcorrected; HY/CatMdetailcamerasraisedtoclearallparkedresourceswithoutmoving/hidingthem. Originaloldlightingwasnotretainedasexactreplayproducer, oldPNGsareobservationsnotclaimedreproduciblebitimages.'))
+print(json.dumps(dict(modelSha256=current,offlineFiles=len(files),actualCurrentViews=28,portableBytes=archive.stat().st_size,portableSha256=sha(archive))))

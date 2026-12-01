@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+"""Bind the complete current scene to its actual public UNKNOWN focus transform."""
+import argparse,copy,hashlib,json,pathlib
+p=argparse.ArgumentParser();p.add_argument('--scene',type=pathlib.Path,required=True);p.add_argument('--qa',type=pathlib.Path,required=True);a=p.parse_args();ident='m5stack-base-dual16340-a179';f=a.scene/(ident+'.json');s=json.loads(f.read_text());q=json.loads(a.qa.read_text());assert s['modelSha256']==q['modelSha256'];assembled=s['variants']['original'];r=next(x for x in q['wholeSceneFocus']if x['progress']==1);assert r['markerPlaneFirstHits']==21 and len(r['meshWorldMatrices'])==len(assembled);variant=copy.deepcopy(assembled)
+for i,(part,matrix)in enumerate(zip(variant,r['meshWorldMatrices'])):
+ assert part['id']==matrix['id']==f'mesh-{i}';assert matrix['name']==part['name']or matrix['name']==''and part['name']=='pcb-main';assert part['visible']==matrix['visible'];part['matrixWorld']=matrix['matrixWorld']
+s['variants']['viewer-focus']=variant;s['viewerFocusCamera']=r['camera'];s['viewerFocusProvenance']=dict(actualQaSha256=hashlib.sha256(a.qa.read_bytes()).hexdigest(),modelSha256=q['modelSha256'],completeMeshCount=len(variant),changedOnly='Actual fullscene matrices from actual inspection and Ypi rotation; no hidden or omitted meshes.',everyGeometryMaterialUvLiteralUnchanged=True);f.write_text(json.dumps(s,separators=(',',':')));print(s['viewerFocusProvenance'])
