@@ -63,7 +63,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "micro-sd",
@@ -91,7 +92,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
+        },
+        {
+          "id": "battery",
+          "name": "battery",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "battery",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -218,7 +232,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "grove-i2c",
@@ -238,7 +253,20 @@
           "sourceIds": [
             "official-wiki",
             "chip-pinmap"
-          ]
+          ],
+          "modelAnchorId": "grove-i2c"
+        },
+        {
+          "id": "battery",
+          "name": "battery",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "battery",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -357,7 +385,20 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
+        },
+        {
+          "id": "battery",
+          "name": "battery",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "battery",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -490,7 +531,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "micro-sd",
@@ -526,7 +568,8 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
         }
       ],
       "model": {
@@ -660,7 +703,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "micro-sd",
@@ -696,7 +740,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
+        },
+        {
+          "id": "expansion-j2",
+          "name": "Expansion header",
+          "type": "8-pin-header",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "expansion-j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -817,7 +874,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "micro-sd",
@@ -828,7 +886,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
+        },
+        {
+          "id": "lte-antenna",
+          "name": "lte-antenna",
+          "type": "RF-antenna",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "lte-antenna",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -931,7 +1002,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "micro-sd",
@@ -1095,7 +1167,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "micro-sd",
@@ -1119,7 +1192,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
+        },
+        {
+          "id": "expansion-j2",
+          "name": "Expansion header",
+          "type": "2.54mm-female-header",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "expansion-j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -1252,7 +1338,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "micro-sd",
@@ -1276,7 +1363,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
+        },
+        {
+          "id": "expansion-j2",
+          "name": "Expansion header",
+          "type": "2.54mm-female-header",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "expansion-j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -1671,7 +1771,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb-bottom"
         },
         {
           "id": "micro-sd",
@@ -1682,7 +1783,8 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "grove",
@@ -1692,7 +1794,32 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "grove"
+        },
+        {
+          "id": "usb-rear-power",
+          "name": "Rear USB-C (power only)",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-rear-power",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "expansion-2x4",
+          "name": "Expansion header",
+          "type": "2.54mm-female-header",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "expansion-2x4",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -1805,7 +1932,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "legacyUnmapped": true
         },
         {
           "id": "micro-sd",
@@ -1816,7 +1944,8 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "grove",
@@ -1826,7 +1955,56 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "legacyUnmapped": true
+        },
+        {
+          "id": "usb-bottom",
+          "name": "Bottom USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-bottom",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "usb-rear",
+          "name": "Rear USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-rear",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "grove-adc",
+          "name": "Grove ADC / digital port",
+          "type": "Grove",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "grove-adc",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "grove-i2c",
+          "name": "Grove I2C port",
+          "type": "Grove",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "grove-i2c",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -1954,7 +2132,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -1965,7 +2144,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -2088,7 +2316,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -2099,7 +2328,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -2223,7 +2465,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -2234,7 +2477,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -2357,7 +2649,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -2368,7 +2661,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -2491,7 +2797,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -2502,7 +2809,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -2626,7 +2946,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -2637,7 +2958,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -2760,7 +3130,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -2771,7 +3142,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -2895,7 +3279,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -2906,7 +3291,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -3029,7 +3463,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -3040,7 +3475,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -3164,7 +3612,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -3175,7 +3624,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -3298,7 +3796,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -3309,7 +3808,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -3433,7 +3945,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -3444,7 +3957,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -3567,7 +4129,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -3578,7 +4141,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -3702,7 +4278,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -3713,7 +4290,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -3836,7 +4462,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -3847,7 +4474,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -3971,7 +4611,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -3982,7 +4623,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -4105,7 +4795,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -4116,7 +4807,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -4240,7 +4944,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -4251,7 +4956,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -4374,7 +5128,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -4385,7 +5140,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -4509,7 +5277,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -4520,7 +5289,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -4643,7 +5461,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -4654,7 +5473,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -4778,7 +5610,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -4789,7 +5622,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -4913,7 +5795,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -4924,7 +5807,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -5049,7 +5945,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -5060,7 +5957,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -5183,7 +6129,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -5194,7 +6141,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -5310,7 +6270,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb-bottom"
         },
         {
           "id": "micro-sd",
@@ -5321,7 +6282,8 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "grove",
@@ -5331,7 +6293,32 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "grove"
+        },
+        {
+          "id": "usb-rear-power",
+          "name": "Rear USB-C (power only)",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-rear-power",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "expansion-2x4",
+          "name": "Expansion header",
+          "type": "2.54mm-female-header",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "expansion-2x4",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -5448,7 +6435,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb-bottom"
         },
         {
           "id": "micro-sd",
@@ -5459,7 +6447,8 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "grove",
@@ -5469,7 +6458,32 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "grove"
+        },
+        {
+          "id": "usb-rear-power",
+          "name": "Rear USB-C (power only)",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-rear-power",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "expansion-2x4",
+          "name": "Expansion header",
+          "type": "2.54mm-female-header",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "expansion-2x4",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -5575,7 +6589,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "legacyUnmapped": true
         },
         {
           "id": "micro-sd",
@@ -5586,7 +6601,8 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "grove",
@@ -5596,7 +6612,56 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "legacyUnmapped": true
+        },
+        {
+          "id": "usb-bottom",
+          "name": "Bottom USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-bottom",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "usb-rear",
+          "name": "Rear USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-rear",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "grove-adc",
+          "name": "Grove ADC / digital port",
+          "type": "Grove",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "grove-adc",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "grove-i2c",
+          "name": "Grove I2C port",
+          "type": "Grove",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "grove-i2c",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -5704,7 +6769,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "legacyUnmapped": true
         },
         {
           "id": "micro-sd",
@@ -5715,7 +6781,8 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "grove",
@@ -5725,7 +6792,56 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "legacyUnmapped": true
+        },
+        {
+          "id": "usb-bottom",
+          "name": "Bottom USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-bottom",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "usb-rear",
+          "name": "Rear USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-rear",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "grove-adc",
+          "name": "Grove ADC / digital port",
+          "type": "Grove",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "grove-adc",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "grove-i2c",
+          "name": "Grove I2C port",
+          "type": "Grove",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "grove-i2c",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -5841,7 +6957,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "legacyUnmapped": true
         },
         {
           "id": "micro-sd",
@@ -5852,7 +6969,8 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "grove",
@@ -5862,7 +6980,56 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "legacyUnmapped": true
+        },
+        {
+          "id": "usb-bottom",
+          "name": "Bottom USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-bottom",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "usb-rear",
+          "name": "Rear USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-rear",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "grove-adc",
+          "name": "Grove ADC / digital port",
+          "type": "Grove",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "grove-adc",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "grove-i2c",
+          "name": "Grove I2C port",
+          "type": "Grove",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "grove-i2c",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -5978,7 +7145,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "legacyUnmapped": true
         },
         {
           "id": "micro-sd",
@@ -5989,7 +7157,8 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "grove",
@@ -5999,7 +7168,56 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "legacyUnmapped": true
+        },
+        {
+          "id": "usb-bottom",
+          "name": "Bottom USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-bottom",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "usb-rear",
+          "name": "Rear USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "usb-rear",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "grove-adc",
+          "name": "Grove ADC / digital port",
+          "type": "Grove",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "grove-adc",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "grove-i2c",
+          "name": "Grove I2C port",
+          "type": "Grove",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "grove-i2c",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -6125,7 +7343,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -6136,7 +7355,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -6234,7 +7466,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -6245,7 +7478,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -6343,7 +7589,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -6354,7 +7601,56 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "legacyUnmapped": true
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "j5",
+          "name": "j5",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j5",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -6452,7 +7748,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         },
         {
           "id": "epaper-fpc",
@@ -6463,7 +7760,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "The connector is present; no external panel is automatically added."
+          "notes": "The connector is present; no external panel is automatically added.",
+          "modelAnchorId": "j1"
+        },
+        {
+          "id": "battery",
+          "name": "JST-PH 2-pin battery connector",
+          "type": "JST-PH-2",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
         }
       ],
       "model": {
@@ -23280,7 +24590,13 @@
               "name": "G1",
               "gpio": 1
             }
-          ]
+          ],
+          "modelAnchorId": "grove-a",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-de4b07947f"
+          ],
+          "notes": "Exact CoreS3/DinBase physical port mapped explicitly; no GPIO/pin-order or transport inference."
         },
         {
           "id": "grove-port-b",
@@ -23302,7 +24618,14 @@
               "name": "G8",
               "gpio": 8
             }
-          ]
+          ],
+          "modelAnchorId": "grove-b",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-5d967b53b2",
+            "product-photo-6adbf2c6a8"
+          ],
+          "notes": "Exact CoreS3/DinBase physical port mapped explicitly; no GPIO/pin-order or transport inference."
         },
         {
           "id": "grove-port-c",
@@ -23324,7 +24647,14 @@
               "name": "G18",
               "gpio": 18
             }
-          ]
+          ],
+          "modelAnchorId": "grove-c",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-5d967b53b2",
+            "product-photo-6adbf2c6a8"
+          ],
+          "notes": "Exact CoreS3/DinBase physical port mapped explicitly; no GPIO/pin-order or transport inference."
         },
         {
           "external": true,
@@ -23353,9 +24683,11 @@
             "table-4"
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "product-photo-484a4bc728"
           ],
-          "notes": "SPI 模式。AW9523B P0_4 低电平检测插卡；AXP2101 ALDO4 为卡供电。"
+          "notes": "SPI 模式。AW9523B P0_4 低电平检测插卡；AXP2101 ALDO4 为卡供电。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "m5-bus",
@@ -23522,6 +24854,33 @@
             "official-accessory-bus-pinmap"
           ],
           "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。"
+        },
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C 电源/OTG/CDC",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-de4b07947f"
+          ],
+          "notes": "Existing physical modeled USB mouth, missing from original catalog."
+        },
+        {
+          "id": "dc-in",
+          "type": "DC5521",
+          "name": "DinBase DC 9–24V 输入（中心正极）",
+          "external": true,
+          "direction": "in",
+          "pins": [],
+          "modelAnchorId": "dc-in",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-484a4bc728"
+          ],
+          "notes": "Manufacturer input rating and photo mouth; no new voltage/power emulation or manufacturing-fit validation."
         }
       ],
       "sources": [
@@ -23542,6 +24901,81 @@
           "title": "M5Stack exact-SKU accessory bus pin data: K128",
           "checkedAt": "2026-11-26",
           "kind": "official-compatibility-pin-data"
+        },
+        {
+          "id": "official-docs",
+          "title": "CoreS3",
+          "url": "https://docs.m5stack.com/en/core/CoreS3",
+          "resolvedUrl": "https://docs.m5stack.com/en/core/CoreS3",
+          "kind": "official-product-document",
+          "status": "fetched",
+          "fetchedAt": "2026-10-26T15:19:23Z",
+          "sha256": "eac1c40d95b04372e750ec23332ba33cd755568e63f8791a6f107c5746b7c049",
+          "bytes": 161311,
+          "mediaType": "text/html",
+          "archiveName": "official-docs.html",
+          "notes": "Reused actual corpus receipt 2026-10-26T15:19:23.193328Z; no new fetch timestamp invented.",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-484a4bc728",
+          "title": "CoreS3 official photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/core/CoreS3/img-5aff2ea4-1943-4349-a70a-5d0c3e8b4214.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-484a4bc728.webp",
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/core/CoreS3/img-5aff2ea4-1943-4349-a70a-5d0c3e8b4214.webp",
+          "fetchedAt": "2026-10-26T17:34:38Z",
+          "bytes": 30048,
+          "mediaType": "image/webp",
+          "sha256": "cd4fa82cc80a2f560c50a52f28922d5989dfac2cb79014174f0e4d3125ea0ea1",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-5d967b53b2",
+          "title": "CoreS3 official photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/core/CoreS3/img-520d34df-79e2-4905-a8e8-ef7629de6945.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-5d967b53b2.webp",
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/core/CoreS3/img-520d34df-79e2-4905-a8e8-ef7629de6945.webp",
+          "fetchedAt": "2026-10-26T17:34:38Z",
+          "bytes": 36440,
+          "mediaType": "image/webp",
+          "sha256": "901ab086021a28550eb80d5afaf5a9204cf7c790274e108127c7b12b3fef1cd5",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-de4b07947f",
+          "title": "CoreS3 official photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/core/CoreS3/img-8845a4bb-1da2-46a2-85f8-8d787e6fe5e5.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-de4b07947f.webp",
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/core/CoreS3/img-8845a4bb-1da2-46a2-85f8-8d787e6fe5e5.webp",
+          "fetchedAt": "2026-10-26T17:34:38Z",
+          "bytes": 22750,
+          "mediaType": "image/webp",
+          "sha256": "6d6c8331e6cf7a8d6a102b6015e8ff336215d5123da5e0d373aa7f3a42635e9c",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-6adbf2c6a8",
+          "title": "CoreS3 official photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/core/CoreS3/img-150d1624-71b3-4d56-b19c-ace73b1ea407.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-6adbf2c6a8.webp",
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/core/CoreS3/img-150d1624-71b3-4d56-b19c-ace73b1ea407.webp",
+          "fetchedAt": "2026-10-26T17:34:38Z",
+          "bytes": 89326,
+          "mediaType": "image/webp",
+          "sha256": "618a0fb83ccf9967352f4a0028f22497d4de10620b8f24f5ac2b491fb8c5c71a",
+          "checkedAt": "2026-10-26"
         }
       ],
       "limitations": [
@@ -25742,28 +27176,50 @@
           "type": "USB-C",
           "name": "USB-C power and data",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "product-photo-7dbf95bb28"
+          ]
         },
         {
           "id": "grove-1",
           "type": "HY2.0-4P",
-          "name": "Grove 1",
+          "name": "grove-1（旧编号，物理位置未确认）",
           "external": true,
-          "pins": []
+          "pins": [],
+          "legacyUnmapped": true,
+          "replacementPortIds": [
+            "grove-a",
+            "grove-b",
+            "grove-c"
+          ]
         },
         {
           "id": "grove-2",
           "type": "HY2.0-4P",
-          "name": "Grove 2",
+          "name": "grove-2（旧编号，物理位置未确认）",
           "external": true,
-          "pins": []
+          "pins": [],
+          "legacyUnmapped": true,
+          "replacementPortIds": [
+            "grove-a",
+            "grove-b",
+            "grove-c"
+          ]
         },
         {
           "id": "grove-3",
           "type": "HY2.0-4P",
-          "name": "Grove 3",
+          "name": "grove-3（旧编号，物理位置未确认）",
           "external": true,
-          "pins": []
+          "pins": [],
+          "legacyUnmapped": true,
+          "replacementPortIds": [
+            "grove-a",
+            "grove-b",
+            "grove-c"
+          ]
         },
         {
           "external": true,
@@ -25775,9 +27231,122 @@
             "spec-1-7"
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "product-photo-d05634cbac"
           ],
-          "notes": "只补卡槽形态；总线模式、容量限制、检测线与模拟器存储支持维持原状。"
+          "notes": "只补卡槽形态；总线模式、容量限制、检测线与模拟器存储支持维持原状。",
+          "modelAnchorId": "micro-sd"
+        },
+        {
+          "id": "usb-base",
+          "type": "USB-C",
+          "name": "底座 USB-C 电源/数据口",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-docs",
+            "product-photo-9567dda286"
+          ],
+          "modelAnchorId": "usb-base",
+          "notes": "Independent stationary-base connector visible in manufacturer rear photo. Pin routing and USB role are not independently revalidated."
+        },
+        {
+          "id": "grove-a",
+          "type": "HY2.0-4P",
+          "name": "PORT.A",
+          "external": true,
+          "modelAnchorId": "grove-a",
+          "pins": [
+            {
+              "color": "black",
+              "name": "GND"
+            },
+            {
+              "color": "red",
+              "name": "5V"
+            },
+            {
+              "color": "yellow",
+              "name": "G2",
+              "gpio": 2
+            },
+            {
+              "color": "white",
+              "name": "G1",
+              "gpio": 1
+            }
+          ],
+          "sourceIds": [
+            "official-docs",
+            "product-photo-7dbf95bb28"
+          ],
+          "notes": "Canonical manufacturer-labelled physical port. Color-to-signal table is manufacturer data; pin1, geometric cable contact order and insertion stop remain unverified. Old grove-1/2/3 are retained as unresolved legacy ports; no silent alias."
+        },
+        {
+          "id": "grove-b",
+          "type": "HY2.0-4P",
+          "name": "PORT.B",
+          "external": true,
+          "modelAnchorId": "grove-b",
+          "pins": [
+            {
+              "color": "black",
+              "name": "GND"
+            },
+            {
+              "color": "red",
+              "name": "5V"
+            },
+            {
+              "color": "yellow",
+              "name": "G9",
+              "gpio": 9
+            },
+            {
+              "color": "white",
+              "name": "G8",
+              "gpio": 8
+            }
+          ],
+          "sourceIds": [
+            "official-docs",
+            "stackchan-body-port-labels",
+            "schematic-50c2458111"
+          ],
+          "notes": "Canonical manufacturer-labelled physical port. Color-to-signal table is manufacturer data; pin1, geometric cable contact order and insertion stop remain unverified. Old grove-1/2/3 are retained as unresolved legacy ports; no silent alias."
+        },
+        {
+          "id": "grove-c",
+          "type": "HY2.0-4P",
+          "name": "PORT.C",
+          "external": true,
+          "modelAnchorId": "grove-c",
+          "pins": [
+            {
+              "color": "black",
+              "name": "GND"
+            },
+            {
+              "color": "red",
+              "name": "5V"
+            },
+            {
+              "color": "yellow",
+              "name": "G17",
+              "gpio": 17
+            },
+            {
+              "color": "white",
+              "name": "G18",
+              "gpio": 18
+            }
+          ],
+          "sourceIds": [
+            "official-docs",
+            "stackchan-body-port-labels",
+            "schematic-50c2458111"
+          ],
+          "notes": "Canonical manufacturer-labelled physical port. Color-to-signal table is manufacturer data; pin1, geometric cable contact order and insertion stop remain unverified. Old grove-1/2/3 are retained as unresolved legacy ports; no silent alias."
         }
       ],
       "sources": [
@@ -25790,6 +27359,36 @@
           "title": "StackChan BSP pinned protocol source",
           "url": "https://github.com/m5stack/StackChan-BSP/tree/e2f3b02dbe7f28e26a02adc72bef3aa2c545e4a0",
           "checkedAt": "2026-11-01"
+        },
+        {
+          "id": "stackchan-body-port-labels",
+          "title": "Preview — A180",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1255/A180_StackChan_Body_main_pictures_08.webp",
+          "kind": "product-image",
+          "archiveName": "reference-body-port-labels.webp",
+          "status": "fetched",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1255/A180_StackChan_Body_main_pictures_08.webp",
+          "fetchedAt": "2026-11-27T11:23:18Z",
+          "mediaType": "image/webp",
+          "bytes": 58898,
+          "sha256": "9852ea5f49e93002466c187ab4b4a35f6bc64e1709110cc82a7e5ca1054f8b51",
+          "notes": "Original A180 official replacement-body source receipt reused. Manufacturer identifies A180 as the original K151 replacement body. Visible PORT.B/PORT.C silkscreen establishes physical identity, not an ordinal alias.",
+          "checkedAt": "2026-11-27"
+        },
+        {
+          "id": "product-photo-d05634cbac",
+          "title": "StackChan official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/K151_stack_chan_main_pictures_09.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-d05634cbac.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/K151_stack_chan_main_pictures_09.webp",
+          "fetchedAt": "2026-10-26T17:34:48Z",
+          "bytes": 29358,
+          "mediaType": "image/webp",
+          "sha256": "76a5f2906c66a58a82031a009e2d1c90b5ba66e886aa0556a1fe75831454a3f4",
+          "checkedAt": "2026-10-26"
         }
       ],
       "limitations": [
@@ -27989,7 +29588,12 @@
           "type": "USB-C",
           "name": "USB-C / power / USB MSC",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "burner-photo"
+          ],
+          "notes": "Stable graph ID preserved; generated visual or existing geometry anchor uses exact same ID. Mechanical calibration remains draft."
         },
         {
           "id": "microsd",
@@ -28019,10 +29623,11 @@
             "sd"
           ],
           "sourceIds": [
-            "readme",
-            "config"
+            "manufacturer-cad",
+            "ink4-owner-bottom"
           ],
-          "notes": "保留原有信号，不把协议改名当作运行验证。"
+          "notes": "Stable existing graph ID; physical bottom tray entrance. Inner contact socket remains unmeasured.",
+          "modelAnchorId": "microsd"
         }
       ],
       "model": {
@@ -28086,6 +29691,19 @@
           },
           "notes": "Only public commit identity and dates are retained; raw account/author fields are omitted. This is not a verified retail release date.",
           "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "ink4-owner-bottom",
+          "url": "https://www.sina.cn/news/detail/5365276560590413.html",
+          "resolvedUrl": "https://www.sina.cn/news/detail/5365276560590413.html",
+          "fetchedAt": "2026-12-01T10:25:11.652521+00:00",
+          "bytes": 45162,
+          "sha256": "195fbe4c60e2ead963f135deef64557daf9b652d2180a37836a262e0335ecfcd",
+          "mediaType": "text/html",
+          "status": "fetched",
+          "title": "INK4 owner observation of bottom TF tray",
+          "checkedAt": "2026-12-01",
+          "kind": "owner-observation"
         }
       ],
       "limitations": [
@@ -28198,7 +29816,12 @@
           "type": "USB-C",
           "name": "USB-C / power / USB MSC",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "burner-photo"
+          ],
+          "notes": "Stable graph ID preserved; generated visual or existing geometry anchor uses exact same ID. Mechanical calibration remains draft."
         },
         {
           "id": "microsd",
@@ -28236,10 +29859,12 @@
             "sd"
           ],
           "sourceIds": [
-            "readme",
-            "config"
+            "manufacturer-cad",
+            "plus-hands-on-0667",
+            "plus-hands-on-0659"
           ],
-          "notes": "保留原有信号，不把协议改名当作运行验证。"
+          "notes": "Stable existing graph ID; physical bottom tray entrance. Inner contact socket remains unmeasured.",
+          "modelAnchorId": "microsd"
         }
       ],
       "model": {
@@ -28303,6 +29928,47 @@
           },
           "notes": "Only public commit identity and dates are retained; raw account/author fields are omitted. This is not a verified retail release date.",
           "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "plus-hands-on-0667",
+          "url": "https://genk.mediacdn.vn/139269124445442048/2026/11/23/metalio-4plusp1050667-1795409259750331195692.jpg",
+          "resolvedUrl": "https://genk.mediacdn.vn/139269124445442048/2026/11/23/metalio-4plusp1050667-1795409259750331195692.jpg",
+          "fetchedAt": "2026-12-01T10:23:26.918737+00:00",
+          "bytes": 282637,
+          "sha256": "6abaa67654b4dfe4ceacec288ad86a5f5fcb4a0906f6407a5004a483d165a7e5",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "title": "INK4 Plus original bottom photograph",
+          "checkedAt": "2026-12-01",
+          "kind": "product-photo",
+          "archiveName": "plus-hands-on-0667.jpg"
+        },
+        {
+          "id": "plus-hands-on-0659",
+          "url": "https://genk.mediacdn.vn/139269124445442048/2026/11/23/metalio-4plusp1050659-1795409259837277558006.jpg",
+          "resolvedUrl": "https://genk.mediacdn.vn/139269124445442048/2026/11/23/metalio-4plusp1050659-1795409259837277558006.jpg",
+          "fetchedAt": "2026-12-01T10:23:28.757233+00:00",
+          "bytes": 317913,
+          "sha256": "128201a810d3b176c3ef851ff174a13932a21031611278e0f0303cc025dc8713",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "title": "INK4 Plus ejected microSD tray photograph",
+          "checkedAt": "2026-12-01",
+          "kind": "product-photo",
+          "archiveName": "plus-hands-on-0659.jpg"
+        },
+        {
+          "id": "plus-owner-bottom",
+          "url": "https://james.cridland.net/blog/2026/review-metalio-eink-4-plus-mechdiy/",
+          "resolvedUrl": "https://james.cridland.net/blog/2026/review-metalio-eink-4-plus-mechdiy/",
+          "fetchedAt": "2026-12-01T10:25:13.169082+00:00",
+          "bytes": 10292,
+          "sha256": "9f8eab063bb9f065295faf84382e39fe9dcc51387e84e728852367ad6eb409a7",
+          "mediaType": "text/html",
+          "status": "fetched",
+          "title": "INK4 Plus owner review and tray observation",
+          "checkedAt": "2026-12-01",
+          "kind": "owner-observation"
         }
       ],
       "limitations": [
@@ -28377,14 +30043,20 @@
           "name": "USB-C 供电 / 原生 USB",
           "type": "USB-C",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "source-df95d3c84b5f",
+            "photo-fc295b2ace9c"
+          ]
         },
         {
           "id": "qwiic",
           "name": "Qwiic / STEMMA QT（线序待核）",
           "type": "JST-SH-4P",
           "external": true,
-          "pins": []
+          "pins": [],
+          "legacyUnmapped": true
         },
         {
           "id": "lcd",
@@ -28453,6 +30125,31 @@
               "gpio": 48
             }
           ]
+        },
+        {
+          "id": "battery",
+          "name": "battery",
+          "type": "JST-1.25-2P",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "battery",
+          "sourceIds": [
+            "source-df95d3c84b5f",
+            "photo-c232e8c014c2",
+            "t-display-s3-readme.md"
+          ]
+        },
+        {
+          "id": "antenna",
+          "name": "antenna",
+          "type": "U.FL",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "antenna",
+          "sourceIds": [
+            "source-df95d3c84b5f",
+            "photo-c232e8c014c2"
+          ]
         }
       ],
       "sources": [
@@ -28464,7 +30161,8 @@
         {
           "title": "LILYGO 官方仓库说明",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Display-S3/1cc41eb1c76b2f3215130a3dd64e7138ce00b482/README.md",
-          "checkedAt": "2026-10-28"
+          "checkedAt": "2026-10-28",
+          "id": "t-display-s3-readme.md"
         },
         {
           "title": "LILYGO 官方固件说明",
@@ -28474,6 +30172,24 @@
         {
           "title": "官方原理图",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Display-S3/1cc41eb1c76b2f3215130a3dd64e7138ce00b482/schematic/T_Display_S3.pdf",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "photo-c232e8c014c2",
+          "title": "LILYGO exact-product source · photo-c232e8c014c2",
+          "url": "https://wiki.lilygo.cc/products/t-display-series/t-display-s3/index/image/t-display-s3-2.jpg",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "photo-fc295b2ace9c",
+          "title": "LILYGO exact-product source · photo-fc295b2ace9c",
+          "url": "https://wiki.lilygo.cc/products/t-display-series/t-display-s3/index/image/t-display-s3-1.jpg",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "source-df95d3c84b5f",
+          "title": "LILYGO manufacturer CAD · source-df95d3c84b5f",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Display-S3/1cc41eb1c76b2f3215130a3dd64e7138ce00b482/dimensions/t-display-s3-full.stp",
           "checkedAt": "2026-10-28"
         }
       ],
@@ -30144,7 +31860,20 @@
           "name": "BOOT"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "name": "usb-c",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "lilygo-t-display-s3-amoled-manufacturer-t-display-s3-amoled-stp",
+            "lilygo-t-display-s3-amoled-official-photo-0"
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "LILYGO 官方设备文档",
@@ -30155,6 +31884,18 @@
           "title": "LILYGO Spark 固定提交产品目录",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LILYGO-Spark/0fd728e800d9ebaa5a15515b49aa6244f3453340/firmware_manifest_v2.json",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "lilygo-t-display-s3-amoled-manufacturer-t-display-s3-amoled-stp",
+          "title": "LILYGO manufacturer CAD · lilygo-t-display-s3-amoled-manufacturer-t-display-s3-amoled-stp",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Display-S3-AMOLED/edd133335c9f7c38d1e9be2d0eb67371f1f6428e/3D_File/t-display-s3-amoled.stp",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "lilygo-t-display-s3-amoled-official-photo-0",
+          "title": "LILYGO exact-product source · lilygo-t-display-s3-amoled-official-photo-0",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/products/T-Display-S3-AMOLED-lilygo_10.jpg?v=1681365174",
+          "checkedAt": "2026-11-22"
         }
       ],
       "limitations": [
@@ -30231,7 +31972,19 @@
           "name": "BOOT"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "name": "usb-c",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "lilygo-t-display-s3-amoled-1-64-reviewed-cad-1"
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "LILYGO 官方设备文档",
@@ -30242,6 +31995,12 @@
           "title": "LILYGO Spark 固定提交产品目录",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LILYGO-Spark/0fd728e800d9ebaa5a15515b49aa6244f3453340/firmware_manifest_v2.json",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "lilygo-t-display-s3-amoled-1-64-reviewed-cad-1",
+          "title": "LILYGO manufacturer CAD · lilygo-t-display-s3-amoled-1-64-reviewed-cad-1",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Display-S3-AMOLED-1.64/e236a4dfb3295c473d8ac7c240cbea93313707c0/information/3D_File.stp",
+          "checkedAt": "2026-11-22"
         }
       ],
       "limitations": [
@@ -42305,7 +44064,236 @@
           "name": "User"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "name": "usb-c",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-specifications.jpg"
+          ]
+        },
+        {
+          "id": "qwiic",
+          "name": "qwiic",
+          "type": "JST-SH-4P",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "qwiic",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-specifications.jpg"
+          ]
+        },
+        {
+          "id": "antenna",
+          "name": "antenna",
+          "type": "U.FL",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "antenna",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-left-1",
+          "name": "pad-left-1",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-left-1",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-left-2",
+          "name": "pad-left-2",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-left-2",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-left-3",
+          "name": "pad-left-3",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-left-3",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-left-4",
+          "name": "pad-left-4",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-left-4",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-left-5",
+          "name": "pad-left-5",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-left-5",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-left-6",
+          "name": "pad-left-6",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-left-6",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-left-7",
+          "name": "pad-left-7",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-left-7",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-right-1",
+          "name": "pad-right-1",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-right-1",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-right-2",
+          "name": "pad-right-2",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-right-2",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-right-3",
+          "name": "pad-right-3",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-right-3",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-right-4",
+          "name": "pad-right-4",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-right-4",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-right-5",
+          "name": "pad-right-5",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-right-5",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-right-6",
+          "name": "pad-right-6",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-right-6",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "pad-right-7",
+          "name": "pad-right-7",
+          "type": "plated-through-hole",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "pad-right-7",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "battery-pad-1",
+          "name": "battery-pad-1",
+          "type": "battery-solder-pad",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "battery-pad-1",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        },
+        {
+          "id": "battery-pad-2",
+          "name": "battery-pad-2",
+          "type": "battery-solder-pad",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "battery-pad-2",
+          "sourceIds": [
+            "lilygo-t-qt-pro-manufacturer-cad",
+            "t-qt-pinmap.jpg"
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "LILYGO 官方设备文档",
@@ -42316,6 +44304,24 @@
           "title": "LILYGO Spark 固定提交产品目录",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LILYGO-Spark/0fd728e800d9ebaa5a15515b49aa6244f3453340/firmware_manifest_v2.json",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "lilygo-t-qt-pro-manufacturer-cad",
+          "title": "LILYGO manufacturer CAD · lilygo-t-qt-pro-manufacturer-cad",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-QT/230f0c0ea7677fdde29ca7a49a419dbf597e6b3e/3D_file/T_QT_Pro.stp",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "t-qt-pinmap.jpg",
+          "title": "LILYGO exact-product source · t-qt-pinmap.jpg",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-QT/230f0c0ea7677fdde29ca7a49a419dbf597e6b3e/image/pinmap_en.jpg",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "t-qt-specifications.jpg",
+          "title": "LILYGO exact-product source · t-qt-specifications.jpg",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-QT/230f0c0ea7677fdde29ca7a49a419dbf597e6b3e/image/specifications_en.jpg",
+          "checkedAt": "2026-12-01"
         }
       ],
       "limitations": [
@@ -43920,7 +45926,14 @@
           "name": "USB-C 供电 / USB 2.0 HS OTG",
           "type": "USB-C",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "guide-v12",
+            "back",
+            "official-enclosure-3mf"
+          ]
         },
         {
           "id": "internal-i2c",
@@ -44081,7 +46094,14 @@
               "position": 20
             }
           ],
-          "notes": "逐针编号按官方表，不是照片屏幕顺序；未验证三维插合，禁止自动连线。右侧五个I2S引脚与音频复用。"
+          "notes": "逐针编号按官方表，不是照片屏幕顺序；未验证三维插合，禁止自动连线。右侧五个I2S引脚与音频复用。",
+          "modelAnchorId": "module-left",
+          "modelAnchorType": "2.54mm-female-header",
+          "sourceIds": [
+            "guide-v12",
+            "base-back",
+            "official-enclosure-3mf"
+          ]
         },
         {
           "id": "module-right",
@@ -44186,7 +46206,14 @@
               "position": 20
             }
           ],
-          "notes": "逐针编号按官方表，不是照片屏幕顺序；未验证三维插合，禁止自动连线。右侧五个I2S引脚与音频复用。"
+          "notes": "逐针编号按官方表，不是照片屏幕顺序；未验证三维插合，禁止自动连线。右侧五个I2S引脚与音频复用。",
+          "modelAnchorId": "module-right",
+          "modelAnchorType": "2.54mm-female-header",
+          "sourceIds": [
+            "guide-v12",
+            "base-back",
+            "official-enclosure-3mf"
+          ]
         },
         {
           "id": "back-pads",
@@ -44218,6 +46245,13 @@
             {
               "name": "GND"
             }
+          ],
+          "modelAnchorId": "back-pads",
+          "modelAnchorType": "test-pads",
+          "sourceIds": [
+            "guide-v12",
+            "back",
+            "base-back"
           ]
         }
       ],
@@ -45089,7 +47123,64 @@
           "defaultKeyCode": "Space"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "name": "USB-C · 电源/CH343P下载串口",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Source SOLID-175807 metal shell; negative-Y front lip plane, lateral/thickness midpoint. Center is mechanical mouth proxy at 0.05mm CAD mesh uncertainty; tongue/contact mapping and exact plug fit remain unverified."
+        },
+        {
+          "id": "gpio-h1",
+          "name": "H1 · 1.27 mm双排排座",
+          "type": "header",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "gpio-h1",
+          "modelAnchorType": "header-1.27mm-2x10",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "H1 is the photo-left 2-column receptacle in the EXIF-oriented USB-up rear photo; explicit photo registration maps it to negative model X. Source EXTRUDED-17152 component17. Center of receptacle face, not a contact or pin1. Individual pin1/needle order and mate depth unknown."
+        },
+        {
+          "id": "gpio-h2",
+          "name": "H2 · 1.27 mm双排排座",
+          "type": "header",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "gpio-h2",
+          "modelAnchorType": "header-1.27mm-2x10",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "H2 is the photo-right 2-column receptacle in the EXIF-oriented USB-up rear photo; positive model X. Source EXTRUDED-17152 component18. Face center is not pin1. Individual pin1/needle order and mate depth unknown."
+        },
+        {
+          "id": "battery",
+          "name": "MX1.25 · 3.7 V电池",
+          "type": "battery",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "battery",
+          "modelAnchorType": "MX1.25-2P",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Official overview calls this MX1.25, not generic JST. Source HP1_25MMX2PIN-SMT component202; opening faces positive Y toward board center in the rear photo. Housing mouth proxy; keyed inner aperture, polarity-to-local-axes and exact mating depth remain unverified."
+        }
+      ],
       "sources": [
         {
           "id": "resources",
@@ -96847,7 +98938,21 @@
           "defaultKeyCode": "Space"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C · 电源/下载",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "product"
+          ],
+          "notes": "Exact casedSKU manufacturer photographs show the USB opening. GPIO H1/H2 and battery socket are enclosed under the rear cover; they require disassembly."
+        }
+      ],
       "sources": [
         {
           "id": "overview",
@@ -110746,7 +112851,11 @@
           "type": "USB-C",
           "external": true,
           "pins": [],
-          "notes": "照片可见下侧接口；不推测接插件型号、板内接线或可插接线序。"
+          "notes": "Stable graph ID preserved; generated visual or existing geometry anchor uses exact same ID. Mechanical calibration remains draft.",
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "claw154-product-photo"
+          ]
         },
         {
           "id": "touch-audio-i2c",
@@ -110811,6 +112920,61 @@
           },
           "notes": "Only public commit identity and dates are retained; raw account/author fields are omitted. This is not a verified retail release date.",
           "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "claw154-manual-04-20261201",
+          "url": "https://metalio.cloudzao.com/docs/ink154/4.png",
+          "resolvedUrl": "https://metalio.cloudzao.com/docs/ink154/4.png",
+          "status": "fetched",
+          "fetchedAt": "2026-12-01T08:22:06.905522+00:00",
+          "bytes": 28843,
+          "sha256": "f612bae6da4f689ddf98ff867ea24df738d35a417d95664577d52005079db0e2",
+          "mediaType": "image/png",
+          "archiveName": "claw154-manual-04.png",
+          "kind": "manufacturer-product-illustration",
+          "title": "claw154 manual 04 20261201",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "claw154-left-top-20261201",
+          "url": "https://cloudzaoai.oss-rg-china-mainland.aliyuncs.com/metalio/2026/08/20/9abb4abe8467481fa12f0f744678fb40.png",
+          "resolvedUrl": "https://cloudzaoai.oss-rg-china-mainland.aliyuncs.com/metalio/2026/08/20/9abb4abe8467481fa12f0f744678fb40.png",
+          "fetchedAt": "2026-12-01T10:21:25.864164+00:00",
+          "bytes": 571624,
+          "sha256": "d53d24c4942e7917f01a076ad6c93885ac8d329c7f3b592b6aa10c42f471dffa",
+          "mediaType": "image/png",
+          "status": "fetched",
+          "title": "CLAW 1.54 left/top enclosure photograph",
+          "checkedAt": "2026-12-01",
+          "kind": "manufacturer-documentation",
+          "archiveName": "claw154-burner-candidate.png"
+        },
+        {
+          "id": "claw154-official-product-image-20261201",
+          "url": "https://metalio.cloudzao.com/assets/DZEmEkFC.png",
+          "resolvedUrl": "https://metalio.cloudzao.com/assets/DZEmEkFC.png",
+          "fetchedAt": "2026-12-01T10:21:26.981766+00:00",
+          "bytes": 1347293,
+          "sha256": "4ad824db25e8593b8bec4e04b65e0a1a830a1981b5d267f2c2d9847d769e3d3f",
+          "mediaType": "image/png",
+          "status": "fetched",
+          "title": "CLAW 1.54 official product image",
+          "checkedAt": "2026-12-01",
+          "kind": "manufacturer-documentation",
+          "archiveName": "claw154-product-website.png"
+        },
+        {
+          "id": "official-product-map",
+          "url": "https://metalio.cloudzao.com/assets/BsiS1OQu.js",
+          "resolvedUrl": "https://metalio.cloudzao.com/assets/BsiS1OQu.js",
+          "fetchedAt": "2026-12-01T10:25:13.296842+00:00",
+          "bytes": 1111,
+          "sha256": "f49164494f2fb738b3e926e398a584a7134af5fb9b37580ff289a9c493b098c3",
+          "mediaType": "application/javascript",
+          "status": "fetched",
+          "title": "CloudZao product identity to image mapping",
+          "checkedAt": "2026-12-01",
+          "kind": "manufacturer-documentation"
         }
       ],
       "support": {
@@ -110922,9 +113086,11 @@
             }
           ],
           "sourceIds": [
-            "claw4-config"
+            "claw4-photo-oblique",
+            "claw4-photo-front-back"
           ],
-          "notes": "完整接头线序、插座型号和电源路由未核验，不显示已连接线缆。"
+          "notes": "Stable graph ID preserved; generated visual or existing geometry anchor uses exact same ID. Mechanical calibration remains draft.",
+          "modelAnchorId": "usb-c"
         },
         {
           "id": "micro-sd",
@@ -110958,9 +113124,10 @@
             }
           ],
           "sourceIds": [
-            "claw4-config"
+            "claw4-manual-01-20261201"
           ],
-          "notes": "官方源码针脚；64 MiB FAT32 已准备但尚未接入固件。"
+          "notes": "Distinct card identities share one physical SIM+TF tray access; inner card contacts remain unknown.",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "external-sim",
@@ -110969,9 +113136,22 @@
           "external": true,
           "pins": [],
           "sourceIds": [
-            "claw4-readme"
+            "claw4-manual-01-20261201"
           ],
-          "notes": "位置和精确接点未经证实；不建虚构插口。"
+          "notes": "Distinct card identities share one physical SIM+TF tray access; inner card contacts remain unknown.",
+          "modelAnchorId": "external-sim"
+        },
+        {
+          "id": "expansion",
+          "name": "扩展接口（针数、节距、线序未知）",
+          "type": "expansion",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "expansion",
+          "sourceIds": [
+            "claw4-manual-01-20261201"
+          ],
+          "notes": "Distinct card identities share one physical SIM+TF tray access; inner card contacts remain unknown."
         }
       ],
       "model": {
@@ -111103,6 +113283,20 @@
           },
           "notes": "Only public commit identity and dates are retained; raw account/author fields are omitted. This is not a verified retail release date.",
           "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "claw4-manual-01-20261201",
+          "url": "https://metalio.cloudzao.com/docs/manual/image1.png",
+          "resolvedUrl": "https://metalio.cloudzao.com/docs/manual/image1.png",
+          "status": "fetched",
+          "fetchedAt": "2026-12-01T08:21:41.150633+00:00",
+          "sha256": "6c94e9739b7ad6582bf13c1e61d66bda339f35699950c6e837e703a2cd4f56ee",
+          "bytes": 54718,
+          "mediaType": "image/png",
+          "archiveName": "claw4-manual-01.png",
+          "kind": "manufacturer-product-illustration",
+          "title": "claw4 manual 01 20261201",
+          "checkedAt": "2026-12-01"
         }
       ],
       "family": {

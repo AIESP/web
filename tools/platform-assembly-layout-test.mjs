@@ -9,7 +9,7 @@ const json=async name=>JSON.parse(await readFile(new URL('../web/platform/catalo
 const catalog={products:(await json('products')).items,accessories:(await json('accessories')).items,firmwares:(await json('firmwares')).items},connections=await json('accessory-connections');
 const scene=createDefaultScene(catalog,'m5stack-k151'),context=g=>assemblyContext({...scene,assembly:g},catalog,connections),empty=()=>initialAssembly(scene,catalog,connections);
 const add=(g,id,catalogId,nodeId,portId)=>addAssemblyDeviceAtPort(g,{id,catalogId,parameters:{}},{nodeId,portId},scene,catalog,connections).graph;
-function reported(){let g=empty();g=add(g,'imu','m5stack-unit-dof10-u230',HOST_NODE,'grove-3');g=add(g,'encoder','m5stack-chain-encoder-u207',HOST_NODE,'grove-2');return add(g,'relay','m5stack-unit-4relay-u097',HOST_NODE,'grove-1');}
+function reported(){let g=empty();g=add(g,'imu','m5stack-unit-dof10-u230',HOST_NODE,'grove-c');g=add(g,'encoder','m5stack-chain-encoder-u207',HOST_NODE,'grove-b');return add(g,'relay','m5stack-unit-4relay-u097',HOST_NODE,'grove-a');}
 function assertSeparated(g,layout){const ctx=context(g),boxes=[...ctx.nodes.values()].map(n=>{const[x,y]=layout.points.get(n.id);return {x,y,right:x+ASSEMBLY_CARD_WIDTH,bottom:y+assemblyCardHeight(n)};});for(let i=0;i<boxes.length;i++)for(const b of boxes.slice(i+1)){const a=boxes[i];assert.ok(a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y);}}
 test('reported three branches arrange horizontally in source port order, independent of link insertion',()=>{
  const g=reported(),before=structuredClone(g),layout=layoutAssemblyDiagram(g,context(g)),host=layout.points.get(HOST_NODE);
@@ -17,7 +17,7 @@ test('reported three branches arrange horizontally in source port order, indepen
  assert.ok(layout.height<650);assertSeparated(g,layout);assert.deepEqual(layoutAssemblyDiagram({...g,links:[...g.links].reverse()},context(g)),layout);assert.deepEqual(g,before);
 });
 test('nested branches and32 bounded devices have one stable placement each without overlap',()=>{
- let g=empty();for(let i=0;i<32;i++)g=add(g,'hub:'+i,'m5stack-unit-hub-u006',i?'hub:'+Math.floor((i-1)/3):HOST_NODE,i?'port-'+((i-1)%3+1):'grove-1');
+ let g=empty();for(let i=0;i<32;i++)g=add(g,'hub:'+i,'m5stack-unit-hub-u006',i?'hub:'+Math.floor((i-1)/3):HOST_NODE,i?'port-'+((i-1)%3+1):'grove-a');
  const layout=layoutAssemblyDiagram(g,context(g));assert.equal(layout.points.size,33);assertSeparated(g,layout);assert.deepEqual(layoutAssemblyDiagram(g,context(g)),layout);assert.ok(layout.width<2500);assert.ok(layout.height<8000);
 });
 test('arrange is idempotent, retains3D poses and edges and undoes as a single action',()=>{

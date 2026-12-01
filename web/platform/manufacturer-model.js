@@ -91,7 +91,13 @@ function visualConnector({connectorType, housingColor, housingVariant, geometry}
     const w=geometry?.widthMm??(cols*pitch+.4),h=geometry?.heightMm??(rows*pitch+.14);
     if(![w,h].every(Number.isFinite)||w<cols*pitch||w>cols*pitch+4||h<rows*pitch||h>rows*pitch+3)throw Error('Invalid female header housing size');
     const hole=Math.min(pitch*.48,1.24),bodyShape=rect(w,h);
-    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)bodyShape.holes.push(rectHole((c-(cols-1)/2)*pitch,(r-(rows-1)/2)*pitch,hole,hole));
+    group.userData.mouthViewSamples=[];
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const x=(c-(cols-1)/2)*pitch,y=(r-(rows-1)/2)*pitch;bodyShape.holes.push(rectHole(x,y,hole,hole));
+      // Observe the core of each bore; a case aperture may be narrower than the
+      // header cavity. This checks access to the hole, not its full mating area.
+      for(const [dx,dy]of [[0,0],[-.2,0],[.2,0],[0,-.2],[0,.2]])group.userData.mouthViewSamples.push([x+dx*hole,y+dy*hole,0]);
+    }
     const body=new THREE.Mesh(new THREE.ExtrudeGeometry(bodyShape,{depth,bevelEnabled:false}).translate(0,0,-depth),standard(housingColor||'#1e2225',0,.62));
     body.name='header-housing';group.add(body);
     add('header-rear',[w-.1,h-.1,.3],0x101315,[0,0,-depth-.1]);
@@ -271,7 +277,7 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
       if(part.kind==='connector-visual'&&CONNECTOR_VISUAL_TYPES.has(part.connectorType)) {
         if(part.housingColor!==undefined&&!/^#[a-fA-F0-9]{6}$/.test(part.housingColor))throw Error('Invalid connector housing color');
         if(part.housingVariant!==undefined&&part.housingVariant!=='open-roof'&&!(part.connectorType==='USB-C'&&part.housingVariant==='recessed'))throw Error('Invalid connector housing variant');
-        const socket=visualConnector(part);socket.name=part.id;socket.position.set(...center);socket.rotation.set(...vector(part.geometry?.rotation));socket.userData={kind:'connector-visual',basis:part.basis,sourceIds:part.sourceIds};parts[part.id]=socket;group.add(socket);
+        const socket=visualConnector(part);socket.name=part.id;socket.position.set(...center);socket.rotation.set(...vector(part.geometry?.rotation));socket.userData={...socket.userData,kind:'connector-visual',basis:part.basis,sourceIds:part.sourceIds};parts[part.id]=socket;group.add(socket);
         const anchor=new THREE.Object3D();anchor.name=`connector:${part.id}:mouth`;anchor.userData={kind:'connector-anchor',type:part.connectorType,normal:[0,0,1],visualOnly:true};socket.add(anchor);const connector={type:part.connectorType,anchor,normal:new THREE.Vector3(0,0,1),allowConnections:part.allowConnections,pinOrder:part.pinOrder,sourceIds:part.sourceIds};if(part.connectorType!=='HY2.0-4P'||verifiedGrove(connector))connectors[part.id]=connector;continue;
       }
       if(part.kind!=='pcb-placeholder')continue;

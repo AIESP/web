@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Build the exact four-SKU draft change plan and whole-brand continuation queue."""
+import argparse,hashlib,json
+from pathlib import Path
+
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def write(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument('--evidence-root',type=Path,required=True);args=ap.parse_args();r=args.evidence_root;targets=json.loads((r/'targets.json').read_text());base=json.loads((r/'inventory.json').read_text());indexed={x['id']:x for x in base['subjects']};receipts={x['id']:x for x in json.loads((r/'official-page-receipts.json').read_text())};rows=[];patches=[];anchorcount=0
+ for target in targets:
+  id=target['id'];mpath=r/'payload/web/platform/assets'/id/'model.json';row={'id':id,'status':'pending-physical-source-review','baselineModelSha256':indexed[id]['model']['sha256'],'officialPageFetchStatus':receipts[id]['status'],'portCalibration':'pending','screenAssemblyStatus':indexed[id]['screenAssembly']['status'],'nextAction':'Confirm exact SKU exterior ports with official multi-face photographs/CAD; reconstruct wrong models and seat live display before source-bound mouth calibration.'}
+  if mpath.is_file():
+   m=json.loads(mpath.read_text());anchorcount+=len(m.get('connectorAnchors',[]));row.update(status='port-coordinates-repaired-draft'if id=='lilygo-t-display-s3'else'model-repaired-draft',finalModelSha256=sha(mpath),portCalibration='source-bound-anchors-browser-transform-tested; full denominator/mating/pins pending',screenAssemblyStatus='native-glass-backed; numeric-depth-and-browser-reviewed; photo-estimates disclosed',nextAction='Calibrate remaining physical ports/pads, verify each hollow cavity and pin order, complete source-backed missing components and independent matched-view comparisons.')
+   check='amoled164-rebuild-checks.json'if id.endswith('1-64')else'amoled191-repair-checks.json'if id=='lilygo-t-display-s3-amoled'else'repair-checks.json'
+   patches.append({'id':id,'replaceAssets':[{'source':'payload/web/platform/assets/'+id+'/'+name,'destination':'web/platform/assets/'+id+'/'+name,'sha256':sha(mpath.parent/name)}for name in ['model.json','geometry.bin']],'preserveOtherAssets':True,'catalogInterfaceActions':[{'operation':'add-or-bind-exact-id','value':{'id':a['id'],'name':a['id'],'type':a['type'],'external':True,'pins':[],'modelAnchorId':a['id'],'sourceIds':a['sourceIds']},'notes':a['notes']+' Preview only; no electrical/protocol route or mating permission added.'}for a in m.get('connectorAnchors',[])],'legacyAmbiguities':[{'id':'qwiic','action':'preserve unresolved identity; never retarget to battery','reason':'Non-touch T-Display-S3 official photo/README show a separate2-pin battery JST1.25, not a confirmed Qwiic socket.'}]if id=='lilygo-t-display-s3'else[],'status':'draft-review-required','checks':check,'browserEvidence':'browser/checks.json','independentSourceChecks':'independent-source-checks.json'})
+  rows.append(row)
+ write(r/'progress.json',{'targets':len(rows),'fullyCalibrated':0,'modelRebuilt':sum(x['status']=='model-repaired-draft'for x in rows),'anchorSourceDrafts':len(patches),'sourceBoundAnchorCount':anchorcount,'pendingSubjects':sum(x['status']=='pending-physical-source-review'for x in rows),'subjects':rows});write(r/'change-plan.json',{'schemaVersion':1,'requiresSharedAnchorSupport':'4c3b719c5bec07d07fc7958df3ebbd5ea09e1dec','noPhysicalConnectionPermissionAdded':True,'catalogMutationsNotApplied':True,'products':patches})
+ files={str(p.relative_to(r)):{'bytes':p.stat().st_size,'sha256':sha(p)}for p in sorted(r.rglob('*'))if p.is_file()and p.name!='manifest.json'};write(r/'manifest.json',{'files':files});print(json.dumps({'payloadSubjects':len(patches),'anchors':anchorcount,'files':len(files),'remainingSubjects':len(rows)-len(patches)}))
+if __name__=='__main__':main()

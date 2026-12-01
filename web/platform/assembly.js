@@ -68,8 +68,10 @@ export function assemblyContext(scene,catalog,connections={}) {
     if(!hostPorts.has(port.id))hostPorts.set(port.id,{id:port.id,name:port.name,direction:draftPortDirection(port.type,true),connector:port.type,protocols:[],pins:[],sourceIds:port.sourceIds||[],draft:true});
     else if(!hostPorts.get(port.id).connector)hostPorts.get(port.id).connector=port.type;
   }
+  for(const port of list(product?.interfaces))if(port.legacyUnmapped===true&&hostPorts.has(port.id)){const legacy=hostPorts.get(port.id);legacy.legacyUnmapped=true;legacy.name=port.name||legacy.name;legacy.replacementPortIds=list(port.replacementPortIds);}
   for(const port of hostPorts.values())if(unknownRoleConnector(port.connector)&&!list(port.protocols).length&&!port.powerRole){port.direction='unknown';for(const mode of list(port.modes))mode.direction='unknown';}
-  nodes.set(HOST_NODE,{id:HOST_NODE,name:product?.name||scene.productId,definition:product,host:true,ports:[...hostPorts.values()]});
+  const usedHostPortIds=list(scene.assembly?.links).flatMap(link=>[link.a,link.b]).filter(end=>end?.nodeId===HOST_NODE).map(end=>end.portId);
+  nodes.set(HOST_NODE,{id:HOST_NODE,name:product?.name||scene.productId,definition:product,host:true,ports:[...hostPorts.values()],usedPortIds:usedHostPortIds});
   for(const instance of list(scene.assembly?.devices||scene.accessories)){
     const definition=definitions.get(instance.catalogId),profiles=list(connections.definitions).filter(p=>p.catalogId===instance.catalogId||p.id===instance.catalogId),ports=new Map();
     for(const profile of profiles)for(const port of list(profile.ports))if(!ports.has(port.id)||list(port.pins).length>list(ports.get(port.id).pins).length)ports.set(port.id,{...copy(port),draft:!!profile.coverageDraft});
@@ -102,6 +104,7 @@ export function assemblyPair(ctx,a,b) {
   let from=assemblyPort(ctx,a);const to=assemblyPort(ctx,b),reasons=[];
   const reject=message=>({allowed:false,status:'incompatible',reasons:[message],kinds:[]});
   if(!from||!to)return reject('端口资料不存在。');
+  if(from.legacyUnmapped||to.legacyUnmapped)return reject('旧端口编号尚未对应实体位置，请明确选择新的具名接口；已有连线不会自动重接。');
   from=list(from.modes).find(mode=>list(mode.protocols).some(protocol=>list(to.protocols).includes(protocol)))||from;
   if(a.nodeId===b.nodeId)return reject('不能连接同一设备的两个口。');
   if(from.direction==='unknown'||to.direction==='unknown')return reject('端口的主从／供电角色未核实，不能自动配对。');

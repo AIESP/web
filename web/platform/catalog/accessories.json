@@ -52,6 +52,95 @@
           "title": "M5Stack Unit GPS U032",
           "url": "https://docs.m5stack.com/en/unit/Unit_GPS",
           "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "official-gps",
+          "url": "https://raw.githubusercontent.com/m5stack/m5-docs/e5354c5dcc61d16fdc1dff9d92c2c760728d0b60/docs/en/unit/gps.md",
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/m5-docs/e5354c5dcc61d16fdc1dff9d92c2c760728d0b60/docs/en/unit/gps.md",
+          "mediaType": "text/plain; charset=utf-8",
+          "fetchedAt": "2026-12-01T10:14:11.682437+00:00",
+          "bytes": 5713,
+          "sha256": "4154ac6458413a901585e6bc83a36b7b554cc81422ac2fa5adc8b7b041817a60",
+          "status": "fetched",
+          "archiveName": "official-gps.md",
+          "title": "原 U032 / AT6558 官方产品文档（固定提交）",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "photo-front",
+          "url": "https://raw.githubusercontent.com/m5stack/m5-docs/e5354c5dcc61d16fdc1dff9d92c2c760728d0b60/docs/assets/img/product_pics/unit/unit_gps_01.webp",
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/m5-docs/e5354c5dcc61d16fdc1dff9d92c2c760728d0b60/docs/assets/img/product_pics/unit/unit_gps_01.webp",
+          "mediaType": "image/webp",
+          "fetchedAt": "2026-12-01T10:14:12.561250+00:00",
+          "bytes": 48876,
+          "sha256": "017802ea68fafc65fc5eeeef41c14b271e94c8b6edab0ed1769122c05705d777",
+          "status": "fetched",
+          "archiveName": "photo-front.webp",
+          "title": "原 U032 官方正面与插口照片",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "photo-back",
+          "url": "https://raw.githubusercontent.com/m5stack/m5-docs/e5354c5dcc61d16fdc1dff9d92c2c760728d0b60/docs/assets/img/product_pics/unit/unit_gps_02.webp",
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/m5-docs/e5354c5dcc61d16fdc1dff9d92c2c760728d0b60/docs/assets/img/product_pics/unit/unit_gps_02.webp",
+          "mediaType": "image/webp",
+          "fetchedAt": "2026-12-01T10:14:13.240272+00:00",
+          "bytes": 10124,
+          "sha256": "8a702c238bff97aee0e9727c5e76beee2effae27f927eadca7e480fcbb80dcd7",
+          "status": "fetched",
+          "archiveName": "photo-back.webp",
+          "title": "原 U032 官方背贴、孔与螺钉照片",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "schematic",
+          "url": "https://raw.githubusercontent.com/m5stack/m5-docs/e5354c5dcc61d16fdc1dff9d92c2c760728d0b60/docs/assets/img/product_pics/unit/gps_sch.webp",
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/m5-docs/e5354c5dcc61d16fdc1dff9d92c2c760728d0b60/docs/assets/img/product_pics/unit/gps_sch.webp",
+          "mediaType": "image/webp",
+          "fetchedAt": "2026-12-01T10:14:14.569472+00:00",
+          "bytes": 20664,
+          "sha256": "9dafcf7445679fe463f133b891d226a1fa74d9c1fa052f46e19b3987f3bc7fa4",
+          "status": "fetched",
+          "archiveName": "schematic.webp",
+          "title": "原 U032 官方原理图图片",
+          "checkedAt": "2026-12-01"
+        }
+      ],
+      "hardwareRevision": "unspecified; original U032 (AT6558), not U032-V11",
+      "knowledgeUrl": "./knowledge/m5stack-gps-u032.json",
+      "dimensions": {
+        "width": 24,
+        "height": 48,
+        "depth": 8,
+        "unit": "mm",
+        "basis": "official",
+        "sourceId": "official-gps"
+      },
+      "visual": {
+        "status": "photo-approximation",
+        "modelUrl": "./assets/m5stack-gps-u032/model.json",
+        "limitations": [
+          "Photo/dimension-based original U032 exterior approximation; no complete1:1 manufacturer assembly claim.",
+          "Corner radius, thickness split, mount radius/spacing, port geometry and internal envelope are explicit estimates.",
+          "PCB/component placement UNKNOWN; no ceramic antenna or hidden chip location fabricated.",
+          "Logical UART NMEA injection remains independent of physical wiring and firmware compatibility.",
+          "Physical pin1, mating depth, insertion space, load, voltage and receiver commands not validated."
+        ]
+      },
+      "interfaces": [
+        {
+          "id": "grove",
+          "type": "HY2.0-4P",
+          "name": "Grove UART",
+          "external": true,
+          "modelAnchorId": "grove",
+          "pins": [],
+          "sourceIds": [
+            "photo-front",
+            "photo-back",
+            "official-gps"
+          ],
+          "notes": "Source-backed physical mouth. Color/signal facts are in knowledge; geometric contact order and complete mating remain unverified."
         }
       ]
     },

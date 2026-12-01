@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
 import {attachModelPortAnchors} from '../web/platform/model-port-anchors.js';
+import {portViewSamples} from '../web/platform/viewer-camera.js';
 import {createManufacturerModel} from '../web/platform/manufacturer-model.js';
 import {createAssemblyPreview,normalizeAssemblyPresentation} from '../web/platform/assembly-preview.js';
 
@@ -45,4 +46,12 @@ test('position-only carrier anchors support camera inference without inventing a
   const presentation=normalizeAssemblyPresentation({graph:{devices:[],links:[]},ports:[{id:'device:host',ports:[{id:'physical-a',connector:'HY2.0-4P',direction:'unknown'}]}]}),state=preview.update({parent,relativeTo:root,presentation,models:new Map([['device:host',{root:board,ready:true,connectors:{},bounds:new THREE.Box3().setFromObject(board)}]]),selected:{nodeId:'device:host',portId:'physical-a'}}),port=state.ports[0];
   assert.equal(port.positionStatus,'source-anchor');assert.equal(port.normal,undefined);assert.ok(new THREE.Vector3(...port.focusDirection).dot(new THREE.Vector3(0,0,-1))>.99);
  }finally{preview.dispose();board.geometry.dispose();board.material.dispose();}
+});
+
+
+test('multi-hole header observation samples follow actual apertures rather than the solid grid between pins',async()=>{
+ const old=globalThis.fetch,binary=new Float32Array([-2,-2,0,0,0,1,2,-2,0,0,0,1,0,2,0,0,0,1]),metadata={unit:'mm',strideFloats:6,binary:'geometry.bin',parts:[{name:'board',role:'pcb',byteOffset:0,vertexCount:3}],derivedParts:[{id:'header',kind:'connector-visual',connectorType:'2.54mm-female-header',geometry:{centerMm:[0,0,3],rows:2,cols:10,pitchMm:2.54},sourceIds:['cad'],allowConnections:false}]};
+ globalThis.fetch=async url=>new Response(String(url).includes('model.json')?JSON.stringify(metadata):binary);const model=createManufacturerModel({id:'header-fixture',model:{url:'./assets/header-fixture/model.json'}},null);
+ try{await model.ready;const anchor=model.group.getObjectByName('connector:header:mouth'),samples=portViewSamples(anchor,model.group);assert.equal(samples.length,100);for(const p of samples){assert.equal(p[2],3);assert.ok(Math.abs(p[1])>.8,'sample must lie in a row aperture, not the central solid web');}assert.deepEqual(samples[0],[-11.43,-1.27,3]);model.parts.header.position.y=7;const moved=portViewSamples(anchor,model.group);assert.ok(Math.abs(moved[0][1]-5.73)<1e-8);assert.equal(model.connectors.header.allowConnections,false,'aperture observations do not grant physical connection permission');}
+ finally{globalThis.fetch=old;model.dispose();}
 });

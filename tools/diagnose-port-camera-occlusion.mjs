@@ -1,0 +1,57 @@
+// Read-only production-geometry visibility scan. No product-specific view angles.
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+const opts=Object.fromEntries(process.argv.slice(2).reduce((a,v,i,all)=>i%2===0?[...a,[v.replace(/^--/,''),all[i+1]]]:a,[]));
+for(const key of ['source-root','ui-evidence','product-id','port-id','output'])if(!opts[key])throw Error('Required --'+key);
+const root=path.resolve(opts['source-root']),out=path.resolve(opts.output),sha=b=>createHash('sha256').update(b).digest('hex'),read=rel=>readFile(path.join(root,rel));
+const sourceRootHead=execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const sourceModulePaths=['web/platform/manufacturer-model.js','web/platform/viewer-camera.js','web/platform/model-port-anchors.js','web/platform/scene-view.js','web/platform/servo-view.js','config/material-workspace.json'];
+const initialHashes=Object.fromEntries(await Promise.all(sourceModulePaths.map(async f=>[f,sha(await read(f))])));
+const THREE=await import(pathToFileURL(path.join(root,'web/platform/vendor/three.module.min.js')));
+const {createManufacturerModel}=await import(pathToFileURL(path.join(root,'web/platform/manufacturer-model.js')));
+const {frameAssembly,planPortCameraOrientation}=await import(pathToFileURL(path.join(root,'web/platform/viewer-camera.js')));
+const catalogRaw=await read('web/platform/catalog/products.json'),product=JSON.parse(catalogRaw).items.find(p=>p.id===opts['product-id']);assert(product);
+const modelRel='web/platform/'+product.model.url.replace(/^\.\//,''),metadataRaw=await read(modelRel),metadata=JSON.parse(metadataRaw),assetDir=path.dirname(modelRel),binaryRaw=await read(path.join(assetDir,metadata.binary));
+const uiRaw=await readFile(opts['ui-evidence']),ui=JSON.parse(uiRaw),actual=ui.rows.find(x=>x.id===opts['port-id']);assert(actual);
+const old={fetch:globalThis.fetch,load:THREE.TextureLoader.prototype.loadAsync};let model;
+try{
+ globalThis.fetch=async url=>{const rel=new URL(url,'http://localhost/platform/').pathname.split('/platform/')[1];return new Response(await read('web/platform/'+rel));};
+ THREE.TextureLoader.prototype.loadAsync=async()=>new THREE.Texture();
+ model=createManufacturerModel(product,new THREE.Texture());await model.ready;assert(!model.group.userData.inspectionError);
+ const orbit=new THREE.Group();orbit.add(model.group);const target=model.group.getObjectByName(`connector:${opts['port-id']}:mouth`);assert(target,'Requested source mouth anchor missing');
+ const socket=target.parent,up=new THREE.Vector3(0,1,0),front=new THREE.Vector3(0,0,1),normal=new THREE.Vector3(...(target.userData.normal||[0,0,1]));
+ orbit.updateMatrixWorld(true);const origin=target.getWorldPosition(new THREE.Vector3()),sourceNormal=normal.clone().transformDirection(target.matrixWorld),socketDefinition=metadata.derivedParts.find(p=>p.id===opts['port-id']);
+ const w=socketDefinition?.geometry?.widthMm??10,h=socketDefinition?.geometry?.heightMm??2;
+ const sampleLocal=[[-.4*w,-.3*h],[0,-.3*h],[.4*w,-.3*h],[-.4*w,0],[0,0],[.4*w,0],[-.4*w,.3*h],[0,.3*h],[.4*w,.3*h]].map(([x,y])=>new THREE.Vector3(x,y,0));
+ const models=[],meshes=[];model.group.traverse(o=>{models.push({o,parent:o.parent,position:o.position.toArray(),quaternion:o.quaternion.toArray(),scale:o.scale.toArray(),visible:o.visible});if(o.isMesh&&o.geometry&&!o.userData.pickIgnore&&!o.userData.framingIgnore&&[].concat(o.material||[]).some(m=>m.visible&&m.opacity>0)){let p=o;while(p&&p.visible)p=p.parent;if(!p)meshes.push(o);}});
+ const external=meshes.filter(o=>{for(let p=o;p;p=p.parent)if(p===socket)return false;return true;});
+ const camera=new THREE.PerspectiveCamera(32,888/507,2,3000),ray=new THREE.Raycaster();
+ function poseForDirection(d){const right=new THREE.Vector3().crossVectors(up,d).normalize(),cameraUp=new THREE.Vector3().crossVectors(d,right).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,cameraUp,d).transpose()).normalize();}
+ function visible(q,{detailed=false,fill=.86,aspect=888/507}={}){
+  orbit.quaternion.copy(q);orbit.updateMatrixWorld(true);camera.aspect=aspect;frameAssembly(camera,model.group,{fill});camera.updateMatrixWorld(true);
+  const eye=camera.getWorldPosition(new THREE.Vector3()),anchor=target.getWorldPosition(new THREE.Vector3()),n=normal.clone().transformDirection(target.matrixWorld),view=eye.clone().sub(anchor).normalize(),facing=n.dot(view),upright=up.clone().applyQuaternion(q).y,blockers={},samples=[];
+  let clear=0;
+  for(const local of sampleLocal){const at=target.localToWorld(local.clone()),distance=eye.distanceTo(at);ray.set(eye,at.clone().sub(eye).normalize());ray.near=0;ray.far=distance-.04;const hit=ray.intersectObjects(external,false)[0];if(!hit)clear++;else blockers[hit.object.name||hit.object.parent?.name||'unnamed']=(blockers[hit.object.name||hit.object.parent?.name||'unnamed']||0)+1;
+   if(detailed)samples.push({localMm:local.toArray(),worldMm:at.toArray(),clear:!hit,...(hit?{blocker:hit.object.name,blockerParent:hit.object.parent?.name,blockerPointMm:hit.point.toArray(),distanceBeforeMouthMm:distance-hit.distance}: {})});}
+  const ndc=sampleLocal.map(p=>target.localToWorld(p.clone()).project(camera));const projected=new THREE.Box2().setFromPoints(ndc.map(v=>new THREE.Vector2(v.x,v.y))),size=projected.getSize(new THREE.Vector2());
+  const corners=[0,2,8,6].map(i=>new THREE.Vector2((ndc[i].x+1)*888/2,(1-ndc[i].y)*507/2));let apparentAreaPx2=0;for(let i=0;i<4;i++){const p=corners[i],n=corners[(i+1)%4];apparentAreaPx2+=p.x*n.y-p.y*n.x;}apparentAreaPx2=Math.abs(apparentAreaPx2)/2;
+  const longEdgePx=(corners[0].distanceTo(corners[1])+corners[2].distanceTo(corners[3]))/2,effectiveThicknessPx=apparentAreaPx2/longEdgePx;
+
+  return {q:q.toArray(),directionModel:new THREE.Vector3(0,0,1).applyQuaternion(q.clone().invert()).toArray(),facing,upAlignment:upright,clearSamples:clear,sampleCount:sampleLocal.length,visibleFraction:clear/sampleLocal.length,blockers,projectedAreaPx2:apparentAreaPx2,effectiveThicknessPx,aperturePixels:[size.x*888/2,size.y*507/2],cameraModelMm:eye.clone().applyQuaternion(q.clone().invert()).toArray(),cameraWorldMm:eye.toArray(),...(detailed?{mouthWorldMm:anchor.toArray(),normalWorld:n.toArray(),samples}: {})};
+ }
+ const neutral={mouthModelMm:origin.toArray(),normalModel:sourceNormal.toArray(),upModel:up.toArray(),frontModel:front.toArray(),socketParent:socket.parent?.name,socketId:socket.name,sourceIds:socketDefinition?.sourceIds||[],apertureSampleWidthMm:w*.8,apertureSampleHeightMm:h*.6};
+ const actualQ=new THREE.Quaternion(...actual.q),plannedQ=planPortCameraOrientation(sourceNormal,{up,front}),actualResult=visible(actualQ,{detailed:true}),planned=visible(plannedQ,{detailed:true});
+ const candidates=[];for(let elevation=-80;elevation<=80;elevation+=5)for(let azimuth=-180;azimuth<180;azimuth+=10){const e=elevation*Math.PI/180,a=azimuth*Math.PI/180,d=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));if(d.dot(sourceNormal)<.15)continue;const q=poseForDirection(d),result=visible(q);if(result.upAlignment<.15)continue;const angularCost=actualQ.angleTo(q)/Math.PI;result.angularDistanceFromActualRadians=actualQ.angleTo(q);result.score=1000*result.visibleFraction+30*Math.max(0,result.facing)+Math.min(20,result.effectiveThicknessPx)-.5*angularCost;result.candidateElevationDegrees=elevation;result.candidateAzimuthDegrees=azimuth;candidates.push(result);}
+ candidates.sort((a,b)=>b.score-a.score);const best=candidates[0],bestDetail=visible(new THREE.Quaternion(...best.q),{detailed:true});
+ const closeVisible=candidates.filter(x=>x.clearSamples===9&&x.facing>.15).sort((a,b)=>a.angularDistanceFromActualRadians-b.angularDistanceFromActualRadians)[0];
+ orbit.quaternion.identity();orbit.updateMatrixWorld(true);for(const s of models){assert(s.o.parent===s.parent);assert.deepEqual(s.o.position.toArray(),s.position);assert.deepEqual(s.o.quaternion.toArray(),s.quaternion);assert.deepEqual(s.o.scale.toArray(),s.scale);assert.equal(s.o.visible,s.visible);}
+ const framingSensitivity=[];for(const fill of [.86,.92])for(const aspect of [1,888/507,2])framingSensitivity.push({fill,aspect,actual:visible(actualQ,{fill,aspect}),best:visible(new THREE.Quaternion(...best.q),{fill,aspect})});
+ const bins={};for(const x of candidates){const k=String(x.clearSamples);bins[k]=(bins[k]||0)+1;}
+ const hashes=Object.fromEntries(await Promise.all(sourceModulePaths.map(async f=>[f,sha(await read(f))])));assert.deepEqual(hashes,initialHashes,'Source changed during scan; rerun for a stable hash binding');
+ const report={schemaVersion:1,productId:product.id,portId:opts['port-id'],baselineRootCommit:'4c3b719c5bec07d07fc7958df3ebbd5ea09e1dec',sourceRootHead,sourceModulesStableDuringScan:true,stackchanPayloadCommit:'e5110487',sourceHashes:{modelJson:sha(metadataRaw),geometryBin:sha(binaryRaw),catalogProducts:sha(catalogRaw),uiQuaternionEvidence:sha(uiRaw),...hashes},neutral,framingSensitivity,actualUi:actualResult,planned:{angleToActualRadians:plannedQ.angleTo(actualQ),...planned},scan:{candidateCount:candidates.length,visibilityHistogram:bins,stepDegrees:{elevation:5,azimuth:10},scoreDefinition:'1000*visibleFraction + 30*max(0,finiteEyeFacing) + min(20,projectedPolygonArea/meanProjectedLongEdge) - 0.5*angularDistanceFromActual/pi; visibility dominates. Axis-aligned bbox height is reported but not scored because a rotated narrow slit can have a tall bounding box.',constraints:{outwardHemisphereMinDot:.15,projectedUpMinDot:.15},best:bestDetail,nearestFullyVisible:closeVisible?visible(new THREE.Quaternion(...closeVisible.q),{detailed:true}):null,topCandidates:candidates.slice(0,12)},unchangedGeometryHierarchyVisibilityAndJointTransforms:true,method:'Actual production model meshes, original material sides, neutral servo/inspection assembly. Camera matches current frameAssembly with fov32, aspect888/507, fill0.86; no model/joint changes or hidden blockers. Raycast from framed finite eye to nine mouth-plane samples, excluding only socket own meshes; hits must be >=0.04mm before mouth to count. Candidate directions from a generic whole-sphere grid, constrained to the outward hemisphere and positive projected model up.',limitations:['Texture pixels are not decoded; alpha-masked geometric hits can overestimate obstruction. Blocker mesh identity is retained for review.','Framing is model-only; actual UI loose accessory/marker bounds may shift camera centering, so the private UI quaternion is replayed exactly but camera translation is reconstructed.','Visibility proves an observation ray, not mechanical insertion clearance or source calibration. Candidate tuples are measurements for this scene, not product-specific runtime camera presets.']};
+ await mkdir(out,{recursive:true});await writeFile(path.join(out,'diagnostic.json'),JSON.stringify(report,null,2)+'\n');await writeFile(path.join(out,'candidate-grid.json'),JSON.stringify(candidates,null,2)+'\n');console.log(JSON.stringify({actual:actualResult.clearSamples,actualBlockers:actualResult.blockers,plannedMatchesUi:plannedQ.angleTo(actualQ),candidateCount:candidates.length,histogram:bins,best:bestDetail,nearestFullyVisible:closeVisible},null,2));
+}finally{globalThis.fetch=old.fetch;THREE.TextureLoader.prototype.loadAsync=old.load;model?.dispose();}

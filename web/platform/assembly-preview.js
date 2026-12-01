@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import {createGroveCable} from './accessory-view.js';
 import {verifiedGrove} from './grove-geometry.js';
-import {inferPortViewDirection} from './viewer-camera.js';
+import {inferPortViewDirection,portViewSamples} from './viewer-camera.js';
 
 const HOST='device:host',kinds=new Set(['cable','direct','stack','bridge']);
 const list=value=>Array.isArray(value)?value:[];
@@ -196,7 +196,8 @@ export function createAssemblyPreview(){
       }
       const focusNormal=frame.normal?.toArray()||frame.modelAnchorNormal||null;
       const focusPosition=frame.sourceAnchor?frame.point.toArray():frame.modelAnchorPosition||frame.point.toArray();
-      used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(focusNormal?{normal:focusNormal}:{}),...(active?{focusPosition,focusOffset:focusPosition.map((v,i)=>v-frame.nodeCenter.getComponent(i)),...(frame.sourceAnchor||frame.modelAnchorPosition?focusFrame(frame.model,new THREE.Vector3(...focusPosition)):{} )}:{}),...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
+      const focus=active?{focusPosition,focusOffset:focusPosition.map((v,i)=>v-frame.nodeCenter.getComponent(i)),...(frame.sourceAnchor||frame.modelAnchorPosition?focusFrame(frame.model,new THREE.Vector3(...focusPosition)):{}),focusSamples:portViewSamples(frame.socket?.anchor||frame.model.root.getObjectByName(`connector:${frame.end.portId}:mouth`),relativeTo)}:{};
+      used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(focusNormal?{normal:focusNormal}:{}),...focus,...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
     };
     for(const link of presentation.links){
       const rawA=resolve(link.a),rawB=resolve(link.b),record={id:link.id,kind:link.kind,rendering:'pending-model'};state.links.push(record);

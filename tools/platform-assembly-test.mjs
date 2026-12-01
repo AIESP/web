@@ -100,9 +100,11 @@ test('other manufacturers explicit physical connectors are editable, shape does 
 test('actual Seeed Grove ports match the documented physical family only; no M5 pin map or transport is inherited',()=>{
   for(const host of ['seeed-sensecap-watcher','seeed-sensecap-indicator']){
     const s=scene(host),result=add(s,initialAssembly(s,catalog,connections),device('m5stack-unit-dlight-u136'));
-    assert.equal(result.automatic,true);assert.equal(result.candidates[0].status,'draft');assert.match(result.candidates[0].reasons.join(' '),/不继承/);
-    const ctx=context(s,result.graph);assert.deepEqual(ctx.nodes.get(HOST_NODE).ports.find(p=>p.id==='grove').pins,[]);
-    assert.equal(projectAssemblyScene(s,result.graph,catalog).accessories[0].wiring.mode,'visual');
+    const multiple=host==='seeed-sensecap-indicator';assert.equal(result.automatic,!multiple);
+    assert.equal(result.candidates.length,multiple?2:1);assert.ok(result.candidates.every(p=>p.status==='draft'&&/不继承/.test(p.reasons.join(' '))));
+    const graph=multiple?connect(s,result.graph,'explicit-port',result.candidates[0].a,result.candidates[0].b):result.graph;
+    const ctx=context(s,graph);for(const id of multiple?['grove-adc','grove-i2c']:['grove'])assert.deepEqual(ctx.nodes.get(HOST_NODE).ports.find(p=>p.id===id).pins,[]);
+    assert.equal(projectAssemblyScene(s,graph,catalog).accessories[0].wiring.mode,'visual');
   }
 });
 

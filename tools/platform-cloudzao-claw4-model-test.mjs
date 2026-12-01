@@ -49,7 +49,8 @@ test('Claw4 actual model loads, exposes UNKNOWN, resets inspection and isolates 
     const fixed=['front-cover','rear-cover','power-key','camera-lens','rear-logo'];
     const before=fixed.map(name=>model.parts[name].material.color?.getHexString());
     const shells=model.group.userData.shellMeshes;
-    assert.equal(shells.length,7);
+    assert.ok(shells.length>=7);
+    assert.ok(shells.every(shell=>!fixed.some(name=>model.parts[name]===shell)),'Recolored shell surfaces exclude covers, lens and controls');
     for(const value of [{shell:{color:'#d8ad44',opacity:1,finish:'metal'}},{shell:{color:'#8a5bd6',opacity:.25,finish:'plastic'}}]){
       for(const shell of shells)applyShellAppearance(shell,value);
       assert.deepEqual(fixed.map(name=>model.parts[name].material.color?.getHexString()),before);

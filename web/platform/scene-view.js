@@ -10,7 +10,7 @@ import {applyFlightPose, createFlightGround} from './flight-view.js';
 import {normalizeShellAppearance, applyShellAppearance, DEFAULT_STOPWATCH_APPEARANCE} from './shell-appearance.js';
 import {createStickerController} from './sticker-view.js';
 import {normalizeOrientation} from './imu.js';
-import {frameAssembly, planPortCameraOrientation} from './viewer-camera.js';
+import {frameAssembly, planVisiblePortCamera} from './viewer-camera.js';
 import {createPinchGesture} from './viewer-gestures.js';
 import {planVisualAccessoryLayout} from './accessory-layout.js';
 import {createModelFocus} from './model-focus.js';
@@ -311,7 +311,9 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if(disposed||flightActive||(renderer&&mode!=='3d'))return;
     if(portFocusFrame!==null){if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(portFocusFrame);portFocusFrame=null;}
     if(!port.normal&&!port.focusDirection){onUnsupported('此端口的三维定位资料不足，视角保持不变。');return;}
-    const targetQuat=planPortCameraOrientation(port.normal||port.focusDirection||null,{up:port.focusUp||null,front:port.focusFront||null,schematic:!port.normal&&!port.focusDirection});
+    const planned=planVisiblePortCamera(group,port.focusPosition,port.normal||port.focusDirection,{up:port.focusUp||null,front:port.focusFront||null,samples:port.focusSamples,aspect:camera.aspect,fov:camera.fov,near:camera.near,zoom,fill:mount.closest?.('.viewer-immersive')?.92:.86,frameRoot:navigationFrame||modelFocus.getObject()||group});
+    const targetQuat=planned.orientation;
+    if(planned.clear===false)onUnsupported('此端口仍被模型遮挡，请手动调整观察位置。');
     const startQuat=orbitGroup.quaternion.clone(),startPan=viewPan.clone();
     if(startQuat.angleTo(targetQuat)<1e-3&&startPan.lengthSq()<1e-6)return;
     const reduced=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;

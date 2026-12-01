@@ -24,7 +24,7 @@ test('Claw1.54 model assets retain source hashes and declare single-view uncerta
   }
 });
 
-test('Claw1.54 actual model keeps five inputs, live screen and UNKNOWN through inspection and colors',async()=>{
+test('Claw1.54 model exposes four sourced controls and retains live screen and UNKNOWN through inspection and colors',async()=>{
   const oldFetch=globalThis.fetch,oldLoad=THREE.TextureLoader.prototype.loadAsync;
   const framebuffer=new THREE.Texture();let model;
   globalThis.fetch=async url=>{const local=new URL(url);local.search='';return new Response(await readFile(local));};
@@ -35,7 +35,8 @@ test('Claw1.54 actual model keeps five inputs, live screen and UNKNOWN through i
     assert.equal(model.parts['pcb-main'].userData.label,'UNKNOWN');
     assert.equal(model.screen.material.map,framebuffer);
     assert.ok(Math.abs(model.screen.geometry.parameters.width-1.54*25.4/Math.sqrt(2))<1e-7);
-    assert.deepEqual(model.buttons.map(button=>button.userData.control).sort(),['boot','home','next','power','previous']);
+    assert.deepEqual(model.buttons.map(button=>button.userData.control).sort(),['home','next','power','previous']);
+    assert.equal(model.parts['debug-boot'],undefined,'Unlocated BOOT must not become a fabricated physical button');
     assert.equal(model.connectors['usb-c'].allowConnections,false,'The nominal USB face must remain visual only');
     assert.equal(model.connectors['usb-c'].anchor.userData.visualOnly,true);
     assert.equal(model.connectors['usb-c'].pinOrder,undefined,'An uncertain USB face must not invent a connector pinout');
@@ -43,7 +44,7 @@ test('Claw1.54 actual model keeps five inputs, live screen and UNKNOWN through i
     const screenAt=model.screen.position.clone();
     inspection.setExpanded(true);assert.notDeepEqual(model.screen.position.toArray(),screenAt.toArray());
     inspection.setExpanded(false);assert.deepEqual(model.group.children.map(part=>[part.name,part.position.toArray()]),base);
-    const fixed=['front-glass-frame','debug-boot','debug-power'];
+    const fixed=['front-glass-frame','physical-power-key'];
     const colors=fixed.map(name=>model.parts[name].material.color.getHexString());
     for(const appearance of [{shell:{color:'#d8ad44',opacity:1,finish:'metal'}},{shell:{color:'#8a5bd6',opacity:.25,finish:'plastic'}}]){
       for(const shell of model.group.userData.shellMeshes)applyShellAppearance(shell,appearance);

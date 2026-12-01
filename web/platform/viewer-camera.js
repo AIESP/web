@@ -34,6 +34,11 @@ const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinit
   ? new THREE.Vector3(...v)
   : v?.isVector3 && [v.x,v.y,v.z].every(Number.isFinite) ? v.clone() : null;
 
+function viewOrientation(direction,up) {
+  const right=new THREE.Vector3().crossVectors(up,direction).normalize(),cameraUp=new THREE.Vector3().crossVectors(direction,right).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,cameraUp,direction).transpose()).normalize();
+}
+
 // A presentation direction, never a mating normal. Normalising by the model's
 // extents keeps a rear port on a thin tablet from looking like a top/bottom port.
 export function inferPortViewDirection(offset, size = null) {
@@ -43,6 +48,28 @@ export function inferPortViewDirection(offset, size = null) {
   if(largest<1e-8)return null;
   // Blend corners rather than switching abruptly between equally near faces.
   return off.set(...off.toArray().map(n=>Math.sign(n)*(Math.abs(n)/largest)**8)).normalize();
+}
+
+// Sample the inner mouth of an existing connector visual. Carrier-only anchors
+// do not borrow the entire PCB's bounds as if it were a connector aperture.
+export function portViewSamples(anchor,relativeTo) {
+  if(!anchor||anchor.parent?.userData.kind!=='connector-visual')return [];
+  anchor.updateWorldMatrix(true,false);anchor.parent.updateWorldMatrix(true,true);relativeTo.updateWorldMatrix(true,false);
+  const apertures=anchor.parent.userData.mouthViewSamples;
+  if(Array.isArray(apertures)&&apertures.length&&apertures.length<=640&&apertures.every(p=>vector(p))){
+    const matrix=relativeTo.matrixWorld.clone().invert().multiply(anchor.parent.matrixWorld);
+    return apertures.map(p=>new THREE.Vector3(...p).applyMatrix4(matrix).toArray());
+  }
+  const inverse=anchor.matrixWorld.clone().invert(),box=new THREE.Box3();
+  anchor.parent.traverseVisible(object=>{
+    if(!object.isMesh||!object.geometry||object.userData.pickIgnore||object.userData.framingIgnore)return;
+    if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();if(object.geometry.boundingBox)box.union(object.geometry.boundingBox.clone().applyMatrix4(inverse.clone().multiply(object.matrixWorld)));
+  });
+  if(box.isEmpty())return [];
+  const matrix=relativeTo.matrixWorld.clone().invert().multiply(anchor.matrixWorld),points=[];
+  const wideX=box.max.x-box.min.x>=box.max.y-box.min.y,sx=wideX?.8:.6,sy=wideX?.6:.8;
+  for(const x of [box.min.x*sx,0,box.max.x*sx])for(const y of [box.min.y*sy,0,box.max.y*sy])points.push(new THREE.Vector3(x,y,0).applyMatrix4(matrix).toArray());
+  return points;
 }
 
 // The model's own horizontal plane supplies up; no product or port-name cases.
@@ -60,8 +87,43 @@ export function planPortCameraOrientation(normal, {offset = null, size = null, u
   horizontal.addScaledVector(forward,.3*(1-Math.abs(horizontal.dot(forward)))).normalize();
   const elevation=THREE.MathUtils.clamp(Math.asin(vertical)+.12,-1.2,1.2);
   const viewDir=horizontal.multiplyScalar(Math.cos(elevation)).addScaledVector(upHint,Math.sin(elevation));
-  const right = new THREE.Vector3().crossVectors(upHint, viewDir).normalize();
-  const cameraUp = new THREE.Vector3().crossVectors(viewDir, right).normalize();
-  const basis = new THREE.Matrix4().makeBasis(right, cameraUp, viewDir).transpose();
-  return new THREE.Quaternion().setFromRotationMatrix(basis).normalize();
+  return viewOrientation(viewDir,upHint);
+}
+
+// Check the real visible assembly, without moving joints, hiding blockers or
+// changing a physical port normal. Search a bounded outward-facing hemisphere.
+export function planVisiblePortCamera(root,position,normal,options={}) {
+  const ideal=planPortCameraOrientation(normal,options),point=vector(position),n=vector(normal),up=vector(options.up)||new THREE.Vector3(0,1,0);
+  if(!root||!point||!n||n.lengthSq()<1e-8||up.lengthSq()<1e-8)return {orientation:ideal,clear:null,tested:0};
+  n.normalize();up.normalize();root.updateWorldMatrix(true,true);
+  const meshes=[];root.traverseVisible(object=>{if(object.isMesh&&object.geometry&&!object.userData.pickIgnore&&!object.userData.framingIgnore&&[].concat(object.material||[]).some(m=>m.visible&&m.opacity>0))meshes.push(object);});
+  if(!meshes.length)return {orientation:ideal,clear:null,tested:0};
+  const inverse=root.matrixWorld.clone().invert(),framingPoints=[],framed=options.frameRoot||root;
+  framed.updateWorldMatrix(true,true);
+  framed.traverseVisible(object=>{
+    if(!object.isMesh||!object.geometry||object.userData.pickIgnore||object.userData.framingIgnore||![].concat(object.material||[]).some(m=>m.visible))return;
+    object.geometry.computeBoundingBox();const box=object.geometry.boundingBox;if(!box||box.isEmpty())return;
+    const matrix=inverse.clone().multiply(object.matrixWorld);
+    for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])framingPoints.push(new THREE.Vector3(x,y,z).applyMatrix4(matrix));
+  });
+  const aspect=Number.isFinite(options.aspect)&&options.aspect>0?options.aspect:1,fov=Number.isFinite(options.fov)&&options.fov>0&&options.fov<180?options.fov:32,near=Number.isFinite(options.near)&&options.near>0?options.near:2,fill=Number.isFinite(options.fill)&&options.fill>0?options.fill:.86,zoom=Number.isFinite(options.zoom)&&options.zoom>0?options.zoom:1,tan=Math.tan(THREE.MathUtils.degToRad(fov/2));
+  const samples=Array.isArray(options.samples)?options.samples.slice(0,640).map(vector).filter(Boolean):[];
+  const origins=(samples.length?samples:[point]).map(p=>p.applyMatrix4(root.matrixWorld)),initial=new THREE.Vector3(0,0,1).applyQuaternion(ideal.clone().invert()),vertical=THREE.MathUtils.clamp(initial.dot(up),-1,1),pitch=Math.asin(vertical),horizontal=initial.clone().addScaledVector(up,-vertical).normalize(),candidates=[];
+  const azimuths=[0];for(let yaw=15;yaw<180;yaw+=15)azimuths.push(-yaw,yaw);azimuths.push(180);
+  for(const yaw of azimuths)for(const delta of [0,-15,15,-30,30,-45,45,-60,60]){
+    const elevation=THREE.MathUtils.clamp(pitch+THREE.MathUtils.degToRad(delta),-1.2,1.2),direction=horizontal.clone().applyAxisAngle(up,THREE.MathUtils.degToRad(yaw)).multiplyScalar(Math.cos(elevation)).addScaledVector(up,Math.sin(elevation));
+    if(direction.dot(n)>.15)candidates.push({direction,score:direction.dot(initial)});
+  }
+  candidates.sort((a,b)=>b.score-a.score);
+  const ray=new THREE.Raycaster();let tested=0;
+  for(const {direction}of candidates){
+    const orientation=viewOrientation(direction,up),points=framingPoints.map(p=>p.clone().applyQuaternion(orientation)),bounds=new THREE.Box3().setFromPoints(points),center=bounds.getCenter(new THREE.Vector3());let distance=20;
+    for(const p of points)distance=Math.max(distance,p.z-center.z+Math.max(Math.abs(p.y-center.y)/tan,Math.abs(p.x-center.x)/(tan*aspect))/fill);
+    distance=Math.max(bounds.max.z-center.z+near*2,distance*zoom);
+    // Use the same finite perspective eye as frameAssembly. Parallel rays can
+    // clear a lip that still hides an off-centre port in the actual viewport.
+    const eye=center.clone().add(new THREE.Vector3(0,0,distance)).applyQuaternion(orientation.clone().invert()).applyMatrix4(root.matrixWorld);tested++;
+    if(origins.every(origin=>{const delta=origin.clone().sub(eye);ray.far=Math.max(0,delta.length()-.3);ray.set(eye,delta.normalize());return !ray.intersectObjects(meshes,false).length;}))return {orientation,clear:true,tested,samples:origins.length};
+  }
+  return {orientation:ideal,clear:false,tested};
 }

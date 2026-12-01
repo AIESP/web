@@ -6,6 +6,20 @@ import deviceTools from './en-device-tools.js';
 import cloudzao from './en-cloudzao.js';
 
 export default {
+ "USB-C · 电源/下载": "USB-C · Power / programming",
+ "DinBase DC 9–24V 输入（中心正极）": "DinBase DC 9–24V input (center positive)",
+ "扩展接口（针数、节距、线序未知）": "Expansion port (pin count, pitch and pinout unknown)",
+ "此端口仍被模型遮挡，请手动调整观察位置。": "This port is still obscured by the model. Adjust the viewing position manually.",
+ "grove-1（旧编号，物理位置未确认）": "grove-1 (legacy ID, physical position unconfirmed)",
+ "grove-2（旧编号，物理位置未确认）": "grove-2 (legacy ID, physical position unconfirmed)",
+ "grove-3（旧编号，物理位置未确认）": "grove-3 (legacy ID, physical position unconfirmed)",
+ "底座 USB-C 电源/数据口": "Base USB-C power/data port",
+ "USB-C · 电源/CH343P下载串口": "USB-C · Power / CH343P programming serial",
+ "H1 · 1.27 mm双排排座": "H1 · 1.27 mm dual-row female header",
+ "H2 · 1.27 mm双排排座": "H2 · 1.27 mm dual-row female header",
+ "MX1.25 · 3.7 V电池": "MX1.25 · 3.7 V battery",
+ "此端口的三维定位资料不足，视角保持不变。": "This port lacks sufficient 3D location data. The view is unchanged.",
+ "旧端口编号尚未对应实体位置，请明确选择新的具名接口；已有连线不会自动重接。": "This legacy port ID has no confirmed physical position. Select a named port explicitly; existing links will not be reconnected automatically.",
  "拖动对象移动 · Alt＋拖动旋转 · Shift＋拖动平移 · 滚轮缩放": "Drag objects to move · Alt+drag to orbit · Shift+drag to pan · Scroll to zoom",
  "连接工作台": "Connection workbench",
  "浏览全部配件": "Browse all accessories",

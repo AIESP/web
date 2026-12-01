@@ -1,0 +1,32 @@
+// Read-only geometry/visibility diagnostic. Candidate directions are generic
+// outward-hemisphere samples, never product camera configuration.
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const args=Object.fromEntries(process.argv.slice(2).reduce((a,x,i,all)=>i%2===0?[...a,[x.replace(/^--/,''),all[i+1]]]:a,[]));
+for(const key of ['source-root','output'])if(!args[key])throw Error('Required --'+key);
+const root=path.resolve(args['source-root']),out=path.resolve(args.output),sha=b=>createHash('sha256').update(b).digest('hex'),read=p=>readFile(path.join(root,p));
+const T=await import(pathToFileURL(path.join(root,'web/platform/vendor/three.module.min.js'))),{createManufacturerModel}=await import(pathToFileURL(path.join(root,'web/platform/manufacturer-model.js'))),{frameAssembly,planVisiblePortCamera}=await import(pathToFileURL(path.join(root,'web/platform/viewer-camera.js')));
+const catalogRaw=await read('web/platform/catalog/products.json'),product=JSON.parse(catalogRaw).items.find(x=>x.id==='waveshare-esp32-s3-lcd-1-28'),modelRel='web/platform/'+product.model.url.replace(/^\.\//,''),metadataRaw=await read(modelRel),metadata=JSON.parse(metadataRaw),geometryRaw=await read(path.join(path.dirname(modelRel),metadata.binary)),cameraRaw=await read('web/platform/viewer-camera.js');
+const oldFetch=globalThis.fetch,oldLoad=T.TextureLoader.prototype.loadAsync;let model;
+try{
+ globalThis.fetch=async value=>{const url=new URL(value);url.search='';return new Response(await readFile(url));};T.TextureLoader.prototype.loadAsync=async()=>new T.Texture();model=createManufacturerModel(product,new T.Texture());await model.ready;assert(!model.group.userData.inspectionError);
+ const orbit=new T.Group();orbit.add(model.group);const anchor=model.group.getObjectByName('connector:battery:mouth');assert(anchor);const point=anchor.position.clone(),normal=new T.Vector3(...anchor.userData.normal),up=new T.Vector3(0,1,0),meshes=[];model.group.traverse(o=>{if(o.isMesh&&o.geometry&&!o.userData.pickIgnore&&!o.userData.framingIgnore&&[].concat(o.material||[]).some(m=>m.visible&&m.opacity>0))meshes.push(o)});
+ const localState=[];model.group.traverse(o=>localState.push([o,o.parent,o.position.toArray(),o.quaternion.toArray(),o.scale.toArray(),o.visible]));
+ const camera=new T.PerspectiveCamera(32,1,2,3000),ray=new T.Raycaster();
+ function orientation(d){const right=new T.Vector3().crossVectors(up,d).normalize(),cu=new T.Vector3().crossVectors(d,right).normalize();return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(right,cu,d).transpose()).normalize()}
+ function visible(q,aspect,fill){orbit.quaternion.copy(q);orbit.updateMatrixWorld(true);camera.aspect=aspect;frameAssembly(camera,model.group,{fill});camera.updateMatrixWorld(true);const eye=camera.getWorldPosition(new T.Vector3()),mouth=anchor.getWorldPosition(new T.Vector3()),delta=mouth.clone().sub(eye),distance=delta.length();ray.set(eye,delta.normalize());ray.far=Math.max(0,distance-.3);const hit=ray.intersectObjects(meshes,false)[0],n=normal.clone().transformDirection(anchor.matrixWorld);return {clear:!hit,quaternion:q.toArray(),normalFacing:n.dot(eye.clone().sub(mouth).normalize()),projectedUp:up.clone().applyQuaternion(q).y,mouthWorldMm:mouth.toArray(),eyeWorldMm:eye.toArray(),...(hit?{blocker:hit.object.name,remainingMm:distance-hit.distance}: {})}}
+ const checks=[];
+ for(const aspect of [.46,1,2.2,1100/760])for(const fill of [.86,.92]){
+  orbit.quaternion.identity();orbit.updateMatrixWorld(true);const bounded=planVisiblePortCamera(model.group,point.toArray(),normal.toArray(),{aspect,fill,fov:32,near:2,up:[0,1,0],front:[0,0,1]}),boundedActual=visible(bounded.orientation,aspect,fill),candidates=[];
+  for(let azimuth=-180;azimuth<180;azimuth+=15)for(const elevation of [15,30,45,60,75]){
+   const a=azimuth*Math.PI/180,e=elevation*Math.PI/180,d=new T.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));if(d.dot(normal)<=.15)continue;const q=orientation(d),test=visible(q,aspect,fill);if(test.projectedUp<.15)continue;candidates.push({...test,azimuthDegrees:azimuth,elevationDegrees:elevation,angularDistanceFromBoundedRadians:q.angleTo(bounded.orientation)});
+  }
+  const clear=candidates.filter(x=>x.clear&&x.normalFacing>.15).sort((a,b)=>a.angularDistanceFromBoundedRadians-b.angularDistanceFromBoundedRadians);checks.push({aspect,fill,boundedPlanner:{clear:bounded.clear,tested:bounded.tested,...boundedActual},genericOutwardGrid:{tested:candidates.length,clearCount:clear.length,nearestClearWitness:clear[0]||null}});
+ }
+ orbit.quaternion.identity();orbit.updateMatrixWorld(true);for(const[o,parent,p,q,s,v]of localState){assert(o.parent===parent);assert.deepEqual(o.position.toArray(),p);assert.deepEqual(o.quaternion.toArray(),q);assert.deepEqual(o.scale.toArray(),s);assert.equal(o.visible,v)}
+ assert.equal(sha(await read('web/platform/viewer-camera.js')),sha(cameraRaw));assert.equal(sha(await read(modelRel)),sha(metadataRaw));
+ const report={productId:product.id,portId:'battery',modelSha256:sha(metadataRaw),geometrySha256:sha(geometryRaw),viewerCameraSha256:sha(cameraRaw),anchor:{parentPart:anchor.parent.name,positionMm:point.toArray(),normal:normal.toArray(),tangent:anchor.userData.tangent},checks,unchangedPartTransformsVisibilityAndGeometry:true,method:'Actual production meshes and finite frameAssembly perspective. Compare existing bounded planner with a generic all-azimuth outward hemisphere grid. No parts hidden/moved; only entire orbit orientation changes. No candidate is written to product metadata or camera presets.',limitations:['One mouth proxy point is tested, not a full mating aperture. The battery keyed opening remains draft.','Raycasting uses actual geometric material sides; texture alpha pixels are not decoded.','Clear observation rays do not prove physical insertion clearance.']};await mkdir(out,{recursive:true});await writeFile(path.join(out,'visibility-diagnostic.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(checks.map(c=>({aspect:c.aspect,fill:c.fill,boundedClear:c.boundedPlanner.clear,boundedBlocker:c.boundedPlanner.blocker,genericClear:c.genericOutwardGrid.clearCount,witness:c.genericOutwardGrid.nearestClearWitness?.quaternion})),null,2));
+}finally{globalThis.fetch=oldFetch;T.TextureLoader.prototype.loadAsync=oldLoad;model?.dispose();}

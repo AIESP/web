@@ -29,8 +29,9 @@ export function assemblyReachableNodes(graph) {
 // Include declared external storage/protocol ports as informational rows, never
 // as invented electrical endpoints. Existing editable ports keep their ids.
 export function assemblyDisplayPorts(node) {
-  const ports=[...node.ports];
-  if(node.host)for(const port of node.definition?.interfaces||[])if(port.external===true&&port.id&&!ports.some(p=>p.id===port.id))ports.push({...port,connector:port.type,direction:'unknown',displayOnly:true});
+  const visible=port=>!port.legacyUnmapped||node.usedPortIds?.includes(port.id);
+  const ports=node.ports.filter(visible);
+  if(node.host)for(const port of node.definition?.interfaces||[])if(port.external===true&&port.id&&visible(port)&&!ports.some(p=>p.id===port.id))ports.push({...port,connector:port.type,direction:'unknown',displayOnly:true});
   return ports;
 }
 

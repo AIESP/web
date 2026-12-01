@@ -437,6 +437,21 @@
                     "minLength": 1,
                     "maxLength": 160,
                     "description": "Explicit physical connector type for visual mapping when the preserved interface type describes an electrical role."
+                  },
+                  "legacyUnmapped": {
+                    "type": "boolean",
+                    "description": "Historical graph ID without a source-proven physical port identity; preserved for old scenes, excluded from fresh selection."
+                  },
+                  "replacementPortIds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 128,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9:-]{0,79}$"
+                    },
+                    "description": "Explicit candidates for a user-selected migration, never an automatic mapping."
                   }
                 },
                 "dependentRequired": {
@@ -446,6 +461,9 @@
                   "modelAnchorType": [
                     "modelAnchorId",
                     "sourceIds"
+                  ],
+                  "replacementPortIds": [
+                    "legacyUnmapped"
                   ]
                 },
                 "allOf": [
