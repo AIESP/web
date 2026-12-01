@@ -4,7 +4,7 @@ import {manufacturerModelScale} from './model-scale.js';
 import * as THREE from './vendor/three.module.min.js';
 import {createGroveSocket,verifiedGrove} from './grove-geometry.js';
 import {createPcbPlaceholderGeometry} from './pcb-placeholder.js';
-import {createPlateGeometry,plateSupportsRectangle} from './plate-geometry.js';
+import {createPlateGeometry,plateSupportsRectangle,createPlateShape} from './plate-geometry.js';
 import {addRgbLedGlow} from './rgb-led-view.js';
 import {createServoJoints} from './servo-view.js';
 import {createMotorRotors} from './motor-view.js';
@@ -20,6 +20,36 @@ const safeAsset = (name, root) => {
 const vector = (v, fallback=[0,0,0]) => Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v:fallback;
 function geometry(values) {const result=new THREE.BufferGeometry(),buffer=new THREE.InterleavedBuffer(new Float32Array(values),6);result.setAttribute('position',new THREE.InterleavedBufferAttribute(buffer,3,0));result.setAttribute('normal',new THREE.InterleavedBufferAttribute(buffer,3,3));result.computeBoundingSphere();return result;}
 export function createManufacturerDisplayGeometry(display) {
+  if(display.holesMm!==undefined){
+    const size=display.sizeMm,r=display.cornerRadiusMm;
+    if(!Array.isArray(size)||size.length!==2||!size.every(v=>Number.isFinite(v)&&v>0&&v<=5000))throw Error('Invalid perforated display dimensions');
+    const [w,h]=size,x=w/2,y=h/2;let outline;
+    if(display.shape==='circle')outline=Array.from({length:96},(_,i)=>[x*Math.cos(i*Math.PI/48),x*Math.sin(i*Math.PI/48)]);
+    else if(r===undefined||r===0)outline=[[-x,-y],[x,-y],[x,y],[-x,y]];
+    else {
+      if(!Number.isFinite(r)||r<0||r>Math.min(w,h)/2)throw Error('Invalid rounded display dimensions');
+      const shape=new THREE.Shape();
+      shape.moveTo(-x+r,-y);shape.lineTo(x-r,-y);shape.absarc(x-r,-y+r,r,-Math.PI/2,0,false);
+      shape.lineTo(x,y-r);shape.absarc(x-r,y-r,r,0,Math.PI/2,false);
+      shape.lineTo(-x+r,y);shape.absarc(-x+r,y-r,r,Math.PI/2,Math.PI,false);
+      shape.lineTo(-x,-y+r);shape.absarc(-x+r,-y+r,r,Math.PI,Math.PI*1.5,false);shape.closePath();
+      outline=[];
+      // Generated arcs can repeat a tangent endpoint (also at a capsule's
+      // zero-length straight edge). User-supplied hole rings stay untouched.
+      for(const p of shape.getPoints(24))if(!outline.length||Math.hypot(p.x-outline.at(-1)[0],p.y-outline.at(-1)[1])>=1e-8)outline.push([p.x,p.y]);
+      if(Math.hypot(outline[0][0]-outline.at(-1)[0],outline[0][1]-outline.at(-1)[1])<1e-8)outline.pop();
+    }
+    const shape=createPlateShape({outlineMm:outline,holesMm:display.holesMm});
+    if(display.holesMm.length){
+      const result=new THREE.ShapeGeometry(shape,24),positions=result.getAttribute('position'),uv=[];
+      // CircleGeometry historically uses sizeMm[0] for both its diameter and
+      // UV axes, even when the declared height differs. Keep that pixel layout.
+      const uvHeight=display.shape==='circle'?w:h;
+      for(let i=0;i<positions.count;i++)uv.push(THREE.MathUtils.clamp((positions.getX(i)+x)/w,0,1),THREE.MathUtils.clamp((positions.getY(i)+uvHeight/2)/uvHeight,0,1));
+      result.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return result;
+    }
+    // An explicit empty array is validated, then retains the legacy geometry too.
+  }
   if(display.shape==='circle')return new THREE.CircleGeometry(display.sizeMm[0]/2,96);
   if(display.cornerRadiusMm===undefined)return new THREE.PlaneGeometry(...display.sizeMm);
   const size=display.sizeMm,r=display.cornerRadiusMm;

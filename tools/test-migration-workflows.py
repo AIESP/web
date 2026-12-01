@@ -14,7 +14,7 @@ class Workflows(unittest.TestCase):
         return yaml.load((ROOT / '.github/workflows' / name).read_text(), Loader=yaml.BaseLoader)
 
     def test_full_jobs_check_out_private_evidence_before_assembly(self):
-        archive_ref = '6c49105fe9412855cbbb489a9fd517a7264e296c'
+        archive_ref = '78a024dfd133e64588dbd3aebd063f206e75d40d'
         for name in ['ci.yml', 'pages.yml', 'check-firmware-update.yml']:
             with self.subTest(workflow=name):
                 checkouts = 0

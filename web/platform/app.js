@@ -57,6 +57,7 @@ import {mountAssemblyWorkbench} from './assembly-ui.js';
 import {mountConnectionResize} from './connection-resize.js';
 import {PAGE_STATE_KEY,pageStateIdentity,canRecoverPage,createPageStateStore,mountPageAutosave} from './page-state.js';
 import {capturePageUi,restorePageUi} from './page-ui-state.js';
+import {mountPageRecovery} from './page-recovery-ui.js';
 import {createPageFileStore} from './page-files.js';
 
 const $ = id => document.getElementById(id);
@@ -1228,7 +1229,7 @@ async function init() {
   const pageStore=pageStoreFor(params),navigationType=performance.getEntriesByType('navigation')[0]?.type||(performance.navigation?.type===1?'reload':'navigate'),savedPage=canRecoverPage(location.hash,navigationType)?pageStore?.read():null;
   // Register before component teardown: pagehide listeners on Window run in registration order.
   let pageRecoveryReady=false;
-  if(pageStore)pageAutosave=mountPageAutosave({window,snapshot:recoverySnapshot,store:pageStore,enabled:()=>pageRecoveryReady,onError:()=>toast('浏览器未能自动保存页面，请导出配置备份。',true)});
+  if(pageStore)pageAutosave=mountPageAutosave({window,snapshot:recoverySnapshot,store:pageStore,enabled:()=>pageRecoveryReady,onError:error=>{if(error?.code!=='PAGE_STATE_REVIEW_REQUIRED')toast('浏览器未能自动保存页面，请导出配置备份。',true);}});
   if (!savedPage&&params.has('scene')) {
     try { restored = decodeScene(params.get('scene')); validatePortable(restored); }
     catch (error) { restored = null; report(error); log('[SCENE] 无法加载共享配置，已回到默认设备。\n'); }
@@ -1326,7 +1327,11 @@ async function init() {
     if (product().runtime.status !== 'unavailable') text('empty-description', scene.firmware ? '点击启动，执行此场景中的固件。' : '可在工作台为此设备选择固件。');
   }
   if(savedPage)await restorePage(savedPage);
-  if(pageStore){window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});pageRecoveryReady=true;pageAutosave.schedule();}
+  if(pageStore){
+    const recovery=mountPageRecovery({statusNode:$('load-status'),menu:$('config-menu'),store:pageStore,snapshot:recoverySnapshot,download,onStatus:message=>{text('load-status',message);toast(message);},onContinue:()=>pageAutosave.schedule()});
+    window.addEventListener('pagehide',()=>recovery.dispose(),{once:true});
+    window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});pageRecoveryReady=true;pageAutosave.schedule();
+  }
   const startup = sharedStartup(params, {restored:savedPage?null:restored, product: product(), recording: recordingDocument, invalidRecording});
   const describeStartup = message => { text('empty-description', message); text('load-status', message); };
   if (startup === 'unavailable') describeStartup('尚未完成适配，当前只能预览设备。');

@@ -115,7 +115,10 @@ test('an ATOMIC model and a host pin table remain an unknown electrical connecti
   const definition = data.definitions.find(d => d.sku === 'A149');
   const port = host.ports.find(p => p.id === 'atomic-bus');
   const original = products.find(p => p.id === host.productId).interfaces.find(i => i.id === port.id);
-  assert.deepEqual(port.interfaceAudit,original);
+  // Visual anchors and added CAD/photo references do not grant an electrical
+  // map. Keep every pin-table fact exact while allowing those observations.
+  for (const field of ['id','name','type','external','pins','notes','pinMapReference']) assert.deepEqual(port.interfaceAudit[field],original[field],field);
+  for (const source of port.interfaceAudit.sourceIds) assert.ok(original.sourceIds.includes(source),'The original pin-table source remains referenced');
   assert.equal(port.interfaceAudit.pins.length,9);
   assert.deepEqual(port.pins,[]);
   assert.deepEqual(port.protocols,[]);

@@ -17,29 +17,86 @@ export function pageStateIdentity(hash='') {
   params.sort();return 'shared:'+params.toString();
 }
 export const canRecoverPage=(hash,navigationType)=>pageStateIdentity(hash)==='workbench'||['reload','back_forward'].includes(navigationType);
+export const MAX_REJECTED_PAGE_ARCHIVE_BYTES=2*1024*1024;
 export function createPageStateStore({storage,sessionStorage,key=PAGE_STATE_KEY,identity='workbench',validateScene=()=>true,now=Date.now}={}) {
+  const archivePrefix=key+':rejected-pages:v1:',areas=[['tab',sessionStorage],['persistent',storage]],observedRejected=new Map();
+  const bytes=value=>new TextEncoder().encode(value).length;
+  const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
   function checked(value){
     if(!plain(value)||!plain(value.scene)||!plain(value.ui))throw Error('Invalid saved page.');
     json(value);if(!validateScene(value.scene))throw Error('Saved scene is no longer valid.');
     return value;
   }
+  function envelope(raw,matchIdentity=true){
+    if(typeof raw!=='string'||raw.length>MAX_PAGE_STATE_BYTES||bytes(raw)>MAX_PAGE_STATE_BYTES)return null;
+    const saved=JSON.parse(raw);
+    if(!plain(saved)||saved.version!==1||typeof saved.identity!=='string'||matchIdentity&&saved.identity!==identity||!Number.isFinite(saved.savedAt)||!plain(saved.scene)||!plain(saved.ui))return null;
+    json(saved);return saved;
+  }
+  function readRejected(){
+    for(const [area,store]of areas)try{
+      const raw=store?.getItem(key),saved=envelope(raw);
+      if(saved&&!validateScene(saved.scene))observedRejected.set(area,{raw,saved});else observedRejected.delete(area);
+    }catch{}
+    const entries=[];for(const [area,{raw,saved}]of observedRejected){
+      const same=entries.find(entry=>entry.raw===raw);if(same)same.areas.push(area);else entries.push({raw,scene:structuredClone(saved.scene),ui:structuredClone(saved.ui),savedAt:saved.savedAt,areas:[area]});
+    }
+    return entries;
+  }
+  function archiveRecords(){
+    const records=[];if(!storage||typeof storage.key!=='function')return records;
+    if(storage.length>10000)fail('PAGE_ARCHIVE_INVALID','Recovery archive cannot be read.');
+    for(let i=0;i<storage.length;i++){
+      const name=storage.key(i);if(typeof name!=='string'||!name.startsWith(archivePrefix))continue;
+      const raw=storage.getItem(name);if(typeof raw!=='string'||bytes(raw)>MAX_REJECTED_PAGE_ARCHIVE_BYTES)fail('PAGE_ARCHIVE_INVALID','Recovery archive is invalid.');
+      const record=JSON.parse(raw);if(!plain(record)||Object.keys(record).some(k=>!['version','archivedAt','raw'].includes(k))||record.version!==1||!Number.isFinite(record.archivedAt)||!envelope(record.raw,false))fail('PAGE_ARCHIVE_INVALID','Recovery archive is invalid.');
+      records.push({id:name.slice(archivePrefix.length),name,bytes:bytes(raw),...record});
+    }
+    return records;
+  }
+  function readArchived(){
+    return archiveRecords().flatMap(record=>{const saved=envelope(record.raw,false);return saved.identity===identity?[{id:record.id,raw:record.raw,scene:structuredClone(saved.scene),ui:structuredClone(saved.ui),savedAt:saved.savedAt,archivedAt:record.archivedAt}]:[];});
+  }
+  function serialized(value){
+    checked(value);const raw=JSON.stringify({version:1,identity,savedAt:now(),scene:value.scene,ui:value.ui});if(bytes(raw)>MAX_PAGE_STATE_BYTES)throw Error('Saved page exceeds the recovery limit.');return raw;
+  }
+  function writeRaw(raw){
+    let tab=false,persistent=false;
+    try{sessionStorage?.setItem(key,raw);tab=!!sessionStorage;}catch{}
+    try{storage?.setItem(key,raw);persistent=!!storage;}catch{}
+    if(!tab&&!persistent)throw Error('Browser page storage is unavailable.');
+    return {tab,persistent};
+  }
   return {
     read(){
-      for(const area of [sessionStorage,storage])try{
-        const raw=area?.getItem(key);if(!raw||raw.length>MAX_PAGE_STATE_BYTES||new TextEncoder().encode(raw).length>MAX_PAGE_STATE_BYTES)continue;
-        const saved=JSON.parse(raw);if(saved.version!==1||saved.identity!==identity||!Number.isFinite(saved.savedAt))continue;
+      readRejected();
+      for(const [,area]of areas)try{
+        const saved=envelope(area?.getItem(key));if(!saved)continue;
         checked(saved);return {scene:structuredClone(saved.scene),ui:structuredClone(saved.ui)};
       }catch{}
       return null;
     },
+    readRejected,readArchived,
     write(value){
-      checked(value);const raw=JSON.stringify({version:1,identity,savedAt:now(),scene:value.scene,ui:value.ui});
-      if(new TextEncoder().encode(raw).length>MAX_PAGE_STATE_BYTES)throw Error('Saved page exceeds the recovery limit.');
-      let tab=false,persistent=false;
-      try{sessionStorage?.setItem(key,raw);tab=!!sessionStorage;}catch{}
-      try{storage?.setItem(key,raw);persistent=!!storage;}catch{}
-      if(!tab&&!persistent)throw Error('Browser page storage is unavailable.');
-      return {tab,persistent};
+      const raw=serialized(value);if(readRejected().length)fail('PAGE_STATE_REVIEW_REQUIRED','Saved scene requires review before replacement.');return writeRaw(raw);
+    },
+    replaceRejected(value){
+      const raw=serialized(value),pending=readRejected();if(!pending.length)return writeRaw(raw);
+      const active=areas.map(([,area])=>area?.getItem(key)??null);
+      if(!storage)fail('PAGE_ARCHIVE_UNAVAILABLE','Original page could not be archived.');
+      if(typeof storage.key!=='function')fail('PAGE_ARCHIVE_UNAVAILABLE','Original page could not be archived.');
+      // Append-only records avoid one tab replacing another tab's archive index.
+      // No existing original is overwritten or evicted to make room.
+      const records=archiveRecords();let archiveBytes=records.reduce((sum,record)=>sum+record.bytes,0),sequence=0;
+      for(const entry of pending)if(!records.some(record=>record.raw===entry.raw)){
+        const record={version:1,archivedAt:now(),raw:entry.raw},archived=JSON.stringify(record);
+        if(records.length>=32||archiveBytes+bytes(archived)>MAX_REJECTED_PAGE_ARCHIVE_BYTES)fail('PAGE_ARCHIVE_FULL','Original page archive is full.');
+        let name;do{name=archivePrefix+(globalThis.crypto?.randomUUID?.()||`${Date.now().toString(36)}-${sequence++}`);}while(storage.getItem(name)!==null);
+        try{storage.setItem(name,archived);if(storage.getItem(name)!==archived)throw Error('Archive was not retained.');}catch{fail('PAGE_ARCHIVE_UNAVAILABLE','Original page could not be archived.');}
+        records.push(record);archiveBytes+=bytes(archived);
+      }
+      if(areas.some(([,area],index)=>(area?.getItem(key)??null)!==active[index]))fail('PAGE_STATE_CONFLICT','Saved page changed before replacement.');
+      const result=writeRaw(raw);if(readRejected().length)fail('PAGE_STATE_REPLACEMENT_INCOMPLETE','Original page is archived; active page could not be replaced.');return {...result,archived:pending.length};
     },
   };
 }
