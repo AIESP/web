@@ -2844,10 +2844,11 @@
     },
     {
       "path": "docs/platform/port-model-repair-round02-20261201.md",
-      "sha256": "baaf80fc36681418abbbc58b6ac7e1f4f2c57c05dee2ad051386b19f8df82153",
-      "bytes": 3601,
+      "sha256": "54b5c109938a7e3c1a9de0bd42aafbd18d93bd1ca6d7a8531690658108493154",
+      "bytes": 3667,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "baaf80fc36681418abbbc58b6ac7e1f4f2c57c05dee2ad051386b19f8df82153"
     },
     {
       "path": "docs/platform/power-environment.md",
