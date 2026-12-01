@@ -169,7 +169,7 @@ export function createAssemblyPreview(){
       }else{
         // Exact id only. Never alias arbitrary numeric Grove ports to A/B/C.
         const anchor=model.root.getObjectByName(`connector:${end.portId}:mouth`);
-        if(anchor?.userData.kind==='connector-anchor'&&(anchor.parent?.userData.sourceIds?.length||Object.values(model.connectors||{}).some(c=>c?.anchor===anchor))){
+        if(anchor?.userData.kind==='connector-anchor'&&(anchor.userData.sourceIds?.length||anchor.parent?.userData.sourceIds?.length||Object.values(model.connectors||{}).some(c=>c?.anchor===anchor))){
           anchor.updateWorldMatrix(true,false);
           const matrix=inverse.clone().multiply(anchor.matrixWorld);
           point=new THREE.Vector3().setFromMatrixPosition(matrix);

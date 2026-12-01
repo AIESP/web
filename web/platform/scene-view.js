@@ -310,6 +310,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   function orientToAssemblyPort(port,{animate=true}={}) {
     if(disposed||flightActive||(renderer&&mode!=='3d'))return;
     if(portFocusFrame!==null){if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(portFocusFrame);portFocusFrame=null;}
+    if(!port.normal&&!port.focusDirection){onUnsupported('此端口的三维定位资料不足，视角保持不变。');return;}
     const targetQuat=planPortCameraOrientation(port.normal||port.focusDirection||null,{up:port.focusUp||null,front:port.focusFront||null,schematic:!port.normal&&!port.focusDirection});
     const startQuat=orbitGroup.quaternion.clone(),startPan=viewPan.clone();
     if(startQuat.angleTo(targetQuat)<1e-3&&startPan.lengthSq()<1e-6)return;

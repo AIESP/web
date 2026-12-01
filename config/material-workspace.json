@@ -2059,6 +2059,13 @@
       "addedAfterImport": true
     },
     {
+      "path": "docs/platform/model-port-anchors.md",
+      "sha256": "0d6ea50d1682aaf02977b45b67206f82964b7a2edac8d69e468746d1ec4884c2",
+      "bytes": 2654,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "docs/platform/model-reproduction.md",
       "sha256": "a1060f3778b9409a9b5988702e4142897a219e9574378e940a277a552f8ae797",
       "bytes": 6963,
@@ -16441,8 +16448,8 @@
     },
     {
       "path": "tools/platform-assembly-preview-test.mjs",
-      "sha256": "8e71eed3aee71bd87e0804c3b393c032548c7967ff60336806fc83dfd2f5dabf",
-      "bytes": 21370,
+      "sha256": "0a385764166fd07b33fe1cdb2c5b3868f02b7a97e122664ecb015cd8990e75b6",
+      "bytes": 21560,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "33eaf5b379211a6db78543de18ddf76845f39fc586ed77fff3176bb50661cd70"
@@ -17245,6 +17252,14 @@
       "sha256": "c31ccc390d42767499c80acd08c4b1361de50b82ca4ab331a5c8fdec582075ff",
       "bytes": 11502,
       "mode": 420
+    },
+    {
+      "path": "tools/platform-model-port-anchors-test.mjs",
+      "sha256": "ae3115e78dba10cd6783ee2fed2f90eacc9d96e2b393caed728d69d3e9aba88b",
+      "bytes": 5266,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "64005294c367d4e12a3c2a5dee978f3eb52e6762526e7876d3acd84620584168"
     },
     {
       "path": "tools/platform-model-projection-test.mjs",
@@ -24810,8 +24825,8 @@
     },
     {
       "path": "web/platform/assembly-preview.js",
-      "sha256": "c7341b79987de96ba0c82d27e7210ae18902c773c95cb11613e4d236d91d6080",
-      "bytes": 24140,
+      "sha256": "de1edbae1e392db1426a78ea3e6797769b96bfef0986b1fdab1f9aee427fa15d",
+      "bytes": 24175,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "54b1ab9d07c2588854f8df4804fe8f7d6511a2aacb459187967e6ccf99bff5fa"
@@ -24979,8 +24994,8 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "a81557ae06b81451f6bb24fad28070860a949e81f23d10caebacc2a4ac3f63e1",
-      "bytes": 2468085,
+      "sha256": "ca1e64d3addb3726189292cd3d52dd6bea5e284fe937724aa4b8953f58610757",
+      "bytes": 2468194,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"
     },
@@ -25807,8 +25822,8 @@
     },
     {
       "path": "web/platform/manufacturer-model.js",
-      "sha256": "ea7292ee91de5b1de2633e115041114f11642ecc107035c34331c04fb68529ac",
-      "bytes": 37663,
+      "sha256": "66f628cfbf0e00e0808849617140767ad2274fe67d94f8807b6a8aae8447a059",
+      "bytes": 37818,
       "mode": 420,
       "originalSha256": "c5efbe2b8789070f03ed690d0e6303cab355bd890c14ad6829a876a86dc9ad34"
     },
@@ -25830,6 +25845,14 @@
       "sha256": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028",
       "bytes": 5450,
       "mode": 420
+    },
+    {
+      "path": "web/platform/model-port-anchors.js",
+      "sha256": "dd8c7b675800da6ae1d2820dee0de467949b3e798242530c5a8950df4788a741",
+      "bytes": 3010,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "c8ac4f30b2e9be5368c34d2c1b4ef53f116891308371c110a64526db037ea4be"
     },
     {
       "path": "web/platform/model-review.html",
@@ -26070,15 +26093,15 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "2e1a6a082ee5f23b96519eb5a63f63601086a149f62ae58c360ea305beb7636f",
-      "bytes": 60340,
+      "sha256": "1eb2492c083016066a76b1cae72c70af69b2f87fb9c57340431b91c0b66afc7a",
+      "bytes": 60470,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
     {
       "path": "web/platform/schemas/catalog.schema.json",
-      "sha256": "5cc75db565c7d226e65e5b4203102cd17c4a24c9acea1f721c2febbc7552af57",
-      "bytes": 31026,
+      "sha256": "04d996b267030143c6fab5715a12d89e5530f7f04ec9419cdcb8b88c86470eca",
+      "bytes": 32688,
       "mode": 420,
       "originalSha256": "0a4d16e4345685eabfed620d5b39e2000aa4f885112ed99e5bc0aa8bc014e327"
     },

@@ -418,8 +418,52 @@
                   },
                   "pins": {
                     "type": "array"
+                  },
+                  "modelAnchorId": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,159}$",
+                    "description": "Explicit source-backed visual mapping to a model mouth anchor; does not authorize physical mating or routing."
+                  },
+                  "sourceIds": {
+                    "type": "array",
+                    "maxItems": 128,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,159}$"
+                    }
+                  },
+                  "modelAnchorType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "Explicit physical connector type for visual mapping when the preserved interface type describes an electrical role."
                   }
-                }
+                },
+                "dependentRequired": {
+                  "modelAnchorId": [
+                    "sourceIds"
+                  ],
+                  "modelAnchorType": [
+                    "modelAnchorId",
+                    "sourceIds"
+                  ]
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "modelAnchorId"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "sourceIds": {
+                          "minItems": 1
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             },
             "visualVariantOf": {

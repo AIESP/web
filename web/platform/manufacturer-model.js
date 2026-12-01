@@ -12,6 +12,7 @@ import {createModelInspection} from './model-inspection.js';
 import {readModelBinary} from './model-binary.js';
 import {geometryAssetUrl} from './geometry-transport.js';
 import {partitionTextureTriangle} from './projected-texture.js';
+import {attachModelPortAnchors} from './model-port-anchors.js';
 const safeAsset = (name, root) => {
   if (typeof name !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(name) || name.split('/').includes('..')) throw Error('Invalid local model asset');
   return new URL(name,root);
@@ -328,6 +329,7 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
     if(display&&product.display){screen=new THREE.Mesh(createManufacturerDisplayGeometry(display),new THREE.MeshBasicMaterial({map:screenTexture,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));screen.position.set(...vector(display.positionMm));screen.rotation.set(...vector(display.rotation));screen.name='live-display';screen.userData.screen=true;parts.screen=screen;group.add(screen);}
     // Some devices (AtomS3) use the whole non-touch display cover as a physical button.
     if(screen && display.controlId && product.controls?.some(control=>control.id===display.controlId && control.type==='button')){screen.userData.control=display.controlId;buttons.push(screen);}
+    if(metadata.unit==='mm')attachModelPortAnchors(group,metadata,product.interfaces||[]);
     createServoJoints(group,metadata.presentation?.servoJoints);
     createMotorRotors(group,metadata.presentation?.rotors);
     try {group.userData.inspection=createModelInspection(group,metadata.presentation?.inspectionGroups,metadata.provenance?.sources);}
