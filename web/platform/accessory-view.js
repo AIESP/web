@@ -19,7 +19,9 @@ export function createIllustrativeAccessory(definition, index = 0) {
     model.group.position.set(64 + index * 34, -9 - index * 5, 0); model.group.rotation.z = -Math.PI / 4; return model;
   }
   if (definition.visual?.modelUrl) {
-    const model = createManufacturerModel({id: definition.id, model: {url: definition.visual.modelUrl}});
+    // Resolved graph ports supply explicit visual aliases only; they never add physical sockets.
+    const interfaces=(definition.modelPorts||[]).map(port=>({id:port.id,type:typeof port.connector==='string'?port.connector:port.connector?.type,modelAnchorId:port.modelAnchorId,modelAnchorType:port.modelAnchorType,sourceIds:port.sourceIds}));
+    const model = createManufacturerModel({id: definition.id, model: {url: definition.visual.modelUrl},interfaces});
     model.group.name = `accessory:${definition.instanceId || definition.id || index}`;
     model.group.position.set(64 + index * 36, -9 - index * 5, 0); model.group.rotation.z = -Math.PI / 4;
     const ready=model.ready.then(value=>{

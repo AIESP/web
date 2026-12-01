@@ -32,6 +32,8 @@ export function assemblyDisplayPorts(node) {
   const visible=port=>!port.legacyUnmapped||node.usedPortIds?.includes(port.id);
   const ports=node.ports.filter(visible);
   if(node.host)for(const port of node.definition?.interfaces||[])if(port.external===true&&port.id&&visible(port)&&!ports.some(p=>p.id===port.id))ports.push({...port,connector:port.type,direction:'unknown',displayOnly:true});
+  // Source-declared observation ports stay outside node.ports and the electrical graph.
+  for(const port of (Array.isArray(node.profile?.displayPorts)?node.profile.displayPorts:[]).slice(0,128))if(typeof port?.id==='string'&&port.id&&!ports.some(p=>p.id===port.id))ports.push({...structuredClone(port),direction:'unknown',displayOnly:true});
   return ports;
 }
 

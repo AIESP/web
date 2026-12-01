@@ -18,7 +18,7 @@ export function normalizeAssemblyPresentation(value){
   const nodes=new Map();
   for(const node of value.ports){
     if(typeof node?.id!=='string'||nodes.has(node.id))continue;
-    const ports=list(node.ports).slice(0,128).filter(p=>typeof p?.id==='string').map(p=>({id:p.id,name:String(p.name||p.interfaceAudit?.name||p.id).slice(0,100),direction:p.direction,connector:p.connector}));
+    const ports=list(node.ports).slice(0,128).filter(p=>typeof p?.id==='string').map(p=>({id:p.id,name:String(p.name||p.interfaceAudit?.name||p.id).slice(0,100),direction:p.direction,connector:p.connector,...(p.legacyUnmapped===true?{legacyUnmapped:true}:{}),...(p.displayOnly===true?{displayOnly:true}:{})}));
     nodes.set(node.id,{id:node.id,name:String(node.name||node.id).slice(0,100),host:node.host===true||node.id===HOST,ports});
   }
   const links=value.graph.links.filter(link=>typeof link?.id==='string'&&kinds.has(link.kind)).map(link=>({id:link.id,kind:link.kind,a:endpoint(link.a),b:endpoint(link.b)}));
@@ -130,17 +130,36 @@ function modelOutlineX(frame,inverse){
   if(cache.size>128)cache.clear();cache.set(signature,[low-center.x,high-center.x]);return left?low:high;
 }
 
+// Choose a screen rectangle without covering the selected mouth or marker.
+// Sprite centres carry the pixel offset; source geometry and camera inputs stay unchanged.
+export function planAssemblyPortLabel({anchor,protectedRect,size,viewport,gap=8,padding=8}){
+  if(!Array.isArray(anchor)||anchor.length!==2||!anchor.every(Number.isFinite)||!Array.isArray(protectedRect)||protectedRect.length!==4||!protectedRect.every(Number.isFinite)||!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isFinite(n)&&n>0)||!Array.isArray(viewport)||viewport.length!==2||!viewport.every(n=>Number.isFinite(n)&&n>0)||!Number.isFinite(gap)||gap<0||!Number.isFinite(padding)||padding<0)return null;
+  const [w,h]=size,[width,height]=viewport,[left,top,right,bottom]=protectedRect;if(left>right||top>bottom)return null;
+  const px=Math.min(padding,Math.max(0,(width-w)/2)),py=Math.min(padding,Math.max(0,(height-h)/2)),clamp=(n,low,high)=>Math.max(low,Math.min(high,n)),preferred=[anchor[0]-w/2,anchor[1]-h/2];
+  const candidates=[preferred,[preferred[0],top-gap-h],[preferred[0],bottom+gap],[left-gap-w,preferred[1]],[right+gap,preferred[1]],...[[px,py],[width-px-w,py],[px,height-py-h],[width-px-w,height-py-h]]].map(([x,y])=>[clamp(x,px,Math.max(px,width-px-w)),clamp(y,py,Math.max(py,height-py-h))]);
+  const rank=([x,y])=>{const dx=Math.max(left-x-w,x-right,0),dy=Math.max(top-y-h,y-bottom,0),clearance=Math.hypot(dx,dy),overlap=Math.max(0,Math.min(x+w,right)-Math.max(x,left))*Math.max(0,Math.min(y+h,bottom)-Math.max(y,top));return {x,y,clearance,overlap,clear:clearance>=gap-1e-7,score:(x-preferred[0])**2+(y-preferred[1])**2};};
+  const ranked=candidates.map(rank).sort((a,b)=>Number(b.clear)-Number(a.clear)||a.overlap-b.overlap||a.score-b.score),best=ranked[0];
+  return {rect:[best.x,best.y,best.x+w,best.y+h],clearance:best.clearance,clear:best.clear,inViewport:best.x>=0&&best.y>=0&&best.x+w<=width+1e-7&&best.y+h<=height+1e-7};
+}
+
 /** A disposable presentation layer. All coordinates are relative to the scene's
  * assembly root. A dotted external marker never claims to be a physical socket. */
 export function createAssemblyPreview(){
-  let root=null,state={links:[],ports:[],selected:null};
-  const clear=()=>{removeOwned(root);root=null;state={links:[],ports:[],selected:null};};
+  let root=null,labels=[],state={links:[],ports:[],selected:null};
+  const clear=()=>{removeOwned(root);root=null;labels=[];state={links:[],ports:[],selected:null};};
   function update({parent,relativeTo,presentation,models,selected=null}){
     clear();if(!presentation||!parent||!relativeTo)return state;
     root=new THREE.Group();root.name='assembly-connection-preview';root.userData={kind:'assembly-preview',schematic:true,description:'连接预览；虚线端口标记不代表已核准插接或客体接通。'};parent.add(root);
     relativeTo.updateWorldMatrix(true,true);const inverse=relativeTo.matrixWorld.clone().invert(),frames=new Map(),used=new Map(),bounds=new THREE.Box3(),obstacles=[...models.values()].filter(model=>model.ready&&model.bounds&&!model.bounds.isEmpty()).map(model=>({min:model.bounds.min.toArray(),max:model.bounds.max.toArray()}));
     const include=(point,pad=2)=>bounds.expandByPoint(point.clone().addScalar(pad)).expandByPoint(point.clone().addScalar(-pad));
-    const connector=(end,model,port)=>model?.connectors?.[end.portId]||(end.portId==='in'&&model?.connector?.type===(typeof port.connector==='string'?port.connector:port.connector?.type)?model.connector:null);
+    const connector=(end,model,port)=>{
+      const exact=model?.connectors?.[end.portId];if(exact)return exact;
+      // An explicit graph-to-model alias outranks the historical primary-in fallback.
+      // Keep it out of the socket registry: visual coordinates cannot authorize a cable.
+      const anchor=model?.root.getObjectByName(`connector:${end.portId}:mouth`);
+      if(anchor?.userData.kind==='connector-anchor'&&anchor.userData.visualOnly===true&&anchor.userData.sourceIds?.length)return null;
+      return end.portId==='in'&&model?.connector?.type===(typeof port.connector==='string'?port.connector:port.connector?.type)?model.connector:null;
+    };
     const modelFrames=new Map(),focusFrame=(model,point)=>{
       let frame=modelFrames.get(model);
       if(!frame){
@@ -160,13 +179,13 @@ export function createAssemblyPreview(){
       if(!end)return null;const id=key(end);if(frames.has(id))return frames.get(id);
       const node=presentation.nodes.get(end.nodeId),model=models.get(end.nodeId),port=node?.ports.find(port=>port.id===end.portId);
       if(!node||!model?.ready||!port||!model.bounds||model.bounds.isEmpty())return null;
-      const socket=connector(end,model,port);let point=null,normal=null,sourceAnchor=false;
-      if(socket?.anchor&&Array.isArray(socket.sourceIds)&&socket.sourceIds.length){
+      const unmapped=port.legacyUnmapped===true,socket=unmapped||port.displayOnly?null:connector(end,model,port);let point=null,normal=null,sourceAnchor=false;
+      if(!unmapped&&socket?.anchor&&Array.isArray(socket.sourceIds)&&socket.sourceIds.length){
         socket.anchor.updateWorldMatrix(true,false);const matrix=inverse.clone().multiply(socket.anchor.matrixWorld);
         point=new THREE.Vector3().setFromMatrixPosition(matrix);
         if(socket.normal?.isVector3&&[socket.normal.x,socket.normal.y,socket.normal.z].every(Number.isFinite)&&socket.normal.lengthSq()>1e-8)normal=socket.normal.clone().transformDirection(matrix);
         sourceAnchor=true;
-      }else{
+      }else if(!unmapped){
         // Exact id only. Never alias arbitrary numeric Grove ports to A/B/C.
         const anchor=model.root.getObjectByName(`connector:${end.portId}:mouth`);
         if(anchor?.userData.kind==='connector-anchor'&&(anchor.userData.sourceIds?.length||anchor.parent?.userData.sourceIds?.length||Object.values(model.connectors||{}).some(c=>c?.anchor===anchor))){
@@ -196,8 +215,9 @@ export function createAssemblyPreview(){
       }
       const focusNormal=frame.normal?.toArray()||frame.modelAnchorNormal||null;
       const focusPosition=frame.sourceAnchor?frame.point.toArray():frame.modelAnchorPosition||frame.point.toArray();
-      const focusAnchor=frame.socket?.anchor||frame.model.root.getObjectByName(`connector:${frame.end.portId}:mouth`);
+      const focusAnchor=frame.port.legacyUnmapped?null:frame.socket?.anchor||frame.model.root.getObjectByName(`connector:${frame.end.portId}:mouth`);
       const focus=active?{focusPosition,focusOffset:focusPosition.map((v,i)=>v-frame.nodeCenter.getComponent(i)),...(frame.sourceAnchor||frame.modelAnchorPosition?focusFrame(frame.model,new THREE.Vector3(...focusPosition)):{}),focusSamples:portViewSamples(focusAnchor,relativeTo),...(focusAnchor?.parent?.userData.kind==='connector-visual'?{focusTargetUuid:focusAnchor.parent.uuid}:{})}:{};
+      if(tag)labels.push({tag,marker:m,points:focus.focusSamples||[],relativeTo});
       used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(focusNormal?{normal:focusNormal}:{}),...focus,...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
     };
     for(const link of presentation.links){
@@ -226,8 +246,20 @@ export function createAssemblyPreview(){
   }
   function updateScreenLabels(camera,height){
     if(!root||!camera?.isPerspectiveCamera||!Number.isFinite(height)||height<1)return;
-    const factor=2/(height*camera.projectionMatrix.elements[5]);
+    const width=height*camera.aspect,factor=2/(height*camera.projectionMatrix.elements[5]);
     root.traverse(object=>{if(object.isSprite)object.scale.set(138*factor,21*factor,1);});
+    root.updateWorldMatrix(true,true);
+    const project=point=>{const p=point.clone().project(camera);return [(p.x+1)*width/2,(1-p.y)*height/2];},right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
+    for(const {tag,marker,points,relativeTo}of labels){
+      const origin=project(tag.getWorldPosition(new THREE.Vector3())),scale=tag.getWorldScale(new THREE.Vector3()),size=[scale.x*camera.projectionMatrix.elements[0]*width/2,scale.y*camera.projectionMatrix.elements[5]*height/2],samples=points.map(p=>project(new THREE.Vector3(...p).applyMatrix4(relativeTo.matrixWorld))),center=marker.getWorldPosition(new THREE.Vector3());
+      if(!marker.geometry.boundingSphere)marker.geometry.computeBoundingSphere();
+      const radius=marker.geometry.boundingSphere.radius*Math.max(...marker.getWorldScale(new THREE.Vector3()).toArray());
+      for(const [x,y]of[[-1,0],[1,0],[0,-1],[0,1]])samples.push(project(center.clone().addScaledVector(right,x*radius).addScaledVector(up,y*radius)));
+      const protectedRect=[Math.min(...samples.map(p=>p[0])),Math.min(...samples.map(p=>p[1])),Math.max(...samples.map(p=>p[0])),Math.max(...samples.map(p=>p[1]))],layout=planAssemblyPortLabel({anchor:origin,protectedRect,size,viewport:[width,height]});
+      if(!layout)continue;
+      tag.center.set((origin[0]-layout.rect[0])/size[0],1+(layout.rect[1]-origin[1])/size[1]);
+      tag.userData.screenLabel={...layout,protectedRect};
+    }
   }
   return {update,clear,updateScreenLabels,dispose:clear,get group(){return root;},getState:()=>structuredClone(state)};
 }

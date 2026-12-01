@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Synthetic accessory alias regression</title><style>body{margin:0;background:#101c24;color:#e1ece5;font:14px sans-serif}#mount{width:1000px;height:650px}pre{white-space:pre-wrap}</style><div id="mount"></div><pre id="result">Running synthetic fixture…</pre><script type="module">
+import {checkBrowser} from './accessory-source-aliases.js';
+try{window.result=await checkBrowser(document.querySelector('#mount'));document.querySelector('#result').textContent=JSON.stringify(window.result,null,2);document.body.dataset.status='passed';}catch(error){window.failure=error.stack;document.querySelector('#result').textContent=error.stack;document.body.dataset.status='failed';}
+</script>

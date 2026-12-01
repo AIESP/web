@@ -110,6 +110,7 @@ export function analyzeConnectionTopology(input={}) {
     for(const pin of pins){
       if(!object(pin)||!validId(pin.id)||typeof pin.signal!=='string'||!pin.signal||ids.has(pin.id)){issue('PIN_MAP','Pins need unique ids and explicit signal names.',details);return [];}
       ids.add(pin.id);
+      if(pin.reserved===true)issue('PIN_RESERVED','A contact is reserved for an internal function and cannot be connected externally.',{...details,pinId:pin.id,...(Number.isInteger(pin.gpio)?{gpio:pin.gpio}:{})});
       if(pin.gpio!==undefined&&(!Number.isInteger(pin.gpio)||pin.gpio<0))issue('GPIO','GPIO numbers must be non-negative integers.',details);
     }
     if(!pins.some(pin=>pin.signal==='gnd')||!pins.some(pin=>pin.signal==='vcc'))unknown('POWER_PINS_UNKNOWN','Ground and supply pins must be explicitly identified.',details);

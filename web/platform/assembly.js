@@ -1,3 +1,4 @@
+import {reservedPins,withPinReservations} from './external-pins.js';
 import {analyzeConnectionTopology} from './connection-topology.js';
 import {connectorFamily,connectorForms,isMechanicalConnector,additionalAssemblyPorts,manufacturerAssemblyRestriction,draftPortDirection,unknownRoleConnector} from './assembly-connectors.js';
 // A portable editing graph. It never creates a guest peripheral or assumes that
@@ -58,7 +59,8 @@ export function validateAssemblyShape(value,definitionIds) {
 export function assemblyContext(scene,catalog,connections={}) {
   const definitions=new Map([...list(catalog.accessories),...list(scene.localAccessories)].map(d=>[d.id,d]));
   const product=list(catalog.products).find(p=>p.id===scene.productId),nodes=new Map();
-  const usedHostPortIds=list(scene.assembly?.links).flatMap(link=>[link.a,link.b]).filter(end=>end?.nodeId===HOST_NODE).map(end=>end.portId);
+  const usedPortIds=nodeId=>list(scene.assembly?.links).flatMap(link=>[link.a,link.b]).filter(end=>end?.nodeId===nodeId).map(end=>end.portId);
+  const usedHostPortIds=usedPortIds(HOST_NODE);
   const hostPorts=new Map();
   for(const profile of list(connections.hosts).filter(p=>p.productId===scene.productId||p.id===scene.productId))for(const port of list(profile.ports)){
     const previous=hostPorts.get(port.id);
@@ -70,6 +72,7 @@ export function assemblyContext(scene,catalog,connections={}) {
     else if(!hostPorts.get(port.id).connector)hostPorts.get(port.id).connector=port.type;
   }
   for(const port of list(product?.interfaces))if(port.legacyUnmapped===true&&hostPorts.has(port.id)){const legacy=hostPorts.get(port.id);legacy.legacyUnmapped=true;legacy.name=port.name||legacy.name;legacy.replacementPortIds=list(port.replacementPortIds);}
+  for(const [id,port]of hostPorts){const facts=product?.interfaces?.find(p=>p.id===id&&p.external===true);hostPorts.set(id,{...withPinReservations(port,facts),...(port.modes?{modes:port.modes.map(mode=>withPinReservations(mode,facts))}:{})});}
   for(const port of hostPorts.values())if(unknownRoleConnector(port.connector)&&!list(port.protocols).length&&!port.powerRole){port.direction='unknown';for(const mode of list(port.modes))mode.direction='unknown';}
   nodes.set(HOST_NODE,{id:HOST_NODE,name:product?.name||scene.productId,definition:product,host:true,ports:[...hostPorts.values()],usedPortIds:usedHostPortIds});
   for(const instance of list(scene.assembly?.devices||scene.accessories)){
@@ -79,7 +82,7 @@ export function assemblyContext(scene,catalog,connections={}) {
     for(const port of ports.values())if(unknownRoleConnector(port.connector)&&!list(port.protocols).length&&!port.powerRole)port.direction='unknown';
     for(const port of additionalAssemblyPorts(definition))ports.set(port.id,port);
     const audit=list(connections.audit?.listings).filter(row=>list(row.catalogIds).includes(instance.catalogId));
-    nodes.set(instance.id,{id:instance.id,name:definition?.name||instance.catalogId,definition,instance,ports:instance.binding?[]:[...ports.values()],profile:profiles[0],audit});
+    nodes.set(instance.id,{id:instance.id,name:definition?.name||instance.catalogId,definition,instance,ports:instance.binding?[]:[...ports.values()],profile:profiles[0],audit,usedPortIds:usedPortIds(instance.id)});
   }
   return {nodes,definitions,product,connections};
 }
@@ -106,6 +109,7 @@ export function assemblyPair(ctx,a,b) {
   if(!from||!to)return reject('端口资料不存在。');
   if(from.legacyUnmapped||to.legacyUnmapped)return reject('旧端口编号尚未对应实体位置，请明确选择新的具名接口；已有连线不会自动重接。');
   from=list(from.modes).find(mode=>list(mode.protocols).some(protocol=>list(to.protocols).includes(protocol)))||from;
+  if(reservedPins(from).length||reservedPins(to).length)return reject('部分针脚由内部功能占用，不能外接。');
   if(a.nodeId===b.nodeId)return reject('不能连接同一设备的两个口。');
   if(from.direction==='unknown'||to.direction==='unknown')return reject('端口的主从／供电角色未核实，不能自动配对。');
   if(from.direction!=='out'||to.direction!=='in')return reject('从设备的输出口连接到配件输入口。');

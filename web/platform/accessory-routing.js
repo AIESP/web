@@ -1,3 +1,4 @@
+import {reservedPins,routeUsesReservedPin} from './external-pins.js';
 // Exact audited products only. A U006 is four-wire parallel copper, not a mux.
 export const UNIT_DUAL_BUTTON_ID='m5stack-unit-dual-button-u025';
 export const UNIT_RELAY_ID='m5stack-unit-relay-u023';
@@ -20,7 +21,7 @@ const i2cPins=product=>coreMatrix(product)?[0,1]:[10,11];
 const direct=instance=>instance?.wiring?.mode==='physical'&&instance.wiring.interfaceId==='grove'&&instance.wiring.viaAccessoryId===undefined&&instance.wiring.portId===undefined;
 const auditedHub=definition=>definition?.id===UNIT_HUB_ID&&definition.model?.id==='passive-hub-u006';
 export function unitHubRoute(product,instance,definition,scene,catalog) {
-  if(!auditedHub(definition))return null;
+  if(!auditedHub(definition)||reservedPins(product?.interfaces?.find(port=>port.id==='grove'&&port.external===true)).length)return null;
   const through=hostRoute(product,instance,scene,catalog,supportedI2cHost,MAX_HUB_DEPTH-1);
   return through?{model:'passive-hub-u006',port:'grove',hub:true,...through}:null;
 }
@@ -35,7 +36,7 @@ function hostRoute(product,instance,scene,catalog,supported=supportedHost,maxDep
     const matches=scene?.accessories?.filter(item=>item.id===wiring.viaAccessoryId)||[];
     if(matches.length!==1)return null;
     const parent=matches[0],definition=catalog?.accessories?.find(item=>item.id===parent.catalogId);
-    if(!auditedHub(definition))return null;
+    if(!auditedHub(definition)||reservedPins(product?.interfaces?.find(port=>port.id==='grove'&&port.external===true)).length)return null;
     seen.add(parent.id);ancestors.unshift(parent.id);
     if(direct(parent))return {viaAccessoryId:instance.wiring.viaAccessoryId,portId:instance.wiring.portId,...(ancestors.length>1?{viaAccessoryIds:ancestors}:{})};
     current=parent;
@@ -45,7 +46,8 @@ function hostRoute(product,instance,scene,catalog,supported=supportedHost,maxDep
 function leafRoute(product,instance,definition,scene,catalog,id,model,fields,supported=supportedHost) {
   if(definition?.id!==id||definition.model?.id!==model)return null;
   const through=hostRoute(product,instance,scene,catalog,supported);
-  return through?{model,port:'grove',...fields,...through}:null;
+  const route=through?{model,port:'grove',...fields,...through}:null;
+  return route&&!routeUsesReservedPin(product,route)?route:null;
 }
 export const unitButtonRoute=(p,i,d,s,c)=>leafRoute(p,i,d,s,c,UNIT_BUTTON_ID,'gpio-button-u027',{pin:11,control:'button'});
 export const unitDualButtonRoute=(p,i,d,s,c)=>leafRoute(p,i,d,s,c,UNIT_DUAL_BUTTON_ID,'gpio-dual-button-u025-v11',{pins:[10,11],control:'button',controls:['red','blue']});
@@ -87,4 +89,12 @@ export function insertPhysicalAccessory(product,instance,definition,scene,catalo
   const wiring=accessoryPhysicalDestinations(product,instance,definition,next,catalog)[0];
   if(!wiring)throw Error('受支持的物理插口已占用，或超出八层 U006 路径限制。请先调整接线，或以仅外观方式加入。');
   return {...next,accessories:[...items,{...instance,wiring}]};
+}
+
+// Read-only diagnosis for explicit assembly apply; never returns an executable route.
+export function physicalAccessoryReservation(product,instance,definition,scene,catalog){
+  const interfaces=(product?.interfaces||[]).map(port=>({...port,pins:(port.pins||[]).map(pin=>pin?.reserved===true?{...pin,reserved:false}:pin)}));
+  const route=physicalAccessoryRoute({...product,interfaces},instance,definition,scene,catalog);
+  if(!route)return false;
+  return routeUsesReservedPin(product,route)||route.hub&&reservedPins(product?.interfaces?.find(port=>port.id===route.port&&port.external===true)).length>0;
 }

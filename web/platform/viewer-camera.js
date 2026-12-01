@@ -124,14 +124,51 @@ export function planVisiblePortCamera(root,position,normal,options={}) {
     if(direction.dot(n)>.15)candidates.push({direction,score:direction.dot(initial)});
   }
   candidates.sort((a,b)=>b.score-a.score);
+  // Preserve the original first choice. When its ideal was height-clamped,
+  // try the omitted polar cone before the full legacy fallback; otherwise
+  // retain the legacy search order before extending that cone.
+  const cappedIdeal=Math.abs(pitch)>=1.2-1e-8;
+  if(Math.abs(n.dot(up))>Math.sin(1.2)||cappedIdeal){
+    const extra=[],gap=Math.acos(THREE.MathUtils.clamp(n.dot(initial),-1,1));
+    const front=vector(options.front)||new THREE.Vector3(0,0,1),basis=front.addScaledVector(n,-front.dot(n));
+    if(basis.lengthSq()<1e-8)basis.copy(initial).addScaledVector(n,-initial.dot(n));
+    if(basis.lengthSq()>1e-8){
+      basis.normalize();const right=new THREE.Vector3().crossVectors(n,basis).normalize();
+      const levelRight=new THREE.Vector3().crossVectors(up,vector(options.front)||horizontal);
+      if(levelRight.lengthSq()<1e-8)levelRight.crossVectors(up,horizontal);levelRight.normalize();
+      const add=direction=>{
+        if(direction.dot(n)<=.15||new THREE.Vector3().crossVectors(up,direction).lengthSq()<1e-10)return;
+        if([...candidates,...extra].some(item=>item.direction.dot(direction)>1-1e-10))return;
+        // Near a pole, up alone gives an unstable horizon. Project the
+        // up/front horizontal axis, retaining a proper, positive-up rotation.
+        const projectedRight=levelRight.clone().addScaledVector(direction,-levelRight.dot(direction)).normalize(),levelUp=new THREE.Vector3().crossVectors(direction,projectedRight).normalize();
+        extra.push({direction,score:direction.dot(initial),nearPole:true,levelUp:levelUp.dot(up)>1e-8?levelUp:up});
+      };
+      add(n.clone());
+      for(const fraction of [.25,.5,.75])for(const azimuth of [0,-45,45,-90,90,-135,135,180]){
+        const radius=gap*fraction,angle=THREE.MathUtils.degToRad(azimuth);
+        add(n.clone().multiplyScalar(Math.cos(radius)).addScaledVector(basis,Math.sin(radius)*Math.cos(angle)).addScaledVector(right,Math.sin(radius)*Math.sin(angle)).normalize());
+      }
+    }
+    extra.sort((a,b)=>b.score-a.score);
+    if(cappedIdeal)candidates.splice(1,0,...extra);else candidates.push(...extra);
+  }
   const ray=new THREE.Raycaster();let tested=0;
-  for(const {direction}of candidates){
-    const orientation=viewOrientation(direction,up),points=framingPoints.map(p=>p.clone().applyQuaternion(orientation)),bounds=new THREE.Box3().setFromPoints(points),center=bounds.getCenter(new THREE.Vector3());let distance=20;
+  for(const {direction,nearPole,levelUp}of candidates){
+    const orientation=viewOrientation(direction,levelUp||up),points=framingPoints.map(p=>p.clone().applyQuaternion(orientation)),bounds=new THREE.Box3().setFromPoints(points),center=bounds.getCenter(new THREE.Vector3());let distance=20;
     for(const p of points)distance=Math.max(distance,p.z-center.z+Math.max(Math.abs(p.y-center.y)/tan,Math.abs(p.x-center.x)/(tan*aspect))/fill);
     distance=Math.max(bounds.max.z-center.z+near*2,distance*zoom);
     // Use the same finite perspective eye as frameAssembly. Parallel rays can
     // clear a lip that still hides an off-centre port in the actual viewport.
     const eye=center.clone().add(new THREE.Vector3(0,0,distance)).applyQuaternion(orientation.clone().invert()).applyMatrix4(root.matrixWorld);tested++;
+    if(nearPole){
+      // Match frameAssembly's projected-outline centring and clipping for new
+      // views; a ray-clear anchor outside the physical frame is not navigation.
+      const projected=new THREE.Box2(),project=p=>{const depth=distance+center.z-p.z;return new THREE.Vector2((p.x-center.x)/(depth*tan*aspect),(p.y-center.y)/(depth*tan));};
+      for(const p of points)projected.expandByPoint(project(p));
+      const shift=projected.getCenter(new THREE.Vector2()),far=Math.max(3000,distance+bounds.getSize(new THREE.Vector3()).length()+1000);
+      if(!origins.every(origin=>{const p=origin.clone().applyMatrix4(inverse).applyQuaternion(orientation),depth=distance+center.z-p.z,ndc=project(p).sub(shift);return depth>=near&&depth<=far&&Number.isFinite(ndc.x)&&Number.isFinite(ndc.y)&&Math.abs(ndc.x)<=1+1e-7&&Math.abs(ndc.y)<=1+1e-7;}))continue;
+    }
     if(origins.every(origin=>{const delta=origin.clone().sub(eye);ray.far=Math.max(0,delta.length()-.001);ray.set(eye,delta.normalize());const hit=ray.intersectObjects(meshes,false).find(visibleRaycastMaterial);return !hit||targetSurface(hit.object);}))return {orientation,clear:true,tested,samples:origins.length};
   }
   return {orientation:ideal,clear:false,tested};

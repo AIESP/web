@@ -1,3 +1,4 @@
+import {reservedPinNames} from './external-pins.js';
 import {HOST_NODE,initialAssembly,assemblyContext,assemblyPair,assemblyPort,assemblyOccupant,assemblyCandidates,editAssembly,addAssemblyDevice,addAssemblyDeviceAtPort,createAssemblyHistory,assemblyKindLabel,assemblyDiagnostics} from './assembly.js';
 import {assemblyWireRoute} from './assembly-wires.js';
 import {projectAssemblyScene} from './assembly-runtime.js';
@@ -120,6 +121,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
         const end={nodeId:node.id,portId:port.id},used=!port.displayOnly&&assemblyOccupant(graph,end),button=el('button',`assembly-port ${port.direction==='out'?'is-out':port.direction==='in'?'is-in':'is-unknown'}${used?' is-used':''}${same(selected,end)?' is-selected':''}`);
         button.type='button';button.dataset.assemblyPort=port.id;button.setAttribute('aria-pressed',String(same(selected,end)));button.setAttribute('aria-label',`${shortName(node)} · ${portName(node,port)} · ${port.connector||port.type||'未知接口'}${used?' · 已占用':''}`);button.title=port.displayOnly?'接口信息':used?'已连接；点击更换配件或端口':port.direction==='out'?'点击选择配件':'点击选择上游连接';
         button.append(el('span','assembly-port-dot',port.direction==='out'?'+':port.direction==='in'?'•':'i'),el('span','assembly-port-name',portName(node,port)),el('span','assembly-port-type',port.connector||port.type||'待核对'));button.onclick=()=>choosePort(end,port);card.append(button);
+        const reserved=reservedPinNames(node.host?node.definition?.interfaces?.find(item=>item.id===port.id):port);if(reserved.length){const notice=el('p','helper','内部占用，不可外接');notice.append(document.createTextNode(': '+reserved.join(' / ')));card.append(notice);}
         if(!port.displayOnly)ends.set(node.id+'/'+port.id,{button,point,port});
       }
       if(!node.ports.length&&!node.instance?.binding)card.append(el('p','helper','端口资料待补齐'));

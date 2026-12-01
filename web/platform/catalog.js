@@ -1,3 +1,4 @@
+import {externalGpioAvailable} from './external-pins.js';
 import {validFlightConfig,hasFlight} from './flight-state.js';
 import {validFirmwareArchive} from './firmware-archive.js';
 import {validIlluminance,illuminanceParameter} from './illuminance-input.js';
@@ -88,6 +89,7 @@ export async function loadCatalog() {
     for (const item of document.items) {
       if (!idPattern.test(item.id) || ids.has(item.id)) fail('CATALOG_SCHEMA', `Invalid or duplicate ${name} ID.`);
       ids.add(item.id);
+      if(name==='products')for(const port of item.interfaces||[])for(const pin of port.pins||[])if(pin&&typeof pin==='object'&&Object.hasOwn(pin,'reserved')&&typeof pin.reserved!=='boolean')fail('CATALOG_SCHEMA','Pin reserved must be boolean when declared.');
       if (name === 'firmwares' && item.source) {
         for (const key of ['manifestUrl', 'url']) if (item.source[key]) item.source[key] = new URL(item.source[key], import.meta.url).href;
       }
@@ -219,7 +221,7 @@ export function validateScene(scene, catalog) {
         if (!connector) errors.push(issue('CONNECTOR', `${path}/wiring/connectorId`, 'Connector is not in this product’s verified pin map.'));
         for (const signal of ['rx', 'tx']) {
           const pin = wiring[signal];
-          if (!Number.isInteger(pin) || !connector?.pins.some(item => item.gpio === pin)) errors.push(issue('PIN', `${path}/wiring/${signal}`, 'Choose a verified GPIO on the declared connector.'));
+          if (!Number.isInteger(pin) || !externalGpioAvailable(connector,pin)) errors.push(issue('PIN', `${path}/wiring/${signal}`, 'Choose a verified GPIO on the declared connector.'));
           if (usedPins.has(pin)) errors.push(issue('PIN_CONFLICT', `${path}/wiring/${signal}`, 'A physical GPIO is assigned more than once.'));
           usedPins.add(pin);
         }

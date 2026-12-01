@@ -63,9 +63,10 @@ test('dynamic UI templates preserve product data and use natural English word or
 
 test('catalog control and connector labels have English UI translations', () => {
   const products=JSON.parse(fs.readFileSync(new URL('../web/platform/catalog/products.json',import.meta.url),'utf8')).items;
+  const connections=JSON.parse(fs.readFileSync(new URL('../web/platform/catalog/accessory-connections.json',import.meta.url),'utf8'));
   setLocale('en');
   try {
-    const labels=new Set(products.flatMap(product=>[...(product.controls||[]),...(product.interfaces||[])].map(item=>item.name).filter(Boolean)));
+    const labels=new Set([...products.flatMap(product=>[...(product.controls||[]),...(product.interfaces||[])].map(item=>item.name)),...connections.definitions.flatMap(profile=>(profile.displayPorts||[]).map(port=>port.name))].filter(Boolean));
     assert.deepEqual([...labels].filter(label=>/[\u4e00-\u9fff]/.test(t(label))),[]);
   } finally {setLocale('zh-CN');}
 });

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "updatedAt": "2026-12-01T15:15:28.274640Z",
+  "updatedAt": "2026-12-01T18:21:24Z",
   "entries": [
     {
       "id": "m5stack-stopwatch",
@@ -216,7 +216,7 @@
       "catalogId": "m5stack-c008-c",
       "name": "M5Stack Atom Voice",
       "url": "./m5stack-c008-c.json",
-      "updatedAt": "2026-10-27T23:41:05Z"
+      "updatedAt": "2026-12-01T17:52:21Z"
     },
     {
       "id": "m5stack-k034",
@@ -400,7 +400,7 @@
       "catalogId": "m5stack-k147-cam",
       "name": "M5Stack AtomS3R-CAM AI Chatbot · K147-CAM",
       "url": "./m5stack-k147-cam.json",
-      "updatedAt": "2026-11-26T09:42:02Z"
+      "updatedAt": "2026-12-01T18:00:17Z"
     },
     {
       "id": "m5stack-d062-m12",
@@ -432,7 +432,7 @@
       "catalogId": "m5stack-c008",
       "name": "M5Stack Atom-Lite · C008",
       "url": "./m5stack-c008.json",
-      "updatedAt": "2026-10-27T19:25:28Z"
+      "updatedAt": "2026-12-01T18:00:17Z"
     },
     {
       "id": "m5stack-c008-b-v11",
@@ -440,7 +440,7 @@
       "catalogId": "m5stack-c008-b-v11",
       "name": "M5Stack Atom-Matrix v1.1 · C008-B-V11",
       "url": "./m5stack-c008-b-v11.json",
-      "updatedAt": "2026-10-28T01:36:56Z"
+      "updatedAt": "2026-12-01T18:00:17Z"
     },
     {
       "id": "m5stack-k016-t2",
@@ -544,7 +544,7 @@
       "catalogId": "m5stack-c008-b",
       "name": "M5Stack Atom-Matrix",
       "url": "./m5stack-c008-b.json",
-      "updatedAt": "2026-10-27T19:43:19Z"
+      "updatedAt": "2026-12-01T17:52:21Z"
     },
     {
       "id": "m5stack-k010",
@@ -624,7 +624,7 @@
       "catalogId": "m5stack-k147",
       "name": "M5Stack AtomS3R AI Chatbot Kit · K147",
       "url": "./m5stack-k147.json",
-      "updatedAt": "2026-10-28T02:01:15Z"
+      "updatedAt": "2026-12-01T18:00:17Z"
     },
     {
       "id": "m5stack-c126-ext",
@@ -720,7 +720,7 @@
       "catalogId": "metalio-ink4",
       "name": "CloudZao INK4",
       "url": "./metalio-ink4.json",
-      "updatedAt": "2026-11-22T17:18:18Z"
+      "updatedAt": "2026-12-01T17:55:08Z"
     },
     {
       "id": "metalio-ink4-plus",
@@ -728,7 +728,7 @@
       "catalogId": "metalio-ink4-plus",
       "name": "CloudZao INK4 Plus",
       "url": "./metalio-ink4-plus.json",
-      "updatedAt": "2026-11-22T17:18:18Z"
+      "updatedAt": "2026-12-01T17:55:08Z"
     },
     {
       "id": "m5stack-unit-hub-u006",
@@ -736,7 +736,7 @@
       "catalogId": "m5stack-unit-hub-u006",
       "name": "M5Stack Unit Hub · U006",
       "url": "./m5stack-unit-hub-u006.json",
-      "updatedAt": "2026-11-28T13:00:40Z"
+      "updatedAt": "2026-12-01T18:00:17Z"
     },
     {
       "id": "lilygo-t-display-s3",
@@ -856,7 +856,7 @@
       "catalogId": "lilygo-t-display-s3-pro",
       "name": "LILYGO T-Display S3 Pro",
       "url": "./lilygo-t-display-s3-pro.json",
-      "updatedAt": "2026-11-23T03:32:35Z"
+      "updatedAt": "2026-12-01T17:50:53.803198Z"
     },
     {
       "id": "lilygo-t-display-s3-pro-external",
@@ -864,7 +864,7 @@
       "catalogId": "lilygo-t-display-s3-pro-external",
       "name": "LILYGO T-Display S3 Pro External",
       "url": "./lilygo-t-display-s3-pro-external.json",
-      "updatedAt": "2026-11-22T09:33:51Z"
+      "updatedAt": "2026-12-01T17:50:53.803198Z"
     },
     {
       "id": "lilygo-t-display-s3-pro-lr1121",
@@ -872,7 +872,7 @@
       "catalogId": "lilygo-t-display-s3-pro-lr1121",
       "name": "LILYGO T-Display S3 Pro LR1121",
       "url": "./lilygo-t-display-s3-pro-lr1121.json",
-      "updatedAt": "2026-11-22T09:33:51Z"
+      "updatedAt": "2026-12-01T17:50:53.803198Z"
     },
     {
       "id": "lilygo-t-deck-meshtastic",
@@ -1848,7 +1848,7 @@
       "catalogId": "seeed-xiao-ips-114",
       "name": "Seeed Studio XIAO 1.14\" IPS Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-114.json",
-      "updatedAt": "2026-11-22T07:15:01Z"
+      "updatedAt": "2026-12-01T18:21:24Z"
     },
     {
       "id": "seeed-xiao-ips-096",
@@ -1856,7 +1856,7 @@
       "catalogId": "seeed-xiao-ips-096",
       "name": "Seeed Studio XIAO 0.96\" IPS Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-096.json",
-      "updatedAt": "2026-11-22T07:15:01Z"
+      "updatedAt": "2026-12-01T18:21:24Z"
     },
     {
       "id": "seeed-reterminal-sticky",
@@ -1928,7 +1928,7 @@
       "catalogId": "seeed-sensecap-watcher",
       "name": "Seeed Studio SenseCAP Watcher W1-B · White / AI Vision",
       "url": "./seeed-sensecap-watcher.json",
-      "updatedAt": "2026-11-22T09:17:02Z"
+      "updatedAt": "2026-12-01T18:21:24Z"
     },
     {
       "id": "seeed-sensecap-indicator",
@@ -2176,7 +2176,7 @@
       "catalogId": "seeed-sensecap-watcher-w1-a",
       "name": "Seeed Studio SenseCAP Watcher W1-A · Clear / AI Vision",
       "url": "./seeed-sensecap-watcher-w1-a.json",
-      "updatedAt": "2026-11-22T09:54:21Z"
+      "updatedAt": "2026-12-01T18:21:24Z"
     },
     {
       "id": "seeed-sensecap-watcher-xiaozhi",
@@ -2184,7 +2184,7 @@
       "catalogId": "seeed-sensecap-watcher-xiaozhi",
       "name": "Seeed Studio SenseCAP Watcher for XiaoZhi · EN",
       "url": "./seeed-sensecap-watcher-xiaozhi.json",
-      "updatedAt": "2026-11-22T09:54:21Z"
+      "updatedAt": "2026-12-01T18:21:24Z"
     },
     {
       "id": "seeed-sensecap-indicator-d1s",
@@ -2949,14 +2949,16 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c3-lcd-1-47",
       "url": "./waveshare-esp32-c3-lcd-1-47.json",
-      "updatedAt": "2026-11-23T18:10:04Z"
+      "updatedAt": "2026-12-01T17:57:53Z",
+      "name": "Waveshare ESP32-C3-LCD-1.47"
     },
     {
       "id": "waveshare-esp32-c3-lcd-1-47-m",
       "kind": "product",
       "catalogId": "waveshare-esp32-c3-lcd-1-47-m",
       "url": "./waveshare-esp32-c3-lcd-1-47-m.json",
-      "updatedAt": "2026-11-23T18:10:04Z"
+      "updatedAt": "2026-12-01T17:57:53Z",
+      "name": "Waveshare ESP32-C3-LCD-1.47-M"
     },
     {
       "id": "waveshare-esp32-c6-lcd-0-85-en",
@@ -3530,7 +3532,8 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-amoled-1-43-b",
       "url": "./waveshare-esp32-c6-touch-amoled-1-43-b.json",
-      "updatedAt": "2026-12-01T15:15:28.274640Z"
+      "updatedAt": "2026-12-01T17:57:53Z",
+      "name": "Waveshare ESP32-C6-Touch-AMOLED-1.43-B"
     },
     {
       "id": "waveshare-esp32-c6-lcd-1-69",
@@ -4973,7 +4976,7 @@
       "catalogId": "cloudzao-claw-154",
       "name": "CloudZao Claw 1.54",
       "url": "./cloudzao-claw-154.json",
-      "updatedAt": "2026-11-22T17:30:23Z"
+      "updatedAt": "2026-12-01T17:55:08Z"
     },
     {
       "id": "cloudzao-claw4",
@@ -4981,7 +4984,7 @@
       "catalogId": "cloudzao-claw4",
       "name": "CloudZao Claw4",
       "url": "./cloudzao-claw4.json",
-      "updatedAt": "2026-11-22T17:29:31Z"
+      "updatedAt": "2026-12-01T17:55:08Z"
     },
     {
       "id": "waveshare-esp32-s3-nano",
@@ -5245,7 +5248,7 @@
       "catalogId": "m5stack-k117",
       "name": "M5Stack AtomU · K117",
       "url": "./m5stack-k117.json",
-      "updatedAt": "2026-11-26T09:35:53Z"
+      "updatedAt": "2026-12-01T18:00:17Z"
     },
     {
       "id": "m5stack-k126",
@@ -5477,7 +5480,7 @@
       "catalogId": "m5stack-k115",
       "name": "M5Stack Atom-PSRAM LCD Display Driver Kit · K115",
       "url": "./m5stack-k115.json",
-      "updatedAt": "2026-11-26T09:35:53Z"
+      "updatedAt": "2026-12-01T17:52:21Z"
     },
     {
       "id": "m5stack-k014-b",
@@ -5501,7 +5504,7 @@
       "catalogId": "m5stack-unit-pahub-u040b-v21",
       "name": "M5Stack Unit PaHub v2.1 · U040-B-V21",
       "url": "./m5stack-unit-pahub-u040b-v21.json",
-      "updatedAt": "2026-11-26T06:17:56Z"
+      "updatedAt": "2026-12-01T18:00:17Z"
     },
     {
       "id": "m5stack-unit-pbhub-u041b",
@@ -5517,7 +5520,7 @@
       "catalogId": "m5stack-unit-chainbus-u212",
       "name": "M5Stack Unit ChainBUS · U212",
       "url": "./m5stack-unit-chainbus-u212.json",
-      "updatedAt": "2026-11-26T06:49:27Z"
+      "updatedAt": "2026-12-01T18:00:17Z"
     },
     {
       "id": "m5stack-unit-dual-button-u025",
@@ -5565,7 +5568,7 @@
       "catalogId": "m5stack-chain-angle-u208",
       "name": "M5Stack Chain Angle · U208",
       "url": "./m5stack-chain-angle-u208.json",
-      "updatedAt": "2026-11-26T06:49:26Z"
+      "updatedAt": "2026-12-01T18:00:17Z"
     },
     {
       "id": "m5stack-chain-tof-u209",

@@ -417,7 +417,12 @@
                     "type": "boolean"
                   },
                   "pins": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                      "properties": {
+                        "reserved": {"type": "boolean"}
+                      }
+                    }
                   },
                   "modelAnchorId": {
                     "type": "string",

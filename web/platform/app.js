@@ -1,3 +1,4 @@
+import {reservedPinNames} from './external-pins.js';
 import {createSceneImuLink, imuModelForBoard} from './imu.js';
 import {hasPowerEnvironment} from './power-environment.js';
 import {appendPowerEnvironmentControls} from './power-environment-controls.js';
@@ -482,6 +483,7 @@ function renderProduct() {
       specs.append(element('dt', '', label), element('dd', '', value));
     }
   }
+  if(specs)for(const port of selected.interfaces.filter(port=>port.external===true)){const names=reservedPinNames(port);if(names.length)specs.append(element('dt','','内部占用，不可外接'),element('dd','',`${t(port.name||port.type)} · ${names.join(' / ')}`));}
   const compatibility = $('compatibility');
   if (compatibility) renderHintList(compatibility, productHints(selected));
   const source = selected.sources?.[0];
@@ -819,12 +821,12 @@ function renderAccessoryChoices(preferred = {}) {
 function renderAccessories() {
   renderAccessoryChoices();
   assemblyWorkbench?.render();
-  const draftGraph=assemblyWorkbench?.observe().graph,visualDevices=draftGraph?.devices||scene.accessories;
+  const draftGraph=assemblyWorkbench?.observe().graph,visualDevices=draftGraph?.devices||scene.accessories,assemblyPresentation=assemblyWorkbench?.presentation()||null;
   text('accessory-count', String(visualDevices.length));
   if ($('clear-accessories')) $('clear-accessories').disabled=!visualDevices.length;
   sceneView?.setAssemblyPoses?.(draftGraph?.positions3d||{});
-  sceneView?.setAssemblyPresentation?.(assemblyWorkbench?.presentation()||null);
-  sceneView?.setAccessories(visualDevices.map(item => { const value = definition(item.catalogId),applied=scene.accessories.find(d=>d.id===item.id),wiring=applied?.wiring||{mode:'visual'},assemblyConnection=draftGraph?.links.find(link=>link.kind==='cable'&&link.a&&link.b?.nodeId===item.id)||null;return value && {...value, instanceId: item.id, wiring,assemblyManaged:!!assemblyWorkbench,assemblyConnection,physicalButtonSupported:!!(applied&&(unitButtonRoute(product(),applied,value,scene,catalog)||unitDualButtonRoute(product(),applied,value,scene,catalog))), physicalSupported:!!(applied&&physicalAccessoryRoute(product(),applied,value,scene,catalog)), connected:accessoryInputState.find(state=>state.accessoryId===item.id)?.connected ?? true,effectiveConnected:accessoryInputState.find(state=>state.accessoryId===item.id)?.effectiveConnected ?? true}; }).filter(Boolean));
+  sceneView?.setAssemblyPresentation?.(assemblyPresentation);
+  sceneView?.setAccessories(visualDevices.map(item => { const value = definition(item.catalogId),applied=scene.accessories.find(d=>d.id===item.id),wiring=applied?.wiring||{mode:'visual'},assemblyConnection=draftGraph?.links.find(link=>link.kind==='cable'&&link.a&&link.b?.nodeId===item.id)||null;return value && {...value, instanceId: item.id, modelPorts:assemblyPresentation?.ports.find(node=>node.id===item.id)?.ports||[], wiring,assemblyManaged:!!assemblyWorkbench,assemblyConnection,physicalButtonSupported:!!(applied&&(unitButtonRoute(product(),applied,value,scene,catalog)||unitDualButtonRoute(product(),applied,value,scene,catalog))), physicalSupported:!!(applied&&physicalAccessoryRoute(product(),applied,value,scene,catalog)), connected:accessoryInputState.find(state=>state.accessoryId===item.id)?.connected ?? true,effectiveConnected:accessoryInputState.find(state=>state.accessoryId===item.id)?.effectiveConnected ?? true}; }).filter(Boolean));
   if (embedded && !$('accessory-list')) {
     const details = element('details', 'embed-accessories'); details.id = 'embed-accessories';
     const summary = element('summary', '', '配件与 GPS 数据'), content = element('div'); content.id = 'accessory-list'; details.append(summary, content); $('session-tools-mount').after(details);
