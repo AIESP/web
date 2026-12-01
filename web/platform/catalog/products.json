@@ -1027,7 +1027,20 @@
           "sourceIds": [
             "official-wiki"
           ],
-          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。"
+          "notes": "工作台自动准备 64 MiB FAT32 虚拟卡；有卡槽不代表本产品 guest SD 总线已完整实现。 工作台自动准备64MiB FAT32虚拟卡；实体TF在检修盖内，厂家视频要求拆盖后更换。模型为同料号原生ST-TF-003J，E1004位置与深度仍明确估算，仅观察口沿/方向，不表示guest总线、pin1或插合已认证。",
+          "modelAnchorId": "micro-sd"
+        },
+        {
+          "id": "expansion-j3",
+          "name": "2×4 扩展母座（Wiki J2 / SCH J3，观察）",
+          "type": "8-pin-header",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "expansion-j3",
+          "notes": "厂家同SKU后盖照片与原理图确认实体J3。模型位置/壳体为明确实拍估算，仅观察，不表示pin1、插合或电气适配。 官网Wiki J2与V1.0 SCH J3指同一ST-FH-254-0148-2×4P母座；保持expansion-j3稳定锚点，非第二口，位置/壳体估算，无pin1/插合/电气认证。"
         }
       ],
       "model": {
@@ -2404,6 +2417,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -3218,6 +3259,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -3551,6 +3620,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -3884,6 +3981,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -4217,6 +4342,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -4550,6 +4703,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -4883,6 +5064,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -5216,6 +5425,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -5549,6 +5786,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -5883,6 +6148,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -6217,6 +6510,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -7836,6 +8157,34 @@
           ],
           "modelAnchorId": "j3",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "io-j2-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J2-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j2-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J2:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
+        },
+        {
+          "id": "io-j4-pads",
+          "type": "2.54mm-solder-pad-row",
+          "name": "IO-J4-PADS unpopulated7hole IO row",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-j4-pads",
+          "sourceIds": [
+            "pcb-layout",
+            "ee05-pin-png",
+            "ee05-extension-io-wiki"
+          ],
+          "notes": "J4:7bare plated holes at2.54mm pitch. Source marks headerDNP and photos show unpopulated holes; no male pins, connector mating or electrical routing added.28sample points are actual source annulus mids, not invented9point lip grid."
         }
       ],
       "model": {
@@ -17828,6 +18177,16 @@
               "name": "G1",
               "gpio": 1
             }
+          ],
+          "modelAnchorId": "grove",
+          "sourceIds": [
+            "d062-m12-official-docs-recheck-20261202",
+            "d062-m12-manufacturer-cad-f9e812c661-recheck-20261202",
+            "d062-m12-product-photo-e29fd7406e-recheck-20261202",
+            "d062-m12-product-photo-ea60c36924-recheck-20261202",
+            "d062-m12-product-photo-6f57f8c588-recheck-20261202",
+            "d062-m12-dimension-drawing-db26e4b3ad-recheck-20261202",
+            "d062-m12-dimension-drawing-badafb25e2-recheck-20261202"
           ]
         },
         {
@@ -17840,9 +18199,35 @@
             "spec-0-8"
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "d062-m12-official-docs-recheck-20261202",
+            "d062-m12-manufacturer-cad-f9e812c661-recheck-20261202",
+            "d062-m12-product-photo-e29fd7406e-recheck-20261202",
+            "d062-m12-product-photo-ea60c36924-recheck-20261202",
+            "d062-m12-product-photo-6f57f8c588-recheck-20261202",
+            "d062-m12-dimension-drawing-db26e4b3ad-recheck-20261202",
+            "d062-m12-dimension-drawing-badafb25e2-recheck-20261202"
           ],
-          "notes": "只补物理接口；不据此推断 USB Host、OTG、PD、供电方向或模拟器 USB 数据能力。"
+          "notes": "只补物理接口；不据此推断 USB Host、OTG、PD、供电方向或模拟器 USB 数据能力。",
+          "modelAnchorId": "usb-c"
+        },
+        {
+          "id": "voice-io-4p",
+          "name": "Voice Base IO EXT 四孔（来源观察）",
+          "type": "2.54mm-female-header",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "voice-io-4p",
+          "sourceIds": [
+            "d062-m12-official-docs-recheck-20261202",
+            "d062-m12-manufacturer-cad-f9e812c661-recheck-20261202",
+            "d062-m12-product-photo-e29fd7406e-recheck-20261202",
+            "d062-m12-product-photo-ea60c36924-recheck-20261202",
+            "d062-m12-product-photo-6f57f8c588-recheck-20261202",
+            "d062-m12-dimension-drawing-db26e4b3ad-recheck-20261202",
+            "d062-m12-dimension-drawing-badafb25e2-recheck-20261202"
+          ],
+          "notes": "Ownkitphoto fourfemaleholes and ownnativebasecutout. G/5V/SDA/SCL visiblelabels retained as sourcefacts only; no firmwareI2C/GPIO/mating or contactnumbergrant."
         }
       ],
       "model": {
@@ -17899,6 +18284,118 @@
           "kind": "official-product-document",
           "archiveName": "m5stack-d062-m12-20261126.html",
           "checkedAt": "2026-11-26"
+        },
+        {
+          "id": "d062-m12-official-docs-recheck-20261202",
+          "title": "Exact D062-M12 official-docs",
+          "kind": "official-product-document",
+          "url": "https://docs.m5stack.com/en/core/AtomS3R-M12_Volcengine_Kit",
+          "archiveName": "d062-m12-official-docs.html",
+          "attemptedAt": "2026-12-01T18:20:58.292109Z",
+          "resolvedUrl": "https://docs.m5stack.com/en/core/AtomS3R-M12_Volcengine_Kit",
+          "httpStatus": 200,
+          "mediaType": "text/html; charset=UTF-8",
+          "status": "fetched",
+          "sha256": "1806f3dfb6d54da82bdf9b5c827e87739602896eef8a608a091a65980edefebf",
+          "bytes": 159366,
+          "fetchedAt": "2026-12-01T18:20:58.550307Z",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "d062-m12-manufacturer-cad-f9e812c661-recheck-20261202",
+          "title": "Exact D062-M12 manufacturer-cad-f9e812c661",
+          "kind": "manufacturer-cad",
+          "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/D062-M12_AtomS3R-M12_Volcengine_Kit/Structures/AtomS3R-M12_Volcengine_Kit.stl",
+          "archiveName": "d062-m12-manufacturer-cad-f9e812c661.stl",
+          "attemptedAt": "2026-12-01T18:20:58.550333Z",
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/D062-M12_AtomS3R-M12_Volcengine_Kit/Structures/AtomS3R-M12_Volcengine_Kit.stl",
+          "httpStatus": 200,
+          "mediaType": "application/octet-stream",
+          "status": "fetched",
+          "sha256": "08ac28c1b18a4315d9ed8d888aedbe3e454458f912f16f2627b57631a09102f2",
+          "bytes": 731484,
+          "fetchedAt": "2026-12-01T18:20:59.295833Z",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "d062-m12-product-photo-e29fd7406e-recheck-20261202",
+          "title": "Exact D062-M12 product-photo-e29fd7406e",
+          "kind": "product-photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1146/D062-M12_05.jpg",
+          "archiveName": "d062-m12-product-photo-e29fd7406e.jpg",
+          "attemptedAt": "2026-12-01T18:20:59.295902Z",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1146/D062-M12_05.jpg",
+          "httpStatus": 200,
+          "mediaType": "image/jpg",
+          "status": "fetched",
+          "sha256": "c1ec18a3034e47918493d8ed1b0d22006bc8c831293c6ba02e633fe6bf1bcf00",
+          "bytes": 233552,
+          "fetchedAt": "2026-12-01T18:20:59.516082Z",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "d062-m12-product-photo-ea60c36924-recheck-20261202",
+          "title": "Exact D062-M12 product-photo-ea60c36924",
+          "kind": "product-photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1146/D062-M12_06.jpg",
+          "archiveName": "d062-m12-product-photo-ea60c36924.jpg",
+          "attemptedAt": "2026-12-01T18:20:59.516096Z",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1146/D062-M12_06.jpg",
+          "httpStatus": 200,
+          "mediaType": "image/jpg",
+          "status": "fetched",
+          "sha256": "234a9804a117bb67c89f5719de892b0fa9de1f393e7a57021d586cfbbfa4363c",
+          "bytes": 163610,
+          "fetchedAt": "2026-12-01T18:20:59.748838Z",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "d062-m12-product-photo-6f57f8c588-recheck-20261202",
+          "title": "Exact D062-M12 product-photo-6f57f8c588",
+          "kind": "product-photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1146/D062-M12_10.jpg",
+          "archiveName": "d062-m12-product-photo-6f57f8c588.jpg",
+          "attemptedAt": "2026-12-01T18:20:59.748870Z",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1146/D062-M12_10.jpg",
+          "httpStatus": 200,
+          "mediaType": "image/jpg",
+          "status": "fetched",
+          "sha256": "1e646c38523507458801231ca40f0dff79d84375079ee57c2d57e355b89cad7d",
+          "bytes": 156337,
+          "fetchedAt": "2026-12-01T18:21:00.023292Z",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "d062-m12-dimension-drawing-db26e4b3ad-recheck-20261202",
+          "title": "Exact D062-M12 dimension-drawing-db26e4b3ad",
+          "kind": "dimension-drawing",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/683/C126_M12_Model_Size_sch_01.png",
+          "archiveName": "d062-m12-dimension-drawing-db26e4b3ad.jpg",
+          "attemptedAt": "2026-12-01T18:21:00.023315Z",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/683/C126_M12_Model_Size_sch_01.png",
+          "httpStatus": 200,
+          "mediaType": "image/jpg",
+          "status": "fetched",
+          "sha256": "3b2f96b2db71feb6fe74fb9eb6fe5cd02f663ba1d166440f00d25260d3ad617b",
+          "bytes": 353249,
+          "fetchedAt": "2026-12-01T18:21:00.276892Z",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "d062-m12-dimension-drawing-badafb25e2-recheck-20261202",
+          "title": "Exact D062-M12 dimension-drawing-badafb25e2",
+          "kind": "dimension-drawing",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/atom/Atomic%20Echo%20Base/model%20size.jpg",
+          "archiveName": "d062-m12-dimension-drawing-badafb25e2.jpg",
+          "attemptedAt": "2026-12-01T18:21:00.276957Z",
+          "resolvedUrl": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/atom/Atomic%20Echo%20Base/model%20size.jpg",
+          "httpStatus": 200,
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "sha256": "99b82ec0855e80769ee349d2023bc05513aeac31a4d92a4cf3bcc30e03fef806",
+          "bytes": 447073,
+          "fetchedAt": "2026-12-01T18:21:00.542589Z",
+          "checkedAt": "2026-12-01"
         }
       ],
       "family": {
@@ -34000,7 +34497,116 @@
           "name": "User"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "name": "USB-C",
+          "type": "USB-C",
+          "external": true,
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "amoled-lite-manufacturer-native-cad",
+            "amoled-lite-store-image-0",
+            "amoled-lite-schematic",
+            "amoled-lite-store-image-9",
+            "amoled-lite-readme-primary"
+          ],
+          "pins": [],
+          "notes": "Actual native hollow USB-C face75; raw mouth width8.94/height3.16. Native USB19/20 source, no transfer validation. Carrier local-to-closedassembly identity (all source meshes baked in common rigid frame); native mm, no scale. Exact installed revision/contact ordinal/electrical route/mating not certified."
+        },
+        {
+          "id": "uart-sh4",
+          "name": "UART 四针座（后视右）",
+          "type": "SH1.0-4P",
+          "external": true,
+          "modelAnchorId": "uart-sh4",
+          "sourceIds": [
+            "amoled-lite-manufacturer-native-cad",
+            "amoled-lite-store-image-0",
+            "amoled-lite-schematic",
+            "amoled-lite-store-image-9",
+            "amoled-lite-readme-primary"
+          ],
+          "pins": [],
+          "notes": "Native four contacts at1.0mm pitch and mouth face35. Official technical image9 back-view RIGHT labels GND/VCC/TXD/RXD (UART); VCC voltage/contact ordinal not certified. Carrier local-to-closedassembly identity (all source meshes baked in common rigid frame); native mm, no scale. Exact installed revision/contact ordinal/electrical route/mating not certified."
+        },
+        {
+          "id": "i2c-sh4",
+          "name": "I2C 四针座（后视左）",
+          "type": "SH1.0-4P",
+          "external": true,
+          "modelAnchorId": "i2c-sh4",
+          "sourceIds": [
+            "amoled-lite-manufacturer-native-cad",
+            "amoled-lite-store-image-0",
+            "amoled-lite-schematic",
+            "amoled-lite-store-image-9",
+            "amoled-lite-readme-primary"
+          ],
+          "pins": [],
+          "notes": "Native four contacts at1.0mm pitch and mouth face35. Official technical image9 back-view LEFT labels GND/3V3/SDA/SCL (I2C); contact ordinal not certified. Carrier local-to-closedassembly identity (all source meshes baked in common rigid frame); native mm, no scale. Exact installed revision/contact ordinal/electrical route/mating not certified."
+        },
+        {
+          "id": "battery-1-25-2p",
+          "name": "1.25 mm 二针电池座",
+          "type": "battery-1.25-2P",
+          "external": true,
+          "modelAnchorId": "battery-1-25-2p",
+          "sourceIds": [
+            "amoled-lite-manufacturer-native-cad",
+            "amoled-lite-store-image-0",
+            "amoled-lite-schematic",
+            "amoled-lite-store-image-9",
+            "amoled-lite-readme-primary"
+          ],
+          "pins": [],
+          "notes": "Source schematic1.25-2PS and native2-contact body57; opening faces board interior +rawY. Actual native side-rim witnesses only; polarity and exact fitted housing not position-mapped. Carrier local-to-closedassembly identity (all source meshes baked in common rigid frame); native mm, no scale. Exact installed revision/contact ordinal/electrical route/mating not certified."
+        },
+        {
+          "id": "antenna-micro-coax",
+          "name": "微同轴天线座（具体系列待核）",
+          "type": "micro-coax",
+          "external": true,
+          "modelAnchorId": "antenna-micro-coax",
+          "sourceIds": [
+            "amoled-lite-manufacturer-native-cad",
+            "amoled-lite-store-image-0",
+            "amoled-lite-schematic",
+            "amoled-lite-store-image-9",
+            "amoled-lite-readme-primary"
+          ],
+          "pins": [],
+          "notes": "Native IPEX named component128 concentric ring face35. Specific connector series/mating height and RF feed-selection route unresolved; no antenna connection or RF permission. Carrier local-to-closedassembly identity (all source meshes baked in common rigid frame); native mm, no scale. Exact installed revision/contact ordinal/electrical route/mating not certified."
+        },
+        {
+          "id": "gpio-pad-row-x-low-12p",
+          "name": "12孔 GPIO 焊盘排（源X较小侧）",
+          "type": "PTH-12P-2.54mm",
+          "external": true,
+          "modelAnchorId": "gpio-pad-row-x-low-12p",
+          "sourceIds": [
+            "amoled-lite-board-dwg",
+            "amoled-lite-manufacturer-native-cad",
+            "amoled-lite-store-image-0"
+          ],
+          "pins": [],
+          "notes": "Bare12-hole solder-pad row, not a fitted male/female header. Each pad remains a separate copper island; geometric group does not connect their nets. Square pad is sourcefootprint pad1 marker, electrical ordering/revision/pin labels not certified. Two-face copper is an appearance surface on the native board envelope, with zero geometric thickness; actual copper/plated barrel thickness unknown. Carrier local-to-closedassembly identity; moved rigidly with PCB."
+        },
+        {
+          "id": "gpio-pad-row-x-high-12p",
+          "name": "12孔 GPIO 焊盘排（源X较大侧）",
+          "type": "PTH-12P-2.54mm",
+          "external": true,
+          "modelAnchorId": "gpio-pad-row-x-high-12p",
+          "sourceIds": [
+            "amoled-lite-board-dwg",
+            "amoled-lite-manufacturer-native-cad",
+            "amoled-lite-store-image-0"
+          ],
+          "pins": [],
+          "notes": "Bare12-hole solder-pad row, not a fitted male/female header. Each pad remains a separate copper island; geometric group does not connect their nets. Square pad is sourcefootprint pad1 marker, electrical ordering/revision/pin labels not certified. Two-face copper is an appearance surface on the native board envelope, with zero geometric thickness; actual copper/plated barrel thickness unknown. Carrier local-to-closedassembly identity; moved rigidly with PCB."
+        }
+      ],
       "sources": [
         {
           "title": "LILYGO 官方设备文档",
@@ -34011,6 +34617,54 @@
           "title": "LILYGO Spark 固定提交产品目录",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LILYGO-Spark/0fd728e800d9ebaa5a15515b49aa6244f3453340/firmware_manifest_v2.json",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "amoled-lite-board-dwg",
+          "title": "Manufacturer primary source · amoled-lite-board-dwg",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGo-AMOLED-Series/1f2f3fb67c646e1f8c5184a1640a4f1acc27d6f4/dimensions/T-Display-AMOLED-Lite.DWG",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "amoled-lite-manufacturer-native-cad",
+          "title": "Manufacturer primary source · amoled-lite-manufacturer-native-cad",
+          "url": "https://github.com/Xinyuan-LilyGO/LilyGo-AMOLED-Series/blob/1f2f3fb67c646e1f8c5184a1640a4f1acc27d6f4/dimensions/T-Display-AMOLED-Lite-PCB-3D.7z",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "amoled-lite-readme-primary",
+          "title": "Manufacturer primary source · amoled-lite-readme-primary",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGo-AMOLED-Series/1f2f3fb67c646e1f8c5184a1640a4f1acc27d6f4/README.MD",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "amoled-lite-schematic",
+          "title": "Manufacturer primary source · amoled-lite-schematic",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGo-AMOLED-Series/1f2f3fb67c646e1f8c5184a1640a4f1acc27d6f4/schematic/T-Display_AMOLED-Lite.pdf",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "amoled-lite-store-image-0",
+          "title": "Manufacturer primary source · amoled-lite-store-image-0",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/LILYGO-T-DISPLAY_5_d6379981-9789-4858-867d-2780cc7258d9.jpg?v=1692691845",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "amoled-lite-store-primary",
+          "title": "Manufacturer primary source · amoled-lite-store-primary",
+          "url": "https://lilygo.cc/products/t-display-amoled-lite.js",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "lilygo-t-display-amoled-lite-official-photo-0",
+          "title": "Manufacturer primary source · lilygo-t-display-amoled-lite-official-photo-0",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/LILYGO-T-DISPLAY_5_d6379981-9789-4858-867d-2780cc7258d9.jpg?v=1692691845",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "amoled-lite-store-image-9",
+          "title": "Manufacturer primary source · amoled-lite-store-image-9",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/T-Display-AMOLED-Lite_600x600.jpg?v=1695089736",
+          "checkedAt": "2026-12-01"
         }
       ],
       "limitations": [
@@ -68233,7 +68887,138 @@
               "gpio": 15
             }
           ],
-          "notes": "精确SD接线 {'CLK': 11, 'MOSI': 4, 'MISO': 5, 'CS': 15}；本次原厂运行未插卡。"
+          "notes": "精确SD接线 {'CLK': 11, 'MOSI': 4, 'MISO': 5, 'CS': 15}；本次原厂运行未插卡。 原厂短TF壳口及15点内截面已定位；不认证卡体行程、针序或源简化轮廓的制造适配。",
+          "modelAnchorId": "tf",
+          "modelAnchorType": "microSD",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ]
+        },
+        {
+          "id": "usb-c",
+          "name": "USB-C 编程 / 电源",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ],
+          "notes": "原厂CAD真实口沿与独立四安装孔照片登记，仅机械参考；TF、电池及GPIO尚待逐口定位，针序、插合和总线行为未认证。"
+        },
+        {
+          "id": "battery",
+          "name": "MX1.25 · 3.7V 电池",
+          "type": "battery",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "battery",
+          "modelAnchorType": "MX1.25-2P",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ],
+          "notes": "原厂CAD +Y开放键位口沿及15点观察参考；负Z面封闭，不作入口。仅位置/方向参考，针序/极性、插合/充电及模拟电源行为未认证。"
+        },
+        {
+          "id": "gpio-front-right",
+          "name": "GPIO · 正面右排 / P1（10P）",
+          "type": "header",
+          "external": true,
+          "pins": [
+            {
+              "name": "1:SDA"
+            },
+            {
+              "name": "2:SCL"
+            },
+            {
+              "name": "3:GND"
+            },
+            {
+              "name": "4:VCC3V3"
+            },
+            {
+              "name": "5:GPIO0"
+            },
+            {
+              "name": "6:GPIO2"
+            },
+            {
+              "name": "7:GPIO3"
+            },
+            {
+              "name": "8:GPIO6"
+            },
+            {
+              "name": "9:GND"
+            },
+            {
+              "name": "10:VBAT"
+            }
+          ],
+          "modelAnchorId": "gpio-front-right",
+          "modelAnchorType": "through-hole-2.54mm-1x10",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product",
+            "gpio-schematic"
+          ],
+          "notes": "每排10位以同pinned原理图P1/P2与独立照片核对；旧11位CAD已列冲突并派生修正，余10位未移/缩。网名仅文档顺序参考，未启用板级路由、针1插合或实机接受。"
+        },
+        {
+          "id": "gpio-front-left",
+          "name": "GPIO · 正面左排 / P2（10P）",
+          "type": "header",
+          "external": true,
+          "pins": [
+            {
+              "name": "1:RXD"
+            },
+            {
+              "name": "2:TXD"
+            },
+            {
+              "name": "3:GND"
+            },
+            {
+              "name": "4:VCC3V3"
+            },
+            {
+              "name": "5:GPIO9"
+            },
+            {
+              "name": "6:GPIO23"
+            },
+            {
+              "name": "7:USB_P"
+            },
+            {
+              "name": "8:USB_N"
+            },
+            {
+              "name": "9:GND"
+            },
+            {
+              "name": "10:USB_5V"
+            }
+          ],
+          "modelAnchorId": "gpio-front-left",
+          "modelAnchorType": "through-hole-2.54mm-1x10",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product",
+            "gpio-schematic"
+          ],
+          "notes": "每排10位以同pinned原理图P1/P2与独立照片核对；旧11位CAD已列冲突并派生修正，余10位未移/缩。网名仅文档顺序参考，未启用板级路由、针1插合或实机接受。"
         }
       ],
       "sources": [
@@ -68259,6 +69044,12 @@
           "id": "factory",
           "title": "firmware/ESP32-C6-Touch-AMOLED-1.64_FactoryOnly_20260317.bin",
           "url": "https://raw.githubusercontent.com/waveshareteam/ESP32-C6-Touch-AMOLED-1.64/1ffd13e28f4ef8f4a49f9bf25bd62acaa7f94e5a/firmware/ESP32-C6-Touch-AMOLED-1.64_FactoryOnly_20260317.bin",
+          "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "gpio-schematic",
+          "title": "Pinned official schematic · P1/P2 ten positions",
+          "url": "https://raw.githubusercontent.com/waveshareteam/ESP32-C6-Touch-AMOLED-1.64/1ffd13e28f4ef8f4a49f9bf25bd62acaa7f94e5a/hardware/schematics/ESP32-C6-Touch-AMOLED-1.64-schematic.pdf",
           "checkedAt": "2026-11-23"
         }
       ],
@@ -68350,7 +69141,138 @@
               "gpio": 15
             }
           ],
-          "notes": "精确SD接线 {'CLK': 11, 'MOSI': 4, 'MISO': 5, 'CS': 15}；本次原厂运行未插卡。"
+          "notes": "精确SD接线 {'CLK': 11, 'MOSI': 4, 'MISO': 5, 'CS': 15}；本次原厂运行未插卡。 原厂短TF壳口及15点内截面已定位；不认证卡体行程、针序或源简化轮廓的制造适配。",
+          "modelAnchorId": "tf",
+          "modelAnchorType": "microSD",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ]
+        },
+        {
+          "id": "usb-c",
+          "name": "USB-C 编程 / 电源",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ],
+          "notes": "原厂CAD真实口沿与独立四安装孔照片登记，仅机械参考；TF、电池及GPIO尚待逐口定位，针序、插合和总线行为未认证。"
+        },
+        {
+          "id": "battery",
+          "name": "MX1.25 · 3.7V 电池",
+          "type": "battery",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "battery",
+          "modelAnchorType": "MX1.25-2P",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ],
+          "notes": "原厂CAD +Y开放键位口沿及15点观察参考；负Z面封闭，不作入口。仅位置/方向参考，针序/极性、插合/充电及模拟电源行为未认证。"
+        },
+        {
+          "id": "gpio-front-right",
+          "name": "GPIO · 正面右排 / P1（10P）",
+          "type": "header",
+          "external": true,
+          "pins": [
+            {
+              "name": "1:SDA"
+            },
+            {
+              "name": "2:SCL"
+            },
+            {
+              "name": "3:GND"
+            },
+            {
+              "name": "4:VCC3V3"
+            },
+            {
+              "name": "5:GPIO0"
+            },
+            {
+              "name": "6:GPIO2"
+            },
+            {
+              "name": "7:GPIO3"
+            },
+            {
+              "name": "8:GPIO6"
+            },
+            {
+              "name": "9:GND"
+            },
+            {
+              "name": "10:VBAT"
+            }
+          ],
+          "modelAnchorId": "gpio-front-right",
+          "modelAnchorType": "pin-header-2.54mm-1x10-male",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product",
+            "gpio-schematic"
+          ],
+          "notes": "每排10位以同pinned原理图P1/P2与独立照片核对；旧11位CAD已列冲突并派生修正，余10位未移/缩。网名仅文档顺序参考，未启用板级路由、针1插合或实机接受。"
+        },
+        {
+          "id": "gpio-front-left",
+          "name": "GPIO · 正面左排 / P2（10P）",
+          "type": "header",
+          "external": true,
+          "pins": [
+            {
+              "name": "1:RXD"
+            },
+            {
+              "name": "2:TXD"
+            },
+            {
+              "name": "3:GND"
+            },
+            {
+              "name": "4:VCC3V3"
+            },
+            {
+              "name": "5:GPIO9"
+            },
+            {
+              "name": "6:GPIO23"
+            },
+            {
+              "name": "7:USB_P"
+            },
+            {
+              "name": "8:USB_N"
+            },
+            {
+              "name": "9:GND"
+            },
+            {
+              "name": "10:USB_5V"
+            }
+          ],
+          "modelAnchorId": "gpio-front-left",
+          "modelAnchorType": "pin-header-2.54mm-1x10-male",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product",
+            "gpio-schematic"
+          ],
+          "notes": "每排10位以同pinned原理图P1/P2与独立照片核对；旧11位CAD已列冲突并派生修正，余10位未移/缩。网名仅文档顺序参考，未启用板级路由、针1插合或实机接受。"
         }
       ],
       "sources": [
@@ -68376,6 +69298,12 @@
           "id": "factory",
           "title": "firmware/ESP32-C6-Touch-AMOLED-1.64_FactoryOnly_20260317.bin",
           "url": "https://raw.githubusercontent.com/waveshareteam/ESP32-C6-Touch-AMOLED-1.64/1ffd13e28f4ef8f4a49f9bf25bd62acaa7f94e5a/firmware/ESP32-C6-Touch-AMOLED-1.64_FactoryOnly_20260317.bin",
+          "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "gpio-schematic",
+          "title": "Pinned official schematic · P1/P2 ten positions",
+          "url": "https://raw.githubusercontent.com/waveshareteam/ESP32-C6-Touch-AMOLED-1.64/1ffd13e28f4ef8f4a49f9bf25bd62acaa7f94e5a/hardware/schematics/ESP32-C6-Touch-AMOLED-1.64-schematic.pdf",
           "checkedAt": "2026-11-23"
         }
       ],
@@ -75815,7 +76743,29 @@
               "gpio": 4
             }
           ],
-          "notes": "此硬件版本精确接线 {'CLK': 7, 'MOSI': 6, 'MISO': 5, 'CS': 4}；本次官方测试运行未插卡。"
+          "notes": "此硬件版本精确接线 {'CLK': 7, 'MOSI': 6, 'MISO': 5, 'CS': 4}；本次官方测试运行未插卡。",
+          "modelAnchorId": "tf",
+          "modelAnchorType": "microSD",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ]
+        },
+        {
+          "id": "usb-c",
+          "name": "USB-C 编程 / 电源",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ],
+          "notes": "原生CAD口沿及独立非对称照片登记；版次尺寸差异保留，不表示针序/插合/总线接受。"
         }
       ],
       "sources": [
@@ -75933,7 +76883,29 @@
               "gpio": 4
             }
           ],
-          "notes": "此硬件版本精确接线 {'CLK': 7, 'MOSI': 6, 'MISO': 5, 'CS': 4}；本次官方测试运行未插卡。"
+          "notes": "此硬件版本精确接线 {'CLK': 7, 'MOSI': 6, 'MISO': 5, 'CS': 4}；本次官方测试运行未插卡。",
+          "modelAnchorId": "tf",
+          "modelAnchorType": "microSD",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ]
+        },
+        {
+          "id": "usb-c",
+          "name": "USB-C 编程 / 电源",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ],
+          "notes": "原生CAD口沿及独立非对称照片登记；版次尺寸差异保留，不表示针序/插合/总线接受。"
         }
       ],
       "sources": [
@@ -76785,7 +77757,68 @@
           "defaultKeyCode": "KeyP"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "name": "USB-C 编程 / 电源",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ],
+          "notes": "来源图与原生CAD真实口沿；BAT/SPK按两张独立照片标签校正，保留旧part ID兼容。不启用充电/音频/针序/插合或板级连接；12PIN扩展口仍待核。"
+        },
+        {
+          "id": "battery",
+          "name": "BAT · 锂电池（2P）",
+          "type": "header",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "battery",
+          "modelAnchorType": "MX1.25-2P",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ],
+          "notes": "来源图与原生CAD真实口沿；BAT/SPK按两张独立照片标签校正，保留旧part ID兼容。不启用充电/音频/针序/插合或板级连接；12PIN扩展口仍待核。"
+        },
+        {
+          "id": "speaker",
+          "name": "SPK · 扬声器（2P）",
+          "type": "header",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "speaker",
+          "modelAnchorType": "MX1.25-2P",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ],
+          "notes": "来源图与原生CAD真实口沿；BAT/SPK按两张独立照片标签校正，保留旧part ID兼容。不启用充电/音频/针序/插合或板级连接；12PIN扩展口仍待核。"
+        },
+        {
+          "id": "io-expansion",
+          "name": "SH1.0 · 12PIN扩展",
+          "type": "header",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "io-expansion",
+          "modelAnchorType": "SH1.0-12P",
+          "sourceIds": [
+            "overview",
+            "resources",
+            "product"
+          ],
+          "notes": "原生395号真实共用口及12接点横向36样点定位；旧display-connector名称保留兼容，非内部显示口。几何lane顺序不等于电气针序，不开启连接路由/插合。"
+        }
+      ],
       "sources": [
         {
           "id": "overview",

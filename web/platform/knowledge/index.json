@@ -280,7 +280,7 @@
       "catalogId": "m5stack-k151",
       "name": "M5Stack StackChan",
       "url": "./m5stack-k151.json",
-      "updatedAt": "2026-12-01T10:15:39Z"
+      "updatedAt": "2026-12-01T21:56:26.001301Z"
     },
     {
       "id": "m5stack-k138",
@@ -408,7 +408,7 @@
       "catalogId": "m5stack-d062-m12",
       "name": "M5Stack AtomS3R-M12 Volcengine Kit · D062-M12",
       "url": "./m5stack-d062-m12.json",
-      "updatedAt": "2026-11-26T09:42:02Z"
+      "updatedAt": "2026-12-01T20:00:44.114980Z"
     },
     {
       "id": "m5stack-k125",
@@ -792,7 +792,7 @@
       "catalogId": "lilygo-t-display-amoled-lite",
       "name": "LILYGO T-Display AMOLED Lite",
       "url": "./lilygo-t-display-amoled-lite.json",
-      "updatedAt": "2026-11-23T03:32:34Z"
+      "updatedAt": "2026-12-01T20:02:10.206609Z"
     },
     {
       "id": "lilygo-t-display-bar",
@@ -1888,7 +1888,7 @@
       "catalogId": "seeed-reterminal-e1004",
       "name": "Seeed Studio reTerminal E1004",
       "url": "./seeed-reterminal-e1004.json",
-      "updatedAt": "2026-11-22T09:17:02Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-reterminal-e1001",
@@ -1896,7 +1896,7 @@
       "catalogId": "seeed-reterminal-e1001",
       "name": "Seeed Studio reTerminal E1001",
       "url": "./seeed-reterminal-e1001.json",
-      "updatedAt": "2026-11-22T07:15:01Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-reterminal-e1002",
@@ -1968,7 +1968,7 @@
       "catalogId": "seeed-xiao-epaper-ee05",
       "name": "Seeed Studio XIAO ePaper Display Board EE05 · ESP32-S3 Plus · 裸板",
       "url": "./seeed-xiao-epaper-ee05.json",
-      "updatedAt": "2026-11-22T09:17:02Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p075-mono",
@@ -1984,7 +1984,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p075-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 7.5\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p075-mono.json",
-      "updatedAt": "2026-11-22T09:25:47Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p073-sp6",
@@ -2024,7 +2024,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0583-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 5.83\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p0583-mono.json",
-      "updatedAt": "2026-11-22T09:25:47Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0426-mono",
@@ -2040,7 +2040,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0426-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 4.26\" Monochrome ePaper",
       "url": "./seeed-xiao-epaper-ee05-p0426-mono.json",
-      "updatedAt": "2026-11-22T09:17:02Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p042-mono",
@@ -2056,7 +2056,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p042-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 4.2\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p042-mono.json",
-      "updatedAt": "2026-11-22T09:25:47Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p029-mono",
@@ -2072,7 +2072,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p029-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.9\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p029-mono.json",
-      "updatedAt": "2026-11-22T09:25:47Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p029-quad",
@@ -2088,7 +2088,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p029-quad",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.9\" Quadruple Color eInk",
       "url": "./seeed-xiao-epaper-ee05-p029-quad.json",
-      "updatedAt": "2026-11-22T09:25:47Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p029-flex",
@@ -2104,7 +2104,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p029-flex",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.9\" Flexible Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p029-flex.json",
-      "updatedAt": "2026-11-22T09:25:47Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0213-mono",
@@ -2120,7 +2120,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0213-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.13\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p0213-mono.json",
-      "updatedAt": "2026-11-22T09:25:47Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0213-quad",
@@ -2136,7 +2136,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0213-quad",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.13\" Quadruple Color eInk",
       "url": "./seeed-xiao-epaper-ee05-p0213-quad.json",
-      "updatedAt": "2026-11-22T09:25:47Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0213-flex",
@@ -2152,7 +2152,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0213-flex",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.13\" Flexible Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p0213-flex.json",
-      "updatedAt": "2026-11-22T09:25:47Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0154-mono",
@@ -2168,7 +2168,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0154-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 1.54\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p0154-mono.json",
-      "updatedAt": "2026-11-22T09:25:47Z"
+      "updatedAt": "2026-12-01T20:01:20Z"
     },
     {
       "id": "seeed-sensecap-watcher-w1-a",
@@ -3000,14 +3000,14 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-amoled-1-64",
       "url": "./waveshare-esp32-c6-touch-amoled-1-64.json",
-      "updatedAt": "2026-11-23T18:10:04Z"
+      "updatedAt": "2026-12-01T20:09:18Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-amoled-1-64-m",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-amoled-1-64-m",
       "url": "./waveshare-esp32-c6-touch-amoled-1-64-m.json",
-      "updatedAt": "2026-11-23T18:10:04Z"
+      "updatedAt": "2026-12-01T20:09:18Z"
     },
     {
       "id": "waveshare-esp32-s3-touch-lcd-7c-box",
@@ -3357,14 +3357,14 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-1-3",
       "url": "./waveshare-esp32-c6-lcd-1-3.json",
-      "updatedAt": "2026-11-23T18:59:04Z"
+      "updatedAt": "2026-12-01T20:34:01Z"
     },
     {
       "id": "waveshare-esp32-c6-lcd-1-3-m",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-1-3-m",
       "url": "./waveshare-esp32-c6-lcd-1-3-m.json",
-      "updatedAt": "2026-11-23T18:59:04Z"
+      "updatedAt": "2026-12-01T20:34:01Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-amoled-1-8",
@@ -3413,7 +3413,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-amoled-1-32",
       "url": "./waveshare-esp32-c6-touch-amoled-1-32.json",
-      "updatedAt": "2026-11-23T18:59:04Z"
+      "updatedAt": "2026-12-01T20:34:01Z"
     },
     {
       "id": "waveshare-esp32-s3-rlcd-4-2",
@@ -5512,7 +5512,7 @@
       "catalogId": "m5stack-unit-pbhub-u041b",
       "name": "M5Stack Unit PbHub v1.1 · U041-B",
       "url": "./m5stack-unit-pbhub-u041b.json",
-      "updatedAt": "2026-11-26T06:17:57Z"
+      "updatedAt": "2026-12-01T20:00:44.114980Z"
     },
     {
       "id": "m5stack-unit-chainbus-u212",
@@ -5544,7 +5544,7 @@
       "catalogId": "m5stack-chain-joystick-u205",
       "name": "M5Stack Chain Joystick · U205",
       "url": "./m5stack-chain-joystick-u205.json",
-      "updatedAt": "2026-11-26T06:49:26Z"
+      "updatedAt": "2026-12-01T20:00:44.114980Z"
     },
     {
       "id": "m5stack-chain-key-u206",
@@ -5680,7 +5680,7 @@
       "catalogId": "m5stack-module-proto-m001",
       "name": "M5Stack Module Proto · M001",
       "url": "./m5stack-module-proto-m001.json",
-      "updatedAt": "2026-11-26T07:05:16Z"
+      "updatedAt": "2026-12-01T20:00:44.114980Z"
     },
     {
       "id": "m5stack-module-proto132-m032",
@@ -7568,7 +7568,7 @@
       "catalogId": "m5stack-2relay-m124",
       "name": "M5Stack Module13.2 2Relay · M124",
       "url": "./m5stack-2relay-m124.json",
-      "updatedAt": "2026-11-30T17:19:10Z"
+      "updatedAt": "2026-12-01T20:00:44.114980Z"
     },
     {
       "id": "m5stack-faces-bottom3-a168",

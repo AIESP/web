@@ -133,12 +133,18 @@ function modelOutlineX(frame,inverse){
 
 // Choose a screen rectangle without covering the selected mouth or marker.
 // Sprite centres carry the pixel offset; source geometry and camera inputs stay unchanged.
-export function planAssemblyPortLabel({anchor,protectedRect,size,viewport,gap=8,padding=8}){
+export function planAssemblyPortLabel({anchor,protectedRect,size,viewport,gap=8,padding=8,obstacles=[]}){
   if(!Array.isArray(anchor)||anchor.length!==2||!anchor.every(Number.isFinite)||!Array.isArray(protectedRect)||protectedRect.length!==4||!protectedRect.every(Number.isFinite)||!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isFinite(n)&&n>0)||!Array.isArray(viewport)||viewport.length!==2||!viewport.every(n=>Number.isFinite(n)&&n>0)||!Number.isFinite(gap)||gap<0||!Number.isFinite(padding)||padding<0)return null;
   const [w,h]=size,[width,height]=viewport,[left,top,right,bottom]=protectedRect;if(left>right||top>bottom)return null;
+  if(!Array.isArray(obstacles)||obstacles.length>16||obstacles.some(r=>!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[0]>=r[2]||r[1]>=r[3]))return null;
   const px=Math.min(padding,Math.max(0,(width-w)/2)),py=Math.min(padding,Math.max(0,(height-h)/2)),clamp=(n,low,high)=>Math.max(low,Math.min(high,n)),preferred=[anchor[0]-w/2,anchor[1]-h/2];
   const candidates=[preferred,[preferred[0],top-gap-h],[preferred[0],bottom+gap],[left-gap-w,preferred[1]],[right+gap,preferred[1]],...[[px,py],[width-px-w,py],[px,height-py-h],[width-px-w,height-py-h]]].map(([x,y])=>[clamp(x,px,Math.max(px,width-px-w)),clamp(y,py,Math.max(py,height-py-h))]);
-  const rank=([x,y])=>{const dx=Math.max(left-x-w,x-right,0),dy=Math.max(top-y-h,y-bottom,0),clearance=Math.hypot(dx,dy),overlap=Math.max(0,Math.min(x+w,right)-Math.max(x,left))*Math.max(0,Math.min(y+h,bottom)-Math.max(y,top));return {x,y,clearance,overlap,clear:clearance>=gap-1e-7,score:(x-preferred[0])**2+(y-preferred[1])**2};};
+  // HUD edges add screen-space options without disturbing the no-obstacle order.
+  if(obstacles.length){
+    const rects=[protectedRect,...obstacles],xs=[preferred[0],px,width-px-w,...rects.flatMap(r=>[r[0]-gap-w,r[2]+gap])],ys=[preferred[1],py,height-py-h,...rects.flatMap(r=>[r[1]-gap-h,r[3]+gap])];
+    for(const x of xs)for(const y of ys)candidates.push([clamp(x,px,Math.max(px,width-px-w)),clamp(y,py,Math.max(py,height-py-h))]);
+  }
+  const rank=([x,y])=>{let clearance=Infinity,overlap=0;for(const [l,t,r,b]of[protectedRect,...obstacles]){const dx=Math.max(l-x-w,x-r,0),dy=Math.max(t-y-h,y-b,0);clearance=Math.min(clearance,Math.hypot(dx,dy));overlap+=Math.max(0,Math.min(x+w,r)-Math.max(x,l))*Math.max(0,Math.min(y+h,b)-Math.max(y,t));}return {x,y,clearance,overlap,clear:clearance>=gap-1e-7&&(!obstacles.length||w<=width&&h<=height),score:(x-preferred[0])**2+(y-preferred[1])**2};};
   const ranked=candidates.map(rank).sort((a,b)=>Number(b.clear)-Number(a.clear)||a.overlap-b.overlap||a.score-b.score),best=ranked[0];
   return {rect:[best.x,best.y,best.x+w,best.y+h],clearance:best.clearance,clear:best.clear,inViewport:best.x>=0&&best.y>=0&&best.x+w<=width+1e-7&&best.y+h<=height+1e-7};
 }
@@ -221,6 +227,9 @@ export function createAssemblyPreview(){
       if(tag)labels.push({tag,marker:m,points:focus.focusSamples||[],relativeTo});
       used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(focusNormal?{normal:focusNormal}:{}),...focus,...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
     };
+    // Observe a selected source mouth before schematic link endpoints reserve its marker.
+    // Cable guides still use their original frames and permissions below.
+    if(selected){const raw=resolve(selected);if(raw?.sourceAnchor)showPort(viewFrame(raw,true));}
     for(const link of presentation.links){
       const rawA=resolve(link.a),rawB=resolve(link.b),record={id:link.id,kind:link.kind,rendering:'pending-model'};state.links.push(record);
       if(link.a&&!rawA||link.b&&!rawB)continue;
@@ -245,7 +254,7 @@ export function createAssemblyPreview(){
     }
     state.ports=[...used.values()];state.selected=selected?{...selected}:null;root.userData.previewState=structuredClone(state);return structuredClone(state);
   }
-  function updateScreenLabels(camera,height){
+  function updateScreenLabels(camera,height,obstacles=[]){
     if(!root||!camera?.isPerspectiveCamera||!Number.isFinite(height)||height<1)return;
     const width=height*camera.aspect,factor=2/(height*camera.projectionMatrix.elements[5]);
     root.traverse(object=>{if(object.isSprite)object.scale.set(138*factor,21*factor,1);});
@@ -256,10 +265,10 @@ export function createAssemblyPreview(){
       if(!marker.geometry.boundingSphere)marker.geometry.computeBoundingSphere();
       const radius=marker.geometry.boundingSphere.radius*Math.max(...marker.getWorldScale(new THREE.Vector3()).toArray());
       for(const [x,y]of[[-1,0],[1,0],[0,-1],[0,1]])samples.push(project(center.clone().addScaledVector(right,x*radius).addScaledVector(up,y*radius)));
-      const protectedRect=[Math.min(...samples.map(p=>p[0])),Math.min(...samples.map(p=>p[1])),Math.max(...samples.map(p=>p[0])),Math.max(...samples.map(p=>p[1]))],layout=planAssemblyPortLabel({anchor:origin,protectedRect,size,viewport:[width,height]});
+      const protectedRect=[Math.min(...samples.map(p=>p[0])),Math.min(...samples.map(p=>p[1])),Math.max(...samples.map(p=>p[0])),Math.max(...samples.map(p=>p[1]))],layout=planAssemblyPortLabel({anchor:origin,protectedRect,size,viewport:[width,height],obstacles});
       if(!layout)continue;
       tag.center.set((origin[0]-layout.rect[0])/size[0],1+(layout.rect[1]-origin[1])/size[1]);
-      tag.userData.screenLabel={...layout,protectedRect};
+      tag.userData.screenLabel={...layout,protectedRect,...(obstacles.length?{obstacles:obstacles.map(r=>r.slice())}:{})};
     }
   }
   return {update,clear,updateScreenLabels,dispose:clear,get group(){return root;},getState:()=>structuredClone(state)};

@@ -1,3 +1,14 @@
+// Page-owned visible HUD bounds in scene viewport pixels; no scene or camera state.
+export function visibleViewerOverlayRects(mount,overlays=[]){
+  const base=mount?.getBoundingClientRect?.();if(!base||!Number.isFinite(base.width)||!Number.isFinite(base.height)||base.width<=0||base.height<=0)return [];
+  return overlays.flatMap(element=>{
+    if(!element||element.hidden||!element.getClientRects?.().length)return [];
+    const style=element.ownerDocument?.defaultView?.getComputedStyle(element);if(style&&(style.display==='none'||style.visibility==='hidden'||style.visibility==='collapse'||Number(style.opacity)===0))return [];
+    const r=element.getBoundingClientRect(),rect=[Math.max(0,r.left-base.left),Math.max(0,r.top-base.top),Math.min(base.width,r.right-base.left),Math.min(base.height,r.bottom-base.top)];
+    return r.width>0&&r.height>0&&rect.every(Number.isFinite)&&rect[0]<rect[2]&&rect[1]<rect[3]?[rect]:[];
+  });
+}
+
 // Native fullscreen where available; an in-page viewport on browsers/embeds
 // that cannot grant it. Neither path navigates away from running firmware.
 export function mountViewerLayout({workspace,button,onChange=()=>{}}) {

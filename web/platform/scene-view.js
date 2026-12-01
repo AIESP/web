@@ -88,7 +88,7 @@ export function createHumanButtonController({send, isRunning, onVisual = () => {
 }
 
 // Product-specific CAD stays separate from runtime support; missing models stay empty.
-export function createSceneView(mount, {onInput = () => {}, onModeChange = () => {}, onUnsupported = () => {}, onOrientation = () => {}, onModelReady = () => {}, onInspectionChange = () => {}, onFocusChange = () => {}, onAssemblyPoseChange = () => {}, onViewChange = () => {}, isRunning = () => true} = {}) {
+export function createSceneView(mount, {onInput = () => {}, onModeChange = () => {}, onUnsupported = () => {}, onOrientation = () => {}, onModelReady = () => {}, onInspectionChange = () => {}, onFocusChange = () => {}, onAssemblyPoseChange = () => {}, onViewChange = () => {}, getLabelObstacles = () => [], isRunning = () => true} = {}) {
   const display = document.createElement('canvas');
   display.className = 'flat-display';
   display.setAttribute('aria-label', '设备实际帧缓冲；按住或拖动以发送触摸');
@@ -163,7 +163,13 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     onFocusChange(focusState()); frameCamera(); draw(); return true;
   }
   let rgbLedMeshes = [], rgbValues = [], accessoryOutputs = [], servoJoints = [], servoValues = [], motorRotors = [], motorValues = [], motorOutput = null, motorsRunning = false;
-  function updateServos(values) {if(previewOnly)return;servoValues = values || []; applyServoValues(servoJoints, servoValues); clearHover(); draw(); }
+  function updateServos(values) {
+    if(previewOnly)return;servoValues = values || [];
+    const before=servoJoints.map(joint=>joint.quaternion.clone());
+    applyServoValues(servoJoints, servoValues);
+    if(servoJoints.some((joint,index)=>!joint.quaternion.equals(before[index])))refreshAssemblyPreview?.({layout:false,frame:false});
+    clearHover();draw();
+  }
   function updateMotors(values,output) {if(previewOnly)return;motorValues=values||[];motorOutput=output||null;applyMotorValues(motorRotors,motorValues,motorOutput,{running:motorsRunning});clearHover();draw();}
   function setMotorsRunning(running) {if(previewOnly)return;if(motorsRunning===running)return;motorsRunning=running;applyMotorValues(motorRotors,motorValues,motorOutput,{running});}
   function updateFlight(value) {
@@ -204,9 +210,10 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if(disposed)return;const signature=JSON.stringify(getPageView());if(signature!==pageViewSignature){pageViewSignature=signature;onViewChange();}
     if (paintPending) return;
     paintPending = true;
-    requestAnimationFrame(() => { paintPending = false; if (!disposed && renderer && mode === '3d') {renderer.render(scene, camera);scaleRuler.render(renderer);} });
+    requestAnimationFrame(() => { paintPending = false; if (!disposed && renderer && mode === '3d') {updatePortLabels();renderer.render(scene, camera);scaleRuler.render(renderer);} });
   }
   const stickers = createStickerController({draw,onChange:state=>mount.dispatchEvent?.(new CustomEvent('stickerschange',{detail:state}))});
+  function updatePortLabels(){assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450,getLabelObstacles());}
   function frameCamera() {
     restoreFrame();
     const focused = modelFocus.getObject();
@@ -214,7 +221,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     group.updateWorldMatrix(true,true);if(navigationFrame)navigationFrame.matrix.copy(group.matrixWorld);const framed=navigationFrame||focused||group;
     frameAssembly(camera,framed,{zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
     camera.position.add(viewPan);camera.updateMatrixWorld();
-    assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450);
+    updatePortLabels();
     const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
     scaleRuler.update({camera,assemblyHint,reference:viewerReferencePoint(framed),width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d'&&mount.dataset.modelScale!=='uncalibrated',immersive:!!mount.closest?.('.viewer-immersive')});
   }
@@ -453,7 +460,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
           if(target){const options={animate:pendingPortFocus.animate};pendingPortFocus=null;orientToAssemblyPort(target,options);}
         }
       }else{delete mount.dataset.assemblyPreviewLinks;delete mount.dataset.assemblyPreviewPorts;}
-      updateAccessoryOutputs(accessoryOutputs);updateAccessoryPositions(accessoryPositions);if(frame)frameCamera();else assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450);draw();
+      updateAccessoryOutputs(accessoryOutputs);updateAccessoryPositions(accessoryPositions);if(frame)frameCamera();else updatePortLabels();draw();
     };
     for (let i = 0; i < accessoryCount; i++) {
       const definition = accessories[i], accessory = createIllustrativeAccessory(definition, i); accessoryGroup.add(accessory.group);
@@ -477,6 +484,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if (!inspection || inspection.progress === progress) return getInspection();
     releaseInputs();
     inspection.setProgress(progress);
+    refreshAssemblyPreview?.({layout:false,frame:false});
     const state = getInspection();
     onInspectionChange(state);
     onFocusChange(focusState());

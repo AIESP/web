@@ -126,3 +126,14 @@ test('firmware history dates follow the selected UI language', () => {
     }
   } finally {setLocale('zh-CN');}
 });
+
+
+test('assembly picker counts and unknown-port captions follow English without changing identity',()=>{
+ setLocale('en');try{
+  assert.equal(t('163 款匹配配件 · 添加后自动连接此接口'),'163 matching accessories · Added accessories connect to this port automatically');
+  assert.equal(t('0 个位置 · 替换会保留原配件与参数。'),'0 positions · Replacement keeps the original accessory and parameters.');
+  assert.equal(t('选择连接位置'),'Choose a connection point');assert.equal(t('连接示意'),'Connection guide');
+  assert.equal(t('M124 · IN · 未知接口 · 已占用'),'M124 · IN · Unknown port · In use');
+  assert.equal(t('没有明确匹配的端口。可以选择其他接口或保留为未连接。'),'No matching port has been verified. Choose another port or leave it unconnected.');
+ }finally{setLocale('zh-CN');}
+});
