@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
 import {frameAssembly,inferPortViewDirection,planPortCameraOrientation,planVisiblePortCamera} from '../web/platform/viewer-camera.js';
 import {createPinchGesture} from '../web/platform/viewer-gestures.js';
+import {pickVisibleSurface,visibleRaycastMaterial} from '../web/platform/scene-interaction.js';
 
 function projected(root,camera){
   const box=new THREE.Box2(),point=new THREE.Vector3();
@@ -11,9 +12,34 @@ function projected(root,camera){
 }
 function visibleSamples(root,orientation,samples){
  const before=root.quaternion.clone();root.quaternion.copy(orientation);root.updateMatrixWorld(true);const camera=new THREE.PerspectiveCamera(32,1,2,3000);frameAssembly(camera,root);
- try{for(const sample of samples){const target=new THREE.Vector3(...sample).applyMatrix4(root.matrixWorld),delta=target.clone().sub(camera.position),distance=delta.length();assert.equal(new THREE.Raycaster(camera.position,delta.normalize(),0,distance-.3).intersectObjects(root.children,true).length,0);}}
+ try{for(const sample of samples){const target=new THREE.Vector3(...sample).applyMatrix4(root.matrixWorld),delta=target.clone().sub(camera.position),distance=delta.length();assert.equal(new THREE.Raycaster(camera.position,delta.normalize(),0,distance-.001).intersectObjects(root.children,true).length,0);}}
  finally{root.quaternion.copy(before);root.updateMatrixWorld(true);}
 }
+test('a closed thin opaque cover must not disappear inside the mouth endpoint tolerance',()=>{
+ const root=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(20,20,2),new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),cover=new THREE.Mesh(new THREE.BoxGeometry(22,22,.1),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));body.position.z=-1;cover.position.z=.1;root.add(body,cover);
+ assert.equal(planVisiblePortCamera(root,[0,0,0],[0,0,1]).clear,false,'a cover only0.05mm in front still hides the source mouth');
+ cover.position.x=40;assert.equal(planVisiblePortCamera(root,[0,0,0],[0,0,1]).clear,true,'moving the actual cover exposes the mouth without changing its source position');
+ for(const object of [body,cover]){object.geometry.dispose();object.material.dispose();}
+});
+test('camera and control rays respect an actual texture cutout but retain a separate opaque cover',()=>{
+ const root=new THREE.Group(),pixels=new Uint8Array(3*3*4).fill(255);pixels[(1*3+1)*4+3]=0;
+ const map=new THREE.DataTexture(pixels,3,3);map.flipY=true;
+ const paper=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshBasicMaterial({map,alphaTest:.5,side:THREE.DoubleSide})),cover=new THREE.Mesh(new THREE.BoxGeometry(22,22,.1),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));paper.position.z=.1;cover.position.set(40,0,.3);root.add(paper,cover);root.updateMatrixWorld(true);
+ const ray=new THREE.Raycaster(new THREE.Vector3(0,0,10),new THREE.Vector3(0,0,-1),0,9.999);
+ assert.equal(ray.intersectObject(paper)[0].object,paper,'unfiltered triangle ray hits the paper carrier');assert.equal(pickVisibleSurface(ray,root),null,'the rendered centre texel is transparent');
+ assert.equal(planVisiblePortCamera(root,[0,0,0],[0,0,1]).clear,true);
+ cover.position.x=0;assert.equal(planVisiblePortCamera(root,[0,0,0],[0,0,1]).clear,false,'a real cover behind the cutout still blocks every candidate');
+ assert.equal(pickVisibleSurface(ray,root).object,cover);
+ const edgeHit={object:paper,uv:new THREE.Vector2(.05,.05)};assert.equal(visibleRaycastMaterial(edgeHit),true,'opaque printed texels still block');
+ map.offset.set(.5,0);assert.equal(visibleRaycastMaterial({object:paper,uv:new THREE.Vector2(.5,.5)}),true,'texture UV transforms are retained');
+ for(const mesh of [paper,cover]){mesh.geometry.dispose();mesh.material.dispose();}map.dispose();
+});
+test('seeing a connector tongue counts as seeing that port, while a separate thin cover still blocks it',()=>{
+ const root=new THREE.Group(),socket=new THREE.Group();socket.userData.kind='connector-visual';const tongue=new THREE.Mesh(new THREE.BoxGeometry(2,2,.1),new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),body=new THREE.Mesh(new THREE.BoxGeometry(20,20,2),new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),cover=new THREE.Mesh(new THREE.BoxGeometry(22,22,.1),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));tongue.position.z=.1;body.position.z=-1;cover.position.set(40,0,.3);socket.add(tongue);root.add(socket,body,cover);
+ assert.equal(planVisiblePortCamera(root,[0,0,0],[0,0,1],{target:socket}).clear,true,'the visible tongue belongs to the selected port');
+ cover.position.x=0;assert.equal(planVisiblePortCamera(root,[0,0,0],[0,0,1],{target:socket}).clear,false,'the first surface is a distinct closed cover');
+ for(const mesh of [tongue,body,cover]){mesh.geometry.dispose();mesh.material.dispose();}
+});
 test('port camera avoids an opaque base while preserving geometry, joints and the model horizontal plane',()=>{
  const root=new THREE.Group(),head=new THREE.Mesh(new THREE.BoxGeometry(20,10,10),new THREE.MeshBasicMaterial()),base=new THREE.Mesh(new THREE.BoxGeometry(30,5,15),new THREE.MeshBasicMaterial());base.position.y=-15;root.add(head,base);
  const before=root.children.map(o=>({position:o.position.toArray(),rotation:o.quaternion.toArray(),visible:o.visible,geometry:o.geometry,material:o.material})),point=new THREE.Vector3(0,-5,0),normal=new THREE.Vector3(0,-1,0),planned=planVisiblePortCamera(root,point,normal),direction=new THREE.Vector3(0,0,1).applyQuaternion(planned.orientation.clone().invert()),ray=new THREE.Raycaster(point,direction,.3);
@@ -32,14 +58,14 @@ test('port camera uses the framed perspective eye for off-centre ports and leave
  const point=new THREE.Vector3(0,0,0),normal=new THREE.Vector3(0,0,1),before=root.quaternion.clone();
  for(const aspect of [.46,1,2.2])for(const fill of [.86,.92]){
   const planned=planVisiblePortCamera(root,point,normal,{aspect,fill});assert.equal(planned.clear,true);assert.deepEqual(root.quaternion.toArray(),before.toArray());
-  root.quaternion.copy(planned.orientation);root.updateMatrixWorld(true);const camera=new THREE.PerspectiveCamera(32,aspect,2,3000);frameAssembly(camera,root,{fill});const target=point.clone().applyMatrix4(root.matrixWorld),delta=target.clone().sub(camera.position),distance=delta.length(),ray=new THREE.Raycaster(camera.position,delta.normalize(),0,distance-.3);assert.equal(ray.intersectObjects([body,lip],false).length,0,'chosen finite camera sees the source mouth');root.quaternion.copy(before);
+  root.quaternion.copy(planned.orientation);root.updateMatrixWorld(true);const camera=new THREE.PerspectiveCamera(32,aspect,2,3000);frameAssembly(camera,root,{fill});const target=point.clone().applyMatrix4(root.matrixWorld),delta=target.clone().sub(camera.position),distance=delta.length(),ray=new THREE.Raycaster(camera.position,delta.normalize(),0,distance-.001);assert.equal(ray.intersectObjects([body,lip],false).length,0,'chosen finite camera sees the source mouth');root.quaternion.copy(before);
  }
  for(const object of [body,lip]){object.geometry.dispose();object.material.dispose();}
 });
 test('vertical ports can be viewed from the rear hemisphere when a broad base blocks the front',()=>{
  const root=new THREE.Group(),head=new THREE.Mesh(new THREE.BoxGeometry(20,10,10),new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),base=new THREE.Mesh(new THREE.BoxGeometry(120,10,100),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));base.position.set(0,-15,45);root.add(head,base);
  const point=new THREE.Vector3(0,-5,0),normal=new THREE.Vector3(0,-1,0),result=planVisiblePortCamera(root,point,normal),direction=new THREE.Vector3(0,0,1).applyQuaternion(result.orientation.clone().invert());assert.equal(result.clear,true);assert.ok(direction.z<0,'the planner must search beyond the front azimuth sector');assert.ok(direction.dot(normal)>.15);assert.ok(new THREE.Vector3(0,1,0).applyQuaternion(result.orientation).y>0);
- root.quaternion.copy(result.orientation);root.updateMatrixWorld(true);const camera=new THREE.PerspectiveCamera(32,1,2,3000);frameAssembly(camera,root);const target=point.clone().applyMatrix4(root.matrixWorld),delta=target.clone().sub(camera.position),distance=delta.length();assert.equal(new THREE.Raycaster(camera.position,delta.normalize(),0,distance-.3).intersectObjects([head,base],false).length,0);
+ root.quaternion.copy(result.orientation);root.updateMatrixWorld(true);const camera=new THREE.PerspectiveCamera(32,1,2,3000);frameAssembly(camera,root);const target=point.clone().applyMatrix4(root.matrixWorld),delta=target.clone().sub(camera.position),distance=delta.length();assert.equal(new THREE.Raycaster(camera.position,delta.normalize(),0,distance-.001).intersectObjects([head,base],false).length,0);
  for(const object of [head,base]){object.geometry.dispose();object.material.dispose();}
 });
 test('asymmetric CAD stays centred and fits portrait, landscape and immersive viewports after rotation',()=>{

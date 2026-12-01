@@ -24,6 +24,22 @@ test('unresolved historical ports retain old endpoints while fresh selection use
  assert.ok(assemblyDisplayPorts(node).some(p=>p.id==='grove-1'),'old connected endpoint stays visible');assert.deepEqual(graph,before,'no automatic reconnect to the newly named port');
  const choices=accessoriesForAssemblyPort(scene,graph,fixture,connections,{nodeId:HOST_NODE,portId:'grove-1'});assert.equal(choices.choices.length,0,'new pairing needs an explicit known physical identity');
 });
+test('retired internal signal groups remain visible only when an old graph references their exact ID',()=>{
+ for(const type of ['HY2.0-4P','GPIO']){
+  const product={id:'test:retired-port',name:'Retired signal group fixture',interfaces:[{id:'old-b',name:'Old B',type,external:false,legacyUnmapped:true,sourceIds:['fixture']},{id:'physical-a',name:'PORT.A',type:'HY2.0-4P',external:true,sourceIds:['fixture']}]},fixture={products:[product],accessories},scene=sceneFor(product.id),empty=initialAssembly(scene,fixture,connections);
+  assert.ok(!assemblyDisplayPorts(assemblyContext({...scene,assembly:empty},fixture,connections).nodes.get(HOST_NODE)).some(p=>p.id==='old-b'));
+  const graph={...empty,devices:[device('kept-hub',hub)],links:[{id:'keep-old',kind:'cable',a:{nodeId:HOST_NODE,portId:'old-b'},b:{nodeId:'kept-hub',portId:'in'}}]},before=structuredClone(graph),ctx=assemblyContext({...scene,assembly:graph},fixture,connections),visible=assemblyDisplayPorts(ctx.nodes.get(HOST_NODE));
+  assert.ok(visible.some(p=>p.id==='old-b'&&p.legacyUnmapped));assert.ok(visible.some(p=>p.id==='physical-a'));assert.deepEqual(graph,before);
+  assert.equal(accessoriesForAssemblyPort(scene,graph,fixture,connections,{nodeId:HOST_NODE,portId:'old-b'}).choices.length,0);
+ }
+});
+test('CoreS3-SE keeps historical B/C graph endpoints without offering nonexistent external Grove sockets',()=>{
+ const scene=sceneFor('m5stack-k128-se'),empty=initialAssembly(scene,catalog,connections),fresh=assemblyDisplayPorts(assemblyContext({...scene,assembly:empty},catalog,connections).nodes.get(HOST_NODE));
+ for(const id of ['port-b','port-c']){
+  assert.ok(!fresh.some(p=>p.id===id));const graph={...empty,devices:[device('kept-hub',hub)],links:[{id:'kept-'+id,kind:'cable',a:{nodeId:HOST_NODE,portId:id},b:{nodeId:'kept-hub',portId:'in'}}]},before=structuredClone(graph),ctx=assemblyContext({...scene,assembly:graph},catalog,connections);
+  assert.ok(assemblyDisplayPorts(ctx.nodes.get(HOST_NODE)).some(p=>p.id===id&&p.legacyUnmapped));assert.equal(accessoriesForAssemblyPort(scene,graph,catalog,connections,{nodeId:HOST_NODE,portId:id}).choices.length,0);assert.deepEqual(graph,before);
+ }
+});
 test('StackChan port-first picker uses exact endpoint compatibility and keeps all brands/families reachable',()=>{
  const scene=sceneFor('m5stack-k151'),graph=initialAssembly(scene,catalog,connections),target={nodeId:HOST_NODE,portId:'grove-b'};
  const choices=accessoriesForAssemblyPort(scene,graph,catalog,connections,target);assert.equal(choices.brand,'*');assert.ok(choices.choices.some(row=>row.definition.id===hub));assert.ok(choices.choices.every(row=>row.inputs.length));assert.ok(!choices.choices.some(row=>row.definition.connector?.type==='ATOMIC-9P'));

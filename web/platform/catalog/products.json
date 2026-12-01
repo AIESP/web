@@ -1510,7 +1510,68 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
+        },
+        {
+          "id": "epaper-fpc-50",
+          "name": "50-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j1",
+          "notes": "Same-SKU Board(A) observation only.2.5mm XY review uncertainty, estimated Z/depth; no pin order, mating or firmware transport claim."
+        },
+        {
+          "id": "epaper-fpc-24",
+          "name": "24-pin ePaper FPC",
+          "type": "ePaper-FPC",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j2",
+          "notes": "Same-SKU Board(A) observation only.2.5mm XY review uncertainty, estimated Z/depth; no pin order, mating or firmware transport claim."
+        },
+        {
+          "id": "battery",
+          "name": "PH-3A-WT 3-contact battery connector",
+          "type": "JST-PH-3",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "j3",
+          "notes": "Same-SKU Board(A) observation only.2.5mm XY review uncertainty, estimated Z/depth; no pin order, mating or firmware transport claim."
+        },
+        {
+          "id": "nfc-pads",
+          "name": "NFC solder pad pair",
+          "type": "NFC-solder-pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "nfc-pads",
+          "notes": "Same-SKU Board(A) observation only.2.5mm XY review uncertainty, estimated Z/depth; no pin order, mating or firmware transport claim."
+        },
+        {
+          "id": "panel-select",
+          "name": "Display selection jumper",
+          "type": "jumper-header",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-wiki"
+          ],
+          "modelAnchorId": "panel-select",
+          "notes": "Same-SKU Board(A) observation only.2.5mm XY review uncertainty, estimated Z/depth; no pin order, mating or firmware transport claim."
         }
       ],
       "model": {
@@ -1624,7 +1685,8 @@
           "pins": [],
           "sourceIds": [
             "official-wiki"
-          ]
+          ],
+          "modelAnchorId": "usb"
         }
       ],
       "model": {
@@ -8821,7 +8883,12 @@
               "gpio": 1
             }
           ],
-          "voltage": 5
+          "voltage": 5,
+          "modelAnchorId": "grove",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-b0238a65eb"
+          ]
         },
         {
           "external": true,
@@ -8834,9 +8901,11 @@
             "table-7"
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "product-photo-2103c6b1d7"
           ],
-          "notes": "只补卡槽形态；总线模式、容量限制、检测线与模拟器存储支持维持原状。"
+          "notes": "只补卡槽形态；总线模式、容量限制、检测线与模拟器存储支持维持原状。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "external": true,
@@ -8850,9 +8919,38 @@
             "spec-0-6"
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "product-photo-2103c6b1d7"
           ],
-          "notes": "不额外推断排数、接头性别或自动线序。"
+          "notes": "Exact-SKU photo confirms2x7 female at2.54mm pitch. Existing graph/electrical ID retained; no geometric pin1 or mating claim.",
+          "modelAnchorId": "ext-14p",
+          "modelAnchorType": "2.54mm-female-header"
+        },
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C OTG / Serial-JTAG",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-357a048063"
+          ],
+          "notes": "Physically present source USB port was omitted from catalog. Existing USB guest transport behavior unchanged."
+        },
+        {
+          "id": "headphone-output",
+          "type": "3.5mm-audio",
+          "name": "3.5mm 耳机音频输出",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "headphone-output",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-357a048063"
+          ],
+          "notes": "Official description states audio output for headphones/external speakers; insertion disables speaker amplifier. Contact count, pin1 and exact L/R/ground geometry not inferred; no microphone-input or simulated codec claim."
         }
       ],
       "model": {
@@ -8890,6 +8988,81 @@
           "mediaType": "text/html",
           "archiveName": "official-docs.html",
           "notes": "Reused actual corpus receipt 2026-10-26T15:19:25.440875Z; no new fetch timestamp invented.",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "manufacturer-cad-857d1fe18f",
+          "title": "Products/K132-Adv_Cardputer-Adv/Structures/Cardputer-Adv.stl",
+          "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/K132-Adv_Cardputer-Adv/Structures/Cardputer-Adv.stl",
+          "kind": "manufacturer-cad",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "manufacturer-cad-857d1fe18f.stl",
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/K132-Adv_Cardputer-Adv/Structures/Cardputer-Adv.stl",
+          "fetchedAt": "2026-10-26T17:16:14Z",
+          "bytes": 6775684,
+          "mediaType": "application/octet-stream",
+          "sha256": "50c2b2a72694dd7461125489d99a2f863630bb0c224f86f98f95dda15ae45c00",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-d3ec52b5a4",
+          "title": "Cardputer-Adv official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/Cardputer-Adv_05.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-d3ec52b5a4.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/Cardputer-Adv_05.webp",
+          "fetchedAt": "2026-10-26T17:15:57Z",
+          "bytes": 85548,
+          "mediaType": "image/webp",
+          "sha256": "bac7c2431fcc7aafb7658053dae8c4ded63050e0e8f86006d308c868c1847e3a",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-357a048063",
+          "title": "Cardputer-Adv official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/Cardputer-Adv_10.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-357a048063.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/Cardputer-Adv_10.webp",
+          "fetchedAt": "2026-10-26T17:15:57Z",
+          "bytes": 18202,
+          "mediaType": "image/webp",
+          "sha256": "bcec6730480e25ad1b241bc67492c47cc4b276a88fe4151da0a4730335d10511",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-2103c6b1d7",
+          "title": "Cardputer-Adv official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/Cardputer-Adv_11.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "reference-microsd-ext.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/Cardputer-Adv_11.webp",
+          "fetchedAt": "2026-10-26T17:15:57Z",
+          "bytes": 33718,
+          "mediaType": "image/webp",
+          "sha256": "ab97f1e5fa957451054b0018df156a7ac723f51893bca0953ed9138170e7a883",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-b0238a65eb",
+          "title": "Cardputer-Adv official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/Cardputer-Adv_12.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "reference-grove-side.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/Cardputer-Adv_12.webp",
+          "fetchedAt": "2026-10-26T17:15:57Z",
+          "bytes": 20778,
+          "mediaType": "image/webp",
+          "sha256": "85cf4b632eb8fd5e02a205b9f8324c5db5ec52820f50ac6755377e0eda72b0eb",
           "checkedAt": "2026-10-26"
         }
       ],
@@ -16477,14 +16650,25 @@
           "type": "USB-C",
           "name": "USB Type-C",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-f98c346b6a"
+          ]
         },
         {
           "id": "micro-sd",
           "type": "microSD",
           "name": "microSD",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "micro-sd",
+          "sourceIds": [
+            "official-docs",
+            "manufacturer-cad-124e5d10c0",
+            "product-photo-6478c9f59d"
+          ]
         },
         {
           "id": "grove-port-custom",
@@ -16506,13 +16690,103 @@
               "name": "G1",
               "gpio": 1
             }
+          ],
+          "modelAnchorId": "grove",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-b1f8474dbe"
           ]
         }
       ],
       "sources": [
         {
+          "id": "official-docs",
           "title": "Cardputer",
           "url": "https://docs.m5stack.com/en/core/Cardputer",
+          "resolvedUrl": "https://docs.m5stack.com/en/core/Cardputer",
+          "kind": "official-product-document",
+          "status": "fetched",
+          "fetchedAt": "2026-10-26T15:19:25Z",
+          "sha256": "03bcec7de95f8641b6fb3012150edd5dfd92ed5a734f0608fef81bcd45b7c47c",
+          "bytes": 143629,
+          "mediaType": "text/html",
+          "archiveName": "official-docs.html",
+          "notes": "Reused actual corpus receipt 2026-10-26T15:19:25.364656Z; no new fetch timestamp invented.",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "manufacturer-cad-124e5d10c0",
+          "title": "Products/K132_Cardputer/Structures/Cardputer.stl",
+          "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/K132_Cardputer/Structures/Cardputer.stl",
+          "kind": "manufacturer-cad",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "manufacturer-cad-124e5d10c0.stl",
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/K132_Cardputer/Structures/Cardputer.stl",
+          "fetchedAt": "2026-10-26T17:34:13Z",
+          "bytes": 7212284,
+          "mediaType": "application/octet-stream",
+          "sha256": "723c44d415832bc77aa52376c5b8a549855d3fd316b073e4cfa1d8135e7a306d",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-544b94ae8e",
+          "title": "Cardputer official photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/core/Cardputer/img-60261bcd-a23f-40e6-994d-ad97477dcec4.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-544b94ae8e.webp",
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/core/Cardputer/img-60261bcd-a23f-40e6-994d-ad97477dcec4.webp",
+          "fetchedAt": "2026-10-26T17:33:58Z",
+          "bytes": 63852,
+          "mediaType": "image/webp",
+          "sha256": "6eb1c09c00fca9e629231610c0918b48a8148d2adf09dc161fc67f7384a33801",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-6478c9f59d",
+          "title": "Cardputer official photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/core/Cardputer/img-a354b178-8c1e-4e60-8338-77efe96ea8df.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-6478c9f59d.webp",
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/core/Cardputer/img-a354b178-8c1e-4e60-8338-77efe96ea8df.webp",
+          "fetchedAt": "2026-10-26T17:33:58Z",
+          "bytes": 32632,
+          "mediaType": "image/webp",
+          "sha256": "40e024dbec88ea5a6b17d91e8ca256ea53d1fc1a68fd10868646f3f20d244474",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-b1f8474dbe",
+          "title": "Cardputer official photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/core/Cardputer/img-200999cf-cf5d-463d-911d-7b4c2f4222c1.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-b1f8474dbe.webp",
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/core/Cardputer/img-200999cf-cf5d-463d-911d-7b4c2f4222c1.webp",
+          "fetchedAt": "2026-10-26T17:33:57Z",
+          "bytes": 32482,
+          "mediaType": "image/webp",
+          "sha256": "c6ce8eba627a64c2fd8977fe2c5c9de426dbd8450256a10f403411413c32eff4",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-f98c346b6a",
+          "title": "Cardputer official photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/core/Cardputer/img-e095a0f7-0c8c-414e-86bb-55e0148e55e9.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-f98c346b6a.webp",
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/core/Cardputer/img-e095a0f7-0c8c-414e-86bb-55e0148e55e9.webp",
+          "fetchedAt": "2026-10-26T17:33:57Z",
+          "bytes": 34166,
+          "mediaType": "image/webp",
+          "sha256": "3e516936de7ae34e2abe9e4aa8645a3349959d7f9de9b1b48b92189dd6bdad4a",
           "checkedAt": "2026-10-26"
         }
       ],
@@ -17045,7 +17319,12 @@
           "type": "USB-C",
           "name": "USB OTG / serial",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-8bcd84edcb"
+          ]
         },
         {
           "id": "grove",
@@ -17067,6 +17346,11 @@
               "name": "G1",
               "gpio": 1
             }
+          ],
+          "modelAnchorId": "grove",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-30b695eaa5"
           ]
         },
         {
@@ -17091,6 +17375,12 @@
               "name": "G39",
               "gpio": 39
             }
+          ],
+          "modelAnchorId": "micro-sd",
+          "sourceIds": [
+            "official-docs",
+            "manufacturer-cad-8669cf8369",
+            "product-photo-b0908c04f0"
           ]
         },
         {
@@ -17128,8 +17418,93 @@
       ],
       "sources": [
         {
+          "id": "official-docs",
           "title": "Cardputer v1.1",
           "url": "https://docs.m5stack.com/en/core/Cardputer_v1.1",
+          "resolvedUrl": "https://docs.m5stack.com/en/core/Cardputer_v1.1",
+          "kind": "official-product-document",
+          "status": "fetched",
+          "fetchedAt": "2026-10-26T15:19:24Z",
+          "sha256": "58ba9e3575d39d72ed72eab8784f817624998e020a84b14c4bca87009af46b01",
+          "bytes": 147919,
+          "mediaType": "text/html",
+          "archiveName": "official-docs.html",
+          "notes": "Reused actual corpus receipt 2026-10-26T15:19:24.638851Z; no new fetch timestamp invented.",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "manufacturer-cad-8669cf8369",
+          "title": "Products/K132-V11_Cardputer_v1.1/Structures/Cardputer_v1.1.stl",
+          "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/K132-V11_Cardputer_v1.1/Structures/Cardputer_v1.1.stl",
+          "kind": "manufacturer-cad",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "manufacturer-cad-8669cf8369.stl",
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/K132-V11_Cardputer_v1.1/Structures/Cardputer_v1.1.stl",
+          "fetchedAt": "2026-10-26T17:25:16Z",
+          "bytes": 7212284,
+          "mediaType": "application/octet-stream",
+          "sha256": "723c44d415832bc77aa52376c5b8a549855d3fd316b073e4cfa1d8135e7a306d",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-c6fe04b5f6",
+          "title": "Cardputer v1.1 official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1127/K132_v11_02.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-c6fe04b5f6.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1127/K132_v11_02.webp",
+          "fetchedAt": "2026-10-26T17:25:02Z",
+          "bytes": 58582,
+          "mediaType": "image/webp",
+          "sha256": "255981b0dac6ac5b9df0d226a47a5f3eaeb00f71c4acbac5a772529e1ba60c53",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-30b695eaa5",
+          "title": "Cardputer v1.1 official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1127/K132_v11_07.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-30b695eaa5.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1127/K132_v11_07.webp",
+          "fetchedAt": "2026-10-26T17:25:02Z",
+          "bytes": 27106,
+          "mediaType": "image/webp",
+          "sha256": "068e58d04f47334c97aadc6fc4ac2b9d907322768ff810dc55088850a98bc040",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-8bcd84edcb",
+          "title": "Cardputer v1.1 official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1127/K132_v11_08.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-8bcd84edcb.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1127/K132_v11_08.webp",
+          "fetchedAt": "2026-10-26T17:25:02Z",
+          "bytes": 24768,
+          "mediaType": "image/webp",
+          "sha256": "3050353195fb20b6981249dca029c3c4eb6be178b6880469ccb5368a4282aedd",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-b0908c04f0",
+          "title": "Cardputer v1.1 official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1127/K132_v11_14.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-b0908c04f0.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1127/K132_v11_14.webp",
+          "fetchedAt": "2026-10-26T17:25:02Z",
+          "bytes": 26840,
+          "mediaType": "image/webp",
+          "sha256": "7c97b2bc8362ddf66a698a57ea35d1a2e9afa402704808aebcf1778c49353334",
           "checkedAt": "2026-10-26"
         }
       ],
@@ -25077,9 +25452,11 @@
             }
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "product-photo-4320b335d4"
           ],
-          "notes": "Official Black/Red/Yellow/White mapping. This is not model-localX order; visual connection stays disabled until socket-local orientation is independently audited."
+          "notes": "Official Black/Red/Yellow/White mapping. This is not model-localX order; visual connection stays disabled until socket-local orientation is independently audited.",
+          "modelAnchorId": "grove-a"
         },
         {
           "id": "port-b",
@@ -25108,9 +25485,15 @@
             }
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "product-photo-774eb24563",
+            "product-photo-4320b335d4",
+            "product-photo-368eb5776a",
+            "product-photo-72ae2aefdc",
+            "product-photo-3734ff3126"
           ],
-          "notes": "Official Black/Red/Yellow/White mapping. This is not model-localX order; visual connection stays disabled until socket-local orientation is independently audited. Mapping via expansion bus; independent physical socket not established in current body."
+          "notes": "Named B/C signals are exposed through M-BUS, not two discrete Grove sockets on the standalone CoreS3-SE. Exact full exterior gallery and Includes show no DinBase. Preserve old graph IDs without automatic migration or physical reassignment.",
+          "legacyUnmapped": true
         },
         {
           "id": "port-c",
@@ -25139,9 +25522,15 @@
             }
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "product-photo-774eb24563",
+            "product-photo-4320b335d4",
+            "product-photo-368eb5776a",
+            "product-photo-72ae2aefdc",
+            "product-photo-3734ff3126"
           ],
-          "notes": "Official Black/Red/Yellow/White mapping. This is not model-localX order; visual connection stays disabled until socket-local orientation is independently audited. Mapping via expansion bus; independent physical socket not established in current body."
+          "notes": "Named B/C signals are exposed through M-BUS, not two discrete Grove sockets on the standalone CoreS3-SE. Exact full exterior gallery and Includes show no DinBase. Preserve old graph IDs without automatic migration or physical reassignment.",
+          "legacyUnmapped": true
         },
         {
           "external": true,
@@ -25172,9 +25561,11 @@
             "table-3"
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "product-photo-368eb5776a"
           ],
-          "notes": "SPI 模式。AW9523B P0_4 低电平检测插卡；AXP2101 ALDO4 为卡供电。"
+          "notes": "SPI 模式。AW9523B P0_4 低电平检测插卡；AXP2101 ALDO4 为卡供电。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "m5-bus",
@@ -25338,9 +25729,24 @@
             }
           ],
           "sourceIds": [
-            "official-accessory-bus-pinmap"
+            "official-accessory-bus-pinmap",
+            "product-photo-774eb24563"
           ],
-          "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。"
+          "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。",
+          "modelAnchorId": "m5-bus"
+        },
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C 电源/OTG/CDC",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-4320b335d4"
+          ],
+          "notes": "Existing physically modeled port was missing from original catalog."
         }
       ],
       "model": {
@@ -25390,13 +25796,120 @@
           "url": "https://docs.m5stack.com/compatible/product_core_define.json",
           "finalUrl": "https://docs.m5stack.com/compatible/product_core_define.json",
           "status": "fetched",
-          "fetchedAt": "2026-11-26T06:10:37.347076+00:00",
+          "fetchedAt": "2026-11-26T06:10:37.347076Z",
           "bytes": 19892,
           "sha256": "d063eb9871a25f0e5399a1bcb80c3e6e59179fc47b07ac919747e6e67cb7ab4e",
           "mediaType": "application/json",
           "title": "M5Stack exact-SKU accessory bus pin data: K128-SE",
           "checkedAt": "2026-11-26",
-          "kind": "official-compatibility-pin-data"
+          "kind": "official-compatibility-pin-data",
+          "archiveName": "product_core_define.json",
+          "notes": "Archive filename assigned by actual2026-12-01 hash-matching re-fetch; historical2026-11-26 acquisition instant preserved. Independent recheck receipt:sources/combined-core-pinmap-receipt.json."
+        },
+        {
+          "id": "product-photo-1e2f137118",
+          "title": "CoreS3-SE official photo",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/core/M5CORES3%20SE/7.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-1e2f137118.webp",
+          "resolvedUrl": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/core/M5CORES3%20SE/7.webp",
+          "fetchedAt": "2026-10-26T17:25:36Z",
+          "bytes": 15716,
+          "mediaType": "image/webp",
+          "sha256": "8beaaa7cbd1b63b1e0eb41829b3cb79baab9c534435b3b50638832cfdace4167",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-774eb24563",
+          "title": "CoreS3-SE official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/498/K128-SE_02.jpg",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-774eb24563.jpg",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/498/K128-SE_02.jpg",
+          "fetchedAt": "2026-10-26T17:25:36Z",
+          "bytes": 91254,
+          "mediaType": "image/jpg",
+          "sha256": "19710c9bda5da1aff367bc697e07892dcc3c2141659b1413d26c6a96645e5bc9",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-368eb5776a",
+          "title": "CoreS3-SE official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/498/K128-SE_04.jpg",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-368eb5776a.jpg",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/498/K128-SE_04.jpg",
+          "fetchedAt": "2026-10-26T17:25:36Z",
+          "bytes": 22624,
+          "mediaType": "image/jpg",
+          "sha256": "520e065315ba00f2a45e9a539b3dd0cc03623fbad3526d3533619e27097c198a",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-72ae2aefdc",
+          "title": "CoreS3-SE official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/498/K128-SE_05.jpg",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-72ae2aefdc.jpg",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/498/K128-SE_05.jpg",
+          "fetchedAt": "2026-10-26T17:25:36Z",
+          "bytes": 31489,
+          "mediaType": "image/jpg",
+          "sha256": "7fce2a0efe13e224d754a6b22bdb604e8869b98a144aa0a2d086e6229d3240e2",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-3734ff3126",
+          "title": "CoreS3-SE official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/498/K128-SE_06.jpg",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-3734ff3126.jpg",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/498/K128-SE_06.jpg",
+          "fetchedAt": "2026-10-26T17:25:36Z",
+          "bytes": 27045,
+          "mediaType": "image/jpg",
+          "sha256": "906e56cba519e4b1d15246fa1fdd27ecad6139d4375b2853b3ed201e05a7d878",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-4320b335d4",
+          "title": "CoreS3-SE official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/498/K128-SE_07.jpg",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-4320b335d4.jpg",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/498/K128-SE_07.jpg",
+          "fetchedAt": "2026-10-26T17:25:36Z",
+          "bytes": 50622,
+          "mediaType": "image/jpg",
+          "sha256": "91119545b3e44d75195f1af47e465ebd9ad68e5fdd9c1c0d0f9607b34093beff",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "manufacturer-cad-24a13c9912",
+          "title": "Products/K128-SE_CoreS3-SE/Structures/CoreS3-SE.stl",
+          "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/K128-SE_CoreS3-SE/Structures/CoreS3-SE.stl",
+          "kind": "manufacturer-cad",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "manufacturer-cad-24a13c9912.stl",
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/K128-SE_CoreS3-SE/Structures/CoreS3-SE.stl",
+          "fetchedAt": "2026-10-26T17:25:38Z",
+          "bytes": 1435084,
+          "mediaType": "application/octet-stream",
+          "sha256": "529349b80662f2bb83e87a3d59075d91ab54aa3e2d5356d72d69fded36767354",
+          "checkedAt": "2026-10-26"
         }
       ],
       "firmwareReferenceIds": [
@@ -25480,9 +25993,11 @@
             }
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "product-photo-8e3ecd7dc5"
           ],
-          "notes": "Official Black/Red/Yellow/White mapping. This is not model-localX order; visual connection stays disabled until socket-local orientation is independently audited."
+          "notes": "Official Black/Red/Yellow/White mapping. This is not model-localX order; visual connection stays disabled until socket-local orientation is independently audited.",
+          "modelAnchorId": "grove"
         },
         {
           "external": true,
@@ -25511,9 +26026,11 @@
             "table-4"
           ],
           "sourceIds": [
-            "official-docs"
+            "official-docs",
+            "product-photo-9a0d405999"
           ],
-          "notes": "SPI 模式。AW9523B P0_4 低电平检测插卡；AXP2101 ALDO4 为卡供电。"
+          "notes": "SPI 模式。AW9523B P0_4 低电平检测插卡；AXP2101 ALDO4 为卡供电。",
+          "modelAnchorId": "micro-sd"
         },
         {
           "id": "m5-bus",
@@ -25677,9 +26194,24 @@
             }
           ],
           "sourceIds": [
-            "official-accessory-bus-pinmap"
+            "official-accessory-bus-pinmap",
+            "product-photo-e3f51adfdb"
           ],
-          "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。"
+          "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。",
+          "modelAnchorId": "m5-bus"
+        },
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C 电源/OTG/CDC",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "official-docs",
+            "product-photo-8e3ecd7dc5"
+          ],
+          "notes": "Existing physically modeled port was missing from original catalog."
         }
       ],
       "model": {
@@ -25726,13 +26258,90 @@
           "url": "https://docs.m5stack.com/compatible/product_core_define.json",
           "finalUrl": "https://docs.m5stack.com/compatible/product_core_define.json",
           "status": "fetched",
-          "fetchedAt": "2026-11-26T06:10:37.347076+00:00",
+          "fetchedAt": "2026-11-26T06:10:37.347076Z",
           "bytes": 19892,
           "sha256": "d063eb9871a25f0e5399a1bcb80c3e6e59179fc47b07ac919747e6e67cb7ab4e",
           "mediaType": "application/json",
           "title": "M5Stack exact-SKU accessory bus pin data: K128-Lite",
           "checkedAt": "2026-11-26",
-          "kind": "official-compatibility-pin-data"
+          "kind": "official-compatibility-pin-data",
+          "archiveName": "product_core_define.json",
+          "notes": "Archive filename assigned by actual2026-12-01 hash-matching re-fetch; historical2026-11-26 acquisition instant preserved. Independent recheck receipt:sources/combined-core-pinmap-receipt.json."
+        },
+        {
+          "id": "product-photo-af04ae64eb",
+          "title": "CoreS3-Lite official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1162/K128-Lite-04.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-af04ae64eb.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1162/K128-Lite-04.webp",
+          "fetchedAt": "2026-10-26T17:32:13Z",
+          "bytes": 33352,
+          "mediaType": "image/webp",
+          "sha256": "7e106819118f2d6415ae254a1866102ee5997ab318b1728c1fc835a71c47e873",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-9a0d405999",
+          "title": "CoreS3-Lite official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1162/K128-Lite-03.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-9a0d405999.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1162/K128-Lite-03.webp",
+          "fetchedAt": "2026-10-26T17:32:13Z",
+          "bytes": 46224,
+          "mediaType": "image/webp",
+          "sha256": "a31ebce6be5421d294811eae2256d6f8b8f66e02a4a3b4e5b8788c269cd60564",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-e3f51adfdb",
+          "title": "CoreS3-Lite official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1162/K128-Lite-07.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-e3f51adfdb.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1162/K128-Lite-07.webp",
+          "fetchedAt": "2026-10-26T17:32:13Z",
+          "bytes": 81216,
+          "mediaType": "image/webp",
+          "sha256": "3e03306da1ab9c06b706e77618f84f809d38dff992a2d15c0dfd4f6676088460",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "product-photo-8e3ecd7dc5",
+          "title": "CoreS3-Lite official photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1162/K128-Lite-11.webp",
+          "kind": "product-photo",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "product-photo-8e3ecd7dc5.webp",
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1162/K128-Lite-11.webp",
+          "fetchedAt": "2026-10-26T17:32:13Z",
+          "bytes": 68544,
+          "mediaType": "image/webp",
+          "sha256": "5b01ae79d4e7ce9cd8c2e839e226a5610b1d6873fa63caf961ef5d16c25af676",
+          "checkedAt": "2026-10-26"
+        },
+        {
+          "id": "manufacturer-cad-d8e384acb5",
+          "title": "Products/K128-Lite_CoreS3-Lite/Structures/CoreS3-Lite.stl",
+          "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/K128-Lite_CoreS3-Lite/Structures/CoreS3-Lite.stl",
+          "kind": "manufacturer-cad",
+          "status": "fetched",
+          "discoveredFrom": "official-docs",
+          "archiveName": "manufacturer-cad-d8e384acb5.stl",
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/Products/K128-Lite_CoreS3-Lite/Structures/CoreS3-Lite.stl",
+          "fetchedAt": "2026-10-26T17:32:19Z",
+          "bytes": 1435084,
+          "mediaType": "application/octet-stream",
+          "sha256": "529349b80662f2bb83e87a3d59075d91ab54aa3e2d5356d72d69fded36767354",
+          "checkedAt": "2026-10-26"
         }
       ],
       "firmwareReferenceIds": [
@@ -31259,7 +31868,13 @@
           "name": "Micro-USB 供电 / 原生 USB",
           "type": "Micro-USB",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "micro-usb",
+          "sourceIds": [
+            "lilygo-t-watch-s3-official-photo-0",
+            "lilygo-t-watch-s3-official-photo-2",
+            "t-watch-s3-t-watch-s3-hardware-md"
+          ]
         },
         {
           "id": "touch-i2c",
@@ -31318,6 +31933,24 @@
           "title": "官方原理图",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/TTGO_TWatch_Library/t-watch-s3/schematic/T_WATCH_S3.pdf",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "lilygo-t-watch-s3-official-photo-0",
+          "title": "LILYGO source · lilygo-t-watch-s3-official-photo-0",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/LILYGO-T-Watch-S3_1.jpg?v=1685513964",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "lilygo-t-watch-s3-official-photo-2",
+          "title": "LILYGO source · lilygo-t-watch-s3-official-photo-2",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/Q200-1000-SY_2146b910-6820-44e1-866c-10be602f0af8.jpg?v=1685513964",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "t-watch-s3-t-watch-s3-hardware-md",
+          "title": "LILYGO source · t-watch-s3-t-watch-s3-hardware-md",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGoLib/9116bf41ca551d75a42d16cab391fe254f21ab2c/docs/hardware/lilygo-t-watch-s3.md",
+          "checkedAt": "2026-12-01"
         }
       ],
       "limitations": [
@@ -37031,7 +37664,45 @@
           "activeLow": true
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "name": "Type-C（T-U2T 串口下载）",
+          "type": "USB-C",
+          "external": true,
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "lilygo-t-watch-2021-official-photo-1",
+            "t-watch-2021-pinmap-v11-jpg",
+            "lilygo-t-qt-pro-manufacturer-cad"
+          ],
+          "pins": []
+        },
+        {
+          "id": "battery",
+          "name": "JST 1.25 mm LiPo 电池座",
+          "type": "JST-1.25-2P",
+          "external": true,
+          "modelAnchorId": "battery",
+          "sourceIds": [
+            "lilygo-t-watch-2021-official-photo-1",
+            "t-watch-2021-pinmap-v11-jpg"
+          ],
+          "pins": []
+        },
+        {
+          "id": "antenna",
+          "name": "外接天线座（插合型号待核）",
+          "type": "external-antenna-base",
+          "external": true,
+          "modelAnchorId": "antenna",
+          "sourceIds": [
+            "lilygo-t-watch-2021-official-photo-1",
+            "t-watch-2021-pinmap-v11-jpg"
+          ],
+          "pins": []
+        }
+      ],
       "sources": [
         {
           "title": "LILYGO 官方设备文档",
@@ -37042,6 +37713,24 @@
           "title": "LILYGO Spark 固定提交产品目录",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LILYGO-Spark/0fd728e800d9ebaa5a15515b49aa6244f3453340/firmware_manifest_v2.json",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "lilygo-t-qt-pro-manufacturer-cad",
+          "title": "LILYGO T-QT USB mechanical reference (disclosed cross-product reuse)",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-QT/230f0c0ea7677fdde29ca7a49a419dbf597e6b3e/3D_file/T_QT_Pro.stp",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "lilygo-t-watch-2021-official-photo-1",
+          "title": "LILYGO source · lilygo-t-watch-2021-official-photo-1",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/products/Lilygo-T-Watch-2021_20.jpg?v=1662349102",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "t-watch-2021-pinmap-v11-jpg",
+          "title": "LILYGO source · t-watch-2021-pinmap-v11-jpg",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Watch-2021/d18ff632c817f4f95f42eb7f2f631a8c28b75294/image/T-WATCH2021-V1.1-en.jpg",
+          "checkedAt": "2026-12-01"
         }
       ],
       "limitations": [
@@ -37394,9 +38083,82 @@
             "pro-lib-tft_espi-tft_drivers-st7796_rotation-h",
             "pro-lib-sensorlib-src-touch-touchclasscst226-cpp",
             "official-store-shopify-1",
-            "official-wiki-t-embed"
+            "official-wiki-t-embed",
+            "lilygo-t-embed-official-photo-0",
+            "t-embed-schematic"
           ],
-          "notes": "默认准备 64 MiB FAT32 卡；当前未实现该板的卡传输。"
+          "notes": "默认准备 64 MiB FAT32 卡；当前未实现该板的卡传输。",
+          "modelAnchorId": "micro-sd"
+        },
+        {
+          "id": "usb-c",
+          "name": "USB-C",
+          "type": "USB-C",
+          "external": true,
+          "modelAnchorId": "usb-c",
+          "sourceIds": [
+            "lilygo-t-embed-manufacturer-cad",
+            "lilygo-t-embed-official-photo-0",
+            "t-embed-schematic",
+            "lilygo-t-qt-pro-manufacturer-cad"
+          ],
+          "pins": []
+        },
+        {
+          "id": "p1-grove",
+          "name": "P1 四针接口（闭壳内部）",
+          "type": "4P-2.0MM",
+          "external": false,
+          "modelAnchorId": "p1-4p-2mm",
+          "sourceIds": [
+            "lilygo-t-embed-manufacturer-cad",
+            "lilygo-t-embed-official-photo-0",
+            "t-embed-schematic"
+          ],
+          "pins": [],
+          "notes": "厂家旧版裸板照片可观察；保留CAD闭壳时被后盖遮挡，展开观察不等同裸版产品证明。局部承载pcb-main，装配translateZ=1.975mm。针1、极性和实际插合待核，未开放物理连接。"
+        },
+        {
+          "id": "p2-speaker",
+          "name": "P2 扬声器座（闭壳内部）",
+          "type": "2P-speaker",
+          "external": false,
+          "modelAnchorId": "p2-speaker",
+          "sourceIds": [
+            "lilygo-t-embed-manufacturer-cad",
+            "lilygo-t-embed-official-photo-0",
+            "t-embed-schematic"
+          ],
+          "pins": [],
+          "notes": "厂家旧版裸板照片可观察；保留CAD闭壳时被后盖遮挡，展开观察不等同裸版产品证明。局部承载pcb-main，装配translateZ=1.975mm。针1、极性和实际插合待核，未开放物理连接。"
+        },
+        {
+          "id": "p3-battery",
+          "name": "P3 电池座（闭壳内部）",
+          "type": "2P-battery",
+          "external": false,
+          "modelAnchorId": "p3-battery",
+          "sourceIds": [
+            "lilygo-t-embed-manufacturer-cad",
+            "lilygo-t-embed-official-photo-0",
+            "t-embed-schematic"
+          ],
+          "pins": [],
+          "notes": "厂家旧版裸板照片可观察；保留CAD闭壳时被后盖遮挡，展开观察不等同裸版产品证明。局部承载pcb-main，装配translateZ=1.975mm。针1、极性和实际插合待核，未开放物理连接。"
+        },
+        {
+          "id": "cn1-gpio",
+          "name": "CN1 八孔焊盘（旧版板，闭壳内部）",
+          "type": "GPIO",
+          "external": false,
+          "modelAnchorId": "cn1-2x4-pads",
+          "sourceIds": [
+            "lilygo-t-embed-official-photo-0",
+            "t-embed-only-kit-jpg"
+          ],
+          "pins": [],
+          "notes": "厂家旧版裸板照片可观察；保留CAD闭壳时被后盖遮挡，展开观察不等同裸版产品证明。局部承载pcb-main，装配translateZ=1.975mm。针1、极性和实际插合待核，未开放物理连接。",
+          "modelAnchorType": "unpopulated-2x4-pads"
         }
       ],
       "sources": [
@@ -37409,6 +38171,66 @@
           "title": "LILYGO Spark 固定提交产品目录",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LILYGO-Spark/0fd728e800d9ebaa5a15515b49aa6244f3453340/firmware_manifest_v2.json",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "lilygo-t-embed-manufacturer-cad",
+          "title": "LILYGO source · lilygo-t-embed-manufacturer-cad",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Embed/17867865b2d157a3a40ebe88e6ad3f0ba113aafd/Shell_file/t-embed_normal-full-shell.stp",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "lilygo-t-embed-official-photo-0",
+          "title": "LILYGO source · lilygo-t-embed-official-photo-0",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/products/T-Embed-K167-LILYGO_11.jpg?v=1665647325",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "lilygo-t-qt-pro-manufacturer-cad",
+          "title": "LILYGO source · lilygo-t-qt-pro-manufacturer-cad",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-QT/230f0c0ea7677fdde29ca7a49a419dbf597e6b3e/3D_file/T_QT_Pro.stp",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "t-embed-schematic",
+          "title": "LILYGO source · t-embed-schematic",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Embed/17867865b2d157a3a40ebe88e6ad3f0ba113aafd/schematic/schematic.pdf",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "t-embed-detail-jpg",
+          "title": "LILYGO T-Embed manufacturer photo · t-embed-detail-jpg",
+          "url": "https://cdn.shopifycdn.net/s/files/1/0617/7190/7253/files/LILYGO-T-EMBED_4.jpg?v=1666945257",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "t-embed-pinmap-jpg",
+          "title": "LILYGO T-Embed manufacturer photo · t-embed-pinmap-jpg",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/T-Embed_1.jpg?v=1678699944",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "t-embed-white-box-jpg",
+          "title": "LILYGO T-Embed manufacturer photo · t-embed-white-box-jpg",
+          "url": "https://cdn.shopifycdn.net/s/files/1/0617/7190/7253/files/LILYGO-T-EMBED_1.jpg?v=1666945346",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "t-embed-black-shell-jpg",
+          "title": "LILYGO T-Embed manufacturer photo · t-embed-black-shell-jpg",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/T-EMBED-WITH-BLACK-SHELL-LILYGO_4_854182bb-759b-4e5f-85fe-1abc20e8c63f.jpg?v=1681868820",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "t-embed-only-kit-jpg",
+          "title": "LILYGO T-Embed manufacturer photo · t-embed-only-kit-jpg",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/LILYGO-T-EMBED_5_b3199344-6887-488a-b1b8-7f05e44ee42f.jpg?v=1719994032",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "t-embed-shell-kit-jpg",
+          "title": "LILYGO T-Embed manufacturer photo · t-embed-shell-kit-jpg",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K209-LILYGO.jpg?v=1682044897",
+          "checkedAt": "2026-12-01"
         }
       ],
       "limitations": [
@@ -47279,7 +48101,22 @@
           "type": "touch"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C · 电源/下载",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Source component93 retains its native small Z rotation. Lip support plane and inner section are measured in that frame, excluding rear solder legs. Unversioned2024 CAD is a mechanical reference; correspondence to current Rev3 connector placement is only approximate photo agreement. No contact, mating or electrical/runtime conclusion."
+        }
+      ],
       "sources": [
         {
           "id": "resources",
@@ -86574,7 +87411,22 @@
           "defaultKeyCode": "Space"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C · 电源/下载",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Original non-centered manufacturer CAD frame retained. USB lip/inner aperture measured independently of rear legs. CurrentFH8 versus retainedFH4 electrical/CAD revision correspondence remains unverified; no memory-capacity or mating conclusion."
+        }
+      ],
       "sources": [
         {
           "id": "overview",
@@ -86650,7 +87502,50 @@
           "defaultKeyCode": "Space"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C · 电源/下载",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Original non-centered manufacturer CAD frame retained. USB lip/inner aperture measured independently of rear legs. CurrentFH8 versus retainedFH4 electrical/CAD revision correspondence remains unverified; no memory-capacity or mating conclusion."
+        },
+        {
+          "id": "gpio-front-left",
+          "type": "header",
+          "name": "GPIO排针 · 原厂正面左排（9P）",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "gpio-front-left",
+          "modelAnchorType": "2.54mm-1x9-male-header",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Left/right is explicit manufacturer front-photo identity, not rear-view image order. Source native row retained, including its small original placement offset. Anchor is the center of nine male pin tips at negativeZ. Pin1/index, exact mate and insertion depth remain unverified; no routing enabled."
+        },
+        {
+          "id": "gpio-front-right",
+          "type": "header",
+          "name": "GPIO排针 · 原厂正面右排（9P）",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "gpio-front-right",
+          "modelAnchorType": "2.54mm-1x9-male-header",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Left/right is explicit manufacturer front-photo identity, not rear-view image order. Source native row retained, including its small original placement offset. Anchor is the center of nine male pin tips at negativeZ. Pin1/index, exact mate and insertion depth remain unverified; no routing enabled."
+        }
+      ],
       "sources": [
         {
           "id": "overview",
@@ -86726,7 +87621,22 @@
           "defaultKeyCode": "Space"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C · 电源/下载",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Original non-centered manufacturer CAD frame retained. USB lip/inner aperture measured independently of rear legs. CurrentFH8 versus retainedFH4 electrical/CAD revision correspondence remains unverified; no memory-capacity or mating conclusion."
+        }
+      ],
       "sources": [
         {
           "id": "overview",
@@ -86802,7 +87712,50 @@
           "defaultKeyCode": "Space"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C · 电源/下载",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Original non-centered manufacturer CAD frame retained. USB lip/inner aperture measured independently of rear legs. CurrentFH8 versus retainedFH4 electrical/CAD revision correspondence remains unverified; no memory-capacity or mating conclusion."
+        },
+        {
+          "id": "gpio-front-left",
+          "type": "header",
+          "name": "GPIO排针 · 原厂正面左排（9P）",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "gpio-front-left",
+          "modelAnchorType": "2.54mm-1x9-male-header",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Left/right is explicit manufacturer front-photo identity, not rear-view image order. Source native row retained, including its small original placement offset. Anchor is the center of nine male pin tips at negativeZ. Pin1/index, exact mate and insertion depth remain unverified; no routing enabled."
+        },
+        {
+          "id": "gpio-front-right",
+          "type": "header",
+          "name": "GPIO排针 · 原厂正面右排（9P）",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "gpio-front-right",
+          "modelAnchorType": "2.54mm-1x9-male-header",
+          "sourceIds": [
+            "overview",
+            "product"
+          ],
+          "notes": "Left/right is explicit manufacturer front-photo identity, not rear-view image order. Source native row retained, including its small original placement offset. Anchor is the center of nine male pin tips at negativeZ. Pin1/index, exact mate and insertion depth remain unverified; no routing enabled."
+        }
+      ],
       "sources": [
         {
           "id": "overview",
@@ -92382,7 +93335,9 @@
           "sourceIds": [
             "controller-overview",
             "controller-schematic"
-          ]
+          ],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C"
         }
       ],
       "sources": [
@@ -92519,7 +93474,22 @@
           "defaultKeyCode": "Space"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C · 电源/下载",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "controller-overview",
+            "kit-product"
+          ],
+          "notes": "Original non-centered manufacturer CAD frame retained. USB lip/inner aperture measured independently of rear legs. CurrentFH8 versus retainedFH4 electrical/CAD revision correspondence remains unverified; no memory-capacity or mating conclusion."
+        }
+      ],
       "sources": [
         {
           "id": "kit-product",
@@ -92649,7 +93619,22 @@
           "defaultKeyCode": "Space"
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "type": "USB-C",
+          "name": "USB-C · 电源/下载",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "controller-overview",
+            "kit-product"
+          ],
+          "notes": "Original non-centered manufacturer CAD frame retained. USB lip/inner aperture measured independently of rear legs. CurrentFH8 versus retainedFH4 electrical/CAD revision correspondence remains unverified; no memory-capacity or mating conclusion."
+        }
+      ],
       "sources": [
         {
           "id": "kit-product",
@@ -113654,7 +114639,9 @@
             "overview",
             "schematic"
           ],
-          "notes": "官方USB-C供电/下载接口；USB总线行为未模拟。 已列GPIO仅表示对应基础板原理图电气网络；插头逐脚三维朝向未验收。"
+          "notes": "官方USB-C供电/下载接口；USB总线行为未模拟。 已列GPIO仅表示对应基础板原理图电气网络；插头逐脚三维朝向未验收。",
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C"
         }
       ],
       "sources": [
@@ -113792,7 +114779,9 @@
             "overview",
             "schematic"
           ],
-          "notes": "官方USB-C供电/下载接口；USB总线行为未模拟。 已列GPIO仅表示对应基础板原理图电气网络；插头逐脚三维朝向未验收。"
+          "notes": "官方USB-C供电/下载接口；USB总线行为未模拟。 已列GPIO仅表示对应基础板原理图电气网络；插头逐脚三维朝向未验收。",
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C"
         }
       ],
       "sources": [

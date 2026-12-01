@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Follow-up to frozen K132-v11 repair; correct paper carrier clearance only."""
+import argparse,copy,hashlib,json
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('--prior-payload',type=Path,required=True);p.add_argument('--source-root',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+def sha(b):return hashlib.sha256(b).hexdigest()
+id='m5stack-k132-v11';relative=Path('platform/assets')/id;base=a.prior_payload/relative;out=a.out/relative;out.mkdir(parents=True,exist_ok=True);expected={'model.json':'09a779fcf967c3a6b6bae132e5d2c70629d31f8fc00dfaf5a2f09f672e2e00eb','model-plan.json':'741264222a8e2dc92a4f4c7c40edb238e5514d05c08cca065afeb79d4a1428dd'}
+for n,digest in expected.items():assert sha((base/n).read_bytes())==digest,'Input must be exact frozen fifth-batch payload'
+for n in expected:
+ d=json.loads((base/n).read_text());paper=next(x for x in d['derivedParts']if x['id']=='keyboard-paper-strips');assert abs(paper['geometry']['centerMm'][2]-7.01)<1e-7;paper['geometry']['centerMm'][2]=5.985;paper['basis']='cad-measurement';paper['sourceIds']=['manufacturer-cad-8669cf8369','product-photo-c6fe04b5f6'];paper['notes']='Exact-SKU native keyboard legend support isZ5.96mm; continuous photographed paper placed0.025mm above it. OldZ7.01 followed key tops and left1.05mm unsupported clearance. Thickness/adhesive unmeasured; original RGB/alpha, key geometry, screen and mouth calibration retained. Paper remains with original middle keyboard carrier in explosion.';(out/n).write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+source=a.source_root/'web/platform/assets'/id
+plan={'schemaVersion':1,'itemId':id,'dependsOnFrozenRepair':'92da26a40e3f4b2fa81d08d6885d9b5385482eca','preconditions':{'web/'+str(relative/n):digest for n,digest in expected.items()},'payloadFiles':{'web/'+str(relative/n):sha((out/n).read_bytes())for n in expected},'scope':'Follow-up only: keyboard paper carrierZ7.01→5.985; source support5.96mm, estimated offset0.025mm. Fifth-batch optical/ports/source receipts remain unchanged.','catalogUpdates':[],'knowledgeIntegration':{'measurementEvidence':'cardputer-v11-paper-source-check.json','updateAssetHashesAndIndex':True,'retainExistingSourcesElectricalAndRuntimeFacts':True},'unchanged':{'sourceGeometrySha256':sha((source/'geometry.bin').read_bytes()),'allSourceTexturesByteIdentical':True,'screen':json.loads((base/'model.json').read_text())['presentation']['screen']},'status':'source-constrained paper clearance repair; hidden material/thickness remains estimated'}
+(a.out.parent/'cardputer-v11-paper-change-plan.json').write_text(json.dumps(plan,ensure_ascii=False,indent=2)+'\n');print(json.dumps(plan['payloadFiles'],indent=2))

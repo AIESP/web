@@ -311,9 +311,9 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if(disposed||flightActive||(renderer&&mode!=='3d'))return;
     if(portFocusFrame!==null){if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(portFocusFrame);portFocusFrame=null;}
     if(!port.normal&&!port.focusDirection){onUnsupported('此端口的三维定位资料不足，视角保持不变。');return;}
-    const planned=planVisiblePortCamera(group,port.focusPosition,port.normal||port.focusDirection,{up:port.focusUp||null,front:port.focusFront||null,samples:port.focusSamples,aspect:camera.aspect,fov:camera.fov,near:camera.near,zoom,fill:mount.closest?.('.viewer-immersive')?.92:.86,frameRoot:navigationFrame||modelFocus.getObject()||group});
+    const planned=planVisiblePortCamera(group,port.focusPosition,port.normal||port.focusDirection,{up:port.focusUp||null,front:port.focusFront||null,samples:port.focusSamples,target:port.focusTargetUuid?group.getObjectByProperty('uuid',port.focusTargetUuid):null,aspect:camera.aspect,fov:camera.fov,near:camera.near,zoom,fill:mount.closest?.('.viewer-immersive')?.92:.86,frameRoot:navigationFrame||modelFocus.getObject()||group});
     const targetQuat=planned.orientation;
-    if(planned.clear===false)onUnsupported('此端口仍被模型遮挡，请手动调整观察位置。');
+    if(planned.clear===false)onUnsupported('此端口仍被模型遮挡，可调整视角或展开模型查看。');
     const startQuat=orbitGroup.quaternion.clone(),startPan=viewPan.clone();
     if(startQuat.angleTo(targetQuat)<1e-3&&startPan.lengthSq()<1e-6)return;
     const reduced=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;

@@ -196,7 +196,8 @@ export function createAssemblyPreview(){
       }
       const focusNormal=frame.normal?.toArray()||frame.modelAnchorNormal||null;
       const focusPosition=frame.sourceAnchor?frame.point.toArray():frame.modelAnchorPosition||frame.point.toArray();
-      const focus=active?{focusPosition,focusOffset:focusPosition.map((v,i)=>v-frame.nodeCenter.getComponent(i)),...(frame.sourceAnchor||frame.modelAnchorPosition?focusFrame(frame.model,new THREE.Vector3(...focusPosition)):{}),focusSamples:portViewSamples(frame.socket?.anchor||frame.model.root.getObjectByName(`connector:${frame.end.portId}:mouth`),relativeTo)}:{};
+      const focusAnchor=frame.socket?.anchor||frame.model.root.getObjectByName(`connector:${frame.end.portId}:mouth`);
+      const focus=active?{focusPosition,focusOffset:focusPosition.map((v,i)=>v-frame.nodeCenter.getComponent(i)),...(frame.sourceAnchor||frame.modelAnchorPosition?focusFrame(frame.model,new THREE.Vector3(...focusPosition)):{}),focusSamples:portViewSamples(focusAnchor,relativeTo),...(focusAnchor?.parent?.userData.kind==='connector-visual'?{focusTargetUuid:focusAnchor.parent.uuid}:{})}:{};
       used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(focusNormal?{normal:focusNormal}:{}),...focus,...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
     };
     for(const link of presentation.links){

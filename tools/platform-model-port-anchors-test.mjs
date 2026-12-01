@@ -26,7 +26,7 @@ test('source-bound anchors and explicit aliases follow the carrier without new g
 });
 
 test('invalid carrier frames, invented mating and ambiguous aliases are rejected',()=>{
- for(const mutate of [a=>a.parentPart='absent',a=>a.positionMm=[NaN,0,0],a=>a.allowConnections=true,a=>a.normal=[0,0,0],a=>a.tangent=[0,-1,0],a=>a.sourceIds=[]]){
+ for(const mutate of [a=>a.parentPart='absent',a=>a.positionMm=[NaN,0,0],a=>a.allowConnections=true,a=>a.normal=[0,0,0],a=>a.tangent=[0,-1,0],a=>a.sourceIds=[],a=>a.mouthViewSamplesMm=[],a=>a.mouthViewSamplesMm=[[Infinity,0,0]],a=>a.mouthViewSamplesMm=Array.from({length:641},()=>[0,0,0])]){
   const root=new THREE.Group(),board=new THREE.Group();board.name='board';root.add(board);const anchor=record();mutate(anchor);assert.throws(()=>attachModelPortAnchors(root,{connectorAnchors:[anchor]}));
  }
  const root=new THREE.Group(),board=new THREE.Group();board.name='board';root.add(board);
@@ -36,6 +36,15 @@ test('invalid carrier frames, invented mating and ambiguous aliases are rejected
  assert.throws(()=>attachModelPortAnchors(root,{},[{id:'legacy',type:'HY2.0-4P',modelAnchorId:'missing',sourceIds:['photo']}]));
  assert.throws(()=>attachModelPortAnchors(root,{connectorAnchors:[record()]}));
  const legacy=new THREE.Group();attachModelPortAnchors(legacy,{connectorAnchors:[{id:'old-review',centerMm:[0,0,0],allowConnections:false}]});assert.equal(legacy.children.length,0,'old records need an established carrier before runtime use');
+});
+test('source-declared composite mouth samples use absolute carrier coordinates through aliases and reset',()=>{
+ const root=new THREE.Group(),board=new THREE.Group();board.name='board';root.add(board);const declared=record();declared.mouthViewSamplesMm=[[-3,2,3],[5,2,3]];attachModelPortAnchors(root,{connectorAnchors:[declared]},[{id:'stable-composite',type:declared.type,modelAnchorId:declared.id,sourceIds:['photo']}]);
+ const original=structuredClone(declared.mouthViewSamplesMm);declared.mouthViewSamplesMm[0][0]=999;
+ for(const pose of [[0,0,0],[7,-4,9],[0,0,0]]){
+  board.position.fromArray(pose);board.rotation.y=pose[0]===0?0:.6;root.updateMatrixWorld(true);const a=portViewSamples(root.getObjectByName('connector:physical-a:mouth'),root),b=portViewSamples(root.getObjectByName('connector:stable-composite:mouth'),root);assert.deepEqual(a,b);
+  for(let i=0;i<a.length;i++){const expected=root.worldToLocal(board.localToWorld(new THREE.Vector3(...original[i])));assert.ok(new THREE.Vector3(...a[i]).distanceTo(expected)<1e-8);}
+ }
+ assert.deepEqual(portViewSamples(root.getObjectByName('connector:stable-composite:mouth'),root),original,'reset restores the source points, without adding anchor position or rotating twice');
 });
 
 test('position-only carrier anchors support camera inference without inventing a normal',()=>{

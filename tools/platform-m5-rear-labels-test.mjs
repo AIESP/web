@@ -10,7 +10,14 @@ const root=new URL('../web/platform/',import.meta.url),products=JSON.parse(await
 const sha=b=>createHash('sha256').update(b).digest('hex');
 for(const id of ['m5stack-k001-v26','m5stack-k002','m5stack-k010-v11','m5stack-k001-v27','m5stack-k001','m5stack-k001-b','m5stack-k128-lite'])test(id+' rear paper is a source-masked fixed material attached to its original cover',async()=>{
  const p=products.find(p=>p.id===id),url=new URL(p.model.url,root),meta=JSON.parse(await readFile(url)),plan=JSON.parse(await readFile(new URL('model-plan.json',url))),spec=plan.rearLabel;
- assert.equal(sha(await readFile(new URL(meta.binary,url))),spec.originalGeometrySha256);
+ const binary=await readFile(new URL(meta.binary,url));
+ if(id==='m5stack-k128-lite'){
+  const receipt=JSON.parse(await readFile(new URL('../docs/platform/evidence/ports-m5stack-20261201/cores3-flat-rebuild.json',import.meta.url))),repair=meta.glassRepairProvenance;
+  assert.equal(sha(binary),receipt.files.find(f=>f.itemId===id&&f.file===meta.binary).sha256,'current synthetic glass follows the independently frozen source repair');
+  assert.equal(repair.oldGeometrySha256,spec.originalGeometrySha256,'retain the original rear-paper geometry receipt');
+  assert.equal(repair.modifiedPart,'display-glass');assert.equal(repair.nativePrefixUnchanged,true);
+  assert.equal(sha(binary.subarray(0,repair.nativePrefixBytes)),repair.nativePrefixSha256,'manufacturer triangles remain unchanged');
+ }else assert.equal(sha(binary),spec.originalGeometrySha256);
  for(const[file,digest]of Object.entries(meta.artifacts))assert.equal(sha(await readFile(new URL(file,url))),digest,id+' '+file);
  assert.equal(spec.texture.sourceSha256,sha(await readFile(new URL(spec.texture.sourceFile,url))));
  const original={fetch:globalThis.fetch,load:TextureLoader.prototype.loadAsync};

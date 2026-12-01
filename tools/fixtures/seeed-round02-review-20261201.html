@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>Seeed round02 complete focus verification</title>
+<style>body{margin:20px;background:#e9ede9;color:#24352b;font:14px system-ui}pre{white-space:pre-wrap}canvas{display:block}</style>
+<h1>Seeed round02</h1><p>Actual WebGL framebuffer carrier and complete runtime focus samples. Geometry observations only; no lip precision, insertion, electrical or firmware acceptance.</p><div id="view"></div><pre id="state">Checking adopted final assets…</pre>
+<script type="module">
+import * as THREE from '/platform/vendor/three.module.min.js';
+import {createManufacturerModel} from '/platform/manufacturer-model.js';
+import {createAssemblyPreview,normalizeAssemblyPresentation} from '/platform/assembly-preview.js';
+import {planVisiblePortCamera,frameAssembly} from '/platform/viewer-camera.js';
+import {visibleRaycastMaterial} from '/platform/scene-interaction.js';
+import {checkSeeedRound02Model} from '/checker.js';
+const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(v=>v.toString(16).padStart(2,'0')).join(''),bytes=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP'+r.status+' '+url);return r.arrayBuffer();};
+const planBytes=await bytes('/round02-plan.json'),plan=JSON.parse(new TextDecoder().decode(planBytes)),catalogBytes=await bytes('/platform/catalog/products.json'),products=JSON.parse(new TextDecoder().decode(catalogBytes)).items,runtimeFiles=['manufacturer-model.js','viewer-camera.js','assembly-preview.js','model-port-anchors.js','model-inspection.js','scene-interaction.js','servo-view.js','model-scale.js','pcb-placeholder.js','plate-geometry.js','model-binary.js','geometry-transport.js','grove-geometry.js'],runtimeHashes={};for(const f of runtimeFiles)runtimeHashes[f]=await sha(await bytes('/platform/'+f));
+const cvs=document.createElement('canvas');cvs.width=400;cvs.height=400;const ctx=cvs.getContext('2d');ctx.fillStyle='#fafcf6';ctx.fillRect(0,0,400,400);ctx.strokeStyle='#24523c';ctx.lineWidth=12;ctx.strokeRect(6,6,388,388);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(400,400);ctx.moveTo(0,400);ctx.lineTo(400,0);ctx.stroke();ctx.fillStyle='#c24444';ctx.fillRect(0,0,40,40);const texture=new THREE.CanvasTexture(cvs);texture.colorSpace=THREE.SRGBColorSpace;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(1100,650);document.querySelector('#view').append(renderer.domElement);const scene=new THREE.Scene();scene.background=new THREE.Color('#e9ede9');scene.add(new THREE.HemisphereLight(0xffffff,0x34503d,3));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(-100,150,300);scene.add(light);const camera=new THREE.PerspectiveCamera(32,1100/650,2,3000),rows=[];let displayModel;
+try{
+ for(const item of plan.files){
+  for(const f of item.files){if(f.beforeSha256!==f.afterSha256||await sha(await bytes('/'+f.path.replace(/^web\//,'')))!==f.afterSha256)throw Error('Final adopted hash mismatch '+f.path);}
+  const product=products.find(p=>p.id===item.productId);if(!product)throw Error('Missing adopted product');
+  const metadataBytes=await bytes('/platform/assets/'+product.id+'/model.json'),geometryBytes=await bytes('/platform/assets/'+product.id+'/geometry.bin'),result=await checkSeeedRound02Model(product,{THREE,createManufacturerModel,createAssemblyPreview,normalizeAssemblyPresentation,planVisiblePortCamera,frameAssembly,visibleRaycastMaterial,screenTexture:texture});
+  rows.push({modelSha256:await sha(metadataBytes),geometrySha256:await sha(geometryBytes),...result});
+  // Draw each actual model once with its live framebuffer test texture. The
+  // complete sample checks above include the browser's real UNKNOWN label planes.
+  if(displayModel){scene.remove(displayModel.group);displayModel.dispose();}displayModel=createManufacturerModel(product,texture);await displayModel.ready;scene.add(displayModel.group);displayModel.group.rotation.set(.1,-.2,0);frameAssembly(camera,scene,{fill:.86});camera.lookAt(new THREE.Box3().setFromObject(displayModel.group).getCenter(new THREE.Vector3()));renderer.render(scene,camera);
+ }
+ for(const f of runtimeFiles)if(await sha(await bytes('/platform/'+f))!==runtimeHashes[f])throw Error('Runtime changed during run');if(await sha(await bytes('/platform/catalog/products.json'))!==await sha(catalogBytes))throw Error('Catalog changed during run');
+ for(const item of plan.files)for(const f of item.files)if(await sha(await bytes('/'+f.path.replace(/^web\//,'')))!==f.afterSha256)throw Error('Asset changed during run');
+ const summary={products:rows.length,anchors:rows.reduce((n,r)=>n+r.summary.anchors,0),viewportChecks:rows.reduce((n,r)=>n+r.summary.viewportChecks,0),sampleRays:rows.reduce((n,r)=>n+r.summary.sampleRays,0),targetFirstHits:rows.reduce((n,r)=>n+r.summary.targetFirstHits,0),framebufferRays:rows.reduce((n,r)=>n+r.summary.framebufferRays,0),unresolved:rows.flatMap(r=>r.unresolved.map(v=>({productId:r.productId,...v})))};
+ const report={schemaVersion:1,mode:'headless-WebGL-actual-production-loader-full-focus-samples',renderer:renderer.getContext().getParameter(renderer.getContext().RENDERER),afterPlanSha256:await sha(planBytes),catalogProductsSha256:await sha(catalogBytes),runtimeHashes,checkerSha256:await sha(await bytes('/checker.js')),rows,summary,limits:'Test texture on the real framebuffer carrier, not guest firmware. Includes actual DOM-generated UNKNOWN label planes. No calibrated lip, insertion, pins, electrical transport or hardware pass.'};
+ await fetch('/results',{method:'POST',body:JSON.stringify(report,null,2)});window.round02={report};document.querySelector('#state').textContent=JSON.stringify(summary,null,2);document.body.dataset.ready='true';
+}catch(error){document.querySelector('#state').textContent=error.stack;document.body.dataset.ready='failed';throw error;}finally{displayModel?.dispose();texture.dispose();renderer.dispose();}
+</script>

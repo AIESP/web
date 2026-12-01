@@ -16,8 +16,9 @@ export function attachModelPortAnchors(group,metadata,interfaces=[]) {
     if(!id(port.id)||typeof port.type!=='string'||!port.type||port.type.length>160||!parent||!point(port.positionMm)||!sources(port.sourceIds)||port.allowConnections!==false||group.getObjectByName(`connector:${port.id}:mouth`))throw Error('Invalid source-bound model port anchor');
     for(const key of ['normal','tangent'])if(port[key]!==undefined&&(!point(port[key])||Math.abs(new THREE.Vector3(...port[key]).length()-1)>1e-6))throw Error('Invalid model port direction');
     if(port.normal&&port.tangent&&Math.abs(new THREE.Vector3(...port.normal).dot(new THREE.Vector3(...port.tangent)))>1e-6)throw Error('Model port frame must be orthogonal');
+    if(port.mouthViewSamplesMm!==undefined&&(!Array.isArray(port.mouthViewSamplesMm)||port.mouthViewSamplesMm.length<1||port.mouthViewSamplesMm.length>640||!port.mouthViewSamplesMm.every(point)))throw Error('Invalid model port observation samples');
     const anchor=new THREE.Object3D();anchor.name=`connector:${port.id}:mouth`;anchor.position.fromArray(port.positionMm);
-    anchor.userData={kind:'connector-anchor',type:port.type,visualOnly:true,sourceIds:[...port.sourceIds],parentPart:port.parentPart,...(port.normal?{normal:[...port.normal]}:{}),...(port.tangent?{tangent:[...port.tangent]}:{})};parent.add(anchor);
+    anchor.userData={kind:'connector-anchor',type:port.type,visualOnly:true,sourceIds:[...port.sourceIds],parentPart:port.parentPart,...(port.normal?{normal:[...port.normal]}:{}),...(port.tangent?{tangent:[...port.tangent]}:{}),...(port.mouthViewSamplesMm?{mouthViewSamplesMm:port.mouthViewSamplesMm.map(p=>[...p])}:{})};parent.add(anchor);
   }
   for(const port of interfaces){
     if(port.modelAnchorId===undefined)continue;

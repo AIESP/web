@@ -21,7 +21,7 @@ def main():
   while faces.More():
    face=(getattr(TopoDS,'Face_s',None)or TopoDS.Face)(faces.Current());surface=BRepAdaptor_Surface(face);box=Bnd_Box();BRepBndLib.Add_s(face,box);bounds=np.array([[p.X(),p.Y(),p.Z()]for p in[box.CornerMin(),box.CornerMax()]]);pts=np.array([[x,y,z,1]for x in bounds[:,0]for y in bounds[:,1]for z in bounds[:,2]]) @ tx.T;row={'solid':i,'face':j,'type':str(surface.GetType()),'boundsMm':np.round([pts[:,:3].min(0),pts[:,:3].max(0)],6).tolist()}
    if 'Plane' in row['type']:
-    d=surface.Plane().Axis().Direction();row['normal']=np.round(tx[:3,:3] @ np.array([d.X(),d.Y(),d.Z()]),8).tolist()
+    d=surface.Plane().Axis().Direction();point=surface.Plane().Location();row['planePointMm']=np.round((tx @ np.array([point.X(),point.Y(),point.Z(),1]))[:3],8).tolist();row['normal']=np.round(tx[:3,:3] @ np.array([d.X(),d.Y(),d.Z()]),8).tolist()
    if 'Cylinder' in row['type']:
     cyl=surface.Cylinder();p=cyl.Location();d=cyl.Axis().Direction();row.update(radiusMm=cyl.Radius(),axisPointMm=(tx @ np.array([p.X(),p.Y(),p.Z(),1]))[:3].tolist(),axisDirection=np.round(tx[:3,:3] @ np.array([d.X(),d.Y(),d.Z()]),8).tolist())
    rows.append(row);faces.Next();j+=1

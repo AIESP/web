@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "updatedAt": "2026-12-01T10:37:46Z",
+  "updatedAt": "2026-12-01T12:45:00Z",
   "entries": [
     {
       "id": "m5stack-stopwatch",
@@ -40,7 +40,7 @@
       "catalogId": "m5stack-k132-adv",
       "name": "M5Stack Cardputer-Adv · K132-Adv",
       "url": "./m5stack-k132-adv.json",
-      "updatedAt": "2026-10-26T19:37:28Z"
+      "updatedAt": "2026-12-01T12:39:00Z"
     },
     {
       "id": "m5stack-c145",
@@ -184,7 +184,7 @@
       "catalogId": "m5stack-k132",
       "name": "M5Stack Cardputer",
       "url": "./m5stack-k132.json",
-      "updatedAt": "2026-10-26T20:59:11Z"
+      "updatedAt": "2026-12-01T12:45:00Z"
     },
     {
       "id": "m5stack-c126-m12",
@@ -480,7 +480,7 @@
       "catalogId": "m5stack-k128-lite",
       "name": "M5Stack CoreS3-Lite",
       "url": "./m5stack-k128-lite.json",
-      "updatedAt": "2026-11-23T05:25:46Z"
+      "updatedAt": "2026-12-01T11:51:25.141687Z"
     },
     {
       "id": "m5stack-c056-b",
@@ -528,7 +528,7 @@
       "catalogId": "m5stack-k132-v11",
       "name": "M5Stack Cardputer v1.1",
       "url": "./m5stack-k132-v11.json",
-      "updatedAt": "2026-10-26T20:59:11Z"
+      "updatedAt": "2026-12-01T12:45:00Z"
     },
     {
       "id": "m5stack-c126-echo",
@@ -664,7 +664,7 @@
       "catalogId": "m5stack-k128-se",
       "name": "M5Stack CoreS3-SE · K128-SE",
       "url": "./m5stack-k128-se.json",
-      "updatedAt": "2026-11-23T05:25:46Z"
+      "updatedAt": "2026-12-01T12:45:00Z"
     },
     {
       "id": "m5stack-c050-b",

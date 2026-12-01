@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
+import {visibleRaycastMaterial} from './scene-interaction.js';
 
 // Fit the visible assembly in projection, including CAD whose origin is not its
 // visual centre. Hidden input helpers and hover contours do not move the camera.
@@ -53,8 +54,14 @@ export function inferPortViewDirection(offset, size = null) {
 // Sample the inner mouth of an existing connector visual. Carrier-only anchors
 // do not borrow the entire PCB's bounds as if it were a connector aperture.
 export function portViewSamples(anchor,relativeTo) {
-  if(!anchor||anchor.parent?.userData.kind!=='connector-visual')return [];
+  if(!anchor||!anchor.parent)return [];
   anchor.updateWorldMatrix(true,false);anchor.parent.updateWorldMatrix(true,true);relativeTo.updateWorldMatrix(true,false);
+  const declared=anchor.userData.mouthViewSamplesMm;
+  if(Array.isArray(declared)&&declared.length&&declared.length<=640&&declared.every(p=>vector(p))){
+    const matrix=relativeTo.matrixWorld.clone().invert().multiply(anchor.parent.matrixWorld);
+    return declared.map(p=>new THREE.Vector3(...p).applyMatrix4(matrix).toArray());
+  }
+  if(anchor.parent.userData.kind!=='connector-visual')return [];
   const apertures=anchor.parent.userData.mouthViewSamples;
   if(Array.isArray(apertures)&&apertures.length&&apertures.length<=640&&apertures.every(p=>vector(p))){
     const matrix=relativeTo.matrixWorld.clone().invert().multiply(anchor.parent.matrixWorld);
@@ -98,6 +105,8 @@ export function planVisiblePortCamera(root,position,normal,options={}) {
   n.normalize();up.normalize();root.updateWorldMatrix(true,true);
   const meshes=[];root.traverseVisible(object=>{if(object.isMesh&&object.geometry&&!object.userData.pickIgnore&&!object.userData.framingIgnore&&[].concat(object.material||[]).some(m=>m.visible&&m.opacity>0))meshes.push(object);});
   if(!meshes.length)return {orientation:ideal,clear:null,tested:0};
+  const target=options.target?.userData.kind==='connector-visual'?options.target:null;
+  const targetSurface=object=>{if(!target)return false;for(let node=object;node;node=node.parent)if(node===target)return true;return false;};
   const inverse=root.matrixWorld.clone().invert(),framingPoints=[],framed=options.frameRoot||root;
   framed.updateWorldMatrix(true,true);
   framed.traverseVisible(object=>{
@@ -123,7 +132,7 @@ export function planVisiblePortCamera(root,position,normal,options={}) {
     // Use the same finite perspective eye as frameAssembly. Parallel rays can
     // clear a lip that still hides an off-centre port in the actual viewport.
     const eye=center.clone().add(new THREE.Vector3(0,0,distance)).applyQuaternion(orientation.clone().invert()).applyMatrix4(root.matrixWorld);tested++;
-    if(origins.every(origin=>{const delta=origin.clone().sub(eye);ray.far=Math.max(0,delta.length()-.3);ray.set(eye,delta.normalize());return !ray.intersectObjects(meshes,false).length;}))return {orientation,clear:true,tested,samples:origins.length};
+    if(origins.every(origin=>{const delta=origin.clone().sub(eye);ray.far=Math.max(0,delta.length()-.001);ray.set(eye,delta.normalize());const hit=ray.intersectObjects(meshes,false).find(visibleRaycastMaterial);return !hit||targetSurface(hit.object);}))return {orientation,clear:true,tested,samples:origins.length};
   }
   return {orientation:ideal,clear:false,tested};
 }

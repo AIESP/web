@@ -3,8 +3,11 @@ import * as THREE from './vendor/three.module.min.js';
 const alphaMasks = new WeakMap();
 function textureAlpha(map, uv) {
   const image = map?.image;
-  if (!image || !uv || typeof document === 'undefined') return 1;
+  if (!image || !uv) return 1;
   if (!alphaMasks.has(image)) {
+    if(image.data?.length===image.width*image.height*4&&image.data.BYTES_PER_ELEMENT===1)alphaMasks.set(image,{width:image.width,height:image.height,pixels:image.data});
+    else if(typeof document==='undefined')return 1;
+    else
     try {
       const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth || image.width; canvas.height = image.naturalHeight || image.height;
       const context = canvas.getContext('2d', {willReadFrequently: true}); context.drawImage(image, 0, 0);
@@ -17,6 +20,14 @@ function textureAlpha(map, uv) {
   return mask.pixels[(y * mask.width + x) * 4 + 3] / 255;
 }
 
+// Share the renderer's alpha-cutout rule between control picking and camera rays.
+// Unknown/unreadable textures stay opaque; they must not invent an opening.
+export function visibleRaycastMaterial(hit) {
+  const material=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;
+  if(!material||!material.visible||(material.opacity===0&&!hit.object.userData.inputOccluder))return false;
+  return !(material.alphaTest>0&&textureAlpha(material.map,hit.uv)*material.opacity<material.alphaTest);
+}
+
 // Raycast the complete assembly, not just controls: an opaque shell must occlude a button.
 export function pickVisibleSurface(raycaster, root) {
   root.updateWorldMatrix(true, true);
@@ -24,9 +35,7 @@ export function pickVisibleSurface(raycaster, root) {
     let visible = true;
     for (let object = hit.object; object; object = object.parent) if (!object.visible || object.userData.pickIgnore) { visible = false; break; }
     if (!visible || !hit.object.isMesh) continue;
-    const material = Array.isArray(hit.object.material) ? hit.object.material[hit.face?.materialIndex || 0] : hit.object.material;
-    if (!material || !material.visible || (material.opacity === 0 && !hit.object.userData.inputOccluder)) continue;
-    if (material.alphaTest > 0 && textureAlpha(material.map, hit.uv) < material.alphaTest) continue;
+    if (!visibleRaycastMaterial(hit)) continue;
     return hit;
   }
   return null;

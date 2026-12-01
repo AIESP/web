@@ -6,6 +6,13 @@ import deviceTools from './en-device-tools.js';
 import cloudzao from './en-cloudzao.js';
 
 export default {
+ "3.5mm 耳机音频输出": "3.5 mm headphone audio output",
+ "Type-C（T-U2T 串口下载）": "Type-C (T-U2T serial programming)",
+ "JST 1.25 mm LiPo 电池座": "JST 1.25 mm LiPo battery socket",
+ "外接天线座（插合型号待核）": "External antenna socket (mating type unverified)",
+ "GPIO排针 · 原厂正面左排（9P）": "GPIO header · Left row in manufacturer front view (9 pins)",
+ "GPIO排针 · 原厂正面右排（9P）": "GPIO header · Right row in manufacturer front view (9 pins)",
+ "此端口仍被模型遮挡，可调整视角或展开模型查看。": "This port is obscured by the model. Adjust the view or expand the model to inspect it.",
  "USB-C · 电源/下载": "USB-C · Power / programming",
  "DinBase DC 9–24V 输入（中心正极）": "DinBase DC 9–24V input (center positive)",
  "扩展接口（针数、节距、线序未知）": "Expansion port (pin count, pitch and pinout unknown)",
@@ -1383,4 +1390,8 @@ export default {
  "Seeed Studio XIAO ePaper Display Board EE04 · ESP32-S3 Plus · 裸板": "Seeed Studio XIAO ePaper Display Board EE04 · ESP32-S3 Plus · Bare board",
  "Seeed Studio XIAO ePaper Display Board EE05 · ESP32-S3 Plus · 裸板": "Seeed Studio XIAO ePaper Display Board EE05 · ESP32-S3 Plus · Bare board",
  "Seeed Studio XIAO 电子纸主控与套件": "Seeed Studio XIAO ePaper boards and kits",
+ "P1 四针接口（闭壳内部）": "P1 four-pin connector (inside closed case)",
+ "P2 扬声器座（闭壳内部）": "P2 speaker socket (inside closed case)",
+ "P3 电池座（闭壳内部）": "P3 battery socket (inside closed case)",
+ "CN1 八孔焊盘（旧版板，闭壳内部）": "CN1 eight pads (older board, inside closed case)",
 };

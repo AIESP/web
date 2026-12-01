@@ -8353,7 +8353,12 @@
                 "gpio": 1
               }
             ],
-            "voltage": 5
+            "voltage": 5,
+            "modelAnchorId": "grove",
+            "sourceIds": [
+              "official-docs",
+              "product-photo-b0238a65eb"
+            ]
           },
           "notes": "物理接口草稿；原始目录针表在interfaceAudit保留。未知复用、供电方向、有效电平、负载和转发能力不从类型或品牌推断。",
           "connector": "HY2.0-4P"
@@ -8378,9 +8383,12 @@
               "spec-0-6"
             ],
             "sourceIds": [
-              "official-docs"
+              "official-docs",
+              "product-photo-2103c6b1d7"
             ],
-            "notes": "不额外推断排数、接头性别或自动线序。"
+            "notes": "Exact-SKU photo confirms2x7 female at2.54mm pitch. Existing graph/electrical ID retained; no geometric pin1 or mating claim.",
+            "modelAnchorId": "ext-14p",
+            "modelAnchorType": "2.54mm-female-header"
           },
           "notes": "物理接口草稿；原始目录针表在interfaceAudit保留。未知复用、供电方向、有效电平、负载和转发能力不从类型或品牌推断。"
         }
@@ -11502,6 +11510,11 @@
                 "name": "G1",
                 "gpio": 1
               }
+            ],
+            "modelAnchorId": "grove",
+            "sourceIds": [
+              "official-docs",
+              "product-photo-b1f8474dbe"
             ]
           },
           "notes": "物理接口草稿；原始目录针表在interfaceAudit保留。未知复用、供电方向、有效电平、负载和转发能力不从类型或品牌推断。",
@@ -11544,6 +11557,11 @@
                 "name": "G1",
                 "gpio": 1
               }
+            ],
+            "modelAnchorId": "grove",
+            "sourceIds": [
+              "official-docs",
+              "product-photo-30b695eaa5"
             ]
           },
           "notes": "物理接口草稿；原始目录针表在interfaceAudit保留。未知复用、供电方向、有效电平、负载和转发能力不从类型或品牌推断。",
@@ -15889,9 +15907,11 @@
               }
             ],
             "sourceIds": [
-              "official-docs"
+              "official-docs",
+              "product-photo-4320b335d4"
             ],
-            "notes": "Official Black/Red/Yellow/White mapping. This is not model-localX order; visual connection stays disabled until socket-local orientation is independently audited."
+            "notes": "Official Black/Red/Yellow/White mapping. This is not model-localX order; visual connection stays disabled until socket-local orientation is independently audited.",
+            "modelAnchorId": "grove-a"
           },
           "notes": "物理接口草稿；原始目录针表在interfaceAudit保留。未知复用、供电方向、有效电平、负载和转发能力不从类型或品牌推断。",
           "connector": "HY2.0-4P"
@@ -16067,9 +16087,11 @@
               }
             ],
             "sourceIds": [
-              "official-accessory-bus-pinmap"
+              "official-accessory-bus-pinmap",
+              "product-photo-774eb24563"
             ],
-            "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。"
+            "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。",
+            "modelAnchorId": "m5-bus"
           },
           "notes": "物理接口草稿；原始目录针表在interfaceAudit保留。未知复用、供电方向、有效电平、负载和转发能力不从类型或品牌推断。",
           "connector": "M-BUS"
@@ -16118,9 +16140,11 @@
               }
             ],
             "sourceIds": [
-              "official-docs"
+              "official-docs",
+              "product-photo-8e3ecd7dc5"
             ],
-            "notes": "Official Black/Red/Yellow/White mapping. This is not model-localX order; visual connection stays disabled until socket-local orientation is independently audited."
+            "notes": "Official Black/Red/Yellow/White mapping. This is not model-localX order; visual connection stays disabled until socket-local orientation is independently audited.",
+            "modelAnchorId": "grove"
           },
           "notes": "物理接口草稿；原始目录针表在interfaceAudit保留。未知复用、供电方向、有效电平、负载和转发能力不从类型或品牌推断。",
           "connector": "HY2.0-4P"
@@ -16296,9 +16320,11 @@
               }
             ],
             "sourceIds": [
-              "official-accessory-bus-pinmap"
+              "official-accessory-bus-pinmap",
+              "product-photo-e3f51adfdb"
             ],
-            "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。"
+            "notes": "按精确 SKU 的官方兼容资料登记。编号不是模型局部针序；不据此启用 3D 连线或固件路由。底座黑名单、信号复用、供电方向和机械干涉另行核对。",
+            "modelAnchorId": "m5-bus"
           },
           "notes": "物理接口草稿；原始目录针表在interfaceAudit保留。未知复用、供电方向、有效电平、负载和转发能力不从类型或品牌推断。",
           "connector": "M-BUS"

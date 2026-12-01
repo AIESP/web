@@ -58,19 +58,19 @@ export function validateAssemblyShape(value,definitionIds) {
 export function assemblyContext(scene,catalog,connections={}) {
   const definitions=new Map([...list(catalog.accessories),...list(scene.localAccessories)].map(d=>[d.id,d]));
   const product=list(catalog.products).find(p=>p.id===scene.productId),nodes=new Map();
+  const usedHostPortIds=list(scene.assembly?.links).flatMap(link=>[link.a,link.b]).filter(end=>end?.nodeId===HOST_NODE).map(end=>end.portId);
   const hostPorts=new Map();
   for(const profile of list(connections.hosts).filter(p=>p.productId===scene.productId||p.id===scene.productId))for(const port of list(profile.ports)){
     const previous=hostPorts.get(port.id);
     if(!previous)hostPorts.set(port.id,{...copy(port),modes:[copy(port)]});
     else {previous.modes.push(copy(port));previous.protocols=[...new Set([...list(previous.protocols),...list(port.protocols)])];if(!list(previous.pins).length&&list(port.pins).length)previous.pins=copy(port.pins);}
   }
-  for(const port of list(product?.interfaces))if(port.external===true&&port.id&&!ignored.has(port.type)){
+  for(const port of list(product?.interfaces))if(port.id&&((port.external===true&&!ignored.has(port.type))||(port.legacyUnmapped===true&&usedHostPortIds.includes(port.id)))){
     if(!hostPorts.has(port.id))hostPorts.set(port.id,{id:port.id,name:port.name,direction:draftPortDirection(port.type,true),connector:port.type,protocols:[],pins:[],sourceIds:port.sourceIds||[],draft:true});
     else if(!hostPorts.get(port.id).connector)hostPorts.get(port.id).connector=port.type;
   }
   for(const port of list(product?.interfaces))if(port.legacyUnmapped===true&&hostPorts.has(port.id)){const legacy=hostPorts.get(port.id);legacy.legacyUnmapped=true;legacy.name=port.name||legacy.name;legacy.replacementPortIds=list(port.replacementPortIds);}
   for(const port of hostPorts.values())if(unknownRoleConnector(port.connector)&&!list(port.protocols).length&&!port.powerRole){port.direction='unknown';for(const mode of list(port.modes))mode.direction='unknown';}
-  const usedHostPortIds=list(scene.assembly?.links).flatMap(link=>[link.a,link.b]).filter(end=>end?.nodeId===HOST_NODE).map(end=>end.portId);
   nodes.set(HOST_NODE,{id:HOST_NODE,name:product?.name||scene.productId,definition:product,host:true,ports:[...hostPorts.values()],usedPortIds:usedHostPortIds});
   for(const instance of list(scene.assembly?.devices||scene.accessories)){
     const definition=definitions.get(instance.catalogId),profiles=list(connections.definitions).filter(p=>p.catalogId===instance.catalogId||p.id===instance.catalogId),ports=new Map();
