@@ -102,7 +102,7 @@
       "id": "research-evidence",
       "path": "archives/research-evidence",
       "profile": "full",
-      "manifestSha256": "3a43c23b60d7277e67e3991c2fe853df6d22c97db1249afb83abb8f94d6d40c9"
+      "manifestSha256": "b9e528354a6158e062fa72bbd64c47390272e0f351154d321c6ba7cc635e6b8c"
     }
   ],
   "coreFiles": [
@@ -120,21 +120,21 @@
     },
     {
       "path": ".github/workflows/check-firmware-update.yml",
-      "sha256": "76fe4cbc628bb42608f16d96c6b5a29aa2e3dc1d9321751a8fe24cb965f86df2",
+      "sha256": "05321a81188c6aff099d728f1637b9f32522ea494710d3463f4106897418e5c6",
       "bytes": 5403,
       "mode": 420,
       "originalSha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "f5bf9ca253bb0af8d935c3ef5bf287ce9a3a1c42159a28e5a22a7bb63b62c882",
+      "sha256": "4f79e841005ef5703207f439d4f85429fe420a83c31ffc410b79259697340c91",
       "bytes": 9664,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "f6efc397b918d20f112606ca2189dcb3c11d1ce48cf4a8977c96ca3fed7fd342",
+      "sha256": "0b60b92e8f25f6e10cb9780dfd10bed98be679d925e369f7f3f52a878e27ada0",
       "bytes": 6808,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
@@ -2892,10 +2892,11 @@
     },
     {
       "path": "docs/platform/rejected-page-recovery.md",
-      "sha256": "18860dc34775dcce4be786d67def7046b7aed694e81a53396606882a1595e505",
-      "bytes": 3820,
+      "sha256": "27aa9a745a549e7f219a6b4a1b0243c9c417dedc294f93dec14d9cd75ac9aaca",
+      "bytes": 4323,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "18860dc34775dcce4be786d67def7046b7aed694e81a53396606882a1595e505"
     },
     {
       "path": "docs/platform/remote-firmware-boot.md",
@@ -18362,10 +18363,11 @@
     },
     {
       "path": "tools/platform-rejected-page-recovery-test.mjs",
-      "sha256": "d4465c1a5264d2c3cc2182c4612d613f53d753f65b0d69d644ba74e674f04fdd",
-      "bytes": 11539,
+      "sha256": "e67988f069464634a8441364f30c5ac8b3e8e2f5487cb0a5f6a6efc2ab69db66",
+      "bytes": 17985,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "d4465c1a5264d2c3cc2182c4612d613f53d753f65b0d69d644ba74e674f04fdd"
     },
     {
       "path": "tools/platform-rgb-led-view-test.mjs",
@@ -22474,7 +22476,7 @@
     },
     {
       "path": "tools/test-migration-workflows.py",
-      "sha256": "b266a6fbdff65c793a2ca974c5f4d43b34f46ceafbba4445087c56f9683c84b7",
+      "sha256": "3e97c64a8dd214db7b46bff7c08106e955572bdc0a1a4662cee5ebb7826e74c4",
       "bytes": 5791,
       "mode": 420,
       "addedAfterImport": true,
@@ -27014,15 +27016,16 @@
     },
     {
       "path": "web/platform/page-recovery-ui.js",
-      "sha256": "3c0ee66ab13666ecd1ef98f584d899c1d41a6ab54ccef255379c31256d8b3764",
-      "bytes": 3548,
+      "sha256": "a59ba1897bb878792d14b87ae76df0a17544f7c7b2b9b6c22d2e3515d23a9632",
+      "bytes": 3632,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "3c0ee66ab13666ecd1ef98f584d899c1d41a6ab54ccef255379c31256d8b3764"
     },
     {
       "path": "web/platform/page-state.js",
-      "sha256": "d9ba0d101936a999a5c4081d13bb50b2fc6878e2e2f7a33e60ed147c4e61dba0",
-      "bytes": 8578,
+      "sha256": "2616f5b7bd39f682099cffa5d15d6b3e36b81b9b31307ae7a426d8a12e91b823",
+      "bytes": 9582,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "9dc43ba1693fb2dfd86ec94b07cc16ffca822ed72b7f3c627e337367ba1ac8b3"

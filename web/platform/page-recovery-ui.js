@@ -24,10 +24,11 @@ export function mountPageRecovery({statusNode,menu,store,snapshot,download,onSta
     onStatus(t('原配置已导出。'));
   }
   exportButton.onclick=()=>exportRecords(store.readRejected());archivedButton.onclick=()=>exportRecords([...store.readRejected(),...archived()]);
-  continueButton.onclick=()=>{
-    error.hidden=true;
-    try{store.replaceRejected(snapshot());refresh();onStatus(t('已使用当前配置；原稿仍可从“配置”菜单导出。'));onContinue();}
+  continueButton.onclick=async()=>{
+    error.hidden=true;continueButton.disabled=true;
+    try{await store.replaceRejected(snapshot());refresh();onStatus(t('已使用当前配置；原稿仍可从“配置”菜单导出。'));onContinue();}
     catch(failure){error.textContent=t(failure?.code==='PAGE_STATE_CONFLICT'?'保存的配置刚有变化，尚未替换。请重新查看后再试。':'原稿已保留，当前配置暂未保存完成。可先导出备份后重试。');error.hidden=false;refresh();}
+    finally{continueButton.disabled=false;}
   };
   const update=()=>refresh();win?.addEventListener('storage',update);refresh();
   return {refresh,dispose(){win?.removeEventListener('storage',update);region.remove();archivedButton.remove();}};

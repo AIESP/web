@@ -18,7 +18,7 @@ export function pageStateIdentity(hash='') {
 }
 export const canRecoverPage=(hash,navigationType)=>pageStateIdentity(hash)==='workbench'||['reload','back_forward'].includes(navigationType);
 export const MAX_REJECTED_PAGE_ARCHIVE_BYTES=2*1024*1024;
-export function createPageStateStore({storage,sessionStorage,key=PAGE_STATE_KEY,identity='workbench',validateScene=()=>true,now=Date.now}={}) {
+export function createPageStateStore({storage,sessionStorage,key=PAGE_STATE_KEY,identity='workbench',validateScene=()=>true,now=Date.now,locks=globalThis.navigator?.locks}={}) {
   const archivePrefix=key+':rejected-pages:v1:',areas=[['tab',sessionStorage],['persistent',storage]],observedRejected=new Map();
   const bytes=value=>new TextEncoder().encode(value).length;
   const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
@@ -80,23 +80,41 @@ export function createPageStateStore({storage,sessionStorage,key=PAGE_STATE_KEY,
     write(value){
       const raw=serialized(value);if(readRejected().length)fail('PAGE_STATE_REVIEW_REQUIRED','Saved scene requires review before replacement.');return writeRaw(raw);
     },
-    replaceRejected(value){
-      const raw=serialized(value),pending=readRejected();if(!pending.length)return writeRaw(raw);
-      const active=areas.map(([,area])=>area?.getItem(key)??null);
-      if(!storage)fail('PAGE_ARCHIVE_UNAVAILABLE','Original page could not be archived.');
-      if(typeof storage.key!=='function')fail('PAGE_ARCHIVE_UNAVAILABLE','Original page could not be archived.');
-      // Append-only records avoid one tab replacing another tab's archive index.
-      // No existing original is overwritten or evicted to make room.
-      const records=archiveRecords();let archiveBytes=records.reduce((sum,record)=>sum+record.bytes,0),sequence=0;
-      for(const entry of pending)if(!records.some(record=>record.raw===entry.raw)){
-        const record={version:1,archivedAt:now(),raw:entry.raw},archived=JSON.stringify(record);
-        if(records.length>=32||archiveBytes+bytes(archived)>MAX_REJECTED_PAGE_ARCHIVE_BYTES)fail('PAGE_ARCHIVE_FULL','Original page archive is full.');
-        let name;do{name=archivePrefix+(globalThis.crypto?.randomUUID?.()||`${Date.now().toString(36)}-${sequence++}`);}while(storage.getItem(name)!==null);
-        try{storage.setItem(name,archived);if(storage.getItem(name)!==archived)throw Error('Archive was not retained.');}catch{fail('PAGE_ARCHIVE_UNAVAILABLE','Original page could not be archived.');}
-        records.push(record);archiveBytes+=bytes(archived);
-      }
-      if(areas.some(([,area],index)=>(area?.getItem(key)??null)!==active[index]))fail('PAGE_STATE_CONFLICT','Saved page changed before replacement.');
-      const result=writeRaw(raw);if(readRejected().length)fail('PAGE_STATE_REPLACEMENT_INCOMPLETE','Original page is archived; active page could not be replaced.');return {...result,archived:pending.length};
+    async replaceRejected(value){
+      const raw=serialized(value);
+      if(!readRejected().length)return writeRaw(raw);
+      // One origin/key owns one append-only archive, across page identities.
+      // Serializing the entire read/check/archive/replace sequence prevents two
+      // tabs from both consuming the same remaining count or byte capacity.
+      if(typeof locks?.request!=='function')fail('PAGE_ARCHIVE_UNAVAILABLE','Original page could not be archived.');
+      return locks.request(archivePrefix,{mode:'exclusive'},()=>{
+        const pending=readRejected();if(!pending.length)return writeRaw(raw);
+        const active=areas.map(([,area])=>area?.getItem(key)??null);
+        if(!storage||typeof storage.key!=='function')fail('PAGE_ARCHIVE_UNAVAILABLE','Original page could not be archived.');
+        const capacity=records=>{
+          const total=records.reduce((sum,record)=>sum+record.bytes,0);
+          if(records.length>32||total>MAX_REJECTED_PAGE_ARCHIVE_BYTES)fail('PAGE_ARCHIVE_FULL','Original page archive is full.');
+          return total;
+        };
+        const records=archiveRecords(),additions=[];let archiveBytes=capacity(records),sequence=0;
+        for(const entry of pending)if(!records.some(record=>record.raw===entry.raw)){
+          const record={version:1,archivedAt:now(),raw:entry.raw},archived=JSON.stringify(record);
+          additions.push(archived);archiveBytes+=bytes(archived);
+        }
+        // Check the complete batch before writing even its first original.
+        if(records.length+additions.length>32||archiveBytes>MAX_REJECTED_PAGE_ARCHIVE_BYTES)fail('PAGE_ARCHIVE_FULL','Original page archive is full.');
+        for(const archived of additions){
+          let name;do{name=archivePrefix+(globalThis.crypto?.randomUUID?.()||`${Date.now().toString(36)}-${sequence++}`);}while(storage.getItem(name)!==null);
+          try{storage.setItem(name,archived);if(storage.getItem(name)!==archived)throw Error('Archive was not retained.');}catch{fail('PAGE_ARCHIVE_UNAVAILABLE','Original page could not be archived.');}
+          // Older or unrelated writers may not take our lock. Detect their
+          // overflow and leave every active original untouched; never delete
+          // an archive another tab may already have relied on.
+          capacity(archiveRecords());
+        }
+        capacity(archiveRecords());
+        if(areas.some(([,area],index)=>(area?.getItem(key)??null)!==active[index]))fail('PAGE_STATE_CONFLICT','Saved page changed before replacement.');
+        const result=writeRaw(raw);if(readRejected().length)fail('PAGE_STATE_REPLACEMENT_INCOMPLETE','Original page is archived; active page could not be replaced.');return {...result,archived:pending.length};
+      });
     },
   };
 }
