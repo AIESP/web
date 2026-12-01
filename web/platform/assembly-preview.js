@@ -2,6 +2,7 @@ import * as THREE from './vendor/three.module.min.js';
 import {createGroveCable} from './accessory-view.js';
 import {verifiedGrove} from './grove-geometry.js';
 import {inferPortViewDirection,portViewSamples} from './viewer-camera.js';
+import {t} from './i18n.js';
 
 const HOST='device:host',kinds=new Set(['cable','direct','stack','bridge']);
 const list=value=>Array.isArray(value)?value:[];
@@ -100,7 +101,7 @@ function label(text){
   const canvas=document.createElement('canvas'),context=canvas.getContext?.('2d');if(!context)return null;
   canvas.width=384;canvas.height=56;
   context.fillStyle='rgba(247,250,247,.95)';context.fillRect(0,0,canvas.width,canvas.height);
-  context.fillStyle='#426a5b';context.font='32px sans-serif';context.textBaseline='middle';context.fillText(String(text).slice(0,27),9,28,canvas.width-18);
+  context.fillStyle='#426a5b';context.font='32px sans-serif';context.textBaseline='middle';context.fillText(t(String(text)),9,28,canvas.width-18);
   const texture=new THREE.CanvasTexture(canvas),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,depthWrite:false,depthTest:false,transparent:true,sizeAttenuation:false}));
   texture.colorSpace=THREE.SRGBColorSpace;sprite.scale.set(38,5.5,1);sprite.userData.pickIgnore=true;sprite.userData.framingIgnore=true;
   return sprite;

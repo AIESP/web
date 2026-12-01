@@ -102,7 +102,7 @@
       "id": "research-evidence",
       "path": "archives/research-evidence",
       "profile": "full",
-      "manifestSha256": "4b62124fe07a62d002ca93de7231e17e1315e5c5fbc0ae10a4d6dc13087a7118"
+      "manifestSha256": "a24a9a04798c8bb141ed6b2956bf36ab21556fc0d8c4174e8ae4e22250a7c1e8"
     }
   ],
   "coreFiles": [
@@ -120,21 +120,21 @@
     },
     {
       "path": ".github/workflows/check-firmware-update.yml",
-      "sha256": "5730e62a9b0cd808c89524d8b354afe9d6753d671b9b65d85ce2039dcb05679c",
+      "sha256": "3cf30646b69e62338848acb2dc930a72b2d797a89d7b1f2b575527b06ae5a382",
       "bytes": 5403,
       "mode": 420,
       "originalSha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "6b5df926b215c0179ad04372baedf1e1b2fb5ca9f7298cf90204925957d5ba92",
+      "sha256": "0b671afd1632333065a1e8372b6ad7e8bf3012187c0b05ed5e96bc90a385349a",
       "bytes": 9664,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "0907094e627cb69755626225fa7fe9a93507b8ba6e0fe67c3602a38b4d4c1f91",
+      "sha256": "f166a335371b574ff5ecb6c387cf07adca6a64b9ea7644532c82f1580a5177de",
       "bytes": 6808,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
@@ -18126,8 +18126,8 @@
     },
     {
       "path": "tools/platform-assembly-preview-test.mjs",
-      "sha256": "0a385764166fd07b33fe1cdb2c5b3868f02b7a97e122664ecb015cd8990e75b6",
-      "bytes": 21560,
+      "sha256": "4e9f3b02e8a600d613c5bb56bfe1535da2f3405dee1cb3f9de4ed9b7391a55ac",
+      "bytes": 22944,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "33eaf5b379211a6db78543de18ddf76845f39fc586ed77fff3176bb50661cd70"
@@ -23324,7 +23324,7 @@
     },
     {
       "path": "tools/test-migration-workflows.py",
-      "sha256": "c5cae233be60d54dfd07d452e6168fd3157a988c55aa14e56c4ad9b7486b2c28",
+      "sha256": "a784270a7525dac3c3e6f3401d79aee90481604e36759d4295a71a53e92aae59",
       "bytes": 5791,
       "mode": 420,
       "addedAfterImport": true,
@@ -26757,8 +26757,8 @@
     },
     {
       "path": "web/platform/assembly-preview.js",
-      "sha256": "8c619ef671b9f2326b8658dafa505bc7db06ae3fa97b383c548d47f21e7f933d",
-      "bytes": 28737,
+      "sha256": "f65e221a551401b4b5bc6b71a27c172f3d38cb2e7d1b791fb287a62d99715a6f",
+      "bytes": 28757,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "54b1ab9d07c2588854f8df4804fe8f7d6511a2aacb459187967e6ccf99bff5fa"
@@ -26772,8 +26772,8 @@
     },
     {
       "path": "web/platform/assembly-ui.js",
-      "sha256": "b20275b6a80a4349edbc942b2ac9897e33d73d2161cd9e9748df54dc7789411e",
-      "bytes": 34809,
+      "sha256": "c66266c6aa740d7d5446980886397058bb6c08d242f462578f6a3a6d6a64b412",
+      "bytes": 34883,
       "mode": 420,
       "originalSha256": "19c488388c3191062731dabfa588c9e4a668594326dde5a0efea7df4fca9e005"
     },

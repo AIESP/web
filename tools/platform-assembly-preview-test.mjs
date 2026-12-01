@@ -4,6 +4,7 @@ import * as THREE from '../web/platform/vendor/three.module.min.js';
 import {normalizeAssemblyPresentation,planAssemblySceneLayout,createAssemblyPreview} from '../web/platform/assembly-preview.js';
 import {createSceneView} from '../web/platform/scene-view.js';
 import {planPortCameraOrientation} from '../web/platform/viewer-camera.js';
+import {currentLocale,setLocale} from '../web/platform/i18n.js';
 const HOST='device:host',end=(nodeId,portId)=>({nodeId,portId}),port=(id,direction='out')=>({id,name:id,direction,connector:'HY2.0-4P'}),edge=(id,a,b,kind='cable')=>({id,a,b,kind});
 const presentation=(links,ids=['hub','chain','direct','stack','copy'])=>normalizeAssemblyPresentation({graph:{devices:ids.map(id=>({id})),links},ports:[{id:HOST,host:true,ports:[port('grove'),port('grove-1'),port('direct'),port('stack')]},...ids.map(id=>({id,ports:[port('in','in'),port('out'),port('unknown')]}))]});
 const model=(root,x,connectors={})=>{const part=new THREE.Group();part.add(new THREE.Mesh(new THREE.BoxGeometry(24,32,10),new THREE.MeshStandardMaterial()));part.position.set(x,0,0);root.add(part);return {root:part,ready:true,connectors,bounds:new THREE.Box3().setFromObject(part)};};
@@ -159,4 +160,21 @@ test('selecting a source-anchored non-Grove port highlights its mouth and rotate
     view?.dispose();geometry.dispose();
     for(const[key,value]of Object.entries(saved))if(value===undefined)delete globalThis[key];else globalThis[key]=value;
   }
+});
+
+
+test('selected source-port canvas label follows the UI locale without changing source identity',()=>{
+  const saved=globalThis.document,language=currentLocale(),drawn=[];let preview;
+  try{
+    globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillRect(){},fillText:text=>drawn.push(text)})})};
+    const root=new THREE.Group(),parent=new THREE.Group();root.add(parent);const host=model(root,0);socket(host,'grove');
+    const p=presentation([]),sourceName='来源标号通道 0（观察）';p.nodes.get(HOST).ports.find(port=>port.id==='grove').name=sourceName;
+    preview=createAssemblyPreview();
+    for(const locale of ['zh-CN','en','zh-CN']){
+      setLocale(locale);preview.update({parent,relativeTo:root,presentation:p,models:new Map([[HOST,host]]),selected:end(HOST,'grove')});
+      assert.equal(preview.group.children.filter(object=>object.isSprite).length,1);
+      const text=drawn.at(-1);if(locale==='en'){assert.equal(text,'Source-labelled channel 0 (view only)');assert.doesNotMatch(text,/[\u4e00-\u9fff]/);}else assert.equal(text,sourceName);
+      assert.equal(p.nodes.get(HOST).ports.find(port=>port.id==='grove').name,sourceName);
+    }
+  }finally{preview?.dispose();setLocale(language);if(saved===undefined)delete globalThis.document;else globalThis.document=saved;}
 });

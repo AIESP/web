@@ -77,7 +77,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
     const box=pane(`${shortName(node)} · ${portName(node,port)}`);box.dataset.portPicker=target.nodeId+'/'+target.portId;
     box.append(el('p','assembly-port-context',`${port.connector||port.type||'接口'}${port.displayOnly?' · 资料展示':''}`));
     if(port.direction!=='out'){
-      box.append(el('p','helper',port.type==='microSD'?'存储卡可在设备存储中配置；此处保留卡槽位置，不作为配件连线。':'接口角色或用途尚未核对，暂不能自动匹配。'));
+      box.append(el('p','helper',port.displayOnly?'这个接口仅作资料展示，不能重接线缆。':port.type==='microSD'?'存储卡可在设备存储中配置；此处保留卡槽位置，不作为配件连线。':'接口角色或用途尚未核对，暂不能自动匹配。'));
       host.append(box);return;
     }
     const choices=accessoriesForAssemblyPort(scene,graph,catalog,connections,target,portBrowser),occupied=choices.occupied;
