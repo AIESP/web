@@ -1284,7 +1284,7 @@
     },
     {
       "path": "docs/platform/connector-calibration-todo.json",
-      "sha256": "8cb439f70532563b14639fae0d3baa2f249ab8f821e5959f8dbae55397e565d2",
+      "sha256": "e599abdb1b6a25075c9e4d379d97bbdb41cbac0dd3cb87702e18273eb0a71add",
       "bytes": 3900022,
       "mode": 420,
       "addedAfterImport": true,
@@ -1292,7 +1292,7 @@
     },
     {
       "path": "docs/platform/connector-calibration-todo.md",
-      "sha256": "fa49d17aba6b04833076ad62f8c8483266c0a097ed9e5127b5e083663cceaa6c",
+      "sha256": "9a6d59a18f1e12be9dd2e7828b8b8159a9c608a67a5dd19887f6c36c08e14dc9",
       "bytes": 10436,
       "mode": 420,
       "addedAfterImport": true,
@@ -1934,15 +1934,15 @@
     },
     {
       "path": "docs/platform/m5stack-accessory-patch-import-20261127.json",
-      "sha256": "a0a6e6f28f39d0ee3ad893001d06f437f6ca3c206f594b093eb1c5e441e0f51f",
-      "bytes": 90412,
+      "sha256": "68f104367503614325e5a556cf9c0aacb7b10c5953179b57c1b5b70de45a7423",
+      "bytes": 90450,
       "mode": 420,
       "originalSha256": "e9d969db84eeab598e2b6060954342a2c16d17ab6fd888fc10118001e4e6460c"
     },
     {
       "path": "docs/platform/m5stack-accessory-patch-import-20261127.md",
-      "sha256": "f9445db24b06569c07eeeeb8c1d58d93a28ba4de81663bfa7dced148cba087d6",
-      "bytes": 17770,
+      "sha256": "265795a04783d6984ecd656e77bf79a5f1915cc91cce5b1c0137dd2f4a7d0a6e",
+      "bytes": 17781,
       "mode": 420,
       "originalSha256": "205e6a3b585ec100a758b0a41bb672305b991252781b0ed33d27381eaa67bbac"
     },
@@ -18815,10 +18815,11 @@
     },
     {
       "path": "tools/rebuild-4in8out-m122.py",
-      "sha256": "d6f73b18db81fdea44e9a70bc7aa944811ead7236b781e906bc7cc2c8f9e387b",
-      "bytes": 19116,
+      "sha256": "3e3d025f3b15b26056fa6b40f00cc1e8666292e94efe8cffcb91d02d5a15965c",
+      "bytes": 19114,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "d6f73b18db81fdea44e9a70bc7aa944811ead7236b781e906bc7cc2c8f9e387b"
     },
     {
       "path": "tools/rebuild-a005v3-calculator3.py",
@@ -19185,10 +19186,11 @@
     },
     {
       "path": "tools/rebuild-led048.py",
-      "sha256": "d2eb26d11643982d98ffc828bca91d81e8541b086b37f55b591b96a76c525080",
-      "bytes": 16969,
+      "sha256": "baa62ea6e93ce190caf90417f796ae85e057c01e04f7b3c000293ced9fdf7218",
+      "bytes": 16966,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "d2eb26d11643982d98ffc828bca91d81e8541b086b37f55b591b96a76c525080"
     },
     {
       "path": "tools/rebuild-m012-stepmotor.py",
@@ -24977,7 +24979,7 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "0748ba00ee46cc42175e171231dcd7885b7c2725390d88424a7fa79e568ba32f",
+      "sha256": "b2460b68d266cf46b49081959f50aa8a7d8997f8b82febdb22f4b1f1dfa54f19",
       "bytes": 2468085,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"

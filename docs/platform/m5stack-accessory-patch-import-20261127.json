@@ -1699,7 +1699,7 @@
   "integration": {
     "repository": "https://github.com/AIESP/web",
     "baseline": "8f8f0b724373dd35700c2d11453efec6eb7cdf8e",
-    "contentCheckpoint": null,
+    "contentCheckpoint": "3cdb1f22f348f90d954d9f0f0f54deafb4697b95",
     "m5stackCommit": "9f1adf762d50b5d147b8482b7c29dac00977e01b",
     "researchEvidenceCommit": "6d16fc3ad19006e41494bf1d431a602e80099036",
     "researchEvidenceVisibility": "private",

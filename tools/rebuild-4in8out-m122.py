@@ -10,7 +10,7 @@ class ModuleAsset(Asset):
  def add(self,name,q,role,color,sourceIds,basis='image-measurement',**extra):
   assert name not in [p['name']for p in self.parts];m=q if isinstance(q,trimesh.Trimesh)else mesh(q);f=m.faces;adj=m.vertex_faces[f.reshape(-1)];valid=adj>=0;idx=np.maximum(adj,0);face=m.face_normals;own=np.repeat(face,3,axis=0);candidate=face[idx];valid&=np.einsum('nkj,nj->nk',candidate,own)>math.cos(math.radians(35));n=(candidate*(m.area_faces[idx]*valid)[...,None]).sum(1);n/=np.linalg.norm(n,axis=1)[:,None];n[abs(n)<1e-12]=0;v=np.concatenate([m.vertices[f].reshape(-1,3),n],1).astype('<f4');self.buffers.append(v.tobytes());self.parts.append(dict(name=name,role=role,color=color,basis=basis,sourceIds=sourceIds,byteOffset=self.offset,vertexCount=len(v),boundsMm=[v[:,:3].min(0).tolist(),v[:,:3].max(0).tolist()],**extra));self.offset+=v.nbytes;return m,v
  def finite(self,name,file,shape,z,refs,back=False,role='source-visible-board-face'):
-  
+
   if shape.geom_type=='MultiPolygon':
    for i,piece in enumerate(sorted(shape.geoms,key=lambda q:-q.area)):
     if piece.area>.05:self.finite(name+'-'+str(i),file,piece,z,refs,back,role)

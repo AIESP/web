@@ -77,7 +77,7 @@ def build(id,output):
    pts=[[sign*(L/2+1),y,.7],[sign*(L/2+14),y,1.5],[sign*(L/2+40),y+sign*1.3,3],[sign*(L/2+70),y+.5*sign,3],[sign*(L/2+91),y,2.9]]
    add('integral-'+name+'-wire-'+str(index),wire(pts,.55),'component',color,'Integral functional strip pigtail, visible source wire colors red/white/green. Display length/curvature/radius estimated; these are not a connected inter-device cable or certified physical pin order.')
    # Recessed exposed contacts in each hollow channel.
-   
+
    if name=='b':add('end-b-visible-guide-'+str(index),box([5,1.8,.8],[hx+8.5,y,2.15]),'connector','#272d29','Lower endpoint in official unlit photograph has three exposed guide/contact tongues, unlike opposite enclosed socket. Projection5mm is photo-estimated; no exact connector gender or fit certification.')
    add('end-'+name+'-contact-'+str(index),box([3.3 if name=='a' else 6,.5,.5],[hx+sign*3.2 if name=='a'else hx+7.8,y,2.9]),'connector','#b7b6a4','Recessed opposite endpoint or visibly projecting lower-end contact envelope, per official unlit photograph. Exact spring/pin internals or physical signal assignment unknown.')
   add('integral-'+name+'-white-boot',box([8,10.4,1.8],[sign*(L/2+2.5),0,.8]),'component','#e6e9df','Source-visible light strain-relief envelope; exact molded profile/thickness unknown, explicitly estimated.')

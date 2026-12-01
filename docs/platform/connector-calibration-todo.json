@@ -3,7 +3,7 @@
   "artifactType": "connector-calibration-todo-inventory",
   "scope": "All catalog subjects and exact-ID candidate rows, not a complete physical-port denominator or a runtime schema. All require fresh source-bound calibration review, including enabled legacy records.",
   "sourceRepository": "https://github.com/AIESP/web",
-  "sourceRevision": "8f8f0b724373dd35700c2d11453efec6eb7cdf8e",
+  "sourceRevision": "3cdb1f22f348f90d954d9f0f0f54deafb4697b95",
   "productRoleRule": "catalog-selection.js:isPickerProduct: pickerVisible !== false; hidden/internal targets are retained",
   "defaults": {
     "calibrationStatus": "pending-recalibration",

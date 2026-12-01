@@ -14,7 +14,7 @@
 
 初次暂存为1,060,219,980字节，超出保守1GB预算；负结果保留。发布专用JSON紧凑化保留负零，节省32,562,433字节；按压缩模式与完整字节共享重复生成几何，节省49,176,770字节。复核包为**978,528,395字节**。876模型的解码几何、1410纹理和2560参考图逐字节一致，全部非传输元数据和来源保持一致。原厂资产不改写，限定几何别名的路径／hash校验与指纹绑定见[发布素材说明](pages-asset-transport.md)。实际线上提交和最终字节数以main的Pages Actions为准。
 
-内容检查点将在提交后的绑定回执中记录；来源commit不冒充AIESP提交，完整编号与hash见[机器记录](m5stack-accessory-patch-import-20261127.json)。
+AIESP内容检查点为`3cdb1f22f348f90d954d9f0f0f54deafb4697b95`；来源commit不冒充AIESP提交，完整编号与hash见[机器记录](m5stack-accessory-patch-import-20261127.json)。
 
 ---
 

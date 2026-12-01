@@ -4,7 +4,7 @@
 
 ## 可复现清单与范围
 
-[逐条机器清单](connector-calibration-todo.json)读取 `products.json`、`accessories.json`、`accessory-connections.json`，再读取每个条目声明的本地模型 JSON。输入来自 AIESP/web 的 `8f8f0b724373dd35700c2d11453efec6eb7cdf8e` 已提交装配工作区；清单保存 878 个不同输入路径及 SHA-256，记录目录位置、模型 ID／JSON hash、接口来源 ID、连接配置 ID、模型记录位置和已有字段。复用同一模型的产品仍各有自己的待办，不能继承另一 SKU 的验收。
+[逐条机器清单](connector-calibration-todo.json)读取 `products.json`、`accessories.json`、`accessory-connections.json`，再读取每个条目声明的本地模型 JSON。输入来自 AIESP/web 的 `3cdb1f22f348f90d954d9f0f0f54deafb4697b95` 已提交装配工作区；清单保存 878 个不同输入路径及 SHA-256，记录目录位置、模型 ID／JSON hash、接口来源 ID、连接配置 ID、模型记录位置和已有字段。复用同一模型的产品仍各有自己的待办，不能继承另一 SKU 的验收。
 
 当前分母为 **1027 个目录目标：728 个产品目录目标、299 个配件**。产品按现有 `catalog-selection.js:isPickerProduct` 的 `pickerVisible !== false` 规则区分，包含 **717 个可选主控及 11 个隐藏／内部目标**，后者也全部保留待办，不改变身份。共收集 2,099 条接口候选行，均为 `pending-recalibration`。候选行按原始 ID 的完全相同拼写合并资料，同名也只算待复核对应；**它不是实体插口数**。别名会保留多行，协议配置可能指向同一实体口，汇总 `connector.count` 不会自动展开成虚构插口。内部接口仅在明确 `external: false` 时排除；外露性不明的声明仍待核对。
 
@@ -74,7 +74,7 @@ python3 tools/test-connector-calibration-todo.py
 ```sh
 python3 tools/report-connector-calibration-todo.py \
   --source-root "$CALIBRATION_SOURCE_ROOT" \
-  --source-revision 8f8f0b724373dd35700c2d11453efec6eb7cdf8e \
+  --source-revision 3cdb1f22f348f90d954d9f0f0f54deafb4697b95 \
   --output docs/platform/connector-calibration-todo.json --check
 ```
 
