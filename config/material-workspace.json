@@ -46,7 +46,7 @@
       "id": "seeed-sources",
       "path": "materials/seeed/sources",
       "profile": "full",
-      "manifestSha256": "07afbe7654c396fe58daa2e4ad3ad6da623e532e52d84aab0dc87f0d5fc03820",
+      "manifestSha256": "68a9e7053ddad776d614b41825e5bb3a08f3eba6cf836b014c0b87325641477f",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
