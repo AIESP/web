@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Rebuild andverify explicitsameSKUcases; no livecatalog/renderer mutations."""
+import argparse,pathlib,json,subprocess,gzip,hashlib
+ap=argparse.ArgumentParser();ap.add_argument('--source-root',type=pathlib.Path,required=True);ap.add_argument('--evidence',type=pathlib.Path,required=True);ap.add_argument('--native-cad',type=pathlib.Path,required=True);ap.add_argument('--module-pcb',type=pathlib.Path,required=True);ap.add_argument('--native-cache',type=pathlib.Path,required=True);ap.add_argument('--python',required=True);a=ap.parse_args();W=pathlib.Path(__file__).resolve().parent.parent;E=a.evidence.resolve();R=a.source_root.resolve();py=a.python;rows=[]
+inputs={'nativeCADsha256':hashlib.sha256(a.native_cad.read_bytes()).hexdigest(),'modulePCBsha256':hashlib.sha256(a.module_pcb.read_bytes()).hexdigest(),'nativeCanonicalCacheSha256':hashlib.sha256(a.native_cache.read_bytes()).hexdigest()}
+for c in json.loads((E/'cases.json').read_text()):
+ ev=W/c['evidencePath'];base=W/c['baseEvidencePath'];targets=json.loads((ev/'targets.json').read_text());assert all(targets[k]==v for k,v in inputs.items());cmd=[str(py),str(W/'tools/seeed-ee-plus-module-usb-repair-20261202.py'),'--source-root',str(R),'--base-evidence',str(base),'--evidence',str(ev),'--native-cad',str(a.native_cad.resolve()),'--module-pcb',str(a.module_pcb.resolve()),'--native-cache',str(a.native_cache.resolve())];existing=json.loads((ev/'change-plan.json').read_text())if(ev/'change-plan.json').exists()else{};valid=bool(existing)and all((ev/'payload'/f['path']).exists()and hashlib.sha256((ev/'payload'/f['path']).read_bytes()).hexdigest()==f['afterSha256']for f in existing.get('files',[]))
+ if not valid:
+  proc=subprocess.run(cmd,capture_output=True,text=True)
+  if proc.returncode:print(c['productId'],proc.stdout,proc.stderr,flush=True);raise SystemExit(proc.returncode)
+ out=ev/'node-report.json';cmd=['node',str(W/'tools/seeed-ee-plus-module-usb-verify-20261202.mjs'),'--source-root',str(R),'--base-evidence',str(base),'--io-registration',str(W/c['ioRegistrationPath'])if c['ioRegistrationPath']else'none','--evidence',str(ev),'--output',str(out)];proc=subprocess.run(cmd,capture_output=True,text=True)
+ if proc.returncode:print(c['productId'],proc.stdout,proc.stderr,flush=True);raise SystemExit(proc.returncode)
+ with gzip.GzipFile(filename=str(ev/'node-report.json.gz'),mode='wb',mtime=0)as f:f.write(out.read_bytes())
+ out.unlink();plan=json.loads((ev/'change-plan.json').read_text());rows.append({'productId':c['productId'],'planPath':str((ev/'change-plan.json').relative_to(W)),'planSha256':hashlib.sha256((ev/'change-plan.json').read_bytes()).hexdigest(),'dependsOnRepairCommit':c['dependsOnRepairCommit'],'files':plan['files'],'catalogChanges':plan['catalogChanges']});print(c['productId'],'BUILD+NODEPASS',flush=True)
+(E/'aggregate-change-plan.json').write_text(json.dumps({'schemaVersion':1,'dependsOnBareModuleToolsCommit':'b20ef2bcacc7d59dabf962d60f2bdfbf6f851424','status':'sourcePlusPCB-and-sameMPN-nativeUSB-mountheight-estimated','products':rows},ensure_ascii=False,indent=2)+'\n')

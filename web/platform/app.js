@@ -27,7 +27,7 @@ import {inspectLocalBuild} from './local-firmware.js';
 import {isC5Board,isSramOnlyBoard,isS2Board,isS31Board,validateAppImage} from './app-image.js';
 import {installAutomation} from './automation.js';
 import {createSceneView, createHumanButtonController} from './scene-view.js';
-import {mountViewerLayout,visibleViewerOverlayRects} from './viewer-layout.js';
+import {mountViewerLayout,visibleViewerOverlayRects,mountViewerHintLayout} from './viewer-layout.js';
 import {installEmbedBridge} from './embed.js';
 import {createTransportUi, createKnowledgePanel, mountFirmwareUpdates, showFirmwareReferences} from './transport-ui.js';
 import {firmwareRunPolicy} from './firmware-policy.js';
@@ -1245,7 +1245,9 @@ async function init() {
       if (!validation.valid) throw new Error(validation.errors.map(item => item.message).join(' ')); recordingDocument = recorded;
     } catch (error) { invalidRecording = true; report(error); log('[RECORDING] 共享录制无效，设备仍可手动操作。\n'); }
   }
-  sceneView = createSceneView($('scene-mount'), {getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能移动对象。');return assemblyWorkbench.edit({type:'position3d',id:nodeId,position:positionMm});}});
+  const hintLayout=mountViewerHintLayout({mount:$('scene-mount'),element:$('screen-empty'),obstacles:()=>[document.querySelector('#device-stage .stage-topline'),document.querySelector('#device-stage .stage-caption')],onChange:()=>sceneView?.refreshOverlayLayout()});
+  window.addEventListener('pagehide',event=>{if(!event.persisted)hintLayout.dispose();});
+  sceneView = createSceneView($('scene-mount'), {onSourcePortProjection:projection=>hintLayout.update(projection),getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能移动对象。');return assemblyWorkbench.edit({type:'position3d',id:nodeId,position:positionMm});}});
   runtime = createPlatformRuntime({catalog, onEvent: onRuntimeEvent});
   imuLink = createSceneImuLink({getContext:imuLinkContext, send:sample => runtime.setImu(sample), onError:report});
   humanButtons = createHumanButtonController({send: event => runtime.input(controlInput(event,product())), isRunning: () => status === 'running' && !sceneView?.previewOnly, onError: report,

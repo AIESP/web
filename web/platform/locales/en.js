@@ -6,6 +6,29 @@ import deviceTools from './en-device-tools.js';
 import cloudzao from './en-cloudzao.js';
 
 export default {
+ // Source port labels introduced by the 42-product calibration batch.
+ "Display Select · 3针直角跳线（观察）": "Display Select · 3-pin right-angle jumper (reference only)",
+ "J4 · 未焊接两孔焊盘（观察，EE04不支持NFC）": "J4 · Two unpopulated solder pads (reference only; EE04 does not support NFC)",
+ "12 孔裸 GPIO 焊盘（源 X 较小侧）": "12 bare GPIO pads (lower source X side)",
+ "12 孔裸 GPIO 焊盘（源 X 较大侧）": "12 bare GPIO pads (higher source X side)",
+ "I2C 四针座": "I2C 4-pin socket",
+ "UART 四针座": "UART 4-pin socket",
+ "微同轴天线座（原装插头占用）": "Micro coax antenna connector (factory plug installed)",
+ "14 针 GPIO 母座（源 X 较小侧）": "14-pin GPIO socket (lower source X side)",
+ "14 针 GPIO 母座（源 X 较大侧）": "14-pin GPIO socket (higher source X side)",
+ "SD 信号焊盘对（源 X 较小侧）": "SD signal pad pair (lower source X side)",
+ "SD 信号焊盘对（源 X 较大侧）": "SD signal pad pair (higher source X side)",
+ "GPIO 双排排座 · 2×12 / 2.54 mm": "GPIO socket · 2×12 / 2.54 mm",
+ "I2C · 4P / 1 mm 键控接口": "I2C · 4-pin / 1 mm keyed connector",
+ "UART · 4P / 1 mm 键控接口": "UART · 4-pin / 1 mm keyed connector",
+ "IPEX1 外接天线接口": "IPEX1 external antenna connector",
+ "I2C 外部插座（4P）": "I2C external socket (4 pins)",
+ "UART 外部插座（4P）": "UART external socket (4 pins)",
+ "BAT 电池插座（MX1.25 2P）": "BAT battery socket (MX1.25, 2 pins)",
+ "RTC 电池插座（2P）": "RTC battery socket (2 pins)",
+ "扬声器插座（4P）": "Speaker socket (4 pins)",
+ "12PIN 多功能插座": "12-pin multifunction socket",
+
  "选择连接位置": "Choose a connection point",
  "确认连接": "Confirm connection",
  "连接示意": "Connection guide",

@@ -55,3 +55,6 @@
   .workspace.viewer-immersive>.transport{position:absolute;bottom:env(safe-area-inset-bottom);left:0;right:0;z-index:10;background:#f3f5f2dc}
   .workspace.viewer-immersive .stage-topline{top:54px}
 }
+/* Keep the original DOM/ARIA and responsive size; only translate a selected
+   source-mouth collision. Default/unselected/unknown/2D uses original CSS. */
+.screen-empty[data-mouth-hud-layout]{transform:translate(var(--mouth-hud-x,0px),var(--mouth-hud-y,0px))}

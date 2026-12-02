@@ -149,11 +149,29 @@ export function planAssemblyPortLabel({anchor,protectedRect,size,viewport,gap=8,
   return {rect:[best.x,best.y,best.x+w,best.y+h],clearance:best.clearance,clear:best.clear,inViewport:best.x>=0&&best.y>=0&&best.x+w<=width+1e-7&&best.y+h<=height+1e-7};
 }
 
+// Project only actual fresh source observations, never a graph rail or marker radius.
+export function projectSourcePortSamples(points,relativeTo,camera,viewport){
+  const unknown=reason=>({status:'point-only',reason,rect:null});
+  if(!Array.isArray(points)||points.length<3||points.length>640||!points.every(finitePoint)||!relativeTo?.isObject3D||!camera?.isPerspectiveCamera||!Array.isArray(viewport)||viewport.length!==2||!viewport.every(n=>Number.isFinite(n)&&n>0))return unknown('missing-area-footprint');
+  relativeTo.updateWorldMatrix(true,false);camera.updateMatrixWorld();const projected=[];
+  for(const point of points){const world=new THREE.Vector3(...point).applyMatrix4(relativeTo.matrixWorld),eye=world.clone().applyMatrix4(camera.matrixWorldInverse),p=world.project(camera);if(!p.toArray().every(Number.isFinite)||-eye.z<camera.near||-eye.z>camera.far)return unknown('unprojectable-source-footprint');projected.push([(p.x+1)*viewport[0]/2,(1-p.y)*viewport[1]/2]);}
+  const sorted=projected.toSorted((a,b)=>a[0]-b[0]||a[1]-b[1]),cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),half=list=>{const out=[];for(const p of list){while(out.length>1&&cross(out.at(-2),out.at(-1),p)<=0)out.pop();out.push(p);}return out;},a=half(sorted),b=half(sorted.toReversed()),hull=[...a.slice(0,-1),...b.slice(0,-1)];let area=0;for(let i=0;i<hull.length;i++){const p=hull[i],q=hull[(i+1)%hull.length];area+=p[0]*q[1]-q[0]*p[1];}if(Math.abs(area)<1e-8)return unknown('degenerate-source-footprint');
+  const rect=[Math.min(...projected.map(p=>p[0])),Math.min(...projected.map(p=>p[1])),Math.max(...projected.map(p=>p[0])),Math.max(...projected.map(p=>p[1]))];return {status:'source-port-envelope',rect,pixelRect:[Math.floor(rect[0])-1,Math.floor(rect[1])-1,Math.ceil(rect[2])+1,Math.ceil(rect[3])+1],samples:points.length,inViewport:rect[0]>=0&&rect[1]>=0&&rect[2]<=viewport[0]&&rect[3]<=viewport[1]};
+}
+
+// Explicit connector visual only; never use a whole PCB/model as a mouth.
+export function projectVisualConnectorBounds(target,camera,viewport){
+  if(target?.userData.kind!=='connector-visual')return {status:'point-only',reason:'no-visual-connector-target',rect:null};
+  target.updateWorldMatrix(true,true);const inverse=target.matrixWorld.clone().invert(),box=new THREE.Box3();
+  target.traverseVisible(mesh=>{if(!mesh.isMesh||!mesh.geometry||mesh.userData.pickIgnore||mesh.userData.framingIgnore||![].concat(mesh.material||[]).some(m=>m.visible&&m.opacity>0))return;if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();if(mesh.geometry.boundingBox)box.union(mesh.geometry.boundingBox.clone().applyMatrix4(inverse.clone().multiply(mesh.matrixWorld)));});
+  if(box.isEmpty())return {status:'point-only',reason:'no-visible-connector-geometry',rect:null};const points=[];for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z])points.push([x,y,z]);return {...projectSourcePortSamples(points,target,camera,viewport),coverage:'conservative-visual-connector-envelope'};
+}
+
 /** A disposable presentation layer. All coordinates are relative to the scene's
  * assembly root. A dotted external marker never claims to be a physical socket. */
 export function createAssemblyPreview(){
-  let root=null,labels=[],state={links:[],ports:[],selected:null};
-  const clear=()=>{removeOwned(root);root=null;labels=[];state={links:[],ports:[],selected:null};};
+  let root=null,labels=[],selectedSource=null,state={links:[],ports:[],selected:null};
+  const clear=()=>{removeOwned(root);root=null;labels=[];selectedSource=null;state={links:[],ports:[],selected:null};};
   function update({parent,relativeTo,presentation,models,selected=null}){
     clear();if(!presentation||!parent||!relativeTo)return state;
     root=new THREE.Group();root.name='assembly-connection-preview';root.userData={kind:'assembly-preview',schematic:true,description:'连接预览；虚线端口标记不代表已核准插接或客体接通。'};parent.add(root);
@@ -223,6 +241,7 @@ export function createAssemblyPreview(){
       const focusNormal=frame.normal?.toArray()||frame.modelAnchorNormal||null;
       const focusPosition=frame.sourceAnchor?frame.point.toArray():frame.modelAnchorPosition||frame.point.toArray();
       const focusAnchor=frame.port.legacyUnmapped?null:frame.socket?.anchor||frame.model.root.getObjectByName(`connector:${frame.end.portId}:mouth`);
+      if(active&&frame.sourceAnchor)selectedSource={anchor:focusAnchor,relativeTo,target:focusAnchor?.parent?.userData.kind==='connector-visual'?focusAnchor.parent:null};
       const focus=active?{focusPosition,focusOffset:focusPosition.map((v,i)=>v-frame.nodeCenter.getComponent(i)),...(frame.sourceAnchor||frame.modelAnchorPosition?focusFrame(frame.model,new THREE.Vector3(...focusPosition)):{}),focusSamples:portViewSamples(focusAnchor,relativeTo),...(focusAnchor?.parent?.userData.kind==='connector-visual'?{focusTargetUuid:focusAnchor.parent.uuid}:{})}:{};
       if(tag)labels.push({tag,marker:m,points:focus.focusSamples||[],relativeTo});
       used.set(id,{...frame.end,selected:active,position:frame.point.toArray(),positionStatus:frame.sourceAnchor?'source-anchor':'schematic-position',...(focusNormal?{normal:focusNormal}:{}),...focus,...(frame.modelAnchorPosition&&!frame.sourceAnchor?{modelAnchorPosition:frame.modelAnchorPosition}: {})});
@@ -271,5 +290,6 @@ export function createAssemblyPreview(){
       tag.userData.screenLabel={...layout,protectedRect,...(obstacles.length?{obstacles:obstacles.map(r=>r.slice())}:{})};
     }
   }
-  return {update,clear,updateScreenLabels,dispose:clear,get group(){return root;},getState:()=>structuredClone(state)};
+  function getSelectedSourceBounds(camera,viewport){if(!selectedSource)return {status:'point-only',reason:'no-selected-source-footprint',rect:null};const {anchor,relativeTo,target}=selectedSource;if(target)return projectVisualConnectorBounds(target,camera,viewport);if(!anchor?.userData.mouthViewSamplesMm)return {status:'point-only',reason:'no-declared-source-footprint',rect:null};return {...projectSourcePortSamples(portViewSamples(anchor,relativeTo),relativeTo,camera,viewport),coverage:'source-declared-observation-envelope'};}
+  return {update,clear,updateScreenLabels,getSelectedSourceBounds,dispose:clear,get group(){return root;},getState:()=>structuredClone(state)};
 }

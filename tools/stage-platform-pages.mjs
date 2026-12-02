@@ -7,6 +7,8 @@ import {gunzipSync} from 'node:zlib';
 import {packModelGeometry} from './model-geometry-pack.mjs';
 import {deduplicateReferencePhotos,modelJson} from './reference-photo-transport.mjs';
 import {deduplicateGeneratedGeometry} from './pages-geometry-transport.mjs';
+import {compactPublishedKnowledge,checkPublishedKnowledge} from './knowledge-publication.mjs';
+import {prepareCatalogPublication,finishCatalogPublication,checkPublishedCatalogs} from './catalog-publication.mjs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const hash=data=>createHash('sha256').update(data).digest('hex');
@@ -188,6 +190,8 @@ for await(const path of walk(destination)){
 }
 // Geometry/reference transport changes model manifests and cache rewriting changes
 // renderer bytes. Bind the staged audit to the final published bytes.
+const knowledgePublication=await compactPublishedKnowledge({source,destination});
+const catalogPlan=await prepareCatalogPublication({source,destination});
 let adaptationAudit=null;
 try{await access(join(destination,'platform/catalog/adaptation-audit.json'));adaptationAudit=true;}catch(error){if(error.code!=='ENOENT')throw error;}
 if(adaptationAudit){
@@ -195,7 +199,10 @@ if(adaptationAudit){
   const audit=JSON.parse(await readFile(join(destination,'platform/catalog/adaptation-audit.json'),'utf8'));
   adaptationAudit={artifactScope:audit.artifactScope,rendererSha256:audit.renderer.sha256,subjects:audit.counts.subjects};
 }
+const catalogPublication=await finishCatalogPublication(catalogPlan);
+const checkedKnowledge=await checkPublishedKnowledge({source,destination});
+const checkedCatalogs=await checkPublishedCatalogs({source,destination});
 let publishedBytes=0;
 for await(const path of walk(destination))publishedBytes+=(await stat(path)).size;
 if(publishedBytes>1_000_000_000)throw new Error(`Published site exceeds the conservative 1 GB Pages budget: ${publishedBytes} bytes.`);
-console.log(JSON.stringify({publicSite: destinationArg,cacheVersion,excludedInternalFixtures: excluded,omittedSourceArchives,sourceArchiveBytes,retainedSourceDownloads,retainedSourceDownloadBytes,sharedReferencePhotos,referencePhotoTransport,compressedGeometry,geometryTransport,compactedModels,adaptationAudit,publishedBytes,publishedByteLimit:1_000_000_000}, null, 2));
+console.log(JSON.stringify({publicSite: destinationArg,cacheVersion,excludedInternalFixtures: excluded,omittedSourceArchives,sourceArchiveBytes,retainedSourceDownloads,retainedSourceDownloadBytes,sharedReferencePhotos,referencePhotoTransport,compressedGeometry,geometryTransport,compactedModels,knowledgePublication,checkedKnowledge,catalogPublication,checkedCatalogs,adaptationAudit,publishedBytes,publishedByteLimit:1_000_000_000}, null, 2));

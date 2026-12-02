@@ -1,3 +1,5 @@
+import {attachDisplayContact} from './display-contact.js';
+import {readModelOpticalLayer} from './display-optics.js';
 import {manufacturerModelScale} from './model-scale.js';
 // Declarative manufacturer CAD loader. Source transforms and measurements live in model.json.
 // Catalog entries never load executable product scripts or remote texture URLs.
@@ -202,9 +204,14 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
       if(!Number.isInteger(part.byteOffset)||part.byteOffset<0||part.byteOffset%4||!Number.isInteger(part.vertexCount)||part.vertexCount<3||part.vertexCount%3||part.byteOffset+part.vertexCount*24>binary.byteLength)throw Error('Invalid model part bounds');
       const values=new Float32Array(binary,part.byteOffset,part.vertexCount*6);if(!values.every(Number.isFinite))throw Error('Invalid model coordinate');
       const surface=part.material===undefined?{}:part.material;
-      if(!surface||typeof surface!=='object'||Array.isArray(surface)||Object.keys(surface).some(key=>!['opacity','roughness','metalness'].includes(key))||Object.values(surface).some(v=>!Number.isFinite(v)||v<0||v>1))throw Error('Invalid model part material');
-      const opacity=surface.opacity??1;
-      const standard=new THREE.MeshStandardMaterial({color:part.color || '#737b79',roughness:surface.roughness??.7,metalness:surface.metalness??0,opacity,transparent:opacity<1,depthWrite:opacity===1});
+      if(!surface||typeof surface!=='object'||Array.isArray(surface)||Object.keys(surface).some(key=>!['opacity','roughness','metalness','polygonOffset'].includes(key))||Object.entries(surface).some(([key,v])=>key!=='polygonOffset'&&(!Number.isFinite(v)||v<0||v>1)))throw Error('Invalid model part material');
+      const hasOffset=Object.hasOwn(surface,'polygonOffset'),offset=surface.polygonOffset;
+      if(hasOffset&&(!offset||typeof offset!=='object'||Array.isArray(offset)||Object.keys(offset).length!==2||Object.keys(offset).some(key=>!['factor','units'].includes(key))||['factor','units'].some(key=>!Object.hasOwn(offset,key)||!Number.isFinite(offset[key])||Math.abs(offset[key])>8)))throw Error('Invalid model part material');
+      const opticalLayer=readModelOpticalLayer(part.opticalLayer,metadata.provenance?.sources);
+      if(opticalLayer?.kind==='opaque'&&surface.opacity!==undefined&&surface.opacity!==1)throw Error('Opaque optical layer conflicts with material opacity');
+      const opacity=opticalLayer?.rendering?.opacity??surface.opacity??1;
+      // Opt-in raster bias for coplanar visual surfaces; geometry and raycasts stay unchanged.
+      const standard=new THREE.MeshStandardMaterial({color:part.color || '#737b79',roughness:surface.roughness??.7,metalness:surface.metalness??0,opacity,transparent:opacity<1,depthWrite:opacity===1,...(hasOffset?{polygonOffset:true,polygonOffsetFactor:offset.factor,polygonOffsetUnits:offset.units}:{})});
       let regular=values,painted=null,uv=null,texture,decal=false;
       if(part.texture) {
         const projection=part.texture,[xmin,ymin,xmax,ymax]=projection.boundsMm || [];decal=projection.mode==='decal';
@@ -238,8 +245,8 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
         }
         regular=decal?values:a;painted=b;uv=coordinates;
       }
-      const mesh=new THREE.Mesh(geometry(regular),standard);mesh.name=part.name;mesh.userData.inputOccluder=true;group.add(mesh);parts[part.name]=mesh;
-      if(part.role==='shell'||part.name==='shell'||(!part.role&&/case|shell|housing/i.test(part.name)))shells.push(mesh);
+      const mesh=new THREE.Mesh(geometry(regular),standard);mesh.name=part.name;mesh.userData.inputOccluder=true;if(opticalLayer)mesh.userData.opticalLayer=opticalLayer;group.add(mesh);parts[part.name]=mesh;
+      if(!opticalLayer&&(part.role==='shell'||part.name==='shell'||(!part.role&&/case|shell|housing/i.test(part.name))))shells.push(mesh);
       if(Number.isInteger(part.ledIndex)&&part.ledIndex>=0&&part.ledIndex<256){mesh.userData.ledIndex=part.ledIndex;mesh.userData.unlitColor=part.color || '#cdd0c8';(group.userData.rgbLedMeshes ||= [])[part.ledIndex]=mesh;}
       if(part.encoderId){mesh.userData.encoder=part.encoderId;}
       if(part.encoderPress){const press=part.encoderPress;if(!Array.isArray(press.centerMm)||press.centerMm.length!==3||!press.centerMm.every(Number.isFinite)||!Number.isFinite(press.radiusMm)||press.radiusMm<=0||press.radiusMm>100)throw Error('Invalid encoder press surface');mesh.userData.encoderPress=press;}
@@ -248,7 +255,7 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
       // transparent shell cannot tint it. Cut-out pixels preserve real holes.
       if(painted?.length){const geom=geometry(painted);geom.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const face=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({map:texture,transparent:false,depthWrite:true,alphaTest:decal?.5:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));face.name=`${part.name}-photo-surface`;face.userData.inputOccluder=true;face.userData.stickerSurface=shells.includes(mesh);if(part.controlId){face.userData.control=part.controlId;buttons.push(face);}group.add(face);mesh.userData.inspectionCompanions=[face];}
     }
-    if(!shells.length&&metadata.parts.length&&metadata.parts.every(part=>!part.role)) shells.push(parts[metadata.parts[0].name]);
+    if(!shells.length&&metadata.parts.length&&metadata.parts.every(part=>!part.role)) {const first=metadata.parts.find(part=>!part.opticalLayer);if(first)shells.push(parts[first.name]);}
     parts.shell=shells[0];group.userData.shellMeshes=shells;
     for(const part of metadata.derivedParts || []) {
       const size=vector(part.geometry?.sizeMm || part.dimensionsMm,[20,20,1]),center=vector(part.geometry?.centerMm || part.centerMm);
@@ -370,6 +377,7 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
     createMotorRotors(group,metadata.presentation?.rotors);
     try {group.userData.inspection=createModelInspection(group,metadata.presentation?.inspectionGroups,metadata.provenance?.sources);}
     catch(error) {group.userData.inspectionError=error.message;console.warn(`${product.id}: model inspection unavailable: ${error.message}`);}
+    attachDisplayContact(group,metadata,screen);
     group.userData.provenance=originalMetadata;return originalMetadata;
   })();
   return {group,get screen(){return screen;},buttons,parts,connectors,ready,dispose(){disposed=true;aborter.abort();for(const texture of textures)texture.dispose();}};

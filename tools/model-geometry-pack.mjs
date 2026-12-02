@@ -1,4 +1,4 @@
-import {gzipSync} from 'node:zlib';
+import {gzipSync,gunzipSync} from 'node:zlib';
 
 function columns(raw,stride) {
   const rows=raw.length/stride,shuffled=new Uint8Array(raw.length);
@@ -27,11 +27,22 @@ function indexed(raw) {
 }
 
 // Lossless byte transport only: six float32 fields per vertex remain unchanged.
-export function packModelGeometry(raw,gzipBaseline) {
+function packGeometryLevel6(raw,gzipBaseline) {
   let result={data:gzipBaseline||gzipSync(raw,{level:6}),compression:'gzip'};
   if(!raw.length||raw.length%24)return result;
   if(raw.length>=96*1024){const packed=indexed(raw);if(packed&&packed.data.length<result.data.length){if(packed.data.length<result.data.length*.85)return packed;result=packed;}}
   const data=gzipSync(columns(raw,24),{level:6});
   if(data.length<result.data.length)result={data,compression:'gzip-xor-shuffle-24'};
   return result;
+}
+
+export function packModelGeometry(raw,gzipBaseline) {
+  // Keep the existing transform choice; only optimize its gzip container.
+  const original=packGeometryLevel6(raw,gzipBaseline);
+  let encoded;
+  try {encoded=gunzipSync(original.data,{maxOutputLength:Math.max(1,raw.byteLength)});}
+  catch {return original;} // Preserve an invalid/oversized optional baseline unchanged.
+  const data=gzipSync(encoded,{level:9});
+  data.writeUInt32LE(0,4);data[9]=255; // Fixed mtime and OS-independent generated header.
+  return data.length<original.data.length?{data,compression:original.compression}:original;
 }

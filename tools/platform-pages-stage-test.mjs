@@ -111,7 +111,7 @@ test('Pages rebuilds adaptation bindings after packing and versioning the real p
   const put=async(name,body)=>{const path=join(source,name);await mkdir(join(path,'..'),{recursive:true});await writeFile(path,body);};
   const read=async url=>new Uint8Array(await readFile(url)),hashBytes=bytes=>createHash('sha256').update(bytes).digest('hex');
   try{
-    await put('platform/catalog/products.json',JSON.stringify({items:[{id:'stage-test-controller',name:'Stage test',controls:[],interfaces:[],runtime:{status:'partial'},model:{url:'./assets/device/model.json'}}]}));
+    await put('platform/catalog/products.json',' '.repeat(4096)+JSON.stringify({items:[{id:'stage-test-controller',name:'Stage test',controls:[],interfaces:[],runtime:{status:'partial'},model:{url:'./assets/device/model.json'}}]}));
     for(const name of ['firmwares','accessories'])await put(`platform/catalog/${name}.json`,JSON.stringify({items:[]}));
     await put('platform/catalog/adaptation-inventories.json',JSON.stringify({schemaVersion:1,subjects:{}}));
     await put('platform/catalog/adaptation-audit.json','{}');await put('wasm/fw/public/public-example.bin','public');
@@ -125,6 +125,7 @@ test('Pages rebuilds adaptation bindings after packing and versioning the real p
     await put('platform/assets/device/geometry.bin',Buffer.alloc(288,1));
     const sourceAsset=await fingerprintAsset(pathToFileURL(join(source,'platform/assets/device/model.json')),{read,hashBytes}),sourceRenderer=await fingerprintRenderer(pathToFileURL(join(source,'platform')+'/'),{read,hashBytes});
     const receipt=JSON.parse(execFileSync(process.execPath,[script.pathname,source,destination],{encoding:'utf8'})),audit=JSON.parse(await readFile(join(destination,'platform/catalog/adaptation-audit.json'),'utf8'));
+    assert.equal(receipt.catalogPublication.applied,true);assert.equal(receipt.checkedCatalogs.files,5);assert.equal(audit.inputs.find(i=>i.path.endsWith('/catalog/products.json')).sha256,hashBytes(await readFile(join(destination,'platform/catalog/products.json'))));
     assert.equal(receipt.adaptationAudit.artifactScope,'published-tree');assert.equal(audit.counts.subjects,1);assert.equal(audit.counts.controllers,1);
     const publishedAsset=await fingerprintAsset(pathToFileURL(join(destination,'platform/assets/device/model.json')),{read,hashBytes}),publishedRenderer=await fingerprintRenderer(pathToFileURL(join(destination,'platform')+'/'),{read,hashBytes});
     assert.notEqual(sourceAsset.sha256,publishedAsset.sha256);assert.notEqual(sourceRenderer.sha256,publishedRenderer.sha256);

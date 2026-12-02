@@ -68,3 +68,31 @@ export function mountViewerLayout({workspace,button,onChange=()=>{}}) {
   chrome.addEventListener('click',toggleChrome);doc.addEventListener('fullscreenchange',changed);doc.addEventListener('webkitfullscreenchange',changed);doc.addEventListener('keydown',key);win.addEventListener('resize',viewport);win.visualViewport?.addEventListener('resize',viewport);
   return {toggle,get active(){return active;},getPageState(){return {active,chromeHidden:workspace.classList.contains('viewer-chrome-hidden')};},restorePageState(value){if(!value||typeof value.active!=='boolean'||typeof value.chromeHidden!=='boolean')return;native=false;setActive(value.active);if(active){workspace.dataset.fullscreenMode='viewport';workspace.classList.toggle('viewer-chrome-hidden',value.chromeHidden);chrome.setAttribute('aria-pressed',String(value.chromeHidden));chrome.textContent=value.chromeHidden?'显示工具':'收起工具';}viewport();},dispose(){disposed=true;observer?.disconnect();details?.removeEventListener('toggle',syncEditor);doc.removeEventListener('fullscreenchange',changed);doc.removeEventListener('webkitfullscreenchange',changed);doc.removeEventListener('keydown',key);win.removeEventListener('resize',viewport);win.visualViewport?.removeEventListener('resize',viewport);if(active)doc.documentElement.style.overflow=previousOverflow;}};
 }
+
+// Bounded page layout, no model/camera changes. Always plan from the CSS default.
+export function planViewerHint({preferredRect,viewport,protectedRect,obstacles=[],gap=8,padding=8}={}){
+  const rect=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite)&&r[0]<r[2]&&r[1]<r[3];
+  if(!rect(preferredRect)||!rect(protectedRect)||!Array.isArray(viewport)||viewport.length!==2||!viewport.every(n=>Number.isFinite(n)&&n>0)||!Array.isArray(obstacles)||obstacles.length>15||!obstacles.every(rect)||!Number.isFinite(gap)||gap<0||!Number.isFinite(padding)||padding<0)return null;
+  const [width,height]=viewport,w=preferredRect[2]-preferredRect[0],h=preferredRect[3]-preferredRect[1],blocked=[protectedRect,...obstacles],distance=(a,b)=>Math.hypot(Math.max(a[0]-b[2],b[0]-a[2],0),Math.max(a[1]-b[3],b[1]-a[3],0)),inside=r=>r[0]>=padding&&r[1]>=padding&&r[2]<=width-padding&&r[3]<=height-padding,score=r=>Math.min(...blocked.map(b=>distance(r,b))),make=(x,y)=>[x,y,x+w,y+h];
+  if(inside(preferredRect)&&score(preferredRect)>=gap)return {rect:preferredRect.slice(),clear:true,inViewport:true,offset:[0,0]};
+  const clamp=(v,limit,size)=>Math.max(padding,Math.min(limit-padding-size,v)),xs=[preferredRect[0],padding,width-padding-w],ys=[preferredRect[1],padding,height-padding-h];
+  for(const b of blocked){xs.push(b[0]-gap-w,b[2]+gap);ys.push(b[1]-gap-h,b[3]+gap);}
+  const candidates=[];for(const x of new Set(xs.map(x=>clamp(x,width,w))))for(const y of new Set(ys.map(y=>clamp(y,height,h)))){const r=make(x,y),clear=inside(r)&&score(r)>=gap-1e-7;candidates.push({rect:r,clear,inViewport:inside(r),offset:[x-preferredRect[0],y-preferredRect[1]],movement:(x-preferredRect[0])**2+(y-preferredRect[1])**2,clearance:score(r)});}
+  candidates.sort((a,b)=>Number(b.clear)-Number(a.clear)||Number(b.inViewport)-Number(a.inViewport)||(a.clear?a.movement-b.movement:b.clearance-a.clearance)||a.movement-b.movement||a.rect[1]-b.rect[1]||a.rect[0]-b.rect[0]);const {movement,clearance,...best}=candidates[0];return best;
+}
+
+export function mountViewerHintLayout({mount,element,obstacles=()=>[],onChange=()=>{}}){
+  let offset=[0,0],baseline=null,disposed=false;const reset=()=>{offset=[0,0];baseline=null;element?.style.removeProperty('--mouth-hud-x');element?.style.removeProperty('--mouth-hud-y');if(element)delete element.dataset.mouthHudLayout;};
+  const update=projection=>{
+    if(disposed||!mount||!element)return null;
+    if(projection?.status!=='source-port-envelope'||!projection.rect||element.hidden||!element.getClientRects().length){reset();return null;}
+    const base=mount.getBoundingClientRect(),current=element.getBoundingClientRect(),style=element.ownerDocument.defaultView.getComputedStyle(element),signature=[base.width,base.height,current.width,current.height,style.left,style.right,style.top,style.bottom,style.fontSize,style.lineHeight].join('|');
+    if(!baseline||baseline.signature!==signature){reset();const r=element.getBoundingClientRect();baseline={signature,rect:[r.left-base.left,r.top-base.top,r.right-base.left,r.bottom-base.top]};}
+    const layout=planViewerHint({preferredRect:baseline.rect,viewport:[base.width,base.height],protectedRect:projection.pixelRect||projection.rect,obstacles:visibleViewerOverlayRects(mount,obstacles().filter(o=>o!==element))});
+    if(!layout){reset();return null;}layout.mouthInViewport=projection.inViewport!==false;layout.clear=layout.clear&&layout.mouthInViewport;offset=layout.offset;
+    if(offset.every(n=>Math.abs(n)<1e-7)&&layout.clear){const saved=baseline;reset();baseline=saved;return layout;}
+    element.style.setProperty('--mouth-hud-x',`${offset[0]}px`);element.style.setProperty('--mouth-hud-y',`${offset[1]}px`);element.dataset.mouthHudLayout=layout.clear?'clear':'uncleared';return layout;
+  };
+  const observer=element&&globalThis.MutationObserver?new MutationObserver(onChange):null;observer?.observe(element,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});const resize=element&&globalThis.ResizeObserver?new ResizeObserver(onChange):null;resize?.observe(element);
+  return {update,dispose(){disposed=true;observer?.disconnect();resize?.disconnect();reset();}};
+}
