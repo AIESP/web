@@ -1,6 +1,6 @@
 import {attachDisplayContact} from './display-contact.js';
 import {readModelOpticalLayer} from './display-optics.js';
-import {manufacturerModelScale} from './model-scale.js';
+import {manufacturerModelScale,manufacturerModelEstimate} from './model-scale.js';
 // Declarative manufacturer CAD loader. Source transforms and measurements live in model.json.
 // Catalog entries never load executable product scripts or remote texture URLs.
 import * as THREE from './vendor/three.module.min.js';
@@ -197,6 +197,7 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
   if(modelUrl.origin!==platform.origin||!modelUrl.pathname.startsWith(new URL('./assets/',platform).pathname))throw Error('Manufacturer models must be local platform assets');
   const ready=(async()=>{
     const response=await fetch(modelUrl,{signal:aborter.signal,cache:'no-store'});if(!response.ok)throw Error(`Model metadata HTTP ${response.status}`);const originalMetadata=await response.json(),scale=manufacturerModelScale(originalMetadata,{isolatedPreview,product}),metadata=scale.metadata;if(scale.calibration)group.userData.scaleCalibration=scale.calibration;
+    const estimate=manufacturerModelEstimate(originalMetadata);if(estimate)group.userData.modelEstimate=estimate;
     const asset=name=>{const url=safeAsset(name,root),hash=metadata.artifacts?.[name];if(typeof hash==='string'&&/^[a-f0-9]{64}$/.test(hash))url.searchParams.set('sha256',hash);return url;};
     if(!['mm','displayUnits'].includes(metadata.unit)||metadata.strideFloats!==6||!Array.isArray(metadata.parts)||metadata.parts.length>512)throw Error('Invalid manufacturer model geometry contract');
     const binary=await brandAssets.geometry(geometryAssetUrl(metadata,modelUrl),metadata.binaryCompression,metadata.artifacts?.[metadata.binary],aborter.signal);if(disposed)return;

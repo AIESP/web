@@ -23598,6 +23598,146 @@
         "hardwareValidated": false
       },
       "monitoringNote": "Manual exact-SKU review. Official family/category/source names do not establish U109-B executable or factory mapping; external UIFlow/M5Core receiver examples are not camera-internal images."
+    },
+    {
+      "id": "m5stack-corep4x-factory",
+      "name": "CoreP4X preinstalled UserDemo",
+      "category": "development",
+      "upstreamRepo": "m5stack/M5CoreP4X-UserDemo",
+      "metadataProvider": "github",
+      "metadataUrl": "https://api.github.com/repos/m5stack/M5CoreP4X-UserDemo/releases/latest",
+      "releaseUrl": "https://github.com/m5stack/M5CoreP4X-UserDemo/releases",
+      "checkedAt": "2026-12-02T17:54:34.652716Z",
+      "compatibility": {
+        "status": "reference-only",
+        "productIds": [
+          "m5stack-corep4x"
+        ],
+        "simulationVerified": false,
+        "hardwareValidated": false,
+        "note": "Exact C157 mapping; current board model unavailable, remote artifact facts do not establish runtime compatibility."
+      },
+      "assets": [],
+      "catalogTargets": [],
+      "storage": "remote-links-only",
+      "releaseHistoryLimit": 10,
+      "description": "OfficialREADME identifies preinstalled C157 firmware. No public release found in this observation; source reference only."
+    },
+    {
+      "id": "m5stack-corep4x-uiflow2-github",
+      "name": "CoreP4X UIFlow2 GitHub",
+      "category": "development",
+      "upstreamRepo": "m5stack/uiflow-micropython",
+      "metadataProvider": "github",
+      "metadataUrl": "https://api.github.com/repos/m5stack/uiflow-micropython/releases/latest",
+      "releaseUrl": "https://github.com/m5stack/uiflow-micropython/releases",
+      "checkedAt": "2026-12-02T17:54:34.652716Z",
+      "compatibility": {
+        "status": "reference-only",
+        "productIds": [
+          "m5stack-corep4x"
+        ],
+        "simulationVerified": false,
+        "hardwareValidated": false,
+        "note": "Exact C157 mapping; current board model unavailable, remote artifact facts do not establish runtime compatibility."
+      },
+      "assets": [
+        {
+          "name": "uiflow-a61a294-esp32p4-16mb-corep4x-v2.5.5-20261118.bin",
+          "url": "https://github.com/m5stack/uiflow-micropython/releases/download/2.5.5/uiflow-a61a294-esp32p4-16mb-corep4x-v2.5.5-20261118.bin",
+          "format": "merged",
+          "sha256": "590a0d0b0f23bec05d1b3fec06e6feaf0cec425cb2a5a20f2d13fcff0f6824a8"
+        }
+      ],
+      "catalogTargets": [
+        {
+          "firmwareId": "m5stack-corep4x-uiflow2",
+          "productIds": [
+            "m5stack-corep4x"
+          ],
+          "channel": "stable",
+          "format": "merged",
+          "sourceType": "upstream-release",
+          "updateMode": "source",
+          "assetNamePattern": "^uiflow-[-\\w.]+-esp32p4-16mb-corep4x-[-\\w.]+\\.bin$",
+          "nameTemplate": "CoreP4X UIFlow2 · {version}",
+          "basis": {
+            "url": "https://github.com/m5stack/uiflow-micropython/blob/a61a29409f09f1f4bebae05e15c4bd6dcc4956b6/m5stack/boards/M5STACK_CoreP4X/README.md",
+            "note": "Exact M5STACK_CoreP4X board and CoreP4X-specific released BIN. No wildcard shared with Stamp/Tab5."
+          }
+        }
+      ],
+      "storage": "remote-links-only",
+      "releaseHistoryLimit": 10,
+      "version": "2.5.5"
+    },
+    {
+      "id": "m5stack-corep4x-uiflow2-burner",
+      "name": "CoreP4X UIFlow2 M5Burner fixed identity",
+      "category": "development",
+      "upstreamRepo": "m5stack/uiflow-micropython",
+      "metadataProvider": "m5burner-v1",
+      "metadataUrl": "https://burner.m5stack.com/api/v1/firmwares/2127283186374062082",
+      "releaseUrl": "https://burner.m5stack.com/firmware/2127283186374062082",
+      "checkedAt": "2026-12-02T17:54:34.652716Z",
+      "compatibility": {
+        "status": "reference-only",
+        "productIds": [
+          "m5stack-corep4x"
+        ],
+        "simulationVerified": false,
+        "hardwareValidated": false,
+        "note": "Exact C157 mapping; current board model unavailable, remote artifact facts do not establish runtime compatibility."
+      },
+      "assets": [
+        {
+          "name": "C157-CoreP4X-ESP32P4-UiFlow2Test-V2.5.5-31f5434a-lwy-20261130_0x00.bin",
+          "url": "https://burner.m5stack.com/api/v1/firmwares/2127283186374062082/versions/2127283186374062083/download",
+          "format": "merged",
+          "sourcePolicy": "publisher-version-id"
+        }
+      ],
+      "catalogTargets": [],
+      "storage": "remote-links-only",
+      "releaseHistoryLimit": 10,
+      "firmwareId": "2127283186374062082",
+      "deviceId": "2093000000000000004",
+      "version": "v2.5.5",
+      "versionNamePattern": "^v[0-9.]+$",
+      "description": "Separate Burner build and source stream; download returned BURN_CAPTCHA_INVALID. Display-only metadata watch, no target automatically replaces the pinned GitHub image."
+    },
+    {
+      "id": "xiaozhi-m5stack-corep4x",
+      "name": "小智 CoreP4X",
+      "category": "voice",
+      "upstreamRepo": "78/xiaozhi-esp32",
+      "metadataProvider": "github",
+      "metadataUrl": "https://api.github.com/repos/78/xiaozhi-esp32/releases/latest",
+      "releaseUrl": "https://github.com/78/xiaozhi-esp32/releases",
+      "checkedAt": "2026-12-02T17:54:34.652716Z",
+      "compatibility": {
+        "status": "reference-only",
+        "productIds": [
+          "m5stack-corep4x"
+        ],
+        "simulationVerified": false,
+        "hardwareValidated": false,
+        "note": "Exact C157 mapping; current board model unavailable, remote artifact facts do not establish runtime compatibility."
+      },
+      "assets": [
+        {
+          "name": "v2.6.0_m5stack-corep4x.zip",
+          "url": "https://github.com/78/xiaozhi-esp32/releases/download/v2.6.0/v2.6.0_m5stack-corep4x.zip",
+          "format": "zip",
+          "sha256": "e37751ab220cef7cd85dfa154af53b31bb4801c0ef7d6e65b7c85fb0ccd46230"
+        }
+      ],
+      "catalogTargets": [],
+      "storage": "remote-links-only",
+      "releaseHistoryLimit": 10,
+      "version": "v2.6.0",
+      "metadataAssetNamePattern": "^v[0-9.]+_m5stack-corep4x\\.zip$",
+      "notes": "Exact ZIP release pinned; automatic replacement disabled because current updater has no archive-member layout revalidation. Recheck merged member hash/chip/layout before any future replacement."
     }
   ]
 }

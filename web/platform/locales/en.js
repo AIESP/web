@@ -6,6 +6,18 @@ import deviceTools from './en-device-tools.js';
 import cloudzao from './en-cloudzao.js';
 
 export default {
+ // CoreP4X C157 interface and control labels.
+ "CST3530 多点触摸": "CST3530 multi-touch",
+ "M5PM1 电源键": "M5PM1 power button",
+ "USB-C DEBUG / Device · 5V输入": "USB-C DEBUG / Device \u00b7 5 V input",
+ "USB-C HOST · 5V输出": "USB-C HOST \u00b7 5 V output",
+ "USB-A HOST · 5V输出": "USB-A HOST \u00b7 5 V output",
+ "M5-Bus · 内部/展开观察": "M5-Bus \u00b7 internal / exploded inspection",
+ "USB breakout · 内部": "USB breakout \u00b7 internal",
+ "3.7V battery connector · 未装电池": "3.7 V battery connector \u00b7 battery not installed",
+ "Base PwrCom PoE expansion · 内部": "Base PwrCom PoE expansion \u00b7 internal",
+ "Wi-Fi SDIO expansion · 未装A172": "Wi-Fi SDIO expansion \u00b7 A172 not installed",
+ "MIPI CSI 2-lane expansion · 未装相机": "MIPI CSI 2-lane expansion \u00b7 camera not installed",
  "照片与尺寸重建 · 未知结构已标注": "Reconstructed from photos and dimensions · unknown structures marked",
  "屏幕调试模型 · 支撑框尺寸不代表实物": "Screen debug model · support frame dimensions do not represent the physical device",
  "结构未知的调试占位 · 不代表实物外观": "Debug placeholder with unknown structure · does not represent the physical device",

@@ -35,9 +35,21 @@ export function manufacturerModelScale(metadata,{isolatedPreview=false,product={
   if(presentation.screen||['buttons','potentiometers','servoJoints','rotors'].some(key=>(presentation[key]?.length||0)>0)||[...(metadata.parts||[]),...(metadata.derivedParts||[])].some(part=>part.control!==undefined||part.controlId!==undefined||part.encoderId!==undefined||part.encoderPress!==undefined||part.ledIndex!==undefined||part.servoId!==undefined||part.motorId!==undefined||part.allowConnections===true))throw Error('Uncalibrated models are appearance only');
   return {calibration,metadata:{...metadata,parts:rendererCoordinates(metadata.parts),derivedParts:rendererCoordinates(metadata.derivedParts||[]),connectorAnchors:rendererCoordinates(metadata.connectorAnchors),presentation:rendererCoordinates(presentation)}};
 }
+// A metric coordinate system can still describe a source-labelled visual estimate.
+// This notice does not calibrate the model or change its connection permissions.
+export function manufacturerModelEstimate(metadata){
+  const estimate=metadata?.provenance?.estimation;
+  if(metadata?.unit!=='mm'||estimate?.status!=='estimated-mm')return null;
+  const text=value=>typeof value==='string'&&value.trim().length>0&&value.length<=4000;
+  const triple=(value,min)=>Array.isArray(value)&&value.length===3&&value.every(n=>Number.isFinite(n)&&n>=min&&n<=1e7);
+  if(!text(estimate.method)||!triple(estimate.bodySizeMm,Number.EPSILON)||!triple(estimate.bodyEstimatedUncertaintyMm,0)||!text(estimate.uncertaintyMeaning)||estimate.leadLengthMm!==null||estimate.electricalPermissions!=='none'||!text(estimate.warningZh)||estimate.warningZh.length>1000)throw Error('Invalid estimated appearance contract');
+  return {status:'estimated-mm',text:estimate.warningZh.trim()};
+}
 export function createModelScaleNotice(mount){
   const notice=(mount.ownerDocument||document).createElement('p');notice.className='model-scale-notice';notice.setAttribute('role','note');notice.setAttribute('aria-live','polite');notice.hidden=true;
   // This label must remain visible in standalone, embedded and WebGL fallback views.
   Object.assign(notice.style,{position:'absolute',top:'8px',left:'8px',right:'8px',zIndex:'5',margin:'0',padding:'8px 10px',border:'1px solid #e9b75d',borderRadius:'5px',background:'#392b12',color:'#ffe1a3',font:'600 13px/1.5 system-ui,sans-serif',pointerEvents:'none'});mount.append(notice);
-  return {set(calibration){notice.hidden=!calibration;notice.textContent=calibration?UNCALIBRATED_MODEL_NOTICE:'';if(calibration)mount.dataset.modelScale='uncalibrated';else delete mount.dataset.modelScale;},get element(){return notice;}};
+  let calibration=null,estimates=[];
+  const update=()=>{const texts=[...(calibration?[UNCALIBRATED_MODEL_NOTICE]:[]),...estimates];notice.hidden=!texts.length;notice.textContent=texts.join('\n');notice.style.whiteSpace='pre-line';if(texts.length)mount.dataset.modelScale=calibration?'uncalibrated':'estimated';else delete mount.dataset.modelScale;};
+  return {set(value){calibration=value;update();},setEstimates(values=[]){estimates=[...new Set(values.filter(value=>value?.status==='estimated-mm'&&typeof value.text==='string').map(value=>value.text))];update();},get element(){return notice;}};
 }

@@ -42,6 +42,286 @@
           {"id":"other-apps","name":"Wi-Fi／外接 I²C／UART／PWM／ADC／IR 应用","status":"unknown","note":"进入菜单不是这些功能通过的证据。","evidencePaths":[]}
         ]
       }
+    },
+    "m5stack-corep4x": {
+      "updatedAt": "2026-12-02T17:54:06.641101Z",
+      "notes": [
+        "主要可见单元与公开功能有来源；不是完整隐藏BOM。三维估算/机械校准/运行分别记录，分母未知，不评分。"
+      ],
+      "components": {
+        "complete": false,
+        "scope": "来源可辨识的主要单元，隐藏元件未逐一盘点，模型只部分外观",
+        "items": [
+          {
+            "id": "case",
+            "name": "灰色外壳/金属CNC框",
+            "status": "partial",
+            "note": "仅自身来源估算的可见表达，尺寸/隐藏结构/插合未知；非制造CAD。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "display",
+            "name": "ST7102屏幕/玻璃/AA承载面",
+            "status": "partial",
+            "note": "仅自身来源估算的可见表达，尺寸/隐藏结构/插合未知；非制造CAD。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "usb",
+            "name": "Debug C/Host C/Host A外观",
+            "status": "partial",
+            "note": "仅自身来源估算的可见表达，尺寸/隐藏结构/插合未知；非制造CAD。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "lan",
+            "name": "LAN插座外观",
+            "status": "partial",
+            "note": "仅自身来源估算的可见表达，尺寸/隐藏结构/插合未知；非制造CAD。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "grove",
+            "name": "红色PORT.A外观",
+            "status": "partial",
+            "note": "仅自身来源估算的可见表达，尺寸/隐藏结构/插合未知；非制造CAD。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "tf",
+            "name": "TF槽口",
+            "status": "partial",
+            "note": "仅自身来源估算的可见表达，尺寸/隐藏结构/插合未知；非制造CAD。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "bus",
+            "name": "M5Bus外观",
+            "status": "partial",
+            "note": "仅自身来源估算的可见表达，尺寸/隐藏结构/插合未知；非制造CAD。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "internal-expansion",
+            "name": "内部USB/电池/PoE/Wi-Fi/CSI连接器估算包络",
+            "status": "partial",
+            "note": "仅自身来源估算的可见表达，尺寸/隐藏结构/插合未知；非制造CAD。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "windows",
+            "name": "PWR/MIC/IR窗口",
+            "status": "partial",
+            "note": "仅自身来源估算的可见表达，尺寸/隐藏结构/插合未知；非制造CAD。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "pcb",
+            "name": "主PCB布局/层叠",
+            "status": "unknown",
+            "note": "知识有器件身份，布局和封装坐标未核，不按mesh数填完成率。",
+            "evidencePaths": []
+          },
+          {
+            "id": "stamp-p4x",
+            "name": "Stamp-P4X芯片/存储封装",
+            "status": "unknown",
+            "note": "知识有器件身份，布局和封装坐标未核，不按mesh数填完成率。",
+            "evidencePaths": []
+          },
+          {
+            "id": "audio",
+            "name": "ES8311/ES7210/AW8737A/扬声器内部实体",
+            "status": "unknown",
+            "note": "知识有器件身份，布局和封装坐标未核，不按mesh数填完成率。",
+            "evidencePaths": []
+          },
+          {
+            "id": "sensors",
+            "name": "LSM6DS3TR-C/RX8130CE内部实体",
+            "status": "unknown",
+            "note": "知识有器件身份，布局和封装坐标未核，不按mesh数填完成率。",
+            "evidencePaths": []
+          },
+          {
+            "id": "power",
+            "name": "M5PM1/M5IOE1与内部供电实体",
+            "status": "unknown",
+            "note": "知识有器件身份，布局和封装坐标未核，不按mesh数填完成率。",
+            "evidencePaths": []
+          }
+        ]
+      },
+      "functions": {
+        "complete": false,
+        "scope": "主要功能列表，CoreP4X板型未实现，未客体执行",
+        "items": [
+          {
+            "id": "cpu-boot",
+            "name": "CoreP4X P4rev3精确板启动",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "display",
+            "name": "ST7102 DSI/帧缓冲",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "touch",
+            "name": "CST3530",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "pm1",
+            "name": "PM1电源键",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "audio",
+            "name": "音频/双MIC",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "rtc-imu",
+            "name": "RTC/IMU",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "storage",
+            "name": "SPI TF guest总线",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "ethernet",
+            "name": "IP101GRI Ethernet",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "usb",
+            "name": "USB Device/Host",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "grove-ir",
+            "name": "PORT.A/IR",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          },
+          {
+            "id": "optional-radio",
+            "name": "可选A172通信",
+            "status": "missing",
+            "note": "固定基线没有CoreP4X板型，本次未实现/执行该功能；不借用Tab5或通用P4行为。",
+            "evidencePaths": [
+              "docs/platform/corep4x-onboarding/README.md",
+              "docs/platform/corep4x-onboarding/connector-review.json"
+            ]
+          }
+        ]
+      },
+      "firmware": {
+        "complete": false,
+        "scope": "精确来源固件的运行待验列表，非完整应用用例分母",
+        "items": [
+          {
+            "id": "factory",
+            "name": "官方UserDemo固定源/未取得镜像",
+            "status": "unknown",
+            "note": "已调查来源或镜像布局，未运行客体；完整功能验收清单尚未建立。",
+            "evidencePaths": []
+          },
+          {
+            "id": "uiflow2",
+            "name": "官方GitHubUIFlow2v2.5.5",
+            "status": "unknown",
+            "note": "已调查来源或镜像布局，未运行客体；完整功能验收清单尚未建立。",
+            "evidencePaths": []
+          },
+          {
+            "id": "xiaozhi",
+            "name": "小智v2.6.0",
+            "status": "unknown",
+            "note": "已调查来源或镜像布局，未运行客体；完整功能验收清单尚未建立。",
+            "evidencePaths": []
+          }
+        ]
+      }
     }
   }
 }

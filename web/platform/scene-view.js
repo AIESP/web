@@ -206,6 +206,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   mount.append(display); display.hidden = mode !== '2d';
   const scaleRuler=createViewerScaleRuler(mount,{onChange:()=>draw()});
   const scaleNotice=createModelScaleNotice(mount);
+  const refreshEstimateNotice=()=>scaleNotice.setEstimates([hostModelRoot,...(accessoryGroup?.children||[])].map(root=>root?.userData.modelEstimate).filter(Boolean));
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   function draw() {
     if(disposed)return;const signature=JSON.stringify(getPageView());if(signature!==pageViewSignature){pageViewSignature=signature;onViewChange();}
@@ -258,7 +259,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   }
   function setProduct(value, options = {}) {
     setOrientationEnabled(false); releaseInputs();previewOnly=options.previewOnly===true;mount.dataset.previewOnly=String(previewOnly);product = value; clearGroup(); clearDisplay();
-    scaleNotice.set(null);flightGround.visible=true;
+    scaleNotice.set(null);scaleNotice.setEstimates([]);flightGround.visible=true;
     if(previewOnly&&value.model?.unit==='displayUnits')scaleNotice.set(validateDisplayCalibration(value.model.scaleCalibration));
     accessoryDefinitions = [];
     appearanceDefaults = product.id === 'm5stack-papermono' ? {shell: {color: '#888d8e', opacity: 1, finish: 'plastic'}} : DEFAULT_STOPWATCH_APPEARANCE;
@@ -277,6 +278,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
       model.ready.then(() => {
         if (disposed || productGeneration !== token) return;
         scaleNotice.set(model.group.userData.scaleCalibration||null);if(model.group.userData.scaleCalibration)flightGround.visible=false;
+        refreshEstimateNotice();
         screen = model.screen; if(screen)screen.userData.screen=true;
         shellMeshes = model.group.userData.shellMeshes || [parts.shell].filter(Boolean);
         rgbLedMeshes = model.group.userData.rgbLedMeshes || []; applyRgbLedValues(rgbLedMeshes, rgbValues);
@@ -302,6 +304,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
       }).catch(error => {
         if (disposed || productGeneration !== token) return;
         mount.dataset.modelStatus = 'error';mount.dataset.modelError=error.message;mount.dataset.modelErrorCode=error.code||'MODEL_ASSET_LOAD_FAILED'; console.error(`${product.name} CAD loading failed:`, error);
+        refreshEstimateNotice();
         setMode('2d');
       });
     }
@@ -468,9 +471,9 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
       if(definition.wiring?.viaAccessoryId){const port=Number(definition.wiring.portId?.split('-')[1]||1);accessory.group.position.set(112,(2-port)*42,0);accessory.group.rotation.z=0;}else if(definition.model?.id==='passive-hub-u006'){accessory.group.position.set(64,0,0);accessory.group.rotation.z=0;}
       const loaded={definition,accessory,index:i,ready:!accessory.ready};loadedAccessories.push(loaded);
       if (accessory.dispose) accessoryCleanups.push(() => accessory.dispose());
-      accessory.ready?.then(()=>{if(disposed||token!==accessoryGeneration)return;loaded.ready=true;attachCables();}).catch(error => { if (!disposed && token === accessoryGeneration) { console.error('Accessory model loading failed:', error); attachCables(); } });
+      accessory.ready?.then(()=>{if(disposed||token!==accessoryGeneration)return;loaded.ready=true;refreshEstimateNotice();attachCables();}).catch(error => { if (!disposed && token === accessoryGeneration) { console.error('Accessory model loading failed:', error);refreshEstimateNotice(); attachCables(); } });
     }
-    refreshAssemblyPreview=attachCables;attachCables();
+    refreshEstimateNotice();refreshAssemblyPreview=attachCables;attachCables();
   }
   function applyAppearance() { if(!appearanceReady)return; for(const mesh of shellMeshes)applyShellAppearance(mesh, customizedAppearance?appearance:mesh.userData.originalAppearance || appearance, {occluder: parts.occluder}); draw(); }
   function setAppearance(value) { const normalized = normalizeShellAppearance(value, appearanceDefaults); appearanceValue = value == null ? null : {shell: {...value.shell}}; customizedAppearance = value != null; appearance = normalized; applyAppearance(); return getAppearance(); }

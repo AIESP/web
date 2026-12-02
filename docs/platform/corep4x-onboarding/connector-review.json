@@ -1,0 +1,585 @@
+{
+  "id": "m5stack-corep4x",
+  "model": {
+    "declaredUrl": "./assets/m5stack-corep4x/model.json",
+    "status": "read",
+    "path": "web/platform/assets/m5stack-corep4x/model.json",
+    "sha256": "403f1178d25e5857e8c420bb755f2e486f1298bcfaabeed0eb6d24064a8cfb1c",
+    "modelId": "m5stack-corep4x",
+    "hashScope": "model JSON only; binary/texture bytes not rehashed by this inventory"
+  },
+  "subject": {
+    "kind": "controller",
+    "id": "m5stack-corep4x",
+    "name": "M5Stack CoreP4X · C157",
+    "manufacturer": "M5Stack",
+    "sku": "C157",
+    "hardwareRevision": "unspecified; schematic20261112 / Stamp-P4X V1.0",
+    "catalogRef": {
+      "path": "web/platform/catalog/products.json",
+      "pointer": "/items/728"
+    },
+    "catalogSourceRefs": [
+      {
+        "id": "official-docs",
+        "pointer": "/items/728/sources/0"
+      },
+      {
+        "id": "official-front-photo",
+        "pointer": "/items/728/sources/1"
+      },
+      {
+        "id": "official-weight-photo",
+        "pointer": "/items/728/sources/2"
+      },
+      {
+        "id": "official-schematic",
+        "pointer": "/items/728/sources/3"
+      },
+      {
+        "id": "stamp-p4x-schematic",
+        "pointer": "/items/728/sources/4"
+      }
+    ],
+    "calibrationStatus": "pending-recalibration",
+    "physicalInventoryStatus": "inventory-needed",
+    "model": {
+      "declaredUrl": "./assets/m5stack-corep4x/model.json",
+      "status": "read",
+      "path": "web/platform/assets/m5stack-corep4x/model.json",
+      "sha256": "403f1178d25e5857e8c420bb755f2e486f1298bcfaabeed0eb6d24064a8cfb1c",
+      "modelId": "m5stack-corep4x",
+      "hashScope": "model JSON only; binary/texture bytes not rehashed by this inventory"
+    },
+    "connectionProfileIds": [],
+    "excludedExplicitInternalInterfaceRecords": 6,
+    "connectorGeometryPartRecords": 0,
+    "aggregateDeclarations": [],
+    "ports": [
+      {
+        "inventoryKey": "battery",
+        "declaredId": "battery",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/13",
+            "connectorType": "MX1.25-2P",
+            "sourceIds": [
+              "official-docs",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "MX1.25-2P"
+        ]
+      },
+      {
+        "inventoryKey": "ir-rx-window-observation",
+        "declaredId": "ir-rx-window-observation",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/9",
+            "connectorType": "acoustic-optical-window",
+            "sourceIds": [
+              "official-docs",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "acoustic-optical-window"
+        ]
+      },
+      {
+        "inventoryKey": "ir-tx-window-observation",
+        "declaredId": "ir-tx-window-observation",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/10",
+            "connectorType": "acoustic-optical-window",
+            "sourceIds": [
+              "official-docs",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "acoustic-optical-window"
+        ]
+      },
+      {
+        "inventoryKey": "lan",
+        "declaredId": "lan",
+        "records": [
+          {
+            "kind": "catalog-interface",
+            "path": "web/platform/catalog/products.json",
+            "pointer": "/items/728/interfaces/3",
+            "connectorType": "RJ45",
+            "external": true,
+            "sourceIds": [
+              "official-docs",
+              "official-schematic"
+            ]
+          },
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/3",
+            "connectorType": "RJ45",
+            "sourceIds": [
+              "official-docs",
+              "official-front-photo",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "same-id-candidate-unverified",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "RJ45"
+        ]
+      },
+      {
+        "inventoryKey": "m5-bus",
+        "declaredId": "m5-bus",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/11",
+            "connectorType": "M-BUS",
+            "sourceIds": [
+              "official-docs",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "M-BUS"
+        ]
+      },
+      {
+        "inventoryKey": "mic-left-observation",
+        "declaredId": "mic-left-observation",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/7",
+            "connectorType": "acoustic-optical-window",
+            "sourceIds": [
+              "official-docs",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "acoustic-optical-window"
+        ]
+      },
+      {
+        "inventoryKey": "mic-right-observation",
+        "declaredId": "mic-right-observation",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/8",
+            "connectorType": "acoustic-optical-window",
+            "sourceIds": [
+              "official-docs",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "acoustic-optical-window"
+        ]
+      },
+      {
+        "inventoryKey": "micro-sd",
+        "declaredId": "micro-sd",
+        "records": [
+          {
+            "kind": "catalog-interface",
+            "path": "web/platform/catalog/products.json",
+            "pointer": "/items/728/interfaces/5",
+            "connectorType": "microSD",
+            "external": true,
+            "sourceIds": [
+              "official-docs",
+              "official-schematic"
+            ]
+          },
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/5",
+            "connectorType": "microSD",
+            "sourceIds": [
+              "official-docs",
+              "official-front-photo",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "same-id-candidate-unverified",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "microSD"
+        ]
+      },
+      {
+        "inventoryKey": "mipi-csi",
+        "declaredId": "mipi-csi",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/16",
+            "connectorType": "AXE516127D",
+            "sourceIds": [
+              "official-docs",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "AXE516127D"
+        ]
+      },
+      {
+        "inventoryKey": "poe-power",
+        "declaredId": "poe-power",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/14",
+            "connectorType": "MX1.25-6P",
+            "sourceIds": [
+              "official-docs",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "MX1.25-6P"
+        ]
+      },
+      {
+        "inventoryKey": "port-a",
+        "declaredId": "port-a",
+        "records": [
+          {
+            "kind": "catalog-interface",
+            "path": "web/platform/catalog/products.json",
+            "pointer": "/items/728/interfaces/4",
+            "connectorType": "HY2.0-4P",
+            "external": true,
+            "sourceIds": [
+              "official-docs",
+              "official-schematic"
+            ]
+          },
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/1",
+            "connectorType": "HY2.0-4P",
+            "sourceIds": [
+              "official-docs",
+              "official-front-photo",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "same-id-candidate-unverified",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "HY2.0-4P"
+        ]
+      },
+      {
+        "inventoryKey": "power-observation",
+        "declaredId": "power-observation",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/6",
+            "connectorType": "M5PM1-power-button",
+            "sourceIds": [
+              "official-docs",
+              "official-front-photo"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "M5PM1-power-button"
+        ]
+      },
+      {
+        "inventoryKey": "usb-a-host",
+        "declaredId": "usb-a-host",
+        "records": [
+          {
+            "kind": "catalog-interface",
+            "path": "web/platform/catalog/products.json",
+            "pointer": "/items/728/interfaces/2",
+            "connectorType": "USB-A",
+            "external": true,
+            "sourceIds": [
+              "official-docs",
+              "official-schematic"
+            ]
+          },
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/2",
+            "connectorType": "USB-A",
+            "sourceIds": [
+              "official-docs",
+              "official-front-photo",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "same-id-candidate-unverified",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "USB-A"
+        ]
+      },
+      {
+        "inventoryKey": "usb-breakout",
+        "declaredId": "usb-breakout",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/12",
+            "connectorType": "MX1.25-4P",
+            "sourceIds": [
+              "official-docs",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "MX1.25-4P"
+        ]
+      },
+      {
+        "inventoryKey": "usb-c-host",
+        "declaredId": "usb-c-host",
+        "records": [
+          {
+            "kind": "catalog-interface",
+            "path": "web/platform/catalog/products.json",
+            "pointer": "/items/728/interfaces/1",
+            "connectorType": "USB-C",
+            "external": true,
+            "sourceIds": [
+              "official-docs",
+              "official-schematic"
+            ]
+          },
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/4",
+            "connectorType": "USB-C",
+            "sourceIds": [
+              "official-docs",
+              "official-front-photo",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "same-id-candidate-unverified",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "USB-C"
+        ]
+      },
+      {
+        "inventoryKey": "usb-debug",
+        "declaredId": "usb-debug",
+        "records": [
+          {
+            "kind": "catalog-interface",
+            "path": "web/platform/catalog/products.json",
+            "pointer": "/items/728/interfaces/0",
+            "connectorType": "USB-C",
+            "external": true,
+            "sourceIds": [
+              "official-docs",
+              "official-schematic"
+            ]
+          },
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/0",
+            "connectorType": "USB-C",
+            "sourceIds": [
+              "official-docs",
+              "official-front-photo",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "same-id-candidate-unverified",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "USB-C"
+        ]
+      },
+      {
+        "inventoryKey": "wifi-btb",
+        "declaredId": "wifi-btb",
+        "records": [
+          {
+            "kind": "source-model-record",
+            "path": "web/platform/assets/m5stack-corep4x/model.json",
+            "pointer": "/connectorAnchors/15",
+            "connectorType": "HC-PBB40C-20DS-0.4V-2.5-02",
+            "sourceIds": [
+              "official-docs",
+              "user-annotation"
+            ],
+            "allowConnections": false,
+            "recordedPoseFields": [
+              "positionMm",
+              "normal"
+            ]
+          }
+        ],
+        "mappingStatus": "graph-port-unmapped",
+        "calibrationStatus": "pending-recalibration",
+        "declaredConnectorTypes": [
+          "HC-PBB40C-20DS-0.4V-2.5-02"
+        ]
+      }
+    ]
+  },
+  "externalConnectorCount": 6,
+  "internalExpansionConnectorCount": 6,
+  "nonMatingFeatureObservationCount": 5,
+  "physicalCalibrationPassed": false,
+  "mechanical": "source-photo-estimated only; keyed mating/depth/pin1 unknown",
+  "electrical": "published pin facts with IR conflict retained; no routing permission",
+  "protocol": "not implemented on exact board",
+  "runtime": "unavailable; no CoreP4X board; no guest run",
+  "finiteSource": "tools/corep4x-onboarding/verify-model.mjs",
+  "sourceNumericContext": "own fixed source-observations.json; sourcephoto dimensions are broad estimates"
+}

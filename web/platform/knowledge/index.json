@@ -7817,6 +7817,14 @@
       "name": "M5Stack GPS Unit · U032",
       "url": "./m5stack-gps-u032.json",
       "updatedAt": "2026-12-01T10:22:05Z"
+    },
+    {
+      "id": "m5stack-corep4x",
+      "kind": "product",
+      "catalogId": "m5stack-corep4x",
+      "name": "M5Stack CoreP4X · C157",
+      "url": "./m5stack-corep4x.json",
+      "updatedAt": "2026-12-02T17:54:06.641101Z"
     }
   ]
 }

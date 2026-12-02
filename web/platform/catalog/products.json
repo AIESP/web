@@ -137420,6 +137420,671 @@
         "两侧3针端子排按本SKU图纸17.78mm排距、2.54mm节距、最下端子距底3.63mm定位；针孔直径/隐藏深度仍是照片估算。",
         "厂家未指定本SKU PSRAM容量；运行配置选择0MB作为保守诊断配置，不把它写成已证实的物理容量，也不借用M5Camera/TimerCamera的PSRAM。"
       ]
+    },
+    {
+      "id": "m5stack-corep4x",
+      "name": "M5Stack CoreP4X · C157",
+      "manufacturer": "M5Stack",
+      "sku": "C157",
+      "hardwareRevision": "unspecified; schematic20261112 / Stamp-P4X V1.0",
+      "chip": "esp32p4",
+      "module": "Stamp-P4X / ESP32-P4NRW32X",
+      "summary": "ESP32-P4NRW32X、16MB Flash/32MB PSRAM，2.64英寸480×480 ST7102/CST3530、双MIC/音频、LAN与USB。提供自身来源估算3D外观；CoreP4X运行板型尚未适配。",
+      "knowledgeUrl": "./knowledge/m5stack-corep4x.json",
+      "family": {
+        "id": "m5-core",
+        "name": "Core 系列"
+      },
+      "runtime": {
+        "board": null,
+        "flashMb": 16,
+        "psramMb": 32,
+        "status": "unavailable",
+        "touch": false
+      },
+      "display": {
+        "width": 480,
+        "height": 480,
+        "type": "LCD",
+        "bus": "MIPI-DSI (2-lane)",
+        "controller": "ST7102",
+        "diagonalInches": 2.64,
+        "touch": true,
+        "touchController": "CST3530"
+      },
+      "controls": [
+        {
+          "id": "touch",
+          "name": "CST3530 多点触摸",
+          "type": "touch",
+          "notes": "Up to5points; no guest runtime yet."
+        },
+        {
+          "id": "power",
+          "name": "M5PM1 电源键",
+          "type": "button",
+          "notes": "Single:on/reset,double:off,long:boot; independent PM1, no fabricated GPIO."
+        }
+      ],
+      "interfaces": [
+        {
+          "id": "usb-debug",
+          "name": "USB-C DEBUG / Device · 5V输入",
+          "type": "USB-C",
+          "external": true,
+          "pins": [
+            {
+              "name": "D-",
+              "gpio": 26
+            },
+            {
+              "name": "D+",
+              "gpio": 27
+            },
+            {
+              "name": "VBUS",
+              "function": "VUSBIN (5V input)"
+            },
+            {
+              "name": "GND"
+            }
+          ],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "原厂USB_PHY_SEL eFuse=1将Serial/JTAG映射至G26/G27；只记录配置，平台不烧eFuse或真实刷机。插合/隐藏深度未校准。",
+          "modelAnchorId": "usb-debug",
+          "modelAnchorType": "USB-C",
+          "voltage": 5
+        },
+        {
+          "id": "usb-c-host",
+          "name": "USB-C HOST · 5V输出",
+          "type": "USB-C",
+          "external": true,
+          "pins": [
+            {
+              "name": "D-",
+              "gpio": 24
+            },
+            {
+              "name": "D+",
+              "gpio": 25
+            },
+            {
+              "name": "VBUS",
+              "function": "P4USBC_L3 (M5IOE1 PYG4 output enable)"
+            },
+            {
+              "name": "GND"
+            }
+          ],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "独立Host PHY；不与Debug口互换。未模拟USB或输出供电。",
+          "modelAnchorId": "usb-c-host",
+          "modelAnchorType": "USB-C",
+          "voltage": 5
+        },
+        {
+          "id": "usb-a-host",
+          "name": "USB-A HOST · 5V输出",
+          "type": "USB-A",
+          "external": true,
+          "pins": [
+            {
+              "name": "D-",
+              "function": "USB2_HOST_N"
+            },
+            {
+              "name": "D+",
+              "function": "USB2_HOST_P"
+            },
+            {
+              "name": "VBUS",
+              "function": "USBA_L3 (M5IOE1 PYG2 output enable)"
+            },
+            {
+              "name": "GND"
+            }
+          ],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "厂商声明Host/输出；本条不表示USB Host实现或与C口共用总线已核。",
+          "modelAnchorId": "usb-a-host",
+          "modelAnchorType": "USB-A",
+          "voltage": 5
+        },
+        {
+          "id": "lan",
+          "name": "LAN 10M/100M · IP101GRI",
+          "type": "RJ45",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "IP101GRI RMII：REFCLK32/TXEN33/TXD0=41/TXD1=35/CRS_DV28/RXD0=29/RXD1=30/MDC31/MDIO36/RESET52；RJ45接触针序/磁性器件和PoE插合未核。",
+          "modelAnchorId": "lan",
+          "modelAnchorType": "RJ45"
+        },
+        {
+          "id": "port-a",
+          "name": "PORT.A",
+          "type": "HY2.0-4P",
+          "external": true,
+          "pins": [
+            {
+              "name": "GND",
+              "color": "black"
+            },
+            {
+              "name": "5V",
+              "color": "red"
+            },
+            {
+              "name": "G18",
+              "gpio": 18,
+              "color": "yellow",
+              "function": "SDA"
+            },
+            {
+              "name": "G16",
+              "gpio": 16,
+              "color": "white",
+              "function": "SCL"
+            }
+          ],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "官方色序：黑GND/红5V/黄G18/白G16；照片估算姿态，物理pin1、插深和平台电气路由未校准，禁止接线。",
+          "modelAnchorId": "port-a",
+          "modelAnchorType": "HY2.0-4P",
+          "voltage": 5
+        },
+        {
+          "id": "micro-sd",
+          "name": "microSD / TF",
+          "type": "microSD",
+          "external": true,
+          "pins": [
+            {
+              "name": "CS",
+              "gpio": 50
+            },
+            {
+              "name": "LPG7 / MOSI",
+              "gpio": 7
+            },
+            {
+              "name": "LPG8 / MISO",
+              "gpio": 8
+            },
+            {
+              "name": "LPG10 / SCK",
+              "gpio": 10
+            }
+          ],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "官方LP标签保留；引脚号须按精确driver核对。默认64MiB FAT32本地镜像，当前板型未实现，不能挂载给guest。",
+          "modelAnchorId": "micro-sd",
+          "modelAnchorType": "microSD"
+        },
+        {
+          "id": "m5-bus",
+          "name": "M5-Bus · 内部/展开观察",
+          "type": "M-BUS",
+          "external": false,
+          "pins": [
+            {
+              "number": 1,
+              "name": "GND",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 2,
+              "name": "G17",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 3,
+              "name": "GND",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 4,
+              "name": "G20",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 5,
+              "name": "GND",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 6,
+              "name": "RST",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 7,
+              "name": "LPG7",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 8,
+              "name": "G21",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 9,
+              "name": "LPG8",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 10,
+              "name": "G22",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 11,
+              "name": "LPG10",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 12,
+              "name": "3V3",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 13,
+              "name": "G38",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 14,
+              "name": "G37",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 15,
+              "name": "LPG15",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 16,
+              "name": "LPG14",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 17,
+              "name": "LPG11",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 18,
+              "name": "LPG9",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 19,
+              "name": "G18",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 20,
+              "name": "G16",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 21,
+              "name": "G39",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 22,
+              "name": "LPG12",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 23,
+              "name": "G34",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 24,
+              "name": "G23",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 25,
+              "name": "NC",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 26,
+              "name": "G19",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 27,
+              "name": "NC",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 28,
+              "name": "5V",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 29,
+              "name": "NC",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            },
+            {
+              "number": 30,
+              "name": "BAT",
+              "function": "Official BOTTOM VIEW; LP-domain label retained; model pin1 unknown"
+            }
+          ],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "官网BOTTOM VIEW 30pin完整表；模型位置/朝向仅按自身拆开图估算，模型局部针序未校准。",
+          "modelAnchorId": "m5-bus",
+          "modelAnchorType": "M-BUS"
+        },
+        {
+          "id": "usb-breakout",
+          "name": "USB breakout · 内部",
+          "type": "MX1.25-4P",
+          "external": false,
+          "pins": [],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "官方确认连接器类型；隐藏pin1/逐针方向/插合深度未知。",
+          "modelAnchorId": "usb-breakout",
+          "modelAnchorType": "MX1.25-4P"
+        },
+        {
+          "id": "battery",
+          "name": "3.7V battery connector · 未装电池",
+          "type": "MX1.25-2P",
+          "external": false,
+          "pins": [],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "Includes仅1CoreP4X，不画已装电池；极性/针序不从连接器形状推断。",
+          "modelAnchorId": "battery",
+          "modelAnchorType": "MX1.25-2P",
+          "voltage": 3.7
+        },
+        {
+          "id": "poe-power",
+          "name": "Base PwrCom PoE expansion · 内部",
+          "type": "MX1.25-6P",
+          "external": false,
+          "pins": [
+            {
+              "number": 1,
+              "name": "POE12"
+            },
+            {
+              "number": 2,
+              "name": "POE36"
+            },
+            {
+              "number": 3,
+              "name": "POE45"
+            },
+            {
+              "number": 4,
+              "name": "POE78"
+            },
+            {
+              "number": 5,
+              "name": "5V_INOUT"
+            },
+            {
+              "number": 6,
+              "name": "GND"
+            }
+          ],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "来源确认J5信号表，不代表内置PoE供电模块或PoE电气实现。",
+          "modelAnchorId": "poe-power",
+          "modelAnchorType": "MX1.25-6P"
+        },
+        {
+          "id": "wifi-btb",
+          "name": "Wi-Fi SDIO expansion · 未装A172",
+          "type": "HC-PBB40C-20DS-0.4V-2.5-02",
+          "external": false,
+          "pins": [],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "兼容Stamp-AddOn C6 For P4/A172，not included；本机ESP32-P4没有内置Wi-Fi。",
+          "modelAnchorId": "wifi-btb",
+          "modelAnchorType": "HC-PBB40C-20DS-0.4V-2.5-02"
+        },
+        {
+          "id": "mipi-csi",
+          "name": "MIPI CSI 2-lane expansion · 未装相机",
+          "type": "AXE516127D",
+          "external": false,
+          "pins": [],
+          "sourceIds": [
+            "official-docs",
+            "official-schematic"
+          ],
+          "notes": "仅扩展接口，Includes没有相机；逐针/插合未核。",
+          "modelAnchorId": "mipi-csi",
+          "modelAnchorType": "AXE516127D"
+        }
+      ],
+      "model": {
+        "type": "manufacturer-cad",
+        "url": "./assets/m5stack-corep4x/model.json",
+        "status": "partial",
+        "provenance": "source-photo-estimated-visible-partial"
+      },
+      "sources": [
+        {
+          "id": "official-docs",
+          "title": "official-docs",
+          "url": "https://docs.m5stack.com/en/core/CoreP4X",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "official-front-photo",
+          "title": "official-front-photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1302/C157_CoreP4X_PWR_button.png",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "official-weight-photo",
+          "title": "official-weight-photo",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1302/C157_CoreP4X_weight.jpg",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "official-schematic",
+          "title": "official-schematic",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1302/CoreP4X_SCH_20261112.pdf",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "stamp-p4x-schematic",
+          "title": "stamp-p4x-schematic",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1308/StampP4X_V1.0_sche_20260624.pdf",
+          "checkedAt": "2026-12-02"
+        }
+      ],
+      "limitations": [
+        "CoreP4X 照片估算外观：机身58×58×23mm仅建模估计（±6/6/5mm），官方机身尺寸仍WIP；显示区依据2.64英寸标称对角线。端口观察位姿估算，禁止据此接线或插合。",
+        "当前无CoreP4X独立板级运行模型；不借Tab5或Stamp-P4宣称DSI、PM1、触控、音频或Ethernet已模拟。",
+        "出厂程序来源已找到；完整镜像/UiFlow2/小智各自调查，不把诊断或通用P4固件当出厂。",
+        "机身总尺寸仍官方WIP；70×68×27mm仅包装。",
+        "默认不含Wi-Fi扩展模块、电池、相机。",
+        "IR标签与官方表格存在互反冲突；显示UNKNOWN/待核，不假造信号路由。",
+        "端口均只读估算观察，物理插合与制造尺寸未校准；TF本地卡不代表guest总线实现。"
+      ],
+      "defaultFirmwareId": "m5stack-corep4x-factory-reference",
+      "displayPorts": [
+        {
+          "id": "inspect:power-observation",
+          "name": "外观观察 · power-observation",
+          "connector": "M5PM1-power-button",
+          "modelAnchorId": "power-observation",
+          "modelAnchorType": "M5PM1-power-button",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        },
+        {
+          "id": "inspect:mic-left-observation",
+          "name": "外观观察 · mic-left-observation",
+          "connector": "acoustic-optical-window",
+          "modelAnchorId": "mic-left-observation",
+          "modelAnchorType": "acoustic-optical-window",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        },
+        {
+          "id": "inspect:mic-right-observation",
+          "name": "外观观察 · mic-right-observation",
+          "connector": "acoustic-optical-window",
+          "modelAnchorId": "mic-right-observation",
+          "modelAnchorType": "acoustic-optical-window",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        },
+        {
+          "id": "inspect:ir-rx-window-observation",
+          "name": "外观观察 · ir-rx-window-observation",
+          "connector": "acoustic-optical-window",
+          "modelAnchorId": "ir-rx-window-observation",
+          "modelAnchorType": "acoustic-optical-window",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        },
+        {
+          "id": "inspect:ir-tx-window-observation",
+          "name": "外观观察 · ir-tx-window-observation",
+          "connector": "acoustic-optical-window",
+          "modelAnchorId": "ir-tx-window-observation",
+          "modelAnchorType": "acoustic-optical-window",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        },
+        {
+          "id": "inspect:m5-bus",
+          "name": "内部观察 · m5-bus",
+          "connector": "M-BUS",
+          "modelAnchorId": "m5-bus",
+          "modelAnchorType": "M-BUS",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        },
+        {
+          "id": "inspect:usb-breakout",
+          "name": "内部观察 · usb-breakout",
+          "connector": "MX1.25-4P",
+          "modelAnchorId": "usb-breakout",
+          "modelAnchorType": "MX1.25-4P",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        },
+        {
+          "id": "inspect:battery",
+          "name": "内部观察 · battery",
+          "connector": "MX1.25-2P",
+          "modelAnchorId": "battery",
+          "modelAnchorType": "MX1.25-2P",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        },
+        {
+          "id": "inspect:poe-power",
+          "name": "内部观察 · poe-power",
+          "connector": "MX1.25-6P",
+          "modelAnchorId": "poe-power",
+          "modelAnchorType": "MX1.25-6P",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        },
+        {
+          "id": "inspect:wifi-btb",
+          "name": "内部观察 · wifi-btb",
+          "connector": "HC-PBB40C-20DS-0.4V-2.5-02",
+          "modelAnchorId": "wifi-btb",
+          "modelAnchorType": "HC-PBB40C-20DS-0.4V-2.5-02",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        },
+        {
+          "id": "inspect:mipi-csi",
+          "name": "内部观察 · mipi-csi",
+          "connector": "AXE516127D",
+          "modelAnchorId": "mipi-csi",
+          "modelAnchorType": "AXE516127D",
+          "sourceIds": [
+            "official-docs",
+            "official-front-photo"
+          ],
+          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+        }
+      ]
     }
   ]
 }

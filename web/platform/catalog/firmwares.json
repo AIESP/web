@@ -33454,6 +33454,126 @@
         "文档链接的M5_Camera_Examples README指向TimerCAM/OV3660/8MBPSRAM/BM8563，不是本型号的已核验出厂镜像。",
         "本SKU数字SCCB/原生I2S DMA已有定向客体测试；此官方镜像/资料仍未通过出厂应用启动与功能验收，simulationVerified保持false；不从相机传感器测试继承固件兼容结论。"
       ]
+    },
+    {
+      "productIds": [
+        "m5stack-corep4x"
+      ],
+      "simulationVerified": false,
+      "hardwareValidated": false,
+      "storage": "remote-links-only",
+      "compatibility": "unavailable",
+      "id": "m5stack-corep4x-factory-reference",
+      "name": "CoreP4X 官方出厂 UserDemo · 源码参考",
+      "role": "factory",
+      "publisher": "M5Stack",
+      "publisherGroup": "官方",
+      "status": "reference",
+      "source": null,
+      "version": "shipping-image-version-unknown",
+      "revision": "2bd4c4435ccb2d9deebe5783bf3b4fb3aed80923",
+      "publicationUrl": "https://github.com/m5stack/M5CoreP4X-UserDemo/tree/2bd4c4435ccb2d9deebe5783bf3b4fb3aed80923",
+      "sources": [
+        {
+          "title": "官方C157产品页与Factory仓库",
+          "url": "https://docs.m5stack.com/en/core/CoreP4X",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "title": "UserDemo固定源码README明确preinstalled",
+          "url": "https://github.com/m5stack/M5CoreP4X-UserDemo/blob/2bd4c4435ccb2d9deebe5783bf3b4fb3aed80923/README.md",
+          "checkedAt": "2026-12-02"
+        }
+      ],
+      "limitations": [
+        "官方仓库明确为C157预装ESP-IDF示例；固定源码采用IDF6.1、ESP32-P4>=3.0、16MB Flash。当前公开Release页面无发布项，M5Burner精确设备查询仅见UIFlow2，未取得预装UserDemo完整镜像。",
+        "没有CoreP4X专用板模型，不借用Tab5/Stamp-P4冒称运行、显示或外设通过。未实机验证；不烧写eFuse。"
+      ]
+    },
+    {
+      "productIds": [
+        "m5stack-corep4x"
+      ],
+      "simulationVerified": false,
+      "hardwareValidated": false,
+      "storage": "remote-links-only",
+      "compatibility": "unavailable",
+      "id": "m5stack-corep4x-uiflow2",
+      "name": "CoreP4X 官方 UIFlow2 · v2.5.5",
+      "role": "alternative",
+      "publisher": "M5Stack",
+      "publisherGroup": "官方",
+      "status": "trial",
+      "source": {
+        "url": "https://github.com/m5stack/uiflow-micropython/releases/download/2.5.5/uiflow-a61a294-esp32p4-16mb-corep4x-v2.5.5-20261118.bin",
+        "sha256": "590a0d0b0f23bec05d1b3fec06e6feaf0cec425cb2a5a20f2d13fcff0f6824a8",
+        "bootMode": "rom"
+      },
+      "version": "v2.5.5",
+      "revision": "a61a29409f09f1f4bebae05e15c4bd6dcc4956b6",
+      "publicationUrl": "https://github.com/m5stack/uiflow-micropython/releases/tag/2.5.5",
+      "watchlistId": "m5stack-corep4x-uiflow2-github",
+      "sources": [
+        {
+          "title": "M5Stack官方2.5.5精确CoreP4X发布资产",
+          "url": "https://github.com/m5stack/uiflow-micropython/releases/download/2.5.5/uiflow-a61a294-esp32p4-16mb-corep4x-v2.5.5-20261118.bin",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "title": "CoreP4X官方编程指南",
+          "url": "https://uiflow-micropython.readthedocs.io/en/latest/controllers/corep4x.html",
+          "checkedAt": "2026-12-02"
+        }
+      ],
+      "limitations": [
+        "已取得官方GitHub完整merged镜像，bootloader@0x2000/partition table@0x8000/app@0x10000，chip18、16MB Flash、P4 revision3.0—3.99；checksum与应用SHA有效。元信息/布局检查不等于运行验证。",
+        "本条目是GitHub11月18日构建，不冒充M5Burner11月30日同名v2.5.5构建；后者下载要求验证码，本轮未取得其二进制。",
+        "CoreP4X专用板模型尚未完成，设备运行入口应隐藏。可选Wi-Fi需另装A172，默认套件不含该模块。第三方BIN仅以远程链接保存。"
+      ]
+    },
+    {
+      "productIds": [
+        "m5stack-corep4x"
+      ],
+      "simulationVerified": false,
+      "hardwareValidated": false,
+      "storage": "remote-links-only",
+      "compatibility": "unavailable",
+      "id": "m5stack-corep4x-xiaozhi",
+      "name": "小智 AI · CoreP4X · v2.6.0",
+      "role": "alternative",
+      "publisher": "xiaozhi-esp32",
+      "publisherGroup": "社区",
+      "status": "trial",
+      "source": {
+        "url": "https://github.com/78/xiaozhi-esp32/releases/download/v2.6.0/v2.6.0_m5stack-corep4x.zip",
+        "sha256": "e37751ab220cef7cd85dfa154af53b31bb4801c0ef7d6e65b7c85fb0ccd46230",
+        "bootMode": "rom",
+        "archive": {
+          "format": "zip",
+          "entry": "merged-binary.bin"
+        }
+      },
+      "version": "v2.6.0",
+      "publicationUrl": "https://github.com/78/xiaozhi-esp32/releases/tag/v2.6.0",
+      "watchlistId": "xiaozhi-m5stack-corep4x",
+      "sources": [
+        {
+          "title": "精确CoreP4X上游发布资产",
+          "url": "https://github.com/78/xiaozhi-esp32/releases/download/v2.6.0/v2.6.0_m5stack-corep4x.zip",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "title": "精确CoreP4X板级配置",
+          "url": "https://github.com/78/xiaozhi-esp32/tree/71add1874812a780245acdae8581c1593fb6490a/main/boards/m5stack/corep4x",
+          "checkedAt": "2026-12-02"
+        }
+      ],
+      "limitations": [
+        "ZIP只有merged-binary.bin，11,374,509字节，sha256 6e2e24bc9599e37f10d61445799784e1cf274c55cb0e47d9050a49c10a0cd6ed。bootloader@0x2000/partition table@0x8000/OTA app@0x20000，ESP32-P4 chip18，16MB、revision3.0—3.99；完整字节/布局检查通过。",
+        "尚未在CoreP4X专用模拟板执行，完整语音、音频、屏幕和云服务未验证；默认不包含Wi-Fi扩展模块。运行按钮仍由设备板模型状态决定。",
+        "上游README个别I2C地址/IMU中断标注与官方UserDemo不同，采用前须逐项核实；不据第三方README覆盖厂家原理图。"
+      ]
     }
   ]
 }

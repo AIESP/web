@@ -79,3 +79,7 @@ python3 tools/report-connector-calibration-todo.py \
 ```
 
 生成器只生成初始待办，每次都保持 pending，**不会保存或签发已通过校准**。后续完成记录与源证据单独维护，再以新快照核对目录增删和待办覆盖；不能把修改生成快照的状态当成完成校准。当前所有复选框均未勾选。
+
+## CoreP4X C157 增量
+
+新增单独一项来源估算预览，见 [逐口记录](corep4x-onboarding/connector-review.json) 和[外观、固件与未知范围](corep4x-onboarding/README.md)。全量 JSON 保留原1027项历史快照和原来源，仅追加 CoreP4X；summary 为原快照加该项增量，不代表旧项已重新校准。本机六外口、六内部扩展及五个非插合观察特征仍保留机械待核，板级运行未适配。
