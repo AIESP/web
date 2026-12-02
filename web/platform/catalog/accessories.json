@@ -24728,7 +24728,7 @@
       "hardwareRevision": "U235; own schematic V1.0, full PCB/molding revision unresolved",
       "type": "electronic-accessory",
       "controller": "STM32G031G8U6 + LSM6DS3TR-C",
-      "summary": "PARTIAL：U235原厂壳体、可见传感器/端口和随附1只Bridge有界展示；完整PCB/隐藏连线、插座弹片与内部固定未知，不能称制造整机/整套细节完整。",
+      "summary": "U235已按本SKU原生壳体与照片核对两口、可见传感器和随附1只Bridge；源面在部分孔边斜视仍有共享深度偏移越过前方不透明表面的负例，尚不称完整渲染fit通过。隐藏PCB/接点/拆卸和固件执行另列未知。",
       "knowledgeUrl": "./knowledge/m5stack-chain-imu-u235.json",
       "model": {
         "id": "visual-only",
@@ -24746,7 +24746,7 @@
         "status": "manufacturer-cad-plus-source-photo-estimates",
         "modelUrl": "./assets/m5stack-chain-imu-u235/model.json",
         "limitations": [
-          "PARTIAL：U235原厂壳体、可见传感器/端口和随附1只Bridge有界展示；完整PCB/隐藏连线、插座弹片与内部固定未知，不能称制造整机/整套细节完整。",
+          "U235已按本SKU原生壳体与照片核对两口、可见传感器和随附1只Bridge；源面在部分孔边斜视仍有共享深度偏移越过前方不透明表面的负例，尚不称完整渲染fit通过。隐藏PCB/接点/拆卸和固件执行另列未知。",
           "原厂壳体3844原生面仅刚体变换，实测24.000046×24.001166×16.002359mm，不缩到标称24×24×16；旁边随附Bridge为独立检查摆放，不把全布局外框冒充本体尺寸。",
           "可见传感器直接坐实在有限8×6×0.8mm板面覆盖，不猜完整板形/多层PCB/隐藏支撑；未见面UNKNOWN。LSM6DS3TR-C封装按自身数据手册，照片未校色/未做光学与物理计量认证。",
           "外部是方向性Chain UART1152008N1；MCU内部I2C和0x13/0x14命令不是外部I2C地址，不默认Qwiic/Grove仅凭外形互配。",
@@ -24799,7 +24799,7 @@
         "basis": "official"
       },
       "limitations": [
-        "PARTIAL：U235原厂壳体、可见传感器/端口和随附1只Bridge有界展示；完整PCB/隐藏连线、插座弹片与内部固定未知，不能称制造整机/整套细节完整。",
+        "U235已按本SKU原生壳体与照片核对两口、可见传感器和随附1只Bridge；源面在部分孔边斜视仍有共享深度偏移越过前方不透明表面的负例，尚不称完整渲染fit通过。隐藏PCB/接点/拆卸和固件执行另列未知。",
         "原厂壳体3844原生面仅刚体变换，实测24.000046×24.001166×16.002359mm，不缩到标称24×24×16；旁边随附Bridge为独立检查摆放，不把全布局外框冒充本体尺寸。",
         "可见传感器直接坐实在有限8×6×0.8mm板面覆盖，不猜完整板形/多层PCB/隐藏支撑；未见面UNKNOWN。LSM6DS3TR-C封装按自身数据手册，照片未校色/未做光学与物理计量认证。",
         "外部是方向性Chain UART1152008N1；MCU内部I2C和0x13/0x14命令不是外部I2C地址，不默认Qwiic/Grove仅凭外形互配。",
@@ -24824,7 +24824,7 @@
       "hardwareRevision": "U236; own schematic V1.0, full PCB/molding revision unresolved",
       "type": "electronic-accessory",
       "controller": "STM32G031G8U6 + LTR-308ALS-01",
-      "summary": "PARTIAL：U236原厂壳体、可见传感器/端口和随附1只Bridge有界展示；完整PCB/隐藏连线、插座弹片与内部固定未知，不能称制造整机/整套细节完整。",
+      "summary": "U236已按本SKU原生壳体与照片核对两口、可见传感器和随附1只Bridge；源面在部分孔边斜视仍有共享深度偏移越过前方不透明表面的负例，尚不称完整渲染fit通过。隐藏PCB/接点/拆卸和固件执行另列未知。",
       "knowledgeUrl": "./knowledge/m5stack-chain-dlight-u236.json",
       "model": {
         "id": "visual-only",
@@ -24842,7 +24842,7 @@
         "status": "manufacturer-cad-plus-source-photo-estimates",
         "modelUrl": "./assets/m5stack-chain-dlight-u236/model.json",
         "limitations": [
-          "PARTIAL：U236原厂壳体、可见传感器/端口和随附1只Bridge有界展示；完整PCB/隐藏连线、插座弹片与内部固定未知，不能称制造整机/整套细节完整。",
+          "U236已按本SKU原生壳体与照片核对两口、可见传感器和随附1只Bridge；源面在部分孔边斜视仍有共享深度偏移越过前方不透明表面的负例，尚不称完整渲染fit通过。隐藏PCB/接点/拆卸和固件执行另列未知。",
           "原厂壳体3844原生面仅刚体变换，实测24.000046×24.001166×16.002359mm，不缩到标称24×24×16；旁边随附Bridge为独立检查摆放，不把全布局外框冒充本体尺寸。",
           "可见传感器直接坐实在有限8×6×0.8mm板面覆盖，不猜完整板形/多层PCB/隐藏支撑；未见面UNKNOWN。LTR-308ALS-01封装按自身数据手册，照片未校色/未做光学与物理计量认证。",
           "外部是方向性Chain UART1152008N1；MCU内部I2C和0x13/0x14命令不是外部I2C地址，不默认Qwiic/Grove仅凭外形互配。",
@@ -24895,7 +24895,7 @@
         "basis": "official"
       },
       "limitations": [
-        "PARTIAL：U236原厂壳体、可见传感器/端口和随附1只Bridge有界展示；完整PCB/隐藏连线、插座弹片与内部固定未知，不能称制造整机/整套细节完整。",
+        "U236已按本SKU原生壳体与照片核对两口、可见传感器和随附1只Bridge；源面在部分孔边斜视仍有共享深度偏移越过前方不透明表面的负例，尚不称完整渲染fit通过。隐藏PCB/接点/拆卸和固件执行另列未知。",
         "原厂壳体3844原生面仅刚体变换，实测24.000046×24.001166×16.002359mm，不缩到标称24×24×16；旁边随附Bridge为独立检查摆放，不把全布局外框冒充本体尺寸。",
         "可见传感器直接坐实在有限8×6×0.8mm板面覆盖，不猜完整板形/多层PCB/隐藏支撑；未见面UNKNOWN。LTR-308ALS-01封装按自身数据手册，照片未校色/未做光学与物理计量认证。",
         "外部是方向性Chain UART1152008N1；MCU内部I2C和0x13/0x14命令不是外部I2C地址，不默认Qwiic/Grove仅凭外形互配。",

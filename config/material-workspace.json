@@ -6,7 +6,7 @@
       "id": "waveshare-runtime",
       "path": "materials/waveshare/runtime",
       "profile": "runtime",
-      "manifestSha256": "9a144ea47f1074351e04da4df63703d910dbc655e704431d98c4e4d7b9e0efb3",
+      "manifestSha256": "4e718a52c7015a92742c966edc59749279d173c481081264457fdfd0d5b14e5d",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -14,7 +14,7 @@
       "id": "waveshare-sources",
       "path": "materials/waveshare/sources",
       "profile": "full",
-      "manifestSha256": "69f5c95e8de8b70b109a35023cf75a8bd927d9925494852470c69bc6989c30ae",
+      "manifestSha256": "7a4f1b7828a26e952e1f1a19a567f77be6433e82428463fee5d007b70d8269ea",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -22,7 +22,7 @@
       "id": "m5stack-runtime",
       "path": "materials/m5stack/runtime",
       "profile": "runtime",
-      "manifestSha256": "732c5fb8b1c604ed6a16a497679595dd6172a1e2b7e2e2b5a90226c3fc546b84",
+      "manifestSha256": "7f25515396e24326820db21b046262baf8541ffcecf9e28a217cd2fc9b061233",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -30,7 +30,7 @@
       "id": "m5stack-sources",
       "path": "materials/m5stack/sources",
       "profile": "full",
-      "manifestSha256": "5d0aa6b9249e7f11e3588f9d5216cf070d57d56025d465a5b55d5456b17fcc21",
+      "manifestSha256": "c2f6e982224ddeee31c33c899c61fb4bb03523c4ee07eb7dbdbbc39c1664b46d",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -38,7 +38,7 @@
       "id": "seeed-runtime",
       "path": "materials/seeed/runtime",
       "profile": "runtime",
-      "manifestSha256": "19a3d4598ff304c904630256b506fabed2f16e38a9e7d6551a22a9147a76a11a",
+      "manifestSha256": "49ccde3215b1018a1974434f4f3d85af04d411b932faf574f2c35dbab49e6050",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -46,7 +46,7 @@
       "id": "seeed-sources",
       "path": "materials/seeed/sources",
       "profile": "full",
-      "manifestSha256": "a55bd645ce3954db6ca5601902fe96d6218b20dc68d807b56f6c7fea54e87b83",
+      "manifestSha256": "a90034487ac64f042a537da4578352708623138de1c835ffc54c0d799e9e4087",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -54,7 +54,7 @@
       "id": "lilygo-runtime",
       "path": "materials/lilygo/runtime",
       "profile": "runtime",
-      "manifestSha256": "e33ef3dd49e1215a07c58f787259d715383dfdadc1e8aef9715b4a97fc58c79c",
+      "manifestSha256": "01898293d2a1bf482b5fff3f2e331ff0a9c105a30b6b2bffcdafe409df52c2dd",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -62,7 +62,7 @@
       "id": "lilygo-sources",
       "path": "materials/lilygo/sources",
       "profile": "full",
-      "manifestSha256": "8f858a097520b131b281754725e9e939028500e25c6738c019593b0f376e1e03",
+      "manifestSha256": "b10a492add61d37088f7f1211cccef78eb2a95d2f89512448fd8dccd7069d822",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -86,7 +86,7 @@
       "id": "espressif-runtime",
       "path": "materials/espressif/runtime",
       "profile": "runtime",
-      "manifestSha256": "71047f487467f193503507598f9e409d42f6bb7ff7b1669ad04f3f1a361d2982",
+      "manifestSha256": "bbd5b8949fe41a4014c24bf7fec1479bb6ae510a6f9b7a7c99f348b5e23cd3d5",
       "repository": "https://github.com/AIESP/espressif.git",
       "gitlinkPath": "materials/espressif"
     },
@@ -94,7 +94,7 @@
       "id": "espressif-sources",
       "path": "materials/espressif/sources",
       "profile": "full",
-      "manifestSha256": "aea41288f4419660c2ab77242ca6c8d3f552370d741cf252b8f7bd883ff4750d",
+      "manifestSha256": "f8a9b9f14fbb860c951d4519e3cc0f7491363926be4364ff563e4e2f806a1fb2",
       "repository": "https://github.com/AIESP/espressif.git",
       "gitlinkPath": "materials/espressif"
     },
@@ -31605,8 +31605,8 @@
     },
     {
       "path": "web/platform/catalog/accessories.json",
-      "sha256": "c60f29f35f5022e6014b803c31ac3c0b7b4e7ce0df12e6357f29043273d1b12e",
-      "bytes": 1653189,
+      "sha256": "c93dccba7a3466f609fa848dd14178d49b1e4d10e4757066fcec1263e7bd4fca",
+      "bytes": 1653645,
       "mode": 420,
       "originalSha256": "48157bb13c8be25ae68cd1f546ad84dffc8b8be65a0350d34e319a7656564afa"
     },
@@ -31619,8 +31619,8 @@
     },
     {
       "path": "web/platform/catalog/accessory-connections.json",
-      "sha256": "c5e65defba4e8eecd61b4ddf95d77bec53a29e5b69f2604019dc95fa8d7d048b",
-      "bytes": 1478967,
+      "sha256": "1c0224931ae33a8b3051b2014d78c486c46f1ebd2dbde8304b1d54ecc2205443",
+      "bytes": 1560768,
       "mode": 420,
       "originalSha256": "5d2193b3940ea7ffa51d26056de4539bfcf8c3490d8195b8ca72c482c37c20fc"
     },
@@ -31682,8 +31682,8 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "1fbc2c06e1f722332ad55dd2a652e3fda6abc4e048ba0375f66e4278327ef936",
-      "bytes": 6022618,
+      "sha256": "3bc2da26dfcee2d7102dc82612eb2fe8dcf78c3ad113a62d276f6f33b9aab15d",
+      "bytes": 6057314,
       "mode": 420,
       "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },
@@ -32348,8 +32348,8 @@
     },
     {
       "path": "web/platform/knowledge/index.json",
-      "sha256": "0ece4b5a6592ba5535b3f644ed53b871e70fe819f310196e218eae531e365774",
-      "bytes": 260539,
+      "sha256": "a6e2bc8da497a952f797a088ced94ceae7182bf43dc206f396c755f93b8d8086",
+      "bytes": 260581,
       "mode": 420,
       "originalSha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892"
     },
