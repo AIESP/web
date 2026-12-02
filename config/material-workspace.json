@@ -2840,10 +2840,11 @@
     },
     {
       "path": "docs/platform/pages-publication-driver.md",
-      "sha256": "5daee7e22e1487dc66c82d9bc4d9c444e53cedc7011199ee2b49bdf7c65dc3b6",
-      "bytes": 4593,
+      "sha256": "e1045481d7130b73311c66d0a11e25dd36ac6ef8cc38107532dd1246f3765f0c",
+      "bytes": 5972,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "5daee7e22e1487dc66c82d9bc4d9c444e53cedc7011199ee2b49bdf7c65dc3b6"
     },
     {
       "path": "docs/platform/papercolor-runtime.md",
@@ -22093,10 +22094,11 @@
     },
     {
       "path": "tools/platform-pages-publication-test.mjs",
-      "sha256": "e299457b80bd02ed8687504bf0f55c9e2f191949c90422ae08027b089b462d5a",
-      "bytes": 17134,
+      "sha256": "9ee84c96cdbda9fff862f3d90ccd602d9984098d57db18734ea6ca82f2311b2c",
+      "bytes": 23917,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "e299457b80bd02ed8687504bf0f55c9e2f191949c90422ae08027b089b462d5a"
     },
     {
       "path": "tools/platform-pages-stage-test.mjs",
@@ -23657,10 +23659,11 @@
     },
     {
       "path": "tools/publish-platform-pages.mjs",
-      "sha256": "744a341ee2852c9a40e8636e11e1c21be4bfb976e56e13486b3ec148f15cf843",
-      "bytes": 9045,
+      "sha256": "d40c0e41f006ceba942eee1a0a4f9d898133b20839be5ae0af15af32bec3e9d1",
+      "bytes": 10816,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "744a341ee2852c9a40e8636e11e1c21be4bfb976e56e13486b3ec148f15cf843"
     },
     {
       "path": "tools/raster-m5-label-support.py",

@@ -11,6 +11,20 @@ const TOOL_ROOT=dirname(fileURLToPath(import.meta.url)),ROOT=dirname(TOOL_ROOT),
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringify(x,null,2)+'\n',exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const abort=s=>{if(s?.aborted)throw s.reason||new DOMException('Aborted','AbortError');};
 const git=(root,args)=>execFileSync('git',['-C',root,...args],{maxBuffer:64*1024*1024,stdio:['ignore','pipe','pipe']});
+const TRANSIENT_PUBLIC_TRANSPORT=new Set(['ECONNRESET','ETIMEDOUT','EAI_AGAIN','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_SOCKET']);
+function transientPublicTransport(error){
+ if(!(error instanceof Error)||['AbortError','TimeoutError'].includes(error.name)||error.code==='ABORT_ERR')return false;
+ return TRANSIENT_PUBLIC_TRANSPORT.has(error.code)||(error.name==='TypeError'&&error.message==='fetch failed'&&TRANSIENT_PUBLIC_TRANSPORT.has(error.cause?.code));
+}
+async function publicRetryBackoff(ms,signal){
+ abort(signal);await new Promise((resolve,reject)=>{const cleanup=()=>{clearTimeout(timer);signal?.removeEventListener('abort',stop);},stop=()=>{cleanup();reject(signal.reason||new DOMException('Aborted','AbortError'));},timer=setTimeout(()=>{cleanup();resolve();},ms);signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();});
+}
+// Retry only fetch rejecting before a Response exists. Never read/retry its body.
+export async function fetchPublicWithTransportRetry(input,options={}, {fetchImpl=(...args)=>fetch(...args)}={}){
+ abort(options.signal);if(typeof input!=='string'&&!(input instanceof URL))throw Error('Publication fetch requires a fixed URL');const url=new URL(input).href,request={...options},method=request.method??'GET';if(!['HEAD','GET'].includes(method))throw Error('Publication retry supports only HEAD or GET');
+ for(let attempt=0;attempt<3;attempt++){abort(request.signal);try{const response=await fetchImpl(url,{...request});if(request.signal?.aborted){response.body?.cancel().catch(()=>{});abort(request.signal);}return response;}catch(error){abort(request.signal);if(attempt===2||!transientPublicTransport(error))throw error;await publicRetryBackoff(attempt===0?100:250,request.signal);}}
+}
+
 export function validatePagesPublicationConfig(value){
  if(!exact(value,['schemaVersion','mode','brands','models'])||value.schemaVersion!==1||value.mode!=='brand-raw')throw Error('Unsupported Pages publication configuration');
  if(!exact(value.brands,BRANDS)||BRANDS.some(b=>!PIN.test(value.brands[b])))throw Error('Configure exactly six fixed40hex brand commits');
@@ -41,7 +55,7 @@ export async function publishPlatformPages({root=ROOT,sourceWeb=join(root,'web')
   await runCommand('stage-platform-pages.mjs',[sourceWeb,intermediate,'--brand-raw-intermediate'],{signal});abort(signal);
   phase='committed-prepare';await prepareDistribution({root,sourceWeb:intermediate,output:prepared,modelIds:config.models,transport:'committed',coreCommit:commit,commits:config.brands});abort(signal);
   phase='local-bind';await createPendingDistribution({draft:join(prepared,'draft.json'),materialsRoot:root,commits:config.brands,output:pending});abort(signal);
-  phase='public-verify';await verifyPublicDistribution({candidate:pending,output:index,fetchImpl:(url,options)=>{abort(signal);return fetchImpl(url,{...options,signal});}});abort(signal);
+  phase='public-verify';await verifyPublicDistribution({candidate:pending,output:index,fetchImpl:(url,options)=>fetchPublicWithTransportRetry(url,{...options,signal},{fetchImpl})});abort(signal);
   phase='final-assemble';await runCommand('brand-assets.mjs',['assemble','--source-web',intermediate,'--index',index,'--output',output],{signal});abort(signal);const final=JSON.parse(await readFile(output+'.brand-assets-receipt.json'));
   if(final.status!=='FINAL_CHECKED_WITHIN_CAP'||!final.finalChecks?.checkedModels?.allDecodedGeometryBytesIdentical||!final.finalChecks?.closure?.allPresent||!final.finalChecks.checkedKnowledge||!final.finalChecks.checkedCatalogs)throw Error('Assembler did not return a complete production publication check');assertPublicationBudget(final.publishedBytes);abort(signal);
   const receipt={schemaVersion:1,status:'CHECKED_BRAND_RAW_PUBLICATION',mode:'brand-raw',coreCommit:commit,configuration:{path:CONFIG,sha256:descriptor.sha256,bytes:descriptor.bytes},brandCommits:config.brands,models:config.models,logicalIndexGeneratedFromThisIntermediate:true,transport:'committed',finalBytes:final.publishedBytes,finalReceipt:output+'.brand-assets-receipt.json',work};await writeFile(join(work,'publication-receipt.json'),json(receipt));return receipt;

@@ -67,3 +67,25 @@ Register the new driver, schema, test and this document with a fresh core lock
 refresh in the fully assembled publication checkout. Enabling the optional config
 later also requires registering that new core file and committing its exact
 contents. Do not copy an older core lock over newer material pins.
+
+## Bounded public fetch retries
+
+The exported `fetchPublicWithTransportRetry(url, options, {fetchImpl})` is shared
+by the driver's public verification phase and may be used by a standalone real
+public verifier. Its production default is native fetch; the existing test fetch
+injection remains available only through the exported API. There is no CLI mock
+or retry-policy switch. The fixed absolute URL, method, credentials, redirect
+policy and signal are preserved on every attempt; only HEAD and GET are accepted.
+
+At most three attempts are made, with100ms then250ms abortable backoffs, only
+when fetch rejects with an explicit transport code: ECONNRESET, ETIMEDOUT,
+EAI_AGAIN, UND_ERR_CONNECT_TIMEOUT, UND_ERR_HEADERS_TIMEOUT or UND_ERR_SOCKET.
+For the native `TypeError: fetch failed` wrapper, its immediate cause must carry
+one of those codes. Unclassified errors and permanent DNS/TLS errors fail.
+
+A returned Response is handed unchanged to the existing verifier, even for an
+HTTP error or redirect. Responses and bodies are never retried by this helper:
+HTTP/redirect, SHA, length, decoded geometry, SVG and CORS validation failures
+remain failures. Explicit AbortError/TimeoutError/cancellation is not retried.
+No alternate URL, mutable ref or provider fallback is introduced. The retry
+helper does not alter raw helper/runtime APIs or retry their separate body reads.
