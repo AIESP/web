@@ -729,11 +729,12 @@
           "sourceIds": [
             "official-cad",
             "reference-1-jpg",
-            "reference-2-png"
+            "reference-2-png",
+            "ips096-pcb-oval-testpads"
           ],
           "modelAnchorId": "front-contact-pads",
           "modelAnchorType": "Solder-Pads",
-          "notes": "Own096 native named PCB pad leaf135 bodies mapped exactly, zero ambiguous matches. Recover only nine already-omitted exposed circular contact lands: frontfive at y-16.5/x-4,-2,0,2,4 and backfour at y-18.5/x-3,-1,1,3. Actual native1.2mm diameter/.04mm modeledcopper thickness retained, not claimed measured plating/finish. Allnine are filled pads (one-wire faces), not annuli/throughholes; do not call them platedholes. Other ownboard pads and374 XIAOmodule padbodies not transferred. No component pad/DNP/hidden circuitry semantics inferred. SourceCAD first; official ownSKU front/back photos bind visibleexposure/layout, not exact everylot pinmap. Tone/metalness visualapproximation; no fabricated headerpins, portslot or interior geometry. Each observationanchor sits on an actual nativepad top/front or bottom/back face, outward +/-Z, actual5/4 focus samples; no electrical pins assigned and allowConnections=false. PriorAA10.8x21.7@5.36/2mmrearunknown/oldanchors/input/alloldmesh bytes kept exact. NativePCB silkscreen correction is retained. Not a fullPCB/assembly/mating/firmware completion."
+          "notes": "Own096 current official KiCad and sameSKU front/back photographs support19 nominal1.2x2mm oval exposed lands, replacing9 older STEP reference1.2mm circles and adding10 visible side testlands. Own board rigid -I+[108.9,99] independently agrees four outline edges/four actual mounting-hole cylinders/nine old pad centres; no147/EE placement. Actual maskclearance0; cut true oval windows only in ownhost masksource1676/1677, preserve unrelated native masks and all oldbinary bytes as historicalunusedprefix. Keep filled copper, no drilledhole/annulus/virtual header. Nativepreview .04mm foil and original seats retained; currentPCB nominalCu.035 differs.005mm, not measuredplating/finish or complete stack claim. Goldtone/roughness visualestimate, exact sourceversion/productionlot unknown. All AA/physicaldepth/2mmrearunknown and RF source unchanged. Pins empty/readonly/no routing/input/firmware added."
         },
         {
           "id": "back-contact-pads",
@@ -744,11 +745,12 @@
           "sourceIds": [
             "official-cad",
             "reference-1-jpg",
-            "reference-2-png"
+            "reference-2-png",
+            "ips096-pcb-oval-testpads"
           ],
           "modelAnchorId": "back-contact-pads",
           "modelAnchorType": "Solder-Pads",
-          "notes": "Own096 native named PCB pad leaf135 bodies mapped exactly, zero ambiguous matches. Recover only nine already-omitted exposed circular contact lands: frontfive at y-16.5/x-4,-2,0,2,4 and backfour at y-18.5/x-3,-1,1,3. Actual native1.2mm diameter/.04mm modeledcopper thickness retained, not claimed measured plating/finish. Allnine are filled pads (one-wire faces), not annuli/throughholes; do not call them platedholes. Other ownboard pads and374 XIAOmodule padbodies not transferred. No component pad/DNP/hidden circuitry semantics inferred. SourceCAD first; official ownSKU front/back photos bind visibleexposure/layout, not exact everylot pinmap. Tone/metalness visualapproximation; no fabricated headerpins, portslot or interior geometry. Each observationanchor sits on an actual nativepad top/front or bottom/back face, outward +/-Z, actual5/4 focus samples; no electrical pins assigned and allowConnections=false. PriorAA10.8x21.7@5.36/2mmrearunknown/oldanchors/input/alloldmesh bytes kept exact. NativePCB silkscreen correction is retained. Not a fullPCB/assembly/mating/firmware completion."
+          "notes": "Own096 current official KiCad and sameSKU front/back photographs support19 nominal1.2x2mm oval exposed lands, replacing9 older STEP reference1.2mm circles and adding10 visible side testlands. Own board rigid -I+[108.9,99] independently agrees four outline edges/four actual mounting-hole cylinders/nine old pad centres; no147/EE placement. Actual maskclearance0; cut true oval windows only in ownhost masksource1676/1677, preserve unrelated native masks and all oldbinary bytes as historicalunusedprefix. Keep filled copper, no drilledhole/annulus/virtual header. Nativepreview .04mm foil and original seats retained; currentPCB nominalCu.035 differs.005mm, not measuredplating/finish or complete stack claim. Goldtone/roughness visualestimate, exact sourceversion/productionlot unknown. All AA/physicaldepth/2mmrearunknown and RF source unchanged. Pins empty/readonly/no routing/input/firmware added."
         },
         {
           "id": "rf-antenna",
@@ -763,6 +765,68 @@
           "modelAnchorId": "rf-antenna",
           "modelAnchorType": "RF-Coax",
           "notes": "OwnSKU manufacturer STEP original placed MICRO-RFB01-S00-02/H00-02/T00-03 three solids62/69/18faces retained; no EE or otherproduct U.FL reference geometry. Ownoverviewphoto shows a populated unplugged circular RFsocket leftofBTB below the module shield; photo cannot prove everyshipment exactMICRO-RFB01 MPN/revision. Original source placement/matrix andall3solids preserved; silvergray uniform material is a visualestimate, not measuredmetal/insulator optics. Actual outer shell face17 defines mouthplane, radius.925mm eight sourceface-classified annular samples; normal-Z. No cable, antenna, optional batteryplug, SDcard or duplicate socket is added. Observation-only/no pins/connections/RFperformance/firmware or wholeassembly certification. Own096 sourcePCBversion, existing AA10.8x21.7 and unresolved2mm rear layer/support depth retained. Original mouth [4.78,1.70895,-2.240212775233] is independently read from this096 face17; no147 pose transfer."
+        },
+        {
+          "id": "jtag-test-pads",
+          "name": "jtag test pads (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips096-pcb-oval-testpads"
+          ],
+          "modelAnchorId": "jtag-test-pads",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "Own096 current official KiCad and sameSKU front/back photographs support19 nominal1.2x2mm oval exposed lands, replacing9 older STEP reference1.2mm circles and adding10 visible side testlands. Own board rigid -I+[108.9,99] independently agrees four outline edges/four actual mounting-hole cylinders/nine old pad centres; no147/EE placement. Actual maskclearance0; cut true oval windows only in ownhost masksource1676/1677, preserve unrelated native masks and all oldbinary bytes as historicalunusedprefix. Keep filled copper, no drilledhole/annulus/virtual header. Nativepreview .04mm foil and original seats retained; currentPCB nominalCu.035 differs.005mm, not measuredplating/finish or complete stack claim. Goldtone/roughness visualestimate, exact sourceversion/productionlot unknown. All AA/physicaldepth/2mmrearunknown and RF source unchanged. Pins empty/readonly/no routing/input/firmware added."
+        },
+        {
+          "id": "usb-test-pads",
+          "name": "usb test pads (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips096-pcb-oval-testpads"
+          ],
+          "modelAnchorId": "usb-test-pads",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "Own096 current official KiCad and sameSKU front/back photographs support19 nominal1.2x2mm oval exposed lands, replacing9 older STEP reference1.2mm circles and adding10 visible side testlands. Own board rigid -I+[108.9,99] independently agrees four outline edges/four actual mounting-hole cylinders/nine old pad centres; no147/EE placement. Actual maskclearance0; cut true oval windows only in ownhost masksource1676/1677, preserve unrelated native masks and all oldbinary bytes as historicalunusedprefix. Keep filled copper, no drilledhole/annulus/virtual header. Nativepreview .04mm foil and original seats retained; currentPCB nominalCu.035 differs.005mm, not measuredplating/finish or complete stack claim. Goldtone/roughness visualestimate, exact sourceversion/productionlot unknown. All AA/physicaldepth/2mmrearunknown and RF source unchanged. Pins empty/readonly/no routing/input/firmware added."
+        },
+        {
+          "id": "xiao-btb-30",
+          "name": "xiao btb 30 (readonly observation)",
+          "type": "BTB-30-0.4",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-2-png",
+            "ips096-pcb-oval-testpads"
+          ],
+          "modelAnchorId": "xiao-btb-30",
+          "modelAnchorType": "BTB-30-0.4",
+          "notes": "Own096 manufacturer CAD assembly node is labelled XIAO-ESP32S3-Plus; eight PCB-layer PRODUCT labels explicitly identify V1.1_250724. named DF40C-30DP v1 assembly contains35placed solids1028..1062. SameSKU photo shows populated unmated header. Restore34 omitted nativecontacts in originalmatrix and reassign original5580 bodyvertices byte-for-byte to one carrier, no duplicate geometry. Actual bodydepth1.85/width7.52/fulltaildepth2.97/height1.14 retained. Plus250724 KiCad J3=LBF family and Alps keys are alternative component-reference descriptions: board-layer labels correspond, but boardedge/placement agreement does not prove exactshipped connector variant. Preserve ownCAD geometry reference with explicit MPN/profile uncertainty. Exact shipped MPN/revision/material/pin1/mating/interior tolerances remain unknown. Readonly external observation, no wiring/firmware support."
+        },
+        {
+          "id": "mic-acoustic",
+          "name": "mic acoustic (readonly observation)",
+          "type": "Acoustic-port",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-2-png",
+            "ips096-pcb-oval-testpads"
+          ],
+          "modelAnchorId": "mic-acoustic",
+          "modelAnchorType": "Acoustic-port",
+          "notes": "Own096 MIC1=ZTS6131/TopPort in ownPCB and populatedfront photo. Exact original1167/1168 base/cap triangles reassigned byte-for-byte from own oldpackedbatch, originalnormals/positions retained; otherpackedbodies disjoint, no wholeCAD re-tessellation/bitidentity claim. Actual cap cylinder0 aperturediameter.65/topface32 supplies centre and8 radius.4 annular samples; holecentrevoid, not bodycentroid. Hidden8 source pads remain omitted/unknown, no hiddenBOM completion gate or duplicatedmic. Uniformgray visualestimate; exactshipmentMPN/finish/solderstack unknown. Newreadonly acoustic observation only, no audio/pins/connections/firmware. Original sourceLCD2mmrear/physicalpixel/support unknown stays unchanged."
         }
       ],
       "model": {
@@ -828,6 +892,13 @@
           "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_overviewNEW.png",
           "checkedAt": "2026-11-22",
           "notes": "Original manufacturer CAD/ownSKU reference photo; exact raw receipt retained in source-manifest, no newfetch/derivedrawhash claim."
+        },
+        {
+          "id": "ips096-pcb-oval-testpads",
+          "title": "Official own096 KiCad oval test-pad design (archive member)",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%200.96%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+          "checkedAt": "2026-12-02",
+          "notes": "Exact extracted ownPCB member bound to actual parentZIP; no independent fetch. OldSTEP round land conflict and nominal .035 vs oldpreview .04mm foil retained."
         }
       ],
       "limitations": [
@@ -40147,14 +40218,31 @@
           "name": "USB-C 供电 / 原生 USB",
           "type": "USB-C",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "schematic",
+            "source-970ec816affc"
+          ],
+          "notes": " Actual sourceUSB-C outward−Y and reconstructedhollowsleeve. SourceU7 logical16contacts is not physicaltonguecensus proof; USBprotocol/power/electricalpins/runtime unchanged. No connections."
         },
         {
           "id": "grove",
           "name": "Grove UART（插口针序待核）",
           "type": "HY2.0-4P",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "grove",
+          "modelAnchorType": "HY2.0-4P",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "schematic",
+            "official-repo",
+            "deck-stage28-wiki-image-3"
+          ],
+          "notes": " Original FAQHY2.0-4P UART43/44, notPlusGPS. Fouractualvisible referencepins, pitch2mm; pin1/voltage/keying/vendor unknown, originalpins[]unchanged."
         },
         {
           "id": "micro-sd",
@@ -40166,7 +40254,15 @@
               "name": "CS",
               "gpio": 39
             }
-          ]
+          ],
+          "modelAnchorId": "micro-sd",
+          "modelAnchorType": "microSD",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "schematic",
+            "source-970ec816affc"
+          ],
+          "notes": " Actual bareboard TF holdermouth outward+X; hollowreference hasrealbackstop, innerdepth11.4×1.25/depth14.75 estimated. ExistingCS39/pins/runtime retained, no cardmating orcontactcensus certification."
         },
         {
           "id": "i2c",
@@ -40182,7 +40278,15 @@
               "name": "SCL",
               "gpio": 8
             }
-          ]
+          ],
+          "modelAnchorId": "i2c-occupied-carrier",
+          "modelAnchorType": "internal-I2C-occupied-controller-observer",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "schematic",
+            "deck-stage28-wiki-image-3"
+          ],
+          "notes": " LogicalsharedI2C18/8 is a readonlyrepresentative occupiedkeyboardcontrollercarrier, not a separatephysicalsocket or a signal-to-packagepin/netmap. Touch/audio/sharedbus identities retained; C3photoarea doesnotcertify allshareddevices. Normal−Z is visiblepackageface only."
         },
         {
           "id": "lcd",
@@ -40214,7 +40318,134 @@
               "name": "BL",
               "gpio": 42
             }
-          ]
+          ],
+          "modelAnchorId": "lcd-internal-carrier",
+          "modelAnchorType": "internal-LCD-occupied-carrier",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "schematic",
+            "source-970ec816affc"
+          ],
+          "notes": " LogicalSPI observes actual LCDmodulebacking carrier, not RF/flexsocket or proven signalpin. Closedassembly canbe PCBoccluded, expandedobservation retained; normal−Z readonlybackface, no forcedclear."
+        },
+        {
+          "id": "battery-empty-mouth",
+          "name": "BAT 空电池插口（仅外观）",
+          "type": "GH1.25-2P-reference",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "battery-empty-mouth",
+          "modelAnchorType": "GH1.25-2P-reference",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "schematic",
+            "deck-stage28-wiki-image-3",
+            "deck-stage28-jst-gh-family-datasheet"
+          ],
+          "notes": "ActualemptyBAT header outward−Y, LILYGO labelsGH1.25. OfficialSM02Bfamilydimensionsreference notactualsupplier/currentBOM/keying/polarity or matinggrant; no battery/cableadded. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "speaker-occupied-observer",
+          "name": "已占用扬声器插头（仅观察）",
+          "type": "occupied-speaker-plug-photo-observer",
+          "external": false,
+          "pins": [],
+          "modelAnchorId": "speaker-occupied-observer",
+          "modelAnchorType": "occupied-speaker-plug-photo-observer",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "schematic",
+            "deck-stage28-wiki-image-3",
+            "deck-stage28-jst-gh-family-datasheet"
+          ],
+          "notes": "Actual sourceSPEAKER header isoccupied; readonlyexposedplugroof, NOT emptyinsertionaxis. Hiddenengagement/polarity/supplier/impedance unknown. OfficialGH2P isfamilydimensionreference only. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "c3-six-service-pads",
+          "name": "C3 六孔服务焊盘（仅观察）",
+          "type": "service-pad-group-reference",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "c3-six-service-pads",
+          "modelAnchorType": "service-pad-group-reference",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "deck-stage28-extra-t-deck-dxf",
+            "deck-stage28-wiki-image-3"
+          ],
+          "notes": "Sixactualsource/DXF2mm pitch exposedC3 serviceholes; R.375reference/annulusouterR.72±.15 estimate, samplesonactualsolidcopper. Sourcelegendsnot converted topin1/order/polarity/net/cablegrant. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "rf-empty-microcoax",
+          "name": "空微同轴座（系列/功能待核）",
+          "type": "micro-coax-role-unresolved",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "rf-empty-microcoax",
+          "modelAnchorType": "micro-coax-role-unresolved",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "deck-stage28-wiki-image-3"
+          ],
+          "notes": "Actualempty RFmicrocoax atoriginalradioboard edge, outward−Z. Series/switchrouting/partnumber/matingheight unproven; no antenna/cable added. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "occupied-flex-carrier",
+          "name": "已占用软排线承载面（功能待核）",
+          "type": "occupied-flex-photo-carrier",
+          "external": false,
+          "pins": [],
+          "modelAnchorId": "occupied-flex-carrier",
+          "modelAnchorType": "occupied-flex-photo-carrier",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "schematic"
+          ],
+          "notes": "Actualgraystiffener/visiblegoldflex occupiedcarrier. Readonlyrearface notFPCpin1/emptyinsertionaxis; exactconnectorrole/pincensus/fold/electricalroute unresolved. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "mic-0-acoustic-observer",
+          "name": "MIC1 声学口（仅观察）",
+          "type": "acoustic-microphone-opening-reference",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "mic-0-acoustic-observer",
+          "modelAnchorType": "acoustic-microphone-opening-reference",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "deck-stage28-wiki-image-3",
+            "source-970ec816affc"
+          ],
+          "notes": "ActualsourceMic1 acousticcan/read-onlymouth observation, .32mm radius/depth.8mm estimated. No acousticresponse/MEMSvendor/diaphragm or cableconnector implication. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "mic-1-acoustic-observer",
+          "name": "MIC2 声学口（仅观察）",
+          "type": "acoustic-microphone-opening-reference",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "mic-1-acoustic-observer",
+          "modelAnchorType": "acoustic-microphone-opening-reference",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "deck-stage28-wiki-image-3",
+            "source-970ec816affc"
+          ],
+          "notes": "ActualsourceMic2 acousticcan/read-onlymouth observation, .32mm radius/depth.8mm estimated. No acousticresponse/MEMSvendor/diaphragm or cableconnector implication. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "speaker-acoustic-observer",
+          "name": "扬声器振膜（仅观察）",
+          "type": "speaker-diaphragm-photo-observer",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "speaker-acoustic-observer",
+          "modelAnchorType": "speaker-diaphragm-photo-observer",
+          "sourceIds": [
+            "photo-9bfa157f998f",
+            "schematic"
+          ],
+          "notes": "Actualspeaker recesseddiaphragm, readonlyacousticface not electricalsocket. Recess/depth estimated; no impedance/acousticresponse/firmwarecertification. allowConnections=false; sourcevisualonly."
         }
       ],
       "sources": [
@@ -40237,6 +40468,48 @@
           "title": "官方原理图",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Deck/2027dee79198af949a9e14e1a09e301f993fc7cf/schematic/schematic.pdf",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "deck-stage28-extra-t-deck-dxf",
+          "title": "LILYGO originalT-Deck fixed shell/T-Deck.dxf",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Deck/2027dee79198af949a9e14e1a09e301f993fc7cf/shell/T-Deck.dxf",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "deck-stage28-jst-gh-family-datasheet",
+          "title": "J.S.T. GH family manufacturer catalog, side-entry2P reference",
+          "url": "https://www.jst-mfg.com/product/pdf/eng/eGH.pdf",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "deck-stage28-wiki-image-3",
+          "title": "wiki-image-3",
+          "url": "https://wiki.lilygo.cc/products/t-deck-series/t-deck/index/image/t-deck-pin-en.jpg",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "official-repo",
+          "title": "LILYGO 官方仓库说明",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Deck/2027dee79198af949a9e14e1a09e301f993fc7cf/README.MD",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "photo-9bfa157f998f",
+          "title": "LILYGO source file: reference-t-deck-1.jpg",
+          "url": "https://wiki.lilygo.cc/products/t-deck-series/t-deck/index/image/t-deck-1.jpg",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "schematic",
+          "title": "官方原理图",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Deck/2027dee79198af949a9e14e1a09e301f993fc7cf/schematic/schematic.pdf",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "source-970ec816affc",
+          "title": "LILYGO source file: T-Deck-PCB-3D.stp",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Deck/2027dee79198af949a9e14e1a09e301f993fc7cf/shell/T-Deck-PCB-3D.stp",
+          "checkedAt": "2026-10-28"
         }
       ],
       "limitations": [
@@ -40248,9 +40521,11 @@
       ],
       "defaultFirmwareId": "lilygo-t-deck-factory",
       "model": {
-        "type": "manufacturer-cad",
+        "type": "source-derived",
         "url": "./assets/lilygo-t-deck/model.json",
-        "status": "partial"
+        "status": "partial",
+        "basis": "photo-derived",
+        "notes": "原版T-Deck同SKU可见装配重建，非Plus/Pro/V2。厂家机械原型只采用经DXF/照片核对的板形及两支撑；35键帽、真实轨迹球、屏幕与透明盖板、背部器件和中空口逐件重建。13口仅视觉/禁止连接，原41controls与电气/固件不变；源图轨迹球GPIO差异、隐藏BOM、AA/光学、厚度、插合与厂商公差未知。"
       },
       "family": {
         "id": "t-deck-series",
@@ -61872,9 +62147,13 @@
           ],
           "sourceIds": [
             "schematic",
-            "sd-driver"
+            "sd-driver",
+            "ports-native-cad",
+            "ports-back-photo"
           ],
-          "notes": "原厂使用 SDMMC 单线；DAT3 经 TCA9554 P3 拉高选择模式，不是第四根数据线或电源脚。原生 FAT32 挂载已验证。"
+          "notes": "原厂使用 SDMMC 单线；DAT3 经 TCA9554 P3 拉高选择模式，不是第四根数据线或电源脚。原生 FAT32 挂载已验证。 Original native CAD lip and keyed slot are mapped; physical card mating, current production and source-to-firmware routing remain separately bounded.",
+          "modelAnchorId": "tf",
+          "modelAnchorType": "microSD"
         }
       ],
       "sources": [
@@ -62267,6 +62546,24 @@
           "title": "固定原始来源：official-resources/ESP32-S3-Touch-LCD-2.8C_schematic_diagram.pdf",
           "url": "https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C_schematic_diagram.pdf",
           "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "ports-native-cad",
+          "title": "Official CAD archive for this exact SKU",
+          "url": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+          "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "ports-back-photo",
+          "title": "Official rear photograph for this exact SKU",
+          "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-3.jpg",
+          "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "ports-dimension-photo",
+          "title": "Official dimensions for this exact SKU",
+          "url": "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C-details-size-1.jpg",
+          "checkedAt": "2026-11-23"
         }
       ],
       "limitations": [
@@ -62295,7 +62592,145 @@
         "url": "./assets/waveshare-esp32-s3-lcd-2-8c/model.json",
         "status": "partial",
         "provenance": "official-cad"
-      }
+      },
+      "displayPorts": [
+        {
+          "id": "observe-usb-native",
+          "name": "USB-C · Native USB",
+          "connector": "USB-C",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "usb-native",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Actual inner height2.72mm; outer3.16mm metal span rejected as sample height. USB-UART/native identity crosschecked against own photograph labels and source overview; no host USB transport implemented. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-usb-uart",
+          "name": "USB-C · USB-UART",
+          "connector": "USB-C",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "usb-uart",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Actual inner height2.72mm; outer3.16mm metal span rejected as sample height. USB-UART/native identity crosschecked against own photograph labels and source overview; no host USB transport implemented. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-gpio12",
+          "name": "Expansion header · 12P",
+          "connector": "12P-header",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "gpio12",
+          "modelAnchorType": "12P-header",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Source points toward board centre; real remote parts block some full normal paths. No normal reversal or hidden carrier. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-rtc",
+          "name": "RTC battery · 2P / 1 mm",
+          "connector": "2P-header",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "rtc",
+          "modelAnchorType": "2P-header",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Source points toward board centre; real remote parts block some full normal paths. No normal reversal or hidden carrier. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-battery",
+          "name": "Battery · 2P / 1.25 mm",
+          "connector": "2P-1.25mm",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "battery",
+          "modelAnchorType": "2P-1.25mm",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. CAD entry datum at actual two contact-tip meanZ; pitch1.25mm. Overview MX1.25 naming is not a certified mating-series/polarity identity. Original inward-facing entry is retained; complete outward normal remains blocked. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-i2c",
+          "name": "I2C header · 4P",
+          "connector": "4P-header",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "i2c",
+          "modelAnchorType": "4P-header",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-uart4",
+          "name": "UART header · 4P",
+          "connector": "4P-header",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "uart4",
+          "modelAnchorType": "4P-header",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-ipex",
+          "name": "RF antenna · IPEX",
+          "connector": "IPEX",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "ipex",
+          "modelAnchorType": "IPEX",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Axis datum at actual outer ring; sixteen annular void points avoid central pin. RF resistor population/routing remains unspecified. Read-only observation; no electrical endpoint or connection permission."
+        }
+      ]
     },
     {
       "id": "waveshare-esp32-s3-touch-lcd-2-8c",
@@ -62360,9 +62795,13 @@
           ],
           "sourceIds": [
             "schematic",
-            "sd-driver"
+            "sd-driver",
+            "ports-native-cad",
+            "ports-back-photo"
           ],
-          "notes": "原厂使用 SDMMC 单线；DAT3 经 TCA9554 P3 拉高选择模式，不是第四根数据线或电源脚。原生 FAT32 挂载已验证。"
+          "notes": "原厂使用 SDMMC 单线；DAT3 经 TCA9554 P3 拉高选择模式，不是第四根数据线或电源脚。原生 FAT32 挂载已验证。 Original native CAD lip and keyed slot are mapped; physical card mating, current production and source-to-firmware routing remain separately bounded.",
+          "modelAnchorId": "tf",
+          "modelAnchorType": "microSD"
         }
       ],
       "sources": [
@@ -62755,6 +63194,24 @@
           "title": "固定原始来源：official-resources/ESP32-S3-Touch-LCD-2.8C_schematic_diagram.pdf",
           "url": "https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C_schematic_diagram.pdf",
           "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "ports-native-cad",
+          "title": "Official CAD archive for this exact SKU",
+          "url": "https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C-20241226.zip",
+          "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "ports-back-photo",
+          "title": "Official rear photograph for this exact SKU",
+          "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-touch-lcd-2.8c-3.jpg",
+          "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "ports-dimension-photo",
+          "title": "Official dimensions for this exact SKU",
+          "url": "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C-details-size.jpg",
+          "checkedAt": "2026-11-23"
         }
       ],
       "limitations": [
@@ -62783,7 +63240,145 @@
         "url": "./assets/waveshare-esp32-s3-touch-lcd-2-8c/model.json",
         "status": "partial",
         "provenance": "official-cad"
-      }
+      },
+      "displayPorts": [
+        {
+          "id": "observe-usb-native",
+          "name": "USB-C · Native USB",
+          "connector": "USB-C",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "usb-native",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Actual inner height2.72mm; outer3.16mm metal span rejected as sample height. USB-UART/native identity crosschecked against own photograph labels and source overview; no host USB transport implemented. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-usb-uart",
+          "name": "USB-C · USB-UART",
+          "connector": "USB-C",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "usb-uart",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Actual inner height2.72mm; outer3.16mm metal span rejected as sample height. USB-UART/native identity crosschecked against own photograph labels and source overview; no host USB transport implemented. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-gpio12",
+          "name": "Expansion header · 12P",
+          "connector": "12P-header",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "gpio12",
+          "modelAnchorType": "12P-header",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Source points toward board centre; real remote parts block some full normal paths. No normal reversal or hidden carrier. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-rtc",
+          "name": "RTC battery · 2P / 1 mm",
+          "connector": "2P-header",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "rtc",
+          "modelAnchorType": "2P-header",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Source points toward board centre; real remote parts block some full normal paths. No normal reversal or hidden carrier. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-battery",
+          "name": "Battery · 2P / 1.25 mm",
+          "connector": "2P-1.25mm",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "battery",
+          "modelAnchorType": "2P-1.25mm",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. CAD entry datum at actual two contact-tip meanZ; pitch1.25mm. Overview MX1.25 naming is not a certified mating-series/polarity identity. Original inward-facing entry is retained; complete outward normal remains blocked. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-i2c",
+          "name": "I2C header · 4P",
+          "connector": "4P-header",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "i2c",
+          "modelAnchorType": "4P-header",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-uart4",
+          "name": "UART header · 4P",
+          "connector": "4P-header",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "uart4",
+          "modelAnchorType": "4P-header",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Read-only observation; no electrical endpoint or connection permission."
+        },
+        {
+          "id": "observe-ipex",
+          "name": "RF antenna · IPEX",
+          "connector": "IPEX",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "ipex",
+          "modelAnchorType": "IPEX",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-back-photo",
+            "overview"
+          ],
+          "notes": "Own native entry plane and actual interior samples; no source geometry moved or duplicated. Pin order, vendor mating series, cable fit and production revision unverified. Axis datum at actual outer ring; sixteen annular void points avoid central pin. RF resistor population/routing remains unspecified. Read-only observation; no electrical endpoint or connection permission."
+        }
+      ]
     },
     {
       "id": "waveshare-esp32-p4-core",

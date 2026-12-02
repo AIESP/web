@@ -768,7 +768,7 @@
       "catalogId": "lilygo-t-deck",
       "name": "LILYGO T-Deck · SX1262",
       "url": "./lilygo-t-deck.json",
-      "updatedAt": "2026-11-22T09:33:51Z"
+      "updatedAt": "2026-12-02T16:27:35.438600Z"
     },
     {
       "id": "lilygo-t-embed-cc1101",
@@ -1856,7 +1856,7 @@
       "catalogId": "seeed-xiao-ips-096",
       "name": "Seeed Studio XIAO 0.96\" IPS Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-096.json",
-      "updatedAt": "2026-12-02T15:14:38.936703Z"
+      "updatedAt": "2026-12-02T17:09:38.410030Z"
     },
     {
       "id": "seeed-reterminal-sticky",
@@ -2288,14 +2288,14 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-lcd-2-8c",
       "url": "./waveshare-esp32-s3-lcd-2-8c.json",
-      "updatedAt": "2026-11-24T00:55:14Z"
+      "updatedAt": "2026-12-02T16:37:37Z"
     },
     {
       "id": "waveshare-esp32-s3-touch-lcd-2-8c",
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-touch-lcd-2-8c",
       "url": "./waveshare-esp32-s3-touch-lcd-2-8c.json",
-      "updatedAt": "2026-11-24T00:55:14Z"
+      "updatedAt": "2026-12-02T16:37:37Z"
     },
     {
       "id": "waveshare-esp32-p4-core",
@@ -6544,7 +6544,7 @@
       "catalogId": "m5stack-unit-8servos-u165",
       "name": "M5Stack 8-Channel Servo Driver Unit · U165",
       "url": "./m5stack-unit-8servos-u165.json",
-      "updatedAt": "2026-11-26T11:20:03Z"
+      "updatedAt": "2026-12-02T16:22:21.016390Z"
     },
     {
       "id": "m5stack-unit-flashlight-u152",
@@ -7064,7 +7064,7 @@
       "catalogId": "m5stack-unit-8servos2-i2c-u222",
       "name": "M5Stack Unit 8Servos2-I2C · U222",
       "url": "./m5stack-unit-8servos2-i2c-u222.json",
-      "updatedAt": "2026-11-26T17:25:32Z"
+      "updatedAt": "2026-12-02T16:02:05.608311Z"
     },
     {
       "id": "m5stack-unit-scales-u108",
@@ -7768,7 +7768,7 @@
       "catalogId": "m5stack-psu-us-a024-b",
       "name": "M5Stack 12V Power Adapter US · A024-B",
       "url": "./m5stack-psu-us-a024-b.json",
-      "updatedAt": "2026-11-30T19:04:10Z"
+      "updatedAt": "2026-12-02T16:40:18.499466Z"
     },
     {
       "id": "m5stack-psu-eu-a024-c",
@@ -7776,7 +7776,7 @@
       "catalogId": "m5stack-psu-eu-a024-c",
       "name": "M5Stack 12V Power Adapter EU · A024-C",
       "url": "./m5stack-psu-eu-a024-c.json",
-      "updatedAt": "2026-11-30T19:13:34Z"
+      "updatedAt": "2026-12-02T16:40:18.499466Z"
     },
     {
       "id": "m5stack-comx-zigbee-m031-z",
@@ -7792,7 +7792,7 @@
       "catalogId": "m5stack-psu-uk-a024-d",
       "name": "M5Stack 12V Power Adapter UK · A024-D",
       "url": "./m5stack-psu-uk-a024-d.json",
-      "updatedAt": "2026-11-30T19:25:33Z"
+      "updatedAt": "2026-12-02T16:40:18.499466Z"
     },
     {
       "id": "m5stack-base15-v11-k025-b",

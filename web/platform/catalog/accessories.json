@@ -14198,7 +14198,7 @@
         "contactCount": 4
       },
       "knowledgeUrl": "./knowledge/m5stack-unit-8servos-u165.json",
-      "summary": "主体有限预览，随附 HT3.96-4P 功能插头未建模；I2C 0x25，八路舵机输出仅静态展示。",
+      "summary": "本SKU原生壳体与实拍约束的本体、随附HT3.96四螺钉插头和20cm Grove线；13个具名位置只读观察，插头背面接合口明确未定位。I2C/舵机客体未实现。",
       "dimensions": {
         "width": 24,
         "height": 55,
@@ -14211,14 +14211,14 @@
         "status": "source-backed-bounded-reconstruction",
         "modelUrl": "./assets/m5stack-unit-8servos-u165/model.json",
         "limitations": [
-          "IncludedHT3.96-4Pfunctionalplugnotmodeled; sourceIncludes/hero0confirm1loose4screwplug. Fittedpowerboardsocketisadifferentcomponent. Functionalgeometrygap, NOTconsumable, no completeincluded-product or mating-fitacceptance.",
-          "Exact target source-backed visual-only preview: no guest I2C/UART/GPIO/servo/flash/OLED/digit/cellular/SIM/RF behavior, controlId/encoderId/ledIndex or connected anchors.",
+          "已补随附HT3.96-4P功能插头及20cm Grove线，二者按本SKU实拍做来源约束估算。插头的四线入口和四螺钉可见；背面接合口的真实接触形状、位置与深度未见来源，保留未定位观察，不据此猜插合或隐藏BOM。",
+          "本SKU本体、随附插头和线的静态展示；I2C 0x25、八路舵机、供电控制与电流采样客体行为未实现。来源坐标不会授予电气接线或固件权限。",
           "Native printable sourceparts where available retain scale1 rigid millimetre transform; alternateprint copies omitted, shared headers do not establish true board population/fit.",
           "Visible photo/drawing component, connector, board/carrier and material estimates are bounded approximations; true PCBstackup/hiddenlayout/attachment and calibrated physicalfit unknown. UNKNOWN diagnostic annotation remains a real separate surface.",
           "Source connector circuits/rails do not certify local3D contact1/keying/insertion, aggregate bus/current or powered cross-brand mating. Unverified localpinpose disables all connectedcable anchors.",
           "Labels/board/glass/sockets/metal remain independent under shellappearance. Source photos and derivatives have no verified separate open license; not relicensed under project MIT.",
-          "Bundled pure cable/loose connector consumables not standaloneSKU/model; required fittedsocket/mount hardware retained. Source/code licenses retained where fetched.",
-          "CPU/actualThree/offline byte evidence is not browser/WebGL, guest, hardware or1:1 photo acceptance.",
+          "本SKU显示一个本体、一个随附四螺钉功能插头和一条20cm Grove线；松放曲线、线径、插头尺寸和未见内部结构分别注明估算或未知，不再把功能插头作为耗材排除，也不重复创建CPU。",
+          "正常工厂、SceneView、实体射线和来源贴图检查另以实际运行文件SHA冻结；这些检查只支持列举的可见来源范围，不代表隐藏接触、工业插合、固件或实机认证。",
           "Docs says programmable motor power release/lock; single-page V1.01 schematic has no MCU power-gate net. Do not infer firmware power disconnect from marketing. Actual behavior unsupported.",
           "Terminal9–24V HPWR andVCC_5V/GroveBUS_5V remain distinct.4separate2x3 servoheaderblocks not an I2C hub; spatialpin spacing/height photo-drawing approximations."
         ],
@@ -14229,14 +14229,14 @@
         }
       },
       "limitations": [
-        "IncludedHT3.96-4Pfunctionalplugnotmodeled; sourceIncludes/hero0confirm1loose4screwplug. Fittedpowerboardsocketisadifferentcomponent. Functionalgeometrygap, NOTconsumable, no completeincluded-product or mating-fitacceptance.",
-        "Exact target source-backed visual-only preview: no guest I2C/UART/GPIO/servo/flash/OLED/digit/cellular/SIM/RF behavior, controlId/encoderId/ledIndex or connected anchors.",
+        "已补随附HT3.96-4P功能插头及20cm Grove线，二者按本SKU实拍做来源约束估算。插头的四线入口和四螺钉可见；背面接合口的真实接触形状、位置与深度未见来源，保留未定位观察，不据此猜插合或隐藏BOM。",
+        "本SKU本体、随附插头和线的静态展示；I2C 0x25、八路舵机、供电控制与电流采样客体行为未实现。来源坐标不会授予电气接线或固件权限。",
         "Native printable sourceparts where available retain scale1 rigid millimetre transform; alternateprint copies omitted, shared headers do not establish true board population/fit.",
         "Visible photo/drawing component, connector, board/carrier and material estimates are bounded approximations; true PCBstackup/hiddenlayout/attachment and calibrated physicalfit unknown. UNKNOWN diagnostic annotation remains a real separate surface.",
         "Source connector circuits/rails do not certify local3D contact1/keying/insertion, aggregate bus/current or powered cross-brand mating. Unverified localpinpose disables all connectedcable anchors.",
         "Labels/board/glass/sockets/metal remain independent under shellappearance. Source photos and derivatives have no verified separate open license; not relicensed under project MIT.",
-        "Bundled pure cable/loose connector consumables not standaloneSKU/model; required fittedsocket/mount hardware retained. Source/code licenses retained where fetched.",
-        "CPU/actualThree/offline byte evidence is not browser/WebGL, guest, hardware or1:1 photo acceptance.",
+        "本SKU显示一个本体、一个随附四螺钉功能插头和一条20cm Grove线；松放曲线、线径、插头尺寸和未见内部结构分别注明估算或未知，不再把功能插头作为耗材排除，也不重复创建CPU。",
+        "正常工厂、SceneView、实体射线和来源贴图检查另以实际运行文件SHA冻结；这些检查只支持列举的可见来源范围，不代表隐藏接触、工业插合、固件或实机认证。",
         "Docs says programmable motor power release/lock; single-page V1.01 schematic has no MCU power-gate net. Do not infer firmware power disconnect from marketing. Actual behavior unsupported.",
         "Terminal9–24V HPWR andVCC_5V/GroveBUS_5V remain distinct.4separate2x3 servoheaderblocks not an I2C hub; spatialpin spacing/height photo-drawing approximations."
       ],
@@ -14336,6 +14336,262 @@
           "title": "M5_Hardware MIT license",
           "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/LICENSE",
           "checkedAt": "2026-11-26"
+        },
+        {
+          "id": "u165-docs-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 docs primary-source recheck",
+          "kind": "product-doc",
+          "url": "https://docs.m5stack.com/en/products/sku/U165",
+          "archiveName": "u165-docs.html",
+          "attemptedAt": "2026-12-02T16:05:48.476143Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://docs.m5stack.com/en/unit/Unit_8Servos",
+          "mediaType": "text/html",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:48.843644Z",
+          "sha256": "9714e0cdafe43a4e36c4ee83946b667eede3c1407f35f7f686b8a87382e2e6b9",
+          "bytes": 156845,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-photo-0-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 photo-0 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-353a21be-5d6e-4323-912c-5b9df887b513.webp",
+          "archiveName": "u165-photo-0.webp",
+          "attemptedAt": "2026-12-02T16:05:48.476512Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-353a21be-5d6e-4323-912c-5b9df887b513.webp",
+          "mediaType": "image/webp",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:48.961343Z",
+          "sha256": "99399bfefae1838110bb7b480614a2cef3e873012a6a8d61b691b15d4891f284",
+          "bytes": 82626,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-photo-1-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 photo-1 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-26c85ded-7753-46e5-9e68-5fe9eec7565c.webp",
+          "archiveName": "u165-photo-1.webp",
+          "attemptedAt": "2026-12-02T16:05:48.476571Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-26c85ded-7753-46e5-9e68-5fe9eec7565c.webp",
+          "mediaType": "image/webp",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.003972Z",
+          "sha256": "2b253ee0aadd1cc30969a64287dce155b9ce8417a30537edd076944ea43c31bf",
+          "bytes": 37200,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-photo-3-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 photo-3 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-609b7c35-e340-46c3-9eb8-3d2f3e4d3cb7.webp",
+          "archiveName": "u165-photo-3.webp",
+          "attemptedAt": "2026-12-02T16:05:48.476615Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-609b7c35-e340-46c3-9eb8-3d2f3e4d3cb7.webp",
+          "mediaType": "image/webp",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.001000Z",
+          "sha256": "748a0a6cd822e88f6090907991f3e59bd3303e89454d5f5229fa66d8df526b51",
+          "bytes": 38432,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-photo-4-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 photo-4 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-8ababac7-87dd-4141-bff9-7846e1e4a754.webp",
+          "archiveName": "u165-photo-4.webp",
+          "attemptedAt": "2026-12-02T16:05:48.476652Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-8ababac7-87dd-4141-bff9-7846e1e4a754.webp",
+          "mediaType": "image/webp",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.282935Z",
+          "sha256": "a9a77f203a7ad09b9851a4fbe6ba404e68508d02c7311e4b5e3601f60612dd63",
+          "bytes": 38156,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-photo-5-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 photo-5 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-b6355b6b-fb6b-4e69-80e2-a77ea7396ca9.webp",
+          "archiveName": "u165-photo-5.webp",
+          "attemptedAt": "2026-12-02T16:05:48.795634Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-b6355b6b-fb6b-4e69-80e2-a77ea7396ca9.webp",
+          "mediaType": "image/webp",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.116311Z",
+          "sha256": "51953fbe96d86f13b794d5b5e3647fe4add6ecaea75bd9238617556bd610eb27",
+          "bytes": 28668,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-photo-6-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 photo-6 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-bec39611-f510-4f83-b347-a4b2734c07fe.webp",
+          "archiveName": "u165-photo-6.webp",
+          "attemptedAt": "2026-12-02T16:05:48.843790Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-bec39611-f510-4f83-b347-a4b2734c07fe.webp",
+          "mediaType": "image/webp",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.110033Z",
+          "sha256": "c8b8065bbe44bd97ffead6fd1181a05d106b83bf20d466ecc47c7cb7cbbab699",
+          "bytes": 49506,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-photo-7-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 photo-7 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-884ad9cd-e07b-4cbd-8f36-eb00b6ae5898.webp",
+          "archiveName": "u165-photo-7.webp",
+          "attemptedAt": "2026-12-02T16:05:48.961524Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-884ad9cd-e07b-4cbd-8f36-eb00b6ae5898.webp",
+          "mediaType": "image/webp",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.231581Z",
+          "sha256": "fd568f6274c8da46bcff5391da5f4d5700baab10e006b7e1def9a9ba049366f5",
+          "bytes": 33634,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-photo-8-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 photo-8 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-d8a37910-b392-470e-a43a-48cbb401a9f9.webp",
+          "archiveName": "u165-photo-8.webp",
+          "attemptedAt": "2026-12-02T16:05:49.001145Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-d8a37910-b392-470e-a43a-48cbb401a9f9.webp",
+          "mediaType": "image/webp",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.266163Z",
+          "sha256": "753402196a8579378e9767e872f4084bedfb1787e9557567188639d8c1603835",
+          "bytes": 32620,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-schematic-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 schematic primary-source recheck",
+          "kind": "schematic",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01_sch_01.png",
+          "archiveName": "u165-schematic.png",
+          "attemptedAt": "2026-12-02T16:05:49.004084Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01_sch_01.png",
+          "mediaType": "image/jpg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.290261Z",
+          "sha256": "85031f66807ed2c90a7f8c3bbebde9790cf74d10fa9705e41b8160a852ed283d",
+          "bytes": 676845,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-dimensions-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 dimensions primary-source recheck",
+          "kind": "dimension-drawing",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-2eae2b86-5d70-4245-9511-36a8efa3098f.jpg",
+          "archiveName": "u165-dimensions.jpg",
+          "attemptedAt": "2026-12-02T16:05:49.110174Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-2eae2b86-5d70-4245-9511-36a8efa3098f.jpg",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.450299Z",
+          "sha256": "23ba85d8d34eafb9deb7259b7d68ceab34712820c1d47676c671a1c319fd8252",
+          "bytes": 536907,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-protocol-image-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 protocol-image primary-source recheck",
+          "kind": "protocol",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/arduinoCase-1691131676758ptotocol.png",
+          "archiveName": "u165-protocol-image.png",
+          "attemptedAt": "2026-12-02T16:05:49.116402Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/arduinoCase-1691131676758ptotocol.png",
+          "mediaType": "image/png",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.405205Z",
+          "sha256": "09b70a398d55e8de1dbfd961457361d9117cf4752f75f1917d02944313f2e611",
+          "bytes": 236477,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-schematic-pdf-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 schematic-pdf primary-source recheck",
+          "kind": "schematic",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01.pdf",
+          "archiveName": "u165-schematic-pdf.pdf",
+          "attemptedAt": "2026-12-02T16:05:49.231631Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01.pdf",
+          "mediaType": "application/pdf",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.450257Z",
+          "sha256": "a756ca90c6695402f412eb1f7024c4338455d39bb3189043d45bf34bc9ce008f",
+          "bytes": 91627,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-manufacturer-cad-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 manufacturer-cad primary-source recheck",
+          "kind": "mechanical-cad",
+          "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/18de3bb3087ea617c38642ba3eedd10dc9f17cbf/Products/U165_Unit_8Servos/Structures/Unit_8Servos.stl",
+          "archiveName": "u165-manufacturer-cad.stl",
+          "attemptedAt": "2026-12-02T16:05:49.266212Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/18de3bb3087ea617c38642ba3eedd10dc9f17cbf/Products/U165_Unit_8Servos/Structures/Unit_8Servos.stl",
+          "mediaType": "application/octet-stream",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:49.846350Z",
+          "sha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+          "bytes": 507284,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-cad-license-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 cad-license primary-source recheck",
+          "kind": "license",
+          "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/LICENSE",
+          "archiveName": "u165-cad-license.html",
+          "attemptedAt": "2026-12-02T16:05:49.282987Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/LICENSE",
+          "mediaType": "text/plain",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:05:50.807191Z",
+          "sha256": "44611d917bece311f5c8eeffce83d8bf9e9ca3f815d262f694ff4a7996af50ea",
+          "bytes": 1063,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u165-photo-2-recheck-20261203",
+          "title": "Own Unit8Servos I2C U165 photo-2 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-5b0a720e-2518-42d4-84a7-08ab14aed759.webp",
+          "archiveName": "u165-photo-2.webp",
+          "attemptedAt": "2026-12-02T16:06:55.196651Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-5b0a720e-2518-42d4-84a7-08ab14aed759.webp",
+          "mediaType": "image/webp",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T16:06:55.509148Z",
+          "sha256": "0e872d6a157c907b0de00bcbdfddb9b57d1cf370061abb7a3751fbddc06c88e0",
+          "bytes": 29950,
+          "checkedAt": "2026-12-02"
         }
       ]
     },
@@ -20429,7 +20685,7 @@
       "sku": "U222",
       "hardwareRevision": "U222; populated board/firmware subrevision unconfirmed",
       "type": "functional-unit-peripheral",
-      "summary": "8通道 STM32G031 舵机/IO 扩展，两个 Grove 在 Unit 配置下共享 I²C，地址旋钮0x25–0x34；9–24V降压的5V/3A为共享预算，装板跳线和实例地址待核。",
+      "summary": "8通道STM32G031 Unit扩展，两个Grove共享I2C；本SKU尺寸图与实拍修正阶梯壳体、DC和旋钮，并展示随附线。所有来源口只读，客体功能未实现。",
       "knowledgeUrl": "./knowledge/m5stack-unit-8servos2-i2c-u222.json",
       "model": {
         "id": "visual-only",
@@ -20453,19 +20709,19 @@
         "modelUrl": "./assets/m5stack-unit-8servos2-i2c-u222/model.json",
         "limitations": [
           "The two Grove connectors share I2C only in the linked schematic Unit configuration: R8/R9=0 ohm and R10/R11=NC. Chain configuration differs. Board revision/population and instance rotary address are unconfirmed; shared 5V power output is not approval to parallel arbitrary supplies.",
-          "Partial visual preview. No servo, weighing, HDMI capture, USB/SDIO, radio, AT-command or RS485 guest execution is implemented or accepted.",
-          "Local connector pin1, insertion orientation, hidden contacts and manufacturing fit are unverified. Cable anchors are disabled. Logical pin tables do not prove a local 3D pin map.",
+          "本SKU尺寸图和实拍约束的可见外形，显示1个Unit及1条随附20cm Grove线；STM32、舵机、ADC、PWM、RGB和电流采样等客体功能未实现。",
+          "本体11个实体位置及随附线两端均只读观察；两端PORT.A/PORT.B共享I2C，旧合成in没有对应侧证据，保留原图ID但不猜配、不授予实际插线或新路由。针1、隐藏接触与制造插合另列未知。",
           "Photos/drawings constrain visible appearance; hidden board layout, component heights, wall thickness, internal fasteners and tolerances remain UNKNOWN or explicitly estimated. Source photos are not relicensed as project MIT.",
-          "No exact-SKU manufacturer CAD was found in the checked official document and fixed hardware tree. This is a separate drawing/photo-bounded reconstruction, not U165 or a generic case. Source-linked schematic R21/R22 are 2.2kohm to3.3V; actual high level and 3.3V tolerance are not measured.",
+          "厂家尺寸图与本SKU照片约束24×56×11.5mm阶梯壳体、DC轴心及旋钮外观；未确认是否另有可用厂家CAD。隐藏卡扣、完整PCB和实际拆装未知。原理图R21/R22为2.2kΩ上拉至3.3V，实际高电平和耐压未实测。",
           "DC9–24V to5V max3A is the total shared output budget for onboard loads, servos and Grove host output, not3A per connector. Source says8 configurable channels, not8 extra host GPIO wires."
         ]
       },
       "limitations": [
         "The two Grove connectors share I2C only in the linked schematic Unit configuration: R8/R9=0 ohm and R10/R11=NC. Chain configuration differs. Board revision/population and instance rotary address are unconfirmed; shared 5V power output is not approval to parallel arbitrary supplies.",
-        "Partial visual preview. No servo, weighing, HDMI capture, USB/SDIO, radio, AT-command or RS485 guest execution is implemented or accepted.",
-        "Local connector pin1, insertion orientation, hidden contacts and manufacturing fit are unverified. Cable anchors are disabled. Logical pin tables do not prove a local 3D pin map.",
+        "本SKU尺寸图和实拍约束的可见外形，显示1个Unit及1条随附20cm Grove线；STM32、舵机、ADC、PWM、RGB和电流采样等客体功能未实现。",
+        "本体11个实体位置及随附线两端均只读观察；两端PORT.A/PORT.B共享I2C，旧合成in没有对应侧证据，保留原图ID但不猜配、不授予实际插线或新路由。针1、隐藏接触与制造插合另列未知。",
         "Photos/drawings constrain visible appearance; hidden board layout, component heights, wall thickness, internal fasteners and tolerances remain UNKNOWN or explicitly estimated. Source photos are not relicensed as project MIT.",
-        "No exact-SKU manufacturer CAD was found in the checked official document and fixed hardware tree. This is a separate drawing/photo-bounded reconstruction, not U165 or a generic case. Source-linked schematic R21/R22 are 2.2kohm to3.3V; actual high level and 3.3V tolerance are not measured.",
+        "厂家尺寸图与本SKU照片约束24×56×11.5mm阶梯壳体、DC轴心及旋钮外观；未确认是否另有可用厂家CAD。隐藏卡扣、完整PCB和实际拆装未知。原理图R21/R22为2.2kΩ上拉至3.3V，实际高电平和耐压未实测。",
         "DC9–24V to5V max3A is the total shared output budget for onboard loads, servos and Grove host output, not3A per connector. Source says8 configurable channels, not8 extra host GPIO wires."
       ],
       "sources": [
@@ -20478,6 +20734,230 @@
           "title": "U222 official product documentation",
           "url": "https://docs.m5stack.com/en/unit/Unit_8Servos2-I2C",
           "checkedAt": "2026-11-26"
+        },
+        {
+          "id": "u222-dimension-source-0-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 dimension-source-0 primary-source recheck",
+          "kind": "dimension-drawing",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1281/U222_Unit_8Servos2-I2C_model_size.pdf",
+          "archiveName": "u222-dimension-source-0.pdf",
+          "attemptedAt": "2026-12-02T15:04:36.538481Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1281/U222_Unit_8Servos2-I2C_model_size.pdf",
+          "mediaType": "application/pdf",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:36.738643Z",
+          "sha256": "b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94",
+          "bytes": 60200,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-dimension-source-1-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 dimension-source-1 primary-source recheck",
+          "kind": "dimension-drawing",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1281/U222_Unit_8Servos2-I2C_model_size_page_01.png",
+          "archiveName": "u222-dimension-source-1.png",
+          "attemptedAt": "2026-12-02T15:04:36.538766Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1281/U222_Unit_8Servos2-I2C_model_size_page_01.png",
+          "mediaType": "image/jpg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:36.839625Z",
+          "sha256": "c7f8a0c439f92f38b80ba718159c01852545af2ad5de26895fbb19a6f1b7534c",
+          "bytes": 410003,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-official-docs-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 official-docs primary-source recheck",
+          "kind": "product-doc",
+          "url": "https://docs.m5stack.com/en/unit/Unit_8Servos2-I2C",
+          "archiveName": "u222-official-docs.html",
+          "attemptedAt": "2026-12-02T15:04:36.538865Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://docs.m5stack.com/en/unit/Unit_8Servos2-I2C",
+          "mediaType": "text/html",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:36.781995Z",
+          "sha256": "6c09f8024a4217ebfbac02e780a884ba4632fe646e8f0fb0714bf8683337e762",
+          "bytes": 157321,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-photo-0-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 photo-0 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_1.webp?v=1790220820",
+          "archiveName": "u222-photo-0.webp",
+          "attemptedAt": "2026-12-02T15:04:36.538940Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_1.webp?v=1790220820",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.141685Z",
+          "sha256": "6e316bdddf1613ebc5449de0ae7342e610dc24ebfeb369fc0de8dc474a49dafa",
+          "bytes": 113701,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-photo-1-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 photo-1 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_4.webp?v=1790220820",
+          "archiveName": "u222-photo-1.webp",
+          "attemptedAt": "2026-12-02T15:04:36.539003Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_4.webp?v=1790220820",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.165448Z",
+          "sha256": "c51ff6b57bd2b58032db7a2638267d0b0b59db62e2b429f5e739f78d8caf550a",
+          "bytes": 281360,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-photo-2-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 photo-2 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_7.webp?v=1790220820",
+          "archiveName": "u222-photo-2.webp",
+          "attemptedAt": "2026-12-02T15:04:36.539062Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_7.webp?v=1790220820",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.284016Z",
+          "sha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+          "bytes": 73633,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-photo-3-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 photo-3 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_11.webp?v=1790220820",
+          "archiveName": "u222-photo-3.webp",
+          "attemptedAt": "2026-12-02T15:04:36.738735Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_11.webp?v=1790220820",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.429083Z",
+          "sha256": "c0e1a4a0bad8fe92d18de073cc1786ccc75177bed0ad5d98f2b736d4e1c37b22",
+          "bytes": 33805,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-photo-4-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 photo-4 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_6.webp?v=1790220820",
+          "archiveName": "u222-photo-4.webp",
+          "attemptedAt": "2026-12-02T15:04:36.782146Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_6.webp?v=1790220820",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.311927Z",
+          "sha256": "4563801a24db81a99284fa22a70725682bd5e069ed6b0ed7cb82c0c02f6c8af9",
+          "bytes": 80333,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-photo-5-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 photo-5 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_5.webp?v=1790220820",
+          "archiveName": "u222-photo-5.webp",
+          "attemptedAt": "2026-12-02T15:04:36.839884Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_5.webp?v=1790220820",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.377432Z",
+          "sha256": "ab985202479f228c343eddfdab70cc2debd7a867844cc4b255fbb4a6d8a426de",
+          "bytes": 97175,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-photo-6-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 photo-6 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_12.webp?v=1790220820",
+          "archiveName": "u222-photo-6.webp",
+          "attemptedAt": "2026-12-02T15:04:37.141902Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_12.webp?v=1790220820",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.546034Z",
+          "sha256": "753f738ae302f0119f73633f00a74f393f20134d892836f440147ae7124976ce",
+          "bytes": 21538,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-photo-7-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 photo-7 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_8.webp?v=1790220820",
+          "archiveName": "u222-photo-7.webp",
+          "attemptedAt": "2026-12-02T15:04:37.165795Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_8.webp?v=1790220820",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.601860Z",
+          "sha256": "2276bad5b73e634021ea5148cc92c22aeedbc67b2d73e260899b99c515ced16d",
+          "bytes": 74118,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-photo-8-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 photo-8 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_3.webp?v=1790220820",
+          "archiveName": "u222-photo-8.webp",
+          "attemptedAt": "2026-12-02T15:04:37.284134Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_3.webp?v=1790220820",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.728207Z",
+          "sha256": "da847adbd7b49056391f93e5c167b53e638cb5df889ed24c14bc1960d523e3e8",
+          "bytes": 85446,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-photo-9-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 photo-9 primary-source recheck",
+          "kind": "product-photo",
+          "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_13.webp?v=1790220820",
+          "archiveName": "u222-photo-9.webp",
+          "attemptedAt": "2026-12-02T15:04:37.312021Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_13.webp?v=1790220820",
+          "mediaType": "image/jpeg",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.745518Z",
+          "sha256": "420ccce684a860a27abd97589a0607787f4340a8be4d952fbbd4ec81193d5925",
+          "bytes": 77830,
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "u222-technical-0-recheck-20261202",
+          "title": "Own Unit8Servos2 I2C U222 technical-0 primary-source recheck",
+          "kind": "schematic",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1281/SCH_Unit_8Servos2-I2C_V0.4_SCH_PDF_20260526_2026_05_26_11_47_47.pdf",
+          "archiveName": "u222-technical-0.pdf",
+          "attemptedAt": "2026-12-02T15:04:37.377618Z",
+          "httpStatus": 200,
+          "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1281/SCH_Unit_8Servos2-I2C_V0.4_SCH_PDF_20260526_2026_05_26_11_47_47.pdf",
+          "mediaType": "application/pdf",
+          "status": "fetched",
+          "fetchedAt": "2026-12-02T15:04:37.667058Z",
+          "sha256": "0bfcb87adeba6984e559a2376f8738234ade66b67d156a67bacdedcc751a71eb",
+          "bytes": 407375,
+          "checkedAt": "2026-12-02"
         }
       ]
     },
@@ -28510,7 +28990,7 @@
       "hardwareRevision": "OfficialUS1Aphotographedappearance; exactcurrentmanufacturing/deliveryrevision unknown",
       "type": "electronic-accessory",
       "controller": "Poweradapter; internalcontroller unknown/no programmableinterfaceestablished",
-      "summary": "未校准展示：A024-B 自身旧官方美规图的主壳、离体插脚盖、随附线束和XT30端头外观近似；真实尺寸/线长未知，全部禁连、无供电客体。",
+      "summary": "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
       "knowledgeUrl": "./knowledge/m5stack-psu-us-a024-b.json",
       "model": {
         "id": "visual-only",
@@ -28525,23 +29005,15 @@
         "pin1Verified3d": false
       },
       "visual": {
-        "status": "source-photo-uncalibrated",
-        "unit": "displayUnits",
-        "scaleCalibration": {
-          "status": "uncalibrated",
-          "scope": "isolated-preview-only",
-          "physicalDimensionsMm": null,
-          "leadLengthMm": null,
-          "normalization": "A024-B ownhistoricalUSposter visibleexterior approximation; bodylongestprovisionalspan normalizedto100displayunits. Loosecap/cordareindependentinspectionresources, no commonphysicalscale/cablelength/manufacturedsize or1:1fit."
-        },
+        "status": "source-photo-estimated-visible-partial",
+        "unit": "mm",
         "modelUrl": "./assets/m5stack-psu-us-a024-b/model.json",
         "limitations": [
-          "未校准展示：A024-B自身旧官方US图的外观近似；真实机身尺寸、线长及共同物理比例未知，禁止装配/接线/客体供电。",
-          "旧图12V1000mA仅该照片版；当前产品页仅能确认A024-B/US身份，制造版次与实际发货规格未知，不继承M012尺寸/9–24V。",
-          "一张拼版中主机/线束图与离体US插脚盖不证明共投影尺度。三地区主机区域RGB完全相同，不能当独立多视角。",
-          "主壳、离体US盖、可见线束及黄色XT30外观按相对展示坐标近似；未见背面/内部板/装配夹持/XT30正面型号和接点均未知，保留UNKNOWN。",
-          "只有可见自身纸面像素；金/紫壳不染纸贴、导线或连接器。没有1:1照片、制造公差、物理插合、电气/安规、浏览器GPU或真实硬件验收。",
-          "自身圆角平面轮廓/槽纹为相对外观近似；全轴倒角截面、壁厚和卡扣细节未核，不称完整制造外形。显示金属PBR为近似。"
+          "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+          "只对应自身照片版本；旧原件与未知尺寸保留，不表示制造、插合、针序或电气通过。",
+          "PARTIAL：自身区域照片约束外观，宽尺度估算，不表示真实制造尺寸或完整内部装配。",
+          "另一未知面、内部PCB与变压器/保护电路仍未知；保留UNKNOWN占位，不补猜隐藏器件。",
+          "区域帽按原图分离布局；线长、自由线束姿态、端头细分和逐针极性/插合未知，全部禁连。"
         ],
         "completeness": {
           "status": "partial",
@@ -28569,16 +29041,44 @@
             "XT30frontvariant/mouth/poles andactualleadlength/physicalscale"
           ],
           "guestBehavior": false
+        },
+        "estimation": {
+          "status": "estimated-mm",
+          "method": "Fresh parameterized visible exterior from this exact regional poster; a metric display estimate with broad authored assumptions, not recovered factory scale or rescaled legacy geometry.",
+          "bodySizeMm": [
+            94,
+            60,
+            34
+          ],
+          "bodyEstimatedUncertaintyMm": [
+            30,
+            20,
+            15
+          ],
+          "uncertaintyMeaning": "Broad appearance assumptions; not measured bounds, manufacturer dimensions, manufacturing tolerances or statistical confidence.",
+          "leadLengthMm": null,
+          "leadDiameterMm": {
+            "estimate": 3.6,
+            "range": [
+              2.5,
+              5
+            ]
+          },
+          "leadLayout": "Photo-like bundled viewing layout. Actual free length, winding count and terminal attachment transform unknown.",
+          "capLayout": "Own regional cap remains loose as shown in source poster; no common camera/scale or precise mating transform inferred.",
+          "hiddenInternalStructure": "Unseen surfaces neutral; PCB UNKNOWN, no transformer/components/contact/polarity topology invented.",
+          "revision": "Own official regional 12V1000mA poster only; current delivered rating and manufacture chronology unknown. UK NH121500E 1.5A not imported.",
+          "electricalPermissions": "none",
+          "warningZh": "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。"
         }
       },
       "dimensions": null,
       "limitations": [
-        "未校准展示：A024-B自身旧官方US图的外观近似；真实机身尺寸、线长及共同物理比例未知，禁止装配/接线/客体供电。",
-        "旧图12V1000mA仅该照片版；当前产品页仅能确认A024-B/US身份，制造版次与实际发货规格未知，不继承M012尺寸/9–24V。",
-        "一张拼版中主机/线束图与离体US插脚盖不证明共投影尺度。三地区主机区域RGB完全相同，不能当独立多视角。",
-        "主壳、离体US盖、可见线束及黄色XT30外观按相对展示坐标近似；未见背面/内部板/装配夹持/XT30正面型号和接点均未知，保留UNKNOWN。",
-        "只有可见自身纸面像素；金/紫壳不染纸贴、导线或连接器。没有1:1照片、制造公差、物理插合、电气/安规、浏览器GPU或真实硬件验收。",
-        "自身圆角平面轮廓/槽纹为相对外观近似；全轴倒角截面、壁厚和卡扣细节未核，不称完整制造外形。显示金属PBR为近似。"
+        "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+        "只对应自身照片版本；旧原件与未知尺寸保留，不表示制造、插合、针序或电气通过。",
+        "PARTIAL：自身区域照片约束外观，宽尺度估算，不表示真实制造尺寸或完整内部装配。",
+        "另一未知面、内部PCB与变压器/保护电路仍未知；保留UNKNOWN占位，不补猜隐藏器件。",
+        "区域帽按原图分离布局；线长、自由线束姿态、端头细分和逐针极性/插合未知，全部禁连。"
       ],
       "sources": [
         {
@@ -28597,7 +29097,7 @@
       "hardwareRevision": "OfficialEU1Aphotographedappearance; exactcurrentmanufacturing/deliveryrevision unknown",
       "type": "electronic-accessory",
       "controller": "Poweradapter; internalcontroller unknown/no programmableinterfaceestablished",
-      "summary": "未校准展示：A024-C 自身旧官方欧规图的主壳、离体插脚盖、随附线束和XT30端头外观近似；真实尺寸/线长未知，全部禁连、无供电客体。",
+      "summary": "EU 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
       "knowledgeUrl": "./knowledge/m5stack-psu-eu-a024-c.json",
       "model": {
         "id": "visual-only",
@@ -28612,23 +29112,15 @@
         "pin1Verified3d": false
       },
       "visual": {
-        "status": "source-photo-uncalibrated",
-        "unit": "displayUnits",
-        "scaleCalibration": {
-          "status": "uncalibrated",
-          "scope": "isolated-preview-only",
-          "physicalDimensionsMm": null,
-          "leadLengthMm": null,
-          "normalization": "A024-C ownhistoricalEUposter visibleexterior approximation; bodylongestprovisionalspan normalizedto100displayunits. Loosecap/cordareindependentinspectionresources, no commonphysicalscale/cablelength/manufacturedsize or1:1fit."
-        },
+        "status": "source-photo-estimated-visible-partial",
+        "unit": "mm",
         "modelUrl": "./assets/m5stack-psu-eu-a024-c/model.json",
         "limitations": [
-          "未校准展示：A024-C自身旧官方EU图的外观近似；真实机身尺寸、线长及共同物理比例未知，禁止装配/接线/客体供电。",
-          "旧图12V1000mA仅该照片版；当前产品页仅能确认A024-C/EU身份，制造版次与实际发货规格未知，不继承M012尺寸/9–24V。",
-          "一张拼版中主机/线束图与离体EU插脚盖不证明共投影尺度。三地区主机区域RGB完全相同，不能当独立多视角。",
-          "主壳、离体EU盖、可见线束及黄色XT30外观按相对展示坐标近似；未见背面/内部板/装配夹持/XT30正面型号和接点均未知，保留UNKNOWN。",
-          "只有可见自身纸面像素；金/紫壳不染纸贴、导线或连接器。没有1:1照片、制造公差、物理插合、电气/安规、浏览器GPU或真实硬件验收。",
-          "自身圆角平面轮廓/槽纹为相对外观近似；全轴倒角截面、壁厚和卡扣细节未核，不称完整制造外形。显示金属PBR为近似。"
+          "EU 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+          "只对应自身照片版本；旧原件与未知尺寸保留，不表示制造、插合、针序或电气通过。",
+          "PARTIAL：自身区域照片约束外观，宽尺度估算，不表示真实制造尺寸或完整内部装配。",
+          "另一未知面、内部PCB与变压器/保护电路仍未知；保留UNKNOWN占位，不补猜隐藏器件。",
+          "区域帽按原图分离布局；线长、自由线束姿态、端头细分和逐针极性/插合未知，全部禁连。"
         ],
         "completeness": {
           "status": "partial",
@@ -28656,16 +29148,44 @@
             "XT30frontvariant/mouth/poles andactualleadlength/physicalscale"
           ],
           "guestBehavior": false
+        },
+        "estimation": {
+          "status": "estimated-mm",
+          "method": "Fresh parameterized visible exterior from this exact regional poster; a metric display estimate with broad authored assumptions, not recovered factory scale or rescaled legacy geometry.",
+          "bodySizeMm": [
+            94,
+            60,
+            34
+          ],
+          "bodyEstimatedUncertaintyMm": [
+            30,
+            20,
+            15
+          ],
+          "uncertaintyMeaning": "Broad appearance assumptions; not measured bounds, manufacturer dimensions, manufacturing tolerances or statistical confidence.",
+          "leadLengthMm": null,
+          "leadDiameterMm": {
+            "estimate": 3.6,
+            "range": [
+              2.5,
+              5
+            ]
+          },
+          "leadLayout": "Photo-like bundled viewing layout. Actual free length, winding count and terminal attachment transform unknown.",
+          "capLayout": "Own regional cap remains loose as shown in source poster; no common camera/scale or precise mating transform inferred.",
+          "hiddenInternalStructure": "Unseen surfaces neutral; PCB UNKNOWN, no transformer/components/contact/polarity topology invented.",
+          "revision": "Own official regional 12V1000mA poster only; current delivered rating and manufacture chronology unknown. UK NH121500E 1.5A not imported.",
+          "electricalPermissions": "none",
+          "warningZh": "EU 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。"
         }
       },
       "dimensions": null,
       "limitations": [
-        "未校准展示：A024-C自身旧官方EU图的外观近似；真实机身尺寸、线长及共同物理比例未知，禁止装配/接线/客体供电。",
-        "旧图12V1000mA仅该照片版；当前产品页仅能确认A024-C/EU身份，制造版次与实际发货规格未知，不继承M012尺寸/9–24V。",
-        "一张拼版中主机/线束图与离体EU插脚盖不证明共投影尺度。三地区主机区域RGB完全相同，不能当独立多视角。",
-        "主壳、离体EU盖、可见线束及黄色XT30外观按相对展示坐标近似；未见背面/内部板/装配夹持/XT30正面型号和接点均未知，保留UNKNOWN。",
-        "只有可见自身纸面像素；金/紫壳不染纸贴、导线或连接器。没有1:1照片、制造公差、物理插合、电气/安规、浏览器GPU或真实硬件验收。",
-        "自身圆角平面轮廓/槽纹为相对外观近似；全轴倒角截面、壁厚和卡扣细节未核，不称完整制造外形。显示金属PBR为近似。"
+        "EU 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+        "只对应自身照片版本；旧原件与未知尺寸保留，不表示制造、插合、针序或电气通过。",
+        "PARTIAL：自身区域照片约束外观，宽尺度估算，不表示真实制造尺寸或完整内部装配。",
+        "另一未知面、内部PCB与变压器/保护电路仍未知；保留UNKNOWN占位，不补猜隐藏器件。",
+        "区域帽按原图分离布局；线长、自由线束姿态、端头细分和逐针极性/插合未知，全部禁连。"
       ],
       "sources": [
         {
@@ -28775,7 +29295,7 @@
       "hardwareRevision": "OwnretailerNH121500E1.5Aphotographedappearance; historicalofficialUKgallery1A/deliverychronologyunknown",
       "type": "electronic-accessory",
       "controller": "Poweradapter; internalcontrollerunknown/no programmableinterfaceestablished",
-      "summary": "未校准展示：A024-D按自身NH121500E/12V1.5A三张照片近似UK背侧盖、黑线束和XT30U-F双开口；旧官方1A冲突前置，尺寸/线长未知且全禁连。",
+      "summary": "照片估算外观：外壳98×62×32mm，估计误差±25/15/12mm；线长未知。仅对应NH121500E照片版次，不用于插合、制造或供电判断。",
       "knowledgeUrl": "./knowledge/m5stack-psu-uk-a024-d.json",
       "model": {
         "id": "visual-only",
@@ -28790,23 +29310,12 @@
         "pin1Verified3d": false
       },
       "visual": {
-        "status": "source-photo-uncalibrated",
-        "unit": "displayUnits",
-        "scaleCalibration": {
-          "status": "uncalibrated",
-          "scope": "isolated-preview-only",
-          "physicalDimensionsMm": null,
-          "leadLengthMm": null,
-          "normalization": "OwnexactA024-Dretailerthreephotographedviews only: longestprovisionalbodyaxis normalizedto100displayunits;68width/34depth/plug/cord/connectorposes independentlyestimatedfromtheseviews, not inheritedfromUS/EUgalleryratio. No realmetric/commonphysicalscale/leadlength/fit/tolerance calibration."
-        },
+        "status": "source-photo-estimated-visible-partial",
+        "unit": "mm",
         "modelUrl": "./assets/m5stack-psu-uk-a024-d/model.json",
         "limitations": [
-          "未校准展示：A024-D以自身PiHut三张NH121500E/12V1.5A照片作有限外观依据；真实长宽厚、线长、物理公差、接点极性及插合均未知，全部禁连。",
-          "旧官方UK拼版标12V1000mA与PiHut自身1.5A图是不同照片版本；没有年代或发货版次证据，不称后者较新，也不把两版铭牌/结构混作同一外观。",
-          "UK盖按自身照片的装上背侧位姿近似：两个银色端头和第三黑色柱分别保材质；未知pin角色、隐藏卡扣、熔断/绝缘结构或插合不补猜。展开仅查看分组，不证明可拆。",
-          "主体比例仅由当前三图估计并独立归一化，不能套用B/C旧拼版本体。源中可见槽纹和端头有限近似；全轴倒角、壁厚、隐藏机械和PCB布局未知。",
-          "随附输出线束为功能资源，实际长度/股数/内部路线未知；临时扎带不建模。XT30U-F字样和两只开口来自本件近照，±印记不等于已核线色/逐脚极性或允许接线。",
-          "只保真实铭牌源像素；安规标志是照片印刷，不证明认证。无客体供电、跨品牌12V兼容、Hub/并联电源、浏览器GPU或实机验收。"
+          "照片估算外观：外壳98×62×32mm，估计误差±25/15/12mm；线长未知。仅对应NH121500E照片版次，不用于插合、制造或供电判断。",
+          "只对应自身照片版本；旧原件与未知尺寸保留，不表示制造、插合、针序或电气通过。"
         ],
         "completeness": {
           "status": "partial",
@@ -28834,22 +29343,83 @@
             "Exactcordlength/hiddenconductors/polarity/deepcontactspringanddeliveredrevision"
           ],
           "guestBehavior": false
+        },
+        "estimation": {
+          "status": "estimated-mm",
+          "method": "New procedural geometry from exact UK photographs and a bounded pin-standard-reference hypothesis. No old normalized geometry is rescaled or relabelled.",
+          "bodySizeMm": [
+            98,
+            62,
+            32
+          ],
+          "bodyEstimatedUncertaintyMm": [
+            25,
+            15,
+            12
+          ],
+          "uncertaintyMeaning": "Plausibility estimates for appearance, not guaranteed error bounds, manufacturing tolerances or statistical confidence intervals.",
+          "fitShellLongRangeMm": [
+            81.48548157784253,
+            115.0221290127669
+          ],
+          "fitShellWidthRangeMm": [
+            56.582152766353374,
+            65.92187709327834
+          ],
+          "fitRmsPixels": 4.850533514949059,
+          "fitMaxPixels": 11.292427247837864,
+          "capDepthMm": {
+            "estimate": 8,
+            "range": [
+              6,
+              12
+            ]
+          },
+          "leadDiameterMm": {
+            "estimate": 3.6,
+            "range": [
+              2.5,
+              5
+            ]
+          },
+          "leadLengthMm": null,
+          "displayPathLengthMm": 807.8774953117679,
+          "leadLayout": "Display arrangement only; actual free length and bends unknown.",
+          "wallThicknessMm": {
+            "estimate": 1.8,
+            "range": [
+              0.8,
+              3
+            ]
+          },
+          "hiddenInternalStructure": "Not reconstructed. No PCB, transformer, contact assignment, polarity, insulation or safety topology is invented.",
+          "electricalPermissions": "none",
+          "revision": "NH121500E12V1.5A exact retailer photograph; historical official1A poster remains a distinct unresolved revision. Current shipment and manufacture date unknown.",
+          "warningZh": "照片估算外观：外壳98×62×32mm，估计误差±25/15/12mm；线长未知。仅对应NH121500E照片版次，不用于插合、制造或供电判断。"
         }
       },
       "dimensions": null,
       "limitations": [
-        "未校准展示：A024-D以自身PiHut三张NH121500E/12V1.5A照片作有限外观依据；真实长宽厚、线长、物理公差、接点极性及插合均未知，全部禁连。",
-        "旧官方UK拼版标12V1000mA与PiHut自身1.5A图是不同照片版本；没有年代或发货版次证据，不称后者较新，也不把两版铭牌/结构混作同一外观。",
-        "UK盖按自身照片的装上背侧位姿近似：两个银色端头和第三黑色柱分别保材质；未知pin角色、隐藏卡扣、熔断/绝缘结构或插合不补猜。展开仅查看分组，不证明可拆。",
-        "主体比例仅由当前三图估计并独立归一化，不能套用B/C旧拼版本体。源中可见槽纹和端头有限近似；全轴倒角、壁厚、隐藏机械和PCB布局未知。",
-        "随附输出线束为功能资源，实际长度/股数/内部路线未知；临时扎带不建模。XT30U-F字样和两只开口来自本件近照，±印记不等于已核线色/逐脚极性或允许接线。",
-        "只保真实铭牌源像素；安规标志是照片印刷，不证明认证。无客体供电、跨品牌12V兼容、Hub/并联电源、浏览器GPU或实机验收。"
+        "照片估算外观：外壳98×62×32mm，估计误差±25/15/12mm；线长未知。仅对应NH121500E照片版次，不用于插合、制造或供电判断。",
+        "只对应自身照片版本；旧原件与未知尺寸保留，不表示制造、插合、针序或电气通过。"
       ],
       "sources": [
         {
           "title": "ExactofficialA024-Dvariantinsharedproductpage",
           "url": "https://shop.m5stack.com/products/stepmotor-module-with-mega328p-drv8825",
           "checkedAt": "2026-11-30"
+        },
+        {
+          "id": "uk-pin-standard-reference",
+          "title": "UK插脚参考几何（不证明本SKU符合标准）",
+          "url": "https://www.globtek.info/certs/GT-43007%20Interchangeable/cETLus-REPORT-GT-43007%20UL1310%20Sixth%20Edition%20May%2030%202014%20CSA%20C22.2%20No.223-M91.pdf",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "amass-xt30u-reference",
+          "title": "AMASS XT30U-F尺寸参考（原图未标单位，毫米解释仍为假设）",
+          "url": "https://www.micros.com.pl/mediaserver/Z_XT30U-F_AMASS_0001.pdf",
+          "checkedAt": "2026-12-02"
         }
       ]
     },
