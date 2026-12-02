@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+import argparse,hashlib,json,math,subprocess,sys,tempfile
+from pathlib import Path
+from PIL import Image
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+ap=argparse.ArgumentParser();ap.add_argument('--brand-repository',type=Path,required=True);ap.add_argument('--source-root',type=Path,required=True);ap.add_argument('--proposal',type=Path,required=True);ap.add_argument('--fixed-core',type=Path,required=True);a=ap.parse_args();e=a.proposal;id='waveshare-esp32-c6-lcd-0-85';names=['source-measurement.json','source-checks.json','asset-change-plan.json','catalog-change-plan.json','before/'+id+'.json','payload/web/platform/assets/'+id+'/model.json','payload/web/platform/assets/'+id+'/model-plan.json'];rows=[]
+with tempfile.TemporaryDirectory(prefix='c6lcd085-rear-replay-')as d:
+ subprocess.run([sys.executable,str(Path(__file__).with_name('propose-waveshare-c6lcd085-rear-detail-20261202.py')),'--brand-repository',str(a.brand_repository),'--source-root',str(a.source_root),'--output',d],check=True,capture_output=True)
+ for n in names:assert(e/n).read_bytes()==(Path(d)/n).read_bytes(),n;rows.append({'path':n,'sha256':sha(e/n),'bytes':(e/n).stat().st_size})
+m=json.loads((e/'payload/web/platform/assets'/id/'model.json').read_text());before=json.loads((e/'before'/(id+'.json')).read_text());assert m['parts']==before['parts']and m['presentation']==before['presentation']and m['connectorAnchors']==before['connectorAnchors'];src=json.loads((e/'source-measurement.json').read_text());photo=a.source_root/'web/platform/assets'/id/'back-photo.jpg';im=Image.open(photo);assert sha(photo)==src['sourceHashes']['back-photo.jpg'];landmarks=[]
+for s in src['independentAsymmetricSamples']:
+ rgb=list(im.getpixel(tuple(s['sourcePixel'])));opposite=list(im.getpixel(tuple(s['mirroredPixelCounterexample'])));assert rgb==s['sourceRgb'];assert sum(abs(x-y)for x,y in zip(rgb,opposite))>100;landmarks.append({'name':s['name'],'observedPixel':s['sourcePixel'],'actualRgb':rgb,'mirroredPixel':s['mirroredPixelCounterexample'],'mirroredRgb':opposite,'colorL1Difference':sum(abs(x-y)for x,y in zip(rgb,opposite))})
+raw=sha(a.source_root/'web/platform/assets'/id/m['binary']);b=json.loads((e/'browser-checks.json').read_text());w=json.loads((e/'workbench-checks.json').read_text());modules=[]
+for r in b['results']:
+ assert r['actualModelSha256']==sha(e/'payload/web/platform/assets'/id/'model.json')and r['actualGeometrySha256']==raw and'?sha256='+raw in r['actualGeometryQueryURL'];assert r['actualPhotoSha256']==sha(photo)and r['asymmetricSpkMagentaAndTfGreenCorrect'];assert len(r['paperSupport'])==25 and len(r['headSupport'])==4;assert all(abs(p['separationMm']-.001*math.sqrt(p['worldMm'][0]**2+p['worldMm'][1]**2+(p['worldMm'][2]+160)**2)/(p['worldMm'][2]+160))<1e-7 for p in r['paperSupport']+r['headSupport']);assert all(not c['clear']or all(p['inFrame']and p['firstOpaque']is None for p in c['samples'])for c in r['finite'])
+for r in w['results']:
+ assert r['actualModelSha256']==sha(e/'payload/web/platform/assets'/id/'model.json')and r['hostPortsBeforeAfterExact']and r['originalInterfacesRuntimeExact']and r['selection']['connectionChoiceCount']==0
+ for mod in r['actualLoadedModuleHttpHashes']:assert sha(a.fixed_core/mod['path'])==mod['sha256'];modules.append({'id':r['id'],**mod})
+result={'replayedFiles':rows,'independentNonHolePhotoLandmarks':landmarks,'actualAllLoadedJsMatchFixed8107':True,'actualLoadedModuleRecords':modules,'geometryAndPhotoActualQueryBodyHashesVerified':True,'paperHeadPhysicalSupportAndPaletteChecksPassed':True,'wholeProductAccepted':False};(e/'replay-checks.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'replayFiles':len(rows),'independentAsymmetricPixels':len(landmarks),'actualModuleRecords':len(modules),'errors':0}))

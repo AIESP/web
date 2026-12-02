@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: AIESP/research-evidence
-          ref: 3d7a0e3889cae26db7ab635a7b8cfb7f5792de00
+          ref: 81a692700c6d7c777e640b2a65e49804cfde9f67
           path: archives/research-evidence
           ssh-key: ${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY }}
           persist-credentials: false
@@ -149,7 +149,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: AIESP/research-evidence
-          ref: 3d7a0e3889cae26db7ab635a7b8cfb7f5792de00
+          ref: 81a692700c6d7c777e640b2a65e49804cfde9f67
           path: archives/research-evidence
           ssh-key: ${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY }}
           persist-credentials: false

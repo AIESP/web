@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Private same-ID review catalog only; no shared catalog mutation."""
+import argparse,copy,hashlib,json
+from pathlib import Path
+ap=argparse.ArgumentParser();ap.add_argument('--evidence-root',type=Path,required=True);ap.add_argument('--source-root',type=Path,required=True);a=ap.parse_args();r=a.evidence_root;pid='lilygo-t-display-keyboard';m=json.loads((r/'draft-payload/web/platform/assets'/pid/'model.json').read_text());p=json.loads((r/'sources/original-product.json').read_text());before=copy.deepcopy(p);assert p['interfaces']==[];notes='本型号110×59.5×28带壳12数字键按官方多视图重建；Classic原板仅条件参考，不是整机厂家CAD。屏/壳/内部承托/插座深度估算，当前模块版次和芯片未知。仅USB/TF源视觉外口，内部母座/裸孔/焊位保留内部身份；全部连接禁用，原GPIO0/35与135×240显示及固件保持，12键矩阵传输未实现。';p['model']['notes']=notes
+labels={'usb-c':'USB-C（原板参考）','micro-sd':'TF 卡槽','battery-1-25-2p':'内部电池插座（未装电池）','gpio-pad-row-low-x-12p':'原板 GPIO 排位 1（已装排针）','gpio-pad-row-high-x-12p':'原板 GPIO 排位 2（已装排针）','i2c-header':'内部 I²C 共享排位','keypad-nine-solder-sites':'键盘尾部 9 个物理焊位'}
+for q in m['connectorAnchors']:
+ p['interfaces'].append({'id':q['id'],'name':labels.get(q['id'],q['id']),'type':q['type'],'external':q['id']in['usb-c','micro-sd'],'modelAnchorId':q['id'],'modelAnchorType':q['type'],'sourceIds':q['sourceIds'],'pins':[],'notes':q['notes']+' 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。'})
+oldids={q.get('id')for q in p['sources']};added=[]
+for q in json.loads((r/'sources/receipts.json').read_text()):
+ if q['id']in oldids:continue
+ item={k:q[k]for k in ['id','title','url']};item['checkedAt']=q['fetchedAt'][:10];p['sources'].append(item);added.append(item)
+cat=json.loads((a.source_root/'web/platform/catalog/products.json').read_text());at=next(i for i,q in enumerate(cat['items'])if q['id']==pid);assert cat['items'][at]==before;cat['items'][at]=p;out=r/'draft-payload/web/platform/catalog/products.json';out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(cat,ensure_ascii=False,indent=2)+'\n');(r/'draft-catalog-plan.json').write_text(json.dumps({'id':pid,'catalogNotApplied':True,'originalProductSha256':hashlib.sha256((r/'sources/original-product.json').read_bytes()).hexdigest(),'guardEmptyInterfaces':[],'proposedVisualOnlyInterfaces':p['interfaces'],'appendProductSources':added,'modelNotesBefore':before['model']['notes'],'modelNotesAfter':notes,'modelBasisAndModeUnchangedPhotoDerived':True,'allOtherOriginalProductFieldsUnchanged':all(p[k]==v for k,v in before.items()if k not in['model','interfaces','sources']),'runtimeAndFirmwareNotExpanded':True,'reviewWholeCatalogOnlyNotAdoptionPayload':True},ensure_ascii=False,indent=2)+'\n');print('Private Keyboard catalog',len(p['interfaces']),'visual interfaces, no shared writes')

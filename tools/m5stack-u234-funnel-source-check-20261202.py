@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Own native U234 section proof, independent of filler/ray visibility assumptions."""
+import argparse,json,hashlib
+from pathlib import Path
+import numpy as np,trimesh
+from shapely.geometry import MultiLineString,Point
+from shapely.ops import polygonize,unary_union
+from PIL import Image,ImageDraw
+p=argparse.ArgumentParser();p.add_argument('--before',type=Path,required=True);p.add_argument('--evidence',type=Path,required=True);a=p.parse_args();E=a.evidence;E.mkdir(parents=True,exist_ok=True);m=json.loads((a.before/'model.json').read_bytes());raw=(a.before/'geometry.bin').read_bytes();sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def mesh(name):
+ q=next(x for x in m['parts']if x['name']==name);v=np.frombuffer(raw[q['byteOffset']:q['byteOffset']+q['vertexCount']*24],'<f4').reshape(-1,6);return trimesh.Trimesh(vertices=v[:,:3],faces=np.arange(len(v)).reshape(-1,3),process=True)
+cap=mesh('shell-upper');extra=mesh('env-visible-window-bezel');assert cap.is_watertight and extra.is_watertight
+sections=[]
+for z in [12.502,12.505,13.4,14.8,15.8]:
+ lines=trimesh.intersections.mesh_plane(cap,plane_origin=[0,0,z],plane_normal=[0,0,1]);polys=list(polygonize(unary_union(MultiLineString(np.round(lines[:,:,:2],5).tolist()))));inner=[p for p in polys if p.covers(Point(0,0))];assert inner,(z,[p.bounds for p in polys]);p0=min(inner,key=lambda p:p.area);b=list(p0.bounds);sections.append({'zMm':z,'nativeApertureXYBoundsMm':b,'nativeApertureWidthHeightMm':[b[2]-b[0],b[3]-b[1]],'areaMm2':p0.area})
+first=sections[0];assert abs(first['nativeApertureWidthHeightMm'][0]-6.8)<.01 and abs(first['nativeApertureWidthHeightMm'][1]-4.8)<.01
+inter=trimesh.boolean.intersection([cap,extra],engine='manifold')
+lines=trimesh.intersections.mesh_plane(cap,plane_origin=[0,0,0],plane_normal=[0,1,0]);xlines=lines[:,:,[0,2]]
+im=Image.new('RGB',(1200,600),'white');draw=ImageDraw.Draw(im);xy=lambda x,z:(int(90+(x+13)*38),int(500-(z-10.5)*74))
+for z in [11,12,12.5,13,14,15,16]:
+ draw.line([xy(-13,z),xy(13,z)],fill='#dddddd',width=1);draw.text((10,xy(-13,z)[1]-6),'Z '+str(z)+' mm',fill='black')
+for s in xlines:draw.line([xy(*s[0]),xy(*s[1])],fill='#1565a8',width=3)
+draw.rectangle([xy(-6,15.8),xy(6,14.8)],outline='#cc6b16',width=3);draw.line([xy(-4,12.5),xy(4,12.5)],fill='#25813c',width=4);draw.text((80,25),'Own U234 native cap section at Y=0 (blue)',fill='#1565a8');draw.text((80,50),'Old added white bezel X +/-6, Z14.8..15.8 (orange)',fill='#cc6b16');draw.text((80,75),'CAD lower inner datum Z~12.501; authored observation floor12.5 (green)',fill='#25813c');draw.text((80,100),'Minimum aperture6.8 x4.8 already exists in native CAD.',fill='black');draw.text((80,125),'12 x10 describes outer funnel region, not a through-hole needing an added opaque layer.',fill='black');fig=E/'runtime/u234-native-funnel-cross-section.png';fig.parent.mkdir(exist_ok=True);im.save(fig)
+proof={'itemId':m['id'],'afterPatchOf':'3944ddb69d0f30fcb8e9f71e50c1beb721be7e79','frozenBeforeModelSha256':sha(a.before/'model.json'),'nativeSourceStlSha256':sha(a.before/'source.stl'),'nativeCapTriangles':len(cap.faces),'nativeMinimumApertureAlreadyPresentMm':[6.8,4.8],'nativeApertureSections':sections,'oldWhiteFillBoundsMm':extra.bounds.tolist(),'oldAddedWhiteFillVolumeMm3':float(extra.volume),'oldFillOverlapsNativeCapVolumeMm3':float(inter.volume),'continuousNativeFunnelSectionXZ':xlines.tolist(),'oldPremiseInvalid':'12x10 was treated as a larger through-hole, but ownnative cap already has continuous funnel to6.8x4.8 minimum. Original 115rays verified only that addedwhitefill rendered, not its physicalsource premise.','correctionBasis':'Remove redundant authored whitefiller. Preserve actual nativeSTL/funnel triangles. Re-seat unchangedpackage shapes/UV bynativeinnerdatum, withoutclaiming manufacturerPCBheight or physicalmounting release.','sourceIds':['u234-manufacturer-cad-recheck-20261202','u234-dimensions-pdf-recheck-20261202','u234-photo-6-recheck-20261202'],'oldReceiptNegative':{'path':'u234-visible-fit-browser-final.json','sourceCommit':'3944ddb69d0f30fcb8e9f71e50c1beb721be7e79','claimLimit':'115numericrays and117GPUcontexts didnotcheckadded-layerpremise; preserve ashistorical truevisibility observations, not proofbezelisreal.'},'renderingEvidence':{'path':str(fig.relative_to(E)),'sha256':sha(fig),'bytes':fig.stat().st_size},'limits':['Section geometry exactto sourcefloat32 mesh; image registration andabsoluteinstalledPCBheight remain authored estimates.','Volume overlap alone doesnot prove a manufacturingdefect; invalidthrough-hole premise andcontinuousnativefunnel are the correctionreason.']};(E/'u234-native-funnel-source-check.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n');print(json.dumps({'sections':sections,'overlapMm3':float(inter.volume)}))

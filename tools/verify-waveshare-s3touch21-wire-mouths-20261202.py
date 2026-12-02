@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""Check exact afterSoC metadata/CAT guards without altering source or routing facts."""
+import argparse,copy,hashlib,json
+from pathlib import Path
+from jsonschema import Draft202012Validator,FormatChecker
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument('--source-root',type=Path,required=True);ap.add_argument('--frozen-soc',type=Path,required=True);ap.add_argument('--evidence',type=Path,required=True);a=ap.parse_args();E=a.evidence;mid='waveshare-esp32-s3-touch-lcd-2-1';before=json.loads((a.source_root/'web/platform/catalog/products.json').read_text());prior=json.loads((a.frozen_soc/'catalog-change-plan.json').read_text());p=next(p for p in before['items']if p['id']==mid);p['interfaces']=prior['reviewProductInterfaces'][mid];p['sources']=prior['reviewProductSources'][mid];p['model']=prior['products'][0]['afterModel'];after=copy.deepcopy(before);cp=json.loads((E/'catalog-change-plan.json').read_text())
+ for op in cp['operations']:
+  keys=op['path'].lstrip('/').split('/');parent=after
+  for k in keys[:-1]:parent=parent[int(k)]if isinstance(parent,list)else parent[k]
+  k=keys[-1]
+  if op['op']=='test':assert(parent[int(k)]if isinstance(parent,list)else parent[k])==op['value']
+  else:assert op['op']=='replace';parent[int(k)if isinstance(parent,list)else k]=copy.deepcopy(op['value'])
+ q=next(p for p in after['items']if p['id']==mid);assert all(q[k]==p[k]for k in p if k!='interfaces');assert q['interfaces'][:-2]==p['interfaces'];assert[x['id']for x in q['interfaces'][-2:]]==['i2c','uart'];assert all(x['pins']==[]and x['external']is True for x in q['interfaces'][-2:]);schema=a.source_root/'web/platform/schemas/catalog.schema.json';v=Draft202012Validator(json.loads(schema.read_text()),format_checker=FormatChecker());be=[str(e)for e in v.iter_errors(before)];ae=[str(e)for e in v.iter_errors(after)];assert not be and not ae;old=json.loads((E/'before'/(mid+'.json')).read_text());root=E/'payload/web/platform/assets'/mid;m=json.loads((root/'model.json').read_text());plan=json.loads((root/'model-plan.json').read_text());assert all(m[k]==old[k]for k in old if k not in ['provenance','connectorAnchors','limitations','artifacts']);assert all(m['provenance'][k]==old['provenance'][k]for k in old['provenance']);assert m['limitations'][:-1]==old['limitations'];assert m['connectorAnchors'][:-2]==old['connectorAnchors'];assert m['provenance']['sources']==old['provenance']['sources']==plan['sources'];assert sha(root/'model-plan.json')==m['artifacts']['model-plan.json'];assert all(m['artifacts'][k]==v for k,v in old['artifacts'].items()if k!='model-plan.json');assert all(x['allowConnections']is False and len(x['mouthViewSamplesMm'])==15 for x in m['connectorAnchors'][-2:]);assert m['presentation']['screen']['positionMm'][2]==3.358
+ for f in json.loads((E/'asset-change-plan.json').read_text())['files']:assert sha(E/f['payload'])==f['outputSha256']and(E/f['payload']).stat().st_size==f['bytes']
+ refs=[x['id']for x in before['items']if x.get('model',{}).get('url')==p['model']['url']];assert refs==[mid];r={'beforeStrictErrors':0,'afterStrictErrors':0,'syntheticPredecessorAfterFrozenCfd':True,'oldInterfacesElectricalSourcesRuntimeControlsViewAndEstimatedSocExact':True,'newMechanicalOnlyRows':2,'pinsEmptyAndNoConnectorRegistryOrRoutingAdded':True,'oldSourceRecordsExact':True,'newSourcesOrCaptures':0,'affectedCatalogIds':refs,'schemaSha256':sha(schema),'actualReadCatalogSha256':sha(a.source_root/'web/platform/catalog/products.json'),'centralWrites':False};(E/'catalog-preservation-checks.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))
+if __name__=='__main__':main()

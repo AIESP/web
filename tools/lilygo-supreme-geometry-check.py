@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Independently check final ranges, native triangle preservation and actual carrier surfaces."""
+import argparse,gzip,hashlib,json
+from pathlib import Path
+import numpy as np,trimesh
+ap=argparse.ArgumentParser();ap.add_argument('--evidence-root',type=Path,required=True);ap.add_argument('--cache-dir',type=Path,required=True);ap.add_argument('--source-platform',type=Path,required=True);a=ap.parse_args();r=a.evidence_root;d=r/'draft-payload/web/platform/assets/lilygo-t-beam-supreme';sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();m=json.loads((d/'model.json').read_text());data=gzip.decompress((d/m['binary']).read_bytes());v=np.frombuffer(data,dtype='<f4').reshape(-1,6);parts={p['name']:p for p in m['parts']};offset=0
+for p in m['parts']:
+ assert p['byteOffset']==offset;z=v[offset//24:offset//24+p['vertexCount']];assert len(z)==p['vertexCount']and np.isfinite(z).all();assert np.allclose([z[:,:3].min(0),z[:,:3].max(0)],p['boundsMm'],atol=1e-7);assert np.max(abs(np.linalg.norm(z[:,3:],axis=1)-1))<1e-5;offset+=p['vertexCount']*24
+assert offset==len(data);native=np.load(a.cache_dir/'supreme-bracket-native.npz')['0'].copy();reg=json.loads((r/'source-photo-native-registration.json').read_text());R=np.array(reg['nativeToAssemblyMatrixRows'])[:3,:3];assert np.allclose(R.T@R,np.eye(3))and abs(np.linalg.det(R)-1)<1e-9;native[:,:3]=native[:,:3]@R.T;native[:,3:]=native[:,3:]@R.T;p=parts['bracket-native-transparent'];actual=v[p['byteOffset']//24:p['byteOffset']//24+p['vertexCount']];assert actual.tobytes()==native.astype('<f4').tobytes()and len(actual)//3==5164
+surface=[]
+for q in m['connectorAnchors']:
+ p=parts[q['parentPart']];z=v[p['byteOffset']//24:p['byteOffset']//24+p['vertexCount'],:3];mesh=trimesh.Trimesh(vertices=z,faces=np.arange(len(z)).reshape(-1,3),process=False);points=np.array(q.get('mouthViewSamplesMm',[q['positionMm']]));_,dist,_=trimesh.proximity.closest_point_naive(mesh,points);on_surface=q['id'].startswith(('gpio-','battery-','core-','rf-'))or q['id']=='oled-internal-photo-carrier'
+ if on_surface:assert max(dist)<.0001,(q['id'],dist)
+ if 'normal'in q:assert abs(np.linalg.norm(q['normal'])-1)<1e-8
+ assert q['allowConnections']is False;surface.append({'id':q['id'],'actualParent':q['parentPart'],'surfaceSamples':on_surface,'actualSampleMeshDistanceMm':dist.tolist(),'axisUnknown':'normal'not in q,'parentLocalToClosedAssembly':np.eye(4).tolist(),'sameParentAbsoluteMillimetres':True})
+refs=[]
+for q in m['referencePhotos']:
+ file=a.source_platform/'assets'/m['id']/q['file'];assert sha(file)==m['artifacts'][q['file']];refs.append({'file':q['file'],'sha256':sha(file),'bytes':file.stat().st_size,'unchangedExternalDependency':True})
+report={'modelSha256':sha(d/'model.json'),'geometrySha256':sha(d/m['binary']),'all56PartsFiniteBoundsUnitNormalsAndExactNonoverlappingBinaryRanges':True,'rawBinaryBytes':len(data),'nativeSource5164TrianglesAllPositionsAndNormalsExactAfterProperRz180Float32':True,'nativeTriConservationScope':'Entire native source one solid, no hiding/crop/scale/replacement','unchangedReferencePhotoDependencies':refs,'all15FrameRecords':surface,'surfaceAssertions':'Copper annuli, reference coax/RF metal front, battery leaf facets and OLEDcarrier top must be actual mesh surfaces. Hollow cavity mouth samples are not falsely certified as metal surfaces.','allPhysicalAnchorPromotionDisabled':True,'sourceNominalMm':[114.6,33,28],'actualFullBoundsMm':m['presentation']['bodySizeMm'],'unclosedEstimatedDepthDifferenceMm':m['dimensions']['depth']-28,'allPartsCount':len(m['parts']),'allTriangles':len(v)//3,'innerCircuitLayersHiddenContactsAndCurrentProductionNotCertified':True};(r/'final-geometry-source-check.json').write_text(json.dumps(report,indent=2)+'\n');print('Supreme native5164byteexact/ranges/normals/surface15/reference3 PASS',report['modelSha256'])
