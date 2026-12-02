@@ -23507,8 +23507,8 @@
     },
     {
       "path": "tools/platform-connection-topology-test.mjs",
-      "sha256": "17d39123aa24a69bc44d47fdff6b6dbc1a5561213d231588b7943f751d37702b",
-      "bytes": 28840,
+      "sha256": "e54baec9e3931f2f3527a58d68822abf9c3cbdea897ef72df95b0a2c4e2bf4ad",
+      "bytes": 28831,
       "mode": 420,
       "originalSha256": "b204944ec1ef973c088125aa5cbb5e140dee231cd90b037bcdcd71eb59da9ae6"
     },
@@ -34347,8 +34347,8 @@
     },
     {
       "path": "web/platform/connection-topology.js",
-      "sha256": "dfaf1b98c63771ae2bd455a36c26c1b8e992da847768009c27b7e25a7e7ea57a",
-      "bytes": 28751,
+      "sha256": "591a4e46c6e10eac68a83f18bd8aa85fc669361208f56f564bd5c07d247d785c",
+      "bytes": 28749,
       "mode": 420,
       "originalSha256": "e5602f21a28f24b365af097c07b9967e3400885c5be81a9db30a87868c70052d"
     },

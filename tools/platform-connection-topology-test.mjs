@@ -33,15 +33,15 @@ test('catalog source identities do not invalidate an unrelated sourced circuit',
   const result=analyzeConnectionTopology(p);assert.ok(!codes(result).includes('SOURCE'));compatible(result);
 });
 
-test('source metadata accepts its schema namespace and 160-character limit without changing the circuit',()=>{
-  for(const id of ['Ab_1.0-tag',...[100,101,110,160].map(length=>'a'.repeat(length))]){
+test('source metadata preserves opaque caller identities and the 160-character limit without changing the circuit',()=>{
+  for(const id of ['Ab_1.0-tag','custom:doc','来源甲',...[100,101,110,160].map(length=>'a'.repeat(length))]){
     const p=sourceCircuit(id),before=structuredClone(p),result=analyzeConnectionTopology(p);
     compatible(result);assert.equal(result.canConnect,true);assert.deepEqual(p,before);
   }
 });
 
-test('source metadata rejects invalid names and overlong identities',()=>{
-  for(const id of ['',null,12,'_bad','-bad','a b','a/b','a\nb','a:b','来源','a'.repeat(161)]){
+test('source metadata rejects empty, non-string and overlong identities',()=>{
+  for(const id of ['',null,12,'a'.repeat(161)]){
     const result=analyzeConnectionTopology(sourceCircuit(id));
     assert.ok(codes(result).includes('SOURCE'),JSON.stringify(id));assert.equal(result.canConnect,false);
   }

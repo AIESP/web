@@ -11,8 +11,8 @@ const signalKind=signal=>signal==='gnd'?'ground':signal==='vcc'?'power':'signal'
 const serialMate={tx:'rx',rx:'tx','chain-out':'chain-in','chain-in':'chain-out'};
 const compatibleSignal=(a,b)=>serialMate[a]?serialMate[a]===b:a===b;
 const validId=value=>typeof value==='string'&&value.length>0&&value.length<=100;
-// Source ids follow knowledge.schema sourceId; graph entity ids keep their own limit.
-const validSourceId=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,159}$/.test(value);
+// Source ids are opaque caller identities; extend only their length, not their accepted namespace.
+const validSourceId=value=>typeof value==='string'&&value.length>0&&value.length<=160;
 const socket=endpoint=>JSON.stringify([endpoint?.nodeId,endpoint?.portId]);
 const positiveLimit=(value,fallback,ceiling)=>Number.isInteger(value)&&value>0?Math.min(value,ceiling):fallback;
 const exclusivePaths=(a,b)=>a.switches.some(sw=>sw.exclusive&&b.switches.some(other=>other.exclusive&&other.nodeId===sw.nodeId&&other.portId!==sw.portId));
