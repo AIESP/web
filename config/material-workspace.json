@@ -6,7 +6,7 @@
       "id": "waveshare-runtime",
       "path": "materials/waveshare/runtime",
       "profile": "runtime",
-      "manifestSha256": "9944fe23018c24983ede116f9fc820f59dd9e66f30b8efb66b6613742002f1c8",
+      "manifestSha256": "9a144ea47f1074351e04da4df63703d910dbc655e704431d98c4e4d7b9e0efb3",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -14,7 +14,7 @@
       "id": "waveshare-sources",
       "path": "materials/waveshare/sources",
       "profile": "full",
-      "manifestSha256": "bc6204e467d07be903457935d086a50f2e28459ba16f67adfc1290950c02cf42",
+      "manifestSha256": "69f5c95e8de8b70b109a35023cf75a8bd927d9925494852470c69bc6989c30ae",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -22,7 +22,7 @@
       "id": "m5stack-runtime",
       "path": "materials/m5stack/runtime",
       "profile": "runtime",
-      "manifestSha256": "1a7ceeae9b4069386ac5a29abc67f9d3057bb122726b70bee56b443a15cf8882",
+      "manifestSha256": "732c5fb8b1c604ed6a16a497679595dd6172a1e2b7e2e2b5a90226c3fc546b84",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -30,7 +30,7 @@
       "id": "m5stack-sources",
       "path": "materials/m5stack/sources",
       "profile": "full",
-      "manifestSha256": "3bb9714e51c28a29762b0bf53f670b868b06eaf5f5a7a056a052f2af5a251263",
+      "manifestSha256": "5d0aa6b9249e7f11e3588f9d5216cf070d57d56025d465a5b55d5456b17fcc21",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -38,7 +38,7 @@
       "id": "seeed-runtime",
       "path": "materials/seeed/runtime",
       "profile": "runtime",
-      "manifestSha256": "9eec2769478e99d1fe2cd6f28d548fee84c2d6f2fdc5967a19f89bfe131fd4ca",
+      "manifestSha256": "19a3d4598ff304c904630256b506fabed2f16e38a9e7d6551a22a9147a76a11a",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -46,7 +46,7 @@
       "id": "seeed-sources",
       "path": "materials/seeed/sources",
       "profile": "full",
-      "manifestSha256": "0fdd85e59ce2f70240c63444490bd57994ab6db58e97158cc7adcac50349b77d",
+      "manifestSha256": "a55bd645ce3954db6ca5601902fe96d6218b20dc68d807b56f6c7fea54e87b83",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -54,7 +54,7 @@
       "id": "lilygo-runtime",
       "path": "materials/lilygo/runtime",
       "profile": "runtime",
-      "manifestSha256": "407075317e98c8b9d5a480874969ee753b9c3c28e4c5311f81b89ff9cfb30b7b",
+      "manifestSha256": "b8dba10f7874fcaf66327a1184ac96cf538cef59cd6ea04da919fdd4c36d79a5",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -62,7 +62,7 @@
       "id": "lilygo-sources",
       "path": "materials/lilygo/sources",
       "profile": "full",
-      "manifestSha256": "71d436e9db042968d0153a2df0d33dc4c5d4cc3453ff7f7be119bc5fddb693ff",
+      "manifestSha256": "8f858a097520b131b281754725e9e939028500e25c6738c019593b0f376e1e03",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -31409,8 +31409,8 @@
     },
     {
       "path": "web/platform/catalog/accessories.json",
-      "sha256": "e6afe11ee3a7e9d7b481523359ba784c064a4b9e47b66945ea64e4f9797248ad",
-      "bytes": 1653503,
+      "sha256": "c60f29f35f5022e6014b803c31ac3c0b7b4e7ce0df12e6357f29043273d1b12e",
+      "bytes": 1653189,
       "mode": 420,
       "originalSha256": "48157bb13c8be25ae68cd1f546ad84dffc8b8be65a0350d34e319a7656564afa"
     },
@@ -31423,8 +31423,8 @@
     },
     {
       "path": "web/platform/catalog/accessory-connections.json",
-      "sha256": "f2de522079f69dd07f1f496d63d674614518bfcd443cd4ff81274845b69b5f36",
-      "bytes": 1434807,
+      "sha256": "c5e65defba4e8eecd61b4ddf95d77bec53a29e5b69f2604019dc95fa8d7d048b",
+      "bytes": 1478967,
       "mode": 420,
       "originalSha256": "5d2193b3940ea7ffa51d26056de4539bfcf8c3490d8195b8ca72c482c37c20fc"
     },
@@ -31486,8 +31486,8 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "c28d31b85046e5c14442f82459583c149faa4531250bebca5c2bf1f3e08754d7",
-      "bytes": 5982650,
+      "sha256": "9e4e07a6c1c488af96972585adf3d37f01e03e6afc1d3ec40ae91ae2c3d6f331",
+      "bytes": 6021849,
       "mode": 420,
       "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },
@@ -32152,8 +32152,8 @@
     },
     {
       "path": "web/platform/knowledge/index.json",
-      "sha256": "3ab9e9209f42ce13cb2156537d755033b55664fdc5585922dddffa17ce669f34",
-      "bytes": 260497,
+      "sha256": "eb54279f099ea3447d04a8051f224f5a5bea6f210e4e47db67c2d85c9970fd85",
+      "bytes": 260539,
       "mode": 420,
       "originalSha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892"
     },

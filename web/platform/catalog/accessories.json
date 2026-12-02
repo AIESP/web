@@ -7939,12 +7939,12 @@
         "status": "related-cad-photo-reconstruction",
         "modelUrl": "./assets/m5stack-chain-switch-u227/model.json",
         "limitations": [
-          "仅外观与来源知识：未实现STM32或Chain UART转发、LED像素、声音、PIR刺激或滑块输入；未实机验证。",
+          "尚未模拟 STM32、Chain UART 转发、RGB 输出或滑块输入，当前提供外观与接口资料。",
           "无目标SKU厂家CAD；明确复用U205下壳作为related结构，原文件保留且不缩放，不继承其电路/板形/固件。目标顶盖、内部墙厚及可见包体按本型号照片/尺寸估算。",
           "缺PCB工程/布局/板级CAD，估算板层标UNKNOWN；原理图不证明内部器件坐标或机械安装高度。",
-          "两只Chain方向口不等于被动并联Grove/I²C口；3D pin1与左右角色镜像/插合深度未证实，不显示已连接线缆。",
-          "CPU视图/实际Three检查只验证静态装配与显示边界；浏览器、数值照片对齐及固件行为待独立验收。",
-          "官方PinMap称RGB=PA8，所链20260608原理图RGB=PC6；冲突保留，未建立客体输出路由。"
+          "本SKU前贴与底贴证明 IN 位于−X、OUT 位于+X；pin1与插合深度仍为估算，实体连线未开放。",
+          "外观与端口位置按本SKU来源核对；展开为有界示意，滑块、RGB与Chain固件行为尚未模拟。",
+          "官网与原理图均确认 RGB 为 STM32 PA8（U1 第16脚）；RGB 输出尚未模拟。"
         ]
       },
       "sources": [
@@ -7955,12 +7955,12 @@
         }
       ],
       "limitations": [
-        "仅外观与来源知识：未实现STM32或Chain UART转发、LED像素、声音、PIR刺激或滑块输入；未实机验证。",
+        "尚未模拟 STM32、Chain UART 转发、RGB 输出或滑块输入，当前提供外观与接口资料。",
         "无目标SKU厂家CAD；明确复用U205下壳作为related结构，原文件保留且不缩放，不继承其电路/板形/固件。目标顶盖、内部墙厚及可见包体按本型号照片/尺寸估算。",
         "缺PCB工程/布局/板级CAD，估算板层标UNKNOWN；原理图不证明内部器件坐标或机械安装高度。",
-        "两只Chain方向口不等于被动并联Grove/I²C口；3D pin1与左右角色镜像/插合深度未证实，不显示已连接线缆。",
-        "CPU视图/实际Three检查只验证静态装配与显示边界；浏览器、数值照片对齐及固件行为待独立验收。",
-        "官方PinMap称RGB=PA8，所链20260608原理图RGB=PC6；冲突保留，未建立客体输出路由。"
+        "本SKU前贴与底贴证明 IN 位于−X、OUT 位于+X；pin1与插合深度仍为估算，实体连线未开放。",
+        "外观与端口位置按本SKU来源核对；展开为有界示意，滑块、RGB与Chain固件行为尚未模拟。",
+        "官网与原理图均确认 RGB 为 STM32 PA8（U1 第16脚）；RGB 输出尚未模拟。"
       ]
     },
     {
@@ -8218,7 +8218,7 @@
         "status": "manufacturer-cad-with-explicit-target-bezel-reconstruction",
         "modelUrl": "./assets/m5stack-chain-env-u234/model.json",
         "limitations": [
-          "Source-backed exterior preview and interface knowledge only. Guest UART/I2C packets, environmental/ADC/joystick/encoder/button/RGB and battery/charging behavior are not implemented; no hardware validation.",
+          "Own Chain ENV source-bound exterior and interface facts only. STM32 UART forwarding, internal sensor I2C, environmental/altitude and RGB behavior are not executed or hardware-validated.",
           "Every physical anchor is disabled. Source-symbol pin numbering and photo-facing connector sides do not prove local 3D pin1 orientation, insertion/key fit, contact routing or safe powered mating.",
           "Unknown PCB layout/layer stack retain visible UNKNOWN carriers. Concealed outline, board thickness, mounting fit, components and cell-lead routing are estimates; no fabricated Gerber, placement or component inventory.",
           "Official photos and derivative textures remain reference material, with no verified separate open license and no project-MIT relicense. Paper/PCB/battery/connector/control material stays separate from recolorable housing.",
@@ -8226,11 +8226,11 @@
           "Two underside-facing HY2.0-4P sockets carry directional UART 115200bps 8N1 with 5V power; they are not a passive I2C/Grove hub. Local MCU-side sensor I2C is not an external I2C route.",
           "Socket rims, inward depth, contact roof/key details and the UNKNOWN carrier are exact-SKU-photo approximations. Their visible sides follow source labels; local contact pin1 and actual inserted Chain Bridge are not reconstructed.",
           "Exact U234 printable source CAD retains native triangles under rigid 180-degree Z rotation/translation. Alternate print copies are omitted. Assembly pose is source-reference interpretation, not mechanical-fit certification.",
-          "Printable source CAD leaves a larger front opening than the commercial photo-visible white sensor bezel/floor. A target-photo/drawing12x10 white fill around the6.8x4.8 window is explicitly reconstructed. Its hidden attachment, exact depth and separate-part versus monolithic topology are unknown; native CAD triangles are unchanged."
+          "Own native U234 cap already has a continuous funnel to6.8x4.8 minimum aperture; the earlier additional white filler was unsupported and removed. Sensor observationfloor uses nativeinnerdatum≈12.5 as authored layout, not a manufacturer PCBheight/mount measurement."
         ]
       },
       "limitations": [
-        "Source-backed exterior preview and interface knowledge only. Guest UART/I2C packets, environmental/ADC/joystick/encoder/button/RGB and battery/charging behavior are not implemented; no hardware validation.",
+        "Own Chain ENV source-bound exterior and interface facts only. STM32 UART forwarding, internal sensor I2C, environmental/altitude and RGB behavior are not executed or hardware-validated.",
         "Every physical anchor is disabled. Source-symbol pin numbering and photo-facing connector sides do not prove local 3D pin1 orientation, insertion/key fit, contact routing or safe powered mating.",
         "Unknown PCB layout/layer stack retain visible UNKNOWN carriers. Concealed outline, board thickness, mounting fit, components and cell-lead routing are estimates; no fabricated Gerber, placement or component inventory.",
         "Official photos and derivative textures remain reference material, with no verified separate open license and no project-MIT relicense. Paper/PCB/battery/connector/control material stays separate from recolorable housing.",
@@ -8238,7 +8238,7 @@
         "Two underside-facing HY2.0-4P sockets carry directional UART 115200bps 8N1 with 5V power; they are not a passive I2C/Grove hub. Local MCU-side sensor I2C is not an external I2C route.",
         "Socket rims, inward depth, contact roof/key details and the UNKNOWN carrier are exact-SKU-photo approximations. Their visible sides follow source labels; local contact pin1 and actual inserted Chain Bridge are not reconstructed.",
         "Exact U234 printable source CAD retains native triangles under rigid 180-degree Z rotation/translation. Alternate print copies are omitted. Assembly pose is source-reference interpretation, not mechanical-fit certification.",
-        "Printable source CAD leaves a larger front opening than the commercial photo-visible white sensor bezel/floor. A target-photo/drawing12x10 white fill around the6.8x4.8 window is explicitly reconstructed. Its hidden attachment, exact depth and separate-part versus monolithic topology are unknown; native CAD triangles are unchanged."
+        "Own native U234 cap already has a continuous funnel to6.8x4.8 minimum aperture; the earlier additional white filler was unsupported and removed. Sensor observationfloor uses nativeinnerdatum≈12.5 as authored layout, not a manufacturer PCBheight/mount measurement."
       ],
       "sources": [
         {

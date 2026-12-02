@@ -960,7 +960,7 @@
       "catalogId": "lilygo-t-beam-supreme",
       "name": "LILYGO T-Beam SUPREME",
       "url": "./lilygo-t-beam-supreme.json",
-      "updatedAt": "2026-11-23T03:29:36Z"
+      "updatedAt": "2026-12-02T08:27:14.122018Z"
     },
     {
       "id": "lilygo-t-beam-supreme-meshtastic",
@@ -1840,7 +1840,7 @@
       "catalogId": "seeed-xiao-ips-147",
       "name": "Seeed Studio XIAO 1.47\" IPS Touch Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-147.json",
-      "updatedAt": "2026-11-22T07:15:01Z"
+      "updatedAt": "2026-12-02T09:30:58.631426Z"
     },
     {
       "id": "seeed-xiao-ips-114",
@@ -1848,7 +1848,7 @@
       "catalogId": "seeed-xiao-ips-114",
       "name": "Seeed Studio XIAO 1.14\" IPS Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-114.json",
-      "updatedAt": "2026-12-01T18:21:24Z"
+      "updatedAt": "2026-12-02T09:30:58.631426Z"
     },
     {
       "id": "seeed-xiao-ips-096",
@@ -1856,7 +1856,7 @@
       "catalogId": "seeed-xiao-ips-096",
       "name": "Seeed Studio XIAO 0.96\" IPS Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-096.json",
-      "updatedAt": "2026-12-01T18:21:24Z"
+      "updatedAt": "2026-12-02T09:30:58.631426Z"
     },
     {
       "id": "seeed-reterminal-sticky",
@@ -2260,7 +2260,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-touch-lcd-2-1",
       "url": "./waveshare-esp32-s3-touch-lcd-2-1.json",
-      "updatedAt": "2026-12-02T06:05:47.682150Z"
+      "updatedAt": "2026-12-02T08:50:14.591238Z"
     },
     {
       "id": "waveshare-esp32-s3-touch-lcd-2-1b",
@@ -5912,7 +5912,7 @@
       "catalogId": "m5stack-chain-switch-u227",
       "name": "Chain Switch",
       "url": "./m5stack-chain-switch-u227.json",
-      "updatedAt": "2026-11-26T08:03:40Z"
+      "updatedAt": "2026-12-02T08:26:51.107624Z"
     },
     {
       "id": "m5stack-chain-pir-u225",
@@ -5944,7 +5944,7 @@
       "catalogId": "m5stack-chain-env-u234",
       "name": "M5Stack Chain ENV · U234",
       "url": "./m5stack-chain-env-u234.json",
-      "updatedAt": "2026-11-26T08:27:24Z"
+      "updatedAt": "2026-12-02T09:47:07.351405Z"
     },
     {
       "id": "m5stack-chain-mic-u226",
