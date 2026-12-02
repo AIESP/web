@@ -90,3 +90,64 @@ HTTP/redirect, SHA, length, decoded geometry, SVG and CORS validation failures
 remain failures. Explicit AbortError/TimeoutError/cancellation is not retried.
 No alternate URL, mutable ref or provider fallback is introduced. The retry
 helper does not alter raw helper/runtime APIs or retry their separate body reads.
+
+## Owned recovery and readable progress
+
+A new configured run writes private recovery state and a random authentication
+key in `<output>.brand-raw-work/` (mode0600). `public-progress.json` is a
+version1 authenticated envelope, atomically replaced after each complete object.
+Its readable `value` contains `completed`, `total`, `updatedAt` and ordered proofs.
+It always says `PARTIAL_NOT_DEPLOYABLE`, even when all object proofs are present;
+only the complete verifier emits the public index and `PUBLIC_VERIFIED` receipt.
+Each proof requires actual pinned HEAD and GET, wildcard CORS on both responses,
+wire SHA/length, and the existing geometry decode or self-contained SVG check.
+It records the full immutable entry hash and original verification time. No body,
+credential or external availability receipt is imported as a checkpoint.
+
+Verification uses at most four slots. The sum of in-flight declared wire plus
+decoded geometry bytes is also bounded to256MiB; each existing wire/decoded64MiB
+limit remains enforced. This is an object/network budget, not a Node RSS limit:
+existing decoders and buffer collectors have temporary scratch allocations.
+Proof ordering follows the pending index rather than response completion order.
+A failure aborts other owned requests/readers and waits for workers and checkpoint
+writes; completed valid proofs remain on disk. Local prepare only hoists per-model
+native/source byte receipts outside its candidate filter: the same objects,
+source bindings, SHA/length checks and deterministic output remain required.
+
+After a recorded failure in `public-verify` or `final-assemble`, explicitly resume
+that exact output and work path from the same core checkout:
+
+```sh
+node tools/publish-platform-pages.mjs --resume web <same-output>
+```
+
+Resume first authenticates its own state and every proof, then rechecks current
+core/config bytes, source inventory, checked intermediate inventory, draft and
+pending SHA, all fixed local material commit bytes and their source bindings.
+Changed or malformed inputs fail closed before reusing proofs. Proofs from other
+runs, old pending files or earlier tools without this recovery state cannot be
+adopted. The key detects accidental or edited recovery files; possession of the
+entire writable work directory is the trust boundary, not protection against a
+hostile local process. Keep this private directory outside uploaded artifacts.
+
+Only previously completed proofs for the identical entry are skipped. Their
+original timestamps remain unchanged; the final public receipt names the
+checkpoint, original run time, resume time and count reused. A partially written
+public index/receipt is accepted only after the complete authenticated proof set
+and exact current pending binding validate; mismatching artifacts are preserved
+and rejected. Resume does not rewrite model metadata, build timestamps or core IDs.
+
+`publication-failure.json` preserves the first failure; `failure-N.json` retains
+each failed attempt. Diagnostics include logical key, immutable URL, HEAD/GET,
+request/body/content phase, transport attempt count, and nested cause names/codes
+including aggregate causes. URL credentials and queries are removed from error
+messages. Progress, state, keys and detailed errors remain in the private work.
+
+Final assembly resume validates the complete public proof set before touching
+its prior output, checks that any partial output still matches the failed
+attempt's recorded inventory, and moves it to `failed-final-N` inside that work.
+It preserves any owned receipt alongside it and reruns the real managed assembler,
+audit, catalogs, knowledge, closure, models and final hard cap. Changed user files
+are refused. Earlier-phase failures and unrecorded hard process termination are
+preserved for inspection and require a new output path; they are not inferred
+successful from leftover directories. No recovery option bypasses final checks.

@@ -2847,8 +2847,8 @@
     },
     {
       "path": "docs/platform/pages-publication-driver.md",
-      "sha256": "ccb8739cae6f3ec3a5b87e2a8e7db9e7ab64d8439287395579bddc1173723904",
-      "bytes": 6032,
+      "sha256": "cc7a7c4b89780d11684e0eddebb5f148db923898dd461f9f8be39d075279eff6",
+      "bytes": 9958,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "5daee7e22e1487dc66c82d9bc4d9c444e53cedc7011199ee2b49bdf7c65dc3b6"
@@ -12582,10 +12582,11 @@
     },
     {
       "path": "tools/brand-assets.mjs",
-      "sha256": "a061964c63df03ad6537a45b6d9b62d1d7e92ea3dcf909c5240e03c6b9e9ad1c",
-      "bytes": 26268,
+      "sha256": "3320b997d89bf534b16b233fa7d52b84ab5514e854563f9a1d9667b2444fdb23",
+      "bytes": 33477,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "a061964c63df03ad6537a45b6d9b62d1d7e92ea3dcf909c5240e03c6b9e9ad1c"
     },
     {
       "path": "tools/browser-benchmark/README.md",
@@ -21196,8 +21197,8 @@
     },
     {
       "path": "tools/platform-brand-assets-test.mjs",
-      "sha256": "0dfcd44619b61d0c95a50b034aaa20e01ded3b7305fb9b27c71068abe70418e6",
-      "bytes": 22488,
+      "sha256": "c89b4199ebbdaa2c3c4e9deaa4b48d125ac13ba4bd49f090df613d86e85f9862",
+      "bytes": 22668,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a474fcf2ecb47ad75fe7751ff78518059a910be2d6e31c31d89a22e973ab1e48"
@@ -22101,8 +22102,8 @@
     },
     {
       "path": "tools/platform-pages-publication-test.mjs",
-      "sha256": "9ee84c96cdbda9fff862f3d90ccd602d9984098d57db18734ea6ca82f2311b2c",
-      "bytes": 23917,
+      "sha256": "7f37d54c4df2bdd872f0e952de36c1ab89f38da5672e7bbcc4695808f86978e1",
+      "bytes": 28167,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "e299457b80bd02ed8687504bf0f55c9e2f191949c90422ae08027b089b462d5a"
@@ -22169,6 +22170,13 @@
       "sha256": "4b203ecd4cb56475c7f277d7389cccf59bb8ea345ce0142ac9bfb6443c350b04",
       "bytes": 5956,
       "mode": 420
+    },
+    {
+      "path": "tools/platform-publication-recovery-test.mjs",
+      "sha256": "780a174826e9221c82afa94eba7aebb6928e5a9e6d48f02d8b2cfb03a1eb4022",
+      "bytes": 6955,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "tools/platform-recording-test.mjs",
@@ -23665,9 +23673,16 @@
       "mode": 420
     },
     {
+      "path": "tools/publication-recovery.mjs",
+      "sha256": "18c1d32aae05daec7654fb27c65dd52f3587161370e32f53f8138e4e4cf1fdc2",
+      "bytes": 2148,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/publish-platform-pages.mjs",
-      "sha256": "d40c0e41f006ceba942eee1a0a4f9d898133b20839be5ae0af15af32bec3e9d1",
-      "bytes": 10816,
+      "sha256": "37aed1addf7813f57c26d1df600b97a9d66aad8b3d6852d964f563207c5c9480",
+      "bytes": 16860,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "744a341ee2852c9a40e8636e11e1c21be4bfb976e56e13486b3ec148f15cf843"
