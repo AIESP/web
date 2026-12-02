@@ -106,6 +106,121 @@
           ],
           "modelAnchorId": "battery",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "through-pad-row-left",
+          "name": "through-pad-row-left (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips147-kicad-tht-layout",
+            "ips147-v1-schematic"
+          ],
+          "modelAnchorId": "through-pad-row-left",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "SameSKU official KiCad v1.0 andownphotos show21 drilled test pads, outer1.5/drill0.9mm on bothCu/Mask. OriginalSTEP has21 old1.2mm SMDtests withouttheseholes. Fourmounts/twoSMD/PCBoutline rigidly register withoutscale. Drill onlyspecifiedPCBholes, close oldtest-maskapertures and open actualnew1.5mm windows; preserve allmodule/otherparttrianglebytes. Foilvisual.04mm follows nativeCAD convention, not measuredplating/barrel; nominal1.6/core1.51/maskenvelope1.61 retained, internalstackUNKNOWN. KiCad plot subtractmaskfromsilk=no; cliponly0.9mm actualdrillvoid from oldsilk1753, preserveink onannuli and allotherprint. KiCad nominalCu35um/core1.51/mask10um vs retained40um CADCu/1.61envelope stays explicit5um-per-sidevisualdifference, not exactphysicalstack claim. NativeCTP1208 coversfrontprojection of someholes; preserve actualcover/AA and truefrontblocking, use realexposedbackCu observations, not a productcamera hack. Hit beyondPCBexit is supportbehindtarget, not a holecap. RO only/no pins/electricalrouting/firmware or wholeassemblycertification."
+        },
+        {
+          "id": "through-pad-row-right",
+          "name": "through-pad-row-right (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips147-kicad-tht-layout",
+            "ips147-v1-schematic"
+          ],
+          "modelAnchorId": "through-pad-row-right",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "SameSKU official KiCad v1.0 andownphotos show21 drilled test pads, outer1.5/drill0.9mm on bothCu/Mask. OriginalSTEP has21 old1.2mm SMDtests withouttheseholes. Fourmounts/twoSMD/PCBoutline rigidly register withoutscale. Drill onlyspecifiedPCBholes, close oldtest-maskapertures and open actualnew1.5mm windows; preserve allmodule/otherparttrianglebytes. Foilvisual.04mm follows nativeCAD convention, not measuredplating/barrel; nominal1.6/core1.51/maskenvelope1.61 retained, internalstackUNKNOWN. KiCad plot subtractmaskfromsilk=no; cliponly0.9mm actualdrillvoid from oldsilk1753, preserveink onannuli and allotherprint. KiCad nominalCu35um/core1.51/mask10um vs retained40um CADCu/1.61envelope stays explicit5um-per-sidevisualdifference, not exactphysicalstack claim. NativeCTP1208 coversfrontprojection of someholes; preserve actualcover/AA and truefrontblocking, use realexposedbackCu observations, not a productcamera hack. Hit beyondPCBexit is supportbehindtarget, not a holecap. RO only/no pins/electricalrouting/firmware or wholeassemblycertification."
+        },
+        {
+          "id": "through-pad-i2c",
+          "name": "through-pad-i2c (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips147-kicad-tht-layout",
+            "ips147-v1-schematic"
+          ],
+          "modelAnchorId": "through-pad-i2c",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "SameSKU official KiCad v1.0 andownphotos show21 drilled test pads, outer1.5/drill0.9mm on bothCu/Mask. OriginalSTEP has21 old1.2mm SMDtests withouttheseholes. Fourmounts/twoSMD/PCBoutline rigidly register withoutscale. Drill onlyspecifiedPCBholes, close oldtest-maskapertures and open actualnew1.5mm windows; preserve allmodule/otherparttrianglebytes. Foilvisual.04mm follows nativeCAD convention, not measuredplating/barrel; nominal1.6/core1.51/maskenvelope1.61 retained, internalstackUNKNOWN. KiCad plot subtractmaskfromsilk=no; cliponly0.9mm actualdrillvoid from oldsilk1753, preserveink onannuli and allotherprint. KiCad nominalCu35um/core1.51/mask10um vs retained40um CADCu/1.61envelope stays explicit5um-per-sidevisualdifference, not exactphysicalstack claim. NativeCTP1208 coversfrontprojection of someholes; preserve actualcover/AA and truefrontblocking, use realexposedbackCu observations, not a productcamera hack. Hit beyondPCBexit is supportbehindtarget, not a holecap. RO only/no pins/electricalrouting/firmware or wholeassemblycertification."
+        },
+        {
+          "id": "through-pad-user",
+          "name": "through-pad-user (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips147-kicad-tht-layout",
+            "ips147-v1-schematic"
+          ],
+          "modelAnchorId": "through-pad-user",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "SameSKU official KiCad v1.0 andownphotos show21 drilled test pads, outer1.5/drill0.9mm on bothCu/Mask. OriginalSTEP has21 old1.2mm SMDtests withouttheseholes. Fourmounts/twoSMD/PCBoutline rigidly register withoutscale. Drill onlyspecifiedPCBholes, close oldtest-maskapertures and open actualnew1.5mm windows; preserve allmodule/otherparttrianglebytes. Foilvisual.04mm follows nativeCAD convention, not measuredplating/barrel; nominal1.6/core1.51/maskenvelope1.61 retained, internalstackUNKNOWN. KiCad plot subtractmaskfromsilk=no; cliponly0.9mm actualdrillvoid from oldsilk1753, preserveink onannuli and allotherprint. KiCad nominalCu35um/core1.51/mask10um vs retained40um CADCu/1.61envelope stays explicit5um-per-sidevisualdifference, not exactphysicalstack claim. NativeCTP1208 coversfrontprojection of someholes; preserve actualcover/AA and truefrontblocking, use realexposedbackCu observations, not a productcamera hack. Hit beyondPCBexit is supportbehindtarget, not a holecap. RO only/no pins/electricalrouting/firmware or wholeassemblycertification."
+        },
+        {
+          "id": "smd-test-pads",
+          "name": "smd-test-pads (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips147-kicad-tht-layout",
+            "ips147-v1-schematic"
+          ],
+          "modelAnchorId": "smd-test-pads",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "SameSKU official KiCad v1.0 andownphotos show21 drilled test pads, outer1.5/drill0.9mm on bothCu/Mask. OriginalSTEP has21 old1.2mm SMDtests withouttheseholes. Fourmounts/twoSMD/PCBoutline rigidly register withoutscale. Drill onlyspecifiedPCBholes, close oldtest-maskapertures and open actualnew1.5mm windows; preserve allmodule/otherparttrianglebytes. Foilvisual.04mm follows nativeCAD convention, not measuredplating/barrel; nominal1.6/core1.51/maskenvelope1.61 retained, internalstackUNKNOWN. KiCad plot subtractmaskfromsilk=no; cliponly0.9mm actualdrillvoid from oldsilk1753, preserveink onannuli and allotherprint. KiCad nominalCu35um/core1.51/mask10um vs retained40um CADCu/1.61envelope stays explicit5um-per-sidevisualdifference, not exactphysicalstack claim. NativeCTP1208 coversfrontprojection of someholes; preserve actualcover/AA and truefrontblocking, use realexposedbackCu observations, not a productcamera hack. Hit beyondPCBexit is supportbehindtarget, not a holecap. RO only/no pins/electricalrouting/firmware or wholeassemblycertification."
+        },
+        {
+          "id": "rf-antenna",
+          "name": "Native RF antenna socket (readonly observation)",
+          "type": "RF-Coax",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-2-png"
+          ],
+          "modelAnchorId": "rf-antenna",
+          "modelAnchorType": "RF-Coax",
+          "notes": "OwnSKU manufacturer STEP original placed MICRO-RFB01-S00-02/H00-02/T00-03 three solids62/69/18faces retained; no EE or otherproduct U.FL reference geometry. Ownoverviewphoto shows a populated unplugged circular RFsocket leftofBTB below the module shield; photo cannot prove everyshipment exactMICRO-RFB01 MPN/revision. Original source placement/matrix andall3solids preserved; silvergray uniform material is a visualestimate, not measuredmetal/insulator optics. Actual outer shell face17 defines mouthplane, radius.925mm eight sourceface-classified annular samples; normal-Z. No cable, antenna, optional batteryplug, SDcard or duplicate socket is added. Observation-only/no pins/connections/RFperformance/firmware or wholeassembly certification. Existing sourcePCBversion, nominalthickness, realCTP frontblocking, sourceAA/supportdepth limits retained."
+        },
+        {
+          "id": "xiao-btb-30",
+          "name": "XIAO BTB30 (source-scoped readonly observation)",
+          "type": "BTB-30-0.4",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-2-png",
+            "plus-v11-pcb-j3",
+            "lbf-family-header-drawing"
+          ],
+          "modelAnchorId": "xiao-btb-30",
+          "modelAnchorType": "BTB-30-0.4",
+          "notes": "Own147 hostU1 and Plus ownU2 equal90deg reference poses register PlusPCBXY with -I+[148.4884,119.2925]; independentnativePCBfour edges agree1.95e-14mm, noBTB fit/scale. OwnPlus J3 declaresLBF11-G30P-BOR,30signals+4extras; CADreferenceDF40C-30DP centralbodydepth1.85 is narrower than primaryLBFfamily fullbody2.45/inner1.85/overall2.97mm. SameSKU unplugged blackBTB photograph shows outerframe, twofloorrecesses, innergoldregions/tails, but not exactshipmentMPN. Replace onlyold1054 visiblebody5580vertices, preserveother28650packedvertices exact andalloriginalbinaryprefix; no duplicatebody or hiding workaround. Newcarrier groups actualrebuiltframe+30innerestimatedstrips+34tails for coupledRO movement. Nominal7.52x2.97x1.14,pitch.4 fromprimaryfamily; BOR versusBOR01/B0R01 glyph and own-versusrecommended landpattern differences retained. Innerfloor/base, recessdepth, metalpath/thickness anduniformgray are visualprofileestimates, not exactCAD/mating/optics. NativeCAD PCBbody1.11 vsKiCadnominal1.6 remains unexplained; actualPCBmember250724 matchesCADmodulelabel,260115 is archivecontainer notPCB revision proof. Never resizewholemodule or certifyfullstack. Existing9anchors, RF149faces, AA/CTP/silk/input unchanged; pins empty/no routing/firmware."
         }
       ],
       "model": {
@@ -150,6 +265,86 @@
           "title": "Seeed_GFX2 固定提交屏幕控制器与几何",
           "url": "https://raw.githubusercontent.com/Seeed-Studio/Seeed_GFX2/556df7cb0b4a097d9b81026a26fd5511f9c934d6/src/panel/configs/Seeed_Panel_Configs.h",
           "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "ips147-kicad-archive",
+          "title": "seeed-xiao-ips-147 ips147-kicad-archive",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%201.47%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+          "checkedAt": "2026-12-02",
+          "notes": "Actual manufacturer archive/member/schematic receipts in source-manifest. No derived SHA in raw asset fields."
+        },
+        {
+          "id": "ips147-kicad-tht-layout",
+          "title": "seeed-xiao-ips-147 ips147-kicad-tht-layout",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%201.47%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+          "checkedAt": "2026-12-02",
+          "notes": "Actual manufacturer archive/member/schematic receipts in source-manifest. No derived SHA in raw asset fields."
+        },
+        {
+          "id": "ips147-v1-schematic",
+          "title": "seeed-xiao-ips-147 ips147-v1-schematic",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/schematic/XIAO%201.47%27%27%20IPS%20Display%20%28ESP32-S3%29%20Schematic.pdf",
+          "checkedAt": "2026-12-02",
+          "notes": "Actual manufacturer archive/member/schematic receipts in source-manifest. No derived SHA in raw asset fields."
+        },
+        {
+          "id": "official-cad",
+          "title": "seeed-xiao-ips-147 official-cad",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/3d-model/XIAO%201.47%27%27%20IPS%20Display.step",
+          "checkedAt": "2026-11-22",
+          "notes": "Original sameSKU nativeCAD/photo receipt unchanged; no new fetch timestamp."
+        },
+        {
+          "id": "reference-1-jpg",
+          "title": "seeed-xiao-ips-147 reference-1-jpg",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/147_ESP32S3Plus_display_hardware_heroNEW.jpg",
+          "checkedAt": "2026-11-22",
+          "notes": "Original sameSKU nativeCAD/photo receipt unchanged; no new fetch timestamp."
+        },
+        {
+          "id": "reference-2-png",
+          "title": "seeed-xiao-ips-147 reference-2-png",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/147_ESP32S3Plus_display_hardware_overviewNEW.png",
+          "checkedAt": "2026-11-22",
+          "notes": "Original sameSKU nativeCAD/photo receipt unchanged; no new fetch timestamp."
+        },
+        {
+          "id": "plus-v11-pcb-j3",
+          "title": "plus v11 pcb j3",
+          "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/XIAO_ESP32S3_Plus_V1.1_KiCad_260115.zip",
+          "checkedAt": "2026-12-01",
+          "notes": "Exact actualmanufacturer/sourceCAD receipt in model provenance. ExtractedPCB points to realparentZIP. Family/revision/profile limitations retained."
+        },
+        {
+          "id": "lbf-family-header-drawing",
+          "title": "lbf family header drawing",
+          "url": "https://www.lxwco.com/uploads/sfile/20250929/d40eb83fe1b475bd4ed11b34c7605b92.pdf",
+          "checkedAt": "2026-12-02",
+          "notes": "Exact actualmanufacturer/sourceCAD receipt in model provenance. ExtractedPCB points to realparentZIP. Family/revision/profile limitations retained."
+        },
+        {
+          "id": "alps-skta-drawing-mirror",
+          "url": "https://www1.futureelectronics.com/doc/Alps%20Electric/SKTAAAE010.pdf",
+          "resolvedUrl": "https://www1.futureelectronics.com/doc/Alps%20Electric/SKTAAAE010.pdf",
+          "status": "fetched",
+          "fetchedAt": "2026-12-01T23:24:05.545869Z",
+          "bytes": 174603,
+          "sha256": "84014a402b8a78c9f16e36a513a06babec5a2ef16d546b3702eeff3dd308dfc9",
+          "mediaType": "application/pdf",
+          "notes": "Manufacturer Alps productpaper from distributor mirror, not officialsite rawdownload. Drawing2 nominal2.6x1.6x.53, bodyXY/height +/-0.1mm, overallterminal3mm. Existing original fetchedUTC/SHA preserved; raw body reused, no newHTTPfetch.",
+          "file": "alps-skta-datasheet.pdf",
+          "kind": "manufacturer-paper-mirrored-by-distributor",
+          "title": "Alps Alpine SKTAAAE010 Product information (Future Electronics mirror)",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "alps-skta-primary-product",
+          "url": "https://tech.alpsalpine.com/e/products/detail/SKTAAAE010/",
+          "status": "linked",
+          "kind": "manufacturer-specification",
+          "notes": "Public primarypage independently read for thisstage, lists2.6x1.6x.53mm. No localHTML body archive or HTTPfetched timestamp claimed; exact page read receipt separate.",
+          "title": "Alps Alpine SKTAAAE010 Product information",
+          "checkedAt": "2026-12-02"
         }
       ],
       "limitations": [
@@ -267,6 +462,74 @@
           ],
           "modelAnchorId": "battery",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "through-pad-row-left",
+          "name": "through-pad-row-left (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips114-kicad-tht-layout",
+            "ips114-v1-schematic"
+          ],
+          "modelAnchorId": "through-pad-row-left",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "SameSKU official KiCad v1.0(2026-06-10) and original ownSKU photos show19 drilled test pads, outer1.5/drill0.9mm, on both*.Cu/*.Mask. Original officialSTEP contains old1.2mm solid SMD tests without those holes; do not transfer those discs. SourcePCB outline, four mountingholes and two SMD testpoints register exactly to nativeCAD using a rigidXY mapping, no resize. Drill only19 specified holes through native mainPCB, close19 old mask apertures and open19 new1.5mm source apertures on each maskface; retain old module and othercomponent triangles. Annular foil modeled.04mm from native visual foil convention, not measured plating; barrel thickness/finish and exactstack remain UNKNOWN. KiCad nominal1.6/native core1.51/native outer mask1.61 remain explicit, not wholeassembly certification. Readonly observations only, no populated pins, no electrical routing or firmware upgrade."
+        },
+        {
+          "id": "through-pad-row-right",
+          "name": "through-pad-row-right (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips114-kicad-tht-layout",
+            "ips114-v1-schematic"
+          ],
+          "modelAnchorId": "through-pad-row-right",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "SameSKU official KiCad v1.0(2026-06-10) and original ownSKU photos show19 drilled test pads, outer1.5/drill0.9mm, on both*.Cu/*.Mask. Original officialSTEP contains old1.2mm solid SMD tests without those holes; do not transfer those discs. SourcePCB outline, four mountingholes and two SMD testpoints register exactly to nativeCAD using a rigidXY mapping, no resize. Drill only19 specified holes through native mainPCB, close19 old mask apertures and open19 new1.5mm source apertures on each maskface; retain old module and othercomponent triangles. Annular foil modeled.04mm from native visual foil convention, not measured plating; barrel thickness/finish and exactstack remain UNKNOWN. KiCad nominal1.6/native core1.51/native outer mask1.61 remain explicit, not wholeassembly certification. Readonly observations only, no populated pins, no electrical routing or firmware upgrade."
+        },
+        {
+          "id": "through-pad-user",
+          "name": "through-pad-user (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips114-kicad-tht-layout",
+            "ips114-v1-schematic"
+          ],
+          "modelAnchorId": "through-pad-user",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "SameSKU official KiCad v1.0(2026-06-10) and original ownSKU photos show19 drilled test pads, outer1.5/drill0.9mm, on both*.Cu/*.Mask. Original officialSTEP contains old1.2mm solid SMD tests without those holes; do not transfer those discs. SourcePCB outline, four mountingholes and two SMD testpoints register exactly to nativeCAD using a rigidXY mapping, no resize. Drill only19 specified holes through native mainPCB, close19 old mask apertures and open19 new1.5mm source apertures on each maskface; retain old module and othercomponent triangles. Annular foil modeled.04mm from native visual foil convention, not measured plating; barrel thickness/finish and exactstack remain UNKNOWN. KiCad nominal1.6/native core1.51/native outer mask1.61 remain explicit, not wholeassembly certification. Readonly observations only, no populated pins, no electrical routing or firmware upgrade."
+        },
+        {
+          "id": "smd-test-pads",
+          "name": "smd-test-pads (readonly observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png",
+            "ips114-kicad-tht-layout",
+            "ips114-v1-schematic"
+          ],
+          "modelAnchorId": "smd-test-pads",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "SameSKU official KiCad v1.0(2026-06-10) and original ownSKU photos show19 drilled test pads, outer1.5/drill0.9mm, on both*.Cu/*.Mask. Original officialSTEP contains old1.2mm solid SMD tests without those holes; do not transfer those discs. SourcePCB outline, four mountingholes and two SMD testpoints register exactly to nativeCAD using a rigidXY mapping, no resize. Drill only19 specified holes through native mainPCB, close19 old mask apertures and open19 new1.5mm source apertures on each maskface; retain old module and othercomponent triangles. Annular foil modeled.04mm from native visual foil convention, not measured plating; barrel thickness/finish and exactstack remain UNKNOWN. KiCad nominal1.6/native core1.51/native outer mask1.61 remain explicit, not wholeassembly certification. Readonly observations only, no populated pins, no electrical routing or firmware upgrade."
         }
       ],
       "model": {
@@ -311,6 +574,48 @@
           "title": "Seeed_GFX2 固定提交屏幕控制器与几何",
           "url": "https://raw.githubusercontent.com/Seeed-Studio/Seeed_GFX2/556df7cb0b4a097d9b81026a26fd5511f9c934d6/src/panel/configs/Seeed_Panel_Configs.h",
           "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "ips114-kicad-archive",
+          "title": "seeed-xiao-ips-114 ips114-kicad-archive",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%201.14%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+          "checkedAt": "2026-12-02",
+          "notes": "Actual manufacturer archive/member/schematic receipts in source-manifest. No derived SHA in raw asset fields."
+        },
+        {
+          "id": "ips114-kicad-tht-layout",
+          "title": "seeed-xiao-ips-114 ips114-kicad-tht-layout",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%201.14%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+          "checkedAt": "2026-12-02",
+          "notes": "Actual manufacturer archive/member/schematic receipts in source-manifest. No derived SHA in raw asset fields."
+        },
+        {
+          "id": "ips114-v1-schematic",
+          "title": "seeed-xiao-ips-114 ips114-v1-schematic",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/schematic/XIAO%201.14%27%27%20IPS%20Display%20%28ESP32-S3%29%20Schematic.pdf",
+          "checkedAt": "2026-12-02",
+          "notes": "Actual manufacturer archive/member/schematic receipts in source-manifest. No derived SHA in raw asset fields."
+        },
+        {
+          "id": "official-cad",
+          "title": "seeed-xiao-ips-114 official-cad",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/3d-model/XIAO%201.14%27%27%20IPS%20Display.step",
+          "checkedAt": "2026-11-22",
+          "notes": "Original sameSKU nativeCAD/photo receipt unchanged; no new fetch timestamp."
+        },
+        {
+          "id": "reference-1-jpg",
+          "title": "seeed-xiao-ips-114 reference-1-jpg",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/114_ESP32S3Plus_display_hardware_hero.jpg",
+          "checkedAt": "2026-11-22",
+          "notes": "Original sameSKU nativeCAD/photo receipt unchanged; no new fetch timestamp."
+        },
+        {
+          "id": "reference-2-png",
+          "title": "seeed-xiao-ips-114 reference-2-png",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/114_ESP32S3Plus_display_hardware_overviewNEW.png",
+          "checkedAt": "2026-11-22",
+          "notes": "Original sameSKU nativeCAD/photo receipt unchanged; no new fetch timestamp."
         }
       ],
       "limitations": [
@@ -399,6 +704,36 @@
           ],
           "modelAnchorId": "battery",
           "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+        },
+        {
+          "id": "front-contact-pads",
+          "name": "Front5 native contact pads (observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png"
+          ],
+          "modelAnchorId": "front-contact-pads",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "Own096 native named PCB pad leaf135 bodies mapped exactly, zero ambiguous matches. Recover only nine already-omitted exposed circular contact lands: frontfive at y-16.5/x-4,-2,0,2,4 and backfour at y-18.5/x-3,-1,1,3. Actual native1.2mm diameter/.04mm modeledcopper thickness retained, not claimed measured plating/finish. Allnine are filled pads (one-wire faces), not annuli/throughholes; do not call them platedholes. Other ownboard pads and374 XIAOmodule padbodies not transferred. No component pad/DNP/hidden circuitry semantics inferred. SourceCAD first; official ownSKU front/back photos bind visibleexposure/layout, not exact everylot pinmap. Tone/metalness visualapproximation; no fabricated headerpins, portslot or interior geometry. Each observationanchor sits on an actual nativepad top/front or bottom/back face, outward +/-Z, actual5/4 focus samples; no electrical pins assigned and allowConnections=false. PriorAA10.8x21.7@5.36/2mmrearunknown/oldanchors/input/alloldmesh bytes kept exact. NativePCB silkscreen correction is retained. Not a fullPCB/assembly/mating/firmware completion."
+        },
+        {
+          "id": "back-contact-pads",
+          "name": "Back4 native contact pads (observation)",
+          "type": "Solder-Pads",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-1-jpg",
+            "reference-2-png"
+          ],
+          "modelAnchorId": "back-contact-pads",
+          "modelAnchorType": "Solder-Pads",
+          "notes": "Own096 native named PCB pad leaf135 bodies mapped exactly, zero ambiguous matches. Recover only nine already-omitted exposed circular contact lands: frontfive at y-16.5/x-4,-2,0,2,4 and backfour at y-18.5/x-3,-1,1,3. Actual native1.2mm diameter/.04mm modeledcopper thickness retained, not claimed measured plating/finish. Allnine are filled pads (one-wire faces), not annuli/throughholes; do not call them platedholes. Other ownboard pads and374 XIAOmodule padbodies not transferred. No component pad/DNP/hidden circuitry semantics inferred. SourceCAD first; official ownSKU front/back photos bind visibleexposure/layout, not exact everylot pinmap. Tone/metalness visualapproximation; no fabricated headerpins, portslot or interior geometry. Each observationanchor sits on an actual nativepad top/front or bottom/back face, outward +/-Z, actual5/4 focus samples; no electrical pins assigned and allowConnections=false. PriorAA10.8x21.7@5.36/2mmrearunknown/oldanchors/input/alloldmesh bytes kept exact. NativePCB silkscreen correction is retained. Not a fullPCB/assembly/mating/firmware completion."
         }
       ],
       "model": {
@@ -443,6 +778,27 @@
           "title": "Seeed_GFX2 固定提交屏幕控制器与几何",
           "url": "https://raw.githubusercontent.com/Seeed-Studio/Seeed_GFX2/556df7cb0b4a097d9b81026a26fd5511f9c934d6/src/panel/configs/Seeed_Panel_Configs.h",
           "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "official-cad",
+          "title": "Official seeed-xiao-ips-096 official-cad",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/3d-model/XIAO%200.96%27%27%20IPS%20Display.step",
+          "checkedAt": "2026-11-22",
+          "notes": "Original manufacturer CAD/ownSKU reference photo; exact raw receipt retained in source-manifest, no newfetch/derivedrawhash claim."
+        },
+        {
+          "id": "reference-1-jpg",
+          "title": "Official seeed-xiao-ips-096 reference-1-jpg",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_hero.jpg",
+          "checkedAt": "2026-11-22",
+          "notes": "Original manufacturer CAD/ownSKU reference photo; exact raw receipt retained in source-manifest, no newfetch/derivedrawhash claim."
+        },
+        {
+          "id": "reference-2-png",
+          "title": "Official seeed-xiao-ips-096 reference-2-png",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_overviewNEW.png",
+          "checkedAt": "2026-11-22",
+          "notes": "Original manufacturer CAD/ownSKU reference photo; exact raw receipt retained in source-manifest, no newfetch/derivedrawhash claim."
         }
       ],
       "limitations": [
@@ -40655,7 +41011,193 @@
           "activeLow": true
         }
       ],
-      "interfaces": [],
+      "interfaces": [
+        {
+          "id": "usb-c",
+          "name": "USB-C（原板参考）",
+          "type": "USB-C",
+          "external": true,
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "source-fc9e0a64f860",
+            "ttgo-display-store-description-0",
+            "ttgo-display-pinmap",
+            "ttgo-display-readme-fixed",
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Actual native carrier surfaces only; exact production revision, pin1/polarity/contact ordinal and physical mating remain unverified. USB-UART/power or1.25mm battery function from manufacturer, no new electrical route or firmware validation. Conditional exact kit module/revision and hidden connections remain unknown. Stock case external reachability assessed separately; no new route. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        },
+        {
+          "id": "battery-1-25-2p",
+          "name": "内部电池插座（未装电池）",
+          "type": "battery-1.25-2P",
+          "external": false,
+          "modelAnchorId": "battery-1-25-2p",
+          "modelAnchorType": "battery-1.25-2P",
+          "sourceIds": [
+            "source-fc9e0a64f860",
+            "ttgo-display-store-description-0",
+            "ttgo-display-pinmap",
+            "ttgo-display-readme-fixed",
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Actual native carrier surfaces only; exact production revision, pin1/polarity/contact ordinal and physical mating remain unverified. USB-UART/power or1.25mm battery function from manufacturer, no new electrical route or firmware validation. Conditional exact kit module/revision and hidden connections remain unknown. Stock case external reachability assessed separately; no new route. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        },
+        {
+          "id": "gpio-pad-row-low-x-12p",
+          "name": "原板 GPIO 排位 1（已装排针）",
+          "type": "PTH-12P-2.54mm",
+          "external": false,
+          "modelAnchorId": "gpio-pad-row-low-x-12p",
+          "modelAnchorType": "PTH-12P-2.54mm",
+          "sourceIds": [
+            "source-fc9e0a64f860",
+            "ttgo-display-store-description-0",
+            "ttgo-display-pinmap",
+            "ttgo-display-readme-fixed",
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Bare solder-pad row, optional kit male strips are not fitted by default. Published pin diagram provides physical labels but not plug mating/contact ordinal certification. Zero-thickness copper and outerradius are appearance estimate; optical depth bias pending shared renderer, no coordinate shift. Conditional exact kit module/revision and hidden connections remain unknown. Stock case external reachability assessed separately; no new route. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        },
+        {
+          "id": "gpio-pad-row-high-x-12p",
+          "name": "原板 GPIO 排位 2（已装排针）",
+          "type": "PTH-12P-2.54mm",
+          "external": false,
+          "modelAnchorId": "gpio-pad-row-high-x-12p",
+          "modelAnchorType": "PTH-12P-2.54mm",
+          "sourceIds": [
+            "source-fc9e0a64f860",
+            "ttgo-display-store-description-0",
+            "ttgo-display-pinmap",
+            "ttgo-display-readme-fixed",
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Bare solder-pad row, optional kit male strips are not fitted by default. Published pin diagram provides physical labels but not plug mating/contact ordinal certification. Zero-thickness copper and outerradius are appearance estimate; optical depth bias pending shared renderer, no coordinate shift. Conditional exact kit module/revision and hidden connections remain unknown. Stock case external reachability assessed separately; no new route. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        },
+        {
+          "id": "i2c-header",
+          "name": "内部 I²C 共享排位",
+          "type": "GPIO",
+          "external": false,
+          "modelAnchorId": "i2c-header",
+          "modelAnchorType": "GPIO",
+          "sourceIds": [
+            "source-fc9e0a64f860",
+            "ttgo-display-store-description-0",
+            "ttgo-display-pinmap",
+            "ttgo-display-readme-fixed",
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Existinglogical SDA21/SCL22 mapping only; shares real pad geometry with12Prow, no duplicated copper, no new electrical or physical registry permission. Published photo V1.1 and codeV18 pinmap do not prove all current production revisions. Conditional exact kit module/revision and hidden connections remain unknown. Stock case external reachability assessed separately; no new route. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        },
+        {
+          "id": "micro-sd",
+          "name": "TF 卡槽",
+          "type": "microSD",
+          "external": true,
+          "modelAnchorId": "micro-sd",
+          "modelAnchorType": "microSD",
+          "sourceIds": [
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Real right-sideTF slot, source shell front roof lip surface, not empty-cavity axis. Shape/depth estimated from exact-SKU photos; no solid plug/card inserted. No pin1, mating, contact ordinal or electrical connection permission; firmware remains unchanged. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        },
+        {
+          "id": "expander-inner-bare-12p-0",
+          "name": "expander-inner-bare-12p-0",
+          "type": "PTH-12P-2.54mm",
+          "external": false,
+          "modelAnchorId": "expander-inner-bare-12p-0",
+          "modelAnchorType": "PTH-12P-2.54mm",
+          "sourceIds": [
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Uninstalled inner12hole row, actual annular surfaces, internal behind fittedClassic/case. Two rows24inner bare holes distinct from installed outer socket rows. No pin1, mating, contact ordinal or electrical connection permission; firmware remains unchanged. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        },
+        {
+          "id": "expander-inner-bare-12p-1",
+          "name": "expander-inner-bare-12p-1",
+          "type": "PTH-12P-2.54mm",
+          "external": false,
+          "modelAnchorId": "expander-inner-bare-12p-1",
+          "modelAnchorType": "PTH-12P-2.54mm",
+          "sourceIds": [
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Uninstalled inner12hole row, actual annular surfaces, internal behind fittedClassic/case. Two rows24inner bare holes distinct from installed outer socket rows. No pin1, mating, contact ordinal or electrical connection permission; firmware remains unchanged. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        },
+        {
+          "id": "expander-installed-female-12p-0",
+          "name": "expander-installed-female-12p-0",
+          "type": "female-12P-2.54mm",
+          "external": false,
+          "modelAnchorId": "expander-installed-female-12p-0",
+          "modelAnchorType": "female-12P-2.54mm",
+          "sourceIds": [
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Installed outer12P socket occupied by Classic maleheader in stock assembly. Surface rim observed only after rigid expansion; do not call externally accessible. No pin1, mating, contact ordinal or electrical connection permission; firmware remains unchanged. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        },
+        {
+          "id": "expander-installed-female-12p-1",
+          "name": "expander-installed-female-12p-1",
+          "type": "female-12P-2.54mm",
+          "external": false,
+          "modelAnchorId": "expander-installed-female-12p-1",
+          "modelAnchorType": "female-12P-2.54mm",
+          "sourceIds": [
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Installed outer12P socket occupied by Classic maleheader in stock assembly. Surface rim observed only after rigid expansion; do not call externally accessible. No pin1, mating, contact ordinal or electrical connection permission; firmware remains unchanged. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        },
+        {
+          "id": "keypad-nine-solder-sites",
+          "name": "键盘尾部 9 个物理焊位",
+          "type": "internal-solder-9sites",
+          "external": false,
+          "modelAnchorId": "keypad-nine-solder-sites",
+          "modelAnchorType": "internal-solder-9sites",
+          "sourceIds": [
+            "lilygo-t-display-keyboard-official-photo-0",
+            "lilygo-t-display-keyboard-official-photo-2",
+            "keyboard-stage26-detail-full"
+          ],
+          "pins": [],
+          "notes": "Nine physical solder sites, seven inner trace landings visible, two outer functions unknown. Internal service/assembly identity, no invented nine-signal matrix. No pin1, mating, contact ordinal or electrical connection permission; firmware remains unchanged. 仅视觉定位；不新增连接许可、GPIO映射、矩阵按键传输或固件能力。"
+        }
+      ],
       "sources": [
         {
           "title": "LILYGO 官方设备文档",
@@ -40666,6 +41208,204 @@
           "title": "LILYGO Spark 固定提交产品目录",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LILYGO-Spark/0fd728e800d9ebaa5a15515b49aa6244f3453340/firmware_manifest_v2.json",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "keyboard-stage26-official-wiki",
+          "title": "official-wiki",
+          "url": "https://wiki.lilygo.cc/products/t-display-series/t-display-keyboard/",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "lilygo-t-display-keyboard-official-photo-0",
+          "title": "lilygo t display keyboard official photo 0",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K138-LILYGO_8.jpg?v=1683885529",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "lilygo-t-display-keyboard-official-photo-1",
+          "title": "lilygo t display keyboard official photo 1",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K136-lilygo_2.jpg?v=1683885530",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "lilygo-t-display-keyboard-official-photo-2",
+          "title": "lilygo t display keyboard official photo 2",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K136-lilygo_4.jpg?v=1683885530",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "classic-ttgo-t-display-01e6d9ffed05",
+          "title": "TTGO-T-Display/README.MD",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/TTGO-T-Display/6f89cddcde7152b84f7afc1831b6a1dee1fc3206/README.MD",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "keyboard-stage26-wiki-image-0",
+          "title": "wiki-image-0",
+          "url": "https://wiki.lilygo.cc/products/t-display-series/t-display-keyboard/index/image/t-display-keyboard-1.jpg",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "keyboard-stage26-wiki-image-1",
+          "title": "wiki-image-1",
+          "url": "https://wiki.lilygo.cc/products/t-display-series/t-display-keyboard/index/image/t-display-keyboard-2.jpg",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "keyboard-stage26-wiki-image-2",
+          "title": "wiki-image-2",
+          "url": "https://wiki.lilygo.cc/products/t-display-series/t-display-keyboard/index/image/t-display-keyboard-3.jpg",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "keyboard-stage26-keyboard-size",
+          "title": "keyboard-size",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K138-LILYGO_2_600x600.jpg?v=1683885860",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "keyboard-stage26-keyboard-pinmap",
+          "title": "keyboard-pinmap",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K138-LILYGO_5_600x600.jpg?v=1683885902",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "keyboard-stage26-keyboard-detail",
+          "title": "keyboard-detail",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K138-LILYGO_10_600x600.jpg?v=1683885922",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "keyboard-stage26-pinmap-full",
+          "title": "pinmap-full",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K138-LILYGO_5.jpg?v=1683885902",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "keyboard-stage26-detail-full",
+          "title": "detail-full",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K138-LILYGO_10.jpg?v=1683885922",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "keyboard-stage26-size-full",
+          "title": "size-full",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K138-LILYGO_2.jpg?v=1683885860",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "keyboard-stage26-classic-small-stl",
+          "title": "classic-small-stl",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/TTGO-T-Display/6f89cddcde7152b84f7afc1831b6a1dee1fc3206/3d_file/prt0003_23.stl",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "keyboard-stage26-classic-large-stl",
+          "title": "classic-large-stl",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/TTGO-T-Display/6f89cddcde7152b84f7afc1831b6a1dee1fc3206/3d_file/prt0005_14(2).stl",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "source-fc9e0a64f860",
+          "title": "source-fc9e0a64f860",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/TTGO-T-Display/6f89cddcde7152b84f7afc1831b6a1dee1fc3206/3d_file/T-Display.step",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "source-c693279643b8",
+          "title": "source-c693279643b8",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/TTGO-T-Display/6f89cddcde7152b84f7afc1831b6a1dee1fc3206/LICENSE",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "photo-e226f120ec34",
+          "title": "photo-e226f120ec34",
+          "url": "https://wiki.lilygo.cc/products/t-display-series/t-display/index/image/t-display-1.jpg",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "photo-1a54bf9cf244",
+          "title": "photo-1a54bf9cf244",
+          "url": "https://wiki.lilygo.cc/products/t-display-series/t-display/index/image/t-display-info.jpg",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "ttgo-display-current-wiki",
+          "title": "Official T-Display product documentation",
+          "url": "https://wiki.lilygo.cc/products/t-display-series/t-display/",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-pinmap",
+          "title": "ttgo-display-pinmap",
+          "url": "https://wiki.lilygo.cc/products/t-display-series/t-display/index/image/t-display-pinout.jpg",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-store",
+          "title": "ttgo-display-store",
+          "url": "https://lilygo.cc/products/t-display.js",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-schematic-fixed",
+          "title": "ttgo-display-schematic-fixed",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/TTGO-T-Display/6f89cddcde7152b84f7afc1831b6a1dee1fc3206/schematic/ESP32-TFT%286-26%29.pdf",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-readme-fixed",
+          "title": "ttgo-display-readme-fixed",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/TTGO-T-Display/6f89cddcde7152b84f7afc1831b6a1dee1fc3206/README.MD",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-store-description-0",
+          "title": "Exact product manufacturer store image",
+          "url": "https://cdn.shopifycdn.net/s/files/1/0617/7190/7253/files/T-display_1024x1024.jpg?v=1656915404",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-store-description-1",
+          "title": "Exact product manufacturer store image",
+          "url": "https://cdn.shopifycdn.net/s/files/1/0617/7190/7253/files/T-display-size_1024x1024.jpg?v=1656915292",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-store-description-2",
+          "title": "Exact product manufacturer store image",
+          "url": "https://cdn.shopifycdn.net/s/files/1/0617/7190/7253/files/T-display-pin-diagram_1024x1024.jpg?v=1656915470",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-store-description-3",
+          "title": "Exact product manufacturer store image",
+          "url": "https://cdn.shopifycdn.net/s/files/1/0617/7190/7253/files/shipping-list_1024x1024.png?v=1656915066",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-store-gallery-1",
+          "title": "Exact product manufacturer store image",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/K163-T-DISPLAY-LILYGO.jpg?v=1700812284",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-store-gallery-0",
+          "title": "Manufacturer product gallery image",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/LILYGO-T-DISPLAY_5_cd0e2152-00a0-4403-a557-f96f6ba0d1e4.jpg?v=1700812284",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-store-gallery-2",
+          "title": "Manufacturer product gallery image",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/LILYGO-T-DISPLAY_4_7412d565-6195-48cd-a0ca-92ea944b928b.jpg?v=1700812284",
+          "checkedAt": "2026-12-01"
+        },
+        {
+          "id": "ttgo-display-uart-package-reference",
+          "title": "WCH original CH9102F mechanical datasheet, official hardware vendor mirror",
+          "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/Embedded/stamp%20isp/CH9102F.pdf",
+          "checkedAt": "2026-12-01"
         }
       ],
       "limitations": [
@@ -40704,7 +41444,7 @@
         "status": "partial",
         "basis": "photo-derived",
         "mode": "photo-derived",
-        "notes": "官方多视图照片轮廓粗模；厚度、绝对尺度及实体屏幕位置未标定。"
+        "notes": "本型号110×59.5×28带壳12数字键按官方多视图重建；Classic原板仅条件参考，不是整机厂家CAD。屏/壳/内部承托/插座深度估算，当前模块版次和芯片未知。仅USB/TF源视觉外口，内部母座/裸孔/焊位保留内部身份；全部连接禁用，原GPIO0/35与135×240显示及固件保持，12键矩阵传输未实现。"
       }
     },
     {
@@ -45533,9 +46273,221 @@
           "sourceIds": [
             "lora-supreme-hardware",
             "lora-utilities",
-            "lora-boards"
+            "lora-boards",
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-rokland-case-assembly",
+            "supreme-stage24-bracket-native"
           ],
-          "notes": "默认准备 64 MiB FAT32 卡；SPI 传输已实现。"
+          "notes": "默认准备 64 MiB FAT32 卡；SPI 传输已实现。 同型号拆解证实TF位于扩展底板；源支架口袋与照片定位参考中空口，隐蔽弹片/尺寸/插合仍估算。",
+          "modelAnchorId": "micro-sd-base-photo",
+          "modelAnchorType": "microSD"
+        },
+        {
+          "id": "usb-c-photo-main",
+          "name": "主板 USB Type-C",
+          "type": "USB-C",
+          "external": true,
+          "modelAnchorId": "usb-c-photo-main",
+          "modelAnchorType": "USB-C",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-wiki-image-3",
+            "supreme-stage24-rokland-case-assembly"
+          ],
+          "pins": [],
+          "notes": "Main board socket; actual reference cavity visual only, not pin1/mating or firmwareUSB validation. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "micro-usb-photo-core",
+          "name": "Core MicroUSB 维护口",
+          "type": "USB-Micro-B",
+          "external": true,
+          "modelAnchorId": "micro-usb-photo-core",
+          "modelAnchorType": "USB-Micro-B-visual",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-wiki-image-3",
+            "supreme-stage24-rokland-case-assembly",
+            "lora-supreme-hardware"
+          ],
+          "pins": [],
+          "notes": "Core serviceUSB, never merged into mainUSB-C/electrical routing. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "core-wifi-coax-photo",
+          "name": "core-wifi-coax-photo",
+          "type": "RF-coax-visual",
+          "external": true,
+          "modelAnchorId": "core-wifi-coax-photo",
+          "modelAnchorType": "RF-coax-visual",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-wiki-image-3",
+            "supreme-stage24-rokland-case-assembly"
+          ],
+          "pins": [],
+          "notes": "Stock bareWiFi coax carrier; no exact mating or RF route certified. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "core-lora-coax-photo",
+          "name": "core-lora-coax-photo",
+          "type": "RF-coax-visual",
+          "external": true,
+          "modelAnchorId": "core-lora-coax-photo",
+          "modelAnchorType": "RF-coax-visual",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-wiki-image-3",
+            "supreme-stage24-rokland-case-assembly"
+          ],
+          "pins": [],
+          "notes": "Stock pigtail occupied; no free insertion granted. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "core-gps-coax-photo",
+          "name": "core-gps-coax-photo",
+          "type": "RF-coax-visual",
+          "external": true,
+          "modelAnchorId": "core-gps-coax-photo",
+          "modelAnchorType": "RF-coax-visual",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-wiki-image-3",
+            "supreme-stage24-rokland-case-assembly"
+          ],
+          "pins": [],
+          "notes": "Stock pigtail occupied; no free insertion granted. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "uart-4p-photo-back",
+          "name": "底板背部四针 UART",
+          "type": "UART",
+          "external": true,
+          "modelAnchorId": "uart-4p-photo-back",
+          "modelAnchorType": "UART-4P-visual",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-wiki-image-3",
+            "supreme-stage24-rokland-case-assembly",
+            "lora-supreme-hardware"
+          ],
+          "pins": [],
+          "notes": "NoGPIO route added; measured rear housing, reference internal pins not certified. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "rf-threaded-photo-end",
+          "name": "外部螺纹射频端（接点性别未认证）",
+          "type": "RF-threaded-visual",
+          "external": true,
+          "modelAnchorId": "rf-threaded-photo-end",
+          "modelAnchorType": "RF-threaded-visual",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-rokland-case-assembly",
+            "supreme-stage24-bracket-native"
+          ],
+          "pins": [],
+          "notes": "Contact gender, polarity, mating and RF performance unresolved. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "gpio-13p-photo-low-x",
+          "name": "gpio-13p-photo-low-x",
+          "type": "PTH-13P-2.54mm",
+          "external": true,
+          "modelAnchorId": "gpio-13p-photo-low-x",
+          "modelAnchorType": "PTH-13P-2.54mm",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-rokland-case-assembly"
+          ],
+          "pins": [],
+          "notes": "Bare mixedGPIO/power pads; no fitted header, physical pin1/ordinal or added route certified. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "gpio-13p-photo-high-x",
+          "name": "gpio-13p-photo-high-x",
+          "type": "PTH-13P-2.54mm",
+          "external": true,
+          "modelAnchorId": "gpio-13p-photo-high-x",
+          "modelAnchorType": "PTH-13P-2.54mm",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-rokland-case-assembly"
+          ],
+          "pins": [],
+          "notes": "Bare mixedGPIO/power pads; no fitted header, physical pin1/ordinal or added route certified. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "battery-leaf-photo-0",
+          "name": "同一18650架触片一",
+          "type": "battery-terminal-visual",
+          "external": true,
+          "modelAnchorId": "battery-leaf-photo-0",
+          "modelAnchorType": "battery-terminal-visual",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-rokland-case-assembly"
+          ],
+          "pins": [],
+          "notes": "Two terminals of the same empty18650holder, not two cable sockets. Estimated read-only observer-facing normal follows the actual reconstructed rear-facing sloped facet: sameSKU rear photo and assembly guideP3 establish rear(-Z) visibility; the bend/profile remains photo-estimated ±1mm. This is not a contact, cell-insertion or connector-mating axis, and electrical route/polarity remains unverified. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "battery-leaf-photo-1",
+          "name": "同一18650架触片二",
+          "type": "battery-terminal-visual",
+          "external": true,
+          "modelAnchorId": "battery-leaf-photo-1",
+          "modelAnchorType": "battery-terminal-visual",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-rokland-case-assembly"
+          ],
+          "pins": [],
+          "notes": "Two terminals of the same empty18650holder, not two cable sockets. Estimated read-only observer-facing normal follows the actual reconstructed rear-facing sloped facet: sameSKU rear photo and assembly guideP3 establish rear(-Z) visibility; the bend/profile remains photo-estimated ±1mm. This is not a contact, cell-insertion or connector-mating axis, and electrical route/polarity remains unverified. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "m2-core-internal-photo-0",
+          "name": "m2-core-internal-photo-0",
+          "type": "internal-M2-carrier",
+          "external": false,
+          "modelAnchorId": "m2-core-internal-photo-0",
+          "modelAnchorType": "internal-M2-carrier",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-rokland-case-assembly",
+            "supreme-stage24-lotes-m2-drawing"
+          ],
+          "pins": [],
+          "notes": "Internal occupied Core slot. Maker drawing67P is not certified actualcontact ordinal/pin1/currentproduction; nominal reference slotheight and sourcepost differ about.2mm. No mating granted. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "m2-core-internal-photo-1",
+          "name": "m2-core-internal-photo-1",
+          "type": "internal-M2-carrier",
+          "external": false,
+          "modelAnchorId": "m2-core-internal-photo-1",
+          "modelAnchorType": "internal-M2-carrier",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-rokland-case-assembly",
+            "supreme-stage24-lotes-m2-drawing"
+          ],
+          "pins": [],
+          "notes": "Internal occupied Core slot. Maker drawing67P is not certified actualcontact ordinal/pin1/currentproduction; nominal reference slotheight and sourcepost differ about.2mm. No mating granted. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+        },
+        {
+          "id": "oled-internal-photo-carrier",
+          "name": "oled-internal-photo-carrier",
+          "type": "internal-OLED-flex-carrier",
+          "external": false,
+          "modelAnchorId": "oled-internal-photo-carrier",
+          "modelAnchorType": "internal-OLED-flex-carrier",
+          "sourceIds": [
+            "lilygo-t-beam-supreme-official-photo-0",
+            "supreme-stage24-rokland-case-assembly"
+          ],
+          "pins": [],
+          "notes": "Internal only. Estimated read-only observer-facing normal +Z selects the reconstructed white top surface on the source front PCB plane, independently visible beneath the lifted display/ribbon in assembly guideP6. The estimated +X reference opening does not establish any insertion axis. Actual connector pin count/insertion axis/pin1/locking and mating remain unverified; no existing SH1106 runtime/firmware route changed. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
         }
       ],
       "sources": [
@@ -45548,6 +46500,54 @@
           "title": "LILYGO Spark 固定提交产品目录",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LILYGO-Spark/0fd728e800d9ebaa5a15515b49aa6244f3453340/firmware_manifest_v2.json",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "lilygo-t-beam-supreme-official-photo-0",
+          "title": "lilygo t beam supreme official photo 0",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/LILYGO-T-BEAM_10_3bb84be5-da09-4626-8b93-99be997d49b8.jpg?v=1739257071",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "lora-boards",
+          "title": "Xinyuan-LilyGO/LilyGo-LoRa-Series/examples/Factory/LoRaBoards.cpp",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGo-LoRa-Series/5f537f1783933eae79723478c80b69d8c1530b99/examples/Factory/LoRaBoards.cpp",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "lora-supreme-hardware",
+          "title": "Xinyuan-LilyGO/LilyGo-LoRa-Series/docs/en/t_beam_supreme/t_beam_supreme_hw.md",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGo-LoRa-Series/5f537f1783933eae79723478c80b69d8c1530b99/docs/en/t_beam_supreme/t_beam_supreme_hw.md",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "lora-utilities",
+          "title": "Xinyuan-LilyGO/LilyGo-LoRa-Series/examples/Factory/utilities.h",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGo-LoRa-Series/5f537f1783933eae79723478c80b69d8c1530b99/examples/Factory/utilities.h",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "supreme-stage24-bracket-native",
+          "title": "supreme-stage24-bracket-native",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGo-LoRa-Series/83dd32ad95fe6a19c67065f4d33bbb72004d3360/dimensions/T-Beam-Supreme-Bracket.zip",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "supreme-stage24-lotes-m2-drawing",
+          "title": "supreme-stage24-lotes-m2-drawing",
+          "url": "https://datasheet.lcsc.com/datasheet/pdf/3d829983dfb56b8e57195a1e083d9b49.pdf?productCode=C841663",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "supreme-stage24-rokland-case-assembly",
+          "title": "supreme-stage24-rokland-case-assembly",
+          "url": "https://rokland.com/support/manuals/cases/T-Beam%20Supreme%20Case%20Assembly%20Guide.pdf",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "supreme-stage24-wiki-image-3",
+          "title": "wiki-image-3",
+          "url": "https://wiki.lilygo.cc/products/t-beam-series/t-beam-supreme/index/image/t-beam-supreme-pin-en.jpg",
+          "checkedAt": "2026-12-02"
         }
       ],
       "limitations": [
@@ -45585,9 +46585,9 @@
         "type": "source-derived",
         "url": "./assets/lilygo-t-beam-supreme/model.json",
         "status": "partial",
-        "basis": "photo-derived",
-        "mode": "photo-derived",
-        "notes": "官方多视图照片轮廓粗模；厚度、绝对尺度及实体屏幕位置未标定。"
+        "basis": "manufacturer-cad",
+        "mode": "manufacturer-cad",
+        "notes": "原厂支架STEP完整刚性保留；Core外形取厂家二维封装，其余PCB、OLED、电池架、竖GPS、端口和可见线按同型号照片/拆解图估算。1.3英寸AA与层厚/深度仍未独立标定；不认证插合、量产版或固件。"
       },
       "defaultFirmwareId": "lilygo-t-beam-supreme-official-factory"
     },
@@ -50580,16 +51580,89 @@
           ],
           "sourceIds": [
             "LilyGO-T-ETH-Series-README.md",
-            "LilyGO-T-ETH-Series-examples-SDWebServer-utilities.h",
-            "LilyGO-T-ETH-Series-examples-UnitTestExample-UnitTestExample.ino",
             "LilyGO-T-ETH-Series-schematic-T-ETH-Lite-ESP32S3.pdf",
-            "LilyGO-T-ETH-Series-platformio.ini",
-            "LilyGO-T-ETH-Series-firmware-README.md",
-            "LilyGO-T-ETH-Series-tree",
-            "official-store-shopify-1",
-            "official-wiki-t-eth-lite-s3"
+            "ethlite-stage25-native-archive",
+            "ethlite-stage25-wiki-image-0",
+            "lilygo-t-eth-lite-official-photo-0"
           ],
-          "notes": "默认准备 64 MiB FAT32 卡；SPI 传输已实现。"
+          "notes": "默认准备 64 MiB FAT32 卡；SPI 传输已实现。 同型号原生TF口沿和空腔定位；供料示范卡未作为默认实物采用，保留原7/6/5/42针脚及传输，不认证插合或固件。",
+          "modelAnchorId": "micro-sd-native",
+          "modelAnchorType": "microSD"
+        },
+        {
+          "id": "ethernet-native",
+          "name": "RJ45 以太网口",
+          "type": "RJ45",
+          "external": true,
+          "modelAnchorId": "ethernet-native",
+          "modelAnchorType": "RJ45",
+          "sourceIds": [
+            "ethlite-stage25-native-archive",
+            "ethlite-stage25-wiki-image-0",
+            "lilygo-t-eth-lite-official-photo-0"
+          ],
+          "pins": [],
+          "notes": "ExactSKU photo confirms outward−Y RJ45. Source MicroSDcard is an uninstalled demonstration card, not the slot lip; all source solids retained unaltered for selected stock variant. No mating, contact ordinal/pin1 or firmwarePHY validation. 仅源几何视觉定位；不新增连接权限、GPIO映射、模拟PoE供电或Ethernet传输。"
+        },
+        {
+          "id": "gpio-15p-bare-native",
+          "name": "15 孔 GPIO/电源裸焊盘",
+          "type": "PTH-15P-2.54mm",
+          "external": true,
+          "modelAnchorId": "gpio-15p-bare-native",
+          "modelAnchorType": "PTH-15P-2.54mm",
+          "sourceIds": [
+            "ethlite-stage25-native-dxf",
+            "ethlite-stage25-native-archive",
+            "ethlite-stage25-wiki-image-0"
+          ],
+          "pins": [],
+          "notes": "Actual unpopulated15pad group; source footprint first square/order does not certify electrical pin1/ordinal or wire mating. PoE shield and filled header variants are optional, not stock assembly. All existing runtime/pins preserved. 仅源几何视觉定位；不新增连接权限、GPIO映射、模拟PoE供电或Ethernet传输。"
+        },
+        {
+          "id": "gpio-16p-bare-native",
+          "name": "16 孔 GPIO/电源裸焊盘",
+          "type": "PTH-16P-2.54mm",
+          "external": true,
+          "modelAnchorId": "gpio-16p-bare-native",
+          "modelAnchorType": "PTH-16P-2.54mm",
+          "sourceIds": [
+            "ethlite-stage25-native-dxf",
+            "ethlite-stage25-native-archive",
+            "ethlite-stage25-wiki-image-0"
+          ],
+          "pins": [],
+          "notes": "Actual unpopulated16pad group; source footprint first square/order does not certify electrical pin1/ordinal or wire mating. PoE shield and filled header variants are optional, not stock assembly. All existing runtime/pins preserved. 仅源几何视觉定位；不新增连接权限、GPIO映射、模拟PoE供电或Ethernet传输。"
+        },
+        {
+          "id": "inner-3p-bare-native",
+          "name": "三个辅助 GPIO 裸焊盘",
+          "type": "PTH-3P-2.54mm",
+          "external": true,
+          "modelAnchorId": "inner-3p-bare-native",
+          "modelAnchorType": "PTH-3P-2.54mm",
+          "sourceIds": [
+            "ethlite-stage25-native-dxf",
+            "ethlite-stage25-native-archive",
+            "ethlite-stage25-wiki-image-0"
+          ],
+          "pins": [],
+          "notes": "Actual unpopulated3pad group; source footprint first square/order does not certify electrical pin1/ordinal or wire mating. PoE shield and filled header variants are optional, not stock assembly. All existing runtime/pins preserved. 仅源几何视觉定位；不新增连接权限、GPIO映射、模拟PoE供电或Ethernet传输。"
+        },
+        {
+          "id": "poe-2x4-bare-native",
+          "name": "PoE 扩展 2×4 裸焊盘（未安装模块）",
+          "type": "PTH-2x4-2.54mm",
+          "external": true,
+          "modelAnchorId": "poe-2x4-bare-native",
+          "modelAnchorType": "PTH-2x4-2.54mm",
+          "sourceIds": [
+            "ethlite-stage25-native-dxf",
+            "ethlite-stage25-native-archive",
+            "ethlite-stage25-wiki-image-0"
+          ],
+          "pins": [],
+          "notes": "Actual unpopulated8pad group; source footprint first square/order does not certify electrical pin1/ordinal or wire mating. PoE shield and filled header variants are optional, not stock assembly. All existing runtime/pins preserved. 仅源几何视觉定位；不新增连接权限、GPIO映射、模拟PoE供电或Ethernet传输。"
         }
       ],
       "sources": [
@@ -50602,6 +51675,42 @@
           "title": "LILYGO Spark 固定提交产品目录",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LILYGO-Spark/0fd728e800d9ebaa5a15515b49aa6244f3453340/firmware_manifest_v2.json",
           "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "LilyGO-T-ETH-Series-README.md",
+          "title": "Xinyuan-LilyGO/LilyGO-T-ETH-Series / README.md",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGO-T-ETH-Series/060292e3afad51e8707c60f9f6c932696990568a/README.md",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "LilyGO-T-ETH-Series-schematic-T-ETH-Lite-ESP32S3.pdf",
+          "title": "Xinyuan-LilyGO/LilyGO-T-ETH-Series / schematic/T-ETH-Lite-ESP32S3.pdf",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGO-T-ETH-Series/060292e3afad51e8707c60f9f6c932696990568a/schematic/T-ETH-Lite-ESP32S3.pdf",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "ethlite-stage25-native-archive",
+          "title": "ethlite-stage25-native-archive",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGO-T-ETH-Series/060292e3afad51e8707c60f9f6c932696990568a/shell/3D/T-ETH-Lite-ESP32S3.7z",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "ethlite-stage25-native-dxf",
+          "title": "ethlite-stage25-native-dxf",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGO-T-ETH-Series/060292e3afad51e8707c60f9f6c932696990568a/shell/T-ETH-Lite-ESP32S3.DXF",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "ethlite-stage25-wiki-image-0",
+          "title": "wiki-image-0",
+          "url": "https://wiki.lilygo.cc/products/t-eth-series/t-eth-lite-s3/index/image/t-eth-lite-s3-1.jpg",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "lilygo-t-eth-lite-official-photo-0",
+          "title": "lilygo t eth lite official photo 0",
+          "url": "https://cdn.shopify.com/s/files/1/0617/7190/7253/files/T-ETH-Lite-ESP32-S3-LILYGO_2.jpg?v=1694238624",
+          "checkedAt": "2026-11-22"
         }
       ],
       "limitations": [
@@ -50636,9 +51745,9 @@
         "type": "source-derived",
         "url": "./assets/lilygo-t-eth-lite/model.json",
         "status": "partial",
-        "basis": "photo-derived",
-        "mode": "photo-derived",
-        "notes": "官方多视图照片轮廓粗模；厚度、绝对尺度及实体屏幕位置未标定。"
+        "basis": "manufacturer-cad",
+        "mode": "manufacturer-cad",
+        "notes": "同型号S3厂家STEP与DXF裸板装配：保留1197选定原生实体，按实拍排除未装GPIO/PoE排针和示范MicroSD卡；42裸铜环取DXF，PCB局部白色印刷取本SKU实拍。旧ESP32/WROVER图仅留历史，针序/插合/内部层叠/当前量产和完整固件未知。"
       }
     },
     {
@@ -58344,9 +59453,85 @@
           ],
           "sourceIds": [
             "schematic",
-            "sd-driver"
+            "sd-driver",
+            "ports-native-cad",
+            "ports-rear-photo"
           ],
-          "notes": "原厂使用 SDMMC 单线；DAT3 经 TCA9554 P3 拉高选择模式，不是第四根数据线或电源脚。原生 FAT32 挂载已验证。"
+          "notes": "原厂使用 SDMMC 单线；DAT3 经 TCA9554 P3 拉高选择模式，不是第四根数据线或电源脚。原生 FAT32 挂载已验证。 原生CAD真实入口口沿及15个键位空点已定位；不是最前锁扣包络。原SDMMC电气不变，卡针序、插合和固件行为仍未接受。",
+          "modelAnchorId": "tf",
+          "modelAnchorType": "microSD"
+        },
+        {
+          "id": "usb-c",
+          "name": "USB-C",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "overview",
+            "ports-native-cad",
+            "ports-rear-photo"
+          ],
+          "modelAnchorId": "usb-c",
+          "modelAnchorType": "USB-C",
+          "notes": "裸板真实外露USB口；原生CAD口沿及独立照片左右语义核对。当前成品版次、插合、桥接/USB固件和线序未验收。"
+        },
+        {
+          "id": "uart-usb-c",
+          "name": "USB-C · UART",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "overview",
+            "ports-native-cad",
+            "ports-rear-photo"
+          ],
+          "modelAnchorId": "uart-usb-c",
+          "modelAnchorType": "USB-C",
+          "notes": "裸板真实外露USB口；原生CAD口沿及独立照片左右语义核对。当前成品版次、插合、桥接/USB固件和线序未验收。"
+        },
+        {
+          "id": "i2c",
+          "name": "I2C",
+          "type": "header",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "i2c",
+          "modelAnchorType": "4P-keyed-header-1mm",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-rear-photo"
+          ],
+          "notes": "同SKU原CAD四触点1mm间距共用键槽，真实口沿与15个分段键槽空点；背图上I2C/下UART按独立固定登记核身份。仅实体口位置，不新增信号引脚、总线路由、触点编号、插合或固件接受。"
+        },
+        {
+          "id": "uart",
+          "name": "UART",
+          "type": "header",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "uart",
+          "modelAnchorType": "4P-keyed-header-1mm",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-rear-photo"
+          ],
+          "notes": "同SKU原CAD四触点1mm间距共用键槽，真实口沿与15个分段键槽空点；背图上I2C/下UART按独立固定登记核身份。仅实体口位置，不新增信号引脚、总线路由、触点编号、插合或固件接受。"
+        },
+        {
+          "id": "multifunction",
+          "name": "Multifunction header · 12P",
+          "type": "header",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "multifunction",
+          "modelAnchorType": "12P-keyed-header-1mm",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-rear-photo"
+          ],
+          "notes": "原CAD12触点1mm共用键口朝板内；15点近口空、完整法向远端真实遮挡。仅此原生CAD参考位姿；照片广域质心残差1.93648mm，当前生产版位姿/塑壳同名点对应仍未接受。无新增电气引脚、接触编号、厂家插合或路由/固件接受。"
         }
       ],
       "sources": [
@@ -58385,6 +59570,18 @@
           "title": "固定提交的原始官方出厂镜像",
           "url": "https://raw.githubusercontent.com/waveshareteam/ESP32-S3-Touch-LCD-2.1/e1e8d14a5116c0e1901292632fcc2b02ee8c658c/firmware/ESP32-S3-Touch-LCD-2.1_FactoryOnly_20250224.bin",
           "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "ports-native-cad",
+          "title": "官方平面款原生CAD结构归档",
+          "url": "https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-2.1/ESP32-S3-Touch-LCD-2.1_structure.zip",
+          "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "ports-rear-photo",
+          "title": "本型号原始后照与USB/UART丝印",
+          "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-touch-lcd-2.1-3.jpg",
+          "checkedAt": "2026-11-23"
         }
       ],
       "limitations": [
@@ -58416,7 +59613,26 @@
         "url": "./assets/waveshare-esp32-s3-touch-lcd-2-1/model.json",
         "status": "partial",
         "provenance": "official-cad"
-      }
+      },
+      "displayPorts": [
+        {
+          "id": "observe-battery",
+          "name": "BAT · 2P / 1.25 mm",
+          "connector": "2P-1.25mm",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "battery",
+          "modelAnchorType": "2P-1.25mm",
+          "sourceIds": [
+            "ports-native-cad",
+            "ports-rear-photo",
+            "schematic"
+          ],
+          "notes": "Read-only BAT location from this board’s original CAD. Two contacts at 1.25 mm pitch; physical polarity and PH/MX mating-series identity are unverified. The full normal path meets real remote parts. No connection or power-routing permission."
+        }
+      ]
     },
     {
       "id": "waveshare-esp32-s3-touch-lcd-2-1b",
@@ -64693,6 +65909,24 @@
           "title": "firmware/ESP32-C6-LCD-0.85_FactoryOnly_20260507.bin",
           "url": "https://raw.githubusercontent.com/waveshareteam/ESP32-C6-LCD-0.85/b73e5629985866bce242931464f24154716fcaeb/firmware/ESP32-C6-LCD-0.85_FactoryOnly_20260507.bin",
           "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "dimension-photo",
+          "url": "https://docs.waveshare.com/assets/images/ESP32-C6-LCD-0.85-details-size-8259db23c36824cbee71518f0c349a63.webp",
+          "sha256": "125a14f1c5278a8cf04e9305e332622f22cc7d0885ee40a9a37a5723fa748402",
+          "fetchedAt": "2026-11-23T17:37:40.575063Z",
+          "notes": "Existing own-SKU archived manufacturer photo, acquisition timestamp retained; binds estimated exterior access opening, not internal receptacle fit.",
+          "title": "dimension-photo.webp",
+          "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "angle-photo",
+          "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-c6-lcd-0.85-4.jpg",
+          "sha256": "fba2306e4fa50728bb97c1c93b19543c2a55933a48a6bb6f0fdc00e08a840a21",
+          "fetchedAt": "2026-11-23T17:37:43.661694Z",
+          "notes": "Existing own-SKU archived manufacturer photo, acquisition timestamp retained; binds estimated exterior access opening, not internal receptacle fit.",
+          "title": "angle-photo.jpg",
+          "checkedAt": "2026-11-23"
         }
       ],
       "limitations": [
@@ -64725,7 +65959,25 @@
         "unit": "mm",
         "basis": "official",
         "sourceId": "dimension-photo"
-      }
+      },
+      "displayPorts": [
+        {
+          "id": "observe-tf-case-access",
+          "name": "TF · case access opening",
+          "connector": "microSD-case-access",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "tf-case-access",
+          "modelAnchorType": "microSD-case-access",
+          "sourceIds": [
+            "dimension-photo",
+            "angle-photo"
+          ],
+          "notes": "Photo-estimated outer case opening only. Internal metal socket, contacts and insertion fit remain unlocated; no wiring permission."
+        }
+      ]
     },
     {
       "id": "waveshare-esp32-c6-lcd-1-9",
@@ -75245,6 +76497,24 @@
           "title": "firmware/ESP32-C6-LCD-0.85_FactoryOnly_20260507.bin",
           "url": "https://raw.githubusercontent.com/waveshareteam/ESP32-C6-LCD-0.85/b73e5629985866bce242931464f24154716fcaeb/firmware/ESP32-C6-LCD-0.85_FactoryOnly_20260507.bin",
           "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "dimension-photo",
+          "url": "https://docs.waveshare.com/assets/images/ESP32-C6-LCD-0.85-details-size-8259db23c36824cbee71518f0c349a63.webp",
+          "sha256": "125a14f1c5278a8cf04e9305e332622f22cc7d0885ee40a9a37a5723fa748402",
+          "fetchedAt": "2026-11-23T17:37:40.575063Z",
+          "notes": "Existing own-SKU archived manufacturer photo, acquisition timestamp retained; binds estimated exterior access opening, not internal receptacle fit.",
+          "title": "dimension-photo.webp",
+          "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "angle-photo",
+          "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-c6-lcd-0.85-4.jpg",
+          "sha256": "fba2306e4fa50728bb97c1c93b19543c2a55933a48a6bb6f0fdc00e08a840a21",
+          "fetchedAt": "2026-11-23T17:37:43.661694Z",
+          "notes": "Existing own-SKU archived manufacturer photo, acquisition timestamp retained; binds estimated exterior access opening, not internal receptacle fit.",
+          "title": "angle-photo.jpg",
+          "checkedAt": "2026-11-23"
         }
       ],
       "limitations": [
@@ -75277,7 +76547,25 @@
         "unit": "mm",
         "basis": "official",
         "sourceId": "dimension-photo"
-      }
+      },
+      "displayPorts": [
+        {
+          "id": "observe-tf-case-access",
+          "name": "TF · case access opening",
+          "connector": "microSD-case-access",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "tf-case-access",
+          "modelAnchorType": "microSD-case-access",
+          "sourceIds": [
+            "dimension-photo",
+            "angle-photo"
+          ],
+          "notes": "Photo-estimated outer case opening only. Internal metal socket, contacts and insertion fit remain unlocated; no wiring permission."
+        }
+      ]
     },
     {
       "id": "waveshare-esp32-c6-epaper-1-54",

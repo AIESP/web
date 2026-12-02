@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+from capture import run,OUT
+import json
+code='''async(page)=>{const cdp=await page.context().newCDPSession(page);await cdp.send('Network.clearBrowserCache');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});await page.goto('http://127.0.0.1:18967/tools/native-label-depth-bias/review.html');await page.waitForFunction(()=>!!window.review);await page.evaluate(()=>review.load('m5stack-chain-env-u234'));if(await page.evaluate(()=>review.model.parts['shell-upper'].userData.inspectionCompanions[0].material.polygonOffsetUnits)!==-8)throw Error('Stale candidate factory');const rows=[];for(const jitter of [0,-.0005,.0005])for(const mode of ['baseline','target:oracle','target:-4','target:0']){const data=await page.evaluate(async o=>({render:review.show(o),signature:await review.signature()}),{jitter,mode});await page.locator('#mount > canvas').screenshot({path:OUT+'/candidate-'+jitter+'-'+mode.replace(':','_')+'.png'});rows.push({jitter,mode,...data});}return rows;}'''.replace('OUT',json.dumps(str(OUT)))
+run(code,'candidate-loaded');print('candidate loaded diagnostic completed')

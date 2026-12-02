@@ -808,7 +808,7 @@
       "catalogId": "lilygo-t-display-keyboard",
       "name": "LILYGO T-Display keyboard",
       "url": "./lilygo-t-display-keyboard.json",
-      "updatedAt": "2026-11-22T09:33:51Z"
+      "updatedAt": "2026-12-02T12:45:42.603686Z"
     },
     {
       "id": "lilygo-t-display-p4",
@@ -960,7 +960,7 @@
       "catalogId": "lilygo-t-beam-supreme",
       "name": "LILYGO T-Beam SUPREME",
       "url": "./lilygo-t-beam-supreme.json",
-      "updatedAt": "2026-11-23T03:29:36Z"
+      "updatedAt": "2026-12-02T13:31:31.772578Z"
     },
     {
       "id": "lilygo-t-beam-supreme-meshtastic",
@@ -1312,7 +1312,7 @@
       "catalogId": "lilygo-t-eth-lite",
       "name": "LILYGO T-ETH-Lite",
       "url": "./lilygo-t-eth-lite.json",
-      "updatedAt": "2026-11-22T09:33:51Z"
+      "updatedAt": "2026-12-02T09:42:40.818426Z"
     },
     {
       "id": "lilygo-t-encoder-esp32",
@@ -1816,7 +1816,7 @@
       "catalogId": "espressif-esp-mosaico",
       "name": "Espressif ESP-Mosaico · V1.2",
       "url": "./espressif-esp-mosaico.json",
-      "updatedAt": "2026-12-02T04:40:14.626762Z"
+      "updatedAt": "2026-12-02T09:23:05.229081Z"
     },
     {
       "id": "m5stack-c160",
@@ -1840,7 +1840,7 @@
       "catalogId": "seeed-xiao-ips-147",
       "name": "Seeed Studio XIAO 1.47\" IPS Touch Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-147.json",
-      "updatedAt": "2026-11-22T07:15:01Z"
+      "updatedAt": "2026-12-02T13:49:49.210747Z"
     },
     {
       "id": "seeed-xiao-ips-114",
@@ -1848,7 +1848,7 @@
       "catalogId": "seeed-xiao-ips-114",
       "name": "Seeed Studio XIAO 1.14\" IPS Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-114.json",
-      "updatedAt": "2026-12-01T18:21:24Z"
+      "updatedAt": "2026-12-02T09:30:58.631426Z"
     },
     {
       "id": "seeed-xiao-ips-096",
@@ -1856,7 +1856,7 @@
       "catalogId": "seeed-xiao-ips-096",
       "name": "Seeed Studio XIAO 0.96\" IPS Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-096.json",
-      "updatedAt": "2026-12-01T18:21:24Z"
+      "updatedAt": "2026-12-02T09:30:58.631426Z"
     },
     {
       "id": "seeed-reterminal-sticky",
@@ -2260,7 +2260,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-touch-lcd-2-1",
       "url": "./waveshare-esp32-s3-touch-lcd-2-1.json",
-      "updatedAt": "2026-12-02T06:05:47.682150Z"
+      "updatedAt": "2026-12-02T11:46:23.552948Z"
     },
     {
       "id": "waveshare-esp32-s3-touch-lcd-2-1b",
@@ -2474,7 +2474,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-0-85",
       "url": "./waveshare-esp32-c6-lcd-0-85.json",
-      "updatedAt": "2026-11-23T18:10:04Z"
+      "updatedAt": "2026-12-02T14:25:30.549347Z"
     },
     {
       "id": "waveshare-esp32-c6-lcd-1-9",
@@ -2965,7 +2965,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-0-85-en",
       "url": "./waveshare-esp32-c6-lcd-0-85-en.json",
-      "updatedAt": "2026-11-23T18:10:04Z"
+      "updatedAt": "2026-12-02T14:25:30.549347Z"
     },
     {
       "id": "waveshare-esp32-c6-epaper-1-54",
@@ -4282,14 +4282,14 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-touch-lcd-3-5",
       "url": "./waveshare-esp32-touch-lcd-3-5.json",
-      "updatedAt": "2026-11-23T22:27:53Z"
+      "updatedAt": "2026-12-02T13:56:44.910435Z"
     },
     {
       "id": "waveshare-esp32-touch-lcd-3-5-no-battery",
       "kind": "product",
       "catalogId": "waveshare-esp32-touch-lcd-3-5-no-battery",
       "url": "./waveshare-esp32-touch-lcd-3-5-no-battery.json",
-      "updatedAt": "2026-11-23T22:27:53Z"
+      "updatedAt": "2026-12-02T13:56:44.910435Z"
     },
     {
       "id": "waveshare-thermal-45-camera-esp32-module",
@@ -4548,7 +4548,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-lcd-1-28-b",
       "url": "./waveshare-esp32-s3-lcd-1-28-b.json",
-      "updatedAt": "2026-11-23T23:30:48Z"
+      "updatedAt": "2026-12-02T13:56:44.910435Z"
     },
     {
       "id": "waveshare-esp32-s3-geek",
@@ -5912,7 +5912,7 @@
       "catalogId": "m5stack-chain-switch-u227",
       "name": "Chain Switch",
       "url": "./m5stack-chain-switch-u227.json",
-      "updatedAt": "2026-11-26T08:03:40Z"
+      "updatedAt": "2026-12-02T08:26:51.107624Z"
     },
     {
       "id": "m5stack-chain-pir-u225",
@@ -5944,7 +5944,7 @@
       "catalogId": "m5stack-chain-env-u234",
       "name": "M5Stack Chain ENV · U234",
       "url": "./m5stack-chain-env-u234.json",
-      "updatedAt": "2026-11-26T08:27:24Z"
+      "updatedAt": "2026-12-02T09:47:07.351405Z"
     },
     {
       "id": "m5stack-chain-mic-u226",
@@ -6920,7 +6920,7 @@
       "catalogId": "m5stack-chain-servo2-u223",
       "name": "8Servos2 Chain / STM32G031",
       "url": "./m5stack-chain-servo2-u223.json",
-      "updatedAt": "2026-11-26T13:36:19Z"
+      "updatedAt": "2026-12-02T14:07:30.901587Z"
     },
     {
       "id": "m5stack-unit-weight-i2c-u180",
@@ -7432,7 +7432,7 @@
       "catalogId": "m5stack-chain-imu-u235",
       "name": "M5Stack Chain IMU · U235",
       "url": "./m5stack-chain-imu-u235.json",
-      "updatedAt": "2026-11-28T14:02:36Z"
+      "updatedAt": "2026-12-02T12:11:07.259324Z"
     },
     {
       "id": "m5stack-chain-dlight-u236",
@@ -7440,7 +7440,7 @@
       "catalogId": "m5stack-chain-dlight-u236",
       "name": "M5Stack Chain DLight · U236",
       "url": "./m5stack-chain-dlight-u236.json",
-      "updatedAt": "2026-11-28T14:02:36Z"
+      "updatedAt": "2026-12-02T12:28:08.363395Z"
     },
     {
       "id": "m5stack-base-m5go-charger-a016",
