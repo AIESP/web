@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "mode": "brand-raw",
   "brands": {
-    "cloudzao": "1617e6ea47080c93dbbaeae7a34fc8532ea54c83",
-    "espressif": "602e922fb0dda7467b28c47293d7e591578171cc",
-    "lilygo": "ac4f522bd7bedeeb56da7cf294862cfb3a918ad7",
-    "m5stack": "ecf6fef480785a4f189b7f562b66b3130ae057fd",
-    "seeed": "f5759d48c89e52fcb30b4ed99a9f250cf5bc822d",
-    "waveshare": "e83711770c037dc63b1668b3cd954def373b4d42"
+    "cloudzao": "493d5df3e6acf683358a03d8c7e8b5d305de314b",
+    "espressif": "09c72ec3b485c57a878af8f13c17a4c75a359547",
+    "lilygo": "8386751e405830e47283207f3542d4d3ebfe19c0",
+    "m5stack": "75d58c14af19d5b58023ea9eb8e027ca5992f273",
+    "seeed": "4004c63523f76515bd08a382aa97978421682ac8",
+    "waveshare": "6595a0f915a393379686a9310eccd69d5ac827c2"
   },
   "models": [
     "cloudzao-claw-154",

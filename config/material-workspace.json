@@ -493,10 +493,11 @@
     },
     {
       "path": "config/pages-publication.json",
-      "sha256": "4446f2a58fef4852db6f110a7689db880df5c31b76a07ac809d5ccf5429594cf",
+      "sha256": "35006c509fdfe81ac44fd4ef70d0286378197cd746ec54408c3d49da94f54be5",
       "bytes": 29303,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "4446f2a58fef4852db6f110a7689db880df5c31b76a07ac809d5ccf5429594cf"
     },
     {
       "path": "config/pages-publication.schema.json",
