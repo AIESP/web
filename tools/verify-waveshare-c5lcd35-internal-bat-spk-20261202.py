@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Validate exact internal-only scope and actual schema delta without writing central files."""
+import argparse,copy,hashlib,json
+from pathlib import Path
+from jsonschema import Draft202012Validator,FormatChecker
+
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument('--source-root',type=Path,required=True);ap.add_argument('--frozen-case',type=Path,required=True);ap.add_argument('--evidence',type=Path,required=True);a=ap.parse_args();E=a.evidence;cp=json.loads((E/'catalog-change-plan.json').read_text());prior=json.loads((a.frozen_case/'catalog-change-plan.json').read_text());catpath=a.source_root/'web/platform/catalog/products.json';cat=json.loads(catpath.read_text());before=copy.deepcopy(cat);after=copy.deepcopy(cat);rows=[]
+ for r in cp['products']:
+  ix=next(i for i,p in enumerate(cat['items'])if p['id']==r['id']);id=r['id'];p=before['items'][ix];p['model']=r['beforeModel'];p['interfaces']=prior['reviewProductInterfaces'][id];p['sources']=prior['reviewProductSources'][id];after['items'][ix]=copy.deepcopy(p);j=after['items'][ix];j['interfaces']=cp['reviewProductInterfaces'][id];assert len(j['interfaces'])==len(p['interfaces'])+2 and j['interfaces'][:-2]==p['interfaces'];assert cp['reviewProductSources'][id]==p['sources'];assert r['beforeModel']==r['afterModel'];assert all(x['external']is False and x['pins']==[] and x['modelAnchorType']=='MX1.25-2P'for x in j['interfaces'][-2:]);assert{k:v for k,v in p.items()if k!='interfaces'}=={k:v for k,v in j.items()if k!='interfaces'};rows.append({'id':id,'addedCatalogInternalPortIds':[x['id']for x in j['interfaces'][-2:]],'oldInterfacesControlsModelSourcesElectricalMetadataExact':True})
+ sp=a.source_root/'web/platform/schemas/catalog.schema.json';v=Draft202012Validator(json.loads(sp.read_text()),format_checker=FormatChecker());be=[str(e)for e in v.iter_errors(before)];ae=[str(e)for e in v.iter_errors(after)];assert not be and not ae,(be,ae);assets=json.loads((E/'asset-change-plan.json').read_text())['files'];materials=[]
+ for f in assets:p=E/f['payload'];assert sha(p)==f['outputSha256']and p.stat().st_size==f['bytes']
+ for row in json.loads((E/'source-checks.json').read_text())['models']:
+  old=json.loads((E/'before'/(row['id']+'.json')).read_text());d=E/'payload/web/platform/assets'/row['id'];m=json.loads((d/'model.json').read_text());plan=json.loads((d/'model-plan.json').read_text());assert sha(d/'model-plan.json')==m['artifacts']['model-plan.json'];assert all(m[k]==old[k]for k in ['parts','derivedParts','presentation','dimensions']);assert m['provenance']['sources']==old['provenance']['sources']==plan['sources'];assert m['connectorAnchors'][:-2]==old['connectorAnchors'];assert m['artifacts'][m['binary']]==old['artifacts'][old['binary']];assert all(a['normal']==[1,0,0]and a['allowConnections']is False and len(a['mouthViewSamplesMm'])==15 for a in m['connectorAnchors'][-2:]);materials.append({'id':row['id'],'nativePartsRolesColorsCaseSourcesControlsAndOpticalExact':True,'oldThreeAnchorsExact':True,'newCaseOpenings':0})
+ (E/'catalog-preservation-checks.json').write_text(json.dumps({'actualCatalogReadSha256':sha(catpath),'actualSchemaSha256':sha(sp),'beforeStrictErrors':be,'afterStrictErrors':ae,'products':rows,'models':materials,'centralWrites':False},indent=2)+'\n');print(json.dumps({'strictBefore':0,'strictAfter':0,'products':len(rows),'assets':len(assets),'newCaseOpenings':0}))
+if __name__=='__main__':main()

@@ -14,7 +14,7 @@ class Workflows(unittest.TestCase):
         return yaml.load((ROOT / '.github/workflows' / name).read_text(), Loader=yaml.BaseLoader)
 
     def test_full_jobs_check_out_private_evidence_before_assembly(self):
-        archive_ref = '35d0049bf4ba7782f0fb65bbaceafe557c00e600'
+        archive_ref = '3d7a0e3889cae26db7ab635a7b8cfb7f5792de00'
         for name in ['ci.yml', 'pages.yml', 'check-firmware-update.yml']:
             with self.subTest(workflow=name):
                 checkouts = 0
@@ -72,8 +72,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual(checkout['with']['ref'], '${{ github.sha }}')
         runs = '\n'.join(s.get('run', '') for s in steps)
         self.assertNotIn('sync-firmware-catalog', runs)
-        self.assertIn('stage-platform-pages.mjs web', runs)
-        self.assertIn('check-staged-model-assets.mjs web', runs)
+        self.assertIn('publish-platform-pages.mjs web', runs)
         self.assertIn('check-evidence-privacy.mjs --material-manifest', runs)
         upload = next(s for s in steps if s.get('uses', '').startswith('actions/upload-pages-artifact@'))
         self.assertTrue(upload['with']['path'].startswith('${{ runner.temp }}/'))

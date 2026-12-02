@@ -1,0 +1,1416 @@
+{
+  "schemaVersion": 1,
+  "deltaPath": "knowledge-deltas.json.gz",
+  "deltaFileSha256": "e28dd06fa797116cbbaffc95006eeaedbc7b1a89c1334b2d368d5b74380212df",
+  "deltaSha256": "de68121a2fb6ad0b89f92c9f66061a24a0cf65d5521a68f08ffafd7c8b6979b0",
+  "initialMaterialRef": "55de3aff315aabdcccccad2b5a2c0ab24ff874a8",
+  "initialMaterialPathPrefix": "runtime/knowledge/",
+  "sourcePackages": {
+    "initialPlanSha256": "835300ecae69e74d63d3bdc2cfbd7b110c8bae5db3794b471eabfc09ea272a6b",
+    "initialManifestSha256": "7c1c037f8b57ecddac17717ff385d9a794e807b168eb8bd5f83ec37ff6574f26",
+    "latestSequenceSha256": "a792261174597e08143e250b0d146b1bc3ed396a96a512228de0878e769cc2f7",
+    "latestManifestSha256": "6e97ab42e1382d4029ea1bb00c8eda3f798d7c35101e581847ecf9e50c893453"
+  },
+  "stages": [
+    {
+      "id": "00-initial29",
+      "records": 29,
+      "sourcePlanSha256": "835300ecae69e74d63d3bdc2cfbd7b110c8bae5db3794b471eabfc09ea272a6b"
+    },
+    {
+      "id": "01-j3",
+      "records": 29,
+      "sourcePlanSha256": "296ed7d412b3938faadffc0a7759117e60dc0f28d825d595dd41fba743033ae7"
+    },
+    {
+      "id": "02-fpc50",
+      "records": 13,
+      "sourcePlanSha256": "5e1a6a14d3a3507175c455fe1e2b85530b7956e8e25d15d47e02e1be9cca224b"
+    }
+  ],
+  "catalogStages": [
+    {
+      "id": "01-j3",
+      "path": "01-j3-catalog-leaf-plan.json",
+      "sha256": "b3a177da34ab838a2d530940a5fa43ce34ed2b020a7b469e0b65597f7d87e244"
+    },
+    {
+      "id": "02-fpc50",
+      "path": "02-fpc50-catalog-leaf-plan.json",
+      "sha256": "3cadda6f351914d780a2d293e9affd968e05d97580d32ba8a1e8759c36d0d838"
+    }
+  ],
+  "finalTargets": [
+    {
+      "id": "seeed-xiao-epaper-ee02",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee02/change-plan.json",
+        "planSha256": "8c8dc793b17379a7d5a1e6b3a093a756df262fc72fa7d82de139a889c9cf37be"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee02/model.json",
+          "file": "model.json",
+          "sha256": "ba60d773ed1d2b75801bca3eb195431e67ecb00a919056bfa4a8463c6915cf59",
+          "bytes": 237287,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee02/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "9361a8a8f4d54a9e3552e9ccf0ac89c34729ba38b12459422c15c625c2039d5b",
+          "bytes": 448463,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee02/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "4072c4525ee22c805b9b522e7542f6c710a74277eb620108627c70c6069da1a6",
+          "bytes": 14917,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee02/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "9dfca5f6ddbe3636e1c5a668f4adc12a3c1f4625811baf5c4f2e2e81036a6fd6",
+          "bytes": 4606416,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee02/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "d3d0ae670055a34fe96737578f98fa5d29e2cd36a6589af7941b9560a6e8db04",
+      "finalIndexEntryCanonicalSha256": "ca7f5640e5b9468dda0fa44bf7a3fb06ce0f0e948306f33b9e840a3057e2d1f1"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee02-p133-sp6",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee02-p133-sp6/change-plan.json",
+        "planSha256": "d02d02aea6f3288cb3ece5c3b07050a2c5d9d39610876a1914fb19e7c38d4033"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee02-p133-sp6/model.json",
+          "file": "model.json",
+          "sha256": "5cc576192a869c59a6fda5ca7f406162e142ae5143243d721dfb46328387eb39",
+          "bytes": 246033,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee02-p133-sp6/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "e46413f0d527c2499a7cf34e59df18e0fb0d01f5cbb72fa97975bd5332098027",
+          "bytes": 519393,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee02-p133-sp6/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "c1b7340dbbe22f900d2623faf6e49ef7dac9e2b5c35c7d40e3763a1d855be5a4",
+          "bytes": 18717,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee02-p133-sp6/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "5087351e7cee6991bb0c3c521cb95619bb3e665910daef162d67a9734227dd45",
+          "bytes": 4610736,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee02-p133-sp6/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "8dee8359cbd2a092aa56f8b64f4ec76e4a81cfaf38f42c5d0fce27d5e5a3d316",
+      "finalIndexEntryCanonicalSha256": "761d92a96b06578b2c4a7a9e50e46953fae126e4eac8ed800d77f25ee0a36141"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee03",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee03/change-plan.json",
+        "planSha256": "2d714ca9c050f50aee90d32b1addec2dc0a9261a90a876bf48931baa8dfb1b6a"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee03/model.json",
+          "file": "model.json",
+          "sha256": "35ab8201240839dd1ff14d2866944b69b9edd73298752a91028e768ec2548711",
+          "bytes": 346726,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee03/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "c58cfe665b5fe94e76e740973050e8fa58d0822536cb385ffde55edc3f56ff46",
+          "bytes": 698033,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee03/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "79d4bf280eb6a2fa10f6e6d84fac6e7b08e7530f90fbf0b844f853929586d057",
+          "bytes": 15796,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee03/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "5fa1a891ac5fc1b8811e0779f6e75656b1135fa0b584cf24c7383c3e87c3b048",
+          "bytes": 5157072,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee03/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "c2487cb3b8b1045a9cf23964eac089179cee727f58d2f9cbc2b066a893c5bdbb",
+      "finalIndexEntryCanonicalSha256": "ac2e8c0a30c4e00f0face71f7d259f6169108b83c0d3fea6e676d941a478db20"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee03-p103-mono",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee03-p103-mono/change-plan.json",
+        "planSha256": "5b241ebdc32a404f0fbe001019d5556fea3a0603a2781b15dd2b1b3da4cdaee2"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee03-p103-mono/model.json",
+          "file": "model.json",
+          "sha256": "48ce149c8e6e90c202ccc0fdabef1f2322ec92e75a275a5cfa8da3790cc23912",
+          "bytes": 355998,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee03-p103-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "858b258c09360a6c765cebdc514fb8c5e707a72d0a51cf144ac26d5667ec2897",
+          "bytes": 806581,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee03-p103-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "2adc40362d1300db2d474e75a60d11c73802e496069d8cfde880f28f47be14bb",
+          "bytes": 19598,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee03-p103-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "76eb84771a6c488840d7a99bb6c9e2b93784b61d72dc5e56a8fcc06e0c9b3378",
+          "bytes": 5161392,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee03-p103-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "de2b3b7645700badd1451d74aee64178a3ec30ce068784682649f325643309bf",
+      "finalIndexEntryCanonicalSha256": "cfcfadfe5e4684346d7b1be761bf73cfcbe84f211b6d8270aaaca25e74747816"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04",
+      "modelEvidence": {
+        "commit": "e616c8a7b59c7dd5848d0d0f8ec653af2997b923",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-20261202/change-plan.json",
+        "planSha256": "b46aafb934140a23bffd65c6d7f361d517e68bf59965679af026bec231e4fb92"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04/model.json",
+          "file": "model.json",
+          "sha256": "8463a3d83296304e52abbfe74ec1aa3774579954190030e2ec97297245558e0e",
+          "bytes": 234133,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "d0aef3860c297e528943c8fc942c205b064b6fbd068e0ee2d27028e89d67e0a3",
+          "bytes": 425779,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "274c40cb42075750263dea37d70983e6eabc1c683fe730a2cfe48ed448894310",
+          "bytes": 21998,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "3f1bc085ca279aac81421d6cf729233d3c9f44d44c161bfb7a8f3fa19f7d05f7",
+          "bytes": 6219936,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "d006837d08a24e32b5b0b46cf18ec955ef220eed3540e4b809e6fe3fabf55d2f",
+      "finalIndexEntryCanonicalSha256": "f03b854160a2a93c10ef19d5ebe86ba22eb84b3efef79a89fbb9e5373db21478"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p0154-mono",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0154-mono/change-plan.json",
+        "planSha256": "b546be18e1f405107b3d4458e43428882e43689c64a4a1802af10c9909097ffc"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0154-mono/model.json",
+          "file": "model.json",
+          "sha256": "f9498aa8b3e33886308c05e2957f1049132c43dacb47dc7b1da4d6cce072988d",
+          "bytes": 244472,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0154-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "24ff0836f3209d5e503a187601c8f641dd09f057acebc002c0b7a0f3f95eeec8",
+          "bytes": 485611,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0154-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "3c9ea1b973ef115cc17784100e9bf8932b51ba01a527f374a1b209bf51dc0e73",
+          "bytes": 25809,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0154-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "c64e62cabf96fa9dd8a50bdab52355105f39aa9dc797ecc4a43934660021f9f0",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0154-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "92f477d79fdaea83b0f45abd4428e257539faa46d73dd1d993721b8841512903",
+      "finalIndexEntryCanonicalSha256": "0fb8d97f5698ef038f728ec89ac455d704d96aa029784906827b123b2d420915"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p0213-flex",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0213-flex/change-plan.json",
+        "planSha256": "fe71a4982cb5f100379f39ef88ee86e722bef1fcbd84608b47bb83fdad34c043"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-flex/model.json",
+          "file": "model.json",
+          "sha256": "0113bd4994d0954a9e956fe470fa56e4f627ea79fec6518fbb020d867ddb37b4",
+          "bytes": 244583,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-flex/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "fbb5963c6c9383632edc5807d415becb44ace69a92c165cc447c58f8890f2a35",
+          "bytes": 485711,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-flex/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "d6229e03808682f86189e22f8c375a7e1e56636aad3d37d582d0395473710423",
+          "bytes": 25815,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-flex/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "c5f67d7382b968178476d85373314f1db453837c933de027c9f9fea0cb332786",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-flex/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "4e1d5e4635d4ddf47d8f35a4c5bb4edba6b7a9c9073df196cf7f4dea12ff5874",
+      "finalIndexEntryCanonicalSha256": "4b31b4b93fff4f37915d054a0771aefca93746d12df79ad62afae2043e9116ec"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p0213-mono",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0213-mono/change-plan.json",
+        "planSha256": "2d5cdf575f98e1ad4aad95460de7397bc6f64953e7cffc9e4a7f04bc74e15f88"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-mono/model.json",
+          "file": "model.json",
+          "sha256": "96edb4ca44fe6a4d2084a60c466b58b3befe60928be016fe0662ee2018b3286c",
+          "bytes": 244516,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "0d19d915f7698cff689b60f94777df758bccbd15d3171c6ed973c7da48528810",
+          "bytes": 485711,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "6c1d9b8a4fe8675c6f9e18f987c08a66c7d72010cfc10a6205b51eb7f87ae262",
+          "bytes": 25809,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "cceabd44ab8e4635cdad775e2a1347ed1401e358243fadb4c8ca6d8256ca3477",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "69e7e4682b89b0a30c3c3e361402a27d8fd185d304950f3caedc3a88692f2964",
+      "finalIndexEntryCanonicalSha256": "70596d6969193deee6120883a678b571b2b16865349b9128696b5d676cdc11cc"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p0213-quad",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0213-quad/change-plan.json",
+        "planSha256": "63a0bfd9bd14bcff4e19714066a3818829decf3f6b5a3c692f73a3f8a71a5116"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-quad/model.json",
+          "file": "model.json",
+          "sha256": "be542bd64ece738c9c33c6c633413cb51c2e1f9ea34218b06d29256c465e25b3",
+          "bytes": 244523,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-quad/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "f8bf4c015607d82fb1a13ac57a5023023614cd60b3e4b1b82c45be5811eeb798",
+          "bytes": 485718,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-quad/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "b61e4bcdce80055f89e2c0159943bd3e44bb5583311ca13c6b76d17f8c8327f7",
+          "bytes": 25816,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-quad/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "cceabd44ab8e4635cdad775e2a1347ed1401e358243fadb4c8ca6d8256ca3477",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0213-quad/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "f44949659bd41736d645be5e777ea944b47bc941792fbf59a1da276aec065479",
+      "finalIndexEntryCanonicalSha256": "36d5e5c5feb92455b9dd75dfa353c9ae7736456ff022fc2aa50ccea05e727865"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p029-flex",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p029-flex/change-plan.json",
+        "planSha256": "7eb42818cf2c384694836ca1492323df6e93809cdfa30db6e66993e6a4443d62"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-flex/model.json",
+          "file": "model.json",
+          "sha256": "5248dd3f53170cfaab198d205f442d755f7a1f173dab1b711dd98b6422f39094",
+          "bytes": 244500,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-flex/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "b663ca5284f139ea308907d85b618f5125ddc4c3d373f5266dbaa3d51a74e24c",
+          "bytes": 485849,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-flex/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "2befa2c1b8f3716433e0efb96ab5829161bc1b85c1b350908185c264b43cf83a",
+          "bytes": 25809,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-flex/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "4f716202473b6fb3a1971ffb0b4d13af2c62f8f2bfc2e878793618f4e81c7930",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-flex/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "e4b6647e4b4d8a849dc78392aaa5b4a00485fca52928b1ffd3f40818e7dc81c0",
+      "finalIndexEntryCanonicalSha256": "8ca373451e33af2b91b88bf548adc2a24104b0ca198c92f990cf9968a2693c37"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p029-mono",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p029-mono/change-plan.json",
+        "planSha256": "fff6c92af4460ea27620d9f05f02fed80b3c5d3956b3378f80ba9e5c5c977b24"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-mono/model.json",
+          "file": "model.json",
+          "sha256": "86f142b6d95ed3fa3ba62766f9212e86c160b0b59800ed42fdc3f43d7cc2bd81",
+          "bytes": 244488,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "eb7c666d8453a038dbbc752a869ea1e019b045dd2459a4705d0942cf9a11ba0b",
+          "bytes": 485836,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "c9c74f717871616b62d5f4f508c4b9a3f4aeab465c7cfe67aeeb3425d3d6a53b",
+          "bytes": 25804,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "92ce8d2861ff161ad4f91c39f135fe6732e352a6dc096b98c9676530a05cc0b3",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "dc8779ab39f86372a821fcd378f5498dd7daa0496c073f714ef4535b2391a2d7",
+      "finalIndexEntryCanonicalSha256": "56eb7df9137d990f09efd9354ec721911b511b848593f807bea6c41773bac1f1"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p029-quad",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p029-quad/change-plan.json",
+        "planSha256": "1518afbff56e59261857d6c124c5c212e48f55fefe5c891887833b87f84f6980"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-quad/model.json",
+          "file": "model.json",
+          "sha256": "5b9fc42ad1a2aefd860b47676ae8f05a154ad543b26678931095f2e63a303322",
+          "bytes": 244494,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-quad/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "3568871d8c91e93c3a7eee680f461d25356b1ff6ce092be03a4cdb2eda9c9301",
+          "bytes": 485842,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-quad/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "93e82613b0e4267a74384879a142baaf864e77782d801ddacd2df0e96dc48a2c",
+          "bytes": 25810,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-quad/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "92ce8d2861ff161ad4f91c39f135fe6732e352a6dc096b98c9676530a05cc0b3",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p029-quad/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "273dc7010d37a9501d7581bed302af67f017c43ecd92d9f5aa8e017686c2a9f8",
+      "finalIndexEntryCanonicalSha256": "038c0784b8d5fbdbb35241312e51667c1ecbb841ccc2826f8bbc7b77aaaf9408"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p042-mono",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p042-mono/change-plan.json",
+        "planSha256": "13d5f87a98a22ff66f49d758fe44ed077716db038f637be0e2b4d2f9c3c1275e"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p042-mono/model.json",
+          "file": "model.json",
+          "sha256": "75eccdf27299814af72ffc0d73c32eb76adaf88acde2bc95f4a33f036632bafc",
+          "bytes": 244091,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p042-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "630176cc0b62a2228a7a9f982ac57ebd949092d67b3fac3343324f916f5e2272",
+          "bytes": 485450,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p042-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "bb02d854b7993a3a23686d2ec2ddf410b37588f2ba3c4cb331ce56d20317e2df",
+          "bytes": 25803,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p042-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "cb8d2d0cba5fe7c6cac7ac8d22851dd6bb56a306df1d3760c1e1cc042f522d8b",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p042-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "f78a0377c80f74eb088e340a9eea0c65363433b866c195a8fd20a189479d58f6",
+      "finalIndexEntryCanonicalSha256": "0a9c6a79ab9f4eb62533a807d55942ae4939bc2648972db06396df827e5aa788"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p0426-mono",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0426-mono/change-plan.json",
+        "planSha256": "ced6aae0bab490815521073838ae39252af77c608624e7f434a75676c3678555"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0426-mono/model.json",
+          "file": "model.json",
+          "sha256": "537a757e55a2a0c079e8c414af2b6ec193cd69353644a16911e42c54076e622f",
+          "bytes": 244463,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0426-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "46247be7764c5083ea2e950a97ab6f65afd78fa691d44cd695c7bf087d366bff",
+          "bytes": 486022,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0426-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "51385d374334055b16f60a1a26897a6cb6703f3b2ebc14012c7e4e328b0f1dc8",
+          "bytes": 25877,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0426-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "fdb6c9fce451dfc26f93ad396616c04beb2ca3813735544efe36906d5a9cbc8f",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0426-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "5822b90df317b6eaf715405d279f57b0fbf116b5c30e1b040ee36cc784a6ecdd",
+      "finalIndexEntryCanonicalSha256": "a7ab32156320bda953c63c51e3c8de367de087af0c4d8a79ce7eeb767ce81657"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p0583-mono",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0583-mono/change-plan.json",
+        "planSha256": "5c6f124883ae9448133f505cfe44a684b8f42033c37f46abdfa522b551365302"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0583-mono/model.json",
+          "file": "model.json",
+          "sha256": "ae737b22791dc01c3063b4e059f5695afa473942775d4baa9d3cfc5b66f6658a",
+          "bytes": 244207,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0583-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "7fa8f7336b3f8f2fa4658000b11297da2ad7cba81b8d87e20bfee1dfffef16e8",
+          "bytes": 485587,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0583-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "fde4d8a8a46bd662d438020330b4c2f0665340ce561cdabe4c550172a9c13622",
+          "bytes": 25810,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0583-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "e670ba8434de5c6dd3fff6b5b88f656131ad2263d6fd2b39e4f164d027c5cddc",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p0583-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "6215bd73f5cc7dfa95a469960320a2638156c7d7b5cba93e53521e2abab1c455",
+      "finalIndexEntryCanonicalSha256": "5d14dc6036618c27e577537d1c00ef3d783bfdb48a18bb0fd2e9ac4827e70b30"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p073-sp6",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p073-sp6/change-plan.json",
+        "planSha256": "eb39532fcc65ccffaca86f7abc498709da421feab43acecfcfac68b9d3b99dc2"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p073-sp6/model.json",
+          "file": "model.json",
+          "sha256": "f465103bc66c03d907bdbfa572cfc8467ba29cd0d982cee53863c95e7a527af7",
+          "bytes": 244479,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p073-sp6/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "6f784e88f206d0dfffd0b11f047708eb26bf88feaeb67ede1554779c37e0ba6f",
+          "bytes": 485766,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p073-sp6/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "d9a15851f3c0b177a904890a5d160af7c8d5f0b29580074839939153e3d440e8",
+          "bytes": 25886,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p073-sp6/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "9f44ed5b0cb3b9d5d411ff00c9d845bf0ef3262d817ce2ff0ad4aef8b32041ea",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p073-sp6/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "8fecac766e38152fbb4b0b2add4062f4ade5fce6aee3f9a06e3b8e396e43bdde",
+      "finalIndexEntryCanonicalSha256": "3c69ac32d16a5334b31aadf5e1beed7b2d7af6f2409bfab8b2780e95a6743640"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p075-mono",
+      "modelEvidence": {
+        "commit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+        "planPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p075-mono/change-plan.json",
+        "planSha256": "df3697281758fba5c9494dddec97895b9468477e786be0814e7dec4f14895708"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p075-mono/model.json",
+          "file": "model.json",
+          "sha256": "be6c0c623040a3caa3a80c1dbf0c0b4f396abcf0bbafd3a8ceed3c9c77eda682",
+          "bytes": 244351,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p075-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "ea3a233647931b4b0e52025fc92dec3b62f2af36a42d6e13d7f106d16ad4e6de",
+          "bytes": 485658,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p075-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "31117ee86068c5b603754e9faf27b4eda20e0bbb5a7a93dbe201f8f56947c098",
+          "bytes": 25873,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p075-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "74d8d6ba206259d8c4dfcd6337ea8261436cf3cbd68204e19f5bcd65203e71b6",
+          "bytes": 6224256,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee04-p075-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "1f9f4215b373f6e6e6de9cf9a7ffc140173f0778615ac4f3126e06e7c623939a",
+      "finalIndexEntryCanonicalSha256": "3161fbd7e80b47838a449923676a9d41bbbde698c168ecb0e2d6c9e0307ebccb"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05/change-plan.json",
+        "planSha256": "c3091793119207cb317e2ae7cdcdc2743ae6953b9ec5a38ad3295236e6dbbfa0"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05/model.json",
+          "file": "model.json",
+          "sha256": "6185f86707d881fc324eb8e898df755137ec272034038f269ce740b2badfdca4",
+          "bytes": 177191,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "88bd2fa60a6417ffe781043feb0f16228782c4a396b3d59710ad898a806b24fa",
+          "bytes": 395907,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "b188c3a5e483bea0a03711451921ec648e144f2a8b5ba9630d665aab171d1ab3",
+          "bytes": 18305,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "73ca12468af972eeafa9b4bc214d1568ebf700b4a829e091a151e72473467e5b",
+          "bytes": 6555024,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "1273b7773055e082b8d6f5de0138fe5bac2981d422d1446ecab4309cc3ba9aca",
+      "finalIndexEntryCanonicalSha256": "f307e6a6e7bf8ab54216ecf7147fa2f8ee020c0b8f9c53176feb398adc19861e"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p0154-mono",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0154-mono/change-plan.json",
+        "planSha256": "b04f2e5931fa6a0c95dc5173fb9bf76296074fc851701c31568dfe24c447754a"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0154-mono/model.json",
+          "file": "model.json",
+          "sha256": "4427ab92d422e6e9f9893ed4c2373074b3b9710faff3003b26fcfcd958609325",
+          "bytes": 186794,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0154-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "d3b9e8acebca7bed27a9f6a75b8af7269468be4c9658c5f9caba540b6c71f74d",
+          "bytes": 429793,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0154-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "7c03ecd287b49612ef5f32c05235d416393a185ea5259dd1063ccfd6504b9f3a",
+          "bytes": 22091,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0154-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "5b70ca4f07ac520d13f6fdbd0a1483da0539254c618708e1b3f944d43a4eac59",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0154-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "34f6f71152b85ef764ce0264287990161feeb3e7541ebb92192752b651293c42",
+      "finalIndexEntryCanonicalSha256": "f84bab6ed44d49129f940d93dc355777e12c6711b31189334f9ab9624a92fced"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p0213-flex",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0213-flex/change-plan.json",
+        "planSha256": "4ab3f06f5d6ad0dfbdac0b039b25fe20bd12fe9974e5688fcbcff2a6d1f9e1e1"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-flex/model.json",
+          "file": "model.json",
+          "sha256": "26cee0619309adc03d8ef52e3793795c7328204e8c47ae05f5dd0a29ddea302b",
+          "bytes": 186839,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-flex/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "ea5f23f36e3d640392401875702f9a3acfbc042d9b158ec937c10c2459188cdb",
+          "bytes": 429785,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-flex/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "2f811f264c9ef6b23e26e08be1e6da2e84f5a18ac7ce4d098ac3ffd96694947e",
+          "bytes": 22097,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-flex/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "7834beac444a0566c3b397b304c87bbdef6d7fadbc7c58ec2264f94f28c88474",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-flex/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "470ad4ae2c29d0ff0b72e0725330d7ed1180c7dbe5e622a3dc476df6228f629e",
+      "finalIndexEntryCanonicalSha256": "ae0f08af43b92c28ce40e64d5659c8c897d4407aacdbb1032869a8d38e88d243"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p0213-mono",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0213-mono/change-plan.json",
+        "planSha256": "2806b97a6d5d40fa48eef0aebf127666bd6c654fb6de48b764050f588029cbfa"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-mono/model.json",
+          "file": "model.json",
+          "sha256": "815d59928ba475cef5001536e3c2a713fb07ee9bf73d036e0bc3bb5eb0f4548e",
+          "bytes": 186771,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "e0390243fae7467ad798ec3b39c4a83b5941f0b3f84d223c924a579b871de462",
+          "bytes": 429785,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "b8068d046d721f2c0cdb18660928ff1095a83e6e2c8d8a6d492251f2909d78e2",
+          "bytes": 22091,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "cd02d86522c5631bd462ce49a8c8ed1eda78157ae62ca01e42d3f75248e5a7b6",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "ad2be68e222f2ff650cd90ddf93212e9044bf26f9772fbc50361cf33ee114693",
+      "finalIndexEntryCanonicalSha256": "720acd32aed77bd18a3896d2edac61b1a0dd08026fdb21667a32e1cd569600e1"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p0213-quad",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0213-quad/change-plan.json",
+        "planSha256": "82475aebae0693a094eef79a99ee6e814681e4189b78dbf77cfc01373016b52c"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-quad/model.json",
+          "file": "model.json",
+          "sha256": "9bae4b1e448fc5ecfdf49e831fd49958164dc6d5a13bdaa0d7f80380f1d04e0c",
+          "bytes": 186778,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-quad/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "00933e80b7ad087d8d9840da103eb469fb833aaf32fa224a3c48c17458fc7331",
+          "bytes": 429792,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-quad/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "94885c15f62531f6e5361a1efd39aa569b8eab95e8488c72edc1d87d84ef27c9",
+          "bytes": 22098,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-quad/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "cd02d86522c5631bd462ce49a8c8ed1eda78157ae62ca01e42d3f75248e5a7b6",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0213-quad/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "c70488483e2024a423122826f7791ade92be6689f33b6731691bfee9a5b66e91",
+      "finalIndexEntryCanonicalSha256": "4c3c1e3ba43bec15d22c0a6b1c816035124760667e496f85c581a0d980ac4ab9"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p029-flex",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p029-flex/change-plan.json",
+        "planSha256": "23f05b92e7645acbc142a610d4c7c7be01029d696f7ea030a43cd9f8414f2ce1"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-flex/model.json",
+          "file": "model.json",
+          "sha256": "e0f1d9cfa98281a69dc4366633ac760dd31db60742f2f8f3a016eadf606f5952",
+          "bytes": 186843,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-flex/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "2e7344c7ae53c1c3cb02828cc8a2564a0174ead0501ce6feec4d2fb2827a8c85",
+          "bytes": 429868,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-flex/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "5f4ed60002677d8edb6e11ebd6b408ff5a79d7fa6b703798e5d1f002a640cc8e",
+          "bytes": 22091,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-flex/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "6a0df2fb639d58cb1f63c3d523640a9adad0a0f56b349a7b869a277fe4cafaca",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-flex/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "d29b4925c72e11550f67927327910d1afb0e5a0974edf25701c18bc766f7dc6f",
+      "finalIndexEntryCanonicalSha256": "4886a0c24ba9dddb2c51f1a4246dd29b98b44f75584a0a16adefd3be2346a028"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p029-mono",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p029-mono/change-plan.json",
+        "planSha256": "0f8d12b6db24c08add08c5cf3dfcdc4d49b8d5e73132dfb2cf75e31ea42d2ee6"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-mono/model.json",
+          "file": "model.json",
+          "sha256": "5f5fd0cb577d02ca247e195cddf1b2fe21d94916dfebf2a9b8f6c7cb3b6ec695",
+          "bytes": 186831,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "5dfb6d53f022f6e44da9b28010e329257ad9036bf002448a4d4cde22659eaa3d",
+          "bytes": 429855,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "29d187ebd3f7a38bde61450e1bb0f02c5ccdd8d126e42055c436bf98dc79a2c6",
+          "bytes": 22086,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "82a4a37eba39eab23bdb61879392b25f540aa4bd2cd36acaacddde29d75226c4",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "8135673845961ea3680380bbabf4642656bc8a0ab34adbc0927fb63ed4efebf9",
+      "finalIndexEntryCanonicalSha256": "80c9664ddca8a8329cd0b518dc9c3281b17cbd7874768ca5727247cdb8cada62"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p029-quad",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p029-quad/change-plan.json",
+        "planSha256": "ee0369ed2a5a12c80a5abfcdf3192536e3b0fe19be8aa4c00da0b9295493e718"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-quad/model.json",
+          "file": "model.json",
+          "sha256": "9c74ff60aea21f899b66dfe8514f06f72ea4c7242d44dd6cfc130ba901770fac",
+          "bytes": 186837,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-quad/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "fc8170441f658e1f32b440f577bb0f7d3a86f7189220344156f4a555c0caf0ea",
+          "bytes": 429861,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-quad/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "5ef70201f16a6479167c15206ab8e1ce2d52f8e016fbc635a604c2b664cd0af5",
+          "bytes": 22092,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-quad/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "82a4a37eba39eab23bdb61879392b25f540aa4bd2cd36acaacddde29d75226c4",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p029-quad/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "6276ae7637bd9fe58e92b85280272a267b11560cf3f49338e2360913677de608",
+      "finalIndexEntryCanonicalSha256": "5fad14762ea66d49043b724a900366562b16a547faeae81644d07a29e46908c4"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p042-mono",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p042-mono/change-plan.json",
+        "planSha256": "de43e37877a1757c70d10c40b8ef5c2d403fa151be4c8208221240609778cf33"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p042-mono/model.json",
+          "file": "model.json",
+          "sha256": "fceffd7f4f517f2c4b8cbb6905bf56c7856b0f2ea3cd1743c229e3dc15561129",
+          "bytes": 186645,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p042-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "974c9789c2e4e64076885318800826462aec5e0ad5169ea6276dd8f705fc09c5",
+          "bytes": 429797,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p042-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "51c95b37fc3f5048c3b9d419981318c3e797b2432e49795c6c52345acc28270b",
+          "bytes": 22085,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p042-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "8e6a7629821cfde407c0d533d7ce5708547072893988186a03fcf8269fe6b1c7",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p042-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "fb0edd7174f6739dc5bbfa43280e1d4c9fe92d1166c97b0024c1c5e34e7c3a9f",
+      "finalIndexEntryCanonicalSha256": "00bd8dfe86833dfa81b72e0b1ee16a54439836e54943e7451eb6f9fe68b59d0b"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p0426-mono",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0426-mono/change-plan.json",
+        "planSha256": "9908c58cc979b76d0576747aa6b533fe7a86ad656a04c02feb9ffbe0a0f16d53"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0426-mono/model.json",
+          "file": "model.json",
+          "sha256": "6a15df0e62c86e3330415dc88385e97229e6b7ac7a59302733e8a493c08fd026",
+          "bytes": 187167,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0426-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "84e235e9d13fcb42bbddcb07c562428d23f7ab16c274a3d6a5d69058515e6b62",
+          "bytes": 430368,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0426-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "c40ac6870c7a220a46424fb3cd1c462e6650dd2be348c598cd933870ff24a395",
+          "bytes": 22159,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0426-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "6f715560bb3d00b11d2db7a318a45acb50048607da6858f894cfff0eaa7f50b9",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0426-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "b60e51344f747cd151665e915166b54b14ac8c74c36fb3b419ac99010f3b1b9f",
+      "finalIndexEntryCanonicalSha256": "bdf1faa4c521ff39bd514a57e1448ef3d075f21cae9b8b56ed1454cdb8f8d6a4"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p0583-mono",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0583-mono/change-plan.json",
+        "planSha256": "5365c6831d35e91d510ed0480cae0b6d073a09ab01717430ee2e067ea0635e56"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0583-mono/model.json",
+          "file": "model.json",
+          "sha256": "b530cb5f7229033b778572e0081cadf7e4054d2b16b03d6bca3188a9560b139a",
+          "bytes": 186642,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0583-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "dab0800301b1b56a63014d7775e889025e16fd2465de69ebc8cefdb55b455a04",
+          "bytes": 429783,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0583-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "32f97716e4d08838396cc1cd20c1769e923b60160601f2fe2d346448a078a89f",
+          "bytes": 22092,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0583-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "5aa2d164995d6cbff56012a4aa3d33022bb5e867c22446e3a889420c17743a41",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p0583-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "43265beb8620485add023689673379f6663e8f2d90860565f3688c67036e2860",
+      "finalIndexEntryCanonicalSha256": "b5b93d54c9056f174d22a7a64b9e57b5920db714e000e35d375d2436240c1980"
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p075-mono",
+      "modelEvidence": {
+        "commit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+        "planPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p075-mono/change-plan.json",
+        "planSha256": "f90f321879a135c961e9ea3331a07a6672b7784f017a3b846fc3b32d98870f24"
+      },
+      "assets": [
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p075-mono/model.json",
+          "file": "model.json",
+          "sha256": "e613e8ffa1608e02c53e152e8c717e0837de709ae1e85dd4fa2d6373cf38a827",
+          "bytes": 186766,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p075-mono/model-plan.json",
+          "file": "model-plan.json",
+          "sha256": "ce8f5bc2b2ea0258c113440418d7875a5cc5de6601579b47b7640c21523e051c",
+          "bytes": 429905,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p075-mono/source-manifest.json",
+          "file": "source-manifest.json",
+          "sha256": "b8245ff3bf41abd31df9e5671a844b841666b15a3ca646ce019a5162ae3b30a6",
+          "bytes": 22155,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p075-mono/geometry.bin",
+          "file": "geometry.bin",
+          "sha256": "a5768349dc4de5895c6980ddc7284c44a3306c2052d0ce0a28b5af4ca086166c",
+          "bytes": 6559344,
+          "role": "locally-derived-preview-not-manufacturer-raw"
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-epaper-ee05-p075-mono/unknown-module.svg",
+          "file": "unknown-module.svg",
+          "sha256": "c6a3b3682fabffacb006571671ab2958d0f031f7d8f829e8cd6e83ddcd4bb59a",
+          "bytes": 3144,
+          "role": "unchanged-derived-render-annotation"
+        }
+      ],
+      "finalKnowledgeSha256": "2cc20f67be85dd2589f194d3dc57d299e3b5e16d4397cca358f3f9913698f07f",
+      "finalIndexEntryCanonicalSha256": "b6a372aef2ff79926395522557c67b640722b012f628f28f36e44c665fe2bbb9"
+    }
+  ],
+  "finalModelCount": 29,
+  "finalAssetFiles": 145,
+  "finalROPortCount": 208,
+  "finalJ3Only": 16,
+  "finalFPC50": 13,
+  "rawSourceBodiesOmitted": true,
+  "sourceArchiveOwnership": "Preserve actual source archiveName/rawSHA/originalUTC records. Original11 and latest5 rawfiles belong to formal brand sources, not repeated by this metadata supplement.",
+  "strictBinding": "Never accept arbitrary or mixed hashes. Forward starts each exact before; reverse must be explicit and starts each exact after. Catalogue input must already include frozen initial model stages+3c source closure."
+}

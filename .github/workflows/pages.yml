@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+          fetch-depth: 0
           ref: ${{ github.sha }}
       - name: Require private evidence credentials for full validation
         env:
@@ -37,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: AIESP/research-evidence
-          ref: 35d0049bf4ba7782f0fb65bbaceafe557c00e600
+          ref: 3d7a0e3889cae26db7ab635a7b8cfb7f5792de00
           path: archives/research-evidence
           ssh-key: ${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY }}
           persist-credentials: false
@@ -116,8 +117,7 @@ jobs:
         # Rust's target cache can restore a previous target/pages. Stage outside
         # that cache, with a fresh directory for every workflow attempt.
         run: |
-          node tools/stage-platform-pages.mjs web "${{ runner.temp }}/esp-platform-pages-${{ github.run_id }}-${{ github.run_attempt }}"
-          node tools/check-staged-model-assets.mjs web "${{ runner.temp }}/esp-platform-pages-${{ github.run_id }}-${{ github.run_attempt }}"
+          node tools/publish-platform-pages.mjs web "${{ runner.temp }}/esp-platform-pages-${{ github.run_id }}-${{ github.run_attempt }}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/esp-platform-pages-${{ github.run_id }}-${{ github.run_attempt }}

@@ -6,6 +6,10 @@ import deviceTools from './en-device-tools.js';
 import cloudzao from './en-cloudzao.js';
 
 export default {
+ "照片与尺寸重建 · 未知结构已标注": "Reconstructed from photos and dimensions · unknown structures marked",
+ "屏幕调试模型 · 支撑框尺寸不代表实物": "Screen debug model · support frame dimensions do not represent the physical device",
+ "结构未知的调试占位 · 不代表实物外观": "Debug placeholder with unknown structure · does not represent the physical device",
+ "官方 CAD 模型 · 适用版本见来源": "Official CAD model · See sources for applicable revisions",
  // Source port labels added with the current product revisions.
  "USB Type-C（供电/烧录）": "USB Type-C (power / flashing)",
  "四针 I²C 座（厂家标 QWIIC）": "4-pin I²C socket (manufacturer label: QWIIC)",

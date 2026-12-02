@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Waveshare source-bound mechanical review</title>
+<style>body{margin:0;background:#d8dee2;color:#17232b;font:14px system-ui}header{padding:12px 20px;background:#fff}button,input{margin:4px}#view{width:1100px;height:760px}#result{white-space:pre-wrap;font:12px monospace;position:absolute;left:1120px;top:15px;width:350px}</style>
+<header><b id="title">Waveshare mechanical review</b> · synthetic checker on real framebuffer carrier; no firmware execution<br><button data-view="front">Front</button><button data-view="back">Back</button><button data-view="side">Side</button><button data-view="oblique">Oblique</button><label>Assembly <input id="expand" type="range" min="0" max="1" step="0.5" value="0"></label><button id="rotate">Rotate assembly</button><button id="reset">Reset assembly</button></header>
+<div id="view"></div><pre id="result">Loading…</pre>
+<script type="module">
+import * as T from '/web/platform/vendor/three.module.min.js';
+import {createManufacturerModel} from '/web/platform/manufacturer-model.js';
+import {createAssemblyPreview} from '/web/platform/assembly-preview.js';
+const id=new URLSearchParams(location.search).get('id')||'waveshare-esp32-c6-touch-amoled-1-43-b';
+const {items}=await (await fetch('/web/platform/catalog/products.json')).json(),product=items.find(p=>p.id===id);
+const planned=await(await fetch('/review-data/catalog-change-plan.json')).json();if(planned.reviewProductInterfaces?.[id])product.interfaces=planned.reviewProductInterfaces[id];if(planned.reviewProductSources?.[id])product.sources=planned.reviewProductSources[id];
+const modelChange=planned.products?.find(p=>p.id===id);if(modelChange)product.model=modelChange.afterModel;
+const metadata=await(await fetch('/web/platform/'+product.model.url.replace('./',''))).json();
+document.querySelector('#title').textContent=id;
+const checker=document.createElement('canvas');checker.width=product.display.width;checker.height=product.display.height;const ctx=checker.getContext('2d');
+for(let y=0;y<checker.height;y+=20)for(let x=0;x<checker.width;x+=20){ctx.fillStyle=(x+y)%40?'#153855':'#fcda42';ctx.fillRect(x,y,20,20)}
+const texture=new T.CanvasTexture(checker),model=createManufacturerModel(product,texture);await model.ready;
+const scene=new T.Scene();scene.background=new T.Color('#d8dee2');scene.add(model.group);scene.add(new T.HemisphereLight(0xffffff,0x647486,3));const light=new T.DirectionalLight(0xffffff,3);light.position.set(70,100,150);scene.add(light);
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(1100,760);document.querySelector('#view').append(renderer.domElement);
+const bounds=new T.Box3().setFromObject(model.group),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),radius=Math.max(...size.toArray())*.7;
+const camera=new T.OrthographicCamera(-radius*1100/760,radius*1100/760,radius,-radius,.1,1000);
+const views={front:[0,0,1],back:[0,0,-1],side:[1,0,0],oblique:[.8,-1,1]};
+function view(name){camera.position.copy(center).addScaledVector(new T.Vector3(...views[name]).normalize(),160);camera.up.set(0,1,0);camera.lookAt(center);camera.updateProjectionMatrix();render();}
+function render(){renderer.render(scene,camera)}
+for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>view(button.dataset.view);
+function state(){model.group.updateMatrixWorld(true);const anchors=(metadata.connectorAnchors||[]).map(x=>[x.id,model.group.getObjectByName(`connector:${x.id}:mouth`)]);return {id,screenPositionMm:model.screen?.position.toArray(),inspectionError:model.group.userData.inspectionError||null,inspectionProgress:model.group.userData.inspection?.progress,anchorCount:anchors.filter(([id,x])=>x).length,physicalRegistryCount:Object.keys(model.connectors).length,anchors:Object.fromEntries(anchors.map(([key,x])=>[key,x?{position:x.getWorldPosition(new T.Vector3()).toArray(),normal:x.userData.normal,parent:x.parent.name}:null])),meshCount:Object.values(model.parts).filter(p=>p?.isMesh).length,syntheticFramebuffer:true};}
+function update(){render();document.querySelector('#result').textContent=JSON.stringify(state(),null,2)}
+document.querySelector('#expand').oninput=e=>{model.group.userData.inspection?.setProgress(+e.target.value);update()};
+document.querySelector('#rotate').onclick=()=>{model.group.rotation.set(.25,.6,.4);update()};
+document.querySelector('#reset').onclick=()=>{model.group.rotation.set(0,0,0);model.group.userData.inspection?.setProgress(0);document.querySelector('#expand').value=0;update()};
+const preview=createAssemblyPreview();
+function selectPort(portId){const presentation={nodes:new Map([['board',{id:'board',ports:product.interfaces.map(p=>({...p,direction:'in'}))}]]),links:[]};return preview.update({parent:scene,relativeTo:scene,presentation,models:new Map([['board',{ready:true,root:model.group,connectors:model.connectors,bounds:new T.Box3().setFromObject(model.group)}]]),selected:{nodeId:'board',portId}})}
+view('front');update();window.review={model,metadata,product,camera,renderer,scene,view,state,update,selectPort,preview,THREE:T};window.ready=true;
+</script>

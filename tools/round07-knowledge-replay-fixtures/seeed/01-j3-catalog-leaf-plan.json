@@ -1,0 +1,1966 @@
+{
+  "schemaVersion": 1,
+  "stage": "01-j3",
+  "baseline": "private39 initial29 catalogue leaves",
+  "products": [
+    {
+      "productId": "seeed-xiao-epaper-ee04",
+      "upstreamFrozenModelCommit": "6018a10697017b7590c83c27d0ca3725399323be",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-battery-ph-drawing-20261202/change-plan.json",
+      "upstreamFrozenPlanSha256": "05e8719bb9fc5bec87138e1592b25974f6cfd556198a71ae6ebd3e69bb095e1b",
+      "expectedBeforeSourcesCanonicalSha256": "7c8835f640a4c07ade1d410d6406fd0908a33e8ce406c5a520c84fc0dbcb9bad",
+      "expectedBeforeSourcesCount": 21,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "2023cb2a9c6341b5525231beb09fb0ddb07f6412c28c0f1665f5d8aedff177b6",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Own EE04 J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual ownSKU factory front+overview show white sideentry housing and two top slots; frontphoto overall7mm dimension supports approximately5.5mm housing above1.6mm board, not exact photogrammetry. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "7271973e6af88cc10b1f40d5c41b7a8921b84dd19659e7c090647bea2fef1b9d"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0154-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p0154-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "ddde4c62cceba2a97333e220f5c9be473b3d590701623426b4dc5e362ed1501e",
+      "expectedBeforeSourcesCanonicalSha256": "2a69d81dfc267f704b9ad3d65b2f81e99144a2461986634b6e784d148df9b2ed",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "62a82daaf9e8adcf13b1b944241864f6d0b43591c5b2a74a0019b9f72859ff66",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0213-flex",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p0213-flex/change-plan.json",
+      "upstreamFrozenPlanSha256": "2e789aa5b07e7dcf82e94a4a76bc1b0c8ae440b9e5ae3a953ccb216c1a0010aa",
+      "expectedBeforeSourcesCanonicalSha256": "19751ae2e5bd5cca9a85e50d9670acb34a6aca7c511925ca8f38dfb7f3eec268",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "8a0b72582b8a92fbc8236a55efbeb7b5d1554979e8c3b4e493b5f8de63f2d300",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0213-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p0213-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "421e0d167261f9174717303cd32135a733a35de4b316549ceec842e8f99c0bba",
+      "expectedBeforeSourcesCanonicalSha256": "15f0aea3f769d5d812b7937bed69f79fa38724685039f1afb78557da382a53ae",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "d893c86f3ddb9e6d71d00236c1f3c2f544664e316295d69ce524d6f3e0da74f5",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0213-quad",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p0213-quad/change-plan.json",
+      "upstreamFrozenPlanSha256": "4b873aa4ccc3980436934bfe905cbb63e27241c1f44cc963077280f34515b9ea",
+      "expectedBeforeSourcesCanonicalSha256": "d7cf14a027d56da0591ae726d9a0572f4e5287534006f01032c4f483650044cd",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "5fa1ad88bc384bb56585d6e66b71f324d7a421ba040a887afd5b55c82543b05b",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p029-flex",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p029-flex/change-plan.json",
+      "upstreamFrozenPlanSha256": "5705f530ee59a15edb5a5964c0e08cd1e8c86abf303dbf1ac29f0fff761b864c",
+      "expectedBeforeSourcesCanonicalSha256": "530445a93abc84a5a5cb779a60686cc83cc1637530c9d756ef4c7a9f80fd0067",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "d1b038809517905e93268f63c57f36cfe3b033d0c9ca800100889d3cb76f3912",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p029-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p029-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "cc5fb8dca20ea03a2da47e6ba5c78169c1fb66197e0ada208587888123beea6d",
+      "expectedBeforeSourcesCanonicalSha256": "1943798b50beeb3f47ce7ad1685ae9ebc36a8e9b02ed8d856258d4da5f5e98b6",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "10501c94cb90653806114d885f7be13eec684ce8a88f4f28b3df98d6fab202fe",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p029-quad",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p029-quad/change-plan.json",
+      "upstreamFrozenPlanSha256": "fdfc99426ada9427d82ec2423bc309701bf3d70f163528bc644d82aed9c43741",
+      "expectedBeforeSourcesCanonicalSha256": "515070f5dce9d4e35d6ec35cf2df6151d147a448e100ba9620afd2ee78ae26f2",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "16119df0e62d1798d6f94d57e145d1f07af612f64e47099411c25ab8941e9369",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p042-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p042-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "12e7ebfa954e140a684384f30ecfdc0b803faa4592d8e9b89604ae3fa4981cc0",
+      "expectedBeforeSourcesCanonicalSha256": "73ab21be809bf51411db3c7b7191d4f87b05b765f0dc256d6b1f8e758a7f30a3",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "a1428019971f6f8b1755a694c70d22c773e69cea64efa3790d945dbadc13c44a",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0426-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p0426-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "c5ab7464c40db3dd71d7c67039c42df2ffa0113b30bf2c0ab711c217e4c11ad6",
+      "expectedBeforeSourcesCanonicalSha256": "372de4f91cf97473fa73d9ff9ce5e54f22dc7f65129cc48c028707d350fd658a",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "226f29e8e4d46ba7810e196917036fe5027dea38e833394830f73402e17af0fa",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0583-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p0583-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "760702664dc5740ef0316803d1671b3ab92cf8d0d08e3e311387dc5e4ce003ca",
+      "expectedBeforeSourcesCanonicalSha256": "3ccadb9ae907a1c518dd4ddb94e64df185123bd5ea81acef0fffff7c00ae7870",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "573d2a7ef8184a1c365ca61747da41d1241b2644a0b6446c1d06099acc111fb7",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p073-sp6",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p073-sp6/change-plan.json",
+      "upstreamFrozenPlanSha256": "00881e3951803173fcd030695b89d7caf5299d7ca8a859bc9b7e75a03d886297",
+      "expectedBeforeSourcesCanonicalSha256": "22b9918ec1191304c6b8bad5c533cd31dc12e4b324f82949f4eecfabb258d849",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "62b068bb47106c6381fb19c96727473e305a8dee2b373d2ddf8456e012977207",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p075-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee04-p075-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "76fa8eecfe18ec7ca62542c83030bb80a872ff01afafd2e7723e9663865721f5",
+      "expectedBeforeSourcesCanonicalSha256": "6ef64aeb4054b037fc0efc9ac0aa7cc61b886f9c092b66755bf0d3bc791cd3d3",
+      "expectedBeforeSourcesCount": 22,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "7181f963dd7cf8a88ec7236c789173d368426f003165acacd7a7cc01e508e99b",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "39b539419b4441a92f8cccea2325798205fcaf541c4acaa34a6b4d85656c7009"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p075-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p075-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "f90f321879a135c961e9ea3331a07a6672b7784f017a3b846fc3b32d98870f24",
+      "expectedBeforeSourcesCanonicalSha256": "e21cfef2c291a5e618179b76e4c2ebb9e54f724123fdb82024aa2fe033eac566",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "def8d5926c8712c877728afa873cada1d8deebb9ecbddf9286a884e644373c6f",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p0583-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0583-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "5365c6831d35e91d510ed0480cae0b6d073a09ab01717430ee2e067ea0635e56",
+      "expectedBeforeSourcesCanonicalSha256": "6475e75b7465ef80194441861e956698ccb7049df6f5923dc95c18ed99e1ece1",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "afac1a2323ac43f62248328b5d051f28df017dae30774a3358d9f2708da0217d",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p0426-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0426-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "9908c58cc979b76d0576747aa6b533fe7a86ad656a04c02feb9ffbe0a0f16d53",
+      "expectedBeforeSourcesCanonicalSha256": "83e82e484ba66800f4cd191fa5deeaf5a154680632ce4d3470d5ffa5e24eeef9",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "dcf07513765be49888d2e8bf791bdf166f0b40f4c4a507bf81b83bd33001c75c",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p042-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p042-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "de43e37877a1757c70d10c40b8ef5c2d403fa151be4c8208221240609778cf33",
+      "expectedBeforeSourcesCanonicalSha256": "8f0a282d4c31816903e484656243a500bb20e5a60c12bd34bb7ea976eb33a52e",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "dcde052f12ce73137100e460ff6ce1381160d8ab3a8e1a54ad06b3cac6d3ad0f",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p029-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p029-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "0f8d12b6db24c08add08c5cf3dfcdc4d49b8d5e73132dfb2cf75e31ea42d2ee6",
+      "expectedBeforeSourcesCanonicalSha256": "b4c0af83dca9208568821fcd37362d8c94f7c96cc096a8b254b6b53bace08c06",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "89fb63a584aa3634695074b8c5a174f46f3e4ff32331246a3a13f1dcb06b4f46",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p029-quad",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p029-quad/change-plan.json",
+      "upstreamFrozenPlanSha256": "ee0369ed2a5a12c80a5abfcdf3192536e3b0fe19be8aa4c00da0b9295493e718",
+      "expectedBeforeSourcesCanonicalSha256": "c0aec3a203a72f9a1ab6177429274b022dd304bec2046186e2efb7552a3fce03",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "8a94a161807b183667d4c47bedc2a684ed1ffd347e81c09e0d732a6853e87e4c",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p029-flex",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p029-flex/change-plan.json",
+      "upstreamFrozenPlanSha256": "23f05b92e7645acbc142a610d4c7c7be01029d696f7ea030a43cd9f8414f2ce1",
+      "expectedBeforeSourcesCanonicalSha256": "67eba2b775098ad4734d4bf27e74aa67af5b0b45bc630cf5b2559dbe363aa784",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "9febaf3accf4865c56b8157f91ad7861b05ffd56234fe5ddb2cbcecd0b029497",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p0213-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0213-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "2806b97a6d5d40fa48eef0aebf127666bd6c654fb6de48b764050f588029cbfa",
+      "expectedBeforeSourcesCanonicalSha256": "613b5741ad818583269b9f0726fdfe42dbf38ded3f32e0accc3b712547a65641",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "125ab5c5530aa52a137c5b78e2f1e4df071712a3f24ce2f51c1d7dbf1585e22e",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p0213-quad",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0213-quad/change-plan.json",
+      "upstreamFrozenPlanSha256": "82475aebae0693a094eef79a99ee6e814681e4189b78dbf77cfc01373016b52c",
+      "expectedBeforeSourcesCanonicalSha256": "8c4dcbbfa76372ab356101d4e9b5c3d1a3076af5e0519594589d3f69ff45c298",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "d4acb0a733d600842ca9a7810d3d5fdf3a9552a8ab420de431b87c8eff589095",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p0213-flex",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0213-flex/change-plan.json",
+      "upstreamFrozenPlanSha256": "4ab3f06f5d6ad0dfbdac0b039b25fe20bd12fe9974e5688fcbcff2a6d1f9e1e1",
+      "expectedBeforeSourcesCanonicalSha256": "17199a2b6233462511b51a1860413bea7151493071988bc31c747a6cbc2d3d67",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "58d01413e89193b37b5892a30cfe8df161a6bf867b77636c869a547ecac0414b",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05-p0154-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05-p0154-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "b04f2e5931fa6a0c95dc5173fb9bf76296074fc851701c31568dfe24c447754a",
+      "expectedBeforeSourcesCanonicalSha256": "e4a951e9ce08aff85b2249e190f9177a14b287764222af07fda5862a913a6b5e",
+      "expectedBeforeSourcesCount": 20,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "c7acec284b2043e34ed48b3d35035238ee15237d75f48170192b7ed17d9a7e7f",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee05",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee05/change-plan.json",
+      "upstreamFrozenPlanSha256": "c3091793119207cb317e2ae7cdcdc2743ae6953b9ec5a38ad3295236e6dbbfa0",
+      "expectedBeforeSourcesCanonicalSha256": "47372de7bd41e44ae2354e52aea2535a7a45105512ef1bfab5d4a2ddcbcbfe78",
+      "expectedBeforeSourcesCount": 19,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "764196a2f51114a840380f009dfe5d545f1e3a6e0c74378e4409a4ac578b9c1d",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee05-front-webp",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee05 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "498c9129320ad20298db34bb6ba1237aaac5520538b7685d8486eb7f2b46e906"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee02",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee02/change-plan.json",
+      "upstreamFrozenPlanSha256": "8c8dc793b17379a7d5a1e6b3a093a756df262fc72fa7d82de139a889c9cf37be",
+      "expectedBeforeSourcesCanonicalSha256": "572c9c105802959f38689348937e094b6c81105cf73f63b04a198d4c31b700fd",
+      "expectedBeforeSourcesCount": 15,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "ee02-overview-png",
+            "title": "Official seeed-xiao-epaper-ee02 declared-controller overview photo",
+            "url": "https://files.seeedstudio.com/wiki/Epaper/EE02/overview.png",
+            "checkedAt": "2026-11-22",
+            "notes": "Actual original controller overview source record; SHA/bytes/original fetchedAt preserved in fixed model manifest and this staged source proof. Declared controller photo, not proof of every kit shipment revision."
+          },
+          "supplementToOriginalFrozenModelPlan": true,
+          "fixedModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+          "fixedModelSourceManifestPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee02/payload/web/platform/assets/seeed-xiao-epaper-ee02/source-manifest.json",
+          "fixedModelSourceManifestSha256": "4072c4525ee22c805b9b522e7542f6c710a74277eb620108627c70c6069da1a6",
+          "originalModelSourceRecord": {
+            "id": "ee02-overview-png",
+            "file": "ee02-overview.png",
+            "url": "https://files.seeedstudio.com/wiki/Epaper/EE02/overview.png",
+            "resolvedUrl": "https://files.seeedstudio.com/wiki/Epaper/EE02/overview.png",
+            "httpStatus": 200,
+            "fetchedAt": "2026-11-22T08:56:43.631059Z",
+            "mediaType": "image/png",
+            "bytes": 883634,
+            "sha256": "0db3733a15766637d71b76185f678c1cefc9d2852988bd6d2314980999d4fb21",
+            "kind": "official-reference-photo",
+            "status": "fetched"
+          },
+          "originalSourceRecordCanonicalSha256": "0559c665d29c3259014cadb44e40dcef875149b0c5e6452c5431999997333575"
+        }
+      ],
+      "afterSourcesCanonicalSha256": "bbd02f5d98b8f84d2796014d826cd2e54ad0131f59831ebb3e5986006919b308",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee02-front-jpg",
+              "ee02-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee02 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "f4732ee8b63f8b0f9d66b8ab605e0891f0a0c43b307d05f01d7de5502ff0142f"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee02-p133-sp6",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee02-p133-sp6/change-plan.json",
+      "upstreamFrozenPlanSha256": "d02d02aea6f3288cb3ece5c3b07050a2c5d9d39610876a1914fb19e7c38d4033",
+      "expectedBeforeSourcesCanonicalSha256": "4aba719d7f66fff7b780809c44b740af36ea54e938085d7aef2372ae8a9c756f",
+      "expectedBeforeSourcesCount": 16,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "ee02-overview-png",
+            "title": "Official seeed-xiao-epaper-ee02 declared-controller overview photo",
+            "url": "https://files.seeedstudio.com/wiki/Epaper/EE02/overview.png",
+            "checkedAt": "2026-11-22",
+            "notes": "Actual original controller overview source record; SHA/bytes/original fetchedAt preserved in fixed model manifest and this staged source proof. Declared controller photo, not proof of every kit shipment revision."
+          },
+          "supplementToOriginalFrozenModelPlan": true,
+          "fixedModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+          "fixedModelSourceManifestPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee02-p133-sp6/payload/web/platform/assets/seeed-xiao-epaper-ee02-p133-sp6/source-manifest.json",
+          "fixedModelSourceManifestSha256": "c1b7340dbbe22f900d2623faf6e49ef7dac9e2b5c35c7d40e3763a1d855be5a4",
+          "originalModelSourceRecord": {
+            "id": "ee02-overview-png",
+            "file": "ee02-overview.png",
+            "url": "https://files.seeedstudio.com/wiki/Epaper/EE02/overview.png",
+            "resolvedUrl": "https://files.seeedstudio.com/wiki/Epaper/EE02/overview.png",
+            "httpStatus": 200,
+            "fetchedAt": "2026-11-22T08:56:43.631059Z",
+            "mediaType": "image/png",
+            "bytes": 883634,
+            "sha256": "0db3733a15766637d71b76185f678c1cefc9d2852988bd6d2314980999d4fb21",
+            "kind": "official-reference-photo",
+            "status": "fetched",
+            "sharedAssetProductId": "seeed-xiao-epaper-ee02"
+          },
+          "originalSourceRecordCanonicalSha256": "11dc8f8a1b73b0da27e88d03b3c67ec95304116978a600af989bdbef388ced06"
+        }
+      ],
+      "afterSourcesCanonicalSha256": "5240204d25282b23a393a42c9a3c4b3c2df4adaaf9fa25a23995cf4b9c4720d4",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee02-front-jpg",
+              "ee02-overview-png",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee02 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "f4732ee8b63f8b0f9d66b8ab605e0891f0a0c43b307d05f01d7de5502ff0142f"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee03",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee03/change-plan.json",
+      "upstreamFrozenPlanSha256": "2d714ca9c050f50aee90d32b1addec2dc0a9261a90a876bf48931baa8dfb1b6a",
+      "expectedBeforeSourcesCanonicalSha256": "4140889d9175a41d4ecec33480097d8e39e848f9d801a804cbff0541d3504114",
+      "expectedBeforeSourcesCount": 16,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "ee03-overview-jpg",
+            "title": "Official seeed-xiao-epaper-ee03 declared-controller overview photo",
+            "url": "https://files.seeedstudio.com/wiki/Epaper/EE03/1.jpg",
+            "checkedAt": "2026-11-22",
+            "notes": "Actual original controller overview source record; SHA/bytes/original fetchedAt preserved in fixed model manifest and this staged source proof. Declared controller photo, not proof of every kit shipment revision."
+          },
+          "supplementToOriginalFrozenModelPlan": true,
+          "fixedModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+          "fixedModelSourceManifestPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee03/payload/web/platform/assets/seeed-xiao-epaper-ee03/source-manifest.json",
+          "fixedModelSourceManifestSha256": "79d4bf280eb6a2fa10f6e6d84fac6e7b08e7530f90fbf0b844f853929586d057",
+          "originalModelSourceRecord": {
+            "id": "ee03-overview-jpg",
+            "file": "ee03-overview.jpg",
+            "url": "https://files.seeedstudio.com/wiki/Epaper/EE03/1.jpg",
+            "resolvedUrl": "https://files.seeedstudio.com/wiki/Epaper/EE03/1.jpg",
+            "httpStatus": 200,
+            "fetchedAt": "2026-11-22T08:56:48.647249Z",
+            "mediaType": "image/jpeg",
+            "bytes": 143952,
+            "sha256": "06d56766e860ad59490fc33bc2986caae83459ca8a09ecb7935b6454267a11c3",
+            "kind": "official-reference-photo",
+            "status": "fetched"
+          },
+          "originalSourceRecordCanonicalSha256": "a6797be74a7040b430204cc6c3ac07d5970815f3127798f2280a5b47ca18120f"
+        }
+      ],
+      "afterSourcesCanonicalSha256": "b24660a377516b13f3d101a6e04b89e3a348610ca8763b2262d5b8ae751ae100",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee03-front-jpg",
+              "ee03-overview-jpg",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee03 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "1eab67944f7cd68af37259ac85d7e9b3713bd75b377c362f1068ae0b2ac8d29b"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee03-p103-mono",
+      "upstreamFrozenModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee03-p103-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "5b241ebdc32a404f0fbe001019d5556fea3a0603a2781b15dd2b1b3da4cdaee2",
+      "expectedBeforeSourcesCanonicalSha256": "bbefb3d8f2ccbe3f3c47fb8b3072f0799a8d63f7f343ff6d4f2805cb2af748fa",
+      "expectedBeforeSourcesCount": 17,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "jst-ph-manufacturer-family-drawing",
+            "title": "JST PH manufacturer family catalog reference",
+            "url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "a2001-alternate-manufacturer-drawing",
+            "title": "Alternate A2001WF manufacturer drawing with supplier and width mismatch",
+            "url": "https://www.qc-zc.com/uploadfile/2023/0203/20230203054348894.jpg",
+            "checkedAt": "2026-12-02",
+            "notes": "Actually fetched primary family/alternate drawing; exact raw SHA and original fetchedAt in source-manifest/model provenance. Different supplier identity retained; no derived model SHA in raw source."
+          }
+        },
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "ee03-overview-jpg",
+            "title": "Official seeed-xiao-epaper-ee03 declared-controller overview photo",
+            "url": "https://files.seeedstudio.com/wiki/Epaper/EE03/1.jpg",
+            "checkedAt": "2026-11-22",
+            "notes": "Actual original controller overview source record; SHA/bytes/original fetchedAt preserved in fixed model manifest and this staged source proof. Declared controller photo, not proof of every kit shipment revision."
+          },
+          "supplementToOriginalFrozenModelPlan": true,
+          "fixedModelCommit": "022bd76fd03e97bf0270724b07933d9c6af3dd08",
+          "fixedModelSourceManifestPath": "docs/platform/evidence/seeed-ee-plus-battery-ph-drawing-remaining-20261202/products/seeed-xiao-epaper-ee03-p103-mono/payload/web/platform/assets/seeed-xiao-epaper-ee03-p103-mono/source-manifest.json",
+          "fixedModelSourceManifestSha256": "2adc40362d1300db2d474e75a60d11c73802e496069d8cfde880f28f47be14bb",
+          "originalModelSourceRecord": {
+            "id": "ee03-overview-jpg",
+            "file": "ee03-overview.jpg",
+            "url": "https://files.seeedstudio.com/wiki/Epaper/EE03/1.jpg",
+            "resolvedUrl": "https://files.seeedstudio.com/wiki/Epaper/EE03/1.jpg",
+            "httpStatus": 200,
+            "fetchedAt": "2026-11-22T08:56:48.647249Z",
+            "mediaType": "image/jpeg",
+            "bytes": 143952,
+            "sha256": "06d56766e860ad59490fc33bc2986caae83459ca8a09ecb7935b6454267a11c3",
+            "kind": "official-reference-photo",
+            "status": "fetched",
+            "sharedAssetProductId": "seeed-xiao-epaper-ee03"
+          },
+          "originalSourceRecordCanonicalSha256": "669bd20be49689f816df5f130a245d88359568411dbc62a3a1a933a433f1f58b"
+        }
+      ],
+      "afterSourcesCanonicalSha256": "ac69bd8baa4e0cb6f3472b274b588042d534ec37adc96d60e53d4ead944ba577",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "battery",
+          "expectedBeforeCanonicalSha256": "41d22b597068c68b8d68a1b08828c57e6ad31302131418ddc889778e5bc827ac",
+          "before": {
+            "id": "battery",
+            "name": "JST-PH 2-pin battery connector",
+            "type": "JST-PH-2",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j3",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j3",
+            "modelAnchorType": "JST-PH-2",
+            "sourceIds": [
+              "pcb-layout",
+              "jst-ph-manufacturer-family-drawing",
+              "ee03-front-jpg",
+              "ee03-overview-jpg",
+              "a2001-alternate-manufacturer-drawing"
+            ],
+            "notes": "Declared controller seeed-xiao-epaper-ee03 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact."
+          },
+          "afterCanonicalSha256": "1eab67944f7cd68af37259ac85d7e9b3713bd75b377c362f1068ae0b2ac8d29b"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    }
+  ],
+  "scope": "Apply sources and exact interface leaves after frozen model stage. Never replace whole catalog or alter pins/runtime."
+}

@@ -1,0 +1,697 @@
+{
+  "schemaVersion": 1,
+  "stage": "02-fpc50",
+  "baseline": "01-j3 catalogue after",
+  "products": [
+    {
+      "productId": "seeed-xiao-epaper-ee04",
+      "upstreamFrozenModelCommit": "e616c8a7b59c7dd5848d0d0f8ec653af2997b923",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-20261202/change-plan.json",
+      "upstreamFrozenPlanSha256": "b46aafb934140a23bffd65c6d7f361d517e68bf59965679af026bec231e4fb92",
+      "expectedBeforeSourcesCanonicalSha256": "2023cb2a9c6341b5525231beb09fb0ddb07f6412c28c0f1665f5d8aedff177b6",
+      "expectedBeforeSourcesCount": 23,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "3be65dff4cfecfcd6d6bcaa74ea7f2949301dcc7be49605c9a79d77278d8abd3",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "cdb8f5ca9f5a320f31f0866fe133f995bdf7bf6e227ac42b9f49cc4b7d0c8195"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0154-mono",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0154-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "b546be18e1f405107b3d4458e43428882e43689c64a4a1802af10c9909097ffc",
+      "expectedBeforeSourcesCanonicalSha256": "62a82daaf9e8adcf13b1b944241864f6d0b43591c5b2a74a0019b9f72859ff66",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "e25a1f247e902e4f2e05f919f95c8d05a4b56af5eb19f7865fff88d854a2f902",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0213-flex",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0213-flex/change-plan.json",
+      "upstreamFrozenPlanSha256": "fe71a4982cb5f100379f39ef88ee86e722bef1fcbd84608b47bb83fdad34c043",
+      "expectedBeforeSourcesCanonicalSha256": "8a0b72582b8a92fbc8236a55efbeb7b5d1554979e8c3b4e493b5f8de63f2d300",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "2c498f64e77ce56e01d16689678a94a819fc12ac86e04735d60206e0ef07780a",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0213-mono",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0213-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "2d5cdf575f98e1ad4aad95460de7397bc6f64953e7cffc9e4a7f04bc74e15f88",
+      "expectedBeforeSourcesCanonicalSha256": "d893c86f3ddb9e6d71d00236c1f3c2f544664e316295d69ce524d6f3e0da74f5",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "222ac685b4194d1b1e1aff8bac6701f4fd60657173aa15e288f78fe1e1050be2",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0213-quad",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0213-quad/change-plan.json",
+      "upstreamFrozenPlanSha256": "63a0bfd9bd14bcff4e19714066a3818829decf3f6b5a3c692f73a3f8a71a5116",
+      "expectedBeforeSourcesCanonicalSha256": "5fa1ad88bc384bb56585d6e66b71f324d7a421ba040a887afd5b55c82543b05b",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "4c58acd0f6bab8f6ac685d6946f1170056aa2c342d0e5166df3116ee9efcb52a",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p029-flex",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p029-flex/change-plan.json",
+      "upstreamFrozenPlanSha256": "7eb42818cf2c384694836ca1492323df6e93809cdfa30db6e66993e6a4443d62",
+      "expectedBeforeSourcesCanonicalSha256": "d1b038809517905e93268f63c57f36cfe3b033d0c9ca800100889d3cb76f3912",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "6f3289e2175b14e9ffd1ec93c3232d98938c3631dba4f0562a036bb08111433b",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p029-mono",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p029-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "fff6c92af4460ea27620d9f05f02fed80b3c5d3956b3378f80ba9e5c5c977b24",
+      "expectedBeforeSourcesCanonicalSha256": "10501c94cb90653806114d885f7be13eec684ce8a88f4f28b3df98d6fab202fe",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "ffd3d4cfc34fd8427862759a44c613da41c1139b9209f56e2ef207fcd046a97e",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p029-quad",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p029-quad/change-plan.json",
+      "upstreamFrozenPlanSha256": "1518afbff56e59261857d6c124c5c212e48f55fefe5c891887833b87f84f6980",
+      "expectedBeforeSourcesCanonicalSha256": "16119df0e62d1798d6f94d57e145d1f07af612f64e47099411c25ab8941e9369",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "592396244c2d3e0501dffaf253d4eb091eb59147c995d87dcc12373c2573758c",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p042-mono",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p042-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "13d5f87a98a22ff66f49d758fe44ed077716db038f637be0e2b4d2f9c3c1275e",
+      "expectedBeforeSourcesCanonicalSha256": "a1428019971f6f8b1755a694c70d22c773e69cea64efa3790d945dbadc13c44a",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "8175718e80b7fe76adb0c1a2d08d4e963246819be3392f016da5697ba9344ca8",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0426-mono",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0426-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "ced6aae0bab490815521073838ae39252af77c608624e7f434a75676c3678555",
+      "expectedBeforeSourcesCanonicalSha256": "226f29e8e4d46ba7810e196917036fe5027dea38e833394830f73402e17af0fa",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "5e71611e18307689221fc4f18f50c2da88904d8a3711dcc2c610978050086050",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p0583-mono",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p0583-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "5c6f124883ae9448133f505cfe44a684b8f42033c37f46abdfa522b551365302",
+      "expectedBeforeSourcesCanonicalSha256": "573d2a7ef8184a1c365ca61747da41d1241b2644a0b6446c1d06099acc111fb7",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "fec1a91ae3b5e6c47a90eab0da949ec65a555b0ee0bf810559b1c03699760f12",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p073-sp6",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p073-sp6/change-plan.json",
+      "upstreamFrozenPlanSha256": "eb39532fcc65ccffaca86f7abc498709da421feab43acecfcfac68b9d3b99dc2",
+      "expectedBeforeSourcesCanonicalSha256": "62b068bb47106c6381fb19c96727473e305a8dee2b373d2ddf8456e012977207",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "99a50de079744358affe0b35174fa841cf93ee89966002a9d0dd0e5d6caadbb0",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    },
+    {
+      "productId": "seeed-xiao-epaper-ee04-p075-mono",
+      "upstreamFrozenModelCommit": "2579bee9acd20ab41b1d384ca0fd430444aa18d3",
+      "upstreamFrozenPlanPath": "docs/platform/evidence/seeed-ee04-fpc50-native-reference-remaining-20261202/products/seeed-xiao-epaper-ee04-p075-mono/change-plan.json",
+      "upstreamFrozenPlanSha256": "df3697281758fba5c9494dddec97895b9468477e786be0814e7dec4f14895708",
+      "expectedBeforeSourcesCanonicalSha256": "7181f963dd7cf8a88ec7236c789173d368426f003165acacd7a7cc01e508e99b",
+      "expectedBeforeSourcesCount": 24,
+      "sourceActions": [
+        {
+          "operation": "append-if-id-absent",
+          "source": {
+            "id": "e1001-fpc50-component-reference",
+            "title": "Seeed E1001 CAD connector-sized reference; EE04 exact MPN identity unknown",
+            "url": "https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp",
+            "checkedAt": "2026-11-22",
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          }
+        }
+      ],
+      "afterSourcesCanonicalSha256": "9bcc26266216ada7c23f9870cedba9d9c24b6442328133eb96b9e2cc6f7e1448",
+      "interfaceLeaves": [
+        {
+          "interfaceId": "epaper-fpc-50",
+          "expectedBeforeCanonicalSha256": "e4987474f0255772aff62b4cc52db4f6e1c0a3d707d14857efd7f1f468988dd0",
+          "before": {
+            "id": "epaper-fpc-50",
+            "name": "50-pin ePaper FPC",
+            "type": "ePaper-FPC",
+            "external": true,
+            "pins": [],
+            "sourceIds": [
+              "official-wiki"
+            ],
+            "modelAnchorId": "j1",
+            "notes": "Source-bound visual position only; pin1, mating and firmware transport remain unverified."
+          },
+          "set": {
+            "modelAnchorId": "j1",
+            "modelAnchorType": "ePaper-FPC",
+            "sourceIds": [
+              "pcb-layout",
+              "ee04-front-jpg",
+              "ee04-overview-png",
+              "e1001-fpc50-component-reference"
+            ],
+            "notes": "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim."
+          },
+          "afterCanonicalSha256": "54d5c10133a453809c249686bae15763195da6b388f35b1a4f0d3aa767aa05f6"
+        }
+      ],
+      "allActualModelAnchorSourcesClosed": true,
+      "originalPinsAndNonSourceInterfaceFieldsPreserved": true
+    }
+  ],
+  "scope": "Apply sources and exact interface leaves after frozen model stage. Never replace whole catalog or alter pins/runtime."
+}
