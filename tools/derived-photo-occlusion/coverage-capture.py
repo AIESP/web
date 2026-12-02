@@ -1,0 +1,7 @@
+from capture import run,ROOT
+import json,sys
+label=sys.argv[1]
+names=['observed-back-m5-relief','rgb-side-paper','name-paper','back-pin-paper','visible-board-photo','sensor-visible-top','rgb-channel-photo','observed-input-end-gray-face','observed-under-bore-large-front','observed-under-bore-large-back','observed-under-bore-small-nx-front','observed-under-bore-small-px-front','observed-under-bore-small-nx-back','observed-under-bore-small-px-back','observed-lower-window-front-1','observed-lower-window-front-2','observed-lower-window-back-1','observed-lower-window-back-2','included-bridge-front-paper','included-bridge-visible-head-photo','included-bridge-back-pcb-photo-1','included-bridge-back-pcb-photo-2','included-bridge-back-pcb-photo-3','included-bridge-back-pcb-photo-4']
+run('''async(page)=>{await page.evaluate(()=>review.show({mode:'baseline'}));await page.addScriptTag({url:'/tools/derived-photo-occlusion/coverage.js'});return {scope:'Actual source surface GPU contribution only; one observational surface removed as counterfactual and restored. No original manufacturer CAD removed, zero contribution in occluded views is valid.',factory:await page.evaluate(()=>review.details())};}''',label+'-coverage-start')
+for i in range(0,len(names),4):
+ r=run('async(page)=>await page.evaluate(names=>coverage(names),'+json.dumps(names[i:i+4])+')',label+'-coverage-'+str(i//4));print(label,'coverage',i+4,'/24',len(r),'contexts',flush=True)

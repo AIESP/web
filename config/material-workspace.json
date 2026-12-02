@@ -15044,6 +15044,97 @@
       "mode": 420
     },
     {
+      "path": "tools/derived-photo-occlusion/README.md",
+      "sha256": "9b6bb0319777197ea0daee978c6e690f61e1360b650bf63f3080e8ee69368bcd",
+      "bytes": 6453,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/analyze.py",
+      "sha256": "2d8eb03a1c82db1d83d11bb2153dff1e8c5d4d3bddc0b8e9eaa1cbea65e95d7f",
+      "bytes": 5542,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/capture.py",
+      "sha256": "ec73749053484bb3db590d15d516bbf5ae3624c5a7e21d7a16537be097630d15",
+      "bytes": 4862,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/coverage-capture.py",
+      "sha256": "6519cc77ab90996d8add79c87672a1316fa15fba898bc78dadfe3635373c5e3f",
+      "bytes": 1449,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/coverage.js",
+      "sha256": "7c32376aff989562b156871c5d0e3f1c66cc7b1873dc75d91ba9ef3d271b572b",
+      "bytes": 1747,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/direct-capture.py",
+      "sha256": "3f16f774f1206939d5f5d378e226d866b1869582e5fb282ebd081c5b608cf6ec",
+      "bytes": 1659,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/edge-audit.py",
+      "sha256": "a21aaa6813bde1e807145f3845eb54c12477e124cef2df69800003738ab889eb",
+      "bytes": 2810,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/prepare-inputs.py",
+      "sha256": "11216357aa257c87ce9881e0b7cca36bb66644c06be5c8878a1ed7c16e5c6e28",
+      "bytes": 4261,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/review.html",
+      "sha256": "8012ef5a08f1e362b8cdabe6519d9aaba58a438a1ee5a5ac30e2b5d7d9ed501b",
+      "bytes": 263,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/review.js",
+      "sha256": "42d1b10baf2f0b4f0b37a1991235c9f812829b94ccf1f3d4c688e1886b308e20",
+      "bytes": 6047,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/scene-capture.py",
+      "sha256": "2ce8f4021a506346b703a5723099673ff184d8b2c66bebfcae6452c6d292ba5d",
+      "bytes": 2115,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/scene.html",
+      "sha256": "0f6fce84d442eede46d57ab45de1d1fff9777469e398acfa0705e3b9de9988e0",
+      "bytes": 319,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/derived-photo-occlusion/scene.js",
+      "sha256": "04e5d2369c4ca22c59777302cdd8d7bbdac66946edc06cb7c05f0f5227a8558b",
+      "bytes": 4937,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/diagnose-stopwatch-tearing.mjs",
       "sha256": "47687099e4b13327e24a165c082d60c0f2dfcc0286ba9900eb5b54e5cda744f5",
       "bytes": 5921,
@@ -20863,6 +20954,97 @@
       "addedAfterImport": true
     },
     {
+      "path": "tools/native-label-depth-bias/README.md",
+      "sha256": "656a0bd88b68aea86422b01fb2c2a213acc4af2f2824faad53223b2fb7d14edb",
+      "bytes": 3478,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/analyze-scene.py",
+      "sha256": "99ebb671ecbe86dc74697331ddd3d7970eb0dc272ec3c6f6260e4bd09e50627c",
+      "bytes": 2501,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/analyze.py",
+      "sha256": "b363d933f7f0516626051e7f508d3b884061fdd6b97a945041e639d1b80eeb86",
+      "bytes": 2377,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/candidate-check.py",
+      "sha256": "9f36d45198efbe13d13bf21f0778215ca991b1d14278bec1dbb293b92cac950b",
+      "bytes": 1122,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/capture.py",
+      "sha256": "3f21a87928c6d584fc63e587ebb4caa79b3d8e11ec84d504238d78d4d7f51b64",
+      "bytes": 1784,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/prepare-inputs.py",
+      "sha256": "4fe88b18d2cb6138a8b6bbd484e89d045dd2c280cf44d34c7c0db1f542939898",
+      "bytes": 5758,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/ray-occlusion-check.mjs",
+      "sha256": "40d7e3693bf541337b758da80bc034f38a31bdbe73a093485bb6a11fe4d7788f",
+      "bytes": 1761,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/regress.py",
+      "sha256": "70f0c864a058c89536d6fc7b4bc7c60f199162d342a109f8a6e84c7a2ca08d3c",
+      "bytes": 2183,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/review.html",
+      "sha256": "2b0e0137f8947a5fe1f9cc57b126c960468698ab47cb8c02bf472f919dfc5029",
+      "bytes": 258,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/review.js",
+      "sha256": "4906e3a0eafff9b58667e170e713469c2d1abf596ba92ca7aa2e2b2f427e88ab",
+      "bytes": 6544,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/scene-capture.py",
+      "sha256": "aecc4b72f2c9d2ad080a98abb3557392d488ed8eff08b0a57f7ef1e4852dcaba",
+      "bytes": 2209,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/scene.html",
+      "sha256": "0f6fce84d442eede46d57ab45de1d1fff9777469e398acfa0705e3b9de9988e0",
+      "bytes": 319,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/native-label-depth-bias/scene.js",
+      "sha256": "eb245915e07d2c8e6cff5f3cec83ba48f61d36256f5feeaec1af002a0e3b2ebe",
+      "bytes": 4937,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/network-helper-test.mjs",
       "sha256": "9ec91ae0097e6c363554753b646e9f1d2b13226ba344ee9341bb4655afdff312",
       "bytes": 11343,
@@ -21381,6 +21563,13 @@
       "path": "tools/platform-default-product-test.mjs",
       "sha256": "c8d5e2312b94bffa4bea753c080aa21564e065ad7ebf7d0a38e4dd9ade1d6f56",
       "bytes": 3087,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-derived-photo-depth-test.mjs",
+      "sha256": "794b708c50e302f735cd02b142c3ef3f70c11c328c0851d060d70730f87dee41",
+      "bytes": 3196,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -22065,6 +22254,13 @@
       "sha256": "bd6ca3c94f4b378d608ce5f565962450e1fae451b81ebf0eb20b2d21a29c8b56",
       "bytes": 5495,
       "mode": 420
+    },
+    {
+      "path": "tools/platform-native-shell-decal-depth-test.mjs",
+      "sha256": "3e78d2ae324bd6d735d8d604df3c21037d29968d057da713a60bf4c096843604",
+      "bytes": 2489,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "tools/platform-native-surface-bias-test.mjs",
@@ -32294,8 +32490,8 @@
     },
     {
       "path": "web/platform/manufacturer-model.js",
-      "sha256": "52862602a72faccc27a2ef5f8ca8557a5d6031bbf3fd6e2fde9be2523ce32ca2",
-      "bytes": 42088,
+      "sha256": "29c4ee2bb13d484af87dcb2b6cafa6a14d5b32d99a31b7b3fc3a47497bf1ef06",
+      "bytes": 42118,
       "mode": 420,
       "originalSha256": "c5efbe2b8789070f03ed690d0e6303cab355bd890c14ad6829a876a86dc9ad34"
     },
