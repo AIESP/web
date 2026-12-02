@@ -5,7 +5,7 @@
     "cloudzao": "493d5df3e6acf683358a03d8c7e8b5d305de314b",
     "espressif": "09c72ec3b485c57a878af8f13c17a4c75a359547",
     "lilygo": "8386751e405830e47283207f3542d4d3ebfe19c0",
-    "m5stack": "75d58c14af19d5b58023ea9eb8e027ca5992f273",
+    "m5stack": "f466c67f2d876b4cfae18aae7826d274d047dca2",
     "seeed": "4004c63523f76515bd08a382aa97978421682ac8",
     "waveshare": "6595a0f915a393379686a9310eccd69d5ac827c2"
   },
@@ -235,6 +235,7 @@
     "m5stack-chain-switch-u227",
     "m5stack-chain-tof-u209",
     "m5stack-comx-zigbee-m031-z",
+    "m5stack-corep4x",
     "m5stack-d062-m12",
     "m5stack-dk001",
     "m5stack-faces-bottom3-a168",
