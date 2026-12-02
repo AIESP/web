@@ -6,6 +6,30 @@ import deviceTools from './en-device-tools.js';
 import cloudzao from './en-cloudzao.js';
 
 export default {
+ // Source port labels added with the current product revisions.
+ "USB Type-C（供电/烧录）": "USB Type-C (power / flashing)",
+ "四针 I²C 座（厂家标 QWIIC）": "4-pin I²C socket (manufacturer label: QWIIC)",
+ "四针 UART 座（厂家也标 QWIIC）": "4-pin UART socket (also labeled QWIIC by manufacturer)",
+ "1.25 mm 三针电池座（照片插头占用）": "1.25 mm 3-pin battery socket (occupied by plug in photo)",
+ "13 孔裸 GPIO 焊盘": "13-hole exposed GPIO pads",
+ "内部 FPC 承载件（功能/插入轴未认证）": "Internal FPC carrier (function / insertion axis unverified)",
+ "USB Type-C（原生口沿，仅视觉）": "USB Type-C (native CAD mouth, visual reference only)",
+ "SH 1.0 mm 四针 I²C 座（厂家标 QWIIC）": "SH 1.0 mm 4-pin I²C socket (manufacturer label: QWIIC)",
+ "SH 1.0 mm 四针 UART 座（厂家标 QWIIC）": "SH 1.0 mm 4-pin UART socket (manufacturer label: QWIIC)",
+ "U.FL / IPEX 原生同轴座（仅视觉）": "U.FL / IPEX native CAD coaxial socket (visual reference only)",
+ "2×15 针 1.27 mm 原生排针": "2×15-pin 1.27 mm native CAD header",
+ "1.25 mm 两针电池座（照片及参考图补建）": "1.25 mm 2-pin battery socket (reconstructed from photo and reference drawing)",
+ "内部 31P FPC 承载件（插入轴未核实）": "Internal 31-pin FPC carrier (insertion axis unverified)",
+ "USB-C · C6L电源／编程观察口": "USB-C · C6L power / programming observation",
+ "LoRa · RP-SMA观察口": "LoRa · RP-SMA observation",
+ "Wi-Fi 2.4G · RP-SMA观察口": "Wi-Fi 2.4G · RP-SMA observation",
+
+ // Physical connector labels.
+ "USB-C · 原生CAD定位": "USB-C",
+ "扩展排座 · 2×16（原生CAD）": "Expansion header · 2×16",
+ "内部电池 MX1.25": "Internal battery · MX1.25",
+ "内部扬声器 MX1.25": "Internal speaker · MX1.25",
+
  // Source port labels introduced by the 42-product calibration batch.
  "Display Select · 3针直角跳线（观察）": "Display Select · 3-pin right-angle jumper (reference only)",
  "J4 · 未焊接两孔焊盘（观察，EE04不支持NFC）": "J4 · Two unpopulated solder pads (reference only; EE04 does not support NFC)",

@@ -263,7 +263,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     accessoryDefinitions = [];
     appearanceDefaults = product.id === 'm5stack-papermono' ? {shell: {color: '#888d8e', opacity: 1, finish: 'plastic'}} : DEFAULT_STOPWATCH_APPEARANCE;
     appearance = normalizeShellAppearance(null, appearanceDefaults); appearanceValue = null; customizedAppearance = false;
-    mount.dataset.modelStatus = 'illustrative';
+    mount.dataset.modelStatus = 'illustrative';delete mount.dataset.modelError;delete mount.dataset.modelErrorCode;
     const generic = !product.display;
     display.classList.toggle('round', product.display?.shape === 'round');
     display.classList.toggle('led-matrix', /led-matrix$/.test(product.display?.type || ''));
@@ -301,7 +301,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
         mount.dataset.modelStatus = 'ready'; onModelReady(); applyAppearance(); setAccessories(accessoryDefinitions); frameCamera(); draw();
       }).catch(error => {
         if (disposed || productGeneration !== token) return;
-        mount.dataset.modelStatus = 'error'; console.error(`${product.name} CAD loading failed:`, error);
+        mount.dataset.modelStatus = 'error';mount.dataset.modelError=error.message;mount.dataset.modelErrorCode=error.code||'MODEL_ASSET_LOAD_FAILED'; console.error(`${product.name} CAD loading failed:`, error);
         setMode('2d');
       });
     }

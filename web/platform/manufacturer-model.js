@@ -11,10 +11,10 @@ import {addRgbLedGlow} from './rgb-led-view.js';
 import {createServoJoints} from './servo-view.js';
 import {createMotorRotors} from './motor-view.js';
 import {createModelInspection} from './model-inspection.js';
-import {readModelBinary} from './model-binary.js';
+import {brandAssets,loadBrandTexture} from './brand-assets.js';
 import {geometryAssetUrl} from './geometry-transport.js';
 import {partitionTextureTriangle} from './projected-texture.js';
-import {attachModelPortAnchors} from './model-port-anchors.js';
+import {attachModelPortAnchors,attachModelDisplayPortMappings} from './model-port-anchors.js';
 const safeAsset = (name, root) => {
   if (typeof name !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(name) || name.split('/').includes('..')) throw Error('Invalid local model asset');
   return new URL(name,root);
@@ -199,7 +199,7 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
     const response=await fetch(modelUrl,{signal:aborter.signal,cache:'no-store'});if(!response.ok)throw Error(`Model metadata HTTP ${response.status}`);const originalMetadata=await response.json(),scale=manufacturerModelScale(originalMetadata,{isolatedPreview,product}),metadata=scale.metadata;if(scale.calibration)group.userData.scaleCalibration=scale.calibration;
     const asset=name=>{const url=safeAsset(name,root),hash=metadata.artifacts?.[name];if(typeof hash==='string'&&/^[a-f0-9]{64}$/.test(hash))url.searchParams.set('sha256',hash);return url;};
     if(!['mm','displayUnits'].includes(metadata.unit)||metadata.strideFloats!==6||!Array.isArray(metadata.parts)||metadata.parts.length>512)throw Error('Invalid manufacturer model geometry contract');
-    const file=await fetch(geometryAssetUrl(metadata,modelUrl),{signal:aborter.signal});if(!file.ok)throw Error(`Model geometry HTTP ${file.status}`);const binary=await readModelBinary(file,metadata.binaryCompression);if(disposed)return;
+    const binary=await brandAssets.geometry(geometryAssetUrl(metadata,modelUrl),metadata.binaryCompression,metadata.artifacts?.[metadata.binary],aborter.signal);if(disposed)return;
     for(const part of metadata.parts) {
       if(!Number.isInteger(part.byteOffset)||part.byteOffset<0||part.byteOffset%4||!Number.isInteger(part.vertexCount)||part.vertexCount<3||part.vertexCount%3||part.byteOffset+part.vertexCount*24>binary.byteLength)throw Error('Invalid model part bounds');
       const values=new Float32Array(binary,part.byteOffset,part.vertexCount*6);if(!values.every(Number.isFinite))throw Error('Invalid model coordinate');
@@ -221,7 +221,7 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
         const xz=projection.projection==='xz',normalRange=projection.normalRangeMm;
         if(!['xy','xz'].includes(projection.projection)||![xmin,ymin,xmax,ymax].every(Number.isFinite)||xmax<=xmin||ymax<=ymin||!['front','back'].includes(projection.side))throw Error('Invalid CAD texture projection');
         if(xz&&(projection.mode!=='decal'||projection.minNormalZ!==undefined||!Array.isArray(normalRange)||normalRange.length!==2||!normalRange.every(Number.isFinite)||normalRange[0]>normalRange[1]||!Number.isFinite(projection.minNormal??.85)||(projection.minNormal??.85)<0||(projection.minNormal??.85)>1))throw Error('Invalid XZ texture selector');
-        const loaded=await new THREE.TextureLoader().loadAsync(asset(projection.file).href);if(disposed){loaded.dispose();standard.dispose();return;}texture=loaded;textures.push(loaded);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
+        const loaded=await loadBrandTexture(THREE,asset(projection.file),metadata.artifacts?.[projection.file],aborter.signal);if(disposed){loaded.dispose();standard.dispose();return;}texture=loaded;textures.push(loaded);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
         const a=[],b=[],coordinates=[],sign=projection.side==='back'?-1:1,threshold=projection.minNormalZ ?? .85;
         for(let at=0;at<values.length;at+=18) {
           const planeMatch=!projection.zPlanesMm || projection.zPlanesMm.some(plane=>[values[at+2],values[at+8],values[at+14]].every(z=>Math.abs(z-plane)<=(projection.zToleranceMm??.005)));
@@ -253,7 +253,7 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
       if(part.controlId){mesh.userData.control=part.controlId;buttons.push(mesh);}
       // Paper is opaque where the alpha mask exists: write depth so a later
       // transparent shell cannot tint it. Cut-out pixels preserve real holes.
-      if(painted?.length){const geom=geometry(painted);geom.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const face=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({map:texture,transparent:false,depthWrite:true,alphaTest:decal?.5:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));face.name=`${part.name}-photo-surface`;face.userData.inputOccluder=true;face.userData.stickerSurface=shells.includes(mesh);if(part.controlId){face.userData.control=part.controlId;buttons.push(face);}group.add(face);mesh.userData.inspectionCompanions=[face];}
+      if(painted?.length){const geom=geometry(painted);geom.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const face=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({map:texture,transparent:false,depthWrite:true,alphaTest:decal?.5:0,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-4}));face.name=`${part.name}-photo-surface`;face.userData.inputOccluder=true;face.userData.stickerSurface=shells.includes(mesh);if(part.controlId){face.userData.control=part.controlId;buttons.push(face);}group.add(face);mesh.userData.inspectionCompanions=[face];}
     }
     if(!shells.length&&metadata.parts.length&&metadata.parts.every(part=>!part.role)) {const first=metadata.parts.find(part=>!part.opticalLayer);if(first)shells.push(parts[first.name]);}
     parts.shell=shells[0];group.userData.shellMeshes=shells;
@@ -302,12 +302,12 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
         const solid=createPlateGeometry({...g,depthMm:.001}),position=solid.getAttribute('position'),normal=solid.getAttribute('normal'),vertices=[],normals=[],coords=[];
         for(let i=0;i<position.count;i+=3)if(normal.getZ(i)>.99)for(const j of side==='back'?[i+2,i+1,i]:[i,i+1,i+2]){const x=position.getX(j),y=position.getY(j),u=uv[0]*x+uv[1]*y+uv[2],v=uv[3]*x+uv[4]*y+uv[5];if(u<0||u>1||v<0||v>1){solid.dispose();throw Error('Photo surface outside source image');}vertices.push(x,y,0);normals.push(0,0,side==='back'?-1:1);coords.push(u,v);}
         solid.dispose();const shape=new THREE.BufferGeometry();shape.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));shape.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));shape.setAttribute('uv',new THREE.Float32BufferAttribute(coords,2));
-        const map=await new THREE.TextureLoader().loadAsync(asset(part.texture).href);if(disposed){map.dispose();shape.dispose();return;}textures.push(map);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+        const map=await loadBrandTexture(THREE,asset(part.texture),metadata.artifacts?.[part.texture],aborter.signal);if(disposed){map.dispose();shape.dispose();return;}textures.push(map);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
         const face=new THREE.Mesh(shape,new THREE.MeshStandardMaterial({map,roughness:.95,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));face.name=part.id;face.position.set(...center);face.rotation.set(...vector(g.rotation));face.userData.inputOccluder=true;face.userData.stickerSurface=false;parts[part.id]=face;group.add(face);continue;
       }
       if(part.kind==='label') {
         if(!Array.isArray(part.geometry?.sizeMm)||part.geometry.sizeMm.length!==2||!part.geometry.sizeMm.every(v=>Number.isFinite(v)&&v>0&&v<=5000))throw Error('Invalid label dimensions');
-        const map=await new THREE.TextureLoader().loadAsync(asset(part.texture).href);if(disposed){map.dispose();return;}textures.push(map);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+        const map=await loadBrandTexture(THREE,asset(part.texture),metadata.artifacts?.[part.texture],aborter.signal);if(disposed){map.dispose();return;}textures.push(map);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
         if(part.geometry.uvRect!==undefined){const r=part.geometry.uvRect;if(!Array.isArray(r)||r.length!==4||r.some(v=>!Number.isFinite(v)||v<0||v>1)||r[2]<=r[0]||r[3]<=r[1])throw Error('Invalid label source UV rectangle');map.offset.set(r[0],1-r[3]);map.repeat.set(r[2]-r[0],r[3]-r[1]);}
         const face=new THREE.Mesh(new THREE.PlaneGeometry(...part.geometry.sizeMm),new THREE.MeshBasicMaterial({map,transparent:false,depthWrite:true,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));face.name=part.id;face.userData.stickerSurface=!/pcb|unknown/i.test(part.id);face.position.set(...center);face.rotation.set(...vector(part.geometry.rotation));face.userData.inputOccluder=true;parts[part.id]=face;group.add(face);continue;
       }
@@ -370,9 +370,10 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
     }
     const display=metadata.presentation?.screen;
     if(display&&product.display){screen=new THREE.Mesh(createManufacturerDisplayGeometry(display),new THREE.MeshBasicMaterial({map:screenTexture,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));screen.position.set(...vector(display.positionMm));screen.rotation.set(...vector(display.rotation));screen.name='live-display';screen.userData.screen=true;parts.screen=screen;group.add(screen);}
+    else if(display){const carrier=new THREE.Object3D();carrier.position.set(...vector(display.positionMm));carrier.rotation.set(...vector(display.rotation));carrier.name='live-display';carrier.userData={kind:'inactive-display-carrier',inactive:true};group.add(carrier);}
     // Some devices (AtomS3) use the whole non-touch display cover as a physical button.
     if(screen && display.controlId && product.controls?.some(control=>control.id===display.controlId && control.type==='button')){screen.userData.control=display.controlId;buttons.push(screen);}
-    if(metadata.unit==='mm')attachModelPortAnchors(group,metadata,product.interfaces||[]);
+    if(metadata.unit==='mm'){attachModelPortAnchors(group,metadata,product.interfaces||[]);attachModelDisplayPortMappings(group,product.displayPorts,product.interfaces||[]);}
     createServoJoints(group,metadata.presentation?.servoJoints);
     createMotorRotors(group,metadata.presentation?.rotors);
     try {group.userData.inspection=createModelInspection(group,metadata.presentation?.inspectionGroups,metadata.provenance?.sources);}

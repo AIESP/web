@@ -1113,7 +1113,7 @@
         "status": "manufacturer-cad-shell",
         "modelUrl": "./assets/m5stack-u202/model.json",
         "limitations": [
-          "本型号板级模拟器及作为独立附件的第二颗CPU尚未实现；当前为外观与接线资料。",
+          "同一台C6L在产品角色已有partial板级支持；附件角色不额外启动第二颗CPU，主机协议由C6L自身固件定义。本次只核外观与端口绑定，不冒称新的固件执行验收。",
           "厂家STL的装配件原尺寸保留，排版副本已剔除。SMA、Grove、USB和贴纸位置依据尺寸图/照片估算，非连接器厂家CAD。",
           "未公开PCB布局，内部为UNKNOWN空白占位；SMA螺纹、螺钉及鞭状天线未完整建模。",
           "贴纸仅取白色纸面，OLED保持空白，不能将产品照片当成固件画面。"
@@ -1137,7 +1137,7 @@
       ],
       "limitations": [
         "作为配件时，主机通信协议由C6L自身固件定义；当前不会额外启动第二颗CPU或模拟无线收发。",
-        "本型号板级模拟器及作为独立附件的第二颗CPU尚未实现；当前为外观与接线资料。",
+        "同一台C6L在产品角色已有partial板级支持；附件角色不额外启动第二颗CPU，主机协议由C6L自身固件定义。本次只核外观与端口绑定，不冒称新的固件执行验收。",
         "厂家STL的装配件原尺寸保留，排版副本已剔除。SMA、Grove、USB和贴纸位置依据尺寸图/照片估算，非连接器厂家CAD。",
         "未公开PCB布局，内部为UNKNOWN空白占位；SMA螺纹、螺钉及鞭状天线未完整建模。",
         "贴纸仅取白色纸面，OLED保持空白，不能将产品照片当成固件画面。"
@@ -3605,7 +3605,7 @@
       "dimensions": {
         "width": 23.9,
         "height": 23.9,
-        "depth": 16.0,
+        "depth": 16,
         "unit": "mm",
         "basis": "official",
         "sourceId": "dimensions"
@@ -4514,8 +4514,8 @@
       "summary": "PIR HAT for the M5Stick HAT header: AS312, exact-SKU interface knowledge and source-backed exterior preview; guest behavior remains unimplemented.",
       "dimensions": {
         "width": 24,
-        "height": 25.0,
-        "depth": 20.0,
+        "height": 25,
+        "depth": 20,
         "unit": "mm",
         "basis": "official",
         "sourceId": "dimensions"
@@ -4800,7 +4800,7 @@
       "summary": "ToF HAT for the M5Stick HAT header: VL53L0X, exact-SKU interface knowledge and source-backed exterior preview; guest behavior remains unimplemented.",
       "dimensions": {
         "width": 24,
-        "height": 20.0,
+        "height": 20,
         "depth": 13.7,
         "unit": "mm",
         "basis": "official",
@@ -5718,12 +5718,12 @@
           "allCallDefault": "0x70 enabled",
           "disableAllCall": "MODE1 register 0x00 bit0=0",
           "mBusSignals": {
+            "12": "3V3",
             "17": "SDA",
             "18": "SCL",
-            "12": "3V3",
-            "28": "5V",
             "25": "HPWR",
             "26": "HPWR",
+            "28": "5V",
             "29": "HPWR"
           },
           "power": {
@@ -8164,9 +8164,9 @@
         "limitations": [
           "仅外观与来源知识：未实现STM32或Chain UART转发、LED像素、声音、PIR刺激或滑块输入；未实机验证。",
           "无目标SKU厂家CAD；明确复用U205下壳作为related结构，原文件保留且不缩放，不继承其电路/板形/固件。目标顶盖、内部墙厚及可见包体按本型号照片/尺寸估算。",
-          "缺PCB工程/布局/板级CAD，估算板层标UNKNOWN；原理图不证明内部器件坐标或机械安装高度。",
-          "两只Chain方向口不等于被动并联Grove/I²C口；3D pin1与左右角色镜像/插合深度未证实，不显示已连接线缆。",
-          "CPU视图/实际Three检查只验证静态装配与显示边界；浏览器、数值照片对齐及固件行为待独立验收。"
+          "本型号底孔内可见的器件轮廓与表面已按照片补齐；完整板形、隐藏布线、器件身份与安装高度仍是估算。",
+          "本型号照片已定位IN与OUT并绑定原有图接口；pin1接触顺序、键位插合和隐入深度未验证，不授权已连接物理线缆。",
+          "网站可见形态、印刷面贴合与展开载体已有实际浏览器和数值核查；未证明真实拆卸过程或固件行为。"
         ]
       },
       "sources": [
@@ -8179,9 +8179,9 @@
       "limitations": [
         "仅外观与来源知识：未实现STM32或Chain UART转发、LED像素、声音、PIR刺激或滑块输入；未实机验证。",
         "无目标SKU厂家CAD；明确复用U205下壳作为related结构，原文件保留且不缩放，不继承其电路/板形/固件。目标顶盖、内部墙厚及可见包体按本型号照片/尺寸估算。",
-        "缺PCB工程/布局/板级CAD，估算板层标UNKNOWN；原理图不证明内部器件坐标或机械安装高度。",
-        "两只Chain方向口不等于被动并联Grove/I²C口；3D pin1与左右角色镜像/插合深度未证实，不显示已连接线缆。",
-        "CPU视图/实际Three检查只验证静态装配与显示边界；浏览器、数值照片对齐及固件行为待独立验收。"
+        "本型号底孔内可见的器件轮廓与表面已按照片补齐；完整板形、隐藏布线、器件身份与安装高度仍是估算。",
+        "本型号照片已定位IN与OUT并绑定原有图接口；pin1接触顺序、键位插合和隐入深度未验证，不授权已连接物理线缆。",
+        "网站可见形态、印刷面贴合与展开载体已有实际浏览器和数值核查；未证明真实拆卸过程或固件行为。"
       ]
     },
     {
@@ -11542,7 +11542,7 @@
       "dimensions": {
         "width": 26.5,
         "height": 192.8,
-        "depth": 33.0,
+        "depth": 33,
         "unit": "mm",
         "sourceId": "official-docs"
       },
@@ -12871,7 +12871,7 @@
       "dimensions": {
         "width": 10,
         "height": 5000,
-        "depth": 3.0,
+        "depth": 3,
         "unit": "mm",
         "basis": "image-measurement",
         "scope": "FPC10mm/5000mm official,coating3.0±1mmphotoestimate; actualrolledlayoutbounds are viewingpose, not productnominaldimensions."
@@ -27521,7 +27521,7 @@
       "dimensions": {
         "width": 54,
         "height": 55.8,
-        "depth": 13.0,
+        "depth": 13,
         "unit": "mm",
         "basis": "official"
       },

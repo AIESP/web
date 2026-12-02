@@ -46,3 +46,10 @@ export async function checkPublishedCatalogs({source,destination}){
  if(a.includes(AUDIT)){const audit=await readJson(filePath(destination,AUDIT));assertAuditHasNoSelfHash(audit);for(const input of audit.inputs)if(input.path.startsWith('$PUBLISH_ROOT/platform/catalog/')){const file=input.path.slice('$PUBLISH_ROOT/platform/catalog/'.length);assert.ok(CATALOG_FILES.includes(file));assert.equal(input.sha256,hash(await readFile(filePath(destination,file))),'Final audit actual catalog body SHA');}}
  return {applied:!!map,files:checked,untransformedCatalogFiles:untransformed,ordinaryCatalogValuesExact:true,rebuiltAuditValuesExactAtWhitespaceStep:true,catalogTokenStreamsPreserved:true,auditRebuiltAndInputDigestsExact:true,auditSelfHashAbsent:true,mapBytes:bytes?.length||0};
 }
+
+// Only the rebuilt audit changes after raw assembly. Other map rows were checked
+// against the original source before this step and are preserved byte for byte.
+export async function rebindPublishedCatalogAudit({source,destination}){
+ const path=join(destination,CATALOG_PUBLICATION_MAP);let map;try{map=JSON.parse(await readFile(path));}catch(e){if(missing(e))return {applied:false};throw e;}
+ const previous=map.entries.find(r=>r.file===AUDIT);if(!previous)throw Error('Published catalog map lacks audit row');const original=await readFile(filePath(source,AUDIT)),before=await readFile(filePath(destination,AUDIT)),audit=JSON.parse(before);assert.equal(audit.artifactScope,'published-tree');assertAuditHasNoSelfHash(audit);assert.ok(before.equals(Buffer.from(modelJson(audit,{compact:true}))),'Audit producer serialization changed');const compact=compactJsonWhitespace(before);map.entries=map.entries.map(r=>r.file===AUDIT?entry(AUDIT,original,before,compact,'rebuilt-published-audit'):r);await writeFile(filePath(destination,AUDIT),compact);const body=encodeMap(map.entries);await writeFile(path,body);return{applied:true,mapBytes:body.length,mapSha256:hash(body)};
+}

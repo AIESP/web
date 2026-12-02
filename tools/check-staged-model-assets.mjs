@@ -9,9 +9,14 @@ import {readModelBinary} from '../web/platform/model-binary.js';
 import {geometryAssetUrl} from '../web/platform/geometry-transport.js';
 import {assetFiles} from '../web/platform/adaptation-score.js';
 import {readReferencePhotoTransport,readReferenceAsset,readOriginalReference,referenceTransportDescriptor,referenceAssetPath} from './reference-photo-transport.mjs';
-const [sourceArg,publishedArg,outputArg]=process.argv.slice(2);
+import {readIntermediate,verifiedPublicationDistribution} from './brand-asset-publication.mjs';
+const argv=process.argv.slice(2),option=name=>{const i=argv.indexOf(name);return i<0?null:argv[i+1];},positional=argv.filter((v,i)=>v!=='--allow-intermediate'&&v!=='--brand-index'&&argv[i-1]!=='--brand-index');
+const [sourceArg,publishedArg,outputArg]=positional;
 if(!sourceArg||!publishedArg)throw Error('Usage: node tools/check-staged-model-assets.mjs <source-web> <published-web> [receipt.json]');
 const source=resolve(sourceArg,'platform/assets'),published=resolve(publishedArg,'platform/assets');
+if(await readIntermediate(resolve(publishedArg))&&!argv.includes('--allow-intermediate'))throw Error('NOT_DEPLOYABLE intermediate requires explicit --allow-intermediate for checking only');
+const distribution=option('--brand-index')?(await verifiedPublicationDistribution(resolve(publishedArg,'platform'),option('--brand-index'))).loader:null;
+const remoteAsset=async(base,model,name,kind)=>distribution?.mapped(name===model.binary?geometryAssetUrl(model,pathToFileURL(base)):new URL(name,pathToFileURL(base)),kind,model.artifacts?.[name]);
 const walk=async function*(dir){for(const entry of await readdir(dir,{withFileTypes:true})){const path=join(dir,entry.name);if(entry.isDirectory())yield*walk(path);else if(entry.isFile())yield path;}};
 const hash=data=>createHash('sha256').update(data).digest('hex'),rows=[];
 // Large Buffer assertion diffs can allocate far more memory than the inputs.
@@ -35,15 +40,15 @@ for await(const file of walk(source)){
   assetFiles(original);assetFiles(staged);
   const read=async(root,base,model,isPublished)=>{
     geometryAssetUrl(model,pathToFileURL(base));
-    const bytes=await readReferenceAsset(root,dirname(base),model.binary,{published:isPublished});
-    if(isPublished&&model.binary.startsWith('../_pages-geometry/')){assert.equal(hash(bytes),model.artifacts[model.binary],path+' canonical geometry hash');geometryAliases++;}
-    return readModelBinary(new Response(bytes),model.binaryCompression);
+    const remote=isPublished?await remoteAsset(base,model,model.binary,'geometry'):null,bytes=remote?remote.bytes:await readReferenceAsset(root,dirname(base),model.binary,{published:isPublished});
+    if(isPublished&&model.binary.startsWith('../_pages-geometry/')){assert.equal(remote?remote.entry.source.sha256:hash(bytes),model.artifacts[model.binary],path+' canonical geometry hash');geometryAliases++;}
+    return remote?remote.binary:readModelBinary(new Response(bytes),model.binaryCompression);
   };
   const a=Buffer.from(await read(source,file,original,false)),b=Buffer.from(await read(published,target,staged,true));
   assertBytes(b,a,path+' decoded vertex bytes');
   if(original.binary!==staged.binary||original.binaryCompression!==staged.binaryCompression)geometryTransports++;
   const declared=[...[...(original.parts||[]),...(original.derivedParts||[]),...(original.derivedSurfaces||[])].map(part=>typeof part.texture==='string'?part.texture:part.texture?.file),...(original.textures||[]).map(texture=>texture.file)].filter(Boolean);
-  for(const name of new Set(declared)){assertBytes(await readReferenceAsset(published,dirname(target),name,{published:true}),await readReferenceAsset(source,dirname(file),name),path+' texture '+name);textures++;}
+  for(const name of new Set(declared)){const remote=await remoteAsset(target,staged,name,'texture');assertBytes(remote?remote.bytes:await readReferenceAsset(published,dirname(target),name,{published:true}),await readReferenceAsset(source,dirname(file),name),path+' texture '+name);textures++;}
   for(const [index,photo]of (original.referencePhotos||[]).entries())if(photo?.file){
     const bytes=await readOriginalReference(source,file,photo),key=path+'\0'+index,alias=transport?.aliases.get(key),publishedPhoto=staged.referencePhotos?.[index];
     if(alias){
@@ -54,12 +59,12 @@ for await(const file of walk(source)){
     assertBytes(await readReferenceAsset(published,dirname(target),publishedPhoto.file,{published:true}),bytes,path+' exact reference bytes '+photo.file);references++;
   }
   assert.deepEqual(newRest,oldRest,path+' model geometry, transforms and all nontransport provenance');
-  const packed=await readReferenceAsset(published,dirname(target),staged.binary,{published:true});
-  if(newArtifacts?.[staged.binary])assert.equal(hash(packed),newArtifacts[staged.binary],path+' published geometry hash');
+  const remote=await remoteAsset(target,staged,staged.binary,'geometry'),packed=remote?null:await readReferenceAsset(published,dirname(target),staged.binary,{published:true});
+  if(newArtifacts?.[staged.binary])assert.equal(remote?remote.entry.source.sha256:hash(packed),newArtifacts[staged.binary],path+' published geometry hash');
   rows.push({path,expandedSha256:hash(a),sourceMetadataSha256:hash(await readFile(file)),publishedMetadataSha256:hash(await readFile(target))});
 }
 assert.equal(usedAliases.size,transport?.aliases.size||0,'Every reference transport alias must match an actual source reference');
 rows.sort((a,b)=>a.path.localeCompare(b.path));
-const result={models:rows.length,textures,references,allDecodedGeometryBytesIdentical:true,allReferencePhotoBytesIdentical:true,metadataAndProvenancePreserved:true,transportChanges:{geometryModels:geometryTransports,sharedGeometryAliases:geometryAliases,referencePhotoAliases:usedAliases.size,referencePhotoMapSha256:transport?.sha256||null},metadataComparison:'All original fields are equal after validating only declared geometry transport and reference-photo file aliases plus their explicit map binding.',sourceAndPublishedManifestSha256:hash(JSON.stringify(rows)),source:sourceArg,published:publishedArg};
+const result={models:rows.length,remoteTransports:distribution?.getTransfers()||[],textures,references,allDecodedGeometryBytesIdentical:true,allReferencePhotoBytesIdentical:true,metadataAndProvenancePreserved:true,transportChanges:{geometryModels:geometryTransports,sharedGeometryAliases:geometryAliases,referencePhotoAliases:usedAliases.size,referencePhotoMapSha256:transport?.sha256||null},metadataComparison:'All original fields are equal after validating only declared geometry transport and reference-photo file aliases plus their explicit map binding.',sourceAndPublishedManifestSha256:hash(JSON.stringify(rows)),source:sourceArg,published:publishedArg};
 if(outputArg)await writeFile(outputArg,JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

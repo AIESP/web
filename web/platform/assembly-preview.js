@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
 import {createGroveCable} from './accessory-view.js';
+import {modelPortViewAnchor} from './model-port-anchors.js';
 import {verifiedGrove} from './grove-geometry.js';
 import {inferPortViewDirection,portViewSamples} from './viewer-camera.js';
 import {t} from './i18n.js';
@@ -212,7 +213,7 @@ export function createAssemblyPreview(){
         sourceAnchor=true;
       }else if(!unmapped){
         // Exact id only. Never alias arbitrary numeric Grove ports to A/B/C.
-        const anchor=model.root.getObjectByName(`connector:${end.portId}:mouth`);
+        const anchor=modelPortViewAnchor(model.root,end.portId);
         if(anchor?.userData.kind==='connector-anchor'&&(anchor.userData.sourceIds?.length||anchor.parent?.userData.sourceIds?.length||Object.values(model.connectors||{}).some(c=>c?.anchor===anchor))){
           anchor.updateWorldMatrix(true,false);
           const matrix=inverse.clone().multiply(anchor.matrixWorld);
@@ -240,7 +241,7 @@ export function createAssemblyPreview(){
       }
       const focusNormal=frame.normal?.toArray()||frame.modelAnchorNormal||null;
       const focusPosition=frame.sourceAnchor?frame.point.toArray():frame.modelAnchorPosition||frame.point.toArray();
-      const focusAnchor=frame.port.legacyUnmapped?null:frame.socket?.anchor||frame.model.root.getObjectByName(`connector:${frame.end.portId}:mouth`);
+      const focusAnchor=frame.port.legacyUnmapped?null:frame.socket?.anchor||modelPortViewAnchor(frame.model.root,frame.end.portId);
       if(active&&frame.sourceAnchor)selectedSource={anchor:focusAnchor,relativeTo,target:focusAnchor?.parent?.userData.kind==='connector-visual'?focusAnchor.parent:null};
       const focus=active?{focusPosition,focusOffset:focusPosition.map((v,i)=>v-frame.nodeCenter.getComponent(i)),...(frame.sourceAnchor||frame.modelAnchorPosition?focusFrame(frame.model,new THREE.Vector3(...focusPosition)):{}),focusSamples:portViewSamples(focusAnchor,relativeTo),...(focusAnchor?.parent?.userData.kind==='connector-visual'?{focusTargetUuid:focusAnchor.parent.uuid}:{})}:{};
       if(tag)labels.push({tag,marker:m,points:focus.focusSamples||[],relativeTo});

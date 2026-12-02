@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "updatedAt": "2026-12-01T18:21:24Z",
+  "updatedAt": "2026-12-02T06:07:01.532282Z",
   "entries": [
     {
       "id": "m5stack-stopwatch",
@@ -712,7 +712,7 @@
       "catalogId": "m5stack-u202",
       "name": "M5Stack Unit C6L · U202",
       "url": "./m5stack-u202.json",
-      "updatedAt": "2026-11-26T06:11:20Z"
+      "updatedAt": "2026-12-02T05:55:59.432834Z"
     },
     {
       "id": "metalio-ink4",
@@ -728,7 +728,7 @@
       "catalogId": "metalio-ink4-plus",
       "name": "CloudZao INK4 Plus",
       "url": "./metalio-ink4-plus.json",
-      "updatedAt": "2026-12-01T17:55:08Z"
+      "updatedAt": "2026-12-02T04:55:06Z"
     },
     {
       "id": "m5stack-unit-hub-u006",
@@ -800,7 +800,7 @@
       "catalogId": "lilygo-t-display-bar",
       "name": "LILYGO T-Display Bar",
       "url": "./lilygo-t-display-bar.json",
-      "updatedAt": "2026-11-23T03:32:37Z"
+      "updatedAt": "2026-12-02T00:48:24.131780Z"
     },
     {
       "id": "lilygo-t-display-keyboard",
@@ -848,7 +848,7 @@
       "catalogId": "lilygo-t-display-s3-long",
       "name": "LILYGO T-Display S3 Long",
       "url": "./lilygo-t-display-s3-long.json",
-      "updatedAt": "2026-11-23T03:29:32Z"
+      "updatedAt": "2026-12-02T06:07:01.532282Z"
     },
     {
       "id": "lilygo-t-display-s3-pro",
@@ -1816,7 +1816,7 @@
       "catalogId": "espressif-esp-mosaico",
       "name": "Espressif ESP-Mosaico · V1.2",
       "url": "./espressif-esp-mosaico.json",
-      "updatedAt": "2026-12-01T23:27:05.597334Z"
+      "updatedAt": "2026-12-02T04:40:14.626762Z"
     },
     {
       "id": "m5stack-c160",
@@ -1944,7 +1944,7 @@
       "catalogId": "seeed-xiao-epaper-ee02",
       "name": "Seeed Studio XIAO ePaper Display Board EE02 · ESP32-S3 Plus · 裸板",
       "url": "./seeed-xiao-epaper-ee02.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee03",
@@ -1952,7 +1952,7 @@
       "catalogId": "seeed-xiao-epaper-ee03",
       "name": "Seeed Studio XIAO ePaper Display Board EE03 · ESP32-S3 Plus · 裸板",
       "url": "./seeed-xiao-epaper-ee03.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04",
@@ -1960,7 +1960,7 @@
       "catalogId": "seeed-xiao-epaper-ee04",
       "name": "Seeed Studio XIAO ePaper Display Board EE04 · ESP32-S3 Plus · 裸板",
       "url": "./seeed-xiao-epaper-ee04.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05",
@@ -1968,7 +1968,7 @@
       "catalogId": "seeed-xiao-epaper-ee05",
       "name": "Seeed Studio XIAO ePaper Display Board EE05 · ESP32-S3 Plus · 裸板",
       "url": "./seeed-xiao-epaper-ee05.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p075-mono",
@@ -1976,7 +1976,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p075-mono",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 7.5\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee04-p075-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p075-mono",
@@ -1984,7 +1984,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p075-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 7.5\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p075-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p073-sp6",
@@ -1992,7 +1992,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p073-sp6",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 7.3\" spectra 6 E-Ink",
       "url": "./seeed-xiao-epaper-ee04-p073-sp6.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee02-p133-sp6",
@@ -2000,7 +2000,7 @@
       "catalogId": "seeed-xiao-epaper-ee02-p133-sp6",
       "name": "Seeed Studio XIAO EE02 DIY Kit · 13.3\" spectra 6 E-Ink",
       "url": "./seeed-xiao-epaper-ee02-p133-sp6.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee03-p103-mono",
@@ -2008,7 +2008,7 @@
       "catalogId": "seeed-xiao-epaper-ee03-p103-mono",
       "name": "Seeed Studio XIAO EE03 DIY Kit · 10.3\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee03-p103-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0583-mono",
@@ -2016,7 +2016,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p0583-mono",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 5.83\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee04-p0583-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p0583-mono",
@@ -2024,7 +2024,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0583-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 5.83\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p0583-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0426-mono",
@@ -2032,7 +2032,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p0426-mono",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 4.26\" Monochrome ePaper",
       "url": "./seeed-xiao-epaper-ee04-p0426-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p0426-mono",
@@ -2040,7 +2040,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0426-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 4.26\" Monochrome ePaper",
       "url": "./seeed-xiao-epaper-ee05-p0426-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p042-mono",
@@ -2048,7 +2048,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p042-mono",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 4.2\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee04-p042-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p042-mono",
@@ -2056,7 +2056,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p042-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 4.2\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p042-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p029-mono",
@@ -2064,7 +2064,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p029-mono",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 2.9\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee04-p029-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p029-mono",
@@ -2072,7 +2072,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p029-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.9\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p029-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p029-quad",
@@ -2080,7 +2080,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p029-quad",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 2.9\" Quadruple Color eInk",
       "url": "./seeed-xiao-epaper-ee04-p029-quad.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p029-quad",
@@ -2088,7 +2088,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p029-quad",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.9\" Quadruple Color eInk",
       "url": "./seeed-xiao-epaper-ee05-p029-quad.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p029-flex",
@@ -2096,7 +2096,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p029-flex",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 2.9\" Flexible Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee04-p029-flex.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p029-flex",
@@ -2104,7 +2104,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p029-flex",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.9\" Flexible Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p029-flex.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0213-mono",
@@ -2112,7 +2112,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p0213-mono",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 2.13\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee04-p0213-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p0213-mono",
@@ -2120,7 +2120,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0213-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.13\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p0213-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0213-quad",
@@ -2128,7 +2128,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p0213-quad",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 2.13\" Quadruple Color eInk",
       "url": "./seeed-xiao-epaper-ee04-p0213-quad.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p0213-quad",
@@ -2136,7 +2136,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0213-quad",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.13\" Quadruple Color eInk",
       "url": "./seeed-xiao-epaper-ee05-p0213-quad.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0213-flex",
@@ -2144,7 +2144,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p0213-flex",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 2.13\" Flexible Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee04-p0213-flex.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p0213-flex",
@@ -2152,7 +2152,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0213-flex",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 2.13\" Flexible Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p0213-flex.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0154-mono",
@@ -2160,7 +2160,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p0154-mono",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 1.54\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee04-p0154-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:11.233270Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p0154-mono",
@@ -2168,7 +2168,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0154-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 1.54\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p0154-mono.json",
-      "updatedAt": "2026-12-01T23:15:06Z"
+      "updatedAt": "2026-12-02T05:59:07.361935Z"
     },
     {
       "id": "seeed-sensecap-watcher-w1-a",
@@ -2260,14 +2260,14 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-touch-lcd-2-1",
       "url": "./waveshare-esp32-s3-touch-lcd-2-1.json",
-      "updatedAt": "2026-11-23T23:41:28Z"
+      "updatedAt": "2026-12-02T06:05:47.682150Z"
     },
     {
       "id": "waveshare-esp32-s3-touch-lcd-2-1b",
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-touch-lcd-2-1b",
       "url": "./waveshare-esp32-s3-touch-lcd-2-1b.json",
-      "updatedAt": "2026-11-23T23:41:28Z"
+      "updatedAt": "2026-12-02T06:05:47.682150Z"
     },
     {
       "id": "waveshare-esp32-s3-lcd-2-8b",
@@ -2459,7 +2459,7 @@
       "catalogId": "waveshare-esp32-c5-touch-lcd-3-5",
       "name": "Waveshare ESP32-C5-Touch-LCD-3.5",
       "url": "./waveshare-esp32-c5-touch-lcd-3-5.json",
-      "updatedAt": "2026-11-23T16:40:21Z"
+      "updatedAt": "2026-12-02T05:49:44.588029Z"
     },
     {
       "id": "waveshare-esp32-c5-lcd-2-73",
@@ -2517,7 +2517,7 @@
       "catalogId": "waveshare-esp32-c5-touch-lcd-3-5-en",
       "name": "Waveshare ESP32-C5-Touch-LCD-3.5-EN",
       "url": "./waveshare-esp32-c5-touch-lcd-3-5-en.json",
-      "updatedAt": "2026-11-23T16:40:21Z"
+      "updatedAt": "2026-12-02T05:49:44.588029Z"
     },
     {
       "id": "waveshare-esp32-c5-touch-lcd-3-5-c",
@@ -2525,7 +2525,7 @@
       "catalogId": "waveshare-esp32-c5-touch-lcd-3-5-c",
       "name": "Waveshare ESP32-C5-Touch-LCD-3.5-C",
       "url": "./waveshare-esp32-c5-touch-lcd-3-5-c.json",
-      "updatedAt": "2026-11-23T16:40:21Z"
+      "updatedAt": "2026-12-02T05:49:44.588029Z"
     },
     {
       "id": "waveshare-esp32-c5-touch-lcd-3-5-c-en",
@@ -2533,7 +2533,7 @@
       "catalogId": "waveshare-esp32-c5-touch-lcd-3-5-c-en",
       "name": "Waveshare ESP32-C5-Touch-LCD-3.5-C-EN",
       "url": "./waveshare-esp32-c5-touch-lcd-3-5-c-en.json",
-      "updatedAt": "2026-11-23T16:40:21Z"
+      "updatedAt": "2026-12-02T05:49:44.588029Z"
     },
     {
       "id": "waveshare-esp32-c5-touch-lcd-1-69-en",
@@ -4984,7 +4984,7 @@
       "catalogId": "cloudzao-claw4",
       "name": "CloudZao Claw4",
       "url": "./cloudzao-claw4.json",
-      "updatedAt": "2026-12-01T17:55:08Z"
+      "updatedAt": "2026-12-02T04:55:06Z"
     },
     {
       "id": "waveshare-esp32-s3-nano",
@@ -5904,7 +5904,7 @@
       "catalogId": "m5stack-chain-rgb-u218",
       "name": "Chain RGB Matrix",
       "url": "./m5stack-chain-rgb-u218.json",
-      "updatedAt": "2026-11-26T08:03:40Z"
+      "updatedAt": "2026-12-01T23:57:49.664000Z"
     },
     {
       "id": "m5stack-chain-switch-u227",
@@ -5920,7 +5920,7 @@
       "catalogId": "m5stack-chain-pir-u225",
       "name": "Chain PIR",
       "url": "./m5stack-chain-pir-u225.json",
-      "updatedAt": "2026-11-26T08:03:40Z"
+      "updatedAt": "2026-12-02T04:20:42.536208Z"
     },
     {
       "id": "m5stack-chain-mono-u217",
@@ -5928,7 +5928,7 @@
       "catalogId": "m5stack-chain-mono-u217",
       "name": "Chain Mono Matrix",
       "url": "./m5stack-chain-mono-u217.json",
-      "updatedAt": "2026-11-26T08:03:40Z"
+      "updatedAt": "2026-12-01T23:47:02.084001Z"
     },
     {
       "id": "m5stack-chain-buzzer-u224",
@@ -5936,7 +5936,7 @@
       "catalogId": "m5stack-chain-buzzer-u224",
       "name": "Chain Buzzer",
       "url": "./m5stack-chain-buzzer-u224.json",
-      "updatedAt": "2026-11-26T08:03:40Z"
+      "updatedAt": "2026-12-02T03:19:51.838433Z"
     },
     {
       "id": "m5stack-chain-env-u234",
@@ -5952,7 +5952,7 @@
       "catalogId": "m5stack-chain-mic-u226",
       "name": "M5Stack Chain MIC · U226",
       "url": "./m5stack-chain-mic-u226.json",
-      "updatedAt": "2026-11-26T08:12:13Z"
+      "updatedAt": "2026-12-02T05:59:49.342801Z"
     },
     {
       "id": "m5stack-hat-env-iii-u053d",

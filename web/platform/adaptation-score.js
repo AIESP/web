@@ -1,5 +1,6 @@
 // Scores are evidence summaries. Catalog/model presence never awards points.
 import {geometryAssetName,geometryAssetUrl} from './geometry-transport.js';
+import {brandAssets} from './brand-assets.js';
 export const COMPLETION_RUBRIC='completion-v1';
 export const APPEARANCE_RUBRIC='appearance-v1';
 export const APPEARANCE_ITEMS=Object.freeze([
@@ -26,14 +27,15 @@ export function assetFiles(metadata){
   for(const texture of metadata.textures||[])if(texture.file){if(!fileName(texture.file))throw Error('模型依赖路径无效。');files.add(texture.file);}
   return [...files].sort();
 }
-export async function fingerprintAsset(modelUrl,{read,hashBytes=sha256}={}){
+export async function fingerprintAsset(modelUrl,{read,hashBytes=sha256,distribution=read?null:brandAssets}={}){
+  const transports=[];
   if(!read)read=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(`模型依赖 HTTP ${r.status}`);return new Uint8Array(await r.arrayBuffer());};
   const bytes=await read(modelUrl),plain=modelUrl.pathname.endsWith('.gz')?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes;
   const metadata=JSON.parse(new TextDecoder().decode(plain));
   const files=[{file:modelUrl.pathname.split('/').at(-1),sha256:await hashBytes(bytes)}];
-  for(const file of assetFiles(metadata))files.push({file,sha256:await hashBytes(await read(file===metadata.binary?geometryAssetUrl(metadata,modelUrl):new URL(file,modelUrl)))});
+  for(const file of assetFiles(metadata)){const url=file===metadata.binary?geometryAssetUrl(metadata,modelUrl):new URL(file,modelUrl),mapped=await distribution?.mapped(url,file===metadata.binary?'geometry':'texture',metadata.artifacts?.[file]);if(mapped)transports.push({file,...mapped.receipt});files.push({file,sha256:await hashBytes(mapped?mapped.bytes:await read(url))});}
   files.sort((a,b)=>a.file.localeCompare(b.file,'en'));
-  return {sha256:await hashBytes(new TextEncoder().encode(canonicalFileList(files))),files};
+  return {sha256:await hashBytes(new TextEncoder().encode(canonicalFileList(files))),files,...(transports.length?{transports}:{})};
 }
 export async function fingerprintRenderer(platformUrl,{read,hashBytes=sha256}={}){
   if(!read)read=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(`渲染依赖 HTTP ${r.status}`);return new Uint8Array(await r.arrayBuffer());};

@@ -12,8 +12,12 @@ import {prepareCatalogPublication,finishCatalogPublication,checkPublishedCatalog
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const hash=data=>createHash('sha256').update(data).digest('hex');
-const [sourceArg = 'web', destinationArg = 'target/pages'] = process.argv.slice(2);
+import {INTERMEDIATE_MARKER,publicationInventory,readIntermediate,assertPublicationBudget} from './brand-asset-publication.mjs';
+const argv=process.argv.slice(2),intermediate=argv.includes('--brand-raw-intermediate'),positional=argv.filter(a=>a!=='--brand-raw-intermediate');
+if(positional.some(a=>a.startsWith('--'))||positional.length>2)throw Error('Usage: stage-platform-pages.mjs [source] [destination] [--brand-raw-intermediate]');
+const [sourceArg = 'web', destinationArg = 'target/pages'] = positional;
 const source = resolve(sourceArg), destination = resolve(destinationArg);
+if(await readIntermediate(source))throw Error('An intermediate cannot be staged or deployed by the ordinary stager');
 if (destination === source || !relative(source, destination).startsWith('..')) throw new Error('Publish destination must be outside the source tree.');
 let exists = false;
 try { await access(destination); exists = true; } catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -204,5 +208,11 @@ const checkedKnowledge=await checkPublishedKnowledge({source,destination});
 const checkedCatalogs=await checkPublishedCatalogs({source,destination});
 let publishedBytes=0;
 for await(const path of walk(destination))publishedBytes+=(await stat(path)).size;
-if(publishedBytes>1_000_000_000)throw new Error(`Published site exceeds the conservative 1 GB Pages budget: ${publishedBytes} bytes.`);
-console.log(JSON.stringify({publicSite: destinationArg,cacheVersion,excludedInternalFixtures: excluded,omittedSourceArchives,sourceArchiveBytes,retainedSourceDownloads,retainedSourceDownloadBytes,sharedReferencePhotos,referencePhotoTransport,compressedGeometry,geometryTransport,compactedModels,knowledgePublication,checkedKnowledge,catalogPublication,checkedCatalogs,adaptationAudit,publishedBytes,publishedByteLimit:1_000_000_000}, null, 2));
+if(!intermediate)assertPublicationBudget(publishedBytes);
+let intermediateReceipt=null;
+if(intermediate){
+ const checkedModels=JSON.parse(execFileSync(process.execPath,[fileURLToPath(new URL('./check-staged-model-assets.mjs',import.meta.url)),source,destination],{encoding:'utf8',maxBuffer:16*1024*1024}));
+ const inventory=await publicationInventory(destination),marker={schemaVersion:1,status:'NOT_DEPLOYABLE',originalSource:source,...inventory,checkedModels,checkedKnowledge,checkedCatalogs,geometryAssociations:compressedGeometry,capDeferredOnly:true,budgetExceeded:publishedBytes>1_000_000_000,publishedByteLimit:1_000_000_000};
+ await writeFile(join(destination,INTERMEDIATE_MARKER),JSON.stringify(marker)+'\n');intermediateReceipt={status:marker.status,inventorySha256:inventory.inventorySha256,files:inventory.files.length,bytes:inventory.bytes,budgetExceeded:marker.budgetExceeded};
+}
+console.log(JSON.stringify({publicSite: destinationArg,intermediate:intermediateReceipt,cacheVersion,excludedInternalFixtures: excluded,omittedSourceArchives,sourceArchiveBytes,retainedSourceDownloads,retainedSourceDownloadBytes,sharedReferencePhotos,referencePhotoTransport,compressedGeometry,geometryTransport,compactedModels,knowledgePublication,checkedKnowledge,catalogPublication,checkedCatalogs,adaptationAudit,publishedBytes,publishedByteLimit:1_000_000_000}, null, 2));
