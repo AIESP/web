@@ -127,15 +127,15 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "86a3e47d1d0a19ae8fc8d6d1ec4622e2f777237738406aa20cc2a84ff576544a",
-      "bytes": 9664,
+      "sha256": "0d2cfc42febcaaf95c511d8d17b2ec8dab9621fa607f8d1f8d0b6aa2cf6126d9",
+      "bytes": 9747,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "ab12c7f04a42b145cccf3e0c6b8b4189310f574bef0e2762b5fd83bfada16a96",
-      "bytes": 6693,
+      "sha256": "f531ac7c6123c4c0fbcd79a218fd83c723040e53655975f7878b67719af294a5",
+      "bytes": 6776,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
     },
@@ -29336,15 +29336,17 @@
     },
     {
       "path": "tools/wasm-build-policy.test.mjs",
-      "sha256": "94873a1b973f38d6833b22c59183941224f19060f504907dbd80ac7a175b5490",
-      "bytes": 1932,
-      "mode": 420
+      "sha256": "b524b536d69d461b5e0aea829b34cbb44b2412f5a17d4de0cc7771d2cae29607",
+      "bytes": 6397,
+      "mode": 420,
+      "originalSha256": "94873a1b973f38d6833b22c59183941224f19060f504907dbd80ac7a175b5490"
     },
     {
       "path": "tools/wasm-build.sh",
-      "sha256": "a384ccbad27088ef72e2267b6fb0d9b99754119f188c379aea5a446ea7560036",
-      "bytes": 1177,
-      "mode": 493
+      "sha256": "125efb8b08fbabc0424898cd90bbf4c5246b47bd9f5f89f51d7c850f2823bc8e",
+      "bytes": 1609,
+      "mode": 493,
+      "originalSha256": "a384ccbad27088ef72e2267b6fb0d9b99754119f188c379aea5a446ea7560036"
     },
     {
       "path": "tools/wasm-jit-test.mjs",
@@ -29357,6 +29359,13 @@
       "sha256": "6066c531bce54e6a90507cfc4d76b067c3851712f4256bb1f6d44f83f2a73ab5",
       "bytes": 527,
       "mode": 493
+    },
+    {
+      "path": "tools/wasm-path-policy.mjs",
+      "sha256": "cbd6d21fc83c76128a8d79cd7d026c0302a0f7c463bb1c84ee6b758de0db114e",
+      "bytes": 4278,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "tools/wasm-rustflags.sh",
