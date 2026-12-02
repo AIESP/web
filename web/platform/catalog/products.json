@@ -45977,7 +45977,7 @@
             "supreme-stage24-rokland-case-assembly"
           ],
           "pins": [],
-          "notes": "Two terminals of the same empty18650holder, not two cable sockets. Contact/insertion axis and electrical route unresolved; normal deliberately omitted. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+          "notes": "Two terminals of the same empty18650holder, not two cable sockets. Estimated read-only observer-facing normal follows the actual reconstructed rear-facing sloped facet: sameSKU rear photo and assembly guideP3 establish rear(-Z) visibility; the bend/profile remains photo-estimated ±1mm. This is not a contact, cell-insertion or connector-mating axis, and electrical route/polarity remains unverified. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
         },
         {
           "id": "battery-leaf-photo-1",
@@ -45991,7 +45991,7 @@
             "supreme-stage24-rokland-case-assembly"
           ],
           "pins": [],
-          "notes": "Two terminals of the same empty18650holder, not two cable sockets. Contact/insertion axis and electrical route unresolved; normal deliberately omitted. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+          "notes": "Two terminals of the same empty18650holder, not two cable sockets. Estimated read-only observer-facing normal follows the actual reconstructed rear-facing sloped facet: sameSKU rear photo and assembly guideP3 establish rear(-Z) visibility; the bend/profile remains photo-estimated ±1mm. This is not a contact, cell-insertion or connector-mating axis, and electrical route/polarity remains unverified. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
         },
         {
           "id": "m2-core-internal-photo-0",
@@ -46035,7 +46035,7 @@
             "supreme-stage24-rokland-case-assembly"
           ],
           "pins": [],
-          "notes": "Internal only; actual connector pin count/insertion axis/pin1 unverified, normal deliberately omitted. No existing SH1106 runtime/firmware route changed. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
+          "notes": "Internal only. Estimated read-only observer-facing normal +Z selects the reconstructed white top surface on the source front PCB plane, independently visible beneath the lifted display/ribbon in assembly guideP6. The estimated +X reference opening does not establish any insertion axis. Actual connector pin count/insertion axis/pin1/locking and mating remain unverified; no existing SH1106 runtime/firmware route changed. 仅视觉承载定位；不新增连接权限、针脚路由或固件能力。"
         }
       ],
       "sources": [

@@ -54,7 +54,7 @@
       "id": "lilygo-runtime",
       "path": "materials/lilygo/runtime",
       "profile": "runtime",
-      "manifestSha256": "b8dba10f7874fcaf66327a1184ac96cf538cef59cd6ea04da919fdd4c36d79a5",
+      "manifestSha256": "e33ef3dd49e1215a07c58f787259d715383dfdadc1e8aef9715b4a97fc58c79c",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -31682,8 +31682,8 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "9e4e07a6c1c488af96972585adf3d37f01e03e6afc1d3ec40ae91ae2c3d6f331",
-      "bytes": 6021849,
+      "sha256": "1fbc2c06e1f722332ad55dd2a652e3fda6abc4e048ba0375f66e4278327ef936",
+      "bytes": 6022618,
       "mode": 420,
       "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },
@@ -32348,7 +32348,7 @@
     },
     {
       "path": "web/platform/knowledge/index.json",
-      "sha256": "eb54279f099ea3447d04a8051f224f5a5bea6f210e4e47db67c2d85c9970fd85",
+      "sha256": "0ece4b5a6592ba5535b3f644ed53b871e70fe819f310196e218eae531e365774",
       "bytes": 260539,
       "mode": 420,
       "originalSha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892"
