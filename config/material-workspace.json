@@ -6,7 +6,7 @@
       "id": "waveshare-runtime",
       "path": "materials/waveshare/runtime",
       "profile": "runtime",
-      "manifestSha256": "e76a227b2a159cbdc213d793e0e396e83d55384435ef08f13eeab09b61745a16",
+      "manifestSha256": "2cd6d89b525a6c305fa0f92f5f9930a08f3718060600be57b5cb86d3eb330f4c",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -163,8 +163,8 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "a807af78ce345e5ba1c10391f48c1682483a9cf7e022fafde7d6893589f920c7",
-      "bytes": 11377,
+      "sha256": "b439aaf6b31f22307e078ad6f516467020e3325530a53aa41c1b4dda7c354e14",
+      "bytes": 11446,
       "mode": 420,
       "originalSha256": "700a532e5c39133efbc9a06a363745b06fd52c270a9c963436438ebf1818ab3f"
     },
@@ -20832,8 +20832,8 @@
     },
     {
       "path": "tools/material-workspace.py",
-      "sha256": "bd71aef6fcb9104d65f8ea903f78d78556f585b62ef587e041df1cfb517adff2",
-      "bytes": 58706,
+      "sha256": "ec4afd400d7d2a518fb505937e57237d587a3a0c8cc02c671b31ef063fa3b80c",
+      "bytes": 59298,
       "mode": 420,
       "originalSha256": "6a80060d0b1dded453d5d5584a17c8dd98a86138a339859dae48fc803b2671c5"
     },
@@ -27953,8 +27953,8 @@
     },
     {
       "path": "tools/test-material-workspace.py",
-      "sha256": "3046c4bb0141b1006f369835d8871fd20bed5c4027f55d95d837f446f8b6f6e4",
-      "bytes": 46993,
+      "sha256": "497d01cf9dff2d09c2556d88b391f83327e1fe3fec8524ad333731d50b88612c",
+      "bytes": 49302,
       "mode": 420,
       "originalSha256": "3658d5b84688d5fdb816a7c43450c2f05f29ec64c62bae82f3b6313a8a6d0ce5"
     },
@@ -31706,8 +31706,8 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "bb0839343fea6e6e7ad0677f93fdbf4feda03caca0c38e18c9afb1f61fe4b6ec",
-      "bytes": 6074906,
+      "sha256": "cf76ea07525a84aae609b86cbbc9219f470e8f2bfc53c6bd9ff4211b559cb579",
+      "bytes": 6075970,
       "mode": 420,
       "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },
@@ -32372,8 +32372,8 @@
     },
     {
       "path": "web/platform/knowledge/index.json",
-      "sha256": "cadf6783f361951fc25cf238842647260d7b7b36ad5c14fc53705390d5f1e15a",
-      "bytes": 260630,
+      "sha256": "983f4d310dfa993bea11a08cc1f4ce296260bf1c7108efea2e0e31a442683898",
+      "bytes": 260616,
       "mode": 420,
       "originalSha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892"
     },

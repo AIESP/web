@@ -544,6 +544,44 @@ class MaterialWorkspaceTests(unittest.TestCase):
         return {path.relative_to(self.core).as_posix(): (workspace.digest(path.read_bytes()), path.stat().st_mode & 0o777)
                 for path in self.core.rglob('*') if path.is_file()}
 
+    def test_material_upsert_preserves_registered_source_archive_and_metadata_dependency(self):
+        workspace.assemble(self.core, 'full')
+        name = 'm5stack-sources'
+        location = self.module(name)
+        _, entries = workspace.load_workspace(self.core, 'full')
+        geometry = next(entry for entry, _ in entries
+                        if entry['path'] == workspace.ASSETS + 'm5stack-u202/geometry.bin')
+        self.assertEqual(geometry['storage']['module'], 'm5stack-runtime')
+        archive = location / 'shared/source-archives-reviewed.json'
+        archive.write_bytes(workspace.json_bytes({'aliases': [{
+            'sourceId': 'original-source',
+            'storage': geometry['storage'],
+        }]}))
+        def register(manifest):
+            manifest['metadataFiles'].append({'path': archive.relative_to(location).as_posix(),
+                                             'sha256': workspace.digest(archive.read_bytes()),
+                                             'bytes': archive.stat().st_size})
+            manifest['dependencies'] = sorted(set(manifest['dependencies']) | {'m5stack-runtime'})
+        self.change_manifest(name, register)
+        old = archive.read_bytes()
+        model_path = workspace.ASSETS + 'm5stack-u202/model.json'
+        model = json.loads((self.core / model_path).read_bytes())
+        model['reviewedSource'] = True
+        plan = self.material_plan({model_path: workspace.json_bytes(model)})
+        before = self.tree_receipts()
+        preview = workspace.update_materials(self.core, plan, dry_run=True)
+        self.assertEqual(self.tree_receipts(), before)
+        result = workspace.update_materials(self.core, plan)
+        self.assertEqual(result['modules'], preview['modules'])
+        workspace.load_workspace(self.core, 'full')
+        manifest = json.loads((location / 'manifest.json').read_bytes())
+        self.assertEqual(archive.read_bytes(), old)
+        self.assertIn('m5stack-runtime', manifest['dependencies'])
+        self.assertIn({'path': 'shared/source-archives-reviewed.json',
+                       'sha256': workspace.digest(old), 'bytes': len(old)}, manifest['metadataFiles'])
+        workspace.refresh_core_lock(self.core)
+        self.assertTrue(workspace.verify(self.core, 'full')['allBytesAndModesVerified'])
+
     def test_material_upsert_rebuilds_indexes_reclassifies_deduplicates_and_preserves_import_identity(self):
         workspace.assemble(self.core, 'full')
         archive_readme = self.module('research-evidence') / 'README.md'

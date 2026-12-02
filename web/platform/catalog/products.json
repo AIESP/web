@@ -66059,7 +66059,13 @@
               "gpio": 17
             }
           ],
-          "notes": "精确SD接线 {'CLK': 1, 'MOSI': 2, 'MISO': 16, 'CS': 17}；本次原厂运行未插卡。"
+          "notes": "精确SD接线 {'CLK': 1, 'MOSI': 2, 'MISO': 16, 'CS': 17}；本次原厂运行未插卡。 Visual focus only: uses the own-SKU estimated exterior TF case opening. These photograph sources support the case aperture position/direction only; internal TF metal/contact frame, card insertion/mating and electrical routing are not located or newly accepted. Original SD pins/type/external/runtime/transport/permissions remain unchanged.",
+          "modelAnchorId": "tf-case-access",
+          "modelAnchorType": "microSD-case-access",
+          "sourceIds": [
+            "dimension-photo",
+            "angle-photo"
+          ]
         }
       ],
       "sources": [
@@ -76688,7 +76694,13 @@
               "gpio": 17
             }
           ],
-          "notes": "精确SD接线 {'CLK': 1, 'MOSI': 2, 'MISO': 16, 'CS': 17}；本次原厂运行未插卡。"
+          "notes": "精确SD接线 {'CLK': 1, 'MOSI': 2, 'MISO': 16, 'CS': 17}；本次原厂运行未插卡。 Visual focus only: uses the own-SKU estimated exterior TF case opening. These photograph sources support the case aperture position/direction only; internal TF metal/contact frame, card insertion/mating and electrical routing are not located or newly accepted. Original SD pins/type/external/runtime/transport/permissions remain unchanged.",
+          "modelAnchorId": "tf-case-access",
+          "modelAnchorType": "microSD-case-access",
+          "sourceIds": [
+            "dimension-photo",
+            "angle-photo"
+          ]
         }
       ],
       "sources": [

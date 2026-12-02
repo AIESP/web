@@ -841,6 +841,11 @@ def update_materials(root, plan, source_base=None, dry_run=False):
                      if name == 'research-evidence'
                      else entity_metadata(name, info))
         old_metadata = {entry['path'] for entry in manifest['metadataFiles']}
+        # Supplemental shared indexes are reviewed opaque metadata, not outputs
+        # of entity_metadata. Keep their exact bodies while rebuilding indexes.
+        for relative in sorted(old_metadata - set(generated)):
+            if relative.startswith('shared/'):
+                generated[relative] = safe_path(location, relative).read_bytes()
         if old_metadata - set(generated):
             raise ValueError('Metadata deletions need a separately reviewed policy: ' + name)
         found = {path.relative_to(location).as_posix() for section in ('controllers', 'accessories', 'shared')
@@ -855,7 +860,10 @@ def update_materials(root, plan, source_base=None, dry_run=False):
             prepare(target, data, replace=relative in old_metadata)
             metadata.append({'path': relative, 'sha256': digest(data), 'bytes': len(data)})
         manifest['files'] = sorted([entry for path, entry in current.items() if destinations[path] == name], key=lambda entry: entry['path'])
-        manifest['dependencies'] = sorted({entry['storage']['module'] for entry in manifest['files']} - {name})
+        # Shared metadata may refer to a module without a logical file alias.
+        # Dependency removal, like metadata removal, needs a separate policy.
+        manifest['dependencies'] = sorted((set(manifest.get('dependencies', [])) |
+                                           {entry['storage']['module'] for entry in manifest['files']}) - {name})
         if name.endswith('-runtime') and any(dependency.endswith('-sources') for dependency in manifest['dependencies']):
             raise ValueError('Runtime cannot depend on optional source modules')
         manifest['metadataFiles'] = metadata
