@@ -760,7 +760,7 @@
       "catalogId": "lilygo-t-beam-v1-2",
       "name": "LILYGO T-Beam V1.2 · SX1276",
       "url": "./lilygo-t-beam-v1-2.json",
-      "updatedAt": "2026-11-22T09:33:51Z"
+      "updatedAt": "2026-12-02T14:43:29.989875Z"
     },
     {
       "id": "lilygo-t-deck",
@@ -1840,7 +1840,7 @@
       "catalogId": "seeed-xiao-ips-147",
       "name": "Seeed Studio XIAO 1.47\" IPS Touch Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-147.json",
-      "updatedAt": "2026-12-02T13:49:49.210747Z"
+      "updatedAt": "2026-12-02T14:42:21.422027Z"
     },
     {
       "id": "seeed-xiao-ips-114",
@@ -1856,7 +1856,7 @@
       "catalogId": "seeed-xiao-ips-096",
       "name": "Seeed Studio XIAO 0.96\" IPS Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-096.json",
-      "updatedAt": "2026-12-02T09:30:58.631426Z"
+      "updatedAt": "2026-12-02T15:14:38.936703Z"
     },
     {
       "id": "seeed-reterminal-sticky",
@@ -2474,7 +2474,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-0-85",
       "url": "./waveshare-esp32-c6-lcd-0-85.json",
-      "updatedAt": "2026-12-02T14:25:30.549347Z"
+      "updatedAt": "2026-12-02T15:20:22.566704Z"
     },
     {
       "id": "waveshare-esp32-c6-lcd-1-9",
@@ -2965,7 +2965,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-0-85-en",
       "url": "./waveshare-esp32-c6-lcd-0-85-en.json",
-      "updatedAt": "2026-12-02T14:25:30.549347Z"
+      "updatedAt": "2026-12-02T15:20:22.566704Z"
     },
     {
       "id": "waveshare-esp32-c6-epaper-1-54",
@@ -5880,7 +5880,7 @@
       "catalogId": "m5stack-chain-return-a154",
       "name": "M5Stack Chain Return · A154",
       "url": "./m5stack-chain-return-a154.json",
-      "updatedAt": "2026-11-26T09:05:43Z"
+      "updatedAt": "2026-12-02T14:32:56.372088Z"
     },
     {
       "id": "m5stack-unit-grove2grove-u148",
@@ -7416,7 +7416,7 @@
       "catalogId": "m5stack-chain-bridge-a155",
       "name": "M5Stack Chain Bridge · A155 · 1 of 10",
       "url": "./m5stack-chain-bridge-a155.json",
-      "updatedAt": "2026-11-28T13:43:18Z"
+      "updatedAt": "2026-12-02T15:00:44.477840Z"
     },
     {
       "id": "m5stack-base-ac-power-k116",

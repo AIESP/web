@@ -221,6 +221,21 @@
           "modelAnchorId": "xiao-btb-30",
           "modelAnchorType": "BTB-30-0.4",
           "notes": "Own147 hostU1 and Plus ownU2 equal90deg reference poses register PlusPCBXY with -I+[148.4884,119.2925]; independentnativePCBfour edges agree1.95e-14mm, noBTB fit/scale. OwnPlus J3 declaresLBF11-G30P-BOR,30signals+4extras; CADreferenceDF40C-30DP centralbodydepth1.85 is narrower than primaryLBFfamily fullbody2.45/inner1.85/overall2.97mm. SameSKU unplugged blackBTB photograph shows outerframe, twofloorrecesses, innergoldregions/tails, but not exactshipmentMPN. Replace onlyold1054 visiblebody5580vertices, preserveother28650packedvertices exact andalloriginalbinaryprefix; no duplicatebody or hiding workaround. Newcarrier groups actualrebuiltframe+30innerestimatedstrips+34tails for coupledRO movement. Nominal7.52x2.97x1.14,pitch.4 fromprimaryfamily; BOR versusBOR01/B0R01 glyph and own-versusrecommended landpattern differences retained. Innerfloor/base, recessdepth, metalpath/thickness anduniformgray are visualprofileestimates, not exactCAD/mating/optics. NativeCAD PCBbody1.11 vsKiCadnominal1.6 remains unexplained; actualPCBmember250724 matchesCADmodulelabel,260115 is archivecontainer notPCB revision proof. Never resizewholemodule or certifyfullstack. Existing9anchors, RF149faces, AA/CTP/silk/input unchanged; pins empty/no routing/firmware."
+        },
+        {
+          "id": "mic-acoustic",
+          "name": "麦克风声学开口（仅观察）",
+          "type": "Acoustic-port",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-2-png",
+            "ips147-kicad-tht-layout"
+          ],
+          "modelAnchorId": "mic-acoustic",
+          "modelAnchorType": "Acoustic-port",
+          "notes": "OwnSKU MIC1=ZTS6131 andTopPort on actualhostPCB; ownphoto shows thisfrontmic. Native cap1186 cylinderface0 aperturediameter.65 at[0,-20.58,2.98], normal+Z fromtopface32, not geometricbodycenterY-20. Eight actualannularface samples radius.4; centerclassifiedvoid. Originalface-only2e-6mm check remainsnegative for1/774olduniquevertex (.0008381973mm), but nativeSolidClassifier fixed1e-7 saysON and sourceedge storedtol.0028748603mm bounds thisstitchedboundary; no tolerance/coordinate change or currentimporter byte-reproduction claim. Separate original1185/1186 triangles byte-for-byte from oldcolorbatch, retainotherbatchvertices andfulloldbinprefix, no secondmic or movedgeometry. Restore exact8sourcepad solids1187-1194 atoriginalmatrix: actual8Common(base,pad) all0 despitebboxcontainment; original bbox-only overlapguess withdrawn. Base/cap andall8pads one rigidcarrier. Uniformgray visualestimate preserved; sourcephoto not exactshipmentMPN/opticalmetrology. Observationonly/acousticopening, no pins/connections/audio/firmware capability added. UnchangedoriginalFPC1195 almostfully intersectsLCM1207(13.8607625449mm3) andits8omittedcontacts insideLCM, fullscreenstack/realpixeldepth remainHOLD; do notmoveLCD to fitnominaloverall12.6. Original PCBbody1.11vsdesign1.6 andRF/BTBindependentseats remainunknown."
         }
       ],
       "model": {
@@ -734,6 +749,20 @@
           "modelAnchorId": "back-contact-pads",
           "modelAnchorType": "Solder-Pads",
           "notes": "Own096 native named PCB pad leaf135 bodies mapped exactly, zero ambiguous matches. Recover only nine already-omitted exposed circular contact lands: frontfive at y-16.5/x-4,-2,0,2,4 and backfour at y-18.5/x-3,-1,1,3. Actual native1.2mm diameter/.04mm modeledcopper thickness retained, not claimed measured plating/finish. Allnine are filled pads (one-wire faces), not annuli/throughholes; do not call them platedholes. Other ownboard pads and374 XIAOmodule padbodies not transferred. No component pad/DNP/hidden circuitry semantics inferred. SourceCAD first; official ownSKU front/back photos bind visibleexposure/layout, not exact everylot pinmap. Tone/metalness visualapproximation; no fabricated headerpins, portslot or interior geometry. Each observationanchor sits on an actual nativepad top/front or bottom/back face, outward +/-Z, actual5/4 focus samples; no electrical pins assigned and allowConnections=false. PriorAA10.8x21.7@5.36/2mmrearunknown/oldanchors/input/alloldmesh bytes kept exact. NativePCB silkscreen correction is retained. Not a fullPCB/assembly/mating/firmware completion."
+        },
+        {
+          "id": "rf-antenna",
+          "name": "Native RF antenna socket (readonly observation)",
+          "type": "RF-Coax",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "official-cad",
+            "reference-2-png"
+          ],
+          "modelAnchorId": "rf-antenna",
+          "modelAnchorType": "RF-Coax",
+          "notes": "OwnSKU manufacturer STEP original placed MICRO-RFB01-S00-02/H00-02/T00-03 three solids62/69/18faces retained; no EE or otherproduct U.FL reference geometry. Ownoverviewphoto shows a populated unplugged circular RFsocket leftofBTB below the module shield; photo cannot prove everyshipment exactMICRO-RFB01 MPN/revision. Original source placement/matrix andall3solids preserved; silvergray uniform material is a visualestimate, not measuredmetal/insulator optics. Actual outer shell face17 defines mouthplane, radius.925mm eight sourceface-classified annular samples; normal-Z. No cable, antenna, optional batteryplug, SDcard or duplicate socket is added. Observation-only/no pins/connections/RFperformance/firmware or wholeassembly certification. Own096 sourcePCBversion, existing AA10.8x21.7 and unresolved2mm rear layer/support depth retained. Original mouth [4.78,1.70895,-2.240212775233] is independently read from this096 face17; no147 pose transfer."
         }
       ],
       "model": {
@@ -39476,14 +39505,21 @@
       "interfaces": [
         {
           "id": "usb",
-          "name": "USB 供电 / 串口（接口批次待核）",
+          "name": "Micro USB（源图外观，当前批次待核）",
           "type": "USB",
           "external": true,
-          "pins": []
+          "pins": [],
+          "modelAnchorId": "micro-usb",
+          "modelAnchorType": "USB-Micro",
+          "sourceIds": [
+            "photo-angle",
+            "beam12-stage27-latest-schematic"
+          ],
+          "notes": " J1 source specifically MICRO_USB_SMT, actual stockphoto MicroUSB. Visualmouth outward−X; originalcatalogUSB electricalpins unchanged, no USBprotocol/role/currentboardvendor/mating certification. Legacy13.6mm suppliedUSBreference not adopted."
         },
         {
           "id": "oled-header",
-          "name": "可选 OLED I2C 排针",
+          "name": "可选 OLED I2C 共用焊盘组",
           "type": "GPIO",
           "external": true,
           "pins": [
@@ -39495,7 +39531,14 @@
               "name": "SCL",
               "gpio": 22
             }
-          ]
+          ],
+          "modelAnchorId": "oled-shared-4pad-carrier",
+          "modelAnchorType": "shared-GPIO-pad-group",
+          "sourceIds": [
+            "photo-angle",
+            "beam12-stage27-latest-schematic"
+          ],
+          "notes": " Actual SCL/SDA/3V3/GND subgroup shares four of existing13pads on positiveX row, sourcephoto topindices8..11. No separate4holes or optionalOLED/module added. ExistingGPIO21/22 pins retained, visualgroup position does not independently certify pin1/polarity/productionbatch."
         },
         {
           "id": "lora",
@@ -39535,7 +39578,14 @@
               "name": "DIO2",
               "gpio": 32
             }
-          ]
+          ],
+          "modelAnchorId": "lora-module-16p-carrier",
+          "modelAnchorType": "internal-radio-module-castellation-carrier",
+          "sourceIds": [
+            "photo-angle",
+            "beam12-stage27-latest-schematic"
+          ],
+          "notes": " Original logical SPI radio bus observes actual occupied modulecastellation carrier. Position is a visible carrier surface, not any inferred SPI/UART signal contact, socketinsertionaxis or electricalnet-to-castellation map. Existingpins unchanged. Not RF antenna connector."
         },
         {
           "id": "gnss",
@@ -39551,7 +39601,110 @@
               "name": "RX",
               "gpio": 34
             }
-          ]
+          ],
+          "modelAnchorId": "gnss-module-uart-carrier",
+          "modelAnchorType": "internal-GNSS-module-castellation-carrier",
+          "sourceIds": [
+            "photo-angle",
+            "beam12-stage27-latest-schematic"
+          ],
+          "notes": " Original logical UART GNSS bus observes actual occupied modulecastellation carrier. Position is a visible carrier surface, not any inferred SPI/UART signal contact, socketinsertionaxis or electricalnet-to-castellation map. Existingpins unchanged. Not RF antenna connector."
+        },
+        {
+          "id": "lora-sma-physical",
+          "name": "LoRa SMA 射频口（仅外观）",
+          "type": "SMA-reference",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "lora-sma-physical",
+          "modelAnchorType": "SMA-reference",
+          "sourceIds": [
+            "photo-angle",
+            "beam12-stage27-latest-schematic"
+          ],
+          "notes": "Actual RF shaft is separate from logicalSPI carrier. Photo outward+X orientation; approximate bore/thread relief and hiddenbody dimensions, not RF band, gender, vendor threadstandard or mating fit. Target868/915 SKU identity unchanged; no copied923MHz sticker. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "upper-microcoax-physical",
+          "name": "顶部微同轴座（功能角色未定）",
+          "type": "micro-coax-role-unresolved",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "upper-microcoax-physical",
+          "modelAnchorType": "micro-coax-role-unresolved",
+          "sourceIds": [
+            "photo-angle",
+            "beam12-stage27-latest-schematic"
+          ],
+          "notes": "Actual upperempty microcoax visible inV1.2 photo. Observe lip +Z; exactseries/matingheight/radio routing role unresolved, proximity toWiFiantenna is not an independently proved route. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "gnss-rf-occupied-observer",
+          "name": "GNSS 已占用微同轴插头（内部观察）",
+          "type": "occupied-micro-coax-photo-observer",
+          "external": false,
+          "pins": [],
+          "modelAnchorId": "gnss-rf-occupied-observer",
+          "modelAnchorType": "occupied-micro-coax-photo-observer",
+          "sourceIds": [
+            "photo-angle",
+            "photo-back"
+          ],
+          "notes": "Actual bottomgoldplug alreadyoccupied byblackcoax leading throughPCB aperture. +Z is reconstructedplugtop observer normal, not empty socket/insertionaxis; hiddenroute toactual verticalGPS patch remains unknown. UARTcarrier is separate. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "gpio-negative-x-13pad",
+          "name": "负X侧13孔 GPIO 焊盘排",
+          "type": "GPIO-pad-row-reference",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "gpio-negative-x-13pad",
+          "modelAnchorType": "GPIO-pad-row-reference",
+          "sourceIds": [
+            "photo-angle",
+            "cad-v1x"
+          ],
+          "notes": "Exactly13bare pads on this actualsource side, centres from oldPCBmechanics independently verified againstV1.2 photo. DrillR.45±.1/annulusouterR.9 estimate. +Z visiblecopper normal only; no pin1/VCC/net/polarity or plugmating inference. OLED subgroup shares positiveX row. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "gpio-positive-x-13pad",
+          "name": "正X侧13孔 GPIO 焊盘排",
+          "type": "GPIO-pad-row-reference",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "gpio-positive-x-13pad",
+          "modelAnchorType": "GPIO-pad-row-reference",
+          "sourceIds": [
+            "photo-angle",
+            "cad-v1x"
+          ],
+          "notes": "Exactly13bare pads on this actualsource side, centres from oldPCBmechanics independently verified againstV1.2 photo. DrillR.45±.1/annulusouterR.9 estimate. +Z visiblecopper normal only; no pin1/VCC/net/polarity or plugmating inference. OLED subgroup shares positiveX row. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "battery-contact-observer-0",
+          "name": "空电池座负Y触片（仅观察）",
+          "type": "battery-contact-photo-observer",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "battery-contact-observer-0",
+          "modelAnchorType": "battery-contact-photo-observer",
+          "sourceIds": [
+            "photo-angle"
+          ],
+          "notes": "Actual emptyholder bentleaf reconstructedfromsameV1.2 rearphoto. Outwardnormal is exact selectedreconstructedfacet geometry, as readonly estimatedobserver, not electricalpolarity, contact insertionaxis/productiontolerance. Bend±1mm/sheet.25±.1/width6.4±.8 estimate. allowConnections=false; sourcevisualonly."
+        },
+        {
+          "id": "battery-contact-observer-1",
+          "name": "空电池座正Y触片（仅观察）",
+          "type": "battery-contact-photo-observer",
+          "external": true,
+          "pins": [],
+          "modelAnchorId": "battery-contact-observer-1",
+          "modelAnchorType": "battery-contact-photo-observer",
+          "sourceIds": [
+            "photo-angle"
+          ],
+          "notes": "Actual emptyholder bentleaf reconstructedfromsameV1.2 rearphoto. Outwardnormal is exact selectedreconstructedfacet geometry, as readonly estimatedobserver, not electricalpolarity, contact insertionaxis/productiontolerance. Bend±1mm/sheet.25±.1/width6.4±.8 estimate. allowConnections=false; sourcevisualonly."
         }
       ],
       "sources": [
@@ -39573,6 +39726,30 @@
         {
           "title": "官方原理图",
           "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGo-LoRa-Series/1991b1ed70915d4f246b841f99f6027166ea7330/schematic/LilyGo_TBeam_V1.2.pdf",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "beam12-stage27-latest-schematic",
+          "title": "LILYGO V1.2 primary visual source · beam12-stage27-latest-schematic",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGo-LoRa-Series/1991b1ed70915d4f246b841f99f6027166ea7330/schematic/LilyGo_TBeam_V1.2-lastest.pdf",
+          "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "cad-v1x",
+          "title": "LILYGO V1.2 primary visual source · cad-v1x",
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/LilyGo-LoRa-Series/1991b1ed70915d4f246b841f99f6027166ea7330/dimensions/T-Beam-V1X.7z",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "photo-angle",
+          "title": "LILYGO V1.2 primary visual source · photo-angle",
+          "url": "https://lilygo.cc/cdn/shop/files/LILYGO-T-BEAM_3_42e9cc44-d2ee-42ed-9e9f-075be459e93d.jpg?v=1753065307",
+          "checkedAt": "2026-10-28"
+        },
+        {
+          "id": "photo-back",
+          "title": "LILYGO V1.2 primary visual source · photo-back",
+          "url": "https://lilygo.cc/cdn/shop/files/Q408-LILYGO-T-Beam_4.jpg?v=1753065307",
           "checkedAt": "2026-10-28"
         }
       ],
@@ -39600,8 +39777,8 @@
         "type": "source-derived",
         "url": "./assets/lilygo-t-beam-v1-2/model.json",
         "status": "partial",
-        "basis": "photo-proxy",
-        "notes": "有限照片预览，UNKNOWN PCB；不是V1.2厂家CAD。"
+        "basis": "photo-derived",
+        "notes": "同V1.2照片重建可见实体；旧V1X只借用经4安装孔/26独立点核对的PCB机械轮廓，26孔径已按实拍修正。默认无OLED/电芯；真实MicroUSB与SMA中空口、空电池座和竖GPS重建。11载体仅视觉/禁止连接，SPI/UART不冒作RF插口；厚度、隐藏布线、芯片批次、插合和固件仍未认证。"
       },
       "chronology": {
         "date": "2022-07-18",
@@ -65927,6 +66104,15 @@
           "notes": "Existing own-SKU archived manufacturer photo, acquisition timestamp retained; binds estimated exterior access opening, not internal receptacle fit.",
           "title": "angle-photo.jpg",
           "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "usb-speaker-cn-rear-photo",
+          "title": "cn-gallery-5.jpg",
+          "url": "https://www.waveshare.net/photo/development-board/ESP32-C6-LCD-0.85/ESP32-C6-LCD-0.85-5.jpg",
+          "checkedAt": "2026-12-02",
+          "fetchedAt": "2026-12-02T12:45:54.179496Z",
+          "sha256": "6e70ce03019736d6ff101707f18edfa7fa7140abfa6c18a283f4db795a5b9c8c",
+          "notes": "Original captured own33966 photo retained; estimated outer USB/six acoustic case apertures only. EN shares proposed model; no independent EN metrology or internal socket/contact fit."
         }
       ],
       "limitations": [
@@ -65976,6 +66162,38 @@
             "angle-photo"
           ],
           "notes": "Photo-estimated outer case opening only. Internal metal socket, contacts and insertion fit remain unlocated; no wiring permission."
+        },
+        {
+          "id": "observe-usb-case-access",
+          "name": "USB-C · case access opening",
+          "connector": "usb-c-case-access",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "usb-case-access",
+          "modelAnchorType": "usb-c-case-access",
+          "sourceIds": [
+            "usb-speaker-cn-rear-photo",
+            "dimension-photo"
+          ],
+          "notes": "Estimated outer USB-C case aperture only; original photo registration and darkregion measurement. Internal metal socket/carrier/contact frame, pins, USB role and mating fit unknown. Position±1.5mm,size±0.7mm. No electrical endpoint or wiring permission."
+        },
+        {
+          "id": "observe-speaker-grille-access",
+          "name": "Speaker · acoustic grille",
+          "connector": "speaker-grille",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "speaker-grille-access",
+          "modelAnchorType": "speaker-grille",
+          "sourceIds": [
+            "usb-speaker-cn-rear-photo",
+            "dimension-photo"
+          ],
+          "notes": "Six visible acoustic slots only, not an electrical speaker receptacle. Centre datum on bridge; all view samples are inside actual six reconstructed slots. Hidden speaker body/acoustic chamber and fit unknown. Position±1.5mm,slot size±0.7mm. No electrical endpoint or wiring permission."
         }
       ]
     },
@@ -76515,6 +76733,15 @@
           "notes": "Existing own-SKU archived manufacturer photo, acquisition timestamp retained; binds estimated exterior access opening, not internal receptacle fit.",
           "title": "angle-photo.jpg",
           "checkedAt": "2026-11-23"
+        },
+        {
+          "id": "usb-speaker-cn-rear-photo",
+          "title": "cn-gallery-5.jpg",
+          "url": "https://www.waveshare.net/photo/development-board/ESP32-C6-LCD-0.85/ESP32-C6-LCD-0.85-5.jpg",
+          "checkedAt": "2026-12-02",
+          "fetchedAt": "2026-12-02T12:45:54.179496Z",
+          "sha256": "6e70ce03019736d6ff101707f18edfa7fa7140abfa6c18a283f4db795a5b9c8c",
+          "notes": "Original captured own33966 photo retained; estimated outer USB/six acoustic case apertures only. EN shares proposed model; no independent EN metrology or internal socket/contact fit."
         }
       ],
       "limitations": [
@@ -76564,6 +76791,38 @@
             "angle-photo"
           ],
           "notes": "Photo-estimated outer case opening only. Internal metal socket, contacts and insertion fit remain unlocated; no wiring permission."
+        },
+        {
+          "id": "observe-usb-case-access",
+          "name": "USB-C · case access opening",
+          "connector": "usb-c-case-access",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "usb-case-access",
+          "modelAnchorType": "usb-c-case-access",
+          "sourceIds": [
+            "usb-speaker-cn-rear-photo",
+            "dimension-photo"
+          ],
+          "notes": "Estimated outer USB-C case aperture only; original photo registration and darkregion measurement. Internal metal socket/carrier/contact frame, pins, USB role and mating fit unknown. Position±1.5mm,size±0.7mm. No electrical endpoint or wiring permission."
+        },
+        {
+          "id": "observe-speaker-grille-access",
+          "name": "Speaker · acoustic grille",
+          "connector": "speaker-grille",
+          "displayOnly": true,
+          "direction": "unknown",
+          "pins": [],
+          "protocols": [],
+          "modelAnchorId": "speaker-grille-access",
+          "modelAnchorType": "speaker-grille",
+          "sourceIds": [
+            "usb-speaker-cn-rear-photo",
+            "dimension-photo"
+          ],
+          "notes": "Six visible acoustic slots only, not an electrical speaker receptacle. Centre datum on bridge; all view samples are inside actual six reconstructed slots. Hidden speaker body/acoustic chamber and fit unknown. Position±1.5mm,slot size±0.7mm. No electrical endpoint or wiring permission."
         }
       ]
     },
