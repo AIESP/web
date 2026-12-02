@@ -23506,9 +23506,10 @@
     },
     {
       "path": "tools/platform-connection-topology-test.mjs",
-      "sha256": "b204944ec1ef973c088125aa5cbb5e140dee231cd90b037bcdcd71eb59da9ae6",
-      "bytes": 25927,
-      "mode": 420
+      "sha256": "17d39123aa24a69bc44d47fdff6b6dbc1a5561213d231588b7943f751d37702b",
+      "bytes": 28840,
+      "mode": 420,
+      "originalSha256": "b204944ec1ef973c088125aa5cbb5e140dee231cd90b037bcdcd71eb59da9ae6"
     },
     {
       "path": "tools/platform-console-log-test.mjs",
@@ -34345,8 +34346,8 @@
     },
     {
       "path": "web/platform/connection-topology.js",
-      "sha256": "4d75a19dd64ffc74eb769695947d416049f94d77072148efab11f588ba469c5c",
-      "bytes": 28556,
+      "sha256": "dfaf1b98c63771ae2bd455a36c26c1b8e992da847768009c27b7e25a7e7ea57a",
+      "bytes": 28751,
       "mode": 420,
       "originalSha256": "e5602f21a28f24b365af097c07b9967e3400885c5be81a9db30a87868c70052d"
     },
@@ -35072,8 +35073,8 @@
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "7ad76ba3540b10537bb972c26a11b0eeb393a19c831d6a90356c4cd156c6fcb1",
-      "bytes": 128743,
+      "sha256": "61488576e036da8d6976a11502b31498ff46aad355395956feb9e8c8a23f03a1",
+      "bytes": 132255,
       "mode": 420,
       "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },

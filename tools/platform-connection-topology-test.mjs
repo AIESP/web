@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {analyzeConnectionTopology} from '../web/platform/connection-topology.js';
 
 // Synthetic circuits exercise planner semantics; these are not hardware receipts.
@@ -15,6 +16,55 @@ const edge=(id,from,port,to,toPort='in')=>({id,from:{nodeId:from,portId:port},to
 const plan=(nodes,edges,overrides={})=>({host:{id:'host',ports:[output()]},nodes,edges,sources:structuredClone(sources),...overrides});
 const codes=result=>result.diagnostics.map(item=>item.code);
 const compatible=result=>assert.equal(result.electricalCompatibility,'compatible',JSON.stringify(result.diagnostics));
+
+const sourceCircuit=id=>{
+  const p=plan([device('light')],[edge('wire','host','a','light')]);
+  p.sources[0].id=id;p.host.ports[0].sourceIds=[id];
+  p.nodes[0].definition.ports[0].sourceIds=[id];p.nodes[0].definition.device.sourceIds=[id];
+  return p;
+};
+
+test('catalog source identities do not invalidate an unrelated sourced circuit',()=>{
+  const catalog=JSON.parse(readFileSync(new URL('../web/platform/catalog/accessory-connections.json',import.meta.url)));
+  const schema=JSON.parse(readFileSync(new URL('../web/platform/schemas/knowledge.schema.json',import.meta.url)));
+  const pattern=new RegExp(schema.$defs.sourceId.pattern);
+  for(const source of catalog.sources)assert.match(source.id,pattern);
+  const p=plan([device('light')],[edge('wire','host','a','light')]);p.sources.push(...catalog.sources);
+  const result=analyzeConnectionTopology(p);assert.ok(!codes(result).includes('SOURCE'));compatible(result);
+});
+
+test('source metadata accepts its schema namespace and 160-character limit without changing the circuit',()=>{
+  for(const id of ['Ab_1.0-tag',...[100,101,110,160].map(length=>'a'.repeat(length))]){
+    const p=sourceCircuit(id),before=structuredClone(p),result=analyzeConnectionTopology(p);
+    compatible(result);assert.equal(result.canConnect,true);assert.deepEqual(p,before);
+  }
+});
+
+test('source metadata rejects invalid names and overlong identities',()=>{
+  for(const id of ['',null,12,'_bad','-bad','a b','a/b','a\nb','a:b','来源','a'.repeat(161)]){
+    const result=analyzeConnectionTopology(sourceCircuit(id));
+    assert.ok(codes(result).includes('SOURCE'),JSON.stringify(id));assert.equal(result.canConnect,false);
+  }
+});
+
+test('source metadata still requires unique identities and HTTPS URLs',()=>{
+  const duplicate=sourceCircuit('a'.repeat(110));duplicate.sources.push({...duplicate.sources[0]});
+  assert.ok(codes(analyzeConnectionTopology(duplicate)).includes('SOURCE'));
+  for(const url of ['http://example.org/source','javascript:void(0)','not a URL']){
+    const p=sourceCircuit('a'.repeat(110));p.sources[0].url=url;
+    assert.ok(codes(analyzeConnectionTopology(p)).includes('SOURCE'));
+  }
+});
+
+test('source metadata does not relax entity identity limits or electrical evidence',()=>{
+  for(const [code,change]of [['HOST',p=>p.host.id='h'.repeat(101)],['NODE',p=>p.nodes[0].id='n'.repeat(101)],['PORT',p=>p.nodes[0].definition.ports[0].id='p'.repeat(101)],['ADAPTER',p=>p.adapters=[{id:'a'.repeat(101)}]]]){
+    const p=sourceCircuit('a'.repeat(110));change(p);assert.ok(codes(analyzeConnectionTopology(p)).includes(code),code);
+  }
+  for(const change of [p=>p.sources[0].status='linked',p=>p.host.ports[0].pins=[]]){
+    const p=sourceCircuit('a'.repeat(110));change(p);const result=analyzeConnectionTopology(p);
+    assert.equal(result.electricalCompatibility,'unknown');assert.equal(result.canConnect,false);
+  }
+});
 
 test('direct sourced connection separates electrical compatibility from unavailable simulation',()=>{
   const result=analyzeConnectionTopology(plan([device('light')],[edge('wire','host','a','light')]));

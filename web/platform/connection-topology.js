@@ -11,6 +11,8 @@ const signalKind=signal=>signal==='gnd'?'ground':signal==='vcc'?'power':'signal'
 const serialMate={tx:'rx',rx:'tx','chain-out':'chain-in','chain-in':'chain-out'};
 const compatibleSignal=(a,b)=>serialMate[a]?serialMate[a]===b:a===b;
 const validId=value=>typeof value==='string'&&value.length>0&&value.length<=100;
+// Source ids follow knowledge.schema sourceId; graph entity ids keep their own limit.
+const validSourceId=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,159}$/.test(value);
 const socket=endpoint=>JSON.stringify([endpoint?.nodeId,endpoint?.portId]);
 const positiveLimit=(value,fallback,ceiling)=>Number.isInteger(value)&&value>0?Math.min(value,ceiling):fallback;
 const exclusivePaths=(a,b)=>a.switches.some(sw=>sw.exclusive&&b.switches.some(other=>other.exclusive&&other.nodeId===sw.nodeId&&other.portId!==sw.portId));
@@ -49,7 +51,7 @@ export function analyzeConnectionTopology(input={}) {
   if(input.nodes!==undefined&&!Array.isArray(input.nodes)||input.edges!==undefined&&!Array.isArray(input.edges)){issue('TOPOLOGY_SHAPE','nodes and edges must be arrays.');return result();}
   const sources=new Map();
   for(const source of list(input.sources)){
-    if(object(source)&&validId(source.id)&&typeof source.url==='string'&&https(source.url)&&!sources.has(source.id))sources.set(source.id,source);
+    if(object(source)&&validSourceId(source.id)&&typeof source.url==='string'&&https(source.url)&&!sources.has(source.id))sources.set(source.id,source);
     else issue('SOURCE','Sources need unique ids and HTTPS URLs.');
   }
   const evidence=(entity,details)=>{
