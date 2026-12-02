@@ -492,6 +492,13 @@
       "mode": 420
     },
     {
+      "path": "config/pages-publication.json",
+      "sha256": "4446f2a58fef4852db6f110a7689db880df5c31b76a07ac809d5ccf5429594cf",
+      "bytes": 29303,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "config/pages-publication.schema.json",
       "sha256": "7b7a962005c1535a3e6dbca3d2b92bf04f5fdba1acab03519e19759eca00950a",
       "bytes": 1066,
@@ -2840,8 +2847,8 @@
     },
     {
       "path": "docs/platform/pages-publication-driver.md",
-      "sha256": "e1045481d7130b73311c66d0a11e25dd36ac6ef8cc38107532dd1246f3765f0c",
-      "bytes": 5972,
+      "sha256": "ccb8739cae6f3ec3a5b87e2a8e7db9e7ab64d8439287395579bddc1173723904",
+      "bytes": 6032,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "5daee7e22e1487dc66c82d9bc4d9c444e53cedc7011199ee2b49bdf7c65dc3b6"

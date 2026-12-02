@@ -16,11 +16,12 @@ validated by `config/pages-publication.schema.json` and the driver:
   directory must exist and use the generic renderer. Specialized legacy models
   keep local geometry. At most8192 directories may be selected.
 
-No enabled config, future commit, mutable URL or precomputed logical index ships
-with this candidate. Root enables it only after fresh material byte/privacy gates,
-real immutable material commits, their publication and actual public verification.
-The final local core candidate must point its six gitlinks at those real wire
-commits and include the reviewed config before the full runtime/publication gate.
+The opt-in configuration is committed only after fresh material byte/privacy
+gates, real immutable material commits, their publication and actual public
+verification. Its six pins must match the containing core commit's real gitlinks.
+The complete local runtime/publication gate then checks that committed candidate
+before the core or Pages is published. Logical indexes are generated and verified
+from each actual build rather than copied between operating systems.
 A disabled full source that exceeds Pages capacity still fails the ordinary cap;
 adding this driver alone does not make that source deployable.
 
