@@ -168,7 +168,9 @@ for(const {path,model}of models){
   const bytes=modelJson(model,{compact:true});await writeFile(published,bytes);compactedModels.bytes+=Buffer.byteLength(bytes);
 }
 compactedModels.savedBytes=compactedModels.prettyBytes-compactedModels.bytes;
-const excluded = ['wasm/fw/demo-stopwatch.json'];
+// A local browser-benchmark map contains machine paths; the runtime only needs
+// local/model_q4.bin. Exclude this exact map, preserving the rest of local/.
+const excluded = ['wasm/fw/demo-stopwatch.json','wasm/fw/local/pocket-tank-assets.json'];
 for (const name of await readdir(join(destination, 'platform/firmware')).catch(error => { if (error.code === 'ENOENT') return []; throw error; })) if (/^waveshare-c5-.*-probe\.bin$/.test(name)) excluded.push(`platform/firmware/${name}`);
 for (const name of await readdir(join(destination, 'wasm/fw/public'))) if (name.startsWith('platform-stopwatch')) excluded.push(`wasm/fw/public/${name}`);
 for (const path of excluded) await rm(join(destination, path), {force: true});

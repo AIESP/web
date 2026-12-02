@@ -22102,8 +22102,8 @@
     },
     {
       "path": "tools/platform-pages-publication-test.mjs",
-      "sha256": "7f37d54c4df2bdd872f0e952de36c1ab89f38da5672e7bbcc4695808f86978e1",
-      "bytes": 28167,
+      "sha256": "0a3ef384868f0cfde5549a5c4922fd3b49c884401e38a73ac0ab520838d93513",
+      "bytes": 30166,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "e299457b80bd02ed8687504bf0f55c9e2f191949c90422ae08027b089b462d5a"
@@ -27592,8 +27592,8 @@
     },
     {
       "path": "tools/stage-platform-pages.mjs",
-      "sha256": "24852f9d3845b16f7b06af2f318097a7e7b7a351fd42bbdb2049835630c6fde8",
-      "bytes": 18757,
+      "sha256": "4d7a96ef25cdc0717fef55e9e4ebce66c0e325afd8dd89d446ec283c552dbff4",
+      "bytes": 18955,
       "mode": 420,
       "originalSha256": "d4b14bfa1e1c622d002c12522253f962ab516822932221b2f4ebb998ad4fd9d6"
     },
