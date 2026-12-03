@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createNetworkSession,validateNetworkOptions,networkService} from '../web/platform/network-session.js';
+import {createPlatformRuntime} from '../web/platform/runtime.js';
 class Socket {
   static instances=[];
   constructor(url){this.url=url;this.readyState=0;this.bufferedAmount=0;this.sent=[];Socket.instances.push(this);queueMicrotask(()=>{this.readyState=1;this.deliver({type:'hello',version:1});});}
@@ -157,4 +158,43 @@ test('STA-only boards retain relay transport without exposing SoftAP or provisio
 test('an explicit unsupported SoftAP setup receipt overrides the requested capability',async()=>{
   const n=createNetworkSession({emit(){},command:async()=>({softApSupported:false}),sendFrame(){}});
   try{await n.attach({available:true});assert.equal(n.snapshot().softApSupported,false);assert.equal(n.snapshot().browserSoftAp,false);assert.equal(n.snapshot().supported,true);}finally{n.detach();}
+});
+
+test('password copy uses current credentials without changing network state or emitting secrets',async()=>{
+  const events=[],commands=[],written=[],n=createNetworkSession({emit:event=>events.push(event),command:async(...args)=>commands.push(args),sendFrame(){}});
+  assert.deepEqual(await n.copyPassword(async text=>written.push(text)),{copied:true,requiresPassword:true});
+  assert.deepEqual(written,['rilakkuma_cool']);
+  await n.configure({ssid:'custom-current',password:'private-current'});
+  await n.attach({available:true,manifestWifi:'ssid=manifest-current,psk=private-manifest'});
+  const before=n.snapshot(),eventCount=events.length,commandCount=commands.length;
+  assert.deepEqual(await n.copyPassword(async text=>written.push(text)),{copied:true,requiresPassword:true});
+  assert.equal(written.at(-1),'private-manifest');assert.deepEqual(n.snapshot(),before);
+  assert.equal(events.length,eventCount);assert.equal(commands.length,commandCount);
+  const visible=JSON.stringify({events,snapshot:n.snapshot()});
+  for(const secret of written.concat('private-current'))assert.equal(visible.includes(secret),false);
+  n.detach();
+});
+test('password copy reports clipboard denial without exposing its error and skips open networks',async()=>{
+  const n=createNetworkSession({emit(){},command:async()=>{},sendFrame(){}});let writes=0;
+  await n.configure({password:'private-current'});
+  await assert.rejects(n.copyPassword(async()=>{writes++;throw Error('denied private-current');}),error=>error.code==='CLIPBOARD_WRITE_FAILED'&&!error.message.includes('private-current'));
+  await n.attach({available:true,manifestWifi:'ssid=open-current'});
+  assert.deepEqual(await n.copyPassword(async()=>writes++),{copied:false,requiresPassword:false});
+  assert.equal(writes,1);assert.equal(n.snapshot().router.security,'open');n.detach();
+});
+
+test('runtime binds the clipboard action only to its UI owner and keeps observation redacted',async()=>{
+  const original=Object.getOwnPropertyDescriptor(globalThis,'navigator'),written=[];let copy;
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{clipboard:{writeText:async text=>written.push(text)}}});
+  const runtime=createPlatformRuntime({catalog:{products:[],accessories:[],firmwares:[]},bindNetworkPasswordCopy:action=>copy=action});
+  try{
+    assert.equal(typeof copy,'function');assert.equal(Object.keys(runtime).some(key=>/password/i.test(key)),false);
+    await runtime.configureNetwork({ssid:'current-ui-router',password:'current-ui-secret'});
+    const before=await runtime.observe();assert.deepEqual(await copy(),{copied:true,requiresPassword:true});
+    assert.deepEqual(written,['current-ui-secret']);assert.deepEqual(await runtime.observe(),before);
+    assert.equal(JSON.stringify(before).includes('current-ui-secret'),false);
+  }finally{
+    await runtime.dispose();if(original)Object.defineProperty(globalThis,'navigator',original);else delete globalThis.navigator;
+  }
+  await assert.rejects(async()=>copy(),{code:'DISPOSED'});
 });

@@ -1497,8 +1497,8 @@
     },
     {
       "path": "docs/platform/flash-configuration.md",
-      "sha256": "4c9c43b9841bdcbb7b23cdecc532e79a5c8b1a82281024f8a69763a1d6d7c591",
-      "bytes": 7971,
+      "sha256": "26922deea099c97ccfe765466ec2eaa0df73818c307467ea687ca5be2a0aa794",
+      "bytes": 8155,
       "mode": 420,
       "originalSha256": "238aef3ceaea9ef78e8355d90461631ac10274186e7ee786bb843a477c550a41"
     },
@@ -25129,8 +25129,8 @@
     },
     {
       "path": "tools/platform-i18n-test.mjs",
-      "sha256": "8dda82913a0edc6aade36cefb97f189f053a12146303e31553c54490aeefaa39",
-      "bytes": 9598,
+      "sha256": "feb4d1a2e0a744f882b0d6528da6a322dca6024c63b13965d209b23edae9daa0",
+      "bytes": 10120,
       "mode": 420,
       "originalSha256": "aa882db3405544605fe402e1f9aebb7aa938200ed9d53808c57250d78ad3a40d"
     },
@@ -25631,8 +25631,8 @@
     },
     {
       "path": "tools/platform-network-test.mjs",
-      "sha256": "1057217054803f868176bdac4b6c869eedacf9b7a837084c0a2e10dd6e59c501",
-      "bytes": 15888,
+      "sha256": "bfc22962c8f373b80c30cc2edc2838d869065dc0b3657cb0bbc512697e44c371",
+      "bytes": 18973,
       "mode": 420,
       "originalSha256": "4575ffb015574cc3249b836b53d57b1fbe8ad8513b8dddad6816fd189927ae5d"
     },
@@ -35527,8 +35527,8 @@
     },
     {
       "path": "web/platform/app.js",
-      "sha256": "b2571cc7594b5b1ae54f882a95a64245d119bac2c9a0276b4f82840d290626de",
-      "bytes": 129362,
+      "sha256": "94f659527ba751ecc426b8988a86273415a2f4b1eef363a6ba50f60bce09ad71",
+      "bytes": 129480,
       "mode": 420,
       "originalSha256": "6bec63a3ec5524f1787e465f84e48148503b9780ba51b09d0fa587e5f14f1841"
     },
@@ -36528,8 +36528,8 @@
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "20055a1e6a8f6895f22c55121a72f8a3cd37e71b21f6dafa5c01f590ffe88940",
-      "bytes": 135955,
+      "sha256": "f2e4195d5608ebd779ac68606049a40571ad2827444d68101c4303c4151c69bc",
+      "bytes": 136262,
       "mode": 420,
       "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },
@@ -36697,20 +36697,22 @@
     },
     {
       "path": "web/platform/network-session.js",
-      "sha256": "3eb08b7e401c1a016078a2a13280920504a202ced4dc3872bbe58f051b3d4b73",
-      "bytes": 22805,
-      "mode": 420
+      "sha256": "02545cac7c2188ca76b9ff7b3fa17cc413cefd0bddb42998e006c11ac9ef5d74",
+      "bytes": 23105,
+      "mode": 420,
+      "originalSha256": "3eb08b7e401c1a016078a2a13280920504a202ced4dc3872bbe58f051b3d4b73"
     },
     {
       "path": "web/platform/network-ui.css",
-      "sha256": "c1581a578395b0e6a4d1dc55213303834b7e7746711645810119d2717f603bbc",
-      "bytes": 2755,
-      "mode": 420
+      "sha256": "a88843dc2307eaf1bd6a97c1a99ee8f666fed4038535271c04b0cf7e6eb33e91",
+      "bytes": 2919,
+      "mode": 420,
+      "originalSha256": "c1581a578395b0e6a4d1dc55213303834b7e7746711645810119d2717f603bbc"
     },
     {
       "path": "web/platform/network-ui.js",
-      "sha256": "a76f368514032e5dfc8922069850ab70620b156dbaae13421b96eb56c9dc4e89",
-      "bytes": 12071,
+      "sha256": "6cabcba534ddcc2442122fde92cb29208257fcabdb01bda8819c8690a86efe21",
+      "bytes": 13550,
       "mode": 420,
       "originalSha256": "337cb5e0b9835ffac5f1cdae7b1cb6e1e475ddd503e7832ce7081d4e89fdf13f"
     },
@@ -36850,9 +36852,10 @@
     },
     {
       "path": "web/platform/runtime.js",
-      "sha256": "3efeabd7c32aee700b16ab5371460a9747de33ddd23468b6dde38b8a606ea85d",
-      "bytes": 127987,
-      "mode": 420
+      "sha256": "8b39be2e999330eb1bee2e3dfb6693dfc3b3d2c6905541da7d386179c1e5ec3a",
+      "bytes": 128216,
+      "mode": 420,
+      "originalSha256": "3efeabd7c32aee700b16ab5371460a9747de33ddd23468b6dde38b8a606ea85d"
     },
     {
       "path": "web/platform/scene-edit-gestures.js",

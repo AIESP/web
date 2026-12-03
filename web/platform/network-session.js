@@ -205,5 +205,10 @@ export function createNetworkSession({emit,command,sendFrame,WebSocketImpl=globa
   };
   const addService=options=>{const item=networkService(options);requireSoftAp(item.interface);const previous=services.find(s=>s.id===item.id);services=services.filter(s=>s.id!==item.id);const saved={...item,...(previous?{mapping:previous.mapping,verified:previous.verified}:{})};services.push(saved);changed();return copy(saved);};
   const unmap=async({mappingId}={})=>{if(String(mappingId).startsWith('browser:')){services=services.map(s=>s.mapping?.mappingId===mappingId?{...s,mapping:undefined}:s);changed();return {removed:true};}const generation=epoch,result=await request('unmap',{mappingId});if(generation!==epoch)throw fail('SESSION_REPLACED','Network session replaced.');services=services.map(s=>s.mapping?.mappingId===mappingId?{...s,mapping:undefined}:s);changed();return result;};
-  return {snapshot,configure,attach,detach,receive,connect,mapPort,unmap,http,provision,addService};
+  const copyPassword=async writeText=>{
+    if(!config.password)return {copied:false,requiresPassword:false};
+    try{await writeText(config.password);}catch{throw fail('CLIPBOARD_WRITE_FAILED','Could not copy the Wi-Fi password.');}
+    return {copied:true,requiresPassword:true};
+  };
+  return {snapshot,configure,attach,detach,receive,connect,mapPort,unmap,http,provision,addService,copyPassword};
 }

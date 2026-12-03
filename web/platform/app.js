@@ -1248,7 +1248,8 @@ async function init() {
   const hintLayout=mountViewerHintLayout({mount:$('scene-mount'),element:$('screen-empty'),obstacles:()=>[document.querySelector('#device-stage .stage-topline'),document.querySelector('#device-stage .stage-caption')],onChange:()=>sceneView?.refreshOverlayLayout()});
   window.addEventListener('pagehide',event=>{if(!event.persisted)hintLayout.dispose();});
   sceneView = createSceneView($('scene-mount'), {onSourcePortProjection:projection=>hintLayout.update(projection),getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能移动对象。');return assemblyWorkbench.edit({type:'position3d',id:nodeId,position:positionMm});}});
-  runtime = createPlatformRuntime({catalog, onEvent: onRuntimeEvent});
+  let copyNetworkPassword;
+  runtime = createPlatformRuntime({catalog, onEvent: onRuntimeEvent,bindNetworkPasswordCopy:copy=>{copyNetworkPassword=copy;}});
   imuLink = createSceneImuLink({getContext:imuLinkContext, send:sample => runtime.setImu(sample), onError:report});
   humanButtons = createHumanButtonController({send: event => runtime.input(controlInput(event,product())), isRunning: () => status === 'running' && !sceneView?.previewOnly, onError: report,
     onVisual: (id, pressed) => document.querySelectorAll('.device-button').forEach(button => { if (button.dataset.control === id) button.classList.toggle('pressed', pressed); }),
@@ -1291,7 +1292,7 @@ async function init() {
   window.addEventListener('pagehide',()=>hardwareChecks.dispose(),{once:true});
   const networkMount=document.createElement('section');
   document.querySelector('.console-panel, .embed-console')?.before(networkMount);
-  const networkUi=mountNetworkControls({container:networkMount,runtime:api,onError:report});
+  const networkUi=mountNetworkControls({container:networkMount,runtime:api,copyPassword:copyNetworkPassword,onError:report});
   window.addEventListener('pagehide',()=>networkUi.dispose(),{once:true});
   try{const response=await fetch(new URL('./network-config.json',import.meta.url),{cache:'no-store'});if(response.ok){const defaults=await response.json();configureFirmwareRelay(defaults.firmwareRelayUrl??defaults.publicRelayUrl??'');if(defaults.publicRelayUrl)await api.configureNetwork({mode:'public-relay',relayUrl:defaults.publicRelayUrl});}}catch{/* A static checkout can preview SoftAP without any relay deployment. */}
   const networkEndpoint=params.get('network');

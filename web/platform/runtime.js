@@ -233,7 +233,7 @@ export function validateMergedImage(data,board,flashBytes,options) {
 const C5_ROM_SHA256='49693d745eb4b4e6e6c77be4f5213765d545d8c7a1d9742a8a619bf596c4e27a';
 const romFor = board => isP4Rev3Board(board)?'esp32p4_rev300_rom.elf':({esp32:'esp32_rev300_rom.elf',esp32c3:'esp32c3_rev3_rom.elf',esp32s3:'esp32s3_rev0_rom.elf',esp32c6:'esp32c6_rev0_rom.elf',esp32p4:'esp32p4_rev0_rom.elf',esp32c61:'esp32c61_rev100_rom.elf',esp32s31:'esp32s31_rev0_rom.elf',esp32c5:'esp32c5_rev100_rom.elf',esp32s2:null,esp32h2:null})[chipForBoard(board)];
 
-export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchImpl = globalThis.fetch, workerFactory = url => new Worker(url, { type: 'module' }), baseUrl = globalThis.location?.href || new URL('./', import.meta.url).href, assetBaseUrl = new URL('../', import.meta.url).href, requestTimeout = 30000, deviceStorage = createDeviceStorage(), sdStorage = createSdCardStorage() } = {}) {
+export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchImpl = globalThis.fetch, workerFactory = url => new Worker(url, { type: 'module' }), baseUrl = globalThis.location?.href || new URL('./', import.meta.url).href, assetBaseUrl = new URL('../', import.meta.url).href, requestTimeout = 30000, deviceStorage = createDeviceStorage(), sdStorage = createSdCardStorage(), bindNetworkPasswordCopy } = {}) {
   let catalog = initialCatalog, scene = null, product = null, status = 'idle', worker = null, aborter = null;
   let lastError = null, firmware = null, loaded = null, frame = null, frameNumber = 0, serial = '', serialByPort = {}, stats = {}, hostPace = {}, queue = Promise.resolve();
   const emptyStorage = () => ({status:'unloaded', scope:null, backend:null, restored:false, pristine:true, revision:0, epoch:0, lastSavedAt:null, changedPages:0, error:null});
@@ -1285,6 +1285,8 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       return snapshot();
     },
   };
+  // Keep this human clipboard action outside the enumerable automation API.
+  bindNetworkPasswordCopy?.(()=>{alive();return network.copyPassword(text=>globalThis.navigator.clipboard.writeText(text));});
   return api;
 }
 

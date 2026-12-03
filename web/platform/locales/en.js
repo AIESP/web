@@ -1633,4 +1633,9 @@ export default {
   "来源母座 · ＋X": "Reference socket on +X side",
   "随附 Bridge · 左母座（观察）": "Included Bridge · left socket (view only)",
   "随附 Bridge · 右母座（观察）": "Included Bridge · right socket (view only)",
+  "当前虚拟 Wi-Fi": "Current virtual Wi-Fi",
+  "复制密码": "Copy password",
+  "开放网络，无需密码": "Open network, no password needed",
+  "密码已复制": "Password copied",
+  "复制失败，请检查浏览器剪贴板权限。": "Copy failed. Check your browser clipboard permission.",
 };

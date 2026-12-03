@@ -137,3 +137,12 @@ test('assembly picker counts and unknown-port captions follow English without ch
   assert.equal(t('没有明确匹配的端口。可以选择其他接口或保留为未连接。'),'No matching port has been verified. Choose another port or leave it unconnected.');
  }finally{setLocale('zh-CN');}
 });
+
+test('virtual Wi-Fi copy actions and feedback use the English dictionary',()=>{
+  setLocale('en');
+  try{for(const [source,expected] of [
+    ['当前虚拟 Wi-Fi','Current virtual Wi-Fi'],['复制密码','Copy password'],
+    ['开放网络，无需密码','Open network, no password needed'],['密码已复制','Password copied'],
+    ['复制失败，请检查浏览器剪贴板权限。','Copy failed. Check your browser clipboard permission.'],
+  ])assert.equal(t(source),expected);}finally{setLocale('zh-CN');}
+});
