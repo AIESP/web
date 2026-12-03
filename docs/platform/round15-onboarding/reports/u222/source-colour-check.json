@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "label": "source-colour-check",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "67824cf40d2171484eb8d5d348b67b0b3e604f8a19afb2dc5fa40fe01a0f70a2",
+    "bytes": 5305,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "67824cf40d2171484eb8d5d348b67b0b3e604f8a19afb2dc5fa40fe01a0f70a2",
+  "data": {
+    "mechanism": "Existing generic native.texture XY top selector, actualnativephysicalgeometry unchanged. No newcommonhunk/perSKUrendererbranch/camera/bias/material override.",
+    "sourcePhotoSha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+    "originalGeometryBinarySha256BeforeAfter": "577e737cd599191ca6461ec8404e59eba22e4ba436b56276ccf5b0f79d39a75a",
+    "nativeSourceColourRegistrations": [
+      {
+        "part": "address-rotary-body",
+        "sourceFileSha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+        "sourceId": "u222-photo-2-recheck-20261202",
+        "sourceCropXYXY": [
+          833,
+          453,
+          992,
+          605
+        ],
+        "sourceImagePixels": [
+          1600,
+          1600
+        ],
+        "outputFile": "address-body-source.webp",
+        "outputSha256": "dfecc4d1372443c961ff684ea042cb656f6745b19ea6dcbcbf533008f56ba528",
+        "outputPixels": [
+          256,
+          256
+        ],
+        "projection": {
+          "file": "address-body-source.webp",
+          "projection": "xy",
+          "side": "front",
+          "boundsMm": [
+            2.2,
+            10.65,
+            9.8,
+            18.15
+          ],
+          "mode": "decal",
+          "zPlanesMm": [
+            10.0
+          ],
+          "zToleranceMm": 0.0001,
+          "minNormalZ": 0.5
+        },
+        "existingTopTriangles": 2,
+        "topVertexMaxZErrorMm": 0.0,
+        "selectedTopBoundsMm": [
+          [
+            2.200000047683716,
+            10.649999618530273,
+            10.0
+          ],
+          [
+            9.800000190734863,
+            18.149999618530273,
+            10.0
+          ]
+        ],
+        "geometryAndMaterialFieldsUnchanged": true,
+        "alphaMask": "Bodycentralcircle1.72mm excluded tokeep actual raised grayactuator separate",
+        "authoredRegistrationUncertaintyMm": 0.4,
+        "manufacturerToleranceClaim": false
+      },
+      {
+        "part": "address-rotary-face",
+        "sourceFileSha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+        "sourceId": "u222-photo-2-recheck-20261202",
+        "sourceCropXYXY": [
+          875,
+          489,
+          941,
+          555
+        ],
+        "sourceImagePixels": [
+          1600,
+          1600
+        ],
+        "outputFile": "address-arrow-source.webp",
+        "outputSha256": "13f9d8466f5577d1909f7e2b13b944f3f6bd66327aeeac96d1eebcfd511022d9",
+        "outputPixels": [
+          128,
+          128
+        ],
+        "projection": {
+          "file": "address-arrow-source.webp",
+          "projection": "xy",
+          "side": "front",
+          "boundsMm": [
+            4.45,
+            12.85,
+            7.55,
+            15.95
+          ],
+          "mode": "decal",
+          "zPlanesMm": [
+            10.15
+          ],
+          "zToleranceMm": 0.0001,
+          "minNormalZ": 0.99
+        },
+        "existingTopTriangles": 96,
+        "topVertexMaxZErrorMm": 0.0,
+        "selectedTopBoundsMm": [
+          [
+            4.449999809265137,
+            12.850000381469727,
+            10.149999618530273
+          ],
+          [
+            7.550000190734863,
+            15.949999809265137,
+            10.149999618530273
+          ]
+        ],
+        "geometryAndMaterialFieldsUnchanged": true,
+        "alphaMask": "Onlyactualclosedcircularface1.55mm, outsidecircletransparent",
+        "authoredRegistrationUncertaintyMm": 0.4,
+        "manufacturerToleranceClaim": false
+      }
+    ],
+    "pcbBefore": {
+      "id": "pcb-main",
+      "kind": "pcb-placeholder",
+      "color": "#546d5d",
+      "geometry": {
+        "sizeMm": [
+          18,
+          30,
+          0.8
+        ],
+        "centerMm": [
+          0,
+          7,
+          5.2
+        ],
+        "labelSide": "both",
+        "labelSizeMm": [
+          14,
+          3
+        ]
+      },
+      "basis": "image-measurement",
+      "sourceIds": [
+        "official-docs",
+        "photo-0"
+      ],
+      "notes": "Partial UNKNOWN carrier; hidden board outline, components and routing unverified."
+    },
+    "pcbAfter": {
+      "id": "pcb-main",
+      "kind": "pcb-placeholder",
+      "color": "#272b27",
+      "geometry": {
+        "sizeMm": [
+          18,
+          30,
+          0.8
+        ],
+        "centerMm": [
+          0,
+          7,
+          5.2
+        ],
+        "labelSide": "back",
+        "labelSizeMm": [
+          14,
+          3
+        ]
+      },
+      "basis": "image-measurement",
+      "sourceIds": [
+        "official-docs",
+        "photo-0",
+        "u222-photo-2-recheck-20261202"
+      ],
+      "notes": "Partial UNKNOWN carrier; hidden board outline, components and routing unverified. Ownfrontbay showsdarkcarrier, notgreenpaint/UNKNOWNtext onexposedfront. Onlyboundedcolour/label-side presentation, originalestimatedboard geometry unchanged; UNKNOWN kept onrear, fulloutline/circuitpopulationnotproved."
+    },
+    "rotaryActualInstanceAddressUnknown": true,
+    "visibleEndRecesses": "Ownphoto2/3 graylowerfeatures are source-visible roundedopen-top mouldedrecesses, not inferredLED lenses. Caseproducer models boundednominalX±8/width1.2/Z5.2..8/Y-28..-24.5; depth±.4 authoredestimate. No new light/emission.",
+    "limits": [
+      "Sourcephoto resolution/perspective andbody/graydiskregistration are authoredestimates, notvendorCAD/tolerance.",
+      "Grayarrow/down orientation isphotographedstatic appearance only, notcurrentaddress/readback/simulatedI2Cselection.",
+      "PCB placeholder stays geometricallyUNKNOWN forhiddenoutline/components; sourcefrontdarkcolour doesnot provehiddenboard."
+    ]
+  },
+  "noNewRuntimeMeasurement": true
+}

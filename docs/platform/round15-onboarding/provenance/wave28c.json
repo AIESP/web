@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/artifact-bindings-checks.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/artifact-bindings-checks.json",
+        "sha256": "49a2d5fb4e5c8dd43488049a139657be3573cbe80a8bb0e53386536f06566cec",
+        "bytes": 8603,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "9c79888fc64cb72fc940cb666e1516225a4f4b3da6415aa51bfb600e94bbc785",
+      "curatedBytes": 9815,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/browser-summary.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/browser-summary.json",
+        "sha256": "0a32f3b14c13aa019205bc4392ac97ecffe4eea9874e7297ff29e355bb20d54c",
+        "bytes": 3408,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "ec6629b4dc6920f25e813024b4a7e436f48c5da208ee9e7cd40833ae083921b6",
+      "curatedBytes": 4362,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/workbench-summary.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/workbench-summary.json",
+        "sha256": "a94d2903a1c810fb0713de3f842652664b993b5491613dc1301d5a1515ca8954",
+        "bytes": 834,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "c732ee0ae0bd1ee4a086aefd625122144736a865d3895ecf4eb30f4150dcce3f",
+      "curatedBytes": 1677,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/before-harness-negative.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/before-harness-negative.json",
+        "sha256": "13d34b9608a32665c63116e9f9b0d12e06a714f5b3c2efa1f9b1aeeecb230b6c",
+        "bytes": 557,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "34d175ee7d7a4a3604a979347073b29e1cc9e4524fcd896c495f3a18056dfdad",
+      "curatedBytes": 1364,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/native-replay-checks.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/native-replay-checks.json",
+        "sha256": "27d256e179e32ce9b4efbfcd6e3d6fb490acac0777c6402e828089524be12ed9",
+        "bytes": 8181,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "8fb325272a261dbb500b94f9ab8c311d3c1147ff6522d59335eb9add2380eb67",
+      "curatedBytes": 9727,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/negative-and-limitations.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/negative-and-limitations.json",
+        "sha256": "9829d9837fed215da4f6b8151f51d7ec75ccdbc8570e81bbadd0d1441e0bb7b0",
+        "bytes": 1941,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "76422ef96a18fde54a2035e689655f7f186b3d901c808758ef5babeb35e5cc57",
+      "curatedBytes": 2869,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/occupied-fpc-probe.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/occupied-fpc-probe.json",
+        "sha256": "62d93c95306ae2239d68bbf778b3a46388bc6ac32b44dc6e3d2c242e77d65e2b",
+        "bytes": 61235,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "e23ab88d841151434de0f2b34eaf5c302725bf74a3cbaa4878a10024e0a98936",
+      "curatedBytes": 16507,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/optical-harness-negative.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/optical-harness-negative.json",
+        "sha256": "3fd8f5b87a0f69319b6aeb90f5baea8025ca223b5c2d63d812f8477ee0f4eac3",
+        "bytes": 640,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "7bb4cd0861c3254b55cc0414a0580b3e8f6c58975ff9bdf0066d5c796099f1b2",
+      "curatedBytes": 1468,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/rejected-candidates.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/rejected-candidates.json",
+        "sha256": "dc7a181c01f21b35c16ccacb501099d336be24ac9742494160d4f70db625220e",
+        "bytes": 65938,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "954af3df3756150a08138794dea8c266a350f8685498dd2adf3015a87cfd9808",
+      "curatedBytes": 15616,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/screen-source-plane-fixture.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/screen-source-plane-fixture.json",
+        "sha256": "1e47b72da81961a7caa300b2b836237e0f6d4e48d1616f7cc063fe0156c6a023",
+        "bytes": 10274,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "a01975a5769dacc41f6daa47b60affeca7b0d6380e7ecd13e1d81ba4f6d9b77f",
+      "curatedBytes": 11843,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/selected-native-face-fixture.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/selected-native-face-fixture.json",
+        "sha256": "e5180f9588d9dd238b4af2a5a1aa7cbccf7806018df60fb84268a4a01a449a71",
+        "bytes": 70690,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "51d912ecbcd80bdec57e1b3b4cb56369b287a026f0bd7aa5aa4c2818b2984e23",
+      "curatedBytes": 16910,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/source-checks.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/source-checks.json",
+        "sha256": "47680e9c7c17e38b084f0a63f678d66724f614d216a1d7e8da241f99b62e8029",
+        "bytes": 554101,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "943c5c33ef9bc50b0eb2b52aeee04d13234fb119dd07fbfe451e75083d89a06c",
+      "curatedBytes": 34776,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/tf-measurement.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/tf-measurement.json",
+        "sha256": "e247071df609237de910dc11fba1173de7faa97d59c73a452f43d2cc2de65aa2",
+        "bytes": 37724,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "735dc87ede9acb241b7ccf0a1e84f956b9217e8008ee67e3b43ebd01af1b6b7c",
+      "curatedBytes": 41735,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/wire-usb-ipex-measurement.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/wire-usb-ipex-measurement.json",
+        "sha256": "12096e727ce43a494509a8e1e627f9eec3c3f5879ffcac1ba0d8d32a91beb4f1",
+        "bytes": 315456,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "ac8d4dc36693191f0b33579af4d64db4afa3e86c3b9a47b17f8cde5e5898e43b",
+      "curatedBytes": 17464,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/wave28c/verification.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/verification.json",
+        "sha256": "f7eaccd903b8d59af9fe8b9c7b7e42978113170ddc1b0a9ed5a39c9224abf70b",
+        "bytes": 9873,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "cda8c260c0afe6e56c856266ef9e723d4255fdf21cdfd0784a9a9a635a988b63",
+      "curatedBytes": 11497,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    }
+  ],
+  "privateOriginalBodiesIncluded": false
+}

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "recordId": "waveshare-esp32-s3-touch-lcd-2-8c",
+  "modelSha256": "b740f5388b1ca4dd5495e099ce1e07e699d7ff308949f1949d1739a2c3e5fdea",
+  "sourceCoordinateUnit": "mm",
+  "sourceDimensions": {
+    "pcb": {
+      "sizeMm": [
+        66.00155202000002,
+        65.37166504000001,
+        1.60048000534534
+      ],
+      "sourceIds": [
+        "official-cad"
+      ],
+      "scope": "Native exact-named assembly; PCB electrical revision unverified."
+    },
+    "display": {
+      "activeSizeMm": [
+        70.13,
+        70.13
+      ],
+      "sourceIds": [
+        "dimension-photo"
+      ],
+      "scope": "Active pixel window (AA); separate from cover VA."
+    },
+    "sourceAssemblySizeMm": [
+      95.86000000000001,
+      95.86,
+      9.710480105345308
+    ],
+    "sku": "29086",
+    "mechanicalRevision": "source-specific; current PCB revision unverified",
+    "touchCover": {
+      "sizeMm": [
+        95.86,
+        95.86,
+        1.26
+      ],
+      "sourceIds": [
+        "official-cad",
+        "mechanical-drawing"
+      ],
+      "scope": "Native cover component bounding dimensions, including any attached flex; not a glass thickness claim."
+    }
+  },
+  "screenPresentation": {
+    "shape": "circle",
+    "sizeMm": [
+      70.13,
+      70.13
+    ],
+    "positionMm": [
+      0,
+      0,
+      5.61848000534528
+    ],
+    "basis": "Active dimensions from dimension-photo; located on the exposed native optical window. Internal simplified optical surfaces and AA/VA differences are separately documented."
+  },
+  "screenOptics": {},
+  "screenRelatedNativeParts": [
+    {
+      "name": "lcd-stack",
+      "role": "display-stack",
+      "byteOffset": 15480000,
+      "vertexCount": 9252,
+      "boundsMm": [
+        [
+          -36.500152587890625,
+          -43.57597732543945,
+          -0.4995200037956238
+        ],
+        [
+          36.500152587890625,
+          38.36606216430664,
+          4.350480079650879
+        ]
+      ]
+    }
+  ],
+  "inspectionGroups": [
+    {
+      "id": "display-stack",
+      "parts": [
+        "lcd-stack",
+        "touch-cover",
+        "live-display"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        18
+      ],
+      "sourceIds": [
+        "official-cad",
+        "back-photo"
+      ],
+      "notes": "Debug separation of the native optical stack; not a manufacturer assembly/removal sequence."
+    }
+  ],
+  "unknownCarriers": [],
+  "estimation": null,
+  "condition": "Exact metadata scope; source-specific screen/cover/frame uncertainty remains. A missing screen is not invented. Recess/coverage/rigid reset claims require the original bound source reports and later combined runtime checks; this extraction performs no rendering."
+}

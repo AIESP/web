@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "label": "source-inventory-wip",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "d0fbc56d1335b0ac4c183003175e11473925220da45cfef862697efd52def4df",
+    "bytes": 2909,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "d0fbc56d1335b0ac4c183003175e11473925220da45cfef862697efd52def4df",
+  "data": {
+    "schemaVersion": 1,
+    "itemId": "m5stack-unit-8servos-u165",
+    "status": "SOURCE_REVIEW_CHECKPOINT_NOT_FINAL_ASSET_FREEZE",
+    "beforeModelSha256": "38c40d45c901833d8d26cb214a69774dd13dc7e183e1c38261be150ecab1f380",
+    "beforeBinarySha256": "8816c193f043ce4962b00658a59c57dbbad7dba3276451ac7afac039cfa33460",
+    "sourceReceiptsSha256": "382eb968489a60a4a7a9899ef9ef63c46562d7d442a7c96503cc60cb8a75180d",
+    "captureAttempts": 17,
+    "captureSuccesses": 16,
+    "nativeManufacturerCase": {
+      "parts": [
+        "shell-back",
+        "shell-front"
+      ],
+      "sourceStlSha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+      "bodyNominalMm": [
+        24,
+        55,
+        8
+      ],
+      "assemblyNominalMm": [
+        24,
+        55,
+        11.5
+      ],
+      "sourceRigidTranslationMm": [
+        0,
+        -15.8,
+        3
+      ],
+      "keepNativeGeometryAndBinaryPrefix": true
+    },
+    "sourceInventory": {
+      "unitGrove": {
+        "quantity": 1,
+        "sourceIdentity": "PORT.A I2C0x25, root-Y",
+        "existingGraphIn": "UniqueownupstreamGroveidentity permits explicitin→grove withoutnumericordinalguess; no profilepins/protocols/bridgepermission"
+      },
+      "unitServoChannels": {
+        "quantity": 8,
+        "sourceOrder": "Ownphoto7CH0nearestterminal+Y, CH7nearestLEGO/Grove-Y",
+        "nativeRows": "block0..3top→bottom; withinblocknative row1isupper=>CH0/2/4/6, row0lower=>CH1/3/5/7. Sourceletteroffset preserved, notpin1 proof."
+      },
+      "unitPowerSocket": {
+        "quantity": 1,
+        "sourceIdentity": "HT3.96-4P+Y openscontinuousbay with4contacts perownphoto4/5; old4separatecircularbores notsourcefit."
+      },
+      "providedGroveCable": {
+        "quantity": 1,
+        "nominalLengthMm": 200,
+        "oldModelMissing": true,
+        "sourceIds": [
+          "u165-docs-recheck-20261203",
+          "u165-photo-0-recheck-20261203",
+          "u165-photo-2-recheck-20261203"
+        ]
+      },
+      "providedPowerPlug": {
+        "quantity": 1,
+        "type": "HT3.96-4P",
+        "functionalNotConsumable": true,
+        "oldModelMissing": true,
+        "visibleOwnHeroFeatures": "Orangebase/raisedfour-screwrow/fourfrontwireentries/sideprofile, ownhero0andpack2",
+        "unseenMatingFaceAndDepth": "Unknownspecificcounterpartinternalshape/pin1/matingfit; sourcefamilyidentity doesnotprovehiddenface geometry/coordinate/normal"
+      }
+    },
+    "actualKnownVisibleRepairs": [
+      "MissingloosefunctionalHT3.96plug and20cmGrove cable",
+      "Boardpower socketfourroundbores→continuousmouth/4actualcontacts; retainouterenvelope/drawingdatums andauthenticprint",
+      "Fouryellowpairedheaderplastic sourceVnotches notplainrectangle, keep24existingmetalpositions",
+      "Normalfactorychecknativeink/terminalprint/casefit andcarriers withoutcommonmutations"
+    ],
+    "scope": "ThisisownU165sourceanalysis, no U222/U223casecopy/runtimegrant/fullhiddenCAD/industrialmating certification. AllsourceUTCactual; shop429notabsenceproof."
+  },
+  "noNewRuntimeMeasurement": true
+}

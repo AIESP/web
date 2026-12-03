@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "label": "scope-guards",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "68359f08508fd7e3c0265e2b4502c67831e07b6cc7f5a3d7d85cc076c149ee84",
+    "bytes": 4072,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "68359f08508fd7e3c0265e2b4502c67831e07b6cc7f5a3d7d85cc076c149ee84",
+  "data": {
+    "originals": [
+      {
+        "id": "m5stack-psu-us-a024-b",
+        "path": "original-display-units-model.json",
+        "sha256": "4cc5e23b85d5ca85d93d98fc5bce55ccfa84495065d841251a42cd65ad93477c",
+        "bytes": 35312,
+        "exactOld": true
+      },
+      {
+        "id": "m5stack-psu-us-a024-b",
+        "path": "original-display-units-plan.json",
+        "sha256": "1c9ab161a27a590f344dd880528a5eda80c90603d5ea871adf5522615e88d7bf",
+        "bytes": 7358,
+        "exactOld": true
+      },
+      {
+        "id": "m5stack-psu-us-a024-b",
+        "path": "geometry.bin",
+        "sha256": "abc1852655ff5c0f78320c280ef1b4f4e07eb6df13c1fd61f43cdcfa657741c8",
+        "bytes": 1570176,
+        "exactOld": true
+      },
+      {
+        "id": "m5stack-psu-eu-a024-c",
+        "path": "original-display-units-model.json",
+        "sha256": "c44a64c54c0f41c4004e5ad4b34e4a28f375d9b52c1af88f252521fc7e8880fb",
+        "bytes": 35534,
+        "exactOld": true
+      },
+      {
+        "id": "m5stack-psu-eu-a024-c",
+        "path": "original-display-units-plan.json",
+        "sha256": "024e846522f3cf5ce792432b6490e5c0c2636f0beda4051a3f05356ea3fe1a39",
+        "bytes": 7358,
+        "exactOld": true
+      },
+      {
+        "id": "m5stack-psu-eu-a024-c",
+        "path": "geometry.bin",
+        "sha256": "4b37f5e3237a6216ab812e88d1fece99451a98db36a0811999134386e69309b5",
+        "bytes": 2024640,
+        "exactOld": true
+      },
+      {
+        "id": "m5stack-psu-uk-a024-d",
+        "path": "original-display-units-model.json",
+        "sha256": "73793ee6892d049b68da45001edaa21152b017a984f9437a7491c5139386aff7",
+        "bytes": 40900,
+        "exactOld": true
+      },
+      {
+        "id": "m5stack-psu-uk-a024-d",
+        "path": "original-display-units-plan.json",
+        "sha256": "db2a06636bbe0aa25ec14a1132c7dab5e9ff75019fdbfac4ace01a8c5992d3b1",
+        "bytes": 14903,
+        "exactOld": true
+      },
+      {
+        "id": "m5stack-psu-uk-a024-d",
+        "path": "geometry.bin",
+        "sha256": "0fbc41c7db3e512b138ab2a88c3e899855c906e9fe95c708e1c99728ab5e6e9c",
+        "bytes": 2234880,
+        "exactOld": true
+      }
+    ],
+    "unownedM5LogicalEntriesExact": 8526,
+    "ownedEntityIndexGuards": [
+      {
+        "module": "m5stack-runtime",
+        "path": "accessories/m5stack-psu-eu-a024-c/index.json",
+        "beforeSha256": "358d43061f25267f815042d66b592146357cd632bdf3bf01dc89ac556935fd3d",
+        "afterSha256": "358d43061f25267f815042d66b592146357cd632bdf3bf01dc89ac556935fd3d",
+        "changed": false
+      },
+      {
+        "module": "m5stack-runtime",
+        "path": "accessories/m5stack-psu-uk-a024-d/index.json",
+        "beforeSha256": "55e1763682115473dbb87a743e8aefa610df52ab54ca95e3852f17fffe7df08d",
+        "afterSha256": "fee87a234d79e58f89a693bee8f7e013ddb679d93f81180bc58d4010c5426426",
+        "changed": true
+      },
+      {
+        "module": "m5stack-runtime",
+        "path": "accessories/m5stack-psu-us-a024-b/index.json",
+        "beforeSha256": "fbcc117eac637d821a4182b09195fb7e27c3b59b10d9f2e87e1ae61ed50aa32e",
+        "afterSha256": "fbcc117eac637d821a4182b09195fb7e27c3b59b10d9f2e87e1ae61ed50aa32e",
+        "changed": false
+      },
+      {
+        "module": "m5stack-sources",
+        "path": "accessories/m5stack-psu-eu-a024-c/index.json",
+        "beforeSha256": "358d43061f25267f815042d66b592146357cd632bdf3bf01dc89ac556935fd3d",
+        "afterSha256": "358d43061f25267f815042d66b592146357cd632bdf3bf01dc89ac556935fd3d",
+        "changed": false
+      },
+      {
+        "module": "m5stack-sources",
+        "path": "accessories/m5stack-psu-uk-a024-d/index.json",
+        "beforeSha256": "55e1763682115473dbb87a743e8aefa610df52ab54ca95e3852f17fffe7df08d",
+        "afterSha256": "fee87a234d79e58f89a693bee8f7e013ddb679d93f81180bc58d4010c5426426",
+        "changed": true
+      },
+      {
+        "module": "m5stack-sources",
+        "path": "accessories/m5stack-psu-us-a024-b/index.json",
+        "beforeSha256": "fbcc117eac637d821a4182b09195fb7e27c3b59b10d9f2e87e1ae61ed50aa32e",
+        "afterSha256": "fbcc117eac637d821a4182b09195fb7e27c3b59b10d9f2e87e1ae61ed50aa32e",
+        "changed": false
+      }
+    ],
+    "dataPatchOperations": 14,
+    "logicalMaterialUpdates": 19,
+    "wholeOrElectricalIncrement": 0
+  },
+  "noNewRuntimeMeasurement": true
+}

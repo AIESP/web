@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-psu-uk-a024-d",
+  "modelSha256": "e8c898d8dff918706e295e5e567af41859bf308ed5d8f37dbe998fd1377c2553",
+  "condition": "Exact source observation metadata from sealed N15 native model; not a new camera/GPU or mating measurement",
+  "observationCount": 2,
+  "observations": [
+    {
+      "id": "dc-output-photo",
+      "type": "XT30U-F-photo-estimate",
+      "parentPart": "dc-xt30u-visible-open-shell",
+      "positionMm": [
+        -95,
+        -56,
+        6.08
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -97.5,
+          -56,
+          6.08
+        ],
+        [
+          -96.6,
+          -56,
+          6.08
+        ],
+        [
+          -98.4,
+          -56,
+          6.08
+        ],
+        [
+          -97.5,
+          -55.1,
+          6.08
+        ],
+        [
+          -97.5,
+          -56.9,
+          6.08
+        ],
+        [
+          -92.5,
+          -56,
+          6.08
+        ],
+        [
+          -91.6,
+          -56,
+          6.08
+        ],
+        [
+          -93.4,
+          -56,
+          6.08
+        ],
+        [
+          -92.5,
+          -55.1,
+          6.08
+        ],
+        [
+          -92.5,
+          -56.9,
+          6.08
+        ]
+      ],
+      "sourceIds": [
+        "photo-1",
+        "amass-xt30u-reference"
+      ],
+      "allowConnections": false,
+      "pin1Verified3d": false,
+      "positionStatus": "Unmeasured free-lead display pose; absolute placement not calibrated",
+      "scaleEstimatedUncertaintyMm": [
+        25,
+        15,
+        12
+      ],
+      "normalEvidence": "Outward from the two photographed front openings; world orientation is an illustrative free-lead pose.",
+      "scope": "Visual mouth frame only. No graph alias, physical socket, polarity or power path."
+    },
+    {
+      "id": "regional-ac-photo",
+      "type": "UK-cap-photo-estimate",
+      "parentPart": "uk-cap-visible-raised-carrier",
+      "positionMm": [
+        20,
+        0,
+        24.08
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          20,
+          0,
+          24.08
+        ],
+        [
+          18,
+          0,
+          24.08
+        ],
+        [
+          22,
+          0,
+          24.08
+        ],
+        [
+          20,
+          1,
+          24.08
+        ],
+        [
+          20,
+          -1,
+          24.08
+        ]
+      ],
+      "sourceIds": [
+        "photo-0",
+        "photo-2"
+      ],
+      "allowConnections": false,
+      "scope": "Read-only cap exterior observation, not the electrical contact plane, standard conformity or insertion axis.",
+      "positionStatus": "Photo-estimated cap carrier, with original broad body uncertainty",
+      "normalEvidence": "Illustrated outward cap-face observation direction; contact roles and mating remain unknown."
+    }
+  ],
+  "interpretation": "Positions, normals and samples remain source-bound viewing frames. No pin1/insertion/depth/electrical/guest permission is granted. Unknown/occupied/blocked states in original numerical reports are not upgraded."
+}

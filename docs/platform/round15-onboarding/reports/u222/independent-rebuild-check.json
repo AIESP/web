@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "label": "independent-rebuild-check",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "6de18f9376c7f17e419ac06ce94a040d740d1e80894fdf8b68bac621a5bb2d5c",
+    "bytes": 1673,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "6de18f9376c7f17e419ac06ce94a040d740d1e80894fdf8b68bac621a5bb2d5c",
+  "data": {
+    "itemId": "m5stack-unit-8servos2-i2c-u222",
+    "modelSha256": "d9d3134f87a65149fbabf8b6003f1160b2cd911f4e37599bd4bc01706c9e8a9a",
+    "status": "PASS5_INDEPENDENT_FRESH_BYTE_EXACT",
+    "newAssetsRebuiltNotCopied": true,
+    "files": [
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/model.json",
+        "sha256": "d9d3134f87a65149fbabf8b6003f1160b2cd911f4e37599bd4bc01706c9e8a9a",
+        "bytes": 118953,
+        "independentBytesEqual": true
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/model-plan.json",
+        "sha256": "516f826f2389b3ca8b0025450b25a514ad712cf47b1e1c38264fecb7993851e9",
+        "bytes": 435649,
+        "independentBytesEqual": true
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/geometry.bin",
+        "sha256": "577e737cd599191ca6461ec8404e59eba22e4ba436b56276ccf5b0f79d39a75a",
+        "bytes": 2144304,
+        "independentBytesEqual": true
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/address-body-source.webp",
+        "sha256": "dfecc4d1372443c961ff684ea042cb656f6745b19ea6dcbcbf533008f56ba528",
+        "bytes": 39482,
+        "independentBytesEqual": true
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/address-arrow-source.webp",
+        "sha256": "13f9d8466f5577d1909f7e2b13b944f3f6bd66327aeeac96d1eebcfd511022d9",
+        "bytes": 8938,
+        "independentBytesEqual": true
+      }
+    ],
+    "sourceGeometryRecipeByteExact": true,
+    "stages": 5,
+    "scope": "Independentdeterministicproducer replay fromownfixedbefore14actualcaptures. Notindependentnewphotogrammetry/hiddenCAD/industrialmating/electricalexecution."
+  },
+  "noNewRuntimeMeasurement": true
+}

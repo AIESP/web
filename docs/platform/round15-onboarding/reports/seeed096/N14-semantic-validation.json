@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "label": "N14-semantic-validation",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+    "path": "docs/platform/evidence/seeed-ips096-native-visible-knowledge-20261203/semantic-validation.json",
+    "sha256": "9f9af0c13603d69d023538d1811c3f1a0a4092ac12eb486adcb2d720622f6692",
+    "bytes": 843,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "9f9af0c13603d69d023538d1811c3f1a0a4092ac12eb486adcb2d720622f6692",
+  "data": {
+    "schemaVersion": 1,
+    "beforeKnowledgeSha256": "f3fdfbe72150f4b24fd3c351ba2bc6040cc4762396916593373a657b213c6814",
+    "afterKnowledgeSha256": "d3b539f47c35288d7b14f04ab6d88f52df4749fcfbff67385f72dd0032d02c6e",
+    "actualArtifacts": 10,
+    "actualReadonlyPorts": 9,
+    "oldFactsPrefixExact": 12,
+    "oldSourcesPrefixExact": 21,
+    "rawAssetsUnknownsRuntimeExact": true,
+    "newHTTPOrAlias": 0,
+    "semanticNegativesRejected": [
+      "old-model-as-current",
+      "wrong-geometry",
+      "wrong-BTB-mouth",
+      "connection-upgrade",
+      "shipment-certification",
+      "whole-complete",
+      "wrong-browser",
+      "wrong-source-map",
+      "old-source-mutation",
+      "pixel-depth-certified",
+      "invalid-calendar",
+      "old-figure-current",
+      "count-containers-as-numeric"
+    ],
+    "optimizedWrongIndexRejected": true,
+    "noNewBrowserOrFirmwareClaim": true
+  },
+  "noNewRuntimeMeasurement": true
+}

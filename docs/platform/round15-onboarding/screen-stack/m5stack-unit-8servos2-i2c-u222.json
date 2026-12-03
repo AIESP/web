@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-unit-8servos2-i2c-u222",
+  "modelSha256": "d9d3134f87a65149fbabf8b6003f1160b2cd911f4e37599bd4bc01706c9e8a9a",
+  "sourceCoordinateUnit": "mm",
+  "sourceDimensions": {
+    "width": 24,
+    "height": 56,
+    "depth": 11.5,
+    "unit": "mm",
+    "sourceId": "official-docs"
+  },
+  "screenPresentation": null,
+  "screenOptics": {},
+  "screenRelatedNativeParts": [],
+  "inspectionGroups": [
+    {
+      "id": "front-cover",
+      "parts": [
+        "shell-front",
+        "front-paper"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        20
+      ],
+      "sourceIds": [
+        "dimension-source-0",
+        "photo-2"
+      ],
+      "notes": "Independently reconstructed front and L-shaped paper."
+    },
+    {
+      "id": "back-cover",
+      "parts": [
+        "shell-back",
+        "back-paper"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        -18
+      ],
+      "sourceIds": [
+        "dimension-source-0",
+        "photo-7"
+      ],
+      "notes": "Separate bounded rear case and paper."
+    },
+    {
+      "id": "pcb-assembly",
+      "parts": [
+        "pcb-main",
+        "servo-header-base-0",
+        "servo-contact-0-0",
+        "servo-contact-0-1",
+        "servo-contact-0-2",
+        "servo-contact-1-0",
+        "servo-contact-1-1",
+        "servo-contact-1-2",
+        "servo-header-base-1",
+        "servo-contact-2-0",
+        "servo-contact-2-1",
+        "servo-contact-2-2",
+        "servo-contact-3-0",
+        "servo-contact-3-1",
+        "servo-contact-3-2",
+        "servo-header-base-2",
+        "servo-contact-4-0",
+        "servo-contact-4-1",
+        "servo-contact-4-2",
+        "servo-contact-5-0",
+        "servo-contact-5-1",
+        "servo-contact-5-2",
+        "servo-header-base-3",
+        "servo-contact-6-0",
+        "servo-contact-6-1",
+        "servo-contact-6-2",
+        "servo-contact-7-0",
+        "servo-contact-7-1",
+        "servo-contact-7-2",
+        "address-rotary-body",
+        "address-rotary-face",
+        "dc-input-housing",
+        "dc-input-center-contact",
+        "grove-host",
+        "grove-pass-through"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        8
+      ],
+      "sourceIds": [
+        "official-docs",
+        "photo-2",
+        "photo-4"
+      ],
+      "notes": "UNKNOWN carrier and photographed output/power/switch appearance. Shared I2C facts do not enable connected cables."
+    }
+  ],
+  "unknownCarriers": [
+    {
+      "id": "pcb-main",
+      "kind": "pcb-placeholder",
+      "color": "#272b27",
+      "geometry": {
+        "sizeMm": [
+          18,
+          30,
+          0.8
+        ],
+        "centerMm": [
+          0,
+          7,
+          5.2
+        ],
+        "labelSide": "back",
+        "labelSizeMm": [
+          14,
+          3
+        ]
+      },
+      "basis": "image-measurement",
+      "sourceIds": [
+        "official-docs",
+        "photo-0",
+        "u222-photo-2-recheck-20261202"
+      ],
+      "notes": "Partial UNKNOWN carrier; hidden board outline, components and routing unverified. Ownfrontbay showsdarkcarrier, notgreenpaint/UNKNOWNtext onexposedfront. Onlyboundedcolour/label-side presentation, originalestimatedboard geometry unchanged; UNKNOWN kept onrear, fulloutline/circuitpopulationnotproved."
+    }
+  ],
+  "estimation": null,
+  "condition": "Exact metadata scope; source-specific screen/cover/frame uncertainty remains. A missing screen is not invented. Recess/coverage/rigid reset claims require the original bound source reports and later combined runtime checks; this extraction performs no rendering."
+}

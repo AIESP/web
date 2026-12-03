@@ -1,0 +1,887 @@
+{
+  "schemaVersion": 1,
+  "label": "case-rebuild-source-check",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "bdef3559d9517e469d4f0aa264bb0d80f2ac1ebb229817554602376187c44782",
+    "bytes": 26118,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "bdef3559d9517e469d4f0aa264bb0d80f2ac1ebb229817554602376187c44782",
+  "data": {
+    "status": "WIP_SOURCE_GEOMETRY_REBUILD_PENDING_PORTS_CABLE_SURFACES_BROWSER",
+    "sourceFrame": "+Z upperfront/24tipfaces; +XDC+headers+rotary, +Yrotary/PORT.B, -YLEGO/PORT.A. Ownphoto2/6/7/drawing, notordinalorChainrolecopy.",
+    "sourceInputReceiptSha256": "10766d05f80aa4eba020baaa295ef0de20c71067e72622226dc9c42f1ef59039",
+    "ownDimensionPdfSha256": "b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94",
+    "mainFrontPlaneMm": 11.5,
+    "legoFrontPlaneMm": 8,
+    "stepYmm": -12,
+    "seamMmAuthored": 2.8,
+    "seamRegistrationUncertaintyMmAuthored": 0.35,
+    "sourceSideCalibration": "u222-source-inventory-wip.json",
+    "changedProjectGeometryParts": [
+      {
+        "name": "shell-front",
+        "before": {
+          "name": "shell-front",
+          "role": "shell",
+          "color": "#dddeda",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "dimension-source-0",
+            "photo-2"
+          ],
+          "byteOffset": 0,
+          "vertexCount": 6528,
+          "boundsMm": [
+            [
+              -12.0,
+              -28.0,
+              6.199999999999999
+            ],
+            [
+              12.0,
+              28.0,
+              8.0
+            ]
+          ],
+          "notes": "Independent target drawing/photo case:24×56,R3,16mm bore spacing at12mm from end; front cutout8×30.25. Wall1.2/seam6.2/hidden latches estimated."
+        },
+        "after": {
+          "name": "shell-front",
+          "role": "shell",
+          "color": "#dddeda",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "dimension-source-0",
+            "photo-2",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202"
+          ],
+          "byteOffset": 511344,
+          "vertexCount": 9840,
+          "boundsMm": [
+            [
+              -12.0,
+              -28.0,
+              2.799999952316284
+            ],
+            [
+              12.0,
+              28.0,
+              11.5
+            ]
+          ],
+          "notes": "OwnU222PDF/photo6 mainfront11.5/lowLEGO8/stepY-12/seam2.8 replacement. PDF3.5is stepdifference, not caseheight/DCaxis. Nominal24x56/R3 and8x30.25bay, retained1.2wall/roof/floor estimate, actualhiddenlatches unknown. Two sourcephoto2/3 roundedopen-top recesses X±8/width1.2/bottomZ5.2/Y[-28,-24.5], authored±.4mm visible registration/depthnotvendorCAD, no indicatorfunction inferred. Sideopening matches source-visible blackDCface envelope, not a fake gasket. Entireoldbinary retainedhistorically; projectgeometry notmanufacturerCAD."
+        },
+        "meshWatertight": true,
+        "meshVolumeMm3": 2151.3175082935218
+      },
+      {
+        "name": "shell-back",
+        "before": {
+          "name": "shell-back",
+          "role": "shell",
+          "color": "#dddeda",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "dimension-source-0",
+            "photo-7"
+          ],
+          "byteOffset": 156672,
+          "vertexCount": 10050,
+          "boundsMm": [
+            [
+              -12.0,
+              -28.0,
+              0.0
+            ],
+            [
+              12.0,
+              28.0,
+              6.200000000000001
+            ]
+          ],
+          "notes": "Source rear M5 contour is traced from the linked drawing, depth/sign estimated. Native/sibling CAD is not claimed."
+        },
+        "after": {
+          "name": "shell-back",
+          "role": "shell",
+          "color": "#dddeda",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "dimension-source-0",
+            "photo-7",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202"
+          ],
+          "byteOffset": 747504,
+          "vertexCount": 10740,
+          "boundsMm": [
+            [
+              -12.0,
+              -28.0,
+              0.0
+            ],
+            [
+              12.0,
+              28.0,
+              2.799999952316284
+            ]
+          ],
+          "notes": "Ownsource sidephoto seam≈2.8±.35mm authoredregistration. Two4.85borelocations/counterbores/oldbackvents retained; originalsource-tracedM5 recess copied from originalbackmesh via boundednegativevolume X±6/Y[-27,-17]/Z[-.1,.2], no generatedfont. Hiddenwall/assembly approximate, notmanufacturerCAD."
+        },
+        "meshWatertight": true,
+        "meshVolumeMm3": 1823.8844213228451
+      },
+      {
+        "name": "dc-input-housing",
+        "before": {
+          "name": "dc-input-housing",
+          "role": "component",
+          "color": "#151b17",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-4",
+            "photo-6",
+            "dimension-source-0"
+          ],
+          "byteOffset": 462096,
+          "vertexCount": 1056,
+          "boundsMm": [
+            [
+              7.22,
+              -10.39,
+              0.15
+            ],
+            [
+              11.98,
+              -3.99,
+              6.8500000000000005
+            ]
+          ],
+          "notes": "Source DC5521 opening,6mm drawing envelope and3.5mm axis height. Hidden depth/contact/part tolerance estimated; center-positive logical specification is not a local 3D mapping."
+        },
+        "after": {
+          "name": "dc-input-housing",
+          "role": "component",
+          "color": "#151b17",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-4",
+            "photo-6",
+            "dimension-source-0",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202"
+          ],
+          "byteOffset": 1005264,
+          "vertexCount": 1200,
+          "boundsMm": [
+            [
+              10.800000190734863,
+              -11.0,
+              2.799999952316284
+            ],
+            [
+              11.979999542236328,
+              -1.0,
+              10.0
+            ]
+          ],
+          "notes": "OwnDCsidephoto6+nominaldiagram axisY-7.19/Z6.3, old3.5 waswrongstepinterpretation. Visibleblackface10x7.2 envelope/asymmetricbore fromnearorthographicphoto, authored±.4mm; Onlysourcevisiblecollar X10.8..11.98/1.18±.5mm authoreddepth represented; hiddenrearbodyUNKNOWN. Old4.76mm solidrear envelope causedrealheaderocclusion in de4b785b normalGPU, notbias; do notinventfullhiddencasing. Bore5.5 compatibleplugnominal/metalcentre2.0, notsupplierCAD orphysicalmatingcertification."
+        },
+        "meshWatertight": true,
+        "meshVolumeMm3": 56.94519325791828
+      },
+      {
+        "name": "dc-input-center-contact",
+        "before": {
+          "name": "dc-input-center-contact",
+          "role": "component",
+          "color": "#abb3a9",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-6",
+            "official-docs"
+          ],
+          "byteOffset": 487440,
+          "vertexCount": 996,
+          "boundsMm": [
+            [
+              7.4,
+              -8.190000000000001,
+              2.5
+            ],
+            [
+              11.2,
+              -6.19,
+              4.5
+            ]
+          ],
+          "material": {
+            "metalness": 0.8,
+            "roughness": 0.3
+          }
+        },
+        "after": {
+          "name": "dc-input-center-contact",
+          "role": "component",
+          "color": "#abb3a9",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-6",
+            "official-docs",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202"
+          ],
+          "byteOffset": 1034064,
+          "vertexCount": 996,
+          "boundsMm": [
+            [
+              7.400000095367432,
+              -8.1899995803833,
+              5.3
+            ],
+            [
+              11.199999809265137,
+              -6.190000057220459,
+              7.3
+            ]
+          ],
+          "material": {
+            "metalness": 0.8,
+            "roughness": 0.3
+          },
+          "notes": "Originalboundedvisiblecentrecontacttranslated+2.8Z toownsourceDCaxis6.3. Geometryshape/material unchanged, no wiringorpolarityroute permission."
+        },
+        "meshWatertight": true,
+        "meshVolumeMm3": 11.92692187560973
+      },
+      {
+        "name": "address-rotary-face",
+        "before": {
+          "name": "address-rotary-face",
+          "role": "component",
+          "color": "#858b7c",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2"
+          ],
+          "byteOffset": 436752,
+          "vertexCount": 1056,
+          "boundsMm": [
+            [
+              3.4,
+              11.8,
+              10.0
+            ],
+            [
+              8.6,
+              17.0,
+              10.15
+            ]
+          ],
+          "notes": "Photographed neutral face and real screwdriver slot. Chosen slot pose is illustrative, not a detected switch state."
+        },
+        "after": {
+          "name": "address-rotary-face",
+          "role": "component",
+          "color": "#858b7c",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202"
+          ],
+          "byteOffset": 1057968,
+          "vertexCount": 1152,
+          "boundsMm": [
+            [
+              4.45,
+              12.85,
+              10.0
+            ],
+            [
+              7.55,
+              15.950000000000001,
+              10.149999999999999
+            ]
+          ],
+          "notes": "Ownphoto2 showsclosedgrayactuatorwithblackarrow, not an open screwdriver slot. Diameter3.1±.3mm authoredfrom graydisk/body7.6widthratio; oldR2.6/open-slot unsupported. Body/height registration otherwise retained; exactswitchsupplier/detent/realinstanceaddress unknown. Actualsourcearrowappearance willbindtoexistingface, no simulatedaddress selection."
+        },
+        "meshWatertight": true,
+        "meshVolumeMm3": 1.1313433294230044
+      },
+      {
+        "name": "servo-header-base-0",
+        "before": {
+          "name": "servo-header-base-0",
+          "role": "component",
+          "color": "#d8af38",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "photo-4",
+            "official-docs"
+          ],
+          "byteOffset": 397872,
+          "vertexCount": 180,
+          "boundsMm": [
+            [
+              2.25,
+              -12.45,
+              6.2
+            ],
+            [
+              9.75,
+              -7.3500000000000005,
+              8.6
+            ]
+          ],
+          "notes": "Four photographed dual-row yellow carriers, eight independent3P outputs. Within-channel2.54mm pitch is official; row/group separations and housing profile estimated."
+        },
+        "after": {
+          "name": "servo-header-base-0",
+          "role": "component",
+          "color": "#d8af38",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "photo-4",
+            "official-docs",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202"
+          ],
+          "byteOffset": 1085616,
+          "vertexCount": 180,
+          "boundsMm": [
+            [
+              2.25,
+              -12.45,
+              6.2
+            ],
+            [
+              9.75,
+              -7.3500000000000005,
+              8.6
+            ]
+          ],
+          "notes": "Ownphoto0/2 visiblethree-lobed yellowdualrowcarrier/Vnotches. Originaloverall7.5x5.1/Z6.2..8.6 andall24metalcontactpositions unchanged; nominalVwidth.7/depth.65 authored±.25mm photoestimate, notsupplierprofile/matingcertification. No falseI2Croute or signalpin1 inferred."
+        },
+        "meshWatertight": true,
+        "meshVolumeMm3": 89.61599999999997
+      },
+      {
+        "name": "servo-header-base-1",
+        "before": {
+          "name": "servo-header-base-1",
+          "role": "component",
+          "color": "#d8af38",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "photo-4",
+            "official-docs"
+          ],
+          "byteOffset": 407376,
+          "vertexCount": 180,
+          "boundsMm": [
+            [
+              2.25,
+              -6.85,
+              6.2
+            ],
+            [
+              9.75,
+              -1.75,
+              8.6
+            ]
+          ],
+          "notes": "Four photographed dual-row yellow carriers, eight independent3P outputs. Within-channel2.54mm pitch is official; row/group separations and housing profile estimated."
+        },
+        "after": {
+          "name": "servo-header-base-1",
+          "role": "component",
+          "color": "#d8af38",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "photo-4",
+            "official-docs",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202"
+          ],
+          "byteOffset": 1089936,
+          "vertexCount": 180,
+          "boundsMm": [
+            [
+              2.25,
+              -6.85,
+              6.2
+            ],
+            [
+              9.75,
+              -1.75,
+              8.6
+            ]
+          ],
+          "notes": "Ownphoto0/2 visiblethree-lobed yellowdualrowcarrier/Vnotches. Originaloverall7.5x5.1/Z6.2..8.6 andall24metalcontactpositions unchanged; nominalVwidth.7/depth.65 authored±.25mm photoestimate, notsupplierprofile/matingcertification. No falseI2Croute or signalpin1 inferred."
+        },
+        "meshWatertight": true,
+        "meshVolumeMm3": 89.61599999999997
+      },
+      {
+        "name": "servo-header-base-2",
+        "before": {
+          "name": "servo-header-base-2",
+          "role": "component",
+          "color": "#d8af38",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "photo-4",
+            "official-docs"
+          ],
+          "byteOffset": 416880,
+          "vertexCount": 180,
+          "boundsMm": [
+            [
+              2.25,
+              -1.2499999999999998,
+              6.2
+            ],
+            [
+              9.75,
+              3.8499999999999996,
+              8.6
+            ]
+          ],
+          "notes": "Four photographed dual-row yellow carriers, eight independent3P outputs. Within-channel2.54mm pitch is official; row/group separations and housing profile estimated."
+        },
+        "after": {
+          "name": "servo-header-base-2",
+          "role": "component",
+          "color": "#d8af38",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "photo-4",
+            "official-docs",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202"
+          ],
+          "byteOffset": 1094256,
+          "vertexCount": 180,
+          "boundsMm": [
+            [
+              2.25,
+              -1.2499999999999998,
+              6.2
+            ],
+            [
+              9.75,
+              3.8499999999999996,
+              8.6
+            ]
+          ],
+          "notes": "Ownphoto0/2 visiblethree-lobed yellowdualrowcarrier/Vnotches. Originaloverall7.5x5.1/Z6.2..8.6 andall24metalcontactpositions unchanged; nominalVwidth.7/depth.65 authored±.25mm photoestimate, notsupplierprofile/matingcertification. No falseI2Croute or signalpin1 inferred."
+        },
+        "meshWatertight": true,
+        "meshVolumeMm3": 89.61599999999997
+      },
+      {
+        "name": "servo-header-base-3",
+        "before": {
+          "name": "servo-header-base-3",
+          "role": "component",
+          "color": "#d8af38",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "photo-4",
+            "official-docs"
+          ],
+          "byteOffset": 426384,
+          "vertexCount": 180,
+          "boundsMm": [
+            [
+              2.25,
+              4.3500000000000005,
+              6.2
+            ],
+            [
+              9.75,
+              9.45,
+              8.6
+            ]
+          ],
+          "notes": "Four photographed dual-row yellow carriers, eight independent3P outputs. Within-channel2.54mm pitch is official; row/group separations and housing profile estimated."
+        },
+        "after": {
+          "name": "servo-header-base-3",
+          "role": "component",
+          "color": "#d8af38",
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "photo-4",
+            "official-docs",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202"
+          ],
+          "byteOffset": 1098576,
+          "vertexCount": 180,
+          "boundsMm": [
+            [
+              2.25,
+              4.3500000000000005,
+              6.2
+            ],
+            [
+              9.75,
+              9.45,
+              8.6
+            ]
+          ],
+          "notes": "Ownphoto0/2 visiblethree-lobed yellowdualrowcarrier/Vnotches. Originaloverall7.5x5.1/Z6.2..8.6 andall24metalcontactpositions unchanged; nominalVwidth.7/depth.65 authored±.25mm photoestimate, notsupplierprofile/matingcertification. No falseI2Croute or signalpin1 inferred."
+        },
+        "meshWatertight": true,
+        "meshVolumeMm3": 89.61599999999994
+      }
+    ],
+    "originalBinaryPrefixBytes": 511344,
+    "originalBinaryPrefixSha256": "a638e16057e82d82b90f3149f54a711bb7b65f4f2244f0f819925a565c806815",
+    "currentNativeFormatPartCount": 34,
+    "oldAndNewAreProjectPhotoGeometryNotManufacturerCAD": true,
+    "frontPaperBefore": {
+      "id": "front-paper",
+      "kind": "photo-surface",
+      "texture": "front-paper.webp",
+      "geometry": {
+        "outlineMm": [
+          [
+            -10.4,
+            -18.8
+          ],
+          [
+            1.8,
+            -18.8
+          ],
+          [
+            1.8,
+            11.6
+          ],
+          [
+            10.4,
+            11.6
+          ],
+          [
+            10.4,
+            18.8
+          ],
+          [
+            -10.4,
+            18.8
+          ]
+        ],
+        "holesMm": [],
+        "depthMm": 0.001,
+        "centerMm": [
+          0,
+          7.6,
+          8.015
+        ],
+        "uvFromMm": [
+          0.04807687499999999,
+          0.0,
+          0.5,
+          0.0,
+          0.02659571808510638,
+          0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "side": "front"
+      },
+      "basis": "image-measurement",
+      "sourceIds": [
+        "photo-2"
+      ],
+      "notes": "Exact L-shaped source paper avoids the physical switch/header bay. Position and boundary estimated from source drawing/photo; no plastic under the open bay."
+    },
+    "frontPaperAfter": {
+      "id": "front-paper",
+      "kind": "photo-surface",
+      "texture": "front-paper.webp",
+      "geometry": {
+        "outlineMm": [
+          [
+            -10.4,
+            -18.8
+          ],
+          [
+            1.8,
+            -18.8
+          ],
+          [
+            1.8,
+            11.6
+          ],
+          [
+            10.4,
+            11.6
+          ],
+          [
+            10.4,
+            18.8
+          ],
+          [
+            -10.4,
+            18.8
+          ]
+        ],
+        "holesMm": [],
+        "depthMm": 0.001,
+        "centerMm": [
+          0,
+          7.6,
+          11.515
+        ],
+        "uvFromMm": [
+          0.04807687499999999,
+          0.0,
+          0.5,
+          0.0,
+          0.02659571808510638,
+          0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "side": "front"
+      },
+      "basis": "image-measurement",
+      "sourceIds": [
+        "photo-2"
+      ],
+      "notes": "Exact L-shaped source paper avoids the physical switch/header bay. Position and boundary estimated from source drawing/photo; no plastic under the open bay. Ownside/dimension plane proves maincap11.5, not8; onlyZregistration+3.5, sourceRGBA/XY/UV/Lboundary retained. .015is authoredviewregistration, not measuredpaperthickness."
+    },
+    "groveSourceMouths": [
+      {
+        "id": "grove-host",
+        "manufacturerLabel": "PORT.A I2C",
+        "before": {
+          "id": "grove-host",
+          "kind": "connector-visual",
+          "connectorType": "HY2.0-4P",
+          "housingColor": "#a51d2d",
+          "allowConnections": false,
+          "geometry": {
+            "centerMm": [
+              0,
+              -28,
+              4.6
+            ],
+            "rotation": [
+              1.5707963267948966,
+              0,
+              0
+            ]
+          },
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "photo-3",
+            "official-docs"
+          ],
+          "notes": "Exact target front photo shows open roof over the lower Grove pin channel. Local mating/pin order still unverified; cables disabled.",
+          "housingVariant": "open-roof"
+        },
+        "after": {
+          "id": "grove-host",
+          "kind": "connector-visual",
+          "connectorType": "HY2.0-4P",
+          "housingColor": "#a51d2d",
+          "allowConnections": false,
+          "geometry": {
+            "centerMm": [
+              0,
+              -28,
+              5.4
+            ],
+            "rotation": [
+              1.5707963267948966,
+              0,
+              0
+            ]
+          },
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-2",
+            "photo-3",
+            "official-docs",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202",
+            "u222-photo-7-recheck-20261202"
+          ],
+          "notes": "Exact target front photo shows open roof over the lower Grove pin channel. Local mating/pin order still unverified; cables disabled. Ownsourcebackpaper PORT.A I2C andownendviews identifythis±Ymouth; rootZ5.4 nominalregisteredfromdrawing/endphoto, no I2Cpowerdirection/pin1 orlegacyin mapping inferred. Brownown-source roofvariant retainedpendingactualsourcefit, not blueChainhousing.",
+          "housingVariant": "open-roof"
+        },
+        "rootMm": [
+          0,
+          -28,
+          5.4
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ]
+      },
+      {
+        "id": "grove-pass-through",
+        "manufacturerLabel": "PORT.B I2C",
+        "before": {
+          "id": "grove-pass-through",
+          "kind": "connector-visual",
+          "connectorType": "HY2.0-4P",
+          "housingColor": "#a51d2d",
+          "allowConnections": false,
+          "geometry": {
+            "centerMm": [
+              0,
+              28,
+              4.6
+            ],
+            "rotation": [
+              -1.5707963267948966,
+              0,
+              0
+            ]
+          },
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-4",
+            "official-docs"
+          ],
+          "notes": "Open socket visual estimate. Signal table does not establish local pin1/color insertion mapping; connected cables disabled."
+        },
+        "after": {
+          "id": "grove-pass-through",
+          "kind": "connector-visual",
+          "connectorType": "HY2.0-4P",
+          "housingColor": "#a51d2d",
+          "allowConnections": false,
+          "geometry": {
+            "centerMm": [
+              0,
+              28,
+              5.4
+            ],
+            "rotation": [
+              -1.5707963267948966,
+              0,
+              0
+            ]
+          },
+          "basis": "image-measurement",
+          "sourceIds": [
+            "photo-4",
+            "official-docs",
+            "u222-dimension-source-0-recheck-20261202",
+            "u222-dimension-source-1-recheck-20261202",
+            "u222-photo-2-recheck-20261202",
+            "u222-photo-6-recheck-20261202",
+            "u222-official-docs-recheck-20261202",
+            "u222-photo-7-recheck-20261202"
+          ],
+          "notes": "Open socket visual estimate. Signal table does not establish local pin1/color insertion mapping; connected cables disabled. Ownsourcebackpaper PORT.B I2C andownendviews identifythis±Ymouth; rootZ5.4 nominalregisteredfromdrawing/endphoto, no I2Cpowerdirection/pin1 orlegacyin mapping inferred. Brownown-source roofvariant retainedpendingactualsourcefit, not blueChainhousing."
+        },
+        "rootMm": [
+          0,
+          28,
+          5.4
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ]
+      }
+    ],
+    "dcSourceEnvelope": {
+      "yMin": -11.0,
+      "yMax": -1.0,
+      "zMin": 2.8,
+      "zMax": 10.0,
+      "authoredVisibleEnvelopeUncertaintyMm": 0.4,
+      "visibleCollarXMin": 10.8,
+      "visibleCollarXMax": 11.98,
+      "authoredVisibleCollarDepthMm": 1.18,
+      "authoredCollarDepthUncertaintyMm": 0.5,
+      "hiddenRearEnvelope": "UNKNOWN; original4.76mm solidheight caused visibleheaderocclusion, negative de4b785b",
+      "boreY": -7.19,
+      "boreZ": 6.3,
+      "outwardNormal": [
+        1,
+        0,
+        0
+      ]
+    },
+    "rotaryFaceCorrection": {
+      "oldRadiusMm": 2.6,
+      "oldOpenSlotMm": [
+        0.6,
+        3.8
+      ],
+      "newRadiusMm": 1.55,
+      "newClosedFace": true,
+      "sourcePhoto": "u222-photo-2-recheck-20261202",
+      "sourceAppearancePending": true,
+      "actualInstanceAddressUnknown": true
+    },
+    "geometryEstimates": [
+      "1.2wall/roof/floor and2.8seam projectestimates, actualhiddenlatch/PCB/mating unknown.",
+      "DCblackfaceenvelope10x7.2/asymmetricbore±.4photoestimate; sourcevisiblecollardepth1.18±.5mm authored; hiddenrearUNKNOWN, original4.76mm unsupportedsolidheight rejected bynormalGPU negative de4b785b.",
+      "Header/rotarypositionslargelyretainedasboundedphotoestimates; rowIDsfromoldbottom-upgeneratorare notCHlabels, ownCH0top/CH7bottommappingstillpending.",
+      "No sourceRGB, normals/camera/commonrenderer hidden toforceclear. No trueconnectorregistry/permissions/firmwarebehavior."
+    ]
+  },
+  "noNewRuntimeMeasurement": true
+}

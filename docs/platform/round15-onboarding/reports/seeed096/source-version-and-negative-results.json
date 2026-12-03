@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "label": "source-version-and-negative-results",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+    "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/source-version-and-negative-results.json",
+    "sha256": "fda742a32f31c445865b8a91bb9a581b126367c47acd913b4e3788e87c5979ea",
+    "bytes": 1695,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "fda742a32f31c445865b8a91bb9a581b126367c47acd913b4e3788e87c5979ea",
+  "data": {
+    "schemaVersion": 1,
+    "oldFrozenCADCircleStage": "d87ea6b53d5bc91ec320fba8e82901bc914b084a",
+    "oldFrozenRFStage": "d6520bdd1869125380a1ff4928c9f73ba4c9e42e",
+    "oldFrozenKnowledgeStage": "ab4bb8c1805f13c0ea706d6345d4825bb29d5b89",
+    "historicalNativeCircleClaimRemainsTrue": true,
+    "currentOwnPCBAndSameSKUPhotosSupportOvalCorrection": true,
+    "newActualRawFetch": {
+      "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%200.96%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+      "resolvedUrl": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%200.96%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+      "status": "fetched",
+      "fetchedAt": "2026-12-02T15:17:53.524882Z",
+      "requestStartedAt": "2026-12-02T15:17:52.406284Z",
+      "httpStatus": 200,
+      "bytes": 471185,
+      "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+      "mediaType": "application/zip",
+      "sourceRole": "Official own096 KiCad resource linked by own manufacturer Wiki"
+    },
+    "oldNativeFoilMm": 0.04,
+    "sourceNominalCuMm": 0.035,
+    "foilDifferenceMm": 0.005,
+    "sourceNominalMaskClearanceMm": 0,
+    "maskOriginalCircleToActualOvalAreaIncreasePerWindowMm2": 0.96,
+    "fullSourceMaskPlanesAndUnrelatedModuleMasksRetained": true,
+    "exactProductionLotRevisionUnknown": true,
+    "actualOldNegativeLongLobeMaskBlockers": 304,
+    "actualCorrectedMaskBlockers": 0,
+    "cameraAlgorithmAndEpsilonUnchanged": true,
+    "oldGPUConditionsNotResigned": true,
+    "sourceRightScope": "Official Seeed archive member; no separate archive license file present, no widening manufacturer CAD/photo rights to new design files."
+  },
+  "noNewRuntimeMeasurement": true
+}

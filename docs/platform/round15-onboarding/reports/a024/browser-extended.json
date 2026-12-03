@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "label": "browser-extended",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "ea848f230ff2555c1b5a6cbb896b8f60ddb2da9d602fe9be6286f53cc4177748",
+    "bytes": 9737,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "ea848f230ff2555c1b5a6cbb896b8f60ddb2da9d602fe9be6286f53cc4177748",
+  "data": {
+    "component": {
+      "cases": [
+        {
+          "id": "m5stack-psu-us-a024-b",
+          "mode": "3d",
+          "before": {
+            "orientation": [
+              -0.065997511993402,
+              -0.12359615913565695,
+              0.02047347729668944,
+              0.9899238125153754
+            ],
+            "zoom": 1,
+            "pan": [
+              0,
+              0,
+              0
+            ],
+            "focus": "",
+            "inspection": 0,
+            "frame": null
+          },
+          "half": {
+            "available": true,
+            "expanded": true,
+            "progress": 0.5,
+            "blockedByAccessories": false
+          },
+          "full": {
+            "available": true,
+            "expanded": true,
+            "progress": 1,
+            "blockedByAccessories": false
+          },
+          "resetExact": true,
+          "observed": [
+            {
+              "id": "regional-ac",
+              "positionStatus": "source-anchor",
+              "sourcePosition": [
+                78.00000000000001,
+                -1.3322676295501878e-15,
+                5.079999999999998
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "readonly": true,
+              "orientation": [
+                0.05996400647944461,
+                -2.0804193950703587e-19,
+                3.4632038207166465e-18,
+                0.9982005399352042
+              ]
+            },
+            {
+              "id": "dc-end",
+              "positionStatus": "source-anchor",
+              "sourcePosition": [
+                -85,
+                -59.00000000000001,
+                6.08
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "readonly": true,
+              "orientation": [
+                0.05996400647944461,
+                -2.0804193950703587e-19,
+                3.4632038207166465e-18,
+                0.9982005399352042
+              ]
+            }
+          ],
+          "notice": {
+            "scale": "estimated",
+            "text": "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+            "visible": true,
+            "status": "ready"
+          }
+        },
+        {
+          "id": "m5stack-psu-eu-a024-c",
+          "mode": "3d",
+          "before": {
+            "orientation": [
+              -0.065997511993402,
+              -0.12359615913565695,
+              0.02047347729668944,
+              0.9899238125153754
+            ],
+            "zoom": 1,
+            "pan": [
+              0,
+              0,
+              0
+            ],
+            "focus": "",
+            "inspection": 0,
+            "frame": null
+          },
+          "half": {
+            "available": true,
+            "expanded": true,
+            "progress": 0.5,
+            "blockedByAccessories": false
+          },
+          "full": {
+            "available": true,
+            "expanded": true,
+            "progress": 1,
+            "blockedByAccessories": false
+          },
+          "resetExact": true,
+          "observed": [
+            {
+              "id": "regional-ac",
+              "positionStatus": "source-anchor",
+              "sourcePosition": [
+                78.00000000000001,
+                -1.3322676295501878e-15,
+                5.079999999999998
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "readonly": true,
+              "orientation": [
+                0.05996400647944461,
+                -2.0804193950703587e-19,
+                3.4632038207166465e-18,
+                0.9982005399352042
+              ]
+            },
+            {
+              "id": "dc-end",
+              "positionStatus": "source-anchor",
+              "sourcePosition": [
+                -85,
+                -59.00000000000001,
+                6.08
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "readonly": true,
+              "orientation": [
+                0.05996400647944461,
+                -2.0804193950703587e-19,
+                3.4632038207166465e-18,
+                0.9982005399352042
+              ]
+            }
+          ],
+          "notice": {
+            "scale": "estimated",
+            "text": "EU 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+            "visible": true,
+            "status": "ready"
+          }
+        },
+        {
+          "id": "m5stack-psu-uk-a024-d",
+          "mode": "3d",
+          "before": {
+            "orientation": [
+              -0.065997511993402,
+              -0.12359615913565695,
+              0.02047347729668944,
+              0.9899238125153754
+            ],
+            "zoom": 1,
+            "pan": [
+              0,
+              0,
+              0
+            ],
+            "focus": "",
+            "inspection": 0,
+            "frame": null
+          },
+          "half": {
+            "available": true,
+            "expanded": true,
+            "progress": 0.5,
+            "blockedByAccessories": false
+          },
+          "full": {
+            "available": true,
+            "expanded": true,
+            "progress": 1,
+            "blockedByAccessories": false
+          },
+          "resetExact": true,
+          "observed": [
+            {
+              "id": "regional-ac",
+              "positionStatus": "source-anchor",
+              "sourcePosition": [
+                20,
+                0,
+                24.079999999999995
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "readonly": true,
+              "orientation": [
+                0.05996400647944461,
+                -2.0804193950703587e-19,
+                3.4632038207166465e-18,
+                0.9982005399352042
+              ]
+            },
+            {
+              "id": "dc-end",
+              "positionStatus": "source-anchor",
+              "sourcePosition": [
+                -95,
+                -56,
+                6.08
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "readonly": true,
+              "orientation": [
+                0.05996400647944461,
+                -2.0804193950703587e-19,
+                3.4632038207166465e-18,
+                0.9982005399352042
+              ]
+            }
+          ],
+          "notice": {
+            "scale": "estimated",
+            "text": "照片估算外观：外壳98×62×32mm，估计误差±25/15/12mm；线长未知。仅对应NH121500E照片版次，不用于插合、制造或供电判断。",
+            "visible": true,
+            "status": "ready"
+          }
+        }
+      ],
+      "combined": {
+        "scale": "estimated",
+        "text": "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。\nEU 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+        "visible": true,
+        "status": "ready"
+      },
+      "removed": {
+        "scale": "estimated",
+        "text": "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+        "visible": true,
+        "status": "ready"
+      },
+      "nativeCleared": {
+        "scale": null,
+        "text": "",
+        "visible": false,
+        "status": "ready"
+      },
+      "actualAccessorySourceFrame": {
+        "positionStatus": "source-anchor",
+        "position": [
+          157.98142570505263,
+          -176.27729212596208,
+          6.079999999999991
+        ]
+      },
+      "noGuestExecution": true
+    },
+    "embedded": [
+      {
+        "id": "m5stack-psu-us-a024-b",
+        "scale": "estimated",
+        "text": "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+        "visible": true
+      },
+      {
+        "id": "m5stack-psu-eu-a024-c",
+        "scale": "estimated",
+        "text": "EU 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+        "visible": true
+      },
+      {
+        "id": "m5stack-psu-uk-a024-d",
+        "scale": "estimated",
+        "text": "照片估算外观：外壳98×62×32mm，估计误差±25/15/12mm；线长未知。仅对应NH121500E照片版次，不用于插合、制造或供电判断。",
+        "visible": true
+      }
+    ],
+    "fallback": [
+      {
+        "id": "m5stack-psu-us-a024-b",
+        "scale": "estimated",
+        "text": "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+        "visible": true,
+        "hasWebGLCanvas": false
+      },
+      {
+        "id": "m5stack-psu-eu-a024-c",
+        "scale": "estimated",
+        "text": "EU 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+        "visible": true,
+        "hasWebGLCanvas": false
+      },
+      {
+        "id": "m5stack-psu-uk-a024-d",
+        "scale": "estimated",
+        "text": "照片估算外观：外壳98×62×32mm，估计误差±25/15/12mm；线长未知。仅对应NH121500E照片版次，不用于插合、制造或供电判断。",
+        "visible": true,
+        "hasWebGLCanvas": false
+      },
+      {
+        "id": "m5stack-unit-rgb-u003",
+        "scale": null,
+        "text": "",
+        "visible": false,
+        "hasWebGLCanvas": false
+      }
+    ],
+    "forcedWebGLFailureExpected": true
+  },
+  "noNewRuntimeMeasurement": true
+}

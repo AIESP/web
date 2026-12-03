@@ -1,0 +1,887 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "tools/m5stack-u222-case-rebuild-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "1ab59b72cb5e7523fe6064c71ac2b76429927c64",
+        "path": "tools/m5stack-u222-case-rebuild-20261202.py",
+        "sha256": "ae4132073809175a24aab8574da061328c35f9b61383332c2f4d5647b204c173",
+        "bytes": 14358,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "ae4132073809175a24aab8574da061328c35f9b61383332c2f4d5647b204c173",
+      "curatedBytes": 14358,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u222-final-metadata-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "1ab59b72cb5e7523fe6064c71ac2b76429927c64",
+        "path": "tools/m5stack-u222-final-metadata-20261202.py",
+        "sha256": "3874d4ae5263238e7a3f103d5b84c294813e9388d94ff88e02979668ef1d5195",
+        "bytes": 7305,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "3874d4ae5263238e7a3f103d5b84c294813e9388d94ff88e02979668ef1d5195",
+      "curatedBytes": 7305,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u222-included-cable-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "1ab59b72cb5e7523fe6064c71ac2b76429927c64",
+        "path": "tools/m5stack-u222-included-cable-20261202.py",
+        "sha256": "ae441ba1e829f85db1801289bbbd48fc10b53ccb11d8c2988750b2c19d9cea9b",
+        "bytes": 8342,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "ae441ba1e829f85db1801289bbbd48fc10b53ccb11d8c2988750b2c19d9cea9b",
+      "curatedBytes": 8342,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u222-independent-rebuild-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "1ab59b72cb5e7523fe6064c71ac2b76429927c64",
+        "path": "tools/m5stack-u222-independent-rebuild-20261202.py",
+        "sha256": "3c200df40aaca144fd43032173d04f12ad596e08e3e84dde0005e7525bdf1784",
+        "bytes": 2406,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "3c200df40aaca144fd43032173d04f12ad596e08e3e84dde0005e7525bdf1784",
+      "curatedBytes": 2406,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u222-port-inventory-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "1ab59b72cb5e7523fe6064c71ac2b76429927c64",
+        "path": "tools/m5stack-u222-port-inventory-20261202.py",
+        "sha256": "978ea99831c77783957f14885b0e718af7c4d74ebe4d4ba21b4841b795ff014b",
+        "bytes": 6013,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "978ea99831c77783957f14885b0e718af7c4d74ebe4d4ba21b4841b795ff014b",
+      "curatedBytes": 6013,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u222-source-colour-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "1ab59b72cb5e7523fe6064c71ac2b76429927c64",
+        "path": "tools/m5stack-u222-source-colour-20261202.py",
+        "sha256": "56f575eda98391b5275b10c7bfd639b0749689e99d24cc0e8b570ca2be8235e9",
+        "bytes": 5852,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "56f575eda98391b5275b10c7bfd639b0749689e99d24cc0e8b570ca2be8235e9",
+      "curatedBytes": 5852,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u222-verify-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "1ab59b72cb5e7523fe6064c71ac2b76429927c64",
+        "path": "tools/m5stack-u222-verify-20261202.py",
+        "sha256": "b1b0b2eee090809c478aa1debdbd1f1368031124be13c09744cb6202eed05046",
+        "bytes": 9601,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "b1b0b2eee090809c478aa1debdbd1f1368031124be13c09744cb6202eed05046",
+      "curatedBytes": 9601,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u165-body-source-repair-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "a52bcc1802c6d566eeac350cf5f35c0726524025",
+        "path": "tools/m5stack-u165-body-source-repair-20261203.py",
+        "sha256": "d365dc8ee7bb185fbacf83cdd21e06b32c682e72a2eae139ceb7d8ce47552664",
+        "bytes": 11081,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "d365dc8ee7bb185fbacf83cdd21e06b32c682e72a2eae139ceb7d8ce47552664",
+      "curatedBytes": 11081,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u165-final-metadata-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "a52bcc1802c6d566eeac350cf5f35c0726524025",
+        "path": "tools/m5stack-u165-final-metadata-20261203.py",
+        "sha256": "ff8eebf108239ed634807bce20ad6f0826882bacccdff1a60f1708978f6c92f5",
+        "bytes": 7631,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "ff8eebf108239ed634807bce20ad6f0826882bacccdff1a60f1708978f6c92f5",
+      "curatedBytes": 7631,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u165-included-cable-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "a52bcc1802c6d566eeac350cf5f35c0726524025",
+        "path": "tools/m5stack-u165-included-cable-20261203.py",
+        "sha256": "38679cf1c7ceffb9e977d505b13bf142eb92c1924429d963409cfb2ce6b24ffd",
+        "bytes": 8328,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "38679cf1c7ceffb9e977d505b13bf142eb92c1924429d963409cfb2ce6b24ffd",
+      "curatedBytes": 8328,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u165-included-power-plug-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "a52bcc1802c6d566eeac350cf5f35c0726524025",
+        "path": "tools/m5stack-u165-included-power-plug-20261203.py",
+        "sha256": "e0c22a84eb01c6774b6f94e323d6cb40ef5036605483f42b3d6dc9f5630e5a14",
+        "bytes": 7441,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "e0c22a84eb01c6774b6f94e323d6cb40ef5036605483f42b3d6dc9f5630e5a14",
+      "curatedBytes": 7441,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u165-independent-rebuild-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "a52bcc1802c6d566eeac350cf5f35c0726524025",
+        "path": "tools/m5stack-u165-independent-rebuild-20261203.py",
+        "sha256": "85285c6608e4e219778a5e0e0f495e0f1d3fc072e0d4e67d69aa897c854d7b48",
+        "bytes": 2339,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "85285c6608e4e219778a5e0e0f495e0f1d3fc072e0d4e67d69aa897c854d7b48",
+      "curatedBytes": 2339,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u165-native-source-frame-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "a52bcc1802c6d566eeac350cf5f35c0726524025",
+        "path": "tools/m5stack-u165-native-source-frame-20261203.py",
+        "sha256": "bfd02f266f450718dc1763a422aa2e4e50f341fa9ab16751f7565ad1f71860c9",
+        "bytes": 2852,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "bfd02f266f450718dc1763a422aa2e4e50f341fa9ab16751f7565ad1f71860c9",
+      "curatedBytes": 2852,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/m5stack-u165-verify-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "a52bcc1802c6d566eeac350cf5f35c0726524025",
+        "path": "tools/m5stack-u165-verify-20261203.py",
+        "sha256": "12c1c0442d9903b9c80bd368510822ba31058672a9c9027727d408036ace4825",
+        "bytes": 9892,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "12c1c0442d9903b9c80bd368510822ba31058672a9c9027727d408036ace4825",
+      "curatedBytes": 9892,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-anchors.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-anchors.py",
+        "sha256": "e71a8b61fb8d853fdafcb4d834dd0040c6ba9527310e26a3ecb88fcdbb2b5f49",
+        "bytes": 10582,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "e71a8b61fb8d853fdafcb4d834dd0040c6ba9527310e26a3ecb88fcdbb2b5f49",
+      "curatedBytes": 10582,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-back-assembly.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-back-assembly.py",
+        "sha256": "e2d77928eaff0ec96b421361447b95ecff3b76504b568ca26922fba1131dcc66",
+        "bytes": 20862,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "e2d77928eaff0ec96b421361447b95ecff3b76504b568ca26922fba1131dcc66",
+      "curatedBytes": 20862,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-back-surfaces.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-back-surfaces.py",
+        "sha256": "e43cfdc36771d9b5462ac106c44836ec28357a81b8d5a0799e8c5eb5b695cce9",
+        "bytes": 5421,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "e43cfdc36771d9b5462ac106c44836ec28357a81b8d5a0799e8c5eb5b695cce9",
+      "curatedBytes": 5421,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-dxf-profiles.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-dxf-profiles.py",
+        "sha256": "15f9a2a11e594aaea79fab79043cfbccfcbc5b814c56ffd7bce9042bbdf0f241",
+        "bytes": 2105,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "15f9a2a11e594aaea79fab79043cfbccfcbc5b814c56ffd7bce9042bbdf0f241",
+      "curatedBytes": 2105,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-finalize.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-finalize.py",
+        "sha256": "bb659e06a453caf4586e820fc50c75d84c91598e4dda7e96b16f93639d9dd95f",
+        "bytes": 3735,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "bb659e06a453caf4586e820fc50c75d84c91598e4dda7e96b16f93639d9dd95f",
+      "curatedBytes": 3735,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-front-ink.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-front-ink.py",
+        "sha256": "86cdcb177c925d2bdb012808f35a084e9f7f155866106697354c88ed05c3c26a",
+        "bytes": 4355,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "86cdcb177c925d2bdb012808f35a084e9f7f155866106697354c88ed05c3c26a",
+      "curatedBytes": 4355,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-geometry-check.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-geometry-check.py",
+        "sha256": "bf51a20aae39361e1dd85f83eeb3357120dc936824f0e5467fd84eb336d3f43b",
+        "bytes": 3453,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "bf51a20aae39361e1dd85f83eeb3357120dc936824f0e5467fd84eb336d3f43b",
+      "curatedBytes": 3453,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-keymat-base.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-keymat-base.py",
+        "sha256": "0e35fca5a515a926f821104e2d71e3c5d349e36cf64ebedb8f9a434c0d76e083",
+        "bytes": 2453,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "0e35fca5a515a926f821104e2d71e3c5d349e36cf64ebedb8f9a434c0d76e083",
+      "curatedBytes": 2453,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-native-faces.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-native-faces.py",
+        "sha256": "e5fee7fa2f00e9bc391ac2a86157ce2be12e4fc40ba6d782a1f5213ac11bc0f6",
+        "bytes": 3308,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "e5fee7fa2f00e9bc391ac2a86157ce2be12e4fc40ba6d782a1f5213ac11bc0f6",
+      "curatedBytes": 3308,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-native-inventory.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-native-inventory.py",
+        "sha256": "b9a2f605f96045d35cbffa011d865607b00a757bd3ea7f1f319e534193c26914",
+        "bytes": 1794,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "b9a2f605f96045d35cbffa011d865607b00a757bd3ea7f1f319e534193c26914",
+      "curatedBytes": 1794,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-openings-check.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-openings-check.py",
+        "sha256": "2b89e28d5040b8ecf56b0570959a5365c8d50578355b267334ac50d35e406b17",
+        "bytes": 4055,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "2b89e28d5040b8ecf56b0570959a5365c8d50578355b267334ac50d35e406b17",
+      "curatedBytes": 4055,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-pcb-profile.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-pcb-profile.py",
+        "sha256": "28fa058c3679163106e7c056381878034ec120e692cda4de2b42eb9bbddfbcf6",
+        "bytes": 4571,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "28fa058c3679163106e7c056381878034ec120e692cda4de2b42eb9bbddfbcf6",
+      "curatedBytes": 4571,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-photo-registration.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-photo-registration.py",
+        "sha256": "ac8b40d95ff122474b14658bd0d819c28096be7906d471daee0232a6ee1731f9",
+        "bytes": 8602,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "ac8b40d95ff122474b14658bd0d819c28096be7906d471daee0232a6ee1731f9",
+      "curatedBytes": 8602,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-replay.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-replay.py",
+        "sha256": "d2d9c052cef25bcca053cce6903cf08f0dca974fa5c3ca23ff1399f259142163",
+        "bytes": 3512,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "d2d9c052cef25bcca053cce6903cf08f0dca974fa5c3ca23ff1399f259142163",
+      "curatedBytes": 3512,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-deck-source.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-deck-source.py",
+        "sha256": "c644fbf6ac183cc6b096ef90f806116960e6f14ff97223bd187a5a0123460c06",
+        "bytes": 4927,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "c644fbf6ac183cc6b096ef90f806116960e6f14ff97223bd187a5a0123460c06",
+      "curatedBytes": 4927,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/lilygo-rebuild-deck.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+        "path": "tools/lilygo-rebuild-deck.py",
+        "sha256": "86a7ebe41199345608dd304534d0914dab2da60b2d5ef0453c6d80e98b66778d",
+        "bytes": 19588,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "86a7ebe41199345608dd304534d0914dab2da60b2d5ef0453c6d80e98b66778d",
+      "curatedBytes": 19588,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/seeed-ips096-testpad-repair-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "tools/seeed-ips096-testpad-repair-20261202.py",
+        "sha256": "1faf67f55c4cbb6079b0258fb30f718bfaf5accbe034c6b827e37257494f78f1",
+        "bytes": 16794,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "1faf67f55c4cbb6079b0258fb30f718bfaf5accbe034c6b827e37257494f78f1",
+      "curatedBytes": 16794,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/seeed-ips096-testpad-replay-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "tools/seeed-ips096-testpad-replay-20261202.py",
+        "sha256": "39f87e8a85319c2c8e0a4f0edc9355df901b3f6ed2b51d11cef699bb143cf34b",
+        "bytes": 4529,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "39f87e8a85319c2c8e0a4f0edc9355df901b3f6ed2b51d11cef699bb143cf34b",
+      "curatedBytes": 4529,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/seeed-ips096-testpad-registration-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "tools/seeed-ips096-testpad-registration-20261202.py",
+        "sha256": "f2b6e0a961d36956ca0fb9c475ad22ccb5d39eac6916c130086ea69dcb53114d",
+        "bytes": 8052,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "f2b6e0a961d36956ca0fb9c475ad22ccb5d39eac6916c130086ea69dcb53114d",
+      "curatedBytes": 8052,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/seeed-ips096-testpad-compare-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "tools/seeed-ips096-testpad-compare-20261202.py",
+        "sha256": "874b35149012cfb4124f514a0cba2ba7e514a9e72a18df407c68b716cff42bf5",
+        "bytes": 3387,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "874b35149012cfb4124f514a0cba2ba7e514a9e72a18df407c68b716cff42bf5",
+      "curatedBytes": 3387,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/seeed-ips096-testpad-contact-20261202.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "tools/seeed-ips096-testpad-contact-20261202.py",
+        "sha256": "264fcb92582b325626af35898ccf96660090be076e31974be870d4af4381b80d",
+        "bytes": 3134,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "264fcb92582b325626af35898ccf96660090be076e31974be870d4af4381b80d",
+      "curatedBytes": 3134,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/seeed-ips096-testpad-verify-20261202.mjs",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "tools/seeed-ips096-testpad-verify-20261202.mjs",
+        "sha256": "9fff3ea210abf88f7ef2d03dd1d5deb7af3ec97ada969e0f38e81693072454be",
+        "bytes": 6186,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "9fff3ea210abf88f7ef2d03dd1d5deb7af3ec97ada969e0f38e81693072454be",
+      "curatedBytes": 6186,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/derive-seeed-ips096-components-knowledge-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+        "path": "tools/derive-seeed-ips096-components-knowledge-20261203.py",
+        "sha256": "11ec0e979fad99a3237583a696b0f9eb0929f5ee7a09893098d61d54003dfe5f",
+        "bytes": 10366,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "11ec0e979fad99a3237583a696b0f9eb0929f5ee7a09893098d61d54003dfe5f",
+      "curatedBytes": 10366,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/replay-seeed-ips096-components-knowledge-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+        "path": "tools/replay-seeed-ips096-components-knowledge-20261203.py",
+        "sha256": "0740fb4abb3522d9ab0da5fbe3221004453b4ea40b4899e5986e32ea3e848e64",
+        "bytes": 8640,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "0740fb4abb3522d9ab0da5fbe3221004453b4ea40b4899e5986e32ea3e848e64",
+      "curatedBytes": 8640,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/check-seeed-ips096-components-knowledge-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+        "path": "tools/check-seeed-ips096-components-knowledge-20261203.py",
+        "sha256": "75bb2b8a91f51b2d8ab6069b10fc5c753559df9616bbf94373eb5da026d20941",
+        "bytes": 6768,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "75bb2b8a91f51b2d8ab6069b10fc5c753559df9616bbf94373eb5da026d20941",
+      "curatedBytes": 6768,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/add-waveshare-s3lcd28c-ports-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "tools/add-waveshare-s3lcd28c-ports-20261203.py",
+        "sha256": "f37428d86d8b4ace8097eea566e836780ec5d26fc87c374e5e40ce019ea65639",
+        "bytes": 13144,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "f37428d86d8b4ace8097eea566e836780ec5d26fc87c374e5e40ce019ea65639",
+      "curatedBytes": 13144,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/measure-waveshare-s3lcd28c-mouths-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "tools/measure-waveshare-s3lcd28c-mouths-20261203.py",
+        "sha256": "900fe7a1de5f27aa04ab8c092ae57fff05a8eeb968bae0641f139a5a11dbde2e",
+        "bytes": 4978,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "900fe7a1de5f27aa04ab8c092ae57fff05a8eeb968bae0641f139a5a11dbde2e",
+      "curatedBytes": 4978,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/measure-waveshare-s3lcd28c-tf-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "tools/measure-waveshare-s3lcd28c-tf-20261203.py",
+        "sha256": "4c73a31a610829dd0e37fb27efef9aeeaf29ff8a81b51e389e6ec9fdc4c28d2e",
+        "bytes": 2871,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "4c73a31a610829dd0e37fb27efef9aeeaf29ff8a81b51e389e6ec9fdc4c28d2e",
+      "curatedBytes": 2871,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/probe-waveshare-s3lcd28c-native-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "tools/probe-waveshare-s3lcd28c-native-20261203.py",
+        "sha256": "38159f14aede26836bbb2e0e4ddc3145f4474843d60df352fd79c48e0dcd7a69",
+        "bytes": 4239,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "38159f14aede26836bbb2e0e4ddc3145f4474843d60df352fd79c48e0dcd7a69",
+      "curatedBytes": 4239,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/verify-waveshare-s3lcd28c-ports-20261203.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "tools/verify-waveshare-s3lcd28c-ports-20261203.py",
+        "sha256": "33b49689e7776b51a47486d59a4928c648c8562ec64c8b8af2722caa5d1fe5d0",
+        "bytes": 3308,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "33b49689e7776b51a47486d59a4928c648c8562ec64c8b8af2722caa5d1fe5d0",
+      "curatedBytes": 3308,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/a024-visible-repair-20261203/build-regional.mjs",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7ab7eba05f38859c453e52afcc84754f549a9b02",
+        "path": "tools/a024-visible-repair-20261203/build-regional.mjs",
+        "sha256": "96b68c21b08b53a6a223562c9df53fce5dcffe3bf41649b8f500ec285f7fd61c",
+        "bytes": 11783,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "96b68c21b08b53a6a223562c9df53fce5dcffe3bf41649b8f500ec285f7fd61c",
+      "curatedBytes": 11783,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/a024-visible-repair-20261203/verify-models.mjs",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7ab7eba05f38859c453e52afcc84754f549a9b02",
+        "path": "tools/a024-visible-repair-20261203/verify-models.mjs",
+        "sha256": "7a00f86c1fb42f5f30938829e9bc32d6c42c339453f6e2a9e19c028f2f96fa54",
+        "bytes": 8001,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "7a00f86c1fb42f5f30938829e9bc32d6c42c339453f6e2a9e19c028f2f96fa54",
+      "curatedBytes": 8001,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/a024-reconstruction/build-uk.mjs",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7ab7eba05f38859c453e52afcc84754f549a9b02",
+        "path": "tools/a024-reconstruction/build-uk.mjs",
+        "sha256": "b63b3bed3b7b9aab1f8093e6c2025ca1544366c556595a3a092fb9ba9fc38fb3",
+        "bytes": 17675,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "b63b3bed3b7b9aab1f8093e6c2025ca1544366c556595a3a092fb9ba9fc38fb3",
+      "curatedBytes": 17675,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/a024-reconstruction/photo-fit.py",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7ab7eba05f38859c453e52afcc84754f549a9b02",
+        "path": "tools/a024-reconstruction/photo-fit.py",
+        "sha256": "25c3e2d20a8ec3efeb21ea1f96e62bb1b80093e1b2e036042509931f412428c8",
+        "bytes": 4362,
+        "remoteAvailability": "not rechecked; exact local reachable object verified"
+      },
+      "transforms": [
+        "byte-exact authored producer/replay tool; original path retained for import closure"
+      ],
+      "curatedSha256": "25c3e2d20a8ec3efeb21ea1f96e62bb1b80093e1b2e036042509931f412428c8",
+      "curatedBytes": 4362,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "tools/fixtures/seeed-ips096-testpad-check-20261202.js",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "tools/fixtures/seeed-ips096-testpad-check-20261202.js",
+        "sha256": "1e2ab10f3d5fba87611faea10046293afe0834fdb997450c5c296f5e564ec7ef",
+        "bytes": 6013
+      },
+      "transforms": [
+        "byte-exact imported fixture dependency; original path retained"
+      ],
+      "curatedSha256": "1e2ab10f3d5fba87611faea10046293afe0834fdb997450c5c296f5e564ec7ef",
+      "curatedBytes": 6013,
+      "ownership": "Project-authored fixture/helper, repository MIT; no maker originals copied"
+    }
+  ],
+  "privateOriginalBodiesIncluded": false
+}

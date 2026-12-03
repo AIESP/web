@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "label": "source-front-surface-glyphs",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "91d1b0c65c12d12432898ce44c39b058e357aa09aea0f67ddfbde86644b874dd",
+    "bytes": 2519,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "91d1b0c65c12d12432898ce44c39b058e357aa09aea0f67ddfbde86644b874dd",
+  "data": {
+    "records": [
+      {
+        "file": "observed-thirty-five-key-glyphs.svg",
+        "sha256": "18b158087e30d5a4c3508cfba71295a28c0c18d7b06f88be0ec6417a70c41b10",
+        "bytes": 537130,
+        "sourceIds": [
+          "photo-9bfa157f998f"
+        ],
+        "sourceSha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "parts": [
+          "physical-key-q",
+          "physical-key-w",
+          "physical-key-e",
+          "physical-key-r",
+          "physical-key-t",
+          "physical-key-y",
+          "physical-key-u",
+          "physical-key-i",
+          "physical-key-o",
+          "physical-key-p",
+          "physical-key-a",
+          "physical-key-s",
+          "physical-key-d",
+          "physical-key-f",
+          "physical-key-g",
+          "physical-key-h",
+          "physical-key-j",
+          "physical-key-k",
+          "physical-key-l",
+          "physical-key-backspace",
+          "physical-key-alt",
+          "physical-key-z",
+          "physical-key-x",
+          "physical-key-c",
+          "physical-key-v",
+          "physical-key-b",
+          "physical-key-n",
+          "physical-key-m",
+          "physical-key-dollar",
+          "physical-key-enter",
+          "physical-key-shiftleft",
+          "physical-key-microphone",
+          "physical-key-space",
+          "physical-key-symbol",
+          "physical-key-shiftright"
+        ],
+        "rgbOnlyInsideActual35RaisedCapOutlines": true,
+        "otherComponentsAndStaticScreenNotFlattened": true,
+        "fullKeyboardBackdropNotUsed": true,
+        "actualPixelRectsAnd3DPolyIn": "source-35-physical-keycaps.json"
+      },
+      {
+        "file": "observed-front-printed-trim-and-logo.svg",
+        "sha256": "ea89d5c930e599782be6e6510f53eeff7d3d4b6c9757516447e9fa5e6e5e89cc",
+        "bytes": 35982,
+        "sourceIds": [
+          "photo-9bfa157f998f"
+        ],
+        "sourceSha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "actualPrintedPhotoRoisPx": [
+          [
+            94,
+            547,
+            242,
+            619
+          ],
+          [
+            310,
+            546,
+            455,
+            621
+          ],
+          [
+            115,
+            809,
+            439,
+            847
+          ]
+        ],
+        "onlyLightPrintedArrowsAndLogo": true,
+        "ballMetalAndMountNotCopiedAsPlanarInk": true,
+        "rgbKeysAndGamePixelsNotIncluded": true,
+        "retainedPixels": 100225
+      }
+    ],
+    "geometryUnchanged": true,
+    "actual35IndependentPhysicalCaps": true,
+    "noPrintedFullKeyboardFacade": true,
+    "actualRaisedHeightEstimatedNotIndustrialKeyMechanism": true
+  },
+  "noNewRuntimeMeasurement": true
+}

@@ -1,0 +1,475 @@
+{
+  "schemaVersion": 1,
+  "figures": [
+    {
+      "recordId": "m5stack-unit-8servos-u165",
+      "path": "docs/platform/round15-onboarding/figures/m5stack-unit-8servos-u165-visible-front.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "cdde59e47ff099600e915b73b2286723cb9d55d34d92d7e16e97d14d5c9c3d74",
+        "bytes": 89536,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        900,
+        800
+      ],
+      "originalRgbaSha256": "cd93982bb587a4ba0f3ee015d0787208f10e99f9a01ab35d258c740336fc108e",
+      "derivedDimensions": [
+        576,
+        512
+      ],
+      "derivedSha256": "c7601130e29f39895f681c396836d58626ed4251795982b76a4748503fd695b6",
+      "derivedBytes": 42272,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "m5stack-unit-8servos-u165",
+      "path": "docs/platform/round15-onboarding/figures/m5stack-unit-8servos-u165-visible-expanded.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "1cb6ffd48ca6cff7f6f4d2c5f6dc1e3854c2fa7a37a97eb2f5fc0287313d9179",
+        "bytes": 44392,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        900,
+        800
+      ],
+      "originalRgbaSha256": "0de980260158446d27d0765eadebe35fd11f10f8ba6f1965c261f6919b89c2f4",
+      "derivedDimensions": [
+        768,
+        683
+      ],
+      "derivedSha256": "fb48e09522d855bf0f635135211b0c2ff70dc452be92cefb7830808e0f133cc0",
+      "derivedBytes": 38484,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "m5stack-unit-8servos2-i2c-u222",
+      "path": "docs/platform/round15-onboarding/figures/m5stack-unit-8servos2-i2c-u222-visible-dc-side.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "0156c414809f0004cc2413a9ede799a339957d573bbad2f3972f7f05840e8e36",
+        "bytes": 6151,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        900,
+        800
+      ],
+      "originalRgbaSha256": "7e6263a04b24be9b0e01eb2da92795ac61a58bddb5c451713f6c88a994b11513",
+      "derivedDimensions": [
+        768,
+        683
+      ],
+      "derivedSha256": "d81bc75691012f0dce4df2eee4d255ec4e0f961ba308952cf00e3014afe555fa",
+      "derivedBytes": 4946,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "m5stack-unit-8servos2-i2c-u222",
+      "path": "docs/platform/round15-onboarding/figures/m5stack-unit-8servos2-i2c-u222-visible-expanded.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "705eef98bfedd6285fbb2aa30a6fe73225c4836a35750a8e073057b09dea11c9",
+        "bytes": 57883,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        900,
+        800
+      ],
+      "originalRgbaSha256": "9a185bb71b5547a1d50acd61644edfffc8b200e03f500a726d8cfa8c2474b797",
+      "derivedDimensions": [
+        768,
+        683
+      ],
+      "derivedSha256": "6058c58512f2c7795392931ebe3d334a39678b29e990b1ce1f33566eddceece6",
+      "derivedBytes": 45790,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "lilygo-t-deck",
+      "path": "docs/platform/round15-onboarding/figures/lilygo-t-deck-final-front.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "90d689bbbdf58297602670d18bd42740ebbd9716af0fc64b544205768f9271e2",
+        "bytes": 124600,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        1000,
+        800
+      ],
+      "originalRgbaSha256": "256b4ce81fa497d0cf5e27797c4a3b486aeb8c2a5448ba89ebed3199201ca97f",
+      "derivedDimensions": [
+        576,
+        461
+      ],
+      "derivedSha256": "ac40b99060b00a5c62aaac126d263b158eff12a434f575a08ad4a42cd6731b77",
+      "derivedBytes": 45350,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "lilygo-t-deck",
+      "path": "docs/platform/round15-onboarding/figures/lilygo-t-deck-final-display-closeup.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "ed96402cc57121e4ba4ace4631eee20e66d495e9eb441281fc1df9258809e60f",
+        "bytes": 41794,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        1000,
+        800
+      ],
+      "originalRgbaSha256": "5c7c8bc09a6bdcb27120b573f6d612dc00555e14d2dc9b0d878c9bdcb591aad3",
+      "derivedDimensions": [
+        768,
+        614
+      ],
+      "derivedSha256": "c587366f10b961a83fabeb32cf72bac4bfb42b91224b942e5597598c7b5517e5",
+      "derivedBytes": 25254,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "seeed-xiao-ips-096",
+      "path": "docs/platform/round15-onboarding/figures/seeed-xiao-ips-096-front-pad-detail.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/figures/front-pad-detail.png",
+        "sha256": "5ca6bfe1e52814d4d00488184fbacdc1526e069cbff8f1fcc273e01f58f156cb",
+        "bytes": 159857,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "originalDimensions": [
+        1280,
+        1345
+      ],
+      "originalRgbaSha256": "9a8e118cff7c9f52a755459499269945999d3fe754e162069bc9c0d716a63d80",
+      "derivedDimensions": [
+        457,
+        480
+      ],
+      "derivedSha256": "8d858ec656ff47248e7e7e548ef64e1fa6de2b97c0b8f89074c252714f8a5fac",
+      "derivedBytes": 41222,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "seeed-xiao-ips-096",
+      "path": "docs/platform/round15-onboarding/figures/seeed-xiao-ips-096-back-pad-detail.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/figures/back-pad-detail.png",
+        "sha256": "64b572d2a1ccdd6a70169d754fc1200ec70b2948dd87303e2ac969924f62ade8",
+        "bytes": 134729,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "originalDimensions": [
+        1280,
+        1345
+      ],
+      "originalRgbaSha256": "340d8edc8a71d702a595276c251279382ed9e1d5e31ee4116a11d345362c472e",
+      "derivedDimensions": [
+        548,
+        576
+      ],
+      "derivedSha256": "062eb4cbe124f6c09070a12c435d1de446ed4133b15a5ac9be32aa25cae76fad",
+      "derivedBytes": 41232,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "waveshare-esp32-s3-lcd-2-8c",
+      "path": "docs/platform/round15-onboarding/figures/waveshare-esp32-s3-lcd-2-8c-front.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/waveshare-esp32-s3-lcd-2-8c-front.png",
+        "sha256": "7b778f3d85e3ef8465c9f8e85829b40c696f6f7d2779f15a3d35f0be7ed5a166",
+        "bytes": 19917,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "originalDimensions": [
+        1100,
+        760
+      ],
+      "originalRgbaSha256": "4bcd2bac052271de526d0fc89f76f71b7d432d98d8933fb37f42e603e87b5bec",
+      "derivedDimensions": [
+        768,
+        531
+      ],
+      "derivedSha256": "772e8f888004c0069c767c14c7e09b8defe45b22533a1bc4129acaa8aef6d5d5",
+      "derivedBytes": 38046,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "waveshare-esp32-s3-lcd-2-8c",
+      "path": "docs/platform/round15-onboarding/figures/waveshare-esp32-s3-lcd-2-8c-back.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/waveshare-esp32-s3-lcd-2-8c-back.png",
+        "sha256": "1c994476c5f52a1626377e044cf965f986ec3210a97b57d75248cdfd110dac97",
+        "bytes": 149286,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "originalDimensions": [
+        1500,
+        1000
+      ],
+      "originalRgbaSha256": "7b1b7354f58e13ea3d48d6c87bfbc3700e1de4a389c2b6f82dac0a708adc7d4c",
+      "derivedDimensions": [
+        576,
+        384
+      ],
+      "derivedSha256": "70a8c4865cb1f7f8e5c099ecd39015fe407eed769a464d8ae9722350a48d2580",
+      "derivedBytes": 44506,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "waveshare-esp32-s3-touch-lcd-2-8c",
+      "path": "docs/platform/round15-onboarding/figures/waveshare-esp32-s3-touch-lcd-2-8c-front.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/waveshare-esp32-s3-touch-lcd-2-8c-front.png",
+        "sha256": "d242a07886b7d194a1a392cefe39449e9095309860b41cb492b76b55c5993f2f",
+        "bytes": 23118,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "originalDimensions": [
+        1100,
+        760
+      ],
+      "originalRgbaSha256": "5b0e09071e8cc623a851307caacb02e9229ba383b2ccaa397189f35274a223ab",
+      "derivedDimensions": [
+        768,
+        531
+      ],
+      "derivedSha256": "d597daaebeaecee9079dc79cbb92ba5ccdfa79bd3cca7cc50ce077b2ac920e86",
+      "derivedBytes": 36508,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "waveshare-esp32-s3-touch-lcd-2-8c",
+      "path": "docs/platform/round15-onboarding/figures/waveshare-esp32-s3-touch-lcd-2-8c-back.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/waveshare-esp32-s3-touch-lcd-2-8c-back.png",
+        "sha256": "2f7c130090f04bebaf468157ab101f04ea80c9b57d5e101e3e6e0c6e6bf02164",
+        "bytes": 145136,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "originalDimensions": [
+        1500,
+        1000
+      ],
+      "originalRgbaSha256": "4dd95b7e0d0243f4a5e3901605331546693ad91b00964f4c7f9e7ac6efe94184",
+      "derivedDimensions": [
+        576,
+        384
+      ],
+      "derivedSha256": "4a16fdff4556eb9de56532da4a0f472bb371f3de30322bd8bdc97e2c8fdd3829",
+      "derivedBytes": 41778,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "m5stack-psu-us-a024-b",
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-us-a024-b-front.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "182b997757b6ed447a4b04c283abc9aac4d0c2b7b0694b37ca2fe6d49bf62617",
+        "bytes": 150269,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        765,
+        429
+      ],
+      "originalRgbaSha256": "384e8908829891ad357c1146981c296dfc633e8f8b157a45b5490a0c25ebbbae",
+      "derivedDimensions": [
+        384,
+        215
+      ],
+      "derivedSha256": "8e265c5fc86e534487e0aa9b08021bc1582f358c2c786f7e32f7c5128f49e5d0",
+      "derivedBytes": 47170,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "m5stack-psu-us-a024-b",
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-us-a024-b-inspection.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "d4fd6e5877b3d9c06c866ac49f9473047722239c24235403a8d2191dd92f1981",
+        "bytes": 148978,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        765,
+        429
+      ],
+      "originalRgbaSha256": "e5dc7aad0f5b79fa470cfa93aa833ad7134373c4e308302682ddd818df5a7355",
+      "derivedDimensions": [
+        384,
+        215
+      ],
+      "derivedSha256": "82d3a93e05f657b5b65c3126855a0cec5f30b374885dbdb17ad50787a6b50901",
+      "derivedBytes": 46630,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "m5stack-psu-eu-a024-c",
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-eu-a024-c-front.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "8e78011f21b409576b9d4a77660e45f9990545f51df9734b1f61570cb66389ad",
+        "bytes": 151516,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        765,
+        429
+      ],
+      "originalRgbaSha256": "a0a050d7c6aa341222dea22e2e5317e0dba1ce101d1ad0bb534d856223462cee",
+      "derivedDimensions": [
+        384,
+        215
+      ],
+      "derivedSha256": "3338c67b481bb25d506ddd2da810983695b465cc79275bc74056cd6fb63687c8",
+      "derivedBytes": 47102,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "m5stack-psu-eu-a024-c",
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-eu-a024-c-inspection.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "ed51c013e9c769625b7dabad2391c5814f9302d15d587c40e29bbe60a51bfb12",
+        "bytes": 149295,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        765,
+        429
+      ],
+      "originalRgbaSha256": "f6eefceca79615b82dec704a490aa951db441a2cee2d7af4c1c5e15314139227",
+      "derivedDimensions": [
+        384,
+        215
+      ],
+      "derivedSha256": "99e879d47977ba803f59aa57c6ef5a0c9727cca0ca13c7be9d29fb23f493765c",
+      "derivedBytes": 46660,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "m5stack-psu-uk-a024-d",
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-uk-a024-d-front.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "5157d8da58d65e7b18124004de16370d563b07adcdbe0f6bb0ddb9bfb35fbb96",
+        "bytes": 156390,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        765,
+        429
+      ],
+      "originalRgbaSha256": "1b413267bdd56dd691ab167cb5c46457dde84fbcd6018affae68f009dcbd6a1e",
+      "derivedDimensions": [
+        384,
+        215
+      ],
+      "derivedSha256": "30a6bae99263aed4fff29c91ea15dbd96bbd4529ee4ef0f985ca6b338dffb6af",
+      "derivedBytes": 48720,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    },
+    {
+      "recordId": "m5stack-psu-uk-a024-d",
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-uk-a024-d-inspection.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "e520638b8296b6409a61aedad5ef7f6578771ddc47b0da6f6713c62de9aae26c",
+        "bytes": 151034,
+        "publicAvailability": "not claimed; caller must supply exact file"
+      },
+      "originalDimensions": [
+        765,
+        429
+      ],
+      "originalRgbaSha256": "76f187a0c5e827b88ee4d91c4c7557c402550603ab7f9d224f65ae8ec7a574bb",
+      "derivedDimensions": [
+        384,
+        215
+      ],
+      "derivedSha256": "6fac6d496ea5b9075fe89fed267b5d2992ec80bb7a012d8d3ee2e6d3cdcbdfee",
+      "derivedBytes": 47054,
+      "measurementProof": false,
+      "newCombinedRuntime": false,
+      "controlledFramesAreNotGuestProof": true,
+      "manualVisualPrivacyReview": "Reviewed selected illustration; no personal path/account/session data visible"
+    }
+  ],
+  "originalPNGsNotRepublished": true,
+  "noPixelOrNewCombinedRuntimeClaim": true
+}

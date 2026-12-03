@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "label": "manufacturer-input-receipts",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+    "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/manufacturer-input-receipts.json",
+    "sha256": "a6eaa7d62fa1fa3722ff487d37197042f7369bc953b16cfc5378f9315ed50ec6",
+    "bytes": 1041,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "a6eaa7d62fa1fa3722ff487d37197042f7369bc953b16cfc5378f9315ed50ec6",
+  "data": {
+    "archive": {
+      "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%200.96%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+      "resolvedUrl": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%200.96%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+      "status": "fetched",
+      "fetchedAt": "2026-12-02T15:17:53.524882Z",
+      "requestStartedAt": "2026-12-02T15:17:52.406284Z",
+      "httpStatus": 200,
+      "bytes": 471185,
+      "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+      "mediaType": "application/zip",
+      "sourceRole": "Official own096 KiCad resource linked by own manufacturer Wiki"
+    },
+    "member": {
+      "archiveSha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+      "archiveMember": "0.96 Inch Display Powered by XIAO ESP32-S3 Plus.kicad_pcb",
+      "sha256": "5d10bf75e3f37016f693af46bf81805cb45d0c543558c814971a8c7264bff0a6",
+      "bytes": 1464974,
+      "noIndependentHTTPFetch": true
+    }
+  },
+  "noNewRuntimeMeasurement": true
+}

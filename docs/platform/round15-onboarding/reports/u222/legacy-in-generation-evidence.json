@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "label": "legacy-in-generation-evidence",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "122743f86a94717a8d9aaf450e06713fdbf76c029f2c75d17ccd35245f007a2a",
+    "bytes": 1851,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "122743f86a94717a8d9aaf450e06713fdbf76c029f2c75d17ccd35245f007a2a",
+  "data": {
+    "itemId": "m5stack-unit-8servos2-i2c-u222",
+    "oldGraphId": "in",
+    "status": "SYNTHETIC_AGGREGATE_NO_PHYSICAL_PORT_A_B_MAPPING",
+    "generatorCommit": "322f7c20371d0637916d4e9434dcd794d773168e",
+    "generatorPath": "tools/build-m5-accessory-connections.py",
+    "generatorSha256": "4ceeef2f9561709e1e5015a0a19edb9de435596947cf1a940a9c7f88a58e82ab",
+    "relevantLines": [
+      310,
+      355
+    ],
+    "primarySourceBeforeId": "official-docs",
+    "primarySourceBeforeUrl": "https://docs.m5stack.com/en/unit/Unit_8Servos2-I2C",
+    "exactRecomputedDraftSourceId": "draft-source-b37620f9fe21d9f6d2c16b1c",
+    "exactBeforeProfile": {
+      "id": "m5stack-unit-8servos2-i2c-u222",
+      "catalogId": "m5stack-unit-8servos2-i2c-u222",
+      "sku": "U222",
+      "name": "M5Stack Unit 8Servos2-I2C · U222 · 接口草稿",
+      "ports": [
+        {
+          "id": "in",
+          "direction": "in",
+          "protocols": [],
+          "pins": [],
+          "sourceIds": [
+            "draft-source-b37620f9fe21d9f6d2c16b1c"
+          ],
+          "interfaceAudit": {
+            "type": "HY2.0-4P",
+            "voltage": 5,
+            "pins": []
+          },
+          "connector": "HY2.0-4P"
+        }
+      ],
+      "coverageDraft": true,
+      "sourceIds": [
+        "draft-source-b37620f9fe21d9f6d2c16b1c"
+      ],
+      "simulation": {
+        "status": "unavailable"
+      },
+      "notes": "仅索引已收录型号用于规划草稿。连接器声明来自目录；未把原始针表解释为总线、供电或转发电路。此草稿不会挂载客体或创建已连接3D线缆。"
+    },
+    "evidence": "Genericgenerator createsoneincomingin withcatalogconnector/emptyprotocols/pins foruncoveredaccessoryIDs. NeitherPORT.A/Bside norlocal3D/boardprotocolroute isassigned. SameoldgraphID/pins/protocols preserved, legacyUnmapped only; new13source displayobservations are not migrationtargets or executableports."
+  },
+  "noNewRuntimeMeasurement": true
+}

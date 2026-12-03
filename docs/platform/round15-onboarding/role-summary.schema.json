@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "recordId",
+    "fixedBeforeCore",
+    "newCombinedRuntimeExecuted",
+    "full1028RoleCompletionClaimed",
+    "native"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "recordId": {
+      "enum": [
+        "lilygo-t-deck",
+        "m5stack-psu-eu-a024-c",
+        "m5stack-psu-uk-a024-d",
+        "m5stack-psu-us-a024-b",
+        "m5stack-unit-8servos-u165",
+        "m5stack-unit-8servos2-i2c-u222",
+        "seeed-xiao-ips-096",
+        "waveshare-esp32-s3-lcd-2-8c",
+        "waveshare-esp32-s3-touch-lcd-2-8c"
+      ]
+    },
+    "fixedBeforeCore": {
+      "const": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356"
+    },
+    "newCombinedRuntimeExecuted": {
+      "const": false
+    },
+    "full1028RoleCompletionClaimed": {
+      "const": false
+    },
+    "native": {
+      "type": "object",
+      "required": [
+        "metadataSha256",
+        "decodedSha256",
+        "parts"
+      ],
+      "properties": {
+        "metadataSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decodedSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

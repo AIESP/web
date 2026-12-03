@@ -1,0 +1,600 @@
+{
+  "schemaVersion": 1,
+  "recordId": "lilygo-t-deck",
+  "fixedBeforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "buckets": {
+    "public-before-assets": [
+      {
+        "path": "SOURCE-RIGHTS.txt",
+        "sha256": "89f56262c810a2f8f7e7da49c8952ef78b6992000814eeada71df930917ebb68",
+        "bytes": 223,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/lilygo.git",
+          "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+          "path": "runtime/models/lilygo-t-deck/SOURCE-RIGHTS.txt",
+          "sha256": "89f56262c810a2f8f7e7da49c8952ef78b6992000814eeada71df930917ebb68",
+          "bytes": 223,
+          "logicalPath": "web/platform/assets/lilygo-t-deck/SOURCE-RIGHTS.txt",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "geometry.bin",
+        "sha256": "23a9f65ac5a1610874f67e4463d0f4a042badc9485209ebbbe253bff7042366f",
+        "bytes": 552384,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/lilygo.git",
+          "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+          "path": "runtime/objects/23/23a9f65ac5a1610874f67e4463d0f4a042badc9485209ebbbe253bff7042366f.bin",
+          "sha256": "23a9f65ac5a1610874f67e4463d0f4a042badc9485209ebbbe253bff7042366f",
+          "bytes": 552384,
+          "logicalPath": "web/platform/assets/lilygo-t-deck/geometry.bin",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "keyboard.png",
+        "sha256": "f662d2f1d4886b79e5910ccca0df32f8757c1f6e169212b55cc3462303805a39",
+        "bytes": 166512,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/lilygo.git",
+          "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+          "path": "runtime/objects/f6/f662d2f1d4886b79e5910ccca0df32f8757c1f6e169212b55cc3462303805a39.png",
+          "sha256": "f662d2f1d4886b79e5910ccca0df32f8757c1f6e169212b55cc3462303805a39",
+          "bytes": 166512,
+          "logicalPath": "web/platform/assets/lilygo-t-deck/keyboard.png",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "model.json",
+        "sha256": "36696f7365e4a4029ea10e89b6cdc4e8890dc6462b9352fcf4612f31a2ef1ac1",
+        "bytes": 26964,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/lilygo.git",
+          "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+          "path": "runtime/models/lilygo-t-deck/model.json",
+          "sha256": "36696f7365e4a4029ea10e89b6cdc4e8890dc6462b9352fcf4612f31a2ef1ac1",
+          "bytes": 26964,
+          "logicalPath": "web/platform/assets/lilygo-t-deck/model.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-t-deck-1.jpg",
+        "sha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "bytes": 637783,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/lilygo.git",
+          "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+          "path": "runtime/objects/41/4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4.jpg",
+          "sha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+          "bytes": 637783,
+          "logicalPath": "web/platform/assets/lilygo-t-deck/reference-t-deck-1.jpg",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-t-deck-2.jpg",
+        "sha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+        "bytes": 559756,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/lilygo.git",
+          "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+          "path": "runtime/objects/ab/abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7.jpg",
+          "sha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+          "bytes": 559756,
+          "logicalPath": "web/platform/assets/lilygo-t-deck/reference-t-deck-2.jpg",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "trackball-trim.png",
+        "sha256": "1e2754dd20b960fbc7cc5b071baac189d58bdbd56ad61be0657e9ccb1de5588b",
+        "bytes": 65175,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/lilygo.git",
+          "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+          "path": "runtime/objects/1e/1e2754dd20b960fbc7cc5b071baac189d58bdbd56ad61be0657e9ccb1de5588b.png",
+          "sha256": "1e2754dd20b960fbc7cc5b071baac189d58bdbd56ad61be0657e9ccb1de5588b",
+          "bytes": 65175,
+          "logicalPath": "web/platform/assets/lilygo-t-deck/trackball-trim.png",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "T-Deck-PCB-3D.stp",
+        "sha256": "61108aa6f0ee1b3eab495d5d61402a87711988e41a69ba79eead6ba494053e2d",
+        "bytes": 647702,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/lilygo.git",
+          "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+          "path": "sources/objects/61/61108aa6f0ee1b3eab495d5d61402a87711988e41a69ba79eead6ba494053e2d.stp",
+          "sha256": "61108aa6f0ee1b3eab495d5d61402a87711988e41a69ba79eead6ba494053e2d",
+          "bytes": 647702,
+          "logicalPath": "web/platform/assets/lilygo-t-deck/T-Deck-PCB-3D.stp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "model-plan.json",
+        "sha256": "1732fc60da966a81a42dca3c8488d08d4ef9c430b31def15db02ea3af4d30000",
+        "bytes": 24200,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/lilygo.git",
+          "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+          "path": "sources/models/lilygo-t-deck/model-plan.json",
+          "sha256": "1732fc60da966a81a42dca3c8488d08d4ef9c430b31def15db02ea3af4d30000",
+          "bytes": 24200,
+          "logicalPath": "web/platform/assets/lilygo-t-deck/model-plan.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      }
+    ],
+    "manufacturer-sources": [
+      {
+        "path": "T-Deck-readme.md",
+        "sha256": "f8dc7598ddbdfd6d673a55af3bb1032b49b715c3dd9033634bfec76f56fdabe2",
+        "bytes": 5421,
+        "sourceId": "official-repo",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "deck-schematic.pdf",
+        "sha256": "c3dcd1de8cc7966c69c5bff182deb41c776ee36d4c3a1e32afbc2a5164269ff4",
+        "bytes": 1137059,
+        "sourceId": "schematic",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "deck-hardware.md",
+        "sha256": "d5abc55458cb7d0e7b4f86ceadbbc1534c79648fc5c892096d0db4cababd9bb0",
+        "bytes": 10210,
+        "sourceId": "hardware-doc",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "official-wiki--index.html",
+        "sha256": "019f2067654b3f2063edee127b2781b873159ff5e7a340ca5461412bf65f0355",
+        "bytes": 278495,
+        "sourceId": "deck-stage28-official-wiki",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "source-970ec816affc--T-Deck-PCB-3D.stp",
+        "sha256": "61108aa6f0ee1b3eab495d5d61402a87711988e41a69ba79eead6ba494053e2d",
+        "bytes": 647702,
+        "sourceId": "deck-stage28-source-970ec816affc",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "t-deck-1.jpg",
+        "sha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "bytes": 637783,
+        "sourceId": "deck-stage28-wiki-image-0",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "t-deck-2.jpg",
+        "sha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+        "bytes": 559756,
+        "sourceId": "deck-stage28-wiki-image-1",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "t-deck-info-en.jpg",
+        "sha256": "1083099de7947fc9eb198ef4021b7a2b7d3a8233a5fa5192d5b1fb7078205296",
+        "bytes": 438554,
+        "sourceId": "deck-stage28-wiki-image-2",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "t-deck-pin-en.jpg",
+        "sha256": "de4ea53827a367c9e2f0db690ded9dd24d08110c868f20f0245c9259f004523f",
+        "bytes": 823026,
+        "sourceId": "deck-stage28-wiki-image-3",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "T-Deck-PCB-3D.stp",
+        "sha256": "61108aa6f0ee1b3eab495d5d61402a87711988e41a69ba79eead6ba494053e2d",
+        "bytes": 647702,
+        "sourceId": "source-970ec816affc",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-t-deck-1.jpg",
+        "sha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "bytes": 637783,
+        "sourceId": "photo-9bfa157f998f",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-t-deck-2.jpg",
+        "sha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+        "bytes": 559756,
+        "sourceId": "photo-73d3fb12c888",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-README.md",
+        "sha256": "4a5e870120d2ee0faebab145ca3ab776143dedbb2421698b0fdd6263b9758912",
+        "bytes": 106,
+        "sourceId": "deck-stage28-extra-readme-md",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-PCB_3D.png",
+        "sha256": "1955a15ee6260a645b9e198d7087fa4399a0fb60aa9b54e80808fedb715a56c6",
+        "bytes": 9030,
+        "sourceId": "deck-stage28-extra-pcb_3d-png",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-SHELL_3D.png",
+        "sha256": "a9d110c7525ef0ed2e279df9eef178fe86aee6590f8dfae220f644deb5b68e25",
+        "bytes": 23000,
+        "sourceId": "deck-stage28-extra-shell_3d-png",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-IAMGE.png",
+        "sha256": "f0be64bc8770a7d3cc8f18434c17aacbba7e873b35e6b87692638b100894975a",
+        "bytes": 26801,
+        "sourceId": "deck-stage28-extra-iamge-png",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-T_Deck_2.png",
+        "sha256": "37bf2b5909db55b47f4d20ef46e59c09266d74a43d2c365dbdf3b1e33865533f",
+        "bytes": 87748,
+        "sourceId": "deck-stage28-extra-t_deck_2-png",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-T-Deck-Shell.stp",
+        "sha256": "333a57fd1d3fcdf696c9662ccaaf04f3bbba0646e142308a5ca966e4718eb7a6",
+        "bytes": 2806627,
+        "sourceId": "deck-stage28-extra-t-deck-shell-stp",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-T-Deck.dxf",
+        "sha256": "613793564aba35656343f7c716141cea23dc01727bebfbe3c0246a31ee0a0e28",
+        "bytes": 1720686,
+        "sourceId": "deck-stage28-extra-t-deck-dxf",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-T-Deck.stp",
+        "sha256": "eb15439072f93d70724af258e3d3b24a61d649e9dd797759b674f5b83e5fe366",
+        "bytes": 448517,
+        "sourceId": "deck-stage28-extra-t-deck-stp",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-T_Deck_1.stp",
+        "sha256": "7c86ef56ea0da9dae3fc5d8c4f3d0d3fac61112851bb513acc8304c571c1087a",
+        "bytes": 1025785,
+        "sourceId": "deck-stage28-extra-t_deck_1-stp",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-T_Deck_2.stp",
+        "sha256": "9c2db4caec61a248912f4ca4f3ac4f50b50e1420b950584ea51005dead636dc6",
+        "bytes": 2581725,
+        "sourceId": "deck-stage28-extra-t_deck_2-stp",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "original-deck-T-Deck-ANT-868-915MHZ.pdf.pdf",
+        "sha256": "4be5c9706bf29813e91f3b71d7eaffbe95b6587d1211d6d4336ef0069ede3e31",
+        "bytes": 372840,
+        "sourceId": "deck-stage28-extra-t-deck-ant-868-915mhz-pdf-pdf",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "jst-reference-gh-family.html",
+        "sha256": "7fd8528948348bdc4011c8373fdb99c571ae8f53f64d8149d2e9bc207dd00453",
+        "bytes": 54524,
+        "sourceId": "deck-stage28-jst-gh-reference-page",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "jst-reference-gh-family.pdf",
+        "sha256": "b1dcb317b6b9a4fbbedd2dbf42c64c95306a252d23de8933b85fcf161240b722",
+        "bytes": 146619,
+        "sourceId": "deck-stage28-jst-gh-family-datasheet",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      }
+    ],
+    "producer-evidence-metadata": [
+      {
+        "path": "sources/receipts.json",
+        "sha256": "870e18ab98bad27566c1c49086bf89261977a6b2bd66fcdcc0ed23cc44b2476e",
+        "bytes": 21552,
+        "availability": "caller-owned original model/product/receipt metadata; not current mutable catalog"
+      },
+      {
+        "path": "sources/original-model.json",
+        "sha256": "36696f7365e4a4029ea10e89b6cdc4e8890dc6462b9352fcf4612f31a2ef1ac1",
+        "bytes": 26964,
+        "availability": "caller-owned original model/product/receipt metadata; not current mutable catalog"
+      },
+      {
+        "path": "sources/original-product.json",
+        "sha256": "0d24cd0b8eaf4d36b171ea08d4933d0cf9d1bcc518dd433bcec54fbb9a29eff1",
+        "bytes": 11048,
+        "availability": "caller-owned original model/product/receipt metadata; not current mutable catalog"
+      }
+    ],
+    "producer-exact-captures": [
+      {
+        "path": "official-wiki--index.html",
+        "sha256": "019f2067654b3f2063edee127b2781b873159ff5e7a340ca5461412bf65f0355",
+        "bytes": 278495,
+        "sourceId": "deck-stage28-official-wiki",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "T-Deck-readme.md",
+        "sha256": "f8dc7598ddbdfd6d673a55af3bb1032b49b715c3dd9033634bfec76f56fdabe2",
+        "bytes": 5421,
+        "sourceId": "official-repo",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "deck-schematic.pdf",
+        "sha256": "c3dcd1de8cc7966c69c5bff182deb41c776ee36d4c3a1e32afbc2a5164269ff4",
+        "bytes": 1137059,
+        "sourceId": "schematic",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "deck-hardware.md",
+        "sha256": "d5abc55458cb7d0e7b4f86ceadbbc1534c79648fc5c892096d0db4cababd9bb0",
+        "bytes": 10210,
+        "sourceId": "hardware-doc",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "source-970ec816affc--T-Deck-PCB-3D.stp",
+        "sha256": "61108aa6f0ee1b3eab495d5d61402a87711988e41a69ba79eead6ba494053e2d",
+        "bytes": 647702,
+        "sourceId": "deck-stage28-source-970ec816affc",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "t-deck-1.jpg",
+        "sha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "bytes": 637783,
+        "sourceId": "deck-stage28-wiki-image-0",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "t-deck-2.jpg",
+        "sha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+        "bytes": 559756,
+        "sourceId": "deck-stage28-wiki-image-1",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "t-deck-info-en.jpg",
+        "sha256": "1083099de7947fc9eb198ef4021b7a2b7d3a8233a5fa5192d5b1fb7078205296",
+        "bytes": 438554,
+        "sourceId": "deck-stage28-wiki-image-2",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "t-deck-pin-en.jpg",
+        "sha256": "de4ea53827a367c9e2f0db690ded9dd24d08110c868f20f0245c9259f004523f",
+        "bytes": 823026,
+        "sourceId": "deck-stage28-wiki-image-3",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "T-Deck-PCB-3D.stp",
+        "sha256": "61108aa6f0ee1b3eab495d5d61402a87711988e41a69ba79eead6ba494053e2d",
+        "bytes": 647702,
+        "sourceId": "source-970ec816affc",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "reference-t-deck-1.jpg",
+        "sha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "bytes": 637783,
+        "sourceId": "photo-9bfa157f998f",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "reference-t-deck-2.jpg",
+        "sha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+        "bytes": 559756,
+        "sourceId": "photo-73d3fb12c888",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-README.md",
+        "sha256": "4a5e870120d2ee0faebab145ca3ab776143dedbb2421698b0fdd6263b9758912",
+        "bytes": 106,
+        "sourceId": "deck-stage28-extra-readme-md",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-PCB_3D.png",
+        "sha256": "1955a15ee6260a645b9e198d7087fa4399a0fb60aa9b54e80808fedb715a56c6",
+        "bytes": 9030,
+        "sourceId": "deck-stage28-extra-pcb_3d-png",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-SHELL_3D.png",
+        "sha256": "a9d110c7525ef0ed2e279df9eef178fe86aee6590f8dfae220f644deb5b68e25",
+        "bytes": 23000,
+        "sourceId": "deck-stage28-extra-shell_3d-png",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-IAMGE.png",
+        "sha256": "f0be64bc8770a7d3cc8f18434c17aacbba7e873b35e6b87692638b100894975a",
+        "bytes": 26801,
+        "sourceId": "deck-stage28-extra-iamge-png",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-T_Deck_2.png",
+        "sha256": "37bf2b5909db55b47f4d20ef46e59c09266d74a43d2c365dbdf3b1e33865533f",
+        "bytes": 87748,
+        "sourceId": "deck-stage28-extra-t_deck_2-png",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-T-Deck-Shell.stp",
+        "sha256": "333a57fd1d3fcdf696c9662ccaaf04f3bbba0646e142308a5ca966e4718eb7a6",
+        "bytes": 2806627,
+        "sourceId": "deck-stage28-extra-t-deck-shell-stp",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-T-Deck.dxf",
+        "sha256": "613793564aba35656343f7c716141cea23dc01727bebfbe3c0246a31ee0a0e28",
+        "bytes": 1720686,
+        "sourceId": "deck-stage28-extra-t-deck-dxf",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-T-Deck.stp",
+        "sha256": "eb15439072f93d70724af258e3d3b24a61d649e9dd797759b674f5b83e5fe366",
+        "bytes": 448517,
+        "sourceId": "deck-stage28-extra-t-deck-stp",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-T_Deck_1.stp",
+        "sha256": "7c86ef56ea0da9dae3fc5d8c4f3d0d3fac61112851bb513acc8304c571c1087a",
+        "bytes": 1025785,
+        "sourceId": "deck-stage28-extra-t_deck_1-stp",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-T_Deck_2.stp",
+        "sha256": "9c2db4caec61a248912f4ca4f3ac4f50b50e1420b950584ea51005dead636dc6",
+        "bytes": 2581725,
+        "sourceId": "deck-stage28-extra-t_deck_2-stp",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "original-deck-T-Deck-ANT-868-915MHZ.pdf.pdf",
+        "sha256": "4be5c9706bf29813e91f3b71d7eaffbe95b6587d1211d6d4336ef0069ede3e31",
+        "bytes": 372840,
+        "sourceId": "deck-stage28-extra-t-deck-ant-868-915mhz-pdf-pdf",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "jst-reference-gh-family.html",
+        "sha256": "7fd8528948348bdc4011c8373fdb99c571ae8f53f64d8149d2e9bc207dd00453",
+        "bytes": 54524,
+        "sourceId": "deck-stage28-jst-gh-reference-page",
+        "availability": "caller-owned exact original source, including retained aliases"
+      },
+      {
+        "path": "jst-reference-gh-family.pdf",
+        "sha256": "b1dcb317b6b9a4fbbedd2dbf42c64c95306a252d23de8933b85fcf161240b722",
+        "bytes": 146619,
+        "sourceId": "deck-stage28-jst-gh-family-datasheet",
+        "availability": "caller-owned exact original source, including retained aliases"
+      }
+    ]
+  },
+  "sourceDatePolicy": "Original UTC/SHA/URL receipts are not retimed; linked/extracted identities remain separately qualified",
+  "futureCandidate": {
+    "qualificationEmbedded": false,
+    "separateQualificationReceiptRequired": true,
+    "requires": "Exact candidate commit/material logical hashes and unchanged source/factory scope must be verified separately; source match is not runtime/release approval"
+  },
+  "proposedFinalFiles": [
+    {
+      "path": "web/platform/assets/lilygo-t-deck/geometry.bin.gz",
+      "sha256": "b7b507c228356770993b22f5a58cd2e698ca289b4fb3ff7ed18e9fae2c15e5f0",
+      "bytes": 913732,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/model.json",
+      "sha256": "770e8d3f516fa51e1336409c7600ce11a304588ad80212b0734bd216377d7bde",
+      "bytes": 208101,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/observed-front-printed-trim-and-logo.svg",
+      "sha256": "ea89d5c930e599782be6e6510f53eeff7d3d4b6c9757516447e9fa5e6e5e89cc",
+      "bytes": 35982,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/observed-raised-rear-component-faces.svg",
+      "sha256": "15a944adf9e4fea2f03d7e045b59a9ebd8d97e745e4df885cd14c03ec3ad9a83",
+      "bytes": 1209082,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/observed-rear-pcb-printing-only.svg",
+      "sha256": "b758a0aa5b69500d7fd5ede832adebbcc7717bce03e657368a80a59bb1d2e898",
+      "bytes": 35114,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/observed-thirty-five-key-glyphs.svg",
+      "sha256": "18b158087e30d5a4c3508cfba71295a28c0c18d7b06f88be0ec6417a70c41b10",
+      "bytes": 537130,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/lilygo-t-deck.json",
+      "sha256": "7c469f1555f041815d25c5937504dc5e522544115abd9f9b1df8575d71b0eecf",
+      "bytes": 40129,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/build-check.json",
+      "sha256": "313ae003c54b3e1a125a5a24c8dec9beed2eba6ca167d6d3e20e8b6830448f4b",
+      "bytes": 2045,
+      "mode": 420
+    }
+  ],
+  "privateProducerEvidenceRequired": true,
+  "privateEvidenceScope": "Original producer change plans/source receipts/registration fixtures and expected-output comparison files are caller-owned exact frozen inputs; no whole private input package is in the public payload.",
+  "producerRecipe": {
+    "group": "t-deck",
+    "roles": [
+      "lilygo-t-deck"
+    ],
+    "command": "IMAGE_PYTHON tools/lilygo-deck-replay.py --inputs-evidence-root ORIGINAL_PRODUCER_EVIDENCE --output-root NEW_EMPTY_SCRATCH --native-python CAD_PYTHON --image-python IMAGE_PYTHON",
+    "condition": "Fixed25 source identities/22 distinct original bodies, original baseline model/product JSON, original expected draft-payload needed. Source STEP export freshly rebuilt by caller; no cache/payload used as producer input."
+  }
+}

@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "label": "schema-rebuild-check",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "281daee107ca1474769ebccd99f5bc20e044ebceb095cceb074c4d15ab27bbf0",
+    "bytes": 10921,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "281daee107ca1474769ebccd99f5bc20e044ebceb095cceb074c4d15ab27bbf0",
+  "data": {
+    "itemId": "m5stack-unit-8servos-u165",
+    "modelSha256": "2e8f7b6392e5eefd78ecc50b2e990c192e06da4667352f60d550439beae70b9a",
+    "status": "PASS_BOUNDED_OWN_VISIBLE_KIT13_SOURCE_POSITIONS_PLUS1_EXPLICIT_UNLOCALIZED_MATE",
+    "finalAssets": 3,
+    "artifactClosure": [
+      {
+        "file": "LICENSE-M5Stack.txt",
+        "sha256": "44611d917bece311f5c8eeffce83d8bf9e9ca3f815d262f694ff4a7996af50ea",
+        "bytes": 1063,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "dimensions.jpg",
+        "sha256": "23ba85d8d34eafb9deb7259b7d68ceab34712820c1d47676c671a1c319fd8252",
+        "bytes": 536907,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "documentation-evidence.json",
+        "sha256": "b401391b403f4dafd2ad38fc93bb8d830e42c7e58efdc4bbdb154b8f9ea2d323",
+        "bytes": 8367,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "front-paper.webp",
+        "sha256": "6ec72895df51ac054c91129e903bd003e9ecd62fae25b5bd72e6d3fab8163529",
+        "bytes": 31088,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "geometry.bin",
+        "sha256": "d24d675b3e9df41f022014d0abaecd0a38b35c5089b16e5a10bbaffcfd0844d1",
+        "bytes": 2012256,
+        "origin": "payload"
+      },
+      {
+        "file": "model-plan.json",
+        "sha256": "29b8e55693fcd4e377c52ec6b4ed39c0e0614a57c9e3a672a757e9b009bdc296",
+        "bytes": 422727,
+        "origin": "payload"
+      },
+      {
+        "file": "protocol-image.png",
+        "sha256": "09b70a398d55e8de1dbfd961457361d9117cf4752f75f1917d02944313f2e611",
+        "bytes": 236477,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "rear-paper.webp",
+        "sha256": "3f9bbe7ad8631a5d3dc97e5c5a9993f4b3ae8f12c5587953097d7c69dea8f8ad",
+        "bytes": 62944,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-0.webp",
+        "sha256": "99399bfefae1838110bb7b480614a2cef3e873012a6a8d61b691b15d4891f284",
+        "bytes": 82626,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-1.webp",
+        "sha256": "2b253ee0aadd1cc30969a64287dce155b9ce8417a30537edd076944ea43c31bf",
+        "bytes": 37200,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-3.webp",
+        "sha256": "748a0a6cd822e88f6090907991f3e59bd3303e89454d5f5229fa66d8df526b51",
+        "bytes": 38432,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-4.webp",
+        "sha256": "a9a77f203a7ad09b9851a4fbe6ba404e68508d02c7311e4b5e3601f60612dd63",
+        "bytes": 38156,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-5.webp",
+        "sha256": "51953fbe96d86f13b794d5b5e3647fe4add6ecaea75bd9238617556bd610eb27",
+        "bytes": 28668,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-6.webp",
+        "sha256": "c8b8065bbe44bd97ffead6fd1181a05d106b83bf20d466ecc47c7cb7cbbab699",
+        "bytes": 49506,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-7.webp",
+        "sha256": "fd568f6274c8da46bcff5391da5f4d5700baab10e006b7e1def9a9ba049366f5",
+        "bytes": 33634,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-8.webp",
+        "sha256": "753402196a8579378e9767e872f4084bedfb1787e9557567188639d8c1603835",
+        "bytes": 32620,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "schematic-pdf.pdf",
+        "sha256": "a756ca90c6695402f412eb1f7024c4338455d39bb3189043d45bf34bc9ce008f",
+        "bytes": 91627,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "schematic.png",
+        "sha256": "85031f66807ed2c90a7f8c3bbebde9790cf74d10fa9705e41b8160a852ed283d",
+        "bytes": 676845,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "shop.json",
+        "sha256": "db5e5a1806ca664a37a06051bb783a3e3188c3267c178d262569f78a7d209db8",
+        "bytes": 16458,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "source.stl",
+        "sha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+        "bytes": 507284,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "terminal-print.webp",
+        "sha256": "6fe055640d1148cb05cff2b33e3939694088b5b4dfa5adf2ea9a4893b5bd35e5",
+        "bytes": 9872,
+        "origin": "pinned-e697-inherited"
+      }
+    ],
+    "originalManufacturerCasePartsAndRigidSourceTransformUnchanged": true,
+    "nativeSourceFrameEvidence": {
+      "path": "u165-native-source-frame-check.json",
+      "sha256": "d030112ea6a8276714240299bce2d563fe4d4e5e55371a91d53da8b3d3cd460f",
+      "sourceTriangles": 5072,
+      "maxVertexErrorMm": 9.059905998753948e-07
+    },
+    "original36ProjectPartIdentitiesRetained": true,
+    "estimatedProjectGeometryChangedParts": 9,
+    "originalBinaryPrefixBytes": 667008,
+    "originalBinaryPrefixSha256": "8816c193f043ce4962b00658a59c57dbbad7dba3276451ac7afac039cfa33460",
+    "providedCableParts": 26,
+    "providedFunctionalPlugParts": 9,
+    "knownVisibleOmissionsWithinReviewedWebsiteKitScope": [],
+    "totalKnownKitInterfaces": 14,
+    "sourceLocatedInterfaces": 13,
+    "unlocalizedHiddenPlugMatingInterfaces": 1,
+    "all14CalibratedClaim": false,
+    "actualUnlocalizedSelections": [
+      {
+        "instanceId": "first",
+        "portId": "included-power-plug-mating-unlocalized",
+        "positionStatus": "schematic-position",
+        "normal": null,
+        "orientationUnchanged": true
+      },
+      {
+        "instanceId": "second",
+        "portId": "included-power-plug-mating-unlocalized",
+        "positionStatus": "schematic-position",
+        "normal": null,
+        "orientationUnchanged": true
+      }
+    ],
+    "realGraphPortsRetained": 1,
+    "uniqueSourcePhysicalInPort": "OnlyownGrovePORT.AI2C→in, notordinal/siblingguess",
+    "readonlyOutsideGraphPorts": 13,
+    "noNewElectricalOrRuntimePermission": true,
+    "actualRuntimeCoreCommit": "cac85d0d933507a289374d257c68dfc54a4d28f5",
+    "actualRuntimeSources": [
+      {
+        "path": "web/platform/app.js",
+        "bytes": 129362,
+        "sha256": "b2571cc7594b5b1ae54f882a95a64245d119bac2c9a0276b4f82840d290626de"
+      },
+      {
+        "path": "web/platform/accessory-view.js",
+        "bytes": 6757,
+        "sha256": "5ff1fdc8ba991c3f2ec225a55499c30fc8bd3ef49a8bbaecea1112c134fa6ff5"
+      },
+      {
+        "path": "web/platform/assembly.js",
+        "bytes": 21498,
+        "sha256": "3e47c5087962289a812cf1b22e2ac68d48f3b8b567d7eed62b72b5ceaf61448f"
+      },
+      {
+        "path": "web/platform/assembly-picker.js",
+        "bytes": 6305,
+        "sha256": "86a38c150219f31ef42ec368eb5708a245ac7d298e468edc2deba8097849f0ac"
+      },
+      {
+        "path": "web/platform/assembly-preview.js",
+        "bytes": 33689,
+        "sha256": "aa1f4c53256b2f511c6ac73ff7493fd3b49ce69c1c9902c74f45fabe9641478b"
+      },
+      {
+        "path": "web/platform/scene-view.js",
+        "bytes": 62744,
+        "sha256": "ccca92b8d253e61b5e0cc675f7c53784fd245e7564e3f1b82800b06b5e148372"
+      },
+      {
+        "path": "web/platform/viewer-camera.js",
+        "bytes": 14170,
+        "sha256": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648"
+      },
+      {
+        "path": "web/platform/scene-interaction.js",
+        "bytes": 9124,
+        "sha256": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651"
+      },
+      {
+        "path": "web/platform/manufacturer-model.js",
+        "bytes": 42088,
+        "sha256": "52862602a72faccc27a2ef5f8ca8557a5d6031bbf3fd6e2fde9be2523ce32ca2"
+      },
+      {
+        "path": "web/platform/model-port-anchors.js",
+        "bytes": 5601,
+        "sha256": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983"
+      },
+      {
+        "path": "web/platform/model-inspection.js",
+        "bytes": 5450,
+        "sha256": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028"
+      },
+      {
+        "path": "web/platform/brand-assets.js",
+        "bytes": 11546,
+        "sha256": "f654aba4220830c1a477713a1818757cc4e52e23d01f479849432f6ef2e7b0ee"
+      },
+      {
+        "path": "web/platform/brand-asset-config.js",
+        "bytes": 119,
+        "sha256": "f6043d6eafe2f8e9af58e77709653749ca0b31db8dbfb52a9e1ac2e01433ba67"
+      },
+      {
+        "path": "web/platform/grove-geometry.js",
+        "bytes": 3862,
+        "sha256": "fa5b69dfba9e272400a0ca3a980c9cbd547608a4e147a85ce9b7869ab837e639"
+      },
+      {
+        "path": "web/platform/pcb-placeholder.js",
+        "bytes": 1616,
+        "sha256": "70de8a90e80458ef5be1b3a3b828c6508b038d40e9c377810cbb6804d0fbd5ac"
+      },
+      {
+        "path": "web/platform/projected-texture.js",
+        "bytes": 1252,
+        "sha256": "e31f8403669e728a2092bac56bac8e01827a5f121c112b9012b3dbc0e1819b2a"
+      },
+      {
+        "path": "web/platform/model-scale.js",
+        "bytes": 5266,
+        "sha256": "e9cff05b4858258a766325ed7ab1505ed32a20150d287b3406477a9a14ce5f08"
+      },
+      {
+        "path": "web/platform/model-binary.js",
+        "bytes": 3498,
+        "sha256": "cdcf4739f4e567d56a9a8cab122e787c3390cedea305e026dceee0f9339ac4c2"
+      },
+      {
+        "path": "web/platform/geometry-transport.js",
+        "bytes": 1450,
+        "sha256": "0f3174ef0cc464ddeb5b556931a1b85007da6b19218af1709a2484bf0bcffea2"
+      },
+      {
+        "path": "web/platform/vendor/three.module.min.js",
+        "bytes": 338908,
+        "sha256": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+      }
+    ],
+    "actualCallerHtmlSha256": "8901588c49bd1fc8a906c6e0282ff3cbfa1670b4c4fb81512dee88e9cfe82887",
+    "actualCallerProfileSha256": "8bda43e1e4c5f9fa9edcec015aa6672a5fcb68c6db74014d3c141bd1e154f64a",
+    "normalFactorySourcePoses": 104,
+    "actualSceneViewSourceSelections": 26,
+    "protectedUnlocalizedSceneViewSelections": 2,
+    "mouthContexts": 1599,
+    "mouthRays": 45387,
+    "directSourceFeatureRays": 92,
+    "actualThroughMountBores": 2,
+    "rigidCarrierPoses": 9,
+    "continuousInspectionCarrierPoses": 41,
+    "sourceFeatureGpuContexts": 96,
+    "strict4x4UnsupportedSamples": 0,
+    "independent3FreshAssetsByteExact": true,
+    "sourceCaptureSuccesses": 16,
+    "sourceCaptureAttempts": 17,
+    "notFutureCombined29cAdoption": true,
+    "prospectiveActualCatalogSchema": {
+      "report": "u165-catalog-prospective-private/report.json",
+      "sha256": "2785e9865efb463ea319a02c3de255452323bc8310d9d42f35b1e88ffcaa60a2",
+      "fullCatalogBeforeAfterProblems": [
+        0,
+        0
+      ],
+      "targetBranchBeforeAfterProblems": [
+        0,
+        0
+      ],
+      "actualSourceRecordsValidated": 16
+    },
+    "limits": [
+      "HeaderY±.6/Vnotch±.25/boardpowercavitywindows±.4/contactwidth±.2/visiblelength±.6mm authoredsourceestimates, notsupplierCAD/tolerances.",
+      "Providedplugdepth/height/step±1mm, screwdiameter±.4/bodywidthregistration from3.96familypitch; unseenmatingbackshape/contactdepth isunknown, notclaimedlocated.",
+      "ProvidedGroveplug±.5mm/wireØ.9±.2mm/nominal20cmregistration±20mm andlooseUcurve are authoredvisualestimates, notphysicalflex/packaging/strain.",
+      "HiddenPCB/assembly/release/industrialmating/pin1 remainunknown; nofullCAD/pin1/firmwaregate forlistedwebsitevisiblefit."
+    ]
+  },
+  "noNewRuntimeMeasurement": true
+}

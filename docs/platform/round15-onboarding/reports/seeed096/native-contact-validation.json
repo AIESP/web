@@ -1,0 +1,618 @@
+{
+  "schemaVersion": 1,
+  "label": "native-contact-validation",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+    "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/native-contact-validation.json",
+    "sha256": "b673c70ea72a0efa4b8dccac73fb415e33850e0714b2e21223c59b04d08cd36f",
+    "bytes": 13732,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "b673c70ea72a0efa4b8dccac73fb415e33850e0714b2e21223c59b04d08cd36f",
+  "data": {
+    "schemaVersion": 1,
+    "sourceCADsha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+    "sourceRegistrationSha256": "a4870c515e2a1ccdea010c89fccef95d3271d118896074d405785ec4f5a10adc",
+    "actualLandSupportChecks": [
+      {
+        "reference": "TP16",
+        "actualSupportPointMm": [
+          -4.0,
+          -16.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP16",
+        "actualSupportPointMm": [
+          -4.0,
+          -15.7,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP16",
+        "actualSupportPointMm": [
+          -4.0,
+          -17.3,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP17",
+        "actualSupportPointMm": [
+          -2.0,
+          -16.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP17",
+        "actualSupportPointMm": [
+          -2.0,
+          -15.7,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP17",
+        "actualSupportPointMm": [
+          -2.0,
+          -17.3,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP18",
+        "actualSupportPointMm": [
+          0.0,
+          -16.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP18",
+        "actualSupportPointMm": [
+          0.0,
+          -15.7,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP18",
+        "actualSupportPointMm": [
+          0.0,
+          -17.3,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP19",
+        "actualSupportPointMm": [
+          2.0,
+          -16.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP19",
+        "actualSupportPointMm": [
+          2.0,
+          -15.7,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP19",
+        "actualSupportPointMm": [
+          2.0,
+          -17.3,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP20",
+        "actualSupportPointMm": [
+          4.0,
+          -16.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP20",
+        "actualSupportPointMm": [
+          4.0,
+          -15.7,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP20",
+        "actualSupportPointMm": [
+          4.0,
+          -17.3,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP12",
+        "actualSupportPointMm": [
+          3.0,
+          -18.5,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP12",
+        "actualSupportPointMm": [
+          3.0,
+          -17.7,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP12",
+        "actualSupportPointMm": [
+          3.0,
+          -19.3,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP13",
+        "actualSupportPointMm": [
+          1.0,
+          -18.5,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP13",
+        "actualSupportPointMm": [
+          1.0,
+          -17.7,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP13",
+        "actualSupportPointMm": [
+          1.0,
+          -19.3,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP14",
+        "actualSupportPointMm": [
+          -1.0,
+          -18.5,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP14",
+        "actualSupportPointMm": [
+          -1.0,
+          -17.7,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP14",
+        "actualSupportPointMm": [
+          -1.0,
+          -19.3,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP15",
+        "actualSupportPointMm": [
+          -3.0,
+          -18.5,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP15",
+        "actualSupportPointMm": [
+          -3.0,
+          -17.7,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP15",
+        "actualSupportPointMm": [
+          -3.0,
+          -19.3,
+          0.245
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP2",
+        "actualSupportPointMm": [
+          7.800000000000011,
+          18.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP2",
+        "actualSupportPointMm": [
+          8.600000000000012,
+          18.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP2",
+        "actualSupportPointMm": [
+          7.0000000000000115,
+          18.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP3",
+        "actualSupportPointMm": [
+          7.800000000000011,
+          15.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP3",
+        "actualSupportPointMm": [
+          8.600000000000012,
+          15.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP3",
+        "actualSupportPointMm": [
+          7.0000000000000115,
+          15.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP4",
+        "actualSupportPointMm": [
+          7.800000000000011,
+          13.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP4",
+        "actualSupportPointMm": [
+          8.600000000000012,
+          13.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP4",
+        "actualSupportPointMm": [
+          7.0000000000000115,
+          13.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP5",
+        "actualSupportPointMm": [
+          7.800000000000011,
+          10.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP5",
+        "actualSupportPointMm": [
+          8.600000000000012,
+          10.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP5",
+        "actualSupportPointMm": [
+          7.0000000000000115,
+          10.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP6",
+        "actualSupportPointMm": [
+          7.800000000000011,
+          8.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP6",
+        "actualSupportPointMm": [
+          8.600000000000012,
+          8.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP6",
+        "actualSupportPointMm": [
+          7.0000000000000115,
+          8.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP7",
+        "actualSupportPointMm": [
+          7.800000000000011,
+          5.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP7",
+        "actualSupportPointMm": [
+          8.600000000000012,
+          5.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP7",
+        "actualSupportPointMm": [
+          7.0000000000000115,
+          5.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP8",
+        "actualSupportPointMm": [
+          -7.799999999999997,
+          13.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP8",
+        "actualSupportPointMm": [
+          -6.999999999999997,
+          13.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP8",
+        "actualSupportPointMm": [
+          -8.599999999999998,
+          13.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP9",
+        "actualSupportPointMm": [
+          -7.799999999999997,
+          10.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP9",
+        "actualSupportPointMm": [
+          -6.999999999999997,
+          10.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP9",
+        "actualSupportPointMm": [
+          -8.599999999999998,
+          10.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP10",
+        "actualSupportPointMm": [
+          -7.799999999999997,
+          15.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP10",
+        "actualSupportPointMm": [
+          -6.999999999999997,
+          15.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP10",
+        "actualSupportPointMm": [
+          -8.599999999999998,
+          15.5,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP11",
+        "actualSupportPointMm": [
+          -7.799999999999997,
+          8.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP11",
+        "actualSupportPointMm": [
+          -6.999999999999997,
+          8.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      },
+      {
+        "reference": "TP11",
+        "actualSupportPointMm": [
+          -8.599999999999998,
+          8.0,
+          1.755
+        ],
+        "sourcePCBComponent": 1316,
+        "sourceSolidClassifier": "TopAbs_State.TopAbs_ON"
+      }
+    ],
+    "supportedLandCount": 19,
+    "sourceSupportPointCount": 57,
+    "sourceClassifierToleranceMm": 1e-07,
+    "exactNativeMaskAreaChecks": [
+      {
+        "sourceComponent": 1676,
+        "windows": 4,
+        "actualAreaRemovedMm2": 3.840000000000032,
+        "sourceNominalAddedOvalAreaMm2": 3.84,
+        "floatingResidualMm2": 3.197442310920451e-14
+      },
+      {
+        "sourceComponent": 1677,
+        "windows": 15,
+        "actualAreaRemovedMm2": 14.400000000000091,
+        "sourceNominalAddedOvalAreaMm2": 14.399999999999999,
+        "floatingResidualMm2": 9.237055564881302e-14
+      }
+    ],
+    "oldModuleMaskTrianglesBytePreserved": 8736,
+    "sourceMaskPlanesNotMoved": true,
+    "limitations": [
+      "Native .04mm preview foil seat is retained; newPCB nominal Cu .035mm differs .005mm, not measured finish or production stack.",
+      "Checks actual native PCB support and actual mask area, not global assembly Boolean certification, solder/mating/electrical/firmware proof."
+    ]
+  },
+  "noNewRuntimeMeasurement": true
+}

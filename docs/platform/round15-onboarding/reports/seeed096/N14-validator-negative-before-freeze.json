@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "label": "N14-validator-negative-before-freeze",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+    "path": "docs/platform/evidence/seeed-ips096-native-visible-knowledge-20261203/validator-negative-before-freeze.json",
+    "sha256": "2625481a438468bfe400b8c6cdf79bd4ac4c5c69765be1d1587613391e0510fb",
+    "bytes": 547,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "2625481a438468bfe400b8c6cdf79bd4ac4c5c69765be1d1587613391e0510fb",
+  "data": {
+    "unfrozenInitialValidatorNegative": "wrong-geometry scalar was accepted when sourceArtifacts were all correct",
+    "cause": "Generic actualartifact verification checked actual file list but did not independently bind duplicate geometrySha256 scalar.",
+    "resolution": "New semantic checker and newreplay require geometry/plan/sourceManifest scalar equality to actualmodel artifacts. All13 semantic negatives plus optimized indexguard now rejected. Actual candidate scalar hashes were already correct; no model/KB bytes or oldfreeze changed."
+  },
+  "noNewRuntimeMeasurement": true
+}

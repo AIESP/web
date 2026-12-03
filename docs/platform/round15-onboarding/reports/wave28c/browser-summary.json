@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "label": "browser-summary",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/browser-summary.json",
+    "sha256": "0a32f3b14c13aa019205bc4392ac97ecffe4eea9874e7297ff29e355bb20d54c",
+    "bytes": 3408,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "0a32f3b14c13aa019205bc4392ac97ecffe4eea9874e7297ff29e355bb20d54c",
+  "data": {
+    "models": [
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "modelSha256": "2dd7b4333f4a0ab9d570eda6f163b247a46bb612d605713db7df6f872e96fbfb",
+        "geometrySha256": "28efe434ad6f56ee01e7370c58e73ee77bddc587a53bbb096522fa6a407e1b14",
+        "beforeGeometrySha256": "28efe434ad6f56ee01e7370c58e73ee77bddc587a53bbb096522fa6a407e1b14",
+        "sameActualQueryBodyBeforeAfter": true,
+        "anchors": 9,
+        "rigidPoses": 8,
+        "sourceNormalSamples": 136,
+        "nearClear": 136,
+        "fullNormalClear": 102,
+        "finiteCases": 54,
+        "finiteClear": 54,
+        "finiteGpuSamples": 816,
+        "falseFiniteClear": 0,
+        "opticalGpuPoints": 34,
+        "opticalNearEdgeCpuSeamCounterexamples": [
+          {
+            "view": "oblique",
+            "radiusMm": 34.99,
+            "angleRadians": 0,
+            "pointMm": [
+              34.99,
+              0,
+              4.228
+            ],
+            "ndc": [
+              0.3128046371576519,
+              0.3184962687516668,
+              -0.71648142204878
+            ],
+            "rgba": [
+              123,
+              122,
+              90,
+              255
+            ],
+            "firstOpaqueName": "lcd-stack",
+            "firstOpaqueIsActualFramebuffer": false,
+            "adjacentSeamCounterchecks": [
+              {
+                "deltaAngleRadians": -0.001,
+                "firstOpaque": "live-display",
+                "actualFramebufferFirst": true
+              },
+              {
+                "deltaAngleRadians": 0.001,
+                "firstOpaque": "live-display",
+                "actualFramebufferFirst": true
+              }
+            ],
+            "nearBoundaryNumericalOrRasterSeamUnresolved": true
+          }
+        ],
+        "physicalRegistryCount": 0,
+        "shellMeshes": 0,
+        "allSourceGeometryColourRoleControlsScreenExact": true,
+        "rendererReference": "8107aec7159c502402390518ddb869e8e4cbcf3e",
+        "wholeProductAccepted": false
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "modelSha256": "b740f5388b1ca4dd5495e099ce1e07e699d7ff308949f1949d1739a2c3e5fdea",
+        "geometrySha256": "c0ce4c9256fd8681502ed3aaa36f3bf288331f729d055b34a1b881cfcd78bc36",
+        "beforeGeometrySha256": "c0ce4c9256fd8681502ed3aaa36f3bf288331f729d055b34a1b881cfcd78bc36",
+        "sameActualQueryBodyBeforeAfter": true,
+        "anchors": 9,
+        "rigidPoses": 8,
+        "sourceNormalSamples": 136,
+        "nearClear": 136,
+        "fullNormalClear": 102,
+        "finiteCases": 54,
+        "finiteClear": 54,
+        "finiteGpuSamples": 816,
+        "falseFiniteClear": 0,
+        "opticalGpuPoints": 34,
+        "opticalNearEdgeCpuSeamCounterexamples": [],
+        "physicalRegistryCount": 0,
+        "shellMeshes": 0,
+        "allSourceGeometryColourRoleControlsScreenExact": true,
+        "rendererReference": "8107aec7159c502402390518ddb869e8e4cbcf3e",
+        "wholeProductAccepted": false
+      }
+    ],
+    "finiteScope": "Each source-native port has6generic aspect/fill cases, all original native parts visible. Normal local .119mm, full outward100mm and finite perspective are separate.",
+    "opticalScope": "Actual rendered framebuffer checker, normal and oblique actual orthographic rays/GPU. Radius34.99 exact+X CPU triangle seam retained; ±.001radian adjacent counterchecks andR34.5 inner ring independently checked. No geometry/framebuffer/camera preset moved to hide it.",
+    "oldOpticalAndPortHarnessFailuresRetained": true,
+    "newElectricalEndpoints": 0
+  },
+  "noNewRuntimeMeasurement": true
+}

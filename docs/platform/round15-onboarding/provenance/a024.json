@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "docs/platform/round15-onboarding/reports/a024/deterministic-rebuild.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "a1392ab5f367dbf99afe3f47f44d674978dfdabf12e9decca04db5429c93fd9d",
+        "bytes": 1382,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "deterministic-rebuild.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "605f86128846422d4a17787089c0bdf8d5df151a3061857e01e96225117fbc47",
+      "curatedBytes": 2030,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/a024/finite-models-final.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "347dde2f30092022f9f86bc6f75453465d35b5fcb1aa66c130289acecfea0d01",
+        "bytes": 159606,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "finite-models-final.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "58e90e0a6a0d45d1388c6785dd4d5dfc794cfe44d2de70b24b29554b05634c2a",
+      "curatedBytes": 14975,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/a024/finite-before-cap-carrier.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "12ea1864467fa4e2346160b6646ef116d780e07c9a80a5b9d57bec45a5d120ef",
+        "bytes": 231519,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "finite-before-cap-carrier.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "b9aa57af8f0bd14c0c00ab9a802318337e108b7dbb01a799124f03ba23a23a81",
+      "curatedBytes": 15158,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/a024/baseline-classification-drift.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "da4ce205ebfa938a42b39bafc7f5b24773c0aef6bc87916bf7ae486cd9d422f5",
+        "bytes": 6314,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "baseline-classification-drift.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "2566c8043a2a9425d7f8aecca645c8ca519303cc6d3acb771946ffa03b34a1a3",
+      "curatedBytes": 7214,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/a024/browser-normal.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "5b6f61cbfe09c179e83800fb4603ebbe01ebcda0c0a15b0f5ae18b536284f15a",
+        "bytes": 2160,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "browser-normal.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "0099a92d979a97399aace250b33f3eefbaca731146fab92b465790bf70ea5b1f",
+      "curatedBytes": 2877,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/a024/browser-extended.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "ea848f230ff2555c1b5a6cbb896b8f60ddb2da9d602fe9be6286f53cc4177748",
+        "bytes": 9737,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "browser-extended.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "38d168252272eed95c3cb703440d2bb1a05f4b71d84108adafb38d2d0eb5a384",
+      "curatedBytes": 10956,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/a024/replay-report.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "2bd893baab2f339d7635e47465a8b932f9942a55e0f4454647da3ac1b9214fa3",
+        "bytes": 620,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "replay-report.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "56d6c42436cea1d8cdad9971f5cf5a40746e31f2907b24248b0fa7dc7e58db43",
+      "curatedBytes": 1217,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/a024/scope-guards.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "68359f08508fd7e3c0265e2b4502c67831e07b6cc7f5a3d7d85cc076c149ee84",
+        "bytes": 4072,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "scope-guards.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "b6ea62ced383db2b9c4f3d754cee372006523688fbff755cba6dcd1f4b45ab19",
+      "curatedBytes": 4845,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    }
+  ],
+  "privateOriginalBodiesIncluded": false
+}

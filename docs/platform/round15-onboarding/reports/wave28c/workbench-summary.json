@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "label": "workbench-summary",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/workbench-summary.json",
+    "sha256": "a94d2903a1c810fb0713de3f842652664b993b5491613dc1301d5a1515ca8954",
+    "bytes": 834,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "a94d2903a1c810fb0713de3f842652664b993b5491613dc1301d5a1515ca8954",
+  "data": {
+    "models": [
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "selections": 9,
+        "readonlyRows": 8,
+        "realHostPortIds": [
+          "micro-sd"
+        ],
+        "newElectricalEndpoints": 0,
+        "ordinaryENPortNames": true,
+        "pageNotClaimedEntirelyEnglish": true,
+        "actualLoadedJsCount": 161,
+        "allActualHttpModulesMatchFixed8107": true
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "selections": 9,
+        "readonlyRows": 8,
+        "realHostPortIds": [
+          "micro-sd"
+        ],
+        "newElectricalEndpoints": 0,
+        "ordinaryENPortNames": true,
+        "pageNotClaimedEntirelyEnglish": true,
+        "actualLoadedJsCount": 161,
+        "allActualHttpModulesMatchFixed8107": true
+      }
+    ],
+    "firmwareRun": false,
+    "checkedCommonCommit": "8107aec7159c502402390518ddb869e8e4cbcf3e"
+  },
+  "noNewRuntimeMeasurement": true
+}

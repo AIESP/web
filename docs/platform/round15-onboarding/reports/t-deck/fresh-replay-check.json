@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "label": "fresh-replay-check",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "ff91d702d4be633ff22eb3bad57daf97ea2a9727c20c1053108c26eff5beb5da",
+    "bytes": 9764,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "ff91d702d4be633ff22eb3bad57daf97ea2a9727c20c1053108c26eff5beb5da",
+  "data": {
+    "sourceReceiptRecords": 25,
+    "distinctOriginalBodies": 22,
+    "inputs": [
+      {
+        "sourceId": "deck-stage28-official-wiki",
+        "file": "official-wiki--index.html",
+        "sha256": "019f2067654b3f2063edee127b2781b873159ff5e7a340ca5461412bf65f0355",
+        "bytes": 278495,
+        "originalFetchedAt": "2026-12-02T05:04:19.892236Z"
+      },
+      {
+        "sourceId": "official-repo",
+        "file": "T-Deck-readme.md",
+        "sha256": "f8dc7598ddbdfd6d673a55af3bb1032b49b715c3dd9033634bfec76f56fdabe2",
+        "bytes": 5421,
+        "originalFetchedAt": "2026-10-28T04:24:25Z"
+      },
+      {
+        "sourceId": "schematic",
+        "file": "deck-schematic.pdf",
+        "sha256": "c3dcd1de8cc7966c69c5bff182deb41c776ee36d4c3a1e32afbc2a5164269ff4",
+        "bytes": 1137059,
+        "originalFetchedAt": "2026-10-28T04:28:46Z"
+      },
+      {
+        "sourceId": "hardware-doc",
+        "file": "deck-hardware.md",
+        "sha256": "d5abc55458cb7d0e7b4f86ceadbbc1534c79648fc5c892096d0db4cababd9bb0",
+        "bytes": 10210,
+        "originalFetchedAt": "2026-10-28T04:24:55Z"
+      },
+      {
+        "sourceId": "deck-stage28-source-970ec816affc",
+        "file": "source-970ec816affc--T-Deck-PCB-3D.stp",
+        "sha256": "61108aa6f0ee1b3eab495d5d61402a87711988e41a69ba79eead6ba494053e2d",
+        "bytes": 647702,
+        "originalFetchedAt": "2026-12-02T05:04:21.012858Z"
+      },
+      {
+        "sourceId": "deck-stage28-wiki-image-0",
+        "file": "t-deck-1.jpg",
+        "sha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "bytes": 637783,
+        "originalFetchedAt": "2026-12-02T05:05:50.941105Z"
+      },
+      {
+        "sourceId": "deck-stage28-wiki-image-1",
+        "file": "t-deck-2.jpg",
+        "sha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+        "bytes": 559756,
+        "originalFetchedAt": "2026-12-02T05:05:50.921502Z"
+      },
+      {
+        "sourceId": "deck-stage28-wiki-image-2",
+        "file": "t-deck-info-en.jpg",
+        "sha256": "1083099de7947fc9eb198ef4021b7a2b7d3a8233a5fa5192d5b1fb7078205296",
+        "bytes": 438554,
+        "originalFetchedAt": "2026-12-02T05:05:50.864294Z"
+      },
+      {
+        "sourceId": "deck-stage28-wiki-image-3",
+        "file": "t-deck-pin-en.jpg",
+        "sha256": "de4ea53827a367c9e2f0db690ded9dd24d08110c868f20f0245c9259f004523f",
+        "bytes": 823026,
+        "originalFetchedAt": "2026-12-02T05:05:52.572664Z"
+      },
+      {
+        "sourceId": "source-970ec816affc",
+        "file": "T-Deck-PCB-3D.stp",
+        "sha256": "61108aa6f0ee1b3eab495d5d61402a87711988e41a69ba79eead6ba494053e2d",
+        "bytes": 647702,
+        "originalFetchedAt": "2026-10-28T04:23:21.907862Z"
+      },
+      {
+        "sourceId": "photo-9bfa157f998f",
+        "file": "reference-t-deck-1.jpg",
+        "sha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "bytes": 637783,
+        "originalFetchedAt": "2026-10-28T04:24:22.728594Z"
+      },
+      {
+        "sourceId": "photo-73d3fb12c888",
+        "file": "reference-t-deck-2.jpg",
+        "sha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+        "bytes": 559756,
+        "originalFetchedAt": "2026-10-28T04:24:22.710372Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-readme-md",
+        "file": "original-deck-README.md",
+        "sha256": "4a5e870120d2ee0faebab145ca3ab776143dedbb2421698b0fdd6263b9758912",
+        "bytes": 106,
+        "originalFetchedAt": "2026-12-02T15:00:13.013439Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-pcb_3d-png",
+        "file": "original-deck-PCB_3D.png",
+        "sha256": "1955a15ee6260a645b9e198d7087fa4399a0fb60aa9b54e80808fedb715a56c6",
+        "bytes": 9030,
+        "originalFetchedAt": "2026-12-02T15:00:13.056442Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-shell_3d-png",
+        "file": "original-deck-SHELL_3D.png",
+        "sha256": "a9d110c7525ef0ed2e279df9eef178fe86aee6590f8dfae220f644deb5b68e25",
+        "bytes": 23000,
+        "originalFetchedAt": "2026-12-02T15:00:12.859316Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-iamge-png",
+        "file": "original-deck-IAMGE.png",
+        "sha256": "f0be64bc8770a7d3cc8f18434c17aacbba7e873b35e6b87692638b100894975a",
+        "bytes": 26801,
+        "originalFetchedAt": "2026-12-02T15:00:13.103894Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-t_deck_2-png",
+        "file": "original-deck-T_Deck_2.png",
+        "sha256": "37bf2b5909db55b47f4d20ef46e59c09266d74a43d2c365dbdf3b1e33865533f",
+        "bytes": 87748,
+        "originalFetchedAt": "2026-12-02T15:00:13.522031Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-t-deck-shell-stp",
+        "file": "original-deck-T-Deck-Shell.stp",
+        "sha256": "333a57fd1d3fcdf696c9662ccaaf04f3bbba0646e142308a5ca966e4718eb7a6",
+        "bytes": 2806627,
+        "originalFetchedAt": "2026-12-02T15:00:14.223836Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-t-deck-dxf",
+        "file": "original-deck-T-Deck.dxf",
+        "sha256": "613793564aba35656343f7c716141cea23dc01727bebfbe3c0246a31ee0a0e28",
+        "bytes": 1720686,
+        "originalFetchedAt": "2026-12-02T15:00:14.576472Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-t-deck-stp",
+        "file": "original-deck-T-Deck.stp",
+        "sha256": "eb15439072f93d70724af258e3d3b24a61d649e9dd797759b674f5b83e5fe366",
+        "bytes": 448517,
+        "originalFetchedAt": "2026-12-02T15:00:13.991605Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-t_deck_1-stp",
+        "file": "original-deck-T_Deck_1.stp",
+        "sha256": "7c86ef56ea0da9dae3fc5d8c4f3d0d3fac61112851bb513acc8304c571c1087a",
+        "bytes": 1025785,
+        "originalFetchedAt": "2026-12-02T15:00:14.643740Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-t_deck_2-stp",
+        "file": "original-deck-T_Deck_2.stp",
+        "sha256": "9c2db4caec61a248912f4ca4f3ac4f50b50e1420b950584ea51005dead636dc6",
+        "bytes": 2581725,
+        "originalFetchedAt": "2026-12-02T15:00:15.642769Z"
+      },
+      {
+        "sourceId": "deck-stage28-extra-t-deck-ant-868-915mhz-pdf-pdf",
+        "file": "original-deck-T-Deck-ANT-868-915MHZ.pdf.pdf",
+        "sha256": "4be5c9706bf29813e91f3b71d7eaffbe95b6587d1211d6d4336ef0069ede3e31",
+        "bytes": 372840,
+        "originalFetchedAt": "2026-12-02T15:00:14.857881Z"
+      },
+      {
+        "sourceId": "deck-stage28-jst-gh-reference-page",
+        "file": "jst-reference-gh-family.html",
+        "sha256": "7fd8528948348bdc4011c8373fdb99c571ae8f53f64d8149d2e9bc207dd00453",
+        "bytes": 54524,
+        "originalFetchedAt": "2026-12-02T15:37:30.483208Z"
+      },
+      {
+        "sourceId": "deck-stage28-jst-gh-family-datasheet",
+        "file": "jst-reference-gh-family.pdf",
+        "sha256": "b1dcb317b6b9a4fbbedd2dbf42c64c95306a252d23de8933b85fcf161240b722",
+        "bytes": 146619,
+        "originalFetchedAt": "2026-12-02T15:37:30.910764Z"
+      },
+      {
+        "baselineOrReceipt": "receipts.json",
+        "sha256": "870e18ab98bad27566c1c49086bf89261977a6b2bd66fcdcc0ed23cc44b2476e",
+        "bytes": 21552
+      },
+      {
+        "baselineOrReceipt": "original-model.json",
+        "sha256": "36696f7365e4a4029ea10e89b6cdc4e8890dc6462b9352fcf4612f31a2ef1ac1",
+        "bytes": 26964
+      },
+      {
+        "baselineOrReceipt": "original-product.json",
+        "sha256": "0d24cd0b8eaf4d36b171ea08d4933d0cf9d1bcc518dd433bcec54fbb9a29eff1",
+        "bytes": 11048
+      }
+    ],
+    "freshNativeExportAndQualificationFromOriginalSources": true,
+    "noNpzExtractedGeometryGeneratedSvgOrFinalPayloadInputsCopied": true,
+    "allProducedAssets": [
+      {
+        "file": "geometry.bin.gz",
+        "expectedSha256": "b7b507c228356770993b22f5a58cd2e698ca289b4fb3ff7ed18e9fae2c15e5f0",
+        "actualSha256": "b7b507c228356770993b22f5a58cd2e698ca289b4fb3ff7ed18e9fae2c15e5f0",
+        "bytes": 913732,
+        "byteExact": true
+      },
+      {
+        "file": "model.json",
+        "expectedSha256": "770e8d3f516fa51e1336409c7600ce11a304588ad80212b0734bd216377d7bde",
+        "actualSha256": "770e8d3f516fa51e1336409c7600ce11a304588ad80212b0734bd216377d7bde",
+        "bytes": 208101,
+        "byteExact": true
+      },
+      {
+        "file": "observed-front-printed-trim-and-logo.svg",
+        "expectedSha256": "ea89d5c930e599782be6e6510f53eeff7d3d4b6c9757516447e9fa5e6e5e89cc",
+        "actualSha256": "ea89d5c930e599782be6e6510f53eeff7d3d4b6c9757516447e9fa5e6e5e89cc",
+        "bytes": 35982,
+        "byteExact": true
+      },
+      {
+        "file": "observed-raised-rear-component-faces.svg",
+        "expectedSha256": "15a944adf9e4fea2f03d7e045b59a9ebd8d97e745e4df885cd14c03ec3ad9a83",
+        "actualSha256": "15a944adf9e4fea2f03d7e045b59a9ebd8d97e745e4df885cd14c03ec3ad9a83",
+        "bytes": 1209082,
+        "byteExact": true
+      },
+      {
+        "file": "observed-rear-pcb-printing-only.svg",
+        "expectedSha256": "b758a0aa5b69500d7fd5ede832adebbcc7717bce03e657368a80a59bb1d2e898",
+        "actualSha256": "b758a0aa5b69500d7fd5ede832adebbcc7717bce03e657368a80a59bb1d2e898",
+        "bytes": 35114,
+        "byteExact": true
+      },
+      {
+        "file": "observed-thirty-five-key-glyphs.svg",
+        "expectedSha256": "18b158087e30d5a4c3508cfba71295a28c0c18d7b06f88be0ec6417a70c41b10",
+        "actualSha256": "18b158087e30d5a4c3508cfba71295a28c0c18d7b06f88be0ec6417a70c41b10",
+        "bytes": 537130,
+        "byteExact": true
+      },
+      {
+        "file": "reference-t-deck-1.jpg",
+        "expectedSha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "actualSha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "bytes": 637783,
+        "byteExact": true
+      },
+      {
+        "file": "reference-t-deck-2.jpg",
+        "expectedSha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+        "actualSha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+        "bytes": 559756,
+        "byteExact": true
+      }
+    ],
+    "allFinalAssetsByteExact": true,
+    "runtimeFirmwareRetested": false
+  },
+  "noNewRuntimeMeasurement": true
+}

@@ -1,0 +1,701 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-unit-8servos2-i2c-u222",
+  "fixedBeforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "buckets": {
+    "public-before-assets": [
+      {
+        "path": "back-paper.webp",
+        "sha256": "81babadb5d1607f180dd2994faa45977cbe0ba63eec7e4580fdb4430b594eac5",
+        "bytes": 180952,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/objects/81/81babadb5d1607f180dd2994faa45977cbe0ba63eec7e4580fdb4430b594eac5.webp",
+          "sha256": "81babadb5d1607f180dd2994faa45977cbe0ba63eec7e4580fdb4430b594eac5",
+          "bytes": 180952,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/back-paper.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "documentation-evidence.json",
+        "sha256": "d01652b663361aae7af9f970ef7e9288262a3dc605c48417de3669f4e88d600b",
+        "bytes": 4934,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/models/m5stack-unit-8servos2-i2c-u222/documentation-evidence.json",
+          "sha256": "d01652b663361aae7af9f970ef7e9288262a3dc605c48417de3669f4e88d600b",
+          "bytes": 4934,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/documentation-evidence.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "drawing-m5-outline.json",
+        "sha256": "a4ff39482690999ec45bcdc1c8da92e22a17cf9d4975f92f6de11d7862c0d732",
+        "bytes": 27279,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/models/m5stack-unit-8servos2-i2c-u222/drawing-m5-outline.json",
+          "sha256": "a4ff39482690999ec45bcdc1c8da92e22a17cf9d4975f92f6de11d7862c0d732",
+          "bytes": 27279,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/drawing-m5-outline.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "front-paper.webp",
+        "sha256": "2d1d2f9020a5500c23f9503d12575b8b570632d910f87f88779fd4472a3a9717",
+        "bytes": 202734,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/objects/2d/2d1d2f9020a5500c23f9503d12575b8b570632d910f87f88779fd4472a3a9717.webp",
+          "sha256": "2d1d2f9020a5500c23f9503d12575b8b570632d910f87f88779fd4472a3a9717",
+          "bytes": 202734,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/front-paper.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "geometry.bin",
+        "sha256": "a638e16057e82d82b90f3149f54a711bb7b65f4f2244f0f819925a565c806815",
+        "bytes": 511344,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/objects/a6/a638e16057e82d82b90f3149f54a711bb7b65f4f2244f0f819925a565c806815.bin",
+          "sha256": "a638e16057e82d82b90f3149f54a711bb7b65f4f2244f0f819925a565c806815",
+          "bytes": 511344,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/geometry.bin",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "model.json",
+        "sha256": "d5debf74e493ae2b18e86ccebf310d8625a553c0e31c209494e28e16a99e102c",
+        "bytes": 44901,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/models/m5stack-unit-8servos2-i2c-u222/model.json",
+          "sha256": "d5debf74e493ae2b18e86ccebf310d8625a553c0e31c209494e28e16a99e102c",
+          "bytes": 44901,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/model.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-0.webp",
+        "sha256": "6e316bdddf1613ebc5449de0ae7342e610dc24ebfeb369fc0de8dc474a49dafa",
+        "bytes": 113701,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/objects/6e/6e316bdddf1613ebc5449de0ae7342e610dc24ebfeb369fc0de8dc474a49dafa.webp",
+          "sha256": "6e316bdddf1613ebc5449de0ae7342e610dc24ebfeb369fc0de8dc474a49dafa",
+          "bytes": 113701,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-0.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-2.webp",
+        "sha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+        "bytes": 73633,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/objects/5f/5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680.webp",
+          "sha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+          "bytes": 73633,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-2.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-7.webp",
+        "sha256": "2276bad5b73e634021ea5148cc92c22aeedbc67b2d73e260899b99c515ced16d",
+        "bytes": 74118,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/objects/22/2276bad5b73e634021ea5148cc92c22aeedbc67b2d73e260899b99c515ced16d.webp",
+          "sha256": "2276bad5b73e634021ea5148cc92c22aeedbc67b2d73e260899b99c515ced16d",
+          "bytes": 74118,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-7.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "storefront-evidence.json",
+        "sha256": "7ec3dbfba1589167b239c1c69511373fbdfd03a0cd1016f373123907273a3d3f",
+        "bytes": 2474,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/models/m5stack-unit-8servos2-i2c-u222/storefront-evidence.json",
+          "sha256": "7ec3dbfba1589167b239c1c69511373fbdfd03a0cd1016f373123907273a3d3f",
+          "bytes": 2474,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/storefront-evidence.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "model-plan.json",
+        "sha256": "dba41a1b5bc444725f912657d75af01b496f5a8f020d4878476942d05b961261",
+        "bytes": 15491,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/models/m5stack-unit-8servos2-i2c-u222/model-plan.json",
+          "sha256": "dba41a1b5bc444725f912657d75af01b496f5a8f020d4878476942d05b961261",
+          "bytes": 15491,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/model-plan.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-dimension-source-0.pdf",
+        "sha256": "b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94",
+        "bytes": 60200,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/objects/b7/b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94.pdf",
+          "sha256": "b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94",
+          "bytes": 60200,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-dimension-source-0.pdf",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-dimension-source-1.png",
+        "sha256": "c7f8a0c439f92f38b80ba718159c01852545af2ad5de26895fbb19a6f1b7534c",
+        "bytes": 410003,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/objects/c7/c7f8a0c439f92f38b80ba718159c01852545af2ad5de26895fbb19a6f1b7534c.png",
+          "sha256": "c7f8a0c439f92f38b80ba718159c01852545af2ad5de26895fbb19a6f1b7534c",
+          "bytes": 410003,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-dimension-source-1.png",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-1.webp",
+        "sha256": "c51ff6b57bd2b58032db7a2638267d0b0b59db62e2b429f5e739f78d8caf550a",
+        "bytes": 281360,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/objects/c5/c51ff6b57bd2b58032db7a2638267d0b0b59db62e2b429f5e739f78d8caf550a.webp",
+          "sha256": "c51ff6b57bd2b58032db7a2638267d0b0b59db62e2b429f5e739f78d8caf550a",
+          "bytes": 281360,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-1.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-3.webp",
+        "sha256": "c0e1a4a0bad8fe92d18de073cc1786ccc75177bed0ad5d98f2b736d4e1c37b22",
+        "bytes": 33805,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/objects/c0/c0e1a4a0bad8fe92d18de073cc1786ccc75177bed0ad5d98f2b736d4e1c37b22.webp",
+          "sha256": "c0e1a4a0bad8fe92d18de073cc1786ccc75177bed0ad5d98f2b736d4e1c37b22",
+          "bytes": 33805,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-3.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-4.webp",
+        "sha256": "4563801a24db81a99284fa22a70725682bd5e069ed6b0ed7cb82c0c02f6c8af9",
+        "bytes": 80333,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/objects/45/4563801a24db81a99284fa22a70725682bd5e069ed6b0ed7cb82c0c02f6c8af9.webp",
+          "sha256": "4563801a24db81a99284fa22a70725682bd5e069ed6b0ed7cb82c0c02f6c8af9",
+          "bytes": 80333,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-4.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-5.webp",
+        "sha256": "ab985202479f228c343eddfdab70cc2debd7a867844cc4b255fbb4a6d8a426de",
+        "bytes": 97175,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/objects/ab/ab985202479f228c343eddfdab70cc2debd7a867844cc4b255fbb4a6d8a426de.webp",
+          "sha256": "ab985202479f228c343eddfdab70cc2debd7a867844cc4b255fbb4a6d8a426de",
+          "bytes": 97175,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-5.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-6.webp",
+        "sha256": "753f738ae302f0119f73633f00a74f393f20134d892836f440147ae7124976ce",
+        "bytes": 21538,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/objects/75/753f738ae302f0119f73633f00a74f393f20134d892836f440147ae7124976ce.webp",
+          "sha256": "753f738ae302f0119f73633f00a74f393f20134d892836f440147ae7124976ce",
+          "bytes": 21538,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-6.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-8.webp",
+        "sha256": "da847adbd7b49056391f93e5c167b53e638cb5df889ed24c14bc1960d523e3e8",
+        "bytes": 85446,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/objects/da/da847adbd7b49056391f93e5c167b53e638cb5df889ed24c14bc1960d523e3e8.webp",
+          "sha256": "da847adbd7b49056391f93e5c167b53e638cb5df889ed24c14bc1960d523e3e8",
+          "bytes": 85446,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-8.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-9.webp",
+        "sha256": "420ccce684a860a27abd97589a0607787f4340a8be4d952fbbd4ec81193d5925",
+        "bytes": 77830,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/objects/42/420ccce684a860a27abd97589a0607787f4340a8be4d952fbbd4ec81193d5925.webp",
+          "sha256": "420ccce684a860a27abd97589a0607787f4340a8be4d952fbbd4ec81193d5925",
+          "bytes": 77830,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-9.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-technical-0.pdf",
+        "sha256": "0bfcb87adeba6984e559a2376f8738234ade66b67d156a67bacdedcc751a71eb",
+        "bytes": 407375,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/objects/0b/0bfcb87adeba6984e559a2376f8738234ade66b67d156a67bacdedcc751a71eb.pdf",
+          "sha256": "0bfcb87adeba6984e559a2376f8738234ade66b67d156a67bacdedcc751a71eb",
+          "bytes": 407375,
+          "logicalPath": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-technical-0.pdf",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      }
+    ],
+    "manufacturer-sources": [
+      {
+        "path": "reference-dimension-source-0.pdf",
+        "sha256": "b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94",
+        "bytes": 60200,
+        "sourceId": "dimension-source-0",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-dimension-source-1.png",
+        "sha256": "c7f8a0c439f92f38b80ba718159c01852545af2ad5de26895fbb19a6f1b7534c",
+        "bytes": 410003,
+        "sourceId": "dimension-source-1",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-0.webp",
+        "sha256": "6e316bdddf1613ebc5449de0ae7342e610dc24ebfeb369fc0de8dc474a49dafa",
+        "bytes": 113701,
+        "sourceId": "photo-0",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-1.webp",
+        "sha256": "c51ff6b57bd2b58032db7a2638267d0b0b59db62e2b429f5e739f78d8caf550a",
+        "bytes": 281360,
+        "sourceId": "photo-1",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-2.webp",
+        "sha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+        "bytes": 73633,
+        "sourceId": "photo-2",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-3.webp",
+        "sha256": "c0e1a4a0bad8fe92d18de073cc1786ccc75177bed0ad5d98f2b736d4e1c37b22",
+        "bytes": 33805,
+        "sourceId": "photo-3",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-4.webp",
+        "sha256": "4563801a24db81a99284fa22a70725682bd5e069ed6b0ed7cb82c0c02f6c8af9",
+        "bytes": 80333,
+        "sourceId": "photo-4",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-5.webp",
+        "sha256": "ab985202479f228c343eddfdab70cc2debd7a867844cc4b255fbb4a6d8a426de",
+        "bytes": 97175,
+        "sourceId": "photo-5",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-6.webp",
+        "sha256": "753f738ae302f0119f73633f00a74f393f20134d892836f440147ae7124976ce",
+        "bytes": 21538,
+        "sourceId": "photo-6",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-7.webp",
+        "sha256": "2276bad5b73e634021ea5148cc92c22aeedbc67b2d73e260899b99c515ced16d",
+        "bytes": 74118,
+        "sourceId": "photo-7",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-8.webp",
+        "sha256": "da847adbd7b49056391f93e5c167b53e638cb5df889ed24c14bc1960d523e3e8",
+        "bytes": 85446,
+        "sourceId": "photo-8",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-9.webp",
+        "sha256": "420ccce684a860a27abd97589a0607787f4340a8be4d952fbbd4ec81193d5925",
+        "bytes": 77830,
+        "sourceId": "photo-9",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-technical-0.pdf",
+        "sha256": "0bfcb87adeba6984e559a2376f8738234ade66b67d156a67bacdedcc751a71eb",
+        "bytes": 407375,
+        "sourceId": "technical-0",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-dimension-source-0.pdf",
+        "sha256": "b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94",
+        "bytes": 60200,
+        "sourceId": "u222-dimension-source-0-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-dimension-source-1.png",
+        "sha256": "c7f8a0c439f92f38b80ba718159c01852545af2ad5de26895fbb19a6f1b7534c",
+        "bytes": 410003,
+        "sourceId": "u222-dimension-source-1-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-official-docs.html",
+        "sha256": "6c09f8024a4217ebfbac02e780a884ba4632fe646e8f0fb0714bf8683337e762",
+        "bytes": 157321,
+        "sourceId": "u222-official-docs-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-photo-0.webp",
+        "sha256": "6e316bdddf1613ebc5449de0ae7342e610dc24ebfeb369fc0de8dc474a49dafa",
+        "bytes": 113701,
+        "sourceId": "u222-photo-0-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-photo-1.webp",
+        "sha256": "c51ff6b57bd2b58032db7a2638267d0b0b59db62e2b429f5e739f78d8caf550a",
+        "bytes": 281360,
+        "sourceId": "u222-photo-1-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-photo-2.webp",
+        "sha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+        "bytes": 73633,
+        "sourceId": "u222-photo-2-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-photo-3.webp",
+        "sha256": "c0e1a4a0bad8fe92d18de073cc1786ccc75177bed0ad5d98f2b736d4e1c37b22",
+        "bytes": 33805,
+        "sourceId": "u222-photo-3-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-photo-4.webp",
+        "sha256": "4563801a24db81a99284fa22a70725682bd5e069ed6b0ed7cb82c0c02f6c8af9",
+        "bytes": 80333,
+        "sourceId": "u222-photo-4-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-photo-5.webp",
+        "sha256": "ab985202479f228c343eddfdab70cc2debd7a867844cc4b255fbb4a6d8a426de",
+        "bytes": 97175,
+        "sourceId": "u222-photo-5-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-photo-6.webp",
+        "sha256": "753f738ae302f0119f73633f00a74f393f20134d892836f440147ae7124976ce",
+        "bytes": 21538,
+        "sourceId": "u222-photo-6-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-photo-7.webp",
+        "sha256": "2276bad5b73e634021ea5148cc92c22aeedbc67b2d73e260899b99c515ced16d",
+        "bytes": 74118,
+        "sourceId": "u222-photo-7-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-photo-8.webp",
+        "sha256": "da847adbd7b49056391f93e5c167b53e638cb5df889ed24c14bc1960d523e3e8",
+        "bytes": 85446,
+        "sourceId": "u222-photo-8-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-photo-9.webp",
+        "sha256": "420ccce684a860a27abd97589a0607787f4340a8be4d952fbbd4ec81193d5925",
+        "bytes": 77830,
+        "sourceId": "u222-photo-9-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "u222-technical-0.pdf",
+        "sha256": "0bfcb87adeba6984e559a2376f8738234ade66b67d156a67bacdedcc751a71eb",
+        "bytes": 407375,
+        "sourceId": "u222-technical-0-recheck-20261202",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      }
+    ],
+    "producer-evidence-metadata": [
+      {
+        "path": "u222-change-plan.json",
+        "sha256": "b49b4d5c13281ab3a7589dc54d57a7898dc0cc5fc47a26e2d93cb68179eefe8d",
+        "bytes": 359856,
+        "availability": "caller-owned exact original producer metadata, not the curated wrapper"
+      },
+      {
+        "path": "sources/u222-source-receipts.json",
+        "sha256": "10766d05f80aa4eba020baaa295ef0de20c71067e72622226dc9c42f1ef59039",
+        "bytes": 11153,
+        "availability": "caller-owned exact original producer metadata, not the curated wrapper"
+      },
+      {
+        "path": "u222-case-rebuild-source-check.json",
+        "sha256": "bdef3559d9517e469d4f0aa264bb0d80f2ac1ebb229817554602376187c44782",
+        "bytes": 26118,
+        "availability": "caller-owned exact original producer metadata, not the curated wrapper"
+      },
+      {
+        "path": "u222-source-colour-check.json",
+        "sha256": "67824cf40d2171484eb8d5d348b67b0b3e604f8a19afb2dc5fa40fe01a0f70a2",
+        "bytes": 5305,
+        "availability": "caller-owned exact original producer metadata, not the curated wrapper"
+      }
+    ],
+    "producer-exact-captures": [
+      {
+        "path": "u222-dimension-source-0.pdf",
+        "sha256": "b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94",
+        "bytes": 60200,
+        "sourceId": "u222-dimension-source-0-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-dimension-source-1.png",
+        "sha256": "c7f8a0c439f92f38b80ba718159c01852545af2ad5de26895fbb19a6f1b7534c",
+        "bytes": 410003,
+        "sourceId": "u222-dimension-source-1-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-official-docs.html",
+        "sha256": "6c09f8024a4217ebfbac02e780a884ba4632fe646e8f0fb0714bf8683337e762",
+        "bytes": 157321,
+        "sourceId": "u222-official-docs-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-photo-0.webp",
+        "sha256": "6e316bdddf1613ebc5449de0ae7342e610dc24ebfeb369fc0de8dc474a49dafa",
+        "bytes": 113701,
+        "sourceId": "u222-photo-0-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-photo-1.webp",
+        "sha256": "c51ff6b57bd2b58032db7a2638267d0b0b59db62e2b429f5e739f78d8caf550a",
+        "bytes": 281360,
+        "sourceId": "u222-photo-1-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-photo-2.webp",
+        "sha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+        "bytes": 73633,
+        "sourceId": "u222-photo-2-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-photo-3.webp",
+        "sha256": "c0e1a4a0bad8fe92d18de073cc1786ccc75177bed0ad5d98f2b736d4e1c37b22",
+        "bytes": 33805,
+        "sourceId": "u222-photo-3-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-photo-4.webp",
+        "sha256": "4563801a24db81a99284fa22a70725682bd5e069ed6b0ed7cb82c0c02f6c8af9",
+        "bytes": 80333,
+        "sourceId": "u222-photo-4-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-photo-5.webp",
+        "sha256": "ab985202479f228c343eddfdab70cc2debd7a867844cc4b255fbb4a6d8a426de",
+        "bytes": 97175,
+        "sourceId": "u222-photo-5-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-photo-6.webp",
+        "sha256": "753f738ae302f0119f73633f00a74f393f20134d892836f440147ae7124976ce",
+        "bytes": 21538,
+        "sourceId": "u222-photo-6-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-photo-7.webp",
+        "sha256": "2276bad5b73e634021ea5148cc92c22aeedbc67b2d73e260899b99c515ced16d",
+        "bytes": 74118,
+        "sourceId": "u222-photo-7-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-photo-8.webp",
+        "sha256": "da847adbd7b49056391f93e5c167b53e638cb5df889ed24c14bc1960d523e3e8",
+        "bytes": 85446,
+        "sourceId": "u222-photo-8-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-photo-9.webp",
+        "sha256": "420ccce684a860a27abd97589a0607787f4340a8be4d952fbbd4ec81193d5925",
+        "bytes": 77830,
+        "sourceId": "u222-photo-9-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      },
+      {
+        "path": "u222-technical-0.pdf",
+        "sha256": "0bfcb87adeba6984e559a2376f8738234ade66b67d156a67bacdedcc751a71eb",
+        "bytes": 407375,
+        "sourceId": "u222-technical-0-recheck-20261202",
+        "availability": "caller-owned manufacturer capture; not republished"
+      }
+    ]
+  },
+  "sourceDatePolicy": "Original UTC/SHA/URL receipts are not retimed; linked/extracted identities remain separately qualified",
+  "futureCandidate": {
+    "qualificationEmbedded": false,
+    "separateQualificationReceiptRequired": true,
+    "requires": "Exact candidate commit/material logical hashes and unchanged source/factory scope must be verified separately; source match is not runtime/release approval"
+  },
+  "proposedFinalFiles": [
+    {
+      "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/model.json",
+      "sha256": "d9d3134f87a65149fbabf8b6003f1160b2cd911f4e37599bd4bc01706c9e8a9a",
+      "bytes": 118953,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/model-plan.json",
+      "sha256": "516f826f2389b3ca8b0025450b25a514ad712cf47b1e1c38264fecb7993851e9",
+      "bytes": 435649,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/geometry.bin",
+      "sha256": "577e737cd599191ca6461ec8404e59eba22e4ba436b56276ccf5b0f79d39a75a",
+      "bytes": 2144304,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/address-body-source.webp",
+      "sha256": "dfecc4d1372443c961ff684ea042cb656f6745b19ea6dcbcbf533008f56ba528",
+      "bytes": 39482,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/address-arrow-source.webp",
+      "sha256": "13f9d8466f5577d1909f7e2b13b944f3f6bd66327aeeac96d1eebcfd511022d9",
+      "bytes": 8938,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/m5stack-unit-8servos2-i2c-u222.json",
+      "sha256": "4a7384ba4c38cefc8a9d6b7e722a975393d67f31171e2a37b52428a8e8617242",
+      "bytes": 207523,
+      "mode": 420
+    }
+  ],
+  "privateProducerEvidenceRequired": true,
+  "privateEvidenceScope": "Original producer change plans/source receipts/registration fixtures and expected-output comparison files are caller-owned exact frozen inputs; no whole private input package is in the public payload.",
+  "producerRecipe": {
+    "group": "u222",
+    "roles": [
+      "m5stack-unit-8servos2-i2c-u222"
+    ],
+    "command": "MESH_PYTHON tools/m5stack-u222-independent-rebuild-20261202.py --before PUBLIC_B9_ASSETS/m5stack-unit-8servos2-i2c-u222 --profile EXACT_B9_PROFILE_JSON --before-catalog EXACT_B9_ACCESSORY_ROW_JSON --captures EXACT_CAPTURE_DIR --evidence ORIGINAL_PRODUCER_EVIDENCE --mesh-python MESH_PYTHON --image-python IMAGE_PYTHON --input-plan ORIGINAL_PRODUCER_EVIDENCE/u222-change-plan.json",
+    "condition": "Original fixed producer replay only, byte comparison expected against original finalAssets; output scratch only. N15 source/runtime is a separate qualification."
+  }
+}

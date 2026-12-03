@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-psu-eu-a024-c",
+  "fixedBeforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "buckets": {
+    "public-before-assets": [
+      {
+        "path": "geometry-stage.json",
+        "sha256": "0792934e49d4248f6e5d36bcac73bd01f8029d20056f14bc0570855b3983e757",
+        "bytes": 423,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/models/m5stack-psu-eu-a024-c/geometry-stage.json",
+          "sha256": "0792934e49d4248f6e5d36bcac73bd01f8029d20056f14bc0570855b3983e757",
+          "bytes": 423,
+          "logicalPath": "web/platform/assets/m5stack-psu-eu-a024-c/geometry-stage.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "geometry.bin",
+        "sha256": "4b37f5e3237a6216ab812e88d1fece99451a98db36a0811999134386e69309b5",
+        "bytes": 2024640,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/objects/4b/4b37f5e3237a6216ab812e88d1fece99451a98db36a0811999134386e69309b5.bin",
+          "sha256": "4b37f5e3237a6216ab812e88d1fece99451a98db36a0811999134386e69309b5",
+          "bytes": 2024640,
+          "logicalPath": "web/platform/assets/m5stack-psu-eu-a024-c/geometry.bin",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "manufacturer-identity-excerpt.json",
+        "sha256": "dced82ffc2f54f6f2503a49a84e5dbe0131b7eeb28cc39d5159614f6d63fe499",
+        "bytes": 237,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/models/m5stack-psu-eu-a024-c/manufacturer-identity-excerpt.json",
+          "sha256": "dced82ffc2f54f6f2503a49a84e5dbe0131b7eeb28cc39d5159614f6d63fe499",
+          "bytes": 237,
+          "logicalPath": "web/platform/assets/m5stack-psu-eu-a024-c/manufacturer-identity-excerpt.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "model.json",
+        "sha256": "c44a64c54c0f41c4004e5ad4b34e4a28f375d9b52c1af88f252521fc7e8880fb",
+        "bytes": 35534,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/models/m5stack-psu-eu-a024-c/model.json",
+          "sha256": "c44a64c54c0f41c4004e5ad4b34e4a28f375d9b52c1af88f252521fc7e8880fb",
+          "bytes": 35534,
+          "logicalPath": "web/platform/assets/m5stack-psu-eu-a024-c/model.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "official-shop-adapter-excerpt.json",
+        "sha256": "b41363e9feab93a2821210321664c6d0c0a6507383621a433e75a9b3bd48e782",
+        "bytes": 1201,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/models/m5stack-psu-eu-a024-c/official-shop-adapter-excerpt.json",
+          "sha256": "b41363e9feab93a2821210321664c6d0c0a6507383621a433e75a9b3bd48e782",
+          "bytes": 1201,
+          "logicalPath": "web/platform/assets/m5stack-psu-eu-a024-c/official-shop-adapter-excerpt.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "own-visible-rating-paper.webp",
+        "sha256": "2844545595b6f91082929cd3c276e907650bb8d5b9f4e69cecf9c76a6961b0b7",
+        "bytes": 50028,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/objects/28/2844545595b6f91082929cd3c276e907650bb8d5b9f4e69cecf9c76a6961b0b7.webp",
+          "sha256": "2844545595b6f91082929cd3c276e907650bb8d5b9f4e69cecf9c76a6961b0b7",
+          "bytes": 50028,
+          "logicalPath": "web/platform/assets/m5stack-psu-eu-a024-c/own-visible-rating-paper.webp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-photo-0.jpg",
+        "sha256": "fbc229849b397ca5ee136e3428856f9db1f889e26f09b7a49b875d096e6d217f",
+        "bytes": 54241,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "runtime/objects/fb/fbc229849b397ca5ee136e3428856f9db1f889e26f09b7a49b875d096e6d217f.jpg",
+          "sha256": "fbc229849b397ca5ee136e3428856f9db1f889e26f09b7a49b875d096e6d217f",
+          "bytes": 54241,
+          "logicalPath": "web/platform/assets/m5stack-psu-eu-a024-c/reference-photo-0.jpg",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "model-plan.json",
+        "sha256": "024e846522f3cf5ce792432b6490e5c0c2636f0beda4051a3f05356ea3fe1a39",
+        "bytes": 7358,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/m5stack.git",
+          "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+          "path": "sources/models/m5stack-psu-eu-a024-c/model-plan.json",
+          "sha256": "024e846522f3cf5ce792432b6490e5c0c2636f0beda4051a3f05356ea3fe1a39",
+          "bytes": 7358,
+          "logicalPath": "web/platform/assets/m5stack-psu-eu-a024-c/model-plan.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      }
+    ],
+    "manufacturer-sources": [
+      {
+        "path": "official-shop-adapter-excerpt.json",
+        "sha256": "b41363e9feab93a2821210321664c6d0c0a6507383621a433e75a9b3bd48e782",
+        "bytes": 1201,
+        "sourceId": "official-shop",
+        "layer": "N14",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "manufacturer-identity-excerpt.json",
+        "sha256": "dced82ffc2f54f6f2503a49a84e5dbe0131b7eeb28cc39d5159614f6d63fe499",
+        "bytes": 237,
+        "sourceId": "manufacturer-ean",
+        "layer": "N14",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "reference-photo-0.jpg",
+        "sha256": "fbc229849b397ca5ee136e3428856f9db1f889e26f09b7a49b875d096e6d217f",
+        "bytes": 54241,
+        "sourceId": "photo-0",
+        "layer": "N14",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "m5-hardware-tree.json",
+        "sha256": "4c8b95a9d1c6476961431aabc813a07074c2aadc03200c6c2e21a6b5b27e9107",
+        "bytes": 246017,
+        "sourceId": "m5-hardware-tree",
+        "layer": "N14",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      }
+    ],
+    "producer-evidence-metadata": [],
+    "producer-exact-captures": [
+      {
+        "path": "globtek-uk-pin-test.pdf",
+        "sha256": "18dd92bbecf816d2288e6b654596a18347f18a231e5961927c699148396d5ebd",
+        "bytes": 1539459,
+        "availability": "caller-provided source-only original reference; no raw PDF in this payload"
+      },
+      {
+        "path": "amass-xt30u-micros.pdf",
+        "sha256": "02561197cd62420a5db5f1a20dd2ee96a79f78cd57a58da230a0a602ece505aa",
+        "bytes": 239051,
+        "availability": "caller-provided source-only original reference; no raw PDF in this payload"
+      }
+    ]
+  },
+  "sourceDatePolicy": "Original UTC/SHA/URL receipts are not retimed; linked/extracted identities remain separately qualified",
+  "futureCandidate": {
+    "qualificationEmbedded": false,
+    "separateQualificationReceiptRequired": true,
+    "requires": "Exact candidate commit/material logical hashes and unchanged source/factory scope must be verified separately; source match is not runtime/release approval"
+  },
+  "proposedFinalFiles": [
+    {
+      "path": "web/platform/assets/m5stack-psu-eu-a024-c/model.json",
+      "sha256": "e394e545ef35cb4dc66f6da3c1650a7750c8ca450cbcffb1c1ac2f41e7973695",
+      "bytes": 21493,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-eu-a024-c/model-plan.json",
+      "sha256": "719598dac4f28838635274695237b034b86f5248f5bf239de04d0c3e612bd42b",
+      "bytes": 3136,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-eu-a024-c/geometry-photo-estimated.bin.gz",
+      "sha256": "5ca047af40e9e8983e14d1e7e76c4af5752c32600e0a51517b704bca62923ef2",
+      "bytes": 239507,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-eu-a024-c/original-display-units-model.json",
+      "sha256": "c44a64c54c0f41c4004e5ad4b34e4a28f375d9b52c1af88f252521fc7e8880fb",
+      "bytes": 35534,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-eu-a024-c/original-display-units-plan.json",
+      "sha256": "024e846522f3cf5ce792432b6490e5c0c2636f0beda4051a3f05356ea3fe1a39",
+      "bytes": 7358,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/m5stack-psu-eu-a024-c.json",
+      "sha256": "797fe1f555c2abc7f026799891d797a8fa5734ffd81f58c340f49507c64b2385",
+      "bytes": 19566,
+      "mode": 420
+    }
+  ],
+  "privateProducerEvidenceRequired": true,
+  "privateEvidenceScope": "Original producer change plans/source receipts/registration fixtures and expected-output comparison files are caller-owned exact frozen inputs; no whole private input package is in the public payload.",
+  "producerRecipe": {
+    "group": "a024",
+    "roles": [
+      "m5stack-psu-eu-a024-c"
+    ],
+    "command": "node tools/a024-visible-repair-20261203/build-regional.mjs READONLY_BEFORE_ASSET_ROOT NEW_OUTPUT eu",
+    "condition": "US/EU source-photo estimated fresh producer only. N14 UK geometry/plan is exact frozen reuse, not re-generated here; original UK producer is retained for source review and caller replay with its original inputs. Loose cap layout, broad metric estimates, unknown wire length/mating and PCB remain explicit."
+  }
+}

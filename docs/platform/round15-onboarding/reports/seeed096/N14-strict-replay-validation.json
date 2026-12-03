@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "label": "N14-strict-replay-validation",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+    "path": "docs/platform/evidence/seeed-ips096-native-visible-knowledge-20261203/strict-replay-validation.json",
+    "sha256": "643ecc0696490b16a5e072e8a639fde4437f4412b6e17c5b0fc0e6122a65dd69",
+    "bytes": 543,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "643ecc0696490b16a5e072e8a639fde4437f4412b6e17c5b0fc0e6122a65dd69",
+  "data": {
+    "knowledgeCount": 1,
+    "knowledgeNewErrors": 0,
+    "rows": [
+      {
+        "id": "seeed-xiao-ips-096",
+        "beforeStrictErrors": 0,
+        "afterStrictErrors": 0,
+        "newErrors": 0,
+        "prefixExact": true
+      }
+    ],
+    "indexBeforeErrors": 420,
+    "indexAfterErrors": 420,
+    "indexBeforeFingerprintSha256": "4a6177f40658ec9e39cdf7bbe8231b033f57ea3c8507fb403f6ca22cca9e73ba",
+    "indexAfterFingerprintSha256": "4a6177f40658ec9e39cdf7bbe8231b033f57ea3c8507fb403f6ca22cca9e73ba",
+    "explicitUTCCalendarNegativesRejected": 7,
+    "optionalDatetimePluginActive": true,
+    "noSourceSchemaOrCentralWrites": true
+  },
+  "noNewRuntimeMeasurement": true
+}

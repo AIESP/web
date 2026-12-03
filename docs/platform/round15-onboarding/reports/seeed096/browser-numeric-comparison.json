@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "label": "browser-numeric-comparison",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+    "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/browser-numeric-comparison.json",
+    "sha256": "d1f6f94fdf11d1cd227b4082bbf11413b6bf91984b285f7d55548f6457edb2e5",
+    "bytes": 4249,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "d1f6f94fdf11d1cd227b4082bbf11413b6bf91984b285f7d55548f6457edb2e5",
+  "data": {
+    "schemaVersion": 1,
+    "productId": "seeed-xiao-ips-096",
+    "planSha256": "e17597ca995e6c8bd09f3f9e8392b68ff817d26dd835595b75120e12b232dc63",
+    "sourceRegistrationSha256": "a4870c515e2a1ccdea010c89fccef95d3271d118896074d405785ec4f5a10adc",
+    "runtimeHashes": {
+      "manufacturer-model.js": "52862602a72faccc27a2ef5f8ca8557a5d6031bbf3fd6e2fde9be2523ce32ca2",
+      "model-inspection.js": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028",
+      "model-port-anchors.js": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983",
+      "scene-interaction.js": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651",
+      "viewer-camera.js": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
+      "plate-geometry.js": "469eae282df0bcfe61e2d5ae743ee564dcbd35c5e1257f75ade477aa826c6e08",
+      "display-contact.js": "4e0f0bdc180a653effe609d1dcdba8be075baa888406997e50f87a0174f37138",
+      "display-optics.js": "bc8eb605516f133fd3c3890ef381d27d77ea1ea04ae505115d80a941fb405e5a",
+      "vendor/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+    },
+    "checkerSha256": "1e2ab10f3d5fba87611faea10046293afe0834fdb997450c5c296f5e564ec7ef",
+    "verifierSha256": "9fff3ea210abf88f7ef2d03dd1d5deb7af3ec97ada969e0f38e81693072454be",
+    "compareToolSha256": "874b35149012cfb4124f514a0cba2ba7e514a9e72a18df407c68b716cff42bf5",
+    "comparedLeaves": 17830,
+    "maximumAbsoluteDifference": 2.842170943040401e-14,
+    "numericTolerance": 1e-09,
+    "allStructureAndDecisionsExact": true,
+    "summary": [
+      {
+        "state": "before",
+        "actualSourcePoints": 57,
+        "poses": 8,
+        "actualPadRays": 456,
+        "actualPadHits": 72,
+        "actualLongLobeRays": 304,
+        "actualLongLobePadHits": 0,
+        "actualLongLobeMaskBlockers": 304,
+        "finiteViews": 30,
+        "finiteClear": 30,
+        "anchors": 5,
+        "AAFramebufferHits": 72,
+        "silkStayed": 8,
+        "inputTargetCount": 2
+      },
+      {
+        "state": "after",
+        "actualSourcePoints": 57,
+        "poses": 8,
+        "actualPadRays": 456,
+        "actualPadHits": 456,
+        "actualLongLobeRays": 304,
+        "actualLongLobePadHits": 304,
+        "actualLongLobeMaskBlockers": 0,
+        "finiteViews": 42,
+        "finiteClear": 42,
+        "anchors": 7,
+        "AAFramebufferHits": 72,
+        "silkStayed": 8,
+        "inputTargetCount": 2
+      }
+    ],
+    "actualHeadlessBeforeAfterLoads": 2,
+    "actualPairedViews": 6,
+    "rawCaptureHashes": [
+      {
+        "mode": "front",
+        "sha256": "8996f6d0000177974db4ba055378ce027789a1e9e33ba2e7352f429f6233b57c",
+        "bytes": 150476
+      },
+      {
+        "mode": "back",
+        "sha256": "4907be26b1a2850b239a45ce7dfbd014f7248c1168c0c4fc0519675e985ed064",
+        "bytes": 172652
+      },
+      {
+        "mode": "front-pad-detail",
+        "sha256": "5ca6bfe1e52814d4d00488184fbacdc1526e069cbff8f1fcc273e01f58f156cb",
+        "bytes": 159857
+      },
+      {
+        "mode": "back-pad-detail",
+        "sha256": "64b572d2a1ccdd6a70169d754fc1200ec70b2948dd87303e2ac969924f62ade8",
+        "bytes": 134729
+      },
+      {
+        "mode": "side-pad-detail",
+        "sha256": "7f5f50c2a34a7294ea845ec1d53a4e9e93caf71f0c42479734d9b27233fff2e0",
+        "bytes": 146457
+      },
+      {
+        "mode": "expanded",
+        "sha256": "5286dfbca325afeb60429c1bac1610c61df46c210fb7807a2cfccf8770eb8993",
+        "bytes": 148551
+      }
+    ],
+    "actualCapturesViewed": [
+      "front-pad-detail",
+      "back-pad-detail",
+      "side-pad-detail"
+    ],
+    "browserConsoleMessages": "Not independently enumerated; no browser execution exception and actual result delivered",
+    "cleanup": {
+      "allModelsAndTexturesDisposed": true,
+      "ownedBrowserPIDExited": true,
+      "ownWrapperSessionClosed": true,
+      "ownServerStoppedFinallyServerClose": true,
+      "serverExpectedInterruptExit": 130,
+      "connectExAfterCleanup": 61,
+      "user8779Untouched": true
+    },
+    "scope": "Own096 currentPCB/photo-supported19 oval lands and19 actualmask windows; old9circle reference/source conflict preserved. Existing two pad IDs unchanged, add2 readonly side-land observations. Actual oldbinaryprefix/unrelatedmodulemask/AA/RF/input preserved; nativepreviewfoil.04 vsnominalCu.035mm remains explicit; no depthtexture/electrical/firmware/globalassembly certification."
+  },
+  "noNewRuntimeMeasurement": true
+}

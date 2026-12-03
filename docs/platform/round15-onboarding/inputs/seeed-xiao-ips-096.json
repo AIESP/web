@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "recordId": "seeed-xiao-ips-096",
+  "fixedBeforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "buckets": {
+    "public-before-assets": [
+      {
+        "path": "SOURCE-RIGHTS.txt",
+        "sha256": "9b6034c700dfcc5bd0ddc880f69b93f923dc668ceb1c14a649f82ce927e1d9a1",
+        "bytes": 648,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "runtime/models/seeed-reterminal-d1001/SOURCE-RIGHTS.txt",
+          "sha256": "9b6034c700dfcc5bd0ddc880f69b93f923dc668ceb1c14a649f82ce927e1d9a1",
+          "bytes": 648,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/SOURCE-RIGHTS.txt",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "build-check.json",
+        "sha256": "e011ef2f51b94ce886bfc793f02b58b7568f5a275b0c0995299461df62c4b69a",
+        "bytes": 6740,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "runtime/models/seeed-xiao-ips-096/build-check.json",
+          "sha256": "e011ef2f51b94ce886bfc793f02b58b7568f5a275b0c0995299461df62c4b69a",
+          "bytes": 6740,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/build-check.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "geometry.bin",
+        "sha256": "d89cabdac2339574b2d94263e26137030755b3125bfff4f7782c9cc0659fd714",
+        "bytes": 5143824,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "runtime/objects/d8/d89cabdac2339574b2d94263e26137030755b3125bfff4f7782c9cc0659fd714.bin",
+          "sha256": "d89cabdac2339574b2d94263e26137030755b3125bfff4f7782c9cc0659fd714",
+          "bytes": 5143824,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/geometry.bin",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "model.json",
+        "sha256": "64ed3170453977b8ff266a6f293c45e60e9d3832c6543f7b0620dfadc0fdc36d",
+        "bytes": 55012,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "runtime/objects/64/64ed3170453977b8ff266a6f293c45e60e9d3832c6543f7b0620dfadc0fdc36d.json",
+          "sha256": "64ed3170453977b8ff266a6f293c45e60e9d3832c6543f7b0620dfadc0fdc36d",
+          "bytes": 55012,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/model.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-1.jpg",
+        "sha256": "a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6",
+        "bytes": 661129,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "runtime/objects/a3/a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6.jpg",
+          "sha256": "a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6",
+          "bytes": 661129,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/reference-1.jpg",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-1.jpg.receipt.json",
+        "sha256": "29a49d60721566affcbf97c312a1007c143b2d5a283abb99d424ee598b198d64",
+        "bytes": 511,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "runtime/models/seeed-xiao-ips-096/reference-1.jpg.receipt.json",
+          "sha256": "29a49d60721566affcbf97c312a1007c143b2d5a283abb99d424ee598b198d64",
+          "bytes": 511,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/reference-1.jpg.receipt.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-2.png",
+        "sha256": "77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d",
+        "bytes": 6427022,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "runtime/objects/77/77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d.png",
+          "sha256": "77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d",
+          "bytes": 6427022,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/reference-2.png",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "reference-2.png.receipt.json",
+        "sha256": "364ae0251287ce09574e87e4d0b33977ff9585696838c47f81f52ec8bf71e13c",
+        "bytes": 525,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "runtime/models/seeed-xiao-ips-096/reference-2.png.receipt.json",
+          "sha256": "364ae0251287ce09574e87e4d0b33977ff9585696838c47f81f52ec8bf71e13c",
+          "bytes": 525,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/reference-2.png.receipt.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "source-manifest.json",
+        "sha256": "d393bf9e732547a9345588d7d4d30a735422ef6fc100abda6de9f61bfe4dd885",
+        "bytes": 2995,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "runtime/models/seeed-xiao-ips-096/source-manifest.json",
+          "sha256": "d393bf9e732547a9345588d7d4d30a735422ef6fc100abda6de9f61bfe4dd885",
+          "bytes": 2995,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/source-manifest.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "model-plan.json",
+        "sha256": "f9725dea92516761aa467c54c53509071b063a12fe1cbbc659cfd14a8c816045",
+        "bytes": 42471,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "sources/objects/f9/f9725dea92516761aa467c54c53509071b063a12fe1cbbc659cfd14a8c816045.json",
+          "sha256": "f9725dea92516761aa467c54c53509071b063a12fe1cbbc659cfd14a8c816045",
+          "bytes": 42471,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/model-plan.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "source.stp",
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/seeed.git",
+          "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+          "path": "sources/objects/63/63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495.stp",
+          "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+          "bytes": 25389959,
+          "logicalPath": "web/platform/assets/seeed-xiao-ips-096/source.stp",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      }
+    ],
+    "manufacturer-sources": [
+      {
+        "path": "source.stp",
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959,
+        "sourceId": "round04-native-cad-fetched",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "seeed-xiao-ips-096-reference-1-jpg-a30282e2b31f.jpg",
+        "sha256": "a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6",
+        "bytes": 661129,
+        "sourceId": "round08-ips-reference-1-jpg",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "seeed-xiao-ips-096-reference-2-png-77e59352ef06.png",
+        "sha256": "77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d",
+        "bytes": 6427022,
+        "sourceId": "round08-ips-reference-2-png",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "seeed-xiao-ips-096-ips096-kicad-archive-c1a660c1700d.zip",
+        "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+        "bytes": 471185,
+        "sourceId": "ips096-oval-kicad-archive",
+        "layer": "N12",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "source.stp",
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959,
+        "sourceId": "round04-native-cad-fetched",
+        "layer": "N14",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "seeed-xiao-ips-096-reference-1-jpg-a30282e2b31f.jpg",
+        "sha256": "a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6",
+        "bytes": 661129,
+        "sourceId": "round08-ips-reference-1-jpg",
+        "layer": "N14",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "seeed-xiao-ips-096-reference-2-png-77e59352ef06.png",
+        "sha256": "77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d",
+        "bytes": 6427022,
+        "sourceId": "round08-ips-reference-2-png",
+        "layer": "N14",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "seeed-xiao-ips-096-ips096-kicad-archive-c1a660c1700d.zip",
+        "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+        "bytes": 471185,
+        "sourceId": "ips096-oval-kicad-archive",
+        "layer": "N14",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      }
+    ],
+    "producer-evidence-metadata": [
+      {
+        "path": "N12/change-plan.json",
+        "sha256": "e17597ca995e6c8bd09f3f9e8392b68ff817d26dd835595b75120e12b232dc63",
+        "bytes": 17588,
+        "availability": "caller-provided original producer metadata; original hash, not curated report"
+      },
+      {
+        "path": "N12/source-registration.json",
+        "sha256": "a4870c515e2a1ccdea010c89fccef95d3271d118896074d405785ec4f5a10adc",
+        "bytes": 71689,
+        "availability": "caller-provided original producer metadata; original hash, not curated report"
+      },
+      {
+        "path": "N12/manufacturer-input-receipts.json",
+        "sha256": "a6eaa7d62fa1fa3722ff487d37197042f7369bc953b16cfc5378f9315ed50ec6",
+        "bytes": 1041,
+        "availability": "caller-provided original producer metadata; original hash, not curated report"
+      },
+      {
+        "path": "N14/replay-plan.json",
+        "sha256": "ca4ba626fd5c5e9acf53ff44740a3df1e166ce187f061a627198123f53610515",
+        "bytes": 1006,
+        "availability": "caller-provided original producer metadata; original hash, not curated report"
+      },
+      {
+        "path": "N14/knowledge-deltas.json.gz",
+        "sha256": "d580ac29a6cbf1ecc2f7eb9e525fdbb9bb03d42a6ca6e718c8246935facdd6f8",
+        "bytes": 16544,
+        "availability": "caller-provided original producer metadata; original hash, not curated report"
+      }
+    ],
+    "producer-exact-captures": [
+      {
+        "path": "ips096-kicad-project.zip",
+        "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+        "bytes": 471185,
+        "availability": "caller-owned exact manufacturer archive/member; private raw source not republished"
+      },
+      {
+        "path": "ips096-native.kicad_pcb",
+        "sha256": "5d10bf75e3f37016f693af46bf81805cb45d0c543558c814971a8c7264bff0a6",
+        "bytes": 1464974,
+        "availability": "caller-owned exact manufacturer archive/member; private raw source not republished"
+      }
+    ]
+  },
+  "sourceDatePolicy": "Original UTC/SHA/URL receipts are not retimed; linked/extracted identities remain separately qualified",
+  "futureCandidate": {
+    "qualificationEmbedded": false,
+    "separateQualificationReceiptRequired": true,
+    "requires": "Exact candidate commit/material logical hashes and unchanged source/factory scope must be verified separately; source match is not runtime/release approval"
+  },
+  "proposedFinalFiles": [
+    {
+      "path": "web/platform/assets/seeed-xiao-ips-096/model.json",
+      "sha256": "3d6824b04cd5b56f96435af2320e35a8b1969d487c1ef633fb5cbd705dc8579d",
+      "bytes": 81567,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/seeed-xiao-ips-096/model-plan.json",
+      "sha256": "4a644528e86ebf024350d37d534dec1f23f907f829b28969ac2d23121ab79bbe",
+      "bytes": 66479,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/seeed-xiao-ips-096/geometry.bin",
+      "sha256": "c4d11886582390c62958f693d3a57b01194ecb0fc081ebcf4ecfe3bed91ce42d",
+      "bytes": 9879624,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/seeed-xiao-ips-096/source-manifest.json",
+      "sha256": "990e6f1383e3cf72074b6f8943284b51299ccec9054af40c155a33ce5a9971c9",
+      "bytes": 4552,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/seeed-xiao-ips-096/ips096-kicad-project.zip",
+      "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+      "bytes": 471185,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/seeed-xiao-ips-096/ips096-native.kicad_pcb",
+      "sha256": "5d10bf75e3f37016f693af46bf81805cb45d0c543558c814971a8c7264bff0a6",
+      "bytes": 1464974,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/seeed-xiao-ips-096.json",
+      "sha256": "d3b539f47c35288d7b14f04ab6d88f52df4749fcfbff67385f72dd0032d02c6e",
+      "bytes": 278586,
+      "mode": 420
+    }
+  ],
+  "privateProducerEvidenceRequired": true,
+  "privateEvidenceScope": "Original producer change plans/source receipts/registration fixtures and expected-output comparison files are caller-owned exact frozen inputs; no whole private input package is in the public payload.",
+  "producerRecipe": {
+    "group": "seeed096",
+    "roles": [
+      "seeed-xiao-ips-096"
+    ],
+    "command": "PYTHON tools/seeed-ips096-testpad-replay-20261202.py --before EXACT_N12_BEFORE --source-assets EXACT_SOURCE_ASSETS --manufacturer-inputs EXACT_KICAD_INPUTS --evidence ORIGINAL_N12_EVIDENCE --output SCRATCH/report.json; then PYTHON tools/replay-seeed-ips096-components-knowledge-20261203.py --evidence ORIGINAL_N14_EVIDENCE --root EXACT_ORDERED_N14_BEFORE --output-root NEW_SCRATCH --asset-root EXACT_FINAL_ASSETS",
+    "condition": "N12 then N14 on their own guarded before states. Do not run the N14 delta directly on B9 KB or overwrite combined whole catalogs. Raw source archive/member and old prerequisite fixtures remain caller inputs."
+  }
+}

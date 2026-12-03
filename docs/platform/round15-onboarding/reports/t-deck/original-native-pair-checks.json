@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "label": "original-native-pair-checks",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "5d17d75f6ee5d0cd4cd6d476a068a1d8b79b43484d744937ce023eb0a43ea53e",
+    "bytes": 5001,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "5d17d75f6ee5d0cd4cd6d476a068a1d8b79b43484d744937ce023eb0a43ea53e",
+  "data": {
+    "originalBrepSha256Before": [
+      "4dae5645a8bbaba826520607301b2833e1b5e70b23a04d373f04192da5175611",
+      "b9aeaf69bc34610faf823c489c188d614fe0478a650949c3896c4ab7ce44dc7d",
+      "d0c014db2df8e0dfe3b58bbfdeb0d737b7741b235827bcfc25f5b51bc778d450",
+      "b4443e3e7c347d1acdda89b01e7154eb507d9d743c80edcd3f2d2a96bdeb41d3",
+      "61e61715a51a8081b41fd8aacd91822686c03e0c8ea2fd78483f08694dd1a90f",
+      "8a0c6a3c79bf1a8d77141016aefa7ca0f4f68e0128d6915256adb9a604f9fbc6",
+      "be7f139b6449dbae8d455af98150c9a18b72e67ee5a690253743ba2e1277d130",
+      "1bdb39ef2c94a88e674654dea2337efa2e8f134f1982b2ec8ad016f3c9bf4817"
+    ],
+    "originalBrepSha256After": [
+      "4dae5645a8bbaba826520607301b2833e1b5e70b23a04d373f04192da5175611",
+      "b9aeaf69bc34610faf823c489c188d614fe0478a650949c3896c4ab7ce44dc7d",
+      "d0c014db2df8e0dfe3b58bbfdeb0d737b7741b235827bcfc25f5b51bc778d450",
+      "b4443e3e7c347d1acdda89b01e7154eb507d9d743c80edcd3f2d2a96bdeb41d3",
+      "61e61715a51a8081b41fd8aacd91822686c03e0c8ea2fd78483f08694dd1a90f",
+      "8a0c6a3c79bf1a8d77141016aefa7ca0f4f68e0128d6915256adb9a604f9fbc6",
+      "be7f139b6449dbae8d455af98150c9a18b72e67ee5a690253743ba2e1277d130",
+      "1bdb39ef2c94a88e674654dea2337efa2e8f134f1982b2ec8ad016f3c9bf4817"
+    ],
+    "originalSourceBodiesUnchanged": true,
+    "all28Pairs": [
+      {
+        "a": 0,
+        "b": 1,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 0,
+        "b": 4,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 0,
+        "b": 5,
+        "commonVolumeMm3": 0.0,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      },
+      {
+        "a": 0,
+        "b": 6,
+        "commonVolumeMm3": 0.0,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      },
+      {
+        "a": 0,
+        "b": 7,
+        "commonVolumeMm3": 0.0,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 1,
+        "b": 5,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 1,
+        "b": 6,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 1,
+        "b": 7,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 2,
+        "b": 4,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 2,
+        "b": 6,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 2,
+        "b": 7,
+        "commonVolumeMm3": 0.0,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 3,
+        "b": 6,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 3,
+        "b": 7,
+        "commonVolumeMm3": 0.0,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "aabbSeparatedOrTouching": true,
+        "commonVolumeMm3": 0
+      },
+      {
+        "a": 4,
+        "b": 6,
+        "commonVolumeMm3": 6.208219481461152,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      },
+      {
+        "a": 4,
+        "b": 7,
+        "commonVolumeMm3": 0.0,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      },
+      {
+        "a": 5,
+        "b": 6,
+        "commonVolumeMm3": 0.0,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      },
+      {
+        "a": 5,
+        "b": 7,
+        "commonVolumeMm3": 0.0,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "commonVolumeMm3": 13.639748104271188,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      }
+    ],
+    "positiveSourcePairs": [
+      {
+        "a": 4,
+        "b": 6,
+        "commonVolumeMm3": 6.208219481461152,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "commonVolumeMm3": 13.639748104271188,
+        "sourceNativeOverlapNotIntroducedByLane": true
+      }
+    ],
+    "scope": "Original manufacturermechanicalenvelopeonly. Sourceoverlaps and closedemptyportenvelopes not certifiedasactualphysicalBOM; classify and repair realvisiblegeometry without editing originalsource."
+  },
+  "noNewRuntimeMeasurement": true
+}

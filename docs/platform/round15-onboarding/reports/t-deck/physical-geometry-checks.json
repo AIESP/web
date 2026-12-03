@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "label": "physical-geometry-checks",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "8c3c9ae9ba61e88534dc98c98da7385cd2c321571527b0d36497588e246bbf81",
+    "bytes": 2570,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "8c3c9ae9ba61e88534dc98c98da7385cd2c321571527b0d36497588e246bbf81",
+  "data": {
+    "modelSha256": "770e8d3f516fa51e1336409c7600ce11a304588ad80212b0734bd216377d7bde",
+    "geometrySha256": "b7b507c228356770993b22f5a58cd2e698ca289b4fb3ff7ed18e9fae2c15e5f0",
+    "expandedGeometrySha256": "182b96be3239a183600504dd95f876d40d3109e9dbc68e668bf7bb0287fd5d40",
+    "parts": 165,
+    "solidParts": 163,
+    "triangles": 56152,
+    "allUnorderedSolidPairs": 13203,
+    "aabbInteriorCandidates": 102,
+    "roleCounts": {
+      "pcb": 1,
+      "connector": 17,
+      "component": 108,
+      "button": 37,
+      "glass": 2
+    },
+    "nonVolumeDiagnostics": [],
+    "positiveIntersections": [],
+    "unresolvedBooleans": [],
+    "numericTouchSlivers": [
+      {
+        "a": "keyboard-source-derived-lower-keymat",
+        "b": "front-photo-keyboard-perimeter-support",
+        "volumeMm3": 1.0748564136520145e-06
+      },
+      {
+        "a": "trackball-photo-receiving-housing",
+        "b": "trackball-photo-black-ball",
+        "volumeMm3": 2.8886143847254666e-09
+      },
+      {
+        "a": "trackball-photo-metal-cup",
+        "b": "trackball-photo-black-ball",
+        "volumeMm3": 1.7379668075060788e-09
+      },
+      {
+        "a": "back-lora-module-pcb",
+        "b": "back-observed-smd-074",
+        "volumeMm3": 1.5598817381644778e-07
+      },
+      {
+        "a": "back-lora-module-pcb",
+        "b": "back-observed-smd-075",
+        "volumeMm3": 2.613871488654368e-07
+      },
+      {
+        "a": "back-lora-module-pcb",
+        "b": "back-observed-smd-076",
+        "volumeMm3": 1.4456028966473392e-19
+      },
+      {
+        "a": "back-lora-module-pcb",
+        "b": "back-observed-smd-078",
+        "volumeMm3": 7.125992663020256e-07
+      },
+      {
+        "a": "back-observed-smd-064",
+        "b": "back-photo-occupied-gold-flex",
+        "volumeMm3": 5.829966383578504e-06
+      },
+      {
+        "a": "back-battery-gh-reference-housing",
+        "b": "back-battery-gh-two-reference-contacts",
+        "volumeMm3": 9.62193288008469e-16
+      },
+      {
+        "a": "back-speaker-gh-reference-housing",
+        "b": "back-speaker-gh-two-reference-contacts",
+        "volumeMm3": 1.2582527612418441e-15
+      },
+      {
+        "a": "back-photo-speaker-frame",
+        "b": "back-photo-speaker-wire-0",
+        "volumeMm3": 2.8318246775294043e-09
+      }
+    ],
+    "volumeThresholdMm3": 1e-05,
+    "byteRangesCoverExactly": true,
+    "allPartSourceIdsClosed": true,
+    "finiteBounds": true,
+    "realKeycaps": 35,
+    "originalWholeNativeSourceBrepNotModified": true,
+    "manufacturerOriginalPrototypeTwoOverlapPairsRetainedSeparately": true,
+    "scope": "Numerical consistency of currentexplicitreconstruction, not sourcefullCAD/manufacturing/BOM/mating/electricalorfirmware certification."
+  },
+  "noNewRuntimeMeasurement": true
+}

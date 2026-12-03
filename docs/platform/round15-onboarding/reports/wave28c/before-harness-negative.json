@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "label": "before-harness-negative",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/before-harness-negative.json",
+    "sha256": "13d34b9608a32665c63116e9f9b0d12e06a714f5b3c2efa1f9b1aeeecb230b6c",
+    "bytes": 557,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "13d34b9608a32665c63116e9f9b0d12e06a714f5b3c2efa1f9b1aeeecb230b6c",
+  "data": {
+    "outcome": "Rejected harness before-state mismatch",
+    "error": "Invalid explicit catalog port anchor mapping",
+    "cause": "Initial browser BEFORE routed only old model but retained AFTER catalog explicit TF mapping and new display observations. The generic anchor loader correctly rejected a missing physical target.",
+    "correction": "Route exact original catalog plus empty review-plan together with exact original model for BEFORE, then remove all routes for AFTER.",
+    "sourceOrAssetChanged": false,
+    "failedCaptureNotCountedAsAcceptance": true
+  },
+  "noNewRuntimeMeasurement": true
+}

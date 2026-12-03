@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "label": "browser-normal",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "5b6f61cbfe09c179e83800fb4603ebbe01ebcda0c0a15b0f5ae18b536284f15a",
+    "bytes": 2160,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "5b6f61cbfe09c179e83800fb4603ebbe01ebcda0c0a15b0f5ae18b536284f15a",
+  "data": [
+    {
+      "id": "m5stack-psu-us-a024-b",
+      "state": {
+        "status": "ready",
+        "scale": "estimated",
+        "notice": "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+        "noticeVisible": true,
+        "canvases": [
+          {
+            "width": 764,
+            "height": 428,
+            "visible": true
+          },
+          {
+            "width": 320,
+            "height": 240,
+            "visible": false
+          }
+        ]
+      },
+      "final": {
+        "noticeVisible": true,
+        "scale": "estimated"
+      },
+      "inspectionInput": "0",
+      "productionPage": true,
+      "firmwareExecuted": false
+    },
+    {
+      "id": "m5stack-psu-eu-a024-c",
+      "state": {
+        "status": "ready",
+        "scale": "estimated",
+        "notice": "EU 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。",
+        "noticeVisible": true,
+        "canvases": [
+          {
+            "width": 764,
+            "height": 428,
+            "visible": true
+          },
+          {
+            "width": 320,
+            "height": 240,
+            "visible": false
+          }
+        ]
+      },
+      "final": {
+        "noticeVisible": true,
+        "scale": "estimated"
+      },
+      "inspectionInput": "0",
+      "productionPage": true,
+      "firmwareExecuted": false
+    },
+    {
+      "id": "m5stack-psu-uk-a024-d",
+      "state": {
+        "status": "ready",
+        "scale": "estimated",
+        "notice": "照片估算外观：外壳98×62×32mm，估计误差±25/15/12mm；线长未知。仅对应NH121500E照片版次，不用于插合、制造或供电判断。",
+        "noticeVisible": true,
+        "canvases": [
+          {
+            "width": 764,
+            "height": 428,
+            "visible": true
+          },
+          {
+            "width": 320,
+            "height": 240,
+            "visible": false
+          }
+        ]
+      },
+      "final": {
+        "noticeVisible": true,
+        "scale": "estimated"
+      },
+      "inspectionInput": "0",
+      "productionPage": true,
+      "firmwareExecuted": false
+    }
+  ],
+  "noNewRuntimeMeasurement": true
+}

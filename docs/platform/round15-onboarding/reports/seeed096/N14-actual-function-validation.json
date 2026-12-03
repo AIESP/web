@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "label": "N14-actual-function-validation",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+    "path": "docs/platform/evidence/seeed-ips096-native-visible-knowledge-20261203/actual-function-validation.json",
+    "sha256": "3408d757698e63d18b8f32ed8d15dcd8a7218e74d55bd20fb12f1846cc8528c8",
+    "bytes": 374,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "3408d757698e63d18b8f32ed8d15dcd8a7218e74d55bd20fb12f1846cc8528c8",
+  "data": {
+    "sourceSha256": "862eaa9d665d4cff27d76a4d2a18f80e01a491db09d4b39631a8296d13750a12",
+    "actualFunctionTextSha256": "2d01cf5e775638b31ac778fd792f91c999a593b6260a237f6e122adbfc2ce6bc",
+    "records": 1,
+    "rows": [
+      {
+        "id": "seeed-xiao-ips-096",
+        "actualValidateKnowledge": true,
+        "explicitCalendar": true
+      }
+    ],
+    "explicitUTCCalendarNegativesRejected": 7,
+    "actualSourceNotModified": true,
+    "noBrowserRun": true
+  },
+  "noNewRuntimeMeasurement": true
+}

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "recipes": [
+    {
+      "group": "t-deck",
+      "roles": [
+        "lilygo-t-deck"
+      ],
+      "command": "IMAGE_PYTHON tools/lilygo-deck-replay.py --inputs-evidence-root ORIGINAL_PRODUCER_EVIDENCE --output-root NEW_EMPTY_SCRATCH --native-python CAD_PYTHON --image-python IMAGE_PYTHON",
+      "condition": "Fixed25 source identities/22 distinct original bodies, original baseline model/product JSON, original expected draft-payload needed. Source STEP export freshly rebuilt by caller; no cache/payload used as producer input."
+    },
+    {
+      "group": "a024",
+      "roles": [
+        "m5stack-psu-eu-a024-c"
+      ],
+      "command": "node tools/a024-visible-repair-20261203/build-regional.mjs READONLY_BEFORE_ASSET_ROOT NEW_OUTPUT eu",
+      "condition": "US/EU source-photo estimated fresh producer only. N14 UK geometry/plan is exact frozen reuse, not re-generated here; original UK producer is retained for source review and caller replay with its original inputs. Loose cap layout, broad metric estimates, unknown wire length/mating and PCB remain explicit."
+    },
+    {
+      "group": "a024",
+      "roles": [
+        "m5stack-psu-uk-a024-d"
+      ],
+      "command": "node tools/a024-reconstruction/build-uk.mjs EXACT_ORIGINAL_UK_BEFORE_ASSET_ROOT NEW_OUTPUT",
+      "condition": "US/EU source-photo estimated fresh producer only. N14 UK geometry/plan is exact frozen reuse, not re-generated here; original UK producer is retained for source review and caller replay with its original inputs. Loose cap layout, broad metric estimates, unknown wire length/mating and PCB remain explicit."
+    },
+    {
+      "group": "a024",
+      "roles": [
+        "m5stack-psu-us-a024-b"
+      ],
+      "command": "node tools/a024-visible-repair-20261203/build-regional.mjs READONLY_BEFORE_ASSET_ROOT NEW_OUTPUT us",
+      "condition": "US/EU source-photo estimated fresh producer only. N14 UK geometry/plan is exact frozen reuse, not re-generated here; original UK producer is retained for source review and caller replay with its original inputs. Loose cap layout, broad metric estimates, unknown wire length/mating and PCB remain explicit."
+    },
+    {
+      "group": "u165",
+      "roles": [
+        "m5stack-unit-8servos-u165"
+      ],
+      "command": "MESH_PYTHON tools/m5stack-u165-independent-rebuild-20261203.py --before PUBLIC_B9_ASSETS/m5stack-unit-8servos-u165 --profile EXACT_B9_PROFILE_JSON --before-catalog EXACT_B9_ACCESSORY_ROW_JSON --captures EXACT_CAPTURE_DIR --evidence ORIGINAL_PRODUCER_EVIDENCE --mesh-python MESH_PYTHON --image-python IMAGE_PYTHON --input-plan ORIGINAL_PRODUCER_EVIDENCE/u165-change-plan.json",
+      "condition": "Original fixed producer replay only, byte comparison expected against original finalAssets; output scratch only. N15 source/runtime is a separate qualification."
+    },
+    {
+      "group": "u222",
+      "roles": [
+        "m5stack-unit-8servos2-i2c-u222"
+      ],
+      "command": "MESH_PYTHON tools/m5stack-u222-independent-rebuild-20261202.py --before PUBLIC_B9_ASSETS/m5stack-unit-8servos2-i2c-u222 --profile EXACT_B9_PROFILE_JSON --before-catalog EXACT_B9_ACCESSORY_ROW_JSON --captures EXACT_CAPTURE_DIR --evidence ORIGINAL_PRODUCER_EVIDENCE --mesh-python MESH_PYTHON --image-python IMAGE_PYTHON --input-plan ORIGINAL_PRODUCER_EVIDENCE/u222-change-plan.json",
+      "condition": "Original fixed producer replay only, byte comparison expected against original finalAssets; output scratch only. N15 source/runtime is a separate qualification."
+    },
+    {
+      "group": "seeed096",
+      "roles": [
+        "seeed-xiao-ips-096"
+      ],
+      "command": "PYTHON tools/seeed-ips096-testpad-replay-20261202.py --before EXACT_N12_BEFORE --source-assets EXACT_SOURCE_ASSETS --manufacturer-inputs EXACT_KICAD_INPUTS --evidence ORIGINAL_N12_EVIDENCE --output SCRATCH/report.json; then PYTHON tools/replay-seeed-ips096-components-knowledge-20261203.py --evidence ORIGINAL_N14_EVIDENCE --root EXACT_ORDERED_N14_BEFORE --output-root NEW_SCRATCH --asset-root EXACT_FINAL_ASSETS",
+      "condition": "N12 then N14 on their own guarded before states. Do not run the N14 delta directly on B9 KB or overwrite combined whole catalogs. Raw source archive/member and old prerequisite fixtures remain caller inputs."
+    },
+    {
+      "group": "wave28c",
+      "roles": [
+        "waveshare-esp32-s3-lcd-2-8c"
+      ],
+      "command": "CAD_PYTHON tools/probe-waveshare-s3lcd28c-native-20261203.py --source-root FIXED_BEFORE_ASSETS --builder tools/build-waveshare-models.py --output SCRATCH/full-native-probe.json; verify full probe expected hash before subsequent fixture checks; PYTHON tools/add-waveshare-s3lcd28c-ports-20261203.py --source-root FIXED_BEFORE_ASSETS --catalog EXACT_BEFORE_PRODUCTS_JSON --measurements ORIGINAL_MEASUREMENTS --output NEW_SCRATCH",
+      "condition": "Source-only native face fixture/9 observers per exact SKU. Actual inward/blocked FPC/battery/header observations and optical harness negatives remain; no normal reversal or new guest/connector permission. --help is documentation only, not reproduction proof."
+    },
+    {
+      "group": "wave28c",
+      "roles": [
+        "waveshare-esp32-s3-touch-lcd-2-8c"
+      ],
+      "command": "CAD_PYTHON tools/probe-waveshare-s3lcd28c-native-20261203.py --source-root FIXED_BEFORE_ASSETS --builder tools/build-waveshare-models.py --output SCRATCH/full-native-probe.json; verify full probe expected hash before subsequent fixture checks; PYTHON tools/add-waveshare-s3lcd28c-ports-20261203.py --source-root FIXED_BEFORE_ASSETS --catalog EXACT_BEFORE_PRODUCTS_JSON --measurements ORIGINAL_MEASUREMENTS --output NEW_SCRATCH",
+      "condition": "Source-only native face fixture/9 observers per exact SKU. Actual inward/blocked FPC/battery/header observations and optical harness negatives remain; no normal reversal or new guest/connector permission. --help is documentation only, not reproduction proof."
+    }
+  ],
+  "callerInputsRequired": true,
+  "privateOriginalPackagesIncluded": false,
+  "producerOrGPUExecutedDuringCuration": false,
+  "note": "The entrypoint verifies caller input bucket hashes. Exact original producer metadata/expected-output comparison files must be supplied separately. Curated report wrappers are not drop-in producer input JSON."
+}

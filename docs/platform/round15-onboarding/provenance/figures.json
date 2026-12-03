@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "docs/platform/round15-onboarding/figures/m5stack-unit-8servos-u165-visible-front.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "cdde59e47ff099600e915b73b2286723cb9d55d34d92d7e16e97d14d5c9c3d74",
+        "bytes": 89536,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-visible-front.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension576",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "c7601130e29f39895f681c396836d58626ed4251795982b76a4748503fd695b6",
+      "curatedBytes": 42272,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/m5stack-unit-8servos-u165-visible-expanded.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "1cb6ffd48ca6cff7f6f4d2c5f6dc1e3854c2fa7a37a97eb2f5fc0287313d9179",
+        "bytes": 44392,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-visible-expanded.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension768",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "fb48e09522d855bf0f635135211b0c2ff70dc452be92cefb7830808e0f133cc0",
+      "curatedBytes": 38484,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/m5stack-unit-8servos2-i2c-u222-visible-dc-side.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "0156c414809f0004cc2413a9ede799a339957d573bbad2f3972f7f05840e8e36",
+        "bytes": 6151,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u222-visible-dc-side.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension768",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "d81bc75691012f0dce4df2eee4d255ec4e0f961ba308952cf00e3014afe555fa",
+      "curatedBytes": 4946,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/m5stack-unit-8servos2-i2c-u222-visible-expanded.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "705eef98bfedd6285fbb2aa30a6fe73225c4836a35750a8e073057b09dea11c9",
+        "bytes": 57883,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u222-visible-expanded.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension768",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "6058c58512f2c7795392931ebe3d334a39678b29e990b1ce1f33566eddceece6",
+      "curatedBytes": 45790,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/lilygo-t-deck-final-front.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "90d689bbbdf58297602670d18bd42740ebbd9716af0fc64b544205768f9271e2",
+        "bytes": 124600,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "final-front.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension576",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "ac40b99060b00a5c62aaac126d263b158eff12a434f575a08ad4a42cd6731b77",
+      "curatedBytes": 45350,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/lilygo-t-deck-final-display-closeup.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "ed96402cc57121e4ba4ace4631eee20e66d495e9eb441281fc1df9258809e60f",
+        "bytes": 41794,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "final-display-closeup.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension768",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "c587366f10b961a83fabeb32cf72bac4bfb42b91224b942e5597598c7b5517e5",
+      "curatedBytes": 25254,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/seeed-xiao-ips-096-front-pad-detail.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/figures/front-pad-detail.png",
+        "sha256": "5ca6bfe1e52814d4d00488184fbacdc1526e069cbff8f1fcc273e01f58f156cb",
+        "bytes": 159857,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension480",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "8d858ec656ff47248e7e7e548ef64e1fa6de2b97c0b8f89074c252714f8a5fac",
+      "curatedBytes": 41222,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/seeed-xiao-ips-096-back-pad-detail.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/figures/back-pad-detail.png",
+        "sha256": "64b572d2a1ccdd6a70169d754fc1200ec70b2948dd87303e2ac969924f62ade8",
+        "bytes": 134729,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension576",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "062eb4cbe124f6c09070a12c435d1de446ed4133b15a5ac9be32aa25cae76fad",
+      "curatedBytes": 41232,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/waveshare-esp32-s3-lcd-2-8c-front.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/waveshare-esp32-s3-lcd-2-8c-front.png",
+        "sha256": "7b778f3d85e3ef8465c9f8e85829b40c696f6f7d2779f15a3d35f0be7ed5a166",
+        "bytes": 19917,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension768",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "772e8f888004c0069c767c14c7e09b8defe45b22533a1bc4129acaa8aef6d5d5",
+      "curatedBytes": 38046,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/waveshare-esp32-s3-lcd-2-8c-back.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/waveshare-esp32-s3-lcd-2-8c-back.png",
+        "sha256": "1c994476c5f52a1626377e044cf965f986ec3210a97b57d75248cdfd110dac97",
+        "bytes": 149286,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension576",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "70a8c4865cb1f7f8e5c099ecd39015fe407eed769a464d8ae9722350a48d2580",
+      "curatedBytes": 44506,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/waveshare-esp32-s3-touch-lcd-2-8c-front.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/waveshare-esp32-s3-touch-lcd-2-8c-front.png",
+        "sha256": "d242a07886b7d194a1a392cefe39449e9095309860b41cb492b76b55c5993f2f",
+        "bytes": 23118,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension768",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "d597daaebeaecee9079dc79cbb92ba5ccdfa79bd3cca7cc50ce077b2ac920e86",
+      "curatedBytes": 36508,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/waveshare-esp32-s3-touch-lcd-2-8c-back.webp",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+        "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/waveshare-esp32-s3-touch-lcd-2-8c-back.png",
+        "sha256": "2f7c130090f04bebaf468157ab101f04ea80c9b57d5e101e3e6e0c6e6bf02164",
+        "bytes": 145136,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension576",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "4a16fdff4556eb9de56532da4a0f472bb371f3de30322bd8bdc97e2c8fdd3829",
+      "curatedBytes": 41778,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-us-a024-b-front.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "182b997757b6ed447a4b04c283abc9aac4d0c2b7b0694b37ca2fe6d49bf62617",
+        "bytes": 150269,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "m5stack-psu-us-a024-b-front.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension384",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "8e265c5fc86e534487e0aa9b08021bc1582f358c2c786f7e32f7c5128f49e5d0",
+      "curatedBytes": 47170,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-us-a024-b-inspection.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "d4fd6e5877b3d9c06c866ac49f9473047722239c24235403a8d2191dd92f1981",
+        "bytes": 148978,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "m5stack-psu-us-a024-b-inspection.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension384",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "82d3a93e05f657b5b65c3126855a0cec5f30b374885dbdb17ad50787a6b50901",
+      "curatedBytes": 46630,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-eu-a024-c-front.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "8e78011f21b409576b9d4a77660e45f9990545f51df9734b1f61570cb66389ad",
+        "bytes": 151516,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "m5stack-psu-eu-a024-c-front.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension384",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "3338c67b481bb25d506ddd2da810983695b465cc79275bc74056cd6fb63687c8",
+      "curatedBytes": 47102,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-eu-a024-c-inspection.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "ed51c013e9c769625b7dabad2391c5814f9302d15d587c40e29bbe60a51bfb12",
+        "bytes": 149295,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "m5stack-psu-eu-a024-c-inspection.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension384",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "99e879d47977ba803f59aa57c6ef5a0c9727cca0ca13c7be9d29fb23f493765c",
+      "curatedBytes": 46660,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-uk-a024-d-front.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "5157d8da58d65e7b18124004de16370d563b07adcdbe0f6bb0ddb9bfb35fbb96",
+        "bytes": 156390,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "m5stack-psu-uk-a024-d-front.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension384",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "30a6bae99263aed4fff29c91ea15dbd96bbd4529ee4ef0f985ca6b338dffb6af",
+      "curatedBytes": 48720,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures/m5stack-psu-uk-a024-d-inspection.webp",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "e520638b8296b6409a61aedad5ef7f6578771ddc47b0da6f6713c62de9aae26c",
+        "bytes": 151034,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "m5stack-psu-uk-a024-d-inspection.png"
+      },
+      "transforms": [
+        "illustrative aspect-preserving thumbnail maxdimension384",
+        "lossless WebP encoding of resized pixels, metadata omitted; not an exact original-pixel/PNG proof"
+      ],
+      "curatedSha256": "6fac6d496ea5b9075fe89fed267b5d2992ec80bb7a012d8d3ee2e6d3cdcbdfee",
+      "curatedBytes": 47054,
+      "ownership": "Screenshot of project-authored model/UI under original recorded source/factory condition; embedded manufacturer-source appearance rights are unchanged"
+    }
+  ],
+  "privateOriginalBodiesIncluded": false
+}

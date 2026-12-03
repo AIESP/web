@@ -1,0 +1,1107 @@
+{
+  "schemaVersion": 1,
+  "label": "source-photo-registration",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "2142c5a0d86c7072a85adbfb2dfd42701a2ead62f44df44a1aeeacbb6b135a00",
+    "bytes": 29677,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "2142c5a0d86c7072a85adbfb2dfd42701a2ead62f44df44a1aeeacbb6b135a00",
+  "data": {
+    "sourceId": "photo-9bfa157f998f",
+    "sourceSha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+    "sourceGeometryNotScaledOrMoved": true,
+    "physicalFrame": "Existing properidentity+T[-137.324,-116.30755,-.5] from native mm CAD, baked mesh coordinates. Homographies affect source observation only.",
+    "front": {
+      "fixedLcdEnvelopeWorldXYMm": [
+        [
+          -34.123542314500014,
+          0.31896054959999276
+        ],
+        [
+          -34.123542314500014,
+          48.76335501019999
+        ],
+        [
+          32.93307452869999,
+          48.76335501019999
+        ],
+        [
+          32.93307452869999,
+          0.31896054959999276
+        ]
+      ],
+      "independentActualLcdOuterCornersPx": [
+        [
+          69,
+          544
+        ],
+        [
+          70,
+          256
+        ],
+        [
+          474,
+          257
+        ],
+        [
+          475,
+          545
+        ]
+      ],
+      "assemblyToPhotoHomography": [
+        [
+          6.054851355625367,
+          0.027796193118589708,
+          275.6057560586949
+        ],
+        [
+          0.015052836298769457,
+          -5.91894074729369,
+          546.4145379552058
+        ],
+        [
+          2.56347204022243e-07,
+          0.00010219253874492497,
+          1.0
+        ]
+      ],
+      "heldOut35OriginalInputGlyphCentres": [
+        {
+          "id": "key-q",
+          "originalInputRegionAssemblyXYMm": [
+            -29.3201,
+            -16.5989
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            98,
+            649
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            97.78212376515859,
+            645.3205899888569
+          ],
+          "residualPx": 3.685855136031348,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-w",
+          "originalInputRegionAssemblyXYMm": [
+            -22.6837,
+            -16.5989
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            138,
+            649
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            138.03288371602116,
+            645.4195572497475
+          ],
+          "residualPx": 3.5805937533619834,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-e",
+          "originalInputRegionAssemblyXYMm": [
+            -16.3791,
+            -16.5989
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            176,
+            649
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            176.27109990479426,
+            645.5135761334201
+          ],
+          "residualPx": 3.4969481745998867,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-r",
+          "originalInputRegionAssemblyXYMm": [
+            -9.7426,
+            -16.5989
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            216,
+            649
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            216.52219885647625,
+            645.6125442278349
+          ],
+          "residualPx": 3.4274696576454224,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-t",
+          "originalInputRegionAssemblyXYMm": [
+            -3.2721,
+            -16.5989
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            255,
+            649
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            255.7663575545552,
+            645.7090364902679
+          ],
+          "residualPx": 3.379015348265277,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-y",
+          "originalInputRegionAssemblyXYMm": [
+            3.0325,
+            -16.5989
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            293,
+            649
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            294.0041925425474,
+            645.8030544366562
+          ],
+          "residualPx": 3.3509496560663603,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-u",
+          "originalInputRegionAssemblyXYMm": [
+            9.6689,
+            -16.5989
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            333,
+            649
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            334.2542837236099,
+            645.9020200531975
+          ],
+          "residualPx": 3.3422608231709354,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-i",
+          "originalInputRegionAssemblyXYMm": [
+            16.1394,
+            -16.5989
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            372,
+            649
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            373.4980511958856,
+            645.9985113536972
+          ],
+          "residualPx": 3.354562785129995,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-o",
+          "originalInputRegionAssemblyXYMm": [
+            22.6099,
+            -16.5989
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            411,
+            649
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            412.74168826086026,
+            646.0950023335556
+          ],
+          "residualPx": 3.3871063520453215,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-p",
+          "originalInputRegionAssemblyXYMm": [
+            29.2464,
+            -16.5989
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            451,
+            649
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            452.99198125777986,
+            646.1939684463151
+          ],
+          "residualPx": 3.441192004468999,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-a",
+          "originalInputRegionAssemblyXYMm": [
+            -29.3201,
+            -24.7538
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            98,
+            698
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            97.6365679721841,
+            694.2508951587394
+          ],
+          "residualPx": 3.7666789018452835,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-s",
+          "originalInputRegionAssemblyXYMm": [
+            -22.6837,
+            -24.7538
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            138,
+            698
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            137.92095720984133,
+            694.3498616526849
+          ],
+          "residualPx": 3.65099407247069,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-d",
+          "originalInputRegionAssemblyXYMm": [
+            -16.3791,
+            -24.7538
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            176,
+            698
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            176.19112111000112,
+            694.4438798074985
+          ],
+          "residualPx": 3.561252322176095,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-f",
+          "originalInputRegionAssemblyXYMm": [
+            -9.7426,
+            -24.7538
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            216,
+            698
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            216.4758494080203,
+            694.5428471344125
+          ],
+          "residualPx": 3.489747640611489,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-g",
+          "originalInputRegionAssemblyXYMm": [
+            -3.2721,
+            -24.7538
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            255,
+            698
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            255.75279605458763,
+            694.6393386482731
+          ],
+          "residualPx": 3.443943469453805,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-h",
+          "originalInputRegionAssemblyXYMm": [
+            3.0325,
+            -24.7538
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            293,
+            698
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            294.0225781167243,
+            694.733355865027
+          ],
+          "residualPx": 3.4229563113421553,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-j",
+          "originalInputRegionAssemblyXYMm": [
+            9.6689,
+            -24.7538
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            333,
+            698
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            334.30629746661816,
+            694.832320713262
+          ],
+          "residualPx": 3.426456644249572,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-k",
+          "originalInputRegionAssemblyXYMm": [
+            16.1394,
+            -24.7538
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            372,
+            698
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            373.58285223338476,
+            694.9288112643933
+          ],
+          "residualPx": 3.4550863147609867,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-l",
+          "originalInputRegionAssemblyXYMm": [
+            22.6099,
+            -24.7538
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            411,
+            698
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            412.85927637485423,
+            695.0253014946178
+          ],
+          "residualPx": 3.507953796162976,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-backspace",
+          "originalInputRegionAssemblyXYMm": [
+            29.2464,
+            -24.7538
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            451,
+            698
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            453.1431973708282,
+            695.1242668382359
+          ],
+          "residualPx": 3.5865214606906295,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-alt",
+          "originalInputRegionAssemblyXYMm": [
+            -29.3201,
+            -32.0765
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            98,
+            742
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            97.50565860109535,
+            738.2576319987711
+          ],
+          "residualPx": 3.774876378809375,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-z",
+          "originalInputRegionAssemblyXYMm": [
+            -22.6837,
+            -32.0765
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            138,
+            742
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            137.82029320882071,
+            738.3565976839379
+          ],
+          "residualPx": 3.6478315431886896,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-x",
+          "originalInputRegionAssemblyXYMm": [
+            -16.3791,
+            -32.0765
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            176,
+            742
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            176.11919011050165,
+            738.450615070177
+          ],
+          "residualPx": 3.551385597551434,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-c",
+          "originalInputRegionAssemblyXYMm": [
+            -9.7426,
+            -32.0765
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            216,
+            742
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            216.43416383182114,
+            738.549581587811
+          ],
+          "residualPx": 3.4776264106477472,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-v",
+          "originalInputRegionAssemblyXYMm": [
+            -3.2721,
+            -32.0765
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            255,
+            742
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            255.7405991685919,
+            738.646072312393
+          ],
+          "residualPx": 3.434722414142916,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-b",
+          "originalInputRegionAssemblyXYMm": [
+            3.0325,
+            -32.0765
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            293,
+            742
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            294.03911365867475,
+            738.7400887598757
+          ],
+          "residualPx": 3.4215169865329234,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-n",
+          "originalInputRegionAssemblyXYMm": [
+            9.6689,
+            -32.0765
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            333,
+            742
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            334.35307737237025,
+            738.8390527981097
+          ],
+          "residualPx": 3.4383725203587785,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-m",
+          "originalInputRegionAssemblyXYMm": [
+            16.1394,
+            -32.0765
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            372,
+            742
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            373.65912024068405,
+            738.9355425592476
+          ],
+          "residualPx": 3.484763891461018,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-dollar",
+          "originalInputRegionAssemblyXYMm": [
+            22.6099,
+            -32.0765
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            411,
+            742
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            412.9650322874852,
+            739.0320319992403
+          ],
+          "residualPx": 3.559520465511167,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-enter",
+          "originalInputRegionAssemblyXYMm": [
+            29.2464,
+            -32.0765
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            451,
+            742
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            453.27919749408466,
+            739.1309965321058
+          ],
+          "residualPx": 3.6641400240480575,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-shiftleft",
+          "originalInputRegionAssemblyXYMm": [
+            -21.8541,
+            -39.5657
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            143,
+            787
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            142.76068000593904,
+            783.444711881647
+          ],
+          "residualPx": 3.5633337851034232,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-microphone",
+          "originalInputRegionAssemblyXYMm": [
+            -15.2177,
+            -39.5657
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            183,
+            787
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            183.10613963977931,
+            783.5436762411917
+          ],
+          "residualPx": 3.4579530865578403,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-space",
+          "originalInputRegionAssemblyXYMm": [
+            0.0461,
+            -39.5657
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            275,
+            787
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            275.90066007975264,
+            783.7712941780785
+          ],
+          "residualPx": 3.3519740249246834,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-symbol",
+          "originalInputRegionAssemblyXYMm": [
+            14.6462,
+            -39.5657
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            363,
+            787
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            364.659610277533,
+            783.9890131665325
+          ],
+          "residualPx": 3.438073295409505,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        },
+        {
+          "id": "key-shiftright",
+          "originalInputRegionAssemblyXYMm": [
+            22.1122,
+            -39.5657
+          ],
+          "actualSourcePhotoKeyCentrePx": [
+            408,
+            787
+          ],
+          "predictedFromIndependentLcdFramePx": [
+            410.0476938185988,
+            784.1003467009468
+          ],
+          "residualPx": 3.5497942517049825,
+          "sourcePointKind": "Existing manual source key glyph centre, not a newly fitted CAD landmark or independent physical cap outline"
+        }
+      ],
+      "maxHeldoutKeyCentreResidualPx": 3.774876378809375,
+      "actualIlluminatedGameBoundaryCornerPixels": [
+        [
+          82,
+          267
+        ],
+        [
+          435,
+          267
+        ],
+        [
+          435,
+          530
+        ],
+        [
+          82,
+          530
+        ]
+      ],
+      "estimatedIlluminatedRegionPolygonXYMm": [
+        [
+          -32.125849074210564,
+          46.9092739453408
+        ],
+        [
+          26.454992483727036,
+          47.05689669748377
+        ],
+        [
+          26.333272730478278,
+          2.8138391783185335
+        ],
+        [
+          -31.983978442650447,
+          2.668200161310992
+        ]
+      ],
+      "estimatedIlluminatedRegionBoundingSizeMm": [
+        58.5808415579376,
+        44.38869653617278
+      ],
+      "estimatedIlluminatedRegionCentreMm": [
+        -2.8354282952417638,
+        24.862548429397382
+      ],
+      "actualAaManufacturerDrawingUnknown": true,
+      "activeAreaEstimateUncertaintyMm": 1,
+      "sourceBoundaryMayContainUnlitPixelOrMechanicalEnvelopeUncertainty": "Illuminatedgamecontent boundary is an opticalreference only, not a manufacturerAA drawing. Nominal2.8inch and old58×43.5mm estimate not converted to manufacturingtruth. Preserve asymmetric rightdriverbezel source observation.",
+      "noStaticScreenPhotoUsedAsFramebuffer": true
+    },
+    "back": {
+      "assemblyToPhotoHomography": [
+        [
+          -6.022380109994657,
+          0.037626792825095484,
+          723.4953869804585
+        ],
+        [
+          0.0013414519940367884,
+          -5.996194143232343,
+          549.3401663103357
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "fitUsesTwoUpperNativeContourCornersAndSevenDxfCircleCentres": true,
+      "fitKind": "Affine near-orthographic; unconstrained8parameter fit is illconditioned from nearcollinear holegroups and rejected",
+      "rejectedUnconstrainedProjectiveFit": [
+        [
+          -5.360894991799335,
+          0.08508219045965373,
+          717.121045495881
+        ],
+        [
+          0.2388002026722616,
+          -5.792819495762529,
+          540.2519121780501
+        ],
+        [
+          0.0009291873449589151,
+          6.180836474668045e-05,
+          1.0
+        ]
+      ],
+      "referenceWorldXYMm": [
+        [
+          -34.131567,
+          48.76336
+        ],
+        [
+          32.933656,
+          48.76336
+        ],
+        [
+          -31.582344170475665,
+          -1.7826399503904966
+        ],
+        [
+          -32.67454417047564,
+          -7.86083963039048
+        ],
+        [
+          -32.67454417047564,
+          -9.860840710390477
+        ],
+        [
+          -32.67454417047564,
+          -11.860839250390477
+        ],
+        [
+          -32.67454417047564,
+          -13.86084033039048
+        ],
+        [
+          -32.67454417047564,
+          -15.860838870390495
+        ],
+        [
+          -32.67454417047564,
+          -17.860839950390485
+        ]
+      ],
+      "referenceActualPhotoPx": [
+        [
+          931,
+          257
+        ],
+        [
+          527,
+          257
+        ],
+        [
+          913.2560975609756,
+          559.5060975609756
+        ],
+        [
+          919.9655172413793,
+          596.4827586206897
+        ],
+        [
+          919.7241379310345,
+          608.551724137931
+        ],
+        [
+          919.6875,
+          620.1875
+        ],
+        [
+          919.7272727272727,
+          632.3333333333334
+        ],
+        [
+          919.75,
+          644.65625
+        ],
+        [
+          920.1333333333333,
+          656.6333333333333
+        ]
+      ],
+      "actualSevenCopperRingComponents": [
+        {
+          "centrePhotoPx": [
+            913.2560975609756,
+            559.5060975609756
+          ],
+          "areaPx": 328,
+          "sizePx": [
+            24,
+            25
+          ]
+        },
+        {
+          "centrePhotoPx": [
+            919.9655172413793,
+            596.4827586206897
+          ],
+          "areaPx": 29,
+          "sizePx": [
+            7,
+            8
+          ]
+        },
+        {
+          "centrePhotoPx": [
+            919.7241379310345,
+            608.551724137931
+          ],
+          "areaPx": 29,
+          "sizePx": [
+            8,
+            8
+          ]
+        },
+        {
+          "centrePhotoPx": [
+            919.6875,
+            620.1875
+          ],
+          "areaPx": 32,
+          "sizePx": [
+            8,
+            8
+          ]
+        },
+        {
+          "centrePhotoPx": [
+            919.7272727272727,
+            632.3333333333334
+          ],
+          "areaPx": 33,
+          "sizePx": [
+            8,
+            8
+          ]
+        },
+        {
+          "centrePhotoPx": [
+            919.75,
+            644.65625
+          ],
+          "areaPx": 32,
+          "sizePx": [
+            8,
+            8
+          ]
+        },
+        {
+          "centrePhotoPx": [
+            920.1333333333333,
+            656.6333333333333
+          ],
+          "areaPx": 30,
+          "sizePx": [
+            8,
+            8
+          ]
+        }
+      ],
+      "maxReferenceResidualPx": 0.6085462069298527,
+      "sevenCirclesNotClaimedHeldOutOfThisFit": true,
+      "greyHolesNotFalselyClassifiedAsAbsent": "InitialminRGB225detector found no suitablewhitehole. FixedsourceROI/goldannuluscomponents count7, no electricalinference.",
+      "initialManualLowerShoulderRegistrationAndWhiteThresholdRejected": {
+        "worldXYMm": [
+          [
+            -34.131567,
+            48.76336
+          ],
+          [
+            32.933656,
+            48.76336
+          ],
+          [
+            -33.740668,
+            -36.606035
+          ],
+          [
+            32.707027,
+            -36.606045
+          ]
+        ],
+        "photoPx": [
+          [
+            931,
+            257
+          ],
+          [
+            527,
+            257
+          ],
+          [
+            930,
+            773
+          ],
+          [
+            528,
+            773
+          ]
+        ],
+        "homography": [
+          [
+            -6.038743508348361,
+            0.030815702100792527,
+            725.6663616341752
+          ],
+          [
+            4.5416456473469787e-07,
+            -6.020292152561543,
+            551.1993024548103
+          ],
+          [
+            1.767200278736485e-09,
+            5.02409586778222e-05,
+            1.0
+          ]
+        ],
+        "all7Candidates": [
+          {
+            "sourceCircleEntity": 1866,
+            "sourceRadiusMm": 1.05,
+            "assemblyXYMm": [
+              -31.582344170475665,
+              -1.7826399503904966
+            ],
+            "predictedRearPx": [
+              916.4112305185947,
+              561.9816647243042
+            ],
+            "nearestActualWhiteComponentWithin9px": null,
+            "residualPx": null,
+            "whiteThresholdNotManufacturerMetrology": true
+          },
+          {
+            "sourceCircleEntity": 1872,
+            "sourceRadiusMm": 0.3750005200000075,
+            "assemblyXYMm": [
+              -32.67454417047564,
+              -17.860839950390485
+            ],
+            "predictedRearPx": [
+              923.257693461307,
+              659.3184368560362
+            ],
+            "nearestActualWhiteComponentWithin9px": null,
+            "residualPx": null,
+            "whiteThresholdNotManufacturerMetrology": true
+          },
+          {
+            "sourceCircleEntity": 1873,
+            "sourceRadiusMm": 0.3750005200000004,
+            "assemblyXYMm": [
+              -32.67454417047564,
+              -15.860838870390495
+            ],
+            "predictedRearPx": [
+              923.2265293100592,
+              647.2019405362057
+            ],
+            "nearestActualWhiteComponentWithin9px": null,
+            "residualPx": null,
+            "whiteThresholdNotManufacturerMetrology": true
+          },
+          {
+            "sourceCircleEntity": 1874,
+            "sourceRadiusMm": 0.3750005200000004,
+            "assemblyXYMm": [
+              -32.67454417047564,
+              -13.86084033039048
+            ],
+            "predictedRearPx": [
+              923.1953714656131,
+              635.0878962755513
+            ],
+            "nearestActualWhiteComponentWithin9px": null,
+            "residualPx": null,
+            "whiteThresholdNotManufacturerMetrology": true
+          },
+          {
+            "sourceCircleEntity": 1875,
+            "sourceRadiusMm": 0.3750005200000004,
+            "assemblyXYMm": [
+              -32.67454417047564,
+              -11.860839250390477
+            ],
+            "predictedRearPx": [
+              923.1642198469378,
+              622.9762725694154
+            ],
+            "nearestActualWhiteComponentWithin9px": null,
+            "residualPx": null,
+            "whiteThresholdNotManufacturerMetrology": true
+          },
+          {
+            "sourceCircleEntity": 1876,
+            "sourceRadiusMm": 0.3750005200000004,
+            "assemblyXYMm": [
+              -32.67454417047564,
+              -9.860840710390477
+            ],
+            "predictedRearPx": [
+              923.1330745312687,
+              610.867099446639
+            ],
+            "nearestActualWhiteComponentWithin9px": null,
+            "residualPx": null,
+            "whiteThresholdNotManufacturerMetrology": true
+          },
+          {
+            "sourceCircleEntity": 1877,
+            "sourceRadiusMm": 0.3750005200000004,
+            "assemblyXYMm": [
+              -32.67454417047564,
+              -7.86083963039048
+            ],
+            "predictedRearPx": [
+              923.1019354376077,
+              598.7603454155277
+            ],
+            "nearestActualWhiteComponentWithin9px": null,
+            "residualPx": null,
+            "whiteThresholdNotManufacturerMetrology": true
+          }
+        ],
+        "notSourceGeometryAcceptance": true
+      },
+      "noSourceHoleCoordinatesMovedToFitImage": true
+    },
+    "dxfToNative": {
+      "sourceDxfId": "deck-stage28-extra-t-deck-dxf",
+      "translationXYMm": [
+        34.83865582952434,
+        -61.72663995039048
+      ],
+      "rotation": 0,
+      "scale": 1,
+      "allKeepOutEndpointAndCurveSamples": 56,
+      "maxToNativePcbBoundaryMm": 0.0009695396280749063,
+      "flatteningBoundMm": 0.002,
+      "sameNativePcbOutlineFrameWithinFlatteningBound": true,
+      "visibleMountAndSixServiceCirclesAreLayer0AuthoredReferences": "Photo confirms visible stock positions; layer0 circles alone are not fabrication aperture certification. Do not cut big7.6957/10.128/R4 mechanical reference circles without physical evidence."
+    },
+    "nativePrototypeMountHoleMismatch": {
+      "sourceTrimHoleXYMm": [
+        -32.4281356485,
+        -2.8701404504
+      ],
+      "sourceDxfMountReferenceXYMm": [
+        -31.582344170475665,
+        -1.7826399503904966
+      ],
+      "originalSourceHoleNotMovedOrHidden": true,
+      "visiblePhotoAndDxfActualHoleNeedsOwnReconstructedCarrier": true
+    },
+    "familyAndRoleLimits": "Original noPluscase/GNSS/battery. Actualgeometry/optics/keycaps andportdirections muststill beconstructedandchecked; this source registration is not repairedmodel or productioncertification."
+  },
+  "noNewRuntimeMeasurement": true
+}

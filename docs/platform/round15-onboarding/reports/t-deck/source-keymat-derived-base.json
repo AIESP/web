@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "label": "source-keymat-derived-base",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "368efa334cf13904e2728e897dd4ffcc22ae8a2ac6ef5fdb64e552563011af66",
+    "bytes": 966,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "368efa334cf13904e2728e897dd4ffcc22ae8a2ac6ef5fdb64e552563011af66",
+  "data": {
+    "sourceId": "source-970ec816affc",
+    "sourceBody": 4,
+    "sourceBrepSha256Before": "61e61715a51a8081b41fd8aacd91822686c03e0c8ea2fd78483f08694dd1a90f",
+    "sourceBrepSha256After": "61e61715a51a8081b41fd8aacd91822686c03e0c8ea2fd78483f08694dd1a90f",
+    "originalSourceNotMutated": true,
+    "originalContinuousTopPlaneAssemblyMm": 6.5,
+    "derivedMechanicalBaseTopAssemblyMm": 5.85,
+    "newPhotoCapHeightAllocationMm": 0.65,
+    "sourceLowerShapePreservedOnlyUpToDeclaredCutPlane": true,
+    "notUnchangedWholeNativeKeyboardClaim": true,
+    "cacheFile": "original-deck-keymat-derived-base.npz",
+    "cacheSha256": "587f53d5d5b28f49e877c0310c9893e44dc7617f5b2dbd7cda5fe6c09ec244cc",
+    "triangles": 2554,
+    "assemblyBoundsMm": [
+      [
+        -32.29521179199219,
+        -50.2169189453125,
+        -0.699999988079071
+      ],
+      [
+        32.904754638671875,
+        -12.105430603027344,
+        5.849999904632568
+      ]
+    ],
+    "actualHiddenKeyMechanismAndManufacturingThicknessUnknown": true
+  },
+  "noNewRuntimeMeasurement": true
+}

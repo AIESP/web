@@ -1,0 +1,142 @@
+{
+  "status": "PASS_EXACT67_SELECTED_DATA_AND_CURATION_ADDITION_QUALIFICATION_NOT_RELEASE",
+  "fixedBefore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "candidate": "67b21483bae640e143751cf525ce4e78eacef4e7",
+  "candidateParentExactlyB9": true,
+  "candidateDeltaPaths": [
+    "config/material-workspace.json",
+    "materials/lilygo",
+    "materials/m5stack",
+    "materials/seeed",
+    "materials/waveshare",
+    "tools/platform-accessory-planner-test.mjs",
+    "web/platform/catalog/accessories.json",
+    "web/platform/catalog/accessory-connections.json",
+    "web/platform/catalog/products.json",
+    "web/platform/knowledge/index.json",
+    "web/platform/locales/en.js"
+  ],
+  "selectedRoleChecks": [
+    {
+      "status": "SELECTED_N15_LOGICAL_INPUTS_MATCH_NOT_RELEASE_APPROVAL",
+      "candidate": "67b21483bae640e143751cf525ce4e78eacef4e7",
+      "recordId": "lilygo-t-deck",
+      "logicalFiles": 8,
+      "workingTreeReadAsAuthority": false,
+      "oldMeasurementIdentityChanged": false,
+      "runtimeExecuted": false,
+      "releaseApproved": false
+    },
+    {
+      "status": "SELECTED_N15_LOGICAL_INPUTS_MATCH_NOT_RELEASE_APPROVAL",
+      "candidate": "67b21483bae640e143751cf525ce4e78eacef4e7",
+      "recordId": "m5stack-psu-eu-a024-c",
+      "logicalFiles": 6,
+      "workingTreeReadAsAuthority": false,
+      "oldMeasurementIdentityChanged": false,
+      "runtimeExecuted": false,
+      "releaseApproved": false
+    },
+    {
+      "status": "SELECTED_N15_LOGICAL_INPUTS_MATCH_NOT_RELEASE_APPROVAL",
+      "candidate": "67b21483bae640e143751cf525ce4e78eacef4e7",
+      "recordId": "m5stack-psu-uk-a024-d",
+      "logicalFiles": 7,
+      "workingTreeReadAsAuthority": false,
+      "oldMeasurementIdentityChanged": false,
+      "runtimeExecuted": false,
+      "releaseApproved": false
+    },
+    {
+      "status": "SELECTED_N15_LOGICAL_INPUTS_MATCH_NOT_RELEASE_APPROVAL",
+      "candidate": "67b21483bae640e143751cf525ce4e78eacef4e7",
+      "recordId": "m5stack-psu-us-a024-b",
+      "logicalFiles": 6,
+      "workingTreeReadAsAuthority": false,
+      "oldMeasurementIdentityChanged": false,
+      "runtimeExecuted": false,
+      "releaseApproved": false
+    },
+    {
+      "status": "SELECTED_N15_LOGICAL_INPUTS_MATCH_NOT_RELEASE_APPROVAL",
+      "candidate": "67b21483bae640e143751cf525ce4e78eacef4e7",
+      "recordId": "m5stack-unit-8servos-u165",
+      "logicalFiles": 4,
+      "workingTreeReadAsAuthority": false,
+      "oldMeasurementIdentityChanged": false,
+      "runtimeExecuted": false,
+      "releaseApproved": false
+    },
+    {
+      "status": "SELECTED_N15_LOGICAL_INPUTS_MATCH_NOT_RELEASE_APPROVAL",
+      "candidate": "67b21483bae640e143751cf525ce4e78eacef4e7",
+      "recordId": "m5stack-unit-8servos2-i2c-u222",
+      "logicalFiles": 6,
+      "workingTreeReadAsAuthority": false,
+      "oldMeasurementIdentityChanged": false,
+      "runtimeExecuted": false,
+      "releaseApproved": false
+    },
+    {
+      "status": "SELECTED_N15_LOGICAL_INPUTS_MATCH_NOT_RELEASE_APPROVAL",
+      "candidate": "67b21483bae640e143751cf525ce4e78eacef4e7",
+      "recordId": "seeed-xiao-ips-096",
+      "logicalFiles": 7,
+      "workingTreeReadAsAuthority": false,
+      "oldMeasurementIdentityChanged": false,
+      "runtimeExecuted": false,
+      "releaseApproved": false
+    },
+    {
+      "status": "SELECTED_N15_LOGICAL_INPUTS_MATCH_NOT_RELEASE_APPROVAL",
+      "candidate": "67b21483bae640e143751cf525ce4e78eacef4e7",
+      "recordId": "waveshare-esp32-s3-lcd-2-8c",
+      "logicalFiles": 3,
+      "workingTreeReadAsAuthority": false,
+      "oldMeasurementIdentityChanged": false,
+      "runtimeExecuted": false,
+      "releaseApproved": false
+    },
+    {
+      "status": "SELECTED_N15_LOGICAL_INPUTS_MATCH_NOT_RELEASE_APPROVAL",
+      "candidate": "67b21483bae640e143751cf525ce4e78eacef4e7",
+      "recordId": "waveshare-esp32-s3-touch-lcd-2-8c",
+      "logicalFiles": 3,
+      "workingTreeReadAsAuthority": false,
+      "oldMeasurementIdentityChanged": false,
+      "runtimeExecuted": false,
+      "releaseApproved": false
+    }
+  ],
+  "selectedLogicalBodiesMatched": 50,
+  "protectedGitTreesCompared": [
+    "web except4 selected catalogs/index and31locale additions",
+    "tools except exact one declared test assertion",
+    "skills",
+    ".github",
+    "Cargo/crates"
+  ],
+  "protectedBlobAndModeChangesOutsideAllowed": [],
+  "English31NewUniqueKeysOnly": true,
+  "oldEnglishLinesAndKeysUnchanged": true,
+  "allCurrentPayloadTargetsAddOnlyAbsentIn67": 199,
+  "curationCodeOrEnOrLockOrDataWrites": 0,
+  "runtimeExecuted": false,
+  "releaseApproved": false,
+  "locationSuccessorQualification": {
+    "predecessorFreezeSha256": "d02a6b468458464b9ff5b098639274274709f26c7172e2fe335a743bf5c88887",
+    "oldAuthoredPrefix": "docs/platform/evidence/round15-nine-role-source-20261203",
+    "newAuthoredPrefix": "docs/platform/round15-onboarding",
+    "renamedDocs": 148,
+    "toolsUnchanged": 51,
+    "targetBefore": "67b21483bae640e143751cf525ce4e78eacef4e7",
+    "targetsAbsentNonIgnoredNonMaterial": 199,
+    "officialCorePathEligible": 199,
+    "actualRefreshCoreLockRun": false,
+    "normalGitAddRequired": true,
+    "forceGitAddOrGitignoreChanges": false,
+    "sourceURLUTCBodyModelFactoryToolFieldsChanged": false,
+    "imagesNumericScopesOrGPURecreated": false
+  },
+  "previousMeasurementEpochsRetained": true
+}

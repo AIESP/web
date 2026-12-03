@@ -1,0 +1,443 @@
+{
+  "schemaVersion": 1,
+  "label": "verification",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/verification.json",
+    "sha256": "f7eaccd903b8d59af9fe8b9c7b7e42978113170ddc1b0a9ed5a39c9224abf70b",
+    "bytes": 9873,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "f7eaccd903b8d59af9fe8b9c7b7e42978113170ddc1b0a9ed5a39c9224abf70b",
+  "data": {
+    "actualReReadCompleteNativeProbeSha256": "eef79157238bd02b0af80d38ea80350a905f6dcfed8edeb48a770071a192682f",
+    "selectedAndScreenNativeFacesExact": [
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 288,
+        "face": 8
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 319,
+        "face": 45
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 341,
+        "face": 45
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 0
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 263
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 266
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 271
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 276
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 281
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 286
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 291
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 296
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 301
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 306
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 311
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 316
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 485,
+        "face": 257
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 486,
+        "face": 0
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 486,
+        "face": 61
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 486,
+        "face": 64
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 487,
+        "face": 1
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 487,
+        "face": 99
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 487,
+        "face": 108
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 488,
+        "face": 0
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 488,
+        "face": 93
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 488,
+        "face": 96
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 488,
+        "face": 101
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 488,
+        "face": 106
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 489,
+        "face": 0
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 489,
+        "face": 93
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 489,
+        "face": 96
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 489,
+        "face": 101
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 489,
+        "face": 106
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 287,
+        "face": 49
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 318,
+        "face": 415
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 340,
+        "face": 415
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 0
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 20
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 52
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 122
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 137
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 152
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 167
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 182
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 197
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 212
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 227
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 242
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 483,
+        "face": 257
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 484,
+        "face": 161
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 485,
+        "face": 0
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 485,
+        "face": 20
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 485,
+        "face": 51
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 486,
+        "face": 1
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 486,
+        "face": 59
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 486,
+        "face": 68
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 487,
+        "face": 0
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 487,
+        "face": 20
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 487,
+        "face": 36
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 487,
+        "face": 53
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 487,
+        "face": 70
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 488,
+        "face": 0
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 488,
+        "face": 20
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 488,
+        "face": 36
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 488,
+        "face": 53
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 488,
+        "face": 70
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 499,
+        "face": 27
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 499,
+        "face": 30
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "sourceComponent": 499,
+        "face": 32
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 490,
+        "face": 715
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 491,
+        "face": 2
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 491,
+        "face": 3
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 491,
+        "face": 5
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "sourceComponent": 491,
+        "face": 6
+      }
+    ],
+    "regeneratedFilesExact": [
+      {
+        "path": "wire-usb-ipex-measurement.json",
+        "sha256": "12096e727ce43a494509a8e1e627f9eec3c3f5879ffcac1ba0d8d32a91beb4f1",
+        "bytes": 315456
+      },
+      {
+        "path": "tf-measurement.json",
+        "sha256": "e247071df609237de910dc11fba1173de7faa97d59c73a452f43d2cc2de65aa2",
+        "bytes": 37724
+      },
+      {
+        "path": "source-checks.json",
+        "sha256": "47680e9c7c17e38b084f0a63f678d66724f614d216a1d7e8da241f99b62e8029",
+        "bytes": 554101
+      },
+      {
+        "path": "asset-change-plan.json",
+        "sha256": "9b1588d08cbed1a64a8c4b0d90d4227c67a9d212825df20040fae2ada87d843a",
+        "bytes": 2226
+      },
+      {
+        "path": "catalog-change-plan.json",
+        "sha256": "21a6d6f9779a5f69a136e15f1d04fa224dac35464828119244ff98e4e72c5ea4",
+        "bytes": 153781
+      },
+      {
+        "path": "payload/web/platform/assets/waveshare-esp32-s3-touch-lcd-2-8c/model.json",
+        "sha256": "b740f5388b1ca4dd5495e099ce1e07e699d7ff308949f1949d1739a2c3e5fdea",
+        "bytes": 138093
+      },
+      {
+        "path": "payload/web/platform/assets/waveshare-esp32-s3-touch-lcd-2-8c/model-plan.json",
+        "sha256": "ceafcc30bf6586d4d9e712ce5fb3a299b0631f8b72325ffa1b42889dac167b3c",
+        "bytes": 102905
+      },
+      {
+        "path": "payload/web/platform/assets/waveshare-esp32-s3-lcd-2-8c/model.json",
+        "sha256": "2dd7b4333f4a0ab9d570eda6f163b247a46bb612d605713db7df6f872e96fbfb",
+        "bytes": 147183
+      },
+      {
+        "path": "payload/web/platform/assets/waveshare-esp32-s3-lcd-2-8c/model-plan.json",
+        "sha256": "73c46d583d1b327873e7875db6a129ceeee50c57ba21063a9fee7699266b4a9d",
+        "bytes": 109014
+      }
+    ],
+    "newNetworkCaptures": 0,
+    "rawNativeGeometryChanged": false,
+    "numpy": "2.5.5",
+    "ocp": "7.8.1.1.post1",
+    "manufacturerSourceRightsAndProductionRevisionAcceptanceChanged": false
+  },
+  "noNewRuntimeMeasurement": true
+}

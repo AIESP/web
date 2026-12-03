@@ -1,0 +1,1159 @@
+{
+  "schemaVersion": 1,
+  "label": "source-checks",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/source-checks.json",
+    "sha256": "47680e9c7c17e38b084f0a63f678d66724f614d216a1d7e8da241f99b62e8029",
+    "bytes": 554101,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "47680e9c7c17e38b084f0a63f678d66724f614d216a1d7e8da241f99b62e8029",
+  "data": {
+    "summaryOnlyNotNewMeasurement": true,
+    "originalSourceModelFactoryToolIdentities": {
+      "models[].modelSha256": [
+        "2dd7b4333f4a0ab9d570eda6f163b247a46bb612d605713db7df6f872e96fbfb",
+        "b740f5388b1ca4dd5495e099ce1e07e699d7ff308949f1949d1739a2c3e5fdea"
+      ],
+      "models[].planSha256": [
+        "73c46d583d1b327873e7875db6a129ceeee50c57ba21063a9fee7699266b4a9d",
+        "ceafcc30bf6586d4d9e712ce5fb3a299b0631f8b72325ffa1b42889dac167b3c"
+      ],
+      "models[].geometrySha256": [
+        "28efe434ad6f56ee01e7370c58e73ee77bddc587a53bbb096522fa6a407e1b14",
+        "c0ce4c9256fd8681502ed3aaa36f3bf288331f729d055b34a1b881cfcd78bc36"
+      ],
+      "models[].sourceInput.modelBeforeSha256": [
+        "611169389721dd9307f8a09a97776b3d42ba50b082bf7123e1d00dd2f8831c50",
+        "3d88c5bfc6dfc80ff1b8a4cd53739ee39eaa9a9e5d86f7f358422042997e0438"
+      ],
+      "models[].sourceInput.cadRawSha256": [
+        "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "05337d88c127057dc6745db3b3a24cf91ef317bd214779476de3910371e6310b"
+      ],
+      "models[].sourceInput.cadSourceRecord.archive.containerSha256": [
+        "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "2c4d421e5758559ddc5357c263f4b19677e350bf17dab5efc31d73244f316ded"
+      ],
+      "models[].sourceInput.cadSourceRecord.sha256": [
+        "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "05337d88c127057dc6745db3b3a24cf91ef317bd214779476de3910371e6310b"
+      ],
+      "models[].sourceInput.cadSourceRecord.retained.sha256": [
+        "28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036",
+        "38a6159350fb26e203c0f20b8e377e43d571aef3b07987d5c9c3876cbdaaf4cf"
+      ],
+      "models[].photoRegistration.sourceSha256": [
+        "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "8a1449619f72ed64dd7f2b6db07375103d5e28f92324caa4588aa42d3e288f16"
+      ]
+    },
+    "arrayCounts": [
+      {
+        "path": "models",
+        "count": 2
+      },
+      {
+        "path": "models[].sourceInput.cadSourceRecord.memberTimestampUntrusted",
+        "count": 6
+      },
+      {
+        "path": "models[].sourceInput.properSourceTransform",
+        "count": 4
+      },
+      {
+        "path": "models[].sourceInput.properSourceTransform[]",
+        "count": 4
+      },
+      {
+        "path": "models[].sourceInput.properSourceTransform[]",
+        "count": 4
+      },
+      {
+        "path": "models[].sourceInput.properSourceTransform[]",
+        "count": 4
+      },
+      {
+        "path": "models[].sourceInput.properSourceTransform[]",
+        "count": 4
+      },
+      {
+        "path": "models[].sourceInput.screenBefore.sizeMm",
+        "count": 2
+      },
+      {
+        "path": "models[].sourceInput.screenBefore.positionMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts",
+        "count": 9
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces",
+        "count": 1
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 4
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces",
+        "count": 1
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 8
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces",
+        "count": 1
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 8
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces",
+        "count": 13
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].sourceInput.parts[].faces[].normalWorld",
+        "count": 3
+      }
+    ],
+    "numericRanges": {
+      "models[].geometryBytes": {
+        "samples": 2,
+        "min": 8505048,
+        "max": 9180507
+      },
+      "models[].sourceInput.cadSourceRecord.archive.containerBytes": {
+        "samples": 2,
+        "min": 2803010,
+        "max": 5804567
+      },
+      "models[].sourceInput.cadSourceRecord.bytes": {
+        "samples": 2,
+        "min": 17788114,
+        "max": 22210739
+      },
+      "models[].sourceInput.cadSourceRecord.memberTimestampUntrusted[]": {
+        "samples": 12,
+        "min": 2,
+        "max": 2025
+      },
+      "models[].sourceInput.cadSourceRecord.memberFlags": {
+        "samples": 2,
+        "min": 2,
+        "max": 8
+      },
+      "models[].sourceInput.cadSourceRecord.retained.bytes": {
+        "samples": 2,
+        "min": 2792964,
+        "max": 4083222
+      },
+      "models[].sourceInput.nativeTopologyCount": {
+        "samples": 2,
+        "min": 507,
+        "max": 510
+      },
+      "models[].sourceInput.properSourceTransform[][]": {
+        "samples": 32,
+        "min": -27.51409983499479,
+        "max": 18.11083088979922
+      },
+      "models[].sourceInput.screenBefore.sizeMm[]": {
+        "samples": 4,
+        "min": 70.13,
+        "max": 70.13
+      },
+      "models[].sourceInput.screenBefore.positionMm[]": {
+        "samples": 6,
+        "min": 0,
+        "max": 5.61848000534528
+      },
+      "models[].sourceInput.parts[].sourceComponent": {
+        "samples": 18,
+        "min": 287,
+        "max": 489
+      },
+      "models[].sourceInput.parts[].sourceCadBoundsMm[][]": {
+        "samples": 108,
+        "min": -11.520917273388836,
+        "max": 58.59537339172272
+      },
+      "models[].sourceInput.parts[].renderBoundsMm[][]": {
+        "samples": 108,
+        "min": -32.7840461730957,
+        "max": 33.03116226196289
+      },
+      "models[].sourceInput.parts[].faces[].centroidWorldMm[]": {
+        "samples": 198,
+        "min": -32.7840443726338,
+        "max": 31.334105981251607
+      },
+      "models[].sourceInput.parts[].faces[].face": {
+        "samples": 66,
+        "min": 0,
+        "max": 415
+      },
+      "models[].sourceInput.parts[].faces[].normalWorld[]": {
+        "samples": 198,
+        "min": -1.0,
+        "max": 0.7253743687308618
+      },
+      "models[].sourceInput.parts[].faces[].pointWorldMm[]": {
+        "samples": 198,
+        "min": -32.7840443726338,
+        "max": 31.94221781307203
+      },
+      "models[].sourceInput.parts[].faces[].supportMm": {
+        "samples": 66,
+        "min": -29.133123952774582,
+        "max": 36.856228771893186
+      },
+      "models[].sourceInput.parts[].faces[].areaMm2": {
+        "samples": 66,
+        "min": 0.0625,
+        "max": 14.411423165868008
+      },
+      "models[].sourceInput.parts[].faces[].wireCount": {
+        "samples": 66,
+        "min": 1,
+        "max": 2
+      },
+      "models[].sourceInput.parts[].faces[].circles[].radiusMm": {
+        "samples": 38,
+        "min": 0.86,
+        "max": 1.28
+      },
+      "models[].sourceInput.parts[].faces[].circles[].centerWorldMm[]": {
+        "samples": 114,
+        "min": -28.632825956747958,
+        "max": 31.3341059812516
+      },
+      "models[].anchors[].positionMm[]": {
+        "samples": 54,
+        "min": -32.7840443726338,
+        "max": 31.3341059812516
+      },
+      "models[].anchors[].normal[]": {
+        "samples": 54,
+        "min": -1.0,
+        "max": 0.7253743687308618
+      },
+      "models[].anchors[].tangent[]": {
+        "samples": 54,
+        "min": -1.0,
+        "max": 1.0
+      },
+      "models[].anchors[].mouthViewSamplesMm[][]": {
+        "samples": 816,
+        "min": -32.7840443726338,
+        "max": 31.9841059812516
+      },
+      "models[].sourceEntryMeasurements[].sourceComponent": {
+        "samples": 16,
+        "min": 287,
+        "max": 489
+      },
+      "models[].sourceEntryMeasurements[].nativeSourceFace.centroidWorldMm[]": {
+        "samples": 48,
+        "min": -32.7840443726338,
+        "max": 31.334105981251607
+      },
+      "models[].sourceEntryMeasurements[].nativeSourceFace.face": {
+        "samples": 16,
+        "min": 0,
+        "max": 415
+      },
+      "models[].sourceEntryMeasurements[].nativeSourceFace.normalWorld[]": {
+        "samples": 48,
+        "min": -1.0,
+        "max": 0.7253743687308618
+      },
+      "models[].sourceEntryMeasurements[].nativeSourceFace.pointWorldMm[]": {
+        "samples": 48,
+        "min": -32.7840443726338,
+        "max": 31.94221781307203
+      },
+      "models[].sourceEntryMeasurements[].nativeSourceFace.supportMm": {
+        "samples": 16,
+        "min": -28.63312395277458,
+        "max": 36.856228771893186
+      },
+      "models[].sourceEntryMeasurements[].nativeSourceFace.areaMm2": {
+        "samples": 16,
+        "min": 0.39364155949479995,
+        "max": 14.411423165868008
+      },
+      "models[].sourceEntryMeasurements[].nativeSourceFace.wireCount": {
+        "samples": 16,
+        "min": 1,
+        "max": 2
+      },
+      "models[].sourceEntryMeasurements[].nativeSourceFace.circles[].radiusMm": {
+        "samples": 38,
+        "min": 0.86,
+        "max": 1.28
+      },
+      "models[].sourceEntryMeasurements[].nativeSourceFace.circles[].centerWorldMm[]": {
+        "samples": 114,
+        "min": -28.632825956747958,
+        "max": 31.3341059812516
+      },
+      "models[].sourceEntryMeasurements[].positionMm[]": {
+        "samples": 48,
+        "min": -32.7840443726338,
+        "max": 31.3341059812516
+      },
+      "models[].sourceEntryMeasurements[].normal[]": {
+        "samples": 48,
+        "min": -1.0,
+        "max": 0.7253743687308618
+      },
+      "models[].sourceEntryMeasurements[].tangent[]": {
+        "samples": 48,
+        "min": -1.0,
+        "max": 1.0
+      },
+      "models[].sourceEntryMeasurements[].up[]": {
+        "samples": 48,
+        "min": -1.0,
+        "max": 1.0000000000000002
+      },
+      "models[].sourceEntryMeasurements[].supportMm": {
+        "samples": 16,
+        "min": -28.63312395277458,
+        "max": 36.856228771893186
+      },
+      "models[].sourceEntryMeasurements[].frontFaceLoops[].vertices": {
+        "samples": 28,
+        "min": 8,
+        "max": 116
+      },
+      "models[].sourceEntryMeasurements[].frontFaceLoops[].pointsMm[][]": {
+        "samples": 1756,
+        "min": -32.26311,
+        "max": 23.91083
+      },
+      "models[].sourceEntryMeasurements[].frontFaceLoops[].boundsMm[][]": {
+        "samples": 112,
+        "min": -32.26311,
+        "max": 23.91083
+      },
+      "models[].sourceEntryMeasurements[].frontFaceLoops[].sizeMm[]": {
+        "samples": 56,
+        "min": 1.7168600000000005,
+        "max": 14.350000000000001
+      },
+      "models[].sourceEntryMeasurements[].frontFaceLoops[].centerMm[]": {
+        "samples": 56,
+        "min": -31.3337,
+        "max": 22.86083
+      },
+      "models[].sourceEntryMeasurements[].profiles[].zMm": {
+        "samples": 42,
+        "min": -2.829523046348551,
+        "max": -0.50952171549201
+      },
+      "models[].sourceEntryMeasurements[].profiles[].crossingsUmm[]": {
+        "samples": 168,
+        "min": -17.08904,
+        "max": 23.91083
+      },
+      "models[].sourceEntryMeasurements[].profiles[].voidUmm[]": {
+        "samples": 84,
+        "min": -16.24405,
+        "max": 23.38583
+      },
+      "models[].sourceEntryMeasurements[].mouthViewSamplesMm[][]": {
+        "samples": 726,
+        "min": -32.7840443726338,
+        "max": 31.9841059812516
+      },
+      "models[].sourceEntryMeasurements[].wholeNativeChecks[].absoluteParentLocalMm[]": {
+        "samples": 726,
+        "min": -32.7840443726338,
+        "max": 31.9841059812516
+      },
+      "models[].sourceEntryMeasurements[].wholeNativeChecks[].wholeNativeNormalCrossingsQmm[]": {
+        "samples": 2513,
+        "min": -36.14464,
+        "max": 36.67287
+      },
+      "models[].sourceEntryMeasurements[].nearClear": {
+        "samples": 16,
+        "min": 15,
+        "max": 16
+      },
+      "models[].sourceEntryMeasurements[].outsideClear": {
+        "samples": 16,
+        "min": 0,
+        "max": 16
+      },
+      "models[].sourceEntryMeasurements[].contactTipFacesAt0_5mmBehindLip[].centroidWorldMm[]": {
+        "samples": 144,
+        "min": -32.2840443726338,
+        "max": 26.15923340331329
+      },
+      "models[].sourceEntryMeasurements[].contactTipFacesAt0_5mmBehindLip[].face": {
+        "samples": 48,
+        "min": 20,
+        "max": 316
+      },
+      "models[].sourceEntryMeasurements[].contactTipFacesAt0_5mmBehindLip[].normalWorld[]": {
+        "samples": 144,
+        "min": -1.0,
+        "max": 6.123233995736796e-17
+      },
+      "models[].sourceEntryMeasurements[].contactTipFacesAt0_5mmBehindLip[].pointWorldMm[]": {
+        "samples": 144,
+        "min": -32.2840443726338,
+        "max": 26.0678141906109
+      },
+      "models[].sourceEntryMeasurements[].contactTipFacesAt0_5mmBehindLip[].supportMm": {
+        "samples": 48,
+        "min": -29.133123952774582,
+        "max": 32.2840443726338
+      },
+      "models[].sourceEntryMeasurements[].contactTipFacesAt0_5mmBehindLip[].areaMm2": {
+        "samples": 48,
+        "min": 0.0625,
+        "max": 0.10000000000000009
+      },
+      "models[].sourceEntryMeasurements[].contactTipFacesAt0_5mmBehindLip[].wireCount": {
+        "samples": 48,
+        "min": 1,
+        "max": 1
+      },
+      "models[].sourceEntryMeasurements[].wholeNativeChecks[].completeOutsideBlockersQmm[]": {
+        "samples": 674,
+        "min": -18.40602,
+        "max": 36.67287
+      },
+      "models[].tf.sourceComponent": {
+        "samples": 2,
+        "min": 484,
+        "max": 485
+      },
+      "models[].tf.sourceMainRoofLipFace.centroidWorldMm[]": {
+        "samples": 6,
+        "min": -27.607689750398222,
+        "max": 22.9547336673926
+      },
+      "models[].tf.sourceMainRoofLipFace.face": {
+        "samples": 2,
+        "min": 161,
+        "max": 257
+      },
+      "models[].tf.sourceMainRoofLipFace.normalWorld[]": {
+        "samples": 6,
+        "min": -0.7071067811865476,
+        "max": 0.707106781186548
+      },
+      "models[].tf.sourceMainRoofLipFace.pointWorldMm[]": {
+        "samples": 6,
+        "min": -27.37554270114307,
+        "max": 23.186880716647746
+      },
+      "models[].tf.sourceMainRoofLipFace.supportMm": {
+        "samples": 2,
+        "min": 34.29302325075578,
+        "max": 35.753032471945374
+      },
+      "models[].tf.sourceMainRoofLipFace.areaMm2": {
+        "samples": 2,
+        "min": 4.7310000000019095,
+        "max": 4.7310000000042205
+      },
+      "models[].tf.sourceMainRoofLipFace.wireCount": {
+        "samples": 2,
+        "min": 1,
+        "max": 1
+      },
+      "models[].tf.projectingTabSupportMm": {
+        "samples": 2,
+        "min": 34.993024519040446,
+        "max": 36.45303316113154
+      },
+      "models[].tf.entryPlaneSupportMm": {
+        "samples": 2,
+        "min": 34.29302325075578,
+        "max": 35.753032471945374
+      },
+      "models[].tf.normal[]": {
+        "samples": 6,
+        "min": -0.7071067811865476,
+        "max": 0.707106781186548
+      },
+      "models[].tf.tangent[]": {
+        "samples": 6,
+        "min": -0.7069990853988243,
+        "max": -0.0174524064372806
+      },
+      "models[].tf.up[]": {
+        "samples": 6,
+        "min": -0.012340714939824875,
+        "max": 0.9998476951563914
+      },
+      "models[].tf.positionMm[]": {
+        "samples": 6,
+        "min": -25.57239291625619,
+        "max": 24.99003050153462
+      },
+      "models[].tf.verticalCrossingsAtOriginalSeedUmm[]": {
+        "samples": 8,
+        "min": -1.77069,
+        "max": 0.10195
+      },
+      "models[].tf.centralVoidUmm[]": {
+        "samples": 4,
+        "min": -5.23927,
+        "max": 7.39809
+      },
+      "models[].tf.samples[].pointMm[]": {
+        "samples": 90,
+        "min": -29.479956132168923,
+        "max": 28.897593717447347
+      },
+      "models[].tf.samples[].uMm": {
+        "samples": 30,
+        "min": -5.08927,
+        "max": 7.2480899999999995
+      },
+      "models[].tf.samples[].upMm": {
+        "samples": 30,
+        "min": -1.48069,
+        "max": -0.65935
+      },
+      "models[].tf.samples[].sourceInnerProfileUmm[]": {
+        "samples": 300,
+        "min": -7.98927,
+        "max": 8.00809
+      },
+      "models[].tf.samples[].selectedVoidUmm[]": {
+        "samples": 60,
+        "min": -5.23927,
+        "max": 7.39809
+      },
+      "models[].tf.samples[].normalCrossingsQmm[]": {
+        "samples": 618,
+        "min": -36.5833,
+        "max": 35.69872
+      },
+      "models[].tf.nearClear": {
+        "samples": 2,
+        "min": 15,
+        "max": 15
+      },
+      "models[].tf.outsideClear": {
+        "samples": 2,
+        "min": 15,
+        "max": 15
+      },
+      "models[].photoRegistration.mountSourceComponents[]": {
+        "samples": 8,
+        "min": 492,
+        "max": 498
+      },
+      "models[].photoRegistration.mountCentreModelXYmm[][]": {
+        "samples": 16,
+        "min": -29.504043579101562,
+        "max": 29.610830307006836
+      },
+      "models[].photoRegistration.manuallyObservedMountCentrePixels[][]": {
+        "samples": 16,
+        "min": 231,
+        "max": 566
+      },
+      "models[].photoRegistration.pixelFromModelXY[][]": {
+        "samples": 12,
+        "min": -5.637220227000886,
+        "max": 421.09620699466217
+      },
+      "models[].photoRegistration.mountResidualPx[]": {
+        "samples": 8,
+        "min": 0.1017383569165986,
+        "max": 1.9824634657558573
+      },
+      "models[].photoRegistration.independentNonSymmetricFeatures[].modelPointMm[]": {
+        "samples": 24,
+        "min": -26.457250788542666,
+        "max": 31.3341059812516
+      },
+      "models[].photoRegistration.independentNonSymmetricFeatures[].observedPixel[]": {
+        "samples": 16,
+        "min": 227,
+        "max": 544
+      },
+      "models[].photoRegistration.independentNonSymmetricFeatures[].projectedPixel[]": {
+        "samples": 16,
+        "min": 227.70900936096342,
+        "max": 543.8450339804584
+      },
+      "models[].photoRegistration.independentNonSymmetricFeatures[].errorPx": {
+        "samples": 8,
+        "min": 0.1264214946340295,
+        "max": 3.2268880248410925
+      },
+      "models[].photoRegistration.independentNonSymmetricFeatures[].mirrorAboutMountCentrePixel[]": {
+        "samples": 16,
+        "min": 227.70900936096342,
+        "max": 547.3301979191062
+      },
+      "models[].photoRegistration.independentNonSymmetricFeatures[].mirrorErrorPx": {
+        "samples": 8,
+        "min": 125.95442005686287,
+        "max": 302.33034634755046
+      },
+      "models[].photoRegistration.uncertaintyPx": {
+        "samples": 2,
+        "min": 5,
+        "max": 5
+      },
+      "models[].screen.framebufferBefore.sizeMm[]": {
+        "samples": 4,
+        "min": 70.13,
+        "max": 70.13
+      },
+      "models[].screen.framebufferBefore.positionMm[]": {
+        "samples": 6,
+        "min": 0,
+        "max": 5.61848000534528
+      },
+      "models[].screen.actualViewingSurfaceSourceComponent": {
+        "samples": 2,
+        "min": 491,
+        "max": 499
+      },
+      "models[].screen.nativeFace": {
+        "samples": 2,
+        "min": 3,
+        "max": 32
+      },
+      "models[].screen.sourceViewZmm": {
+        "samples": 2,
+        "min": 4.22,
+        "max": 5.61048000534528
+      },
+      "models[].screen.sourceRimZmm": {
+        "samples": 2,
+        "min": 4.25,
+        "max": 5.71048000534528
+      },
+      "models[].screen.framebufferZmm": {
+        "samples": 2,
+        "min": 4.228,
+        "max": 5.61848000534528
+      },
+      "models[].screen.visualSeparationMm": {
+        "samples": 2,
+        "min": 0.008,
+        "max": 0.008
+      },
+      "models[].screen.sourceViewingDiameterMm": {
+        "samples": 2,
+        "min": 70.13,
+        "max": 70.64
+      },
+      "models[].screen.framebufferDiameterMm": {
+        "samples": 2,
+        "min": 70.13,
+        "max": 70.13
+      },
+      "models[].screen.knownOuterDiameterMm": {
+        "samples": 2,
+        "min": 73.0,
+        "max": 95.86
+      },
+      "newCapturesOrSources": {
+        "samples": 1,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "booleanCounts": {
+      "models[].anchors[].allowConnections": {
+        "false": 18
+      },
+      "models[].sourceEntryMeasurements[].occupiedNativeLcdFpc": {
+        "false": 16
+      },
+      "models[].sourceEntryMeasurements[].currentProductionPoseOrPinOrderAccepted": {
+        "false": 16
+      },
+      "models[].screen.framebufferAfterExact": {
+        "true": 2
+      },
+      "models[].screen.noSeparateFinishedCaseInOwnPublishedProductPhoto": {
+        "true": 2
+      },
+      "models[].screen.noRaiseShrinkHideOrNewShell": {
+        "true": 2
+      },
+      "models[].sourceRecordsPreservedExact": {
+        "true": 2
+      },
+      "models[].allNativePartsRolesGeometryColoursAndControlsExact": {
+        "true": 2
+      },
+      "models[].wholeProductAccepted": {
+        "false": 2
+      },
+      "allGeometryUnchanged": {
+        "true": 1
+      },
+      "wholeProductAccepted": {
+        "false": 1
+      }
+    },
+    "scopeNegativeAndUnknownText": {
+      "models[].sourceInput.screenBefore.basis": [
+        "Active dimensions from mechanical-drawing; located on the exposed native optical window. Internal simplified optical surfaces and AA/VA differences are separately documented.",
+        "Active dimensions from dimension-photo; located on the exposed native optical window. Internal simplified optical surfaces and AA/VA differences are separately documented."
+      ],
+      "models[].anchors[].basis": [
+        "own-native-face-45-plus-inward20um-whole-native-slice",
+        "own-native-face-0-plus-inward20um-whole-native-slice",
+        "own-native-face-1-plus-inward20um-whole-native-slice",
+        "own-native-face-8-plus-inward20um-whole-native-slice",
+        "own-native-main-roof-lip-face-257-and-keyed20um-interior-section",
+        "own-native-face-415-plus-inward20um-whole-native-slice",
+        "own-native-face-49-plus-inward20um-whole-native-slice",
+        "own-native-main-roof-lip-face-161-and-keyed20um-interior-section"
+      ],
+      "models[].photoRegistration.scope": [
+        "Weak-perspective/affine image registration only. Native/USB-UART labels, unique IPEX and TF edge are independently marked. Does not establishZ, pin1, hidden assembly or production version; original photo bytes and UTC retained."
+      ],
+      "models[].screen.framebufferBefore.basis": [
+        "Active dimensions from mechanical-drawing; located on the exposed native optical window. Internal simplified optical surfaces and AA/VA differences are separately documented.",
+        "Active dimensions from dimension-photo; located on the exposed native optical window. Internal simplified optical surfaces and AA/VA differences are separately documented."
+      ],
+      "models[].remainingUnknowns[]": [
+        "current PCB revision",
+        "electrical pin1/polarity/vendor mating series",
+        "hidden fit/assembly",
+        "RF routing/population",
+        "USB/4pinUART mux routing execution",
+        "transparent optical material",
+        "source rights unchanged"
+      ]
+    },
+    "omissions": "Raw per-frame/event/triangle arrays, full before/after payloads and logs are not republished. Counts/ranges are exact aggregation; complete original is retained at its original private hash."
+  },
+  "noNewRuntimeMeasurement": true
+}

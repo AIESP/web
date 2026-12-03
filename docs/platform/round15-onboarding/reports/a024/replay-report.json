@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "label": "replay-report",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "2bd893baab2f339d7635e47465a8b932f9942a55e0f4454647da3ac1b9214fa3",
+    "bytes": 620,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "2bd893baab2f339d7635e47465a8b932f9942a55e0f4454647da3ac1b9214fa3",
+  "data": {
+    "status": "PASS",
+    "positiveFiles": 6,
+    "operations": 14,
+    "reverseExact": true,
+    "negativeCases": [
+      {
+        "name": "double-apply",
+        "rejected": true
+      },
+      {
+        "name": "changed-target-before",
+        "rejected": true
+      },
+      {
+        "name": "source-id-already-exists",
+        "rejected": true
+      },
+      {
+        "name": "changed-kb-source-UTC",
+        "rejected": true
+      }
+    ],
+    "payloadHashTamperRejected": 19,
+    "materialPayloadsExact": 19,
+    "scope": "In-memory replay only; no writes to before/after/source trees. Exact entity guards and source-ID absence; old timestamps preserved."
+  },
+  "noNewRuntimeMeasurement": true
+}

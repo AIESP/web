@@ -1,0 +1,843 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-unit-8servos-u165",
+  "sourceVersionRows": 31,
+  "versions": [
+    {
+      "layer": "N12",
+      "sourceId": "shop",
+      "receipt": {
+        "url": "https://shop.m5stack.com/products/8-channel-servo-driver-unit-stm32f030.js",
+        "resolvedUrl": "https://shop.m5stack.com/products/8-channel-servo-driver-unit-stm32f030.js",
+        "fetchedAt": "2026-11-26T09:44:39Z",
+        "archiveName": "shop.json",
+        "sha256": "db5e5a1806ca664a37a06051bb783a3e3188c3267c178d262569f78a7d209db8",
+        "bytes": 16458
+      },
+      "storedRaw": {
+        "sha256": "db5e5a1806ca664a37a06051bb783a3e3188c3267c178d262569f78a7d209db8",
+        "bytes": 16458
+      },
+      "storedContainer": {
+        "sha256": "db5e5a1806ca664a37a06051bb783a3e3188c3267c178d262569f78a7d209db8",
+        "bytes": 16458
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "runtime/models/m5stack-unit-8servos-u165/shop.json",
+        "sha256": "db5e5a1806ca664a37a06051bb783a3e3188c3267c178d262569f78a7d209db8",
+        "bytes": 16458,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/shop.json",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "photo-0",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-353a21be-5d6e-4323-912c-5b9df887b513.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-353a21be-5d6e-4323-912c-5b9df887b513.webp",
+        "fetchedAt": "2026-11-26T09:44:45Z",
+        "archiveName": "reference-photo-0.webp",
+        "sha256": "99399bfefae1838110bb7b480614a2cef3e873012a6a8d61b691b15d4891f284",
+        "bytes": 82626
+      },
+      "storedRaw": {
+        "sha256": "99399bfefae1838110bb7b480614a2cef3e873012a6a8d61b691b15d4891f284",
+        "bytes": 82626
+      },
+      "storedContainer": {
+        "sha256": "99399bfefae1838110bb7b480614a2cef3e873012a6a8d61b691b15d4891f284",
+        "bytes": 82626
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "sources/objects/99/99399bfefae1838110bb7b480614a2cef3e873012a6a8d61b691b15d4891f284.webp",
+        "sha256": "99399bfefae1838110bb7b480614a2cef3e873012a6a8d61b691b15d4891f284",
+        "bytes": 82626,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/reference-photo-0.webp",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "photo-1",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-26c85ded-7753-46e5-9e68-5fe9eec7565c.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-26c85ded-7753-46e5-9e68-5fe9eec7565c.webp",
+        "fetchedAt": "2026-11-26T09:44:46Z",
+        "archiveName": "reference-photo-1.webp",
+        "sha256": "2b253ee0aadd1cc30969a64287dce155b9ce8417a30537edd076944ea43c31bf",
+        "bytes": 37200
+      },
+      "storedRaw": {
+        "sha256": "2b253ee0aadd1cc30969a64287dce155b9ce8417a30537edd076944ea43c31bf",
+        "bytes": 37200
+      },
+      "storedContainer": {
+        "sha256": "2b253ee0aadd1cc30969a64287dce155b9ce8417a30537edd076944ea43c31bf",
+        "bytes": 37200
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "sources/objects/2b/2b253ee0aadd1cc30969a64287dce155b9ce8417a30537edd076944ea43c31bf.webp",
+        "sha256": "2b253ee0aadd1cc30969a64287dce155b9ce8417a30537edd076944ea43c31bf",
+        "bytes": 37200,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/reference-photo-1.webp",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "photo-3",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-609b7c35-e340-46c3-9eb8-3d2f3e4d3cb7.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-609b7c35-e340-46c3-9eb8-3d2f3e4d3cb7.webp",
+        "fetchedAt": "2026-11-26T09:44:45Z",
+        "archiveName": "reference-photo-3.webp",
+        "sha256": "748a0a6cd822e88f6090907991f3e59bd3303e89454d5f5229fa66d8df526b51",
+        "bytes": 38432
+      },
+      "storedRaw": {
+        "sha256": "748a0a6cd822e88f6090907991f3e59bd3303e89454d5f5229fa66d8df526b51",
+        "bytes": 38432
+      },
+      "storedContainer": {
+        "sha256": "748a0a6cd822e88f6090907991f3e59bd3303e89454d5f5229fa66d8df526b51",
+        "bytes": 38432
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "runtime/objects/74/748a0a6cd822e88f6090907991f3e59bd3303e89454d5f5229fa66d8df526b51.webp",
+        "sha256": "748a0a6cd822e88f6090907991f3e59bd3303e89454d5f5229fa66d8df526b51",
+        "bytes": 38432,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/reference-photo-3.webp",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "photo-4",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-8ababac7-87dd-4141-bff9-7846e1e4a754.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-8ababac7-87dd-4141-bff9-7846e1e4a754.webp",
+        "fetchedAt": "2026-11-26T09:44:50Z",
+        "archiveName": "reference-photo-4.webp",
+        "sha256": "a9a77f203a7ad09b9851a4fbe6ba404e68508d02c7311e4b5e3601f60612dd63",
+        "bytes": 38156
+      },
+      "storedRaw": {
+        "sha256": "a9a77f203a7ad09b9851a4fbe6ba404e68508d02c7311e4b5e3601f60612dd63",
+        "bytes": 38156
+      },
+      "storedContainer": {
+        "sha256": "a9a77f203a7ad09b9851a4fbe6ba404e68508d02c7311e4b5e3601f60612dd63",
+        "bytes": 38156
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "sources/objects/a9/a9a77f203a7ad09b9851a4fbe6ba404e68508d02c7311e4b5e3601f60612dd63.webp",
+        "sha256": "a9a77f203a7ad09b9851a4fbe6ba404e68508d02c7311e4b5e3601f60612dd63",
+        "bytes": 38156,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/reference-photo-4.webp",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "photo-5",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-b6355b6b-fb6b-4e69-80e2-a77ea7396ca9.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-b6355b6b-fb6b-4e69-80e2-a77ea7396ca9.webp",
+        "fetchedAt": "2026-11-26T09:44:49Z",
+        "archiveName": "reference-photo-5.webp",
+        "sha256": "51953fbe96d86f13b794d5b5e3647fe4add6ecaea75bd9238617556bd610eb27",
+        "bytes": 28668
+      },
+      "storedRaw": {
+        "sha256": "51953fbe96d86f13b794d5b5e3647fe4add6ecaea75bd9238617556bd610eb27",
+        "bytes": 28668
+      },
+      "storedContainer": {
+        "sha256": "51953fbe96d86f13b794d5b5e3647fe4add6ecaea75bd9238617556bd610eb27",
+        "bytes": 28668
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "sources/objects/51/51953fbe96d86f13b794d5b5e3647fe4add6ecaea75bd9238617556bd610eb27.webp",
+        "sha256": "51953fbe96d86f13b794d5b5e3647fe4add6ecaea75bd9238617556bd610eb27",
+        "bytes": 28668,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/reference-photo-5.webp",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "photo-6",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-bec39611-f510-4f83-b347-a4b2734c07fe.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-bec39611-f510-4f83-b347-a4b2734c07fe.webp",
+        "fetchedAt": "2026-11-26T09:44:50Z",
+        "archiveName": "reference-photo-6.webp",
+        "sha256": "c8b8065bbe44bd97ffead6fd1181a05d106b83bf20d466ecc47c7cb7cbbab699",
+        "bytes": 49506
+      },
+      "storedRaw": {
+        "sha256": "c8b8065bbe44bd97ffead6fd1181a05d106b83bf20d466ecc47c7cb7cbbab699",
+        "bytes": 49506
+      },
+      "storedContainer": {
+        "sha256": "c8b8065bbe44bd97ffead6fd1181a05d106b83bf20d466ecc47c7cb7cbbab699",
+        "bytes": 49506
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "sources/objects/c8/c8b8065bbe44bd97ffead6fd1181a05d106b83bf20d466ecc47c7cb7cbbab699.webp",
+        "sha256": "c8b8065bbe44bd97ffead6fd1181a05d106b83bf20d466ecc47c7cb7cbbab699",
+        "bytes": 49506,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/reference-photo-6.webp",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "photo-7",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-884ad9cd-e07b-4cbd-8f36-eb00b6ae5898.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-884ad9cd-e07b-4cbd-8f36-eb00b6ae5898.webp",
+        "fetchedAt": "2026-11-26T09:44:50Z",
+        "archiveName": "reference-photo-7.webp",
+        "sha256": "fd568f6274c8da46bcff5391da5f4d5700baab10e006b7e1def9a9ba049366f5",
+        "bytes": 33634
+      },
+      "storedRaw": {
+        "sha256": "fd568f6274c8da46bcff5391da5f4d5700baab10e006b7e1def9a9ba049366f5",
+        "bytes": 33634
+      },
+      "storedContainer": {
+        "sha256": "fd568f6274c8da46bcff5391da5f4d5700baab10e006b7e1def9a9ba049366f5",
+        "bytes": 33634
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "runtime/objects/fd/fd568f6274c8da46bcff5391da5f4d5700baab10e006b7e1def9a9ba049366f5.webp",
+        "sha256": "fd568f6274c8da46bcff5391da5f4d5700baab10e006b7e1def9a9ba049366f5",
+        "bytes": 33634,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/reference-photo-7.webp",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "photo-8",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-d8a37910-b392-470e-a43a-48cbb401a9f9.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-d8a37910-b392-470e-a43a-48cbb401a9f9.webp",
+        "fetchedAt": "2026-11-26T09:44:54Z",
+        "archiveName": "reference-photo-8.webp",
+        "sha256": "753402196a8579378e9767e872f4084bedfb1787e9557567188639d8c1603835",
+        "bytes": 32620
+      },
+      "storedRaw": {
+        "sha256": "753402196a8579378e9767e872f4084bedfb1787e9557567188639d8c1603835",
+        "bytes": 32620
+      },
+      "storedContainer": {
+        "sha256": "753402196a8579378e9767e872f4084bedfb1787e9557567188639d8c1603835",
+        "bytes": 32620
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "runtime/objects/75/753402196a8579378e9767e872f4084bedfb1787e9557567188639d8c1603835.webp",
+        "sha256": "753402196a8579378e9767e872f4084bedfb1787e9557567188639d8c1603835",
+        "bytes": 32620,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/reference-photo-8.webp",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "schematic",
+      "receipt": {
+        "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01_sch_01.png",
+        "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01_sch_01.png",
+        "fetchedAt": "2026-11-26T09:47:20Z",
+        "archiveName": "schematic.png",
+        "sha256": "85031f66807ed2c90a7f8c3bbebde9790cf74d10fa9705e41b8160a852ed283d",
+        "bytes": 676845
+      },
+      "storedRaw": {
+        "sha256": "85031f66807ed2c90a7f8c3bbebde9790cf74d10fa9705e41b8160a852ed283d",
+        "bytes": 676845
+      },
+      "storedContainer": {
+        "sha256": "85031f66807ed2c90a7f8c3bbebde9790cf74d10fa9705e41b8160a852ed283d",
+        "bytes": 676845
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "sources/objects/85/85031f66807ed2c90a7f8c3bbebde9790cf74d10fa9705e41b8160a852ed283d.png",
+        "sha256": "85031f66807ed2c90a7f8c3bbebde9790cf74d10fa9705e41b8160a852ed283d",
+        "bytes": 676845,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/schematic.png",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "dimensions",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-2eae2b86-5d70-4245-9511-36a8efa3098f.jpg",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-2eae2b86-5d70-4245-9511-36a8efa3098f.jpg",
+        "fetchedAt": "2026-11-26T09:47:25Z",
+        "archiveName": "dimensions.jpg",
+        "sha256": "23ba85d8d34eafb9deb7259b7d68ceab34712820c1d47676c671a1c319fd8252",
+        "bytes": 536907
+      },
+      "storedRaw": {
+        "sha256": "23ba85d8d34eafb9deb7259b7d68ceab34712820c1d47676c671a1c319fd8252",
+        "bytes": 536907
+      },
+      "storedContainer": {
+        "sha256": "23ba85d8d34eafb9deb7259b7d68ceab34712820c1d47676c671a1c319fd8252",
+        "bytes": 536907
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "sources/objects/23/23ba85d8d34eafb9deb7259b7d68ceab34712820c1d47676c671a1c319fd8252.jpg",
+        "sha256": "23ba85d8d34eafb9deb7259b7d68ceab34712820c1d47676c671a1c319fd8252",
+        "bytes": 536907,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/dimensions.jpg",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "protocol-image",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/arduinoCase-1691131676758ptotocol.png",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/arduinoCase-1691131676758ptotocol.png",
+        "fetchedAt": "2026-11-26T09:47:30Z",
+        "archiveName": "protocol-image.png",
+        "sha256": "09b70a398d55e8de1dbfd961457361d9117cf4752f75f1917d02944313f2e611",
+        "bytes": 236477
+      },
+      "storedRaw": {
+        "sha256": "09b70a398d55e8de1dbfd961457361d9117cf4752f75f1917d02944313f2e611",
+        "bytes": 236477
+      },
+      "storedContainer": {
+        "sha256": "09b70a398d55e8de1dbfd961457361d9117cf4752f75f1917d02944313f2e611",
+        "bytes": 236477
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "sources/objects/09/09b70a398d55e8de1dbfd961457361d9117cf4752f75f1917d02944313f2e611.png",
+        "sha256": "09b70a398d55e8de1dbfd961457361d9117cf4752f75f1917d02944313f2e611",
+        "bytes": 236477,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/protocol-image.png",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "schematic-pdf",
+      "receipt": {
+        "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01.pdf",
+        "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01.pdf",
+        "fetchedAt": "2026-11-26T09:47:34Z",
+        "archiveName": "schematic-pdf.pdf",
+        "sha256": "a756ca90c6695402f412eb1f7024c4338455d39bb3189043d45bf34bc9ce008f",
+        "bytes": 91627
+      },
+      "storedRaw": {
+        "sha256": "a756ca90c6695402f412eb1f7024c4338455d39bb3189043d45bf34bc9ce008f",
+        "bytes": 91627
+      },
+      "storedContainer": {
+        "sha256": "a756ca90c6695402f412eb1f7024c4338455d39bb3189043d45bf34bc9ce008f",
+        "bytes": 91627
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "sources/objects/a7/a756ca90c6695402f412eb1f7024c4338455d39bb3189043d45bf34bc9ce008f.pdf",
+        "sha256": "a756ca90c6695402f412eb1f7024c4338455d39bb3189043d45bf34bc9ce008f",
+        "bytes": 91627,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/schematic-pdf.pdf",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "manufacturer-cad",
+      "receipt": {
+        "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/18de3bb3087ea617c38642ba3eedd10dc9f17cbf/Products/U165_Unit_8Servos/Structures/Unit_8Servos.stl",
+        "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/18de3bb3087ea617c38642ba3eedd10dc9f17cbf/Products/U165_Unit_8Servos/Structures/Unit_8Servos.stl",
+        "fetchedAt": "2026-11-26T09:44:37Z",
+        "archiveName": "source.stl",
+        "sha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+        "bytes": 507284
+      },
+      "storedRaw": {
+        "sha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+        "bytes": 507284
+      },
+      "storedContainer": {
+        "sha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+        "bytes": 507284
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "sources/objects/63/63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153.stl",
+        "sha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+        "bytes": 507284,
+        "logicalPath": "web/platform/assets/m5stack-unit-8servos-u165/source.stl",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "cad-license",
+      "receipt": {
+        "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/LICENSE",
+        "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/LICENSE",
+        "fetchedAt": "2026-10-26T16:50:07Z",
+        "archiveName": "LICENSE-M5Stack.txt",
+        "sha256": "44611d917bece311f5c8eeffce83d8bf9e9ca3f815d262f694ff4a7996af50ea",
+        "bytes": 1063
+      },
+      "storedRaw": {
+        "sha256": "44611d917bece311f5c8eeffce83d8bf9e9ca3f815d262f694ff4a7996af50ea",
+        "bytes": 1063
+      },
+      "storedContainer": {
+        "sha256": "44611d917bece311f5c8eeffce83d8bf9e9ca3f815d262f694ff4a7996af50ea",
+        "bytes": 1063
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "runtime/models/m5stack-a172/LICENSE-M5Stack.txt",
+        "sha256": "44611d917bece311f5c8eeffce83d8bf9e9ca3f815d262f694ff4a7996af50ea",
+        "bytes": 1063,
+        "logicalPath": "web/platform/assets/m5stack-a172/LICENSE-M5Stack.txt",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-docs-recheck-20261203",
+      "receipt": {
+        "url": "https://docs.m5stack.com/en/products/sku/U165",
+        "resolvedUrl": "https://docs.m5stack.com/en/unit/Unit_8Servos",
+        "fetchedAt": "2026-12-02T16:05:48.843644Z",
+        "archiveName": "u165-docs.html",
+        "sha256": "9714e0cdafe43a4e36c4ee83946b667eede3c1407f35f7f686b8a87382e2e6b9",
+        "bytes": 156845
+      },
+      "storedRaw": {
+        "sha256": "9714e0cdafe43a4e36c4ee83946b667eede3c1407f35f7f686b8a87382e2e6b9",
+        "bytes": 156845
+      },
+      "storedContainer": {
+        "sha256": "9714e0cdafe43a4e36c4ee83946b667eede3c1407f35f7f686b8a87382e2e6b9",
+        "bytes": 156845
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-photo-0-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-353a21be-5d6e-4323-912c-5b9df887b513.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-353a21be-5d6e-4323-912c-5b9df887b513.webp",
+        "fetchedAt": "2026-12-02T16:05:48.961343Z",
+        "archiveName": "u165-photo-0.webp",
+        "sha256": "99399bfefae1838110bb7b480614a2cef3e873012a6a8d61b691b15d4891f284",
+        "bytes": 82626
+      },
+      "storedRaw": {
+        "sha256": "99399bfefae1838110bb7b480614a2cef3e873012a6a8d61b691b15d4891f284",
+        "bytes": 82626
+      },
+      "storedContainer": {
+        "sha256": "99399bfefae1838110bb7b480614a2cef3e873012a6a8d61b691b15d4891f284",
+        "bytes": 82626
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-photo-1-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-26c85ded-7753-46e5-9e68-5fe9eec7565c.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-26c85ded-7753-46e5-9e68-5fe9eec7565c.webp",
+        "fetchedAt": "2026-12-02T16:05:49.003972Z",
+        "archiveName": "u165-photo-1.webp",
+        "sha256": "2b253ee0aadd1cc30969a64287dce155b9ce8417a30537edd076944ea43c31bf",
+        "bytes": 37200
+      },
+      "storedRaw": {
+        "sha256": "2b253ee0aadd1cc30969a64287dce155b9ce8417a30537edd076944ea43c31bf",
+        "bytes": 37200
+      },
+      "storedContainer": {
+        "sha256": "2b253ee0aadd1cc30969a64287dce155b9ce8417a30537edd076944ea43c31bf",
+        "bytes": 37200
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-photo-3-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-609b7c35-e340-46c3-9eb8-3d2f3e4d3cb7.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-609b7c35-e340-46c3-9eb8-3d2f3e4d3cb7.webp",
+        "fetchedAt": "2026-12-02T16:05:49.001000Z",
+        "archiveName": "u165-photo-3.webp",
+        "sha256": "748a0a6cd822e88f6090907991f3e59bd3303e89454d5f5229fa66d8df526b51",
+        "bytes": 38432
+      },
+      "storedRaw": {
+        "sha256": "748a0a6cd822e88f6090907991f3e59bd3303e89454d5f5229fa66d8df526b51",
+        "bytes": 38432
+      },
+      "storedContainer": {
+        "sha256": "748a0a6cd822e88f6090907991f3e59bd3303e89454d5f5229fa66d8df526b51",
+        "bytes": 38432
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-photo-4-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-8ababac7-87dd-4141-bff9-7846e1e4a754.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-8ababac7-87dd-4141-bff9-7846e1e4a754.webp",
+        "fetchedAt": "2026-12-02T16:05:49.282935Z",
+        "archiveName": "u165-photo-4.webp",
+        "sha256": "a9a77f203a7ad09b9851a4fbe6ba404e68508d02c7311e4b5e3601f60612dd63",
+        "bytes": 38156
+      },
+      "storedRaw": {
+        "sha256": "a9a77f203a7ad09b9851a4fbe6ba404e68508d02c7311e4b5e3601f60612dd63",
+        "bytes": 38156
+      },
+      "storedContainer": {
+        "sha256": "a9a77f203a7ad09b9851a4fbe6ba404e68508d02c7311e4b5e3601f60612dd63",
+        "bytes": 38156
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-photo-5-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-b6355b6b-fb6b-4e69-80e2-a77ea7396ca9.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-b6355b6b-fb6b-4e69-80e2-a77ea7396ca9.webp",
+        "fetchedAt": "2026-12-02T16:05:49.116311Z",
+        "archiveName": "u165-photo-5.webp",
+        "sha256": "51953fbe96d86f13b794d5b5e3647fe4add6ecaea75bd9238617556bd610eb27",
+        "bytes": 28668
+      },
+      "storedRaw": {
+        "sha256": "51953fbe96d86f13b794d5b5e3647fe4add6ecaea75bd9238617556bd610eb27",
+        "bytes": 28668
+      },
+      "storedContainer": {
+        "sha256": "51953fbe96d86f13b794d5b5e3647fe4add6ecaea75bd9238617556bd610eb27",
+        "bytes": 28668
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-photo-6-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-bec39611-f510-4f83-b347-a4b2734c07fe.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-bec39611-f510-4f83-b347-a4b2734c07fe.webp",
+        "fetchedAt": "2026-12-02T16:05:49.110033Z",
+        "archiveName": "u165-photo-6.webp",
+        "sha256": "c8b8065bbe44bd97ffead6fd1181a05d106b83bf20d466ecc47c7cb7cbbab699",
+        "bytes": 49506
+      },
+      "storedRaw": {
+        "sha256": "c8b8065bbe44bd97ffead6fd1181a05d106b83bf20d466ecc47c7cb7cbbab699",
+        "bytes": 49506
+      },
+      "storedContainer": {
+        "sha256": "c8b8065bbe44bd97ffead6fd1181a05d106b83bf20d466ecc47c7cb7cbbab699",
+        "bytes": 49506
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-photo-7-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-884ad9cd-e07b-4cbd-8f36-eb00b6ae5898.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-884ad9cd-e07b-4cbd-8f36-eb00b6ae5898.webp",
+        "fetchedAt": "2026-12-02T16:05:49.231581Z",
+        "archiveName": "u165-photo-7.webp",
+        "sha256": "fd568f6274c8da46bcff5391da5f4d5700baab10e006b7e1def9a9ba049366f5",
+        "bytes": 33634
+      },
+      "storedRaw": {
+        "sha256": "fd568f6274c8da46bcff5391da5f4d5700baab10e006b7e1def9a9ba049366f5",
+        "bytes": 33634
+      },
+      "storedContainer": {
+        "sha256": "fd568f6274c8da46bcff5391da5f4d5700baab10e006b7e1def9a9ba049366f5",
+        "bytes": 33634
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-photo-8-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-d8a37910-b392-470e-a43a-48cbb401a9f9.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-d8a37910-b392-470e-a43a-48cbb401a9f9.webp",
+        "fetchedAt": "2026-12-02T16:05:49.266163Z",
+        "archiveName": "u165-photo-8.webp",
+        "sha256": "753402196a8579378e9767e872f4084bedfb1787e9557567188639d8c1603835",
+        "bytes": 32620
+      },
+      "storedRaw": {
+        "sha256": "753402196a8579378e9767e872f4084bedfb1787e9557567188639d8c1603835",
+        "bytes": 32620
+      },
+      "storedContainer": {
+        "sha256": "753402196a8579378e9767e872f4084bedfb1787e9557567188639d8c1603835",
+        "bytes": 32620
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-schematic-recheck-20261203",
+      "receipt": {
+        "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01_sch_01.png",
+        "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01_sch_01.png",
+        "fetchedAt": "2026-12-02T16:05:49.290261Z",
+        "archiveName": "u165-schematic.png",
+        "sha256": "85031f66807ed2c90a7f8c3bbebde9790cf74d10fa9705e41b8160a852ed283d",
+        "bytes": 676845
+      },
+      "storedRaw": {
+        "sha256": "85031f66807ed2c90a7f8c3bbebde9790cf74d10fa9705e41b8160a852ed283d",
+        "bytes": 676845
+      },
+      "storedContainer": {
+        "sha256": "85031f66807ed2c90a7f8c3bbebde9790cf74d10fa9705e41b8160a852ed283d",
+        "bytes": 676845
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-dimensions-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-2eae2b86-5d70-4245-9511-36a8efa3098f.jpg",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-2eae2b86-5d70-4245-9511-36a8efa3098f.jpg",
+        "fetchedAt": "2026-12-02T16:05:49.450299Z",
+        "archiveName": "u165-dimensions.jpg",
+        "sha256": "23ba85d8d34eafb9deb7259b7d68ceab34712820c1d47676c671a1c319fd8252",
+        "bytes": 536907
+      },
+      "storedRaw": {
+        "sha256": "23ba85d8d34eafb9deb7259b7d68ceab34712820c1d47676c671a1c319fd8252",
+        "bytes": 536907
+      },
+      "storedContainer": {
+        "sha256": "23ba85d8d34eafb9deb7259b7d68ceab34712820c1d47676c671a1c319fd8252",
+        "bytes": 536907
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-protocol-image-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/arduinoCase-1691131676758ptotocol.png",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/arduinoCase-1691131676758ptotocol.png",
+        "fetchedAt": "2026-12-02T16:05:49.405205Z",
+        "archiveName": "u165-protocol-image.png",
+        "sha256": "09b70a398d55e8de1dbfd961457361d9117cf4752f75f1917d02944313f2e611",
+        "bytes": 236477
+      },
+      "storedRaw": {
+        "sha256": "09b70a398d55e8de1dbfd961457361d9117cf4752f75f1917d02944313f2e611",
+        "bytes": 236477
+      },
+      "storedContainer": {
+        "sha256": "09b70a398d55e8de1dbfd961457361d9117cf4752f75f1917d02944313f2e611",
+        "bytes": 236477
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-schematic-pdf-recheck-20261203",
+      "receipt": {
+        "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01.pdf",
+        "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/620/SCH_UNIT_8Servos_V1.01.pdf",
+        "fetchedAt": "2026-12-02T16:05:49.450257Z",
+        "archiveName": "u165-schematic-pdf.pdf",
+        "sha256": "a756ca90c6695402f412eb1f7024c4338455d39bb3189043d45bf34bc9ce008f",
+        "bytes": 91627
+      },
+      "storedRaw": {
+        "sha256": "a756ca90c6695402f412eb1f7024c4338455d39bb3189043d45bf34bc9ce008f",
+        "bytes": 91627
+      },
+      "storedContainer": {
+        "sha256": "a756ca90c6695402f412eb1f7024c4338455d39bb3189043d45bf34bc9ce008f",
+        "bytes": 91627
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-manufacturer-cad-recheck-20261203",
+      "receipt": {
+        "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/18de3bb3087ea617c38642ba3eedd10dc9f17cbf/Products/U165_Unit_8Servos/Structures/Unit_8Servos.stl",
+        "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/18de3bb3087ea617c38642ba3eedd10dc9f17cbf/Products/U165_Unit_8Servos/Structures/Unit_8Servos.stl",
+        "fetchedAt": "2026-12-02T16:05:49.846350Z",
+        "archiveName": "u165-manufacturer-cad.stl",
+        "sha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+        "bytes": 507284
+      },
+      "storedRaw": {
+        "sha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+        "bytes": 507284
+      },
+      "storedContainer": {
+        "sha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+        "bytes": 507284
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-cad-license-recheck-20261203",
+      "receipt": {
+        "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/LICENSE",
+        "resolvedUrl": "https://raw.githubusercontent.com/m5stack/M5_Hardware/e29c139cbc7c80b5ccc5557e5ab8025a7a19a109/LICENSE",
+        "fetchedAt": "2026-12-02T16:05:50.807191Z",
+        "archiveName": "u165-cad-license.html",
+        "sha256": "44611d917bece311f5c8eeffce83d8bf9e9ca3f815d262f694ff4a7996af50ea",
+        "bytes": 1063
+      },
+      "storedRaw": {
+        "sha256": "44611d917bece311f5c8eeffce83d8bf9e9ca3f815d262f694ff4a7996af50ea",
+        "bytes": 1063
+      },
+      "storedContainer": {
+        "sha256": "44611d917bece311f5c8eeffce83d8bf9e9ca3f815d262f694ff4a7996af50ea",
+        "bytes": 1063
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "u165-photo-2-recheck-20261203",
+      "receipt": {
+        "url": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-5b0a720e-2518-42d4-84a7-08ab14aed759.webp",
+        "resolvedUrl": "https://static-cdn.m5stack.com/resource/docs/products/unit/8Servos%20Unit/img-5b0a720e-2518-42d4-84a7-08ab14aed759.webp",
+        "fetchedAt": "2026-12-02T16:06:55.509148Z",
+        "archiveName": "u165-photo-2.webp",
+        "sha256": "0e872d6a157c907b0de00bcbdfddb9b57d1cf370061abb7a3751fbddc06c88e0",
+        "bytes": 29950
+      },
+      "storedRaw": {
+        "sha256": "0e872d6a157c907b0de00bcbdfddb9b57d1cf370061abb7a3751fbddc06c88e0",
+        "bytes": 29950
+      },
+      "storedContainer": {
+        "sha256": "0e872d6a157c907b0de00bcbdfddb9b57d1cf370061abb7a3751fbddc06c88e0",
+        "bytes": 29950
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    }
+  ],
+  "originalURLSHAUTCUnmodified": true,
+  "newNetworkCaptures": 0,
+  "rawBodiesIncluded": false
+}

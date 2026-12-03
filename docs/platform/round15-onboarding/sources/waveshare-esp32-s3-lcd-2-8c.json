@@ -1,0 +1,644 @@
+{
+  "schemaVersion": 1,
+  "recordId": "waveshare-esp32-s3-lcd-2-8c",
+  "sourceVersionRows": 22,
+  "versions": [
+    {
+      "layer": "N13",
+      "sourceId": "overview",
+      "receipt": {
+        "url": "https://docs.waveshare.com/ESP32-S3-LCD-2.8C",
+        "resolvedUrl": "https://docs.waveshare.com/ESP32-S3-LCD-2.8C",
+        "fetchedAt": "2026-11-23T08:03:48Z",
+        "archiveName": "ESP32-S3-LCD-2.8C-overview.html",
+        "sha256": "bea2178246ff6cdac7a4add8533536a8092b8cb4cef30ac131651bf1d9121268",
+        "bytes": 67472
+      },
+      "storedRaw": {
+        "sha256": "bea2178246ff6cdac7a4add8533536a8092b8cb4cef30ac131651bf1d9121268",
+        "bytes": 67472
+      },
+      "storedContainer": {
+        "sha256": "54453ea7e18a19d50bd7ee21aaf18c424f6fcba571d0f022cffb2125ade05aca",
+        "bytes": 10792
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-mechanical-archive-1",
+      "receipt": {
+        "url": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "resolvedUrl": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "fetchedAt": "2026-11-23T09:28:55Z",
+        "archiveName": "mechanical-archive-1.zip",
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567
+      },
+      "storedRaw": {
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567
+      },
+      "storedContainer": {
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "sources/objects/a1/a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12.zip",
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/mechanical-archive-1.zip",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-official-cad",
+      "receipt": {
+        "url": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "resolvedUrl": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "fetchedAt": "2026-11-23T09:28:55Z",
+        "archiveName": "source.stp",
+        "sha256": "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "bytes": 22210739
+      },
+      "storedRaw": {
+        "sha256": "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "bytes": 22210739
+      },
+      "storedContainer": {
+        "sha256": "28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036",
+        "bytes": 4083222
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-mechanical-drawing",
+      "receipt": {
+        "url": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "resolvedUrl": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "fetchedAt": "2026-11-23T09:28:55Z",
+        "archiveName": "mechanical-drawing.pdf",
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465
+      },
+      "storedRaw": {
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465
+      },
+      "storedContainer": {
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "sources/objects/3f/3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90.pdf",
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/mechanical-drawing.pdf",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-overview",
+      "receipt": {
+        "url": "https://docs.waveshare.com/ESP32-S3-LCD-2.8C",
+        "resolvedUrl": "https://docs.waveshare.com/ESP32-S3-LCD-2.8C",
+        "fetchedAt": "2026-11-23T08:03:48Z",
+        "archiveName": "overview.html",
+        "sha256": "bea2178246ff6cdac7a4add8533536a8092b8cb4cef30ac131651bf1d9121268",
+        "bytes": 67472
+      },
+      "storedRaw": {
+        "sha256": "bea2178246ff6cdac7a4add8533536a8092b8cb4cef30ac131651bf1d9121268",
+        "bytes": 67472
+      },
+      "storedContainer": {
+        "sha256": "54453ea7e18a19d50bd7ee21aaf18c424f6fcba571d0f022cffb2125ade05aca",
+        "bytes": 10792
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-resources",
+      "receipt": {
+        "url": "https://docs.waveshare.com/ESP32-S3-LCD-2.8C/Resources-And-Documents",
+        "resolvedUrl": "https://docs.waveshare.com/ESP32-S3-LCD-2.8C/Resources-And-Documents",
+        "fetchedAt": "2026-11-23T08:03:48Z",
+        "archiveName": "resources.html",
+        "sha256": "bf325cd578fea967f87f103fba42c2c9621ffe018dd08c97b2ada91eae5df35d",
+        "bytes": 65968
+      },
+      "storedRaw": {
+        "sha256": "bf325cd578fea967f87f103fba42c2c9621ffe018dd08c97b2ada91eae5df35d",
+        "bytes": 65968
+      },
+      "storedContainer": {
+        "sha256": "0664b5bb2324fa4777b3966b9c0234354da01b743bfdabfd4e52eca34a8d32cf",
+        "bytes": 9468
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-product",
+      "receipt": {
+        "url": "https://www.waveshare.com/esp32-s3-touch-lcd-2.8c.htm?sku=30254",
+        "resolvedUrl": "https://www.waveshare.com/esp32-s3-touch-lcd-2.8c.htm?sku=30254",
+        "fetchedAt": "2026-11-23T09:31:55Z",
+        "archiveName": "product.html",
+        "sha256": "3f463b1030a510a7e4e2c02c293e6d19bbdbe8bce3ad9a61fd18220e21f79529",
+        "bytes": 333986
+      },
+      "storedRaw": {
+        "sha256": "3f463b1030a510a7e4e2c02c293e6d19bbdbe8bce3ad9a61fd18220e21f79529",
+        "bytes": 333986
+      },
+      "storedContainer": {
+        "sha256": "76a27db8630e48fb59b646e6efbae57d245aa723a6203916404f7bcc4dbe47ba",
+        "bytes": 40853
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-front-photo",
+      "receipt": {
+        "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-2.jpg",
+        "resolvedUrl": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-2.jpg",
+        "fetchedAt": "2026-11-23T09:32:59Z",
+        "archiveName": "front-photo.jpg",
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222
+      },
+      "storedRaw": {
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222
+      },
+      "storedContainer": {
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "runtime/objects/f5/f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0.jpg",
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/front-photo.jpg",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-back-photo",
+      "receipt": {
+        "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-3.jpg",
+        "resolvedUrl": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-3.jpg",
+        "fetchedAt": "2026-11-23T09:32:59Z",
+        "archiveName": "back-photo.jpg",
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872
+      },
+      "storedRaw": {
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872
+      },
+      "storedContainer": {
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "runtime/objects/9b/9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b.jpg",
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/back-photo.jpg",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-angle-photo",
+      "receipt": {
+        "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-4.jpg",
+        "resolvedUrl": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-4.jpg",
+        "fetchedAt": "2026-11-23T09:32:59Z",
+        "archiveName": "angle-photo.jpg",
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725
+      },
+      "storedRaw": {
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725
+      },
+      "storedContainer": {
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "runtime/objects/a2/a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9.jpg",
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/angle-photo.jpg",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-dimension-photo",
+      "receipt": {
+        "url": "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C-details-size-1.jpg",
+        "resolvedUrl": "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C-details-size-1.jpg",
+        "fetchedAt": "2026-11-23T09:33:05Z",
+        "archiveName": "dimension-photo.jpg",
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827
+      },
+      "storedRaw": {
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827
+      },
+      "storedContainer": {
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "runtime/objects/fa/fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98.jpg",
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/dimension-photo.jpg",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "ecosystem-http-6",
+      "receipt": {
+        "url": "https://api.github.com/repos/78/xiaozhi-esp32/releases/444647826/assets?per_page=100&page=3",
+        "resolvedUrl": "https://api.github.com/repos/78/xiaozhi-esp32/releases/444647826/assets?per_page=100&page=3",
+        "fetchedAt": "2026-11-23T18:57:23Z",
+        "archiveName": "xiaozhi-assets-page-3.json.gz",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      },
+      "storedRaw": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      },
+      "storedContainer": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-source-0",
+      "receipt": {
+        "url": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "resolvedUrl": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "fetchedAt": "2026-11-23T09:28:55Z",
+        "archiveName": "mechanical-archive-1.zip",
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567
+      },
+      "storedRaw": {
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567
+      },
+      "storedContainer": {
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "sources/objects/a1/a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12.zip",
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/mechanical-archive-1.zip",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-source-1",
+      "receipt": {
+        "url": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "resolvedUrl": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "fetchedAt": "2026-11-23T09:28:55Z",
+        "archiveName": "source.stp.gz",
+        "sha256": "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "bytes": 22210739
+      },
+      "storedRaw": {
+        "sha256": "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "bytes": 22210739
+      },
+      "storedContainer": {
+        "sha256": "28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036",
+        "bytes": 4083222
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "sources/objects/28/28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036.stp.gz",
+        "sha256": "28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036",
+        "bytes": 4083222,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/source.stp.gz",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-source-2",
+      "receipt": {
+        "url": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "resolvedUrl": "https://files.waveshare.com/wiki/ESP32-S3-LCD-2.8C/ESP32-S3-LCD-2_8C.zip",
+        "fetchedAt": "2026-11-23T09:28:55Z",
+        "archiveName": "mechanical-drawing.pdf",
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465
+      },
+      "storedRaw": {
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465
+      },
+      "storedContainer": {
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "sources/objects/3f/3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90.pdf",
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/mechanical-drawing.pdf",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-source-3",
+      "receipt": {
+        "url": "https://docs.waveshare.com/ESP32-S3-LCD-2.8C",
+        "resolvedUrl": "https://docs.waveshare.com/ESP32-S3-LCD-2.8C",
+        "fetchedAt": "2026-11-23T08:03:48Z",
+        "archiveName": "overview.html.gz",
+        "sha256": "bea2178246ff6cdac7a4add8533536a8092b8cb4cef30ac131651bf1d9121268",
+        "bytes": 67472
+      },
+      "storedRaw": {
+        "sha256": "bea2178246ff6cdac7a4add8533536a8092b8cb4cef30ac131651bf1d9121268",
+        "bytes": 67472
+      },
+      "storedContainer": {
+        "sha256": "54453ea7e18a19d50bd7ee21aaf18c424f6fcba571d0f022cffb2125ade05aca",
+        "bytes": 10792
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "sources/objects/54/54453ea7e18a19d50bd7ee21aaf18c424f6fcba571d0f022cffb2125ade05aca.html.gz",
+        "sha256": "54453ea7e18a19d50bd7ee21aaf18c424f6fcba571d0f022cffb2125ade05aca",
+        "bytes": 10792,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/overview.html.gz",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-source-4",
+      "receipt": {
+        "url": "https://docs.waveshare.com/ESP32-S3-LCD-2.8C/Resources-And-Documents",
+        "resolvedUrl": "https://docs.waveshare.com/ESP32-S3-LCD-2.8C/Resources-And-Documents",
+        "fetchedAt": "2026-11-23T08:03:48Z",
+        "archiveName": "resources.html.gz",
+        "sha256": "bf325cd578fea967f87f103fba42c2c9621ffe018dd08c97b2ada91eae5df35d",
+        "bytes": 65968
+      },
+      "storedRaw": {
+        "sha256": "bf325cd578fea967f87f103fba42c2c9621ffe018dd08c97b2ada91eae5df35d",
+        "bytes": 65968
+      },
+      "storedContainer": {
+        "sha256": "0664b5bb2324fa4777b3966b9c0234354da01b743bfdabfd4e52eca34a8d32cf",
+        "bytes": 9468
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "sources/objects/06/0664b5bb2324fa4777b3966b9c0234354da01b743bfdabfd4e52eca34a8d32cf.html.gz",
+        "sha256": "0664b5bb2324fa4777b3966b9c0234354da01b743bfdabfd4e52eca34a8d32cf",
+        "bytes": 9468,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/resources.html.gz",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-source-5",
+      "receipt": {
+        "url": "https://www.waveshare.com/esp32-s3-touch-lcd-2.8c.htm?sku=30254",
+        "resolvedUrl": "https://www.waveshare.com/esp32-s3-touch-lcd-2.8c.htm?sku=30254",
+        "fetchedAt": "2026-11-23T09:31:55Z",
+        "archiveName": "product.html.gz",
+        "sha256": "3f463b1030a510a7e4e2c02c293e6d19bbdbe8bce3ad9a61fd18220e21f79529",
+        "bytes": 333986
+      },
+      "storedRaw": {
+        "sha256": "3f463b1030a510a7e4e2c02c293e6d19bbdbe8bce3ad9a61fd18220e21f79529",
+        "bytes": 333986
+      },
+      "storedContainer": {
+        "sha256": "76a27db8630e48fb59b646e6efbae57d245aa723a6203916404f7bcc4dbe47ba",
+        "bytes": 40853
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "sources/objects/76/76a27db8630e48fb59b646e6efbae57d245aa723a6203916404f7bcc4dbe47ba.html.gz",
+        "sha256": "76a27db8630e48fb59b646e6efbae57d245aa723a6203916404f7bcc4dbe47ba",
+        "bytes": 40853,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/product.html.gz",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-source-6",
+      "receipt": {
+        "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-2.jpg",
+        "resolvedUrl": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-2.jpg",
+        "fetchedAt": "2026-11-23T09:32:59Z",
+        "archiveName": "front-photo.jpg",
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222
+      },
+      "storedRaw": {
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222
+      },
+      "storedContainer": {
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "runtime/objects/f5/f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0.jpg",
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/front-photo.jpg",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-source-7",
+      "receipt": {
+        "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-3.jpg",
+        "resolvedUrl": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-3.jpg",
+        "fetchedAt": "2026-11-23T09:32:59Z",
+        "archiveName": "back-photo.jpg",
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872
+      },
+      "storedRaw": {
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872
+      },
+      "storedContainer": {
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "runtime/objects/9b/9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b.jpg",
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/back-photo.jpg",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-source-8",
+      "receipt": {
+        "url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-4.jpg",
+        "resolvedUrl": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-lcd-2.8c-4.jpg",
+        "fetchedAt": "2026-11-23T09:32:59Z",
+        "archiveName": "angle-photo.jpg",
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725
+      },
+      "storedRaw": {
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725
+      },
+      "storedContainer": {
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "runtime/objects/a2/a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9.jpg",
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/angle-photo.jpg",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N13",
+      "sourceId": "model-source-9",
+      "receipt": {
+        "url": "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C-details-size-1.jpg",
+        "resolvedUrl": "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C-details-size-1.jpg",
+        "fetchedAt": "2026-11-23T09:33:05Z",
+        "archiveName": "dimension-photo.jpg",
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827
+      },
+      "storedRaw": {
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827
+      },
+      "storedContainer": {
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/waveshare.git",
+        "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+        "path": "runtime/objects/fa/fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98.jpg",
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827,
+        "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/dimension-photo.jpg",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    }
+  ],
+  "originalURLSHAUTCUnmodified": true,
+  "newNetworkCaptures": 0,
+  "rawBodiesIncluded": false
+}

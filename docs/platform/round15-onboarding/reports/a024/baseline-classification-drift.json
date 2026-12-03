@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "label": "baseline-classification-drift",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "da4ce205ebfa938a42b39bafc7f5b24773c0aef6bc87916bf7ae486cd9d422f5",
+    "bytes": 6314,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "da4ce205ebfa938a42b39bafc7f5b24773c0aef6bc87916bf7ae486cd9d422f5",
+  "data": {
+    "scope": "existing Cac classification drift, not A024 repair; none normalized",
+    "rows": [
+      {
+        "path": "web/platform/assets/espressif-esp-mosaico/rear-brand-print.png",
+        "pinnedModule": "espressif-runtime",
+        "baselineClassifier": "espressif-sources"
+      },
+      {
+        "path": "web/platform/assets/espressif-esp-mosaico/rear-qr-sample.png",
+        "pinnedModule": "espressif-runtime",
+        "baselineClassifier": "espressif-sources"
+      },
+      {
+        "path": "web/platform/assets/lilygo-t-display-bar/geometry.bin",
+        "pinnedModule": "lilygo-runtime",
+        "baselineClassifier": "lilygo-sources"
+      },
+      {
+        "path": "web/platform/assets/lilygo-t-display-s3-long/geometry.bin",
+        "pinnedModule": "lilygo-runtime",
+        "baselineClassifier": "lilygo-sources"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-eu-a024-c/geometry.bin",
+        "pinnedModule": "m5stack-runtime",
+        "baselineClassifier": "m5stack-sources"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-eu-a024-c/reference-photo-0.jpg",
+        "pinnedModule": "m5stack-runtime",
+        "baselineClassifier": "m5stack-sources"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/geometry.bin",
+        "pinnedModule": "m5stack-runtime",
+        "baselineClassifier": "m5stack-sources"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/reference-photo-0.jpg",
+        "pinnedModule": "m5stack-runtime",
+        "baselineClassifier": "m5stack-sources"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/reference-photo-1.jpg",
+        "pinnedModule": "m5stack-runtime",
+        "baselineClassifier": "m5stack-sources"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/reference-photo-2.jpg",
+        "pinnedModule": "m5stack-runtime",
+        "baselineClassifier": "m5stack-sources"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-us-a024-b/geometry.bin",
+        "pinnedModule": "m5stack-runtime",
+        "baselineClassifier": "m5stack-sources"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-us-a024-b/reference-photo-0.jpg",
+        "pinnedModule": "m5stack-runtime",
+        "baselineClassifier": "m5stack-sources"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-eu-a024-c/original-display-units-model.json",
+        "pinnedModule": "m5stack-sources",
+        "baselineClassifier": "m5stack-runtime"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-eu-a024-c/original-display-units-plan.json",
+        "pinnedModule": "m5stack-sources",
+        "baselineClassifier": "m5stack-runtime"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/original-display-units-model.json",
+        "pinnedModule": "m5stack-sources",
+        "baselineClassifier": "m5stack-runtime"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/original-display-units-plan.json",
+        "pinnedModule": "m5stack-sources",
+        "baselineClassifier": "m5stack-runtime"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/uk-photo-fit.json",
+        "pinnedModule": "m5stack-sources",
+        "baselineClassifier": "m5stack-runtime"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-us-a024-b/original-display-units-model.json",
+        "pinnedModule": "m5stack-sources",
+        "baselineClassifier": "m5stack-runtime"
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-us-a024-b/original-display-units-plan.json",
+        "pinnedModule": "m5stack-sources",
+        "baselineClassifier": "m5stack-runtime"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5-c/camera-gallery-5.jpg",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5-c/camera-product.html.gz",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5-c/overview.html.gz",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5-c/product-sku35418.html.gz",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5-c/product.html.gz",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5-c/resources.html.gz",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5-c/sku35418-gallery-4_1.jpg",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5-c/sku35418-gallery-5_1.jpg",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5-c/source.stp.gz",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5/gallery-5.jpg",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5/product-sku35416.html.gz",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5/sku35416-gallery-4_1.jpg",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5/sku35416-gallery-5_1.jpg",
+        "pinnedModule": "waveshare-runtime",
+        "baselineClassifier": "waveshare-sources"
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-c5-touch-lcd-3-5/module-source-rights.txt",
+        "pinnedModule": "waveshare-sources",
+        "baselineClassifier": "waveshare-runtime"
+      }
+    ]
+  },
+  "noNewRuntimeMeasurement": true
+}

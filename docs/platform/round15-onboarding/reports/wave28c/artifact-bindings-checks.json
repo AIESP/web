@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "label": "artifact-bindings-checks",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/artifact-bindings-checks.json",
+    "sha256": "49a2d5fb4e5c8dd43488049a139657be3573cbe80a8bb0e53386536f06566cec",
+    "bytes": 8603,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "49a2d5fb4e5c8dd43488049a139657be3573cbe80a8bb0e53386536f06566cec",
+  "data": {
+    "checks": [
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "mechanical-archive-1.zip",
+        "sha256": "2c4d421e5758559ddc5357c263f4b19677e350bf17dab5efc31d73244f316ded",
+        "bytes": 2803010,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "mechanical-archive-2.zip",
+        "sha256": "9ff2068171a3691a358f370ea37c0642fb937c1c8dcb2591930de25b86284bff",
+        "bytes": 1633332,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "source.stp.gz",
+        "sha256": "38a6159350fb26e203c0f20b8e377e43d571aef3b07987d5c9c3876cbdaaf4cf",
+        "bytes": 2792964,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "mechanical-drawing.pdf",
+        "sha256": "583fff1c0b88c8221aba4f3dbafcfab1fe22964111409b82987807eeb245d7ae",
+        "bytes": 287731,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "overview.html.gz",
+        "sha256": "7781a9dccf8d320ee5119e2ef7aca940e909bbda3c4d176e847e705a7adc88ac",
+        "bytes": 10802,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "resources.html.gz",
+        "sha256": "d75ef615da27c89096d93c619ad90083918c173b88c4c2a62555937b5f2794b9",
+        "bytes": 9830,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "product.html.gz",
+        "sha256": "eae182760658cf483ffeb5255777f34e1bacb1e9230a38d8db17216658188e6a",
+        "bytes": 40866,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "front-photo.jpg",
+        "sha256": "b9e21f8c556ea15929e292b4d746702359089fd16444445b1a151db606b14260",
+        "bytes": 20907,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "back-photo.jpg",
+        "sha256": "8a1449619f72ed64dd7f2b6db07375103d5e28f92324caa4588aa42d3e288f16",
+        "bytes": 81219,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "angle-photo.jpg",
+        "sha256": "0c800869b81fa8fe865d4ffdd0640e43ecd3b358dda8c8ba2c25008e233b303b",
+        "bytes": 82973,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "dimension-photo.jpg",
+        "sha256": "e0c1681f0df2afa1cc7e67a030cbc884668efc42d23762e960f0c8c76c57bd63",
+        "bytes": 288527,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "geometry.bin.gz",
+        "sha256": "c0ce4c9256fd8681502ed3aaa36f3bf288331f729d055b34a1b881cfcd78bc36",
+        "bytes": 8505048,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "model-plan.json",
+        "sha256": "ceafcc30bf6586d4d9e712ce5fb3a299b0631f8b72325ffa1b42889dac167b3c",
+        "bytes": 102905,
+        "bodyOwner": "new metadata payload"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "source-manifest.json",
+        "sha256": "e5d86242d66194cfe7e90de6944e8117d10c9d3bd8578828139834bf939eedf3",
+        "bytes": 17686,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "file": "SOURCE-RIGHTS.txt",
+        "sha256": "af00be6f179421b77822965845bc9145cfd4981d12a89b87ef178272b29106b7",
+        "bytes": 238,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "mechanical-archive-1.zip",
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "source.stp.gz",
+        "sha256": "28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036",
+        "bytes": 4083222,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "mechanical-drawing.pdf",
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "overview.html.gz",
+        "sha256": "54453ea7e18a19d50bd7ee21aaf18c424f6fcba571d0f022cffb2125ade05aca",
+        "bytes": 10792,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "resources.html.gz",
+        "sha256": "0664b5bb2324fa4777b3966b9c0234354da01b743bfdabfd4e52eca34a8d32cf",
+        "bytes": 9468,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "product.html.gz",
+        "sha256": "76a27db8630e48fb59b646e6efbae57d245aa723a6203916404f7bcc4dbe47ba",
+        "bytes": 40853,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "front-photo.jpg",
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "back-photo.jpg",
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "angle-photo.jpg",
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "dimension-photo.jpg",
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "geometry.bin.gz",
+        "sha256": "28efe434ad6f56ee01e7370c58e73ee77bddc587a53bbb096522fa6a407e1b14",
+        "bytes": 9180507,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "model-plan.json",
+        "sha256": "73c46d583d1b327873e7875db6a129ceeee50c57ba21063a9fee7699266b4a9d",
+        "bytes": 109014,
+        "bodyOwner": "new metadata payload"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "source-manifest.json",
+        "sha256": "10ba72fb9d90614eaefcf0720a5534ac2448c59991a83126a9e2bf78433a81d9",
+        "bytes": 16769,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      },
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "file": "SOURCE-RIGHTS.txt",
+        "sha256": "af00be6f179421b77822965845bc9145cfd4981d12a89b87ef178272b29106b7",
+        "bytes": 238,
+        "bodyOwner": "fixed source gitlink e83711770c037dc63b1668b3cd954def373b4d42 retained body"
+      }
+    ],
+    "failures": 0,
+    "sourceBytesAndRightsUnchanged": true
+  },
+  "noNewRuntimeMeasurement": true
+}

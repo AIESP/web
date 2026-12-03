@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "docs/platform/round15-onboarding/sources/lilygo-t-deck.json",
+      "original": {
+        "kind": "derived-fixed-N15-source-closure",
+        "sourceSha256": "3bf14763d389bf294260bf38d21dbe59a084c2e2c67be5beb4e3aea0783f8326"
+      },
+      "transforms": [
+        "select exact role rows; retain every source version including repeated historical UTC"
+      ],
+      "curatedSha256": "ab7cd4ee6c14accdc23ef0f9a1b138924a2c2e89622bf3e9977c41c2ec82cf3f",
+      "curatedBytes": 27819,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/inputs/lilygo-t-deck.json",
+      "original": {
+        "kind": "derived-B9-logical-index-and-sealed-N15-plan"
+      },
+      "transforms": [
+        "hash/URL/UTC metadata only; no original bodies"
+      ],
+      "curatedSha256": "37505c889f76611f633c96554483d50b0779c4119bc0afff9cefb5b3df4f8aa4",
+      "curatedBytes": 27384,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/roles/lilygo-t-deck.json",
+      "original": {
+        "kind": "sealed-N15-native-plan-summary"
+      },
+      "transforms": [
+        "select numerical identity/scope only, no geometry/texture/model body duplication"
+      ],
+      "curatedSha256": "0248c8dea49d4a89e52c5b5d38fa8dc1b935946adbbe458cf71dcade14d47f39",
+      "curatedBytes": 7289,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/sources/m5stack-psu-eu-a024-c.json",
+      "original": {
+        "kind": "derived-fixed-N15-source-closure",
+        "sourceSha256": "3bf14763d389bf294260bf38d21dbe59a084c2e2c67be5beb4e3aea0783f8326"
+      },
+      "transforms": [
+        "select exact role rows; retain every source version including repeated historical UTC"
+      ],
+      "curatedSha256": "a3dd5e79433d18a4d06bbefaf9793a92b79f738b39e235aba4bf868b510b9909",
+      "curatedBytes": 5719,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/inputs/m5stack-psu-eu-a024-c.json",
+      "original": {
+        "kind": "derived-B9-logical-index-and-sealed-N15-plan"
+      },
+      "transforms": [
+        "hash/URL/UTC metadata only; no original bodies"
+      ],
+      "curatedSha256": "cecb544c3fb6163baf02fbb5ebdeac93ab2739a510702b016687a7887433020a",
+      "curatedBytes": 10647,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/roles/m5stack-psu-eu-a024-c.json",
+      "original": {
+        "kind": "sealed-N15-native-plan-summary"
+      },
+      "transforms": [
+        "select numerical identity/scope only, no geometry/texture/model body duplication"
+      ],
+      "curatedSha256": "b427b30cc7b18005f2d1e97375f0d7ac0c637280af68d7e1b8a62672c1a620f5",
+      "curatedBytes": 5242,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/sources/m5stack-psu-uk-a024-d.json",
+      "original": {
+        "kind": "derived-fixed-N15-source-closure",
+        "sourceSha256": "3bf14763d389bf294260bf38d21dbe59a084c2e2c67be5beb4e3aea0783f8326"
+      },
+      "transforms": [
+        "select exact role rows; retain every source version including repeated historical UTC"
+      ],
+      "curatedSha256": "e71fe4404c53f7182b6fb2c0302566ab542fba333973800e3b3246557e41b124",
+      "curatedBytes": 14349,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/inputs/m5stack-psu-uk-a024-d.json",
+      "original": {
+        "kind": "derived-B9-logical-index-and-sealed-N15-plan"
+      },
+      "transforms": [
+        "hash/URL/UTC metadata only; no original bodies"
+      ],
+      "curatedSha256": "03516eb49c79633578a3d81b0e34d54a64e14c73ed8860a45adfc6cb0045770f",
+      "curatedBytes": 15999,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/roles/m5stack-psu-uk-a024-d.json",
+      "original": {
+        "kind": "sealed-N15-native-plan-summary"
+      },
+      "transforms": [
+        "select numerical identity/scope only, no geometry/texture/model body duplication"
+      ],
+      "curatedSha256": "87b6d89691d6be6717baa10a5d29c5aa8b10ffcaa7ac419ed67ae87260676111",
+      "curatedBytes": 5995,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/sources/m5stack-psu-us-a024-b.json",
+      "original": {
+        "kind": "derived-fixed-N15-source-closure",
+        "sourceSha256": "3bf14763d389bf294260bf38d21dbe59a084c2e2c67be5beb4e3aea0783f8326"
+      },
+      "transforms": [
+        "select exact role rows; retain every source version including repeated historical UTC"
+      ],
+      "curatedSha256": "bfedd32cd0af8b9ddedecf099458a09abf14a7158106048b54e1f5054c69f820",
+      "curatedBytes": 5719,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/inputs/m5stack-psu-us-a024-b.json",
+      "original": {
+        "kind": "derived-B9-logical-index-and-sealed-N15-plan"
+      },
+      "transforms": [
+        "hash/URL/UTC metadata only; no original bodies"
+      ],
+      "curatedSha256": "c48f362edc8059a5d980f771dd66313b98518f314599d5a06feab1202abde4da",
+      "curatedBytes": 10647,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/roles/m5stack-psu-us-a024-b.json",
+      "original": {
+        "kind": "sealed-N15-native-plan-summary"
+      },
+      "transforms": [
+        "select numerical identity/scope only, no geometry/texture/model body duplication"
+      ],
+      "curatedSha256": "81e8b2343247b52c956defcae0dbf0489e156d2581fcdc0be6ed1ca0f5a8c101",
+      "curatedBytes": 5242,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/sources/m5stack-unit-8servos-u165.json",
+      "original": {
+        "kind": "derived-fixed-N15-source-closure",
+        "sourceSha256": "3bf14763d389bf294260bf38d21dbe59a084c2e2c67be5beb4e3aea0783f8326"
+      },
+      "transforms": [
+        "select exact role rows; retain every source version including repeated historical UTC"
+      ],
+      "curatedSha256": "94168d5b0827c0ace70770b0d9d2a3a81662c32897349889a7490c744c41214e",
+      "curatedBytes": 40568,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/inputs/m5stack-unit-8servos-u165.json",
+      "original": {
+        "kind": "derived-B9-logical-index-and-sealed-N15-plan"
+      },
+      "transforms": [
+        "hash/URL/UTC metadata only; no original bodies"
+      ],
+      "curatedSha256": "4645208a7e26f24d6eb39580b6978c297d9cb57ab373dd8ef70643630c547725",
+      "curatedBytes": 36222,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/roles/m5stack-unit-8servos-u165.json",
+      "original": {
+        "kind": "sealed-N15-native-plan-summary"
+      },
+      "transforms": [
+        "select numerical identity/scope only, no geometry/texture/model body duplication"
+      ],
+      "curatedSha256": "dd94463ebf144127f7caf87883f356c76f743f56f40010841f6aa65f883cb16c",
+      "curatedBytes": 8694,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/sources/m5stack-unit-8servos2-i2c-u222.json",
+      "original": {
+        "kind": "derived-fixed-N15-source-closure",
+        "sourceSha256": "3bf14763d389bf294260bf38d21dbe59a084c2e2c67be5beb4e3aea0783f8326"
+      },
+      "transforms": [
+        "select exact role rows; retain every source version including repeated historical UTC"
+      ],
+      "curatedSha256": "23afdf741902822a0c3addb8bf6a0b65a3fb3b8f4a2c3604682773631aecc462",
+      "curatedBytes": 35625,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/inputs/m5stack-unit-8servos2-i2c-u222.json",
+      "original": {
+        "kind": "derived-B9-logical-index-and-sealed-N15-plan"
+      },
+      "transforms": [
+        "hash/URL/UTC metadata only; no original bodies"
+      ],
+      "curatedSha256": "2fb73df899af30cd6b1555dfd56df22d1e9deb7fe8edb3a6b23c250d75f0b473",
+      "curatedBytes": 33692,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/roles/m5stack-unit-8servos2-i2c-u222.json",
+      "original": {
+        "kind": "sealed-N15-native-plan-summary"
+      },
+      "transforms": [
+        "select numerical identity/scope only, no geometry/texture/model body duplication"
+      ],
+      "curatedSha256": "aebcbc49c34e4a174d7a99df98f5c9cf6cca9d4b7c260877a7ea3cca0022dc26",
+      "curatedBytes": 9167,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/sources/seeed-xiao-ips-096.json",
+      "original": {
+        "kind": "derived-fixed-N15-source-closure",
+        "sourceSha256": "3bf14763d389bf294260bf38d21dbe59a084c2e2c67be5beb4e3aea0783f8326"
+      },
+      "transforms": [
+        "select exact role rows; retain every source version including repeated historical UTC"
+      ],
+      "curatedSha256": "81574d31848a68cae3d0c1a14da4b2931a8f560ce0567b4576a23a522088975a",
+      "curatedBytes": 9659,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/inputs/seeed-xiao-ips-096.json",
+      "original": {
+        "kind": "derived-B9-logical-index-and-sealed-N15-plan"
+      },
+      "transforms": [
+        "hash/URL/UTC metadata only; no original bodies"
+      ],
+      "curatedSha256": "202730ea46ad824a5ea9b4e608ac00df5d0601f3e6f1ecfaa6cdde3022a2c8b3",
+      "curatedBytes": 16158,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/roles/seeed-xiao-ips-096.json",
+      "original": {
+        "kind": "sealed-N15-native-plan-summary"
+      },
+      "transforms": [
+        "select numerical identity/scope only, no geometry/texture/model body duplication"
+      ],
+      "curatedSha256": "2fa27c31f1911e611b8c81264628a69a4be88066f8f51b252a8f069f588b03fb",
+      "curatedBytes": 13283,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/sources/waveshare-esp32-s3-lcd-2-8c.json",
+      "original": {
+        "kind": "derived-fixed-N15-source-closure",
+        "sourceSha256": "3bf14763d389bf294260bf38d21dbe59a084c2e2c67be5beb4e3aea0783f8326"
+      },
+      "transforms": [
+        "select exact role rows; retain every source version including repeated historical UTC"
+      ],
+      "curatedSha256": "78417426552da2b7d851b461ba2499d2a2660c033792eec40e8efe1521fee232",
+      "curatedBytes": 30585,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/inputs/waveshare-esp32-s3-lcd-2-8c.json",
+      "original": {
+        "kind": "derived-B9-logical-index-and-sealed-N15-plan"
+      },
+      "transforms": [
+        "hash/URL/UTC metadata only; no original bodies"
+      ],
+      "curatedSha256": "b84447d50bb68b1353d5e58437633405d37a2480890ece3d965ded2413bc7767",
+      "curatedBytes": 22248,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/roles/waveshare-esp32-s3-lcd-2-8c.json",
+      "original": {
+        "kind": "sealed-N15-native-plan-summary"
+      },
+      "transforms": [
+        "select numerical identity/scope only, no geometry/texture/model body duplication"
+      ],
+      "curatedSha256": "4a348d6a02d9a73910be8ab2e7a72bed9cfc63b7d0e229918ffdf65163151a24",
+      "curatedBytes": 7953,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/sources/waveshare-esp32-s3-touch-lcd-2-8c.json",
+      "original": {
+        "kind": "derived-fixed-N15-source-closure",
+        "sourceSha256": "3bf14763d389bf294260bf38d21dbe59a084c2e2c67be5beb4e3aea0783f8326"
+      },
+      "transforms": [
+        "select exact role rows; retain every source version including repeated historical UTC"
+      ],
+      "curatedSha256": "110cbc51b03300fc97d413acb345260e459c4fefc5afe20f0f078f75ff7c2fc1",
+      "curatedBytes": 34224,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/inputs/waveshare-esp32-s3-touch-lcd-2-8c.json",
+      "original": {
+        "kind": "derived-B9-logical-index-and-sealed-N15-plan"
+      },
+      "transforms": [
+        "hash/URL/UTC metadata only; no original bodies"
+      ],
+      "curatedSha256": "965c6d897d5ad836574dd42b4bd2811033df79a9114a97a6384787d15aed1ee8",
+      "curatedBytes": 23897,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/roles/waveshare-esp32-s3-touch-lcd-2-8c.json",
+      "original": {
+        "kind": "sealed-N15-native-plan-summary"
+      },
+      "transforms": [
+        "select numerical identity/scope only, no geometry/texture/model body duplication"
+      ],
+      "curatedSha256": "4a0112bce4e479aaec4aabb8e90a4a1cafb1016b01f502ebeaf82f53f4441a8d",
+      "curatedBytes": 9025,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/figures.json",
+      "original": {
+        "kind": "derived-selected-original-render-captures"
+      },
+      "transforms": [
+        "select18render-onlyimages; reencode small illustrative thumbnails"
+      ],
+      "curatedSha256": "aeebbde265941f4c5457d448c80892c61ee6377e8d6cce16e0e5d528d63a43eb",
+      "curatedBytes": 19540,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    }
+  ],
+  "privateOriginalBodiesIncluded": false
+}

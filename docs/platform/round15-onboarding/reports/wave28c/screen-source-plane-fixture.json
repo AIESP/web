@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "label": "screen-source-plane-fixture",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/screen-source-plane-fixture.json",
+    "sha256": "1e47b72da81961a7caa300b2b836237e0f6d4e48d1616f7cc063fe0156c6a023",
+    "bytes": 10274,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "1e47b72da81961a7caa300b2b836237e0f6d4e48d1616f7cc063fe0156c6a023",
+  "data": {
+    "models": [
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "inputModelSha256": "611169389721dd9307f8a09a97776b3d42ba50b082bf7123e1d00dd2f8831c50",
+        "inputRawStepSha256": "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "sourceTransform": [
+          [
+            -1.0,
+            0.0,
+            0.0,
+            18.11083088979922
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -27.51409983499479
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "surfaces": [
+          {
+            "sourceComponent": 499,
+            "parentPart": "lcd-stack",
+            "sourceNativeFaces": [
+              {
+                "centroidWorldMm": [
+                  1.002766479088681,
+                  -15.117797477537803,
+                  4.25
+                ],
+                "face": 27,
+                "normalWorld": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "pointWorldMm": [
+                  0.11484885846039461,
+                  -2.379416186060322,
+                  4.25
+                ],
+                "supportMm": 4.25,
+                "areaMm2": 507.1317993306038,
+                "wireCount": 2,
+                "circles": [
+                  {
+                    "radiusMm": 35.32,
+                    "centerWorldMm": [
+                      3.552713678800501e-15,
+                      3.552713678800501e-15,
+                      4.25
+                    ]
+                  },
+                  {
+                    "radiusMm": 35.32,
+                    "centerWorldMm": [
+                      3.552713678800501e-15,
+                      3.552713678800501e-15,
+                      4.25
+                    ]
+                  }
+                ]
+              },
+              {
+                "centroidWorldMm": [
+                  5.005773573429906e-12,
+                  2.504663143554353e-12,
+                  4.2
+                ],
+                "face": 30,
+                "normalWorld": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "pointWorldMm": [
+                  2089.064756392799,
+                  -1935.5895769339947,
+                  4.2
+                ],
+                "supportMm": 4.2,
+                "areaMm2": 56.38585472535556,
+                "wireCount": 2,
+                "circles": [
+                  {
+                    "radiusMm": 35.32,
+                    "centerWorldMm": [
+                      3.552713678800501e-15,
+                      3.552713678800501e-15,
+                      4.2
+                    ]
+                  },
+                  {
+                    "radiusMm": 35.32,
+                    "centerWorldMm": [
+                      3.552713678800501e-15,
+                      3.552713678800501e-15,
+                      4.2
+                    ]
+                  },
+                  {
+                    "radiusMm": 35.065,
+                    "centerWorldMm": [
+                      3.552713678800501e-15,
+                      3.552713678800501e-15,
+                      4.2
+                    ]
+                  },
+                  {
+                    "radiusMm": 35.065,
+                    "centerWorldMm": [
+                      3.552713678800501e-15,
+                      3.552713678800501e-15,
+                      4.2
+                    ]
+                  }
+                ]
+              },
+              {
+                "centroidWorldMm": [
+                  3.552713678800501e-15,
+                  3.552713678800501e-15,
+                  4.22
+                ],
+                "face": 32,
+                "normalWorld": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "pointWorldMm": [
+                  2089.064756392799,
+                  -1935.5895769339947,
+                  4.22
+                ],
+                "supportMm": 4.22,
+                "areaMm2": 3862.758520450314,
+                "wireCount": 1,
+                "circles": [
+                  {
+                    "radiusMm": 35.065,
+                    "centerWorldMm": [
+                      3.552713678800501e-15,
+                      3.552713678800501e-15,
+                      4.22
+                    ]
+                  },
+                  {
+                    "radiusMm": 35.065,
+                    "centerWorldMm": [
+                      3.552713678800501e-15,
+                      3.552713678800501e-15,
+                      4.22
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "inputModelSha256": "3d88c5bfc6dfc80ff1b8a4cd53739ee39eaa9a9e5d86f7f358422042997e0438",
+        "inputRawStepSha256": "05337d88c127057dc6745db3b3a24cf91ef317bd214779476de3910371e6310b",
+        "sourceTransform": [
+          [
+            -1.0,
+            0.0,
+            0.0,
+            17.9959547473662
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -25.5642111356234
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "surfaces": [
+          {
+            "sourceComponent": 490,
+            "parentPart": "lcd-stack",
+            "sourceNativeFaces": [
+              {
+                "centroidWorldMm": [
+                  0.007581022622019873,
+                  -1.6744101376701828,
+                  4.350480005345283
+                ],
+                "face": 715,
+                "normalWorld": [
+                  5.842264695184427e-18,
+                  -9.403954787606597e-38,
+                  1.0
+                ],
+                "pointWorldMm": [
+                  -2.7283852574555567e-05,
+                  -0.42952748663913454,
+                  4.350480005345283
+                ],
+                "supportMm": 4.350480005345283,
+                "areaMm2": 4652.119563631379,
+                "wireCount": 1,
+                "circles": []
+              }
+            ]
+          },
+          {
+            "sourceComponent": 491,
+            "parentPart": "touch-cover",
+            "sourceNativeFaces": [
+              {
+                "centroidWorldMm": [
+                  7.105427357601002e-15,
+                  3.552713678800501e-15,
+                  4.45048000534528
+                ],
+                "face": 2,
+                "normalWorld": [
+                  -1.8391720182771785e-16,
+                  1.1311413943184213e-20,
+                  -1.0
+                ],
+                "pointWorldMm": [
+                  0.0,
+                  0.0,
+                  4.45048000534528
+                ],
+                "supportMm": -4.45048000534528,
+                "areaMm2": 4144.208072878807,
+                "wireCount": 1,
+                "circles": [
+                  {
+                    "radiusMm": 36.32,
+                    "centerWorldMm": [
+                      0.0,
+                      0.0,
+                      4.45048000534528
+                    ]
+                  }
+                ]
+              },
+              {
+                "centroidWorldMm": [
+                  0.0,
+                  3.552713678800501e-15,
+                  5.610480005345281
+                ],
+                "face": 3,
+                "normalWorld": [
+                  1.8391720182771785e-16,
+                  -1.1311413943184213e-20,
+                  1.0
+                ],
+                "pointWorldMm": [
+                  0.0,
+                  0.0,
+                  5.61048000534528
+                ],
+                "supportMm": 5.61048000534528,
+                "areaMm2": 3919.144375175635,
+                "wireCount": 1,
+                "circles": [
+                  {
+                    "radiusMm": 35.32,
+                    "centerWorldMm": [
+                      0.0,
+                      0.0,
+                      5.61048000534528
+                    ]
+                  }
+                ]
+              },
+              {
+                "centroidWorldMm": [
+                  7.105427357601002e-15,
+                  -2.1316282072803006e-14,
+                  5.71048000534528
+                ],
+                "face": 5,
+                "normalWorld": [
+                  1.8391720182771785e-16,
+                  -1.1311413943184213e-20,
+                  1.0
+                ],
+                "pointWorldMm": [
+                  0.0,
+                  0.0,
+                  5.71048000534528
+                ],
+                "supportMm": 5.71048000534528,
+                "areaMm2": 3297.9889898671277,
+                "wireCount": 2,
+                "circles": [
+                  {
+                    "radiusMm": 47.93,
+                    "centerWorldMm": [
+                      0.0,
+                      0.0,
+                      5.71048000534528
+                    ]
+                  },
+                  {
+                    "radiusMm": 35.32,
+                    "centerWorldMm": [
+                      0.0,
+                      0.0,
+                      5.71048000534528
+                    ]
+                  }
+                ]
+              },
+              {
+                "centroidWorldMm": [
+                  0.0,
+                  -7.105427357601002e-15,
+                  5.01048000534528
+                ],
+                "face": 6,
+                "normalWorld": [
+                  -1.8391720182771785e-16,
+                  1.1311413943184213e-20,
+                  -1.0
+                ],
+                "pointWorldMm": [
+                  0.0,
+                  0.0,
+                  5.01048000534528
+                ],
+                "supportMm": -5.01048000534528,
+                "areaMm2": 3072.9252921639527,
+                "wireCount": 2,
+                "circles": [
+                  {
+                    "radiusMm": 47.93,
+                    "centerWorldMm": [
+                      0.0,
+                      0.0,
+                      5.01048000534528
+                    ]
+                  },
+                  {
+                    "radiusMm": 36.32,
+                    "centerWorldMm": [
+                      0.0,
+                      0.0,
+                      5.01048000534528
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "scope": "Own source-CAD faces, not inferred from framebuffer expectedZ. Ring/recessed viewing face retained; touch inner emissive plane/material transmission unknown. No source geometry/framebuffer altered."
+  },
+  "noNewRuntimeMeasurement": true
+}

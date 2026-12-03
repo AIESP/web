@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 1,
+  "recordId": "seeed-xiao-ips-096",
+  "modelSha256": "3d6824b04cd5b56f96435af2320e35a8b1969d487c1ef633fb5cbd705dc8579d",
+  "condition": "Exact source observation metadata from sealed N15 native model; not a new camera/GPU or mating measurement",
+  "observationCount": 9,
+  "observations": [
+    {
+      "id": "usb",
+      "type": "USB-C",
+      "parentPart": "components-cbcbcb",
+      "positionMm": [
+        -1.0524914273446484e-13,
+        22.662937582065823,
+        -2.135000000000001
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "sourceIds": [
+        "official-cad",
+        "reference-2-png"
+      ],
+      "allowConnections": false,
+      "basis": "manufacturer-CAD-component-bounds-and-official-photo-direction",
+      "notes": "Source CAD connector body extremum with source photo outward direction. Port lip center/inset is draft pending close-up insertion; pin1, hidden depth and mating not certified."
+    },
+    {
+      "id": "battery",
+      "type": "JST-PH-2",
+      "parentPart": "components-fff2d9",
+      "positionMm": [
+        -6.210000100179492,
+        -10.500000000000021,
+        -2.540000018325885
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "tangent": [
+        0,
+        1,
+        0
+      ],
+      "sourceIds": [
+        "official-cad",
+        "reference-2-png"
+      ],
+      "allowConnections": false,
+      "basis": "manufacturer-CAD-component-bounds-and-official-photo-direction",
+      "notes": "Source CAD connector body extremum with source photo outward direction. Port lip center/inset is draft pending close-up insertion; pin1, hidden depth and mating not certified."
+    },
+    {
+      "id": "front-contact-pads",
+      "type": "Solder-Pads",
+      "parentPart": "pcb-front-contact-pads-native",
+      "positionMm": [
+        0.0,
+        -16.5,
+        1.795
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -4.0,
+          -16.5,
+          1.795
+        ],
+        [
+          -2.0,
+          -16.5,
+          1.795
+        ],
+        [
+          0.0,
+          -16.5,
+          1.795
+        ],
+        [
+          2.0,
+          -16.5,
+          1.795
+        ],
+        [
+          4.0,
+          -16.5,
+          1.795
+        ]
+      ],
+      "sourceIds": [
+        "official-cad",
+        "reference-1-jpg",
+        "reference-2-png",
+        "ips096-pcb-oval-testpads"
+      ],
+      "allowConnections": false,
+      "basis": "own096-current-PCB-oval-XY-original-native-preview-Z-and-ownSKU-photo",
+      "notes": "Own096 current official KiCad and sameSKU front/back photographs support19 nominal1.2x2mm oval exposed lands, replacing9 older STEP reference1.2mm circles and adding10 visible side testlands. Own board rigid -I+[108.9,99] independently agrees four outline edges/four actual mounting-hole cylinders/nine old pad centres; no147/EE placement. Actual maskclearance0; cut true oval windows only in ownhost masksource1676/1677, preserve unrelated native masks and all oldbinary bytes as historicalunusedprefix. Keep filled copper, no drilledhole/annulus/virtual header. Nativepreview .04mm foil and original seats retained; currentPCB nominalCu.035 differs.005mm, not measuredplating/finish or complete stack claim. Goldtone/roughness visualestimate, exact sourceversion/productionlot unknown. All AA/physicaldepth/2mmrearunknown and RF source unchanged. Pins empty/readonly/no routing/input/firmware added."
+    },
+    {
+      "id": "back-contact-pads",
+      "type": "Solder-Pads",
+      "parentPart": "pcb-back-contact-pads-native",
+      "positionMm": [
+        -1.0,
+        -18.5,
+        0.205
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -3.0,
+          -18.5,
+          0.205
+        ],
+        [
+          -1.0,
+          -18.5,
+          0.205
+        ],
+        [
+          1.0,
+          -18.5,
+          0.205
+        ],
+        [
+          3.0,
+          -18.5,
+          0.205
+        ]
+      ],
+      "sourceIds": [
+        "official-cad",
+        "reference-1-jpg",
+        "reference-2-png",
+        "ips096-pcb-oval-testpads"
+      ],
+      "allowConnections": false,
+      "basis": "own096-current-PCB-oval-XY-original-native-preview-Z-and-ownSKU-photo",
+      "notes": "Own096 current official KiCad and sameSKU front/back photographs support19 nominal1.2x2mm oval exposed lands, replacing9 older STEP reference1.2mm circles and adding10 visible side testlands. Own board rigid -I+[108.9,99] independently agrees four outline edges/four actual mounting-hole cylinders/nine old pad centres; no147/EE placement. Actual maskclearance0; cut true oval windows only in ownhost masksource1676/1677, preserve unrelated native masks and all oldbinary bytes as historicalunusedprefix. Keep filled copper, no drilledhole/annulus/virtual header. Nativepreview .04mm foil and original seats retained; currentPCB nominalCu.035 differs.005mm, not measuredplating/finish or complete stack claim. Goldtone/roughness visualestimate, exact sourceversion/productionlot unknown. All AA/physicaldepth/2mmrearunknown and RF source unchanged. Pins empty/readonly/no routing/input/firmware added."
+    },
+    {
+      "id": "rf-antenna",
+      "type": "RF-Coax",
+      "parentPart": "xiao-rf-native",
+      "positionMm": [
+        4.78,
+        1.7089500000000015,
+        -2.240212775233
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          5.634588567572941,
+          2.0629321749377096,
+          -2.240212775233
+        ],
+        [
+          5.133982174937708,
+          2.563538567572942,
+          -2.240212775233
+        ],
+        [
+          4.426017825062292,
+          2.563538567572942,
+          -2.240212775233
+        ],
+        [
+          3.92541143242706,
+          2.0629321749377096,
+          -2.240212775233
+        ],
+        [
+          3.92541143242706,
+          1.3549678250622936,
+          -2.240212775233
+        ],
+        [
+          4.426017825062292,
+          0.8543614324270614,
+          -2.240212775233
+        ],
+        [
+          5.133982174937708,
+          0.8543614324270613,
+          -2.240212775233
+        ],
+        [
+          5.634588567572941,
+          1.354967825062293,
+          -2.240212775233
+        ]
+      ],
+      "sourceIds": [
+        "official-cad",
+        "reference-2-png"
+      ],
+      "allowConnections": false,
+      "basis": "ownSKU-native-original-placed-CAD-and-ownPhoto-populated-unplugged-socket",
+      "notes": "OwnSKU manufacturer STEP original placed MICRO-RFB01-S00-02/H00-02/T00-03 three solids62/69/18faces retained; no EE or otherproduct U.FL reference geometry. Ownoverviewphoto shows a populated unplugged circular RFsocket leftofBTB below the module shield; photo cannot prove everyshipment exactMICRO-RFB01 MPN/revision. Original source placement/matrix andall3solids preserved; silvergray uniform material is a visualestimate, not measuredmetal/insulator optics. Actual outer shell face17 defines mouthplane, radius.925mm eight sourceface-classified annular samples; normal-Z. No cable, antenna, optional batteryplug, SDcard or duplicate socket is added. Observation-only/no pins/connections/RFperformance/firmware or wholeassembly certification. Own096 sourcePCBversion, existing AA10.8x21.7 and unresolved2mm rear layer/support depth retained. Original mouth [4.78,1.70895,-2.240212775233] is independently read from this096 face17; no147 pose transfer."
+    },
+    {
+      "id": "jtag-test-pads",
+      "type": "Solder-Pads",
+      "parentPart": "pcb-side-contact-pads-kicad",
+      "positionMm": [
+        7.800000000000011,
+        10.5,
+        1.795
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          7.800000000000011,
+          18.0,
+          1.795
+        ],
+        [
+          7.800000000000011,
+          15.5,
+          1.795
+        ],
+        [
+          7.800000000000011,
+          13.0,
+          1.795
+        ],
+        [
+          7.800000000000011,
+          10.5,
+          1.795
+        ],
+        [
+          7.800000000000011,
+          8.0,
+          1.795
+        ],
+        [
+          7.800000000000011,
+          5.5,
+          1.795
+        ]
+      ],
+      "sourceIds": [
+        "official-cad",
+        "reference-1-jpg",
+        "reference-2-png",
+        "ips096-pcb-oval-testpads"
+      ],
+      "allowConnections": false,
+      "basis": "own096-current-KiCad-19-oval-land-layout-and-ownSKU-photo",
+      "notes": "Own096 current official KiCad and sameSKU front/back photographs support19 nominal1.2x2mm oval exposed lands, replacing9 older STEP reference1.2mm circles and adding10 visible side testlands. Own board rigid -I+[108.9,99] independently agrees four outline edges/four actual mounting-hole cylinders/nine old pad centres; no147/EE placement. Actual maskclearance0; cut true oval windows only in ownhost masksource1676/1677, preserve unrelated native masks and all oldbinary bytes as historicalunusedprefix. Keep filled copper, no drilledhole/annulus/virtual header. Nativepreview .04mm foil and original seats retained; currentPCB nominalCu.035 differs.005mm, not measuredplating/finish or complete stack claim. Goldtone/roughness visualestimate, exact sourceversion/productionlot unknown. All AA/physicaldepth/2mmrearunknown and RF source unchanged. Pins empty/readonly/no routing/input/firmware added."
+    },
+    {
+      "id": "usb-test-pads",
+      "type": "Solder-Pads",
+      "parentPart": "pcb-side-contact-pads-kicad",
+      "positionMm": [
+        -7.799999999999997,
+        10.5,
+        1.795
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -7.799999999999997,
+          13.0,
+          1.795
+        ],
+        [
+          -7.799999999999997,
+          10.5,
+          1.795
+        ],
+        [
+          -7.799999999999997,
+          15.5,
+          1.795
+        ],
+        [
+          -7.799999999999997,
+          8.0,
+          1.795
+        ]
+      ],
+      "sourceIds": [
+        "official-cad",
+        "reference-1-jpg",
+        "reference-2-png",
+        "ips096-pcb-oval-testpads"
+      ],
+      "allowConnections": false,
+      "basis": "own096-current-KiCad-19-oval-land-layout-and-ownSKU-photo",
+      "notes": "Own096 current official KiCad and sameSKU front/back photographs support19 nominal1.2x2mm oval exposed lands, replacing9 older STEP reference1.2mm circles and adding10 visible side testlands. Own board rigid -I+[108.9,99] independently agrees four outline edges/four actual mounting-hole cylinders/nine old pad centres; no147/EE placement. Actual maskclearance0; cut true oval windows only in ownhost masksource1676/1677, preserve unrelated native masks and all oldbinary bytes as historicalunusedprefix. Keep filled copper, no drilledhole/annulus/virtual header. Nativepreview .04mm foil and original seats retained; currentPCB nominalCu.035 differs.005mm, not measuredplating/finish or complete stack claim. Goldtone/roughness visualestimate, exact sourceversion/productionlot unknown. All AA/physicaldepth/2mmrearunknown and RF source unchanged. Pins empty/readonly/no routing/input/firmware added."
+    },
+    {
+      "id": "xiao-btb-30",
+      "type": "BTB-30-0.4",
+      "parentPart": "xiao-btb-30-native",
+      "positionMm": [
+        -2.170000000001,
+        1.7077613017380013,
+        -2.1301886982610143
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -5.506666660308838,
+          1.8410946130752563,
+          -2.1301887035369873
+        ],
+        [
+          1.1666667461395264,
+          1.5744279623031616,
+          -2.1301887035369873
+        ],
+        [
+          -3.2933332920074463,
+          0.8860946297645569,
+          -2.1301887035369873
+        ],
+        [
+          -1.0466667413711548,
+          2.5294277667999268,
+          -2.1301887035369873
+        ],
+        [
+          -3.4066667556762695,
+          0.7994279861450195,
+          -2.096855401992798
+        ],
+        [
+          -0.9333333373069763,
+          2.6160945892333984,
+          -2.096855401992798
+        ]
+      ],
+      "sourceIds": [
+        "official-cad",
+        "reference-2-png",
+        "ips096-pcb-oval-testpads"
+      ],
+      "allowConnections": false,
+      "basis": "own096-named-native-CAD-sameSKU-photo-original-body-byte-carrier",
+      "notes": "Own096 manufacturer CAD assembly node is labelled XIAO-ESP32S3-Plus; eight PCB-layer PRODUCT labels explicitly identify V1.1_250724. named DF40C-30DP v1 assembly contains35placed solids1028..1062. SameSKU photo shows populated unmated header. Restore34 omitted nativecontacts in originalmatrix and reassign original5580 bodyvertices byte-for-byte to one carrier, no duplicate geometry. Actual bodydepth1.85/width7.52/fulltaildepth2.97/height1.14 retained. Plus250724 KiCad J3=LBF family and Alps keys are alternative component-reference descriptions: board-layer labels correspond, but boardedge/placement agreement does not prove exactshipped connector variant. Preserve ownCAD geometry reference with explicit MPN/profile uncertainty. Exact shipped MPN/revision/material/pin1/mating/interior tolerances remain unknown. Readonly external observation, no wiring/firmware support."
+    },
+    {
+      "id": "mic-acoustic",
+      "type": "Acoustic-port",
+      "parentPart": "mic1-native",
+      "positionMm": [
+        0.0,
+        -12.58,
+        2.9
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          0.36955181300451473,
+          -12.426926627053964,
+          2.9
+        ],
+        [
+          0.15307337294603596,
+          -12.210448186995485,
+          2.9
+        ],
+        [
+          -0.1530733729460359,
+          -12.210448186995485,
+          2.9
+        ],
+        [
+          -0.36955181300451473,
+          -12.426926627053964,
+          2.9
+        ],
+        [
+          -0.3695518130045148,
+          -12.733073372946036,
+          2.9
+        ],
+        [
+          -0.15307337294603615,
+          -12.949551813004515,
+          2.9
+        ],
+        [
+          0.153073372946036,
+          -12.949551813004515,
+          2.9
+        ],
+        [
+          0.3695518130045146,
+          -12.733073372946036,
+          2.9
+        ]
+      ],
+      "sourceIds": [
+        "official-cad",
+        "reference-2-png",
+        "ips096-pcb-oval-testpads"
+      ],
+      "allowConnections": false,
+      "basis": "own096-original-byte-carrier-attribution-and-actual-source-aperture",
+      "notes": "Own096 MIC1=ZTS6131/TopPort in ownPCB and populatedfront photo. Exact original1167/1168 base/cap triangles reassigned byte-for-byte from own oldpackedbatch, originalnormals/positions retained; otherpackedbodies disjoint, no wholeCAD re-tessellation/bitidentity claim. Actual cap cylinder0 aperturediameter.65/topface32 supplies centre and8 radius.4 annular samples; holecentrevoid, not bodycentroid. Hidden8 source pads remain omitted/unknown, no hiddenBOM completion gate or duplicatedmic. Uniformgray visualestimate; exactshipmentMPN/finish/solderstack unknown. Newreadonly acoustic observation only, no audio/pins/connections/firmware. Original sourceLCD2mmrear/physicalpixel/support unknown stays unchanged."
+    }
+  ],
+  "interpretation": "Positions, normals and samples remain source-bound viewing frames. No pin1/insertion/depth/electrical/guest permission is granted. Unknown/occupied/blocked states in original numerical reports are not upgraded."
+}

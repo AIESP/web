@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "recordId": "waveshare-esp32-s3-lcd-2-8c",
+  "fixedBeforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "buckets": {
+    "public-before-assets": [
+      {
+        "path": "SOURCE-RIGHTS.txt",
+        "sha256": "af00be6f179421b77822965845bc9145cfd4981d12a89b87ef178272b29106b7",
+        "bytes": 238,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "runtime/models/waveshare-esp32-s3-lcd-2-8b/SOURCE-RIGHTS.txt",
+          "sha256": "af00be6f179421b77822965845bc9145cfd4981d12a89b87ef178272b29106b7",
+          "bytes": 238,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/SOURCE-RIGHTS.txt",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "angle-photo.jpg",
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "runtime/objects/a2/a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9.jpg",
+          "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+          "bytes": 23725,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/angle-photo.jpg",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "back-photo.jpg",
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "runtime/objects/9b/9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b.jpg",
+          "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+          "bytes": 73872,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/back-photo.jpg",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "build-check.json",
+        "sha256": "ff90e8d4094c4340af16cae0206654e591df2e0e4854873f27d40048afe1383d",
+        "bytes": 231437,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "runtime/models/waveshare-esp32-s3-lcd-2-8c/build-check.json",
+          "sha256": "ff90e8d4094c4340af16cae0206654e591df2e0e4854873f27d40048afe1383d",
+          "bytes": 231437,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/build-check.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "dimension-photo.jpg",
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "runtime/objects/fa/fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98.jpg",
+          "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+          "bytes": 43827,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/dimension-photo.jpg",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "front-photo.jpg",
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "runtime/objects/f5/f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0.jpg",
+          "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+          "bytes": 20222,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/front-photo.jpg",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "geometry.bin.gz",
+        "sha256": "28efe434ad6f56ee01e7370c58e73ee77bddc587a53bbb096522fa6a407e1b14",
+        "bytes": 9180507,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "runtime/objects/28/28efe434ad6f56ee01e7370c58e73ee77bddc587a53bbb096522fa6a407e1b14.bin.gz",
+          "sha256": "28efe434ad6f56ee01e7370c58e73ee77bddc587a53bbb096522fa6a407e1b14",
+          "bytes": 9180507,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/geometry.bin.gz",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "model.json",
+        "sha256": "611169389721dd9307f8a09a97776b3d42ba50b082bf7123e1d00dd2f8831c50",
+        "bytes": 123444,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "runtime/models/waveshare-esp32-s3-lcd-2-8c/model.json",
+          "sha256": "611169389721dd9307f8a09a97776b3d42ba50b082bf7123e1d00dd2f8831c50",
+          "bytes": 123444,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/model.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "source-manifest.json",
+        "sha256": "10ba72fb9d90614eaefcf0720a5534ac2448c59991a83126a9e2bf78433a81d9",
+        "bytes": 16769,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "runtime/models/waveshare-esp32-s3-lcd-2-8c/source-manifest.json",
+          "sha256": "10ba72fb9d90614eaefcf0720a5534ac2448c59991a83126a9e2bf78433a81d9",
+          "bytes": 16769,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/source-manifest.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "mechanical-archive-1.zip",
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "sources/objects/a1/a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12.zip",
+          "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+          "bytes": 5804567,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/mechanical-archive-1.zip",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "mechanical-drawing.pdf",
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "sources/objects/3f/3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90.pdf",
+          "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+          "bytes": 115465,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/mechanical-drawing.pdf",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "model-plan.json",
+        "sha256": "f48de45da702209da24eeac0ce80633f9e08a3099f96faa15463fabef9db1cc6",
+        "bytes": 82753,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "sources/models/waveshare-esp32-s3-lcd-2-8c/model-plan.json",
+          "sha256": "f48de45da702209da24eeac0ce80633f9e08a3099f96faa15463fabef9db1cc6",
+          "bytes": 82753,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/model-plan.json",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "overview.html.gz",
+        "sha256": "54453ea7e18a19d50bd7ee21aaf18c424f6fcba571d0f022cffb2125ade05aca",
+        "bytes": 10792,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "sources/objects/54/54453ea7e18a19d50bd7ee21aaf18c424f6fcba571d0f022cffb2125ade05aca.html.gz",
+          "sha256": "54453ea7e18a19d50bd7ee21aaf18c424f6fcba571d0f022cffb2125ade05aca",
+          "bytes": 10792,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/overview.html.gz",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "product.html.gz",
+        "sha256": "76a27db8630e48fb59b646e6efbae57d245aa723a6203916404f7bcc4dbe47ba",
+        "bytes": 40853,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "sources/objects/76/76a27db8630e48fb59b646e6efbae57d245aa723a6203916404f7bcc4dbe47ba.html.gz",
+          "sha256": "76a27db8630e48fb59b646e6efbae57d245aa723a6203916404f7bcc4dbe47ba",
+          "bytes": 40853,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/product.html.gz",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "resources.html.gz",
+        "sha256": "0664b5bb2324fa4777b3966b9c0234354da01b743bfdabfd4e52eca34a8d32cf",
+        "bytes": 9468,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "sources/objects/06/0664b5bb2324fa4777b3966b9c0234354da01b743bfdabfd4e52eca34a8d32cf.html.gz",
+          "sha256": "0664b5bb2324fa4777b3966b9c0234354da01b743bfdabfd4e52eca34a8d32cf",
+          "bytes": 9468,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/resources.html.gz",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      },
+      {
+        "path": "source.stp.gz",
+        "sha256": "28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036",
+        "bytes": 4083222,
+        "materialGit": {
+          "repository": "https://github.com/AIESP/waveshare.git",
+          "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+          "path": "sources/objects/28/28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036.stp.gz",
+          "sha256": "28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036",
+          "bytes": 4083222,
+          "logicalPath": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/source.stp.gz",
+          "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+        }
+      }
+    ],
+    "manufacturer-sources": [
+      {
+        "path": "ESP32-S3-LCD-2.8C-overview.html",
+        "sha256": "bea2178246ff6cdac7a4add8533536a8092b8cb4cef30ac131651bf1d9121268",
+        "bytes": 67472,
+        "sourceId": "overview",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "mechanical-archive-1.zip",
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567,
+        "sourceId": "model-mechanical-archive-1",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "source.stp",
+        "sha256": "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "bytes": 22210739,
+        "sourceId": "model-official-cad",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "mechanical-drawing.pdf",
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465,
+        "sourceId": "model-mechanical-drawing",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "overview.html",
+        "sha256": "bea2178246ff6cdac7a4add8533536a8092b8cb4cef30ac131651bf1d9121268",
+        "bytes": 67472,
+        "sourceId": "model-overview",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "resources.html",
+        "sha256": "bf325cd578fea967f87f103fba42c2c9621ffe018dd08c97b2ada91eae5df35d",
+        "bytes": 65968,
+        "sourceId": "model-resources",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "product.html",
+        "sha256": "3f463b1030a510a7e4e2c02c293e6d19bbdbe8bce3ad9a61fd18220e21f79529",
+        "bytes": 333986,
+        "sourceId": "model-product",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "front-photo.jpg",
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222,
+        "sourceId": "model-front-photo",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "back-photo.jpg",
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872,
+        "sourceId": "model-back-photo",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "angle-photo.jpg",
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725,
+        "sourceId": "model-angle-photo",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "dimension-photo.jpg",
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827,
+        "sourceId": "model-dimension-photo",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "xiaozhi-assets-page-3.json.gz",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2,
+        "sourceId": "ecosystem-http-6",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "mechanical-archive-1.zip",
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567,
+        "sourceId": "model-source-0",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "source.stp.gz",
+        "sha256": "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "bytes": 22210739,
+        "sourceId": "model-source-1",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "mechanical-drawing.pdf",
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465,
+        "sourceId": "model-source-2",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "overview.html.gz",
+        "sha256": "bea2178246ff6cdac7a4add8533536a8092b8cb4cef30ac131651bf1d9121268",
+        "bytes": 67472,
+        "sourceId": "model-source-3",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "resources.html.gz",
+        "sha256": "bf325cd578fea967f87f103fba42c2c9621ffe018dd08c97b2ada91eae5df35d",
+        "bytes": 65968,
+        "sourceId": "model-source-4",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "product.html.gz",
+        "sha256": "3f463b1030a510a7e4e2c02c293e6d19bbdbe8bce3ad9a61fd18220e21f79529",
+        "bytes": 333986,
+        "sourceId": "model-source-5",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "front-photo.jpg",
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222,
+        "sourceId": "model-source-6",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "back-photo.jpg",
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872,
+        "sourceId": "model-source-7",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "angle-photo.jpg",
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725,
+        "sourceId": "model-source-8",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      },
+      {
+        "path": "dimension-photo.jpg",
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827,
+        "sourceId": "model-source-9",
+        "layer": "N13",
+        "availability": "caller-provided exact original; public-before tuple exists only where listed in sources file"
+      }
+    ],
+    "producer-evidence-metadata": [
+      {
+        "path": "full-native-probe.json",
+        "sha256": "eef79157238bd02b0af80d38ea80350a905f6dcfed8edeb48a770071a192682f",
+        "bytes": null,
+        "availability": "private generated full native face probe; original selected fixture records hash but not byte count; caller must supply exact hash"
+      }
+    ],
+    "producer-exact-captures": []
+  },
+  "sourceDatePolicy": "Original UTC/SHA/URL receipts are not retimed; linked/extracted identities remain separately qualified",
+  "futureCandidate": {
+    "qualificationEmbedded": false,
+    "separateQualificationReceiptRequired": true,
+    "requires": "Exact candidate commit/material logical hashes and unchanged source/factory scope must be verified separately; source match is not runtime/release approval"
+  },
+  "proposedFinalFiles": [
+    {
+      "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/model.json",
+      "sha256": "2dd7b4333f4a0ab9d570eda6f163b247a46bb612d605713db7df6f872e96fbfb",
+      "bytes": 147183,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/model-plan.json",
+      "sha256": "73c46d583d1b327873e7875db6a129ceeee50c57ba21063a9fee7699266b4a9d",
+      "bytes": 109014,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/waveshare-esp32-s3-lcd-2-8c.json",
+      "sha256": "28ba7af6f14d3ab961a5fe3daaa5746ff68afd810663f7e2d96d4beaeb7b4323",
+      "bytes": 182880,
+      "mode": 420
+    }
+  ],
+  "privateProducerEvidenceRequired": true,
+  "privateEvidenceScope": "Original producer change plans/source receipts/registration fixtures and expected-output comparison files are caller-owned exact frozen inputs; no whole private input package is in the public payload.",
+  "producerRecipe": {
+    "group": "wave28c",
+    "roles": [
+      "waveshare-esp32-s3-lcd-2-8c"
+    ],
+    "command": "CAD_PYTHON tools/probe-waveshare-s3lcd28c-native-20261203.py --source-root FIXED_BEFORE_ASSETS --builder tools/build-waveshare-models.py --output SCRATCH/full-native-probe.json; verify full probe expected hash before subsequent fixture checks; PYTHON tools/add-waveshare-s3lcd28c-ports-20261203.py --source-root FIXED_BEFORE_ASSETS --catalog EXACT_BEFORE_PRODUCTS_JSON --measurements ORIGINAL_MEASUREMENTS --output NEW_SCRATCH",
+    "condition": "Source-only native face fixture/9 observers per exact SKU. Actual inward/blocked FPC/battery/header observations and optical harness negatives remain; no normal reversal or new guest/connector permission. --help is documentation only, not reproduction proof."
+  }
+}

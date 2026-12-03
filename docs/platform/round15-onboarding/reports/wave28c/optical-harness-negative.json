@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "label": "optical-harness-negative",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/optical-harness-negative.json",
+    "sha256": "3fd8f5b87a0f69319b6aeb90f5baea8025ca223b5c2d63d812f8477ee0f4eac3",
+    "bytes": 640,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "3fd8f5b87a0f69319b6aeb90f5baea8025ca223b5c2d63d812f8477ee0f4eac3",
+  "data": {
+    "outcome": "Rejected optical harness ray definition",
+    "originalError": "True screen/rim blocked framebuffer front undefined",
+    "cause": "An initial screen test cast rays from the orthographic camera position toward each point, which is a perspective ray construction and differs from the actual rendered orthographic rays. One exact radial seam direction returned no intersection.",
+    "correction": "Use Raycaster.setFromCamera(actual projectedNDC,actualOrthographicCamera) and independently compare the GPU pixels. No framebuffer, native surface, geometry, camera preset or physical port samples changed.",
+    "failedCaptureCountedAsAcceptance": false
+  },
+  "noNewRuntimeMeasurement": true
+}

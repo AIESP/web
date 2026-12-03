@@ -1,0 +1,566 @@
+{
+  "schemaVersion": 1,
+  "label": "progress-browser-draft",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "638823e76a3227bef6c58a17dabb8a697d08c1ef7f4669cdcb7ddbd80866fb1a",
+    "bytes": 335338,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "638823e76a3227bef6c58a17dabb8a697d08c1ef7f4669cdcb7ddbd80866fb1a",
+  "data": {
+    "summaryOnlyNotNewMeasurement": true,
+    "originalSourceModelFactoryToolIdentities": {
+      "modelSha256": [
+        "2e8f7b6392e5eefd78ecc50b2e990c192e06da4667352f60d550439beae70b9a"
+      ]
+    },
+    "arrayCounts": [
+      {
+        "path": "rows",
+        "count": 1599
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      },
+      {
+        "path": "rows[].blockers",
+        "count": 0
+      }
+    ],
+    "numericRanges": {
+      "rows[].progress": {
+        "samples": 1599,
+        "min": 0,
+        "max": 1
+      },
+      "rows[].aspect": {
+        "samples": 1599,
+        "min": 0.46,
+        "max": 2.2
+      },
+      "rows[].fill": {
+        "samples": 1599,
+        "min": 0.86,
+        "max": 0.92
+      },
+      "rows[].visible": {
+        "samples": 1599,
+        "min": 9,
+        "max": 36
+      },
+      "rows[].total": {
+        "samples": 1599,
+        "min": 9,
+        "max": 36
+      },
+      "carrier[].progress": {
+        "samples": 41,
+        "min": 0,
+        "max": 1
+      },
+      "carrier[].sourceSocketRelativePcbMaxMatrixError": {
+        "samples": 41,
+        "min": 3.552713678800501e-15,
+        "max": 1.0658141036401503e-14
+      },
+      "carrier[].observedWindowRelativeLowerMaxMatrixError": {
+        "samples": 41,
+        "min": 2.220446049250313e-16,
+        "max": 7.105427357601002e-15
+      },
+      "views": {
+        "samples": 1,
+        "min": 1599,
+        "max": 1599
+      },
+      "visibleRays": {
+        "samples": 1,
+        "min": 45387,
+        "max": 45387
+      }
+    },
+    "booleanCounts": {
+      "rows[].plannerClear": {
+        "true": 1599
+      }
+    },
+    "scopeNegativeAndUnknownText": {
+      "scope": [
+        "Actual normal factory and generic finite camera, 41 progress steps x13 kitmouths (1HY+8servo3pin+4Pboard+2cableends+plugwireentry,9/27/36points) x3 aspect/fill contexts; socket/PCB and powerheader/source-print rigidcarrier checked."
+      ]
+    },
+    "omissions": "Raw per-frame/event/triangle arrays, full before/after payloads and logs are not republished. Counts/ranges are exact aggregation; complete original is retained at its original private hash."
+  },
+  "noNewRuntimeMeasurement": true
+}

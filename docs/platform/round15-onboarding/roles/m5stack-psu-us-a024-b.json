@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-psu-us-a024-b",
+  "roleKind": "accessory",
+  "layers": [
+    "N14"
+  ],
+  "fixedBeforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "condition": "Prepared source/data closure only; native hashes bind the sealed N15 proposal, not a deployed/adopted candidate or new combined runtime",
+  "native": {
+    "id": "m5stack-psu-us-a024-b",
+    "metadataSha256": "103e9fabd5a2219bdac84a40dc955bafa06f2694bb66d707df715bbb6926d5a0",
+    "wireSha256": "f6aeb356793d777edbdb746840ea2094fe700719fd48c1f821cf0c251c2ff395",
+    "wireBytes": 243758,
+    "decodedSha256": "50e152df4f2106595532dae7eb991e3a3c164219ac96f8b7a82453e09502bc2c",
+    "decodedBytes": 966816,
+    "parts": 43,
+    "derivedParts": 2,
+    "finiteFloat32AndRanges": true,
+    "readonlyAnchorCount": 2,
+    "allReadonlyAllowConnectionsFalse": true,
+    "artifacts": [
+      {
+        "path": "web/platform/assets/m5stack-psu-us-a024-b/geometry-photo-estimated.bin.gz",
+        "sha256": "f6aeb356793d777edbdb746840ea2094fe700719fd48c1f821cf0c251c2ff395",
+        "bytes": 243758
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-us-a024-b/model-plan.json",
+        "sha256": "85ceebf600b98320172aa7c6f6d009845572b781cddf7b740427b1a4bc1225e0",
+        "bytes": 3192
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-us-a024-b/own-visible-rating-paper.webp",
+        "sha256": "2844545595b6f91082929cd3c276e907650bb8d5b9f4e69cecf9c76a6961b0b7",
+        "bytes": 50028
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-us-a024-b/reference-photo-0.jpg",
+        "sha256": "c1dc486cae03e22cb1468496d6ca9902315db32bb687fbf06c95c693f32392e0",
+        "bytes": 54269
+      }
+    ],
+    "notGPUOrCurrentRuntimeAcceptance": true
+  },
+  "proposedFinalPaths": [
+    {
+      "path": "web/platform/assets/m5stack-psu-us-a024-b/model.json",
+      "sha256": "103e9fabd5a2219bdac84a40dc955bafa06f2694bb66d707df715bbb6926d5a0",
+      "bytes": 20979,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-us-a024-b/model-plan.json",
+      "sha256": "85ceebf600b98320172aa7c6f6d009845572b781cddf7b740427b1a4bc1225e0",
+      "bytes": 3192,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-us-a024-b/geometry-photo-estimated.bin.gz",
+      "sha256": "f6aeb356793d777edbdb746840ea2094fe700719fd48c1f821cf0c251c2ff395",
+      "bytes": 243758,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-us-a024-b/original-display-units-model.json",
+      "sha256": "4cc5e23b85d5ca85d93d98fc5bce55ccfa84495065d841251a42cd65ad93477c",
+      "bytes": 35312,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-us-a024-b/original-display-units-plan.json",
+      "sha256": "1c9ab161a27a590f344dd880528a5eda80c90603d5ea871adf5522615e88d7bf",
+      "bytes": 7358,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/m5stack-psu-us-a024-b.json",
+      "sha256": "cf271212372a3fd5707a5b67412e385100e099bfac1b83568f00d6e92ed6bfb3",
+      "bytes": 19562,
+      "mode": 420
+    }
+  ],
+  "representation": {
+    "limitations": [
+      "PARTIAL：自身区域照片约束外观，宽尺度估算，不表示真实制造尺寸或完整内部装配。",
+      "另一未知面、内部PCB与变压器/保护电路仍未知；保留UNKNOWN占位，不补猜隐藏器件。",
+      "区域帽按原图分离布局；线长、自由线束姿态、端头细分和逐针极性/插合未知，全部禁连。"
+    ]
+  },
+  "estimation": {
+    "status": "estimated-mm",
+    "method": "Fresh parameterized visible exterior from this exact regional poster; a metric display estimate with broad authored assumptions, not recovered factory scale or rescaled legacy geometry.",
+    "bodySizeMm": [
+      94,
+      60,
+      34
+    ],
+    "bodyEstimatedUncertaintyMm": [
+      30,
+      20,
+      15
+    ],
+    "uncertaintyMeaning": "Broad appearance assumptions; not measured bounds, manufacturer dimensions, manufacturing tolerances or statistical confidence.",
+    "leadLengthMm": null,
+    "leadDiameterMm": {
+      "estimate": 3.6,
+      "range": [
+        2.5,
+        5
+      ]
+    },
+    "leadLayout": "Photo-like bundled viewing layout. Actual free length, winding count and terminal attachment transform unknown.",
+    "capLayout": "Own regional cap remains loose as shown in source poster; no common camera/scale or precise mating transform inferred.",
+    "hiddenInternalStructure": "Unseen surfaces neutral; PCB UNKNOWN, no transformer/components/contact/polarity topology invented.",
+    "revision": "Own official regional 12V1000mA poster only; current delivered rating and manufacture chronology unknown. UK NH121500E 1.5A not imported.",
+    "electricalPermissions": "none",
+    "warningZh": "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。"
+  },
+  "readonlyObservationCount": 2,
+  "electricalOrGuestPermissionAdded": false,
+  "newCombinedRuntimeExecuted": false,
+  "sourceBeforeAndFactoryEpochsRetained": true,
+  "historicalBodyDebt": 341,
+  "full1028RoleCompletionClaimed": false
+}

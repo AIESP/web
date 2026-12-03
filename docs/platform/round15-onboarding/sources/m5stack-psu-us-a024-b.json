@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-psu-us-a024-b",
+  "sourceVersionRows": 4,
+  "versions": [
+    {
+      "layer": "N14",
+      "sourceId": "official-shop",
+      "receipt": {
+        "url": "https://shop.m5stack.com/products/stepmotor-module-with-mega328p-drv8825.json",
+        "resolvedUrl": "https://shop.m5stack.com/products/stepmotor-module-with-mega328p-drv8825.json",
+        "fetchedAt": "2026-11-30T14:38:39Z",
+        "archiveName": "official-shop-adapter-excerpt.json",
+        "sha256": "c3456b7f7e7010152513fef1cd21c91b1c9e42026fbfb9c8d26bb2e23b17b282",
+        "bytes": 1197
+      },
+      "storedRaw": {
+        "sha256": "c3456b7f7e7010152513fef1cd21c91b1c9e42026fbfb9c8d26bb2e23b17b282",
+        "bytes": 1197
+      },
+      "storedContainer": {
+        "sha256": "c3456b7f7e7010152513fef1cd21c91b1c9e42026fbfb9c8d26bb2e23b17b282",
+        "bytes": 1197
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "runtime/models/m5stack-psu-us-a024-b/official-shop-adapter-excerpt.json",
+        "sha256": "c3456b7f7e7010152513fef1cd21c91b1c9e42026fbfb9c8d26bb2e23b17b282",
+        "bytes": 1197,
+        "logicalPath": "web/platform/assets/m5stack-psu-us-a024-b/official-shop-adapter-excerpt.json",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N14",
+      "sourceId": "manufacturer-ean",
+      "receipt": {
+        "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1145/M5Stack_Products_EAN_Code.pdf",
+        "resolvedUrl": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1145/M5Stack_Products_EAN_Code.pdf",
+        "fetchedAt": "2026-11-30T15:06:54Z",
+        "archiveName": "manufacturer-identity-excerpt.json",
+        "sha256": "dea5765238ad69b842c606976fd43110275241accabe7448a4697301678f115d",
+        "bytes": 237
+      },
+      "storedRaw": {
+        "sha256": "dea5765238ad69b842c606976fd43110275241accabe7448a4697301678f115d",
+        "bytes": 237
+      },
+      "storedContainer": {
+        "sha256": "dea5765238ad69b842c606976fd43110275241accabe7448a4697301678f115d",
+        "bytes": 237
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "runtime/models/m5stack-psu-us-a024-b/manufacturer-identity-excerpt.json",
+        "sha256": "dea5765238ad69b842c606976fd43110275241accabe7448a4697301678f115d",
+        "bytes": 237,
+        "logicalPath": "web/platform/assets/m5stack-psu-us-a024-b/manufacturer-identity-excerpt.json",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N14",
+      "sourceId": "photo-0",
+      "receipt": {
+        "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/products/usstandar.jpg?v=1770282835",
+        "resolvedUrl": "https://cdn.shopify.com/s/files/1/0056/7689/2250/products/usstandar.jpg?v=1770282835",
+        "fetchedAt": "2026-11-30T14:40:17Z",
+        "archiveName": "reference-photo-0.jpg",
+        "sha256": "c1dc486cae03e22cb1468496d6ca9902315db32bb687fbf06c95c693f32392e0",
+        "bytes": 54269
+      },
+      "storedRaw": {
+        "sha256": "c1dc486cae03e22cb1468496d6ca9902315db32bb687fbf06c95c693f32392e0",
+        "bytes": 54269
+      },
+      "storedContainer": {
+        "sha256": "c1dc486cae03e22cb1468496d6ca9902315db32bb687fbf06c95c693f32392e0",
+        "bytes": 54269
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/m5stack.git",
+        "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+        "path": "runtime/objects/c1/c1dc486cae03e22cb1468496d6ca9902315db32bb687fbf06c95c693f32392e0.jpg",
+        "sha256": "c1dc486cae03e22cb1468496d6ca9902315db32bb687fbf06c95c693f32392e0",
+        "bytes": 54269,
+        "logicalPath": "web/platform/assets/m5stack-psu-us-a024-b/reference-photo-0.jpg",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N14",
+      "sourceId": "m5-hardware-tree",
+      "receipt": {
+        "url": "https://api.github.com/repos/m5stack/M5_Hardware/git/trees/master?recursive=1",
+        "resolvedUrl": "https://api.github.com/repos/m5stack/M5_Hardware/git/trees/master?recursive=1",
+        "fetchedAt": "2026-11-30T13:57:25Z",
+        "archiveName": "m5-hardware-tree.json",
+        "sha256": "4c8b95a9d1c6476961431aabc813a07074c2aadc03200c6c2e21a6b5b27e9107",
+        "bytes": 246017
+      },
+      "storedRaw": {
+        "sha256": "4c8b95a9d1c6476961431aabc813a07074c2aadc03200c6c2e21a6b5b27e9107",
+        "bytes": 246017
+      },
+      "storedContainer": {
+        "sha256": "4c8b95a9d1c6476961431aabc813a07074c2aadc03200c6c2e21a6b5b27e9107",
+        "bytes": 246017
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    }
+  ],
+  "originalURLSHAUTCUnmodified": true,
+  "newNetworkCaptures": 0,
+  "rawBodiesIncluded": false
+}

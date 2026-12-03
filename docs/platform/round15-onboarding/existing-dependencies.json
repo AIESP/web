@@ -1,0 +1,154 @@
+{
+  "status": "PASS_MINIMAL_PRODUCER_STATIC_IMPORT_CLOSURE",
+  "rows": [
+    {
+      "path": "tools/fixtures/seeed-ips-silkscreen-check-20261202.js",
+      "kind": "reuse-exact-B9-helper",
+      "sha256": "7e87580e5bcec09217b811c9df7a3a360c0976c97b6ae0d559db53be594b2103",
+      "bytes": 3978,
+      "producerCommit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+      "beforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356"
+    },
+    {
+      "path": "tools/fixtures/seeed-ips096-testpad-check-20261202.js",
+      "kind": "added-exact-producer-dependency",
+      "sha256": "1e2ab10f3d5fba87611faea10046293afe0834fdb997450c5c296f5e564ec7ef",
+      "bytes": 6013,
+      "producerCommit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd"
+    },
+    {
+      "path": "tools/derive-seeed-pcb-plans.py",
+      "kind": "reuse-exact-B9-helper",
+      "sha256": "782729d52e779f345bd5389d2c206f7a9ed5105104f5b145f1cf883f5e6e601e",
+      "bytes": 18410,
+      "producerCommit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+      "beforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356"
+    },
+    {
+      "path": "tools/lilygo-amoled-lite-native.py",
+      "kind": "reuse-exact-B9-helper",
+      "sha256": "3c9e2210ae6030992141d63039353cfbf1643ee9539b31f9b3a8a86a2f8d7e6b",
+      "bytes": 11222,
+      "producerCommit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+      "beforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356"
+    },
+    {
+      "path": "tools/lilygo-native-step-styles.py",
+      "kind": "reuse-exact-B9-helper",
+      "sha256": "6055b22f480845cb58c6556b99a0971fef51e0fbeb45bfd0598adbd26f1bd6e6",
+      "bytes": 2719,
+      "producerCommit": "e2038e25c3e9f7cb7850cf3606bea1533ce6fd81",
+      "beforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356"
+    },
+    {
+      "tool": "tools/a024-reconstruction/build-uk.mjs",
+      "import": "../../web/platform/vendor/three.module.min.js",
+      "path": "web/platform/vendor/three.module.min.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6",
+      "bytes": 338908,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/a024-visible-repair-20261203/build-regional.mjs",
+      "import": "../../web/platform/vendor/three.module.min.js",
+      "path": "web/platform/vendor/three.module.min.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6",
+      "bytes": 338908,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/a024-visible-repair-20261203/verify-models.mjs",
+      "import": "../../web/platform/vendor/three.module.min.js",
+      "path": "web/platform/vendor/three.module.min.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6",
+      "bytes": 338908,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/a024-visible-repair-20261203/verify-models.mjs",
+      "import": "../../web/platform/accessory-view.js",
+      "path": "web/platform/accessory-view.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "5ff1fdc8ba991c3f2ec225a55499c30fc8bd3ef49a8bbaecea1112c134fa6ff5",
+      "bytes": 6757,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/a024-visible-repair-20261203/verify-models.mjs",
+      "import": "../../web/platform/assembly.js",
+      "path": "web/platform/assembly.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "3e47c5087962289a812cf1b22e2ac68d48f3b8b567d7eed62b72b5ceaf61448f",
+      "bytes": 21498,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/a024-visible-repair-20261203/verify-models.mjs",
+      "import": "../../web/platform/assembly-picker.js",
+      "path": "web/platform/assembly-picker.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "86a38c150219f31ef42ec368eb5708a245ac7d298e468edc2deba8097849f0ac",
+      "bytes": 6305,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/a024-visible-repair-20261203/verify-models.mjs",
+      "import": "../../web/platform/viewer-camera.js",
+      "path": "web/platform/viewer-camera.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
+      "bytes": 14170,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/a024-visible-repair-20261203/verify-models.mjs",
+      "import": "../../web/platform/scene-interaction.js",
+      "path": "web/platform/scene-interaction.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651",
+      "bytes": 9124,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/a024-visible-repair-20261203/verify-models.mjs",
+      "import": "../../web/platform/model-port-anchors.js",
+      "path": "web/platform/model-port-anchors.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983",
+      "bytes": 5601,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/fixtures/seeed-ips096-testpad-check-20261202.js",
+      "import": "./seeed-ips-silkscreen-check-20261202.js",
+      "path": "tools/fixtures/seeed-ips-silkscreen-check-20261202.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "7e87580e5bcec09217b811c9df7a3a360c0976c97b6ae0d559db53be594b2103",
+      "bytes": 3978,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/seeed-ips096-testpad-verify-20261202.mjs",
+      "import": "./fixtures/seeed-ips-silkscreen-check-20261202.js",
+      "path": "tools/fixtures/seeed-ips-silkscreen-check-20261202.js",
+      "kind": "existing-B9-runtime-import-not-old-GPU-identity",
+      "sha256": "7e87580e5bcec09217b811c9df7a3a360c0976c97b6ae0d559db53be594b2103",
+      "bytes": 3978,
+      "oldCaptureEpochResigned": false
+    },
+    {
+      "tool": "tools/seeed-ips096-testpad-verify-20261202.mjs",
+      "import": "./fixtures/seeed-ips096-testpad-check-20261202.js",
+      "path": "tools/fixtures/seeed-ips096-testpad-check-20261202.js",
+      "kind": "new-payload-static-import",
+      "sha256": "1e2ab10f3d5fba87611faea10046293afe0834fdb997450c5c296f5e564ec7ef",
+      "bytes": 6013,
+      "oldCaptureEpochResigned": false
+    }
+  ],
+  "addedDependencies": 1,
+  "runtimeFrameworkCopied": false
+}

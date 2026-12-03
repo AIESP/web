@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "recordId": "lilygo-t-deck",
+  "roleKind": "product",
+  "layers": [
+    "N13"
+  ],
+  "fixedBeforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "condition": "Prepared source/data closure only; native hashes bind the sealed N15 proposal, not a deployed/adopted candidate or new combined runtime",
+  "native": {
+    "id": "lilygo-t-deck",
+    "metadataSha256": "770e8d3f516fa51e1336409c7600ce11a304588ad80212b0734bd216377d7bde",
+    "wireSha256": "b7b507c228356770993b22f5a58cd2e698ca289b4fb3ff7ed18e9fae2c15e5f0",
+    "wireBytes": 913732,
+    "decodedSha256": "182b96be3239a183600504dd95f876d40d3109e9dbc68e668bf7bb0287fd5d40",
+    "decodedBytes": 4042944,
+    "parts": 165,
+    "derivedParts": 0,
+    "finiteFloat32AndRanges": true,
+    "readonlyAnchorCount": 13,
+    "allReadonlyAllowConnectionsFalse": true,
+    "artifacts": [
+      {
+        "path": "web/platform/assets/lilygo-t-deck/geometry.bin.gz",
+        "sha256": "b7b507c228356770993b22f5a58cd2e698ca289b4fb3ff7ed18e9fae2c15e5f0",
+        "bytes": 913732
+      },
+      {
+        "path": "web/platform/assets/lilygo-t-deck/reference-t-deck-1.jpg",
+        "sha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "bytes": 637783
+      },
+      {
+        "path": "web/platform/assets/lilygo-t-deck/reference-t-deck-2.jpg",
+        "sha256": "abdb9b743421b7b018038961bf9c60f40e63d5ee8364de2423beed81114c72f7",
+        "bytes": 559756
+      },
+      {
+        "path": "web/platform/assets/lilygo-t-deck/observed-thirty-five-key-glyphs.svg",
+        "sha256": "18b158087e30d5a4c3508cfba71295a28c0c18d7b06f88be0ec6417a70c41b10",
+        "bytes": 537130
+      },
+      {
+        "path": "web/platform/assets/lilygo-t-deck/observed-front-printed-trim-and-logo.svg",
+        "sha256": "ea89d5c930e599782be6e6510f53eeff7d3d4b6c9757516447e9fa5e6e5e89cc",
+        "bytes": 35982
+      },
+      {
+        "path": "web/platform/assets/lilygo-t-deck/observed-rear-pcb-printing-only.svg",
+        "sha256": "b758a0aa5b69500d7fd5ede832adebbcc7717bce03e657368a80a59bb1d2e898",
+        "bytes": 35114
+      },
+      {
+        "path": "web/platform/assets/lilygo-t-deck/observed-raised-rear-component-faces.svg",
+        "sha256": "15a944adf9e4fea2f03d7e045b59a9ebd8d97e745e4df885cd14c03ec3ad9a83",
+        "bytes": 1209082
+      }
+    ],
+    "notGPUOrCurrentRuntimeAcceptance": true
+  },
+  "proposedFinalPaths": [
+    {
+      "path": "web/platform/assets/lilygo-t-deck/geometry.bin.gz",
+      "sha256": "b7b507c228356770993b22f5a58cd2e698ca289b4fb3ff7ed18e9fae2c15e5f0",
+      "bytes": 913732,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/model.json",
+      "sha256": "770e8d3f516fa51e1336409c7600ce11a304588ad80212b0734bd216377d7bde",
+      "bytes": 208101,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/observed-front-printed-trim-and-logo.svg",
+      "sha256": "ea89d5c930e599782be6e6510f53eeff7d3d4b6c9757516447e9fa5e6e5e89cc",
+      "bytes": 35982,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/observed-raised-rear-component-faces.svg",
+      "sha256": "15a944adf9e4fea2f03d7e045b59a9ebd8d97e745e4df885cd14c03ec3ad9a83",
+      "bytes": 1209082,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/observed-rear-pcb-printing-only.svg",
+      "sha256": "b758a0aa5b69500d7fd5ede832adebbcc7717bce03e657368a80a59bb1d2e898",
+      "bytes": 35114,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/observed-thirty-five-key-glyphs.svg",
+      "sha256": "18b158087e30d5a4c3508cfba71295a28c0c18d7b06f88be0ec6417a70c41b10",
+      "bytes": 537130,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/lilygo-t-deck.json",
+      "sha256": "7c469f1555f041815d25c5937504dc5e522544115abd9f9b1df8575d71b0eecf",
+      "bytes": 40129,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/lilygo-t-deck/build-check.json",
+      "sha256": "313ae003c54b3e1a125a5a24c8dec9beed2eba6ca167d6d3e20e8b6830448f4b",
+      "bytes": 2045,
+      "mode": 420
+    }
+  ],
+  "representation": {
+    "representationScope": "Original T-Deck SX1262 868/915 visiblephysical reconstruction fromsameSKU photo, qualified manufacturerPCBoutline/twoLCDsupports/lowerkeymat andsourceDXF. 35individualcaps/actualblackball, asymmetricliveLCDundercover/bearings, rearvisible components andtruehollowportreferencegeometry. Thirteen sourcevisualmouths/occupiedcarriers/acousticobservers only, allowConnections=false. Not Plus/Pro/V2, no case/GNSS/batterycell added. HiddenBOM/stackup/routes/contactordinal/electrical/mating/optics/productionbatch remainunknown; no firmware/hardware completion claim.",
+    "limitations": [
+      "仅原版T-Deck SX1262 868/915可见模型重建，非Plus/Pro/V2；不加其外壳、GNSS、电芯或未安装天线。官网概述混入Plus资料及433位置图仅作位置参照，未转移型号事实。",
+      "原厂8体机械原型不是完整当前BOM。原生两处实体交叠单独留存；只采用经照片/DXF核对的板形、两LCD支撑及明确切面以下的键盘机械底座。原连续键盘顶、扁平球体、错位M2孔、闭口连接器和不符实拍的背部包络已由可见实体重建。",
+      "板形/DXF平移匹配残差<.001mm；照片前框35点最大偏差约3.78px，背面9点仿射拟合最大约.61px。背部器件高度、清晰度不足的细BOM、丝印颜色、层叠及隐藏线路未知；可见RGB仅贴自身承载面，不等于电路复刻。",
+      "LCD仍采用58×43.5mm估计AA，按同SKU不对称可见亮区偏置，真实320×240帧缓冲位于盖板下。盖板/承托深度、轨迹球曲率、键帽高度、透明材质和光学只属照片/CAD参考估算，未认证生产公差、触摸传感器或工业装配。",
+      "USB-C、TF、HY2.0、GH2P与微同轴为真实中空可见口的估算重建。JST官方GH资料只提供家族参考，供应商、键槽、针1/针序、极性、实际接触数量与插合尺寸未认证。USB原理图16逻辑触点不构成实体触点数量证明。扬声器插头/软排线已占用，相关法向仅作可见外表面观察。",
+      "13观察口全部allowConnections=false；逻辑I2C/SPI绑定真实占用载体，不冒作独立插口。LCD背面合拢时被PCB遮挡，展开后才可观察，保留真实结果。麦克风/扬声器声学面仅观察，不作可接线口。",
+      "保留原41个controls、引脚、电气、固件与运行声明。35键帽和轨迹球中心有真实可点击实体，四方向仍为既有输入热区并随真实前组件展开。源pin图与既有轨迹球GPIO差异未擅自解决，物理RST/电源滑钮没有新增虚假运行绑定。",
+      "展开仅为刚体观察，不认证拆装顺序、线材应变、隐藏柔性连接、电池供电、USB/TF/I2C/SPI真实传输或任何固件兼容。复现和验证结果以独立最终资产/渲染器SHA收据为准。"
+    ]
+  },
+  "estimation": null,
+  "readonlyObservationCount": 13,
+  "electricalOrGuestPermissionAdded": false,
+  "newCombinedRuntimeExecuted": false,
+  "sourceBeforeAndFactoryEpochsRetained": true,
+  "historicalBodyDebt": 341,
+  "full1028RoleCompletionClaimed": false
+}

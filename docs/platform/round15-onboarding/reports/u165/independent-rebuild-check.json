@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "label": "independent-rebuild-check",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "93296aefe8c06bdfc7f7058d6fe4622f4b8c6c12303872503e3ba49ec0982371",
+    "bytes": 1157,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "93296aefe8c06bdfc7f7058d6fe4622f4b8c6c12303872503e3ba49ec0982371",
+  "data": {
+    "itemId": "m5stack-unit-8servos-u165",
+    "modelSha256": "2e8f7b6392e5eefd78ecc50b2e990c192e06da4667352f60d550439beae70b9a",
+    "status": "PASS3_INDEPENDENT_FRESH_BYTE_EXACT",
+    "newAssetsRebuiltNotCopied": true,
+    "files": [
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos-u165/model.json",
+        "sha256": "2e8f7b6392e5eefd78ecc50b2e990c192e06da4667352f60d550439beae70b9a",
+        "bytes": 129617,
+        "independentBytesEqual": true
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos-u165/model-plan.json",
+        "sha256": "29b8e55693fcd4e377c52ec6b4ed39c0e0614a57c9e3a672a757e9b009bdc296",
+        "bytes": 422727,
+        "independentBytesEqual": true
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos-u165/geometry.bin",
+        "sha256": "d24d675b3e9df41f022014d0abaecd0a38b35c5089b16e5a10bbaffcfd0844d1",
+        "bytes": 2012256,
+        "independentBytesEqual": true
+      }
+    ],
+    "sourceGeometryRecipeByteExact": true,
+    "stages": 4,
+    "scope": "Independentdeterministicproducer replay fromownfixedbefore16actualcaptures. Notindependentnewphotogrammetry/hiddenCAD/industrialmating/electricalexecution."
+  },
+  "noNewRuntimeMeasurement": true
+}

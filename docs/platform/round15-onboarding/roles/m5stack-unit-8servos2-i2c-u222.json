@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-unit-8servos2-i2c-u222",
+  "roleKind": "accessory",
+  "layers": [
+    "N12"
+  ],
+  "fixedBeforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "condition": "Prepared source/data closure only; native hashes bind the sealed N15 proposal, not a deployed/adopted candidate or new combined runtime",
+  "native": {
+    "id": "m5stack-unit-8servos2-i2c-u222",
+    "metadataSha256": "d9d3134f87a65149fbabf8b6003f1160b2cd911f4e37599bd4bc01706c9e8a9a",
+    "wireSha256": "577e737cd599191ca6461ec8404e59eba22e4ba436b56276ccf5b0f79d39a75a",
+    "wireBytes": 2144304,
+    "decodedSha256": "577e737cd599191ca6461ec8404e59eba22e4ba436b56276ccf5b0f79d39a75a",
+    "decodedBytes": 2144304,
+    "parts": 60,
+    "derivedParts": 5,
+    "finiteFloat32AndRanges": true,
+    "readonlyAnchorCount": 11,
+    "allReadonlyAllowConnectionsFalse": true,
+    "artifacts": [
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/back-paper.webp",
+        "sha256": "81babadb5d1607f180dd2994faa45977cbe0ba63eec7e4580fdb4430b594eac5",
+        "bytes": 180952
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/documentation-evidence.json",
+        "sha256": "d01652b663361aae7af9f970ef7e9288262a3dc605c48417de3669f4e88d600b",
+        "bytes": 4934
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/drawing-m5-outline.json",
+        "sha256": "a4ff39482690999ec45bcdc1c8da92e22a17cf9d4975f92f6de11d7862c0d732",
+        "bytes": 27279
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/front-paper.webp",
+        "sha256": "2d1d2f9020a5500c23f9503d12575b8b570632d910f87f88779fd4472a3a9717",
+        "bytes": 202734
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/geometry.bin",
+        "sha256": "577e737cd599191ca6461ec8404e59eba22e4ba436b56276ccf5b0f79d39a75a",
+        "bytes": 2144304
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/model-plan.json",
+        "sha256": "516f826f2389b3ca8b0025450b25a514ad712cf47b1e1c38264fecb7993851e9",
+        "bytes": 435649
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-dimension-source-0.pdf",
+        "sha256": "b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94",
+        "bytes": 60200
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-dimension-source-1.png",
+        "sha256": "c7f8a0c439f92f38b80ba718159c01852545af2ad5de26895fbb19a6f1b7534c",
+        "bytes": 410003
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-0.webp",
+        "sha256": "6e316bdddf1613ebc5449de0ae7342e610dc24ebfeb369fc0de8dc474a49dafa",
+        "bytes": 113701
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-1.webp",
+        "sha256": "c51ff6b57bd2b58032db7a2638267d0b0b59db62e2b429f5e739f78d8caf550a",
+        "bytes": 281360
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-2.webp",
+        "sha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+        "bytes": 73633
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-3.webp",
+        "sha256": "c0e1a4a0bad8fe92d18de073cc1786ccc75177bed0ad5d98f2b736d4e1c37b22",
+        "bytes": 33805
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-4.webp",
+        "sha256": "4563801a24db81a99284fa22a70725682bd5e069ed6b0ed7cb82c0c02f6c8af9",
+        "bytes": 80333
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-5.webp",
+        "sha256": "ab985202479f228c343eddfdab70cc2debd7a867844cc4b255fbb4a6d8a426de",
+        "bytes": 97175
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-6.webp",
+        "sha256": "753f738ae302f0119f73633f00a74f393f20134d892836f440147ae7124976ce",
+        "bytes": 21538
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-7.webp",
+        "sha256": "2276bad5b73e634021ea5148cc92c22aeedbc67b2d73e260899b99c515ced16d",
+        "bytes": 74118
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-8.webp",
+        "sha256": "da847adbd7b49056391f93e5c167b53e638cb5df889ed24c14bc1960d523e3e8",
+        "bytes": 85446
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-photo-9.webp",
+        "sha256": "420ccce684a860a27abd97589a0607787f4340a8be4d952fbbd4ec81193d5925",
+        "bytes": 77830
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/reference-technical-0.pdf",
+        "sha256": "0bfcb87adeba6984e559a2376f8738234ade66b67d156a67bacdedcc751a71eb",
+        "bytes": 407375
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/storefront-evidence.json",
+        "sha256": "7ec3dbfba1589167b239c1c69511373fbdfd03a0cd1016f373123907273a3d3f",
+        "bytes": 2474
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/address-body-source.webp",
+        "sha256": "dfecc4d1372443c961ff684ea042cb656f6745b19ea6dcbcbf533008f56ba528",
+        "bytes": 39482
+      },
+      {
+        "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/address-arrow-source.webp",
+        "sha256": "13f9d8466f5577d1909f7e2b13b944f3f6bd66327aeeac96d1eebcfd511022d9",
+        "bytes": 8938
+      }
+    ],
+    "notGPUOrCurrentRuntimeAcceptance": true
+  },
+  "proposedFinalPaths": [
+    {
+      "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/model.json",
+      "sha256": "d9d3134f87a65149fbabf8b6003f1160b2cd911f4e37599bd4bc01706c9e8a9a",
+      "bytes": 118953,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/model-plan.json",
+      "sha256": "516f826f2389b3ca8b0025450b25a514ad712cf47b1e1c38264fecb7993851e9",
+      "bytes": 435649,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/geometry.bin",
+      "sha256": "577e737cd599191ca6461ec8404e59eba22e4ba436b56276ccf5b0f79d39a75a",
+      "bytes": 2144304,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/address-body-source.webp",
+      "sha256": "dfecc4d1372443c961ff684ea042cb656f6745b19ea6dcbcbf533008f56ba528",
+      "bytes": 39482,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-unit-8servos2-i2c-u222/address-arrow-source.webp",
+      "sha256": "13f9d8466f5577d1909f7e2b13b944f3f6bd66327aeeac96d1eebcfd511022d9",
+      "bytes": 8938,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/m5stack-unit-8servos2-i2c-u222.json",
+      "sha256": "4a7384ba4c38cefc8a9d6b7e722a975393d67f31171e2a37b52428a8e8617242",
+      "bytes": 207523,
+      "mode": 420
+    }
+  ],
+  "representation": {
+    "limitations": [
+      "The two Grove connectors share I2C only in the linked schematic Unit configuration: R8/R9=0 ohm and R10/R11=NC. Chain configuration differs. Board revision/population and instance rotary address are unconfirmed; shared 5V power output is not approval to parallel arbitrary supplies.",
+      "本SKU尺寸图和实拍约束的可见外形，显示1个Unit及1条随附20cm Grove线；STM32、舵机、ADC、PWM、RGB和电流采样等客体功能未实现。",
+      "本体11个实体位置及随附线两端均只读观察；两端PORT.A/PORT.B共享I2C，旧合成in没有对应侧证据，保留原图ID但不猜配、不授予实际插线或新路由。针1、隐藏接触与制造插合另列未知。",
+      "Photos/drawings constrain visible appearance; hidden board layout, component heights, wall thickness, internal fasteners and tolerances remain UNKNOWN or explicitly estimated. Source photos are not relicensed as project MIT.",
+      "厂家尺寸图与本SKU照片约束24×56×11.5mm阶梯壳体、DC轴心及旋钮外观；未确认是否另有可用厂家CAD。隐藏卡扣、完整PCB和实际拆装未知。原理图R21/R22为2.2kΩ上拉至3.3V，实际高电平和耐压未实测。",
+      "DC9–24V to5V max3A is the total shared output budget for onboard loads, servos and Grove host output, not3A per connector. Source says8 configurable channels, not8 extra host GPIO wires.",
+      "旋钮数字环和灰色箭头直接映射到既有承载顶面；静态箭头不证明实例I2C地址。通道按本SKU印字CH0至CH7定位，原native行号是反向生成序号，不是针序或电气权限。线径、插头和松放曲线及壳内厚度为明确的项目估算。"
+    ]
+  },
+  "estimation": null,
+  "readonlyObservationCount": 11,
+  "electricalOrGuestPermissionAdded": false,
+  "newCombinedRuntimeExecuted": false,
+  "sourceBeforeAndFactoryEpochsRetained": true,
+  "historicalBodyDebt": 341,
+  "full1028RoleCompletionClaimed": false
+}

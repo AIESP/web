@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "label": "negative-and-limitations",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/negative-and-limitations.json",
+    "sha256": "9829d9837fed215da4f6b8151f51d7ec75ccdbc8570e81bbadd0d1441e0bb7b0",
+    "bytes": 1941,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "9829d9837fed215da4f6b8151f51d7ec75ccdbc8570e81bbadd0d1441e0bb7b0",
+  "data": {
+    "rejectedSourceCandidates": "rejected-candidates.json",
+    "beforeHarnessFailure": "before-harness-negative.json",
+    "opticalHarnessCorrection": "optical-harness-negative.json",
+    "retainedFinalCpuSeamCounterexamples": [
+      {
+        "id": "waveshare-esp32-s3-lcd-2-8c",
+        "samples": [
+          {
+            "view": "oblique",
+            "radiusMm": 34.99,
+            "angleRadians": 0,
+            "pointMm": [
+              34.99,
+              0,
+              4.228
+            ],
+            "ndc": [
+              0.3128046371576519,
+              0.3184962687516668,
+              -0.71648142204878
+            ],
+            "rgba": [
+              123,
+              122,
+              90,
+              255
+            ],
+            "firstOpaqueName": "lcd-stack",
+            "firstOpaqueIsActualFramebuffer": false,
+            "adjacentSeamCounterchecks": [
+              {
+                "deltaAngleRadians": -0.001,
+                "firstOpaque": "live-display",
+                "actualFramebufferFirst": true
+              },
+              {
+                "deltaAngleRadians": 0.001,
+                "firstOpaque": "live-display",
+                "actualFramebufferFirst": true
+              }
+            ],
+            "nearBoundaryNumericalOrRasterSeamUnresolved": true
+          }
+        ]
+      },
+      {
+        "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+        "samples": []
+      }
+    ],
+    "occupiedLcdFpc": "occupied-fpc-probe.json",
+    "wholeProductAccepted": false,
+    "knownUnknowns": [
+      "productionPCB revision",
+      "physical pin1/polarity/mating-series",
+      "PH/MX wording conflict versus actual1.25 pitch",
+      "RF antenna-resistor population/routing",
+      "USB/4pinUART multiplexer firmware behavior",
+      "transparent cover material and inner emissive-layer geometry",
+      "hidden BOM/cable fit/manufacturing assembly"
+    ],
+    "normalRayAndFiniteCameraAreSeparate": true,
+    "sourceRightsUnchanged": true,
+    "newNetworkCaptures": 0,
+    "pageEntirelyEnglishNotClaimed": true
+  },
+  "noNewRuntimeMeasurement": true
+}

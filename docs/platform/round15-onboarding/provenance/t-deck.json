@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/artifact-status.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "7d57e154940358a76578ea6e56421b7961af8672d46d9fc33e65c688d8a8f4b0",
+        "bytes": 3475,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "artifact-status.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "b95bb3db8381c5d7ffd740656faac2344783c0e331306598ea57b1ec9699575b",
+      "curatedBytes": 4115,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/source-revision-scope-negative.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "2d3ba10b75e6b9ed3863f9c1f9cd2f5985195fda7c91849d3d21fc15abc28758",
+        "bytes": 2000,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "source-revision-scope-negative.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "68204bb19cad6522085625c59e23cdf790d120daec6a21d8be820c41829ec281",
+      "curatedBytes": 2653,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/source-photo-registration.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "2142c5a0d86c7072a85adbfb2dfd42701a2ead62f44df44a1aeeacbb6b135a00",
+        "bytes": 29677,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "source-photo-registration.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "cdc99ac2febd73eb638b74ddbe5e372f880fbbadabfc5f71e4419f0ebb12f782",
+      "curatedBytes": 32418,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/source-35-physical-keycaps.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "e91ff2797495c001018700e8ad057bdd4ecad91fdc31e224598da2a143774251",
+        "bytes": 122981,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "source-35-physical-keycaps.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "333aa98688e920a970b3d26b3f29040810ab28d965a45dcebc5373809f262baf",
+      "curatedBytes": 12515,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/source-back-visible-assembly.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "9a861777ff970b8a3661aa20c743f1d6faa1b84680adb7ec0e03586bffe88e8a",
+        "bytes": 63691,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "source-back-visible-assembly.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "b41487d50455d0cfe8cbc640e67017ce187173a6b0850972500efb89818404e7",
+      "curatedBytes": 16920,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/source-front-surface-glyphs.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "91d1b0c65c12d12432898ce44c39b058e357aa09aea0f67ddfbde86644b874dd",
+        "bytes": 2519,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "source-front-surface-glyphs.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "97d9ac5d81bfe3f128f3cb5da92fef93666c21da9a4fb77f247f3b9509976f18",
+      "curatedBytes": 3259,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/source-back-surface-printing.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "27aeea795c31df0aec23b68317d34b435590371b38c9ff9dfda06564d46ea00b",
+        "bytes": 3464,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "source-back-surface-printing.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "c89ef5e16405fcb0e581699b89a86ce5f5ae7ab98fd7a337a227f50b531ca204",
+      "curatedBytes": 4387,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/source-keymat-derived-base.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "368efa334cf13904e2728e897dd4ffcc22ae8a2ac6ef5fdb64e552563011af66",
+        "bytes": 966,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "source-keymat-derived-base.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "e31f115329794204b5afa4752a29235105486b62bf5afa8c943b26984112989c",
+      "curatedBytes": 1578,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/physical-geometry-checks.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "8c3c9ae9ba61e88534dc98c98da7385cd2c321571527b0d36497588e246bbf81",
+        "bytes": 2570,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "physical-geometry-checks.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "ab4e36fa5ace61691872528017dbb5e420be43760449389d0555075b5cfa5227",
+      "curatedBytes": 3295,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/physical-opening-checks.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "d3d69d86b4da11c25d6b5b0276ee4a5b7dfbabcc74b04809bfcd8a2b07582670",
+        "bytes": 7732,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "physical-opening-checks.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "46abcefb748c7f9c25e876c3ccf3e9526980c7dd616982df317361b7eea2c039",
+      "curatedBytes": 9054,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/original-native-pair-checks.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "5d17d75f6ee5d0cd4cd6d476a068a1d8b79b43484d744937ce023eb0a43ea53e",
+        "bytes": 5001,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "original-native-pair-checks.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "96ce941ea992a23f3479755f947657dddc95f535cfe9d6d455565de9eb750b36",
+      "curatedBytes": 5975,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/fresh-replay-check.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "ff91d702d4be633ff22eb3bad57daf97ea2a9727c20c1053108c26eff5beb5da",
+        "bytes": 9764,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "fresh-replay-check.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "b806ebddcccae5199dc65bff34545ca02fb933e71114e451496e42e67b17fc62",
+      "curatedBytes": 10829,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/t-deck/reconstruction-negatives.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "d81d8910e3fb04b1200f44b38a27afe5c9982531511fbb1d38788864907c2c7d",
+        "bytes": 6319,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "reconstruction-negatives.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "91bc7b14e47267faf52bc487c20517d164c041fcbc50e83b8045b4bc8fd53863",
+      "curatedBytes": 7212,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    }
+  ],
+  "privateOriginalBodiesIncluded": false
+}

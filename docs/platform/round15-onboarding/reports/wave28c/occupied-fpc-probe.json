@@ -1,0 +1,668 @@
+{
+  "schemaVersion": 1,
+  "label": "occupied-fpc-probe",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/occupied-fpc-probe.json",
+    "sha256": "62d93c95306ae2239d68bbf778b3a46388bc6ac32b44dc6e3d2c242e77d65e2b",
+    "bytes": 61235,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "62d93c95306ae2239d68bbf778b3a46388bc6ac32b44dc6e3d2c242e77d65e2b",
+  "data": {
+    "summaryOnlyNotNewMeasurement": true,
+    "originalSourceModelFactoryToolIdentities": {},
+    "arrayCounts": [
+      {
+        "path": "models",
+        "count": 2
+      },
+      {
+        "path": "models[].nativeSourceFace.centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].nativeSourceFace.normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].nativeSourceFace.pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].nativeSourceFace.circles",
+        "count": 2
+      },
+      {
+        "path": "models[].nativeSourceFace.circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].nativeSourceFace.circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].positionMm",
+        "count": 3
+      },
+      {
+        "path": "models[].normal",
+        "count": 3
+      },
+      {
+        "path": "models[].tangent",
+        "count": 3
+      },
+      {
+        "path": "models[].up",
+        "count": 3
+      },
+      {
+        "path": "models[].frontFaceLoops",
+        "count": 1
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm",
+        "count": 202
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "models[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      }
+    ],
+    "numericRanges": {
+      "models[].sourceComponent": {
+        "samples": 2,
+        "min": 42,
+        "max": 43
+      },
+      "models[].nativeSourceFace.centroidWorldMm[]": {
+        "samples": 6,
+        "min": -17.961000613624755,
+        "max": 0.39872740888762337
+      },
+      "models[].nativeSourceFace.face": {
+        "samples": 2,
+        "min": 12,
+        "max": 15
+      },
+      "models[].nativeSourceFace.normalWorld[]": {
+        "samples": 6,
+        "min": -0.9999999999999848,
+        "max": 0.0
+      },
+      "models[].nativeSourceFace.pointWorldMm[]": {
+        "samples": 6,
+        "min": -17.961002729255945,
+        "max": 12.49872740888743
+      },
+      "models[].nativeSourceFace.supportMm": {
+        "samples": 2,
+        "min": 16.011111864625985,
+        "max": 17.961000543908764
+      },
+      "models[].nativeSourceFace.areaMm2": {
+        "samples": 2,
+        "min": 9.208346675821318,
+        "max": 9.208346675821803
+      },
+      "models[].nativeSourceFace.wireCount": {
+        "samples": 2,
+        "min": 1,
+        "max": 1
+      },
+      "models[].nativeSourceFace.circles[].radiusMm": {
+        "samples": 4,
+        "min": 0.1,
+        "max": 0.1
+      },
+      "models[].nativeSourceFace.circles[].centerWorldMm[]": {
+        "samples": 12,
+        "min": -17.961002711771393,
+        "max": 12.398727408887432
+      },
+      "models[].positionMm[]": {
+        "samples": 6,
+        "min": -17.961000613624755,
+        "max": 0.39872741699215747
+      },
+      "models[].normal[]": {
+        "samples": 6,
+        "min": -0.9999999999999848,
+        "max": 0.0
+      },
+      "models[].tangent[]": {
+        "samples": 6,
+        "min": -1.7484555314689735e-07,
+        "max": 0.9999999999999848
+      },
+      "models[].up[]": {
+        "samples": 6,
+        "min": 0.0,
+        "max": 1.0000000000000002
+      },
+      "models[].supportMm": {
+        "samples": 2,
+        "min": 16.011111864625985,
+        "max": 17.961000543908764
+      },
+      "models[].frontFaceLoops[].vertices": {
+        "samples": 2,
+        "min": 202,
+        "max": 202
+      },
+      "models[].frontFaceLoops[].pointsMm[][]": {
+        "samples": 808,
+        "min": -11.81615,
+        "max": 12.49873
+      },
+      "models[].frontFaceLoops[].boundsMm[][]": {
+        "samples": 8,
+        "min": -11.81615,
+        "max": 12.49873
+      },
+      "models[].frontFaceLoops[].sizeMm[]": {
+        "samples": 4,
+        "min": 2.0,
+        "max": 24.200000000000003
+      },
+      "models[].frontFaceLoops[].centerMm[]": {
+        "samples": 4,
+        "min": -1.0,
+        "max": 0.3987300000000005
+      },
+      "models[].profiles[].zMm": {
+        "samples": 6,
+        "min": -0.300936,
+        "max": -0.07523400000000001
+      },
+      "models[].profiles[].crossingsUmm[]": {
+        "samples": 172,
+        "min": -11.51615,
+        "max": 12.19873
+      },
+      "models[].profiles[].voidUmm[]": {
+        "samples": 12,
+        "min": -10.31615,
+        "max": 10.99873
+      },
+      "models[].mouthViewSamplesMm[][]": {
+        "samples": 90,
+        "min": -17.96100243201841,
+        "max": 10.798726859598762
+      },
+      "models[].wholeNativeChecks[].absoluteParentLocalMm[]": {
+        "samples": 90,
+        "min": -17.96100243201841,
+        "max": 10.798726859598762
+      },
+      "models[].wholeNativeChecks[].wholeNativeNormalCrossingsQmm[]": {
+        "samples": 322,
+        "min": -23.584,
+        "max": 35.56796
+      },
+      "models[].wholeNativeChecks[].near19umInwardBlockersQmm[]": {
+        "samples": 30,
+        "min": 16.01111,
+        "max": 17.961
+      },
+      "models[].wholeNativeChecks[].completeOutsideBlockersQmm[]": {
+        "samples": 47,
+        "min": 29.11128,
+        "max": 35.56796
+      },
+      "models[].nearClear": {
+        "samples": 2,
+        "min": 0,
+        "max": 0
+      },
+      "models[].outsideClear": {
+        "samples": 2,
+        "min": 0,
+        "max": 4
+      }
+    },
+    "booleanCounts": {
+      "models[].occupiedNativeLcdFpc": {
+        "true": 2
+      },
+      "models[].currentProductionPoseOrPinOrderAccepted": {
+        "false": 2
+      }
+    },
+    "scopeNegativeAndUnknownText": {
+      "scope": [
+        "Native LCD flex connector already occupied by original flex and lock; not accepted as a free card/patch-wire mouth. Original CAD retained, no port anchor or external permission added here."
+      ]
+    },
+    "omissions": "Raw per-frame/event/triangle arrays, full before/after payloads and logs are not republished. Counts/ranges are exact aggregation; complete original is retained at its original private hash."
+  },
+  "noNewRuntimeMeasurement": true
+}

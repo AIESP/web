@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "recordId": "seeed-xiao-ips-096",
+  "sourceVersionRows": 8,
+  "versions": [
+    {
+      "layer": "N12",
+      "sourceId": "round04-native-cad-fetched",
+      "receipt": {
+        "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/3d-model/XIAO%200.96%27%27%20IPS%20Display.step",
+        "resolvedUrl": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/3d-model/XIAO%200.96%27%27%20IPS%20Display.step",
+        "fetchedAt": "2026-11-22T06:52:12.848006Z",
+        "archiveName": "source.stp",
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959
+      },
+      "storedRaw": {
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959
+      },
+      "storedContainer": {
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/seeed.git",
+        "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+        "path": "sources/objects/63/63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495.stp",
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959,
+        "logicalPath": "web/platform/assets/seeed-xiao-ips-096/source.stp",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "round08-ips-reference-1-jpg",
+      "receipt": {
+        "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_hero.jpg",
+        "resolvedUrl": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_hero.jpg",
+        "fetchedAt": "2026-11-22T07:00:03.951185Z",
+        "archiveName": "seeed-xiao-ips-096-reference-1-jpg-a30282e2b31f.jpg",
+        "sha256": "a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6",
+        "bytes": 661129
+      },
+      "storedRaw": {
+        "sha256": "a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6",
+        "bytes": 661129
+      },
+      "storedContainer": {
+        "sha256": "a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6",
+        "bytes": 661129
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "round08-ips-reference-2-png",
+      "receipt": {
+        "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_overviewNEW.png",
+        "resolvedUrl": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_overviewNEW.png",
+        "fetchedAt": "2026-11-22T07:00:04.171991Z",
+        "archiveName": "seeed-xiao-ips-096-reference-2-png-77e59352ef06.png",
+        "sha256": "77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d",
+        "bytes": 6427022
+      },
+      "storedRaw": {
+        "sha256": "77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d",
+        "bytes": 6427022
+      },
+      "storedContainer": {
+        "sha256": "77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d",
+        "bytes": 6427022
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N12",
+      "sourceId": "ips096-oval-kicad-archive",
+      "receipt": {
+        "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%200.96%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+        "resolvedUrl": null,
+        "fetchedAt": "2026-12-02T15:17:53.524882Z",
+        "archiveName": "seeed-xiao-ips-096-ips096-kicad-archive-c1a660c1700d.zip",
+        "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+        "bytes": 471185
+      },
+      "storedRaw": {
+        "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+        "bytes": 471185
+      },
+      "storedContainer": {
+        "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+        "bytes": 471185
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N14",
+      "sourceId": "round04-native-cad-fetched",
+      "receipt": {
+        "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/3d-model/XIAO%200.96%27%27%20IPS%20Display.step",
+        "resolvedUrl": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/3d-model/XIAO%200.96%27%27%20IPS%20Display.step",
+        "fetchedAt": "2026-11-22T06:52:12.848006Z",
+        "archiveName": "source.stp",
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959
+      },
+      "storedRaw": {
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959
+      },
+      "storedContainer": {
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959
+      },
+      "beforeMaterial": {
+        "repository": "https://github.com/AIESP/seeed.git",
+        "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+        "path": "sources/objects/63/63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495.stp",
+        "sha256": "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495",
+        "bytes": 25389959,
+        "logicalPath": "web/platform/assets/seeed-xiao-ips-096/source.stp",
+        "availability": "already pinned B9 material Git; no new HTTP check in this preparation"
+      },
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N14",
+      "sourceId": "round08-ips-reference-1-jpg",
+      "receipt": {
+        "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_hero.jpg",
+        "resolvedUrl": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_hero.jpg",
+        "fetchedAt": "2026-11-22T07:00:03.951185Z",
+        "archiveName": "seeed-xiao-ips-096-reference-1-jpg-a30282e2b31f.jpg",
+        "sha256": "a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6",
+        "bytes": 661129
+      },
+      "storedRaw": {
+        "sha256": "a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6",
+        "bytes": 661129
+      },
+      "storedContainer": {
+        "sha256": "a30282e2b31fa30d63f7a1a7490071b1ec0ebebf920f6d158de44c0b04738fb6",
+        "bytes": 661129
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N14",
+      "sourceId": "round08-ips-reference-2-png",
+      "receipt": {
+        "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_overviewNEW.png",
+        "resolvedUrl": "https://files.seeedstudio.com/wiki/Display_Gadgets/imgs/096_ESP32S3Plus_display_hardware_overviewNEW.png",
+        "fetchedAt": "2026-11-22T07:00:04.171991Z",
+        "archiveName": "seeed-xiao-ips-096-reference-2-png-77e59352ef06.png",
+        "sha256": "77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d",
+        "bytes": 6427022
+      },
+      "storedRaw": {
+        "sha256": "77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d",
+        "bytes": 6427022
+      },
+      "storedContainer": {
+        "sha256": "77e59352ef06c4892d976ac5817e29c259cc65dfe85b8c572ca23475c00abc3d",
+        "bytes": 6427022
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    },
+    {
+      "layer": "N14",
+      "sourceId": "ips096-oval-kicad-archive",
+      "receipt": {
+        "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/kicad/XIAO%200.96%27%27%20IPS%20Display%20%28ESP32-S3%29%20KiCad%20Project.zip",
+        "resolvedUrl": null,
+        "fetchedAt": "2026-12-02T15:17:53.524882Z",
+        "archiveName": "seeed-xiao-ips-096-ips096-kicad-archive-c1a660c1700d.zip",
+        "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+        "bytes": 471185
+      },
+      "storedRaw": {
+        "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+        "bytes": 471185
+      },
+      "storedContainer": {
+        "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+        "bytes": 471185
+      },
+      "beforeMaterial": null,
+      "afterMaterialCommit": null,
+      "rights": "Manufacturer/third-party rights remain unchanged; raw body is not republished in this evidence package"
+    }
+  ],
+  "originalURLSHAUTCUnmodified": true,
+  "newNetworkCaptures": 0,
+  "rawBodiesIncluded": false
+}

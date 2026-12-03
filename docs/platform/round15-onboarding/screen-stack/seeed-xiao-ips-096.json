@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "recordId": "seeed-xiao-ips-096",
+  "modelSha256": "3d6824b04cd5b56f96435af2320e35a8b1969d487c1ef633fb5cbd705dc8579d",
+  "sourceCoordinateUnit": "mm",
+  "sourceDimensions": {
+    "width": 18.952700000000466,
+    "height": 43.652950100000005,
+    "depth": 10.680000026043954,
+    "unit": "mm",
+    "basis": "cad-measurement",
+    "scope": "Device body; deployed stand, optional cables and auxiliary hit areas are excluded."
+  },
+  "screenPresentation": {
+    "sizeMm": [
+      10.8,
+      21.7
+    ],
+    "positionMm": [
+      0.0,
+      8.399999999999999,
+      5.360000000000001
+    ],
+    "basis": "independent-manufacturer-LCD-AA-and-native-CAD-registration",
+    "sourceIds": [
+      "official-cad",
+      "ips096-official-datasheet"
+    ],
+    "notes": "0096A001 datasheetp4/p10 specifies10.80x21.70mm AA and80x160 pixels with0.135x0.1356mm pixel pitch. Physical pixels are not square. Runtime framebuffer fills the actual AA without changing framebuffer resolution or source CAD. Native front plane plus0.02mm render offset. Native2mm rear layer1177 is outside the datasheet1.5mm module thickness and remains an unresolved CAD layering issue; no whole stack certification."
+  },
+  "screenOptics": {},
+  "screenRelatedNativeParts": [
+    {
+      "name": "display-1177",
+      "role": "glass",
+      "byteOffset": 2391264,
+      "vertexCount": 36,
+      "boundsMm": [
+        [
+          -6.650000095367432,
+          -7.0,
+          1.840000033378601
+        ],
+        [
+          6.650000095367432,
+          20.950000762939453,
+          3.8399999141693115
+        ]
+      ]
+    },
+    {
+      "name": "display-1178",
+      "role": "glass",
+      "byteOffset": 2392128,
+      "vertexCount": 84,
+      "boundsMm": [
+        [
+          -6.650000095367432,
+          -7.0,
+          3.8399999141693115
+        ],
+        [
+          6.650000095367432,
+          20.950000762939453,
+          5.340000152587891
+        ]
+      ]
+    },
+    {
+      "name": "display-1179",
+      "role": "glass",
+      "byteOffset": 2394144,
+      "vertexCount": 36,
+      "boundsMm": [
+        [
+          -5.400000095367432,
+          -2.450000047683716,
+          4.840000152587891
+        ],
+        [
+          5.400000095367432,
+          19.25,
+          5.340000152587891
+        ]
+      ]
+    },
+    {
+      "name": "display-1649",
+      "role": "silkscreen",
+      "byteOffset": 3716064,
+      "vertexCount": 84,
+      "boundsMm": [
+        [
+          -6.724999904632568,
+          -7.074999809265137,
+          1.8300000429153442
+        ],
+        [
+          6.724999904632568,
+          21.0,
+          1.8300000429153442
+        ]
+      ],
+      "sourceIds": [
+        "official-cad"
+      ],
+      "notes": "Own product nativezero-thickness outline shell is exactly fingerprint-matched to its named manufacturer XCAF PCB silkscreen leaf; not LCD glass. Legacy stablepart name retained. Only role/source annotation and inspection membership corrected: nativePCB outline stays onPCB while actualLCD/cover source solids and live-display move together in inspection. All mesh bytes/positions, prior independently corrected framebuffer AA/size/depth, realLCD/cover/sourceunknownrear layers, anchors and input unchanged. Physical pixel-bearing plane and fullstack/support still unconfirmed; no sourcegeometry hidden, trimmed, moved or new firmware claim."
+    }
+  ],
+  "inspectionGroups": [
+    {
+      "id": "display",
+      "parts": [
+        "display-1177",
+        "display-1178",
+        "display-1179",
+        "live-display"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        19.643827545000004
+      ],
+      "sourceIds": [
+        "official-cad"
+      ],
+      "notes": "ActualLCD source solids and framebuffer lifted together; native PCB silkscreen stays on its PCB. Separation is a viewer convention, not physical motion."
+    }
+  ],
+  "unknownCarriers": [],
+  "estimation": null,
+  "condition": "Exact metadata scope; source-specific screen/cover/frame uncertainty remains. A missing screen is not invented. Recess/coverage/rigid reset claims require the original bound source reports and later combined runtime checks; this extraction performs no rendering."
+}

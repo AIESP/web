@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-psu-uk-a024-d",
+  "modelSha256": "e8c898d8dff918706e295e5e567af41859bf308ed5d8f37dbe998fd1377c2553",
+  "sourceCoordinateUnit": "mm",
+  "sourceDimensions": null,
+  "screenPresentation": null,
+  "screenOptics": {},
+  "screenRelatedNativeParts": [
+    {
+      "name": "lead-display-layout-length-unmeasured",
+      "byteOffset": 453888,
+      "vertexCount": 33600,
+      "role": "component",
+      "sourceIds": [
+        "photo-0",
+        "photo-2"
+      ]
+    }
+  ],
+  "inspectionGroups": [
+    {
+      "id": "attached-cap-view-separation",
+      "parts": [
+        "uk-cap-visible-flange",
+        "uk-cap-visible-raised-carrier",
+        "uk-visible-insulated-prong-0",
+        "uk-visible-metal-tip-0",
+        "uk-visible-insulated-prong-1",
+        "uk-visible-metal-tip-1",
+        "uk-visible-third-black-post"
+      ],
+      "offsetMm": [
+        25,
+        0,
+        35
+      ],
+      "sourceIds": [
+        "photo-0",
+        "photo-2"
+      ],
+      "notes": "Viewing separation only. Actual cap removability, latches and hidden geometry are unknown."
+    },
+    {
+      "id": "dc-end-view-separation",
+      "parts": [
+        "dc-heatshrink-visible-envelope",
+        "dc-xt30u-visible-open-shell",
+        "dc-visible-metal-rim-0",
+        "dc-visible-metal-rim-1"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        25
+      ],
+      "sourceIds": [
+        "photo-1",
+        "photo-2"
+      ],
+      "notes": "Viewing separation only; flexible cable length and end transform are not mechanical calibration."
+    }
+  ],
+  "unknownCarriers": [],
+  "estimation": {
+    "status": "estimated-mm",
+    "method": "New procedural geometry from exact UK photographs and a bounded pin-standard-reference hypothesis. No old normalized geometry is rescaled or relabelled.",
+    "bodySizeMm": [
+      98,
+      62,
+      32
+    ],
+    "bodyEstimatedUncertaintyMm": [
+      25,
+      15,
+      12
+    ],
+    "uncertaintyMeaning": "Plausibility estimates for appearance, not guaranteed error bounds, manufacturing tolerances or statistical confidence intervals.",
+    "fitShellLongRangeMm": [
+      81.48548157784253,
+      115.0221290127669
+    ],
+    "fitShellWidthRangeMm": [
+      56.582152766353374,
+      65.92187709327834
+    ],
+    "fitRmsPixels": 4.850533514949059,
+    "fitMaxPixels": 11.292427247837864,
+    "capDepthMm": {
+      "estimate": 8,
+      "range": [
+        6,
+        12
+      ]
+    },
+    "leadDiameterMm": {
+      "estimate": 3.6,
+      "range": [
+        2.5,
+        5
+      ]
+    },
+    "leadLengthMm": null,
+    "displayPathLengthMm": 807.8774953117679,
+    "leadLayout": "Display arrangement only; actual free length and bends unknown.",
+    "wallThicknessMm": {
+      "estimate": 1.8,
+      "range": [
+        0.8,
+        3
+      ]
+    },
+    "hiddenInternalStructure": "Not reconstructed. No PCB, transformer, contact assignment, polarity, insulation or safety topology is invented.",
+    "electricalPermissions": "none",
+    "revision": "NH121500E12V1.5A exact retailer photograph; historical official1A poster remains a distinct unresolved revision. Current shipment and manufacture date unknown.",
+    "warningZh": "照片估算外观：外壳98×62×32mm，估计误差±25/15/12mm；线长未知。仅对应NH121500E照片版次，不用于插合、制造或供电判断。"
+  },
+  "condition": "Exact metadata scope; source-specific screen/cover/frame uncertainty remains. A missing screen is not invented. Recess/coverage/rigid reset claims require the original bound source reports and later combined runtime checks; this extraction performs no rendering."
+}

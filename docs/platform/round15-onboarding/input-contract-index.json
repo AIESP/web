@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "contracts": [
+    {
+      "id": "lilygo-t-deck",
+      "path": "docs/platform/round15-onboarding/inputs/lilygo-t-deck.json",
+      "sha256": "37505c889f76611f633c96554483d50b0779c4119bc0afff9cefb5b3df4f8aa4",
+      "bytes": 27384
+    },
+    {
+      "id": "m5stack-psu-eu-a024-c",
+      "path": "docs/platform/round15-onboarding/inputs/m5stack-psu-eu-a024-c.json",
+      "sha256": "cecb544c3fb6163baf02fbb5ebdeac93ab2739a510702b016687a7887433020a",
+      "bytes": 10647
+    },
+    {
+      "id": "m5stack-psu-uk-a024-d",
+      "path": "docs/platform/round15-onboarding/inputs/m5stack-psu-uk-a024-d.json",
+      "sha256": "03516eb49c79633578a3d81b0e34d54a64e14c73ed8860a45adfc6cb0045770f",
+      "bytes": 15999
+    },
+    {
+      "id": "m5stack-psu-us-a024-b",
+      "path": "docs/platform/round15-onboarding/inputs/m5stack-psu-us-a024-b.json",
+      "sha256": "c48f362edc8059a5d980f771dd66313b98518f314599d5a06feab1202abde4da",
+      "bytes": 10647
+    },
+    {
+      "id": "m5stack-unit-8servos-u165",
+      "path": "docs/platform/round15-onboarding/inputs/m5stack-unit-8servos-u165.json",
+      "sha256": "4645208a7e26f24d6eb39580b6978c297d9cb57ab373dd8ef70643630c547725",
+      "bytes": 36222
+    },
+    {
+      "id": "m5stack-unit-8servos2-i2c-u222",
+      "path": "docs/platform/round15-onboarding/inputs/m5stack-unit-8servos2-i2c-u222.json",
+      "sha256": "2fb73df899af30cd6b1555dfd56df22d1e9deb7fe8edb3a6b23c250d75f0b473",
+      "bytes": 33692
+    },
+    {
+      "id": "seeed-xiao-ips-096",
+      "path": "docs/platform/round15-onboarding/inputs/seeed-xiao-ips-096.json",
+      "sha256": "202730ea46ad824a5ea9b4e608ac00df5d0601f3e6f1ecfaa6cdde3022a2c8b3",
+      "bytes": 16158
+    },
+    {
+      "id": "waveshare-esp32-s3-lcd-2-8c",
+      "path": "docs/platform/round15-onboarding/inputs/waveshare-esp32-s3-lcd-2-8c.json",
+      "sha256": "b84447d50bb68b1353d5e58437633405d37a2480890ece3d965ded2413bc7767",
+      "bytes": 22248
+    },
+    {
+      "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+      "path": "docs/platform/round15-onboarding/inputs/waveshare-esp32-s3-touch-lcd-2-8c.json",
+      "sha256": "965c6d897d5ad836574dd42b4bd2811033df79a9114a97a6384787d15aed1ee8",
+      "bytes": 23897
+    }
+  ],
+  "bucketUse": "Choose explicit --bucket and caller roots. public-before-assets can resolve already present fixed B9 material Git objects via --material-root. producer-exact-captures and producer-evidence-metadata remain caller inputs, never inferred from current source or edited curated wrappers."
+}

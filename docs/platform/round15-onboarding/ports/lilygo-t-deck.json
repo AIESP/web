@@ -1,0 +1,602 @@
+{
+  "schemaVersion": 1,
+  "recordId": "lilygo-t-deck",
+  "modelSha256": "770e8d3f516fa51e1336409c7600ce11a304588ad80212b0734bd216377d7bde",
+  "condition": "Exact source observation metadata from sealed N15 native model; not a new camera/GPU or mating measurement",
+  "observationCount": 13,
+  "observations": [
+    {
+      "id": "usb-c",
+      "type": "USB-C",
+      "parentPart": "back-usb-c-hollow-shell",
+      "positionMm": [
+        -0.109968,
+        -50.763367,
+        -2.2
+      ],
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -4.32,
+          -50.763367,
+          -2.2
+        ],
+        [
+          4.1,
+          -50.763367,
+          -2.2
+        ],
+        [
+          -0.109968,
+          -50.763367,
+          -0.61
+        ],
+        [
+          -0.109968,
+          -50.763367,
+          -3.79
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "schematic",
+        "source-970ec816affc"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "Actual sourceUSB-C outward−Y and reconstructedhollowsleeve. SourceU7 logical16contacts is not physicaltonguecensus proof; USBprotocol/power/electricalpins/runtime unchanged. No connections."
+    },
+    {
+      "id": "micro-sd",
+      "type": "microSD",
+      "parentPart": "back-microsd-hollow-metal-shell",
+      "positionMm": [
+        33.076636,
+        28.935033500000003,
+        -1.6
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "tangent": [
+        0,
+        1,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          33.076636,
+          23.135033500000002,
+          -1.6
+        ],
+        [
+          33.076636,
+          34.7350335,
+          -1.6
+        ],
+        [
+          33.076636,
+          28.935033500000003,
+          -0.65
+        ],
+        [
+          33.076636,
+          28.935033500000003,
+          -2.2
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "schematic",
+        "source-970ec816affc"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "Actual bareboard TF holdermouth outward+X; hollowreference hasrealbackstop, innerdepth11.4×1.25/depth14.75 estimated. ExistingCS39/pins/runtime retained, no cardmating orcontactcensus certification."
+    },
+    {
+      "id": "grove",
+      "type": "HY2.0-4P",
+      "parentPart": "back-grove-hollow-housing",
+      "positionMm": [
+        -33.035772,
+        33.6320345,
+        -3.2
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "tangent": [
+        0,
+        1,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -33.035772,
+          29.0320345,
+          -3.2
+        ],
+        [
+          -33.035772,
+          38.232034500000005,
+          -3.2
+        ],
+        [
+          -33.035772,
+          33.6320345,
+          -0.8
+        ],
+        [
+          -33.035772,
+          33.6320345,
+          -5.6
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "schematic",
+        "official-repo",
+        "deck-stage28-wiki-image-3"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "Original FAQHY2.0-4P UART43/44, notPlusGPS. Fouractualvisible referencepins, pitch2mm; pin1/voltage/keying/vendor unknown, originalpins[]unchanged."
+    },
+    {
+      "id": "i2c-occupied-carrier",
+      "type": "internal-I2C-occupied-controller-observer",
+      "parentPart": "back-c3-photo-qfn",
+      "positionMm": [
+        -22.835928916931152,
+        -13.873878002166748,
+        -1.35
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        0,
+        1,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -22.835928916931152,
+          -13.873878002166748,
+          -1.35
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "schematic",
+        "deck-stage28-wiki-image-3"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "LogicalsharedI2C18/8 is a readonlyrepresentative occupiedkeyboardcontrollercarrier, not a separatephysicalsocket or a signal-to-packagepin/netmap. Touch/audio/sharedbus identities retained; C3photoarea doesnotcertify allshareddevices. Normal−Z is visiblepackageface only.",
+      "displayOnly": true
+    },
+    {
+      "id": "lcd-internal-carrier",
+      "type": "internal-LCD-occupied-carrier",
+      "parentPart": "lcd-physical-backing",
+      "positionMm": [
+        -0.5952339172363281,
+        24.54115790128708,
+        3.5
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        0,
+        1,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -0.5952339172363281,
+          24.54115790128708,
+          3.5
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "schematic",
+        "source-970ec816affc"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "LogicalSPI observes actual LCDmodulebacking carrier, not RF/flexsocket or proven signalpin. Closedassembly canbe PCBoccluded, expandedobservation retained; normal−Z readonlybackface, no forcedclear.",
+      "displayOnly": true
+    },
+    {
+      "id": "battery-empty-mouth",
+      "type": "GH1.25-2P-reference",
+      "parentPart": "back-battery-gh-reference-housing",
+      "positionMm": [
+        20.97371795609986,
+        -31.458570878127844,
+        -2.65
+      ],
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          18.37371795609986,
+          -31.458570878127844,
+          -2.65
+        ],
+        [
+          23.573717956099863,
+          -31.458570878127844,
+          -2.65
+        ],
+        [
+          20.97371795609986,
+          -31.458570878127844,
+          -0.75
+        ],
+        [
+          20.97371795609986,
+          -31.458570878127844,
+          -4.6
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "schematic",
+        "deck-stage28-wiki-image-3",
+        "deck-stage28-jst-gh-family-datasheet"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "ActualemptyBAT header outward−Y, LILYGO labelsGH1.25. OfficialSM02Bfamilydimensionsreference notactualsupplier/currentBOM/keying/polarity or matinggrant; no battery/cableadded."
+    },
+    {
+      "id": "speaker-occupied-observer",
+      "type": "occupied-speaker-plug-photo-observer",
+      "parentPart": "back-speaker-photo-occupied-plug",
+      "positionMm": [
+        9.34830641746521,
+        -32.64471626281738,
+        -4.05
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          9.34830641746521,
+          -32.64471626281738,
+          -4.05
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "schematic",
+        "deck-stage28-wiki-image-3",
+        "deck-stage28-jst-gh-family-datasheet"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "Actual sourceSPEAKER header isoccupied; readonlyexposedplugroof, NOT emptyinsertionaxis. Hiddenengagement/polarity/supplier/impedance unknown. OfficialGH2P isfamilydimensionreference only.",
+      "displayOnly": true
+    },
+    {
+      "id": "c3-six-service-pads",
+      "type": "service-pad-group-reference",
+      "parentPart": "source-visible-seven-back-copper",
+      "positionMm": [
+        -32.124544170475644,
+        -11.860839250390477,
+        -0.5
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        0,
+        1,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -32.124544170475644,
+          -7.86083963039048,
+          -0.5
+        ],
+        [
+          -32.124544170475644,
+          -9.860840710390477,
+          -0.5
+        ],
+        [
+          -32.124544170475644,
+          -11.860839250390477,
+          -0.5
+        ],
+        [
+          -32.124544170475644,
+          -13.86084033039048,
+          -0.5
+        ],
+        [
+          -32.124544170475644,
+          -15.860838870390495,
+          -0.5
+        ],
+        [
+          -32.124544170475644,
+          -17.860839950390485,
+          -0.5
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "deck-stage28-extra-t-deck-dxf",
+        "deck-stage28-wiki-image-3"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "Sixactualsource/DXF2mm pitch exposedC3 serviceholes; R.375reference/annulusouterR.72±.15 estimate, samplesonactualsolidcopper. Sourcelegendsnot converted topin1/order/polarity/net/cablegrant."
+    },
+    {
+      "id": "rf-empty-microcoax",
+      "type": "micro-coax-role-unresolved",
+      "parentPart": "back-rf-microcoax-ring",
+      "positionMm": [
+        -32.473792312593844,
+        -28.301851419312882,
+        -1.6
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        0,
+        1,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -31.723792312593844,
+          -28.301851419312882,
+          -1.6
+        ],
+        [
+          -33.223792312593844,
+          -28.301851419312882,
+          -1.6
+        ],
+        [
+          -32.473792312593844,
+          -27.551851419312882,
+          -1.6
+        ],
+        [
+          -32.473792312593844,
+          -29.051851419312882,
+          -1.6
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "deck-stage28-wiki-image-3"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "Actualempty RFmicrocoax atoriginalradioboard edge, outward−Z. Series/switchrouting/partnumber/matingheight unproven; no antenna/cable added."
+    },
+    {
+      "id": "occupied-flex-carrier",
+      "type": "occupied-flex-photo-carrier",
+      "parentPart": "back-photo-flex-gray-stiffener",
+      "positionMm": [
+        -9.875030040740967,
+        0.8883833885192871,
+        -0.9
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        0,
+        1,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -9.875030040740967,
+          0.8883833885192871,
+          -0.9
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "schematic"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "Actualgraystiffener/visiblegoldflex occupiedcarrier. Readonlyrearface notFPCpin1/emptyinsertionaxis; exactconnectorrole/pincensus/fold/electricalroute unresolved.",
+      "displayOnly": true
+    },
+    {
+      "id": "mic-0-acoustic-observer",
+      "type": "acoustic-microphone-opening-reference",
+      "parentPart": "back-mic-0-acoustic-can",
+      "positionMm": [
+        31.0039406,
+        3.8872340000000003,
+        -2.0
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          31.5039406,
+          3.8872340000000003,
+          -2.0
+        ],
+        [
+          30.5039406,
+          3.8872340000000003,
+          -2.0
+        ],
+        [
+          31.0039406,
+          4.387234,
+          -2.0
+        ],
+        [
+          31.0039406,
+          3.3872340000000003,
+          -2.0
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "deck-stage28-wiki-image-3",
+        "source-970ec816affc"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "ActualsourceMic1 acousticcan/read-onlymouth observation, .32mm radius/depth.8mm estimated. No acousticresponse/MEMSvendor/diaphragm or cableconnector implication.",
+      "displayOnly": true
+    },
+    {
+      "id": "mic-1-acoustic-observer",
+      "type": "acoustic-microphone-opening-reference",
+      "parentPart": "back-mic-1-acoustic-can",
+      "positionMm": [
+        -32.1276412,
+        3.9840278,
+        -2.0
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -31.6276412,
+          3.9840278,
+          -2.0
+        ],
+        [
+          -32.6276412,
+          3.9840278,
+          -2.0
+        ],
+        [
+          -32.1276412,
+          4.4840278,
+          -2.0
+        ],
+        [
+          -32.1276412,
+          3.4840278,
+          -2.0
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "deck-stage28-wiki-image-3",
+        "source-970ec816affc"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "ActualsourceMic2 acousticcan/read-onlymouth observation, .32mm radius/depth.8mm estimated. No acousticresponse/MEMSvendor/diaphragm or cableconnector implication.",
+      "displayOnly": true
+    },
+    {
+      "id": "speaker-acoustic-observer",
+      "type": "speaker-diaphragm-photo-observer",
+      "parentPart": "back-photo-speaker-diaphragm",
+      "positionMm": [
+        1.0486805438995361,
+        -4.779436230659485,
+        -4.1
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        0,
+        1,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          1.0486805438995361,
+          -4.779436230659485,
+          -4.1
+        ]
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f",
+        "schematic"
+      ],
+      "allowConnections": false,
+      "basis": "ExactoriginalDeck photo/native mechanicalenvelope/DXF frame; all meshvertices baked assemblymillimetres, carrierlocal-to-closedassembly identity. Mouthsurfaces and outwardnormal are estimated visiblegeometry, not pin1/polarity/insertionaxis/mating/tolerance/productionBOM certification.",
+      "notes": "Actualspeaker recesseddiaphragm, readonlyacousticface not electricalsocket. Recess/depth estimated; no impedance/acousticresponse/firmwarecertification.",
+      "displayOnly": true
+    }
+  ],
+  "interpretation": "Positions, normals and samples remain source-bound viewing frames. No pin1/insertion/depth/electrical/guest permission is granted. Unknown/occupied/blocked states in original numerical reports are not upgraded."
+}

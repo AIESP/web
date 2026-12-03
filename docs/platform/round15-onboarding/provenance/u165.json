@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "docs/platform/round15-onboarding/reports/u165/source-inventory-wip.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "d0fbc56d1335b0ac4c183003175e11473925220da45cfef862697efd52def4df",
+        "bytes": 2909,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-source-inventory-wip.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "7c2e0171540edeed8365b954941c3f002d7c5de21b1cce2c4c7e327ff9ffe3a7",
+      "curatedBytes": 3608,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/u165/body-source-check.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "fbe6f97208b15f43d329fd7c53f7febd746541d3c4d0d9a9a3a42de9fcfdcb54",
+        "bytes": 20526,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-body-source-check.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "914ddb868f40c12b5818d292395ed4f7526473544251b68c5d89e82c90fce331",
+      "curatedBytes": 22609,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/u165/native-source-frame-check.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "d030112ea6a8276714240299bce2d563fe4d4e5e55371a91d53da8b3d3cd460f",
+        "bytes": 2235,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-native-source-frame-check.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "3e703cd13562aad49ce8338b2fba8f1be5793d40416522ba130f16fc387fc674",
+      "curatedBytes": 2947,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/u165/included-power-plug-source-check.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "02d134a3c1cbd69742b26624633a07a84146ef398882e18734e93d10f9945267",
+        "bytes": 1850,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-included-power-plug-source-check.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "a5e78d7b8f4ab0c2d1028414f6bcedcccd64eb0b88977838e49d7c048bbb0846",
+      "curatedBytes": 2541,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/u165/schema-rebuild-check.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "281daee107ca1474769ebccd99f5bc20e044ebceb095cceb074c4d15ab27bbf0",
+        "bytes": 10921,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-schema-rebuild-check.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "b68840ec8aff7dd517a9319b19fc18413f14930e16c2d014f1240f48765555a1",
+      "curatedBytes": 12095,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/u165/independent-rebuild-check.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "93296aefe8c06bdfc7f7058d6fe4622f4b8c6c12303872503e3ba49ec0982371",
+        "bytes": 1157,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-independent-rebuild-check.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "3e66ef8a2980943073adaf4478f06a4efcacd57426b2c5d0bd8a74d856ba4c64",
+      "curatedBytes": 1771,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/u165/visible-fit-browser-draft.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "d12ccade773f5c2ae257ff02ce6fa47ef913b21fbfe26a7ad3426e74106b9e61",
+        "bytes": 83647,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-visible-fit-browser-draft.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "58cb84af94cebf95994f3d5bc29be03a1a04c9fb105e056835dc888c0c2210a7",
+      "curatedBytes": 15565,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/u165/source-surfaces-gpu-draft.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "a37e80de32b006a3bb76a0cfb870c23593199abca1290aa1f0115b3e8af9b488",
+        "bytes": 73809,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-source-surfaces-gpu-draft.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "ac6c0991db06040238db671b2c55e4a0d5b731dffe5fc269cf89a24a0d1a577f",
+      "curatedBytes": 15417,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/u165/progress-browser-draft.json",
+      "original": {
+        "kind": "private-frozen-producer-input",
+        "sha256": "638823e76a3227bef6c58a17dabb8a697d08c1ef7f4669cdcb7ddbd80866fb1a",
+        "bytes": 335338,
+        "publicAvailability": "not claimed; caller must supply exact file",
+        "originalArtifactBasename": "u165-progress-browser-draft.json"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "37d9a4502a6089cf0000946464ce04bf3a8b6b8594092f0177992c3ade494a2f",
+      "curatedBytes": 11050,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    }
+  ],
+  "privateOriginalBodiesIncluded": false
+}

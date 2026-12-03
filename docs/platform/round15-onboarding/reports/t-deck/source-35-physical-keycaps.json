@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 1,
+  "label": "source-35-physical-keycaps",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "e91ff2797495c001018700e8ad057bdd4ecad91fdc31e224598da2a143774251",
+    "bytes": 122981,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "e91ff2797495c001018700e8ad057bdd4ecad91fdc31e224598da2a143774251",
+  "data": {
+    "summaryOnlyNotNewMeasurement": true,
+    "originalSourceModelFactoryToolIdentities": {},
+    "arrayCounts": [
+      {
+        "path": "caps",
+        "count": 35
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx",
+        "count": 4
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm",
+        "count": 37
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx",
+        "count": 4
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm",
+        "count": 37
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx",
+        "count": 4
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualPhotoPolygonPx[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm",
+        "count": 37
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      },
+      {
+        "path": "caps[].actualAssemblyPolygonXYMm[]",
+        "count": 2
+      }
+    ],
+    "numericRanges": {
+      "caps[].actualPhotoPolygonPx[][]": {
+        "samples": 284,
+        "min": 84,
+        "max": 809
+      },
+      "caps[].actualAssemblyPolygonXYMm[][]": {
+        "samples": 2594,
+        "min": -43.777493236287775,
+        "max": 31.893670052512533
+      },
+      "caps[].bottomZMm": {
+        "samples": 35,
+        "min": 5.85,
+        "max": 5.85
+      },
+      "caps[].topZMm": {
+        "samples": 35,
+        "min": 6.5,
+        "max": 6.5
+      },
+      "caps[].capHeightEstimateMm": {
+        "samples": 35,
+        "min": 0.65,
+        "max": 0.65
+      },
+      "caps[].capHeightUncertaintyMm": {
+        "samples": 35,
+        "min": 0.3,
+        "max": 0.3
+      }
+    },
+    "booleanCounts": {
+      "noFullKeyboardPhotoFlattening": {
+        "true": 1
+      },
+      "same35ExistingControlIdsNoFirmwareChange": {
+        "true": 1
+      }
+    },
+    "scopeNegativeAndUnknownText": {},
+    "omissions": "Raw per-frame/event/triangle arrays, full before/after payloads and logs are not republished. Counts/ranges are exact aggregation; complete original is retained at its original private hash."
+  },
+  "noNewRuntimeMeasurement": true
+}

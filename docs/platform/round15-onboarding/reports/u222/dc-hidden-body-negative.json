@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "label": "dc-hidden-body-negative",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "945ea68f0eab06ceaa66e2a64f50d029ab768e552e69a77b0f02d92eaa51d863",
+    "bytes": 1722,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "945ea68f0eab06ceaa66e2a64f50d029ab768e552e69a77b0f02d92eaa51d863",
+  "data": {
+    "status": "NEGATIVE_TRUE_SOURCE_GEOMETRY_OCCLUSION_NOT_COMMON_BIAS",
+    "itemId": "m5stack-unit-8servos2-i2c-u222",
+    "modelSha256": "e18d2930f73d4212d26ab6daa5d0c28b5b5fb960c196238f6575fff11032f165",
+    "geometrySha256": "51a38fe14a89c4779ad228f80b28b2443893fecc7cd8e3fd58b0c51fe23abc9e",
+    "planSha256": "539bce75f315bc697c3ae52c98109ff986b6f085e43c33b686e357198503342a",
+    "png": "runtime/u222-front-default.png",
+    "pngSha256": "b92fe4032795a5aba113ca684bbdab4ea457c22a345bc98e93aeb1288a3c19a0",
+    "sourcePhotoIds": [
+      "u222-photo-0-recheck-20261202",
+      "u222-photo-2-recheck-20261202",
+      "u222-photo-6-recheck-20261202"
+    ],
+    "fixedRuntimeCore": "cac85d0d933507a289374d257c68dfc54a4d28f5",
+    "factorySha256": "52862602a72faccc27a2ef5f8ca8557a5d6031bbf3fd6e2fde9be2523ce32ca2",
+    "observedProblem": "Original4.76mm hiddenDCbodydepth mergedwithsourcecorrectvisibleblackface10x7.2 makesopaquehousing occluderightthirdof lowerthreepairedyellowheaderbases inactualnormalfactorytopview. Headerpinfaces remainabove, so mouthraypasscouldmisssourcevisiblebodyerror.",
+    "physicalOverlap": {
+      "housingBeforeBoundsMm": [
+        [
+          7.22,
+          -11,
+          2.8
+        ],
+        [
+          11.98,
+          -1,
+          10
+        ]
+      ],
+      "headerPlasticMaxX": 9.75,
+      "headerPlasticTopZ": 8.6,
+      "visibleFaceOnlySource": "Ownsidephoto6 boundsouterface, notfullhidden4.76mm rearbody atsameheight."
+    },
+    "nextAction": "Reducecurrentbodyrepresentationto sourcevisiblemouthcollar X10.8..11.98, retainactualDCdatum/normal/bore/centrecontact; unknownhiddenDCrearbody doesnotjustifyknownvisibleoverlap. Authoredcollardepth1.18±.5, notsupplierCAD. Preserveoldbinary/draft/negative, no camera/material/biasfix."
+  },
+  "noNewRuntimeMeasurement": true
+}

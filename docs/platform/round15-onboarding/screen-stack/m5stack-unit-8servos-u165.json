@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-unit-8servos-u165",
+  "modelSha256": "2e8f7b6392e5eefd78ecc50b2e990c192e06da4667352f60d550439beae70b9a",
+  "sourceCoordinateUnit": "mm",
+  "sourceDimensions": {
+    "width": 24,
+    "height": 55,
+    "depth": 11.5,
+    "unit": "mm",
+    "sourceId": "dimensions"
+  },
+  "screenPresentation": null,
+  "screenOptics": {},
+  "screenRelatedNativeParts": [],
+  "inspectionGroups": [
+    {
+      "id": "front-shell",
+      "parts": [
+        "shell-front"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        18
+      ],
+      "sourceIds": [
+        "manufacturer-cad"
+      ],
+      "notes": "Nativefront shell and its source marking stay together; viewingseparation only."
+    },
+    {
+      "id": "rear-shell",
+      "parts": [
+        "shell-back",
+        "rear-fastener"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        -10
+      ],
+      "sourceIds": [
+        "manufacturer-cad"
+      ],
+      "notes": "Native rear case, source paper, observed fasteners and any case-mountedSMA remain together; hiddenfit unknown."
+    },
+    {
+      "id": "pcb-assembly",
+      "parts": [
+        "pcb-main",
+        "grove",
+        "servo-header-0",
+        "servo-pin-0-0-0",
+        "servo-pin-0-0-1",
+        "servo-pin-0-1-0",
+        "servo-pin-0-1-1",
+        "servo-pin-0-2-0",
+        "servo-pin-0-2-1",
+        "servo-header-1",
+        "servo-pin-1-0-0",
+        "servo-pin-1-0-1",
+        "servo-pin-1-1-0",
+        "servo-pin-1-1-1",
+        "servo-pin-1-2-0",
+        "servo-pin-1-2-1",
+        "servo-header-2",
+        "servo-pin-2-0-0",
+        "servo-pin-2-0-1",
+        "servo-pin-2-1-0",
+        "servo-pin-2-1-1",
+        "servo-pin-2-2-0",
+        "servo-pin-2-2-1",
+        "servo-header-3",
+        "servo-pin-3-0-0",
+        "servo-pin-3-0-1",
+        "servo-pin-3-1-0",
+        "servo-pin-3-1-1",
+        "servo-pin-3-2-0",
+        "servo-pin-3-2-1",
+        "ht396-power-socket",
+        "ht396-contact-0",
+        "ht396-contact-1",
+        "ht396-contact-2",
+        "ht396-contact-3",
+        "terminal-pin-print"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        8
+      ],
+      "sourceIds": [
+        "docs",
+        "schematic"
+      ],
+      "notes": "Partial UNKNOWNcarrier and all board-attached socket/header/visiblefeatures remain one rigid group. No reconstructed hiddenlayout or wirepose."
+    }
+  ],
+  "unknownCarriers": [
+    {
+      "id": "pcb-main",
+      "kind": "pcb-placeholder",
+      "color": "#405d49",
+      "geometry": {
+        "sizeMm": [
+          10.4,
+          51,
+          1
+        ],
+        "centerMm": [
+          0,
+          0,
+          4.2
+        ],
+        "labelSide": "back",
+        "labelSizeMm": [
+          9.9,
+          2.5
+        ],
+        "labelOffsetMm": [
+          0,
+          0
+        ]
+      },
+      "sourceIds": [
+        "docs"
+      ],
+      "basis": "image-measurement",
+      "notes": "Partial UNKNOWN carrier; not true fullPCB shape/layers/layout or measured assembly. UNKNOWN retainedonrear; notsourcevisibleprint onexposedfront. Originalestimatedcarriergeometry retained, hiddenoutline/populationunproved."
+    }
+  ],
+  "estimation": null,
+  "condition": "Exact metadata scope; source-specific screen/cover/frame uncertainty remains. A missing screen is not invented. Recess/coverage/rigid reset claims require the original bound source reports and later combined runtime checks; this extraction performs no rendering."
+}

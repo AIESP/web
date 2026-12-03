@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "label": "source-audit-replay",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+    "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/source-audit-replay.json",
+    "sha256": "8bc1be8fe6db7b590e24a437e5393524cc53d1bceb90603afedc6d97776b3a5b",
+    "bytes": 401,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "8bc1be8fe6db7b590e24a437e5393524cc53d1bceb90603afedc6d97776b3a5b",
+  "data": {
+    "schemaVersion": 1,
+    "actualRegistrationReplayedFromOwnCADAndCurrentOwnPCB": true,
+    "registrationDecodedExact": true,
+    "replayedRegistrationSha256": "ed69234345353ef406c27ad92c4aebd25c64c42d054b45cdabb23fea672954d3",
+    "sourceFourEdgeChecks": 4,
+    "actualCADMountCylinderChecks": 4,
+    "oldNativePadCentreChecks": 9,
+    "sourceOvalFootprintCount": 19,
+    "sourceNoScaleOrOtherSKUTransfer": true
+  },
+  "noNewRuntimeMeasurement": true
+}

@@ -1,0 +1,780 @@
+{
+  "schemaVersion": 1,
+  "label": "body-source-check",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "fbe6f97208b15f43d329fd7c53f7febd746541d3c4d0d9a9a3a42de9fcfdcb54",
+    "bytes": 20526,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "fbe6f97208b15f43d329fd7c53f7febd746541d3c4d0d9a9a3a42de9fcfdcb54",
+  "data": {
+    "status": "BODY_SOURCE_REPAIR_DRAFT_PENDING_INCLUDED_RESOURCES_RENDER_AND_KB",
+    "originalSourceStlSha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+    "originalSourceManufacturerShellNames": [
+      "shell-back",
+      "shell-front"
+    ],
+    "manufacturerShellGeometryUnchanged": true,
+    "originalBinaryPrefixBytes": 667008,
+    "originalBinaryPrefixSha256": "8816c193f043ce4962b00658a59c57dbbad7dba3276451ac7afac039cfa33460",
+    "sourceBodyMouths": [
+      {
+        "id": "in",
+        "sourceIdentity": "PORT.A I2C",
+        "modelAnchorId": "grove",
+        "rootMm": [
+          0,
+          -27.515,
+          5.4
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "actualSourceIdentity": "OnlyoneownSKUHY2.0I2C hostmouth, backpaperPORT.A; no ordinalA/B ambiguity"
+      },
+      {
+        "id": "source-channel-0",
+        "parentPart": "servo-pin-0-1-1",
+        "nativeBlock": 0,
+        "nativeRow": 1,
+        "rootMm": [
+          6.1,
+          13.02,
+          11.5
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "sourcePrintedChannel": 0,
+        "sourceRegistrationUncertaintyMmAuthored": 0.6
+      },
+      {
+        "id": "source-channel-1",
+        "parentPart": "servo-pin-0-1-0",
+        "nativeBlock": 0,
+        "nativeRow": 0,
+        "rootMm": [
+          6.1,
+          10.48,
+          11.5
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "sourcePrintedChannel": 1,
+        "sourceRegistrationUncertaintyMmAuthored": 0.6
+      },
+      {
+        "id": "source-channel-2",
+        "parentPart": "servo-pin-1-1-1",
+        "nativeBlock": 1,
+        "nativeRow": 1,
+        "rootMm": [
+          6.1,
+          7.220000000000001,
+          11.5
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "sourcePrintedChannel": 2,
+        "sourceRegistrationUncertaintyMmAuthored": 0.6
+      },
+      {
+        "id": "source-channel-3",
+        "parentPart": "servo-pin-1-1-0",
+        "nativeBlock": 1,
+        "nativeRow": 0,
+        "rootMm": [
+          6.1,
+          4.68,
+          11.5
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "sourcePrintedChannel": 3,
+        "sourceRegistrationUncertaintyMmAuthored": 0.6
+      },
+      {
+        "id": "source-channel-4",
+        "parentPart": "servo-pin-2-1-1",
+        "nativeBlock": 2,
+        "nativeRow": 1,
+        "rootMm": [
+          6.1,
+          1.42,
+          11.5
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "sourcePrintedChannel": 4,
+        "sourceRegistrationUncertaintyMmAuthored": 0.6
+      },
+      {
+        "id": "source-channel-5",
+        "parentPart": "servo-pin-2-1-0",
+        "nativeBlock": 2,
+        "nativeRow": 0,
+        "rootMm": [
+          6.1,
+          -1.12,
+          11.5
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "sourcePrintedChannel": 5,
+        "sourceRegistrationUncertaintyMmAuthored": 0.6
+      },
+      {
+        "id": "source-channel-6",
+        "parentPart": "servo-pin-3-1-1",
+        "nativeBlock": 3,
+        "nativeRow": 1,
+        "rootMm": [
+          6.1,
+          -4.380000000000001,
+          11.5
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "sourcePrintedChannel": 6,
+        "sourceRegistrationUncertaintyMmAuthored": 0.6
+      },
+      {
+        "id": "source-channel-7",
+        "parentPart": "servo-pin-3-1-0",
+        "nativeBlock": 3,
+        "nativeRow": 0,
+        "rootMm": [
+          6.1,
+          -6.92,
+          11.5
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "sourcePrintedChannel": 7,
+        "sourceRegistrationUncertaintyMmAuthored": 0.6
+      },
+      {
+        "id": "source-power-socket",
+        "rootMm": [
+          0,
+          27.5,
+          6
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "sourcePhysicalIdentity": "Onefitted4Pboardpowerheader, separatefromprovidedloose4screwplug"
+      }
+    ],
+    "bodyMouths": 10,
+    "changedEstimatedProjectParts": [
+      {
+        "name": "ht396-power-socket",
+        "before": {
+          "name": "ht396-power-socket",
+          "role": "connector",
+          "color": "#d98a39",
+          "sourceIds": [
+            "photo-7",
+            "dimensions",
+            "schematic"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 449568,
+          "vertexCount": 5076,
+          "boundsMm": [
+            [
+              -8.25,
+              19.0,
+              2.9
+            ],
+            [
+              8.25,
+              27.5,
+              10.45
+            ]
+          ],
+          "notes": "Photo/drawing HT3.96-4P fourcavity approximation; high/5V inputs distinct, contact1 and insertion/key fit unknown."
+        },
+        "after": {
+          "name": "ht396-power-socket",
+          "role": "connector",
+          "color": "#d98a39",
+          "sourceIds": [
+            "photo-7",
+            "dimensions",
+            "schematic",
+            "u165-photo-4-recheck-20261203",
+            "u165-photo-5-recheck-20261203",
+            "u165-photo-7-recheck-20261203",
+            "u165-dimensions-recheck-20261203"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 667008,
+          "vertexCount": 276,
+          "boundsMm": [
+            [
+              -8.25,
+              19.0,
+              2.9000000953674316
+            ],
+            [
+              8.25,
+              27.5,
+              10.449999809265137
+            ]
+          ],
+          "notes": "Ownphoto4/5 continuousforward+Ymouth with4malecontacts, notold4separatecircularbores. Originalouter16.5x8.5/Z2.9..10.45 and3.96pitch/drawingheight retained. VisiblecavityX±7.35/Z3.7..8.6/Y22.7..27.5 andfourroofretentionwindows2.7x1mm are authoredphotoestimates±.4mm; notsupplierCAD/hiddenmating/keying/pin1certification."
+        },
+        "meshWatertight": true,
+        "volumeMm3": 692.0834988455805
+      },
+      {
+        "name": "ht396-contact-0",
+        "before": {
+          "name": "ht396-contact-0",
+          "role": "contact",
+          "color": "#b9a36b",
+          "sourceIds": [
+            "dimensions",
+            "photo-7"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 571392,
+          "vertexCount": 996,
+          "boundsMm": [
+            [
+              -6.74,
+              22.8,
+              5.2
+            ],
+            [
+              -5.140000000000001,
+              23.0,
+              6.8
+            ]
+          ],
+          "material": {
+            "metalness": 0.75,
+            "roughness": 0.35
+          }
+        },
+        "after": {
+          "name": "ht396-contact-0",
+          "role": "contact",
+          "color": "#b9a36b",
+          "sourceIds": [
+            "dimensions",
+            "photo-7",
+            "u165-photo-4-recheck-20261203",
+            "u165-photo-5-recheck-20261203",
+            "u165-photo-7-recheck-20261203",
+            "u165-dimensions-recheck-20261203"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 673632,
+          "vertexCount": 36,
+          "boundsMm": [
+            [
+              -6.340000000000001,
+              23.0,
+              5.6
+            ],
+            [
+              -5.54,
+              26.299999999999997,
+              6.4
+            ]
+          ],
+          "material": {
+            "metalness": 0.75,
+            "roughness": 0.35
+          },
+          "notes": "Ownphoto4/5 shows4goldprotrudingcontacts insingle+Ycavity. Replaceold.2mmflatdiscs withsource-estimated.8squarex3.3mmvisiblemaleportion; authoredwidth±.2/visiblelength±.6mm, notmanufacturerpin1/hiddencontact/mating. OriginalcentreX3.96pitch/Z6 retained."
+        },
+        "meshWatertight": true,
+        "volumeMm3": 2.112000000000002
+      },
+      {
+        "name": "ht396-contact-1",
+        "before": {
+          "name": "ht396-contact-1",
+          "role": "contact",
+          "color": "#b9a36b",
+          "sourceIds": [
+            "dimensions",
+            "photo-7"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 595296,
+          "vertexCount": 996,
+          "boundsMm": [
+            [
+              -2.7800000000000002,
+              22.8,
+              5.2
+            ],
+            [
+              -1.18,
+              23.0,
+              6.8
+            ]
+          ],
+          "material": {
+            "metalness": 0.75,
+            "roughness": 0.35
+          }
+        },
+        "after": {
+          "name": "ht396-contact-1",
+          "role": "contact",
+          "color": "#b9a36b",
+          "sourceIds": [
+            "dimensions",
+            "photo-7",
+            "u165-photo-4-recheck-20261203",
+            "u165-photo-5-recheck-20261203",
+            "u165-photo-7-recheck-20261203",
+            "u165-dimensions-recheck-20261203"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 674496,
+          "vertexCount": 36,
+          "boundsMm": [
+            [
+              -2.38,
+              23.0,
+              5.6
+            ],
+            [
+              -1.58,
+              26.299999999999997,
+              6.4
+            ]
+          ],
+          "material": {
+            "metalness": 0.75,
+            "roughness": 0.35
+          },
+          "notes": "Ownphoto4/5 shows4goldprotrudingcontacts insingle+Ycavity. Replaceold.2mmflatdiscs withsource-estimated.8squarex3.3mmvisiblemaleportion; authoredwidth±.2/visiblelength±.6mm, notmanufacturerpin1/hiddencontact/mating. OriginalcentreX3.96pitch/Z6 retained."
+        },
+        "meshWatertight": true,
+        "volumeMm3": 2.1119999999999997
+      },
+      {
+        "name": "ht396-contact-2",
+        "before": {
+          "name": "ht396-contact-2",
+          "role": "contact",
+          "color": "#b9a36b",
+          "sourceIds": [
+            "dimensions",
+            "photo-7"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 619200,
+          "vertexCount": 996,
+          "boundsMm": [
+            [
+              1.18,
+              22.8,
+              5.2
+            ],
+            [
+              2.7800000000000002,
+              23.0,
+              6.8
+            ]
+          ],
+          "material": {
+            "metalness": 0.75,
+            "roughness": 0.35
+          }
+        },
+        "after": {
+          "name": "ht396-contact-2",
+          "role": "contact",
+          "color": "#b9a36b",
+          "sourceIds": [
+            "dimensions",
+            "photo-7",
+            "u165-photo-4-recheck-20261203",
+            "u165-photo-5-recheck-20261203",
+            "u165-photo-7-recheck-20261203",
+            "u165-dimensions-recheck-20261203"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 675360,
+          "vertexCount": 36,
+          "boundsMm": [
+            [
+              1.58,
+              23.0,
+              5.6
+            ],
+            [
+              2.38,
+              26.299999999999997,
+              6.4
+            ]
+          ],
+          "material": {
+            "metalness": 0.75,
+            "roughness": 0.35
+          },
+          "notes": "Ownphoto4/5 shows4goldprotrudingcontacts insingle+Ycavity. Replaceold.2mmflatdiscs withsource-estimated.8squarex3.3mmvisiblemaleportion; authoredwidth±.2/visiblelength±.6mm, notmanufacturerpin1/hiddencontact/mating. OriginalcentreX3.96pitch/Z6 retained."
+        },
+        "meshWatertight": true,
+        "volumeMm3": 2.1119999999999997
+      },
+      {
+        "name": "ht396-contact-3",
+        "before": {
+          "name": "ht396-contact-3",
+          "role": "contact",
+          "color": "#b9a36b",
+          "sourceIds": [
+            "dimensions",
+            "photo-7"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 643104,
+          "vertexCount": 996,
+          "boundsMm": [
+            [
+              5.140000000000001,
+              22.8,
+              5.2
+            ],
+            [
+              6.74,
+              23.0,
+              6.8
+            ]
+          ],
+          "material": {
+            "metalness": 0.75,
+            "roughness": 0.35
+          }
+        },
+        "after": {
+          "name": "ht396-contact-3",
+          "role": "contact",
+          "color": "#b9a36b",
+          "sourceIds": [
+            "dimensions",
+            "photo-7",
+            "u165-photo-4-recheck-20261203",
+            "u165-photo-5-recheck-20261203",
+            "u165-photo-7-recheck-20261203",
+            "u165-dimensions-recheck-20261203"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 676224,
+          "vertexCount": 36,
+          "boundsMm": [
+            [
+              5.54,
+              23.0,
+              5.6
+            ],
+            [
+              6.340000000000001,
+              26.299999999999997,
+              6.4
+            ]
+          ],
+          "material": {
+            "metalness": 0.75,
+            "roughness": 0.35
+          },
+          "notes": "Ownphoto4/5 shows4goldprotrudingcontacts insingle+Ycavity. Replaceold.2mmflatdiscs withsource-estimated.8squarex3.3mmvisiblemaleportion; authoredwidth±.2/visiblelength±.6mm, notmanufacturerpin1/hiddencontact/mating. OriginalcentreX3.96pitch/Z6 retained."
+        },
+        "meshWatertight": true,
+        "volumeMm3": 2.112000000000002
+      },
+      {
+        "name": "servo-header-0",
+        "before": {
+          "name": "servo-header-0",
+          "role": "connector",
+          "color": "#c9a640",
+          "sourceIds": [
+            "photo-7",
+            "dimensions"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 390816,
+          "vertexCount": 396,
+          "boundsMm": [
+            [
+              2.3,
+              9.25,
+              7.5
+            ],
+            [
+              9.899999999999999,
+              14.25,
+              9.6
+            ]
+          ],
+          "notes": "2x3photo/drawing headerblock: nominal2.54mm withinblock; estimated interblockgap/insulator contour."
+        },
+        "after": {
+          "name": "servo-header-0",
+          "role": "connector",
+          "color": "#c9a640",
+          "sourceIds": [
+            "photo-7",
+            "dimensions",
+            "u165-photo-4-recheck-20261203",
+            "u165-photo-5-recheck-20261203",
+            "u165-photo-7-recheck-20261203",
+            "u165-dimensions-recheck-20261203"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 677088,
+          "vertexCount": 540,
+          "boundsMm": [
+            [
+              2.299999952316284,
+              9.25,
+              7.5
+            ],
+            [
+              9.899999618530273,
+              14.25,
+              9.600000381469727
+            ]
+          ],
+          "notes": "Ownphoto3/4/7 yellowthree-lobeddualrowprofile: sourceVnotches between3columns, notplainrectangularcarrier. Originaloverall7.6x5.0/Z7.5..9.6 and24metalcontactpositions unchanged; notch.7wide/.6deep±.25mm authoredphotoestimate, no GPIO/localpin1 permission."
+        },
+        "meshWatertight": true,
+        "volumeMm3": 68.93251722812585
+      },
+      {
+        "name": "servo-header-1",
+        "before": {
+          "name": "servo-header-1",
+          "role": "connector",
+          "color": "#c9a640",
+          "sourceIds": [
+            "photo-7",
+            "dimensions"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 405504,
+          "vertexCount": 396,
+          "boundsMm": [
+            [
+              2.3,
+              3.45,
+              7.5
+            ],
+            [
+              9.899999999999999,
+              8.45,
+              9.6
+            ]
+          ],
+          "notes": "2x3photo/drawing headerblock: nominal2.54mm withinblock; estimated interblockgap/insulator contour."
+        },
+        "after": {
+          "name": "servo-header-1",
+          "role": "connector",
+          "color": "#c9a640",
+          "sourceIds": [
+            "photo-7",
+            "dimensions",
+            "u165-photo-4-recheck-20261203",
+            "u165-photo-5-recheck-20261203",
+            "u165-photo-7-recheck-20261203",
+            "u165-dimensions-recheck-20261203"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 690048,
+          "vertexCount": 540,
+          "boundsMm": [
+            [
+              2.299999952316284,
+              3.450000047683716,
+              7.5
+            ],
+            [
+              9.899999618530273,
+              8.449999809265137,
+              9.600000381469727
+            ]
+          ],
+          "notes": "Ownphoto3/4/7 yellowthree-lobeddualrowprofile: sourceVnotches between3columns, notplainrectangularcarrier. Originaloverall7.6x5.0/Z7.5..9.6 and24metalcontactpositions unchanged; notch.7wide/.6deep±.25mm authoredphotoestimate, no GPIO/localpin1 permission."
+        },
+        "meshWatertight": true,
+        "volumeMm3": 68.93250936746527
+      },
+      {
+        "name": "servo-header-2",
+        "before": {
+          "name": "servo-header-2",
+          "role": "connector",
+          "color": "#c9a640",
+          "sourceIds": [
+            "photo-7",
+            "dimensions"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 420192,
+          "vertexCount": 396,
+          "boundsMm": [
+            [
+              2.3,
+              -2.35,
+              7.5
+            ],
+            [
+              9.899999999999999,
+              2.65,
+              9.6
+            ]
+          ],
+          "notes": "2x3photo/drawing headerblock: nominal2.54mm withinblock; estimated interblockgap/insulator contour."
+        },
+        "after": {
+          "name": "servo-header-2",
+          "role": "connector",
+          "color": "#c9a640",
+          "sourceIds": [
+            "photo-7",
+            "dimensions",
+            "u165-photo-4-recheck-20261203",
+            "u165-photo-5-recheck-20261203",
+            "u165-photo-7-recheck-20261203",
+            "u165-dimensions-recheck-20261203"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 703008,
+          "vertexCount": 540,
+          "boundsMm": [
+            [
+              2.299999952316284,
+              -2.3499999046325684,
+              7.5
+            ],
+            [
+              9.899999618530273,
+              2.6500000953674316,
+              9.600000381469727
+            ]
+          ],
+          "notes": "Ownphoto3/4/7 yellowthree-lobeddualrowprofile: sourceVnotches between3columns, notplainrectangularcarrier. Originaloverall7.6x5.0/Z7.5..9.6 and24metalcontactpositions unchanged; notch.7wide/.6deep±.25mm authoredphotoestimate, no GPIO/localpin1 permission."
+        },
+        "meshWatertight": true,
+        "volumeMm3": 68.93251221507782
+      },
+      {
+        "name": "servo-header-3",
+        "before": {
+          "name": "servo-header-3",
+          "role": "connector",
+          "color": "#c9a640",
+          "sourceIds": [
+            "photo-7",
+            "dimensions"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 434880,
+          "vertexCount": 396,
+          "boundsMm": [
+            [
+              2.3,
+              -8.15,
+              7.5
+            ],
+            [
+              9.899999999999999,
+              -3.1500000000000004,
+              9.6
+            ]
+          ],
+          "notes": "2x3photo/drawing headerblock: nominal2.54mm withinblock; estimated interblockgap/insulator contour."
+        },
+        "after": {
+          "name": "servo-header-3",
+          "role": "connector",
+          "color": "#c9a640",
+          "sourceIds": [
+            "photo-7",
+            "dimensions",
+            "u165-photo-4-recheck-20261203",
+            "u165-photo-5-recheck-20261203",
+            "u165-photo-7-recheck-20261203",
+            "u165-dimensions-recheck-20261203"
+          ],
+          "basis": "image-measurement",
+          "byteOffset": 715968,
+          "vertexCount": 540,
+          "boundsMm": [
+            [
+              2.299999952316284,
+              -8.149999618530273,
+              7.5
+            ],
+            [
+              9.899999618530273,
+              -3.1500000953674316,
+              9.600000381469727
+            ]
+          ],
+          "notes": "Ownphoto3/4/7 yellowthree-lobeddualrowprofile: sourceVnotches between3columns, notplainrectangularcarrier. Originaloverall7.6x5.0/Z7.5..9.6 and24metalcontactpositions unchanged; notch.7wide/.6deep±.25mm authoredphotoestimate, no GPIO/localpin1 permission."
+        },
+        "meshWatertight": true,
+        "volumeMm3": 68.93250661373007
+      }
+    ],
+    "sourceFrame": "+Zpins/front,+Y4Ppower/CH0,-YPORT.A/Grove/LEGO, +X3Pheaders. Ownasymmetricterminal/Grove/drawing/backlabels establishorientation; U222/U223notborrowed.",
+    "sourceDirection": "I2C0x25oneGrove;8servochannels/powerrails useexistingofficialfactsonly. Originalprofilepins/protocols empty/simulationunavailable preserved, no newrealgraphports/bridge/runtime.",
+    "providedResources": {
+      "groveCableQuantity": 1,
+      "declaredLengthMm": 200,
+      "currentModelCablePresent": false,
+      "visibleResourceModelStillPending": true,
+      "powerPlugQuantity": 1,
+      "currentPowerPlugPresent": false,
+      "functionalNotConsumable": true
+    },
+    "limits": [
+      "ManufacturerSTL caseonly, sourceimage-measuredboard/header/power geometry notsupplierCAD.",
+      "Powercavity/window±.4/contactwidth±.2/contactlength±.6/yellownotch±.25/headerY±.6mm authoredestimates, notmanufacturer tolerance.",
+      "Onlyfittedboardheader reconstructedhere; oneprovided4screwplug+20cmcable remainpending, notconsumables excluded."
+    ]
+  },
+  "noNewRuntimeMeasurement": true
+}

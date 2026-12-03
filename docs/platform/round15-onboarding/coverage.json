@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "distinctExistingRoles": 9,
+  "roleOccurrences": 10,
+  "sourceStageOrder": [
+    "N12",
+    "N13",
+    "N14"
+  ],
+  "roles": [
+    {
+      "id": "lilygo-t-deck",
+      "layers": [
+        "N13"
+      ],
+      "nativeMetadataSha256": "770e8d3f516fa51e1336409c7600ce11a304588ad80212b0734bd216377d7bde",
+      "roleSummary": "docs/platform/round15-onboarding/roles/lilygo-t-deck.json",
+      "sources": "docs/platform/round15-onboarding/sources/lilygo-t-deck.json",
+      "inputContract": "docs/platform/round15-onboarding/inputs/lilygo-t-deck.json",
+      "newCombinedRuntimeEvidence": false,
+      "portScope": "docs/platform/round15-onboarding/ports/lilygo-t-deck.json",
+      "screenScope": "docs/platform/round15-onboarding/screen-stack/lilygo-t-deck.json"
+    },
+    {
+      "id": "m5stack-psu-eu-a024-c",
+      "layers": [
+        "N14"
+      ],
+      "nativeMetadataSha256": "e394e545ef35cb4dc66f6da3c1650a7750c8ca450cbcffb1c1ac2f41e7973695",
+      "roleSummary": "docs/platform/round15-onboarding/roles/m5stack-psu-eu-a024-c.json",
+      "sources": "docs/platform/round15-onboarding/sources/m5stack-psu-eu-a024-c.json",
+      "inputContract": "docs/platform/round15-onboarding/inputs/m5stack-psu-eu-a024-c.json",
+      "newCombinedRuntimeEvidence": false,
+      "portScope": "docs/platform/round15-onboarding/ports/m5stack-psu-eu-a024-c.json",
+      "screenScope": "docs/platform/round15-onboarding/screen-stack/m5stack-psu-eu-a024-c.json"
+    },
+    {
+      "id": "m5stack-psu-uk-a024-d",
+      "layers": [
+        "N14"
+      ],
+      "nativeMetadataSha256": "e8c898d8dff918706e295e5e567af41859bf308ed5d8f37dbe998fd1377c2553",
+      "roleSummary": "docs/platform/round15-onboarding/roles/m5stack-psu-uk-a024-d.json",
+      "sources": "docs/platform/round15-onboarding/sources/m5stack-psu-uk-a024-d.json",
+      "inputContract": "docs/platform/round15-onboarding/inputs/m5stack-psu-uk-a024-d.json",
+      "newCombinedRuntimeEvidence": false,
+      "portScope": "docs/platform/round15-onboarding/ports/m5stack-psu-uk-a024-d.json",
+      "screenScope": "docs/platform/round15-onboarding/screen-stack/m5stack-psu-uk-a024-d.json"
+    },
+    {
+      "id": "m5stack-psu-us-a024-b",
+      "layers": [
+        "N14"
+      ],
+      "nativeMetadataSha256": "103e9fabd5a2219bdac84a40dc955bafa06f2694bb66d707df715bbb6926d5a0",
+      "roleSummary": "docs/platform/round15-onboarding/roles/m5stack-psu-us-a024-b.json",
+      "sources": "docs/platform/round15-onboarding/sources/m5stack-psu-us-a024-b.json",
+      "inputContract": "docs/platform/round15-onboarding/inputs/m5stack-psu-us-a024-b.json",
+      "newCombinedRuntimeEvidence": false,
+      "portScope": "docs/platform/round15-onboarding/ports/m5stack-psu-us-a024-b.json",
+      "screenScope": "docs/platform/round15-onboarding/screen-stack/m5stack-psu-us-a024-b.json"
+    },
+    {
+      "id": "m5stack-unit-8servos-u165",
+      "layers": [
+        "N12"
+      ],
+      "nativeMetadataSha256": "2e8f7b6392e5eefd78ecc50b2e990c192e06da4667352f60d550439beae70b9a",
+      "roleSummary": "docs/platform/round15-onboarding/roles/m5stack-unit-8servos-u165.json",
+      "sources": "docs/platform/round15-onboarding/sources/m5stack-unit-8servos-u165.json",
+      "inputContract": "docs/platform/round15-onboarding/inputs/m5stack-unit-8servos-u165.json",
+      "newCombinedRuntimeEvidence": false,
+      "portScope": "docs/platform/round15-onboarding/ports/m5stack-unit-8servos-u165.json",
+      "screenScope": "docs/platform/round15-onboarding/screen-stack/m5stack-unit-8servos-u165.json"
+    },
+    {
+      "id": "m5stack-unit-8servos2-i2c-u222",
+      "layers": [
+        "N12"
+      ],
+      "nativeMetadataSha256": "d9d3134f87a65149fbabf8b6003f1160b2cd911f4e37599bd4bc01706c9e8a9a",
+      "roleSummary": "docs/platform/round15-onboarding/roles/m5stack-unit-8servos2-i2c-u222.json",
+      "sources": "docs/platform/round15-onboarding/sources/m5stack-unit-8servos2-i2c-u222.json",
+      "inputContract": "docs/platform/round15-onboarding/inputs/m5stack-unit-8servos2-i2c-u222.json",
+      "newCombinedRuntimeEvidence": false,
+      "portScope": "docs/platform/round15-onboarding/ports/m5stack-unit-8servos2-i2c-u222.json",
+      "screenScope": "docs/platform/round15-onboarding/screen-stack/m5stack-unit-8servos2-i2c-u222.json"
+    },
+    {
+      "id": "seeed-xiao-ips-096",
+      "layers": [
+        "N12",
+        "N14"
+      ],
+      "nativeMetadataSha256": "3d6824b04cd5b56f96435af2320e35a8b1969d487c1ef633fb5cbd705dc8579d",
+      "roleSummary": "docs/platform/round15-onboarding/roles/seeed-xiao-ips-096.json",
+      "sources": "docs/platform/round15-onboarding/sources/seeed-xiao-ips-096.json",
+      "inputContract": "docs/platform/round15-onboarding/inputs/seeed-xiao-ips-096.json",
+      "newCombinedRuntimeEvidence": false,
+      "portScope": "docs/platform/round15-onboarding/ports/seeed-xiao-ips-096.json",
+      "screenScope": "docs/platform/round15-onboarding/screen-stack/seeed-xiao-ips-096.json"
+    },
+    {
+      "id": "waveshare-esp32-s3-lcd-2-8c",
+      "layers": [
+        "N13"
+      ],
+      "nativeMetadataSha256": "2dd7b4333f4a0ab9d570eda6f163b247a46bb612d605713db7df6f872e96fbfb",
+      "roleSummary": "docs/platform/round15-onboarding/roles/waveshare-esp32-s3-lcd-2-8c.json",
+      "sources": "docs/platform/round15-onboarding/sources/waveshare-esp32-s3-lcd-2-8c.json",
+      "inputContract": "docs/platform/round15-onboarding/inputs/waveshare-esp32-s3-lcd-2-8c.json",
+      "newCombinedRuntimeEvidence": false,
+      "portScope": "docs/platform/round15-onboarding/ports/waveshare-esp32-s3-lcd-2-8c.json",
+      "screenScope": "docs/platform/round15-onboarding/screen-stack/waveshare-esp32-s3-lcd-2-8c.json"
+    },
+    {
+      "id": "waveshare-esp32-s3-touch-lcd-2-8c",
+      "layers": [
+        "N13"
+      ],
+      "nativeMetadataSha256": "b740f5388b1ca4dd5495e099ce1e07e699d7ff308949f1949d1739a2c3e5fdea",
+      "roleSummary": "docs/platform/round15-onboarding/roles/waveshare-esp32-s3-touch-lcd-2-8c.json",
+      "sources": "docs/platform/round15-onboarding/sources/waveshare-esp32-s3-touch-lcd-2-8c.json",
+      "inputContract": "docs/platform/round15-onboarding/inputs/waveshare-esp32-s3-touch-lcd-2-8c.json",
+      "newCombinedRuntimeEvidence": false,
+      "portScope": "docs/platform/round15-onboarding/ports/waveshare-esp32-s3-touch-lcd-2-8c.json",
+      "screenScope": "docs/platform/round15-onboarding/screen-stack/waveshare-esp32-s3-touch-lcd-2-8c.json"
+    }
+  ],
+  "sourceReadonlyObservationFrames": 69,
+  "noAddedRolesOrWholeGoalCompletion": true
+}

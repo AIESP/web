@@ -1,0 +1,47 @@
+{
+  "status": "PASS_REAL_FIXED_B9_PUBLIC_BEFORE_AND_CURATED_METADATA_TOOL_CHECKS",
+  "roles": 9,
+  "publicBeforeFilesReopened": 125,
+  "publicBeforeBytesReopened": 89741034,
+  "sourceVersionRowsOriginalURLSHAUTCAndRawReceiptsVerified": 155,
+  "typedRoleSchemaValidated": 9,
+  "producerAndReplayToolSyntaxChecks": 51,
+  "negatives": [
+    {
+      "case": "changed-contract-sha",
+      "rejected": true
+    },
+    {
+      "case": "B9-is-not-N15-already-adopted",
+      "rejected": true
+    },
+    {
+      "case": "wrong-caller-source-bytes",
+      "rejected": true
+    }
+  ],
+  "newGPUOrBrowserOrProducerRebuild": false,
+  "network": false,
+  "candidate67InputQualification": "separate candidate-67-input-qualification.json; source match only, no runtime/release approval",
+  "sourceResolvedURLUnknownRowsRetained": 2,
+  "sourceResolvedURLUnknownUniqueRecords": 1,
+  "oldGPUOrFactoryEpochResigned": false,
+  "selectedVisualThumbnailsReviewed": 18,
+  "privateRawOriginalsIncluded": false,
+  "locationSuccessorQualification": {
+    "predecessorFreezeSha256": "d02a6b468458464b9ff5b098639274274709f26c7172e2fe335a743bf5c88887",
+    "oldAuthoredPrefix": "docs/platform/evidence/round15-nine-role-source-20261203",
+    "newAuthoredPrefix": "docs/platform/round15-onboarding",
+    "renamedDocs": 148,
+    "toolsUnchanged": 51,
+    "targetBefore": "67b21483bae640e143751cf525ce4e78eacef4e7",
+    "targetsAbsentNonIgnoredNonMaterial": 199,
+    "officialCorePathEligible": 199,
+    "actualRefreshCoreLockRun": false,
+    "normalGitAddRequired": true,
+    "forceGitAddOrGitignoreChanges": false,
+    "sourceURLUTCBodyModelFactoryToolFieldsChanged": false,
+    "imagesNumericScopesOrGPURecreated": false
+  },
+  "previousMeasurementEpochsRetained": true
+}

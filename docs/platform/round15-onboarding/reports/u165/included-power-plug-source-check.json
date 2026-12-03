@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "label": "included-power-plug-source-check",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "02d134a3c1cbd69742b26624633a07a84146ef398882e18734e93d10f9945267",
+    "bytes": 1850,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "02d134a3c1cbd69742b26624633a07a84146ef398882e18734e93d10f9945267",
+  "data": {
+    "quantity": 1,
+    "functionalNotConsumable": true,
+    "sourceIds": [
+      "u165-docs-recheck-20261203",
+      "u165-photo-0-recheck-20261203",
+      "u165-photo-2-recheck-20261203"
+    ],
+    "defaultInstalled": false,
+    "looseDisplayRootTranslationMm": [
+      -30.0,
+      10.0,
+      1.0
+    ],
+    "nominalFamilyPitchMm": 3.96,
+    "authoredBodySizeMm": [
+      16.5,
+      10.5,
+      10.5
+    ],
+    "authoredBodyDepthAndHeightUncertaintyMm": 1,
+    "sourceVisibleFeatures": [
+      "orange steppedbody",
+      "4visible topmetal screws/recesses",
+      "4frontcircular wireentries",
+      "sideprofile"
+    ],
+    "sourceVisibleWireEntryAnchor": {
+      "id": "included-power-plug-wire-entry",
+      "rootMm": [
+        -30.0,
+        4.75,
+        3.7
+      ],
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "fourActualHoles36Samples": true
+    },
+    "unlocalizedHiddenMatingInterface": {
+      "id": "included-power-plug-mating-unlocalized",
+      "identity": "HT3.96-4P counterpart",
+      "actualMouthProfileDepthAndContactGeometry": "UNKNOWN",
+      "modelAnchorId": null,
+      "normal": null,
+      "genericSchematicPositionProtectionRequired": true,
+      "notARequirementToInventHiddenGeometryForVisibleSourceFit": true
+    },
+    "addedNativeProjectParts": [
+      "included-power-plug-housing",
+      "included-power-plug-screw-0",
+      "included-power-plug-wire-contact-observation-0",
+      "included-power-plug-screw-1",
+      "included-power-plug-wire-contact-observation-1",
+      "included-power-plug-screw-2",
+      "included-power-plug-wire-contact-observation-2",
+      "included-power-plug-screw-3",
+      "included-power-plug-wire-contact-observation-3"
+    ],
+    "sourceWebsiteVisibleScope": "Knownvisiblekitplug nowrepresented; hiddenfemalecontacts/realmating remainexplicitunknown, notsilently excludedasconsumable orusedtograntcable/powerroute.",
+    "noManufacturerToleranceOrIndustrialMatingClaim": true
+  },
+  "noNewRuntimeMeasurement": true
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "label": "deterministic-rebuild",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "a1392ab5f367dbf99afe3f47f44d674978dfdabf12e9decca04db5429c93fd9d",
+    "bytes": 1382,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "a1392ab5f367dbf99afe3f47f44d674978dfdabf12e9decca04db5429c93fd9d",
+  "data": {
+    "status": "PASS",
+    "US_EU": [
+      {
+        "id": "m5stack-psu-us-a024-b",
+        "file": "model.json",
+        "sha256": "103e9fabd5a2219bdac84a40dc955bafa06f2694bb66d707df715bbb6926d5a0",
+        "bytes": 20979,
+        "exact": true
+      },
+      {
+        "id": "m5stack-psu-us-a024-b",
+        "file": "model-plan.json",
+        "sha256": "85ceebf600b98320172aa7c6f6d009845572b781cddf7b740427b1a4bc1225e0",
+        "bytes": 3192,
+        "exact": true
+      },
+      {
+        "id": "m5stack-psu-us-a024-b",
+        "file": "geometry-photo-estimated.bin.gz",
+        "sha256": "f6aeb356793d777edbdb746840ea2094fe700719fd48c1f821cf0c251c2ff395",
+        "bytes": 243758,
+        "exact": true
+      },
+      {
+        "id": "m5stack-psu-eu-a024-c",
+        "file": "model.json",
+        "sha256": "e394e545ef35cb4dc66f6da3c1650a7750c8ca450cbcffb1c1ac2f41e7973695",
+        "bytes": 21493,
+        "exact": true
+      },
+      {
+        "id": "m5stack-psu-eu-a024-c",
+        "file": "model-plan.json",
+        "sha256": "719598dac4f28838635274695237b034b86f5248f5bf239de04d0c3e612bd42b",
+        "bytes": 3136,
+        "exact": true
+      },
+      {
+        "id": "m5stack-psu-eu-a024-c",
+        "file": "geometry-photo-estimated.bin.gz",
+        "sha256": "5ca047af40e9e8983e14d1e7e76c4af5752c32600e0a51517b704bca62923ef2",
+        "bytes": 239507,
+        "exact": true
+      }
+    ],
+    "UK": "Proven original geometry/plan exact reuse; not rebuilt"
+  },
+  "noNewRuntimeMeasurement": true
+}

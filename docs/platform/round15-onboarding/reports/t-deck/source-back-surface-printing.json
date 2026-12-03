@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "label": "source-back-surface-printing",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "27aeea795c31df0aec23b68317d34b435590371b38c9ff9dfda06564d46ea00b",
+    "bytes": 3464,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "27aeea795c31df0aec23b68317d34b435590371b38c9ff9dfda06564d46ea00b",
+  "data": {
+    "records": [
+      {
+        "file": "observed-rear-pcb-printing-only.svg",
+        "actualPhotoRoisPx": [
+          [
+            867,
+            319,
+            887,
+            376
+          ],
+          [
+            889,
+            432,
+            906,
+            477
+          ],
+          [
+            528,
+            532,
+            562,
+            620
+          ],
+          [
+            573,
+            740,
+            623,
+            761
+          ],
+          [
+            635,
+            741,
+            705,
+            764
+          ],
+          [
+            542,
+            766,
+            695,
+            796
+          ],
+          [
+            555,
+            800,
+            695,
+            825
+          ],
+          [
+            709,
+            768,
+            744,
+            790
+          ],
+          [
+            750,
+            745,
+            774,
+            794
+          ],
+          [
+            735,
+            720,
+            771,
+            745
+          ],
+          [
+            891,
+            582,
+            913,
+            665
+          ]
+        ],
+        "allBackPartsExcludedWithCurvedWireSilhouetteRatherThanFullAabb": true,
+        "sourceRgbComponentsNotCopiedToPcb": true,
+        "retainedInkPixels": 77669,
+        "sha256": "b758a0aa5b69500d7fd5ede832adebbcc7717bce03e657368a80a59bb1d2e898",
+        "bytes": 35114,
+        "sourceIds": [
+          "photo-9bfa157f998f"
+        ],
+        "sourceSha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "uvMirror": "BackXY selector uses1-u; atlas is horizontallymirrored to preserve actual source orientation."
+      },
+      {
+        "file": "observed-raised-rear-component-faces.svg",
+        "actualRaisedFaces": [
+          [
+            "back-esp32-metal-cover",
+            [
+              675,
+              299,
+              772,
+              403
+            ],
+            -3.5
+          ],
+          [
+            "back-lora-photo-metal-cover",
+            [
+              793,
+              727,
+              870,
+              806
+            ],
+            -3.4
+          ],
+          [
+            "back-photo-inductor",
+            [
+              588,
+              576,
+              614,
+              601
+            ],
+            -2.1
+          ]
+        ],
+        "flexActualPhotoPolygonPx": [
+          [
+            769.0,
+            576.0
+          ],
+          [
+            798.0,
+            576.0
+          ],
+          [
+            811.0,
+            583.0
+          ],
+          [
+            811.0,
+            600.0
+          ],
+          [
+            835.0,
+            607.0
+          ],
+          [
+            837.0,
+            657.0
+          ],
+          [
+            829.0,
+            676.0
+          ],
+          [
+            817.0,
+            694.0
+          ],
+          [
+            803.0,
+            687.0
+          ],
+          [
+            784.0,
+            662.0
+          ],
+          [
+            769.0,
+            638.0
+          ],
+          [
+            769.0,
+            576.0
+          ]
+        ],
+        "onlyOwnFaceRgbNotBoardOrFoldDepthProof": true,
+        "sha256": "15a944adf9e4fea2f03d7e045b59a9ebd8d97e745e4df885cd14c03ec3ad9a83",
+        "bytes": 1209082,
+        "sourceIds": [
+          "photo-9bfa157f998f"
+        ],
+        "sourceSha256": "4100dd0daccbb26015c0a64cc6b28efcdca4f81d2ec74e05e45b5e65b5eb32e4",
+        "uvMirror": "BackXY selector uses1-u; atlas is horizontallymirrored to preserve actual source orientation."
+      }
+    ],
+    "geometrySha256": "b7b507c228356770993b22f5a58cd2e698ca289b4fb3ff7ed18e9fae2c15e5f0",
+    "physicalGeometryUnchanged": true,
+    "denseSmallBomValuesLayersRoutingUnknown": true,
+    "noWholeRearPhotoFacade": true
+  },
+  "noNewRuntimeMeasurement": true
+}

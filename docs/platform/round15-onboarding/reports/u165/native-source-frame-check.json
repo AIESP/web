@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "label": "native-source-frame-check",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "d030112ea6a8276714240299bce2d563fe4d4e5e55371a91d53da8b3d3cd460f",
+    "bytes": 2235,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "d030112ea6a8276714240299bce2d563fe4d4e5e55371a91d53da8b3d3cd460f",
+  "data": {
+    "itemId": "m5stack-unit-8servos-u165",
+    "status": "PASS_NATIVE_CASE_GEOMETRY_MATCHES_ACTUAL_OWN_STL",
+    "sourceStlSha256": "63fc0740b6b147986986ab849615274dd6281f781a7aabeb8180b43e27752153",
+    "manufacturerRawTriangleCount": 10144,
+    "rigidTransformRows": [
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        -15.8
+      ],
+      [
+        0,
+        0,
+        1,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "scale": 1,
+    "ownSourceCanonicalGeometryCheck": [
+      {
+        "part": "shell-back",
+        "sourceComponentHistoricalIndex": 3,
+        "nativeTriangles": 3132,
+        "unmatchedSourceTriangles": 0,
+        "acceptanceMm": 0.0001,
+        "maxTransformedVertexDifferenceMm": 9.059905998753948e-07,
+        "nativeRootBoundsMm": [
+          [
+            -12.0,
+            -27.5,
+            0.0
+          ],
+          [
+            12.0,
+            27.5,
+            7.980000019073486
+          ]
+        ]
+      },
+      {
+        "part": "shell-front",
+        "sourceComponentHistoricalIndex": 0,
+        "nativeTriangles": 1940,
+        "unmatchedSourceTriangles": 0,
+        "acceptanceMm": 0.0001,
+        "maxTransformedVertexDifferenceMm": 9.059905998753948e-07,
+        "nativeRootBoundsMm": [
+          [
+            -11.992144584655762,
+            -27.492143630981445,
+            2.299999952316284
+          ],
+          [
+            11.992144584655762,
+            27.492145538330078,
+            8.0
+          ]
+        ]
+      }
+    ],
+    "method": "DecodeoriginalbinarySTLfloat32triangles directly, applyexactdeclaredtranslation[0,-15.8,3]/scale1. For eachnativecase triangle, query8nearesttransformedrawtrianglecentroids thenminimumof6vertexpermutations, demandmaxabsoluteXYZerror<=1e-4mm. No ordinal/componentindexguess, CADrewrite/rescale orhiddenphysicalfit claim.",
+    "negativeCheck": "Initial1e-4mmquantizedhash comparison mismatched125back/62fronttriangles becausebinboundaries splitfloat32transformroundoff; notgeometrydifference. Directnearesttriangle/permutation distance test reportsactualmaximumerrors, no thresholds widened.",
+    "limits": "Verifiesactualnativecase sourceframe andinheritedmeshmatching, notbitidentitybetweenrawandtransformedfloat32storage, fullPCB/contacts/plug/CADassembly orphysicalrelease."
+  },
+  "noNewRuntimeMeasurement": true
+}

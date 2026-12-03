@@ -1,0 +1,694 @@
+{
+  "schemaVersion": 1,
+  "label": "wire-usb-ipex-measurement",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/wire-usb-ipex-measurement.json",
+    "sha256": "12096e727ce43a494509a8e1e627f9eec3c3f5879ffcac1ba0d8d32a91beb4f1",
+    "bytes": 315456,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "12096e727ce43a494509a8e1e627f9eec3c3f5879ffcac1ba0d8d32a91beb4f1",
+  "data": {
+    "summaryOnlyNotNewMeasurement": true,
+    "originalSourceModelFactoryToolIdentities": {},
+    "arrayCounts": [
+      {
+        "path": "anchors",
+        "count": 16
+      },
+      {
+        "path": "anchors[].nativeSourceFace.centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].nativeSourceFace.normalWorld",
+        "count": 3
+      },
+      {
+        "path": "anchors[].nativeSourceFace.pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].nativeSourceFace.circles",
+        "count": 8
+      },
+      {
+        "path": "anchors[].nativeSourceFace.circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].nativeSourceFace.circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].nativeSourceFace.circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].nativeSourceFace.circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].nativeSourceFace.circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].nativeSourceFace.circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].nativeSourceFace.circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].nativeSourceFace.circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].positionMm",
+        "count": 3
+      },
+      {
+        "path": "anchors[].normal",
+        "count": 3
+      },
+      {
+        "path": "anchors[].tangent",
+        "count": 3
+      },
+      {
+        "path": "anchors[].up",
+        "count": 3
+      },
+      {
+        "path": "anchors[].frontFaceLoops",
+        "count": 1
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm",
+        "count": 116
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      },
+      {
+        "path": "anchors[].frontFaceLoops[].pointsMm[]",
+        "count": 2
+      }
+    ],
+    "numericRanges": {
+      "anchors[].sourceComponent": {
+        "samples": 16,
+        "min": 287,
+        "max": 489
+      },
+      "anchors[].nativeSourceFace.centroidWorldMm[]": {
+        "samples": 48,
+        "min": -32.7840443726338,
+        "max": 31.334105981251607
+      },
+      "anchors[].nativeSourceFace.face": {
+        "samples": 16,
+        "min": 0,
+        "max": 415
+      },
+      "anchors[].nativeSourceFace.normalWorld[]": {
+        "samples": 48,
+        "min": -1.0,
+        "max": 0.7253743687308618
+      },
+      "anchors[].nativeSourceFace.pointWorldMm[]": {
+        "samples": 48,
+        "min": -32.7840443726338,
+        "max": 31.94221781307203
+      },
+      "anchors[].nativeSourceFace.supportMm": {
+        "samples": 16,
+        "min": -28.63312395277458,
+        "max": 36.856228771893186
+      },
+      "anchors[].nativeSourceFace.areaMm2": {
+        "samples": 16,
+        "min": 0.39364155949479995,
+        "max": 14.411423165868008
+      },
+      "anchors[].nativeSourceFace.wireCount": {
+        "samples": 16,
+        "min": 1,
+        "max": 2
+      },
+      "anchors[].nativeSourceFace.circles[].radiusMm": {
+        "samples": 38,
+        "min": 0.86,
+        "max": 1.28
+      },
+      "anchors[].nativeSourceFace.circles[].centerWorldMm[]": {
+        "samples": 114,
+        "min": -28.632825956747958,
+        "max": 31.3341059812516
+      },
+      "anchors[].positionMm[]": {
+        "samples": 48,
+        "min": -32.7840443726338,
+        "max": 31.3341059812516
+      },
+      "anchors[].normal[]": {
+        "samples": 48,
+        "min": -1.0,
+        "max": 0.7253743687308618
+      },
+      "anchors[].tangent[]": {
+        "samples": 48,
+        "min": -1.0,
+        "max": 1.0
+      },
+      "anchors[].up[]": {
+        "samples": 48,
+        "min": -1.0,
+        "max": 1.0000000000000002
+      },
+      "anchors[].supportMm": {
+        "samples": 16,
+        "min": -28.63312395277458,
+        "max": 36.856228771893186
+      },
+      "anchors[].frontFaceLoops[].vertices": {
+        "samples": 28,
+        "min": 8,
+        "max": 116
+      },
+      "anchors[].frontFaceLoops[].pointsMm[][]": {
+        "samples": 1756,
+        "min": -32.26311,
+        "max": 23.91083
+      },
+      "anchors[].frontFaceLoops[].boundsMm[][]": {
+        "samples": 112,
+        "min": -32.26311,
+        "max": 23.91083
+      },
+      "anchors[].frontFaceLoops[].sizeMm[]": {
+        "samples": 56,
+        "min": 1.7168600000000005,
+        "max": 14.350000000000001
+      },
+      "anchors[].frontFaceLoops[].centerMm[]": {
+        "samples": 56,
+        "min": -31.3337,
+        "max": 22.86083
+      },
+      "anchors[].profiles[].zMm": {
+        "samples": 42,
+        "min": -2.829523046348551,
+        "max": -0.50952171549201
+      },
+      "anchors[].profiles[].crossingsUmm[]": {
+        "samples": 168,
+        "min": -17.08904,
+        "max": 23.91083
+      },
+      "anchors[].profiles[].voidUmm[]": {
+        "samples": 84,
+        "min": -16.24405,
+        "max": 23.38583
+      },
+      "anchors[].mouthViewSamplesMm[][]": {
+        "samples": 726,
+        "min": -32.7840443726338,
+        "max": 31.9841059812516
+      },
+      "anchors[].wholeNativeChecks[].absoluteParentLocalMm[]": {
+        "samples": 726,
+        "min": -32.7840443726338,
+        "max": 31.9841059812516
+      },
+      "anchors[].wholeNativeChecks[].wholeNativeNormalCrossingsQmm[]": {
+        "samples": 2513,
+        "min": -36.14464,
+        "max": 36.67287
+      },
+      "anchors[].nearClear": {
+        "samples": 16,
+        "min": 15,
+        "max": 16
+      },
+      "anchors[].outsideClear": {
+        "samples": 16,
+        "min": 0,
+        "max": 16
+      },
+      "anchors[].contactTipFacesAt0_5mmBehindLip[].centroidWorldMm[]": {
+        "samples": 144,
+        "min": -32.2840443726338,
+        "max": 26.15923340331329
+      },
+      "anchors[].contactTipFacesAt0_5mmBehindLip[].face": {
+        "samples": 48,
+        "min": 20,
+        "max": 316
+      },
+      "anchors[].contactTipFacesAt0_5mmBehindLip[].normalWorld[]": {
+        "samples": 144,
+        "min": -1.0,
+        "max": 6.123233995736796e-17
+      },
+      "anchors[].contactTipFacesAt0_5mmBehindLip[].pointWorldMm[]": {
+        "samples": 144,
+        "min": -32.2840443726338,
+        "max": 26.0678141906109
+      },
+      "anchors[].contactTipFacesAt0_5mmBehindLip[].supportMm": {
+        "samples": 48,
+        "min": -29.133123952774582,
+        "max": 32.2840443726338
+      },
+      "anchors[].contactTipFacesAt0_5mmBehindLip[].areaMm2": {
+        "samples": 48,
+        "min": 0.0625,
+        "max": 0.10000000000000009
+      },
+      "anchors[].contactTipFacesAt0_5mmBehindLip[].wireCount": {
+        "samples": 48,
+        "min": 1,
+        "max": 1
+      },
+      "anchors[].wholeNativeChecks[].completeOutsideBlockersQmm[]": {
+        "samples": 674,
+        "min": -18.40602,
+        "max": 36.67287
+      }
+    },
+    "booleanCounts": {
+      "anchors[].occupiedNativeLcdFpc": {
+        "false": 16
+      },
+      "anchors[].currentProductionPoseOrPinOrderAccepted": {
+        "false": 16
+      }
+    },
+    "scopeNegativeAndUnknownText": {},
+    "omissions": "Raw per-frame/event/triangle arrays, full before/after payloads and logs are not republished. Counts/ranges are exact aggregation; complete original is retained at its original private hash."
+  },
+  "noNewRuntimeMeasurement": true
+}

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "label": "assembled-no-own-payload-replay",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+    "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/assembled-no-own-payload-replay.json",
+    "sha256": "07986493036b18c6e16765a7797bd52c5967729516798c92090cdd2b0af124f5",
+    "bytes": 1684,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "07986493036b18c6e16765a7797bd52c5967729516798c92090cdd2b0af124f5",
+  "data": {
+    "schemaVersion": 1,
+    "mode": "assembled-after-no-own-payload",
+    "allSixAssetsSourceRegistrationAndPlanExact": true,
+    "wrongBeforePythonOptimizedRejected": true,
+    "oldBinaryPrefixInverseExact": true,
+    "rows": [
+      {
+        "path": "web/platform/assets/seeed-xiao-ips-096/model.json",
+        "sha256": "316be8055c266d68ceac227086d2714dfe3ac7240d2d4787d3a9ea317baf4a8a",
+        "exact": true
+      },
+      {
+        "path": "web/platform/assets/seeed-xiao-ips-096/model-plan.json",
+        "sha256": "c26357c0017cf73a8abbdfa85d020bc14068486423841a8ba2eed7835e89d1eb",
+        "exact": true
+      },
+      {
+        "path": "web/platform/assets/seeed-xiao-ips-096/geometry.bin",
+        "sha256": "7318856ca0f7f24493ef46cf92776045a96e6c4cb0033debad71d4dbc2df3f0c",
+        "exact": true
+      },
+      {
+        "path": "web/platform/assets/seeed-xiao-ips-096/source-manifest.json",
+        "sha256": "990e6f1383e3cf72074b6f8943284b51299ccec9054af40c155a33ce5a9971c9",
+        "exact": true
+      },
+      {
+        "path": "web/platform/assets/seeed-xiao-ips-096/ips096-kicad-project.zip",
+        "sha256": "c1a660c1700df2ef2ce65d063a83dbcd40ca79752d91fcc7b2edd193fd56f5b0",
+        "exact": true
+      },
+      {
+        "path": "web/platform/assets/seeed-xiao-ips-096/ips096-native.kicad_pcb",
+        "sha256": "5d10bf75e3f37016f693af46bf81805cb45d0c543558c814971a8c7264bff0a6",
+        "exact": true
+      }
+    ],
+    "producerSummary": {
+      "modelSha256": "316be8055c266d68ceac227086d2714dfe3ac7240d2d4787d3a9ea317baf4a8a",
+      "newGeometryBytes": 1809576,
+      "parts": 17,
+      "anchors": 7,
+      "ovalLands": 19,
+      "sourceMaskWindows": 19,
+      "moduleMaskTrianglesPreserved": 8736
+    },
+    "noNewNetworkOrGPUForReplay": true
+  },
+  "noNewRuntimeMeasurement": true
+}

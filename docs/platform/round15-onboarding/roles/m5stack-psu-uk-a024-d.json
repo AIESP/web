@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-psu-uk-a024-d",
+  "roleKind": "accessory",
+  "layers": [
+    "N14"
+  ],
+  "fixedBeforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "condition": "Prepared source/data closure only; native hashes bind the sealed N15 proposal, not a deployed/adopted candidate or new combined runtime",
+  "native": {
+    "id": "m5stack-psu-uk-a024-d",
+    "metadataSha256": "e8c898d8dff918706e295e5e567af41859bf308ed5d8f37dbe998fd1377c2553",
+    "wireSha256": "24dc683edde1b6db2106f8b3cf5252c1bf76d970c864219041bbdecda87cb0ef",
+    "wireBytes": 311884,
+    "decodedSha256": "945c7dbe7c473012876b65166c8fe4563a64d60b0a964cf5926c17422b01aa8f",
+    "decodedBytes": 1419264,
+    "parts": 23,
+    "derivedParts": 0,
+    "finiteFloat32AndRanges": true,
+    "readonlyAnchorCount": 2,
+    "allReadonlyAllowConnectionsFalse": true,
+    "artifacts": [
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/geometry-photo-estimated.bin.gz",
+        "sha256": "24dc683edde1b6db2106f8b3cf5252c1bf76d970c864219041bbdecda87cb0ef",
+        "bytes": 311884
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/own-visible-black-nameplate.webp",
+        "sha256": "bd4713fc4d717265c286d5a5ac983173947751d902c5c7b09118a41986039cf9",
+        "bytes": 52054
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/reference-photo-0.jpg",
+        "sha256": "1a994111c99c7c8b2c52eef26a810476893b97292be0244c0e6e0be5f4502c54",
+        "bytes": 49792
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/reference-photo-1.jpg",
+        "sha256": "314e5b1c7780a3ddfa91a8dbf8f129cd97106f4eca8733068450ccca64409f9f",
+        "bytes": 21340
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/reference-photo-2.jpg",
+        "sha256": "404bf3bb1a76c28f95a04c57002af8bca81f2418129b0a954e61c5b53a83ce7f",
+        "bytes": 47811
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/reference-historical-photo.jpg",
+        "sha256": "0bc1a6d89950a2397b3907861ec0116304e82a9f8fb570c9a54dbdd1704f289d",
+        "bytes": 54213
+      },
+      {
+        "path": "web/platform/assets/m5stack-psu-uk-a024-d/model-plan.json",
+        "sha256": "0d09508bc936c9282ba7ddf72609d81cd17e92b14d19a2138d884fd7bb3d9cf7",
+        "bytes": 9822
+      }
+    ],
+    "notGPUOrCurrentRuntimeAcceptance": true
+  },
+  "proposedFinalPaths": [
+    {
+      "path": "web/platform/assets/m5stack-psu-uk-a024-d/model.json",
+      "sha256": "e8c898d8dff918706e295e5e567af41859bf308ed5d8f37dbe998fd1377c2553",
+      "bytes": 26045,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-uk-a024-d/model-plan.json",
+      "sha256": "0d09508bc936c9282ba7ddf72609d81cd17e92b14d19a2138d884fd7bb3d9cf7",
+      "bytes": 9822,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-uk-a024-d/geometry-photo-estimated.bin.gz",
+      "sha256": "24dc683edde1b6db2106f8b3cf5252c1bf76d970c864219041bbdecda87cb0ef",
+      "bytes": 311884,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-uk-a024-d/original-display-units-model.json",
+      "sha256": "73793ee6892d049b68da45001edaa21152b017a984f9437a7491c5139386aff7",
+      "bytes": 40900,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-uk-a024-d/original-display-units-plan.json",
+      "sha256": "db2a06636bbe0aa25ec14a1132c7dab5e9ff75019fdbfac4ace01a8c5992d3b1",
+      "bytes": 14903,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/m5stack-psu-uk-a024-d.json",
+      "sha256": "e40b14c51db8252fde39ce58618b5f78c910c75174f473a8f66901d0483962d3",
+      "bytes": 31974,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/m5stack-psu-uk-a024-d/uk-photo-fit.json",
+      "sha256": "ca0dfe2a5d96717cf31f59ce588eb2b548fc917edc214c5f15f49e8219d53c8b",
+      "bytes": 71648,
+      "mode": 420
+    }
+  ],
+  "representation": {},
+  "estimation": {
+    "status": "estimated-mm",
+    "method": "New procedural geometry from exact UK photographs and a bounded pin-standard-reference hypothesis. No old normalized geometry is rescaled or relabelled.",
+    "bodySizeMm": [
+      98,
+      62,
+      32
+    ],
+    "bodyEstimatedUncertaintyMm": [
+      25,
+      15,
+      12
+    ],
+    "uncertaintyMeaning": "Plausibility estimates for appearance, not guaranteed error bounds, manufacturing tolerances or statistical confidence intervals.",
+    "fitShellLongRangeMm": [
+      81.48548157784253,
+      115.0221290127669
+    ],
+    "fitShellWidthRangeMm": [
+      56.582152766353374,
+      65.92187709327834
+    ],
+    "fitRmsPixels": 4.850533514949059,
+    "fitMaxPixels": 11.292427247837864,
+    "capDepthMm": {
+      "estimate": 8,
+      "range": [
+        6,
+        12
+      ]
+    },
+    "leadDiameterMm": {
+      "estimate": 3.6,
+      "range": [
+        2.5,
+        5
+      ]
+    },
+    "leadLengthMm": null,
+    "displayPathLengthMm": 807.8774953117679,
+    "leadLayout": "Display arrangement only; actual free length and bends unknown.",
+    "wallThicknessMm": {
+      "estimate": 1.8,
+      "range": [
+        0.8,
+        3
+      ]
+    },
+    "hiddenInternalStructure": "Not reconstructed. No PCB, transformer, contact assignment, polarity, insulation or safety topology is invented.",
+    "electricalPermissions": "none",
+    "revision": "NH121500E12V1.5A exact retailer photograph; historical official1A poster remains a distinct unresolved revision. Current shipment and manufacture date unknown.",
+    "warningZh": "照片估算外观：外壳98×62×32mm，估计误差±25/15/12mm；线长未知。仅对应NH121500E照片版次，不用于插合、制造或供电判断。"
+  },
+  "readonlyObservationCount": 2,
+  "electricalOrGuestPermissionAdded": false,
+  "newCombinedRuntimeExecuted": false,
+  "sourceBeforeAndFactoryEpochsRetained": true,
+  "historicalBodyDebt": 341,
+  "full1028RoleCompletionClaimed": false
+}

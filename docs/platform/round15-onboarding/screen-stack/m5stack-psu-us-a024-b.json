@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-psu-us-a024-b",
+  "modelSha256": "103e9fabd5a2219bdac84a40dc955bafa06f2694bb66d707df715bbb6926d5a0",
+  "sourceCoordinateUnit": "mm",
+  "sourceDimensions": null,
+  "screenPresentation": null,
+  "screenOptics": {},
+  "screenRelatedNativeParts": [],
+  "inspectionGroups": [
+    {
+      "id": "case-open-view",
+      "parts": [
+        "case-upper-photo-estimated",
+        "visible-case-rib--1-0",
+        "visible-case-rib-1-0",
+        "visible-case-rib--1-1",
+        "visible-case-rib-1-1",
+        "visible-case-rib--1-2",
+        "visible-case-rib-1-2",
+        "visible-case-rib--1-3",
+        "visible-case-rib-1-3",
+        "visible-case-rib--1-4",
+        "visible-case-rib-1-4",
+        "visible-case-rib--1-5",
+        "visible-case-rib-1-5",
+        "visible-case-rib--1-6",
+        "visible-case-rib-1-6",
+        "visible-case-rib--1-7",
+        "visible-case-rib-1-7",
+        "visible-case-rib--1-8",
+        "visible-case-rib-1-8",
+        "visible-case-rib--1-9",
+        "visible-case-rib-1-9",
+        "visible-case-rib--1-10",
+        "visible-case-rib-1-10",
+        "visible-cap-receiver-outline",
+        "visible-receiver-side-rail--1",
+        "visible-receiver-side-rail-1",
+        "own-rating-paper-carrier"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        38
+      ],
+      "sourceIds": [
+        "photo-0"
+      ],
+      "notes": "Estimated viewing separation only; not true disassembly."
+    },
+    {
+      "id": "regional-cap-view",
+      "parts": [
+        "regional-cap-photo-carrier",
+        "regional-cap-raised-body",
+        "own-us-visible-flat-prong--1",
+        "own-us-visible-flat-prong-1"
+      ],
+      "offsetMm": [
+        25,
+        0,
+        25
+      ],
+      "sourceIds": [
+        "photo-0"
+      ],
+      "notes": "Source cap is already loose. Inspection motion is a viewing aid, not mating calibration."
+    }
+  ],
+  "unknownCarriers": [
+    {
+      "id": "pcb-main",
+      "kind": "pcb-placeholder",
+      "color": "#68736c",
+      "geometry": {
+        "sizeMm": [
+          68,
+          38,
+          1
+        ],
+        "centerMm": [
+          0,
+          0,
+          0
+        ],
+        "labelSide": "both",
+        "labelSizeMm": [
+          28,
+          5
+        ]
+      },
+      "basis": "unknown",
+      "sourceIds": [
+        "photo-0"
+      ],
+      "notes": "Unseen PCB is an UNKNOWN viewing carrier, not a board outline, population, or electrical reconstruction."
+    },
+    {
+      "id": "dc-unseen-face-unknown",
+      "kind": "printed-marking",
+      "lines": [
+        "UNKNOWN"
+      ],
+      "color": "#fff8d5",
+      "geometry": {
+        "sizeMm": [
+          8,
+          2
+        ],
+        "centerMm": [
+          -85,
+          -59,
+          6.06
+        ]
+      },
+      "basis": "unknown",
+      "sourceIds": [
+        "photo-0"
+      ],
+      "notes": "Platform diagnostic text on the unverified face, not a real product marking."
+    }
+  ],
+  "estimation": {
+    "status": "estimated-mm",
+    "method": "Fresh parameterized visible exterior from this exact regional poster; a metric display estimate with broad authored assumptions, not recovered factory scale or rescaled legacy geometry.",
+    "bodySizeMm": [
+      94,
+      60,
+      34
+    ],
+    "bodyEstimatedUncertaintyMm": [
+      30,
+      20,
+      15
+    ],
+    "uncertaintyMeaning": "Broad appearance assumptions; not measured bounds, manufacturer dimensions, manufacturing tolerances or statistical confidence.",
+    "leadLengthMm": null,
+    "leadDiameterMm": {
+      "estimate": 3.6,
+      "range": [
+        2.5,
+        5
+      ]
+    },
+    "leadLayout": "Photo-like bundled viewing layout. Actual free length, winding count and terminal attachment transform unknown.",
+    "capLayout": "Own regional cap remains loose as shown in source poster; no common camera/scale or precise mating transform inferred.",
+    "hiddenInternalStructure": "Unseen surfaces neutral; PCB UNKNOWN, no transformer/components/contact/polarity topology invented.",
+    "revision": "Own official regional 12V1000mA poster only; current delivered rating and manufacture chronology unknown. UK NH121500E 1.5A not imported.",
+    "electricalPermissions": "none",
+    "warningZh": "US 照片估算外观：壳体94×60×34mm，估计不确定度±30/20/15mm；真实尺寸与线长未知。区域帽按源图分离展示；端头细分和插合未核。"
+  },
+  "condition": "Exact metadata scope; source-specific screen/cover/frame uncertainty remains. A missing screen is not invented. Recess/coverage/rigid reset claims require the original bound source reports and later combined runtime checks; this extraction performs no rendering."
+}

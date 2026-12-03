@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "label": "reconstruction-negatives",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "d81d8910e3fb04b1200f44b38a27afe5c9982531511fbb1d38788864907c2c7d",
+    "bytes": 6319,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "d81d8910e3fb04b1200f44b38a27afe5c9982531511fbb1d38788864907c2c7d",
+  "data": {
+    "sourcePrototypeTwoPositiveOverlapPairs": "original-native-pair-checks.json, source4/6=6.208219481461152mm3 and6/7=13.639748104271188mm3 unchanged originalBReps; reconstructedvisibleassembly notwholeoriginalCADcertification",
+    "negativeArtifacts": [
+      {
+        "directory": "negative-first-front-carrier-and-flat-ball",
+        "retainedFiles": [
+          {
+            "file": "geometry.bin.gz",
+            "sha256": "122c85790082240cd89b22eb1c4106c744c049199488fae529eec28a62256035",
+            "bytes": 223461
+          },
+          {
+            "file": "initial-front-pair-negatives.json",
+            "sha256": "fe3de29f84337cdc67420dbbda354ea1902f751aa8965634cc9b099a48df6c4f",
+            "bytes": 571
+          },
+          {
+            "file": "initial-front-physical-build.json",
+            "sha256": "5da392e56eba98917ce307573c4a7449cc83267e6f6760c67180acf57d6c5582",
+            "bytes": 480
+          },
+          {
+            "file": "model.json",
+            "sha256": "840f36f5cbba7dade7d785f3c06d1817f25fde2bdcf833f5ecc52aacd4ddf5b0",
+            "bytes": 87849
+          }
+        ]
+      },
+      {
+        "directory": "negative-first-rear-route-and-bearings",
+        "retainedFiles": [
+          {
+            "file": "geometry.bin.gz",
+            "sha256": "d1998d29ae3e31bf7766ff794952df420f4efc96fc5befbe54f86ea2764f7b95",
+            "bytes": 352767
+          },
+          {
+            "file": "model.json",
+            "sha256": "ab9a352caef26ef4cf1087e6ec7531316cbfc968f4d40117ed3a9f7aeff662e3",
+            "bytes": 187214
+          },
+          {
+            "file": "physical-geometry-checks.json",
+            "sha256": "6a9f32d82680a89a417bea0b2f645ef6c3de04975d1b8d6b4089f67284392068",
+            "bytes": 3510
+          },
+          {
+            "file": "source-back-visible-assembly.json",
+            "sha256": "26524e687cd28ec64f683626918ab743fb2c26ce540e390214267be9b6521ab0",
+            "bytes": 64355
+          }
+        ]
+      },
+      {
+        "directory": "negative-front-carrier-blocked-service-holes",
+        "retainedFiles": [
+          {
+            "file": "geometry.bin.gz",
+            "sha256": "0af6aac64dc2b8a0d3d24ecf7a3bc094a1bc9ee2b9c46cdf45cb6ac5db5fa345",
+            "bytes": 869395
+          },
+          {
+            "file": "model.json",
+            "sha256": "7b1484d7adbc8e5f71b30a195f53c793aa6672881a37db82cc2725fc362f9253",
+            "bytes": 207925
+          },
+          {
+            "file": "physical-opening-checks.json",
+            "sha256": "a6613b423b7c23bc42d64d83c3a7cfaa8253cbcea4189b30f8248b13e006eec7",
+            "bytes": 12779
+          }
+        ]
+      },
+      {
+        "directory": "negative-projected-frame-union",
+        "retainedFiles": [
+          {
+            "file": "diagnostic.json",
+            "sha256": "d7291ce4974aac06c73e942ccda350b65ecefa8d5d0f156fa678c38468facd45",
+            "bytes": 386
+          },
+          {
+            "file": "geometry.bin.gz",
+            "sha256": "5f2c15788a1f7b0716d43efb53a6046034b15f508ade754d3945a0f9eb070d68",
+            "bytes": 348252
+          },
+          {
+            "file": "model.json",
+            "sha256": "8fe30f8dd7b3d034d75555d6824c5ec64f006523b7c219b32b914f04c20887db",
+            "bytes": 187072
+          },
+          {
+            "file": "normal-check.log",
+            "sha256": "18ac30b684bc9d5a290d556bec0d0d71a77328627eb4163c5ff07053dede3505",
+            "bytes": 1479
+          }
+        ]
+      },
+      {
+        "directory": "negative-rear-ink-high-threshold",
+        "retainedFiles": [
+          {
+            "file": "observed-rear-pcb-printing-only.svg",
+            "sha256": "c26e87a4db273a8b53c765102d8832cafd532bba602d3ecc18c301b5e3452140",
+            "bytes": 41378
+          },
+          {
+            "file": "source-back-surface-printing.json",
+            "sha256": "c8d7ddc847b4ff1b3bf3410d894bb4f2ca55fac0d175929f16dde0ab37408e32",
+            "bytes": 3464
+          }
+        ]
+      },
+      {
+        "directory": "negative-second-rear-route-and-flex",
+        "retainedFiles": [
+          {
+            "file": "geometry.bin.gz",
+            "sha256": "41c852197b3735f9ea72244e5a6244afe942200666dd8948a1f6538125cfe9c4",
+            "bytes": 871632
+          },
+          {
+            "file": "model.json",
+            "sha256": "946332d584edbd2b1ed2c4aee628b5ac68dc41ac443b669edf0d20e38f2d6584",
+            "bytes": 186519
+          },
+          {
+            "file": "physical-geometry-checks.json",
+            "sha256": "cd35693b390c8418f3b96d130d159b13224b4e22026f320f3924b162d0ab8686",
+            "bytes": 2843
+          },
+          {
+            "file": "source-back-visible-assembly.json",
+            "sha256": "1244aa6b79fb82bdab1c100299fe8fcc5e9d36a5cd26ef06777aaeed983eb121",
+            "bytes": 63642
+          }
+        ]
+      },
+      {
+        "directory": "negative-unioned-contact-mesh",
+        "retainedFiles": [
+          {
+            "file": "geometry.bin.gz",
+            "sha256": "f40f1cd10e0c075d9787514ebfb580343776dd454522e3337bd4dd07c2352e27",
+            "bytes": 355888
+          },
+          {
+            "file": "model.json",
+            "sha256": "daf502208491f76c1ca257ec310c9a59de1bb19da487130af441c75b307372de",
+            "bytes": 187215
+          },
+          {
+            "file": "normal-check.log",
+            "sha256": "2cf08c457f7b83157674072f57c016423c4d30901ab3c7018b3e6de95f473424",
+            "bytes": 1479
+          }
+        ]
+      }
+    ],
+    "rejectedSteps": [
+      "Sourceflatcylinder wasnot actualblackball; originalopaqueLCDcontinuouskeyslab/closedports andmisplacedmount not blindlykept",
+      "Projectedworldpolygonunion createdf32 slivers/zero normals; integerpixelunionbeforehomography fixes topology, not camera/material hiding",
+      "Unioned3cubecontact profiles createdzero normals; referencecontacts now2Dorthogonalprofiles extruded once",
+      "Firstrear route had9intersections, second2; duplicatedinductor/flexcandidates rejected, actualvisiblewire approachesoccupiedplug outsidehousing; hiddenentry not invented",
+      "Ownnewfrontsupport blocked6actualserviceholes despite rearCu clear; sourcefrontphoto confirms6visiblegoldrings/centres, newtrim/support R.85±.2 clearance only, sourcePCB/Cu/anchors unchanged",
+      "Highthreshold/wrongphotoROIs clippedrearprinting; corrected actualsourceprint domains, allphysicalcomponents excluded, RGB onlyownraisedfaces"
+    ],
+    "jstCadDownloadFailure": "vendor-cad-attempt-negative.json, no successfulSTEP/archive metadata invented; officialGH familyPDF usedasreference, notactualsupplierBOM"
+  },
+  "noNewRuntimeMeasurement": true
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "label": "source-revision-scope-negative",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "2d3ba10b75e6b9ed3863f9c1f9cd2f5985195fda7c91849d3d21fc15abc28758",
+    "bytes": 2000,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "2d3ba10b75e6b9ed3863f9c1f9cd2f5985195fda7c91849d3d21fc15abc28758",
+  "data": {
+    "targetId": "lilygo-t-deck",
+    "targetSku": "T-Deck original SX1262 868/915MHz",
+    "targetHardwareRevision": "original; not Plus, Pro or V2",
+    "wholeFamilyOverviewNotTargetEvidence": "CurrentWiki original overview containsMIA-M10Q/2000mAh/nontouch text, but originalpinimage/fixedrepo are separateexactoriginalboard source. No Plus/Pro/V2 case/GNSS/battery or false nontouch assertion transferred.",
+    "nativeSourceStepMayBeMechanicalEnvelopeOnly": true,
+    "baselineProjectedKeyboardAndTrackballPhotosNotPhysicalKeycapProof": true,
+    "allNativePartsSourceFrameAndVisiblePortMouthsNeedInspection": true,
+    "sourcePreparationNotCompletedRepair": true,
+    "failedFetchesPreserved": [
+      {
+        "targetId": "lilygo-t-deck",
+        "sourceId": "official-product",
+        "url": "https://lilygo.cc/products/t-deck",
+        "kind": "manufacturer-product-page",
+        "archiveName": "official-product--t-deck",
+        "expectedHistoricalSha256": null,
+        "requestedAt": "2026-12-02T05:04:19.569755Z",
+        "completedAt": "2026-12-02T05:04:19.887721Z",
+        "resolvedUrl": "https://lilygo.cc/products/t-deck",
+        "httpStatus": 429,
+        "mediaType": "text/plain",
+        "curlExitCode": 56,
+        "status": "failed",
+        "error": "curl: (56) The requested URL returned error: 429",
+        "sourceBasename": "t-deck"
+      },
+      {
+        "targetId": "lilygo-t-deck",
+        "sourceId": "official-product-json",
+        "url": "https://lilygo.cc/products/t-deck.json",
+        "kind": "manufacturer-product-data",
+        "archiveName": "official-product-json--t-deck.json",
+        "expectedHistoricalSha256": null,
+        "requestedAt": "2026-12-02T05:04:19.626368Z",
+        "completedAt": "2026-12-02T05:04:19.940197Z",
+        "resolvedUrl": "https://lilygo.cc/products/t-deck.json",
+        "httpStatus": 429,
+        "mediaType": "text/plain",
+        "curlExitCode": 56,
+        "status": "failed",
+        "error": "curl: (56) The requested URL returned error: 429",
+        "sourceBasename": "t-deck.json"
+      }
+    ]
+  },
+  "noNewRuntimeMeasurement": true
+}

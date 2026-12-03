@@ -1,0 +1,862 @@
+{
+  "schemaVersion": 1,
+  "label": "numeric-validation",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+    "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/numeric-validation.json.gz",
+    "sha256": "2dbe460bcaed171f86860d34180b1b451b8a37f45c0c5b72fe52f1892a55d7f6",
+    "bytes": 17372,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "ba6b499891383213bb7d3b5020df2ff109573a464e333b4cf0d44f1c32ce1fdd",
+  "data": {
+    "summaryOnlyNotNewMeasurement": true,
+    "originalSourceModelFactoryToolIdentities": {
+      "planSha256": [
+        "e17597ca995e6c8bd09f3f9e8392b68ff817d26dd835595b75120e12b232dc63"
+      ],
+      "sourceRegistrationSha256": [
+        "a4870c515e2a1ccdea010c89fccef95d3271d118896074d405785ec4f5a10adc"
+      ],
+      "runtimeHashes.manufacturer-model.js": [
+        "52862602a72faccc27a2ef5f8ca8557a5d6031bbf3fd6e2fde9be2523ce32ca2"
+      ],
+      "runtimeHashes.model-inspection.js": [
+        "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028"
+      ],
+      "runtimeHashes.model-port-anchors.js": [
+        "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983"
+      ],
+      "runtimeHashes.scene-interaction.js": [
+        "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651"
+      ],
+      "runtimeHashes.viewer-camera.js": [
+        "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648"
+      ],
+      "runtimeHashes.plate-geometry.js": [
+        "469eae282df0bcfe61e2d5ae743ee564dcbd35c5e1257f75ade477aa826c6e08"
+      ],
+      "runtimeHashes.display-contact.js": [
+        "4e0f0bdc180a653effe609d1dcdba8be075baa888406997e50f87a0174f37138"
+      ],
+      "runtimeHashes.display-optics.js": [
+        "bc8eb605516f133fd3c3890ef381d27d77ea1ea04ae505115d80a941fb405e5a"
+      ],
+      "runtimeHashes.vendor/three.module.min.js": [
+        "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+      ],
+      "catalogSha256": [
+        "c28d31b85046e5c14442f82459583c149faa4531250bebca5c2bf1f3e08754d7"
+      ],
+      "checkerSha256": [
+        "1e2ab10f3d5fba87611faea10046293afe0834fdb997450c5c296f5e564ec7ef"
+      ],
+      "verifierSha256": [
+        "9fff3ea210abf88f7ef2d03dd1d5deb7af3ec97ada969e0f38e81693072454be"
+      ],
+      "rows[].modelSha256": [
+        "64ed3170453977b8ff266a6f293c45e60e9d3832c6543f7b0620dfadc0fdc36d",
+        "316be8055c266d68ceac227086d2714dfe3ac7240d2d4787d3a9ea317baf4a8a"
+      ]
+    },
+    "arrayCounts": [
+      {
+        "path": "rows",
+        "count": 2
+      },
+      {
+        "path": "rows[].rows",
+        "count": 8
+      },
+      {
+        "path": "rows[].rows[].rotation",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes",
+        "count": 57
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].sourcePointMm",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes[].normal",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].rotation",
+        "count": 3
+      },
+      {
+        "path": "rows[].rows[].probes",
+        "count": 57
+      }
+    ],
+    "numericRanges": {
+      "schemaVersion": {
+        "samples": 1,
+        "min": 1,
+        "max": 1
+      },
+      "rows[].rows[].rotation[]": {
+        "samples": 48,
+        "min": -0.2,
+        "max": 0.7
+      },
+      "rows[].rows[].progress": {
+        "samples": 16,
+        "min": 0,
+        "max": 1
+      },
+      "rows[].rows[].probes[].sourcePointMm[]": {
+        "samples": 2736,
+        "min": -19.3,
+        "max": 18
+      },
+      "rows[].rows[].probes[].normal[]": {
+        "samples": 2736,
+        "min": -1,
+        "max": 1
+      },
+      "rows[].rows[].probes[].finiteEyeDistanceMm": {
+        "samples": 912,
+        "min": 58.77781188831707,
+        "max": 77.49622303675629
+      },
+      "rows[].rows[].probes[].residualMm": {
+        "samples": 832,
+        "min": -0.010000007152562773,
+        "max": 4.291536015443853e-08
+      },
+      "rows[].rows[].probes[].firstMaskResidualMm": {
+        "samples": 304,
+        "min": -0.010000007152562773,
+        "max": -0.00999994754788247
+      },
+      "rows[].cameras[].aspect": {
+        "samples": 72,
+        "min": 0.5,
+        "max": 2
+      },
+      "rows[].cameras[].fill": {
+        "samples": 72,
+        "min": 0.65,
+        "max": 0.86
+      },
+      "rows[].cameras[].tested": {
+        "samples": 72,
+        "min": 1,
+        "max": 1
+      },
+      "rows[].cameras[].samples": {
+        "samples": 72,
+        "min": 1,
+        "max": 8
+      },
+      "rows[].cameras[].orientation[]": {
+        "samples": 288,
+        "min": 0,
+        "max": 0.9982005399352042
+      },
+      "rows[].carrier[].samples": {
+        "samples": 6,
+        "min": 4,
+        "max": 6
+      },
+      "rows[].old.rows[].rotation[]": {
+        "samples": 48,
+        "min": -0.2,
+        "max": 0.7
+      },
+      "rows[].old.rows[].progress": {
+        "samples": 16,
+        "min": 0,
+        "max": 1
+      },
+      "rows[].old.rows[].silk[].actualVertexInPCBFrameMm[]": {
+        "samples": 48,
+        "min": -7.074999809265138,
+        "max": 1.8300000429153442
+      },
+      "rows[].old.rows[].silk[].initialVertexInPCBFrameMm[]": {
+        "samples": 48,
+        "min": -7.074999809265137,
+        "max": 1.8300000429153442
+      },
+      "rows[].old.rows[].silk[].distanceFromOriginalPCBSourceMm": {
+        "samples": 16,
+        "min": 0,
+        "max": 1.9984014443252818e-15
+      },
+      "rows[].old.rows[].framebufferCarrierResidualMm": {
+        "samples": 16,
+        "min": 0,
+        "max": 3.807676538434839e-15
+      },
+      "rows[].old.rows[].sourceOuterAADisplayRegression[].uv[]": {
+        "samples": 288,
+        "min": -0.499,
+        "max": 0.499
+      },
+      "rows[].old.summary.silkscreenPCBStates": {
+        "samples": 2,
+        "min": 8,
+        "max": 8
+      },
+      "rows[].old.summary.silkscreenStayedAtPCBSource": {
+        "samples": 2,
+        "min": 8,
+        "max": 8
+      },
+      "rows[].old.summary.maximumSilkscreenDriftMm": {
+        "samples": 2,
+        "min": 1.9984014443252818e-15,
+        "max": 1.9984014443252818e-15
+      },
+      "rows[].old.summary.sourceOuterAARegressionRays": {
+        "samples": 2,
+        "min": 72,
+        "max": 72
+      },
+      "rows[].old.summary.actualFramebufferFirstHits": {
+        "samples": 2,
+        "min": 72,
+        "max": 72
+      },
+      "rows[].old.summary.framebufferRigidStates": {
+        "samples": 2,
+        "min": 8,
+        "max": 8
+      },
+      "rows[].old.summary.inputTargetCount": {
+        "samples": 2,
+        "min": 2,
+        "max": 2
+      },
+      "rows[].summary.actualSourcePoints": {
+        "samples": 2,
+        "min": 57,
+        "max": 57
+      },
+      "rows[].summary.poses": {
+        "samples": 2,
+        "min": 8,
+        "max": 8
+      },
+      "rows[].summary.actualPadRays": {
+        "samples": 2,
+        "min": 456,
+        "max": 456
+      },
+      "rows[].summary.actualPadHits": {
+        "samples": 2,
+        "min": 72,
+        "max": 456
+      },
+      "rows[].summary.actualLongLobeRays": {
+        "samples": 2,
+        "min": 304,
+        "max": 304
+      },
+      "rows[].summary.actualLongLobePadHits": {
+        "samples": 2,
+        "min": 0,
+        "max": 304
+      },
+      "rows[].summary.actualLongLobeMaskBlockers": {
+        "samples": 2,
+        "min": 0,
+        "max": 304
+      },
+      "rows[].summary.finiteViews": {
+        "samples": 2,
+        "min": 30,
+        "max": 42
+      },
+      "rows[].summary.finiteClear": {
+        "samples": 2,
+        "min": 30,
+        "max": 42
+      },
+      "rows[].summary.anchors": {
+        "samples": 2,
+        "min": 5,
+        "max": 7
+      },
+      "rows[].summary.AAFramebufferHits": {
+        "samples": 2,
+        "min": 72,
+        "max": 72
+      },
+      "rows[].summary.silkStayed": {
+        "samples": 2,
+        "min": 8,
+        "max": 8
+      },
+      "rows[].summary.inputTargetCount": {
+        "samples": 2,
+        "min": 2,
+        "max": 2
+      },
+      "summary[].actualSourcePoints": {
+        "samples": 2,
+        "min": 57,
+        "max": 57
+      },
+      "summary[].poses": {
+        "samples": 2,
+        "min": 8,
+        "max": 8
+      },
+      "summary[].actualPadRays": {
+        "samples": 2,
+        "min": 456,
+        "max": 456
+      },
+      "summary[].actualPadHits": {
+        "samples": 2,
+        "min": 72,
+        "max": 456
+      },
+      "summary[].actualLongLobeRays": {
+        "samples": 2,
+        "min": 304,
+        "max": 304
+      },
+      "summary[].actualLongLobePadHits": {
+        "samples": 2,
+        "min": 0,
+        "max": 304
+      },
+      "summary[].actualLongLobeMaskBlockers": {
+        "samples": 2,
+        "min": 0,
+        "max": 304
+      },
+      "summary[].finiteViews": {
+        "samples": 2,
+        "min": 30,
+        "max": 42
+      },
+      "summary[].finiteClear": {
+        "samples": 2,
+        "min": 30,
+        "max": 42
+      },
+      "summary[].anchors": {
+        "samples": 2,
+        "min": 5,
+        "max": 7
+      },
+      "summary[].AAFramebufferHits": {
+        "samples": 2,
+        "min": 72,
+        "max": 72
+      },
+      "summary[].silkStayed": {
+        "samples": 2,
+        "min": 8,
+        "max": 8
+      },
+      "summary[].inputTargetCount": {
+        "samples": 2,
+        "min": 2,
+        "max": 2
+      }
+    },
+    "booleanCounts": {
+      "oldWholeGeometryPrefixExact": {
+        "true": 1
+      },
+      "unrelatedNativeModuleMasksExact": {
+        "true": 1
+      },
+      "oldAAPresentationRFAndInputPreserved": {
+        "true": 1
+      },
+      "rows[].after": {
+        "false": 1,
+        "true": 1
+      },
+      "rows[].rows[].probes[].actualPadHit": {
+        "true": 528,
+        "false": 384
+      },
+      "rows[].rows[].probes[].maskBeforeTarget": {
+        "false": 608,
+        "true": 304
+      },
+      "rows[].cameras[].clear": {
+        "true": 72
+      },
+      "rows[].carrier[].translatedRotatedRestored": {
+        "true": 6
+      },
+      "rows[].old.after": {
+        "true": 2
+      },
+      "rows[].old.rows[].sourceOuterAADisplayRegression[].actualFramebufferHit": {
+        "true": 144
+      }
+    },
+    "scopeNegativeAndUnknownText": {
+      "limits[]": [
+        "Own096 current official KiCad and sameSKU front/back photographs support19 nominal1.2x2mm oval exposed lands, replacing9 older STEP reference1.2mm circles and adding10 visible side testlands. Own board rigid -I+[108.9,99] independently agrees four outline edges/four actual mounting-hole cylinders/nine old pad centres; no147/EE placement. Actual maskclearance0; cut true oval windows only in ownhost masksource1676/1677, preserve unrelated native masks and all oldbinary bytes as historicalunusedprefix. Keep filled copper, no drilledhole/annulus/virtual header. Nativepreview .04mm foil and original seats retained; currentPCB nominalCu.035 differs.005mm, not measuredplating/finish or complete stack claim. Goldtone/roughness visualestimate, exact sourceversion/productionlot unknown. All AA/physicaldepth/2mmrearunknown and RF source unchanged. Pins empty/readonly/no routing/input/firmware added."
+      ]
+    },
+    "omissions": "Raw per-frame/event/triangle arrays, full before/after payloads and logs are not republished. Counts/ranges are exact aggregation; complete original is retained at its original private hash."
+  },
+  "noNewRuntimeMeasurement": true
+}

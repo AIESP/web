@@ -1,0 +1,644 @@
+{
+  "schemaVersion": 1,
+  "label": "selected-native-face-fixture",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "7f86391981fe6da0fdf504d8b14ea8a9fe89d2e0",
+    "path": "docs/platform/evidence/ports-waveshare-20261201/followups/s3lcd28c-port-inventory/selected-native-face-fixture.json",
+    "sha256": "e5180f9588d9dd238b4af2a5a1aa7cbccf7806018df60fb84268a4a01a449a71",
+    "bytes": 70690,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "e5180f9588d9dd238b4af2a5a1aa7cbccf7806018df60fb84268a4a01a449a71",
+  "data": {
+    "summaryOnlyNotNewMeasurement": true,
+    "originalSourceModelFactoryToolIdentities": {
+      "models[].modelBeforeSha256": [
+        "611169389721dd9307f8a09a97776b3d42ba50b082bf7123e1d00dd2f8831c50",
+        "3d88c5bfc6dfc80ff1b8a4cd53739ee39eaa9a9e5d86f7f358422042997e0438"
+      ],
+      "models[].cadRawSha256": [
+        "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "05337d88c127057dc6745db3b3a24cf91ef317bd214779476de3910371e6310b"
+      ],
+      "models[].cadSourceRecord.archive.containerSha256": [
+        "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "2c4d421e5758559ddc5357c263f4b19677e350bf17dab5efc31d73244f316ded"
+      ],
+      "models[].cadSourceRecord.sha256": [
+        "dd7106a33c9feb17ed17f6f23ed7397ad9c1814735bb96afb4852ad847eb2434",
+        "05337d88c127057dc6745db3b3a24cf91ef317bd214779476de3910371e6310b"
+      ],
+      "models[].cadSourceRecord.retained.sha256": [
+        "28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036",
+        "38a6159350fb26e203c0f20b8e377e43d571aef3b07987d5c9c3876cbdaaf4cf"
+      ],
+      "fullPrivateNativeProbeSha256": [
+        "eef79157238bd02b0af80d38ea80350a905f6dcfed8edeb48a770071a192682f"
+      ]
+    },
+    "arrayCounts": [
+      {
+        "path": "models",
+        "count": 2
+      },
+      {
+        "path": "models[].cadSourceRecord.memberTimestampUntrusted",
+        "count": 6
+      },
+      {
+        "path": "models[].properSourceTransform",
+        "count": 4
+      },
+      {
+        "path": "models[].properSourceTransform[]",
+        "count": 4
+      },
+      {
+        "path": "models[].properSourceTransform[]",
+        "count": 4
+      },
+      {
+        "path": "models[].properSourceTransform[]",
+        "count": 4
+      },
+      {
+        "path": "models[].properSourceTransform[]",
+        "count": 4
+      },
+      {
+        "path": "models[].screenBefore.sizeMm",
+        "count": 2
+      },
+      {
+        "path": "models[].screenBefore.positionMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts",
+        "count": 9
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces",
+        "count": 1
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 4
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces",
+        "count": 1
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 8
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces",
+        "count": 1
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 8
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles[].centerWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].sourceCadBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].renderBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces",
+        "count": 13
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].pointWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].circles",
+        "count": 0
+      },
+      {
+        "path": "models[].parts[].faces[].centroidWorldMm",
+        "count": 3
+      },
+      {
+        "path": "models[].parts[].faces[].normalWorld",
+        "count": 3
+      }
+    ],
+    "numericRanges": {
+      "models[].cadSourceRecord.archive.containerBytes": {
+        "samples": 2,
+        "min": 2803010,
+        "max": 5804567
+      },
+      "models[].cadSourceRecord.bytes": {
+        "samples": 2,
+        "min": 17788114,
+        "max": 22210739
+      },
+      "models[].cadSourceRecord.memberTimestampUntrusted[]": {
+        "samples": 12,
+        "min": 2,
+        "max": 2025
+      },
+      "models[].cadSourceRecord.memberFlags": {
+        "samples": 2,
+        "min": 2,
+        "max": 8
+      },
+      "models[].cadSourceRecord.retained.bytes": {
+        "samples": 2,
+        "min": 2792964,
+        "max": 4083222
+      },
+      "models[].nativeTopologyCount": {
+        "samples": 2,
+        "min": 507,
+        "max": 510
+      },
+      "models[].properSourceTransform[][]": {
+        "samples": 32,
+        "min": -27.51409983499479,
+        "max": 18.11083088979922
+      },
+      "models[].screenBefore.sizeMm[]": {
+        "samples": 4,
+        "min": 70.13,
+        "max": 70.13
+      },
+      "models[].screenBefore.positionMm[]": {
+        "samples": 6,
+        "min": 0,
+        "max": 5.61848000534528
+      },
+      "models[].parts[].sourceComponent": {
+        "samples": 18,
+        "min": 287,
+        "max": 489
+      },
+      "models[].parts[].sourceCadBoundsMm[][]": {
+        "samples": 108,
+        "min": -11.520917273388836,
+        "max": 58.59537339172272
+      },
+      "models[].parts[].renderBoundsMm[][]": {
+        "samples": 108,
+        "min": -32.7840461730957,
+        "max": 33.03116226196289
+      },
+      "models[].parts[].faces[].centroidWorldMm[]": {
+        "samples": 198,
+        "min": -32.7840443726338,
+        "max": 31.334105981251607
+      },
+      "models[].parts[].faces[].face": {
+        "samples": 66,
+        "min": 0,
+        "max": 415
+      },
+      "models[].parts[].faces[].normalWorld[]": {
+        "samples": 198,
+        "min": -1.0,
+        "max": 0.7253743687308618
+      },
+      "models[].parts[].faces[].pointWorldMm[]": {
+        "samples": 198,
+        "min": -32.7840443726338,
+        "max": 31.94221781307203
+      },
+      "models[].parts[].faces[].supportMm": {
+        "samples": 66,
+        "min": -29.133123952774582,
+        "max": 36.856228771893186
+      },
+      "models[].parts[].faces[].areaMm2": {
+        "samples": 66,
+        "min": 0.0625,
+        "max": 14.411423165868008
+      },
+      "models[].parts[].faces[].wireCount": {
+        "samples": 66,
+        "min": 1,
+        "max": 2
+      },
+      "models[].parts[].faces[].circles[].radiusMm": {
+        "samples": 38,
+        "min": 0.86,
+        "max": 1.28
+      },
+      "models[].parts[].faces[].circles[].centerWorldMm[]": {
+        "samples": 114,
+        "min": -28.632825956747958,
+        "max": 31.3341059812516
+      }
+    },
+    "booleanCounts": {},
+    "scopeNegativeAndUnknownText": {
+      "models[].screenBefore.basis": [
+        "Active dimensions from mechanical-drawing; located on the exposed native optical window. Internal simplified optical surfaces and AA/VA differences are separately documented.",
+        "Active dimensions from dimension-photo; located on the exposed native optical window. Internal simplified optical surfaces and AA/VA differences are separately documented."
+      ],
+      "scope": [
+        "Selected planar surfaces and contact tips from own official native STEP. Original source bytes and OCP enumeration retained; source raw CAD is not duplicated."
+      ]
+    },
+    "omissions": "Raw per-frame/event/triangle arrays, full before/after payloads and logs are not republished. Counts/ranges are exact aggregation; complete original is retained at its original private hash."
+  },
+  "noNewRuntimeMeasurement": true
+}

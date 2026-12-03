@@ -1,0 +1,397 @@
+{
+  "schemaVersion": 1,
+  "label": "physical-opening-checks",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "d3d69d86b4da11c25d6b5b0276ee4a5b7dfbabcc74b04809bfcd8a2b07582670",
+    "bytes": 7732,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "d3d69d86b4da11c25d6b5b0276ee4a5b7dfbabcc74b04809bfcd8a2b07582670",
+  "data": {
+    "modelSha256": "770e8d3f516fa51e1336409c7600ce11a304588ad80212b0734bd216377d7bde",
+    "geometrySha256": "b7b507c228356770993b22f5a58cd2e698ca289b4fb3ff7ed18e9fae2c15e5f0",
+    "all14BothSideHoleRays": [
+      {
+        "sourceCircleEntity": 1866,
+        "radiusMm": 1.05,
+        "originMm": [
+          -31.582344170475665,
+          -1.7826399503904966,
+          -20
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1866,
+        "radiusMm": 1.05,
+        "originMm": [
+          -31.582344170475665,
+          -1.7826399503904966,
+          20
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1872,
+        "radiusMm": 0.3750005200000075,
+        "originMm": [
+          -32.67454417047564,
+          -17.860839950390485,
+          -20
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1872,
+        "radiusMm": 0.3750005200000075,
+        "originMm": [
+          -32.67454417047564,
+          -17.860839950390485,
+          20
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1873,
+        "radiusMm": 0.3750005200000004,
+        "originMm": [
+          -32.67454417047564,
+          -15.860838870390495,
+          -20
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1873,
+        "radiusMm": 0.3750005200000004,
+        "originMm": [
+          -32.67454417047564,
+          -15.860838870390495,
+          20
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1874,
+        "radiusMm": 0.3750005200000004,
+        "originMm": [
+          -32.67454417047564,
+          -13.86084033039048,
+          -20
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1874,
+        "radiusMm": 0.3750005200000004,
+        "originMm": [
+          -32.67454417047564,
+          -13.86084033039048,
+          20
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1875,
+        "radiusMm": 0.3750005200000004,
+        "originMm": [
+          -32.67454417047564,
+          -11.860839250390477,
+          -20
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1875,
+        "radiusMm": 0.3750005200000004,
+        "originMm": [
+          -32.67454417047564,
+          -11.860839250390477,
+          20
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1876,
+        "radiusMm": 0.3750005200000004,
+        "originMm": [
+          -32.67454417047564,
+          -9.860840710390477,
+          -20
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1876,
+        "radiusMm": 0.3750005200000004,
+        "originMm": [
+          -32.67454417047564,
+          -9.860840710390477,
+          20
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1877,
+        "radiusMm": 0.3750005200000004,
+        "originMm": [
+          -32.67454417047564,
+          -7.86083963039048,
+          -20
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      },
+      {
+        "sourceCircleEntity": 1877,
+        "radiusMm": 0.3750005200000004,
+        "originMm": [
+          -32.67454417047564,
+          -7.86083963039048,
+          20
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "allPhysicalHits": [],
+        "throughAllVisibleAssembly": true
+      }
+    ],
+    "fiveActualCavityBackstops": [
+      {
+        "id": "usb-upper",
+        "originMm": [
+          -0.109968,
+          -50.963367,
+          -1.4
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "firstActualHit": {
+          "part": "back-usb-c-hollow-shell",
+          "distanceMm": 7.170001521484373,
+          "pointMm": [
+            -0.109968,
+            -43.793365478515625,
+            -1.4
+          ],
+          "triangle": 22
+        },
+        "expectedBackstopPart": [
+          "back-usb-c-hollow-shell"
+        ],
+        "acceptedDepthRangeMm": [
+          6.5,
+          7.6
+        ],
+        "trueOpenCavityBackstop": true
+      },
+      {
+        "id": "usb-lower",
+        "originMm": [
+          -0.109968,
+          -50.963367,
+          -3.0
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "firstActualHit": {
+          "part": "back-usb-c-hollow-shell",
+          "distanceMm": 7.170001521484373,
+          "pointMm": [
+            -0.109968,
+            -43.793365478515625,
+            -3.0
+          ],
+          "triangle": 25
+        },
+        "expectedBackstopPart": [
+          "back-usb-c-hollow-shell"
+        ],
+        "acceptedDepthRangeMm": [
+          6.5,
+          7.6
+        ],
+        "trueOpenCavityBackstop": true
+      },
+      {
+        "id": "micro-sd",
+        "originMm": [
+          33.276636,
+          28.935033500000003,
+          -1.5
+        ],
+        "direction": [
+          -1,
+          0,
+          0
+        ],
+        "firstActualHit": {
+          "part": "back-microsd-inner-black-stop",
+          "distanceMm": 14.551006193481449,
+          "pointMm": [
+            18.725629806518555,
+            28.935033500000003,
+            -1.5
+          ],
+          "triangle": 10
+        },
+        "expectedBackstopPart": [
+          "back-microsd-inner-black-stop",
+          "back-microsd-hollow-metal-shell"
+        ],
+        "acceptedDepthRangeMm": [
+          13,
+          15
+        ],
+        "trueOpenCavityBackstop": true
+      },
+      {
+        "id": "grove",
+        "originMm": [
+          -33.235772,
+          33.6320345,
+          -3.2
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "firstActualHit": {
+          "part": "back-grove-hollow-housing",
+          "distanceMm": 8.916001187011691,
+          "pointMm": [
+            -24.319770812988306,
+            33.6320345,
+            -3.2
+          ],
+          "triangle": 85
+        },
+        "expectedBackstopPart": [
+          "back-grove-hollow-housing"
+        ],
+        "acceptedDepthRangeMm": [
+          8,
+          10
+        ],
+        "trueOpenCavityBackstop": true
+      },
+      {
+        "id": "battery-empty",
+        "originMm": [
+          20.97371795609986,
+          -31.658570878127843,
+          -2.65
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "firstActualHit": {
+          "part": "back-battery-gh-reference-housing",
+          "distanceMm": 3.5500007792508894,
+          "pointMm": [
+            20.97371795609986,
+            -28.108570098876953,
+            -2.65
+          ],
+          "triangle": 20
+        },
+        "trueOpenCavityBackstop": true
+      }
+    ],
+    "allHoleRaysThrough": true,
+    "allCavityRaysHitInteriorBackstops": true,
+    "sourceHoleRadiusAndCavityProfilesEstimatedNotManufacturingCertified": true
+  },
+  "noNewRuntimeMeasurement": true
+}

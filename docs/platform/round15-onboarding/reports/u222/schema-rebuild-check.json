@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "label": "schema-rebuild-check",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "c22ee4dc669b7f4aee54ba9610beebbbdf71917913d83e48e69f7eded860efd0",
+    "bytes": 10837,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "c22ee4dc669b7f4aee54ba9610beebbbdf71917913d83e48e69f7eded860efd0",
+  "data": {
+    "itemId": "m5stack-unit-8servos2-i2c-u222",
+    "modelSha256": "d9d3134f87a65149fbabf8b6003f1160b2cd911f4e37599bd4bc01706c9e8a9a",
+    "status": "PASS_BOUNDED_OWN_SOURCE_VISIBLE_KIT_AND13_READONLY_MOUTHS",
+    "finalAssets": 5,
+    "artifactClosure": [
+      {
+        "file": "back-paper.webp",
+        "sha256": "81babadb5d1607f180dd2994faa45977cbe0ba63eec7e4580fdb4430b594eac5",
+        "bytes": 180952,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "documentation-evidence.json",
+        "sha256": "d01652b663361aae7af9f970ef7e9288262a3dc605c48417de3669f4e88d600b",
+        "bytes": 4934,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "drawing-m5-outline.json",
+        "sha256": "a4ff39482690999ec45bcdc1c8da92e22a17cf9d4975f92f6de11d7862c0d732",
+        "bytes": 27279,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "front-paper.webp",
+        "sha256": "2d1d2f9020a5500c23f9503d12575b8b570632d910f87f88779fd4472a3a9717",
+        "bytes": 202734,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "geometry.bin",
+        "sha256": "577e737cd599191ca6461ec8404e59eba22e4ba436b56276ccf5b0f79d39a75a",
+        "bytes": 2144304,
+        "origin": "payload"
+      },
+      {
+        "file": "model-plan.json",
+        "sha256": "516f826f2389b3ca8b0025450b25a514ad712cf47b1e1c38264fecb7993851e9",
+        "bytes": 435649,
+        "origin": "payload"
+      },
+      {
+        "file": "reference-dimension-source-0.pdf",
+        "sha256": "b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94",
+        "bytes": 60200,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-dimension-source-1.png",
+        "sha256": "c7f8a0c439f92f38b80ba718159c01852545af2ad5de26895fbb19a6f1b7534c",
+        "bytes": 410003,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-0.webp",
+        "sha256": "6e316bdddf1613ebc5449de0ae7342e610dc24ebfeb369fc0de8dc474a49dafa",
+        "bytes": 113701,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-1.webp",
+        "sha256": "c51ff6b57bd2b58032db7a2638267d0b0b59db62e2b429f5e739f78d8caf550a",
+        "bytes": 281360,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-2.webp",
+        "sha256": "5f54f8574313183aeb1ead0a2d96b50931ef8aab15c59969c7525512e1046680",
+        "bytes": 73633,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-3.webp",
+        "sha256": "c0e1a4a0bad8fe92d18de073cc1786ccc75177bed0ad5d98f2b736d4e1c37b22",
+        "bytes": 33805,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-4.webp",
+        "sha256": "4563801a24db81a99284fa22a70725682bd5e069ed6b0ed7cb82c0c02f6c8af9",
+        "bytes": 80333,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-5.webp",
+        "sha256": "ab985202479f228c343eddfdab70cc2debd7a867844cc4b255fbb4a6d8a426de",
+        "bytes": 97175,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-6.webp",
+        "sha256": "753f738ae302f0119f73633f00a74f393f20134d892836f440147ae7124976ce",
+        "bytes": 21538,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-7.webp",
+        "sha256": "2276bad5b73e634021ea5148cc92c22aeedbc67b2d73e260899b99c515ced16d",
+        "bytes": 74118,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-8.webp",
+        "sha256": "da847adbd7b49056391f93e5c167b53e638cb5df889ed24c14bc1960d523e3e8",
+        "bytes": 85446,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-photo-9.webp",
+        "sha256": "420ccce684a860a27abd97589a0607787f4340a8be4d952fbbd4ec81193d5925",
+        "bytes": 77830,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "reference-technical-0.pdf",
+        "sha256": "0bfcb87adeba6984e559a2376f8738234ade66b67d156a67bacdedcc751a71eb",
+        "bytes": 407375,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "storefront-evidence.json",
+        "sha256": "7ec3dbfba1589167b239c1c69511373fbdfd03a0cd1016f373123907273a3d3f",
+        "bytes": 2474,
+        "origin": "pinned-e697-inherited"
+      },
+      {
+        "file": "address-body-source.webp",
+        "sha256": "dfecc4d1372443c961ff684ea042cb656f6745b19ea6dcbcbf533008f56ba528",
+        "bytes": 39482,
+        "origin": "payload"
+      },
+      {
+        "file": "address-arrow-source.webp",
+        "sha256": "13f9d8466f5577d1909f7e2b13b944f3f6bd66327aeeac96d1eebcfd511022d9",
+        "bytes": 8938,
+        "origin": "payload"
+      }
+    ],
+    "original34ProjectPartsRetained": true,
+    "sourceGeometryChangedParts": 9,
+    "originalBinaryPrefixBytes": 511344,
+    "originalBinaryPrefixSha256": "a638e16057e82d82b90f3149f54a711bb7b65f4f2244f0f819925a565c806815",
+    "includedCableNativeParts": 26,
+    "manufacturerCadClaim": false,
+    "knownVisibleOmissionsWithinReviewedKitScope": [],
+    "reviewedVisibleScope": "24x56/R3 steppedcase mainZ11.5/LEGO8, ownsource DCaxisY-7.19/Z6.3, actualclosedgrayarrowrotaryface, authenticLfront/backpaper/M5recess, two4.85mountbores/twoopen-toproundedendgrooves,8configurable3pinrows/twobrownI2Cmouths/DC andoneincluded20cmfourwirecable.",
+    "overallHistoricalPartialMetadata": "Originaloverallpartial flag remainsforhiddenmechanics/contact/boardrevision/guestfunctions; boundedvisiblefit of listedsourcekit is independentlyPASS, absenceoffullCAD/hiddenBOM isnotvisualtaskgate.",
+    "realGraphPortsRetained": 1,
+    "readonlyMouths": 13,
+    "bodyMouths": 11,
+    "providedCableEnds": 2,
+    "actualRuntimeCoreCommit": "cac85d0d933507a289374d257c68dfc54a4d28f5",
+    "actualRuntimeSources": [
+      {
+        "path": "web/platform/app.js",
+        "bytes": 129362,
+        "sha256": "b2571cc7594b5b1ae54f882a95a64245d119bac2c9a0276b4f82840d290626de"
+      },
+      {
+        "path": "web/platform/accessory-view.js",
+        "bytes": 6757,
+        "sha256": "5ff1fdc8ba991c3f2ec225a55499c30fc8bd3ef49a8bbaecea1112c134fa6ff5"
+      },
+      {
+        "path": "web/platform/assembly.js",
+        "bytes": 21498,
+        "sha256": "3e47c5087962289a812cf1b22e2ac68d48f3b8b567d7eed62b72b5ceaf61448f"
+      },
+      {
+        "path": "web/platform/assembly-picker.js",
+        "bytes": 6305,
+        "sha256": "86a38c150219f31ef42ec368eb5708a245ac7d298e468edc2deba8097849f0ac"
+      },
+      {
+        "path": "web/platform/assembly-preview.js",
+        "bytes": 33689,
+        "sha256": "aa1f4c53256b2f511c6ac73ff7493fd3b49ce69c1c9902c74f45fabe9641478b"
+      },
+      {
+        "path": "web/platform/scene-view.js",
+        "bytes": 62744,
+        "sha256": "ccca92b8d253e61b5e0cc675f7c53784fd245e7564e3f1b82800b06b5e148372"
+      },
+      {
+        "path": "web/platform/viewer-camera.js",
+        "bytes": 14170,
+        "sha256": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648"
+      },
+      {
+        "path": "web/platform/scene-interaction.js",
+        "bytes": 9124,
+        "sha256": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651"
+      },
+      {
+        "path": "web/platform/manufacturer-model.js",
+        "bytes": 42088,
+        "sha256": "52862602a72faccc27a2ef5f8ca8557a5d6031bbf3fd6e2fde9be2523ce32ca2"
+      },
+      {
+        "path": "web/platform/model-port-anchors.js",
+        "bytes": 5601,
+        "sha256": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983"
+      },
+      {
+        "path": "web/platform/model-inspection.js",
+        "bytes": 5450,
+        "sha256": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028"
+      },
+      {
+        "path": "web/platform/brand-assets.js",
+        "bytes": 11546,
+        "sha256": "f654aba4220830c1a477713a1818757cc4e52e23d01f479849432f6ef2e7b0ee"
+      },
+      {
+        "path": "web/platform/brand-asset-config.js",
+        "bytes": 119,
+        "sha256": "f6043d6eafe2f8e9af58e77709653749ca0b31db8dbfb52a9e1ac2e01433ba67"
+      },
+      {
+        "path": "web/platform/grove-geometry.js",
+        "bytes": 3862,
+        "sha256": "fa5b69dfba9e272400a0ca3a980c9cbd547608a4e147a85ce9b7869ab837e639"
+      },
+      {
+        "path": "web/platform/pcb-placeholder.js",
+        "bytes": 1616,
+        "sha256": "70de8a90e80458ef5be1b3a3b828c6508b038d40e9c377810cbb6804d0fbd5ac"
+      },
+      {
+        "path": "web/platform/projected-texture.js",
+        "bytes": 1252,
+        "sha256": "e31f8403669e728a2092bac56bac8e01827a5f121c112b9012b3dbc0e1819b2a"
+      },
+      {
+        "path": "web/platform/model-scale.js",
+        "bytes": 5266,
+        "sha256": "e9cff05b4858258a766325ed7ab1505ed32a20150d287b3406477a9a14ce5f08"
+      },
+      {
+        "path": "web/platform/model-binary.js",
+        "bytes": 3498,
+        "sha256": "cdcf4739f4e567d56a9a8cab122e787c3390cedea305e026dceee0f9339ac4c2"
+      },
+      {
+        "path": "web/platform/geometry-transport.js",
+        "bytes": 1450,
+        "sha256": "0f3174ef0cc464ddeb5b556931a1b85007da6b19218af1709a2484bf0bcffea2"
+      },
+      {
+        "path": "web/platform/vendor/three.module.min.js",
+        "bytes": 338908,
+        "sha256": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+      }
+    ],
+    "actualCallerHtmlSha256": "514943f5c7f53be612ce219346912a129df56196d58b65bc452455525b54e501",
+    "actualCallerProfileSha256": "097af7aaa675d8dc4509ab8db3b71cd53171b6b631ee3ca16152135f9f648daa",
+    "normalFactoryPoses": 104,
+    "actualSceneViewSelections": 26,
+    "mouthContexts": 1599,
+    "mouthRays": 38745,
+    "directSourceFeatureRays": 76,
+    "actualThroughMountBores": 2,
+    "rigidCarrierPoses": 9,
+    "continuousInspectionCarrierPoses": 41,
+    "sourceFeatureGpuContexts": 128,
+    "strict4x4UnsupportedSamples": 0,
+    "independent5FreshAssetsByteExact": true,
+    "sourceCaptureSuccesses": 14,
+    "sourceCaptureAttempts": 15,
+    "legacyInPhysicalSideUnproven": true,
+    "oldUnattachedLinkEndpointRetainedSchematic": true,
+    "noNewElectricalOrRuntimePermission": true,
+    "notFutureCombined29cAdoption": true,
+    "prospectiveActualCatalogSchema": {
+      "report": "u222-catalog-prospective-private/report.json",
+      "sha256": "5aafb5b178c1a0f8fe9f191c248c0e886fc47023ac2d642e62476b4bf1d40fa9",
+      "fullCatalogBeforeAfterProblems": [
+        0,
+        0
+      ],
+      "targetBranchBeforeAfterProblems": [
+        0,
+        0
+      ],
+      "actualSourceRecordsValidated": 14
+    },
+    "limits": [
+      "1.2mm wall/floor/roof, seam2.8±.35, DCvisible10x7.2±.4/collardepth1.18±.5, headerphotoregistration±.6, rotaryD3.1±.3/sourcecolour±.4, endgroovedepth±.4 are authoredestimates, notmanufacturertolerances.",
+      "Providedplug±.5/diameter.9±.2mm and20cmregistration±20mm are authoredsourceconstraints; looseUcurve is displaylayout not packaging/flex/strain.",
+      "UnknownhiddenPCB/fullcomponentpopulation/latches/exactrelease/contactpin1/detents do not negateboundedvisiblewebsite sourcefit; notclaimedcertified.",
+      "Front/backseparation±Z andPCB+8Z are inspectionvisualization travel, notrealmechanicalreleaseproof; samecarrierrelationships/visiblemotion checkedseparately."
+    ]
+  },
+  "noNewRuntimeMeasurement": true
+}

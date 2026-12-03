@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 1,
+  "recordId": "lilygo-t-deck",
+  "modelSha256": "770e8d3f516fa51e1336409c7600ce11a304588ad80212b0734bd216377d7bde",
+  "sourceCoordinateUnit": "mm",
+  "sourceDimensions": {
+    "width": 69.59239959716797,
+    "height": 99.52672576904297,
+    "depth": 13.5,
+    "basis": "Finite reconstructed visible bounds; sameSKU nativePCB/DXF/photoframe, all hiddenheights/standardfamilymouthinternals estimated. Nominal100×68×11 versus mechanicalprototype and observed protrusions discrepancy retained withoutscaling; no manufacturingcertificate."
+  },
+  "screenPresentation": {
+    "sizeMm": [
+      58.0,
+      43.5
+    ],
+    "positionMm": [
+      -2.8354282952417638,
+      24.862548429397382,
+      6.552
+    ],
+    "sourceIds": [
+      "photo-9bfa157f998f",
+      "source-970ec816affc"
+    ],
+    "basis": "SameSKUphoto asymmetricilluminatedregion; nativeenvelope/nominal2.8inch/currentAAunknown. Old58×43.5estimate retainedwithin1mm photoallocation, realpixels belowcover.",
+    "notes": "No staticgameimage, estimated opticallyactiveboundary not manufacturerAA/tolerance."
+  },
+  "screenOptics": {},
+  "screenRelatedNativeParts": [
+    {
+      "name": "lcd-native-upper-support",
+      "role": "component",
+      "sourceIds": [
+        "source-970ec816affc"
+      ],
+      "byteOffset": 526464,
+      "vertexCount": 36,
+      "boundsMm": [
+        [
+          -34.12355041503906,
+          41.76335906982422,
+          0.7000000476837158
+        ],
+        [
+          32.943756103515625,
+          48.76335906982422,
+          2.9000000953674316
+        ]
+      ]
+    },
+    {
+      "name": "lcd-native-lower-left-support",
+      "role": "component",
+      "sourceIds": [
+        "source-970ec816affc"
+      ],
+      "byteOffset": 527328,
+      "vertexCount": 36,
+      "boundsMm": [
+        [
+          -34.12671661376953,
+          0.31896209716796875,
+          0.7000000476837158
+        ],
+        [
+          -9.126724243164062,
+          15.318962097167969,
+          2.9000000953674316
+        ]
+      ]
+    },
+    {
+      "name": "lcd-physical-backing",
+      "role": "component",
+      "sourceIds": [
+        "source-970ec816affc",
+        "photo-9bfa157f998f"
+      ],
+      "byteOffset": 944064,
+      "vertexCount": 36,
+      "boundsMm": [
+        [
+          -34.12354278564453,
+          0.3189605474472046,
+          3.5
+        ],
+        [
+          32.933074951171875,
+          48.76335525512695,
+          6.25
+        ]
+      ]
+    },
+    {
+      "name": "lcd-pixel-bearing-dark-layer",
+      "role": "component",
+      "sourceIds": [
+        "photo-9bfa157f998f"
+      ],
+      "byteOffset": 944928,
+      "vertexCount": 36,
+      "boundsMm": [
+        [
+          -34.12354278564453,
+          0.3189605474472046,
+          6.25
+        ],
+        [
+          32.933074951171875,
+          48.76335525512695,
+          6.550000190734863
+        ]
+      ]
+    },
+    {
+      "name": "lcd-asymmetric-source-black-border",
+      "role": "component",
+      "sourceIds": [
+        "photo-9bfa157f998f"
+      ],
+      "byteOffset": 945792,
+      "vertexCount": 864,
+      "boundsMm": [
+        [
+          -34.12354278564453,
+          0.3189605474472046,
+          6.550000190734863
+        ],
+        [
+          32.933074951171875,
+          48.76335525512695,
+          6.599999904632568
+        ]
+      ]
+    },
+    {
+      "name": "lcd-front-clear-cover",
+      "role": "glass",
+      "sourceIds": [
+        "photo-9bfa157f998f"
+      ],
+      "byteOffset": 966528,
+      "vertexCount": 36,
+      "boundsMm": [
+        [
+          -34.12354278564453,
+          0.3189605474472046,
+          6.599999904632568
+        ],
+        [
+          32.933074951171875,
+          48.76335525512695,
+          7.0
+        ]
+      ]
+    },
+    {
+      "name": "lcd-estimated-bearing-spacer-2",
+      "role": "component",
+      "sourceIds": [
+        "source-970ec816affc",
+        "photo-73d3fb12c888"
+      ],
+      "byteOffset": 967392,
+      "vertexCount": 36,
+      "boundsMm": [
+        [
+          -34.12354278564453,
+          41.76335525512695,
+          2.9000000953674316
+        ],
+        [
+          32.933074951171875,
+          48.76335525512695,
+          3.5
+        ]
+      ]
+    },
+    {
+      "name": "lcd-estimated-bearing-spacer-3",
+      "role": "component",
+      "sourceIds": [
+        "source-970ec816affc",
+        "photo-73d3fb12c888"
+      ],
+      "byteOffset": 968256,
+      "vertexCount": 36,
+      "boundsMm": [
+        [
+          -34.12354278564453,
+          0.3189605474472046,
+          2.9000000953674316
+        ],
+        [
+          -9.126713752746582,
+          15.318960189819336,
+          3.5
+        ]
+      ]
+    }
+  ],
+  "inspectionGroups": [
+    {
+      "id": "display",
+      "parts": [
+        "lcd-native-upper-support",
+        "lcd-native-lower-left-support",
+        "lcd-physical-backing",
+        "lcd-pixel-bearing-dark-layer",
+        "lcd-asymmetric-source-black-border",
+        "lcd-front-clear-cover",
+        "lcd-estimated-bearing-spacer-2",
+        "lcd-estimated-bearing-spacer-3",
+        "live-display"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        18
+      ],
+      "sourceIds": [
+        "source-970ec816affc"
+      ],
+      "notes": "Rigid sourceobservation, no certifiedflexroute/disassembly."
+    },
+    {
+      "id": "front-keyboard",
+      "parts": [
+        "keyboard-source-derived-lower-keymat",
+        "trackball-photo-receiving-housing",
+        "trackball-photo-metal-cup",
+        "trackball-photo-black-ball",
+        "trackball-photo-clear-trim",
+        "front-photo-keyboard-perimeter-support",
+        "physical-key-q",
+        "physical-key-w",
+        "physical-key-e",
+        "physical-key-r",
+        "physical-key-t",
+        "physical-key-y",
+        "physical-key-u",
+        "physical-key-i",
+        "physical-key-o",
+        "physical-key-p",
+        "physical-key-a",
+        "physical-key-s",
+        "physical-key-d",
+        "physical-key-f",
+        "physical-key-g",
+        "physical-key-h",
+        "physical-key-j",
+        "physical-key-k",
+        "physical-key-l",
+        "physical-key-backspace",
+        "physical-key-alt",
+        "physical-key-z",
+        "physical-key-x",
+        "physical-key-c",
+        "physical-key-v",
+        "physical-key-b",
+        "physical-key-n",
+        "physical-key-m",
+        "physical-key-dollar",
+        "physical-key-enter",
+        "physical-key-shiftleft",
+        "physical-key-microphone",
+        "physical-key-space",
+        "physical-key-symbol",
+        "physical-key-shiftright",
+        "keyboard-photo-visible-white-frame",
+        "cover-key:trackball-up",
+        "cover-key:trackball-down",
+        "cover-key:trackball-left",
+        "cover-key:trackball-right"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        10
+      ],
+      "sourceIds": [
+        "photo-9bfa157f998f"
+      ],
+      "notes": "35realcaps andnativeball move with reconstructedfrontcarrier, not aprintedflatkeyboard."
+    },
+    {
+      "id": "main-pcb",
+      "parts": [
+        "pcb-source-profile-with-visible-holes",
+        "source-visible-seven-front-copper",
+        "source-visible-seven-back-copper",
+        "back-esp32-module-pcb",
+        "back-esp32-metal-cover",
+        "back-upper-qfn-photo",
+        "back-c3-photo-qfn",
+        "back-lora-module-pcb",
+        "back-lora-photo-metal-cover",
+        "back-observed-smd-000",
+        "back-observed-smd-001",
+        "back-observed-smd-002",
+        "back-observed-smd-003",
+        "back-observed-smd-004",
+        "back-observed-smd-005",
+        "back-observed-smd-006",
+        "back-observed-smd-007",
+        "back-observed-smd-008",
+        "back-observed-smd-009",
+        "back-observed-smd-010",
+        "back-observed-smd-011",
+        "back-observed-smd-012",
+        "back-observed-smd-013",
+        "back-observed-smd-014",
+        "back-observed-smd-015",
+        "back-observed-smd-016",
+        "back-observed-smd-017",
+        "back-observed-smd-018",
+        "back-observed-smd-019",
+        "back-observed-smd-020",
+        "back-observed-smd-021",
+        "back-observed-smd-022",
+        "back-observed-smd-023",
+        "back-observed-smd-024",
+        "back-observed-smd-025",
+        "back-observed-smd-026",
+        "back-observed-smd-027",
+        "back-observed-smd-028",
+        "back-observed-smd-029",
+        "back-observed-smd-030",
+        "back-observed-smd-031",
+        "back-observed-smd-032",
+        "back-observed-smd-033",
+        "back-observed-smd-034",
+        "back-observed-smd-035",
+        "back-observed-smd-036",
+        "back-observed-smd-037",
+        "back-observed-smd-038",
+        "back-observed-smd-039",
+        "back-observed-smd-040",
+        "back-observed-smd-041",
+        "back-observed-smd-042",
+        "back-observed-smd-043",
+        "back-observed-smd-044",
+        "back-observed-smd-046",
+        "back-observed-smd-047",
+        "back-observed-smd-048",
+        "back-observed-smd-049",
+        "back-observed-smd-050",
+        "back-observed-smd-051",
+        "back-observed-smd-052",
+        "back-observed-smd-053",
+        "back-observed-smd-054",
+        "back-observed-smd-055",
+        "back-observed-smd-056",
+        "back-observed-smd-057",
+        "back-observed-smd-058",
+        "back-observed-smd-059",
+        "back-observed-smd-060",
+        "back-observed-smd-061",
+        "back-observed-smd-062",
+        "back-observed-smd-063",
+        "back-observed-smd-064",
+        "back-observed-smd-066",
+        "back-observed-smd-067",
+        "back-observed-smd-068",
+        "back-observed-smd-069",
+        "back-observed-smd-070",
+        "back-observed-smd-071",
+        "back-observed-smd-072",
+        "back-observed-smd-073",
+        "back-observed-smd-074",
+        "back-observed-smd-075",
+        "back-observed-smd-076",
+        "back-observed-smd-077",
+        "back-observed-smd-078",
+        "back-photo-inductor",
+        "back-bottom-small-qfn",
+        "back-mic-0-acoustic-can",
+        "back-mic-1-acoustic-can",
+        "back-usb-c-hollow-shell",
+        "back-usb-c-reference-tongue",
+        "back-usb-c-source-logical-contact-reference",
+        "back-microsd-hollow-metal-shell",
+        "back-microsd-inner-black-stop",
+        "back-grove-hollow-housing",
+        "back-grove-four-reference-contacts",
+        "back-battery-gh-reference-housing",
+        "back-battery-gh-two-reference-contacts",
+        "back-speaker-gh-reference-housing",
+        "back-speaker-gh-two-reference-contacts",
+        "back-speaker-photo-occupied-plug",
+        "back-photo-speaker-frame",
+        "back-photo-speaker-diaphragm",
+        "back-photo-speaker-wire-0",
+        "back-photo-speaker-wire-1",
+        "back-photo-flex-gray-stiffener",
+        "back-photo-occupied-gold-flex",
+        "back-rf-microcoax-base",
+        "back-rf-microcoax-ring",
+        "back-rf-microcoax-centre-reference",
+        "back-reset-photo-housing",
+        "back-reset-photo-unbound-cap",
+        "back-power-slide-photo-housing",
+        "back-power-slide-photo-unbound-cap"
+      ],
+      "offsetMm": [
+        0,
+        0,
+        -10
+      ],
+      "sourceIds": [
+        "source-970ec816affc"
+      ],
+      "notes": "All actualbackcomponents/ports/wire observers move with sourcePCB; rigidexpandedview not certified disassembly/flexstrain."
+    }
+  ],
+  "unknownCarriers": [],
+  "estimation": null,
+  "condition": "Exact metadata scope; source-specific screen/cover/frame uncertainty remains. A missing screen is not invented. Recess/coverage/rigid reset claims require the original bound source reports and later combined runtime checks; this extraction performs no rendering."
+}

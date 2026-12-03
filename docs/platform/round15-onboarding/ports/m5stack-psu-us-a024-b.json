@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "recordId": "m5stack-psu-us-a024-b",
+  "modelSha256": "103e9fabd5a2219bdac84a40dc955bafa06f2694bb66d707df715bbb6926d5a0",
+  "condition": "Exact source observation metadata from sealed N15 native model; not a new camera/GPU or mating measurement",
+  "observationCount": 2,
+  "observations": [
+    {
+      "id": "regional-ac-photo",
+      "type": "US-cap-photo-estimate",
+      "parentPart": "regional-cap-raised-body",
+      "positionMm": [
+        78,
+        0,
+        5.08
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          78,
+          0,
+          5.08
+        ],
+        [
+          80,
+          0,
+          5.08
+        ],
+        [
+          76,
+          0,
+          5.08
+        ],
+        [
+          78,
+          1,
+          5.08
+        ],
+        [
+          78,
+          -1,
+          5.08
+        ]
+      ],
+      "sourceIds": [
+        "photo-0"
+      ],
+      "allowConnections": false,
+      "scope": "Read-only cap exterior observation, not contact plane, pin1 or insertion axis.",
+      "positionStatus": "Loose cap display layout, unmeasured metric estimate"
+    },
+    {
+      "id": "dc-output-photo",
+      "type": "XT30-family-photo-estimate",
+      "parentPart": "dc-family-photo-envelope",
+      "positionMm": [
+        -85,
+        -59,
+        6.08
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "mouthViewSamplesMm": [
+        [
+          -85,
+          -59,
+          6.08
+        ],
+        [
+          -83,
+          -59,
+          6.08
+        ],
+        [
+          -87,
+          -59,
+          6.08
+        ],
+        [
+          -85,
+          -58.2,
+          6.08
+        ],
+        [
+          -85,
+          -59.8,
+          6.08
+        ]
+      ],
+      "sourceIds": [
+        "photo-0"
+      ],
+      "allowConnections": false,
+      "scope": "Read-only photographed connector exterior observation. Actual mating face/depth/subtype/polarity remain UNKNOWN.",
+      "positionStatus": "Unmeasured flexible-lead display pose",
+      "normalEvidence": "Observer direction for the illustrated visible face, not a verified physical insertion axis."
+    }
+  ],
+  "interpretation": "Positions, normals and samples remain source-bound viewing frames. No pin1/insertion/depth/electrical/guest permission is granted. Unknown/occupied/blocked states in original numerical reports are not upgraded."
+}

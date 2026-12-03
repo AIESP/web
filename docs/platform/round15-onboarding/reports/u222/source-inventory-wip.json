@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "label": "source-inventory-wip",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "ebcffa994001b55398903d8579af9d73078bf194c767b66651b3182756f37fc1",
+    "bytes": 4755,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "ebcffa994001b55398903d8579af9d73078bf194c767b66651b3182756f37fc1",
+  "data": {
+    "itemId": "m5stack-unit-8servos2-i2c-u222",
+    "status": "WIP_OWN_SOURCE_GEOMETRY_ERRORS_IDENTIFIED_NO_FINAL_PAYLOAD",
+    "pinnedBaseline": {
+      "core": "e6977a60a28c5e2273d4c8bd27ea0b618b6bb609",
+      "material": "0e13db5e23a1d9598e302a991bed1c2d6186f77f",
+      "modelSha256": "d5debf74e493ae2b18e86ccebf310d8625a553c0e31c209494e28e16a99e102c",
+      "planSha256": "dba41a1b5bc444725f912657d75af01b496f5a8f020d4878476942d05b961261",
+      "geometrySha256": "a638e16057e82d82b90f3149f54a711bb7b65f4f2244f0f819925a565c806815",
+      "projectNativeFormatPartCount": 34,
+      "notManufacturerCAD": true
+    },
+    "ownSourceProof": {
+      "dimensionPdf": {
+        "id": "u222-dimension-source-0-recheck-20261202",
+        "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1281/U222_Unit_8Servos2-I2C_model_size.pdf",
+        "sha256": "b7e9c380cbb364547acfe9b1cb6b44300d37856bd9de8ab7b0b3dc46d430aa94",
+        "fetchedAt": "2026-12-02T15:04:36.738643Z"
+      },
+      "sidePhoto": {
+        "id": "u222-photo-6-recheck-20261202",
+        "url": "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/U222_8-Channel_Servo2_I2C_Unit_STM32G031_12.webp?v=1790220820",
+        "sha256": "753f738ae302f0119f73633f00a74f393f20134d892836f440147ae7124976ce",
+        "fetchedAt": "2026-12-02T15:04:37.546034Z"
+      },
+      "photoPixelRegistration": {
+        "backZ0ImageY": 919,
+        "upperFrontZ11p5ImageY": 685,
+        "legoFrontZ8ImageY": 753,
+        "dcAxisImageY": 791,
+        "pixelsPerMm": 20.347826086956523,
+        "observedDcAxisMm": 6.2905982905982905,
+        "observedLegoPlaneMm": 8.158119658119658,
+        "method": "Authorednearorthographic sideviewregistration; image+Ydown. Sourcesize11.5 independentlysetsverticalscale, source LEGO8plane isa cross-check, not fitinput. Pixelpositions approximate4px/wholeviewperspective, conservative authoredregistrationuncertainty±.35mm, notvendor tolerance."
+      },
+      "dimensionDcAxisMm": 6.3,
+      "dimensionStepDifferenceMm": 3.5,
+      "upperFrontPlaneMm": 11.5,
+      "lowerLegoPlaneMm": 8,
+      "baselineUpperFrontPlaneMm": 8,
+      "baselinePaperPlaneMm": 8.015,
+      "baselineDcAxisMm": 3.5,
+      "baselineDcDifferenceMm": 2.8,
+      "sourceNotSiblingProof": "Own U222 document links andactualdownload hash establishgeometry; PDF hash happens to be byte-identical to U223 manufacturerlinked drawing. This doesnot permit inheritingU223I/O/PCB/rotary/component/sourcefacts."
+    },
+    "physicalInventory": {
+      "unitGroveI2cMouths": 2,
+      "configurable3PinChannels": 8,
+      "dcInput": 1,
+      "unitPhysicalMouthTotal": 11,
+      "includedGrove20cmCables": 1,
+      "includedCableEndsSeparate": 2,
+      "knownVisibleCableOmission": true,
+      "addressRotaryIsNotExternalPort": true,
+      "ledLensesOrWhiteDiffuserGeometryPendingOwnSourceReview": true
+    },
+    "portAndProtocolBoundary": {
+      "physicalPrintedNames": [
+        "PORT.A I2C",
+        "PORT.B I2C"
+      ],
+      "printedRoleSourceIds": [
+        "u222-photo-5-recheck-20261202",
+        "u222-photo-7-recheck-20261202"
+      ],
+      "unitConfiguration": "OwnschemaUnit R8/R9=0Ohm,R10/R11=NCsharesI2Conboth; boardpopulation notverified, preserveoldfacts. NevercallUARTChainexecution.",
+      "channelDirection": "8mode-configurableServo/digitalin/out/ADC/RGB/PWM, not8fixedoutputs.",
+      "electricalRuntimeOrPhysicalPermissionGranted": false,
+      "newSourceAnchorProposalPending": true,
+      "legacyInPhysicalAorBNotProvenYet": true,
+      "nativeServoRowNumbersAreNotVendorChannelProof": true,
+      "sourceCH0NearestRotaryPositiveY_CH7NearestLegoNegativeY": true,
+      "baselineNativeRow0Y": -11.17,
+      "baselineNativeRow7Y": 8.17,
+      "sourcePaperLabelOffsetsVisibleInManufacturerPhoto": "PrintedCHtext isverticallyoffsetrelativegoldpins alsoinexactsourcephoto2; mustnotmoveauthenticpaper/claimrenderUVerror to forcealignment. Actualmanufacturerchannel-electricalcontact/pin1 authority notgranted."
+    },
+    "nextGeometryWork": [
+      "Reconstructownupper11.5/lower8step andsidecaseDCaperture fromowndrawing/photo; oldglobal8bodyandaxis3.5 are wrong. Preserveoldbinary/sourceevidence beforeanyreplacement.",
+      "DCblackfaceenvelope/sourceoffset andmouthcentre needownphoto/diagram measurement; hiddenaxialdepth authoredestimate.",
+      "Source-body±YbrownGrovepose/roof,8real3Pinrowpositions androtaryprint/carrier: verifyownsource, not copyU223bluegroveorCapdimensions.",
+      "Addoneown-includes20cmlooseestimatedcable/2observationends, no pluggedroute/pinmapping.",
+      "Finishnormalfactory/actualSceneView/inspection/rays/visiblefeatures/KB+singleindex andactualprospectiveCATschema beforefinalfreeze."
+    ],
+    "sourceCaptureManifestSha256": "f956e3eb0a5272dc4ef015af6eb511f2c8f08451009ff7d8e51e35fb36e9cffd",
+    "notCurrentCohort": true,
+    "notInPartialFrozenQueueYet": true,
+    "noBrowserOrCommonChanges": true
+  },
+  "noNewRuntimeMeasurement": true
+}

@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "recordId": "waveshare-esp32-s3-lcd-2-8c",
+  "roleKind": "product",
+  "layers": [
+    "N13"
+  ],
+  "fixedBeforeCore": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+  "condition": "Prepared source/data closure only; native hashes bind the sealed N15 proposal, not a deployed/adopted candidate or new combined runtime",
+  "native": {
+    "id": "waveshare-esp32-s3-lcd-2-8c",
+    "metadataSha256": "2dd7b4333f4a0ab9d570eda6f163b247a46bb612d605713db7df6f872e96fbfb",
+    "wireSha256": "28efe434ad6f56ee01e7370c58e73ee77bddc587a53bbb096522fa6a407e1b14",
+    "wireBytes": 9180507,
+    "decodedSha256": "bcb58aec5f34a9145508667efb918e73b80d4926d8e886f1c662e0f3885fe949",
+    "decodedBytes": 35233488,
+    "parts": 131,
+    "derivedParts": 0,
+    "finiteFloat32AndRanges": true,
+    "readonlyAnchorCount": 9,
+    "allReadonlyAllowConnectionsFalse": true,
+    "artifacts": [
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/mechanical-archive-1.zip",
+        "sha256": "a13b9b247702507dc9dbeaeb1efdd5c8c3296b682fae106c799dea8a74393c12",
+        "bytes": 5804567
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/source.stp.gz",
+        "sha256": "28de68da06be8fcf8ba25b4e5cb107c9957232cdd0d8b11ccb35b88f425a8036",
+        "bytes": 4083222
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/mechanical-drawing.pdf",
+        "sha256": "3f5e568a1c1c0f8b80d2900e06aec87657f8726e258a8b667df75743aeb3ef90",
+        "bytes": 115465
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/overview.html.gz",
+        "sha256": "54453ea7e18a19d50bd7ee21aaf18c424f6fcba571d0f022cffb2125ade05aca",
+        "bytes": 10792
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/resources.html.gz",
+        "sha256": "0664b5bb2324fa4777b3966b9c0234354da01b743bfdabfd4e52eca34a8d32cf",
+        "bytes": 9468
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/product.html.gz",
+        "sha256": "76a27db8630e48fb59b646e6efbae57d245aa723a6203916404f7bcc4dbe47ba",
+        "bytes": 40853
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/front-photo.jpg",
+        "sha256": "f517790cb756a342f9657529a023fa4902345da78377f11176c169bca94d4df0",
+        "bytes": 20222
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/back-photo.jpg",
+        "sha256": "9b702c3c84c6215e7fd9be2b6b8e6ecfbd9a2d9a54f3d41ef748dff68cb56e2b",
+        "bytes": 73872
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/angle-photo.jpg",
+        "sha256": "a28df40a46dd2a96233ac7c87e0df4e65fb48985b40bfc16eb8fa167402fd8d9",
+        "bytes": 23725
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/dimension-photo.jpg",
+        "sha256": "fa2e5d55f52ab603e316515496a9330407fe25b3e49271086c140ee9ae343c98",
+        "bytes": 43827
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/geometry.bin.gz",
+        "sha256": "28efe434ad6f56ee01e7370c58e73ee77bddc587a53bbb096522fa6a407e1b14",
+        "bytes": 9180507
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/model-plan.json",
+        "sha256": "73c46d583d1b327873e7875db6a129ceeee50c57ba21063a9fee7699266b4a9d",
+        "bytes": 109014
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/source-manifest.json",
+        "sha256": "10ba72fb9d90614eaefcf0720a5534ac2448c59991a83126a9e2bf78433a81d9",
+        "bytes": 16769
+      },
+      {
+        "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/SOURCE-RIGHTS.txt",
+        "sha256": "af00be6f179421b77822965845bc9145cfd4981d12a89b87ef178272b29106b7",
+        "bytes": 238
+      }
+    ],
+    "notGPUOrCurrentRuntimeAcceptance": true
+  },
+  "proposedFinalPaths": [
+    {
+      "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/model.json",
+      "sha256": "2dd7b4333f4a0ab9d570eda6f163b247a46bb612d605713db7df6f872e96fbfb",
+      "bytes": 147183,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/assets/waveshare-esp32-s3-lcd-2-8c/model-plan.json",
+      "sha256": "73c46d583d1b327873e7875db6a129ceeee50c57ba21063a9fee7699266b4a9d",
+      "bytes": 109014,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/waveshare-esp32-s3-lcd-2-8c.json",
+      "sha256": "28ba7af6f14d3ab961a5fe3daaa5746ff68afd810663f7e2d96d4beaeb7b4323",
+      "bytes": 182880,
+      "mode": 420
+    }
+  ],
+  "representation": {
+    "limitations": [
+      "Each SKU uses its own explicitly named official STEP and mechanical drawing. All native solids, orphan shells and faces are retained; fine parts are grouped by material only. Shared part names or a shared schematic do not certify equivalent PCBs.",
+      "Runtime hardwareRevision is unspecified. STEP filename dates, optical-module part-name versions and photograph silkscreen are source evidence, not certification of the present electrical board revision or a product release date.",
+      "Native millimetres are preserved with a proper rigid transform only; no nonuniform scaling or inferred component relocation. Native source assembly overlaps are not Boolean-repaired.",
+      "BOOT alone is bound to the physically identified source key. RESET and the slide power switch remain visible source geometry; reset uses the platform action and no unverified GPIO power control is created.",
+      "The framebuffer is a separate live surface 0.008 mm in front of the native exposed optical window for rendering. This offset is not physical laminate thickness. AA dimensions and larger cover VA dimensions remain distinct.",
+      "Source photographs remain unchanged references. Approximate rear registration is a mechanical placement review, not calibration of factory text orientation relative to USB, hardware fit, or browser/WebGL acceptance.",
+      "External batteries, cables and other accessories are not included in the native assembly and have not been invented.",
+      "The C source front faces native -Z. A180-degree Y rotation plus XY translation presents the front at+Z with the connector/flex tail downward. This rigid mechanical presentation does not claim runtime text-to-USB calibration.",
+      "The native PCB is approximately66.002×65.372×1.6 mm. The73 mm circle is LCD glass, and the95.86 mm circle belongs only to the touch cover; neither is substituted for PCB width.",
+      "The non-touch resources page links a Touch-named schematic. This source naming conflict is recorded and is not treated as proof that touch and non-touch electrical material is identical.",
+      "LCD face32 supplies the native70.13 mm AA at center[18.1108308898,27.514099835] mm, slightly offset within the outer glass. Its exact center is preserved instead of assuming concentric whole-assembly bounds.",
+      "Native LCD/FPC bounds span77.84215 mm while the PDF main-body annotation is77.59±0.15 mm. The native flex-inclusive extent is retained and is not claimed as an independently verified main-body measurement.",
+      "Nine own-CAD mechanical entry frames added with absolute carrier-local interior samples. Original native geometry, full optical stack, explicit part roles, source fields, controls and framebuffer retained. Only existing TF electrical row is mapped; eight new observation rows do not add electrical endpoints, pins, protocols, bridge/runtime or wiring permission. BAT/RTC/12P remote blockers, occupied FPC, PH/MX/vendor naming, RF population, USB multiplexer behavior, production revision and hidden fit remain partial."
+    ]
+  },
+  "estimation": null,
+  "readonlyObservationCount": 9,
+  "electricalOrGuestPermissionAdded": false,
+  "newCombinedRuntimeExecuted": false,
+  "sourceBeforeAndFactoryEpochsRetained": true,
+  "historicalBodyDebt": 341,
+  "full1028RoleCompletionClaimed": false
+}

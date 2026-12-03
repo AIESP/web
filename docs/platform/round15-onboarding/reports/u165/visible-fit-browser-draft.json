@@ -1,0 +1,683 @@
+{
+  "schemaVersion": 1,
+  "label": "visible-fit-browser-draft",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "private-frozen-producer-input",
+    "sha256": "d12ccade773f5c2ae257ff02ce6fa47ef913b21fbfe26a7ad3426e74106b9e61",
+    "bytes": 83647,
+    "publicAvailability": "not claimed; caller must supply exact file"
+  },
+  "originalDecodedSha256": "d12ccade773f5c2ae257ff02ce6fa47ef913b21fbfe26a7ad3426e74106b9e61",
+  "data": {
+    "summaryOnlyNotNewMeasurement": true,
+    "originalSourceModelFactoryToolIdentities": {
+      "modelSha256": [
+        "2e8f7b6392e5eefd78ecc50b2e990c192e06da4667352f60d550439beae70b9a"
+      ],
+      "fixedCoreCommit": [
+        "cac85d0d933507a289374d257c68dfc54a4d28f5"
+      ],
+      "runtimeSources[].sha256": [
+        "b2571cc7594b5b1ae54f882a95a64245d119bac2c9a0276b4f82840d290626de",
+        "5ff1fdc8ba991c3f2ec225a55499c30fc8bd3ef49a8bbaecea1112c134fa6ff5",
+        "3e47c5087962289a812cf1b22e2ac68d48f3b8b567d7eed62b72b5ceaf61448f",
+        "86a38c150219f31ef42ec368eb5708a245ac7d298e468edc2deba8097849f0ac",
+        "aa1f4c53256b2f511c6ac73ff7493fd3b49ce69c1c9902c74f45fabe9641478b",
+        "ccca92b8d253e61b5e0cc675f7c53784fd245e7564e3f1b82800b06b5e148372",
+        "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
+        "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651",
+        "52862602a72faccc27a2ef5f8ca8557a5d6031bbf3fd6e2fde9be2523ce32ca2",
+        "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983",
+        "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028",
+        "f654aba4220830c1a477713a1818757cc4e52e23d01f479849432f6ef2e7b0ee",
+        "f6043d6eafe2f8e9af58e77709653749ca0b31db8dbfb52a9e1ac2e01433ba67",
+        "fa5b69dfba9e272400a0ca3a980c9cbd547608a4e147a85ce9b7869ab837e639",
+        "70de8a90e80458ef5be1b3a3b828c6508b038d40e9c377810cbb6804d0fbd5ac",
+        "e31f8403669e728a2092bac56bac8e01827a5f121c112b9012b3dbc0e1819b2a",
+        "e9cff05b4858258a766325ed7ab1505ed32a20150d287b3406477a9a14ce5f08",
+        "cdcf4739f4e567d56a9a8cab122e787c3390cedea305e026dceee0f9339ac4c2",
+        "0f3174ef0cc464ddeb5b556931a1b85007da6b19218af1709a2484bf0bcffea2",
+        "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+      ],
+      "callerHtmlSha256": [
+        "8901588c49bd1fc8a906c6e0282ff3cbfa1670b4c4fb81512dee88e9cfe82887"
+      ],
+      "callerProfileSha256": [
+        "8bda43e1e4c5f9fa9edcec015aa6672a5fcb68c6db74014d3c141bd1e154f64a"
+      ]
+    },
+    "arrayCounts": [
+      {
+        "path": "pairBefore.reasons",
+        "count": 1
+      },
+      {
+        "path": "pairBefore.kinds",
+        "count": 0
+      },
+      {
+        "path": "pairAfter.reasons",
+        "count": 1
+      },
+      {
+        "path": "pairAfter.kinds",
+        "count": 0
+      },
+      {
+        "path": "addedOutPair.reasons",
+        "count": 1
+      },
+      {
+        "path": "addedOutPair.kinds",
+        "count": 0
+      },
+      {
+        "path": "graph.devices",
+        "count": 2
+      },
+      {
+        "path": "graph.links",
+        "count": 0
+      },
+      {
+        "path": "poses",
+        "count": 104
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].expectedRootMm",
+        "count": 3
+      },
+      {
+        "path": "poses[].rootMm",
+        "count": 3
+      }
+    ],
+    "numericRanges": {
+      "graph.revision": {
+        "samples": 1,
+        "min": 0,
+        "max": 0
+      },
+      "graph.appliedRevision": {
+        "samples": 1,
+        "min": 0,
+        "max": 0
+      },
+      "poses[].progress": {
+        "samples": 104,
+        "min": 0,
+        "max": 1
+      },
+      "poses[].rootMm[]": {
+        "samples": 312,
+        "min": -38,
+        "max": 62.000000000000014
+      },
+      "poses[].expectedRootMm[]": {
+        "samples": 312,
+        "min": -38,
+        "max": 62
+      },
+      "poses[].errorMm": {
+        "samples": 104,
+        "min": 8.881784197001252e-16,
+        "max": 2.0350724194510404e-14
+      },
+      "selections[].rootSourceMm[]": {
+        "samples": 78,
+        "min": -38,
+        "max": 62
+      },
+      "selections[].worldMm[]": {
+        "samples": 78,
+        "min": -95.71067811865476,
+        "max": 124.44543648263009
+      },
+      "selections[].expectedWorldMm[]": {
+        "samples": 78,
+        "min": -95.71067811865476,
+        "max": 124.44543648263006
+      },
+      "selections[].errorMm": {
+        "samples": 26,
+        "min": 1.7763568394002505e-15,
+        "max": 3.449061096984636e-14
+      },
+      "runtimeSources[].bytes": {
+        "samples": 20,
+        "min": 119,
+        "max": 338908
+      },
+      "physicalSourceSurfaceRays[].rayOriginMm[]": {
+        "samples": 276,
+        "min": -100,
+        "max": 100
+      },
+      "physicalSourceSurfaceRays[].rayDirection[]": {
+        "samples": 276,
+        "min": -1,
+        "max": 1
+      },
+      "physicalSourceSurfaceRays[].rootMm[]": {
+        "samples": 276,
+        "min": -35.94,
+        "max": 26.299999237060547
+      },
+      "actualMountBores[].centreMm[]": {
+        "samples": 4,
+        "min": -15.8,
+        "max": 8
+      },
+      "actualMountBores[].nominalDiameterMm": {
+        "samples": 2,
+        "min": 4.92,
+        "max": 4.92
+      },
+      "carrier[].progress": {
+        "samples": 9,
+        "min": 0,
+        "max": 1
+      },
+      "carrier[].maxRelativeMatrixError": {
+        "samples": 9,
+        "min": 1.7208456881689926e-15,
+        "max": 7.105427357601002e-15
+      }
+    },
+    "booleanCounts": {
+      "pairBefore.allowed": {
+        "false": 1
+      },
+      "pairAfter.allowed": {
+        "false": 1
+      },
+      "electricalDiagnosticsUnchanged": {
+        "true": 1
+      },
+      "addedOutPair.allowed": {
+        "false": 1
+      },
+      "protectedUnknownSelections[].orientationUnchanged": {
+        "true": 2
+      }
+    },
+    "scopeNegativeAndUnknownText": {
+      "scope": [
+        "OwnmanufacturerSTLcase/physicalsurface/sourceprintedpaper andcontinuouspowerbay4contacts/fouryellowpairedheaders/24tips, plusprovidedfour-screwplugwireentry andlooseGrove cable.13source-locatedinterfaces, hiddenplugmate1intentionallyschematic/unlocalized; nohiddenfemalecontact/manufacturing/guestroute assertion."
+      ],
+      "pairBefore.status": [
+        "incompatible"
+      ],
+      "pairBefore.reasons[]": [
+        "从设备的输出口连接到配件输入口。"
+      ],
+      "pairAfter.status": [
+        "incompatible"
+      ],
+      "pairAfter.reasons[]": [
+        "从设备的输出口连接到配件输入口。"
+      ],
+      "addedOutPair.status": [
+        "incompatible"
+      ],
+      "addedOutPair.reasons[]": [
+        "端口资料不存在。"
+      ],
+      "poses[].markerPositionStatus": [
+        "source-anchor"
+      ],
+      "selections[].markerPositionStatus": [
+        "source-anchor"
+      ],
+      "protectedUnknownSelections[].instanceId": [
+        "first",
+        "second"
+      ],
+      "protectedUnknownSelections[].portId": [
+        "included-power-plug-mating-unlocalized"
+      ],
+      "protectedUnknownSelections[].positionStatus": [
+        "schematic-position"
+      ]
+    },
+    "omissions": "Raw per-frame/event/triangle arrays, full before/after payloads and logs are not republished. Counts/ranges are exact aggregation; complete original is retained at its original private hash."
+  },
+  "noNewRuntimeMeasurement": true
+}

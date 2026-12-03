@@ -1,0 +1,1058 @@
+{
+  "schemaVersion": 1,
+  "label": "source-registration",
+  "condition": "Original producer source/model/factory conditions only; not a combined B9/N15 runtime execution",
+  "original": {
+    "kind": "reachable-producer-git-object",
+    "repository": "https://github.com/AIESP/web",
+    "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+    "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/source-registration.json",
+    "sha256": "a4870c515e2a1ccdea010c89fccef95d3271d118896074d405785ec4f5a10adc",
+    "bytes": 71689,
+    "remoteAvailability": "not rechecked; local reachable object verified"
+  },
+  "originalDecodedSha256": "a4870c515e2a1ccdea010c89fccef95d3271d118896074d405785ec4f5a10adc",
+  "data": {
+    "summaryOnlyNotNewMeasurement": true,
+    "originalSourceModelFactoryToolIdentities": {
+      "beforeModelSha256": [
+        "64ed3170453977b8ff266a6f293c45e60e9d3832c6543f7b0620dfadc0fdc36d"
+      ],
+      "beforeGeometrySha256": [
+        "d89cabdac2339574b2d94263e26137030755b3125bfff4f7782c9cc0659fd714"
+      ],
+      "ownPCBRegistration.beforeModelSha256": [
+        "64ed3170453977b8ff266a6f293c45e60e9d3832c6543f7b0620dfadc0fdc36d"
+      ],
+      "ownPCBRegistration.sourceCADsha256": [
+        "63b50ed6999b1c30703467371548a2994077a7a58fecdee2cf707c8be3aaa495"
+      ],
+      "ownPCBRegistration.sourcePCBsha256": [
+        "5d10bf75e3f37016f693af46bf81805cb45d0c543558c814971a8c7264bff0a6"
+      ],
+      "sourceRegistrationCanonicalSha256": [
+        "1fd7a4d659f88f359b820ccebc8d9cb9be265f4efd6b8e7014570aa49527c4d8"
+      ],
+      "moduleMaskOriginalTriangleBytesSha256": [
+        "752ecbe04e1897bd3c08ac384ce71d0321400c9253d739dc71320636a7a7e273"
+      ]
+    },
+    "arrayCounts": [
+      {
+        "path": "ownPCBRegistration.sourceMatrixRows",
+        "count": 4
+      },
+      {
+        "path": "ownPCBRegistration.sourceMatrixRows[]",
+        "count": 4
+      },
+      {
+        "path": "ownPCBRegistration.sourceMatrixRows[]",
+        "count": 4
+      },
+      {
+        "path": "ownPCBRegistration.sourceMatrixRows[]",
+        "count": 4
+      },
+      {
+        "path": "ownPCBRegistration.sourceMatrixRows[]",
+        "count": 4
+      },
+      {
+        "path": "ownPCBRegistration.sourcePCBXYToModelXYRows",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.sourcePCBXYToModelXYRows[]",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.sourcePCBXYToModelXYRows[]",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.sourcePCBXYToModelXYTranslationMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.sourcePCBOutlineBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.sourcePCBOutlineBoundsMm[]",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.sourcePCBOutlineBoundsMm[]",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualNativeHostBoardBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualNativeHostBoardBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.actualNativeHostBoardBoundsMm[]",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.mappedOutlineBoundsMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.mappedOutlineBoundsMm[]",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.mappedOutlineBoundsMm[]",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks",
+        "count": 4
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].mappedXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].actualCAD.centerXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].mappedXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].actualCAD.centerXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].mappedXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].actualCAD.centerXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].mappedXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualMountingHoleChecks[].actualCAD.centerXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.actualPriorNativePadCentreChecks",
+        "count": 9
+      },
+      {
+        "path": "ownPCBRegistration.actualPriorNativePadCentreChecks[].oldActualSampleMm",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.actualPriorNativePadCentreChecks[].oldActualSampleMm",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.actualPriorNativePadCentreChecks[].oldActualSampleMm",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.actualPriorNativePadCentreChecks[].oldActualSampleMm",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.actualPriorNativePadCentreChecks[].oldActualSampleMm",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.actualPriorNativePadCentreChecks[].oldActualSampleMm",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.actualPriorNativePadCentreChecks[].oldActualSampleMm",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.actualPriorNativePadCentreChecks[].oldActualSampleMm",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.actualPriorNativePadCentreChecks[].oldActualSampleMm",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.sourceNominalCopperThickness",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands",
+        "count": 19
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourceNet",
+        "count": 1
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePCBXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedCenterXYMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].normal",
+        "count": 3
+      },
+      {
+        "path": "ownPCBRegistration.lands[].sourcePadSizeMm",
+        "count": 2
+      },
+      {
+        "path": "ownPCBRegistration.lands[].mappedOvalSizeXYMm",
+        "count": 2
+      }
+    ],
+    "numericRanges": {
+      "schemaVersion": {
+        "samples": 1,
+        "min": 1,
+        "max": 1
+      },
+      "beforeGeometryBytes": {
+        "samples": 1,
+        "min": 5143824,
+        "max": 5143824
+      },
+      "ownPCBRegistration.schemaVersion": {
+        "samples": 1,
+        "min": 1,
+        "max": 1
+      },
+      "ownPCBRegistration.sourceMatrixRows[][]": {
+        "samples": 16,
+        "min": -21.0,
+        "max": 1.755
+      },
+      "ownPCBRegistration.sourcePCBXYToModelXYRows[][]": {
+        "samples": 4,
+        "min": -1.0,
+        "max": -0.0
+      },
+      "ownPCBRegistration.sourcePCBXYToModelXYTranslationMm[]": {
+        "samples": 2,
+        "min": 99.0,
+        "max": 108.9
+      },
+      "ownPCBRegistration.sourcePCBOutlineBoundsMm[][]": {
+        "samples": 4,
+        "min": 78.0,
+        "max": 120.0
+      },
+      "ownPCBRegistration.actualNativeHostBoardBoundsMm[][]": {
+        "samples": 6,
+        "min": -21.0,
+        "max": 21.0
+      },
+      "ownPCBRegistration.mappedOutlineBoundsMm[][]": {
+        "samples": 4,
+        "min": -21.0,
+        "max": 21.0
+      },
+      "ownPCBRegistration.maximumFourEdgeResidualMm": {
+        "samples": 1,
+        "min": 8.881784197001252e-15,
+        "max": 8.881784197001252e-15
+      },
+      "ownPCBRegistration.actualMountingHoleChecks[].sourcePCBXYMm[]": {
+        "samples": 8,
+        "min": 101.5,
+        "max": 117.5
+      },
+      "ownPCBRegistration.actualMountingHoleChecks[].mappedXYMm[]": {
+        "samples": 8,
+        "min": -18.5,
+        "max": 6.400000000000006
+      },
+      "ownPCBRegistration.actualMountingHoleChecks[].actualCAD.sourceFace": {
+        "samples": 4,
+        "min": 10,
+        "max": 17
+      },
+      "ownPCBRegistration.actualMountingHoleChecks[].actualCAD.centerXYMm[]": {
+        "samples": 8,
+        "min": -18.5,
+        "max": 6.4
+      },
+      "ownPCBRegistration.actualMountingHoleChecks[].actualCAD.radiusMm": {
+        "samples": 4,
+        "min": 1.25,
+        "max": 1.25
+      },
+      "ownPCBRegistration.actualMountingHoleChecks[].residualMm": {
+        "samples": 4,
+        "min": 5.329070518200751e-15,
+        "max": 8.881784197001252e-15
+      },
+      "ownPCBRegistration.actualPriorNativePadCentreChecks[].oldActualSampleMm[]": {
+        "samples": 27,
+        "min": -18.5,
+        "max": 4.0
+      },
+      "ownPCBRegistration.actualPriorNativePadCentreChecks[].centerResidualMm": {
+        "samples": 9,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "ownPCBRegistration.sourceNominalCopperThickness[].nominalThicknessMm": {
+        "samples": 2,
+        "min": 0.035,
+        "max": 0.035
+      },
+      "ownPCBRegistration.nativePreviewFoilThicknessMm": {
+        "samples": 1,
+        "min": 0.04,
+        "max": 0.04
+      },
+      "ownPCBRegistration.foilThicknessDifferenceMm": {
+        "samples": 1,
+        "min": 0.005,
+        "max": 0.005
+      },
+      "ownPCBRegistration.sourcePadMaskClearanceMm": {
+        "samples": 1,
+        "min": 0,
+        "max": 0
+      },
+      "ownPCBRegistration.lands[].sourcePCBXYMm[]": {
+        "samples": 38,
+        "min": 81.0,
+        "max": 117.5
+      },
+      "ownPCBRegistration.lands[].mappedCenterXYMm[]": {
+        "samples": 38,
+        "min": -18.5,
+        "max": 18.0
+      },
+      "ownPCBRegistration.lands[].sourceFootprintAngleDegrees": {
+        "samples": 19,
+        "min": -90.0,
+        "max": 180.0
+      },
+      "ownPCBRegistration.lands[].normal[]": {
+        "samples": 57,
+        "min": -1,
+        "max": 1
+      },
+      "ownPCBRegistration.lands[].sourcePadSizeMm[]": {
+        "samples": 38,
+        "min": 1.2,
+        "max": 2.0
+      },
+      "ownPCBRegistration.lands[].mappedOvalSizeXYMm[]": {
+        "samples": 38,
+        "min": 1.2,
+        "max": 2.0
+      },
+      "ownPCBRegistration.lands[].sourceMaskClearanceMm": {
+        "samples": 19,
+        "min": 0,
+        "max": 0
+      },
+      "sourceLandSamples[].normal[]": {
+        "samples": 57,
+        "min": -1,
+        "max": 1
+      },
+      "sourceLandSamples[].modelSourceXYMm[]": {
+        "samples": 38,
+        "min": -18.5,
+        "max": 18.0
+      },
+      "sourceLandSamples[].pointsMm[][]": {
+        "samples": 171,
+        "min": -19.3,
+        "max": 18.0
+      },
+      "sourceLandSamples[].sourceNominalXYMm[]": {
+        "samples": 38,
+        "min": 1.2,
+        "max": 2.0
+      },
+      "sourceLandSamples[].nativePreviewZRangeMm[]": {
+        "samples": 38,
+        "min": 0.205,
+        "max": 1.795
+      },
+      "sourceLandSamples[].sourceRecord.sourcePCBXYMm[]": {
+        "samples": 38,
+        "min": 81.0,
+        "max": 117.5
+      },
+      "sourceLandSamples[].sourceRecord.mappedCenterXYMm[]": {
+        "samples": 38,
+        "min": -18.5,
+        "max": 18.0
+      },
+      "sourceLandSamples[].sourceRecord.sourceFootprintAngleDegrees": {
+        "samples": 19,
+        "min": -90.0,
+        "max": 180.0
+      },
+      "sourceLandSamples[].sourceRecord.normal[]": {
+        "samples": 57,
+        "min": -1,
+        "max": 1
+      },
+      "sourceLandSamples[].sourceRecord.sourcePadSizeMm[]": {
+        "samples": 38,
+        "min": 1.2,
+        "max": 2.0
+      },
+      "sourceLandSamples[].sourceRecord.mappedOvalSizeXYMm[]": {
+        "samples": 38,
+        "min": 1.2,
+        "max": 2.0
+      },
+      "sourceLandSamples[].sourceRecord.sourceMaskClearanceMm": {
+        "samples": 19,
+        "min": 0,
+        "max": 0
+      },
+      "groups.pcb-front-contact-pads-native.nativePreviewFaces": {
+        "samples": 1,
+        "min": 90,
+        "max": 90
+      },
+      "groups.pcb-front-contact-pads-native.part.material.metalness": {
+        "samples": 1,
+        "min": 0.2,
+        "max": 0.2
+      },
+      "groups.pcb-front-contact-pads-native.part.material.roughness": {
+        "samples": 1,
+        "min": 0.65,
+        "max": 0.65
+      },
+      "groups.pcb-front-contact-pads-native.part.replacesSourceComponents[]": {
+        "samples": 5,
+        "min": 1186,
+        "max": 1282
+      },
+      "groups.pcb-front-contact-pads-native.part.byteOffset": {
+        "samples": 1,
+        "min": 5143824,
+        "max": 5143824
+      },
+      "groups.pcb-front-contact-pads-native.part.vertexCount": {
+        "samples": 1,
+        "min": 6540,
+        "max": 6540
+      },
+      "groups.pcb-front-contact-pads-native.part.boundsMm[][]": {
+        "samples": 6,
+        "min": -17.498985290527344,
+        "max": 4.599999904632568
+      },
+      "groups.pcb-back-contact-pads-native.nativePreviewFaces": {
+        "samples": 1,
+        "min": 72,
+        "max": 72
+      },
+      "groups.pcb-back-contact-pads-native.part.material.metalness": {
+        "samples": 1,
+        "min": 0.2,
+        "max": 0.2
+      },
+      "groups.pcb-back-contact-pads-native.part.material.roughness": {
+        "samples": 1,
+        "min": 0.65,
+        "max": 0.65
+      },
+      "groups.pcb-back-contact-pads-native.part.replacesSourceComponents[]": {
+        "samples": 4,
+        "min": 1195,
+        "max": 1268
+      },
+      "groups.pcb-back-contact-pads-native.part.byteOffset": {
+        "samples": 1,
+        "min": 5300784,
+        "max": 5300784
+      },
+      "groups.pcb-back-contact-pads-native.part.vertexCount": {
+        "samples": 1,
+        "min": 5232,
+        "max": 5232
+      },
+      "groups.pcb-back-contact-pads-native.part.boundsMm[][]": {
+        "samples": 6,
+        "min": -19.498985290527344,
+        "max": 3.5999999046325684
+      },
+      "groups.pcb-side-contact-pads-kicad.nativePreviewFaces": {
+        "samples": 1,
+        "min": 190,
+        "max": 190
+      },
+      "groups.pcb-side-contact-pads-kicad.part.material.metalness": {
+        "samples": 1,
+        "min": 0.2,
+        "max": 0.2
+      },
+      "groups.pcb-side-contact-pads-kicad.part.material.roughness": {
+        "samples": 1,
+        "min": 0.65,
+        "max": 0.65
+      },
+      "groups.pcb-side-contact-pads-kicad.part.byteOffset": {
+        "samples": 1,
+        "min": 5426352,
+        "max": 5426352
+      },
+      "groups.pcb-side-contact-pads-kicad.part.vertexCount": {
+        "samples": 1,
+        "min": 13320,
+        "max": 13320
+      },
+      "groups.pcb-side-contact-pads-kicad.part.boundsMm[][]": {
+        "samples": 6,
+        "min": -8.79898452758789,
+        "max": 18.600000381469727
+      },
+      "changedOldParts[].before.material.metalness": {
+        "samples": 2,
+        "min": 0.2,
+        "max": 0.2
+      },
+      "changedOldParts[].before.material.roughness": {
+        "samples": 2,
+        "min": 0.65,
+        "max": 0.65
+      },
+      "changedOldParts[].before.sourceComponents[]": {
+        "samples": 9,
+        "min": 1186,
+        "max": 1282
+      },
+      "changedOldParts[].before.byteOffset": {
+        "samples": 2,
+        "min": 3718080,
+        "max": 3867840
+      },
+      "changedOldParts[].before.vertexCount": {
+        "samples": 2,
+        "min": 4992,
+        "max": 6240
+      },
+      "changedOldParts[].before.boundsMm[][]": {
+        "samples": 12,
+        "min": -19.099933624267578,
+        "max": 4.599999904632568
+      },
+      "packedMaskBefore.sourceComponents[]": {
+        "samples": 4,
+        "min": 1518,
+        "max": 1677
+      },
+      "packedMaskBefore.byteOffset": {
+        "samples": 1,
+        "min": 2694816,
+        "max": 2694816
+      },
+      "packedMaskBefore.vertexCount": {
+        "samples": 1,
+        "min": 42552,
+        "max": 42552
+      },
+      "packedMaskBefore.boundsMm[][]": {
+        "samples": 6,
+        "min": -21.0,
+        "max": 21.1153507232666
+      },
+      "packedMaskAfter.sourceComponents[]": {
+        "samples": 2,
+        "min": 1518,
+        "max": 1519
+      },
+      "packedMaskAfter.byteOffset": {
+        "samples": 1,
+        "min": 5746032,
+        "max": 5746032
+      },
+      "packedMaskAfter.vertexCount": {
+        "samples": 1,
+        "min": 26208,
+        "max": 26208
+      },
+      "packedMaskAfter.boundsMm[][]": {
+        "samples": 6,
+        "min": -8.902700424194336,
+        "max": 21.1153507232666
+      },
+      "moduleMaskOriginalTrianglesPreserved": {
+        "samples": 1,
+        "min": 8736,
+        "max": 8736
+      },
+      "replacedHostMaskTriangles": {
+        "samples": 1,
+        "min": 5448,
+        "max": 5448
+      },
+      "maskCuts[].sourceComponent": {
+        "samples": 2,
+        "min": 1676,
+        "max": 1677
+      },
+      "maskCuts[].originalAreaMm2": {
+        "samples": 2,
+        "min": 635.5270852332928,
+        "max": 687.1307700661275
+      },
+      "maskCuts[].afterAreaMm2": {
+        "samples": 2,
+        "min": 631.6870852332928,
+        "max": 672.7307700661274
+      },
+      "maskCuts[].sourceClearanceMm": {
+        "samples": 2,
+        "min": 0,
+        "max": 0
+      },
+      "maskPreviewFaces": {
+        "samples": 1,
+        "min": 2,
+        "max": 2
+      },
+      "newHostMaskPart.replacesSourceComponents[]": {
+        "samples": 2,
+        "min": 1676,
+        "max": 1677
+      },
+      "newHostMaskPart.byteOffset": {
+        "samples": 1,
+        "min": 6375024,
+        "max": 6375024
+      },
+      "newHostMaskPart.vertexCount": {
+        "samples": 1,
+        "min": 24099,
+        "max": 24099
+      },
+      "newHostMaskPart.boundsMm[][]": {
+        "samples": 6,
+        "min": -21.0,
+        "max": 21.0
+      },
+      "changedOldAnchors[].positionMm[]": {
+        "samples": 6,
+        "min": -18.5,
+        "max": 1.795
+      },
+      "changedOldAnchors[].normal[]": {
+        "samples": 6,
+        "min": -1,
+        "max": 1
+      },
+      "changedOldAnchors[].tangent[]": {
+        "samples": 6,
+        "min": 0,
+        "max": 1
+      },
+      "changedOldAnchors[].mouthViewSamplesMm[][]": {
+        "samples": 27,
+        "min": -18.5,
+        "max": 4.0
+      },
+      "newAnchors[].positionMm[]": {
+        "samples": 6,
+        "min": -7.799999999999997,
+        "max": 10.5
+      },
+      "newAnchors[].normal[]": {
+        "samples": 6,
+        "min": 0,
+        "max": 1
+      },
+      "newAnchors[].tangent[]": {
+        "samples": 6,
+        "min": 0,
+        "max": 1
+      },
+      "newAnchors[].mouthViewSamplesMm[][]": {
+        "samples": 30,
+        "min": -7.799999999999997,
+        "max": 18.0
+      }
+    },
+    "booleanCounts": {
+      "ownPCBRegistration.newOrdinalSignalsNotAssumed": {
+        "true": 1
+      },
+      "maskCuts[].sourcePlaneZUnchanged": {
+        "true": 2
+      },
+      "changedOldAnchors[].allowConnections": {
+        "false": 2
+      },
+      "newAnchors[].allowConnections": {
+        "false": 2
+      },
+      "oldOtherPartsPresentationRFInputExact": {
+        "true": 1
+      },
+      "oldBinaryPrefixExact": {
+        "true": 1
+      },
+      "sourceVersionConflictAndFoilDifferenceRetained": {
+        "true": 1
+      }
+    },
+    "scopeNegativeAndUnknownText": {
+      "ownPCBRegistration.thicknessScope": [
+        "Old native .04mm foil/seat is a preview reference, own KiCad nominal Cu is .035mm; do not call actual measured plating or complete source stack. This stage targets supported XY exterior/real mask apertures."
+      ],
+      "ownPCBRegistration.lands[].basis": [
+        "own096 actual PCB nominal XY oval; no electrical mapping or measured plating claim"
+      ],
+      "ownPCBRegistration.TP1ExcludedReason": [
+        "Separate circular VBAT testpad at model[3,-14] beside components, not part of demonstrated nineteen-photo-oval scope; no claim of all PCB internals."
+      ],
+      "sourceLandSamples[].sourceRecord.basis": [
+        "own096 actual PCB nominal XY oval; no electrical mapping or measured plating claim"
+      ],
+      "groups.pcb-front-contact-pads-native.part.basis": [
+        "own096-manufacturer-PCB-nominal-oval-and-ownPhoto-visible-layout-nativeZpreview"
+      ],
+      "groups.pcb-back-contact-pads-native.part.basis": [
+        "own096-manufacturer-PCB-nominal-oval-and-ownPhoto-visible-layout-nativeZpreview"
+      ],
+      "groups.pcb-side-contact-pads-kicad.part.basis": [
+        "own096-manufacturer-PCB-nominal-oval-and-ownPhoto-visible-layout-nativeZpreview"
+      ],
+      "changedOldParts[].before.basis": [
+        "own-manufacturer-XCAF-pad-leaf-exact-native-geometry"
+      ],
+      "newHostMaskPart.basis": [
+        "own096-source-native-hostmask-cut-by-current-ownPCB-nominal-oval-windows"
+      ],
+      "changedOldAnchors[].basis": [
+        "manufacturer-own-CAD-exact-exposed-pad-face-and-sameSKU-photo"
+      ],
+      "newAnchors[].basis": [
+        "own096-current-KiCad-19-oval-land-layout-and-ownSKU-photo"
+      ],
+      "limits[]": [
+        "Own096 current official KiCad and sameSKU front/back photographs support19 nominal1.2x2mm oval exposed lands, replacing9 older STEP reference1.2mm circles and adding10 visible side testlands. Own board rigid -I+[108.9,99] independently agrees four outline edges/four actual mounting-hole cylinders/nine old pad centres; no147/EE placement. Actual maskclearance0; cut true oval windows only in ownhost masksource1676/1677, preserve unrelated native masks and all oldbinary bytes as historicalunusedprefix. Keep filled copper, no drilledhole/annulus/virtual header. Nativepreview .04mm foil and original seats retained; currentPCB nominalCu.035 differs.005mm, not measuredplating/finish or complete stack claim. Goldtone/roughness visualestimate, exact sourceversion/productionlot unknown. All AA/physicaldepth/2mmrearunknown and RF source unchanged. Pins empty/readonly/no routing/input/firmware added."
+      ]
+    },
+    "omissions": "Raw per-frame/event/triangle arrays, full before/after payloads and logs are not republished. Counts/ranges are exact aggregation; complete original is retained at its original private hash."
+  },
+  "noNewRuntimeMeasurement": true
+}

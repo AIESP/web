@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/assembled-no-own-payload-replay.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/assembled-no-own-payload-replay.json",
+        "sha256": "07986493036b18c6e16765a7797bd52c5967729516798c92090cdd2b0af124f5",
+        "bytes": 1684,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "32389811662c469d2da6ea938dcd43c7f483c7f6307c46bcd9728f101a8a2c9b",
+      "curatedBytes": 2570,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/browser-numeric-comparison.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/browser-numeric-comparison.json",
+        "sha256": "d1f6f94fdf11d1cd227b4082bbf11413b6bf91984b285f7d55548f6457edb2e5",
+        "bytes": 4249,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "5b97e321d0217c52bdcdc67b0a2a3a932038841a033e686f91d8d9458b14d297",
+      "curatedBytes": 5243,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/manufacturer-input-receipts.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/manufacturer-input-receipts.json",
+        "sha256": "a6eaa7d62fa1fa3722ff487d37197042f7369bc953b16cfc5378f9315ed50ec6",
+        "bytes": 1041,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "88da3758f481a8da16e8d247fa4542bb766d994424e03e897015b73e8daee5d7",
+      "curatedBytes": 1863,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/native-contact-validation.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/native-contact-validation.json",
+        "sha256": "b673c70ea72a0efa4b8dccac73fb415e33850e0714b2e21223c59b04d08cd36f",
+        "bytes": 13732,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "cc3f3bdc333bdc418168bf00c8266c1afba6334b36884f9a5e3c1d4054f98d33",
+      "curatedBytes": 15713,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/numeric-validation.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/numeric-validation.json.gz",
+        "sha256": "2dbe460bcaed171f86860d34180b1b451b8a37f45c0c5b72fe52f1892a55d7f6",
+        "bytes": 17372,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "11e53de04c6c079ee428c0cabd34514f338c256705f17a92187a81418a053816",
+      "curatedBytes": 21675,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/source-audit-replay.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/source-audit-replay.json",
+        "sha256": "8bc1be8fe6db7b590e24a437e5393524cc53d1bceb90603afedc6d97776b3a5b",
+        "bytes": 401,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "a813cf3557e223cae2765a97179b7fabb1f98f8538b2af56ef50ac2a93accb5b",
+      "curatedBytes": 1186,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/source-registration.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/source-registration.json",
+        "sha256": "a4870c515e2a1ccdea010c89fccef95d3271d118896074d405785ec4f5a10adc",
+        "bytes": 71689,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present",
+        "compact arrays to exact counts/ranges with explicit omitted-field scope"
+      ],
+      "curatedSha256": "4beb531f331436e5a4494074f33e6da9da7146b24b52b6251da6e9ee6fcf9eaa",
+      "curatedBytes": 29657,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/source-version-and-negative-results.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "19dc8e5992d14c06b3980f97eb2ad028a59712fd",
+        "path": "docs/platform/evidence/seeed-ips096-own-pcb-testpads-20261202/source-version-and-negative-results.json",
+        "sha256": "fda742a32f31c445865b8a91bb9a581b126367c47acd913b4e3788e87c5979ea",
+        "bytes": 1695,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "bdee78f67e1d0ffb4deff16a75406d5e587ccd2e6ad1821634abfc2e0354fb13",
+      "curatedBytes": 2555,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/N14-semantic-validation.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+        "path": "docs/platform/evidence/seeed-ips096-native-visible-knowledge-20261203/semantic-validation.json",
+        "sha256": "9f9af0c13603d69d023538d1811c3f1a0a4092ac12eb486adcb2d720622f6692",
+        "bytes": 843,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "20a43bbaee2a55058750048e07029f59598124a722c2ab92c18d4dbbd746a28c",
+      "curatedBytes": 1674,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/N14-strict-replay-validation.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+        "path": "docs/platform/evidence/seeed-ips096-native-visible-knowledge-20261203/strict-replay-validation.json",
+        "sha256": "643ecc0696490b16a5e072e8a639fde4437f4412b6e17c5b0fc0e6122a65dd69",
+        "bytes": 543,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "166d8b32dd31b60590da2bb0f80e2a4562530be595254561f7232302ef71d2cd",
+      "curatedBytes": 1434,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/N14-validator-negative-before-freeze.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+        "path": "docs/platform/evidence/seeed-ips096-native-visible-knowledge-20261203/validator-negative-before-freeze.json",
+        "sha256": "2625481a438468bfe400b8c6cdf79bd4ac4c5c69765be1d1587613391e0510fb",
+        "bytes": 547,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "c57ac92b65d9b0133f0b3c3826ca362dce93b4f3394d51a1e2bb2a47f646964a",
+      "curatedBytes": 1358,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    },
+    {
+      "path": "docs/platform/round15-onboarding/reports/seeed096/N14-actual-function-validation.json",
+      "original": {
+        "kind": "reachable-producer-git-object",
+        "repository": "https://github.com/AIESP/web",
+        "commit": "cf5d49d4935107deaeb4c4d862d28d316938c6b0",
+        "path": "docs/platform/evidence/seeed-ips096-native-visible-knowledge-20261203/actual-function-validation.json",
+        "sha256": "3408d757698e63d18b8f32ed8d15dcd8a7218e74d55bd20fb12f1846cc8528c8",
+        "bytes": 374,
+        "reachableRefCount": 1,
+        "remoteAvailability": "not rechecked; local reachable object verified"
+      },
+      "transforms": [
+        "drop process/session/log fields if present",
+        "normalize personal home labels if present"
+      ],
+      "curatedSha256": "ebd32ac9b5485f0d1d7b11581ea60e3a7ad8a04a632b26d5ac4ea6a72e9d257a",
+      "curatedBytes": 1259,
+      "ownership": "Project-authored evidence/tool; repository MIT terms apply only to authored code/text, never manufacturer originals"
+    }
+  ],
+  "privateOriginalBodiesIncluded": false
+}
