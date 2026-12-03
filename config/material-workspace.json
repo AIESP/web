@@ -34353,27 +34353,29 @@
     },
     {
       "path": "web/platform/catalog/firmware-catalog-sync-report.json",
-      "sha256": "49c4c063fadeb59a45b8c5d34bee7466ba927d4613c2ef12e7cb878b2dd1bab6",
-      "bytes": 193643,
-      "mode": 420
+      "sha256": "8ccd7f26770b7f3ed0c298ed58d69aa0ca6c0716c0930fae92802d703c070445",
+      "bytes": 225195,
+      "mode": 420,
+      "originalSha256": "49c4c063fadeb59a45b8c5d34bee7466ba927d4613c2ef12e7cb878b2dd1bab6"
     },
     {
       "path": "web/platform/catalog/firmware-release-snapshot.json",
-      "sha256": "497c1fd4f1697d3c7594abfbcff1f6d2c37448d3da4488e8046f47d1f2c2a4e9",
-      "bytes": 3749532,
-      "mode": 420
+      "sha256": "814e16cd6d2a82af0f8aab846af8ae0d5d5f1b38da50723896e00f8c90de38d4",
+      "bytes": 3912645,
+      "mode": 420,
+      "originalSha256": "497c1fd4f1697d3c7594abfbcff1f6d2c37448d3da4488e8046f47d1f2c2a4e9"
     },
     {
       "path": "web/platform/catalog/firmware-watchlist.json",
-      "sha256": "0ebd3d129200455d681359217d03e6c8c9a6ded61c00f68f22fec42c33524825",
-      "bytes": 1063599,
+      "sha256": "495369b4aa9e086198b9d9483e208bd648e9661124c725a13acc68a13df5ee60",
+      "bytes": 1065026,
       "mode": 420,
       "originalSha256": "6575b9157153ef1180333347c787486a65c782475c926ad1006e9d21d3a5e3f2"
     },
     {
       "path": "web/platform/catalog/firmwares.json",
-      "sha256": "11859491d1947d89030d3a35a9ee3b9c80712b2ce222b2a1de2da69dab281267",
-      "bytes": 1548468,
+      "sha256": "2da140d4037fb986188c9377ae3e4ed583aca7c7fef33e4c6a2ddd54ac8bc0b4",
+      "bytes": 1555782,
       "mode": 420,
       "originalSha256": "8dc8776af85500dba00c02fa03e924a32cbb895e9d447516cb3b555ab1a82122"
     },
