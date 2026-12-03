@@ -493,7 +493,7 @@
     },
     {
       "path": "config/pages-publication.json",
-      "sha256": "674588bfb577f17a442916a620010b9cef1303d39bfbdda09df128f899365b52",
+      "sha256": "e8ee86eaeb9201b87e50f1af73e42e2a1c9c455d626e8affac9c9f026baaac5c",
       "bytes": 29326,
       "mode": 420,
       "addedAfterImport": true,
