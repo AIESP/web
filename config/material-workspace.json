@@ -1497,9 +1497,10 @@
     },
     {
       "path": "docs/platform/flash-configuration.md",
-      "sha256": "238aef3ceaea9ef78e8355d90461631ac10274186e7ee786bb843a477c550a41",
-      "bytes": 7985,
-      "mode": 420
+      "sha256": "4c9c43b9841bdcbb7b23cdecc532e79a5c8b1a82281024f8a69763a1d6d7c591",
+      "bytes": 7971,
+      "mode": 420,
+      "originalSha256": "238aef3ceaea9ef78e8355d90461631ac10274186e7ee786bb843a477c550a41"
     },
     {
       "path": "docs/platform/flash-security.md",
@@ -4504,9 +4505,10 @@
     },
     {
       "path": "docs/platform/wifi-platform-plan.md",
-      "sha256": "5163427eb92c0443df6577f860afa9ef138a0de297ee49aee6a2709d2898f29a",
-      "bytes": 6156,
-      "mode": 420
+      "sha256": "81af79f6dc08f7db6ec7be6e73794a284c5bbcc97a17fc3b1df04a74820275d5",
+      "bytes": 6154,
+      "mode": 420,
+      "originalSha256": "5163427eb92c0443df6577f860afa9ef138a0de297ee49aee6a2709d2898f29a"
     },
     {
       "path": "docs/quick-start.md",
@@ -12053,8 +12055,8 @@
     },
     {
       "path": "skills/esp-online-tester/references/agent-workflows.md",
-      "sha256": "5d41e7c157414c7738ebedd2d0c3c929287adcc86c0f4d10d434221cfb532c51",
-      "bytes": 12320,
+      "sha256": "aa39266340739fa59b14be3ac07eb5f95a55a4f19979aab473fc92471d367cca",
+      "bytes": 12318,
       "mode": 420,
       "originalSha256": "2363da1c7976f69a020160b19333fac9fe3c3951e12c0be3af1f55648963f4f3"
     },
@@ -17621,9 +17623,10 @@
     },
     {
       "path": "tools/fixtures/flash-configuration-browser-check.js",
-      "sha256": "253205de13214cd41f78f86bf40ec0dedd357886f1251c8e67e6b33705082eae",
-      "bytes": 10096,
-      "mode": 420
+      "sha256": "efa4f2dcb4fe65779a57bb18ece5750ca816a8310463d3c28be1350637ce03c7",
+      "bytes": 10082,
+      "mode": 420,
+      "originalSha256": "253205de13214cd41f78f86bf40ec0dedd357886f1251c8e67e6b33705082eae"
     },
     {
       "path": "tools/fixtures/flash-configuration/uiflow2-nvs.bin",
@@ -19155,9 +19158,10 @@
     },
     {
       "path": "tools/fixtures/virtual-configuration-browser-check.js",
-      "sha256": "2ce0103782947811ec669801d6662a71c4eda455de2792eb75d78b2b145ac51f",
-      "bytes": 6267,
-      "mode": 420
+      "sha256": "4fba9d3a16abff1a1990d6e571b17f2ab1954192d6013fac49230ff6607bdc34",
+      "bytes": 6253,
+      "mode": 420,
+      "originalSha256": "2ce0103782947811ec669801d6662a71c4eda455de2792eb75d78b2b145ac51f"
     },
     {
       "path": "tools/fixtures/visual-variant-browser-check.cjs",
@@ -25043,9 +25047,10 @@
     },
     {
       "path": "tools/platform-flash-configuration-test.mjs",
-      "sha256": "3637c2ae96ae1c6b41ff68ae497cb62b1cca6d4999dd3aa59feb319def63a50b",
-      "bytes": 13343,
-      "mode": 420
+      "sha256": "6363ac7577cb5009e3e6db532cc720f8c3fc596ccd801fb06b4b10054953f7b1",
+      "bytes": 13329,
+      "mode": 420,
+      "originalSha256": "3637c2ae96ae1c6b41ff68ae497cb62b1cca6d4999dd3aa59feb319def63a50b"
     },
     {
       "path": "tools/platform-flash-independence-test.mjs",
@@ -25626,9 +25631,10 @@
     },
     {
       "path": "tools/platform-network-test.mjs",
-      "sha256": "4575ffb015574cc3249b836b53d57b1fbe8ad8513b8dddad6816fd189927ae5d",
-      "bytes": 15916,
-      "mode": 420
+      "sha256": "1057217054803f868176bdac4b6c869eedacf9b7a837084c0a2e10dd6e59c501",
+      "bytes": 15888,
+      "mode": 420,
+      "originalSha256": "4575ffb015574cc3249b836b53d57b1fbe8ad8513b8dddad6816fd189927ae5d"
     },
     {
       "path": "tools/platform-page-state-test.mjs",
@@ -36971,9 +36977,10 @@
     },
     {
       "path": "web/platform/simulation-network.js",
-      "sha256": "79ff143a476fba0061678a4c0a3232cb758a08a634f4a8dc21abff578bcfa908",
-      "bytes": 427,
-      "mode": 420
+      "sha256": "69f3ccf29ba349c163feed09a8229b6f373fea80cf057169262d3b5945f42741",
+      "bytes": 413,
+      "mode": 420,
+      "originalSha256": "79ff143a476fba0061678a4c0a3232cb758a08a634f4a8dc21abff578bcfa908"
     },
     {
       "path": "web/platform/stampfly-demo-controls.css",

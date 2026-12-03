@@ -42,7 +42,7 @@ async page => {
   await profileSelect.selectOption('builtin-uiflow2-simulator');
   assert(await section.getByRole('button',{name:'删除配置',exact:true}).isHidden(),'Built-in profile cannot be deleted');
   await section.getByRole('button',{name:'复制并编辑',exact:true}).click();
-  assert(await section.getByRole('textbox',{name:'Wi-Fi 名称（SSID）',exact:true}).inputValue()==='esp32_online_tester','Built-in SSID');
+  assert(await section.getByRole('textbox',{name:'Wi-Fi 名称（SSID）',exact:true}).inputValue()==='aiesp','Built-in SSID');
   assert(await section.getByLabel('Wi-Fi 密码',{exact:true}).inputValue()==='rilakkuma_cool','Built-in password');
   assert(await section.getByRole('combobox',{name:'UIFlow2 启动方式',exact:true}).inputValue()==='2','Official network-only boot mode');
   await section.getByRole('button',{name:'取消编辑',exact:true}).click();await profileSelect.selectOption('');

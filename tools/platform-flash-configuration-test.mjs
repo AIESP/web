@@ -34,7 +34,7 @@ test('UIFlow2 bytes equal the independent official Python NVS generator fixture'
 });
 test('simulator profile uses real UIFlow2 Wi-Fi keys and explicit network-only boot',()=>{
   const values=readNvs(encodeUIFlow2(SIMULATOR_UIFLOW2_PROFILE));
-  assert.equal(values.ssid0,'esp32_online_tester');assert.equal(values.pswd0,'rilakkuma_cool');assert.equal(values.boot_option,2);
+  assert.equal(values.ssid0,'aiesp');assert.equal(values.pswd0,'rilakkuma_cool');assert.equal(values.boot_option,2);
   assert.equal(values.net_mode,'WIFI');assert.equal(values.protocol,'DHCP');
   assert.equal(readNvs(encodeUIFlow2(profile)).boot_option,1,'Existing menu profiles retain their original default');
   for(const bootOption of [0,3,'2',null,NaN])assert.throws(()=>encodeUIFlow2({...profile,bootOption}),{code:'FLASH_CONFIG_INVALID'});

@@ -38,7 +38,7 @@ The default mode is `public-relay`, labeled “云端助手” in the UI. SoftAP
 
 For a caller-supplied cloud endpoint, use `configureNetwork({mode:'public-relay',relayUrl:cloudBaseUrl})`; `cloudBaseUrl` is the HTTPS base URL, not `/health`, `/session`, or a WebSocket token URL. It is a per-session setting, not a portable scene setting. Local mode uses `configureNetwork({mode:'local-helper',endpoint:helperEndpoint})` with the actual emitted token URL. Both modes leave firmware execution in browser WASM.
 
-The virtual router defaults to `esp32sim` / `esp32sim-pass`; a manifest router takes priority. Configure known firmware credentials before loading; no home Wi-Fi password is needed. Automatic provisioning waits for a connected external transport so it does not exit AP into a nonfunctional Internet connection.
+The virtual router defaults to `aiesp` / `rilakkuma_cool`; a manifest router takes priority. Configure known firmware credentials before loading; no home Wi-Fi password is needed. Automatic provisioning waits for a connected external transport so it does not exit AP into a nonfunctional Internet connection.
 
 ```js
 await api.configureNetwork({mode:'public-relay', autoProvision:false});

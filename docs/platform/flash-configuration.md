@@ -10,7 +10,7 @@
 
 ## 模拟器内置配置
 
-浏览器平台的虚拟 AP 默认使用 SSID `esp32_online_tester`，密码 `rilakkuma_cool`。显式设置的自定义网络仍优先。烧录配置列表内置“ESP Online Tester · UIFlow2 网络启动”，使用同一组凭据、服务器 `uiflow2.m5stack.com`、Wi-Fi / DHCP 和 `boot_option=2`。选择配置前仍默认“不写入配置”；内置项可复制后编辑，不可覆盖或删除。
+浏览器平台的虚拟 AP 默认使用 SSID `aiesp`，密码 `rilakkuma_cool`。显式设置的自定义网络仍优先。烧录配置列表内置“ESP Online Tester · UIFlow2 网络启动”，使用同一组凭据、服务器 `uiflow2.m5stack.com`、Wi-Fi / DHCP 和 `boot_option=2`。选择配置前仍默认“不写入配置”；内置项可复制后编辑，不可覆盖或删除。
 
 模拟器的固件区和嵌入页也提供“虚拟写入配置”，加载相符的 UIFlow2 固件后，点击“写入并重启”才修改该镜像的设备存档。它不会调用 Web Serial 烧录实机，不修改原始固件下载；实际重建 NVS、持久化并重启，保留应用、VFS 和 TF 数据。详见 [虚拟配置 API 与边界](virtual-firmware-configuration.md)。
 
