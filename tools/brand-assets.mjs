@@ -10,6 +10,7 @@ import {checkPublishedKnowledge} from './knowledge-publication.mjs';
 import {checkPublishedCatalogs,rebindPublishedCatalogAudit} from './catalog-publication.mjs';
 import {atomicJson,readSealed,seal,sha256,canonical} from './publication-recovery.mjs';
 import {packModelGeometry} from './model-geometry-pack.mjs';
+import {modelJson} from './reference-photo-transport.mjs';
 import {readModelBinary} from '../web/platform/model-binary.js';
 import {geometryAssetUrl} from '../web/platform/geometry-transport.js';
 import {assetFiles} from '../web/platform/adaptation-score.js';
@@ -20,6 +21,14 @@ const git=(root,args)=>execFileSync('git',['-C',root,...args],{maxBuffer:128*102
 const decode=async(b,c)=>Buffer.from(await readModelBinary(new Response(b),c??undefined));
 const sameReceipt=(a,b)=>a&&b&&a.sha256===b.sha256&&a.bytes===b.bytes&&a.compression===b.compression;
 function sameMaterialContainer(repo,record,required,wireCommit){if(!record||record.brand!==required.brand||record.path!==required.path||!sameReceipt(record,required)||!/^[a-f0-9]{40}$/.test(record.commit||''))return false;for(const commit of[record.commit,wireCommit]){const b=git(repo,['show',commit+':'+record.path]);if(hash(b)!==required.sha256||b.length!==required.bytes)throw Error('Committed distribution does not retain exact source container');}return true;}
+// Keep the old prefix verbatim; each new record can raise, never lower, its multiplicity.
+export function mergeDistributionSources(previous=[],added=[]){
+  if(!Array.isArray(previous)||!Array.isArray(added))throw Error('Distribution sources must be arrays');
+  const counts=new Map(),seen=new Map(),result=previous.slice(),key=v=>modelJson(v,{compact:true});
+  for(const value of previous){const k=key(value);counts.set(k,(counts.get(k)||0)+1);}
+  for(const value of added){const k=key(value),n=(seen.get(k)||0)+1;seen.set(k,n);if(n>(counts.get(k)||0))result.push(value);}
+  return result;
+}
 const receipt=b=>({sha256:hash(b),bytes:b.length});
 async function newDirectory(path){try{await access(path);throw Error('Output already exists: '+path);}catch(e){if(e.code!=='ENOENT')throw e;}await mkdir(path,{recursive:true});}
 async function* walk(root){for(const e of await readdir(root)){const p=join(root,e),s=await stat(p);if(s.isDirectory())yield*walk(p);else if(s.isFile())yield p;}}
@@ -60,11 +69,11 @@ export async function prepareDistribution({root,materialsRoot=root,sourceWeb,out
     const owner=[...registry.modules.values()].find(m=>m.brand===brand),path='distribution/v1/manifest.json';let oldBytes=null,previous={schemaVersion:1,objects:[]};
     try{oldBytes=git(owner.repo,['show',owner.pin+':'+path]);}catch(error){if(!/does not exist/.test(String(error.stderr)))throw error;}
     if(oldBytes){previous=JSON.parse(oldBytes);if(previous.schemaVersion!==1||!Array.isArray(previous.objects))throw Error('Unsupported previous distribution manifest');}
-    const objects=new Map(previous.objects.map(p=>[p.path,p]));
+    const objects=new Map();for(const p of previous.objects){if(objects.has(p.path))throw Error('Duplicate previous distribution object path');objects.set(p.path,p);}
     for(const p of [...payloads.values()].filter(p=>p.brand===brand)){
-      const item={path:p.path,wire:p.wire,decoded:p.decoded,sources:p.sources},prior=objects.get(p.path);if(prior&&(!sameReceipt(prior.wire,item.wire)||!sameReceipt(prior.decoded,item.decoded)))throw Error('Existing distribution object receipt conflict');if(prior)item.sources=[...new Map([...(prior.sources||[]),...item.sources].map(v=>[JSON.stringify(v),v])).values()];objects.set(p.path,item);
+      const item={path:p.path,wire:p.wire,decoded:p.decoded,sources:p.sources},prior=objects.get(p.path);if(prior&&(!sameReceipt(prior.wire,item.wire)||!sameReceipt(prior.decoded,item.decoded)))throw Error('Existing distribution object receipt conflict');objects.set(p.path,prior?{...prior,sources:mergeDistributionSources(prior.sources,item.sources)}:item);
     }
-    const body=Buffer.from(json({schemaVersion:1,encoderSha256:hash(await readFile(new URL('./model-geometry-pack.mjs',import.meta.url))),objects:[...objects.values()].sort((a,b)=>a.path.localeCompare(b.path))}));const target=join(output,'payload',brand,path);await mkdir(dirname(target),{recursive:true});await writeFile(target,body);distributionManifests.push({brand,path,sourceCommit:owner.pin,before:oldBytes?receipt(oldBytes):null,after:receipt(body),retainedPreviousObjects:previous.objects.length});
+    const body=Buffer.from(modelJson({...previous,encoderSha256:hash(await readFile(new URL('./model-geometry-pack.mjs',import.meta.url))),objects:[...objects.values()].sort((a,b)=>a.path.localeCompare(b.path))}));const target=join(output,'payload',brand,path);await mkdir(dirname(target),{recursive:true});await writeFile(target,body);distributionManifests.push({brand,path,sourceCommit:owner.pin,before:oldBytes?receipt(oldBytes):null,after:receipt(body),retainedPreviousObjects:previous.objects.length});
   }
   const draft={schemaVersion:1,status:'UNBOUND-BRAND-ASSET-DRAFT',coreCommit,transport,materials:[...new Map([...registry.modules.values()].map(m=>[m.brand,{brand:m.brand,commit:m.pin}])).values()].sort((a,b)=>a.brand.localeCompare(b.brand)),entries:Object.fromEntries(Object.entries(entries).sort()),uses,payloads:[...payloads.values()],distributionManifests};await writeFile(join(output,'draft.json'),json(draft));return draft;
 }

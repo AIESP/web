@@ -13717,8 +13717,8 @@
     },
     {
       "path": "tools/brand-assets.mjs",
-      "sha256": "3320b997d89bf534b16b233fa7d52b84ab5514e854563f9a1d9667b2444fdb23",
-      "bytes": 33477,
+      "sha256": "5853f90032eb2a3ccfeddb722b408f6c308f553b38a880f3683b388107824e4c",
+      "bytes": 34195,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a061964c63df03ad6537a45b6d9b62d1d7e92ea3dcf909c5240e03c6b9e9ad1c"
@@ -24717,6 +24717,13 @@
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a474fcf2ecb47ad75fe7751ff78518059a910be2d6e31c31d89a22e973ab1e48"
+    },
+    {
+      "path": "tools/platform-brand-distribution-history-test.mjs",
+      "sha256": "3b4304e6d918ed47c28157dde5c16466321bfca2c20d3506afb63c0872e47c46",
+      "bytes": 11784,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "tools/platform-button-polarity-test.mjs",
