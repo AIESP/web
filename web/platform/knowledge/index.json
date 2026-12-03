@@ -776,7 +776,7 @@
       "catalogId": "lilygo-t-embed-cc1101",
       "name": "LILYGO T-Embed CC1101 · V1.0",
       "url": "./lilygo-t-embed-cc1101.json",
-      "updatedAt": "2026-11-22T09:33:51Z"
+      "updatedAt": "2026-12-02T18:46:39.886533Z"
     },
     {
       "id": "lilygo-t-watch-s3",
@@ -888,7 +888,7 @@
       "catalogId": "lilygo-t-deck-plus-1",
       "name": "LILYGO T-Deck Plus",
       "url": "./lilygo-t-deck-plus-1.json",
-      "updatedAt": "2026-11-23T03:29:35Z"
+      "updatedAt": "2026-12-02T21:33:33.302624Z"
     },
     {
       "id": "lilygo-t-deck-plus-meshtastic",
@@ -904,7 +904,7 @@
       "catalogId": "lilygo-t-deck-pro",
       "name": "LILYGO T-Deck Pro",
       "url": "./lilygo-t-deck-pro.json",
-      "updatedAt": "2026-11-23T03:29:38Z"
+      "updatedAt": "2026-12-02T23:06:21.857948Z"
     },
     {
       "id": "lilygo-t-deck-pro-meshtastic",
@@ -1056,7 +1056,7 @@
       "catalogId": "lilygo-t-lora-pager",
       "name": "LILYGO T-Lora Pager",
       "url": "./lilygo-t-lora-pager.json",
-      "updatedAt": "2026-11-23T03:32:53Z"
+      "updatedAt": "2026-12-02T23:56:54.908278Z"
     },
     {
       "id": "lilygo-t-lora-pager-meshtastic",
@@ -1160,7 +1160,7 @@
       "catalogId": "lilygo-t-twr-plus",
       "name": "LILYGO T-TWR Plus",
       "url": "./lilygo-t-twr-plus.json",
-      "updatedAt": "2026-11-23T03:32:48Z"
+      "updatedAt": "2026-12-03T03:47:31.855816Z"
     },
     {
       "id": "lilygo-t-twr-rev2-1",
@@ -1840,7 +1840,7 @@
       "catalogId": "seeed-xiao-ips-147",
       "name": "Seeed Studio XIAO 1.47\" IPS Touch Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-147.json",
-      "updatedAt": "2026-12-02T14:42:21.422027Z"
+      "updatedAt": "2026-12-02T18:13:08.431027Z"
     },
     {
       "id": "seeed-xiao-ips-114",
@@ -1848,7 +1848,7 @@
       "catalogId": "seeed-xiao-ips-114",
       "name": "Seeed Studio XIAO 1.14\" IPS Display (ESP32-S3)",
       "url": "./seeed-xiao-ips-114.json",
-      "updatedAt": "2026-12-02T09:30:58.631426Z"
+      "updatedAt": "2026-12-02T17:39:37.180014Z"
     },
     {
       "id": "seeed-xiao-ips-096",
@@ -1864,7 +1864,7 @@
       "catalogId": "seeed-reterminal-sticky",
       "name": "Seeed Studio reTerminal Sticky",
       "url": "./seeed-reterminal-sticky.json",
-      "updatedAt": "2026-11-22T07:15:01Z"
+      "updatedAt": "2026-12-02T21:41:04.706143Z"
     },
     {
       "id": "seeed-reterminal-e1003",
@@ -1880,7 +1880,7 @@
       "catalogId": "seeed-reterminal-d1001",
       "name": "Seeed Studio reTerminal D1001",
       "url": "./seeed-reterminal-d1001.json",
-      "updatedAt": "2026-11-22T07:52:02Z"
+      "updatedAt": "2026-12-03T03:42:54.153608Z"
     },
     {
       "id": "seeed-reterminal-e1004",
@@ -1888,7 +1888,7 @@
       "catalogId": "seeed-reterminal-e1004",
       "name": "Seeed Studio reTerminal E1004",
       "url": "./seeed-reterminal-e1004.json",
-      "updatedAt": "2026-12-01T20:01:20Z"
+      "updatedAt": "2026-12-02T20:47:21.230399Z"
     },
     {
       "id": "seeed-reterminal-e1001",
@@ -1904,7 +1904,7 @@
       "catalogId": "seeed-reterminal-e1002",
       "name": "Seeed Studio reTerminal E1002",
       "url": "./seeed-reterminal-e1002.json",
-      "updatedAt": "2026-11-22T07:15:01Z"
+      "updatedAt": "2026-12-02T20:05:45.234147Z"
     },
     {
       "id": "seeed-trmnl-75-diy",
@@ -1928,7 +1928,7 @@
       "catalogId": "seeed-sensecap-watcher",
       "name": "Seeed Studio SenseCAP Watcher W1-B · White / AI Vision",
       "url": "./seeed-sensecap-watcher.json",
-      "updatedAt": "2026-12-01T18:21:24Z"
+      "updatedAt": "2026-12-02T22:28:14.598055Z"
     },
     {
       "id": "seeed-sensecap-indicator",
@@ -1936,7 +1936,7 @@
       "catalogId": "seeed-sensecap-indicator",
       "name": "Seeed Studio SenseCAP Indicator D1",
       "url": "./seeed-sensecap-indicator.json",
-      "updatedAt": "2026-11-22T09:17:02Z"
+      "updatedAt": "2026-12-02T19:15:22.489538Z"
     },
     {
       "id": "seeed-xiao-epaper-ee02",
@@ -2176,7 +2176,7 @@
       "catalogId": "seeed-sensecap-watcher-w1-a",
       "name": "Seeed Studio SenseCAP Watcher W1-A · Clear / AI Vision",
       "url": "./seeed-sensecap-watcher-w1-a.json",
-      "updatedAt": "2026-12-01T18:21:24Z"
+      "updatedAt": "2026-12-02T22:52:24.257144Z"
     },
     {
       "id": "seeed-sensecap-watcher-xiaozhi",
@@ -2184,7 +2184,7 @@
       "catalogId": "seeed-sensecap-watcher-xiaozhi",
       "name": "Seeed Studio SenseCAP Watcher for XiaoZhi · EN",
       "url": "./seeed-sensecap-watcher-xiaozhi.json",
-      "updatedAt": "2026-12-01T18:21:24Z"
+      "updatedAt": "2026-12-02T23:08:57.279598Z"
     },
     {
       "id": "seeed-sensecap-indicator-d1s",
@@ -2192,7 +2192,7 @@
       "catalogId": "seeed-sensecap-indicator-d1s",
       "name": "Seeed Studio SenseCAP Indicator D1S · Air Quality Sensors",
       "url": "./seeed-sensecap-indicator-d1s.json",
-      "updatedAt": "2026-11-22T09:54:21Z"
+      "updatedAt": "2026-12-02T19:15:22.489538Z"
     },
     {
       "id": "seeed-sensecap-indicator-d1l",
@@ -2200,7 +2200,7 @@
       "catalogId": "seeed-sensecap-indicator-d1l",
       "name": "Seeed Studio SenseCAP Indicator D1L · SX1262 LoRa",
       "url": "./seeed-sensecap-indicator-d1l.json",
-      "updatedAt": "2026-11-22T10:02:25Z"
+      "updatedAt": "2026-12-02T19:15:22.489538Z"
     },
     {
       "id": "seeed-sensecap-indicator-d1pro",
@@ -2208,7 +2208,7 @@
       "catalogId": "seeed-sensecap-indicator-d1pro",
       "name": "Seeed Studio SenseCAP Indicator D1Pro · Sensors + LoRa",
       "url": "./seeed-sensecap-indicator-d1pro.json",
-      "updatedAt": "2026-11-22T10:02:25Z"
+      "updatedAt": "2026-12-02T19:15:22.489538Z"
     },
     {
       "id": "seeed-sensecap-indicator-meshtastic",
@@ -2216,7 +2216,7 @@
       "catalogId": "seeed-sensecap-indicator-meshtastic",
       "name": "Seeed Studio SenseCAP Indicator for Meshtastic",
       "url": "./seeed-sensecap-indicator-meshtastic.json",
-      "updatedAt": "2026-11-22T10:02:25Z"
+      "updatedAt": "2026-12-02T19:15:22.489538Z"
     },
     {
       "id": "waveshare-esp32-s3-epaper-13-3e6",
@@ -2495,7 +2495,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-lcd-1-69",
       "url": "./waveshare-esp32-c6-touch-lcd-1-69.json",
-      "updatedAt": "2026-11-23T20:00:15Z"
+      "updatedAt": "2026-12-02T18:28:57Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-lcd-1-47",
@@ -2662,14 +2662,14 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-touch-lcd-1-85b",
       "url": "./waveshare-esp32-s3-touch-lcd-1-85b.json",
-      "updatedAt": "2026-11-23T17:23:07Z"
+      "updatedAt": "2026-12-03T00:26:56.758363Z"
     },
     {
       "id": "waveshare-esp32-s3-touch-lcd-1-85b-sku-34556",
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-touch-lcd-1-85b-sku-34556",
       "url": "./waveshare-esp32-s3-touch-lcd-1-85b-sku-34556.json",
-      "updatedAt": "2026-11-23T17:23:07Z"
+      "updatedAt": "2026-12-03T00:26:56.758363Z"
     },
     {
       "id": "waveshare-esp32-s3-touch-amoled-2-06",
@@ -2690,28 +2690,28 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-lcd-1-28",
       "url": "./waveshare-esp32-c6-touch-lcd-1-28.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-02T20:46:48Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-lcd-1-28-b",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-lcd-1-28-b",
       "url": "./waveshare-esp32-c6-touch-lcd-1-28-b.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-02T21:44:07Z"
     },
     {
       "id": "waveshare-esp32-c6-lcd-1-28",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-1-28",
       "url": "./waveshare-esp32-c6-lcd-1-28.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-02T23:03:43Z"
     },
     {
       "id": "waveshare-esp32-c6-lcd-1-28-b",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-1-28-b",
       "url": "./waveshare-esp32-c6-lcd-1-28-b.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-02T23:28:21Z"
     },
     {
       "id": "waveshare-esp32-c6-lcd-2-73",
@@ -3540,7 +3540,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-1-69",
       "url": "./waveshare-esp32-c6-lcd-1-69.json",
-      "updatedAt": "2026-11-23T20:00:15Z"
+      "updatedAt": "2026-12-02T18:54:16Z"
     },
     {
       "id": "waveshare-esp32-s3-dualeye-touch-lcd-1-28",
@@ -5696,7 +5696,7 @@
       "catalogId": "m5stack-module-servo2-m014b",
       "name": "M5Stack Module Servo2 · M014-B",
       "url": "./m5stack-module-servo2-m014b.json",
-      "updatedAt": "2026-11-26T07:05:16Z"
+      "updatedAt": "2026-12-02T23:49:32.167563Z"
     },
     {
       "id": "m5stack-unit-accel-u056",
@@ -5992,7 +5992,7 @@
       "catalogId": "m5stack-hat-8servos-u076b",
       "name": "M5Stack M5StickC 8-Channel Servo Driver HAT · U076-B",
       "url": "./m5stack-hat-8servos-u076b.json",
-      "updatedAt": "2026-11-26T09:49:55Z"
+      "updatedAt": "2026-12-02T17:41:18.116393Z"
     },
     {
       "id": "m5stack-hat-yun-u070",
@@ -6008,7 +6008,7 @@
       "catalogId": "m5stack-hat-servo-u075",
       "name": "M5Stack M5StickC SERVO HAT · U075",
       "url": "./m5stack-hat-servo-u075.json",
-      "updatedAt": "2026-11-26T09:49:55Z"
+      "updatedAt": "2026-12-02T22:22:22.106630Z"
     },
     {
       "id": "m5stack-hat-vibrator-u159",
@@ -6976,7 +6976,7 @@
       "catalogId": "m5stack-hat-cback-driver-a100",
       "name": "M5Stack CBack Driver HAT · A100",
       "url": "./m5stack-hat-cback-driver-a100.json",
-      "updatedAt": "2026-11-26T15:44:03Z"
+      "updatedAt": "2026-12-02T23:15:47.432185Z"
     },
     {
       "id": "m5stack-unit-ncir2-u150",
@@ -7176,7 +7176,7 @@
       "catalogId": "m5stack-module-4encodermotor-v11-m138",
       "name": "M5Stack Module 4EncoderMotor v1.1 · M138-V11",
       "url": "./m5stack-module-4encodermotor-v11-m138.json",
-      "updatedAt": "2026-11-27T11:56:03Z"
+      "updatedAt": "2026-12-03T01:18:40.147425Z"
     },
     {
       "id": "m5stack-led-strip-a035",
@@ -7496,7 +7496,7 @@
       "catalogId": "m5stack-atomic-pwm-a114",
       "name": "M5Stack Atomic PWM Base · A114",
       "url": "./m5stack-atomic-pwm-a114.json",
-      "updatedAt": "2026-11-30T14:22:32Z"
+      "updatedAt": "2026-12-02T21:59:41.825345Z"
     },
     {
       "id": "m5stack-faces-keyboard-v3-a003",
@@ -7544,7 +7544,7 @@
       "catalogId": "m5stack-atomic-motion-v12-a090-v12",
       "name": "M5Stack Atomic Motion Base v1.2 · A090-V12",
       "url": "./m5stack-atomic-motion-v12-a090-v12.json",
-      "updatedAt": "2026-11-30T15:11:53Z"
+      "updatedAt": "2026-12-02T20:25:18.320996Z"
     },
     {
       "id": "m5stack-module-4in8out-m122",
@@ -7632,7 +7632,7 @@
       "catalogId": "m5stack-atomic-stepmotor-base-a132",
       "name": "M5Stack Atomic Stepmotor Base · A132",
       "url": "./m5stack-atomic-stepmotor-base-a132.json",
-      "updatedAt": "2026-11-30T16:43:25Z"
+      "updatedAt": "2026-12-02T21:59:41.825345Z"
     },
     {
       "id": "m5stack-module-grbl-m035",
@@ -7656,7 +7656,7 @@
       "catalogId": "m5stack-atomic-hdriver-base-a092",
       "name": "M5Stack Atomic H-Driver Base · A092",
       "url": "./m5stack-atomic-hdriver-base-a092.json",
-      "updatedAt": "2026-11-30T16:58:35Z"
+      "updatedAt": "2026-12-02T21:59:41.825345Z"
     },
     {
       "id": "m5stack-iot-base-catm-m119",
@@ -7736,7 +7736,7 @@
       "catalogId": "m5stack-module-4encodermotor-m138",
       "name": "M5Stack Module4EncoderMotor · M138（旧型号）",
       "url": "./m5stack-module-4encodermotor-m138.json",
-      "updatedAt": "2026-11-30T18:43:07Z"
+      "updatedAt": "2026-12-03T03:46:37.644140Z"
     },
     {
       "id": "m5stack-atom-dtu-lorawan-a152-us915",

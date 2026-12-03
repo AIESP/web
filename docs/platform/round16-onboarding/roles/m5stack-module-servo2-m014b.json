@@ -1,0 +1,94 @@
+{
+  "id": "m5stack-module-servo2-m014b",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "m5stack-module-servo2-m014b",
+    "sha256": "7e535a6136b20f9da50b2ee6c12670e4bf1f6fc246573bf0487c6c0b4f940c95",
+    "bytes": 149744,
+    "unit": "mm",
+    "dimensions": {
+      "width": 54.2,
+      "height": 54.2,
+      "depth": 19.7,
+      "unit": "mm"
+    },
+    "limitations": [
+      "本型号两面M-BUS为同一电总线的公针/母座；16组三针舵机公针及XT60有来源观察，旧in身份和空pins/protocols/无bridge不改，不新增PWM或供电权限。",
+      "自身尺寸图54mm/R5/13.2mm壳高及19.7mm总高用于来源登记，网站54.2规格独立保留。PCB前层14.2±.6、后口8.2±1mm、壳壁与内部弯针为作者估计，不是厂家公差。",
+      "旧母座阵列错误已改48根可见弯公针，三行6.8/9.34/11.88±.3mm；CH00..15沿排针方向由自身印字确认，三维行序/针1/主机兼容及真实执行仍未知。",
+      "背面实际两块有肋金属件、银色滑动开关、三位地址开关、两只电容和长黑色控制器封装按自身照片建立浅包络；后PCB照片只是已见面外观，不代表隐藏BOM/铜层。随附11.5cm电缆未接入，弯曲形态/1.8线径及内部插合均为作者估计。",
+      "主体框架、板与所有接头及实物铭牌固定，仅随附未接电缆整体+Z22mm作作者查看；不宣称物理拆卸/线材柔性仿真。厂家照片权利归原作者，不改共有偏置/相机/隐藏几何过测。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "998e61a4683218c7e76f86c39defe1c76b5b726c60d3cd0f86b2e08f39258105",
+    "bytes": 231222,
+    "hardwareRevision": "M014-B; board subrevision unresolved",
+    "identity": {
+      "manufacturer": "M5Stack",
+      "sku": "M014-B",
+      "family": "For Stack",
+      "modelScope": "No exact-SKU 3D asset found in audited official tree; explicit photo/drawing reconstruction, not manufacturer CAD."
+    },
+    "unknowns": [
+      {
+        "id": "revision",
+        "label": "用户硬件版次",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "SKU identity is known; user-owned subrevision is not inferred."
+      },
+      {
+        "id": "pin1-3d",
+        "label": "逐口三维 pin1 与插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "Electrical pin names and physical local-X order are separate; hidden depth, pin1 and mating clearance are not fully validated."
+      },
+      {
+        "id": "pcb-populated-3d",
+        "label": "完整元件三维/隐藏配线",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "A source-backed mechanical outline and photo appearance are retained. UNKNOWN is visible on reverse; not a fully populated PCB assembly."
+      },
+      {
+        "id": "runtime",
+        "label": "客体驱动与实机验证",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "No additional guest bus route or peripheral behavior is implemented; no hardware test claimed."
+      },
+      {
+        "id": "photo-overlap",
+        "label": "同视角 GPU 叠图",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "Reference view/homography retained; numeric scene/photo overlay remains pending."
+      }
+    ],
+    "sourceRecordCount": 21
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/m5stack-module-servo2-m014b.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/m5stack-module-servo2-m014b.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/m5stack-module-servo2-m014b.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

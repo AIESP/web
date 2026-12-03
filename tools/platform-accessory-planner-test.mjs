@@ -21,7 +21,7 @@ test('late source-bounded models remain reachable by exact SKU with their partia
     const entry=catalog.items.find(item=>item.manufacturer==='M5Stack'&&item.sku===sku),rows=audit.listings.filter(item=>item.skus.includes(sku));assert.ok(entry,sku);assert.equal(rows.length,1,sku);
     const row=rows[0],choice=auditPreviewSelection(row,catalog.items,sku.toLowerCase());assert.equal(choice.selectedId,entry.id,`${sku} must open its exact local model`);assert.equal(choice.requestedSku,sku);assert.equal(row.support,'3d-only',`${sku} must not inherit a behavior badge`);assert.equal(entry.model.status,'visual-only');assert.ok(entry.visual.modelUrl.startsWith('./assets/'));
     assert.ok(filterAuditListings(audit.listings,{search:sku,support:'catalogued'}).includes(row));assert.ok(!filterAuditListings([row],{search:sku,support:'pending'}).length);
-    const notes=accessoryPreviewLimitations(choice.entries.find(item=>item.id===choice.selectedId));assert.match(notes[0],/PARTIAL/);assert.ok(notes.some(note=>/UNKNOWN|未知|未还原|未核/.test(note)),`${sku} must retain source/hidden-structure limitations`);
+    const notes=accessoryPreviewLimitations(choice.entries.find(item=>item.id===choice.selectedId));assert.match(notes.join('\n'),/PARTIAL|不新增独立GPIO或真实接线权限/,'Source-bounded scope may be stated explicitly in Chinese and need not be the first note');assert.ok(notes.some(note=>/UNKNOWN|未知|未还原|未核/.test(note)),`${sku} must retain source/hidden-structure limitations`);
   }
   assert.equal(JSON.stringify(catalog),before,'Selecting previews must not enable or edit behavior definitions');
 });

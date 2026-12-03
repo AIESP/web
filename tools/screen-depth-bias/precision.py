@@ -1,0 +1,7 @@
+from pathlib import Path
+import argparse,subprocess,json
+p=argparse.ArgumentParser();p.add_argument('--output-dir',type=Path,required=True);p.add_argument('--port',type=int,required=True);p.add_argument('--label',default='precision');a=p.parse_args()
+code='''async page=>{await page.goto(URL);await page.waitForFunction(()=>!!window.fixture);const rows=[];for(const [id,pose] of [['seeed-reterminal-d1001','side'],['synthetic-coplanar-display','grazing']]){await page.evaluate(id=>fixture.load(id),id);for(const fill of [.65,.95])for(const variant of ['legacy','units-4','units-16'])rows.push(await page.evaluate(({pose,variant,fill})=>fixture.capture(pose,variant,0,fill),{pose,variant,fill}));await page.evaluate(()=>fixture.restore());}await page.evaluate(()=>fixture.dispose());return {method:'Same fixed fov32 near2 far3000 external framing at explicit .65/.95 fill; paired material variants at each unchanged camera',rows};}'''.replace('URL',json.dumps('http://127.0.0.1:'+str(a.port)+'/tools/screen-depth-bias/review.html'))
+(a.output_dir/(a.label+'-driver.js')).write_text(code);r=subprocess.run([str(Path.home()/'.codex/skills/playwright/scripts/playwright_cli.sh'),'-s','screen-depth-bias-20261203','run-code',code],capture_output=True,text=True);(a.output_dir/(a.label+'-cli.txt')).write_text(r.stdout+r.stderr)
+if r.returncode:raise RuntimeError(r.stdout+r.stderr)
+data=json.loads(r.stdout.split('### Result\n')[1].split('\n### Ran')[0]);(a.output_dir/(a.label+'.json')).write_text(json.dumps(data,indent=2)+'\n');print('precision frames',len(data['rows']))

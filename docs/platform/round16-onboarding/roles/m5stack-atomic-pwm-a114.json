@@ -1,0 +1,120 @@
+{
+  "id": "m5stack-atomic-pwm-a114",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "m5stack-atomic-pwm-a114",
+    "sha256": "4f7086e83fb151e9b41863a604f6c3d65d3a24ba8bca7eb73c6fbfc6a72fa708",
+    "bytes": 230060,
+    "unit": "mm",
+    "dimensions": {
+      "width": 52.45,
+      "height": 53,
+      "depth": 18.015,
+      "unit": "mm",
+      "scope": "inspection-layout",
+      "notes": "Includes suppliedmate in separate inspection pose; mainnominal24x48x18 remains manufacturerModuleDimensions."
+    },
+    "limitations": [
+      "本型号底座和一只随附HT3.96-4P端子的可见外观均已按自身照片核对；Atomic-Bus九针、主座四孔、随附端子的四线入口与四个螺钉操作口分别观察，后两者为成组观察，不新增独立GPIO或真实接线权限。",
+      "当前官网24×48×18mm；同一A114页面链接的旧A092文件标17.5mm，旧图结构与当前连续纸贴的版次关系未明，冲突保留，不借兄弟SKU定尺寸。",
+      "端视图按24×18mm壳边登记，修正原主座Z+2.5mm偏差到中线，并将19mm橙座/19.4mm窗改为16.6/16.8mm的来源估算。原开窗与横向展开扫针负例保留；所有位置/壳厚/内深度仍为有界估算，不称制造公差。",
+      "自身露出的九个小封装或局部片段补为浅包络并保留原图颜色，未推断完整BOM、器件型号、隐藏引脚或电气网；其余板面按原来源覆盖，隐藏全板边界和层叠UNKNOWN，不以隐藏BOM未知否定已核可见外观。",
+      "两壳、PCB、Atomic针组和主端子固定；仅随附端子沿[15,12,8]mm作项目编排的独立查看，不宣称真实拔插、卡扣释放或机械拆装。随附端子背部插合面的精确位置/深度未见同款图，不虚造锚点。",
+      "旧in绑定同款唯一上游Atomic-Bus只用于来源展示，原合成编号首次物理定位没有历史证明；保留空pins/protocols、复合审计和simulation unavailable。Reserved Grove是Atom宿主预留位置，不虚造底座Grove/USB/I2C或第二CPU。",
+      "无新增PWM功率/降压/供电/热或客体行为。本次未采用制造CAD；来源图片、原始下载与派生模型分别绑定SHA和UTC。端视登记XY/Z约±.6/.8mm、角半径±.5mm、小封装高度±.2mm均为项目保守估算，不是厂家tolerance、插合或制造认证。",
+      "标准af68/29c运行下旧螺钉照片在一处掠视边界像素、两个展开端点出现4×4采样未命中自身最前面的严格负例；真实前方为Atomic针，原始first-hit/源色贡献保留，未改bias/藏针/移照片追零。这是小范围照片贴层边界限制，不等于主体模型缺失。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "ff591552dc24e22fc012eda3a338007e7dad30da70fc2b53a110bfebb54a3c5c",
+    "bytes": 155207,
+    "hardwareRevision": "A114; exact manufactured revisionunknown, current18mm vsold17.5mm drawingconflict",
+    "identity": {
+      "manufacturer": "M5Stack",
+      "sku": "A114",
+      "roles": [
+        "atomic-base",
+        "visual-only"
+      ]
+    },
+    "unknowns": [
+      {
+        "id": "hidden-jaws",
+        "label": "随附端子隐藏夹持/接触通道/公差",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-6"
+        ]
+      },
+      {
+        "id": "hidden-pcb",
+        "label": "真实PCB轮廓/布局/层叠/保护电路",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-0",
+          "photo-4",
+          "schematic"
+        ]
+      },
+      {
+        "id": "jumpers-population",
+        "label": "R5/R6实际贴装与电源选择",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "schematic"
+        ]
+      },
+      {
+        "id": "thermal-current",
+        "label": "额定电流/功率热/电源路由的仿真与实测",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ]
+      },
+      {
+        "id": "cross-host",
+        "label": "各Atom型号与跨品牌互配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "arduino-example"
+        ]
+      },
+      {
+        "id": "physical-pin1",
+        "label": "各口局部pin1/镜像/实际插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-0",
+          "photo-2",
+          "schematic"
+        ]
+      },
+      {
+        "id": "revision-match",
+        "label": "当前18mm与旧17.5mm/grille版次对应",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "dimensions"
+        ]
+      }
+    ],
+    "sourceRecordCount": 26
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/m5stack-atomic-pwm-a114.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/m5stack-atomic-pwm-a114.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/m5stack-atomic-pwm-a114.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

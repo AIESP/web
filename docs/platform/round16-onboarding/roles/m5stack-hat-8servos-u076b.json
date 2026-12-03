@@ -1,0 +1,113 @@
+{
+  "id": "m5stack-hat-8servos-u076b",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "m5stack-hat-8servos-u076b",
+    "sha256": "bc40abfc2905a120732d6319d7f42413c3969f4f07fc7a0616ec6820dc320004",
+    "bytes": 216233,
+    "unit": "mm",
+    "dimensions": {
+      "width": 38,
+      "height": 52,
+      "depth": 25.24,
+      "unit": "mm"
+    },
+    "limitations": [
+      "本型号HAT v1.1的静态外观与来源事实；I²C 0x36、STM32、八路PWM、电池及开关客体行为未实现。唯一旧in保持空pins/protocols与原权限，九个观察项不进入电气图。不能套用旧版U076的0x38/RGB。",
+      "本型号独立图纸确定52×24mm PCB、38mm耳宽、32mm耳孔间距、25.24mm总厚、侧向弯针及八组三针间距。历史固定硬件树未提供可采用的同SKU CAD；这是该固定树的负结果，不是当前全部资料不存在CAD的证明。电池架U形壁、夹片及小元件高度为明确估算。",
+      "两面实拍经各自四耳孔配准；可见背面窗口的九个器件包络与二十条可见引脚补回，板面SGV/CH/ONOFF、金色孔沿与电池座极性均为原图像素。隐藏完整PCB/BOM、接触弹簧、壁厚与工业插合仍未知，不以隐藏CAD作为列举可见范围的前提。",
+      "十个来源位置为一个真实侧向HatBus八针、八个CH1..8三针及空电池座观察中心。HatBus朝−Y、舵机裸针朝−Z；未证明电气pin1/接触序/插入深度。坐标不授予主机接线或驱动权限。",
+      "照片版权归M5Stack/原发布者；项目不将厂家照片改称MIT。实际正常工厂、GPU及展开检查另绑定运行文件SHA；这些结果不代表1:1制造、公差认证或真实机械拆卸。",
+      "厂家Includes为一个HAT及一枚16340/18350 700mAh电池，现有同SKU图均为空座，实际随附电池变体与印字未证实，因此电池仍是未建模的功能资源，不能排除为耗材或声称整包完整。空座D18.2外弧、0.5mm估算壁/18.2mm外宽、夹片/窗口与30mm−Z检查行程为有界项目估算，不是厂家容差/释放顺序。"
+    ],
+    "omittedComponents": [
+      {
+        "id": "provided-cell-variant-unconfirmed",
+        "name": "厂家随附700mAh电池（16340/18350变体待核）",
+        "reason": "Own Includes declares quantity1 but same-SKU photos show empty holder; no evidence for supplied subtype/printing, no fabricated installed cell. Functional resource, not consumable exclusion.",
+        "sourceIds": [
+          "u076b-official-docs-recheck-20261203"
+        ],
+        "status": "source-needed"
+      }
+    ],
+    "completeness": {
+      "status": "partial",
+      "fullIncludedProductModeled": false,
+      "sourceVisibleEmptyHolderAndBoardModeled": true,
+      "scope": "Own source-visible HAT, empty battery holder, bent HatBus, eight servo headers, exposed PCB silk/holes and window circuit. One included functional cell remains unmodeled because actual 16340/18350 subtype/appearance is unpictured. Hidden full BOM/industrial mating/guest behavior separate unknowns."
+    }
+  },
+  "knowledge": {
+    "sha256": "187829df1b0d87a6d3d0d89b212ad2ad884b268cf0fceaef8e377553e03fbc2d",
+    "bytes": 247823,
+    "hardwareRevision": "U076-B; exact user subrevision unresolved",
+    "identity": {
+      "manufacturer": "M5Stack",
+      "sku": "U076-B",
+      "roles": [
+        "host-dependent HAT accessory"
+      ],
+      "cadScope": "No exact-SKU product/PCB/STEP/STL or target footprint found in the retained complete996-entry official tree. Related product names/older HATs not substituted. Linked schematic is not PCB layout; full board CAD/standard connector CAD not established.",
+      "previewState": "Empty batteryholder, cellnotinstalled"
+    },
+    "unknowns": [
+      {
+        "id": "user-revision",
+        "label": "用户实物子版次",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "SKU exact; user subrevision not inferred."
+      },
+      {
+        "id": "pcb-layout",
+        "label": "PCB完整布局/隐藏部件",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "No exact PCB CAD/Gerber/footprint found in retained officialtree; mechanicalplaceholder with UNKNOWN reverse."
+      },
+      {
+        "id": "pin1-mating",
+        "label": "三维pin1及插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "Each port requires mating-face/mirror/depth confirmation before cables. Header shape alone gives no Grove/Qwiic compatibility."
+      },
+      {
+        "id": "execution",
+        "label": "固件/电气/实机验证",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "Visual-only; no I²C/GPIO/PWM guest behavior, no realhardware verification."
+      },
+      {
+        "id": "optical-fit",
+        "label": "同视角与GPU实物对齐",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "Actual Three/CPU review receipt separate; no browser/GPU or manufacturing-fit conclusion."
+      }
+    ],
+    "sourceRecordCount": 20
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/m5stack-hat-8servos-u076b.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/m5stack-hat-8servos-u076b.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/m5stack-hat-8servos-u076b.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

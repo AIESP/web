@@ -1,0 +1,4854 @@
+{
+  "schemaVersion": 1,
+  "status": "bounded-future-renderer-candidate; not merged or published",
+  "source": {
+    "baselineCommit": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+    "baselineFactorySha256": "551951ff27ecbddb048f0d68cd5c6d73d7b1ef640a2bcbff31d43d491a399894",
+    "sameFactoryAtFrozenN15": "dadb6fd0",
+    "candidateFactorySha256": "56d6a1b716c0431546d886beb6aff0f4584e27bc41d8815ecb9137d59ba1ec34",
+    "externalDepthSpecification": {
+      "url": "https://raw.githubusercontent.com/KhronosGroup/OpenGL-Refpages/main/es3.0/glPolygonOffset.xml",
+      "finalUrl": "https://raw.githubusercontent.com/KhronosGroup/OpenGL-Refpages/main/es3.0/glPolygonOffset.xml",
+      "fetchedAt": "2026-12-03T01:25:39.484269+00:00",
+      "bytes": 6269,
+      "sha256": "f53a341e9d1244aea470f08c303da181202c2bdea6aea45ab451f866d0aa23f4"
+    },
+    "inputs": {
+      "baseCoreCommit": "b9d1e8ea800f5cd037e5d3d99ae305a88ee44356",
+      "files": [
+        {
+          "path": "web/platform/assets/seeed-reterminal-d1001/model.json",
+          "bytes": 39445,
+          "sha256": "69bdf0fac18521c82aebdf2b825f472110db2450417c5228f2e8a3663f7a4aa3",
+          "source": {
+            "archiveSha256": "b77b40d231cbda3cff9c930854e41dabf63868775d97c7d58f6a4accfc61213c",
+            "commit": "85355c4119cf2af597dbb6d5d31aaa5ae61095a4",
+            "path": "web/platform/assets/seeed-reterminal-d1001/model.json"
+          }
+        },
+        {
+          "path": "web/platform/assets/seeed-reterminal-d1001/geometry.bin",
+          "bytes": 8349120,
+          "sha256": "9680a2a4a2a5ec35a5ae63aeb2a89c892e7f248f88f28caf71c4614532bb1dc7",
+          "source": {
+            "archiveSha256": "b77b40d231cbda3cff9c930854e41dabf63868775d97c7d58f6a4accfc61213c",
+            "commit": "85355c4119cf2af597dbb6d5d31aaa5ae61095a4",
+            "path": "web/platform/assets/seeed-reterminal-d1001/geometry.bin"
+          }
+        },
+        {
+          "path": "web/platform/assets/m5stack-corep4x/model.json",
+          "bytes": 46599,
+          "sha256": "403f1178d25e5857e8c420bb755f2e486f1298bcfaabeed0eb6d24064a8cfb1c",
+          "source": {
+            "repository": "m5stack",
+            "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+            "path": "runtime/models/m5stack-corep4x/model.json"
+          }
+        },
+        {
+          "path": "web/platform/assets/m5stack-corep4x/geometry-photo-estimated.bin.gz",
+          "bytes": 107185,
+          "sha256": "fbc0ce1fc39ccd5f111089d87eb5ecf10794f449be1781aa906b182f6ef3ce50",
+          "source": {
+            "repository": "m5stack",
+            "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+            "path": "runtime/objects/fb/fbc0ce1fc39ccd5f111089d87eb5ecf10794f449be1781aa906b182f6ef3ce50.bin.gz"
+          }
+        },
+        {
+          "path": "web/platform/assets/m5stack-k151/model.json",
+          "bytes": 234929,
+          "sha256": "274dcf4a33513cfec76e27f5e870ecc099a5f90af8233b0f05643f93684722b5",
+          "source": {
+            "repository": "m5stack",
+            "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+            "path": "runtime/models/m5stack-k151/model.json"
+          }
+        },
+        {
+          "path": "web/platform/assets/m5stack-k151/geometry.bin",
+          "bytes": 6030864,
+          "sha256": "4893ce112dacfe84b06fd97820df1905ec0c452429bdf4160c8ad79cb7134fa4",
+          "source": {
+            "repository": "m5stack",
+            "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+            "path": "runtime/objects/48/4893ce112dacfe84b06fd97820df1905ec0c452429bdf4160c8ad79cb7134fa4.bin"
+          }
+        },
+        {
+          "path": "web/platform/assets/m5stack-k151/label-base.webp",
+          "bytes": 86628,
+          "sha256": "0a9eb0c1bb6a8714d53abaf21abf70dd980d477e067133b8f8f071e77460d6e6",
+          "source": {
+            "repository": "m5stack",
+            "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+            "path": "runtime/objects/0a/0a9eb0c1bb6a8714d53abaf21abf70dd980d477e067133b8f8f071e77460d6e6.webp"
+          }
+        },
+        {
+          "path": "web/platform/assets/m5stack-k151/label-cores3-top.webp",
+          "bytes": 23362,
+          "sha256": "1cb0f9559e1bfef76faa5be036dfbf43cab1e2ef358e892903f8d868b19267d6",
+          "source": {
+            "repository": "m5stack",
+            "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+            "path": "runtime/objects/1c/1cb0f9559e1bfef76faa5be036dfbf43cab1e2ef358e892903f8d868b19267d6.webp"
+          }
+        },
+        {
+          "path": "web/platform/assets/m5stack-k151/label-side-left.webp",
+          "bytes": 11752,
+          "sha256": "fa8725162b0ab39a80ba7a982d15be3d657b077803ce5c0617b3e971bc427353",
+          "source": {
+            "repository": "m5stack",
+            "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+            "path": "runtime/objects/fa/fa8725162b0ab39a80ba7a982d15be3d657b077803ce5c0617b3e971bc427353.webp"
+          }
+        },
+        {
+          "path": "web/platform/assets/m5stack-k151/label-side-right.webp",
+          "bytes": 44644,
+          "sha256": "24089ee2464b0bf51f489ad74db673529be2990ecf4a07df56810848704d3b7c",
+          "source": {
+            "repository": "m5stack",
+            "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+            "path": "runtime/objects/24/24089ee2464b0bf51f489ad74db673529be2990ecf4a07df56810848704d3b7c.webp"
+          }
+        },
+        {
+          "path": "web/platform/assets/m5stack-k151/pcb-power-back.png",
+          "bytes": 349646,
+          "sha256": "e302e2b0978ff62d7f4c1bc59c7870031d7b349b78b1cd7fba490bc0a2e0b74c",
+          "source": {
+            "repository": "m5stack",
+            "commit": "f466c67f2d876b4cfae18aae7826d274d047dca2",
+            "path": "runtime/objects/e3/e302e2b0978ff62d7f4c1bc59c7870031d7b349b78b1cd7fba490bc0a2e0b74c.png"
+          }
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-ips-096/model.json",
+          "bytes": 55012,
+          "sha256": "64ed3170453977b8ff266a6f293c45e60e9d3832c6543f7b0620dfadc0fdc36d",
+          "source": {
+            "repository": "seeed",
+            "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+            "path": "runtime/objects/64/64ed3170453977b8ff266a6f293c45e60e9d3832c6543f7b0620dfadc0fdc36d.json"
+          }
+        },
+        {
+          "path": "web/platform/assets/seeed-xiao-ips-096/geometry.bin",
+          "bytes": 5143824,
+          "sha256": "d89cabdac2339574b2d94263e26137030755b3125bfff4f7782c9cc0659fd714",
+          "source": {
+            "repository": "seeed",
+            "commit": "4004c63523f76515bd08a382aa97978421682ac8",
+            "path": "runtime/objects/d8/d89cabdac2339574b2d94263e26137030755b3125bfff4f7782c9cc0659fd714.bin"
+          }
+        },
+        {
+          "path": "web/platform/assets/lilygo-t-deck/model.json",
+          "bytes": 26964,
+          "sha256": "36696f7365e4a4029ea10e89b6cdc4e8890dc6462b9352fcf4612f31a2ef1ac1",
+          "source": {
+            "repository": "lilygo",
+            "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+            "path": "runtime/models/lilygo-t-deck/model.json"
+          }
+        },
+        {
+          "path": "web/platform/assets/lilygo-t-deck/geometry.bin",
+          "bytes": 552384,
+          "sha256": "23a9f65ac5a1610874f67e4463d0f4a042badc9485209ebbbe253bff7042366f",
+          "source": {
+            "repository": "lilygo",
+            "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+            "path": "runtime/objects/23/23a9f65ac5a1610874f67e4463d0f4a042badc9485209ebbbe253bff7042366f.bin"
+          }
+        },
+        {
+          "path": "web/platform/assets/lilygo-t-deck/keyboard.png",
+          "bytes": 166512,
+          "sha256": "f662d2f1d4886b79e5910ccca0df32f8757c1f6e169212b55cc3462303805a39",
+          "source": {
+            "repository": "lilygo",
+            "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+            "path": "runtime/objects/f6/f662d2f1d4886b79e5910ccca0df32f8757c1f6e169212b55cc3462303805a39.png"
+          }
+        },
+        {
+          "path": "web/platform/assets/lilygo-t-deck/trackball-trim.png",
+          "bytes": 65175,
+          "sha256": "1e2754dd20b960fbc7cc5b071baac189d58bdbd56ad61be0657e9ccb1de5588b",
+          "source": {
+            "repository": "lilygo",
+            "commit": "8386751e405830e47283207f3542d4d3ebfe19c0",
+            "path": "runtime/objects/1e/1e2754dd20b960fbc7cc5b071baac189d58bdbd56ad61be0657e9ccb1de5588b.png"
+          }
+        },
+        {
+          "path": "web/platform/assets/waveshare-esp32-c6-lcd-0-85/model.json",
+          "bytes": 167696,
+          "sha256": "9ee639cd6de286122d955ff1fe489ad3087663d9e50b43ad9fe5e805ba3faed8",
+          "source": {
+            "repository": "waveshare",
+            "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+            "path": "runtime/objects/9e/9ee639cd6de286122d955ff1fe489ad3087663d9e50b43ad9fe5e805ba3faed8.json"
+          }
+        },
+        {
+          "path": "web/platform/assets/waveshare-esp32-c6-lcd-0-85/back-photo.jpg",
+          "bytes": 49891,
+          "sha256": "2743d97dcb28e68536ac754901f01b33313e03b69a88e952fe3e589689801b46",
+          "source": {
+            "repository": "waveshare",
+            "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+            "path": "runtime/objects/27/2743d97dcb28e68536ac754901f01b33313e03b69a88e952fe3e589689801b46.jpg"
+          }
+        },
+        {
+          "path": "web/platform/assets/waveshare-esp32-c6-lcd-0-85/geometry.bin.gz",
+          "bytes": 95625,
+          "sha256": "b9fcba3b3343ec27956aca7618c9fc7fe6da94382bfe0c29ce68f4ecf60ad768",
+          "source": {
+            "repository": "waveshare",
+            "commit": "6595a0f915a393379686a9310eccd69d5ac827c2",
+            "path": "runtime/objects/b9/b9fcba3b3343ec27956aca7618c9fc7fe6da94382bfe0c29ce68f4ecf60ad768.gz"
+          }
+        },
+        {
+          "path": "web/platform/assets/synthetic-coplanar-display/geometry.bin",
+          "bytes": 288,
+          "sha256": "2b723b734a1900a246d7c79f65b9ff7a561b9dbeba05d784511e80a98e6b6b91",
+          "source": {
+            "kind": "synthetic-control",
+            "generator": "tools/screen-depth-bias/prepare-inputs.py"
+          }
+        },
+        {
+          "path": "web/platform/assets/synthetic-coplanar-display/model.json",
+          "bytes": 647,
+          "sha256": "927a04ef01335902ad597cbda256bd9c24317fce808e866ff281153ff56fb2eb",
+          "source": {
+            "kind": "synthetic-control",
+            "generator": "tools/screen-depth-bias/prepare-inputs.py"
+          }
+        }
+      ],
+      "cases": [
+        {
+          "id": "seeed-reterminal-d1001",
+          "modelSha256": "69bdf0fac18521c82aebdf2b825f472110db2450417c5228f2e8a3663f7a4aa3",
+          "screen": {
+            "sizeMm": [
+              107.64,
+              172.224
+            ],
+            "positionMm": [
+              0.458,
+              -0.01,
+              9.92
+            ],
+            "rotation": [
+              0,
+              0,
+              -1.5707963267948966
+            ],
+            "basis": "qualified-BN-family-AA-on-own-native-LCM-front-registration-estimate",
+            "sourceIds": [
+              "official-cad",
+              "reference-1-jpg",
+              "d1001-linked-by-body-bn-family",
+              "d1001-current-official-wiki"
+            ],
+            "notes": "Full800x1280 AA107.64x172.224 comes from the linked PDF BN body, used only as a compatible family: native10 OD184.1x114.6 matches its drawing and native38 true window172.224018x107.644639 corroborates size. Drawing AA long/short margins3.34/3.49 with native tail-to-X/Y orientation estimate give centre[.458,-.01]. Native LCM front9.9+.02 render bias is a representation estimate, not measured pixel/glue depth. The actual mask remains centred[.488019,0], so its~.030mm left/.00768mm lower edge crop is retained. Old107.2x171.52@12.52 external projection is historical, not actual AA metrology. BY/BN shipping identity is unverified."
+          }
+        },
+        {
+          "id": "m5stack-corep4x",
+          "modelSha256": "403f1178d25e5857e8c420bb755f2e486f1298bcfaabeed0eb6d24064a8cfb1c",
+          "screen": {
+            "sizeMm": [
+              47.41575231924512,
+              47.41575231924512
+            ],
+            "positionMm": [
+              0,
+              0,
+              11.26
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "cornerRadiusMm": 1.3,
+            "basis": "Nominal2.64-inch square diagonal; \u00b11.2mm unknown AA specification, not screenshot dimensions"
+          }
+        },
+        {
+          "id": "m5stack-k151",
+          "modelSha256": "274dcf4a33513cfec76e27f5e870ecc099a5f90af8233b0f05643f93684722b5",
+          "screen": {
+            "sizeMm": [
+              40.64,
+              30.48
+            ],
+            "positionMm": [
+              -0.0,
+              -0.0,
+              38.2532019043
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "basis": "Centered using DXF entities 734/756/759 (41.6\u00d731.4 mm optical window). 40.64\u00d730.48 mm active LCD is the nominal 2-inch 4:3 display area; physical stack Z remains estimated. CoreS3 rear plane z0.25 joined to K151 MainBody z22.6532.",
+            "sourceIds": [
+              "dimension-drawing-74afac7b92",
+              "official-docs"
+            ]
+          }
+        },
+        {
+          "id": "seeed-xiao-ips-096",
+          "modelSha256": "64ed3170453977b8ff266a6f293c45e60e9d3832c6543f7b0620dfadc0fdc36d",
+          "screen": {
+            "sizeMm": [
+              10.8,
+              21.7
+            ],
+            "positionMm": [
+              0.0,
+              8.399999999999999,
+              5.360000000000001
+            ],
+            "basis": "independent-manufacturer-LCD-AA-and-native-CAD-registration",
+            "sourceIds": [
+              "official-cad",
+              "ips096-official-datasheet"
+            ],
+            "notes": "0096A001 datasheetp4/p10 specifies10.80x21.70mm AA and80x160 pixels with0.135x0.1356mm pixel pitch. Physical pixels are not square. Runtime framebuffer fills the actual AA without changing framebuffer resolution or source CAD. Native front plane plus0.02mm render offset. Native2mm rear layer1177 is outside the datasheet1.5mm module thickness and remains an unresolved CAD layering issue; no whole stack certification."
+          }
+        },
+        {
+          "id": "lilygo-t-deck",
+          "modelSha256": "36696f7365e4a4029ea10e89b6cdc4e8890dc6462b9352fcf4612f31a2ef1ac1",
+          "screen": {
+            "sizeMm": [
+              58,
+              43.5
+            ],
+            "positionMm": [
+              -0.5952,
+              24.54,
+              7.02
+            ],
+            "basis": "image-measurement",
+            "notes": "Estimated active area inside manufacturer LCD envelope. Static screen photo not used as framebuffer."
+          }
+        },
+        {
+          "id": "waveshare-esp32-c6-lcd-0-85",
+          "modelSha256": "9ee639cd6de286122d955ff1fe489ad3087663d9e50b43ad9fe5e805ba3faed8",
+          "screen": {
+            "shape": "rectangle",
+            "sizeMm": [
+              16.21,
+              16.21
+            ],
+            "positionMm": [
+              0,
+              0,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "synthetic-coplanar-display",
+          "modelSha256": "927a04ef01335902ad597cbda256bd9c24317fce808e866ff281153ff56fb2eb",
+          "screen": {
+            "sizeMm": [
+              12,
+              8
+            ],
+            "positionMm": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "candidateMaterial": {
+    "polygonOffset": true,
+    "factor": 0,
+    "units": -32
+  },
+  "identities": [
+    {
+      "id": "seeed-reterminal-d1001",
+      "modelSha256": "69bdf0fac18521c82aebdf2b825f472110db2450417c5228f2e8a3663f7a4aa3",
+      "geometryAndOtherMaterialsSignature": "38dbe5ab8775db285b5483312fc19839a752669893afd204b604e9cb8f6400b0",
+      "runtime": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "files": {
+          "manufacturer-model.js": "56d6a1b716c0431546d886beb6aff0f4584e27bc41d8815ecb9137d59ba1ec34",
+          "model-inspection.js": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028",
+          "model-port-anchors.js": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983",
+          "scene-interaction.js": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651",
+          "viewer-camera.js": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
+          "plate-geometry.js": "469eae282df0bcfe61e2d5ae743ee564dcbd35c5e1257f75ade477aa826c6e08",
+          "display-contact.js": "4e0f0bdc180a653effe609d1dcdba8be075baa888406997e50f87a0174f37138",
+          "display-optics.js": "bc8eb605516f133fd3c3890ef381d27d77ea1ea04ae505115d80a941fb405e5a",
+          "vendor/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+        }
+      },
+      "screen": {
+        "sizeMm": [
+          107.64,
+          172.224
+        ],
+        "positionMm": [
+          0.458,
+          -0.01,
+          9.92
+        ],
+        "rotation": [
+          0,
+          0,
+          -1.5707963267948966
+        ],
+        "basis": "qualified-BN-family-AA-on-own-native-LCM-front-registration-estimate",
+        "sourceIds": [
+          "official-cad",
+          "reference-1-jpg",
+          "d1001-linked-by-body-bn-family",
+          "d1001-current-official-wiki"
+        ],
+        "notes": "Full800x1280 AA107.64x172.224 comes from the linked PDF BN body, used only as a compatible family: native10 OD184.1x114.6 matches its drawing and native38 true window172.224018x107.644639 corroborates size. Drawing AA long/short margins3.34/3.49 with native tail-to-X/Y orientation estimate give centre[.458,-.01]. Native LCM front9.9+.02 render bias is a representation estimate, not measured pixel/glue depth. The actual mask remains centred[.488019,0], so its~.030mm left/.00768mm lower edge crop is retained. Old107.2x171.52@12.52 external projection is historical, not actual AA metrology. BY/BN shipping identity is unverified."
+      },
+      "webgl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "depthBits": 24
+      }
+    },
+    {
+      "id": "m5stack-corep4x",
+      "modelSha256": "403f1178d25e5857e8c420bb755f2e486f1298bcfaabeed0eb6d24064a8cfb1c",
+      "geometryAndOtherMaterialsSignature": "fdd3c350e3f5571c9381de20f5cf658ab8afbbefdf433a69b8bb2218540ce455",
+      "runtime": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "files": {
+          "manufacturer-model.js": "56d6a1b716c0431546d886beb6aff0f4584e27bc41d8815ecb9137d59ba1ec34",
+          "model-inspection.js": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028",
+          "model-port-anchors.js": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983",
+          "scene-interaction.js": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651",
+          "viewer-camera.js": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
+          "plate-geometry.js": "469eae282df0bcfe61e2d5ae743ee564dcbd35c5e1257f75ade477aa826c6e08",
+          "display-contact.js": "4e0f0bdc180a653effe609d1dcdba8be075baa888406997e50f87a0174f37138",
+          "display-optics.js": "bc8eb605516f133fd3c3890ef381d27d77ea1ea04ae505115d80a941fb405e5a",
+          "vendor/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+        }
+      },
+      "screen": {
+        "sizeMm": [
+          47.41575231924512,
+          47.41575231924512
+        ],
+        "positionMm": [
+          0,
+          0,
+          11.26
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "cornerRadiusMm": 1.3,
+        "basis": "Nominal2.64-inch square diagonal; \u00b11.2mm unknown AA specification, not screenshot dimensions"
+      },
+      "webgl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "depthBits": 24
+      }
+    },
+    {
+      "id": "m5stack-k151",
+      "modelSha256": "274dcf4a33513cfec76e27f5e870ecc099a5f90af8233b0f05643f93684722b5",
+      "geometryAndOtherMaterialsSignature": "5e6c1566e0a5a00a2e81eed5841be2cb44223d0567d8b2b5b8b8cb2156399832",
+      "runtime": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "files": {
+          "manufacturer-model.js": "56d6a1b716c0431546d886beb6aff0f4584e27bc41d8815ecb9137d59ba1ec34",
+          "model-inspection.js": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028",
+          "model-port-anchors.js": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983",
+          "scene-interaction.js": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651",
+          "viewer-camera.js": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
+          "plate-geometry.js": "469eae282df0bcfe61e2d5ae743ee564dcbd35c5e1257f75ade477aa826c6e08",
+          "display-contact.js": "4e0f0bdc180a653effe609d1dcdba8be075baa888406997e50f87a0174f37138",
+          "display-optics.js": "bc8eb605516f133fd3c3890ef381d27d77ea1ea04ae505115d80a941fb405e5a",
+          "vendor/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+        }
+      },
+      "screen": {
+        "sizeMm": [
+          40.64,
+          30.48
+        ],
+        "positionMm": [
+          0,
+          0,
+          38.2532019043
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "basis": "Centered using DXF entities 734/756/759 (41.6\u00d731.4 mm optical window). 40.64\u00d730.48 mm active LCD is the nominal 2-inch 4:3 display area; physical stack Z remains estimated. CoreS3 rear plane z0.25 joined to K151 MainBody z22.6532.",
+        "sourceIds": [
+          "dimension-drawing-74afac7b92",
+          "official-docs"
+        ]
+      },
+      "webgl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "depthBits": 24
+      }
+    },
+    {
+      "id": "seeed-xiao-ips-096",
+      "modelSha256": "64ed3170453977b8ff266a6f293c45e60e9d3832c6543f7b0620dfadc0fdc36d",
+      "geometryAndOtherMaterialsSignature": "367356ba3cf84bc7d19ea510dc53345aeef64c4693055dd7451b084b4a53aea7",
+      "runtime": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "files": {
+          "manufacturer-model.js": "56d6a1b716c0431546d886beb6aff0f4584e27bc41d8815ecb9137d59ba1ec34",
+          "model-inspection.js": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028",
+          "model-port-anchors.js": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983",
+          "scene-interaction.js": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651",
+          "viewer-camera.js": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
+          "plate-geometry.js": "469eae282df0bcfe61e2d5ae743ee564dcbd35c5e1257f75ade477aa826c6e08",
+          "display-contact.js": "4e0f0bdc180a653effe609d1dcdba8be075baa888406997e50f87a0174f37138",
+          "display-optics.js": "bc8eb605516f133fd3c3890ef381d27d77ea1ea04ae505115d80a941fb405e5a",
+          "vendor/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+        }
+      },
+      "screen": {
+        "sizeMm": [
+          10.8,
+          21.7
+        ],
+        "positionMm": [
+          0,
+          8.399999999999999,
+          5.360000000000001
+        ],
+        "basis": "independent-manufacturer-LCD-AA-and-native-CAD-registration",
+        "sourceIds": [
+          "official-cad",
+          "ips096-official-datasheet"
+        ],
+        "notes": "0096A001 datasheetp4/p10 specifies10.80x21.70mm AA and80x160 pixels with0.135x0.1356mm pixel pitch. Physical pixels are not square. Runtime framebuffer fills the actual AA without changing framebuffer resolution or source CAD. Native front plane plus0.02mm render offset. Native2mm rear layer1177 is outside the datasheet1.5mm module thickness and remains an unresolved CAD layering issue; no whole stack certification."
+      },
+      "webgl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "depthBits": 24
+      }
+    },
+    {
+      "id": "lilygo-t-deck",
+      "modelSha256": "36696f7365e4a4029ea10e89b6cdc4e8890dc6462b9352fcf4612f31a2ef1ac1",
+      "geometryAndOtherMaterialsSignature": "35a81758b668f58de56c2bb8a62238c1f15b9b589e5ed094a0145ffe1dcef966",
+      "runtime": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "files": {
+          "manufacturer-model.js": "56d6a1b716c0431546d886beb6aff0f4584e27bc41d8815ecb9137d59ba1ec34",
+          "model-inspection.js": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028",
+          "model-port-anchors.js": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983",
+          "scene-interaction.js": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651",
+          "viewer-camera.js": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
+          "plate-geometry.js": "469eae282df0bcfe61e2d5ae743ee564dcbd35c5e1257f75ade477aa826c6e08",
+          "display-contact.js": "4e0f0bdc180a653effe609d1dcdba8be075baa888406997e50f87a0174f37138",
+          "display-optics.js": "bc8eb605516f133fd3c3890ef381d27d77ea1ea04ae505115d80a941fb405e5a",
+          "vendor/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+        }
+      },
+      "screen": {
+        "sizeMm": [
+          58,
+          43.5
+        ],
+        "positionMm": [
+          -0.5952,
+          24.54,
+          7.02
+        ],
+        "basis": "image-measurement",
+        "notes": "Estimated active area inside manufacturer LCD envelope. Static screen photo not used as framebuffer."
+      },
+      "webgl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "depthBits": 24
+      }
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-0-85",
+      "modelSha256": "9ee639cd6de286122d955ff1fe489ad3087663d9e50b43ad9fe5e805ba3faed8",
+      "geometryAndOtherMaterialsSignature": "c11181b9e2b3c9c24ec2d22e5d6f8938298c624d2454ecc2908c6835151f3e4a",
+      "runtime": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "files": {
+          "manufacturer-model.js": "56d6a1b716c0431546d886beb6aff0f4584e27bc41d8815ecb9137d59ba1ec34",
+          "model-inspection.js": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028",
+          "model-port-anchors.js": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983",
+          "scene-interaction.js": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651",
+          "viewer-camera.js": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
+          "plate-geometry.js": "469eae282df0bcfe61e2d5ae743ee564dcbd35c5e1257f75ade477aa826c6e08",
+          "display-contact.js": "4e0f0bdc180a653effe609d1dcdba8be075baa888406997e50f87a0174f37138",
+          "display-optics.js": "bc8eb605516f133fd3c3890ef381d27d77ea1ea04ae505115d80a941fb405e5a",
+          "vendor/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+        }
+      },
+      "screen": {
+        "shape": "rectangle",
+        "sizeMm": [
+          16.21,
+          16.21
+        ],
+        "positionMm": [
+          0,
+          0,
+          0.008
+        ]
+      },
+      "webgl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "depthBits": 24
+      }
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "modelSha256": "927a04ef01335902ad597cbda256bd9c24317fce808e866ff281153ff56fb2eb",
+      "geometryAndOtherMaterialsSignature": "1cc7ec5cf3156aa846920485861199708924e92696ae6d44b2467bafb8155196",
+      "runtime": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "files": {
+          "manufacturer-model.js": "56d6a1b716c0431546d886beb6aff0f4584e27bc41d8815ecb9137d59ba1ec34",
+          "model-inspection.js": "a30a60d09e7733a6731744707a55819863747ee0b5801da37589d917f0169028",
+          "model-port-anchors.js": "2518d2d6f2ab78ac7238209603d5aef370bac6f9737cdfc164a0083b15a7c983",
+          "scene-interaction.js": "a3ad6c5898c1236f645120e044e9e54ebc51c61af78c1aed57a7c42d650d7651",
+          "viewer-camera.js": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
+          "plate-geometry.js": "469eae282df0bcfe61e2d5ae743ee564dcbd35c5e1257f75ade477aa826c6e08",
+          "display-contact.js": "4e0f0bdc180a653effe609d1dcdba8be075baa888406997e50f87a0174f37138",
+          "display-optics.js": "bc8eb605516f133fd3c3890ef381d27d77ea1ea04ae505115d80a941fb405e5a",
+          "vendor/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+        }
+      },
+      "screen": {
+        "sizeMm": [
+          12,
+          8
+        ],
+        "positionMm": [
+          0,
+          0,
+          0
+        ]
+      },
+      "webgl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "depthBits": 24
+      }
+    }
+  ],
+  "staticRows": [
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "front",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "6b4cee128b5e32e9706cbd87f562fad5ba00c01ece72c002e2a6bbde6e2abf90",
+      "screenContributionPixels": 111936,
+      "targetPixels": 135,
+      "ownTargetPixels": 101,
+      "clearTargetPixels": 101,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "35,51,105,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "89e78355ffff7c8f9d2f217f47248fb8c8590b207ff969bf98aa4c37f9647651",
+      "screenContributionPixels": 38647,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "20cc0f38e6f09db43e7ba40ede040dfd4959601478df5af02331158e0370c2a3",
+      "screenContributionPixels": 336,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 34,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 62,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "247,255,235,255",
+        "247,255,236,255",
+        "248,255,236,255",
+        "17,33,87,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "oblique",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "4681459bb769d41d334abd742a7a5b41b017fcf749b6a99e42c7a3ae02ba91ed",
+      "screenContributionPixels": 90923,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 101,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 6,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "37,52,107,255",
+        "36,52,107,255",
+        "36,52,106,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "rear",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "c84e2d1c75c5baf7574c88a75a333ef7dee783ea699633714275f73c58d6c9d4",
+      "screenContributionPixels": 0,
+      "targetPixels": 135,
+      "ownTargetPixels": 0,
+      "clearTargetPixels": 0,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 0,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "224,237,213,255",
+        "223,237,213,255",
+        "223,236,213,255",
+        "223,236,212,255",
+        "222,236,212,255",
+        "225,238,214,255",
+        "154,164,149,255",
+        "157,167,152,255",
+        "147,156,142,255",
+        "132,141,127,255",
+        "224,238,214,255",
+        "224,237,214,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "m5stack-corep4x",
+      "pose": "front",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "c67cb32e95ce6198051e82bb8b5d15917b3a14596fa6258dfbc0a998f24d9e73",
+      "screenContributionPixels": 164752,
+      "targetPixels": 135,
+      "ownTargetPixels": 95,
+      "clearTargetPixels": 95,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "m5stack-corep4x",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "79e2ea147bc7c19794c0c82066caf1f7410c5d8a01354841c03cc78287eb3f55",
+      "screenContributionPixels": 33912,
+      "targetPixels": 135,
+      "ownTargetPixels": 103,
+      "clearTargetPixels": 103,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "m5stack-corep4x",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "186ec3767568117e66000a5052cee948a1a66ce930c81782837edfdaffe16dd9",
+      "screenContributionPixels": 5041,
+      "targetPixels": 135,
+      "ownTargetPixels": 99,
+      "clearTargetPixels": 99,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "m5stack-corep4x",
+      "pose": "oblique",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "5051d759a332dd8a6bd5b02379589e2a645b91c367d5d8254346846dac66acc0",
+      "screenContributionPixels": 84415,
+      "targetPixels": 135,
+      "ownTargetPixels": 103,
+      "clearTargetPixels": 103,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "m5stack-corep4x",
+      "pose": "rear",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "c38ece7c04756b2eed351e7553f9d8f72c44d4f4a10e2ace1fd2e4cc831114e6",
+      "screenContributionPixels": 0,
+      "targetPixels": 135,
+      "ownTargetPixels": 0,
+      "clearTargetPixels": 0,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 0,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "140,148,151,255",
+        "140,148,150,255",
+        "140,147,150,255",
+        "139,147,150,255",
+        "139,147,149,255",
+        "139,146,149,255",
+        "138,146,149,255",
+        "138,146,148,255",
+        "138,145,148,255",
+        "137,145,148,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "m5stack-k151",
+      "pose": "front",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "0112c6ea9d93ed8d2388589b1d39a885eef6b8a739755c28a6ba16b95b7a74df",
+      "screenContributionPixels": 62208,
+      "targetPixels": 135,
+      "ownTargetPixels": 106,
+      "clearTargetPixels": 106,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "m5stack-k151",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "8418f224d5f4258862e5ffce612d143fa418c3e02b7b78908b7c3504dae52f76",
+      "screenContributionPixels": 9306,
+      "targetPixels": 135,
+      "ownTargetPixels": 103,
+      "clearTargetPixels": 103,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "m5stack-k151",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "67c55a3e5e070b0defb84c6c55410a72d33e48d32b4cce29dc0809ec61445a9d",
+      "screenContributionPixels": 0,
+      "targetPixels": 135,
+      "ownTargetPixels": 0,
+      "clearTargetPixels": 0,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 0,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "35,37,36,255",
+        "194,199,197,255",
+        "193,198,196,255",
+        "200,205,204,255",
+        "199,203,202,255",
+        "200,203,203,255",
+        "200,204,204,255",
+        "199,206,203,255",
+        "199,205,203,255",
+        "196,208,200,255",
+        "254,255,245,255",
+        "253,255,244,255",
+        "195,203,201,255",
+        "194,203,200,255",
+        "193,203,200,255",
+        "194,204,201,255",
+        "194,204,202,255",
+        "195,203,200,255",
+        "194,199,198,255",
+        "181,186,185,255",
+        "255,255,246,255",
+        "255,255,245,255",
+        "255,255,247,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "m5stack-k151",
+      "pose": "oblique",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "f67381f127b7a6495dae2526708167b401c0ab037a66e27c253edd436a64364f",
+      "screenContributionPixels": 27937,
+      "targetPixels": 135,
+      "ownTargetPixels": 102,
+      "clearTargetPixels": 102,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "m5stack-k151",
+      "pose": "rear",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "61623b7595839bbfb7be931bab082d0b4fa8ba7ddd0a509d61305ffb393fdce3",
+      "screenContributionPixels": 0,
+      "targetPixels": 135,
+      "ownTargetPixels": 0,
+      "clearTargetPixels": 0,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 0,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "255,255,248,255",
+        "255,255,247,255",
+        "209,213,201,255",
+        "125,129,120,255",
+        "133,139,129,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "seeed-xiao-ips-096",
+      "pose": "front",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "9d25263f27f231f9db0bfae895b74f9a5477dc5e6d39cdbddfd11d920307f96c",
+      "screenContributionPixels": 33282,
+      "targetPixels": 135,
+      "ownTargetPixels": 106,
+      "clearTargetPixels": 106,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "seeed-xiao-ips-096",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "bb7393b735a56b6491f1df04a0c14932062d052f745b10763dc6ad1d37f15de3",
+      "screenContributionPixels": 8300,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 100,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "seeed-xiao-ips-096",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "b1c860f1646f08b384ef34fd93c4fc78bb2a2a2284fccb441d8897c7eb91bfa3",
+      "screenContributionPixels": 2895,
+      "targetPixels": 135,
+      "ownTargetPixels": 104,
+      "clearTargetPixels": 104,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "seeed-xiao-ips-096",
+      "pose": "oblique",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "ca68463def4dba3768a3661f643df2a084d202877aeeb5da65f5add928614e32",
+      "screenContributionPixels": 22530,
+      "targetPixels": 135,
+      "ownTargetPixels": 101,
+      "clearTargetPixels": 101,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "seeed-xiao-ips-096",
+      "pose": "rear",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "2491d2ecb3e5b2a5b346f10f318120a19686dd52ba66c7a2a1b117df191731ef",
+      "screenContributionPixels": 0,
+      "targetPixels": 135,
+      "ownTargetPixels": 0,
+      "clearTargetPixels": 0,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 0,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "63,71,67,255",
+        "78,87,82,255",
+        "61,68,64,255",
+        "70,79,74,255",
+        "8,9,8,255",
+        "8,8,8,255",
+        "78,87,81,255",
+        "77,87,81,255",
+        "77,86,81,255",
+        "15,18,15,255",
+        "70,78,73,255",
+        "165,159,137,255",
+        "7,7,7,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "lilygo-t-deck",
+      "pose": "front",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "9633a75a4eb76bb139ce92bfd8fe4e4b0842041e61bb3e0ff8e5450f1d59cfaa",
+      "screenContributionPixels": 62496,
+      "targetPixels": 135,
+      "ownTargetPixels": 101,
+      "clearTargetPixels": 101,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "lilygo-t-deck",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "92a927585fbff9e39993c535ecba7be1be725c6574724d7e8518a3bc143cb28c",
+      "screenContributionPixels": 16090,
+      "targetPixels": 135,
+      "ownTargetPixels": 101,
+      "clearTargetPixels": 101,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "lilygo-t-deck",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "0600e2d118c7e9f54241a0375fc5f9ae1b3e085c58da27da3a6ddf4890a12d53",
+      "screenContributionPixels": 8939,
+      "targetPixels": 135,
+      "ownTargetPixels": 103,
+      "clearTargetPixels": 103,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "lilygo-t-deck",
+      "pose": "oblique",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "953eab4ac65a24118d6ba86cb5ac4e5ee9cf56c956f344c2a09cdc11f0694512",
+      "screenContributionPixels": 38439,
+      "targetPixels": 135,
+      "ownTargetPixels": 105,
+      "clearTargetPixels": 105,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "lilygo-t-deck",
+      "pose": "rear",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "6458b423bc68928ad3ec2821d55284a037a2ca9bc03c4cfa119de04d1a723441",
+      "screenContributionPixels": 0,
+      "targetPixels": 135,
+      "ownTargetPixels": 0,
+      "clearTargetPixels": 0,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 0,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "12,14,13,255",
+        "12,13,12,255",
+        "11,13,12,255",
+        "11,12,11,255",
+        "5,5,5,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-0-85",
+      "pose": "front",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "cb3610a0774dc9248172557b5a597331d23fa945b4be2bdf7e3e90713c4b654a",
+      "screenContributionPixels": 30276,
+      "targetPixels": 135,
+      "ownTargetPixels": 111,
+      "clearTargetPixels": 111,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-0-85",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "ce46bfba998b7a6c4cc8b9151a428b04db50dcb120c2c2ed692752f476d55b8e",
+      "screenContributionPixels": 5543,
+      "targetPixels": 135,
+      "ownTargetPixels": 98,
+      "clearTargetPixels": 98,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-0-85",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "71e7cb3c6e270ef9203672caf6b9ae4df1d12c0933d5a1bd6c14f2cf2c2c8c57",
+      "screenContributionPixels": 566,
+      "targetPixels": 135,
+      "ownTargetPixels": 113,
+      "clearTargetPixels": 113,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-0-85",
+      "pose": "oblique",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "237368544826545500985925aa10d8ed2c24c58968653d32c41b8320542f5c0f",
+      "screenContributionPixels": 14664,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 107,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-0-85",
+      "pose": "rear",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "6affa9b949ed1bf452d36afdd8c147aeefbaba3793d05045796dfc773fb3c78e",
+      "screenContributionPixels": 0,
+      "targetPixels": 135,
+      "ownTargetPixels": 0,
+      "clearTargetPixels": 0,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 0,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "106,7,7,255",
+        "142,63,70,255",
+        "255,255,255,255",
+        "230,246,255,255",
+        "32,59,151,255",
+        "33,56,154,255",
+        "32,58,150,255",
+        "198,244,255,255",
+        "73,92,145,255",
+        "90,99,174,255",
+        "129,160,254,255",
+        "32,57,170,255",
+        "30,59,161,255",
+        "33,58,148,255",
+        "35,56,149,255",
+        "47,74,141,255",
+        "45,71,148,255",
+        "49,69,153,255",
+        "47,69,147,255",
+        "37,65,150,255",
+        "31,57,166,255",
+        "33,59,139,255",
+        "36,57,148,255",
+        "134,194,233,255",
+        "77,140,164,255",
+        "107,7,8,255",
+        "145,62,66,255",
+        "229,248,255,255",
+        "32,59,150,255",
+        "33,55,164,255",
+        "34,60,162,255",
+        "37,56,122,255",
+        "138,177,255,255",
+        "37,57,124,255",
+        "66,93,162,255",
+        "36,55,139,255",
+        "32,59,149,255",
+        "32,55,166,255",
+        "32,57,156,255",
+        "36,60,157,255",
+        "36,54,152,255",
+        "32,58,144,255",
+        "35,62,146,255",
+        "32,58,145,255",
+        "29,61,171,255",
+        "32,58,151,255",
+        "36,57,150,255",
+        "8,97,207,255",
+        "50,134,207,255",
+        "231,243,255,255",
+        "32,58,157,255",
+        "31,58,155,255",
+        "35,57,151,255",
+        "200,243,255,255",
+        "112,139,186,255",
+        "106,128,199,255",
+        "35,49,131,255",
+        "195,248,255,255",
+        "34,56,152,255",
+        "33,55,158,255",
+        "30,61,133,255",
+        "210,227,253,255",
+        "212,242,255,255",
+        "34,55,104,255",
+        "139,167,229,255",
+        "33,56,158,255",
+        "33,57,156,255",
+        "32,60,149,255",
+        "255,255,245,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "front",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "3026b8255ec53239ad864993a82c913a08a925fd9aa39dc94644d6630f8dd4f4",
+      "screenContributionPixels": 101816,
+      "targetPixels": 135,
+      "ownTargetPixels": 111,
+      "clearTargetPixels": 78,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "17,20,19,255",
+        "16,20,19,255",
+        "16,19,19,255",
+        "16,19,18,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "426090a0612f1d67d5c4d127592ac1f3d3cd8b668fc82f671e6de03a3ee24340",
+      "screenContributionPixels": 46176,
+      "targetPixels": 135,
+      "ownTargetPixels": 109,
+      "clearTargetPixels": 76,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "12,15,14,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "oblique",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "b88fd39c8558dc08c44b30b534a5460a5aad07ac914cb09228b07c51acb7aee8",
+      "screenContributionPixels": 79240,
+      "targetPixels": 135,
+      "ownTargetPixels": 103,
+      "clearTargetPixels": 71,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 32,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "16,19,18,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "rear",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "bd56d54f833a16ec14e31b366e4347d18629017e0473da4ed3a0e48cd77388d5",
+      "screenContributionPixels": 0,
+      "targetPixels": 135,
+      "ownTargetPixels": 0,
+      "clearTargetPixels": 0,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 0,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "204,210,200,255"
+      ],
+      "fullFrameMatchesPreviousControl": true
+    }
+  ],
+  "motionRows": [
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "4c3e77e3b40c09f946adec5f61776cbdb7afe463321c16d71fb2063958aa780d",
+      "screenContributionPixels": 38649,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "ebfa238b0ab50a0c38342a65fea40ee0460be267eb28b6fdbdda6ac0f2d839c1",
+      "screenContributionPixels": 38647,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "fabe1e0e334a9e08d61097197a6cf1985102fecb28b02fbf836ed647782026bb",
+      "screenContributionPixels": 38647,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "89e78355ffff7c8f9d2f217f47248fb8c8590b207ff969bf98aa4c37f9647651",
+      "screenContributionPixels": 38647,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "0954b6e4f82cd5e468891a073490c4226e03143796ed52bd290ecbdbd41605c3",
+      "screenContributionPixels": 38649,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "55eced17d043bb4e75f408571dae132104e7404d2a15fde04c3ccdaf876ef469",
+      "screenContributionPixels": 38648,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "cdb4ae82fa87cd80be28857c1bea329ceba90d95043d6e2a2a50c9f015b93120",
+      "screenContributionPixels": 38648,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "f8c0a917a8f6d2dbb14b513ee8db869d304778fa05dca19f717240182917ff6f",
+      "screenContributionPixels": 336,
+      "targetPixels": 135,
+      "ownTargetPixels": 97,
+      "clearTargetPixels": 34,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 63,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "247,255,235,255",
+        "247,255,236,255",
+        "248,255,236,255",
+        "17,33,87,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "e787b7bf0d4994f656800e1d475fefcbb990e79420a33a17f13208abe29d2db4",
+      "screenContributionPixels": 336,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 34,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 62,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "247,255,235,255",
+        "247,255,236,255",
+        "248,255,236,255",
+        "17,33,87,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "409208ff8cfa84013ab517a1ca04e596166ba9e1e68f3b1082554fe69bdbc830",
+      "screenContributionPixels": 336,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 34,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 62,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "247,255,235,255",
+        "247,255,236,255",
+        "248,255,236,255",
+        "17,33,87,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "20cc0f38e6f09db43e7ba40ede040dfd4959601478df5af02331158e0370c2a3",
+      "screenContributionPixels": 336,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 34,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 62,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "247,255,235,255",
+        "247,255,236,255",
+        "248,255,236,255",
+        "17,33,87,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "cd15f254cbcba79bfb5105a12775904cab475fc1fea30d29f86fab41a010dae8",
+      "screenContributionPixels": 336,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 34,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 62,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "247,255,235,255",
+        "247,255,236,255",
+        "248,255,236,255",
+        "17,33,87,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "b90edc1fde966fdcfe81005d89566ae07e66518460e61fe4ea03b0f6e8c0a224",
+      "screenContributionPixels": 336,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 34,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 62,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "247,255,235,255",
+        "247,255,236,255",
+        "248,255,236,255",
+        "17,33,87,255"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "bcb09c247387fb5e8a844d17f4c8ff8afbb26aa15110f4568ec0913584af604f",
+      "screenContributionPixels": 336,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 34,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 62,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "247,255,235,255",
+        "247,255,236,255",
+        "248,255,236,255",
+        "17,33,87,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "53f7c4412177f9191e96e830801777fab87764a13776a57b411e8ca2fe823b5d",
+      "screenContributionPixels": 46176,
+      "targetPixels": 135,
+      "ownTargetPixels": 109,
+      "clearTargetPixels": 76,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "12,15,14,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "53f7c4412177f9191e96e830801777fab87764a13776a57b411e8ca2fe823b5d",
+      "screenContributionPixels": 46176,
+      "targetPixels": 135,
+      "ownTargetPixels": 109,
+      "clearTargetPixels": 76,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "12,15,14,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "53f7c4412177f9191e96e830801777fab87764a13776a57b411e8ca2fe823b5d",
+      "screenContributionPixels": 46176,
+      "targetPixels": 135,
+      "ownTargetPixels": 109,
+      "clearTargetPixels": 76,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "12,15,14,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "426090a0612f1d67d5c4d127592ac1f3d3cd8b668fc82f671e6de03a3ee24340",
+      "screenContributionPixels": 46176,
+      "targetPixels": 135,
+      "ownTargetPixels": 109,
+      "clearTargetPixels": 76,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "12,15,14,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "46c421818cd5bfb6f27ffe9e42a0d3b2fee8be9ca972e99731274a1c13d3c9c8",
+      "screenContributionPixels": 46176,
+      "targetPixels": 135,
+      "ownTargetPixels": 109,
+      "clearTargetPixels": 76,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "12,15,14,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "46c421818cd5bfb6f27ffe9e42a0d3b2fee8be9ca972e99731274a1c13d3c9c8",
+      "screenContributionPixels": 46176,
+      "targetPixels": 135,
+      "ownTargetPixels": 109,
+      "clearTargetPixels": 76,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "12,15,14,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "side",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "46c421818cd5bfb6f27ffe9e42a0d3b2fee8be9ca972e99731274a1c13d3c9c8",
+      "screenContributionPixels": 46176,
+      "targetPixels": 135,
+      "ownTargetPixels": 109,
+      "clearTargetPixels": 76,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "12,15,14,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "8cd31da0bdcf79c99ddb5a0bd203d98c1d77a3feb03e61f088a9a224d57aa0f5",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "569ba6ec24921ce2cd61b6303510fa1e394420df1985b20116dc42d81eb68498",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "a50f26fc6f2621b488d8c164bac7a49b7ba07d3ca913db41322094b5c825a66f",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "e568482dff3960632c30f58a0fd917e3be5158185adc5e7a462d257e4f6ce2cb",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    }
+  ],
+  "negativeAndCrossCheckRows": [
+    {
+      "receipt": "after-synthetic-coplanar-display.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -4
+      },
+      "frameSHA256": "25d70eee44166e935cea3ec88c339c2d0909a4308b04089698a575289ed18ea7",
+      "screenContributionPixels": 4238,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 52,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "7,9,8,255",
+        "2,20,90,255"
+      ]
+    },
+    {
+      "receipt": "constant16-motion.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -16
+      },
+      "frameSHA256": "3ecbe5da811fdcd9cd6a2243c112947a264f8d4630c19c371fa01c1e347a6f93",
+      "screenContributionPixels": 5996,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 20,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "7,9,8,255",
+        "2,20,90,255"
+      ]
+    },
+    {
+      "receipt": "constant16-motion.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": -1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -16
+      },
+      "frameSHA256": "709d0584107e38a64ae581852d7123bf4ad95b793a90b0d923fec2f7f998c70d",
+      "screenContributionPixels": 4382,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 33,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "7,9,8,255",
+        "2,20,90,255"
+      ]
+    },
+    {
+      "receipt": "constant16-motion.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -16
+      },
+      "frameSHA256": "01c29622323945dd5fbef6bcbbc438d1c23e57b61c0d8ada43737ae1ce32329a",
+      "screenContributionPixels": 7719,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 9,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant16-motion.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -16
+      },
+      "frameSHA256": "ea39a5d4f240a26b7f6a5a2bf4895c9e8ca0fb4b8240a8afb17666866d4650cc",
+      "screenContributionPixels": 9128,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 1,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant16-motion.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "actual",
+      "fill": 0.86,
+      "jitter": 3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -16
+      },
+      "frameSHA256": "bde669ee1a2f54addb7a4ce0591a569720cd3f3382c60b6be8fe517b9030395c",
+      "screenContributionPixels": 9128,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 1,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "legacy",
+      "fill": 0.65,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": -2,
+        "polygonOffsetUnits": -4
+      },
+      "frameSHA256": "d0ca86f20ee79752826b13d573e4af3b13bf05f85a8373d84102eb0c30cdcfba",
+      "screenContributionPixels": 26158,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 96,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "19,35,94,255",
+        "2,19,83,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-4",
+      "fill": 0.65,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -4
+      },
+      "frameSHA256": "06ef47f2ae278dc53dc01d482c1c33d0d81ee6b8f7857acbc6aca3d8180cfcf8",
+      "screenContributionPixels": 26158,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 96,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-16",
+      "fill": 0.65,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -16
+      },
+      "frameSHA256": "06ef47f2ae278dc53dc01d482c1c33d0d81ee6b8f7857acbc6aca3d8180cfcf8",
+      "screenContributionPixels": 26158,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 96,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "legacy",
+      "fill": 0.95,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": -2,
+        "polygonOffsetUnits": -4
+      },
+      "frameSHA256": "21914a32be628e9246df4bf237f541f24b3a973d8d92adae16aaff045e9c9e3e",
+      "screenContributionPixels": 44138,
+      "targetPixels": 135,
+      "ownTargetPixels": 105,
+      "clearTargetPixels": 98,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 7,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255",
+        "19,35,94,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-4",
+      "fill": 0.95,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -4
+      },
+      "frameSHA256": "ac0909fa31c89f51ad7102ad1332c57e2801089c85b03b99e7366a2a1e924594",
+      "screenContributionPixels": 44138,
+      "targetPixels": 135,
+      "ownTargetPixels": 105,
+      "clearTargetPixels": 98,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 7,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-16",
+      "fill": 0.95,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -16
+      },
+      "frameSHA256": "ac0909fa31c89f51ad7102ad1332c57e2801089c85b03b99e7366a2a1e924594",
+      "screenContributionPixels": 44138,
+      "targetPixels": 135,
+      "ownTargetPixels": 105,
+      "clearTargetPixels": 98,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 7,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "legacy",
+      "fill": 0.65,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": -2,
+        "polygonOffsetUnits": -4
+      },
+      "frameSHA256": "dca075f6fa0af0be3165d3eb108340679712e77f775119f42e9cf0828b6bdebe",
+      "screenContributionPixels": 5500,
+      "targetPixels": 135,
+      "ownTargetPixels": 99,
+      "clearTargetPixels": 68,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 31,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-4",
+      "fill": 0.65,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -4
+      },
+      "frameSHA256": "5e992ded3326e564d8775bec5778045f457ec24713b1d86273a9b571dc68f440",
+      "screenContributionPixels": 2994,
+      "targetPixels": 135,
+      "ownTargetPixels": 99,
+      "clearTargetPixels": 68,
+      "clearMissing": 32,
+      "opaqueBlockedTargetPixels": 31,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "7,9,8,255",
+        "2,20,90,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-16",
+      "fill": 0.65,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -16
+      },
+      "frameSHA256": "dca075f6fa0af0be3165d3eb108340679712e77f775119f42e9cf0828b6bdebe",
+      "screenContributionPixels": 5500,
+      "targetPixels": 135,
+      "ownTargetPixels": 99,
+      "clearTargetPixels": 68,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 31,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "legacy",
+      "fill": 0.95,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": -2,
+        "polygonOffsetUnits": -4
+      },
+      "frameSHA256": "8dcfee0a1359a210a6141a2910009071a4e0dcd12432e230d6e7c708d431e777",
+      "screenContributionPixels": 11038,
+      "targetPixels": 135,
+      "ownTargetPixels": 105,
+      "clearTargetPixels": 72,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-4",
+      "fill": 0.95,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -4
+      },
+      "frameSHA256": "c406918f17ef8d2f55f4d44ffb9c2990355a85a5b1b868e090d51a5e3d94049f",
+      "screenContributionPixels": 0,
+      "targetPixels": 135,
+      "ownTargetPixels": 105,
+      "clearTargetPixels": 72,
+      "clearMissing": 72,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 0,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "precision-final.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-16",
+      "fill": 0.95,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -16
+      },
+      "frameSHA256": "8dcfee0a1359a210a6141a2910009071a4e0dcd12432e230d6e7c708d431e777",
+      "screenContributionPixels": 11038,
+      "targetPixels": 135,
+      "ownTargetPixels": 105,
+      "clearTargetPixels": 72,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-32",
+      "fill": 0.86,
+      "jitter": -3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "8cd31da0bdcf79c99ddb5a0bd203d98c1d77a3feb03e61f088a9a224d57aa0f5",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-32",
+      "fill": 0.86,
+      "jitter": -2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "569ba6ec24921ce2cd61b6303510fa1e394420df1985b20116dc42d81eb68498",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-32",
+      "fill": 0.86,
+      "jitter": -1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-32",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-32",
+      "fill": 0.86,
+      "jitter": 1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-32",
+      "fill": 0.86,
+      "jitter": 2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "a50f26fc6f2621b488d8c164bac7a49b7ba07d3ca913db41322094b5c825a66f",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-32",
+      "fill": 0.86,
+      "jitter": 3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "e568482dff3960632c30f58a0fd917e3be5158185adc5e7a462d257e4f6ce2cb",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-64",
+      "fill": 0.86,
+      "jitter": -3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -64
+      },
+      "frameSHA256": "8cd31da0bdcf79c99ddb5a0bd203d98c1d77a3feb03e61f088a9a224d57aa0f5",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-64",
+      "fill": 0.86,
+      "jitter": -2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -64
+      },
+      "frameSHA256": "569ba6ec24921ce2cd61b6303510fa1e394420df1985b20116dc42d81eb68498",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-64",
+      "fill": 0.86,
+      "jitter": -1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -64
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-64",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -64
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-64",
+      "fill": 0.86,
+      "jitter": 1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -64
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-64",
+      "fill": 0.86,
+      "jitter": 2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -64
+      },
+      "frameSHA256": "a50f26fc6f2621b488d8c164bac7a49b7ba07d3ca913db41322094b5c825a66f",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-64",
+      "fill": 0.86,
+      "jitter": 3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -64
+      },
+      "frameSHA256": "e568482dff3960632c30f58a0fd917e3be5158185adc5e7a462d257e4f6ce2cb",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-128",
+      "fill": 0.86,
+      "jitter": -3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -128
+      },
+      "frameSHA256": "8cd31da0bdcf79c99ddb5a0bd203d98c1d77a3feb03e61f088a9a224d57aa0f5",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-128",
+      "fill": 0.86,
+      "jitter": -2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -128
+      },
+      "frameSHA256": "569ba6ec24921ce2cd61b6303510fa1e394420df1985b20116dc42d81eb68498",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-128",
+      "fill": 0.86,
+      "jitter": -1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -128
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-128",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -128
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-128",
+      "fill": 0.86,
+      "jitter": 1e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -128
+      },
+      "frameSHA256": "aef3f734a35fc64b45ae18c1d1be66d133684f91b6cfe0787b5d57e657828a63",
+      "screenContributionPixels": 9158,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-128",
+      "fill": 0.86,
+      "jitter": 2e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -128
+      },
+      "frameSHA256": "a50f26fc6f2621b488d8c164bac7a49b7ba07d3ca913db41322094b5c825a66f",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "synthetic-coplanar-display",
+      "pose": "grazing",
+      "variant": "units-128",
+      "fill": 0.86,
+      "jitter": 3e-05,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -128
+      },
+      "frameSHA256": "e568482dff3960632c30f58a0fd917e3be5158185adc5e7a462d257e4f6ce2cb",
+      "screenContributionPixels": 9159,
+      "targetPixels": 135,
+      "ownTargetPixels": 107,
+      "clearTargetPixels": 74,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 33,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "2,20,90,255",
+        "7,9,8,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-32",
+      "fill": 0.65,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "06ef47f2ae278dc53dc01d482c1c33d0d81ee6b8f7857acbc6aca3d8180cfcf8",
+      "screenContributionPixels": 26158,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 96,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-32",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "89e78355ffff7c8f9d2f217f47248fb8c8590b207ff969bf98aa4c37f9647651",
+      "screenContributionPixels": 38647,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-32",
+      "fill": 0.95,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -32
+      },
+      "frameSHA256": "ac0909fa31c89f51ad7102ad1332c57e2801089c85b03b99e7366a2a1e924594",
+      "screenContributionPixels": 44138,
+      "targetPixels": 135,
+      "ownTargetPixels": 105,
+      "clearTargetPixels": 98,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 7,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-64",
+      "fill": 0.65,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -64
+      },
+      "frameSHA256": "06ef47f2ae278dc53dc01d482c1c33d0d81ee6b8f7857acbc6aca3d8180cfcf8",
+      "screenContributionPixels": 26158,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 96,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-64",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -64
+      },
+      "frameSHA256": "89e78355ffff7c8f9d2f217f47248fb8c8590b207ff969bf98aa4c37f9647651",
+      "screenContributionPixels": 38647,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-64",
+      "fill": 0.95,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -64
+      },
+      "frameSHA256": "ac0909fa31c89f51ad7102ad1332c57e2801089c85b03b99e7366a2a1e924594",
+      "screenContributionPixels": 44138,
+      "targetPixels": 135,
+      "ownTargetPixels": 105,
+      "clearTargetPixels": 98,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 7,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-128",
+      "fill": 0.65,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -128
+      },
+      "frameSHA256": "06ef47f2ae278dc53dc01d482c1c33d0d81ee6b8f7857acbc6aca3d8180cfcf8",
+      "screenContributionPixels": 26158,
+      "targetPixels": 135,
+      "ownTargetPixels": 96,
+      "clearTargetPixels": 96,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 0,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-128",
+      "fill": 0.86,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -128
+      },
+      "frameSHA256": "89e78355ffff7c8f9d2f217f47248fb8c8590b207ff969bf98aa4c37f9647651",
+      "screenContributionPixels": 38647,
+      "targetPixels": 135,
+      "ownTargetPixels": 100,
+      "clearTargetPixels": 97,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 3,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    },
+    {
+      "receipt": "constant-sweep.json",
+      "id": "seeed-reterminal-d1001",
+      "pose": "side",
+      "variant": "units-128",
+      "fill": 0.95,
+      "jitter": 0,
+      "material": {
+        "type": "MeshBasicMaterial",
+        "opacity": 1,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": true,
+        "depthFunc": 3,
+        "side": 0,
+        "alphaTest": 0,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": -128
+      },
+      "frameSHA256": "ac0909fa31c89f51ad7102ad1332c57e2801089c85b03b99e7366a2a1e924594",
+      "screenContributionPixels": 44138,
+      "targetPixels": 135,
+      "ownTargetPixels": 105,
+      "clearTargetPixels": 98,
+      "clearMissing": 0,
+      "opaqueBlockedTargetPixels": 7,
+      "opaqueTargetLeaks": 0,
+      "contributionAuditPixels": 96,
+      "contributionAuditLeaks": 0,
+      "unstablePixels": 0,
+      "interiorLevels": [
+        "34,50,104,255"
+      ]
+    }
+  ],
+  "constantResolutionSweep": {
+    "sourceCliSha256": "b451a91bd4ce26d362c9b3b30477869b2e24f5c5bda7a158608079dd7b49fb44",
+    "method": "Fixed exact-coplanar grazing scene, zero slope, temporary constant-only sweep; visible/missing/blocked counts use the same finite pixel-centre contract",
+    "rows": [
+      {
+        "units": -4,
+        "contribution": 4238,
+        "visible": 74,
+        "missing": 52,
+        "blocked": 33,
+        "leaks": 0
+      },
+      {
+        "units": -8,
+        "contribution": 6640,
+        "visible": 74,
+        "missing": 26,
+        "blocked": 33,
+        "leaks": 0
+      },
+      {
+        "units": -16,
+        "contribution": 9158,
+        "visible": 74,
+        "missing": 0,
+        "blocked": 33,
+        "leaks": 0
+      },
+      {
+        "units": -32,
+        "contribution": 9158,
+        "visible": 74,
+        "missing": 0,
+        "blocked": 33,
+        "leaks": 0
+      },
+      {
+        "units": -64,
+        "contribution": 9158,
+        "visible": 74,
+        "missing": 0,
+        "blocked": 33,
+        "leaks": 0
+      },
+      {
+        "units": -128,
+        "contribution": 9158,
+        "visible": 74,
+        "missing": 0,
+        "blocked": 33,
+        "leaks": 0
+      },
+      {
+        "units": -256,
+        "contribution": 9158,
+        "visible": 74,
+        "missing": 0,
+        "blocked": 33,
+        "leaks": 0
+      },
+      {
+        "units": -512,
+        "contribution": 9158,
+        "visible": 74,
+        "missing": 0,
+        "blocked": 33,
+        "leaks": 0
+      },
+      {
+        "units": -1024,
+        "contribution": 9158,
+        "visible": 74,
+        "missing": 0,
+        "blocked": 33,
+        "leaks": 0
+      },
+      {
+        "units": -2048,
+        "contribution": 9158,
+        "visible": 74,
+        "missing": 0,
+        "blocked": 33,
+        "leaks": 0
+      }
+    ]
+  },
+  "totals": {
+    "targetPixels": 8505,
+    "ownTargetPixels": 5680,
+    "clearTargetPixels": 4560,
+    "clearMissing": 0,
+    "opaqueBlockedTargetPixels": 1120,
+    "opaqueTargetLeaks": 0,
+    "contributionAuditPixels": 5280,
+    "contributionAuditLeaks": 0,
+    "unstablePixels": 0
+  },
+  "finalStaticFrames": 35,
+  "finalMotionFrames": 28,
+  "syntheticFrame": true,
+  "guestExecution": false,
+  "limitations": [
+    "Direct actual manufacturer loader and shared frameAssembly, not end-to-end firmware or the entire SceneView UI.",
+    "Single local Chromium/WebGL2 24-bit-depth configuration; units are implementation-specific and not a world-space tolerance.",
+    "Five fixed model poses plus explicitly recorded perturbations and fills; no arbitrary camera/browser/GPU guarantee.",
+    "Pixel-centre finite CPU rays and 96 stratified contribution audits per nonempty frame; cutout-alpha opaque materials excluded from the simple first-opaque numerical classifier.",
+    "Original source overlaps, estimated optical opacity, AA placement and unknown model internals remain.",
+    "Signatures normalize only screen slope and screen units (-4 baseline); all other sampled geometry/world matrices/material flags remain exact.",
+    "Published numeric curation omits command outputs, private paths and process/session records; numeric report contents are retained."
+  ]
+}

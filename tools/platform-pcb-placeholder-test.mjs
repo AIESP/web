@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {createPcbPlaceholderGeometry} from '../web/platform/pcb-placeholder.js';
-const model=JSON.parse(await readFile(new URL('../web/platform/assets/lilygo-t-embed-cc1101/model.json',import.meta.url)));
-const pcb=model.derivedParts.find(p=>p.id==='pcb-main');const geometry=createPcbPlaceholderGeometry(pcb.geometry.sizeMm,pcb.geometry.shape),p=geometry.getAttribute('position');
+// The former T-Embed UNKNOWN placeholder is a utility regression fixture.
+// Current T-Embed native PCB geometry is verified separately, not replaced by this estimate.
+const pcb={geometry:{sizeMm:[84,32,1.2],shape:'capsule'}};const geometry=createPcbPlaceholderGeometry(pcb.geometry.sizeMm,pcb.geometry.shape),p=geometry.getAttribute('position');
 // Manufacturer case's 98 × 39 mm stadium envelope. The previous rectangular
 // board's four corners were outside it even though its AABB looked smaller.
 const caseClearance=(x,y)=>19.5-Math.hypot(Math.max(0,Math.abs(x)-29.5),y);

@@ -1,0 +1,97 @@
+{
+  "id": "waveshare-esp32-c6-lcd-1-69",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "waveshare-esp32-c6-lcd-1-69",
+    "sha256": "77f2088612430ccb413d838ae59b61e3a00495a075b02727c7e10b282efcb359",
+    "bytes": 78930,
+    "unit": "mm",
+    "dimensions": {
+      "pcb": {
+        "sizeMm": [
+          30,
+          37.12,
+          null
+        ],
+        "illustrativeThicknessMm": 0.8,
+        "sourceIds": [
+          "dimension-photo",
+          "cn-photo-5"
+        ],
+        "estimatedThicknessUncertaintyMm": 0.2
+      },
+      "display": {
+        "visibleSizeMm": [
+          27.972,
+          32.634
+        ],
+        "coverSizeMm": [
+          29.4,
+          36.4
+        ],
+        "sourceIds": [
+          "dimension-photo",
+          "cn-photo-4"
+        ],
+        "estimatedCoverSize": true,
+        "coverSizeUncertaintyMm": 0.5
+      }
+    },
+    "limitations": [
+      "This model is a dimension/photo reconstruction, not manufacturer CAD.",
+      "Unmeasured depths, corner radii and connector contact geometry are explicit illustrative estimates; no fit, drop-in enclosure or hardware acceptance claim.",
+      "Source photographs are unchanged. Any display artwork shown in them is reference only; the live screen receives the simulator framebuffer.",
+      "Published photograph is landscape. An explicit90-degree presentation choice gives27.972×32.634 mm for the240×280 portrait framebuffer; physical scan/touch orientation is not accepted from that aspect alone.",
+      "Glass/PCB separation, stack thickness and3 mm live-window corner radius are illustrative. BOOT/PWR remain exact workbench GPIO controls; no unmeasured3D actuator targets.",
+      "Own31693 photographedvisiblelayout replaces globalUNKNOWNPCB with estimatedparts; notmanufacturerCAD. 30x37.12board and26x29mountcentres are published; allheights, borethreads, inneremissive/transmission/currentPCBversion/hiddenBOM/mating remainunknown.",
+      "BAT/SPKlongaxes differ inownphoto. Body-viewrear normals referonlytovisibleopaquesurfaces; physicalinsertionnormal, PHvsMXseries/key/polarity remainunknown. NoTF or largeoccupiedrearLCD-ZIF is sourced; no separatefinishedcase is inferred. No31538geometry/pose/cover copied.",
+      "Old sourceSearch mislabeled5926DemoZIPmemberinventory asrepositorytree. Thismetadataisexplicitlycorrected; originalinventorybytes/CRC32, sources, UTC and beforemetadata remainretained. No globalCADabsenceclaim."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "54cad19d377402ba291384e0ba5e5d8e1ef5608c39eb4755e271a0c35733c56a",
+    "bytes": 87836,
+    "hardwareRevision": "schematic revision retained; sale revision unspecified",
+    "identity": null,
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "硬件真实发布日期",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "product",
+          "overview"
+        ]
+      },
+      {
+        "id": "full-app-acceptance",
+        "label": "完整应用与实物验收",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "factory"
+        ],
+        "notes": "Exact native outcome retained. No full app or browser WebGL acceptance inferred."
+      },
+      {
+        "id": "touch-and-physical-calibration",
+        "label": "物理扫描与触摸配准",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "overview",
+          "resources"
+        ]
+      }
+    ],
+    "sourceRecordCount": 36
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-lcd-1-69.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-lcd-1-69.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-lcd-1-69.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

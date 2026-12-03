@@ -1,0 +1,138 @@
+{
+  "id": "m5stack-atomic-stepmotor-base-a132",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "m5stack-atomic-stepmotor-base-a132",
+    "sha256": "586072ac506972edf41268c3a5ff6578bc9934ebfa80a0d357321552d588442e",
+    "bytes": 316529,
+    "unit": "mm",
+    "dimensions": {
+      "width": 24,
+      "height": 48,
+      "depth": 17.5,
+      "unit": "mm",
+      "sourceId": "dimensions"
+    },
+    "limitations": [
+      "本型号仅随附一只Stepmotor Base；图库包装照已另核，Atom主机、电机和线缆不计入套件。Atomic九公针与集成六线端子两组实体接口可观察，保留原图身份和空GPIO/protocols，无电机或供电客体执行。",
+      "同款正端照片校核六孔外入口约2.0×4.1mm，原1.8×2.7mm内喉部保留，约1mm倒角深度为估算；入口Y23.9和+Y法向不改，来源口心Z约8.0，银条按源+Z0.5。内深度、夹持结构、局部针序及插合未作制造认证。",
+      "绿色端子的局部原图色仅投到实际前面和孔后壁，真实空孔不铺照片，六条独立金属仍保留。所有纸贴、小件和孔沿均绑定实际运行文件SHA，不靠改公共bias、隐藏部件或固定产品相机追求通过。",
+      "四个DIP是可见人工控制件，实际四个白色拨块与纸面表格分别保留，不增加四个连接口、开关行程或客体状态。CURRENT SET区域为灰色印刷示意；官方可变电阻的真实安装/访问位置仍未知，不在图标位置虚造旋钮。",
+      "自身正面灰色纸边外透空已按实拍恢复可见表面；通用栅格图的孔盖、前后槽及当前下层塑料/覆贴材料仍未知，不称制造实心或密封。photo0确有盖唇下开口、银色矩形面及左上深色片段，本次补对应窗口与两个薄/浅片段，身份、材料、隐藏完整体积、引脚和电网不推断，不命名CPU或散热片。",
+      "当前文章48×24×18mm与同款机械栅格图48×24×17.5mm并列保留；原Z0至17.5mm坐标不擅缩放。原照片估算大孔实际约4.84mm与图纸5mm名义值分开记录，壳厚、孔和深度约±.6mm为项目估算，不是工业公差。",
+      "底座、PCB、两接口和DIP固定；仅原项目照片重建的向下开口顶盖及纸贴沿+Z23mm编排查看。该方向有项目几何与源照片约束，行程为估算，卡扣、胶层、调节机构释放及真实拆卸未知。旧横移扫针与原透空/小入口/漏可见片段负例保留。",
+      "普通模型和源码投影采用实际af68/29c固定文件；本地资产夹具不是线上Pages原始素材传输或固件执行证明。前端口登记约±.3mm、倒角1.0±.5mm、两可见片段XYZ约±1.2至1.5mm及薄面厚度均为项目保守估算；隐藏完整PCB、DRV8825/降压/调节件BOM、插合和热行为未知，与有界网站可见模型核查分开。",
+      "六针为G/DC/B-/B+/A-/A+混合电源和绕组网络，机械法向不等于全部输出或I2C；旧in来源映射到唯一上游Atomic9P，保留原合成编号首次物理定位未证的历史边界，不新增电气连接、菊链、GPIO、主机版次兼容或运行权限。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "686506cda624de5ad5a842d91dff0a88f45e6d8513b87eff089bde89c117c073",
+    "bytes": 156113,
+    "hardwareRevision": "A132; exactmanufacturedrevision unknown",
+    "identity": {
+      "manufacturer": "M5Stack",
+      "sku": "A132",
+      "roles": [
+        "atomic-gpio-stepmotor-base",
+        "visual-only"
+      ]
+    },
+    "unknowns": [
+      {
+        "id": "pcb",
+        "label": "实际PCB板形/层叠/走线及隐藏DRV8825/降压/电感/调节器",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-3",
+          "schematic"
+        ]
+      },
+      {
+        "id": "dipmapping",
+        "label": "DIP表与原理图列号/实际版次对应",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "photo-3",
+          "schematic"
+        ]
+      },
+      {
+        "id": "powerlimit",
+        "label": "9–18V声明与VIN16V电容标注的实物版次和功率/回灌预算",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "schematic"
+        ]
+      },
+      {
+        "id": "mating",
+        "label": "9针/6P局部pin1、夹爪/螺钉隐藏结构与主机插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-3",
+          "photo-5",
+          "schematic"
+        ]
+      },
+      {
+        "id": "height",
+        "label": "17.5机械图与18mm文章的真实产品高度/通用孔盖版次",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "dimensions",
+          "photo-1",
+          "photo-3",
+          "official-docs"
+        ]
+      },
+      {
+        "id": "hostgpio",
+        "label": "每款Atom版次GPIO/姿态/供电映射",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "host-example",
+          "schematic"
+        ]
+      },
+      {
+        "id": "guest",
+        "label": "GPIO/步进/电流/故障/ADC/LED真实客体行为",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "host-example",
+          "host-driver",
+          "schematic"
+        ]
+      },
+      {
+        "id": "factory",
+        "label": "准确主机factory恢复镜像及所有版本",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "host-example-tree",
+          "burner-device-categories"
+        ]
+      }
+    ],
+    "sourceRecordCount": 28
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/m5stack-atomic-stepmotor-base-a132.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/m5stack-atomic-stepmotor-base-a132.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/m5stack-atomic-stepmotor-base-a132.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

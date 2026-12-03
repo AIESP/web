@@ -1,0 +1,124 @@
+{
+  "id": "seeed-reterminal-e1002",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "seeed-reterminal-e1002",
+    "sha256": "b334f27a635fee5a80ab5005f4879a0f707b4f517a133c05187b0fa662e1874f",
+    "bytes": 26817,
+    "unit": "mm",
+    "dimensions": {
+      "width": 175,
+      "height": 120.4,
+      "depth": 17,
+      "unit": "mm",
+      "basis": "cad-measurement",
+      "scope": "Device body; deployed stand, optional cables and auxiliary hit areas are excluded."
+    },
+    "limitations": [
+      "Manufacturer geometry is a debugging preview; no mechanical fit or hardware firmware validation is implied.",
+      "No calibrated three-view photo overlay has been measured; retained official photos support inspection, not a manufacturing-tolerance pass.",
+      "Original CAD colors are used where available; other surface colors are approximate. Electrical connector insertion and pin order are not certified by these meshes.",
+      "Body depth excludes the deployed manufacturer stand (retained in native assembly coordinates). Official specification is rounded 176×120×17 mm; exported body is 175×120.4×17 mm.",
+      "E1002 visible repair is source-bounded: actual official SDK attribution is GDEP073E01 and manufacturer AA160x96/OD170.2x111.2/.91+/- .03. Shared official CAD root is E1001 and its native25 mono-style envelope1.20mm/recessed VA is not certified as the color panel. New color envelope is explicitly drawn from manufacturer dimensions; existing3 port anchors, controls, all other native geometry/poses and original binary bytes remain unchanged.",
+      "E1002 panel rear6.0 is inherited from shared E1001 CAD seat and native24 strip550mm2 contact, therefore an assembly estimate. Manufacturer thickness does not establish actual E1002 reflective surface or glue position. Conditional nominal front6.91 with6.88..6.94 thickness-only range assumes unchanged rear seat; unconditional actual assembly depth and pixel sublayer remain unknown. The visible frame is6.93 including.02 render bias, not an external screen proxy.",
+      "Original7.3 frame14 intersection with old shared panel589.68206196mm3 becomes0 for the nominal drawing envelope. Source15 thin mask still intersects nominal panel191.61243718mm3 (.06mm inactive rim); PF/adhesive/source-envelope allocation remains unknown. This stage does not claim whole-stack zero intersection and does not lower the panel further to force it.",
+      "Initial four-pad interpretation was withdrawn: native4..7 are standoffs ending5.5, .5mm below panel; only native24 single5x110x.5mm strip directly touches shared rear6.0. No extra supports are invented. Native7_30002 cover14..17 remains; alternative7_50002 stays omitted. The raw official README uses7-Color wording while manufacturer/Seeed product describe six colors; panel code attribution is retained without a firmware palette/execution claim."
+    ],
+    "omittedComponents": [
+      {
+        "sourceFile": "source.stp",
+        "components": [
+          18,
+          19,
+          20,
+          21,
+          42,
+          56
+        ],
+        "reason": "STEP includes both explicitly named 7_3寸前盖板 and 7_5寸前盖板. Keep 7.5 for E1001, 7.3 for E1002; omit the alternative cover and two duplicate assembly instances."
+      },
+      {
+        "sourceFile": "source.stp",
+        "components": [
+          25
+        ],
+        "reason": "Shared E1001 mono panel envelope replaced by explicit E1002 GDEP073E01 nominal drawing envelope at inherited rear-seat estimate; original CAD/binary and old model remain evidence, no duplicate physical panel."
+      }
+    ],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "4dfd155519f39693c5663efea00e5944eef8d3b59cad093895b0ea231cb5573b",
+    "bytes": 67627,
+    "hardwareRevision": "unspecified",
+    "identity": {
+      "manufacturer": "Seeed Studio",
+      "sku": "100017057",
+      "family": {
+        "id": "seeed-reterminal",
+        "name": "Seeed Studio reTerminal"
+      },
+      "scope": "exact catalog model / commercial edition",
+      "releaseDateBasis": "official-announcement"
+    },
+    "unknowns": [
+      {
+        "id": "hardware-revision",
+        "label": "用户实物的 PCB / 生产版次",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-wiki"
+        ],
+        "notes": "不将当前官方文档版次当作用户实物的版次。"
+      },
+      {
+        "id": "uiflow1",
+        "label": "此精确整机的官方 UIFlow1 适配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow1-guide"
+        ],
+        "notes": "已检查 UIFlow1 官方设备入口和 Seeed 官方设备文档；未定位此精确整机目标。不是断言上游永不支持。"
+      },
+      {
+        "id": "uiflow2",
+        "label": "此精确整机的官方 UIFlow2 适配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow2-source",
+          "uiflow2-xiao-board"
+        ],
+        "notes": "固定 UIFlow2 提交中有基础 XIAO ESP32-S3 目标；未找到本机屏幕、引脚和容量的完整整机适配，不能继承基础板兼容性。"
+      },
+      {
+        "id": "xiaozhi",
+        "label": "此精确整机的小智固件映射",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "xiaozhi-board-inventory"
+        ],
+        "notes": "已检查固定小智板型目录及本机官方文档；未确认此精确屏幕整机目标，不借用同 MCU 的其它板型。"
+      },
+      {
+        "id": "complete-runtime",
+        "label": "完整模拟与实机兼容性",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-wiki"
+        ],
+        "notes": "产品目录中的 partial / unavailable 描述当前板级实现。来源、模型与镜像校验不等于完整执行验证。"
+      }
+    ],
+    "sourceRecordCount": 27
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/seeed-reterminal-e1002.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/seeed-reterminal-e1002.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/seeed-reterminal-e1002.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

@@ -1,0 +1,235 @@
+{
+  "id": "seeed-sensecap-indicator-meshtastic",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "seeed-sensecap-indicator-meshtastic",
+    "sha256": "54a605271fe070a5cd71968deaf961f212c7ce13f01ecd02f064f3598fe30077",
+    "bytes": 34325,
+    "unit": "mm",
+    "dimensions": {
+      "width": 92.138763,
+      "height": 96.075991,
+      "depth": 18.715668,
+      "unit": "mm",
+      "basis": "cad-measurement",
+      "scope": "Device body; deployed stand, optional cables and auxiliary hit areas are excluded."
+    },
+    "limitations": [
+      "Manufacturer geometry is a debugging preview; no mechanical fit or hardware firmware validation is implied.",
+      "No calibrated three-view photo overlay has been measured; retained official photos support inspection, not a manufacturing-tolerance pass.",
+      "Original CAD colors are used where available; other surface colors are approximate. Electrical connector insertion and pin order are not certified by these meshes.",
+      "Deployed stand is excluded from the body thickness measurement. Source CAD front/back colors are approximated from official photographs.",
+      "This exact 114993532 SKU uses common Indicator family exterior CAD. The D1S/D1L/D1Pro/Meshtastic internal sensor/LoRa implementation is not inferred from the ordinary Indicator model.",
+      "SKU-specific populated internal CAD is unavailable in the consulted sources. A blank UNKNOWN board uses the common source PCB envelope; generic component solids are explicitly omitted.",
+      "The common physical button and touchscreen do not imply the same firmware navigation, provisioning or RF capabilities.",
+      "Meshtastic is a separate commercial edition. Do not use this common housing as evidence that ordinary Indicator firmware or peripheral BOM is interchangeable.",
+      "Five external connector bodies are restored from the retained official family CAD and annotated rear photograph; this does not establish SKU-specific populated internal hardware, pin1, or electrical behavior.",
+      "AA/VA qualification: 480x480 does not imply square physical pixels. The native72.456x70.776mm coplanar shell68 is a VA reference on the outer cover, not the LCD emissive plane. Compatible GX manufacturer family gives AA71.856x70.176mm (primary bare-panel drawing rounds71.86x70.18); VA72.45x70.776, TP84x84/.7cover/.25sensor. SDK defaultGX also permitsDX; this registration is not confirmation of shipped panelPN or allDX optical stacks.",
+      "Own CAD LCD opening plane is8.20782mm, .95mm behind the actual native outercover9.15782mm. This is a CAD-layer registration estimate for visible assembly, not measured physical pixel depth. Native envelope total2.95mm differs from family3.05mm, bareLCD2.0 vs1.92mm and OD deltas.032/.048mm; hidden adhesives, layer materials, exact shipping PN and stack thickness remainUNKNOWN. No native solid is moved.",
+      "Source55 cover surface is partitioned at native VA without relocation: outsideVA remains black/opaque and the native68 rectangle supplies the transmissive window; opacity.08 is only a visual estimate, not measured transmission. Source68 is a non-solid coplanar VA annotation duplicating source55 front cover; its original positions now supply the actual window surface, with winding/normals oriented outward to match real55 cover rather than the inward annotation, while the duplicate part of source55 is partitioned out. The native cover surface union and original sourceCAD remain preserved. The small inactive LCD border is an explicitly estimated flat visual backing at the CAD opening plane; it adds no physical thickness or hidden support.",
+      "Original TDO HDMI download link labeledTH040 returned an unrelatedTH021 circular-panel PDF; a later bare-panel token request returned an HTML error. Both remain negative evidence. The correct TH040 drawing is manufacturer-authored but mirror-hosted; compatible geometry is not a Seeed panelBOM identity claim."
+    ],
+    "omittedComponents": [
+      {
+        "sourceFile": "source.stp",
+        "components": [
+          0,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "reason": "Omit folded stand duplicate while retaining deployed native stand; omit small repeated USB pin solids. Manufacturer main board, major connectors and source assembly remain in place."
+      },
+      {
+        "file": "source.stp",
+        "sharedAssetProductId": "seeed-sensecap-indicator",
+        "components": [
+          1
+        ],
+        "reason": "SKU-specific internal PCB/component presence is unverified. Common exterior CAD is retained; internals use an explicit UNKNOWN board envelope."
+      },
+      {
+        "file": "source.stp",
+        "sharedAssetProductId": "seeed-sensecap-indicator",
+        "components": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          48,
+          49,
+          50,
+          51,
+          52,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67
+        ],
+        "reason": "SKU-specific internal PCB/component presence is unverified. Common exterior CAD is retained; internals use an explicit UNKNOWN board envelope."
+      }
+    ],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "1b09acb079fe2b58d23e9f2aaf7c140f88cfad6a57dbcc34b9d32bdcf9f34739",
+    "bytes": 71127,
+    "hardwareRevision": "unspecified",
+    "identity": {
+      "manufacturer": "Seeed Studio",
+      "sku": "114993532",
+      "scope": "exact SKU or explicitly selected commercial kit configuration",
+      "family": {
+        "id": "seeed-sensecap",
+        "name": "Seeed Studio SenseCAP"
+      },
+      "releaseDateBasis": "unknown"
+    },
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "Exact commercial announcement date",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-spec"
+        ],
+        "notes": "Not established. Neither source modification time nor a date-like SKU is used as a launch date."
+      },
+      {
+        "id": "hardware-revision",
+        "label": "User hardware manufacturing revision",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-spec"
+        ],
+        "notes": "Document/PCB revisions are source identities, not a claim about the user’s unit."
+      },
+      {
+        "id": "complete-runtime",
+        "label": "Complete emulation and real hardware compatibility",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-spec"
+        ],
+        "notes": "Partial bus models and individual firmware output tests are reported separately; no real hardware test was performed."
+      },
+      {
+        "id": "uiflow1",
+        "label": "UIFlow1 exact product build",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow1-guide"
+        ],
+        "notes": "Official UIFlow1 entry was checked; no exact SKU / screen configuration target was located. This is not a claim that future upstream support is impossible."
+      },
+      {
+        "id": "uiflow2",
+        "label": "UIFlow2 exact product build",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow2-source",
+          "uiflow2-xiao-board"
+        ],
+        "notes": "The base XIAO ESP32-S3 board does not establish compatibility with this exact peripheral set or selected panel."
+      },
+      {
+        "id": "xiaozhi",
+        "label": "XiaoZhi exact product build",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "xiaozhi-board-inventory"
+        ],
+        "notes": "The reviewed fixed board inventory did not establish this exact commercial edition or panel configuration. No same-MCU compatibility is inferred."
+      },
+      {
+        "id": "physical-psram",
+        "label": "Physical PSRAM capacity of exact SKU",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-spec",
+          "hardware-variants"
+        ],
+        "notes": "The simulator is configured with 8 MiB. Official evidence collected here states main Flash and RP2040 Flash but not a precise PSRAM value."
+      },
+      {
+        "id": "factory-build-image",
+        "label": "Exact factory binary and build suffix",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "meshtastic-guide",
+          "meshtastic-release"
+        ],
+        "notes": "The official guide establishes v2.5.11; no exact downloaded factory image/hash has yet been matched to that commercial edition."
+      },
+      {
+        "id": "radio-power-electrical",
+        "label": "Exact radio power and antenna electrical model",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "indicator-radio-board",
+          "indicator-bsp-v1"
+        ],
+        "notes": "No complete schematic was acquired. The empty board power callback is not proof of the physical absence of rail controls. The simulator uses an ideal USB-powered digital domain only."
+      }
+    ],
+    "sourceRecordCount": 43
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator-meshtastic.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator-meshtastic.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator-meshtastic.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

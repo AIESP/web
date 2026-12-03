@@ -1,0 +1,63 @@
+{
+  "itemId": "m5stack-module-4encodermotor-v11-m138",
+  "kind": "independent-target-path-erratum-only-no-asset-or-knowledge-delta",
+  "correctsOriginalProposal": {
+    "commit": "dff679c2496c1fe50daf3d9498a79920cda105cc",
+    "path": "docs/platform/evidence/ports-m5stack-20261201/m138v11-electrical-scope-proposal.json",
+    "sha256": "1040a2949a787055b7acd517ac0bd4a85a50237e72fd92179495caa611ceaa7a"
+  },
+  "historicalWrongPath": "web/platform/catalog/connections.json",
+  "canonicalActualTarget": "web/platform/catalog/accessory-connections.json",
+  "separateConnectionsJsonFileExistsOrMustBeCreated": false,
+  "resolvedLeafOperations": [
+    {
+      "path": "web/platform/catalog/accessories.json",
+      "itemId": "m5stack-module-4encodermotor-v11-m138",
+      "leaf": [
+        "connector",
+        "voltageScope"
+      ],
+      "before": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+      "after": "Own M138-V11 XT30 external input is 6–12V DC. M-BUS retains distinct 5V/3V3/HPWR/BAT source nets; no automatic rail paralleling, universal GPIO/mating, or power permission. VIN/5V motor-supply selector is only the actual photographed static control, not a simulated power route."
+    },
+    {
+      "path": "web/platform/catalog/accessory-connections.json",
+      "catalogId": "m5stack-module-4encodermotor-v11-m138",
+      "portId": "in",
+      "leaf": [
+        "interfaceAudit",
+        "voltageScope"
+      ],
+      "before": "Separate5V/3.3V/HPWR/BAT and external9–24V or6–12V. Contactnumbers not universalGPIO; no automaticCore/Grove/Qwiicmating.",
+      "after": "Own M138-V11 XT30 external input is 6–12V DC. M-BUS retains distinct 5V/3V3/HPWR/BAT source nets; no automatic rail paralleling, universal GPIO/mating, or power permission. VIN/5V motor-supply selector is only the actual photographed static control, not a simulated power route."
+    }
+  ],
+  "applyOrder": "Originaldffgeometry/fullsourcealias/display/source plan first, thenexact2scalarvoltageScope before→after values; no wholeprofileoverwrite. Originalb562KG andee/01XT30sourcecorrectionchain unchanged.",
+  "actualPathGuardReplay": {
+    "baselineCore": "af68e1cf37f29044e2acef5416736e232f01037a",
+    "actualBeforeConnectionsFileSha256": "fe82709a7ce7c1a8c7bdf17d5e0f1ba151f6f47e1cfa1ed4be00ae6b7abe8fa1",
+    "actualBeforeConnectionsBytes": 1630645,
+    "lookup": "definitions[catalogId=m5stack-module-4encodermotor-v11-m138].ports[id=in].interfaceAudit.voltageScope",
+    "actualOriginalBeforeDefinitionMatchesFrozenProposal": true,
+    "actualGeometryProfileMergedBeforeScalar": true,
+    "compiledBeforeScalarSha256": "1894a9657dc0f9f59e16e27c784675642f51834575b9f1c05c1dd20bfaee4496",
+    "compiledAfterScalarSha256": "3cd8f96a5f22b10cb12526a56980752ebb29242e87bc4aeefc01ca14019009ae",
+    "allUnrelatedDefinitionsAndRootFieldsUnchanged": true,
+    "afterResettingOnlyScalarBeforeDeepEqual": true,
+    "physicalPinsProtocolsOldInIdentityAndAllOtherFieldsUnchanged": true,
+    "centralOrMaterialWrites": false
+  },
+  "unchangedFrozenData": "No model/plan/bin/sourcebody/KB/rawUTC/value/GPUnumeric changes. Originaldff/ee/01freeze preserved. Actualpriorconsumerchecks usedtypedobjects/values, so didnotvalidatehistoricalpathstring; thisnewpathguard resolvesrealapplicationambiguity, notretaggingoldchecks.",
+  "M014BUnaffected": {
+    "commit": "1e5d83895042fe742841efd48f10f0d9226748f9",
+    "originalPathAlreadyCorrect": true,
+    "target": "web/platform/catalog/accessory-connections.json",
+    "scope": "Its2mBusSignalsmapleaves HPWR26→27 unchanged, no similarwrongpath."
+  },
+  "notAnyNewPermissionOrSource": true,
+  "originalCommit": "91f889b0105c40f95c02cc2c708cbf41bad76311",
+  "originalPath": "docs/platform/evidence/ports-m5stack-20261201/m138v11-voltage-target-path-erratum.json",
+  "originalSha256": "e3c836eaf915306b1c55ba636f98d2dcc5a36591d4115852185ade6ffb90dd76",
+  "originalBytes": 29695,
+  "curationMeaning": "Authored target-only projection. Exact compiled definitions are hash-bound in original/source recipe and readonly port document; they are not copied wholesale here. No numeric scalar leaf operation changed."
+}

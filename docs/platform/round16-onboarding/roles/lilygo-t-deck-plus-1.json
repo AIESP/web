@@ -1,0 +1,97 @@
+{
+  "id": "lilygo-t-deck-plus-1",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "lilygo-t-deck-plus-1",
+    "sha256": "4b3682f3949eea62b14f7bfffd4277c950787e85973b27b0ac9e666c6bbb1ba4",
+    "bytes": 121150,
+    "unit": "mm",
+    "dimensions": {
+      "width": 73.14006805419922,
+      "height": 123.37452697753906,
+      "depth": 21.600008010864258,
+      "basis": "Finite explicitreconstruction bounds in unscaledCADmillimetres, selecteddocumentedoptionalSMA extendsbeyond native115mm case. Not independentmanufacturer finished-unitmetrology."
+    },
+    "limitations": [
+      "DocumentedoptionalexternalSMAappearance from official_1 is thisvisualconfiguration; _6/_7closedknockout images remain sourceevidence and do not prove absent/present radio or defaultshipment. One rearcopyknockout opened, otherclosed; originalcaseSTEP unchanged.",
+      "Threeunchangedsourcecasebodies and derivedrear retain source CAD detail/contactoverlaps/zeroarea tessellation. Sourcecase sidekeyinterferences are originalsource limits, not manufacturingfit certification.",
+      "FamilyPCB contour/frame independentlymatches nativeUSB centre and0.3mm radialclearance; closedprototypeports/componentblocks not copied. CurrentPlushiddenBOM/battery/GPSdaughterboard/cables/antennaengagement/internalactuators unknown. Sixservicebores/copper from ownSKUphoto include a partialgoldcrescent; ±.8mm positions andboardstack estimates, not productiondrills/numberedpinorder/netrouting.",
+      "Actualnativefrontledges andcasewindow constrain newcover/mask/LCD bearing; AA/coverthickness/printedcoating/transmission and35keycapdepth/trackballsphere/cup are photo/referenceestimates. No calibratedoptics/crosssection/manufacturingBOM claim.",
+      "USB/TF/GPSallocatedfourpin references are genuinelyhollow; exactsupplier/contacts/pin1/polarity/mating/tolerances unknown. TF innerchannel is+1.1mm fromwholeholder centre fromnativewindow; oldcentredreference/outerwingblockednegative retained. GPS43/44 remains allocated, no generalUART/cablegrant.",
+      "Rearquarter-inch-label insert uses smoothnominalreferencebore; threadpitch/minordiameter/retention/driver/stems notcertified. R6sourceouterboss is not an internalflangecounterbore; rejectedflangeintersection retained.",
+      "Sevenanchors are readonlyallowConnections=false. Currentopaqueclosedtrim/PCB mayhide internalLCD/servicepads; expandedobservation is separate. OriginalSDtransport/41controls/firmware/revision unchanged; geometry evidence is not firmware/runtime certification."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "23bd7778e5c28718f08b23027a7c7a94bfcfe53818114f5e35b3069301fcadd5",
+    "bytes": 75572,
+    "hardwareRevision": "T-Deck Plus SX1262-equipped ST7789/GT911 hardware; excludes T-Deck V2, Pro and no-LoRa SKUs",
+    "identity": {
+      "manufacturer": "LILYGO",
+      "sku": "T-Deck Plus",
+      "family": {
+        "id": "t-deck-series",
+        "name": "T-Deck 系列"
+      },
+      "providers": {
+        "lilygo-spark": {
+          "productId": "t-deck-plus-1",
+          "groupId": "t-deck-series",
+          "mappingScope": "product",
+          "catalogRevision": "0fd728e800d9ebaa5a15515b49aa6244f3453340"
+        }
+      },
+      "catalogImport": "lilygo-spark-2026-10-28"
+    },
+    "unknowns": [
+      {
+        "id": "hardware-variant",
+        "label": "具体硬件版次与选配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "商品页可能覆盖多个硬件、射频或屏幕选项；需要逐个核对。"
+      },
+      {
+        "id": "inputs-interfaces",
+        "label": "按键、引脚、接口与电气参数",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "已核实的按键与接线见 adapter-hardware；其余接口与电气细节仍需按具体硬件确认。"
+      },
+      {
+        "id": "mechanical",
+        "label": "尺寸、结构和 CAD",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "已建立可检查的模型；来源、估算和缺失结构见 modelReview。调试占位的尺寸不代表实物尺寸。"
+      },
+      {
+        "id": "runtime",
+        "label": "模拟执行与实机结果",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "板级协议和调试程序的实现范围见 runtimeSupport；完整出厂固件、未实现外设与实机结果仍未验证。"
+      }
+    ],
+    "sourceRecordCount": 31
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/lilygo-t-deck-plus-1.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/lilygo-t-deck-plus-1.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/lilygo-t-deck-plus-1.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

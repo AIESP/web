@@ -1,0 +1,201 @@
+{
+  "id": "m5stack-module-4encodermotor-v11-m138",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "m5stack-module-4encodermotor-v11-m138",
+    "sha256": "b7a07a05ff36c8edde87eda4e7e0f28aaf283a521c1ea2e790642cf59093842c",
+    "bytes": 290939,
+    "unit": "mm",
+    "dimensions": {
+      "width": 181.40663146972656,
+      "height": 172.6,
+      "depth": 13.1,
+      "unit": "mm"
+    },
+    "limitations": [
+      "本型号主体M-BUS两面同一电总线、四路电机/编码器混合接口、XT30输入和五编程焊盘共8组观察；只改来源模型/锚点与资料，不新增运行或刷写权限。",
+      "自身尺寸54/R3/6.6壳高/7.6板面/13.1针尖、12.25边距及1.5中缝；M1/M2中心±7.75、M3/M4中心Y±9，HY6口Z3.9±.25为本型号来源登记，不借旧版M138或Servo2。",
+      "白色整壳、六触片、实际电源面和原厂纸贴按照片/尺寸重建；内部键位/接触深度/开关结构约±.3..8mm作者估计，不是厂家公差。",
+      "四套20cm线束、四个PH空壳和一条电源转换线均按实际包装数量保持未安装；背面已知色像及显著MCU/驱动器/电感/滑动开关按自身四孔44mm基准建立浅包络，铜层/高度/隐藏BOM和线材柔性未知，不称工业制造完成。",
+      "GitHub当前硬件HEAD刷新403，旧98f478完整树缺精确CAD仅是历史记录，不假称当前全局没有CAD。原厂图片权利归厂家，所有观察锚点禁连，未实现电机/编码器行为。"
+    ],
+    "omittedComponents": [],
+    "completeness": {
+      "status": "source-visible-complete-with-bounded-estimates",
+      "scope": "Ownmodulebody, all4nominal20cmHY6harnesses/4emptyPHhousings/oneDC5521female→XT30femaleadapter; hiddenBOM/key/depth/actualwirecontinuity estimated, notmanufacturingcertificate.",
+      "fullIncludedProductModeled": true,
+      "noBehaviorImplemented": true,
+      "unmodeledIncludedResources": [],
+      "includedResources": [
+        {
+          "instance": 1,
+          "harnessNominalLengthMm": 200,
+          "harnessQuantity": 1,
+          "emptyPhHousingQuantity": 1,
+          "parts": [
+            "source-harness-1-wire-0",
+            "source-harness-1-wire-1",
+            "source-harness-1-wire-2",
+            "source-harness-1-wire-3",
+            "source-harness-1-wire-4",
+            "source-harness-1-wire-5",
+            "source-harness-1-hy6-housing",
+            "source-harness-1-hy6-visible-contacts",
+            "source-harness-1-free-crimp-ends",
+            "source-empty-ph6-1-housing"
+          ],
+          "selectedState": "uninstalled",
+          "sourceIds": [
+            "m138v11-docs-recheck-20261203",
+            "m138v11-harness-sequence-image-recheck-20261203",
+            "m138v11-gallery-0-recheck-20261203"
+          ],
+          "notExtraCpu": true
+        },
+        {
+          "instance": 2,
+          "harnessNominalLengthMm": 200,
+          "harnessQuantity": 1,
+          "emptyPhHousingQuantity": 1,
+          "parts": [
+            "source-harness-2-wire-0",
+            "source-harness-2-wire-1",
+            "source-harness-2-wire-2",
+            "source-harness-2-wire-3",
+            "source-harness-2-wire-4",
+            "source-harness-2-wire-5",
+            "source-harness-2-hy6-housing",
+            "source-harness-2-hy6-visible-contacts",
+            "source-harness-2-free-crimp-ends",
+            "source-empty-ph6-2-housing"
+          ],
+          "selectedState": "uninstalled",
+          "sourceIds": [
+            "m138v11-docs-recheck-20261203",
+            "m138v11-harness-sequence-image-recheck-20261203",
+            "m138v11-gallery-0-recheck-20261203"
+          ],
+          "notExtraCpu": true
+        },
+        {
+          "instance": 3,
+          "harnessNominalLengthMm": 200,
+          "harnessQuantity": 1,
+          "emptyPhHousingQuantity": 1,
+          "parts": [
+            "source-harness-3-wire-0",
+            "source-harness-3-wire-1",
+            "source-harness-3-wire-2",
+            "source-harness-3-wire-3",
+            "source-harness-3-wire-4",
+            "source-harness-3-wire-5",
+            "source-harness-3-hy6-housing",
+            "source-harness-3-hy6-visible-contacts",
+            "source-harness-3-free-crimp-ends",
+            "source-empty-ph6-3-housing"
+          ],
+          "selectedState": "uninstalled",
+          "sourceIds": [
+            "m138v11-docs-recheck-20261203",
+            "m138v11-harness-sequence-image-recheck-20261203",
+            "m138v11-gallery-0-recheck-20261203"
+          ],
+          "notExtraCpu": true
+        },
+        {
+          "instance": 4,
+          "harnessNominalLengthMm": 200,
+          "harnessQuantity": 1,
+          "emptyPhHousingQuantity": 1,
+          "parts": [
+            "source-harness-4-wire-0",
+            "source-harness-4-wire-1",
+            "source-harness-4-wire-2",
+            "source-harness-4-wire-3",
+            "source-harness-4-wire-4",
+            "source-harness-4-wire-5",
+            "source-harness-4-hy6-housing",
+            "source-harness-4-hy6-visible-contacts",
+            "source-harness-4-free-crimp-ends",
+            "source-empty-ph6-4-housing"
+          ],
+          "selectedState": "uninstalled",
+          "sourceIds": [
+            "m138v11-docs-recheck-20261203",
+            "m138v11-harness-sequence-image-recheck-20261203",
+            "m138v11-gallery-0-recheck-20261203"
+          ],
+          "notExtraCpu": true
+        }
+      ],
+      "includedPowerAdapter": {
+        "quantity": 1,
+        "modeledQuantity": 1,
+        "geometryScope": "Source-visible roundDC andtwo-cavityXT30 withpassivedisplaylead, bounds/key/centercontact estimated",
+        "officialExactLeadLengthMm": null,
+        "physicalPin1ContinuityVerified": false
+      }
+    }
+  },
+  "knowledge": {
+    "sha256": "7865bc2ea9c7c2774d5a34fd097201521e9584065b4176767175087d864bcd66",
+    "bytes": 808185,
+    "hardwareRevision": "M138-V11; exactinternalPCB revision/componenttolerances unresolved",
+    "identity": {
+      "manufacturer": "M5Stack",
+      "sku": "M138-V11",
+      "roles": [
+        "host-dependent-stack-accessory",
+        "visual-only"
+      ]
+    },
+    "unknowns": [
+      {
+        "id": "hidden-pcb",
+        "label": "隐藏PCB与尺寸",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "SupportedUNKNOWN on reverse; knownfrontphoto is not populatedlayout/heights/routing CAD."
+      },
+      {
+        "id": "pin1-fit",
+        "label": "逐口针序与插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "Logicalsource netmaps do not provephysicalmirror/pin1/connectorfit."
+      },
+      {
+        "id": "runtime",
+        "label": "模拟行为",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "No newguest IO,RF,motor/display/audio/measurement output or hardwarevalidation."
+      },
+      {
+        "id": "gpu-photo-fit",
+        "label": "GPU与同视角精度",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "FreshCPU andactualThree only; no browserGPU/manufacturing1:1claim."
+      }
+    ],
+    "sourceRecordCount": 31
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/m5stack-module-4encodermotor-v11-m138.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/m5stack-module-4encodermotor-v11-m138.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/m5stack-module-4encodermotor-v11-m138.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

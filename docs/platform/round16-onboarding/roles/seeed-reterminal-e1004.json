@@ -1,0 +1,139 @@
+{
+  "id": "seeed-reterminal-e1004",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "seeed-reterminal-e1004",
+    "sha256": "1cd1bd2c2a68a5a2b5a17042678e377990defc487062cad1bc84cf67ff00fe06",
+    "bytes": 29236,
+    "unit": "mm",
+    "dimensions": {
+      "width": 311,
+      "height": 376,
+      "depth": 40,
+      "unit": "mm",
+      "basis": "official-envelope-with-photo-estimated-details",
+      "scope": "Published portrait enclosure envelope."
+    },
+    "limitations": [
+      "Manufacturer geometry is a debugging preview; no mechanical fit or hardware firmware validation is implied.",
+      "No calibrated three-view photo overlay has been measured; retained official photos support inspection, not a manufacturing-tolerance pass.",
+      "Original CAD colors are used where available; other surface colors are approximate. Electrical connector insertion and pin order are not certified by these meshes.",
+      "No official full E1004 assembly CAD model was found in the consulted official resources. This is a dimensioned photo reconstruction, not manufacturer CAD.",
+      "Outer311×376×40mm envelope follows published dimensions. Frame width, bevel, mat, rear electronics cover, fasteners and port placement are estimates from two official views.",
+      "Internal PCB and mechanical attachments are unknown; no hidden circuitry, mounting holes or threads are invented.",
+      "The official photos show different perspective and apparent proportions; no orthographic camera calibration, side-view measurement or manufacturing-fit claim is made.",
+      "Restored J3 and rear service/USB apertures follow same-SKU photograph and manufacturer video. Existing enclosure dimensions/board placement are still photo estimates; J3 coordinate review bound±5mm and stock housing/depth are explicit estimates. Exact AA, microSD XY/seating/lip calibration, hidden support shape, pin1/mating and optical details remain unresolved.",
+      "Internal TF restored from same-part ST-TF-003J native CAD with same-SKU replacement-video registration; requires real access-cover removal. Exact E1004 board shape/supports, seating Z and XY remain estimated. No whole Sticky PCB transfer, calibrated lip/contact/pin1, mating, electrical or firmware certification.",
+      "T133A01 source AA202.8x270.4 and OD208.8x284.7x.85 replace diagonal-derived AA and old estimated backing. PDF header versionA1 and mechanical titleT133A01-A2(2E6) are distinct original labels; family attribution does not certify exact shipped revision or internal sublayers.",
+      "Outer frame311x376x40, white mat/window, centreY6 and front16.5 seat remain photo reconstruction estimates, not manufacturer CAD or calibrated photogrammetry. Actual pixel, adhesive, cover/film arrangement and unconditional depth tolerance remain unknown. The.02mm render bias is not physical layer thickness.",
+      "Original white-mat aperture202.692x270.256 is an estimated physical opening independent from AA202.8x270.4. Nominal aperture crops.054mm each horizontal side and.072mm each vertical side before oblique parallax; retain real mask occlusion rather than changing AA or hiding the mat. No transparent cover is invented.",
+      "All native binary bytes and other modeled parts, controls, three observation anchors and service conditions remain unchanged. TF is blocked with its real access cover closed; physical service access requires removing that cover. Stable expansion-j3 remains the single8-hole entity also calledJ2 in the Wiki, not a second connector. No firmware or electrical permission added."
+    ],
+    "omittedComponents": [
+      {
+        "name": "former-photo-estimated-display-backing",
+        "reason": "Replaced by source-drawn nominal T133A01 envelope; original geometry bytes remain unchanged and are not rendered twice.",
+        "originalPart": {
+          "name": "display-backing",
+          "color": "#dfe5da",
+          "role": "glass",
+          "basis": "explicit-estimate",
+          "sourceIds": [
+            "official-specification"
+          ],
+          "sourceFile": null,
+          "sourceComponents": [],
+          "byteOffset": 10656,
+          "vertexCount": 36,
+          "boundsMm": [
+            [
+              -102.34600067138672,
+              -130.1280059814453,
+              14.5
+            ],
+            [
+              102.34600067138672,
+              142.1280059814453,
+              16.5
+            ]
+          ]
+        }
+      }
+    ],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "dd2fed92c2158083e3f0957c064d07b7a7c6f2f3952487f2b0c8a98d8a0612a6",
+    "bytes": 68718,
+    "hardwareRevision": "unspecified",
+    "identity": {
+      "manufacturer": "Seeed Studio",
+      "sku": "100064156",
+      "family": {
+        "id": "seeed-reterminal",
+        "name": "Seeed Studio reTerminal"
+      },
+      "scope": "exact catalog model / commercial edition",
+      "releaseDateBasis": "official-announcement"
+    },
+    "unknowns": [
+      {
+        "id": "hardware-revision",
+        "label": "用户实物的 PCB / 生产版次",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-wiki"
+        ],
+        "notes": "不将当前官方文档版次当作用户实物的版次。"
+      },
+      {
+        "id": "uiflow1",
+        "label": "此精确整机的官方 UIFlow1 适配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow1-guide"
+        ],
+        "notes": "已检查 UIFlow1 官方设备入口和 Seeed 官方设备文档；未定位此精确整机目标。不是断言上游永不支持。"
+      },
+      {
+        "id": "uiflow2",
+        "label": "此精确整机的官方 UIFlow2 适配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow2-source",
+          "uiflow2-xiao-board"
+        ],
+        "notes": "固定 UIFlow2 提交中有基础 XIAO ESP32-S3 目标；未找到本机屏幕、引脚和容量的完整整机适配，不能继承基础板兼容性。"
+      },
+      {
+        "id": "xiaozhi",
+        "label": "此精确整机的小智固件映射",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "xiaozhi-board-inventory"
+        ],
+        "notes": "已检查固定小智板型目录及本机官方文档；未确认此精确屏幕整机目标，不借用同 MCU 的其它板型。"
+      },
+      {
+        "id": "complete-runtime",
+        "label": "完整模拟与实机兼容性",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-wiki"
+        ],
+        "notes": "产品目录中的 partial / unavailable 描述当前板级实现。来源、模型与镜像校验不等于完整执行验证。"
+      }
+    ],
+    "sourceRecordCount": 30
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/seeed-reterminal-e1004.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/seeed-reterminal-e1004.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/seeed-reterminal-e1004.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

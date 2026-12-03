@@ -1,0 +1,89 @@
+{
+  "id": "waveshare-esp32-c6-lcd-1-28-b",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "waveshare-esp32-c6-lcd-1-28-b",
+    "sha256": "2531d3e3ab4dbc02977d354726921f327f26e9ededca56739f965277a911b7be",
+    "bytes": 38488,
+    "unit": "mm",
+    "dimensions": {
+      "display": {
+        "nominalDiameterMm": 32.512,
+        "basis": "Nominal 1.28 inch diagonal ×25.4, round panel; exact active diameter not published in inspected sources.",
+        "sourceIds": [
+          "overview"
+        ]
+      },
+      "enclosure": {
+        "outerDiameterMm": 48,
+        "bodyDiameterMm": 46,
+        "overallDepthMm": 11.5,
+        "viewingApertureDiameterMm": 33,
+        "sourceIds": [
+          "dimension-photo"
+        ],
+        "wallThicknessMm": null,
+        "bodyDepthMm": 9.5,
+        "estimatedWallThicknessMm": 1.8,
+        "wallThicknessAccepted": false,
+        "estimatedFrontRimAboveOriginalGlassMm": 0.7
+      }
+    },
+    "limitations": [
+      "This model is a dimension/photo reconstruction, not manufacturer CAD.",
+      "Unmeasured depths, corner radii and connector contact geometry are explicit illustrative estimates; no fit, drop-in enclosure or hardware acceptance claim.",
+      "Source photographs are unchanged. Any display artwork shown in them is reference only; the live screen receives the simulator framebuffer.",
+      "The -B exterior differs between touch and non-touch: only this exact SKU dimension drawing is used.",
+      "Own35451 exterior now proposed from own gallery, details7 and dimensions: three source-visible rear screwheads, one identified USB opening/lip, CNC metal body/frosted acrylic back description. Fine machining, screw spec/hidden length, seat/wall thickness estimated. No copied TouchB shell or four-screw layout.",
+      "Original684vertex glass and FB.01/nominal32.512 unchanged; exposed glass0/estimatedrim+.7 and rear support explicit. Exact emissive/transmission/AA/hidden adhesive/stack unknown.",
+      "Existing neutral UNKNOWN PCB envelope retained as illustration, labelboth/rolepcb explicit, actualInstalledPositionMm:null; no reliable internal board layout/BOM/mount/port carrier pose inferred from bareboard.",
+      "Existing TF electrical declaration unchanged and visual source frame remains unknown; no shell TF opening established. Only identified USB receives readonly display observation, no new electrical runtime/bridge or wiring permission. No extra hidden caseholes invented."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "65babbe2186300b92eaf945241a4d2a18d0f59e1bb67c461ee692343bc13c152",
+    "bytes": 67569,
+    "hardwareRevision": "unspecified",
+    "identity": null,
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "真实硬件发布日期",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "overview",
+          "product"
+        ]
+      },
+      {
+        "id": "full-app-acceptance",
+        "label": "完整原厂应用验收",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "factory"
+        ],
+        "notes": "Native 5-second bounded run: waveshare-c6-lcd128.log; 1 RGB colors. No browser/WebGL or hardware acceptance inferred."
+      },
+      {
+        "id": "hardware-depth",
+        "label": "未出版内部/深度尺寸",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "resources"
+        ],
+        "notes": "Exact source/model limits are retained in waveshare-esp32-c6-lcd-1-28-b/model-plan.json."
+      }
+    ],
+    "sourceRecordCount": 20
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-lcd-1-28-b.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-lcd-1-28-b.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-lcd-1-28-b.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

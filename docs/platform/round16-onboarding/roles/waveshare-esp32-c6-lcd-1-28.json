@@ -1,0 +1,94 @@
+{
+  "id": "waveshare-esp32-c6-lcd-1-28",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "waveshare-esp32-c6-lcd-1-28",
+    "sha256": "4b55ff796830e21cfcfe2aa4516ecad6dfc190444e516c1636a04540c7da5ad0",
+    "bytes": 145527,
+    "unit": "mm",
+    "dimensions": {
+      "display": {
+        "nominalDiameterMm": 32.512,
+        "basis": "Nominal 1.28 inch diagonal ×25.4, round panel; exact active diameter not published in inspected sources.",
+        "sourceIds": [
+          "overview"
+        ]
+      },
+      "pcb": {
+        "outerRadiusMm": 18.25,
+        "overallHeightMm": null,
+        "sourceIds": [
+          "dimension-photo"
+        ],
+        "nominalVisualThicknessMm": 1.6,
+        "outlineUncertaintyMm": 0.8,
+        "actualOutlineBboxMm": [
+          36.49296427759536,
+          39.45
+        ],
+        "centredLabelValidationEnvelopeMm": [
+          36.5,
+          42.4
+        ],
+        "thicknessAccepted": false
+      }
+    },
+    "limitations": [
+      "This model is a dimension/photo reconstruction, not manufacturer CAD.",
+      "Unmeasured depths, corner radii and connector contact geometry are explicit illustrative estimates; no fit, drop-in enclosure or hardware acceptance claim.",
+      "Source photographs are unchanged. Any display artwork shown in them is reference only; the live screen receives the simulator framebuffer.",
+      "Bare touch and non-touch PCB shapes are distinct. The non-touch dimension image is rotated relative to its gallery; runtime preview consistently places USB at negative Y.",
+      "Prior whole-board photo plane replaced by own bounded visible component/port estimates. Own PCB83point polygon and visible UNKNOWN front retained; no hidden traces/layout/BOM inferred.",
+      "Original coverR18.25/top0 and framebuffer.01/nominal32.512 retained. Inner emissive/transmission/active area exact dimensions and hidden optical layers unknown. Front black driver tail/brownflex sourced to own photos.",
+      "Own P1 fourteen positions vs concise store12PIN conflict retained; no Touch12P geometry/pose imported. Own RTC SH1.0 horizontal +Y entry, BAT rear -Z, TF long lower -Y entry.",
+      "MUP-M6017-02 explicitly aliases schematic M617-2 and gives nominal body; actual installed supplier/revision and mating/contact/tip/key/pin1/polarity unaccepted. Other mouth depths/Z/profile illustrative ±1mm.",
+      "Existing TF only receives a visual source alias; new observations have empty pins/protocols/no electrical runtime/bridge/wiring permission. Full-model remote obstructions remain, short normals do not certify finite-camera clear."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "f1a8d8b290b15cc2c3ef5373371302d9dd9b2b06a7c4a59a3d26f883740c66ba",
+    "bytes": 84299,
+    "hardwareRevision": "unspecified",
+    "identity": null,
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "真实硬件发布日期",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "overview",
+          "product"
+        ]
+      },
+      {
+        "id": "full-app-acceptance",
+        "label": "完整原厂应用验收",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "factory"
+        ],
+        "notes": "Native 5-second bounded run: waveshare-c6-lcd128.log; 1 RGB colors. No browser/WebGL or hardware acceptance inferred."
+      },
+      {
+        "id": "hardware-depth",
+        "label": "未出版内部/深度尺寸",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "resources"
+        ],
+        "notes": "Exact source/model limits are retained in waveshare-esp32-c6-lcd-1-28/model-plan.json."
+      }
+    ],
+    "sourceRecordCount": 21
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-lcd-1-28.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-lcd-1-28.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-lcd-1-28.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

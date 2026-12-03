@@ -1,0 +1,35 @@
+[
+  {
+    "file": "round16-ready-inventory/source-by-source-ledger.json",
+    "sha256": "6aea41684949292837366c2316446d9bd06a686aecfba8b54623d7eec620f950",
+    "rows": 955,
+    "classificationCounts": {
+      "ACTUAL_SAME_SHA_BODY_REOPENED": 403,
+      "INHERITED_RECORD_BODY_NOT_LOCATED_IN_BOUNDED_INPUTS": 450,
+      "LINKED_OR_NO_RAW_HASH_RECORD_NO_FETCH_INFERRED": 102
+    },
+    "scopeNotNewGlobalDebtOrNewFetches": true
+  },
+  {
+    "file": "round16-ready-successor-intake/new-and-d1001-source-ledger.json",
+    "sha256": "7799c2430d057d0954a6b10e491a46d6a52f5bc437f7b150618e047d76a17627",
+    "rows": 192,
+    "classificationCounts": {
+      "LINKED_OR_NO_HASH_NO_FETCH_INFERRED": 10,
+      "INHERITED_RECORD_BODY_NOT_LOCATED_IN_BOUNDED_INPUTS": 65,
+      "ACTUAL_SAME_SHA_BODY_REOPENED": 117
+    },
+    "scopeNotNewGlobalDebtOrNewFetches": true
+  },
+  {
+    "file": "round16-ready-postcutoff-j7-m138old-addendum/source-record-closure.json",
+    "sha256": "a25d855e443ee3f00bf852907bb4d428bf415278fa826e0284630da40db028af",
+    "rows": 99,
+    "classificationCounts": {
+      "ACTUAL_SAME_SHA_BODY_REOPENED": 57,
+      "INHERITED_RECORD_BODY_NOT_LOCATED_IN_BOUNDED_INPUTS": 36,
+      "LINKED_OR_NO_HASH_NO_FETCH_INFERRED": 6
+    },
+    "scopeNotNewGlobalDebtOrNewFetches": true
+  }
+]

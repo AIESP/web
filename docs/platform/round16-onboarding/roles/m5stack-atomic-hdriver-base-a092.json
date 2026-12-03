@@ -1,0 +1,125 @@
+{
+  "id": "m5stack-atomic-hdriver-base-a092",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "m5stack-atomic-hdriver-base-a092",
+    "sha256": "06d514c9af5438df973a3949fc9391c9c40a932ea6e1e292b21a4147a10849e7",
+    "bytes": 310267,
+    "unit": "mm",
+    "dimensions": {
+      "width": 24,
+      "height": 48,
+      "depth": 17.5,
+      "unit": "mm",
+      "sourceId": "dimension-pdf"
+    },
+    "limitations": [
+      "本型号底座和一只随附HT3.96-4P端子的可见外观、印字及四组来源观察已核对；两组底座接口为Atomic九公针与四针主座，随附端子的四线入口和四螺钉操作口分别成组观察，操作口不计新增电气端口。",
+      "自身文章与图纸均为48×24×17.5mm，保留本型号Z0至17.5架和独立前后投影，不借A114的18mm结构。纸贴与可见六个小封装按原同款颜色承载，原44个其他实体和14个派生件均保留。",
+      "同一PDF的通用盖有格孔及前后槽，当前实拍正面却是连续灰色可见面。模型在原cap部件内保守恢复可见表面承载，背槽保留；下面是塑料、孔位还是覆贴层及其材料仍未知，不把可见封口当制造实心、密封或插合证明。",
+      "旧connector-mouths把随附线孔Y14.8暗底面写成mouth，已改为真实入口Y6.6并保留旧深度记录；原暗底、端子体积和四个金属头不改。端子背部插合面缺少直接同款视图，精确位置/深度仍未定位，不克隆入口来充数。",
+      "两壳、PCB、Atomic针组和主座固定；只有已分开摆放的随附端子沿[16,8,8]mm编排查看。旧横向扫针名义交叠0.92256/0.11160mm³原样保留，不称产品正常遮挡，也不把新查看路径称真实拆卸或拔插顺序。",
+      "旧in仅新增同款唯一上游Atomic9P的来源展示映射，保留原图身份、审计、空pins/protocols和simulation unavailable。旧合成端口首次物理分配没有历史证明；Atom Lite/Matrix与AtomS3例程GPIO各依原固定源码，不凭九针外形给新GPIO或兼容批准。",
+      "9–24V外电、宿主5V与GPIO3.3V是不同来源范围；不新增PWM/电机/降压/供电/电流/热或客体行为。未见可执行菊链出口，观察口不能当Grove/Qwiic I2C或电机电源转发。",
+      "本次未采用制造CAD；前后投影约±.6mm、原内部壳厚和深度、随附端子17.8×10.8×10mm约±1.5/2/2.5mm均为项目估算。隐藏全PCB、BOM、驱动/降压布局、插合及工业公差未知，与已核实的有界网站可见外观分开表述。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "260251c69da88d773bfa25ff0307ba4dd2d86ecbb9606254dff99c08b9c97bcb",
+    "bytes": 135205,
+    "hardwareRevision": "A092; exactmanufacturedrevision unknown",
+    "identity": {
+      "manufacturer": "M5Stack",
+      "sku": "A092",
+      "roles": [
+        "atomic-pwm-hbridge-base",
+        "visual-only"
+      ]
+    },
+    "unknowns": [
+      {
+        "id": "pcb",
+        "label": "实际PCB层叠/隐藏驱动/降压/LED及精确板形",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-3",
+          "schematic"
+        ]
+      },
+      {
+        "id": "plug",
+        "label": "插头内夹爪/接触弹片/隐藏配合型面/螺纹与插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-0",
+          "photo-5"
+        ]
+      },
+      {
+        "id": "pin1",
+        "label": "9针/板座/插头局部pin1和每版宿主GPIO/姿态",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "schematic",
+          "host-m5atom",
+          "host-m5atoms3"
+        ]
+      },
+      {
+        "id": "powerbudget",
+        "label": "总电源预算/热限/USB回灌/3V3域/电机瞬态",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "schematic"
+        ]
+      },
+      {
+        "id": "pwm",
+        "label": "PMODE/限流/真值表/故障恢复/ADC校准真实行为",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "schematic",
+          "host-m5atom",
+          "host-m5atoms3"
+        ]
+      },
+      {
+        "id": "hidden-cap",
+        "label": "通用孔盖图与实物印刷覆盖下面的版次",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "dimension-pdf",
+          "photo-3"
+        ]
+      },
+      {
+        "id": "factory",
+        "label": "准确宿主factory恢复镜像和所有版本",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "arduino-guide",
+          "host-m5atom-tree",
+          "host-m5atoms3-tree",
+          "burner-device-categories"
+        ]
+      }
+    ],
+    "sourceRecordCount": 28
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/m5stack-atomic-hdriver-base-a092.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/m5stack-atomic-hdriver-base-a092.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/m5stack-atomic-hdriver-base-a092.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

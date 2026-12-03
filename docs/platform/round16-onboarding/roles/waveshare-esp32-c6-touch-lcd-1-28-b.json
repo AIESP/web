@@ -1,0 +1,89 @@
+{
+  "id": "waveshare-esp32-c6-touch-lcd-1-28-b",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "waveshare-esp32-c6-touch-lcd-1-28-b",
+    "sha256": "9c1f1465214b7a5281276c9ff1c557a231cb03850d19a8755528cd24030e7975",
+    "bytes": 39114,
+    "unit": "mm",
+    "dimensions": {
+      "display": {
+        "nominalDiameterMm": 32.512,
+        "basis": "Nominal 1.28 inch diagonal ×25.4, round panel; exact active diameter not published in inspected sources.",
+        "sourceIds": [
+          "overview"
+        ]
+      },
+      "enclosure": {
+        "outerDiameterMm": 48,
+        "bodyDiameterMm": 44.2,
+        "overallDepthMm": 12.5,
+        "viewingApertureDiameterMm": 35.85,
+        "sourceIds": [
+          "dimension-photo"
+        ],
+        "wallThicknessMm": null,
+        "frontGlassRecessEstimateMm": 0.7,
+        "glassRecessAccepted": false
+      }
+    },
+    "limitations": [
+      "This model is a dimension/photo reconstruction, not manufacturer CAD.",
+      "Unmeasured depths, corner radii and connector contact geometry are explicit illustrative estimates; no fit, drop-in enclosure or hardware acceptance claim.",
+      "Source photographs are unchanged. Any display artwork shown in them is reference only; the live screen receives the simulator framebuffer.",
+      "The -B exterior differs between touch and non-touch: only this exact SKU dimension drawing is used.",
+      "Priorclosedfeaturelessrear andglobalUNKNOWNPCBplaceholder superseded onlyforownBsource-visibleexterior; internalPCB/components/TF/BAT/RTC/header installedposes remainunmodeled/unknown, not borrowedfrombare35442.",
+      "Twooppositesidecaseopenings showninowncase-details7: identifiedUSBmetalentry andB-4blackslot/backcoversteps. Blackslotpossible12Ppurposeunconfirmed; itsframe iscase-accessonly, not metal/mating or electricalendpoint. NoexposedTFcaseholeproved.",
+      "OriginalnominalFBdiameter32.512/pose.01 andownoriginalestimatedglasstriangles retained; outerfrontliprecess.7±1mm estimatedfromownB-2, overall12.5/dia48/44.2/35.85sourcevalues retained. Inneremissive/transmission/AAcalibration/scanunknown.",
+      "Allnewbodywall/fastener/cutdepth/profileillustrative±1mm. Fourrearheadpositions manuallyfromownoblique, not symmetricPCBmountinglattice or certifiedthread/fit. Newmetadata rolesexplicit: caseparts shell, glassdisplay-stack, USB/screws component.",
+      "ExistingTF originalpins/type/external/notes/runtime unchanged; no sourceposeforitsmetal. OrdinarykeyboardBOOT remains butnoinvisible3Dactuatorcallback; newdisplayobservations pins/protocols empty andallowConnectionsfalse.",
+      "Enclosure-space UNKNOWN PCB proxy now retained: neutralD30x.6 atillustrationcentre[0,0,-4], editableillustrationZ[-9.5,-3], actualinstalledpose/outline/thickness/components unknown. Not an actual board reconstruction or substitute for absent PCB data. No borrowed barepose; no sourceport mounted to unknownproxy. PCB/material/UNKNOWN label never follows shell recoloring."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "b141893ef640008028c6e4e446ebc12827455d6cc39fbf3c565df2079394b0d3",
+    "bytes": 105600,
+    "hardwareRevision": "unspecified",
+    "identity": null,
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "真实硬件发布日期",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "overview",
+          "product"
+        ]
+      },
+      {
+        "id": "full-app-acceptance",
+        "label": "完整原厂应用验收",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "factory"
+        ],
+        "notes": "Native 5-second bounded run: waveshare-c6-touch-lcd128.log; 1 RGB colors. No browser/WebGL or hardware acceptance inferred."
+      },
+      {
+        "id": "hardware-depth",
+        "label": "未出版内部/深度尺寸",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "resources"
+        ],
+        "notes": "Exact source/model limits are retained in waveshare-esp32-c6-touch-lcd-1-28-b/model-plan.json."
+      }
+    ],
+    "sourceRecordCount": 29
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-touch-lcd-1-28-b.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-touch-lcd-1-28-b.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-touch-lcd-1-28-b.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

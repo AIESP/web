@@ -1,0 +1,232 @@
+{
+  "id": "seeed-sensecap-watcher",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "seeed-sensecap-watcher",
+    "sha256": "b8ffc3987704b00c97106b61ecb16e87091e243df226875680b4d679b597e4d8",
+    "bytes": 63897,
+    "unit": "mm",
+    "dimensions": {
+      "width": 65,
+      "height": 68.953492,
+      "depth": 20.2,
+      "unit": "mm",
+      "basis": "cad-measurement",
+      "scope": "Device body; deployed stand, optional cables and auxiliary hit areas are excluded."
+    },
+    "limitations": [
+      "Manufacturer geometry is a debugging preview; no mechanical fit or hardware firmware validation is implied.",
+      "No calibrated three-view photo overlay has been measured; retained official photos support inspection, not a manufacturing-tolerance pass.",
+      "Original CAD colors are used where available; other surface colors are approximate. Electrical connector insertion and pin order are not certified by these meshes.",
+      "Manufacturer body specification 69×65×20mm uses height/width ordering; model front is65mm wide and68.953mm high. Deployed stand remains in native coordinates.",
+      "No encoder GPIO identity or connector mating certification is inferred from CAD geometry.",
+      "Source open face 92 had been called a protective film without independent physical-layer evidence. It substantially overlaps the real front shell and is now omitted to avoid duplicate-depth rendering; original source CAD and selected solid positions are preserved. Lens, LCD and screen bezel remain separate.",
+      "The material-only W1-B correction makes shell/stand/door white and opaque. The separately documented removal of overlapping open face 92 changes only preview surface selection, not source solids or their positions.",
+      "Historical superseded earlier preview wording: Visible framebuffer depth: front surface registration uses native touch component28 face28; not an internal LCD layer relocation. Exact visible AA diameter and optical/refraction behavior remain uncalibrated. Current under-glass revision supersedes the TP-front image projection; no internal native solid is moved.",
+      "AA36.96 and VA37.30+/-0.15 come from a compatible FT-01545 dimensional family, not proof of exact Seeed stock MPN. Own native TPOD48.7 and LCMod39.364x41.5282 support registration, but native LCM1.70mm differs from family1.58+/-0.10; hidden version/glue/pixel depth remains unknown.",
+      "LCD image8.02 uses original native LCMfront8.0 plus.02 render bias. Real TPfront9.1/back8.0, black mask/outside and every non-top source triangle stay. Nonzero.08 opacity only visual estimate; true transmission/refraction not modeled. VA256-edge partition preserves native plane coverage within Float32 rounding.",
+      "Original sourcefront92 omitted duplicate remains historically omitted; no restored protective film theory. Old562/612 behind-target support and actual expanded shell occlusion are negative/history, not claimed repaired by tolerance or hidden geometry.",
+      "Current existing W1-B role only. No blanket variant mechanical identity, complete hidden BOM/Boolean no-overlap, connector mating or firmware/input calibration certificate."
+    ],
+    "omittedComponents": [
+      {
+        "sourceFile": "source.stp",
+        "components": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          38,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100
+        ],
+        "reason": "Use the later 00-ASM-WATCHER-V1_ASM native assembly. Omit earlier WATCHER_0409_ASM, its repeated TF socket sheets, an alternative overlapping ST-TF-003J socket, a duplicate card-door shell, and unplaced camera/title geometry including a source part near Z=-826mm. Native placement of the selected assembly is unchanged."
+      },
+      {
+        "file": "source.stp",
+        "components": [
+          92
+        ],
+        "previousPreviewName": "front-protective-film",
+        "reason": "Overlapping open CAD face; 510 of 514 triangle centers project onto source front-shell component 21, with 493 within the 0.12 mm tessellation tolerance. Opposite residual signs produce depth-fighting. No distinct physical film thickness/part identity is established, so keep the original STEP but omit this duplicate display surface; do not translate or scale the housing.",
+        "evidence": "docs/platform/evidence/seeed-expanded-models/watcher-front-overlap.json"
+      }
+    ],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "58cd0bdc889edee9a8c0257aaa675d04d79ad91ef5e9ce309a3913f149b9ba7d",
+    "bytes": 121287,
+    "hardwareRevision": "unspecified",
+    "identity": {
+      "manufacturer": "Seeed Studio",
+      "sku": "113991275",
+      "family": {
+        "id": "seeed-sensecap",
+        "name": "Seeed Studio SenseCAP"
+      },
+      "scope": "exact catalog model / commercial edition",
+      "releaseDateBasis": "official-announcement"
+    },
+    "unknowns": [
+      {
+        "id": "product-envelope",
+        "label": "官方外形尺寸",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-wiki"
+        ],
+        "notes": "本轮不从商品照片推定精确外形尺寸；CAD / 重建的测量信息见 model.json provenance。"
+      },
+      {
+        "id": "hardware-revision",
+        "label": "用户实物的 PCB / 生产版次",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-wiki"
+        ],
+        "notes": "不将当前官方文档版次当作用户实物的版次。"
+      },
+      {
+        "id": "uiflow1",
+        "label": "此精确整机的官方 UIFlow1 适配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow1-guide"
+        ],
+        "notes": "已检查 UIFlow1 官方设备入口和 Seeed 官方设备文档；未定位此精确整机目标。不是断言上游永不支持。"
+      },
+      {
+        "id": "uiflow2",
+        "label": "此精确整机的官方 UIFlow2 适配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow2-source",
+          "uiflow2-xiao-board"
+        ],
+        "notes": "固定 UIFlow2 提交中有基础 XIAO ESP32-S3 目标；未找到本机屏幕、引脚和容量的完整整机适配，不能继承基础板兼容性。"
+      },
+      {
+        "id": "xiaozhi",
+        "label": "此精确整机的小智固件映射",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "xiaozhi-board-inventory",
+          "xiaozhi-family-target",
+          "official-product"
+        ],
+        "notes": "W1-B White AI Vision 商品页明确排除 XiaoZhi 聊天固件；家族仓库目标不覆盖这项商业版次限制。"
+      },
+      {
+        "id": "complete-runtime",
+        "label": "完整模拟与实机兼容性",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-wiki"
+        ],
+        "notes": "产品目录中的 partial / unavailable 描述当前板级实现。来源、模型与镜像校验不等于完整执行验证。"
+      },
+      {
+        "id": "physical-encoder-detents",
+        "label": "编码器每圈实际机械定位数",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "watcher-bsp-header"
+        ],
+        "notes": "工作台使用 16 格拖拽分辨率作为交互约定，不将其当成官方机械参数。"
+      },
+      {
+        "id": "mechanical-assembly-completion",
+        "label": "完整装配、层叠与机械配合精校",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "round04-watcher-native-cad"
+        ],
+        "notes": "本轮仅将可见图像贴合原生触控前面9.10+0.02mm，内部LCD前面8.0mm未移；精确AA/折射未知。严格射线的50个后方支撑不是前挡，展开仍保留404条真实前壳遮挡；共享几何不认证SKU内部完全相同。 具体未完成范围见资产mechanicalReview.limits。"
+      }
+    ],
+    "sourceRecordCount": 46
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/seeed-sensecap-watcher.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/seeed-sensecap-watcher.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-watcher.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

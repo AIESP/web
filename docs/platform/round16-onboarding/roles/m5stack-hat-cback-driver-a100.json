@@ -1,0 +1,105 @@
+{
+  "id": "m5stack-hat-cback-driver-a100",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "m5stack-hat-cback-driver-a100",
+    "sha256": "b78e0a45f338aec259880346b3a47c4e60a3399bfabd84dab2455c93dfc34a7c",
+    "bytes": 98813,
+    "unit": "mm",
+    "dimensions": {
+      "width": 23.74,
+      "height": 49.12,
+      "depth": 21,
+      "unit": "mm",
+      "sourceId": "dimensions"
+    },
+    "limitations": [
+      "本型号有1组8针HAT、2个Grove、2组侧向6针舵机排针；后者共含4路3针PWM通道，尚未把三维上下行指定为厂商1/2或3/4，不猜pin1。",
+      "Grove A共用主机I2C，B的INPUT连G36及PA5、OUTPUT连PA4；舵机电源直连BAT。来源事实与模拟权限分开，旧空GPIO/协议/bridge及不可运行状态保留。",
+      "自身尺寸图23.74×49.12×21与官网23.7×49.2×21分别保留；HAT末端Y9.9±.5/Z9.2±.3为作者登记估计，不是厂家公差或插合认证。",
+      "铭牌、端口纸条与警示按原图裁剪、重登记；端窗/PCB可见灰面仅在原载体面分片，不抬面、不补假墙。材料、隐藏布局/线缆/完整BOM未知。",
+      "两Grove原通用短壳留下约3mm假空隙，现按自身照片重建开顶壳与4触片；口中心和+X法向未改。深8.3±.6、外宽9.8±.5及内部接触形状为作者估计，不以相机clear证明插合。",
+      "1个LEGO连接件保持自身照片的无主机已安装状态；另2枚M2×5螺钉和1把L六角匙按来源未安装展示，工具/头部/螺纹尺寸为有界估计，不称工业适配。",
+      "本体/PCB/接口/已装LEGO固定，仅3散件+Z12作作者查看；旧分离路径实体扫入已保留，未宣称真实卡扣或螺钉拆装路径。",
+      "没有随附舵机或M5StickC主机，实拍中的主机屏不是本配件的第二屏/CPU。可见STM32仅外观，不新增运行核或PWM/ADC行为。",
+      "本次原始来源实抓10/11，商店重查429保留失败记录；不伪造抓取时间。照片权利归原厂，几何与来源登记估计不等于制造认证。"
+    ],
+    "omittedComponents": [],
+    "completeness": {
+      "status": "partial",
+      "fullIncludedProductModeled": false,
+      "scope": "Bounded no-host accessory with separate included LEGO-compatible connector; raised crossbar/bosses/step source-photo estimates and hidden joining surfaces unresolved, not1:1.",
+      "currentWebsiteVisibleRepair": "Ownboundedsourcevisiblebody/5electricalinterfacegroups+compoundmechanicalbores/includedloosekit; hiddenBOM/mating/runtimeunknown, notmanufacturinggate."
+    }
+  },
+  "knowledge": {
+    "sha256": "7109b094e67ac819ba5be9c6c8f1ca8394a9e5859eb56c18256f486c8f206138",
+    "bytes": 107963,
+    "hardwareRevision": "A100; physical/userboard/firmware revision unspecified",
+    "identity": {
+      "manufacturer": "M5Stack",
+      "sku": "A100",
+      "family": "Stick HAT"
+    },
+    "unknowns": [
+      {
+        "id": "pcb-layout",
+        "label": "TruePCBoutline/layout/stackup",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "docs"
+        ],
+        "notes": "Partial UNKNOWN carrier; photoPCBprint doesnotestablish fullsourceCAD."
+      },
+      {
+        "id": "local-pin-fit",
+        "label": "Local3Dpin1/insertion/keyfit",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "docs"
+        ],
+        "notes": "No connectedanchors; schematicnets notmeasuredmatingpose."
+      },
+      {
+        "id": "guest-behavior",
+        "label": "Guestbehavior",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "docs"
+        ],
+        "notes": "Source-backed visual-only preview."
+      },
+      {
+        "id": "cross-brand-power",
+        "label": "Cross-brand/aggregatepower acceptance",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "docs"
+        ],
+        "notes": "Perport supplydirection/pullups/logic/address andsourcehostmapping mustbeverified; no universalQwiic/Grove/Stick acceptance."
+      },
+      {
+        "id": "connector-hidden-joining-plane",
+        "label": "LEGO connector hidden receiver depth/material of rear center points",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-0",
+          "photo-1",
+          "photo-3"
+        ],
+        "notes": "Visible depth estimated ±0.8mm; hidden interface/fastener shafts and material of rear center points unverified. Not a manufacturer CAD/fit model."
+      }
+    ],
+    "sourceRecordCount": 21
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/m5stack-hat-cback-driver-a100.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/m5stack-hat-cback-driver-a100.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/m5stack-hat-cback-driver-a100.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

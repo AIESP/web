@@ -6,7 +6,7 @@
       "id": "waveshare-runtime",
       "path": "materials/waveshare/runtime",
       "profile": "runtime",
-      "manifestSha256": "ce9f521446bd4aaaabd650215685cc75ed0cf3a7edd747c65c47d48c6b38ceda",
+      "manifestSha256": "869111f57a12084ef5ed2d4f2cd89fd234fb2c9ea5a7820b74f881f7e7dfb0a8",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -14,7 +14,7 @@
       "id": "waveshare-sources",
       "path": "materials/waveshare/sources",
       "profile": "full",
-      "manifestSha256": "d3c22d4c19cec1a2346743c7df21517878bd61338c8eb97a735018cda4fd9c2d",
+      "manifestSha256": "01ed9cb6f5b9abcd3fcea86dfdcc41d631b8655944bdacf9b19395908eac0a93",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -22,7 +22,7 @@
       "id": "m5stack-runtime",
       "path": "materials/m5stack/runtime",
       "profile": "runtime",
-      "manifestSha256": "f2bb0d99598ea1c6f652d0f7673a1ea58019a118608ffa5bd9843cfa719f6091",
+      "manifestSha256": "404f89d1d44bb6d85f8b922a3c6bcc7be76d23744a0e1004a53b588c3e12f373",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -30,7 +30,7 @@
       "id": "m5stack-sources",
       "path": "materials/m5stack/sources",
       "profile": "full",
-      "manifestSha256": "1633a123a2414abe0bd81d87b696d52960068fd0eac77ac2495c01e8415b514a",
+      "manifestSha256": "63f45b5496eb775ab86e64e8fa0f6b8610ac3e60c8bd4efdca407c05b77a7279",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -38,7 +38,7 @@
       "id": "seeed-runtime",
       "path": "materials/seeed/runtime",
       "profile": "runtime",
-      "manifestSha256": "e4fc405e4167453c18783bd8da912c34139850c9eddfb76d40886afd908fe727",
+      "manifestSha256": "13fbbca75a4a36234f5642f5f23a336df1134bd7ca0c305d30991c754a78185d",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -46,7 +46,7 @@
       "id": "seeed-sources",
       "path": "materials/seeed/sources",
       "profile": "full",
-      "manifestSha256": "8308e3c8507c9010a6f3634661ac05188f12def98ed942271ba336da2bd3f13c",
+      "manifestSha256": "a40ef5b68d5b2a599bd97a263439c934ceafc523089e9d529dfa4b32ae172f76",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -54,7 +54,7 @@
       "id": "lilygo-runtime",
       "path": "materials/lilygo/runtime",
       "profile": "runtime",
-      "manifestSha256": "6a870704c58c476f20e79f2357389bad3d7809f95301f9e7fcf7a77461f69c40",
+      "manifestSha256": "85941a99772370d26f9b20468ddfd8ec0cd3e0ca71b6e5e2537e64a1466416ed",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -62,7 +62,7 @@
       "id": "lilygo-sources",
       "path": "materials/lilygo/sources",
       "profile": "full",
-      "manifestSha256": "75892d67256dbafc521bdcf79fd9a273c5e225634b29aef0432367845f28c3b6",
+      "manifestSha256": "ac5ee2cfd11f6b1fbdf0a19f3c3098c7cf257d3a0930193ce9f50ba33f1e45f4",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -4035,6 +4035,2750 @@
       "addedAfterImport": true
     },
     {
+      "path": "docs/platform/round16-onboarding/README.md",
+      "sha256": "7e6aea3c88c13bd31a457b3c72babf0e92c1b1828636fb3c9e8594c1514a0785",
+      "bytes": 3770,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/coverage.json",
+      "sha256": "0ab22c354e40d9b48452c30980bfcd9b5f239d079703f76238f1b5af1190f69f",
+      "bytes": 48007,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/critical-chains.json.gz",
+      "sha256": "8bf1c5db411960722c80690161dbfb2ff4fa49d1db9655c54332d7a0bed67532",
+      "bytes": 1743,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/figures.json",
+      "sha256": "53cc2002856f0ddecf6752da7be3c61e888c99283c202453a6ffbabe281c1bea",
+      "bytes": 5679,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/figures/9a1302d69dcc.webp",
+      "sha256": "be4b8f0663a3801eeebfeab2c0ef14ed41e591f6b6fc108f0fe113278e650d26",
+      "bytes": 9754,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/figures/9a6bf4075e04.webp",
+      "sha256": "aaf4f97c5aff9499f5d841ecd36c0f625add22aa8ea4d6dbd238fdcfe29df743",
+      "bytes": 9854,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/figures/9cd707a0e78f.webp",
+      "sha256": "390b090bd8397bfa77416909379a55112b86731ca4a3f7ed01ca45115fa2e230",
+      "bytes": 240,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/figures/e80bd2dea91a.webp",
+      "sha256": "2c17bb5f71158da64dd44f04af486e8df00f50b5f125ff432d122a6228f5a05f",
+      "bytes": 15476,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/figures/f4ce0abfa8c8.webp",
+      "sha256": "48a4be133de82e2ff733af2e2f7f64970ca1973f85e5a7379ca24e9385eff643",
+      "bytes": 1124,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/figures/fa5f6a15e6d6.webp",
+      "sha256": "b187ee8dfe352c8e93ab255df39e2ba45d08c0dac85580139ab9ef501b8aacc2",
+      "bytes": 11444,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/lilygo-t-deck-plus-1.json.gz",
+      "sha256": "f02772f41f3c61e4ea7719ea5d6f5713d035ee34f2584e3bef198600496f3d1d",
+      "bytes": 10662,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/lilygo-t-deck-pro.json.gz",
+      "sha256": "4e61fd4d4763dfaf356e2ebe3b6e087ae311226f87056d731ee7c42510a0ebd5",
+      "bytes": 7104,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/lilygo-t-embed-cc1101.json.gz",
+      "sha256": "bca1847143a343a2164b9cef46b92c513d86871f025e9567a38321bd23999193",
+      "bytes": 9050,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/lilygo-t-lora-pager.json.gz",
+      "sha256": "2322db33d60a187d8fee8ac6ccc887d4f844a902b90c41bbb540992a4082462e",
+      "bytes": 6704,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/lilygo-t-twr-plus.json.gz",
+      "sha256": "6d426de64ec7f4c1c7f9131840ec1062c85ddc95a0e9ad0a908e3f8bd21a75f5",
+      "bytes": 9569,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/m5stack-atomic-hdriver-base-a092.json.gz",
+      "sha256": "46c2503b6a2b302062bd16ac02efcebdd8e83944c7819755ef9e1fb53e95b42b",
+      "bytes": 6845,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/m5stack-atomic-motion-v12-a090-v12.json.gz",
+      "sha256": "86db395988d91022c5e750442c9d395557d747e465b824319ce4cfcaeeeb9c1d",
+      "bytes": 7516,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/m5stack-atomic-pwm-a114.json.gz",
+      "sha256": "ee2f9d835bca40b244b1a09b66bf4e707ec5d3cdf641e9f772a809ac1d671cfb",
+      "bytes": 7603,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/m5stack-atomic-stepmotor-base-a132.json.gz",
+      "sha256": "694c13e208e9dc746ed847cceae6c80f1ce5f5263cc359aed2d7d995f6f608d4",
+      "bytes": 8606,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/m5stack-hat-8servos-u076b.json.gz",
+      "sha256": "c74e24318a26b9090d4934c886bab08b3890344eb9f5fc2a93884c9f71925cdb",
+      "bytes": 7816,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/m5stack-hat-cback-driver-a100.json.gz",
+      "sha256": "2a040a54e139e0326d49e68c4767dfb2877a378251f1e1dc4d01deac33f62a3a",
+      "bytes": 7593,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/m5stack-hat-servo-u075.json.gz",
+      "sha256": "5ab38e14a48d0c115669a4dff99146f6813e22b9921f928d5a710746db36ee26",
+      "bytes": 7498,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/m5stack-module-4encodermotor-m138.json.gz",
+      "sha256": "54058fa00294c878aafea99c3e7156c837cf6beeaa32d6b034195928f6e5d311",
+      "bytes": 6651,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/m5stack-module-4encodermotor-v11-m138.json.gz",
+      "sha256": "0b545a042a4992eb548e6137de0328e505b6f20162afe9c9ecb69e668246b893",
+      "bytes": 13132,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/m5stack-module-servo2-m014b.json.gz",
+      "sha256": "af842442d3f6714f0ee25217e91bf1171004446f26ac96d8efc806dcb1e0b64c",
+      "bytes": 7868,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-reterminal-d1001.json.gz",
+      "sha256": "e4dc61489457df769ecd69ba078c8cd0097c3fd42f87344f1356ad9e1aa187f9",
+      "bytes": 24353,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-reterminal-e1002.json.gz",
+      "sha256": "a45d69bb9fcf14b9f92b04ada6d7b746a43a8bfe9c94a344cb64793b1015e525",
+      "bytes": 5766,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-reterminal-e1004.json.gz",
+      "sha256": "764f50c46a65f6aebc2f0b4d20cc24522eb54c38ddecdaec4c73a83410f7e033",
+      "bytes": 6258,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-reterminal-sticky.json.gz",
+      "sha256": "39ff3f5cbc835c52e75f8393e562ed8be0edce96bd2ec9b77144068baa3d04d6",
+      "bytes": 6742,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator-d1l.json.gz",
+      "sha256": "137d221a08006b1697203b2cd55c9eba1ef4f25d99fc59b5bb5b775e8a9d5b35",
+      "bytes": 7827,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator-d1pro.json.gz",
+      "sha256": "620a19728f09c654f725b27f9bea73ff0129b0eef2f84b408dddf6ab79f204bf",
+      "bytes": 7830,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator-d1s.json.gz",
+      "sha256": "b4561e0df1416ba16d314ac86f22220bf717fff9c836a3a869a59357b32cdab9",
+      "bytes": 7826,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator-meshtastic.json.gz",
+      "sha256": "fbe9d085c5a66e9633440f651fc7f5ace42468d2c49bcc7096437219eb256991",
+      "bytes": 7830,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator.json.gz",
+      "sha256": "1f9262028ad9a6caa11afef2237254bda38ede543ec4dc6827c3067293a9fef7",
+      "bytes": 8031,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-sensecap-watcher-w1-a.json.gz",
+      "sha256": "d5e56f0c6f7249d78f6f2c970162dcdf41245f639914b09c7b9892ffa6c16872",
+      "bytes": 5079,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-sensecap-watcher-xiaozhi.json.gz",
+      "sha256": "842bc92c3852082096d5ece9e9ad086ed58c87b5846f3256960f36929f30a615",
+      "bytes": 4981,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-sensecap-watcher.json.gz",
+      "sha256": "3f80638fbbb364e61d7f3560c2e251b4ddbc388cff99a669bc4648e52438bf50",
+      "bytes": 7334,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-xiao-ips-114.json.gz",
+      "sha256": "5e60a43cad5cb757d6c5aa8c92a107c131880e74ec4d6fcaf22fbd13ef756dd8",
+      "bytes": 10794,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/seeed-xiao-ips-147.json.gz",
+      "sha256": "24d7fec510e5d310a0b465cfcc24fb86106e2cd2968ed863103b08795cbdb7dc",
+      "bytes": 6949,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-lcd-1-28-b.json.gz",
+      "sha256": "3002ce98343a62becf7803361988c50cd92a2f7c1c748ea256b5b602941fc3a8",
+      "bytes": 7527,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-lcd-1-28.json.gz",
+      "sha256": "76697c4a1e9a984c424b1c4794fb7b3b8aa221f0217936bbceb43080bd88541c",
+      "bytes": 7168,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-lcd-1-69.json.gz",
+      "sha256": "2669b2b2e1ee40e642b197ea3edb7e968a7df692fc135da8be796255369cd6d4",
+      "bytes": 7086,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-touch-lcd-1-28-b.json.gz",
+      "sha256": "82c3b91a44a886a2aae08e9b4d46c1f2fc1c16134359e8bba2e3d3176484ecb6",
+      "bytes": 12663,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-touch-lcd-1-28.json.gz",
+      "sha256": "5cbf6a05cd3100770050f68595e187b585b53cfcbdb45649852bbfa7350370ae",
+      "bytes": 7713,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-touch-lcd-1-69.json.gz",
+      "sha256": "5ccab4aa1eaf602ee9628ce429ce8e2541480f1ae32729f54f4cb189ee5e513e",
+      "bytes": 7303,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/waveshare-esp32-s3-touch-lcd-1-85b-sku-34556.json.gz",
+      "sha256": "7fbc8e4904e3a29901404d34eda55b050e911741d53a8ea776fd794afcb6bc98",
+      "bytes": 8206,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/inputs/waveshare-esp32-s3-touch-lcd-1-85b.json.gz",
+      "sha256": "75b0c5acf4fc7949daeb3d17dc600d5d54fb5eb2e95fd96b47027f056add6734",
+      "bytes": 8203,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/lilygo-t-deck-plus-1.json.gz",
+      "sha256": "469b54fbd5133dcf8e664ef6faba5539dda59b01ab7a4680d45f8c1ad4f8d6ed",
+      "bytes": 3127,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/lilygo-t-deck-pro.json.gz",
+      "sha256": "f7c610ea46373d738daf38e0746eaa8f22dd89270350ae8a0e5dac207bc87429",
+      "bytes": 2914,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/lilygo-t-embed-cc1101.json.gz",
+      "sha256": "06d0968fe4091eeb5b5f0962ed5606b9cf7f7dc6197479a34f3b417f74fec7c5",
+      "bytes": 1841,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/lilygo-t-lora-pager.json.gz",
+      "sha256": "550364bf8984994308e004f0eaca2e447c793b0eebe5ef1d2289873a01a4fd1a",
+      "bytes": 1106,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/lilygo-t-twr-plus.json.gz",
+      "sha256": "21b9b7b0a4d1a3235240eaa909d412d678220f0a1f2a115e36cec5de986e81d4",
+      "bytes": 2906,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/m5stack-atomic-hdriver-base-a092.json.gz",
+      "sha256": "516d126215ef5ea1a58ef9b96f88bcc3aa0e2947cf0482c9d65d9ca96d11205e",
+      "bytes": 3174,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/m5stack-atomic-motion-v12-a090-v12.json.gz",
+      "sha256": "0a2253028f45260522757de9395733a276dbe38c83e2a68b7965295103b4898d",
+      "bytes": 3326,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/m5stack-atomic-pwm-a114.json.gz",
+      "sha256": "af4cdf299b870cb1c4aa646ac17c61dc273a19eab86aa2408a9cf44b69a0b64c",
+      "bytes": 2998,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/m5stack-atomic-stepmotor-base-a132.json.gz",
+      "sha256": "3bfa5349b38635dcab91986d34fd5917d3a5e3be910d9afd4aadbccc9f085166",
+      "bytes": 2584,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/m5stack-hat-8servos-u076b.json.gz",
+      "sha256": "dba442d9d1f2a0772f78e2415ee48c17d65d7527a5c699e6d8e47fd4fb2a7582",
+      "bytes": 3289,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/m5stack-hat-cback-driver-a100.json.gz",
+      "sha256": "9233f329d3ec1b5fc58d7bcbf5b26cea0c9bfb7a4beb54351baefc5b751e26d0",
+      "bytes": 3193,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/m5stack-hat-servo-u075.json.gz",
+      "sha256": "705a03115659081f042c488b78eeeae6a7864340f5c747b400f87375c474cfa4",
+      "bytes": 2148,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/m5stack-module-4encodermotor-m138.json.gz",
+      "sha256": "4909eca71c1306a575379e866aae7ab2ae2b3e941ae800bac66201f5ef8e4a46",
+      "bytes": 7064,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/m5stack-module-4encodermotor-v11-m138.json.gz",
+      "sha256": "17b8ba2201ae72a1aaf448562be0c9fd320ee59057e59450b89fb9f4c9615824",
+      "bytes": 8809,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/m5stack-module-servo2-m014b.json.gz",
+      "sha256": "cc8804f999c3c29b00f6e1845462bc08c085d0b73c81d3fbfb6c29cdbe4a108d",
+      "bytes": 6972,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-reterminal-d1001.json.gz",
+      "sha256": "d64694713cc48fb8cf23a9ae80f3a8188e85c6ee664e8065706a8ef01e8d3926",
+      "bytes": 4314,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-reterminal-e1002.json.gz",
+      "sha256": "81fe0494ee7c4eec562f6d84f447bdae1faaf1697ff9becbc04130d909b9dc58",
+      "bytes": 727,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-reterminal-e1004.json.gz",
+      "sha256": "4cbe3bafbe79c3ed51492a9830e1d1e3142e37865cca3c299e23849ec4a3d62c",
+      "bytes": 1239,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-reterminal-sticky.json.gz",
+      "sha256": "452c71e6cec8ac636aa70a174cd3c19bc6778ac72c5634bd0a18e1f6ae120e74",
+      "bytes": 810,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator-d1l.json.gz",
+      "sha256": "d9938469af8f3c91c59ba1d9d9441c4d1894f732e0d4eac180db7dc0a0a95b20",
+      "bytes": 892,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator-d1pro.json.gz",
+      "sha256": "5263a742112cff3a7b0abddb2a03d6596dda55ee778a9714bd0bd643e6b486d5",
+      "bytes": 894,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator-d1s.json.gz",
+      "sha256": "039f92d8d694922392f15bb393c67ee4beb154106ffba86ca06e34546a5d7289",
+      "bytes": 892,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator-meshtastic.json.gz",
+      "sha256": "1cab70d3debf50f9adfff1cc407d6f149e3499d71d7222fd901c3f5273c2d847",
+      "bytes": 897,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator.json.gz",
+      "sha256": "c9d41d101ce6cb7a0ead22659f7f47f766bb435910f0a2b59e6534ffc5d918ab",
+      "bytes": 872,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-sensecap-watcher-w1-a.json.gz",
+      "sha256": "cd85962058cced8572940f1dcac646a0cfd6783969a04a7eae8b2b6996b029e7",
+      "bytes": 873,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-sensecap-watcher-xiaozhi.json.gz",
+      "sha256": "e500aee7ca81deee172bb03ecda2145d747f10463da245f4af9f144f592bfe9b",
+      "bytes": 875,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-sensecap-watcher.json.gz",
+      "sha256": "b72b66c574f94c1ad538627193f68e61edfcafff094785c9b3b1136cce8b1003",
+      "bytes": 870,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-xiao-ips-114.json.gz",
+      "sha256": "6dfdb1aef6789ea1b7a9386ded2f7c6dba464001effab3b6ddce3817413eb0f6",
+      "bytes": 3641,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/seeed-xiao-ips-147.json.gz",
+      "sha256": "bc2a1d9e9cd106f3988707eecea828b6a638e4f7da387b773fdf20b2af213ef6",
+      "bytes": 4252,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-lcd-1-28-b.json.gz",
+      "sha256": "88eabb05b30dad7834040467e5a7a6e19014dbafc7f501c03702359526d6e197",
+      "bytes": 835,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-lcd-1-28.json.gz",
+      "sha256": "2ce15059b59ec545b9b89a749725e5deef5c2f557abb486c8f40ac816fa1b1e0",
+      "bytes": 2077,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-lcd-1-69.json.gz",
+      "sha256": "462098ef8e7df0bcf68fc8e2d067f77ced324d44820dff24ed17aa26becb1439",
+      "bytes": 2258,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-touch-lcd-1-28-b.json.gz",
+      "sha256": "65c1cb381730a34045ca1cb874c089527658fa80b577fe3b50e4a2d76c65a049",
+      "bytes": 967,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-touch-lcd-1-28.json.gz",
+      "sha256": "063413eff4cf33779121266b43c96833d3741337d23a5c0f8855d324f4bb8588",
+      "bytes": 1786,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-touch-lcd-1-69.json.gz",
+      "sha256": "04ffd1876bfe53bc00ebe1401878a29a0c9cfc4cb6fb1b4699ab2c4b712cabef",
+      "bytes": 1863,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/waveshare-esp32-s3-touch-lcd-1-85b-sku-34556.json.gz",
+      "sha256": "f22cb01c4651d8c6c8c87f545368490e257063dfdcb12ddc5c436d05078e92f7",
+      "bytes": 1345,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/ports/waveshare-esp32-s3-touch-lcd-1-85b.json.gz",
+      "sha256": "1e407f6edcd0d6a46fb7d9dfe2366d5037f313f3c338cef18d127cf468ec9d12",
+      "bytes": 1337,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/proposal-files.json.gz",
+      "sha256": "dee9e3a5266cc5048f53af2af7b55040e675fef39602493ff4f212ecc2166aa7",
+      "bytes": 23354,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/005f4b4a1706-replay-plan.json.gz",
+      "sha256": "a913b32cddd04f55220b1ddd5b7730cd80cb63c2922018953c4dc437b68416aa",
+      "bytes": 1261,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/00812357a360-preview-uncompressed-size-negative.json.gz",
+      "sha256": "df3f07f15747bbd31647ec486a44125aed601b9213e7a5df790f1b2917033a74",
+      "bytes": 1082,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/017fc148232e-copper-depth-negative-receipt.json.gz",
+      "sha256": "9345b951ab80859c823569adc160d00c2560e992cf0c2f279f5f5cecdcb2a76e",
+      "bytes": 2129,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/01eebd206dda-final-finite-port-views.json.gz",
+      "sha256": "104e4f958043f794e4aae62e3434db84f604785d5fe55d61a24b4c8a03f851dc",
+      "bytes": 5386,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/044b654b4fe3-replay-plan.json.gz",
+      "sha256": "f66dc45339b220b685fe0f733402f0f9d6f2382012dffacbac52960ddf43ac92",
+      "bytes": 1180,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/05b209d8b4da-initial-basis-schema-negative.json.gz",
+      "sha256": "48d7427a2e3718a628d968f040a85f7420ac0815d27bc3d913a294665881cd0a",
+      "bytes": 1060,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/05dafc505c54-optimized-guard-negatives.json.gz",
+      "sha256": "303dbac14cdaf274f62364b9667581528e7537f1f0b04a3e4b9aba384a56b00d",
+      "bytes": 861,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/06314df554e1-negative-summary.json.gz",
+      "sha256": "b633494f0c35ea7c9435313d0966e8d61d3a40d8f23988be162d323f06055776",
+      "bytes": 4741,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/07227bc67123-browser-numeric-comparison.json.gz",
+      "sha256": "ad850418d5ab1d29e3e34579bcca44a4a401847ed66c00001d5307c835eac48e",
+      "bytes": 1040,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/084b1bc0a8ec-a132-current-source-image-comparison.json.gz",
+      "sha256": "af7371a9f1616da6f03a5730c3a950bfb0752fd5ceeed99c4f2d20dfff6b5370",
+      "bytes": 1666,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/092bc87cf2bf-forward-reverse-validation.json.gz",
+      "sha256": "dcf3dda80d5212c62ef46b3411d57166652b6fc4886347df3b4dd3efa0e00685",
+      "bytes": 1068,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/0b93fa401369-u076b-schema-rebuild-check.json.gz",
+      "sha256": "908f431ddacf131a3387e2f135c759af2ffacdb0eb9e8f970e82401bfb68e33a",
+      "bytes": 5160,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/0c3860dbab4b-negative-and-limitations.json.gz",
+      "sha256": "4e1f2440f0d33740b127ae92f84dc904458fd608a44e0132acc36f2f3acf06c1",
+      "bytes": 1736,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/0e88dca967c6-m5stack-atomic-pwm-a114.json.gz",
+      "sha256": "49aa17d5eba86ce1d43a637f3873e2ca04f3a38323d91d214c4b23683b57401f",
+      "bytes": 992,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/0f2ddc5930fa-negative-and-limitations.json.gz",
+      "sha256": "e7349e92a8f77418aef3eb5cd57067de2f639964c47a5af98fbb8874a05f54b0",
+      "bytes": 1672,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/121dcf7193bd-primary-drawing-transport-negative.json.gz",
+      "sha256": "0423f060533cfefc09e63cc4be7662073fab1350a4b53a80e405d1aa86974b83",
+      "bytes": 1223,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/1410bf5ec7de-strict-replay-validation.json.gz",
+      "sha256": "309a45208248dd3be7540dc0938e8cc233f4e7ba8c9ebe977e808dfb2a7541c5",
+      "bytes": 1018,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/14744e244249-circle-cpu-seam-negative.json.gz",
+      "sha256": "a88c99e7d2bfb4aabfc51b47c462d331b117e545e86eeb20047a0bd68140d238",
+      "bytes": 1568,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/15195e36fe15-replay-validation.json.gz",
+      "sha256": "5213ead888d72970bbd97901b0a8eb487c653e9fde0e90383b2432bf4012692a",
+      "bytes": 1079,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/160e52f14a5a-m138old-gpu-polygon-footprint-coverage-negative.json.gz",
+      "sha256": "18213bc8fdfb65bedbe8de71fc122b162c0375fa22e7776800c6d9efc0d4ef7a",
+      "bytes": 1603,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/16142b5ded61-runtime-mesh-contract-correction.json.gz",
+      "sha256": "af090c673dc244d637043284b8cfd16af80ef8c1c73ff69d434f7f2daae59411",
+      "bytes": 1273,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/167b6defe889-oled-reference-cad-check.json.gz",
+      "sha256": "55a2847e9be5b8e1a3ac8d450b265e05473d9eeb4ea246790c207729fd6fbf9a",
+      "bytes": 1822,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/1bf813f6e7a0-replay-plan.json.gz",
+      "sha256": "24604352b79485b7f9dd4478cec56583399280d31b47a8e0056b1983e35100c6",
+      "bytes": 1179,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/1f23fcf3c90f-source-registration.json.gz",
+      "sha256": "3a9838aca900cd20467e46682a7ae673188ed5432b2721af014e037581e85664",
+      "bytes": 2040,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/1f7742312ec7-validation.json.gz",
+      "sha256": "2701730cf9b3bbd034a16567035ad026217b75bc91576edda4dad1fe739357b5",
+      "bytes": 1053,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/1fd26ce19292-privacy-checks.json.gz",
+      "sha256": "d1b602401f3e3bce7340017de46f5d9db3efdac97bdc572c34370c56e2a67945",
+      "bytes": 1014,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/1ff34ebc911b-a132-original-path-collision-negative.json.gz",
+      "sha256": "50d62c2a42a5727ca3c6fff03e7a9bfcb3049c200e03b92ad647fd363ec609ff",
+      "bytes": 1929,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/20d62906c0a5-shared-edge-original-negative.json.gz",
+      "sha256": "b08ae4dec4479c79d8468cb7fbe8877092eb5884e8d08c6a1dd2ff5ff84b35e1",
+      "bytes": 1209,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/20dcf557aa94-a132-cap-through-slots-negative.json.gz",
+      "sha256": "d9f818d1b901f2fc27fa99489cf3544f74bb29d17b306adfea190931e6a5f9db",
+      "bytes": 1225,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/2190c37e1cbb-browser-numeric-comparison.json.gz",
+      "sha256": "6c0d0fdf77e6489170d48c0bf895cdfe2dc1ec2179c5822ee4463f1581e7222a",
+      "bytes": 1342,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/2271f4124814-forward-reverse-validation.json.gz",
+      "sha256": "58397228705837bf2a381af16fc7a4a008b3c1a1e98820a4777572fc46742c08",
+      "bytes": 1068,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/22cb43a492f1-numeric-acceptance-summary.json.gz",
+      "sha256": "d3295f03a12b6c521175ca8d132cecaa3f837a1efce3fd767968248e6e941e52",
+      "bytes": 1687,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/2374ab936f94-m014b-electrical-correction-consumer-check.json.gz",
+      "sha256": "2dd253352b412059f34dbf703767b77006e0541c20194e6f46350062c4c23a43",
+      "bytes": 1739,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/250769c74d35-native-signed-zero-new-gpu-pair-check.json.gz",
+      "sha256": "b2f34b4e0d6e7983ed275746d863baa633ca5128b6b2f2446b8102cd1f922b62",
+      "bytes": 2532,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/260e85324d86-reverse-validation.json.gz",
+      "sha256": "43e0084bee148c7befc641a110ca8fa4b5a9a2d3d0955be2d92c36b029b1b1a3",
+      "bytes": 862,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/27094e293890-u076b-outer-arc-assumption-correction.json.gz",
+      "sha256": "95d37fdd135e2b4feaaaf2bb3f38309ab8e265a5409fa1d500fec8bcc2a0caa2",
+      "bytes": 1584,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/279bb511f5c9-browser-numeric-comparison.json.gz",
+      "sha256": "09f2b7d54d5a2c6044bc5d27c88c597d1035d3baae73e66c28898a9eb1365a02",
+      "bytes": 5082,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/27b9b7e5a19d-source-card-reference-name-correction.json.gz",
+      "sha256": "241fb1ad2900374961db9a1f0db3a5aacade994985137709d4b6e768c7c1b14e",
+      "bytes": 1081,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/28331e413a73-browser-initial-source-expectation-negative.json.gz",
+      "sha256": "7313f22a8526fce2c4180d41e94a532368730aa7227daaa704480e51270235f9",
+      "bytes": 26777,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/28bee7922502-validation.json.gz",
+      "sha256": "0c4bf656ebcd60e153142d239bb147c2bf708abc57fc9b48a80f4b82ec800e92",
+      "bytes": 1139,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/2953bf9133ec-browser-numeric-comparison.json.gz",
+      "sha256": "4b94a67cf3b4f44d9b26bf6af397e25e8192a9e70a5214acfaecfda5043be280",
+      "bytes": 5084,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/2a5fd8df1fd2-replay-plan.json.gz",
+      "sha256": "5086341f3ede498e57956c96d0ce91b72b3667d0dcb6350d199da0a2a8e8f530",
+      "bytes": 1262,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/2a6441270182-optimized-guard-negatives.json.gz",
+      "sha256": "ce41c91f1ce1e8d1ff0a080c5161bbb52e1f81e67a7d71323803160ffdc5d6af",
+      "bytes": 859,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/2af337f53d1e-ui-preview-count-negative.json.gz",
+      "sha256": "1b0f2fd57769b50baed0ab4639391d8228fdd4279336cbb7c2d3568e01626d50",
+      "bytes": 1089,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/2c0ae3c9018d-measurement-tool-public-correction.json.gz",
+      "sha256": "aea7ce6663427ef78b04595819774ac8215122d417212f10ec12b5d72c44d44c",
+      "bytes": 1277,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/2c309b3317fb-u075-schema-rebuild-check.json.gz",
+      "sha256": "adeb9ef4524f67fcef4cc715180fa314c8b4dbf4e4dc0c8324009f16bcd8bda4",
+      "bytes": 4552,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/2df83361ccc9-replay-validation.json.gz",
+      "sha256": "421ea663e6c5236dacba85faf60c872d607964441aaaa529ad607dba65606d06",
+      "bytes": 1103,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/31421bb163be-replay-plan.json.gz",
+      "sha256": "76f9b6189dff64b246473a83606aeb3bfca55f3ef175a7e032da9d4e27e04da5",
+      "bytes": 1176,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/323786e030b4-source-revision-scope-negative.json.gz",
+      "sha256": "32f25e579a2ce8b1296f826c8c7ba87b7c93530ef2e31ce9539add22d3f5641b",
+      "bytes": 1561,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/32dd6c94b29a-u075-back-mouth-source-footprint-negative.json.gz",
+      "sha256": "6e6aa028dd32498f634b499783bbb2f2e7623dba2401adaae085adfe3e20a203",
+      "bytes": 1289,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/3904cee1e13a-privacy-checks.json.gz",
+      "sha256": "52b3ade036658b9886d36ec56e321424b8a3218f14ec560447c18f10d5536f1c",
+      "bytes": 1022,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/3951c6036d64-source-qualification.json.gz",
+      "sha256": "fb03baa4616f75259e5cd19ff315ac7e512981cb8eec9e05a45bb3ca7d6e5180",
+      "bytes": 1465,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/398aab2dd914-m138old-before-source-geometry-negative.json.gz",
+      "sha256": "e1bc2ec75aa6d16a35bba132ad8cdbeb6eb415f895b80d4444e6e057dae15c27",
+      "bytes": 2372,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/3a4d41a7147e-validation.json.gz",
+      "sha256": "bee1aa5d2a37af72c2ac1644a8bd57b9f3b45e0d13a883068c0777a089409e62",
+      "bytes": 1061,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/3a70a470a4e7-physical-geometry-checks.json.gz",
+      "sha256": "40e79040fd5f49b9add36c4700c4acc545ae7c1883340277c6380763d105753c",
+      "bytes": 1911,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/3bcaae09cedb-source-checks.json.gz",
+      "sha256": "f8f5ceb9faa4739e5112fd9e0f4ee772f77bb0a9949345a29c12c8f9dde4619d",
+      "bytes": 1478,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/3dd26eefbd9e-a114-schema-rebuild-check.json.gz",
+      "sha256": "59af672a2bd9b26a1db7fe01721a0b4cbfd7fb521b53a70013a273e89eaeea13",
+      "bytes": 4591,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/3e0df92fcf7c-m138v11-electrical-correction-consumer-check.json.gz",
+      "sha256": "79e1ecbd749025bcb311bcfb3a098ac578c7b9373e23925d115b5983f2326f64",
+      "bytes": 1747,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/3f4044f87811-replay-validation.json.gz",
+      "sha256": "448dfea25b5e39b21a0944aa618044e6c3379094aef60fea990d827e17fe9599",
+      "bytes": 915,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/408ff18142ac-a090v12-current-source-image-comparison.json.gz",
+      "sha256": "e34c1255d4e947e898a2a82fe2790c4bb79f18f6ecae85f7ae5a0fb95777e39c",
+      "bytes": 1310,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/4133ce942a9a-browser-numeric-comparison.json.gz",
+      "sha256": "eb2af7c2eb6b10e983cc945d7a8bc8b11994f5629aa15e63c46c338cd13371ff",
+      "bytes": 1722,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/41346cd9a4d5-u075-kit-count-recheck.json.gz",
+      "sha256": "1ae820db42e192c202c44459e08dd1431c7006b8742aeb224585ba13e0cb3ddc",
+      "bytes": 1426,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/42a9ac2ce9ab-negative-and-limitations.json.gz",
+      "sha256": "3989fe5b8917042036a841354278fd7be619bc7ec7d81b5942acceb70af69bb5",
+      "bytes": 1866,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/45544f27c63e-m138v11-whole-scene-adapter-occlusion-negative.json.gz",
+      "sha256": "5222c57b11a7be8f462dfc9134dcb153e55745a40d8cdcf82817504d82a6e693",
+      "bytes": 1235,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/468faa14e21a-validation.json.gz",
+      "sha256": "04a8724f32e8e50a09a3203452c7f497a00546f0c4a8a60c8ea28469222105bb",
+      "bytes": 1050,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/46b114e3f887-replay-validation.json.gz",
+      "sha256": "ae310c169c983e56268508ec3c77af23d6958e3855e2c34ba46b0f46237bb7c8",
+      "bytes": 1061,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/46b52b06a603-privacy-checks.json.gz",
+      "sha256": "cd733a1700f949e3f8d1075d7d2bb2b3fc621793205fbc368a42710091553785",
+      "bytes": 1047,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/46f826bfd5e8-initial-whole-transform-object-guard-negative.json.gz",
+      "sha256": "5532b3159335b15bc69eecfb194fbaf98325dd6ff1fe4a8e93e4188cf42e8dd8",
+      "bytes": 963,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/486385cfbcc8-negative-and-limitations.json.gz",
+      "sha256": "9e8263de617310b8ad78a220c33d4e51a620d1d09625f638a4ef5088183f8aea",
+      "bytes": 1918,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/4ac941a0e6c1-near-aa-bezel-negative.json.gz",
+      "sha256": "117719f01ceaa318fd1c566a250185f1f61ff16128f48894c3364841a13b2531",
+      "bytes": 1674,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/4b9ee9f50835-final-finite-port-views.json.gz",
+      "sha256": "655dffd6715e4551d05edc31ace2e2ea43deaafc847acd9ff4794f90d5e6680d",
+      "bytes": 3689,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/4e2e03620cc5-optimized-guard-negatives.json.gz",
+      "sha256": "ba35fe6d15dfc0826fafbf64457a8caf1bb00fcc61279a4826a576daf52e7616",
+      "bytes": 874,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/4fc2b0668527-ordinary-readonly-negative.json.gz",
+      "sha256": "96696d33e79f592a096895a30bde549018dca4906f1857e36d5e080b7703520f",
+      "bytes": 1384,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/51cfaaa07e1c-a100-independent-rebuild-check.json.gz",
+      "sha256": "58e13784bdf48453d3bb9fc94e2e2970ee31fc23ae442e632b49af62d3f110ce",
+      "bytes": 1713,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/53d8cf2c62d8-source-registration.json.gz",
+      "sha256": "edb4dcc917ca43f5ead0b3b1f9bc32c5b45dd48d76fd4b229a84df323f5de1fd",
+      "bytes": 1932,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/54e13c8b1134-initial-uppercase-id-schema-negative.json.gz",
+      "sha256": "38eee9c28019339ad535044e2ddc436d092ffba7ade03a31b78598a6ebfada48",
+      "bytes": 1034,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/55f704aae9b1-a100-hat-source-datum-negative.json.gz",
+      "sha256": "e414af653fe398f489fee40c35b3d523c6f65519789a85783e89014d32ab2590",
+      "bytes": 2196,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/567a477d7022-retained-pdf-photo-recheck.json.gz",
+      "sha256": "709ca9bbf1fbec70293df5272424efe41d12fdf8e82f793280e50f68b8f51317",
+      "bytes": 1137,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/58351d648bce-replay-checks.json.gz",
+      "sha256": "982ba55e4e084d08df65a0c7aba905c615aecfb150ad01aad148ca1fcb1c6b26",
+      "bytes": 1356,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/59f7c1326f77-strict-replay-validation.json.gz",
+      "sha256": "cf3df95f431c67d615f11ad4bc375265250307dbe24537fe99538f5530368d70",
+      "bytes": 1019,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/5a62e96a0f22-source-checks.json.gz",
+      "sha256": "4af60aa23e0ca98e69b261180ab2cbe819ad1213d3ee9c759a84e72c1ecafde0",
+      "bytes": 1241,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/5b24889262bf-mup-initial-receipt-annotation-negative.json.gz",
+      "sha256": "cdde72adf8bcc8049ba1bf1e18ee60b3a22f79bd74cd8ad2e4532f83e09a5927",
+      "bytes": 1109,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/5c3b5658dc02-source-photo-identity-correction.json.gz",
+      "sha256": "6f24e9beeee97428e1274de4efd20b73785faf20694fe6f58d06c65c7f320a0c",
+      "bytes": 1115,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/5c749e9873cc-port-normal-driver-negative.json.gz",
+      "sha256": "e2d12c6ba9adce3d3656e92f982a6895686e8e12118265bd51cc6cda12973a5f",
+      "bytes": 1190,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/5c79f920b4f1-source-qualification.json.gz",
+      "sha256": "fb27cd3d6936a863c55ad52d3fb8ae8bd970e6bc3f4e3ccd7f21b2137b8c014b",
+      "bytes": 1798,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/5cb1a619e2d7-browser-numeric-comparison.json.gz",
+      "sha256": "33736bbe79866e8c3e721080495b22defd0cb816cd4ebf7db45e0cac5708421c",
+      "bytes": 1040,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/5d781f12bb97-source-measurements.json.gz",
+      "sha256": "921971a3215c786b8350bc93cbc7996f8c54fd1e9399b95e0bff558b63cf0240",
+      "bytes": 4109,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/5eb22ed608ba-incorrect-root-normal-node-negative.json.gz",
+      "sha256": "6a9f5b1c805a13ef3f2a804de2f8e0c0f605f7031da3fe8a301316643e86bbd2",
+      "bytes": 9230,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/615f95a27718-source-qualification.json.gz",
+      "sha256": "538f8fb41a31b6ae27faa3790baf3ddecc6bb7eb23f1378718fa4cb1f2032ac1",
+      "bytes": 2199,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/621a7bf4a241-replay-checks.json.gz",
+      "sha256": "0fa6cde260b9521d583e3019399d030efaf88ad945e2cef2127dba722d497e37",
+      "bytes": 1325,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/625b141f5606-reverse-validation.json.gz",
+      "sha256": "c4fbd864194eedc90a9c5144a9cbd7ea078e4e4e7f063af76cc0d9b0392cb065",
+      "bytes": 857,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/62dadf5b2bcb-m138v11-caller-initial-result-retrieval-negative.json.gz",
+      "sha256": "facb31a212fb4ad9b090b935b9aab9513765b8352f0d2c759a6691a74523c7a6",
+      "bytes": 1138,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/6ddc2bfa9148-a100-caller-normal-scope-negative.json.gz",
+      "sha256": "9aa1cf228b88caaf5d9fa0528a2b18570af0428b214fab66ef499b638c085dfe",
+      "bytes": 1070,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/6f9a4c45d79b-browser-numeric-comparison.json.gz",
+      "sha256": "75f1dbce963ca91a0cbc05a074916d8ee296d9eeacaa4114cbbd4afaee30bab2",
+      "bytes": 1019,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/6fca24bbbd7d-source-qualification.json.gz",
+      "sha256": "3498ab3ed79d6adc72bbc11d8307b12893c205e1b56c9950a60b8976f8ce53af",
+      "bytes": 1824,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/70751a137152-a114-original-path-collision-negative.json.gz",
+      "sha256": "bcaddddbb60ebf713a03146858267b181c73e46134a57c14a98a67f92568eaa1",
+      "bytes": 1862,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/70d7489709e7-unmasked-negative.json.gz",
+      "sha256": "10511410e228df680fc73cd3dd88e578da697f9c0ee4c75b05dcf28f53de44a4",
+      "bytes": 1248,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/71b124e6abe1-replay-validation.json.gz",
+      "sha256": "f7e8edd367733a2f463769bc1f7686c36f969f88b5ae0c9c646bf9b6f62ec9b9",
+      "bytes": 1020,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/71ce8966cedf-source-qualification.json.gz",
+      "sha256": "d88d70821b6160cb3345023a5c262933c9c42958c8f3dc7d4f4b041a7833cee6",
+      "bytes": 1717,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/7220d697fc4f-replay-plan.json.gz",
+      "sha256": "f7a4e24cb578dc1959d1e142a761fbbe1d5ebf71bcce3f5b37b77f69cf25433a",
+      "bytes": 1183,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/7384019785e4-a090v12-original-inspection-mouth-negative.json.gz",
+      "sha256": "a8f45183915b9050d134e54750c894ddd637603c3678187154461cc457889742",
+      "bytes": 46161,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/7406f7c358bf-strict-replay-validation.json.gz",
+      "sha256": "4fa061582cb2250125ca3aa0c365c1c5436baf2caf01d43155e6c3a0de65c722",
+      "bytes": 1017,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/741d19639552-m138v11-schema-rebuild-check.json.gz",
+      "sha256": "94e5c7b70f41a0a2f2e9c2ce7a859dbbcc1d18608334f3523134dc01b685a93f",
+      "bytes": 6556,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/74207a6661ce-preview-2303-solids-contract-negative.json.gz",
+      "sha256": "b6f07effe223d93abd1f2a43d19474cd29e52a00a929775b58b144fc53e83d79",
+      "bytes": 1060,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/747cfb30bab5-browser-numeric-comparison.json.gz",
+      "sha256": "a26e4f032e4747ec21b2c4521069af0199f51a5d09a5ea630e4cde2e479b3a7a",
+      "bytes": 1044,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/756ad770db24-m138v11-xt30-cavity-source-check.json.gz",
+      "sha256": "faa009d51d3b115a0a6dd60a3e9fbc0843e876bf94ec5c1131762cdcd2addc03",
+      "bytes": 2613,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/7665f5bb8fa3-replay-plan.json.gz",
+      "sha256": "fc1649873073e6e47144926522c0be61384c5dae8398431fb267c3e3539dc59b",
+      "bytes": 1265,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/76bd3a6553f4-replay-plan.json.gz",
+      "sha256": "e785fc4369c610e64b2485b57e747f7b5cac6470514a4666ec4fb3b982ac35de",
+      "bytes": 1177,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/7881549600ac-m138v11-power-paper-byte-interpretation-correction.json.gz",
+      "sha256": "aebf16108bf22f8d51befcf216fae36f49773122e288b5a9729325b5828b10cc",
+      "bytes": 1675,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/7918f76565d2-a092-schema-rebuild-check.json.gz",
+      "sha256": "64b5968b34d9045536fb59901da164d29a829acf2fc2a82202a28ad2ccae3977",
+      "bytes": 4281,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/7a429adc3963-u075-first-kit-layout-negative.json.gz",
+      "sha256": "bfe22435589e570e899b232366230abf6fd7efeaec11cdfb3be894f70ee592dc",
+      "bytes": 1240,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/7c5bc116d05f-source-checks.json.gz",
+      "sha256": "79288e7daaa3ff2ddad324b42430c1f98137aaff64f6cb69925e0ba499e0d148",
+      "bytes": 1104,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/7ce735164489-replay-checks.json.gz",
+      "sha256": "06a43caf2f915e3b82e5790919302a57f27bf13e651d1364172ac14fa995f4a0",
+      "bytes": 1357,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/7e9731942363-source-registration.json.gz",
+      "sha256": "e7bc1e5c947f18d3df0aca7398f54a4a1630aae46fc43b5dbaa7aa44058a30b6",
+      "bytes": 1786,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/81ac23024727-a092-original-path-collision-negative.json.gz",
+      "sha256": "386e57296435baafd5f0d35e9ab3ccee9091dfcd936e9692cdbdea7f18b61239",
+      "bytes": 1799,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/81ee8c126bdf-independent-rebuild.json.gz",
+      "sha256": "7bfdab9198f933bc9556b390f408172bac364750860b92292aedf1da5db4ecbe",
+      "bytes": 2002,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/8248a5e4946b-m138old-independent-rebuild-check.json.gz",
+      "sha256": "73668d141d75c5287e73a0bf5d99eadc640256223f123229837d08c7840ac14d",
+      "bytes": 2058,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/827b75daa9d9-replay-checks.json.gz",
+      "sha256": "15c8ddaf9cfac5c652931f7b1f257a4cc4a018cb322a6671b25faacd87ef4d7a",
+      "bytes": 1326,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/8b21860f8a42-mount-post-negative.json.gz",
+      "sha256": "60a90adf2e4b6e199b6390906f21daeeccedcafde5f8e8d9cefb004c4ebdb9b1",
+      "bytes": 1118,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/8b29de447fb2-independent-rebuild.json.gz",
+      "sha256": "1f2378e9c1d90a737879b4972509776db44fc782f03da6373664a324436760e4",
+      "bytes": 1773,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/8dcdc809f791-m138v11-contact-ray-expectation-negative.json.gz",
+      "sha256": "86d127a50faae3461efc7ea4710fc87006d3fffe6f72120b8a3d2dd0f60fb943",
+      "bytes": 1211,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/8e7e9c97cca1-retained-pdf-photo-recheck.json.gz",
+      "sha256": "97933ef3f25e43e3a00878607982212b0c0aeef35d90162abe51099a8915e470",
+      "bytes": 1133,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/8f09b7332b17-u076b-alpha-boundary-refine.json.gz",
+      "sha256": "9b80d6067abf1bc2cef84a5743e8c1da1b930b9b80a6bb0d7c55999c84e9b4d9",
+      "bytes": 4262,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/90987dec161c-m014b-schema-rebuild-check.json.gz",
+      "sha256": "b4859c88c7ce47f08b4320fd2c42d6aa51f40b50cdd533350bd3b272ab1129fb",
+      "bytes": 5222,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/91c10c40b887-a092-cap-through-slots-negative.json.gz",
+      "sha256": "9c94da7d670a8e8a1395ff6a21d187b9d7c738ce2aad1cc016f981a80649812f",
+      "bytes": 1180,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/91e6fb77670b-a132-terminal-outer-mouth-negative.json.gz",
+      "sha256": "df35bf7cd5a45c07d482b31aaabe5e4f11f5cd999c8a32ad0f87acd9e8be600d",
+      "bytes": 1413,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/91ec8ec06cea-fresh-source-replay-check.json.gz",
+      "sha256": "8475f3143d2ce235fad8082d5fa78b912d6cd1232d13afb3940a34b9e8e8bbbe",
+      "bytes": 2746,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/9297a02ad10d-CAC-privacy-owner-negative.json.gz",
+      "sha256": "697fbadb4a1d2ec38b736d120715a0d72fd236aef7dde03cc175d33e4167ca34",
+      "bytes": 1148,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/92a17b80c330-a100-old-inspection-native-intersection-negative.json.gz",
+      "sha256": "d66e5e0353b2530dc797fcee40497cd2c517a46b143c89288bd7cab0df54bdbb",
+      "bytes": 1550,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/94673f9df686-m138old-schema-rebuild-check.json.gz",
+      "sha256": "d394606ddd7e0d53f1d79f3757acd90abecdf712aab28746527652152c7eae7d",
+      "bytes": 6246,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/9489a8bf3b98-forward-reverse-validation.json.gz",
+      "sha256": "ffa2d44a2a022cbbdc1da1a88e3408706ac90070c3402418c1f5528278855fc5",
+      "bytes": 1003,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/9500c7586284-initial-overbroad-headon-negative.json.gz",
+      "sha256": "527b52cb81079490d7a3dcf96dbf10b52b05ac80706afd9314fe343d6530ff66",
+      "bytes": 26599,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/955b55021bd4-m138v11-cad-search-refresh-negative.json.gz",
+      "sha256": "66eebf708c6ea93e970121d4aeff53fb554d23f2420ff65f4eb9f18ac29cd736",
+      "bytes": 1333,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/962507edb734-source-qualification.json.gz",
+      "sha256": "264c3399d8d92c04493ce27a7b7902b28952d69e060b4da03c35789675324f7e",
+      "bytes": 1855,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/96d624720083-negative-and-limitations.json.gz",
+      "sha256": "5a5a1791a711bea965dbb185266e24f209d8b159fb8ce656b961231d7df817a8",
+      "bytes": 1814,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/9884412113c2-contact-count-checks.json.gz",
+      "sha256": "300613069dfbfaeacb58c57e44b41779baaddfb45724b7c145f130286c5edce0",
+      "bytes": 1356,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/9946599774ef-replay-checks.json.gz",
+      "sha256": "5f0e9b2c6b1ffc82fd5f375d50154d969d761243fd0c611ba88f70c7dbe9fcd5",
+      "bytes": 1327,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/998e8c4bd5dd-independent-rebuild.json.gz",
+      "sha256": "48a365a4eed86c300187a9406d46925d1ade0ca16f842962a24c7caa2999400f",
+      "bytes": 1771,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/99c38e0c12e7-u075-caller-binding-scope-negative.json.gz",
+      "sha256": "0ef1e811388f1ccfd8807d47f98d62a77a2a5b4ecf253442a5050150016087b7",
+      "bytes": 1087,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/9b391ee6c0e3-a100-schema-rebuild-check.json.gz",
+      "sha256": "78754604aa847a643adf0ad4b4ef4238c1a968e8bcce74b18851164710f4b403",
+      "bytes": 5100,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/9be468355da0-a090v12-initial-window-footprint-negative.json.gz",
+      "sha256": "35a979694d613131db50c3f266d51027c73605f369a49d0d897416b109a6fe13",
+      "bytes": 1597,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/a0aa316b095b-u076b-stage2-alpha-edge-negative.json.gz",
+      "sha256": "f23385dd5c6ff81f9772c91ff60dadc2d382c60cc531879fd591a9a569106664",
+      "bytes": 14554,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/a0ec789ed09c-a092-replay-environment.json.gz",
+      "sha256": "85c1a258d3c90e352cd6155b360f8e8e74734c06a32d999179946d64c269cb34",
+      "bytes": 1050,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/a56463d440f0-m014b-electrical-correction-proposal.json.gz",
+      "sha256": "6572051783ef7ed9ec3cc0f85ff74602d0b99f86ed2a59838638da17482bdfed",
+      "bytes": 4558,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/a74e122218bd-replay-validation.json.gz",
+      "sha256": "3176bb999e141ca58f8d3f4b5034f7cad05570a3ea471a965df84b97f91b46f5",
+      "bytes": 917,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/a76ac7a131aa-en-initial-capture-annotation-negative.json.gz",
+      "sha256": "c092148a4c39ac810892dc06dc7a75af8d74a6bd2d023087c8843392e175bac7",
+      "bytes": 1108,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/a7990b688cc4-source-qualification.json.gz",
+      "sha256": "9371c6d304cc26dfdab86adcf0c903c6315a648b1c5e043afc57a9bccdbd76b1",
+      "bytes": 1496,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/abccd92bcd59-replay-validation.json.gz",
+      "sha256": "de0a1f73356d9bdc1e117575a44ff5865f3a3a54e1e4045902ad8e918c8d5815",
+      "bytes": 1087,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/adaafc098061-replay-plan.json.gz",
+      "sha256": "741cf850bf3049380d5ecc5fd0fe1dd62c6cd092c75c41d303fc063bcd4b108f",
+      "bytes": 1186,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/adffc15a5536-privacy-checks.json.gz",
+      "sha256": "ab907199ed40951fec4ca30a8f5c4d66b65b217bd81c76dc5aa5e1f6955f62e9",
+      "bytes": 1001,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/af8fc6fe76a6-u076b-photo-fiducial-measurements.json.gz",
+      "sha256": "b4e5e5eeb206f3bffaeb23c11eb29db76aa3682860018bcf9a50d671a82f3aed",
+      "bytes": 1496,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/b21c693bbf7c-a100-source-print-and-servo-bank-negative.json.gz",
+      "sha256": "cf6666a36a741f58a74a8a69b5046ee44bca6d45dfa54450dd9e602a3ec0ee3d",
+      "bytes": 2618,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/b2ef49b39f02-retained-negative-receipt.json.gz",
+      "sha256": "d303f0e6bb4998c3897221b348d832bbbe2d1539addd6279cbc53704a011ef7b",
+      "bytes": 1796,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/b63161b63401-validation.json.gz",
+      "sha256": "4d71a9aec5754f5d1c7d71721e65beae2f574c2e5c8a44daceb4eea2ab026597",
+      "bytes": 1070,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/b684a39c046d-forward-reverse-validation.json.gz",
+      "sha256": "18da77b45f17deee0b463187276e78c3122e560927b5b8f4bb1d8256ef787925",
+      "bytes": 1447,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/b69d0dcb2f5b-physical-geometry-checks.json.gz",
+      "sha256": "57016f8f713a6346da950b5ad523007ee0c41cfefb03f57c8d68d2e610f205da",
+      "bytes": 2212,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/b6c944b91b8b-screw-recess-prototype-negative.json.gz",
+      "sha256": "2247243bfcdd454deda7eac20a87865054992b71051f81e2c3f85c4a944124ec",
+      "bytes": 1166,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/b91f849d9c90-source-checks.json.gz",
+      "sha256": "72835fb185b3cf70ebbdeec587ff0b35d3093a654926a87d2c638f974864f957",
+      "bytes": 1722,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/b944f5f3c2a7-forward-reverse-validation.json.gz",
+      "sha256": "89ae1771365f3f7d94488ce792ef48e91a85d9b218c7c8f7bbf32290eca6c49d",
+      "bytes": 1064,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/bb055c521fba-forward-reverse-validation.json.gz",
+      "sha256": "0a3675436fda1f3c6bd2aabca9c6341880aff160f1191c56f78123eeaf220cc1",
+      "bytes": 1012,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/bce3e846bdab-m138v11-draft1-paper-and-tail-negative.json.gz",
+      "sha256": "1bd6737bb192f9cc49f9afb1113e5236fb971a90bbd4be60f63b74d5e7baf5f2",
+      "bytes": 1405,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/bcfdc015e912-m014b-provided-cable-check.json.gz",
+      "sha256": "a8b565df7bc741cc5fcf5476032b5634fd859d0805319da91030a295e3fc63dd",
+      "bytes": 1868,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/bfbe28bd42f9-u076b-stage1-photo-registration-negative.json.gz",
+      "sha256": "4d60134a9208620bf4aa2139890a7f7a07cb3c1d3db2857d36e848784f34954a",
+      "bytes": 1787,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/c01f398bf3db-schema-checks.json.gz",
+      "sha256": "a13698696b320bf46a77a0769e8b6e1e61ae336c01918358b5cc0cfc47895f5d",
+      "bytes": 1472,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/c0a05c4e4e51-reverse-validation.json.gz",
+      "sha256": "55e0aa79f8e6370a0e7d29cab97be4607410134b9edb7f971da1925aeea015b7",
+      "bytes": 862,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/c0fe8a5ac2fa-signed-zero-bytewise-negative.json.gz",
+      "sha256": "b97c899c5c8655ea92250e30281a262c8fc6a7362be80354edef40b4ce57a755",
+      "bytes": 1478,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/c29f94bdf6e1-negative-and-limitations.json.gz",
+      "sha256": "5c10414db59498b14a9160961d854db1b0e25e01094a49d8722ad20b157e201f",
+      "bytes": 2181,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/c2aa9cad1590-negative-visible-wires-cad-check.json.gz",
+      "sha256": "64ffbd52fd07f280bea54899acd80d8d3f1c70dfc1140d4b2b0770ee8930d93e",
+      "bytes": 1999,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/c36e6277d0d0-schema-checks.json.gz",
+      "sha256": "a58671c260e3f9edbd49fef5610b14ab47e636921043b3c614ec0a15261eb8c7",
+      "bytes": 1334,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/c4fe37a985ed-source-qualification.json.gz",
+      "sha256": "6e71621cd34ca072c4d4344b304fc543372c9915e42aa56a7243f922cdd98bd3",
+      "bytes": 1804,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/c50a5add5578-video-frame-replay.json.gz",
+      "sha256": "bea02d3eb85d94e728d1d50c007533b31a1f3c8e5f5167b162f821594446b5ed",
+      "bytes": 1371,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/c85ebfd7ac81-source-variant-family-and-key-boundaries.json.gz",
+      "sha256": "a60875eabe44ba2291cad053dbb9a6405b5aa2e64895f280c010d62495077773",
+      "bytes": 1947,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/c9b00dab408f-a090v12-rear-Z-candidate-interference-negative.json.gz",
+      "sha256": "a76c83051cc05ecafb589c9b86f900c01a49c68c7e41a15864a5bf960a28f813",
+      "bytes": 2202,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/cd688e3a8bdd-source-checks.json.gz",
+      "sha256": "d0ff57aa417a19fc155993068db72d7cb4c935649a92e10057c35e7fa1678798",
+      "bytes": 1149,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/ce5704b483d2-m138v11-independent-rebuild-check.json.gz",
+      "sha256": "6f8aaeaef817cfbccb0049a09b3ada8f60d4c0fdc6ab80c31c1ed1ddeac196e1",
+      "bytes": 2662,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/cf25743b7f31-receipt-gap-negative.json.gz",
+      "sha256": "0b501dfd77f43d7d9249e05c48176c074cb98cc56e1b97223a181a7f58ce57c1",
+      "bytes": 1090,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/cf78e922d951-schema-checks.json.gz",
+      "sha256": "ed62bd6cf10f49c9b001e5645970cb400b40716d9eefb960555f8728e2735a22",
+      "bytes": 1336,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/cf826f5c2edb-m014b-electrical-correction-catalog-schema-check.json.gz",
+      "sha256": "7bd10bff9d7880e2e67b44bd3e909f65c1cc7647363f213a705fbe9e0e23842c",
+      "bytes": 1301,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/d13a091b6cfb-source-checks.json.gz",
+      "sha256": "bd5c3bd602e277c5f0d489f67d287d4f97fff02a7bd8dbd4159071e2d738ba59",
+      "bytes": 1484,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/d40a588861b2-replay-checks.json.gz",
+      "sha256": "494fb4a74d0b931e7ab8337cea00025d72a968b39e3322e7a06ee4ae2ad2ed70",
+      "bytes": 1310,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/d4c64c5d5c24-strict-replay-validation.json.gz",
+      "sha256": "f1b99d28c696d059b5682592f7949e4e28de419316a5ae2723718cc93f9b63cd",
+      "bytes": 3236,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/d7648859cac1-replay-checks.json.gz",
+      "sha256": "d36135fefc68427e641b936ce7e747366492244896ada18104f0cea1510f71a4",
+      "bytes": 1569,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/d7b5e7355d30-validation.json.gz",
+      "sha256": "34c2d748211b37f58922ca9e8e02c4a483bc92976dc7231f3a185c601c91ca84",
+      "bytes": 1059,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/d7cfcdccf37d-browser-numeric-comparison.json.gz",
+      "sha256": "b596067350dbd3434a7ab2a58f3787bf997a3a7457c9415929376a34ef3b287e",
+      "bytes": 1498,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/d813e73b176f-privacy-checks.json.gz",
+      "sha256": "697116a4effb640202ff7b7df337740acf2593608490662454024791a7bb85bb",
+      "bytes": 1021,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/da371592b149-m5stack-atomic-stepmotor-base-a132-schema.json.gz",
+      "sha256": "2e2f2e1f1442ba9b5b547875ba14a8de150bb686fef4794bedfe8dd3d30caa61",
+      "bytes": 905,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/daa25f7e4fc6-replay-checks.json.gz",
+      "sha256": "66ec916bb7a85171e13fc114e48caf584fa20170ca6735a419fe3cd223739d39",
+      "bytes": 1573,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/db7c18888c12-independent-rebuild.json.gz",
+      "sha256": "eab5423fee5ed97722a114454d1e056ed21a99243a31498ba38bf2b400a5ed20",
+      "bytes": 1931,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/dbf1428bb364-source-qualification.json.gz",
+      "sha256": "bfe0188c03631e6db5c10bd150e292ee2c3064919351109185539be0d83e6272",
+      "bytes": 2082,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/dccb690133af-source-checks.json.gz",
+      "sha256": "443d9683bb431570159ef6fc1e58678790b1631d48485ce75e4862c25d2b4693",
+      "bytes": 1257,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/de86c3a6a817-replay-validation.json.gz",
+      "sha256": "c0d392f0c0616629cee49bc8f1e98845f6cf047d5b496bd324aeeddff16b0184",
+      "bytes": 1060,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/dedde51bdfe1-back-view-harness-negative.json.gz",
+      "sha256": "4958482a872916595bfe5c2ecb41c0da6f2260d6e954a66229daff1bbecd78b4",
+      "bytes": 1135,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e143b48f7405-reconstruction-negatives.json.gz",
+      "sha256": "20fdb1b4526bed73bd220366687913d6ec5fb7ef4cf4e83fb4286cab8ff40f2d",
+      "bytes": 2386,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e15f7703aac9-negative-and-limitations.json.gz",
+      "sha256": "cbcf328b2ae6bf83fff17b277af16fdfed005b7ddfefdd247d81ca656bb7f6db",
+      "bytes": 1498,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e37089311f3d-privacy-checks.json.gz",
+      "sha256": "538a78ed0921a98641e3cf4f3e07425dac05a3f859bcfc20bef05bb57b797e44",
+      "bytes": 978,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e39639ef1e90-browser-numeric-comparison.json.gz",
+      "sha256": "0a36913bc2328f35ed930c7516113f0dbcffa7390d48e0c54217e28d4e05026a",
+      "bytes": 5002,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e41854c4d9ea-a132-schema-rebuild-check.json.gz",
+      "sha256": "dfc9f77611c1b91aea8c0e08db6cbb9cd73a86f83f15389a0a42ddce1eda419c",
+      "bytes": 4520,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e4665dd16f50-replay-validation.json.gz",
+      "sha256": "26891e58124f6947d8d1806e53fc5b484aac47f2669dd97212bc028c0cf7903a",
+      "bytes": 938,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e49dc986697e-negative-unapplied-upstream-catalog.json.gz",
+      "sha256": "4be638e8648612ff05a7fe55b5ebcd6f6c999dd86aebfdffe78bcc675c25b53b",
+      "bytes": 1066,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e4d8bff715c4-a090v12-original-path-collision-negative.json.gz",
+      "sha256": "e498522d58d9a09dadd3dccba92609885ac8441c7cd3678222b908e21046aad7",
+      "bytes": 1627,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e612606a68da-tf-schematic-checks.json.gz",
+      "sha256": "eb20ad1895ab6770c965c0c8209151550bbc7d51a476e153d4416f56672fbb16",
+      "bytes": 1040,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e62d200b6ebf-optimized-guard-negatives.json.gz",
+      "sha256": "37a34e15b316725304ca96d680870ec97a4504d6d0d1f394ca0dd4d4269a5f92",
+      "bytes": 843,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e6bd182819bd-source-revision-scope-negative.json.gz",
+      "sha256": "418b48e78899f303213188927e582c2d6599b2f76706f0ebb6cd3afbdad22d63",
+      "bytes": 1704,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e6e5771a559e-forward-reverse-validation.json.gz",
+      "sha256": "79f8def2fea455a361e3dca126a3cf57b4118eec4287ec050510ed91c4997561",
+      "bytes": 1009,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e702a4ff9135-u076b-old-inspection-collision-negative.json.gz",
+      "sha256": "4f75374f922e1a6807a52c5121c28c32e4bedf331fbc73a456ed39124ad43ca8",
+      "bytes": 1738,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/e88485755e59-replay-validation.json.gz",
+      "sha256": "69cb959a1f6c16c312005cacda8c6e88bed804c3abfc55f6a55ee36cf83af0f0",
+      "bytes": 1069,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/ec9f3d5addf2-schema-and-replay-checks.json.gz",
+      "sha256": "7bd681eec7effb41148a46445a014f4ace2884766a870dd09c50c7e6a80b3ed4",
+      "bytes": 1250,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/ecb0e96c2acb-a114-current-source-image-comparison.json.gz",
+      "sha256": "40b2954c96c4825fe02915d5e219f27d56ac2d337dff967961af8efb541be120",
+      "bytes": 1877,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/ee391300a087-numeric-acceptance-summary.json.gz",
+      "sha256": "2495812ecc94a956f02227b107c713f3c502edd2f864b1973dd1b6fc7526e64b",
+      "bytes": 1870,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/ee73c1224321-negative-fixture.json.gz",
+      "sha256": "f361db91777a7ef37cb72ef001eadd568c725ba4b1f4c22fcc1806a87ae42e38",
+      "bytes": 1068,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/ee7a3dd13eb9-validation.json.gz",
+      "sha256": "d37132b87cbfa30df0424f8cac430767c06e83fe23a009519930918330959726",
+      "bytes": 1061,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/ef481e69549f-u075-before-source-geometry-negative.json.gz",
+      "sha256": "184d88f6b7ba9b14fded7b45ab1baf9b1802b72fd17fd51526b64aec8b03009e",
+      "bytes": 2054,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/ef538df35ab8-privacy-checks.json.gz",
+      "sha256": "6ba6e262b2cf8572b0ae991c2d839c16dfed24e144853e597bd1f2041289b299",
+      "bytes": 1097,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/efcca4f011e3-negative-visible-reference-intersections.json.gz",
+      "sha256": "14d4929b62a2ef0a80817400f7e4f9d62e86811765e3c3b538dd255efcbdf120",
+      "bytes": 3028,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/f356f0fdea5b-source-qualification.json.gz",
+      "sha256": "521171cb02367d09a18922bbaa455410578e7e6a43886ffb6dd21f5498510f1c",
+      "bytes": 2580,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/f38b814af41f-m5stack-hat-servo-u075-schema.json.gz",
+      "sha256": "cf2b8735ceddf3a449f2ea11cd51351d60e410da512ea668c36750e050e888d9",
+      "bytes": 808,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/f45c91ba05f6-knowledge-schema.json.gz",
+      "sha256": "c18ff05da5cd29477d97e4f6f6a4aa5451084b8714088af27ce6c7848d7d868f",
+      "bytes": 825,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/f67989220913-source-checks.json.gz",
+      "sha256": "f09cc9f4d04ede5a06ee9301574d8577f6aaf6368c9a326d2bb62ff5484d2830",
+      "bytes": 1083,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/f880dadfc57b-a090v12-schema-rebuild-check.json.gz",
+      "sha256": "8db536d798c75f566515536bf5a164bf132f3f880e36b2f91318a961957650d9",
+      "bytes": 5271,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/f9ad88f3bab4-numeric-acceptance-summary.json.gz",
+      "sha256": "a659f1b6dee44ef5dd725a05c2eb26aaa9bd1e5a9dcd83796cde1af00935975d",
+      "bytes": 1680,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/f9b20a9b4b20-unmasked-source-registration.json.gz",
+      "sha256": "55bd6ad7759c7cfebd3d4bc9b14699efb0ed877930169c3269ce15e62a63ed73",
+      "bytes": 5773,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/fa681bb44f58-source-measurements.json.gz",
+      "sha256": "321b03aebe2f3ff7f7e56aab1836de83595ed32449ddc87ef8f777e43e3cda56",
+      "bytes": 5324,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/fabcee2e92ea-a132-visible-front-window-negative.json.gz",
+      "sha256": "9784ce38580a29a276a1fffcb3df3554d7dc49cecc68512de7ae4911dd17fe1c",
+      "bytes": 1280,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/faf04ae007bc-native-contact-validation.json.gz",
+      "sha256": "3c6eb6e087eb08eb009626d82db13ce76de232467fdc75264be645920547a887",
+      "bytes": 1335,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/fc03b19f1538-a100-grove-depth-source-fit-negative.json.gz",
+      "sha256": "1e5b2505f9b10b8cee1c81c8aa2866bafdfbc5763524ceb992800ed977637943",
+      "bytes": 1659,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/fcb964fec6c1-m138v11-before-source-geometry-negative.json.gz",
+      "sha256": "83383a160dd275193cd7bc641d4a80b6e37c39f51bbeb922a948b08f9d460357",
+      "bytes": 2670,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/fd7648029049-m014b-before-source-geometry-negative.json.gz",
+      "sha256": "1726a2916a0b5c155232ca78e517113341b3d7d18ce143fa0fdc77b9c230f012",
+      "bytes": 2351,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/fda44b922cee-m138v11-xt30-cavity-prepare-byte-replay.json.gz",
+      "sha256": "e95ecaad7f95dcf10b50a64bf11e8210dda3a9e735c16f3c8cb9baca37cc6108",
+      "bytes": 14660,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/fde5a8a524ee-u075-before-caller-transform-negative.json.gz",
+      "sha256": "4c832c50258e16d50d47a4f022162aea339ff2d9bac26c7ab62107837c47eaf0",
+      "bytes": 2117,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/feae99939529-validation.json.gz",
+      "sha256": "41abd04f4fbc1df23ca3eb9bc093c58f509ae9e4b88f829f849b0ca65dabd1d7",
+      "bytes": 1050,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/reports/fef4622b1b44-schema-checks.json.gz",
+      "sha256": "a91af2b0c1ecf8084b638b6a10bfd5a493a4a8d4989bc41dab86c27c8bbbf2a9",
+      "bytes": 1242,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/lilygo-t-deck-plus-1.json",
+      "sha256": "d8c7d170092fcdac6cd32c197a8eff518d6583d173707bc86b724d03ed243ea7",
+      "bytes": 5201,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/lilygo-t-deck-pro.json",
+      "sha256": "5bc5d410f0ed49cbf90d03158f52f439ef669a9e06190cf00d6e0235dbad665e",
+      "bytes": 5912,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/lilygo-t-embed-cc1101.json",
+      "sha256": "d590b9b51c7304abe8d6b7272cd466c9a62c4bf54209db40c2d1906d7cbe2d28",
+      "bytes": 7727,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/lilygo-t-lora-pager.json",
+      "sha256": "c0bb6573acb9153d904351ae417e7c3c3512c72dbf2223977452bdd1e8ec71c1",
+      "bytes": 5873,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/lilygo-t-twr-plus.json",
+      "sha256": "eaf2261c5910d45bed1741d46a77379d4294e3b89f253ef201e35913b6887067",
+      "bytes": 7139,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/m5stack-atomic-hdriver-base-a092.json",
+      "sha256": "1ffbfa317a417a66707a8959738efff7399edcedaa02412c2951d20a67496c52",
+      "bytes": 5413,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/m5stack-atomic-motion-v12-a090-v12.json",
+      "sha256": "1142d0663bc2fa8734e20f1d83113467d0ffa4a9f9e6b4322a7b29f3ffa6b0b7",
+      "bytes": 5300,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/m5stack-atomic-pwm-a114.json",
+      "sha256": "1e80f91861a90cb0bc1247162b4488e10fe89e0769656a7532d2a742a33421c2",
+      "bytes": 5300,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/m5stack-atomic-stepmotor-base-a132.json",
+      "sha256": "0a67f7e38fc2c6f150c1d9fcdd9b0b21394447f78e87502eeb4747394b341676",
+      "bytes": 6305,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/m5stack-hat-8servos-u076b.json",
+      "sha256": "23aee6b14caa620373b490f8a968fb30e6a8e86f1510b805287e56ab24693323",
+      "bytes": 5831,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/m5stack-hat-cback-driver-a100.json",
+      "sha256": "007057be24eceb27be91a5bc79c83913ecc128b78f49158ccdd99b747f0f42b9",
+      "bytes": 5053,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/m5stack-hat-servo-u075.json",
+      "sha256": "8a97bb3941b13f599d8d8cd4db0c01cfa7aed1ebba0dd80cf85953ce5a2ba2af",
+      "bytes": 4244,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/m5stack-module-4encodermotor-m138.json",
+      "sha256": "e0bea652da20cf57965eaf275a64f23de9dce787bd3d8f5c9b12027cab4a9e2f",
+      "bytes": 4548,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/m5stack-module-4encodermotor-v11-m138.json",
+      "sha256": "b7d6b10852e7444ebd98192b6c548b10bad82c80ae1a67c6c0e018534c91dd0d",
+      "bytes": 7910,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/m5stack-module-servo2-m014b.json",
+      "sha256": "bc564b70871ead5e11b342922fbf6c28bc31c1a11f7b9a1b3117b459ba2ca1a4",
+      "bytes": 4157,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-reterminal-d1001.json",
+      "sha256": "bd0b5aff5751b5667857e66da8a092bc10b9e9d856c06da11a272077a8df33c2",
+      "bytes": 12120,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-reterminal-e1002.json",
+      "sha256": "15af8b26d083834fc679274f94a1e0101bee0205ea253c6dc87676def512e35e",
+      "bytes": 6432,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-reterminal-e1004.json",
+      "sha256": "5ca7b526add39a15da9462754b7a1a859470a3b51eb17958488f191e772f6b98",
+      "bytes": 7288,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-reterminal-sticky.json",
+      "sha256": "eff238b73fc9c4d40d3d56c30d055a9a40f503f6a2272d630dffaa09ae5b3987",
+      "bytes": 45524,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-sensecap-indicator-d1l.json",
+      "sha256": "b083bb4f14719efb2c0cc3ccc2da1573943dc9628ae1d5d615cb91097e50f3c7",
+      "bytes": 9614,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-sensecap-indicator-d1pro.json",
+      "sha256": "4d6cc77ccfeceb22c6d19f1655ac3d57967296b8e67d3bed48ddc5063530a155",
+      "bytes": 9726,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-sensecap-indicator-d1s.json",
+      "sha256": "977e64c31f4c5a17129a4979fe284a08eda5d2db79d5f49237b851c242dd6bdf",
+      "bytes": 9241,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-sensecap-indicator-meshtastic.json",
+      "sha256": "3dc5ef7fd024208e7e02340cb8b9f8c9c893fd250a139556a4f80a5125f9b9fd",
+      "bytes": 10222,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-sensecap-indicator.json",
+      "sha256": "a911c0c331bc8f4f76423e2e52b73075b0e80889e5c97cb8e7660dff87660d77",
+      "bytes": 7497,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-sensecap-watcher-w1-a.json",
+      "sha256": "1ff5e98745062c248adfb3270d300eb8f47ebc1a8e9a5c2cd191b9e07fca0373",
+      "bytes": 9877,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-sensecap-watcher-xiaozhi.json",
+      "sha256": "dc8c40088ebfbe64116ae73675b9c76cbdc957777bad6e93f39db7f2e5d5d666",
+      "bytes": 9687,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-sensecap-watcher.json",
+      "sha256": "e602aa19863388306b10e731754ffdd7e320ff32697311c0110be118fc405d59",
+      "bytes": 9459,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-xiao-ips-114.json",
+      "sha256": "a80bf8f46cdf491f24b24c0344c71390e463b2df7e218b5106620bdece907f97",
+      "bytes": 37449,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/seeed-xiao-ips-147.json",
+      "sha256": "573431fff4e02265ec268e7432c2d9cc3f1a88c481552202b343ad6f5e3f4712",
+      "bytes": 40568,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-lcd-1-28-b.json",
+      "sha256": "91ef5adf766b2db56dd787f6caa0158b4b7cc16e4aa8333c9d9291cee1638569",
+      "bytes": 4119,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-lcd-1-28.json",
+      "sha256": "b7042841d532f73493d5aafa0861eb07ee27b1066bc924b3ac01f57db8081b20",
+      "bytes": 4255,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-lcd-1-69.json",
+      "sha256": "d727c71e64afd6c776cd0bfe4d6a910f3ad2c8a680f1e88400e052f30ced4245",
+      "bytes": 4031,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-touch-lcd-1-28-b.json",
+      "sha256": "01bea347bda9b96fea75eaf343e4572cf82bf6ecc9d1f515fd6795facb182c78",
+      "bytes": 4671,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-touch-lcd-1-28.json",
+      "sha256": "0daef6ed72577c51ba988dac2319a193898db4351a056f7554782f558920d273",
+      "bytes": 4326,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-touch-lcd-1-69.json",
+      "sha256": "d094730042923e6b01c7d28846199c78d3b3b5134f30e65899594e3fdc30cb60",
+      "bytes": 4073,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/waveshare-esp32-s3-touch-lcd-1-85b-sku-34556.json",
+      "sha256": "21590ccb66981298ffaf877eb00c8603e75ce1a7e9013d8d12b4bfadfb3c8f8a",
+      "bytes": 4597,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/roles/waveshare-esp32-s3-touch-lcd-1-85b.json",
+      "sha256": "01710256b64e2b929623c93ed8a5223a958f8b935cfe0e40f12305f27e09ef8a",
+      "bytes": 4550,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/source-audit-scopes.json",
+      "sha256": "5136d1ee4a31eceee1f7e692c6e1df888d0f5b912e054654439cb122607b4617",
+      "bytes": 1291,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/lilygo-t-deck-plus-1.json.gz",
+      "sha256": "c0103551cc0612a86b9d64e8746d56ef625d9a08e0023983f74512b55d56b3d2",
+      "bytes": 4694,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/lilygo-t-deck-pro.json.gz",
+      "sha256": "b4908dd7dbc1374dfcc791ebd5702f63ab756e8e7396df2da9fa6ac407d5f080",
+      "bytes": 6234,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/lilygo-t-embed-cc1101.json.gz",
+      "sha256": "a197e06915c65334f6d906a98ac68fe2e7b4861c3d60ff93e6af0467e813e13d",
+      "bytes": 5656,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/lilygo-t-lora-pager.json.gz",
+      "sha256": "54b7f9e5aac9b7ec0df6464362daa30424c6e8b698f3082f709b645bf3f52d25",
+      "bytes": 7265,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/lilygo-t-twr-plus.json.gz",
+      "sha256": "11d9a91f85f6fbab7f2133e8f887d4f2f647b50311709c921e975b85101bc2e5",
+      "bytes": 5446,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/m5stack-atomic-hdriver-base-a092.json.gz",
+      "sha256": "fb7617e9ab71de3b3fdb45bb88b06dbbfcf1374fb2cb242c58529461634a5bc6",
+      "bytes": 4865,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/m5stack-atomic-motion-v12-a090-v12.json.gz",
+      "sha256": "ab051e7b361c07a8c593e50c2cc3f66c31a5c42ec90f65e5c94db236db1b7aec",
+      "bytes": 5884,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/m5stack-atomic-pwm-a114.json.gz",
+      "sha256": "d42079a587e5ff56703f540ac395c88f980443d068455ee803035e2928ec4a96",
+      "bytes": 4740,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/m5stack-atomic-stepmotor-base-a132.json.gz",
+      "sha256": "8cf148aeb6afc1d4911fe62f69feb476fc60be22248dec19f162fe024b3d7310",
+      "bytes": 4620,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/m5stack-hat-8servos-u076b.json.gz",
+      "sha256": "4119af3378ab876ee20d32b18dbf8ea0b44a98249637a431d2c222fbf2f61915",
+      "bytes": 2707,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/m5stack-hat-cback-driver-a100.json.gz",
+      "sha256": "dd434c1f011a917fbbff736ae5ebd867ccf7dd18a9a0a1f830eddedf059b7327",
+      "bytes": 2519,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/m5stack-hat-servo-u075.json.gz",
+      "sha256": "361df712437490c2c54f81b7fe35be2fe4fa405260b4060ae29fbb11ed3df069",
+      "bytes": 2783,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/m5stack-module-4encodermotor-m138.json.gz",
+      "sha256": "cc7aa7770b85174587b51d41f562d53ea11fe49effa08b32927046655e464ea8",
+      "bytes": 4723,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/m5stack-module-4encodermotor-v11-m138.json.gz",
+      "sha256": "5fb5dc385790ff52e15d6f4894a876a519bc5818e6e9aa5080749f43ab248e1c",
+      "bytes": 4065,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/m5stack-module-servo2-m014b.json.gz",
+      "sha256": "67402ea3609c82561b88634ffaeee0057cbe99dfd01dffd33555d1e9426c1c0a",
+      "bytes": 2667,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-reterminal-d1001.json.gz",
+      "sha256": "c6b3e8004f12973703410df3aa6179260dc0a849762eb5fe323825337f3de6fb",
+      "bytes": 4224,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-reterminal-e1002.json.gz",
+      "sha256": "7975cdd5eadec92251ead62aaed8fc920c7c5d812b577368afa3e88fbc0c95f6",
+      "bytes": 4201,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-reterminal-e1004.json.gz",
+      "sha256": "48844136441d968500b43dba34383e1087552c0467a942a2fd49bd2cf7d33332",
+      "bytes": 5002,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-reterminal-sticky.json.gz",
+      "sha256": "9f41a9521e1f543a36b65435728d076e1b98e0ed4f5d7cc4fffbee2c4bf487eb",
+      "bytes": 3938,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator-d1l.json.gz",
+      "sha256": "117b510e3094fd92f4d5b6b91418ae6726e438bd8c7d5e05f152f9757a019d99",
+      "bytes": 5631,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator-d1pro.json.gz",
+      "sha256": "cd9a08d24a053fd6b738d278a141a25c92ea5f9eaef37612c1f155ab4b2f4939",
+      "bytes": 5632,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator-d1s.json.gz",
+      "sha256": "22fc591e926f1fe84d5922c9e115a6e2b89fb13a26ba48848ba16733754224d0",
+      "bytes": 5363,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator-meshtastic.json.gz",
+      "sha256": "c1af22563c6510aea194c7a3ead23264832397003fe2b6548d9a88997066bf74",
+      "bytes": 5784,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator.json.gz",
+      "sha256": "cc5d5370727e07c04c9734595562d93a81c1c08970245569d1800223dbefbc65",
+      "bytes": 5205,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-sensecap-watcher-w1-a.json.gz",
+      "sha256": "a9aca2d55d997a8d2d74b64c89bf5534a8d2f6340d94eea86e8f07f49c1672f1",
+      "bytes": 6670,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-sensecap-watcher-xiaozhi.json.gz",
+      "sha256": "64f040f84cf660205d53f0d1c9b77f1c4ca01092d97f99441e70fe5e4c0b8345",
+      "bytes": 6151,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-sensecap-watcher.json.gz",
+      "sha256": "33cdbc104246ec5ed3b4dc6baed71805825eb563eac7667d936534c668f4ff05",
+      "bytes": 6767,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-xiao-ips-114.json.gz",
+      "sha256": "c74dc78c3185b6646cbdce933083adc6e70e8fa0d947408fe0e660a53646fde7",
+      "bytes": 4017,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/seeed-xiao-ips-147.json.gz",
+      "sha256": "66fb2e15a6ee13148a08f0b53d6303a44f01e980983b796e66651f3a7d1d88e8",
+      "bytes": 4350,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-lcd-1-28-b.json.gz",
+      "sha256": "894d8678eb63e773d4ab1e44d4bcae9ab30a591714e4a434da1b8ea536e0efd4",
+      "bytes": 3214,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-lcd-1-28.json.gz",
+      "sha256": "70ccafac0fc4a646ef6a66a4d684c8d0f523a6b27e27453e1361630ad1de6905",
+      "bytes": 3501,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-lcd-1-69.json.gz",
+      "sha256": "54056918700566e815620067376c13adc4c652632eb6e00a391258d066aa46d2",
+      "bytes": 4174,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-touch-lcd-1-28-b.json.gz",
+      "sha256": "3d865987d8d260fd19f48bf3dbab76289cf1c9888c4c640edf0abde15de0db42",
+      "bytes": 4108,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-touch-lcd-1-28.json.gz",
+      "sha256": "9be8c4b83d347db10fc1630bdbe78eed69d4b90e07c49f45134b2f9d9473c931",
+      "bytes": 4349,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-touch-lcd-1-69.json.gz",
+      "sha256": "9370fac4b33b20bc8f23e6262565ff0e207d68b416a1580183b0bee0451a61ff",
+      "bytes": 4843,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/waveshare-esp32-s3-touch-lcd-1-85b-sku-34556.json.gz",
+      "sha256": "50010dde646f16e339c73224d3086ac67e6716ad3636abbf2274dbb858570a2f",
+      "bytes": 4377,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/sources/waveshare-esp32-s3-touch-lcd-1-85b.json.gz",
+      "sha256": "0f844d566f71da9736c767cb4acb3634744ae4d0fc9a7743c5529c40c7da144d",
+      "bytes": 4366,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round16-onboarding/v11-target-qualification.json",
+      "sha256": "da6ff2f6c3d129bc4ee1046880e2e285d39bf178c81c7d552654d8f21ed5280c",
+      "bytes": 4221,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "docs/platform/s31-runtime.md",
       "sha256": "2e83e5c83a5ae0074fa4190d0dee98e5ae7d271e3b8994d897187b4dadb4b521",
       "bytes": 122078,
@@ -4045,6 +6789,55 @@
       "sha256": "b999dc69c3e4fbf8c3e0f09c250364850e552cac7129e57701506584e69d5320",
       "bytes": 4925,
       "mode": 420
+    },
+    {
+      "path": "docs/platform/screen-depth-bias-20261203/coplanar-candidate.webp",
+      "sha256": "2953c7a9a7cd51c9df72f5fb313966f0ee66f7524d7871a60fbef900d9cd00f3",
+      "bytes": 654,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/screen-depth-bias-20261203/coplanar-factor0-units4-negative.webp",
+      "sha256": "7adb3e3e7a87f025f068b4f8592349f9090169855bc27a4dd78f1e0d6491904e",
+      "bytes": 596,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/screen-depth-bias-20261203/curation-manifest.json",
+      "sha256": "464203ef062efb7b184d8b6bb09e5a04d8c1688aecf85be5bd58e6291356d998",
+      "bytes": 5165,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/screen-depth-bias-20261203/d1001-before-side.webp",
+      "sha256": "3d25cfeff59052135ba1e1b58564fd88332411f929e8fdbe6a457c6ddca8863b",
+      "bytes": 6026,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/screen-depth-bias-20261203/d1001-candidate-side.webp",
+      "sha256": "29165ffc0c831722d936d84114630794a256f8c0597c631b6d39e4b5cb2aef68",
+      "bytes": 5962,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/screen-depth-bias-20261203/numeric-checks.json.gz",
+      "sha256": "536a496a40a549f35a068c7ade4049f520f3a3cb863855ad36b1b5bf3a9cab1a",
+      "bytes": 3314191,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/screen-depth-bias-20261203/summary.json",
+      "sha256": "13a077d43708397a4e4332d828365cb91c799efde2991507f1a4a65bf8dbb2ad",
+      "bytes": 147664,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "docs/platform/seeed-75-runtime.md",
@@ -24555,8 +27348,8 @@
     },
     {
       "path": "tools/platform-accessory-planner-test.mjs",
-      "sha256": "bd669c130438fa53e0df2fffe4559f2f71a8694ae1c79283d95dda16007c589c",
-      "bytes": 18342,
+      "sha256": "0c544d3c894028eef44101478b36ec415b2bc93c6d5bcd30828ddd31c21aeccf",
+      "bytes": 18481,
       "mode": 420,
       "originalSha256": "b5de68f13177ee800287dd41d15f1d1cd50e07f75188d1dba899d80ae2c5e3f9"
     },
@@ -24914,10 +27707,11 @@
     },
     {
       "path": "tools/platform-derived-photo-depth-test.mjs",
-      "sha256": "794b708c50e302f735cd02b142c3ef3f70c11c328c0851d060d70730f87dee41",
+      "sha256": "6606d89fa9c365cdba9a1205c93fbfac58aba43ba8c4933c0fadef2950c43a1d",
       "bytes": 3196,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "794b708c50e302f735cd02b142c3ef3f70c11c328c0851d060d70730f87dee41"
     },
     {
       "path": "tools/platform-device-storage-test.mjs",
@@ -25673,9 +28467,10 @@
     },
     {
       "path": "tools/platform-pcb-placeholder-test.mjs",
-      "sha256": "8c905a28d42a1cc4e2017b4d940c1cd413f314a2e74195c76309ca287d264476",
-      "bytes": 1463,
-      "mode": 420
+      "sha256": "e0b4697293aaaea83fc117b472e5d37f7bf2d3e7f4a320e719208b2d67d4845a",
+      "bytes": 1467,
+      "mode": 420,
+      "originalSha256": "8c905a28d42a1cc4e2017b4d940c1cd413f314a2e74195c76309ca287d264476"
     },
     {
       "path": "tools/platform-photo-surface-test.mjs",
@@ -30253,6 +33048,76 @@
       "mode": 420
     },
     {
+      "path": "tools/screen-depth-bias/README.md",
+      "sha256": "e84e50ffcbca53a3d67a72c30b92c9330ad77f49c3ca640bfd74195cd93b8f27",
+      "bytes": 8535,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/screen-depth-bias/analyze.py",
+      "sha256": "4dbcc52afed40e3e915c4c5b76d3aedc99bd9d1d51d1ecc7b8287a49dbf94db5",
+      "bytes": 9457,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/screen-depth-bias/capture.py",
+      "sha256": "f72fff263e93ec38bef66b8ee2327dca025302e3caa874c2459d742c31603f10",
+      "bytes": 2758,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/screen-depth-bias/constant-sweep.py",
+      "sha256": "b2955d443d01d89e192e7ec4840f8eaabe9155c62439ca34cdcc51abd0c26e7c",
+      "bytes": 1640,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/screen-depth-bias/motion.py",
+      "sha256": "f3277376340d68b3a5c0fa839205e703ddba5bd2e7235d7ee4a23082e5df62f5",
+      "bytes": 1710,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/screen-depth-bias/precision.py",
+      "sha256": "97078cceaeecd5782454572d3d73aa9aed43dacb3f73beee01830687f8f5c41c",
+      "bytes": 1570,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/screen-depth-bias/prepare-inputs.py",
+      "sha256": "3921acde5422d99a4e3f50e027922c5c5137aaeabc59aaa3186aa58d9b5e1e9f",
+      "bytes": 4060,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/screen-depth-bias/review.html",
+      "sha256": "dd69a5741541bd799c4a1cbea20a0ff3a401479db6a9781007f923223af572ae",
+      "bytes": 326,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/screen-depth-bias/review.js",
+      "sha256": "4ae7331cdf486849aebe238ae53a9642c51e8a11dda4dc0c3e4aea4402a61693",
+      "bytes": 7785,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/screen-depth-bias/serve.py",
+      "sha256": "669fb7d74293cd4c345e924e31bf68f4463d80fdabe6703b2fecf2fbaab0ff43",
+      "bytes": 735,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/seeed-e1001-aa-depth-repair-20261202.py",
       "sha256": "d4ffb38225e9f589fb7395bdb69684fca0e7f4c103c4d16a802a78dddcfadefc",
       "bytes": 8865,
@@ -33026,6 +35891,13 @@
       "addedAfterImport": true
     },
     {
+      "path": "tools/verify-round16-onboarding.py",
+      "sha256": "2b026bd4a5847478195f5c31522c2845b1da2df34c1a4e695beb98e2c38a7631",
+      "bytes": 3572,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/verify-stack051-k012c.mjs",
       "sha256": "232161c2b887da0599966e4a50ef1abeb0a666ac62971532a71cde99f7f52178",
       "bytes": 11520,
@@ -35705,8 +38577,8 @@
     },
     {
       "path": "web/platform/catalog/accessories.json",
-      "sha256": "3d30524ad5adbe628c66c3f2cb266e967a4116243eb629e0c8d8792d5aa0a4a8",
-      "bytes": 1691262,
+      "sha256": "4f0410c2ac975065804b18420dfe8442decc576215090246bd42b0035308f66d",
+      "bytes": 1783495,
       "mode": 420,
       "originalSha256": "48157bb13c8be25ae68cd1f546ad84dffc8b8be65a0350d34e319a7656564afa"
     },
@@ -35719,8 +38591,8 @@
     },
     {
       "path": "web/platform/catalog/accessory-connections.json",
-      "sha256": "9e86648f211d967507c5840a54485eb9a6d22c6dc702986989dbada27eb9c262",
-      "bytes": 1683643,
+      "sha256": "128f0a5ab80bc5ca058ca6651ef69ae75df0c0b8dad270067ef7973e0f5d3746",
+      "bytes": 1840424,
       "mode": 420,
       "originalSha256": "5d2193b3940ea7ffa51d26056de4539bfcf8c3490d8195b8ca72c482c37c20fc"
     },
@@ -35787,8 +38659,8 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "c9bdc2f4b57fbbb636cd63283de470d7b58af06edd3fe60ff00ccc82ce99d4ef",
-      "bytes": 6130220,
+      "sha256": "b3ec3d228933d71a404e2a5c011fa4016d88c806d9943c4261f263a8435187de",
+      "bytes": 6245005,
       "mode": 420,
       "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },
@@ -36453,8 +39325,8 @@
     },
     {
       "path": "web/platform/knowledge/index.json",
-      "sha256": "bccf2480a455eda2198fccb6180b82d041e34d02d53f2408daabee4e45108a8b",
-      "bytes": 260894,
+      "sha256": "00f8101e657d2bd1eab8d8437f7e5e34437cad77ea2257d4e86283f39ff11bd2",
+      "bytes": 261097,
       "mode": 420,
       "originalSha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892"
     },
@@ -36528,8 +39400,8 @@
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "f2e4195d5608ebd779ac68606049a40571ad2827444d68101c4303c4151c69bc",
-      "bytes": 136262,
+      "sha256": "2c1944643579e2f8d8206d6cfe69dedc73eb66679d97747ff5035e37fa9ad582",
+      "bytes": 142041,
       "mode": 420,
       "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },
@@ -36595,8 +39467,8 @@
     },
     {
       "path": "web/platform/manufacturer-model.js",
-      "sha256": "551951ff27ecbddb048f0d68cd5c6d73d7b1ef640a2bcbff31d43d491a399894",
-      "bytes": 42258,
+      "sha256": "56d6a1b716c0431546d886beb6aff0f4584e27bc41d8815ecb9137d59ba1ec34",
+      "bytes": 42374,
       "mode": 420,
       "originalSha256": "c5efbe2b8789070f03ed690d0e6303cab355bd890c14ad6829a876a86dc9ad34"
     },

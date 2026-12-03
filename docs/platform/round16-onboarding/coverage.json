@@ -1,0 +1,722 @@
+{
+  "status": "MINIMAL_PUBLIC_CONTRACT_PROPOSAL_NOT_PUBLISHED",
+  "fixedExistingRoles": 37,
+  "roles": [
+    {
+      "id": "m5stack-hat-8servos-u076b",
+      "roleSummary": "docs/platform/round16-onboarding/roles/m5stack-hat-8servos-u076b.json",
+      "sources": "docs/platform/round16-onboarding/sources/m5stack-hat-8servos-u076b.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/m5stack-hat-8servos-u076b.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/m5stack-hat-8servos-u076b.json.gz",
+      "originalInputCount": 59,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/27094e293890-u076b-outer-arc-assumption-correction.json.gz",
+        "docs/platform/round16-onboarding/reports/e702a4ff9135-u076b-old-inspection-collision-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/bfbe28bd42f9-u076b-stage1-photo-registration-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/8f09b7332b17-u076b-alpha-boundary-refine.json.gz",
+        "docs/platform/round16-onboarding/reports/a0aa316b095b-u076b-stage2-alpha-edge-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/0b93fa401369-u076b-schema-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/af8fc6fe76a6-u076b-photo-fiducial-measurements.json.gz"
+      ],
+      "sourceRecordCount": 20,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "m5stack-atomic-motion-v12-a090-v12",
+      "roleSummary": "docs/platform/round16-onboarding/roles/m5stack-atomic-motion-v12-a090-v12.json",
+      "sources": "docs/platform/round16-onboarding/sources/m5stack-atomic-motion-v12-a090-v12.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/m5stack-atomic-motion-v12-a090-v12.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/m5stack-atomic-motion-v12-a090-v12.json.gz",
+      "originalInputCount": 59,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/9be468355da0-a090v12-initial-window-footprint-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/e4d8bff715c4-a090v12-original-path-collision-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/c9b00dab408f-a090v12-rear-Z-candidate-interference-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/7384019785e4-a090v12-original-inspection-mouth-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/f880dadfc57b-a090v12-schema-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/408ff18142ac-a090v12-current-source-image-comparison.json.gz"
+      ],
+      "sourceRecordCount": 35,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "m5stack-atomic-pwm-a114",
+      "roleSummary": "docs/platform/round16-onboarding/roles/m5stack-atomic-pwm-a114.json",
+      "sources": "docs/platform/round16-onboarding/sources/m5stack-atomic-pwm-a114.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/m5stack-atomic-pwm-a114.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/m5stack-atomic-pwm-a114.json.gz",
+      "originalInputCount": 57,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/70751a137152-a114-original-path-collision-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/3dd26eefbd9e-a114-schema-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/ecb0e96c2acb-a114-current-source-image-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/b63161b63401-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/0e88dca967c6-m5stack-atomic-pwm-a114.json.gz"
+      ],
+      "sourceRecordCount": 26,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "m5stack-atomic-hdriver-base-a092",
+      "roleSummary": "docs/platform/round16-onboarding/roles/m5stack-atomic-hdriver-base-a092.json",
+      "sources": "docs/platform/round16-onboarding/sources/m5stack-atomic-hdriver-base-a092.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/m5stack-atomic-hdriver-base-a092.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/m5stack-atomic-hdriver-base-a092.json.gz",
+      "originalInputCount": 54,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/91c10c40b887-a092-cap-through-slots-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/81ac23024727-a092-original-path-collision-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/7918f76565d2-a092-schema-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/a0ec789ed09c-a092-replay-environment.json.gz",
+        "docs/platform/round16-onboarding/reports/b63161b63401-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/0e88dca967c6-m5stack-atomic-pwm-a114.json.gz"
+      ],
+      "sourceRecordCount": 28,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "m5stack-atomic-stepmotor-base-a132",
+      "roleSummary": "docs/platform/round16-onboarding/roles/m5stack-atomic-stepmotor-base-a132.json",
+      "sources": "docs/platform/round16-onboarding/sources/m5stack-atomic-stepmotor-base-a132.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/m5stack-atomic-stepmotor-base-a132.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/m5stack-atomic-stepmotor-base-a132.json.gz",
+      "originalInputCount": 69,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/20dcf557aa94-a132-cap-through-slots-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/fabcee2e92ea-a132-visible-front-window-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/91e6fb77670b-a132-terminal-outer-mouth-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/1ff34ebc911b-a132-original-path-collision-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/e41854c4d9ea-a132-schema-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/084b1bc0a8ec-a132-current-source-image-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/b63161b63401-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/0e88dca967c6-m5stack-atomic-pwm-a114.json.gz",
+        "docs/platform/round16-onboarding/reports/28bee7922502-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/da371592b149-m5stack-atomic-stepmotor-base-a132-schema.json.gz"
+      ],
+      "sourceRecordCount": 28,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "m5stack-hat-servo-u075",
+      "roleSummary": "docs/platform/round16-onboarding/roles/m5stack-hat-servo-u075.json",
+      "sources": "docs/platform/round16-onboarding/sources/m5stack-hat-servo-u075.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/m5stack-hat-servo-u075.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/m5stack-hat-servo-u075.json.gz",
+      "originalInputCount": 60,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/99c38e0c12e7-u075-caller-binding-scope-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/7a429adc3963-u075-first-kit-layout-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/32dd6c94b29a-u075-back-mouth-source-footprint-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/ef481e69549f-u075-before-source-geometry-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/fde5a8a524ee-u075-before-caller-transform-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/2c309b3317fb-u075-schema-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/41346cd9a4d5-u075-kit-count-recheck.json.gz",
+        "docs/platform/round16-onboarding/reports/468faa14e21a-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/f38b814af41f-m5stack-hat-servo-u075-schema.json.gz"
+      ],
+      "sourceRecordCount": 21,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "m5stack-hat-cback-driver-a100",
+      "roleSummary": "docs/platform/round16-onboarding/roles/m5stack-hat-cback-driver-a100.json",
+      "sources": "docs/platform/round16-onboarding/sources/m5stack-hat-cback-driver-a100.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/m5stack-hat-cback-driver-a100.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/m5stack-hat-cback-driver-a100.json.gz",
+      "originalInputCount": 61,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/6ddc2bfa9148-a100-caller-normal-scope-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/92a17b80c330-a100-old-inspection-native-intersection-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/fc03b19f1538-a100-grove-depth-source-fit-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/55f704aae9b1-a100-hat-source-datum-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/b21c693bbf7c-a100-source-print-and-servo-bank-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/9b391ee6c0e3-a100-schema-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/51cfaaa07e1c-a100-independent-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/feae99939529-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/998e8c4bd5dd-independent-rebuild.json.gz"
+      ],
+      "sourceRecordCount": 21,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-xiao-ips-114",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-xiao-ips-114.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-xiao-ips-114.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-xiao-ips-114.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-xiao-ips-114.json.gz",
+      "originalInputCount": 93,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/ee73c1224321-negative-fixture.json.gz",
+        "docs/platform/round16-onboarding/reports/07227bc67123-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/faf04ae007bc-native-contact-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/a74e122218bd-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/7406f7c358bf-strict-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/747cfb30bab5-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/7e9731942363-source-registration.json.gz",
+        "docs/platform/round16-onboarding/reports/3f4044f87811-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/1410bf5ec7de-strict-replay-validation.json.gz"
+      ],
+      "sourceRecordCount": 22,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-xiao-ips-147",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-xiao-ips-147.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-xiao-ips-147.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-xiao-ips-147.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-xiao-ips-147.json.gz",
+      "originalInputCount": 56,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/e49dc986697e-negative-unapplied-upstream-catalog.json.gz",
+        "docs/platform/round16-onboarding/reports/5cb1a619e2d7-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/1f23fcf3c90f-source-registration.json.gz",
+        "docs/platform/round16-onboarding/reports/e4665dd16f50-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/59f7c1326f77-strict-replay-validation.json.gz"
+      ],
+      "sourceRecordCount": 24,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-sensecap-indicator",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-sensecap-indicator.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator.json.gz",
+      "originalInputCount": 63,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/4e2e03620cc5-optimized-guard-negatives.json.gz",
+        "docs/platform/round16-onboarding/reports/70d7489709e7-unmasked-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/4133ce942a9a-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/f9b20a9b4b20-unmasked-source-registration.json.gz",
+        "docs/platform/round16-onboarding/reports/d4c64c5d5c24-strict-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/b684a39c046d-forward-reverse-validation.json.gz"
+      ],
+      "sourceRecordCount": 36,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-sensecap-indicator-d1l",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-sensecap-indicator-d1l.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator-d1l.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator-d1l.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator-d1l.json.gz",
+      "originalInputCount": 63,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/4e2e03620cc5-optimized-guard-negatives.json.gz",
+        "docs/platform/round16-onboarding/reports/70d7489709e7-unmasked-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/4133ce942a9a-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/f9b20a9b4b20-unmasked-source-registration.json.gz",
+        "docs/platform/round16-onboarding/reports/d4c64c5d5c24-strict-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/b684a39c046d-forward-reverse-validation.json.gz"
+      ],
+      "sourceRecordCount": 40,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-sensecap-indicator-d1pro",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-sensecap-indicator-d1pro.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator-d1pro.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator-d1pro.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator-d1pro.json.gz",
+      "originalInputCount": 63,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/4e2e03620cc5-optimized-guard-negatives.json.gz",
+        "docs/platform/round16-onboarding/reports/70d7489709e7-unmasked-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/4133ce942a9a-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/f9b20a9b4b20-unmasked-source-registration.json.gz",
+        "docs/platform/round16-onboarding/reports/d4c64c5d5c24-strict-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/b684a39c046d-forward-reverse-validation.json.gz"
+      ],
+      "sourceRecordCount": 40,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-sensecap-indicator-d1s",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-sensecap-indicator-d1s.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator-d1s.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator-d1s.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator-d1s.json.gz",
+      "originalInputCount": 63,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/4e2e03620cc5-optimized-guard-negatives.json.gz",
+        "docs/platform/round16-onboarding/reports/70d7489709e7-unmasked-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/4133ce942a9a-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/f9b20a9b4b20-unmasked-source-registration.json.gz",
+        "docs/platform/round16-onboarding/reports/d4c64c5d5c24-strict-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/b684a39c046d-forward-reverse-validation.json.gz"
+      ],
+      "sourceRecordCount": 38,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-sensecap-indicator-meshtastic",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-sensecap-indicator-meshtastic.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-sensecap-indicator-meshtastic.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-sensecap-indicator-meshtastic.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-indicator-meshtastic.json.gz",
+      "originalInputCount": 63,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/4e2e03620cc5-optimized-guard-negatives.json.gz",
+        "docs/platform/round16-onboarding/reports/70d7489709e7-unmasked-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/4133ce942a9a-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/f9b20a9b4b20-unmasked-source-registration.json.gz",
+        "docs/platform/round16-onboarding/reports/d4c64c5d5c24-strict-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/b684a39c046d-forward-reverse-validation.json.gz"
+      ],
+      "sourceRecordCount": 43,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-reterminal-e1002",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-reterminal-e1002.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-reterminal-e1002.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-reterminal-e1002.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-reterminal-e1002.json.gz",
+      "originalInputCount": 44,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/e62d200b6ebf-optimized-guard-negatives.json.gz",
+        "docs/platform/round16-onboarding/reports/20d62906c0a5-shared-edge-original-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/2190c37e1cbb-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/dbf1428bb364-source-qualification.json.gz",
+        "docs/platform/round16-onboarding/reports/b944f5f3c2a7-forward-reverse-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/7665f5bb8fa3-replay-plan.json.gz"
+      ],
+      "sourceRecordCount": 27,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-reterminal-e1004",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-reterminal-e1004.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-reterminal-e1004.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-reterminal-e1004.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-reterminal-e1004.json.gz",
+      "originalInputCount": 48,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/05dafc505c54-optimized-guard-negatives.json.gz",
+        "docs/platform/round16-onboarding/reports/5c749e9873cc-port-normal-driver-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/5eb22ed608ba-incorrect-root-normal-node-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/6f9a4c45d79b-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/53d8cf2c62d8-source-registration.json.gz",
+        "docs/platform/round16-onboarding/reports/05b209d8b4da-initial-basis-schema-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/2271f4124814-forward-reverse-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/2a5fd8df1fd2-replay-plan.json.gz"
+      ],
+      "sourceRecordCount": 30,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-reterminal-sticky",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-reterminal-sticky.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-reterminal-sticky.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-reterminal-sticky.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-reterminal-sticky.json.gz",
+      "originalInputCount": 52,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/2a6441270182-optimized-guard-negatives.json.gz",
+        "docs/platform/round16-onboarding/reports/121dcf7193bd-primary-drawing-transport-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/d7cfcdccf37d-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/c4fe37a985ed-source-qualification.json.gz",
+        "docs/platform/round16-onboarding/reports/54e13c8b1134-initial-uppercase-id-schema-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/9297a02ad10d-CAC-privacy-owner-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/092bc87cf2bf-forward-reverse-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/005f4b4a1706-replay-plan.json.gz"
+      ],
+      "sourceRecordCount": 24,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-sensecap-watcher",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-sensecap-watcher.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-sensecap-watcher.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-sensecap-watcher.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-watcher.json.gz",
+      "originalInputCount": 56,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/9500c7586284-initial-overbroad-headon-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/28331e413a73-browser-initial-source-expectation-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/962507edb734-source-qualification.json.gz",
+        "docs/platform/round16-onboarding/reports/e39639ef1e90-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/9489a8bf3b98-forward-reverse-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/adaafc098061-replay-plan.json.gz"
+      ],
+      "sourceRecordCount": 46,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-sensecap-watcher-w1-a",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-sensecap-watcher-w1-a.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-sensecap-watcher-w1-a.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-sensecap-watcher-w1-a.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-watcher-w1-a.json.gz",
+      "originalInputCount": 37,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/46f826bfd5e8-initial-whole-transform-object-guard-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/a7990b688cc4-source-qualification.json.gz",
+        "docs/platform/round16-onboarding/reports/279bb511f5c9-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/e6e5771a559e-forward-reverse-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/8e7e9c97cca1-retained-pdf-photo-recheck.json.gz"
+      ],
+      "sourceRecordCount": 46,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-sensecap-watcher-xiaozhi",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-sensecap-watcher-xiaozhi.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-sensecap-watcher-xiaozhi.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-sensecap-watcher-xiaozhi.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-watcher-xiaozhi.json.gz",
+      "originalInputCount": 36,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/3951c6036d64-source-qualification.json.gz",
+        "docs/platform/round16-onboarding/reports/2953bf9133ec-browser-numeric-comparison.json.gz",
+        "docs/platform/round16-onboarding/reports/bb055c521fba-forward-reverse-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/567a477d7022-retained-pdf-photo-recheck.json.gz"
+      ],
+      "sourceRecordCount": 40,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "roleSummary": "docs/platform/round16-onboarding/roles/seeed-reterminal-d1001.json",
+      "sources": "docs/platform/round16-onboarding/sources/seeed-reterminal-d1001.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/seeed-reterminal-d1001.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/seeed-reterminal-d1001.json.gz",
+      "originalInputCount": 215,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/15195e36fe15-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/71ce8966cedf-source-qualification.json.gz",
+        "docs/platform/round16-onboarding/reports/de86c3a6a817-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/7220d697fc4f-replay-plan.json.gz",
+        "docs/platform/round16-onboarding/reports/017fc148232e-copper-depth-negative-receipt.json.gz",
+        "docs/platform/round16-onboarding/reports/abccd92bcd59-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/5c79f920b4f1-source-qualification.json.gz",
+        "docs/platform/round16-onboarding/reports/46b114e3f887-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/31421bb163be-replay-plan.json.gz",
+        "docs/platform/round16-onboarding/reports/71b124e6abe1-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/615f95a27718-source-qualification.json.gz",
+        "docs/platform/round16-onboarding/reports/625b141f5606-reverse-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/76bd3a6553f4-replay-plan.json.gz",
+        "docs/platform/round16-onboarding/reports/e88485755e59-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/6fca24bbbd7d-source-qualification.json.gz",
+        "docs/platform/round16-onboarding/reports/c0a05c4e4e51-reverse-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/044b654b4fe3-replay-plan.json.gz",
+        "docs/platform/round16-onboarding/reports/b2ef49b39f02-retained-negative-receipt.json.gz",
+        "docs/platform/round16-onboarding/reports/2df83361ccc9-replay-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/f356f0fdea5b-source-qualification.json.gz",
+        "docs/platform/round16-onboarding/reports/260e85324d86-reverse-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/1bf813f6e7a0-replay-plan.json.gz"
+      ],
+      "sourceRecordCount": 26,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "waveshare-esp32-c6-touch-lcd-1-69",
+      "roleSummary": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-touch-lcd-1-69.json",
+      "sources": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-touch-lcd-1-69.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-touch-lcd-1-69.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-touch-lcd-1-69.json.gz",
+      "originalInputCount": 56,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/adffc15a5536-privacy-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/827b75daa9d9-replay-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/daa25f7e4fc6-replay-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/486385cfbcc8-negative-and-limitations.json.gz",
+        "docs/platform/round16-onboarding/reports/ef538df35ab8-privacy-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/d13a091b6cfb-source-checks.json.gz"
+      ],
+      "sourceRecordCount": 41,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-1-69",
+      "roleSummary": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-lcd-1-69.json",
+      "sources": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-lcd-1-69.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-lcd-1-69.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-lcd-1-69.json.gz",
+      "originalInputCount": 55,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/e37089311f3d-privacy-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/d40a588861b2-replay-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/8b21860f8a42-mount-post-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/0f2ddc5930fa-negative-and-limitations.json.gz",
+        "docs/platform/round16-onboarding/reports/46b52b06a603-privacy-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/3bcaae09cedb-source-checks.json.gz"
+      ],
+      "sourceRecordCount": 36,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "waveshare-esp32-c6-touch-lcd-1-28",
+      "roleSummary": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-touch-lcd-1-28.json",
+      "sources": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-touch-lcd-1-28.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-touch-lcd-1-28.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-touch-lcd-1-28.json.gz",
+      "originalInputCount": 59,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/3904cee1e13a-privacy-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/621a7bf4a241-replay-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/14744e244249-circle-cpu-seam-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/96d624720083-negative-and-limitations.json.gz",
+        "docs/platform/round16-onboarding/reports/5a62e96a0f22-source-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/9884412113c2-contact-count-checks.json.gz"
+      ],
+      "sourceRecordCount": 30,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "waveshare-esp32-c6-touch-lcd-1-28-b",
+      "roleSummary": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-touch-lcd-1-28-b.json",
+      "sources": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-touch-lcd-1-28-b.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-touch-lcd-1-28-b.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-touch-lcd-1-28-b.json.gz",
+      "originalInputCount": 109,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/1fd26ce19292-privacy-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/9946599774ef-replay-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/d813e73b176f-privacy-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/fef4622b1b44-schema-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/2af337f53d1e-ui-preview-count-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/0c3860dbab4b-negative-and-limitations.json.gz",
+        "docs/platform/round16-onboarding/reports/e612606a68da-tf-schematic-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/7c5bc116d05f-source-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/dedde51bdfe1-back-view-harness-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/ec9f3d5addf2-schema-and-replay-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/b91f849d9c90-source-checks.json.gz"
+      ],
+      "sourceRecordCount": 29,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-1-28",
+      "roleSummary": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-lcd-1-28.json",
+      "sources": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-lcd-1-28.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-lcd-1-28.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-lcd-1-28.json.gz",
+      "originalInputCount": 54,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/c36e6277d0d0-schema-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/7ce735164489-replay-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/5b24889262bf-mup-initial-receipt-annotation-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/42a9ac2ce9ab-negative-and-limitations.json.gz",
+        "docs/platform/round16-onboarding/reports/dccb690133af-source-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/fa681bb44f58-source-measurements.json.gz"
+      ],
+      "sourceRecordCount": 21,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-1-28-b",
+      "roleSummary": "docs/platform/round16-onboarding/roles/waveshare-esp32-c6-lcd-1-28-b.json",
+      "sources": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-lcd-1-28-b.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-lcd-1-28-b.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-lcd-1-28-b.json.gz",
+      "originalInputCount": 58,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/2c0ae3c9018d-measurement-tool-public-correction.json.gz",
+        "docs/platform/round16-onboarding/reports/cf78e922d951-schema-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/58351d648bce-replay-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/b6c944b91b8b-screw-recess-prototype-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/e15f7703aac9-negative-and-limitations.json.gz",
+        "docs/platform/round16-onboarding/reports/4ac941a0e6c1-near-aa-bezel-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/f67989220913-source-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/5d781f12bb97-source-measurements.json.gz"
+      ],
+      "sourceRecordCount": 20,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "lilygo-t-embed-cc1101",
+      "roleSummary": "docs/platform/round16-onboarding/roles/lilygo-t-embed-cc1101.json",
+      "sources": "docs/platform/round16-onboarding/sources/lilygo-t-embed-cc1101.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/lilygo-t-embed-cc1101.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/lilygo-t-embed-cc1101.json.gz",
+      "originalInputCount": 77,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/323786e030b4-source-revision-scope-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/c85ebfd7ac81-source-variant-family-and-key-boundaries.json.gz",
+        "docs/platform/round16-onboarding/reports/e143b48f7405-reconstruction-negatives.json.gz",
+        "docs/platform/round16-onboarding/reports/3a70a470a4e7-physical-geometry-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/4b9ee9f50835-final-finite-port-views.json.gz"
+      ],
+      "sourceRecordCount": 45,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "lilygo-t-deck-plus-1",
+      "roleSummary": "docs/platform/round16-onboarding/roles/lilygo-t-deck-plus-1.json",
+      "sources": "docs/platform/round16-onboarding/sources/lilygo-t-deck-plus-1.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/lilygo-t-deck-plus-1.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/lilygo-t-deck-plus-1.json.gz",
+      "originalInputCount": 93,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/4fc2b0668527-ordinary-readonly-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/06314df554e1-negative-summary.json.gz",
+        "docs/platform/round16-onboarding/reports/b69d0dcb2f5b-physical-geometry-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/01eebd206dda-final-finite-port-views.json.gz"
+      ],
+      "sourceRecordCount": 31,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "lilygo-t-deck-pro",
+      "roleSummary": "docs/platform/round16-onboarding/roles/lilygo-t-deck-pro.json",
+      "sources": "docs/platform/round16-onboarding/sources/lilygo-t-deck-pro.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/lilygo-t-deck-pro.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/lilygo-t-deck-pro.json.gz",
+      "originalInputCount": 55,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/27b9b7e5a19d-source-card-reference-name-correction.json.gz",
+        "docs/platform/round16-onboarding/reports/cf25743b7f31-receipt-gap-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/c0fe8a5ac2fa-signed-zero-bytewise-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/e6bd182819bd-source-revision-scope-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/ee391300a087-numeric-acceptance-summary.json.gz",
+        "docs/platform/round16-onboarding/reports/250769c74d35-native-signed-zero-new-gpu-pair-check.json.gz"
+      ],
+      "sourceRecordCount": 43,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "m5stack-module-servo2-m014b",
+      "roleSummary": "docs/platform/round16-onboarding/roles/m5stack-module-servo2-m014b.json",
+      "sources": "docs/platform/round16-onboarding/sources/m5stack-module-servo2-m014b.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/m5stack-module-servo2-m014b.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/m5stack-module-servo2-m014b.json.gz",
+      "originalInputCount": 61,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/cf826f5c2edb-m014b-electrical-correction-catalog-schema-check.json.gz",
+        "docs/platform/round16-onboarding/reports/2374ab936f94-m014b-electrical-correction-consumer-check.json.gz",
+        "docs/platform/round16-onboarding/reports/fd7648029049-m014b-before-source-geometry-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/a56463d440f0-m014b-electrical-correction-proposal.json.gz",
+        "docs/platform/round16-onboarding/reports/90987dec161c-m014b-schema-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/bcfdc015e912-m014b-provided-cable-check.json.gz",
+        "docs/platform/round16-onboarding/reports/1f7742312ec7-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/8b29de447fb2-independent-rebuild.json.gz"
+      ],
+      "sourceRecordCount": 21,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "m5stack-module-4encodermotor-v11-m138",
+      "roleSummary": "docs/platform/round16-onboarding/roles/m5stack-module-4encodermotor-v11-m138.json",
+      "sources": "docs/platform/round16-onboarding/sources/m5stack-module-4encodermotor-v11-m138.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/m5stack-module-4encodermotor-v11-m138.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/m5stack-module-4encodermotor-v11-m138.json.gz",
+      "originalInputCount": 101,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/62dadf5b2bcb-m138v11-caller-initial-result-retrieval-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/8dcdc809f791-m138v11-contact-ray-expectation-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/45544f27c63e-m138v11-whole-scene-adapter-occlusion-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/955b55021bd4-m138v11-cad-search-refresh-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/bce3e846bdab-m138v11-draft1-paper-and-tail-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/7881549600ac-m138v11-power-paper-byte-interpretation-correction.json.gz",
+        "docs/platform/round16-onboarding/reports/3e0df92fcf7c-m138v11-electrical-correction-consumer-check.json.gz",
+        "docs/platform/round16-onboarding/reports/fcb964fec6c1-m138v11-before-source-geometry-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/741d19639552-m138v11-schema-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/ce5704b483d2-m138v11-independent-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/756ad770db24-m138v11-xt30-cavity-source-check.json.gz",
+        "docs/platform/round16-onboarding/reports/fda44b922cee-m138v11-xt30-cavity-prepare-byte-replay.json.gz",
+        "docs/platform/round16-onboarding/reports/ee7a3dd13eb9-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/81ee8c126bdf-independent-rebuild.json.gz",
+        "docs/platform/round16-onboarding/reports/d7b5e7355d30-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/f45c91ba05f6-knowledge-schema.json.gz"
+      ],
+      "sourceRecordCount": 31,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "lilygo-t-lora-pager",
+      "roleSummary": "docs/platform/round16-onboarding/roles/lilygo-t-lora-pager.json",
+      "sources": "docs/platform/round16-onboarding/sources/lilygo-t-lora-pager.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/lilygo-t-lora-pager.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/lilygo-t-lora-pager.json.gz",
+      "originalInputCount": 51,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/f9ad88f3bab4-numeric-acceptance-summary.json.gz",
+        "docs/platform/round16-onboarding/reports/91ec8ec06cea-fresh-source-replay-check.json.gz"
+      ],
+      "sourceRecordCount": 50,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "waveshare-esp32-s3-touch-lcd-1-85b",
+      "roleSummary": "docs/platform/round16-onboarding/roles/waveshare-esp32-s3-touch-lcd-1-85b.json",
+      "sources": "docs/platform/round16-onboarding/sources/waveshare-esp32-s3-touch-lcd-1-85b.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/waveshare-esp32-s3-touch-lcd-1-85b.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-s3-touch-lcd-1-85b.json.gz",
+      "originalInputCount": 58,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/c01f398bf3db-schema-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/d7648859cac1-replay-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/a76ac7a131aa-en-initial-capture-annotation-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/c29f94bdf6e1-negative-and-limitations.json.gz",
+        "docs/platform/round16-onboarding/reports/cd688e3a8bdd-source-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/c50a5add5578-video-frame-replay.json.gz"
+      ],
+      "sourceRecordCount": 32,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "waveshare-esp32-s3-touch-lcd-1-85b-sku-34556",
+      "roleSummary": "docs/platform/round16-onboarding/roles/waveshare-esp32-s3-touch-lcd-1-85b-sku-34556.json",
+      "sources": "docs/platform/round16-onboarding/sources/waveshare-esp32-s3-touch-lcd-1-85b-sku-34556.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/waveshare-esp32-s3-touch-lcd-1-85b-sku-34556.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-s3-touch-lcd-1-85b-sku-34556.json.gz",
+      "originalInputCount": 58,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/c01f398bf3db-schema-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/d7648859cac1-replay-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/a76ac7a131aa-en-initial-capture-annotation-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/c29f94bdf6e1-negative-and-limitations.json.gz",
+        "docs/platform/round16-onboarding/reports/cd688e3a8bdd-source-checks.json.gz",
+        "docs/platform/round16-onboarding/reports/c50a5add5578-video-frame-replay.json.gz"
+      ],
+      "sourceRecordCount": 32,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "m5stack-module-4encodermotor-m138",
+      "roleSummary": "docs/platform/round16-onboarding/roles/m5stack-module-4encodermotor-m138.json",
+      "sources": "docs/platform/round16-onboarding/sources/m5stack-module-4encodermotor-m138.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/m5stack-module-4encodermotor-m138.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/m5stack-module-4encodermotor-m138.json.gz",
+      "originalInputCount": 49,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/160e52f14a5a-m138old-gpu-polygon-footprint-coverage-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/398aab2dd914-m138old-before-source-geometry-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/94673f9df686-m138old-schema-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/8248a5e4946b-m138old-independent-rebuild-check.json.gz",
+        "docs/platform/round16-onboarding/reports/3a4d41a7147e-validation.json.gz",
+        "docs/platform/round16-onboarding/reports/db7c18888c12-independent-rebuild.json.gz"
+      ],
+      "sourceRecordCount": 36,
+      "newCombinedAcceptance": false
+    },
+    {
+      "id": "lilygo-t-twr-plus",
+      "roleSummary": "docs/platform/round16-onboarding/roles/lilygo-t-twr-plus.json",
+      "sources": "docs/platform/round16-onboarding/sources/lilygo-t-twr-plus.json.gz",
+      "ports": "docs/platform/round16-onboarding/ports/lilygo-t-twr-plus.json.gz",
+      "inputContract": "docs/platform/round16-onboarding/inputs/lilygo-t-twr-plus.json.gz",
+      "originalInputCount": 80,
+      "curatedReports": [
+        "docs/platform/round16-onboarding/reports/74207a6661ce-preview-2303-solids-contract-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/00812357a360-preview-uncompressed-size-negative.json.gz",
+        "docs/platform/round16-onboarding/reports/5c3b5658dc02-source-photo-identity-correction.json.gz",
+        "docs/platform/round16-onboarding/reports/16142b5ded61-runtime-mesh-contract-correction.json.gz",
+        "docs/platform/round16-onboarding/reports/c2aa9cad1590-negative-visible-wires-cad-check.json.gz",
+        "docs/platform/round16-onboarding/reports/efcca4f011e3-negative-visible-reference-intersections.json.gz",
+        "docs/platform/round16-onboarding/reports/22cb43a492f1-numeric-acceptance-summary.json.gz",
+        "docs/platform/round16-onboarding/reports/167b6defe889-oled-reference-cad-check.json.gz"
+      ],
+      "sourceRecordCount": 37,
+      "newCombinedAcceptance": false
+    }
+  ],
+  "sourceRecordsInFinalKB": 1196,
+  "historicalInputStagesNotGlobalCompletion": true,
+  "sourceAuditScopes": "source-audit-scopes.json",
+  "curationDoesNotSupplyFullPrivateProducerInputs": true,
+  "curatedReports": 231,
+  "figures": 6,
+  "outsideCutoffExcluded": true
+}

@@ -1,0 +1,99 @@
+{
+  "id": "m5stack-hat-servo-u075",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "m5stack-hat-servo-u075",
+    "sha256": "36a0591e4939b316740fe165779ad805c3ea653af6c2e1f12afdd0e1aff8fd41",
+    "bytes": 94239,
+    "unit": "mm",
+    "dimensions": {
+      "width": 24,
+      "height": 34.94,
+      "depth": 21.3,
+      "unit": "mm"
+    },
+    "limitations": [
+      "本型号仅一组8针HAT电接口；输出轴与背面两孔是机械观察，不增加可连接口、GPIO/PWM或舵机运行权限。",
+      "本SKU尺寸图给34.94/29.9/13.7/18.3/21.3mm；网站35×24×22保留为独立规格，模型以尺寸图约束，不借包装尺寸或兄弟HAT。",
+      "照片所见输出轴、黑色轮廓、端窗暗色浅包络及四种舵盘/五枚可见螺钉已登记；器件身份、隐藏舵机/齿轮/PCB/线缆与完整BOM未知。",
+      "随附舵盘和螺钉按照片估算，尺寸约±25%、厚度/孔径/齿数/螺纹与插合未知；保持未安装，不冒称全套工业适配。",
+      "两壳、PCB、针排和舵机固定，仅随附散件沿+Z12mm作作者查看；不是厂家卡扣/粘胶/线材释放路径。",
+      "针排Z1.2、端窗深度、纸贴与轴孔轮廓为来源登记估计，误差分别约±.25/±1/±.6mm，不是厂家公差；三维pin1、主机版次与电气路由未新增。",
+      "原厂照片权利另属厂家，图纸只是机械总体图，不能当电路原理图或固件执行证明。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "1876e274a3207d3642f2888510ef10e824016d19efe1813db7e09e746cc03247",
+    "bytes": 65902,
+    "hardwareRevision": "U075; exact user subrevision unresolved",
+    "identity": {
+      "manufacturer": "M5Stack",
+      "sku": "U075",
+      "roles": [
+        "host-dependent HAT accessory"
+      ],
+      "cadScope": "No exact-SKU product/PCB/STEP/STL or target footprint found in the retained complete996-entry official tree. Related product names/older HATs not substituted. Linked schematic is not PCB layout; full board CAD/standard connector CAD not established.",
+      "previewState": "Staticunpowered, hostnotinstalled"
+    },
+    "unknowns": [
+      {
+        "id": "user-revision",
+        "label": "用户实物子版次",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "SKU exact; user subrevision not inferred."
+      },
+      {
+        "id": "pcb-layout",
+        "label": "PCB完整布局/隐藏部件",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "No exact PCB CAD/Gerber/footprint found in retained officialtree; mechanicalplaceholder with UNKNOWN reverse."
+      },
+      {
+        "id": "pin1-mating",
+        "label": "三维pin1及插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "Each port requires mating-face/mirror/depth confirmation before cables. Header shape alone gives no Grove/Qwiic compatibility."
+      },
+      {
+        "id": "execution",
+        "label": "固件/电气/实机验证",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "Visual-only; no I²C/GPIO/PWM guest behavior, no realhardware verification."
+      },
+      {
+        "id": "optical-fit",
+        "label": "同视角与GPU实物对齐",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "Actual Three/CPU review receipt separate; no browser/GPU or manufacturing-fit conclusion."
+      }
+    ],
+    "sourceRecordCount": 21
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/m5stack-hat-servo-u075.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/m5stack-hat-servo-u075.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/m5stack-hat-servo-u075.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

@@ -1,0 +1,101 @@
+{
+  "id": "lilygo-t-lora-pager",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "lilygo-t-lora-pager",
+    "sha256": "1a976215d49739e4f1862f2824edcb0188b80cfa14fb2599448862c17530d6f2",
+    "bytes": 136909,
+    "unit": "mm",
+    "dimensions": {
+      "width": 89.4000015258789,
+      "height": 106.11446380615234,
+      "depth": 24.031293869018555,
+      "basis": "Unscaled source-derived60part reference envelope, not production metrology; published106x89x23 nominal retained separately."
+    },
+    "limitations": [
+      "原厂扬声器外观孔有真实1.021/2.021mm盲底；同型号实拍暗色仅投到保留原位的对应原CAD面，不钻穿、不删除三角形，不把黑色凹点当作已认证贯通风孔。",
+      "精确同SKU七STL全部三角形/顺序/六float字节保留，不缩放原CAD。厂家106×89×23为名义展开尺寸，unitlessSTL按mm解释未制造计量。",
+      "原前壳存在两处非流形共享边和近零体源片，原后壳/前壳38.0431、后壳/三键条6.52147、天线8.12e-5mm³原始交叠保留。诊断与新增参考件检查不能冒充全内部BOM装配认证。",
+      "屏AA55×25.4375依据实拍/原壳55.5×25.8开口及222×480原生比例估算；其对角约2.386英寸，与厂家2.33标称差异保留，不伪造面板datasheet。盖板0.7mm/参考LCD厚度、遮光墨层、光学/胶层/公差未知；真实AA位于源壳3.02123475mm前沿盖板下，支撑框承源壳1.52123475mm内面。",
+      "30键帽保持来源数值轮廓并由同SKU实拍字形贴图，明确可见高度修正；30字母实体键仅外观、现有运行时没有完整键盘矩阵；只有已存在encoder-press按压绑定，需当前SHA消费者验证。其隐藏开关/轴/卡扣尺寸未知；三键原厂一体条仍保留BOOT按压参考，Power/Reset独立执行件未认证。",
+      "USB/TF为原厂底视图+原CAD口沿约束的中空套/舌片/后止挡；隐藏深度与系列/针1/插合未知。顶针座由可见2×6、固定J3 HEADER2X6及External12-Pin相互印证；原图2×8文字冲突保留，2.54pitch有原标注，16.2×4.7壳体/井深为参考估算。",
+      "顶部圆形暗口身份未确定，不因ES8311麦克风/扬声器/耳机能力而推定外露耳机座或IR。仅特定内凹暗面来源视法向，不能作连接或插入轴认证。",
+      "PCB保持UNKNOWN空白参考、边界/厚度/板层叠未取得板级CAD；仅为避开原壳与已知插座而裁修估算轮廓，不制造线路或内部BOM。黑色扬声器背衬与轮廓/铜嵌件/铰链头只证实可见外观，隐藏固持和螺纹未认证。",
+      "背面同型号实拍仅投到未改的原壳背向三角形，光照/纹理不证明印刷以外的立体结构、NFC内部天线/线路、电池或元器件BOM；前后照片不遮盖真实帧缓冲。",
+      "4anchors均allowConnections=false，特定载体本地绝对mm/I装配变换；normal为有据朝外观察法向，并非已认证插合轴。展开仅示意观察，不是维修装配程序；源件不能隐藏，0%复位须与当前SHA验证。",
+      "原目录电气引脚、控件、固件与TF传输未改变。没有本轮固件/实机运行、完整端口插合、光学或品牌全量完成认证。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "2faf95ab9e6c30bd95d7542c41d68af37a541c5e28a138d617207bdc71eb80ac",
+    "bytes": 77487,
+    "hardwareRevision": "source-defined board; see selected scope",
+    "identity": {
+      "manufacturer": "LILYGO",
+      "sku": "T-Lora Pager",
+      "family": {
+        "id": "t-lora-series",
+        "name": "T-Lora 系列"
+      },
+      "providers": {
+        "lilygo-spark": {
+          "productId": "t-lora-pager",
+          "groupId": "t-lora-series",
+          "mappingScope": "product",
+          "catalogRevision": "0fd728e800d9ebaa5a15515b49aa6244f3453340"
+        }
+      },
+      "catalogImport": "lilygo-spark-2026-10-28"
+    },
+    "unknowns": [
+      {
+        "id": "hardware-variant",
+        "label": "具体硬件版次与选配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "商品页可能覆盖多个硬件、射频或屏幕选项；需要逐个核对。"
+      },
+      {
+        "id": "inputs-interfaces",
+        "label": "按键、引脚、接口与电气参数",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "已核实的按键与接线见 adapter-hardware；其余接口与电气细节仍需按具体硬件确认。"
+      },
+      {
+        "id": "mechanical",
+        "label": "尺寸、结构和 CAD",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "已建立可检查的模型；来源、估算和缺失结构见 modelReview。调试占位的尺寸不代表实物尺寸。"
+      },
+      {
+        "id": "runtime",
+        "label": "模拟执行与实机结果",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "板级协议和调试程序的实现范围见 runtimeSupport；完整出厂固件、未实现外设与实机结果仍未验证。"
+      }
+    ],
+    "sourceRecordCount": 50
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/lilygo-t-lora-pager.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/lilygo-t-lora-pager.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/lilygo-t-lora-pager.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

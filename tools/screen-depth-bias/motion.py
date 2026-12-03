@@ -1,0 +1,8 @@
+from pathlib import Path
+import argparse,subprocess,json
+p=argparse.ArgumentParser();p.add_argument('--output-dir',type=Path,required=True);p.add_argument('--port',type=int,required=True);p.add_argument('--label',default='motion');a=p.parse_args()
+code='''async page=>{await page.goto(URL);await page.waitForFunction(()=>!!window.fixture);const rows=[];for(const id of ['seeed-reterminal-d1001','synthetic-coplanar-display']){const initial=await page.evaluate(id=>fixture.load(id),id);for(const pose of ['side','grazing'])for(const jitter of [-.00003,-.00002,-.00001,0,.00001,.00002,.00003])rows.push(await page.evaluate(({pose,jitter})=>fixture.capture(pose,'actual',jitter),{pose,jitter}));await page.evaluate(()=>fixture.restore());if(initial.geometryAndOtherMaterialsSignature!==await page.evaluate(()=>fixture.signature()))throw Error('Non-slope contract mutation');}await page.evaluate(()=>fixture.dispose());return {method:'Prescribed +/-0.00003rad model-y perturbations around two fixed external views; no physical geometry, materials or visibility changes',rows};}'''.replace('URL',json.dumps('http://127.0.0.1:'+str(a.port)+'/tools/screen-depth-bias/review.html'))
+(a.output_dir/(a.label+'-driver.js')).write_text(code)
+r=subprocess.run([str(Path.home()/'.codex/skills/playwright/scripts/playwright_cli.sh'),'-s','screen-depth-bias-20261203','run-code',code],capture_output=True,text=True);(a.output_dir/(a.label+'-cli.txt')).write_text(r.stdout+r.stderr)
+if r.returncode:raise RuntimeError(r.stdout+r.stderr)
+data=json.loads(r.stdout.split('### Result\n')[1].split('\n### Ran')[0]);(a.output_dir/(a.label+'.json')).write_text(json.dumps(data,indent=2)+'\n');print('motion frames',len(data['rows']))

@@ -1,0 +1,101 @@
+{
+  "id": "lilygo-t-twr-plus",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "lilygo-t-twr-plus",
+    "sha256": "f3d0bbd25480f064979f46f271fd6c359799f08f55030f3bbbac2aeeebf35362",
+    "bytes": 618519,
+    "unit": "mm",
+    "dimensions": {
+      "width": 40.82200622558594,
+      "height": 125.87760925292969,
+      "depth": 28.696393966674805,
+      "basis": "Unscaled source assembly reference including externalRF1 andknob, not same measure scope as official39.5cover/117body/28.5nominal callouts."
+    },
+    "limitations": [
+      "Selected ownSKU Rev2.0 photos/source pins: right-side PTT, external mic retained. Rev2.1 left-PTT/audio-switching mechanics excluded; original product revision field/firmware/runtime unchanged. Unversioned PCBpackage is source evidence, not productionBOM certification.",
+      "All2303 source BRep solids/open shells/standalonefaces valid and inventoried. 2283 photo-selected source components placed; source RF2 external SMA20parts retained unplaced because actual default/photo population unresolved. SA818 native library product form does not change source electrical SA868 identity; initial photo U1misidentification explicitly corrected without moving U1/U5.",
+      "Source .05mm/.2rad finer mesh retained; runtime .05/.35 is a new tessellation, not original triangles byteexact. Same-refdes/material batching retains every nondegenerate placed surface. Exactly591 zero-Float32-area facets/totalarea0 removed; all nonzero-area triangles retained with recomputed normals. No native BRep entity deleted, loader512part/64MiB limits unchanged.",
+      "P6 five native holder components keep original shape/scale/Z but have one explicit180deg photo-selected pose correction about source holder centre: spring below/flat clip above, as two empty-seat photographs. Original source pose preserved; mount/polarity/battery contact or productiontolerances not certified.",
+      "OLED35x22 body/glass,1.3inch2:1AA and XY±.8mm are photo/nominal estimates. Real source9.15floor and10.75lip support10.7glass front/.05recess; four-sided coverage and original FPCslot checked. Glass .2mm/.08opacity, black ink, adhesive/module layers, transmission and supplier exactAA remain unknown; rendered optical transmission is only a visual estimate.",
+      "GNSS ceramic16.5x14x3.2/base, plain gold displayfold, visible two screwheads, plug and insulation loops are source-photo references with depth/profile/route estimates. Hidden antenna mount/feed/terminal endpoints, conductor route, actual supplier, complete screw shafts/threads/fastenerBOM unknown. No independent source components hidden to mask intersections.",
+      "Thirty original R.45 bores/15perbank/2.54pitch retained. Gold annuli outerR.8 estimate only, exactlycoplanar front/back visual artwork with material rasterbias, no source position or geometry displacement and no manufactured copperstack claim. Native PCB source .6237224thickness is not a verified production laminate.",
+      "USB J2 and TF J1 contain actual native mouth/shell/tongue/cavity geometry. TF entry is-X opposite+Xcontact tails; source supplier/pin1/insertion transform/mating/capture tolerances notcertified. CN1 hostUART, CN4 radioTOOLS and CN3 externalmic are distinct from advertised generic Qwiic capabilities; no I2C function invented for these sockets.",
+      "Native MIC1 face and source2mm case acoustic bore independently align; this is an onboardmicrophone observer, not a jack. Native P4 GNSSfeed and internalFPC/metalcarriers are source observers; hidden feed/contacts and acoustic grille detail unknown. CN2 speaker is occupied in source photos/currentclosedmodel; illustrative unplugged inspection separates plug/loops without hiding them.",
+      "Fourteen anchors allowConnections=false. Normals are independently native/photo observed surface directions, not certified insertion axes. Closed/expanded lowerbattery metalcarrier obstruction retained. Source-only camera proof does not grant external accessibility, mating or electricalrouting; normal/camera/opaque sourceparts are not adjusted for clear counts.",
+      "All native PCB inspection chunks share one rigidtranslation; displaycase/OLED/fold, photo antenna/feed and occupied speakerplug/loops are separate visible observation units with exactreset, not a verified serviceprocedure. ExistingBOOT/PTT/encoderpress/47-46 bindings and implementedSD SPI transport preserved; no factory firmware executed or new electricalperipheral simulated."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "d9fec3ae7bedbab3368fb3755aedb2c94f88639e9f7df9fefd5d1c636bd26392",
+    "bytes": 63097,
+    "hardwareRevision": "T-TWR Rev2.0 as explicitly linked to t-twr-plus in official README; SH1106 0x3c target",
+    "identity": {
+      "manufacturer": "LILYGO",
+      "sku": "T-TWR Plus",
+      "family": {
+        "id": "t-twr-series",
+        "name": "T-TWR 系列"
+      },
+      "providers": {
+        "lilygo-spark": {
+          "productId": "t-twr-plus",
+          "groupId": "t-twr-series",
+          "mappingScope": "product",
+          "catalogRevision": "0fd728e800d9ebaa5a15515b49aa6244f3453340"
+        }
+      },
+      "catalogImport": "lilygo-spark-2026-10-28"
+    },
+    "unknowns": [
+      {
+        "id": "hardware-variant",
+        "label": "具体硬件版次与选配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "商品页可能覆盖多个硬件、射频或屏幕选项；需要逐个核对。"
+      },
+      {
+        "id": "inputs-interfaces",
+        "label": "按键、引脚、接口与电气参数",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "已核实的按键与接线见 adapter-hardware；其余接口与电气细节仍需按具体硬件确认。"
+      },
+      {
+        "id": "mechanical",
+        "label": "尺寸、结构和 CAD",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "已建立可检查的模型；来源、估算和缺失结构见 modelReview。调试占位的尺寸不代表实物尺寸。"
+      },
+      {
+        "id": "runtime",
+        "label": "模拟执行与实机结果",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "板级协议和调试程序的实现范围见 runtimeSupport；完整出厂固件、未实现外设与实机结果仍未验证。"
+      }
+    ],
+    "sourceRecordCount": 37
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/lilygo-t-twr-plus.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/lilygo-t-twr-plus.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/lilygo-t-twr-plus.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

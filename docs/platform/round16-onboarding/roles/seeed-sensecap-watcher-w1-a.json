@@ -1,0 +1,224 @@
+{
+  "id": "seeed-sensecap-watcher-w1-a",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "seeed-sensecap-watcher-w1-a",
+    "sha256": "bf53d98167029f4e5b8d2cd51ed7f0a2d47ef30863393947fd66a6fdf69665ce",
+    "bytes": 68515,
+    "unit": "mm",
+    "dimensions": {
+      "width": 65,
+      "height": 68.953492,
+      "depth": 20.2,
+      "unit": "mm",
+      "basis": "cad-measurement",
+      "scope": "Device body; deployed stand, optional cables and auxiliary hit areas are excluded."
+    },
+    "limitations": [
+      "Manufacturer geometry is a debugging preview; no mechanical fit or hardware firmware validation is implied.",
+      "No calibrated three-view photo overlay has been measured; retained official photos support inspection, not a manufacturing-tolerance pass.",
+      "Original CAD colors are used where available; other surface colors are approximate. Electrical connector insertion and pin order are not certified by these meshes.",
+      "Transparent shell appearance approximates official photos; transparency is a presentation material and does not measure optical properties.",
+      "Manufacturer body specification 69×65×20mm uses height/width ordering; model front is65mm wide and68.953mm high. Deployed stand remains in native coordinates.",
+      "No encoder GPIO identity or connector mating certification is inferred from CAD geometry.",
+      "The target is separate SKU 113991315. Shared Watcher CAD preserves original component coordinates; the clear/transparent enclosure follows the exact SKU photo.",
+      "Source CAD does not establish a specific internal hardware revision or transfer firmware verification.",
+      "Source open face 92 had been called a protective film without independent physical-layer evidence. It substantially overlaps the real front shell and is now omitted to avoid duplicate-depth rendering; original source CAD and selected solid positions are preserved. Lens, LCD and screen bezel remain separate.",
+      "Historical superseded earlier preview wording: Visible framebuffer depth: front surface registration uses native touch component28 face28; not an internal LCD layer relocation. Exact visible AA diameter and optical/refraction behavior remain uncalibrated. Current under-glass AA supersedes this TP-front image projection; native solids stay unchanged.",
+      "AA36.96 and VA37.30+/-0.15 come from a compatible FT-01545 dimensional family, not proof of exact Seeed stock MPN. Own native TPOD48.7 and LCMod39.364x41.5282 support registration, but native LCM1.70mm differs from family1.58+/-0.10; hidden version/glue/pixel depth remains unknown.",
+      "LCD image8.02 uses original native LCMfront8.0 plus.02 render bias. Real TPfront9.1/back8.0, black mask/outside and every non-top source triangle stay. Nonzero.08 opacity only visual estimate; true transmission/refraction not modeled. VA256-edge partition preserves native plane coverage within Float32 rounding.",
+      "Original sourcefront92 omitted duplicate remains historically omitted; no restored protective film theory. Old562/612 behind-target support and actual expanded shell occlusion are negative/history, not claimed repaired by tolerance or hidden geometry.",
+      "This exact seeed-sensecap-watcher-w1-a SKU113991315 title/hero retained source is used only for visible clear-case identity. Shared Watcher native geometry and compatibleFT-01545 AA/VA do not certify hidden shipped module/revision. Original transparent housing.opacity.45 is a legacy visual estimate, not measured optical transmission; no housing geometry/material/visibility change.",
+      "Expanded physical first-hit, declared optical path and actual raster contribution are independent. WhiteW1B expanded40 no-raster-contribution count must not be inherited for a clear case. Preserve all original source bodies, extracted photo identity, metadata-retention distinction and firmware/runtime capabilities."
+    ],
+    "omittedComponents": [
+      {
+        "sourceFile": "source.stp",
+        "components": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          38,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100
+        ],
+        "reason": "Use the later 00-ASM-WATCHER-V1_ASM native assembly. Omit earlier WATCHER_0409_ASM, its repeated TF socket sheets, an alternative overlapping ST-TF-003J socket, a duplicate card-door shell, and unplaced camera/title geometry including a source part near Z=-826mm. Native placement of the selected assembly is unchanged."
+      },
+      {
+        "file": "source.stp",
+        "sharedAssetProductId": "seeed-sensecap-watcher",
+        "components": [
+          92
+        ],
+        "previousPreviewName": "front-protective-film",
+        "reason": "Overlapping open CAD face; 510 of 514 triangle centers project onto source front-shell component 21, with 493 within the 0.12 mm tessellation tolerance. Opposite residual signs produce depth-fighting. No distinct physical film thickness/part identity is established, so keep the original STEP but omit this duplicate display surface; do not translate or scale the housing.",
+        "evidence": "docs/platform/evidence/seeed-expanded-models/watcher-front-overlap.json"
+      }
+    ],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "2820c66ccb7b901c6740ff86864df72fce382b1a88ffd917de7e9ee5a18eed33",
+    "bytes": 122603,
+    "hardwareRevision": "unspecified",
+    "identity": {
+      "manufacturer": "Seeed Studio",
+      "sku": "113991315",
+      "scope": "exact SKU or explicitly selected commercial kit configuration",
+      "family": {
+        "id": "seeed-sensecap",
+        "name": "Seeed Studio SenseCAP"
+      },
+      "releaseDateBasis": "unknown"
+    },
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "Exact commercial announcement date",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-spec"
+        ],
+        "notes": "Not established. Neither source modification time nor a date-like SKU is used as a launch date."
+      },
+      {
+        "id": "hardware-revision",
+        "label": "User hardware manufacturing revision",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-spec"
+        ],
+        "notes": "Document/PCB revisions are source identities, not a claim about the user’s unit."
+      },
+      {
+        "id": "complete-runtime",
+        "label": "Complete emulation and real hardware compatibility",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-spec"
+        ],
+        "notes": "Partial bus models and individual firmware output tests are reported separately; no real hardware test was performed."
+      },
+      {
+        "id": "uiflow1",
+        "label": "UIFlow1 exact product build",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow1-guide"
+        ],
+        "notes": "Official UIFlow1 entry was checked; no exact SKU / screen configuration target was located. This is not a claim that future upstream support is impossible."
+      },
+      {
+        "id": "uiflow2",
+        "label": "UIFlow2 exact product build",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow2-source",
+          "uiflow2-xiao-board"
+        ],
+        "notes": "The base XIAO ESP32-S3 board does not establish compatibility with this exact peripheral set or selected panel."
+      },
+      {
+        "id": "xiaozhi",
+        "label": "XiaoZhi exact product build",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "xiaozhi-board-inventory"
+        ],
+        "notes": "The reviewed fixed board inventory did not establish this exact commercial edition or panel configuration. No same-MCU compatibility is inferred."
+      },
+      {
+        "id": "mechanical-assembly-completion",
+        "label": "完整装配、层叠与机械配合精校",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "round04-watcher-native-cad"
+        ],
+        "notes": "本轮仅将可见图像贴合原生触控前面9.10+0.02mm，内部LCD前面8.0mm未移；精确AA/折射未知。严格射线的50个后方支撑不是前挡，展开仍保留404条真实前壳遮挡；共享几何不认证SKU内部完全相同。 具体未完成范围见资产mechanicalReview.limits。"
+      }
+    ],
+    "sourceRecordCount": 46
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/seeed-sensecap-watcher-w1-a.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/seeed-sensecap-watcher-w1-a.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/seeed-sensecap-watcher-w1-a.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

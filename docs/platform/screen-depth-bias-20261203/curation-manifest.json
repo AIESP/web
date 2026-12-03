@@ -1,0 +1,145 @@
+{
+  "files": [
+    {
+      "path": "coplanar-candidate.webp",
+      "bytes": 654,
+      "sha256": "2953c7a9a7cd51c9df72f5fb313966f0ee66f7524d7871a60fbef900d9cd00f3"
+    },
+    {
+      "path": "coplanar-factor0-units4-negative.webp",
+      "bytes": 596,
+      "sha256": "7adb3e3e7a87f025f068b4f8592349f9090169855bc27a4dd78f1e0d6491904e"
+    },
+    {
+      "path": "d1001-before-side.webp",
+      "bytes": 6026,
+      "sha256": "3d25cfeff59052135ba1e1b58564fd88332411f929e8fdbe6a457c6ddca8863b"
+    },
+    {
+      "path": "d1001-candidate-side.webp",
+      "bytes": 5962,
+      "sha256": "29165ffc0c831722d936d84114630794a256f8c0597c631b6d39e4b5cb2aef68"
+    },
+    {
+      "path": "numeric-checks.json.gz",
+      "bytes": 3314191,
+      "sha256": "536a496a40a549f35a068c7ade4049f520f3a3cb863855ad36b1b5bf3a9cab1a"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 147664,
+      "sha256": "13a077d43708397a4e4332d828365cb91c799efde2991507f1a4a65bf8dbb2ad"
+    }
+  ],
+  "imageConversions": [
+    {
+      "sourcePrivatePNG": "before-seeed-reterminal-d1001-side-legacy.png",
+      "sourcePNGBytes": 13108,
+      "sourcePNGSha256": "a40974e77d29ef325ede37cd995c4444953c7e2733292895736f827207f0c1f1",
+      "publicWebP": "d1001-before-side.webp",
+      "publicWebPBytes": 6026,
+      "publicWebPSha256": "3d25cfeff59052135ba1e1b58564fd88332411f929e8fdbe6a457c6ddca8863b",
+      "dimensions": [
+        580,
+        580
+      ],
+      "decodedRGBABytes": 1345600,
+      "decodedRGBASha256": "ee95949a050ca4e7e2398c12f31d2a7c6abb45c90d0962a233fb43b879f23476",
+      "decodedRGBAByteExact": true,
+      "encoder": "cwebp 1.6.0\nlibsharpyuv: 0.4.2",
+      "parameters": [
+        "-lossless",
+        "-exact",
+        "-q",
+        "100",
+        "-m",
+        "6",
+        "-metadata",
+        "icc"
+      ],
+      "decodeVerification": "ffmpeg PNG and WebP decoders to unscaled 8-bit rgba rawvideo; complete byte comparison"
+    },
+    {
+      "sourcePrivatePNG": "constant32-seeed-reterminal-d1001-side-actual.png",
+      "sourcePNGBytes": 13029,
+      "sourcePNGSha256": "bc9f1a967054fa43acdcf449b5a59fa99b741709bb0f540b59e4b8a805ff15b6",
+      "publicWebP": "d1001-candidate-side.webp",
+      "publicWebPBytes": 5962,
+      "publicWebPSha256": "29165ffc0c831722d936d84114630794a256f8c0597c631b6d39e4b5cb2aef68",
+      "dimensions": [
+        580,
+        580
+      ],
+      "decodedRGBABytes": 1345600,
+      "decodedRGBASha256": "e69df982441ac8f3d357beace440c4e6ec5678825fa4ec03989835b93d8927b6",
+      "decodedRGBAByteExact": true,
+      "encoder": "cwebp 1.6.0\nlibsharpyuv: 0.4.2",
+      "parameters": [
+        "-lossless",
+        "-exact",
+        "-q",
+        "100",
+        "-m",
+        "6",
+        "-metadata",
+        "icc"
+      ],
+      "decodeVerification": "ffmpeg PNG and WebP decoders to unscaled 8-bit rgba rawvideo; complete byte comparison"
+    },
+    {
+      "sourcePrivatePNG": "before-synthetic-coplanar-display-grazing-zero.png",
+      "sourcePNGBytes": 3024,
+      "sourcePNGSha256": "62ff632b157fccb15e2058da3400a986e58e1c07025cb5641d7b1eca399eef02",
+      "publicWebP": "coplanar-factor0-units4-negative.webp",
+      "publicWebPBytes": 596,
+      "publicWebPSha256": "7adb3e3e7a87f025f068b4f8592349f9090169855bc27a4dd78f1e0d6491904e",
+      "dimensions": [
+        580,
+        580
+      ],
+      "decodedRGBABytes": 1345600,
+      "decodedRGBASha256": "bece51574185c2290498a4fca8732d099749a03b455fc63a597cc9a9e0531c82",
+      "decodedRGBAByteExact": true,
+      "encoder": "cwebp 1.6.0\nlibsharpyuv: 0.4.2",
+      "parameters": [
+        "-lossless",
+        "-exact",
+        "-q",
+        "100",
+        "-m",
+        "6",
+        "-metadata",
+        "icc"
+      ],
+      "decodeVerification": "ffmpeg PNG and WebP decoders to unscaled 8-bit rgba rawvideo; complete byte comparison"
+    },
+    {
+      "sourcePrivatePNG": "constant32-synthetic-coplanar-display-grazing-actual.png",
+      "sourcePNGBytes": 3182,
+      "sourcePNGSha256": "081bb529f8b5ea78de62d008465daafac21c0c1dc3c37377a12c64413b37cda0",
+      "publicWebP": "coplanar-candidate.webp",
+      "publicWebPBytes": 654,
+      "publicWebPSha256": "2953c7a9a7cd51c9df72f5fb313966f0ee66f7524d7871a60fbef900d9cd00f3",
+      "dimensions": [
+        580,
+        580
+      ],
+      "decodedRGBABytes": 1345600,
+      "decodedRGBASha256": "fb290af57379169732435a34e7ccdc76b9516b4dcfb6270e8ab086a626ec2ae0",
+      "decodedRGBAByteExact": true,
+      "encoder": "cwebp 1.6.0\nlibsharpyuv: 0.4.2",
+      "parameters": [
+        "-lossless",
+        "-exact",
+        "-q",
+        "100",
+        "-m",
+        "6",
+        "-metadata",
+        "icc"
+      ],
+      "decodeVerification": "ffmpeg PNG and WebP decoders to unscaled 8-bit rgba rawvideo; complete byte comparison"
+    }
+  ],
+  "numericCuration": "Parsed original report JSON and deterministic gzip. Original per-report bytes are represented by SHA-256; no numeric values are altered. Private PNG bytes remain in the original lane receipts. Public lossless WebP bytes differ; full decoded RGBA bytes are equal, with conversion receipts above. Private resource handles, browser drivers and CLI text are excluded."
+}

@@ -1,0 +1,99 @@
+{
+  "id": "lilygo-t-deck-pro",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "lilygo-t-deck-pro",
+    "sha256": "c3f3ecc6409eeecc0b743848be517bbe916c39fc12ba42b348390db5c049c60a",
+    "bytes": 126160,
+    "unit": "mm",
+    "dimensions": {
+      "width": 66.52897644042969,
+      "height": 120.14982604980469,
+      "depth": 13.550024032592773,
+      "basis": "Finite explicit63part reference bounds in unscaled nativeCAD mm including estimated raisedkeycaps; not independent finished-unit metrology."
+    },
+    "limitations": [
+      "Targetis ProV1.0/HD-V1-250326 only; fourpinnedSTLs matchbaseline byteexact after properrigidR/T, unitlesssource interpretedmm/no scaling. Native66.529x120.150x13 versuspublished66x120x13.5 mismatch retained; current63partkeycapenvelope13.55 is reference, not metrology.",
+      "Actualsourcecasehas4positivecase/sidekey interferencepairs, preserved notsilentlyfixed; noindustrialfullassemblycertificate. Allnewreference meshes must independentlycheckfor noincorrect overlaps.",
+      "GDEQ031T10 familyPDF gives47.04x62.72 AA/53.24x73.8x.926body and2.64long-axisAAoffset. Coveroutlinefits real5.5ledge/6.5lip; EPDfitsunder4.3sourceflange, pixelundercover. AAposition±.8mm, cover.98/transmission/1.2touch-adhesivegap unknown; no calibratedoptics.",
+      "USBhollowmetal/tongue and oneU24 WL-SIM3IN2-238 commoncardmouth are visualreferences. Cardrim~4mm recessedrelativeUSB fromownV1barephoto±1mm; percardlayers/secondSIMbank, supplier/pin1/mating/drills unknown. ExistingSPI36/33/47/CS48andruntime retained; SIMfunction conditional4G, notPCM grant.",
+      "InternalreferencePCBapprox58.4x111x.76/1.72..2.48 stack±.6mm; shape/notches conservativefromphotoandactualcaseclearance, notfaboutline. PhotoserviceXYaffine±2.5mm, sourcephoto/CAD feature residuals retained, no source CADscale toforcefit. Tiny.832833mm2 detachedgeneratedreferenceisland excluded, no nativepartdeleted.",
+      "FourphotoRFcontacts are readonlyphysicalobservations; GSMlabel inPCMphoto grantsnocellularfunction. FPCwhite/black role-associationtoP3sixsignal/J7twentyfive candidates unconfirmed; mountpad26/27 arenotsignals. Lowertwo-wire black/redoccupation shown, endpointfunction unknown; lowerwhitehousingP5speaker/P6UART assignment and contactcount unresolved. Sixsolidgoldpads notdrills/numberednetmapping. No exterior3.5mmjack inventedfromcapabilityicon/schematicalone.",
+      "ClosedrearphotoandbarePCMboardcomponent/traceappearance flattenedontovisualsurfaces; internalactualdepths/BOM/battery/route/supports unknown. PCMreference notproofofclosedunit/defaultoption; A7682E versusPCM independentfromV1.0/V1.1hardwareaxis. Cosmeticphoto metalperforation marks notcertified3Dventholes. Originalrawsource bodiesandUTC unchanged.",
+      "All12anchors allowConnections=false withspecificactualcarrier localmm/I assemblytransform. Normals are observedsourceviews, notcertifiedmatingaxes. Source-only finitevisibility is notexternalreachability/electricalgrant. Internalgroups separate onlyforillustrativeinspection, notserviceprocedure; alloriginalpartsvisible/reset.",
+      "Original36controls/SDtransport/firmware/revision stayunchanged; no firmwareruntime executedhere, no wholebrand/fullcalibration claim. BOOT/RST splitpress surface ofonepiece sourceactuator remainsunresolved."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "7aa18915df127b4588da3dff20841200836357be0b637091954ed4ec1374fa19",
+    "bytes": 99059,
+    "hardwareRevision": "T-Deck Pro V1.0 / HD-V1-250326 only",
+    "identity": {
+      "manufacturer": "LILYGO",
+      "sku": "T-Deck Pro",
+      "family": {
+        "id": "t-deck-series",
+        "name": "T-Deck 系列"
+      },
+      "providers": {
+        "lilygo-spark": {
+          "productId": "t-deck-pro",
+          "groupId": "t-deck-series",
+          "mappingScope": "product",
+          "catalogRevision": "0fd728e800d9ebaa5a15515b49aa6244f3453340"
+        }
+      },
+      "catalogImport": "lilygo-spark-2026-10-28"
+    },
+    "unknowns": [
+      {
+        "id": "hardware-variant",
+        "label": "具体硬件版次与选配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "商品页可能覆盖多个硬件、射频或屏幕选项；需要逐个核对。"
+      },
+      {
+        "id": "inputs-interfaces",
+        "label": "按键、引脚、接口与电气参数",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "已核实的按键与接线见 adapter-hardware；其余接口与电气细节仍需按具体硬件确认。"
+      },
+      {
+        "id": "mechanical",
+        "label": "尺寸、结构和 CAD",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "已建立可检查的模型；来源、估算和缺失结构见 modelReview。调试占位的尺寸不代表实物尺寸。"
+      },
+      {
+        "id": "runtime",
+        "label": "模拟执行与实机结果",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "板级协议和调试程序的实现范围见 runtimeSupport；完整出厂固件、未实现外设与实机结果仍未验证。"
+      }
+    ],
+    "sourceRecordCount": 43
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/lilygo-t-deck-pro.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/lilygo-t-deck-pro.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/lilygo-t-deck-pro.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

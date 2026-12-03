@@ -1,0 +1,103 @@
+{
+  "id": "m5stack-module-4encodermotor-m138",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "m5stack-module-4encodermotor-m138",
+    "sha256": "eb85d2653f1738a8f141b9bf6164ebf78183700811c93ea16bfb0d5e5495fdbf",
+    "bytes": 597484,
+    "unit": "mm",
+    "dimensions": {
+      "width": 214.6999969482422,
+      "height": 115.0199966430664,
+      "depth": 13.200000762939453,
+      "unit": "mm",
+      "scope": "Own54x54x13.1body plusuninstalledprovided4pigtails/adapter authoredlayout; no displayUnitsrelabel."
+    },
+    "limitations": [
+      "本件为旧M138，保留自身R5/54mm/6.6壳高/7.6板面/13.1针尖；四个编码器4P与四个电机2P独立，不套v1.1四个6P口。",
+      "编码器实际接点Z4.6±0.3、电机5.35±0.55、XT30中心X9.1±0.4/Z4.15±0.35、腔深3.4±1.2mm为自身图/照片的作者登记估计，非厂家公差；M-BUS底面Z1.6±1.3保留本模型照片估计，不声称精确CAD/插合。",
+      "主体两面M-BUS同一电总线、八路独立信号/电机嘴、XT30与五SWD平焊盘共12组观察；新增仅观察，不加入电气graph或固件/刷写/电机权限。",
+      "四条100mm KF2510双线束和一条电源转换线按实际包装数量全部建为未安装功能件，只有五组随附整体+Z20作者查看；线径/端头/转接线真实长度与柔性未知，不假称工厂摆放或机械拆卸。",
+      "原PCB/器件/所见引脚与R5壳保留，主件固定；隐藏MCU铜层/焊点/线序/电压域/真实机械拆卸未知，原UNKNOWN不扩作虚构BOM。",
+      "旧V1.0固件/当前SDK/链接V1.1协议差异、0x24文档与0x23实拍冲突、3A/10W并发能力未知保持，不新增行为仿真或自动电源并接。"
+    ],
+    "omittedComponents": [],
+    "completeness": {
+      "status": "source-visible-complete-with-bounded-estimates",
+      "fullIncludedProductModeled": true,
+      "includedFunctionalResources": [
+        {
+          "item": "OwnoldM138source-visiblemodule",
+          "packageQuantity": 1,
+          "modeledQuantity": 1
+        },
+        {
+          "item": "DC5521femaleToXT30femaleadapter",
+          "packageQuantity": 1,
+          "modeledQuantity": 1,
+          "actualFactoryWireLengthMm": null
+        },
+        {
+          "item": "KF2510-2P100mmpigtails",
+          "packageQuantity": 4,
+          "modeledQuantity": 4,
+          "nominalLengthMm": 100
+        }
+      ],
+      "noBehaviorImplemented": true,
+      "scope": "Source-visiblefunctionalpackquantitiesmodeled, hiddenBOM/manufacturingfit/realfirmware notcertified."
+    }
+  },
+  "knowledge": {
+    "sha256": "97e39473dd8024bc745e1db78feee79df7b3a7f9196b530bdbde3937a9f71dc4",
+    "bytes": 398559,
+    "hardwareRevision": "Exact old M138 / own schematicV1.0; notM138-V11",
+    "identity": {
+      "manufacturer": "M5Stack",
+      "sku": "M138",
+      "sourceProposal": "055",
+      "visualOnly": true
+    },
+    "unknowns": [
+      {
+        "id": "hidden-copper",
+        "label": "隐藏铜层与封装底部",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-4",
+          "schematic"
+        ],
+        "notes": "两面可见外观有自身照片；只把实不可见的MCU底部/铜层标UNKNOWN，不盖掉已知整面。"
+      },
+      {
+        "id": "mating-and-power",
+        "label": "物理pin1/插合/并发供电",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "docs",
+          "photo-3",
+          "photo-5"
+        ],
+        "notes": "全部10三维锚点禁连，未校准公差/接线/电压域与电流预算。"
+      },
+      {
+        "id": "firmware-binary",
+        "label": "精确可执行固件与运行",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "fw-code-app-myfile-src-i2c-ex-c"
+        ],
+        "notes": "实际固定V1.0树67项没有bin/hex；未编译/运行固件，也未执行Easyloader主机exe。缺本固定树文件不等于世界上无固件。"
+      }
+    ],
+    "sourceRecordCount": 36
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/m5stack-module-4encodermotor-m138.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/m5stack-module-4encodermotor-m138.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/m5stack-module-4encodermotor-m138.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

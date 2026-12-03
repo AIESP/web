@@ -1,0 +1,182 @@
+{
+  "id": "lilygo-t-embed-cc1101",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "lilygo-t-embed-cc1101",
+    "sha256": "bfdafd1c81af817f12432faf960f8ac71104c90b48541e94d377702a823e9219",
+    "bytes": 96408,
+    "unit": "mm",
+    "dimensions": {
+      "width": 98.0,
+      "height": 39.0,
+      "depth": 31.100000381469727,
+      "basis": "Nativepropercaseframe/currentfinitevisiblebounds. Sourcecase98×39 versusofficial97.5×39 retained, no scalefit; unqualified2.8mm outerkeyposes excluded, not manufacturingcertificate."
+    },
+    "limitations": [
+      "原版T-Embed CC1101目标，不按Plus/NRF/Pro/SI4732或较新生产版扩展。旧目标日期、固定README/原型PCB文件标记不同，未据此认证当前生产BOM。",
+      "主板只采用独立机械注册的原生截面轮廓与USB中空套/内止壁/后焊脚；其它融合原型封装不整体移植。隐藏走线/芯片/层叠未知，板背UNKNOWN为项目说明而非厂商丝印。",
+      "LCD玻璃前面13.10mm贴原生窗口背台阶，实际像素12.652mm，模块驱动边、玻璃/AA/厚度/透明度均带照片估算范围；不表示制造或光学认证，不含静态屏幕照片冒充实时像素。",
+      "两四针口和TF共用真实-Y窗，照片估算上下层/内腔/深度，SH族参考与资料GH1.25称谓矛盾保留；针1、确切pitch/供应商、插合、隐藏安装与路线未知。UART44/43和I2C8/18仅对应已观测口视面，旧Qwiic1/2厂商序号无证，旧空pins及电气type保持。",
+      "两K268独立CAD原件/原矩阵/轴线/35.435及31.508mm³穿壳负面均留存，装配姿态未确认而不强行默认装入；所有已采用原壳一体舌与完整源三角形保留，不声称完整内部执行件BOM。GPIO6保持原fallback，未把整壳或身份不明舌片硬绑定成用户键。",
+      "灰色电芯、橙色端部薄片、小端板、白色/金色器件、两处银色背面与八个可见灯位置仅按本SKU照片及源支撑作可见估算。未标容量/厂牌/内部电路；八灯几何顺序不绑定电气串接编号，APA102/WS2812资料差异保留。未把选装NRF24软排线当默认件。",
+      "三件原生曲面保留共38枚零面积缝三角形，未修补/删除/移动原件以追求网格Boolean通过；独立原生BRep检查另列。原3controls/GPIO/固件/运行状态不变，五口仅视觉，显示传输/固件执行未在本模型修复中新增认证。"
+    ],
+    "omittedComponents": [
+      {
+        "name": "side-button-1",
+        "sourceFile": "K268-01-key01.stp",
+        "sourceComponents": [
+          0
+        ],
+        "originalAttemptedCaseMatrixRows": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            1.5
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            11.55
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "defaultAssemblyExcluded": true,
+        "assemblyStatus": "unplaced-source-pose-unqualified",
+        "internalActuatorBOMRoleUnresolved": true,
+        "reason": "Originalcandidate commonpose intersectsrealcase35.435/31.508mm3 andadds2.8mm unobservedexternalcaps beyondsource39mm case. SameSKUphotos showintegralU-cut flexure, not thoseprotrudingcaps; do notforcepose/exclude knownrealcomponent merelyforrayclear. Rawparts/originalposes/axis/render/variantuncertainties retained independently."
+      },
+      {
+        "name": "side-button-2",
+        "sourceFile": "K268-01-key02.stp",
+        "sourceComponents": [
+          0
+        ],
+        "originalAttemptedCaseMatrixRows": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            1.5
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            11.55
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "defaultAssemblyExcluded": true,
+        "assemblyStatus": "unplaced-source-pose-unqualified",
+        "internalActuatorBOMRoleUnresolved": true,
+        "reason": "Originalcandidate commonpose intersectsrealcase35.435/31.508mm3 andadds2.8mm unobservedexternalcaps beyondsource39mm case. SameSKUphotos showintegralU-cut flexure, not thoseprotrudingcaps; do notforcepose/exclude knownrealcomponent merelyforrayclear. Rawparts/originalposes/axis/render/variantuncertainties retained independently."
+      }
+    ],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "462787726977cd037754b6ab2fc64b645c2a405b58beb39ce4a9f6cb826aa4f7",
+    "bytes": 52077,
+    "hardwareRevision": "V1.0; 2024-07-29 schematic",
+    "identity": {
+      "manufacturer": "LILYGO",
+      "sku": "T-Embed CC1101 V1.0",
+      "sourceRepository": "Xinyuan-LilyGO/T-Embed-CC1101",
+      "family": {
+        "id": "t-embed-series",
+        "name": "T-Embed 系列"
+      },
+      "providers": {
+        "lilygo-spark": {
+          "productId": "t-embed-cc1101",
+          "groupId": "t-embed-series",
+          "mappingScope": "hardware-variant",
+          "catalogRevision": "0fd728e800d9ebaa5a15515b49aa6244f3453340"
+        }
+      }
+    },
+    "unknowns": [
+      {
+        "id": "unknown-1",
+        "label": "未确认项 1",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "README 最新硬件写 V1.0-241103，示例定义写 V1.0-240729；本条目按 2024-07-29 原理图记录，不推断两个批次完全相同。"
+      },
+      {
+        "id": "unknown-2",
+        "label": "未确认项 2",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "示例文件的 BOARD_I2C_SDA/SCL 与 legacy BOARD_SDA_PIN/SCL_PIN 命名相反；在原理图逐项交叉检查前不发布外部针序。"
+      },
+      {
+        "id": "unknown-3",
+        "label": "未确认项 3",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "机械卡点数未确认；界面每圈 16 步只是一种拖动约定。编码器 GPIO4/5 相位及 GPIO0 按压已模拟。USB/NFC/RF/音频未模拟；外部 NRF24 扩展不算原机内置。"
+      },
+      {
+        "id": "runtime-coverage",
+        "label": "完整固件 / 实机行为",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "官方固定镜像已在原生、实际网页 Worker 和浏览器运行：GPIO 按键、编码器、TFT、RMT RGB 子集通过。完整硬件自检、电池/NFC/射频/SD/音频/休眠及实机验证仍未知。详见 docs/platform/lilygo-tembed-runtime.md。"
+      },
+      {
+        "id": "weight",
+        "label": "重量",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs"
+        ],
+        "notes": "未从本次核验的一手资料取得适用该配置的重量。"
+      }
+    ],
+    "sourceRecordCount": 45
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/lilygo-t-embed-cc1101.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/lilygo-t-embed-cc1101.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/lilygo-t-embed-cc1101.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

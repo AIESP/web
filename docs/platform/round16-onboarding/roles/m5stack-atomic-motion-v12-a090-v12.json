@@ -1,0 +1,131 @@
+{
+  "id": "m5stack-atomic-motion-v12-a090-v12",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "m5stack-atomic-motion-v12-a090-v12",
+    "sha256": "adb20710efb23bd68ab63b804dbbeeba36f148b002195fd5635fef31112f7707",
+    "bytes": 167937,
+    "unit": "mm",
+    "dimensions": {
+      "width": 24,
+      "height": 75.4,
+      "depth": 20.7,
+      "unit": "mm",
+      "sourceId": "official-docs"
+    },
+    "limitations": [
+      "本型号底座与一枚随附蓝色18350/900mAh电池均保留；默认真实安装在座内，九个外露接口和一个已占用电池座只读观察。无I2C、电机、舵机、电池充放电或供电客体行为，不新增实际接线权限。",
+      "本型号尺寸图分别给出72mm壳长、含开关75.4mm总长、24mm宽及含电池20.7mm高；原理图BT1的旧16340文字与当前18350规格冲突保留。现有蓝色包覆与两端可见金属仅作本SKU有界外观，电芯内部、保护与夹持未知。",
+      "自身空座窗口内五个可见小封装或局部片段补为浅包络并使用原图颜色；中央白条身份、材料和厚度没有证据，保留原像素，不臆造金属连接或网名。窗口外完整PCB轮廓、层叠、BOM与隐藏引脚仍UNKNOWN。",
+      "本次未采用厂家制造CAD。历史固定硬件树调查和本次API限流只代表相应调查范围，不能据此断言当前无精确CAD；外观以本型号照片和尺寸为依据，不套兄弟SKU结构。",
+      "Atomic-Bus为来源确认的4+5裸公针，上游主控不包含在本底座中；旧in新增唯一上游位置绑定，保留原复合审计、空pins/protocols和无connector声明，不声称旧合成编号首次已定位。PORT.B/C与四舵机、两电机母座另作观察，不当通用I2C/Grove/电源批准。",
+      "两壳、板、针组和九个外接口保持原装配关系；仅单枚可拆电池沿+Z作来源约束检查展示。25mm行程为项目排版估算，夹片弯曲、前盖独立释放、纸贴变形和真实拆装顺序未知，不把旧横向扫针路径称机械轴。",
+      "正常工厂、GPU、载体与占位检查均另绑定实际运行文件SHA；图像/壳厚/插座深度约±.8mm、夹片±.8..1.2mm、纸面±1.2..1.5mm、小封装高度0.30–0.35±.25mm均为项目估算，不是厂家公差、插合或制造认证。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "992f03519be05805f74065e254097cfb3edf8c8ea7e71cb796ea00eba142f19e",
+    "bytes": 153845,
+    "hardwareRevision": "A090-V12; sourcecurrent18350 vsownschematicBT1old16340 revisionunknown",
+    "identity": {
+      "manufacturer": "M5Stack",
+      "sku": "A090-V12",
+      "roles": [
+        "atomic-base",
+        "visual-only"
+      ]
+    },
+    "unknowns": [
+      {
+        "id": "real-pcb",
+        "label": "实际PCB轮廓/层叠/电机电源布局",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "schematic",
+          "photo-0"
+        ]
+      },
+      {
+        "id": "battery-interior",
+        "label": "实际电芯公差/内部/保护/夹持/热电模型",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "photo-1",
+          "photo-6"
+        ]
+      },
+      {
+        "id": "firmware-binary",
+        "label": "本底座STM32精确出厂二进制/刷写布局",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "library-fixed-tree",
+          "official-docs"
+        ]
+      },
+      {
+        "id": "hidden-mould",
+        "label": "托架隐藏下模具与触点弹簧路径",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-0",
+          "photo-4"
+        ]
+      },
+      {
+        "id": "pin1-fit",
+        "label": "各口局部pin1/端视镜像/真实插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-1",
+          "photo-5",
+          "dimensions"
+        ]
+      },
+      {
+        "id": "revision",
+        "label": "18350与原理图16340版次对应",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "schematic"
+        ]
+      },
+      {
+        "id": "cross-brand",
+        "label": "各Atom/跨品牌电气互配与多模块电源预算",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "schematic"
+        ]
+      },
+      {
+        "id": "magnet-interior",
+        "label": "背面隐藏磁铁几何/材质",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "photo-8"
+        ]
+      }
+    ],
+    "sourceRecordCount": 35
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/m5stack-atomic-motion-v12-a090-v12.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/m5stack-atomic-motion-v12-a090-v12.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/m5stack-atomic-motion-v12-a090-v12.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

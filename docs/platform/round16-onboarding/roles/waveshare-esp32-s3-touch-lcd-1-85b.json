@@ -1,0 +1,70 @@
+{
+  "id": "waveshare-esp32-s3-touch-lcd-1-85b",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "waveshare-esp32-s3-touch-lcd-1-85b",
+    "sha256": "ab67a16290c2dc9183b280be2773801648bb472fc687f734ff06839a5c9980a3",
+    "bytes": 50804,
+    "unit": "mm",
+    "dimensions": {
+      "diameterMm": 61.6,
+      "depthMm": 14.6,
+      "basis": "official",
+      "glassDiameterMm": 55,
+      "activeAreaDiameterMm": 45.68,
+      "viewAreaDiameterMm": 46.08,
+      "fineDepthsAndProfileEstimated": true
+    },
+    "limitations": [
+      "Interior PCB, optional battery pack, side switch/connector depth, fillets and moulding geometry are UNKNOWN and omitted.",
+      "External cylinder is a dimension-bounded envelope; front material is the unchanged official photo.",
+      "Hollow repair: Previous solid-envelope representation is superseded. Exterior printed dimensions retained; 1.5mm wall/cap thickness, simplified corner/side profiles and unannotated port positions are explicit estimates. Only visible openings are approximated; no screw threads, hidden electronics, battery, seals or connector mating model is invented.",
+      "New own34554/34556 source exterior estimate supersedes prior full-photo front plane and generic cylinder: CNC unibody+twist rear, trueD55 blackglass/AA45.68/VA46.08 kept distinct, source side slot/closed siliconecover/BOOT-PWR/2MIC/5speaker/charge/lanyard apertures separated. All fine shapes/depth/profile/azimuth estimated, not manufacturer CAD.",
+      "Original FB[0,0,7.34]/AA45.68 unchanged; exposed front viewing datum7.32 retained. Inner emissive/transmission/scan/adhesive stack unknown; no static product-photo artwork overlays live screen.",
+      "TF alias is only source-confirmed externally accessible CASE OPENING; actual metal/contact/mating plane unknown. USB observation is CLOSED OPAQUE COVER surface, not socket mouth or free insertion; no hidden connector fabricated or new wiring permission.",
+      "Own U-shaped blue UNKNOWN PCB proxy is an illustration in old51.6x51.6x1/Z0 envelope, actualInstalledPositionMm:null. Internal BAT/J6/J8/FPC/SPK frames remain null. Base includes battery while EN omits battery, no battery installation/bare pose copied into EN.",
+      "Rev1.1 J6 logical signals GPIO7/8/3V3/GND conflict with prose I2C; GPIO8 also links QMI_INT1 viaR51. Physical pin1/mating order/current production revision unknown, no electrical endpoint or runtime change."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "3784455dbfaf02a9a8cbdab90118732afb045cacf3bfe0bd4cc10ef5858b5021",
+    "bytes": 113223,
+    "hardwareRevision": "unspecified",
+    "identity": {
+      "listingId": "esp32-s3-touch-lcd-1.85b",
+      "sku": "34554",
+      "storeOptions": {
+        "3.7V MX1.25 Lithium Batt": "Included"
+      },
+      "manufacturerProductNames": [
+        "ESP32-S3-Touch-LCD-1.85B"
+      ]
+    },
+    "unknowns": [
+      {
+        "id": "physical-acceptance",
+        "label": "实物验收",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [],
+        "notes": "未连接实物，未声明通过。"
+      },
+      {
+        "id": "unimplemented-scope",
+        "label": "未覆盖范围",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [],
+        "notes": "当前ST77916仅RGB565 DCS命令路径；Gamma、TE、完整原厂UI未验收。CST816S身份版本寄存器未知，未伪造芯片/项目ID。；QMI8658、BQ27220燃料计、模拟音频和电池/充电电气未实现；只有源代码证实的ES8311/ES7210数字控制。；模型以61.60mm直径/14.60mm厚度和原始正面照片构建，45.68mm AA单独映射实时屏幕；内部PCB与电池、侧接口精确几何UNKNOWN。；本型号尚未完成实物验证。目录、数字外设测试、原厂固件原生执行和浏览器worker验收是不同证据层；逐项范围见知识页。；商品页顺序用作带屏优先的工作队列，不能据此认定发布日期。"
+      }
+    ],
+    "sourceRecordCount": 32
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/waveshare-esp32-s3-touch-lcd-1-85b.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/waveshare-esp32-s3-touch-lcd-1-85b.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-s3-touch-lcd-1-85b.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}

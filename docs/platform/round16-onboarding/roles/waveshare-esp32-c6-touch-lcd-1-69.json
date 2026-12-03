@@ -1,0 +1,93 @@
+{
+  "id": "waveshare-esp32-c6-touch-lcd-1-69",
+  "status": "FROZEN_FUTURE_INPUT_NOT_ADOPTED_OR_NEW_RUNTIME_ACCEPTED",
+  "model": {
+    "physicalModelOwnerId": "waveshare-esp32-c6-touch-lcd-1-69",
+    "sha256": "0be62f16d4864cbbb406951cb876692bb559c2dd9f6ba89d699f6dee6d831bbe",
+    "bytes": 75434,
+    "unit": "mm",
+    "dimensions": {
+      "pcb": {
+        "sizeMm": [
+          29.83,
+          37.12,
+          null
+        ],
+        "illustrativeThicknessMm": 0.8,
+        "sourceIds": [
+          "dimension-photo",
+          "cn-photo-5"
+        ],
+        "estimatedThicknessUncertaintyMm": 0.2
+      },
+      "display": {
+        "visibleSizeMm": [
+          27.972,
+          32.634
+        ],
+        "coverSizeMm": [
+          33.13,
+          41.13
+        ],
+        "sourceIds": [
+          "dimension-photo"
+        ]
+      }
+    },
+    "limitations": [
+      "This model is a dimension/photo reconstruction, not manufacturer CAD.",
+      "Unmeasured depths, corner radii and connector contact geometry are explicit illustrative estimates; no fit, drop-in enclosure or hardware acceptance claim.",
+      "Source photographs are unchanged. Any display artwork shown in them is reference only; the live screen receives the simulator framebuffer.",
+      "Published photograph is landscape. An explicit90-degree presentation choice gives27.972×32.634 mm for the240×280 portrait framebuffer; physical scan/touch orientation is not accepted from that aspect alone.",
+      "Glass/PCB separation, stack thickness and3 mm live-window corner radius are illustrative. BOOT/PWR remain exact workbench GPIO controls; no unmeasured3D actuator targets.",
+      "The prior globalUNKNOWNPCB is replaced with bounded ownSKU photo-derived visible layout. Exactcurrentproductionversion, hiddenPCB layers/BOM/cables/fit andvendor matingseries remainunknown. New ownside/back gallery clarifies rearvisibleBAT/SPK bodyreference with matingnormalUNKNOWN versus side-facingUSB; earlier incorrect privateprototype was neverfrozen.",
+      "Own31538 photo-derived visible PCB/cover contour, majorpackages,3switches,1open USB envelope and2visible socketbody references,11rear pads and occupiedFPC replace globalUNKNOWN placeholder. All depth/heights/cornerprofiles/contact/matingseries are estimates. No TF socket is supported. No separateexternalcase is inferred from the black displaycover. CurrentPCBversion/hiddenparts/completeBOM/fit remainunknown. Corner silverregions are not assertedholes. Newports are readonlyvisualframes only."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "47de1b4b69ba2067efb52e5d89c340ea73c1dec3405a146c5c97a3244a90da91",
+    "bytes": 95735,
+    "hardwareRevision": "schematic revision retained; sale revision unspecified",
+    "identity": null,
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "硬件真实发布日期",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "product",
+          "overview"
+        ]
+      },
+      {
+        "id": "full-app-acceptance",
+        "label": "完整应用与实物验收",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "factory"
+        ],
+        "notes": "Exact native outcome retained. No full app or browser WebGL acceptance inferred."
+      },
+      {
+        "id": "touch-and-physical-calibration",
+        "label": "物理扫描与触摸配准",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "overview",
+          "resources"
+        ]
+      }
+    ],
+    "sourceRecordCount": 41
+  },
+  "portScope": "docs/platform/round16-onboarding/ports/waveshare-esp32-c6-touch-lcd-1-69.json.gz",
+  "sourceTuples": "docs/platform/round16-onboarding/sources/waveshare-esp32-c6-touch-lcd-1-69.json.gz",
+  "producerInputContract": "docs/platform/round16-onboarding/inputs/waveshare-esp32-c6-touch-lcd-1-69.json.gz",
+  "historicalResultsNotResignedForCurrentSource": true,
+  "newCombinedGuestGpuBrowserHardwareAcceptance": false
+}
