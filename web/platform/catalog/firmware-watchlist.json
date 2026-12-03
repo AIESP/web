@@ -23631,7 +23631,7 @@
       "metadataProvider": "github",
       "metadataUrl": "https://api.github.com/repos/m5stack/uiflow-micropython/releases/latest",
       "releaseUrl": "https://github.com/m5stack/uiflow-micropython/releases",
-      "checkedAt": "2026-12-02T17:54:34.652716Z",
+      "checkedAt": "2026-12-03T02:47:15.683Z",
       "compatibility": {
         "status": "reference-only",
         "productIds": [
@@ -23639,14 +23639,15 @@
         ],
         "simulationVerified": false,
         "hardwareValidated": false,
-        "note": "Exact C157 mapping; current board model unavailable, remote artifact facts do not establish runtime compatibility."
+        "note": "按设备规则同步发布资产；新版本未执行验证，需在已实现板级模型中尝试。"
       },
       "assets": [
         {
           "name": "uiflow-a61a294-esp32p4-16mb-corep4x-v2.5.5-20261118.bin",
           "url": "https://github.com/m5stack/uiflow-micropython/releases/download/2.5.5/uiflow-a61a294-esp32p4-16mb-corep4x-v2.5.5-20261118.bin",
+          "sha256": "590a0d0b0f23bec05d1b3fec06e6feaf0cec425cb2a5a20f2d13fcff0f6824a8",
           "format": "merged",
-          "sha256": "590a0d0b0f23bec05d1b3fec06e6feaf0cec425cb2a5a20f2d13fcff0f6824a8"
+          "sourcePolicy": "immutable-pinned"
         }
       ],
       "catalogTargets": [
@@ -23669,7 +23670,42 @@
       ],
       "storage": "remote-links-only",
       "releaseHistoryLimit": 10,
-      "version": "2.5.5"
+      "version": "2.5.5",
+      "artifactMetadataHistory": [
+        {
+          "version": "2.5.5",
+          "compatibility": {
+            "status": "reference-only",
+            "productIds": [
+              "m5stack-corep4x"
+            ],
+            "simulationVerified": false,
+            "hardwareValidated": false,
+            "note": "Exact C157 mapping; current board model unavailable, remote artifact facts do not establish runtime compatibility."
+          },
+          "checkedAt": "2026-12-02T17:54:34.652716Z",
+          "assets": [
+            {
+              "name": "uiflow-a61a294-esp32p4-16mb-corep4x-v2.5.5-20261118.bin",
+              "url": "https://github.com/m5stack/uiflow-micropython/releases/download/2.5.5/uiflow-a61a294-esp32p4-16mb-corep4x-v2.5.5-20261118.bin",
+              "format": "merged",
+              "sha256": "590a0d0b0f23bec05d1b3fec06e6feaf0cec425cb2a5a20f2d13fcff0f6824a8"
+            }
+          ]
+        }
+      ],
+      "description": "按设备、发布渠道和镜像格式同步远程版本；新构建未执行验证，旧版本验收记录仅保留在历史中。",
+      "deviceVersions": [
+        {
+          "firmwareId": "m5stack-corep4x-uiflow2",
+          "productIds": [
+            "m5stack-corep4x"
+          ],
+          "version": "2.5.5",
+          "publishedAt": "2026-11-18T17:15:29Z"
+        }
+      ],
+      "publishedAt": "2026-11-18T17:15:29Z"
     },
     {
       "id": "m5stack-corep4x-uiflow2-burner",
