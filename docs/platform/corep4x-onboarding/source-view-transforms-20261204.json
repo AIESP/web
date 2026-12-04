@@ -1,0 +1,512 @@
+{
+  "schemaVersion": 1,
+  "productId": "m5stack-corep4x",
+  "nominalBodyMm": [
+    54,
+    54,
+    23.5
+  ],
+  "sources": {
+    "drawingSha256": "92ff8d93ac0a96b50fd3582181fa43959164a64f8a6e4b9b4c37bca183b1e16f",
+    "userProvidedPhotoSha256": "f51e737aa852591f95ef495a1e6747398877eb13e6f57a14e537cf43da7266fd",
+    "officialFrontPhotoSha256": "3281c6faa1a5a88dd44a121c5dd3c2f6aae1325c7d9e06b05d15357066cd2dd4",
+    "receipts": "Unchanged original fetchedAt/HTTP/hash in source-receipts.json and original source plan; no refetch."
+  },
+  "coordinateConvention": "View(q,t,n) uses paper-right q, paper-up t, outward n. Model p=R*q+Up*t+N*n. R cross Up=N and determinant+1 checked. Paper-down=-Up. Page placement alone is never treated as a model axis.",
+  "frames": [
+    {
+      "id": "front-display",
+      "paperRight": [
+        0,
+        -1,
+        0
+      ],
+      "paperUp": [
+        1,
+        0,
+        0
+      ],
+      "outwardNormal": [
+        0,
+        0,
+        1
+      ],
+      "face": "display +Z",
+      "notes": "Square outlines have no electrical raster-orientation fiducial; geometric axes chosen consistently with the neighboring named face layout. No UV/guest rotation inferred."
+    },
+    {
+      "id": "debug-grove",
+      "paperRight": [
+        0,
+        0,
+        1
+      ],
+      "paperUp": [
+        -1,
+        0,
+        0
+      ],
+      "outwardNormal": [
+        0,
+        -1,
+        0
+      ],
+      "face": "Debug/Grove/PM1 -Y",
+      "evidence": "PDF screen band is on paper right. Rotate paper90deg CCW to upright photograph: PM1 left, debug middle, Grove right.",
+      "qToModel": "X=-paperUp; Y=-27.05; Z=paperRight"
+    },
+    {
+      "id": "lan-usba",
+      "paperRight": [
+        0,
+        1,
+        0
+      ],
+      "paperUp": [
+        0,
+        0,
+        1
+      ],
+      "outwardNormal": [
+        1,
+        0,
+        0
+      ],
+      "face": "LAN/USB-A +X",
+      "evidence": "PDF display band on paper top; USB-A left adjacent Grove end, LAN right. Source PCB view USB-A near Debug/Grove corner.",
+      "qToModel": "X=27.05; Y=paperRight; Z=paperUp"
+    },
+    {
+      "id": "host-tf",
+      "paperRight": [
+        0,
+        1,
+        0
+      ],
+      "paperUp": [
+        0,
+        0,
+        -1
+      ],
+      "outwardNormal": [
+        -1,
+        0,
+        0
+      ],
+      "face": "Host/TF/MIC/IR -X, opposite LAN",
+      "evidence": "PDF display band is on paper bottom. Upright same-SKU photo corresponds180deg in-plane rotation, with TF above USB; IR TX/MIC-R on photo left, IR RX/MIC-L on right. Dismantled photo and PDF underside show Host and LAN/USB-A on opposite PCB edges.",
+      "qToModel": "X=-27.05; Y=paperRight; Z=-paperUp; local anchor U=-Y"
+    },
+    {
+      "id": "blank-m5-logo",
+      "paperRight": [
+        0,
+        0,
+        -1
+      ],
+      "paperUp": [
+        -1,
+        0,
+        0
+      ],
+      "outwardNormal": [
+        0,
+        1,
+        0
+      ],
+      "face": "Blank/M5-logo +Y, opposite Debug",
+      "evidence": "PDF screen band left; same-SKU dismantled view shows M5-Bus on the opposite side from Debug/Grove; external blank shell belongs to that edge. No new exterior feature anchor."
+    },
+    {
+      "id": "pcb-underside",
+      "paperRight": [
+        0,
+        -1,
+        0
+      ],
+      "paperUp": [
+        -1,
+        0,
+        0
+      ],
+      "outwardNormal": [
+        0,
+        0,
+        -1
+      ],
+      "face": "PCB component side toward base -Z",
+      "evidence": "With Debug=-Y/Grove at+X and USB-A toward Debug corner, source PCB view places LAN/USB-A at page bottom and Debug/Grove at page right: right=-Y/up=-X, cross=-Z. This is underside/base-facing; do not label it display removed from+Z.",
+      "qToModel": "X=-paperUp; Y=-paperRight; Z is UNKNOWN. Candidate uses negative side of unchanged placeholder midplane as an explicit render assumption."
+    }
+  ],
+  "externalAndFeatureExpected": [
+    {
+      "id": "usb-debug",
+      "frame": "debug-grove",
+      "viewCenterMm": [
+        -1.48,
+        0
+      ],
+      "worldCenterMm": [
+        0,
+        -27.05,
+        -1.48
+      ],
+      "widthMm": 9.04,
+      "heightMm": 3.26,
+      "formula": "source paper vertical width9.04 and22.48 from lower54mm end ->X=27-22.48-9.04/2=0. screenward edge at+Z11.75 minus11.6 ->Zmax0.15; center0.15-3.26/2=-1.48."
+    },
+    {
+      "id": "port-a",
+      "frame": "debug-grove",
+      "viewCenterMm": [
+        -2.465,
+        -14
+      ],
+      "worldCenterMm": [
+        14,
+        -27.05,
+        -2.465
+      ],
+      "widthMm": 10.2,
+      "heightMm": 5.23,
+      "formula": "X=27-7.9-10.2/2=14; screenward edge shares11.6 datum soZ=11.75-11.6-5.23/2=-2.465."
+    },
+    {
+      "id": "power-observation",
+      "frame": "debug-grove",
+      "worldCenterMm": [
+        -13,
+        -27.1,
+        -2.61
+      ],
+      "formula": "X=-27+11.3+5.4/2=-13; Z=11.75-10.6-7.52/2=-2.61; cap thickness/normal offset estimated."
+    },
+    {
+      "id": "usb-a-host",
+      "frame": "lan-usba",
+      "viewCenterMm": [
+        -10,
+        -3.3
+      ],
+      "worldCenterMm": [
+        27.05,
+        -10,
+        -3.3
+      ],
+      "widthMm": 14.8,
+      "heightMm": 6.9,
+      "formula": "Label11.6 givesZmax0.15. Unlabelled width/height/along-edge center remain image estimates ±0.6mm/coordinate."
+    },
+    {
+      "id": "lan",
+      "frame": "lan-usba",
+      "viewCenterMm": [
+        8,
+        -1.325
+      ],
+      "worldCenterMm": [
+        27.05,
+        8,
+        -1.325
+      ],
+      "widthMm": 16.3,
+      "heightMm": 11.55,
+      "formula": "Y=27-10.85-16.3/2=8; Z=11.75-7.3-11.55/2=-1.325."
+    },
+    {
+      "id": "usb-c-host",
+      "frame": "host-tf",
+      "viewCenterMm": [
+        0.005,
+        2.475
+      ],
+      "worldCenterMm": [
+        -27.05,
+        0.005,
+        -2.475
+      ],
+      "widthMm": 9.05,
+      "heightMm": 3.27,
+      "formula": "Paper+up points away from display. The12.59 dimension starts at the paper-bottom/display+Z edge and ends at USB screenward edge: Zmax=11.75-12.59=-0.84; center=-0.84-3.27/2=-2.475. Paper horizontal q=27-22.47-9.05/2=+0.005 maps modelY=+0.005, localU=-0.005. No global blind Z flip."
+    },
+    {
+      "id": "micro-sd",
+      "frame": "host-tf",
+      "viewCenterMm": [
+        6.6,
+        -2.2
+      ],
+      "worldCenterMm": [
+        -27.05,
+        6.6,
+        2.2
+      ],
+      "widthMm": 12.6,
+      "heightMm": 1.8,
+      "formula": "Unlabelled q=+6.6,paperUp=-2.2 from projected54×23.5 face ->Y+6.6,Z+2.2. Same-SKU photo confirms TF above USB, left of center in upright Host view."
+    },
+    {
+      "id": "mic-left-observation",
+      "frame": "host-tf",
+      "viewCenterMm": [
+        -15,
+        -4
+      ],
+      "worldCenterMm": [
+        -26.925,
+        -15,
+        4
+      ],
+      "formula": "Unlabelled source q=-15,up=-4 ->Y-15,Z+4. Upright photo MIC-L is on viewer right; names retain channel identity, not paper-left."
+    },
+    {
+      "id": "mic-right-observation",
+      "frame": "host-tf",
+      "viewCenterMm": [
+        15,
+        -4
+      ],
+      "worldCenterMm": [
+        -26.925,
+        15,
+        4
+      ],
+      "formula": "Unlabelled q+15/up-4 ->Y+15,Z+4, upright photo MIC-R on viewer left."
+    },
+    {
+      "id": "ir-rx-window-observation",
+      "frame": "host-tf",
+      "viewCenterMm": [
+        -10.8,
+        -4.2
+      ],
+      "worldCenterMm": [
+        -26.925,
+        -10.8,
+        4.2
+      ],
+      "formula": "Unlabelled opening center estimated from drawing/photo, ±0.6mm per coordinate; upright viewer right. IR GPIO label conflict retained."
+    },
+    {
+      "id": "ir-tx-window-observation",
+      "frame": "host-tf",
+      "viewCenterMm": [
+        15.8,
+        1.5
+      ],
+      "worldCenterMm": [
+        -26.925,
+        15.8,
+        -1.5
+      ],
+      "formula": "Unlabelled inner optical window estimate, upright viewer left and above USB but below TF; larger surrounding recess is only simplified, not a calibrated aperture."
+    }
+  ],
+  "internalExpected": [
+    {
+      "id": "m5-bus",
+      "sourceFrame": "pcb-underside",
+      "projectedCenterMm": [
+        -19.15,
+        0
+      ],
+      "worldXYMm": [
+        0,
+        19.15
+      ],
+      "sizeXYMm": [
+        38.7,
+        4.88
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "faceRelative": "Next to blank/M5-logo +Y face, opposite Debug/Grove",
+      "basis": "Label19.15 from body centerline to housing center;5.41 from body left to housing left gives width2*(27-5.41-19.15)=4.88.7.65 identifies housing upper edge; length38.7 assumes symmetric end margins from projected outline.2.54 row pitch directly labelled.",
+      "xyUncertaintyMm": 0.8
+    },
+    {
+      "id": "usb-breakout",
+      "sourceFrame": "pcb-underside",
+      "projectedCenterMm": [
+        21.2,
+        7
+      ],
+      "worldXYMm": [
+        -7,
+        -21.2
+      ],
+      "sizeXYMm": [
+        4,
+        6
+      ],
+      "tangent": [
+        0,
+        -1,
+        0
+      ],
+      "faceRelative": "Debug/Grove -Y edge, toward Host -X end",
+      "basis": "Four-cavity connector identified by same-SKU annotated dismantled photo; PDF rectangle around crop x680/y535 in body x192..739,y333..878. Pixel-normalized position estimate, not PCB CAD.",
+      "xyUncertaintyMm": 1.5
+    },
+    {
+      "id": "battery",
+      "sourceFrame": "pcb-underside",
+      "projectedCenterMm": [
+        20.8,
+        -7
+      ],
+      "worldXYMm": [
+        7,
+        -20.8
+      ],
+      "sizeXYMm": [
+        3.5,
+        4
+      ],
+      "tangent": [
+        0,
+        -1,
+        0
+      ],
+      "faceRelative": "Debug/Grove -Y edge, toward LAN +X end",
+      "basis": "Two-cavity socket identified in same-SKU photograph below Debug USB and before Grove; PDF rectangle near x675/y676. No battery installed.",
+      "xyUncertaintyMm": 1.5
+    },
+    {
+      "id": "poe-power",
+      "sourceFrame": "pcb-underside",
+      "projectedCenterMm": [
+        -23.5,
+        -12.5
+      ],
+      "worldXYMm": [
+        12.5,
+        23.5
+      ],
+      "sizeXYMm": [
+        8.5,
+        2.6
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "faceRelative": "Blank/M5-logo +Y edge, toward LAN +X end, beside lower M5-Bus",
+      "basis": "Annotated BASE PWRCom PoE arrow ends at white six-cavity strip beside M5-Bus, not at LAN/USB-A front edge. PDF thin six-position strip near x227/y732; projected center/size estimates. Does not install PoE module.",
+      "xyUncertaintyMm": 1.5
+    },
+    {
+      "id": "wifi-btb",
+      "sourceFrame": "pcb-underside",
+      "projectedCenterMm": [
+        8.5,
+        5
+      ],
+      "worldXYMm": [
+        -5,
+        -8.5
+      ],
+      "sizeXYMm": [
+        9,
+        2
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "faceRelative": "Interior Stamp-P4X side toward Debug edge; long axis toward Host/LAN",
+      "basis": "Same-SKU Wi-Fi EXPANSION inset points to long vertical socket on Stamp-P4X edge. PDF long fine-pitch vertical feature around x551/y558, distinct from horizontal CSI socket. Optional A172 not installed.",
+      "xyUncertaintyMm": 1.5
+    },
+    {
+      "id": "mipi-csi",
+      "sourceFrame": "pcb-underside",
+      "projectedCenterMm": [
+        5.6,
+        -2.8
+      ],
+      "worldXYMm": [
+        2.8,
+        -5.6
+      ],
+      "sizeXYMm": [
+        2,
+        9
+      ],
+      "tangent": [
+        0,
+        -1,
+        0
+      ],
+      "faceRelative": "Interior Stamp-P4X lower edge toward LAN, adjacent to Debug side",
+      "basis": "Same-SKU MIPI CSI arrow identifies horizontal fine-pitch socket near PDF x522.5/y633.5. Separate from vertical Wi-Fi socket. No camera installed.",
+      "xyUncertaintyMm": 1.5
+    }
+  ],
+  "pcbDatum": {
+    "placeholderDimensionsMm": [
+      50,
+      50,
+      1.1
+    ],
+    "placeholderCenterMm": [
+      0,
+      0,
+      0
+    ],
+    "changed": false,
+    "actualInstalledDatum": "UNKNOWN",
+    "candidateConnectorCenterZMm": -1.55,
+    "candidateAnchorZMm": -2.63,
+    "scope": "Only component-side sign is established from underside view. Absolute Z magnitudes inherited as rendering assumptions relative to unchanged UNKNOWN placeholder, not measured installed height."
+  },
+  "supportExpected": {
+    "sourceQMm": [
+      -22.5,
+      22
+    ],
+    "sourcePaperUpMm": [
+      -22,
+      22
+    ],
+    "worldXMm": [
+      -22,
+      22
+    ],
+    "worldYMm": [
+      -22,
+      22.5
+    ],
+    "candidateCenterZMm": -3.05,
+    "formula": "Underside R=-Y,Up=-X; q=-22.5/22 maps Y=+22.5/-22, up±22 maps X∓22. Printed44.5×44 and right/bottom5mm offsets retained. Absolute visible depth/height unknown."
+  },
+  "photoCrossChecks": [
+    {
+      "source": "official-front.png",
+      "observed": "Display up, PM1 left, Debug center, Grove right",
+      "consequence": "Debug face -Y, localU+X; Debug printed right is+Z and printed down is+X."
+    },
+    {
+      "source": "user-reference.png Host inset",
+      "observed": "Display up, TF above USB; IR TX/MIC-R left, IR RX/MIC-L right",
+      "consequence": "Host printed panel rotates180deg to upright; modelZ=-paperUp. Width direction maps localU=-paperRight."
+    },
+    {
+      "source": "user-reference.png dismantled inset",
+      "observed": "Host far edge opposite LAN/USB-A near edge; M5-Bus blank edge opposite Debug/Grove with4p/2p sockets; BASE PWRCom arrow beside M5-Bus",
+      "consequence": "Move Host group from adjacent+Y to opposite-LAN-X; blank side+Y. Internal faces/positions mapped individually, not globally rotated."
+    }
+  ],
+  "remaining": [
+    "Front50.1/43.2 contour AA/CG identity and2.64in conflict",
+    "Exact installed PCB outline/stackup/Z datum, component heights, hidden depth and connector keyed pin1",
+    "IR surrounding recess simplified; unlabelled feature positions estimated",
+    "No GPU, guest, wafer, firmware-board or physical mating acceptance"
+  ]
+}

@@ -138006,7 +138006,7 @@
       "hardwareRevision": "unspecified; schematic20261112 / Stamp-P4X V1.0",
       "chip": "esp32p4",
       "module": "Stamp-P4X / ESP32-P4NRW32X",
-      "summary": "ESP32-P4NRW32X、16MB Flash/32MB PSRAM，2.64英寸480×480 ST7102/CST3530、双MIC/音频、LAN与USB。提供自身来源估算3D外观；CoreP4X运行板型尚未适配。",
+      "summary": "ESP32-P4NRW32X、16MB Flash/32MB PSRAM，2.64英寸480×480 ST7102/CST3530、双MIC/音频、LAN与USB。提供官方STL壳体与来源估计器件的3D外观；CoreP4X运行板型尚未适配。",
       "knowledgeUrl": "./knowledge/m5stack-corep4x.json",
       "family": {
         "id": "m5-core",
@@ -138484,7 +138484,7 @@
         "type": "manufacturer-cad",
         "url": "./assets/m5stack-corep4x/model.json",
         "status": "partial",
-        "provenance": "source-photo-estimated-visible-partial"
+        "provenance": "manufacturer-stl-enclosure-with-estimated-components-partial"
       },
       "sources": [
         {
@@ -138516,16 +138516,36 @@
           "title": "stamp-p4x-schematic",
           "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1308/StampP4X_V1.0_sche_20260624.pdf",
           "checkedAt": "2026-12-02"
+        },
+        {
+          "id": "official-corep4x-size",
+          "title": "M5Stack C157 CoreP4X model-size 2D dimensioned drawing, one page, UNIT:mm",
+          "url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1302/C157-CoreP4X_model_size.pdf",
+          "checkedAt": "2026-12-04"
+        },
+        {
+          "id": "official-corep4x-current-doc",
+          "title": "M5Stack CoreP4X current product page, Product Size54×54×23.5mm",
+          "url": "https://docs.m5stack.com/en/core/CoreP4X",
+          "checkedAt": "2026-12-04"
+        },
+        {
+          "id": "official-corep4x-stl",
+          "title": "Official C157 CoreP4X native enclosure STL (assembled plus exploded duplicate display)",
+          "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/99e69e112c7a01adad03a2b63edadb4ef439b10d/Products/C157_CoreP4X/Structures/CoreP4X.stl",
+          "checkedAt": "2026-12-04"
         }
       ],
       "limitations": [
-        "CoreP4X 照片估算外观：机身58×58×23mm仅建模估计（±6/6/5mm），官方机身尺寸仍WIP；显示区依据2.64英寸标称对角线。端口观察位姿估算，禁止据此接线或插合。",
+        "CoreP4X 官方STL原生壳体54×54×23.5mm；仅选装配岛，三个分开展示壳件是重复几何。其余器件/PCB与43.2mm显示载体仍估计或有条件；物理插合及运行未核。",
         "当前无CoreP4X独立板级运行模型；不借Tab5或Stamp-P4宣称DSI、PM1、触控、音频或Ethernet已模拟。",
         "出厂程序来源已找到；完整镜像/UiFlow2/小智各自调查，不把诊断或通用P4固件当出厂。",
-        "机身总尺寸仍官方WIP；70×68×27mm仅包装。",
+        "机身名义尺寸已由官方二维尺寸图及当前官网确认；制造公差未知。70×68×27mm仅包装。",
         "默认不含Wi-Fi扩展模块、电池、相机。",
         "IR标签与官方表格存在互反冲突；显示UNKNOWN/待核，不假造信号路由。",
-        "端口均只读估算观察，物理插合与制造尺寸未校准；TF本地卡不代表guest总线实现。"
+        "端口均只读估算观察，物理插合与制造尺寸未校准；TF本地卡不代表guest总线实现。",
+        "二维图未证明原生3D CAD、实际PCB位置、隐藏接触面、玻璃厚度或屏幕电气AA。PCB UNKNOWN占位中面未移动；六个内部观察件按同SKU底视图逐项更正XY与面向，其数值Z仍是占位中面上的估计。",
+        "STL前框原生开口50.1mm，旧49.9mm框口/0.1mm覆盖估计被替代；玻璃名义边界接触不代表制造公差或装配通过。"
       ],
       "defaultFirmwareId": "m5stack-corep4x-factory-reference",
       "displayPorts": [
@@ -138537,9 +138557,10 @@
           "modelAnchorType": "M5PM1-power-button",
           "sourceIds": [
             "official-docs",
-            "official-front-photo"
+            "official-front-photo",
+            "official-corep4x-size"
           ],
-          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+          "notes": "Readonly own-SKU 2D-drawing/photo observation; per-field direct/derived/estimated evidence is in the dimension packet. No connector/power/input action enabled."
         },
         {
           "id": "inspect:mic-left-observation",
@@ -138549,9 +138570,10 @@
           "modelAnchorType": "acoustic-optical-window",
           "sourceIds": [
             "official-docs",
-            "official-front-photo"
+            "official-front-photo",
+            "official-corep4x-size"
           ],
-          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+          "notes": "Readonly own-SKU 2D-drawing/photo observation; per-field direct/derived/estimated evidence is in the dimension packet. No connector/power/input action enabled."
         },
         {
           "id": "inspect:mic-right-observation",
@@ -138561,9 +138583,10 @@
           "modelAnchorType": "acoustic-optical-window",
           "sourceIds": [
             "official-docs",
-            "official-front-photo"
+            "official-front-photo",
+            "official-corep4x-size"
           ],
-          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+          "notes": "Readonly own-SKU 2D-drawing/photo observation; per-field direct/derived/estimated evidence is in the dimension packet. No connector/power/input action enabled."
         },
         {
           "id": "inspect:ir-rx-window-observation",
@@ -138573,9 +138596,10 @@
           "modelAnchorType": "acoustic-optical-window",
           "sourceIds": [
             "official-docs",
-            "official-front-photo"
+            "official-front-photo",
+            "official-corep4x-size"
           ],
-          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+          "notes": "Readonly own-SKU 2D-drawing/photo observation; per-field direct/derived/estimated evidence is in the dimension packet. No connector/power/input action enabled."
         },
         {
           "id": "inspect:ir-tx-window-observation",
@@ -138585,9 +138609,10 @@
           "modelAnchorType": "acoustic-optical-window",
           "sourceIds": [
             "official-docs",
-            "official-front-photo"
+            "official-front-photo",
+            "official-corep4x-size"
           ],
-          "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
+          "notes": "Readonly own-SKU 2D-drawing/photo observation; per-field direct/derived/estimated evidence is in the dimension packet. No connector/power/input action enabled."
         },
         {
           "id": "inspect:m5-bus",
@@ -138661,7 +138686,15 @@
           ],
           "notes": "Readonly source-photo estimate; normal is viewing only, no connector/power/input action enabled."
         }
-      ]
+      ],
+      "dimensions": {
+        "width": 54,
+        "height": 54,
+        "depth": 23.5,
+        "unit": "mm",
+        "basis": "official",
+        "sourceId": "official-corep4x-size"
+      }
     }
   ]
 }

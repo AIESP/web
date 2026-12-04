@@ -22,7 +22,7 @@
       "id": "m5stack-runtime",
       "path": "materials/m5stack/runtime",
       "profile": "runtime",
-      "manifestSha256": "404f89d1d44bb6d85f8b922a3c6bcc7be76d23744a0e1004a53b588c3e12f373",
+      "manifestSha256": "e7a664d35109806f4c9d6471575b90fd09b89154ffd56e0e2a1d013dc24d02f3",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -30,7 +30,7 @@
       "id": "m5stack-sources",
       "path": "materials/m5stack/sources",
       "profile": "full",
-      "manifestSha256": "63f45b5496eb775ab86e64e8fa0f6b8610ac3e60c8bd4efdca407c05b77a7279",
+      "manifestSha256": "c0c04f5ff20819878ae9d3ec92f4494e99c4386b08adbbacda75a5e594389c6a",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -493,8 +493,8 @@
     },
     {
       "path": "config/pages-publication.json",
-      "sha256": "d9b33157c7f3923d48e11e3667cdd28790a97dde4fe2556a00d22f4e2d1d576d",
-      "bytes": 29326,
+      "sha256": "d3eacaa38f506d2eb9e2410fcb47b6ed7f6bde6f3136d62dabef66ea3e7b41c5",
+      "bytes": 29862,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "4446f2a58fef4852db6f110a7689db880df5c31b76a07ac809d5ccf5429594cf"
@@ -1359,15 +1359,37 @@
     },
     {
       "path": "docs/platform/corep4x-onboarding/README.md",
-      "sha256": "0b55d16ba7d0159c3f4c2db2df85b0ef99c48124535b73cb7069c4025cc131f2",
-      "bytes": 4405,
+      "sha256": "77b7c31c94fdf8ebc67a10f11100b3da82d51099e3f6bd99ae7d07ee9d122609",
+      "bytes": 7465,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "0b55d16ba7d0159c3f4c2db2df85b0ef99c48124535b73cb7069c4025cc131f2"
     },
     {
       "path": "docs/platform/corep4x-onboarding/connector-review.json",
       "sha256": "7324e2fa8d33146a59a5dd23596e58dbdb530aedf7048bb66545be11f6f7a2ba",
       "bytes": 18049,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/corep4x-onboarding/dimension-ledger-20261204.json",
+      "sha256": "b2078ee3a80b2e6f66111be6ffb5f7c8fb9891d1647180083819f8524117ec93",
+      "bytes": 18044,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/corep4x-onboarding/source-frame-delta-20261204.json",
+      "sha256": "71d0ab0c34bba126605dc3f18c1ac7a2cd936b9a8c27e54a950bb95a9af453b4",
+      "bytes": 27009,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/corep4x-onboarding/source-view-transforms-20261204.json",
+      "sha256": "8fb697131a73deb7f1a9001e8e4909dbcb00325e643abbe01149ccdf19b013b4",
+      "bytes": 14000,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -38667,8 +38689,8 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "b3ec3d228933d71a404e2a5c011fa4016d88c806d9943c4261f263a8435187de",
-      "bytes": 6245005,
+      "sha256": "9a2c78ddeb0f20bfeaf68fd3617c479b0eec971a0382e6df42b0606107c8d90d",
+      "bytes": 6247111,
       "mode": 420,
       "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },
@@ -39333,8 +39355,8 @@
     },
     {
       "path": "web/platform/knowledge/index.json",
-      "sha256": "00f8101e657d2bd1eab8d8437f7e5e34437cad77ea2257d4e86283f39ff11bd2",
-      "bytes": 261097,
+      "sha256": "f6eb2b8721eff7e751a3759971c1b9329939e11b365168512dfc6f342a5436e2",
+      "bytes": 261104,
       "mode": 420,
       "originalSha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892"
     },

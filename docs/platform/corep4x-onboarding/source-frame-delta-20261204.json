@@ -1,0 +1,1337 @@
+{
+  "schemaVersion": 1,
+  "baseModelSha256": "403f1178d25e5857e8c420bb755f2e486f1298bcfaabeed0eb6d24064a8cfb1c",
+  "rejectedModelSha256": "8ec2ec84fb8e0e906aa49577f9156a771f09e5396cc91f4ffb707c876cf3398a",
+  "candidateModelSha256": "33de18513424ab18a970514a4d55f00567696de878b82c9232ddd3d7bc279842",
+  "scope": "Stable IDs/parents retained; every moved observation explicitly source-mapped; no electrical/guest capability change.",
+  "anchors": [
+    {
+      "id": "usb-debug",
+      "source": {
+        "id": "usb-debug",
+        "frame": "debug-grove",
+        "viewCenterMm": [
+          -1.48,
+          0
+        ],
+        "worldCenterMm": [
+          0,
+          -27.05,
+          -1.48
+        ],
+        "widthMm": 9.04,
+        "heightMm": 3.26,
+        "formula": "source paper vertical width9.04 and22.48 from lower54mm end ->X=27-22.48-9.04/2=0. screenward edge at+Z11.75 minus11.6 ->Zmax0.15; center0.15-3.26/2=-1.48."
+      },
+      "baseConsumer": {
+        "parentPart": "usb-debug-housing",
+        "positionMm": [
+          0,
+          -29.05,
+          -2.5
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "usb-debug-housing",
+        "positionMm": [
+          0,
+          -27.05,
+          -1.48
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "usb-debug-housing",
+        "positionMm": [
+          0,
+          -27.05,
+          -1.48
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "port-a",
+      "source": {
+        "id": "port-a",
+        "frame": "debug-grove",
+        "viewCenterMm": [
+          -2.465,
+          -14
+        ],
+        "worldCenterMm": [
+          14,
+          -27.05,
+          -2.465
+        ],
+        "widthMm": 10.2,
+        "heightMm": 5.23,
+        "formula": "X=27-7.9-10.2/2=14; screenward edge shares11.6 datum soZ=11.75-11.6-5.23/2=-2.465."
+      },
+      "baseConsumer": {
+        "parentPart": "port-a-housing",
+        "positionMm": [
+          17,
+          -29.05,
+          -2.5
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "port-a-housing",
+        "positionMm": [
+          14,
+          -27.05,
+          -2.465
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "port-a-housing",
+        "positionMm": [
+          14,
+          -27.05,
+          -2.465
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "usb-a-host",
+      "source": {
+        "id": "usb-a-host",
+        "frame": "lan-usba",
+        "viewCenterMm": [
+          -10,
+          -3.3
+        ],
+        "worldCenterMm": [
+          27.05,
+          -10,
+          -3.3
+        ],
+        "widthMm": 14.8,
+        "heightMm": 6.9,
+        "formula": "Label11.6 givesZmax0.15. Unlabelled width/height/along-edge center remain image estimates ±0.6mm/coordinate."
+      },
+      "baseConsumer": {
+        "parentPart": "usb-a-host-housing",
+        "positionMm": [
+          29.05,
+          -12,
+          -4.5
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          1,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "usb-a-host-housing",
+        "positionMm": [
+          27.05,
+          -10,
+          -3.3
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          1,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "usb-a-host-housing",
+        "positionMm": [
+          27.05,
+          -10,
+          -3.3
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          1,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "lan",
+      "source": {
+        "id": "lan",
+        "frame": "lan-usba",
+        "viewCenterMm": [
+          8,
+          -1.325
+        ],
+        "worldCenterMm": [
+          27.05,
+          8,
+          -1.325
+        ],
+        "widthMm": 16.3,
+        "heightMm": 11.55,
+        "formula": "Y=27-10.85-16.3/2=8; Z=11.75-7.3-11.55/2=-1.325."
+      },
+      "baseConsumer": {
+        "parentPart": "lan-housing",
+        "positionMm": [
+          29.05,
+          10,
+          -2
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          1,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "lan-housing",
+        "positionMm": [
+          27.05,
+          8,
+          -1.325
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          1,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "lan-housing",
+        "positionMm": [
+          27.05,
+          8,
+          -1.325
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          1,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "usb-c-host",
+      "source": {
+        "id": "usb-c-host",
+        "frame": "host-tf",
+        "viewCenterMm": [
+          0.005,
+          2.475
+        ],
+        "worldCenterMm": [
+          -27.05,
+          0.005,
+          -2.475
+        ],
+        "widthMm": 9.05,
+        "heightMm": 3.27,
+        "formula": "Paper+up points away from display. The12.59 dimension starts at the paper-bottom/display+Z edge and ends at USB screenward edge: Zmax=11.75-12.59=-0.84; center=-0.84-3.27/2=-2.475. Paper horizontal q=27-22.47-9.05/2=+0.005 maps modelY=+0.005, localU=-0.005. No global blind Z flip."
+      },
+      "baseConsumer": {
+        "parentPart": "usb-c-host-housing",
+        "positionMm": [
+          0,
+          29.05,
+          -4.3
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "usb-c-host-housing",
+        "positionMm": [
+          -0.005,
+          27.05,
+          2.475
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "usb-c-host-housing",
+        "positionMm": [
+          -27.05,
+          0.005,
+          -2.475
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "micro-sd",
+      "source": {
+        "id": "micro-sd",
+        "frame": "host-tf",
+        "viewCenterMm": [
+          6.6,
+          -2.2
+        ],
+        "worldCenterMm": [
+          -27.05,
+          6.6,
+          2.2
+        ],
+        "widthMm": 12.6,
+        "heightMm": 1.8,
+        "formula": "Unlabelled q=+6.6,paperUp=-2.2 from projected54×23.5 face ->Y+6.6,Z+2.2. Same-SKU photo confirms TF above USB, left of center in upright Host view."
+      },
+      "baseConsumer": {
+        "parentPart": "micro-sd-housing",
+        "positionMm": [
+          7,
+          29.05,
+          3.6
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "micro-sd-housing",
+        "positionMm": [
+          6.6,
+          27.05,
+          -2.2
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "micro-sd-housing",
+        "positionMm": [
+          -27.05,
+          6.6,
+          2.2
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "power-observation",
+      "source": {
+        "id": "power-observation",
+        "frame": "debug-grove",
+        "worldCenterMm": [
+          -13,
+          -27.1,
+          -2.61
+        ],
+        "formula": "X=-27+11.3+5.4/2=-13; Z=11.75-10.6-7.52/2=-2.61; cap thickness/normal offset estimated."
+      },
+      "baseConsumer": {
+        "parentPart": "pm1-power-button",
+        "positionMm": [
+          -17,
+          -29.18,
+          -2
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "pm1-power-button",
+        "positionMm": [
+          -13,
+          -27.1,
+          -2.61
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "pm1-power-button",
+        "positionMm": [
+          -13,
+          -27.1,
+          -2.61
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "mic-left-observation",
+      "source": {
+        "id": "mic-left-observation",
+        "frame": "host-tf",
+        "viewCenterMm": [
+          -15,
+          -4
+        ],
+        "worldCenterMm": [
+          -26.925,
+          -15,
+          4
+        ],
+        "formula": "Unlabelled source q=-15,up=-4 ->Y-15,Z+4. Upright photo MIC-L is on viewer right; names retain channel identity, not paper-left."
+      },
+      "baseConsumer": {
+        "parentPart": "mic-left",
+        "positionMm": [
+          -18,
+          29.03,
+          6.1
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "mic-left",
+        "positionMm": [
+          -15,
+          26.925,
+          -4
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "mic-left",
+        "positionMm": [
+          -26.925,
+          -15,
+          4
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "mic-right-observation",
+      "source": {
+        "id": "mic-right-observation",
+        "frame": "host-tf",
+        "viewCenterMm": [
+          15,
+          -4
+        ],
+        "worldCenterMm": [
+          -26.925,
+          15,
+          4
+        ],
+        "formula": "Unlabelled q+15/up-4 ->Y+15,Z+4, upright photo MIC-R on viewer left."
+      },
+      "baseConsumer": {
+        "parentPart": "mic-right",
+        "positionMm": [
+          18,
+          29.03,
+          6.1
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "mic-right",
+        "positionMm": [
+          15,
+          26.925,
+          -4
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "mic-right",
+        "positionMm": [
+          -26.925,
+          15,
+          4
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "ir-rx-window-observation",
+      "source": {
+        "id": "ir-rx-window-observation",
+        "frame": "host-tf",
+        "viewCenterMm": [
+          -10.8,
+          -4.2
+        ],
+        "worldCenterMm": [
+          -26.925,
+          -10.8,
+          4.2
+        ],
+        "formula": "Unlabelled opening center estimated from drawing/photo, ±0.6mm per coordinate; upright viewer right. IR GPIO label conflict retained."
+      },
+      "baseConsumer": {
+        "parentPart": "ir-rx-window",
+        "positionMm": [
+          -11,
+          29.03,
+          6.1
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "ir-rx-window",
+        "positionMm": [
+          -10.8,
+          26.925,
+          -3.6
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "ir-rx-window",
+        "positionMm": [
+          -26.925,
+          -10.8,
+          4.2
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "ir-tx-window-observation",
+      "source": {
+        "id": "ir-tx-window-observation",
+        "frame": "host-tf",
+        "viewCenterMm": [
+          15.8,
+          1.5
+        ],
+        "worldCenterMm": [
+          -26.925,
+          15.8,
+          -1.5
+        ],
+        "formula": "Unlabelled inner optical window estimate, upright viewer left and above USB but below TF; larger surrounding recess is only simplified, not a calibrated aperture."
+      },
+      "baseConsumer": {
+        "parentPart": "ir-tx-window",
+        "positionMm": [
+          18.5,
+          29.03,
+          1
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "ir-tx-window",
+        "positionMm": [
+          15.8,
+          26.925,
+          1
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "tangent": [
+          -1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "ir-tx-window",
+        "positionMm": [
+          -26.925,
+          15.8,
+          -1.5
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "m5-bus",
+      "source": {
+        "id": "m5-bus",
+        "sourceFrame": "pcb-underside",
+        "projectedCenterMm": [
+          -19.15,
+          0
+        ],
+        "worldXYMm": [
+          0,
+          19.15
+        ],
+        "sizeXYMm": [
+          38.7,
+          4.88
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "faceRelative": "Next to blank/M5-logo +Y face, opposite Debug/Grove",
+        "basis": "Label19.15 from body centerline to housing center;5.41 from body left to housing left gives width2*(27-5.41-19.15)=4.88.7.65 identifies housing upper edge; length38.7 assumes symmetric end margins from projected outline.2.54 row pitch directly labelled.",
+        "xyUncertaintyMm": 0.8
+      },
+      "baseConsumer": {
+        "parentPart": "m5-bus-estimated-envelope",
+        "positionMm": [
+          -21,
+          0,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "m5-bus-estimated-envelope",
+        "positionMm": [
+          -21,
+          0,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "m5-bus-estimated-envelope",
+        "positionMm": [
+          0,
+          19.15,
+          -2.63
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "usb-breakout",
+      "source": {
+        "id": "usb-breakout",
+        "sourceFrame": "pcb-underside",
+        "projectedCenterMm": [
+          21.2,
+          7
+        ],
+        "worldXYMm": [
+          -7,
+          -21.2
+        ],
+        "sizeXYMm": [
+          4,
+          6
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "faceRelative": "Debug/Grove -Y edge, toward Host -X end",
+        "basis": "Four-cavity connector identified by same-SKU annotated dismantled photo; PDF rectangle around crop x680/y535 in body x192..739,y333..878. Pixel-normalized position estimate, not PCB CAD.",
+        "xyUncertaintyMm": 1.5
+      },
+      "baseConsumer": {
+        "parentPart": "usb-breakout-estimated-envelope",
+        "positionMm": [
+          21,
+          7,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "usb-breakout-estimated-envelope",
+        "positionMm": [
+          21,
+          7,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "usb-breakout-estimated-envelope",
+        "positionMm": [
+          -7,
+          -21.2,
+          -2.63
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "battery",
+      "source": {
+        "id": "battery",
+        "sourceFrame": "pcb-underside",
+        "projectedCenterMm": [
+          20.8,
+          -7
+        ],
+        "worldXYMm": [
+          7,
+          -20.8
+        ],
+        "sizeXYMm": [
+          3.5,
+          4
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "faceRelative": "Debug/Grove -Y edge, toward LAN +X end",
+        "basis": "Two-cavity socket identified in same-SKU photograph below Debug USB and before Grove; PDF rectangle near x675/y676. No battery installed.",
+        "xyUncertaintyMm": 1.5
+      },
+      "baseConsumer": {
+        "parentPart": "battery-estimated-envelope",
+        "positionMm": [
+          21,
+          0,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "battery-estimated-envelope",
+        "positionMm": [
+          21,
+          0,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "battery-estimated-envelope",
+        "positionMm": [
+          7,
+          -20.8,
+          -2.63
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "poe-power",
+      "source": {
+        "id": "poe-power",
+        "sourceFrame": "pcb-underside",
+        "projectedCenterMm": [
+          -23.5,
+          -12.5
+        ],
+        "worldXYMm": [
+          12.5,
+          23.5
+        ],
+        "sizeXYMm": [
+          8.5,
+          2.6
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "faceRelative": "Blank/M5-logo +Y edge, toward LAN +X end, beside lower M5-Bus",
+        "basis": "Annotated BASE PWRCom PoE arrow ends at white six-cavity strip beside M5-Bus, not at LAN/USB-A front edge. PDF thin six-position strip near x227/y732; projected center/size estimates. Does not install PoE module.",
+        "xyUncertaintyMm": 1.5
+      },
+      "baseConsumer": {
+        "parentPart": "poe-power-estimated-envelope",
+        "positionMm": [
+          8,
+          -22,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "poe-power-estimated-envelope",
+        "positionMm": [
+          8,
+          -22,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "poe-power-estimated-envelope",
+        "positionMm": [
+          12.5,
+          23.5,
+          -2.63
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "wifi-btb",
+      "source": {
+        "id": "wifi-btb",
+        "sourceFrame": "pcb-underside",
+        "projectedCenterMm": [
+          8.5,
+          5
+        ],
+        "worldXYMm": [
+          -5,
+          -8.5
+        ],
+        "sizeXYMm": [
+          9,
+          2
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "faceRelative": "Interior Stamp-P4X side toward Debug edge; long axis toward Host/LAN",
+        "basis": "Same-SKU Wi-Fi EXPANSION inset points to long vertical socket on Stamp-P4X edge. PDF long fine-pitch vertical feature around x551/y558, distinct from horizontal CSI socket. Optional A172 not installed.",
+        "xyUncertaintyMm": 1.5
+      },
+      "baseConsumer": {
+        "parentPart": "wifi-btb-estimated-envelope",
+        "positionMm": [
+          3,
+          8,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "wifi-btb-estimated-envelope",
+        "positionMm": [
+          3,
+          8,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "wifi-btb-estimated-envelope",
+        "positionMm": [
+          -5,
+          -8.5,
+          -2.63
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      }
+    },
+    {
+      "id": "mipi-csi",
+      "source": {
+        "id": "mipi-csi",
+        "sourceFrame": "pcb-underside",
+        "projectedCenterMm": [
+          5.6,
+          -2.8
+        ],
+        "worldXYMm": [
+          2.8,
+          -5.6
+        ],
+        "sizeXYMm": [
+          2,
+          9
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "faceRelative": "Interior Stamp-P4X lower edge toward LAN, adjacent to Debug side",
+        "basis": "Same-SKU MIPI CSI arrow identifies horizontal fine-pitch socket near PDF x522.5/y633.5. Separate from vertical Wi-Fi socket. No camera installed.",
+        "xyUncertaintyMm": 1.5
+      },
+      "baseConsumer": {
+        "parentPart": "mipi-csi-estimated-envelope",
+        "positionMm": [
+          3,
+          -8,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "rejectedPredecessor": {
+        "parentPart": "mipi-csi-estimated-envelope",
+        "positionMm": [
+          3,
+          -8,
+          2.63
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "tangent": [
+          1,
+          0,
+          0
+        ],
+        "allowConnections": false
+      },
+      "successor": {
+        "parentPart": "mipi-csi-estimated-envelope",
+        "positionMm": [
+          2.8,
+          -5.6,
+          -2.63
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "tangent": [
+          0,
+          -1,
+          0
+        ],
+        "allowConnections": false
+      }
+    }
+  ],
+  "nativeCadSource": "050de2b1b9825abcbb556d26cbda8f9cd9435a4c89713f5b5161fd09b538c853",
+  "nativeCadChange": "All17 anchors and their parent IDs/frames retained from source-view successor; native STL shell replaces10 surface geometries only."
+}

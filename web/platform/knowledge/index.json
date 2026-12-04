@@ -5832,7 +5832,7 @@
       "catalogId": "m5stack-atomic-battery-base-a151",
       "name": "M5Stack Atomic Battery Base 200mAh · A151",
       "url": "./m5stack-atomic-battery-base-a151.json",
-      "updatedAt": "2026-11-26T07:42:08Z"
+      "updatedAt": "2026-12-04T16:31:48.561817Z"
     },
     {
       "id": "m5stack-atom-mate-a086",
@@ -7824,7 +7824,7 @@
       "catalogId": "m5stack-corep4x",
       "name": "M5Stack CoreP4X · C157",
       "url": "./m5stack-corep4x.json",
-      "updatedAt": "2026-12-02T17:54:06.641101Z"
+      "updatedAt": "2026-12-04T14:10:36.582931Z"
     }
   ]
 }

@@ -5,7 +5,7 @@
     "cloudzao": "493d5df3e6acf683358a03d8c7e8b5d305de314b",
     "espressif": "09c72ec3b485c57a878af8f13c17a4c75a359547",
     "lilygo": "9be60663c0fe6e6ab9d9172691d91a6cb010138a",
-    "m5stack": "72836a50763f1585f5ba83e9dddd399785338c31",
+    "m5stack": "35c9114d442ac0f7611092e4fb48bb2ae458d6d1",
     "seeed": "7a9e87ed048c76061e1b96c531d66f6042def9af",
     "waveshare": "cf801156abb877c1c7a2d2966f162269d7eaa254"
   },
@@ -885,6 +885,19 @@
     "waveshare-s31-zero-headers",
     "waveshare-servo-driver-esp32-mechanical",
     "waveshare-thermal-45-camera-esp32-module",
-    "waveshare-thermal-90-camera-esp32-module"
+    "waveshare-thermal-90-camera-esp32-module",
+    "m5stack-stamp-timer-power2-s021",
+    "m5stack-stamp-uwb-s017",
+    "m5stack-cardputerzero-c154-case-cad",
+    "m5stack-unit-proto-u022-case-cad",
+    "m5stack-hat-proto-u060-case-cad",
+    "m5stack-unit-mini-proto-u064-case-cad",
+    "m5stack-unitv-ov7740-u078-c-case-cad",
+    "m5stack-unitv2-usb-u078-usb-case-cad",
+    "m5stack-unitv-m12-u078-v-m12-case-cad",
+    "m5stack-unitv2-u078-d-case-cad",
+    "m5stack-unitv2-m12-u078-m12-case-cad",
+    "m5stack-unit-cat1-cn-u204-case-cad",
+    "m5stack-unit-nbiot-cn-u112-case-cad"
   ]
 }

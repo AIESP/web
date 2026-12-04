@@ -1,0 +1,589 @@
+{
+  "schemaVersion": 1,
+  "productId": "m5stack-corep4x",
+  "sourceId": "official-corep4x-size",
+  "sourceSha256": "92ff8d93ac0a96b50fd3582181fa43959164a64f8a6e4b9b4c37bca183b1e16f",
+  "sourcePage": 1,
+  "sourceFormat": "One-page 2D dimensioned PDF, UNIT:mm; not manufacturer 3D CAD",
+  "modelDatum": "Screen+Z, Debug/Grove-Y, LAN/USB-A+X, Host/TF/MIC/IR-X, blank/M5-logo+Y. Source paper axes are view-specific, never globally paper-up=+Z. PCB placeholder middle plane stays UNKNOWN at modelZ0.",
+  "rows": [
+    {
+      "role": "body",
+      "before": {
+        "sizeMm": [
+          58,
+          58,
+          23
+        ],
+        "radiusMm": 6
+      },
+      "after": {
+        "sizeMm": [
+          54,
+          54,
+          23.5
+        ],
+        "radiusMm": 5
+      },
+      "basis": "direct-label",
+      "labels": [
+        "54",
+        "54",
+        "23.5",
+        "4-R5"
+      ],
+      "unknown": "Manufacturing tolerances and hidden surfaces are not supplied."
+    },
+    {
+      "role": "front-frame-band",
+      "beforeMm": 2,
+      "afterMm": 4.2,
+      "basis": "direct-label-plus-reconstruction",
+      "labels": [
+        "4.2"
+      ],
+      "derivation": "Top band spans z7.55..11.75. Treating the visible4.2 side band as one display-frame part is a reconstruction assumption, not a manufacturer part boundary/assembly claim."
+    },
+    {
+      "role": "front-nested-contours",
+      "beforeMm": {
+        "outerGlass": 54.6,
+        "aperture": 54.4,
+        "renderCarrier": 47.41575231924512
+      },
+      "afterMm": {
+        "outerContour": 50.1,
+        "innerContour": 43.2,
+        "apertureEstimate": 49.9
+      },
+      "basis": "direct-label-with-conditional-identity",
+      "labels": [
+        "50.1",
+        "43.2",
+        "5.4",
+        "5.4"
+      ],
+      "conflict": "No AA/CG nomenclature.2.64-inch square implies47.415752mm side,4.215752mm larger than43.2. Candidate uses43.2 as conditional visible render carrier and50.1 as glass outer; electrical AA remains UNKNOWN. Product2.64in/480×480 stays unchanged.",
+      "remainingEstimates": "0.15 glass thickness,0.1/edge overlap,0.24 recess, glass/aperture corner radii3.05/2.95, render corner1.3 and49mm LCD envelope remain author estimates.",
+      "derivation": "The labelled5.4mm margins satisfy(54-43.2)/2=5.4. The50.1mm intermediate contour leaves1.95mm/body edge. These numeric closures establish nested centered outlines, not optical AA/CG identity."
+    },
+    {
+      "role": "usb-debug",
+      "beforeMm": {
+        "u": 0,
+        "z": -2.5,
+        "w": 9.2,
+        "h": 3.8
+      },
+      "afterMm": {
+        "u": 0,
+        "z": -1.48,
+        "w": 9.04,
+        "h": 3.26
+      },
+      "basis": "direct-label-and-algebra",
+      "labels": [
+        "9.04",
+        "3.26",
+        "22.48",
+        "11.6"
+      ],
+      "derivation": "source paper vertical width9.04 and22.48 from lower54mm end ->X=27-22.48-9.04/2=0. screenward edge at+Z11.75 minus11.6 ->Zmax0.15; center0.15-3.26/2=-1.48.",
+      "sourceFrame": "debug-grove",
+      "afterWorldMm": [
+        0,
+        -27.05,
+        -1.48
+      ],
+      "widthHeightMm": [
+        9.04,
+        3.26
+      ]
+    },
+    {
+      "role": "port-a",
+      "beforeMm": {
+        "u": 17,
+        "z": -2.5,
+        "w": 10.4,
+        "h": 7
+      },
+      "afterMm": {
+        "u": 14,
+        "z": -2.465,
+        "w": 10.2,
+        "h": 5.23
+      },
+      "basis": "direct-label-and-algebra",
+      "labels": [
+        "10.2",
+        "5.23",
+        "7.9",
+        "11.6"
+      ],
+      "derivation": "X=27-7.9-10.2/2=14; screenward edge shares11.6 datum soZ=11.75-11.6-5.23/2=-2.465.",
+      "sourceFrame": "debug-grove",
+      "afterWorldMm": [
+        14,
+        -27.05,
+        -2.465
+      ],
+      "widthHeightMm": [
+        10.2,
+        5.23
+      ]
+    },
+    {
+      "role": "power-cap",
+      "beforeMm": {
+        "u": -17,
+        "z": -2,
+        "w": 6.8,
+        "h": 8
+      },
+      "afterMm": {
+        "u": -13,
+        "z": -2.61,
+        "w": 5.4,
+        "h": 7.52
+      },
+      "basis": "direct-label-and-algebra",
+      "labels": [
+        "5.4",
+        "7.52",
+        "11.3",
+        "10.6"
+      ],
+      "derivation": "u=-27+11.3+5.4/2=-13; z=11.75-10.6-7.52/2=-2.61.",
+      "unknown": "Cap thickness0.4mm/outer face27.1mm are modeling estimates, no button event/GPIO/electrical change."
+    },
+    {
+      "role": "lan",
+      "beforeMm": {
+        "u": 10,
+        "z": -2,
+        "w": 16,
+        "h": 13
+      },
+      "afterMm": {
+        "u": 8,
+        "z": -1.325,
+        "w": 16.3,
+        "h": 11.55
+      },
+      "basis": "direct-label-and-algebra",
+      "labels": [
+        "16.3",
+        "11.55",
+        "10.85",
+        "7.3"
+      ],
+      "derivation": "Y=27-10.85-16.3/2=8; Z=11.75-7.3-11.55/2=-1.325.",
+      "sourceFrame": "lan-usba",
+      "afterWorldMm": [
+        27.05,
+        8,
+        -1.325
+      ],
+      "widthHeightMm": [
+        16.3,
+        11.55
+      ]
+    },
+    {
+      "role": "usb-a-host",
+      "beforeMm": {
+        "u": -12,
+        "z": -4.5,
+        "w": 13.6,
+        "h": 6.3
+      },
+      "afterMm": {
+        "u": -10,
+        "z": -3.3,
+        "w": 14.8,
+        "h": 6.9
+      },
+      "basis": "label-plus-image-estimate",
+      "labels": [
+        "11.6"
+      ],
+      "derivation": "Label11.6 givesZmax0.15. Unlabelled width/height/along-edge center remain image estimates ±0.6mm/coordinate.",
+      "uncertainty": "Unlabelled U, width and height ±0.6mm per coordinate author bound, not tolerance. Approx projected face ratio10.1pixels/mm in4000px-page render.",
+      "sourceFrame": "lan-usba",
+      "afterWorldMm": [
+        27.05,
+        -10,
+        -3.3
+      ],
+      "widthHeightMm": [
+        14.8,
+        6.9
+      ]
+    },
+    {
+      "role": "usb-c-host",
+      "beforeMm": {
+        "u": 0,
+        "z": -4.3,
+        "w": 9.2,
+        "h": 3.8
+      },
+      "afterMm": {
+        "side": "-X",
+        "u": -0.005,
+        "z": -2.475,
+        "w": 9.05,
+        "h": 3.27
+      },
+      "basis": "direct-label-and-algebra",
+      "labels": [
+        "9.05",
+        "3.27",
+        "22.47",
+        "12.59"
+      ],
+      "derivation": "Paper+up points away from display. The12.59 dimension starts at the paper-bottom/display+Z edge and ends at USB screenward edge: Zmax=11.75-12.59=-0.84; center=-0.84-3.27/2=-2.475. Paper horizontal q=27-22.47-9.05/2=+0.005 maps modelY=+0.005, localU=-0.005. No global blind Z flip.",
+      "sourceFrame": "host-tf",
+      "afterWorldMm": [
+        -27.05,
+        0.005,
+        -2.475
+      ],
+      "widthHeightMm": [
+        9.05,
+        3.27
+      ],
+      "sourceViewCorrection": "Previous8ec2 candidate used wrong normal+Y and Z+2.475; source display band at paper bottom gives corrected-X/Z-2.475."
+    },
+    {
+      "role": "micro-sd",
+      "beforeMm": {
+        "u": -7,
+        "z": 3.6,
+        "w": 13.2,
+        "h": 1.8
+      },
+      "afterMm": {
+        "side": "-X",
+        "u": -6.6,
+        "z": 2.2,
+        "w": 12.6,
+        "h": 1.8
+      },
+      "basis": "image-measurement",
+      "derivation": "Unlabelled q=+6.6,paperUp=-2.2 from projected54×23.5 face ->Y+6.6,Z+2.2. Same-SKU photo confirms TF above USB, left of center in upright Host view.",
+      "uncertainty": "Unlabelled center/size ±0.6mm per coordinate author bound. Contact depth, latch and exact metal footprint remain UNKNOWN.",
+      "sourceFrame": "host-tf",
+      "afterWorldMm": [
+        -27.05,
+        6.6,
+        2.2
+      ],
+      "widthHeightMm": [
+        12.6,
+        1.8
+      ],
+      "sourceViewCorrection": "Source and upright photograph agree TF above USB. Original a00b relative Z order was correct; the8ec2 candidate wrongly reversed it. Corrected face is opposite LAN, not adjacent."
+    },
+    {
+      "role": "host-side-acoustic-optical-windows",
+      "beforeMm": {
+        "micX": [
+          -18,
+          18
+        ],
+        "micZ": 6.1,
+        "irRxX": -11,
+        "irRxZ": 6.1,
+        "irTxX": 18.5,
+        "irTxZ": 1
+      },
+      "basis": "Unlabelled drawing/photo feature estimates; map paper-right+Y and paper-up-Z to Host-X face; channel identities preserved.",
+      "uncertainty": "Unlabelled drawing/photo contours ±0.6mm per coordinate author bound; IR signal-label conflict retained, these are visual observation IDs only.",
+      "after": [
+        {
+          "id": "mic-left-observation",
+          "frame": "host-tf",
+          "viewCenterMm": [
+            -15,
+            -4
+          ],
+          "worldCenterMm": [
+            -26.925,
+            -15,
+            4
+          ],
+          "formula": "Unlabelled source q=-15,up=-4 ->Y-15,Z+4. Upright photo MIC-L is on viewer right; names retain channel identity, not paper-left."
+        },
+        {
+          "id": "mic-right-observation",
+          "frame": "host-tf",
+          "viewCenterMm": [
+            15,
+            -4
+          ],
+          "worldCenterMm": [
+            -26.925,
+            15,
+            4
+          ],
+          "formula": "Unlabelled q+15/up-4 ->Y+15,Z+4, upright photo MIC-R on viewer left."
+        },
+        {
+          "id": "ir-rx-window-observation",
+          "frame": "host-tf",
+          "viewCenterMm": [
+            -10.8,
+            -4.2
+          ],
+          "worldCenterMm": [
+            -26.925,
+            -10.8,
+            4.2
+          ],
+          "formula": "Unlabelled opening center estimated from drawing/photo, ±0.6mm per coordinate; upright viewer right. IR GPIO label conflict retained."
+        },
+        {
+          "id": "ir-tx-window-observation",
+          "frame": "host-tf",
+          "viewCenterMm": [
+            15.8,
+            1.5
+          ],
+          "worldCenterMm": [
+            -26.925,
+            15.8,
+            -1.5
+          ],
+          "formula": "Unlabelled inner optical window estimate, upright viewer left and above USB but below TF; larger surrounding recess is only simplified, not a calibrated aperture."
+        }
+      ]
+    },
+    {
+      "role": "visible-brass-support-mouths",
+      "beforeMm": {
+        "x": [
+          -23,
+          23
+        ],
+        "y": [
+          -23,
+          23
+        ]
+      },
+      "afterMm": {
+        "x": [
+          -22,
+          22
+        ],
+        "y": [
+          -22,
+          22.5
+        ],
+        "z": -3.05
+      },
+      "basis": "direct-label-and-algebra",
+      "labels": [
+        "44.5",
+        "44",
+        "5",
+        "5",
+        "4-M3铜螺母"
+      ],
+      "derivation": "Underside R=-Y,Up=-X; q=-22.5/22 maps Y=+22.5/-22, up±22 maps X∓22. Printed44.5×44 and right/bottom5mm offsets retained. Absolute visible depth/height unknown.",
+      "unknown": "Visible component-side sign established; diameter4.6mm/length5mm/absoluteZ remain estimates, not installed thread datum."
+    },
+    {
+      "role": "m5-bus-and-internal-expansion",
+      "before": "Six internal connector positions,2×15cavity visual pattern and50×50×1.1UNKNOWN PCB at original datum",
+      "after": [
+        {
+          "id": "m5-bus",
+          "sourceFrame": "pcb-underside",
+          "projectedCenterMm": [
+            -19.15,
+            0
+          ],
+          "worldXYMm": [
+            0,
+            19.15
+          ],
+          "sizeXYMm": [
+            38.7,
+            4.88
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "faceRelative": "Next to blank/M5-logo +Y face, opposite Debug/Grove",
+          "basis": "Label19.15 from body centerline to housing center;5.41 from body left to housing left gives width2*(27-5.41-19.15)=4.88.7.65 identifies housing upper edge; length38.7 assumes symmetric end margins from projected outline.2.54 row pitch directly labelled.",
+          "xyUncertaintyMm": 0.8
+        },
+        {
+          "id": "usb-breakout",
+          "sourceFrame": "pcb-underside",
+          "projectedCenterMm": [
+            21.2,
+            7
+          ],
+          "worldXYMm": [
+            -7,
+            -21.2
+          ],
+          "sizeXYMm": [
+            4,
+            6
+          ],
+          "tangent": [
+            0,
+            -1,
+            0
+          ],
+          "faceRelative": "Debug/Grove -Y edge, toward Host -X end",
+          "basis": "Four-cavity connector identified by same-SKU annotated dismantled photo; PDF rectangle around crop x680/y535 in body x192..739,y333..878. Pixel-normalized position estimate, not PCB CAD.",
+          "xyUncertaintyMm": 1.5
+        },
+        {
+          "id": "battery",
+          "sourceFrame": "pcb-underside",
+          "projectedCenterMm": [
+            20.8,
+            -7
+          ],
+          "worldXYMm": [
+            7,
+            -20.8
+          ],
+          "sizeXYMm": [
+            3.5,
+            4
+          ],
+          "tangent": [
+            0,
+            -1,
+            0
+          ],
+          "faceRelative": "Debug/Grove -Y edge, toward LAN +X end",
+          "basis": "Two-cavity socket identified in same-SKU photograph below Debug USB and before Grove; PDF rectangle near x675/y676. No battery installed.",
+          "xyUncertaintyMm": 1.5
+        },
+        {
+          "id": "poe-power",
+          "sourceFrame": "pcb-underside",
+          "projectedCenterMm": [
+            -23.5,
+            -12.5
+          ],
+          "worldXYMm": [
+            12.5,
+            23.5
+          ],
+          "sizeXYMm": [
+            8.5,
+            2.6
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "faceRelative": "Blank/M5-logo +Y edge, toward LAN +X end, beside lower M5-Bus",
+          "basis": "Annotated BASE PWRCom PoE arrow ends at white six-cavity strip beside M5-Bus, not at LAN/USB-A front edge. PDF thin six-position strip near x227/y732; projected center/size estimates. Does not install PoE module.",
+          "xyUncertaintyMm": 1.5
+        },
+        {
+          "id": "wifi-btb",
+          "sourceFrame": "pcb-underside",
+          "projectedCenterMm": [
+            8.5,
+            5
+          ],
+          "worldXYMm": [
+            -5,
+            -8.5
+          ],
+          "sizeXYMm": [
+            9,
+            2
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "faceRelative": "Interior Stamp-P4X side toward Debug edge; long axis toward Host/LAN",
+          "basis": "Same-SKU Wi-Fi EXPANSION inset points to long vertical socket on Stamp-P4X edge. PDF long fine-pitch vertical feature around x551/y558, distinct from horizontal CSI socket. Optional A172 not installed.",
+          "xyUncertaintyMm": 1.5
+        },
+        {
+          "id": "mipi-csi",
+          "sourceFrame": "pcb-underside",
+          "projectedCenterMm": [
+            5.6,
+            -2.8
+          ],
+          "worldXYMm": [
+            2.8,
+            -5.6
+          ],
+          "sizeXYMm": [
+            2,
+            9
+          ],
+          "tangent": [
+            0,
+            -1,
+            0
+          ],
+          "faceRelative": "Interior Stamp-P4X lower edge toward LAN, adjacent to Debug side",
+          "basis": "Same-SKU MIPI CSI arrow identifies horizontal fine-pitch socket near PDF x522.5/y633.5. Separate from vertical Wi-Fi socket. No camera installed.",
+          "xyUncertaintyMm": 1.5
+        }
+      ],
+      "basis": "Individual same-SKU underside/photo mapping, not blind rotation or preservation of source-contradicted legacy faces",
+      "labels": [
+        "2.54",
+        "0.6",
+        "5.41",
+        "7.65",
+        "19.15"
+      ],
+      "unknown": "PCB placeholder dimension/center unchanged, internal source-view normal-Z. Actual installed PCB datum/absolute Z/stackup/keyed contact planes remain UNKNOWN."
+    },
+    {
+      "role": "port-depth-shell-thickness",
+      "before": "Photo-estimated hidden depth/wall values",
+      "after": "Port mouth nominal face±27.05, hidden extrusion5mm, wall2mm, bottom1mm; estimates retained",
+      "basis": "explicit-estimate",
+      "unknown": "Not factory CAD, interference clearance or physical insertion approval."
+    },
+    {
+      "role": "runtime-firmware-chip-identity",
+      "before": "board=null; unavailable; flash16/psram32; no guest validation",
+      "after": "Unchanged",
+      "basis": "out-of-scope-preserved",
+      "unknown": "2D dimensions do not establish P4 revision3.2, ROM, factory binary, screen/touch emulation or CoreP4X board compatibility."
+    }
+  ],
+  "oldBindingConflict": {
+    "where": "a00b KB estimated-appearance.geometrySha256",
+    "kbValue": "8f07ddfbb076c448416b46094a6c2b72c3704bd815b4a3dfe59f94e37e120086",
+    "actualConsumerValue": "fbc0ce1fc39ccd5f111089d87eb5ecf10794f449be1781aa906b182f6ef3ce50",
+    "actualModelDeclaredValue": "fbc0ce1fc39ccd5f111089d87eb5ecf10794f449be1781aa906b182f6ef3ce50",
+    "action": "New KB binds candidate actual file bytes; old record retained only in fixed before snapshot, never reused as current proof."
+  },
+  "sourceViewTransforms": "source-view-transforms.json",
+  "negativePredecessor": {
+    "status": "REJECTED_SOURCE_VIEW_INTERPRETATION",
+    "path": "/Users/zhuzhe/Workspace/AIESP/.butler/runs/20261201-161054-run/parallel/corep4x-dimension-after-20261204",
+    "archiveSha256": "8cd5137f72701704cbd23b0871f15bc738643fde5f29ee60abd8f76035814f2e",
+    "modelSha256": "8ec2ec84fb8e0e906aa49577f9156a771f09e5396cc91f4ffb707c876cf3398a",
+    "geometrySha256": "062a57da6025370c460031713c0d9ffe37a74cb1cacb248e2ba898e3bd9f8c18",
+    "kbSha256": "85a8aa1e8659123ec2f2819a41a3e789fe11a9575918ab8cd41a6d4467ee03ac",
+    "reason": "Prior CPU tests established internal self-consistency but failed to test source-view orientation. Rear printed+up was incorrectly mapped to model+Z; side adjacency and underside-component faces were not source-audited. Old bytes remain sealed, not adopted."
+  },
+  "sourceReviewStatus": "SUCCESSOR_SOURCE_VIEW_CORRECTED; predecessor retained rejected, not adopted"
+}
