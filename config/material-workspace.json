@@ -7219,6 +7219,14 @@
       "mode": 420
     },
     {
+      "path": "docs/platform/viewer-camera-clip-20261204.md",
+      "sha256": "2b1fb8454a1438c72a17b4839426fc8e73b6687fdb24ee988dd22fee53d21ff3",
+      "bytes": 3649,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "4b4fc2fcbd0d97115317e30080bd2d4aa6bba8e3829e968f93aa0cd34ee97be2"
+    },
+    {
       "path": "docs/platform/viewer-layout.md",
       "sha256": "468c4409390be3292e35f589c2ab8d2f7150dc5c9dabdc8b3f567b002e700892",
       "bytes": 1682,
@@ -28789,8 +28797,8 @@
     },
     {
       "path": "tools/platform-viewer-camera-test.mjs",
-      "sha256": "bbdd1a7e11e418647b9e8b38a6b145a441d2576a19feffb726f510110b3f748b",
-      "bytes": 16535,
+      "sha256": "0df5610f3277de44c23639fdd2aecfef4922ab7443c6d5106049965f3c8b83b1",
+      "bytes": 23316,
       "mode": 420,
       "originalSha256": "3801bcf7fdc1dd46e806e7a54c5f3d619a0cacd61adcc281a9613329548bb551"
     },
@@ -39752,8 +39760,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "bffebd67cbc62474430686ce0a054b2d96c279b5eeaf9b9e9313332cc02c4163",
-      "bytes": 63078,
+      "sha256": "643d5536a41b6070b4f2d8c4753c33dceef9f78bd7a3969df5bc3037ebb1a2f4",
+      "bytes": 63220,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
@@ -40069,8 +40077,8 @@
     },
     {
       "path": "web/platform/viewer-camera.js",
-      "sha256": "d11294c4363fdbdb33932a93981c9968545aa435980d549eff18ee286ab8d648",
-      "bytes": 14170,
+      "sha256": "768d2935f6620f0f37f3ae34150a4b904ae19f2c575caccda62eef67b93d4d3e",
+      "bytes": 15509,
       "mode": 420,
       "originalSha256": "792da573296b2207d25ff195b0622d9e1c0387d952024763af733be843fb0a96"
     },

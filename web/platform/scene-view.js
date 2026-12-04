@@ -11,7 +11,7 @@ import {applyFlightPose, createFlightGround} from './flight-view.js';
 import {normalizeShellAppearance, applyShellAppearance, DEFAULT_STOPWATCH_APPEARANCE} from './shell-appearance.js';
 import {createStickerController} from './sticker-view.js';
 import {normalizeOrientation} from './imu.js';
-import {frameAssembly, planVisiblePortCamera} from './viewer-camera.js';
+import {frameAssembly, planVisiblePortCamera, updateAssemblyClipNear, VIEWER_FRAMING_NEAR} from './viewer-camera.js';
 import {createPinchGesture} from './viewer-gestures.js';
 import {planVisualAccessoryLayout} from './accessory-layout.js';
 import {createModelFocus} from './model-focus.js';
@@ -212,7 +212,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if(disposed)return;const signature=JSON.stringify(getPageView());if(signature!==pageViewSignature){pageViewSignature=signature;onViewChange();}
     if (paintPending) return;
     paintPending = true;
-    requestAnimationFrame(() => { paintPending = false; if (!disposed && renderer && mode === '3d') {updatePortLabels();renderer.render(scene, camera);scaleRuler.render(renderer);} });
+    requestAnimationFrame(() => { paintPending = false; if (!disposed && renderer && mode === '3d') {updateAssemblyClipNear(camera,group);updatePortLabels();renderer.render(scene, camera);scaleRuler.render(renderer);} });
   }
   const stickers = createStickerController({draw,onChange:state=>mount.dispatchEvent?.(new CustomEvent('stickerschange',{detail:state}))});
   function updatePortLabels(){onSourcePortProjection?.(mode==='3d'?assemblyPreview.getSelectedSourceBounds(camera,[mount.clientWidth||500,mount.clientHeight||450]):null);assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450,getLabelObstacles());}
@@ -221,8 +221,8 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     const focused = modelFocus.getObject();
     if (modelFocus.getSelectedId() && !focused) {modelFocus.reset(); onFocusChange(focusState());}
     group.updateWorldMatrix(true,true);if(navigationFrame)navigationFrame.matrix.copy(group.matrixWorld);const framed=navigationFrame||focused||group;
-    frameAssembly(camera,framed,{zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
-    camera.position.add(viewPan);camera.updateMatrixWorld();
+    frameAssembly(camera,framed,{clipRoot:group,zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
+    camera.position.add(viewPan);camera.updateMatrixWorld();updateAssemblyClipNear(camera,group);
     updatePortLabels();
     const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
     scaleRuler.update({camera,assemblyHint,reference:viewerReferencePoint(framed),width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d'&&mount.dataset.modelScale!=='uncalibrated',immersive:!!mount.closest?.('.viewer-immersive')});
@@ -327,7 +327,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     const changedFrame=zoom!==1||!!modelFocus.getSelectedId()||!!navigationFrame||!!pendingFrameRecipe;
     const startPan=viewPan.clone();
     clearNavigationFrame();modelFocus.reset();zoom=1;onFocusChange(focusState());
-    const planned=planVisiblePortCamera(group,port.focusPosition,port.normal||port.focusDirection,{up:port.focusUp||null,front:port.focusFront||null,samples:port.focusSamples,target:port.focusTargetUuid?group.getObjectByProperty('uuid',port.focusTargetUuid):null,aspect:camera.aspect,fov:camera.fov,near:camera.near,zoom,fill:mount.closest?.('.viewer-immersive')?.92:.86,frameRoot:navigationFrame||modelFocus.getObject()||group});
+    const planned=planVisiblePortCamera(group,port.focusPosition,port.normal||port.focusDirection,{up:port.focusUp||null,front:port.focusFront||null,samples:port.focusSamples,target:port.focusTargetUuid?group.getObjectByProperty('uuid',port.focusTargetUuid):null,aspect:camera.aspect,fov:camera.fov,near:VIEWER_FRAMING_NEAR,zoom,fill:mount.closest?.('.viewer-immersive')?.92:.86,frameRoot:navigationFrame||modelFocus.getObject()||group});
     const targetQuat=planned.orientation;
     if(planned.clear===false)onUnsupported('此端口仍被模型遮挡，可调整视角或展开模型查看。');
     const startQuat=orbitGroup.quaternion.clone();

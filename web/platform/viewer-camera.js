@@ -1,9 +1,30 @@
 import * as THREE from './vendor/three.module.min.js';
 import {visibleRaycastMaterial} from './scene-interaction.js';
 
+export const VIEWER_FRAMING_NEAR=2;
+
+// Clip precision follows the actual rendered assembly, independently of focus
+// framing. The construction grid lives outside this root and does not set near.
+export function updateAssemblyClipNear(camera, root) {
+  root.updateWorldMatrix(true,true);camera.updateMatrixWorld();
+  const bounds=new THREE.Box3();
+  root.traverseVisible(object=>{
+    if(!object.geometry||![].concat(object.material||[]).some(material=>material.visible&&material.opacity>0))return;
+    if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();
+    const box=object.geometry.boundingBox;if(!box||box.isEmpty())return;
+    bounds.union(box.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(camera.matrixWorldInverse,object.matrixWorld)));
+  });
+  const closest=bounds.isEmpty()?null:-bounds.max.z;
+  // Keep half the eye-to-assembly gap as clearance; an eye intersecting its
+  // conservative bounds retains the original small near plane. Never move it.
+  const near=Math.max(1e-4,Math.min(camera.far/2,closest>0?closest/2:VIEWER_FRAMING_NEAR));
+  if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix();}
+  return {near,far:camera.far,closest};
+}
+
 // Fit the visible assembly in projection, including CAD whose origin is not its
 // visual centre. Hidden input helpers and hover contours do not move the camera.
-export function frameAssembly(camera, root, {zoom=1, fill=.86}={}) {
+export function frameAssembly(camera, root, {zoom=1, fill=.86, clipRoot=root}={}) {
   root.updateWorldMatrix(true,true);
   const points=[],bounds=new THREE.Box3();
   root.traverseVisible(object=>{
@@ -15,14 +36,14 @@ export function frameAssembly(camera, root, {zoom=1, fill=.86}={}) {
     }
   });
   camera.clearViewOffset();
-  if(!points.length){camera.position.set(0,0,158);camera.lookAt(0,0,0);camera.updateProjectionMatrix();return null;}
+  if(!points.length){camera.position.set(0,0,158);camera.lookAt(0,0,0);camera.near=VIEWER_FRAMING_NEAR;camera.far=3000;camera.updateProjectionMatrix();camera.updateMatrixWorld();return null;}
   const center=bounds.getCenter(new THREE.Vector3()),tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   let distance=20;
   for(const point of points)distance=Math.max(distance,point.z-center.z+Math.max(Math.abs(point.y-center.y)/tan,Math.abs(point.x-center.x)/(tan*camera.aspect))/fill);
-  distance=Math.max(bounds.max.z-center.z+camera.near*2,distance*zoom);
+  distance=Math.max(bounds.max.z-center.z+VIEWER_FRAMING_NEAR*2,distance*zoom);
   camera.position.set(center.x,center.y,center.z+distance);camera.lookAt(center);
   camera.far=Math.max(3000,distance+bounds.getSize(new THREE.Vector3()).length()+1000);
-  camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();camera.updateMatrixWorld();updateAssemblyClipNear(camera,clipRoot);
   const projected=new THREE.Box2();for(const point of points){point.project(camera);projected.expandByPoint(new THREE.Vector2(point.x,point.y));}
   const offset=projected.getCenter(new THREE.Vector2());
   // Perspective makes near/far faces unequal. Centre their projected outline,

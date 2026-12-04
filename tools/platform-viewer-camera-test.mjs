@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
-import {frameAssembly,inferPortViewDirection,planPortCameraOrientation,planVisiblePortCamera} from '../web/platform/viewer-camera.js';
+import {frameAssembly,inferPortViewDirection,planPortCameraOrientation,planVisiblePortCamera,updateAssemblyClipNear,VIEWER_FRAMING_NEAR} from '../web/platform/viewer-camera.js';
 import {createPinchGesture} from '../web/platform/viewer-gestures.js';
 import {pickVisibleSurface,visibleRaycastMaterial} from '../web/platform/scene-interaction.js';
 
@@ -84,6 +84,63 @@ test('hidden helpers do not shrink or offset the device; zoom preserves projecte
   const camera=new THREE.PerspectiveCamera(32,1.5,2,3000);frameAssembly(camera,root);const initial=camera.position.clone();
   const hidden=new THREE.Group();hidden.visible=false;const helper=new THREE.Mesh(new THREE.BoxGeometry(1000,1000,1000),new THREE.MeshBasicMaterial());hidden.position.x=-900;hidden.add(helper);root.add(hidden);frameAssembly(camera,root);assert.deepEqual(camera.position.toArray(),initial.toArray());
   const before=projected(root,camera).getSize(new THREE.Vector2());frameAssembly(camera,root,{zoom:.75});const after=projected(root,camera);assert.ok(after.getSize(new THREE.Vector2()).y>before.y);assert.ok(after.getCenter(new THREE.Vector2()).length()<1e-6);
+});
+
+test('repeated framing does not feed adaptive clipping back into eye distance or the projected outline',()=>{
+ const root=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(68,121,27),new THREE.MeshBasicMaterial());body.position.set(72,-35,11);root.add(body);
+ assert.equal(VIEWER_FRAMING_NEAR,2,'framing and port navigation retain their original 2mm guard');
+ try{
+  for(const aspect of [.46,1,2.2])for(const zoom of [.4,1,3])for(const angles of [[0,0,0],[.3,1.3,.1],[-.4,3.4,.3]]){
+   root.rotation.set(...angles);const reference=new THREE.PerspectiveCamera(32,aspect,2,3000),camera=new THREE.PerspectiveCamera(32,aspect,600,3000);frameAssembly(reference,root,{zoom});
+   const outline=projected(root,reference),position=reference.position.toArray(),quaternion=reference.quaternion.toArray(),far=reference.far,view={...reference.view};
+   for(let i=0;i<10;i++){
+    frameAssembly(camera,root,{zoom});
+    assert.deepEqual(camera.position.toArray(),position,'neither a previous model near nor the adaptive near moves the eye');assert.deepEqual(camera.quaternion.toArray(),quaternion);assert.equal(camera.far,far);assert.deepEqual(camera.view,view);
+    const actual=projected(root,camera);assert.ok(actual.min.distanceTo(outline.min)<1e-12&&actual.max.distanceTo(outline.max)<1e-12,'x/y coverage and view-offset centring stay fixed');
+   }
+  }
+ }finally{body.geometry.dispose();body.material.dispose();}
+});
+
+test('focused framing still keeps a real attachment in front of the near plane',()=>{
+ const root=new THREE.Group(),focus=new THREE.Mesh(new THREE.BoxGeometry(100,80,6),new THREE.MeshBasicMaterial()),attachment=new THREE.Mesh(new THREE.BoxGeometry(2,6,2),new THREE.MeshBasicMaterial());root.add(focus);
+ const reference=new THREE.PerspectiveCamera(32,1,2,3000);frameAssembly(reference,focus);attachment.position.z=reference.position.z-30;root.add(attachment);
+ const camera=new THREE.PerspectiveCamera(32,1,2,3000),before={position:attachment.position.toArray(),geometry:attachment.geometry,material:attachment.material};
+ try{
+  frameAssembly(camera,focus,{clipRoot:root});assert.deepEqual(camera.position.toArray(),reference.position.toArray(),'focus still decides framing');assert.ok(camera.near>2&&camera.near<29,'precision improves while preserving the closer attachment');
+  assert.ok(reference.near>31,'focus-only clipping would remove this attachment, so the fixture distinguishes the two roots');
+  const vertices=attachment.geometry.getAttribute('position'),point=new THREE.Vector3();for(let i=0;i<vertices.count;i++){point.fromBufferAttribute(vertices,i).applyMatrix4(attachment.matrixWorld).project(camera);assert.ok(point.z>-1&&point.z<1,'every actual attachment vertex survives depth clipping');}
+  assert.deepEqual(attachment.position.toArray(),before.position);assert.equal(attachment.geometry,before.geometry);assert.equal(attachment.material,before.material);
+ }finally{for(const mesh of [focus,attachment]){mesh.geometry.dispose();mesh.material.dispose();}}
+});
+
+test('draw-time clipping includes visible lines and follows object transforms without reframing the eye',()=>{
+ const root=new THREE.Group();root.position.set(10,-3,0);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(8,8,4),new THREE.MeshBasicMaterial()),carrier=new THREE.Group(),line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2,0,0),new THREE.Vector3(2,0,0)]),new THREE.LineBasicMaterial());carrier.position.z=45;carrier.add(line);root.add(body,carrier);
+ const hidden=new THREE.Group();hidden.visible=false;hidden.add(new THREE.Mesh(new THREE.BoxGeometry(100,100,1),new THREE.MeshBasicMaterial()));hidden.position.z=59;root.add(hidden);
+ const zero=new THREE.Mesh(new THREE.BoxGeometry(100,100,.1),new THREE.MeshBasicMaterial({transparent:true,opacity:0}));zero.position.z=59;root.add(zero);
+ const invisible=new THREE.Mesh(new THREE.BoxGeometry(100,100,.1),new THREE.MeshBasicMaterial({visible:false}));invisible.position.z=59;root.add(invisible);
+ const camera=new THREE.PerspectiveCamera(47,1.8,2,9000);camera.position.set(10,-3,60);camera.lookAt(10,-3,0);camera.zoom=1.3;camera.setViewOffset(640,480,17,-9,640,480);camera.updateMatrixWorld();
+ const before={position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov,aspect:camera.aspect,zoom:camera.zoom,far:camera.far,view:{...camera.view}},xy=[0,4,8,12,1,5,9,13].map(i=>camera.projectionMatrix.elements[i]);
+ try{
+  updateAssemblyClipNear(camera,root);assert.ok(Math.abs(camera.near-7.5)<1e-10,'the visible line15mm from the eye, rather than the58mm-away body or hidden geometry, controls depth clearance');
+  carrier.position.z=-20;updateAssemblyClipNear(camera,root);assert.ok(Math.abs(camera.near-29)<1e-10,'a line moved away before a draw no longer limits clipping');
+  root.scale.z=2;root.position.z=2;updateAssemblyClipNear(camera,root);assert.ok(Math.abs(camera.near-27)<1e-10,'parent transforms are updated even without frameAssembly');
+  assert.deepEqual({position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov,aspect:camera.aspect,zoom:camera.zoom,far:camera.far,view:{...camera.view}},before);
+  for(const [n,i]of [0,4,8,12,1,5,9,13].entries())assert.ok(Math.abs(camera.projectionMatrix.elements[i]-xy[n])<1e-12,'only depth projection coefficients may change');
+ }finally{root.traverse(object=>{object.geometry?.dispose();for(const material of [].concat(object.material||[]))material.dispose();});}
+});
+
+test('eye-crossing bounds and an empty assembly restore the original safe clip defaults',()=>{
+ const root=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(10,10,10),new THREE.MeshBasicMaterial());root.add(body);
+ const camera=new THREE.PerspectiveCamera(39,1.2,.01,9000);camera.position.set(0,0,2);camera.lookAt(0,0,0);camera.setViewOffset(640,480,17,-9,640,480);
+ try{
+  updateAssemblyClipNear(camera,root);assert.equal(camera.near,2,'a box crossing the eye cannot provide a positive gap');assert.equal(camera.far,9000);
+  body.position.z=-100;updateAssemblyClipNear(camera,root);assert.ok(camera.near>2,'the preceding model really changes clip state');
+  root.remove(body);updateAssemblyClipNear(camera,root);assert.equal(camera.near,2);assert.equal(camera.far,9000,'a draw-only update leaves the far contract alone');
+  assert.equal(frameAssembly(camera,root),null);assert.deepEqual(camera.position.toArray(),[0,0,158]);assert.equal(camera.near,2);assert.equal(camera.far,3000);assert.ok(!camera.view?.enabled);
+  assert.ok(new THREE.Vector3().applyMatrix4(camera.matrixWorldInverse).distanceTo(new THREE.Vector3(0,0,-158))<1e-10,'the restored eye also updates its inverse matrix');
+ }finally{body.geometry.dispose();body.material.dispose();}
 });
 
 test('two fingers zoom after releasing guest input and do not resume a stale single-finger gesture',()=>{
