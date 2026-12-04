@@ -1,0 +1,283 @@
+{
+  "id": "seeed-xiao-epaper-ee04-p0154-mono",
+  "sku": "E25102101",
+  "status": "FIXED20_SOURCE_CURATION_PROPOSAL_NOT_ADOPTED_OR_RUNTIME_ACCEPTED",
+  "model": {
+    "ownerId": "seeed-xiao-epaper-ee04-p0154-mono",
+    "sha256": "d8e74422049e9b4376b10ee7e6ec9761744f49f64d387e9b71cd8f9e37ea4426",
+    "unit": "mm",
+    "dimensions": {
+      "width": 126.80000000000001,
+      "height": 55.09151649475098,
+      "depth": 8.500000238418579,
+      "unit": "mm",
+      "basis": "separate-loose-components-preview-envelope-with-sourceflat-FPC",
+      "scope": "Combined loose preview envelope only, not manufacturer assembly dimensions or fixed mounting. Original component positions and largest framing width retained."
+    },
+    "limitations": [
+      "Preview only: no mechanical-fit, electrical connector insertion, WebGL/browser or hardware firmware validation is implied.",
+      "Manufacturer PCB outline, circular holes, thickness, footprint XY and source angle are retained. Copper tracks, vias and silk-screen artwork are not rendered.",
+      "Component packages use simplified F.Fab/F.SilkS envelopes with explicitly reported height estimates; external connector mating geometry and hidden contacts remain unverified.",
+      "The parent PCB provides only the XIAO module footprint. Its separate internal PCB layout is UNKNOWN; an open USB shell estimate is drawn from photographs.",
+      "DNP parts and unplaced off-board footprints are listed and not populated. Noncircular/edge-intersecting drill omissions are separately reported.",
+      "No calibrated photograph overlay is claimed. Official front and annotated photographs support component-order/orientation review; source/measured nominal differences are retained.",
+      "Official Wiki links a GrabCAD 3D model, but its public download returned HTTP 403. This fallback uses the available official PCB, not a claim that no CAD was published.",
+      "This exact kit choice uses board EE04 and panel SKU 104990843. Bare-board product identity remains separate; same-source geometry does not establish cross-firmware compatibility.",
+      "Board and panel are placed side by side for debugging. No case, battery, antenna, wire/FPC routing or mechanical mounting pose is invented.",
+      "The display is a simple dimensioned glass/debug surface. Flexible-panel bending, adhesives, laminations and connector mating are not simulated. The FPC tail is omitted rather than converted to a solid extension.",
+      "Official reference photographs may use a different rotation from the native framebuffer. The model uses the catalog/runtime native orientation.",
+      "Active-window edge registration now follows the retained exact-SKU drawing. Panel layers/adhesive/FPC mating and board-to-panel mounting remain incomplete; separated placement is a viewer convention.",
+      "J5 PH-2.54-3A-PW is a populated3pin right-angle display-select jumper, not a third FPC socket.2.54mm pitch and padcentres come from V1.2 PCB; freelead projection6.6mm follows F.Fab line. Blackbase offset/width,0.6mm squarepins,retained2mm height and hiddenlegs are photo/preview estimates (XY±0.5mm,Z±0.5mm,hiddenleg±1.5mm), not retrieved partCAD. F.Fab full boundingrectangle includes pinprojection and must not be treated as solidpackage body.",
+      "Separate hollow2pin shunt: official36/overview shows50-pin-side placement;37shows24-pin-side. This kit selects the source-photo side specified in targets, with no electrical simulation. External3.7×5.0×2.1mm and wall0.35mm are photo estimates, internalcontacts unknown; pose is visual only and does not grant electric/firmware selection. No 50/24 pin setting is inferred for running firmware.",
+      "J4 oldsolidcoppercaps removed only at2sourceDNPdrills; copper0.035mm/finish estimates, not actualplatingcertification. Officialwiki explicitly noNFC despite annotatedlabel. All other nativeparts,framebuffer,panel pose,USBestimate and moduleUNKNOWN retained. Fullboard/package/remainingFPC mechanicalreview remains incomplete.",
+      "Exact manufacturer-referenced FPC0.5K-DH-24PWB.stp geometry recovered as named FPC0_5K-DH-24PWB_1_1 component245 from officialStickyCAD. Use canonical unplaced geometry plus actualEE04PCB 3Dreference offset[-.18,-6.2,0],scale1,rotation0 and90deg footprint mapping; nootherStickyboard/housing copied. Native raised/openlatch posture retained, overall3.19984mm vs~2mm body, not flattened to closedphotoheight. This is an unplugged/open observation pose, not declared connectedpanel or simulated latch/firmwarestate. Native open-latch entry U-window is source-backed; closed-latchcontact/pin1/mating remains uncalibrated.",
+      "OfficialXIAOESP32S3PlusV1.1 PCB outline,2internalEdge.Cuts slots,43drills(including4ovalUSBmountslotsand23edgecastellations),1.6mmthickness replace the old1.0mmrectangular UNKNOWNboard. Only actualboardgeometry nowknown; internalcomponents/copper/photoappearance remainUNKNOWN. Modulebottom1.0mm retained asprior hostmountingestimate(.2mmabovehostPCB); no calibratedsolder/stackheight claimed. UBF31-0171 matchesSeeedUSB0andBeaglepublicBOMJ14; onlytheexactJ14nativeassembly istransferred, notBeagleboardgeometry. PCBfootprintframe mapsrealUSBsourceorientation; nativeportgeometry/contacts retained, mountingZuncertainty remains.",
+      "Corrective to prior library-origin assumption: actual native NP-post centers[-1.05,+/-2.89] are registered to PlusV1.1 USB0 NP holes[-1.1,+/-2.89] (nativeX-.05mm). FactorySeeedUSB shell seating plane supplies nativeZ+.0047999738mm, rather than changing rayepsilon or hiding intersection. The canonical lip is[-7.35,0,1.605], inner8.64x2.91; Deep sections of all four native mountlegs fit actual Plusoval drills; front bends retain0.033541mm lateral excess at0.000839mm below seat, while actual sampled vertices below0.01mm are inside. This source-contact residual remains, without zerointersection claim. Only the existing sameMPN nativeUSB is translated; all normals, vertices outside thatcarrier, AA/frame/glass/presentation remain exact. Plus own PCB gives1.5084mm protrusion; ordinaryfactoryCAD itself1.526981mm versus seriesdatasheet1.80+/-0.10. This unresolved publishedversion difference remains explicit: not forced1.8, not a certified mating/measured currentproduction fit. Modulebottom1.0mm/.2mm hostgap stays estimated; RFshield/antenna/B2B/other visiblecomponents remain UNKNOWN and wholeproduct task incomplete.",
+      "PhysicalANT1 entity now represented by only the published U.FL-R-SMT-1(10) component of officialSeeedS3 CAD, registered to ownPlusV1.1 ANT1 footprint. PlusPCB declares U.FL-R-SMT-1 but does not declare supplier, so this is matching declaredfamily reference geometry, not proof every shippedPlus uses aHirosepart. Native67faces/full3x3.1x1.25mm assembly retained. Componentnative signal terminal points+Y and oppositegroundtabs +/-X; ownPCB D at[-1.397,0] and GND at[0,+/-1.27] establish the90degree/reflected-PCB-Y frame, not arbitrary CAD originmatching. NativebottomZ0 seats on modeledPlusPCBfront2.6mm; hostmodulebottom1mm/.2mmgap stillestimated. Goldtone overall material is approximate from sameSKU officialillustration; native metal/insulator submaterials not separately reproduced. No RFantenna performance/matingcertification or fullwholeproduct stack claim. Other originalUSB/FPC/IO geometries and all existinganchors unchanged; missingRFshield/B2B/keys and screen stack review remain.",
+      "ExactPlusPCB K1/K2 declares SKTAAAE010/311021459; reconstructed only visiblepackage exterior from AlpsDrawingNo1 (manufacturerpaper mirrored bydistributor, currentofficialpage independently confirms body2.6x1.6x.53). Overallterminal length3mm, bodyXYandheight +/-0.1mm per drawing. Domefootprint1.25x.8mm/bodyshoulder.25mm/cornerR.1/earprofile are visualdrawing estimates, not dimensionedmanufacturerCAD or knowninternalcontacts. The officialordinaryS3 native SKTAAAE010v1 bounds have.73mm totalheight versus .53+/-0.1; that prototype is not transferred, scaled, or silentlyre-registered. OwnPlus K1/K2 footprints establish XY/rotation and modeledPCBfront2.6mm establishes nominalmountplane; hostmodulebottom1mm/.2mmgap estimate remains. Surfacecolors are approximate; no newcontrolId/input/firmware behavior or ports added. Originalanchors, alloldgeometry/presentation/AA and fullUFL/USB/FPC/IO repair remain exact; RFshield/B2B/J1FPC50 and fullstackqueue pending.",
+      "Missing visible Plus RF shieldcap reconstructed independently from sameSKU actualfactoryphoto. Fourteen ownPCB throughholes establish imageplane homography (RMS.0144/max.0279mm residual is photo fit only); apparent cap13.1066x10.8438mm supports nominal13.1x10.8 at ownPCBcenter[148.6,106.7]. Elevatedcap parallax/camera distance unknown: XY/size +/-0.5mm is explicit visual estimate, not mechanical metrology. Height2+/-0.5mm above modeledPCBfront, wall.15/cornerR.2/materialtone are estimates. OrdinaryS3native Shield is only a height-scale reference; identity/supplier not proven and its lower.7mm intersects itsPCBtop range, so no nativegeometry is transplanted/trimmed. Thin openbottom cap keeps real enclosing surface; enclosed internals remain UNKNOWN. Overall light metal/label tone approximate; sticker printing/material layers are not reproduced. Existing UNKNOWN labels remain exact and may be physically covered on front by real opaquecap. No new interface/control/firmware or wholeproduct completion; B2B/battery/FPC50 and fullscreen stack review remain pending.",
+      "Plus ownPCB J3 declares LianXingWang LBF11-G30P-BOR and34pads (30contacts+4extra solderpads). PrimaryLXW family drawing page1 header LBF**-G**P-BOR01: heightcode11=1.14H,30P A7.52 B5.60 C1.50, pitch.4, bodydepth2.45/inner1.85/withleads2.97,height1.14+/-0.15; length/depth +/-0.2. PCB omitted01 suffix and manufacturerpage10pin/30pin +1.14/1.15 template inconsistencies are retained, not exact shippedrevision/mating proof. OwnFP F.Fab7.53x2.376 differs nominalbody7.52x2.45; ownrowpadcenters+/-1.15 differ recommendedlandpattern; sourcephysicaltails may extend.01 past nominalownpadend, no solderfitcertification. Exterior blackframe/30innercontactstrips/30tails+4extra soldertabs independently reconstructed, not SenseHiroseCAD transplanted. Innerfloor.30/base.05, wall/end/profile, two shallow1x.25 recesses, stripthickness/materialRGB are explicit profileestimates; hidden metalpath/actual recess throughdepth remain UNKNOWN. Extra32 pad is sourceNC, others31/33/34 sourceGND; no inferred allgroundmapping or electrical pins exposed. Center observationmouth on unmated topplane1.14 above ownmodulePCB; normal+Z follows visiblemanufacturerisometric and actualPlusfrontphoto. No pin1/matingcertification/firmware claim. Existing anchors/oldgeometry/UNKNOWN/AA/presentation/input exact; RFcap estimatedgaps and otherremaining mechanicalqueue retained.",
+      "Declared controller seeed-xiao-epaper-ee04 own J3 sourcePCB declares A2001WF-02A with supplier SIGEYI/libraryStatus ReSpeakerV3 and local unavailable S2B-PH-SM4-TB-2.0-BAT STEP reference. Actual declared controller factory photographs show white sideentry housing and two top slots. EE02/EE04 frontphotos label wholeboard7mm; EE03/EE05 photo has no calibrated perconnector height. Common declared PH family nominal5.5mm remains bounded, not exact photogrammetry or a claim every kit shipment used identical supplierrevision. Own F.Fab outer7.9x7.6 includes rear sideflanges and mainbody7.9x6.0, pads2mm pitch. Primary JST PH family catalog S2B-PH-SM4-TB envelope7.9wide/6deep/5.5high is a declared family reference because ownPCB names this 3Dshape, not proof shippedconnector is JST; current official STEP links returnedHTML notCAD. Alternate manufacturer ZhiCheng publishes A2001WF-02A drawing with8.0+/-0.25 width/5.5+/-0.25height, sourcebrand differs from SIGEYI and nominalwidth.1 differs ownPCB/JST, retained. Existing2mm solid placeholder replaced with independent envelope housing and cavity, two2mm-pitch pins/rear tails and ownpad tabs. Cavity5.0wide/4.15high/.8rearwall, top slots.4wide, pinprofile and hiddenmetalpath/clipshape are estimates, not manufacturer nativeCAD or matingprecision. PCBfront.8 retained; contactbody intersections hidden in housing are not claimed electrically/mechanically exact. Nominal family height retains+/-0.5mm supplier/photo uncertainty and XY+/-0.25mm; finer cavity remains visualestimate, not metrology. Stablej3 observationanchor moved to nominal sideentry at ownF.Fab y4.4, profilecenter2.75 abovePCB, normaloutward; fivefocuspoints include lower/upper opening. Insert seats around the estimated metal are reconstructed cuts, not modified manufacturer CAD. No duplicateport/newinput/firmware or completeassembly claim. All other part ranges/anchors/AA/presentation/UNKNOWN remain exact.",
+      "EE04 ownJ1 declaresCHW05200-501TAPE-2W/XUNPU, no STEP reference; F.Fab28.6x4.9 differs Description29.4x5.12x2 and filter29.4x5.35x2. Declared EE04 controller photos/PCB do not prove every kit shipment identical. Exact MPN engineeringdrawing/CAD not obtained, linkedGrabCAD retrieval403 preserved. Official E1001/E1002 CAD has an unlabelled29.4x4.9x2 eleven-face connector-sized sourcebody with real rectangular sourcecavity; ownlibraryStatusR2E1001 is a clue, not partidentity proof. Only this unique dimension/volume/face fingerprint sourcecomponent is referenced; no E1001board/case/otherparts transferred, no scaling/solidtrim. Source cavity27.7449853wide/.9045457high/3.8deep and asymmetriccenter are preserved as-source, not claimed preciseEE04manufacturer mouth metrology. OwnEE04 fourhole photo-plane fit measures outerclipspan29.468/whitefrontbar28.490/blackrearbar26.949/depth4.803mm; +/-0.5mm visual/parallax estimate, feature semantics differ and noexactMPN/supplierrevision established. Whole nativehull is unchanged; topplane is partitioned without duplicate area to approximate27x1.1mm darkrear region from ownphoto, not a separatelymodeled actuator/hinge. NativeCAD coarseprofile/materialdivision/50 internalcontacts/clipdetail and actualelectrical pin1 remain UNKNOWN; no fake50contact geometry is added. Stablej1 observation anchor on true sourcecavity plane, canonical catalogepaper-fpc-50, five actualfocuspoints, outward normal. Other geometry/anchors/AA/UNKNOWN/presentation/input unchanged; no new firmware/mating or completeassembly claim.",
+      "SameSKU104990843/GDEY0154D67 original retaineddrawingp7 and actualpanelphoto show a real24P FPC tongue missing from the old two-part rectangular panel. Preserve originalpanelglass/rim/liveAA27x27/fourmargins and every controller part/eightanchors; add only an unconnected flat panel-side FPC observer. Drawing gives extension14.30+/-.3, tonguewidth12.50, 24contacts/.5pitch/23span11.50, contactwidth.35/length3.70+/-.5, flexT.14, reinforcedtipnominal.30+/-.05/length6+/-.5. Tongue centreX+.05 is derived from31.8outline/9.60edge and12.50width; intermediate shoulders9.4/refneck13.9 and corner interpolation have +/-.5mm visual/profile uncertainty. FPCneutralZ0 follows drawn approxmid-height at .5 belowfront of1mm body; actualbond/adhesive plane registration +/-.5mm is unmeasured. .30 is interpreted as nominal combined tip, allocating .14flex+.16backer, not measured separatelayer thickness; copper.01/RGB and backer/materialtone are illustration estimates. Tail meets coarseglass edge without inserting an invented hiddenbond/route; originalpanelbody unchanged, noblinddrilling from two circular alignment marks. Old sources retain originalHTTPvsretainedPDF distinctions; no newfetch/raw/source. Board and display are separate loosekitcomponents, no cable plugged into controller, fixed mount, insertion/pin1/electrical guest/firmware support. Rigid inspection moves panel/FPC/livearea together; no flex bending simulation or wholekit certification."
+    ],
+    "omittedComponents": [
+      {
+        "reference": "TP3",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP25",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "C63",
+        "value": "100nF",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "C69",
+        "value": "100nF",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP4",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP50",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "R12",
+        "value": "20K",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "C34",
+        "value": "47uF",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "R39",
+        "value": "10K",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "C68",
+        "value": "100nF",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "C57",
+        "value": "100nF",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "U7",
+        "value": "TVS0500DRVR",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP49",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP24",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP26",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "R46",
+        "value": "2.2R",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP6",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "R41",
+        "value": "10K",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "R48",
+        "value": "10K",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP21",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "R25",
+        "value": "100K",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP8",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "U6",
+        "value": "GT30L32S4W",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "R60",
+        "value": "100K",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP7",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "NTC_IN2",
+        "value": "NTC",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "R42",
+        "value": "100K",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "C7",
+        "value": "47uF",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "TP5",
+        "value": "Test Point",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "U8",
+        "value": "TLV75801PDBVR",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "J4",
+        "value": "ST-PH-254-0087-1*2P",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      },
+      {
+        "reference": "R32",
+        "value": "0R",
+        "reason": "Manufacturer footprint is marked DNP; copper pads retained, no populated body."
+      }
+    ],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "c765ca69e51a715b2b310ac0872f441c876e7e947ddd4d3bfcfa79e8ad628517",
+    "hardwareRevision": "unspecified",
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "Exact commercial announcement date",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-spec"
+        ],
+        "notes": "Not established. Neither source modification time nor a date-like SKU is used as a launch date."
+      },
+      {
+        "id": "hardware-revision",
+        "label": "User hardware manufacturing revision",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-spec"
+        ],
+        "notes": "Document/PCB revisions are source identities, not a claim about the user’s unit."
+      },
+      {
+        "id": "complete-runtime",
+        "label": "Complete emulation and real hardware compatibility",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-spec"
+        ],
+        "notes": "Partial bus models and individual firmware output tests are reported separately; no real hardware test was performed."
+      },
+      {
+        "id": "uiflow1",
+        "label": "UIFlow1 exact product build",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow1-guide"
+        ],
+        "notes": "Official UIFlow1 entry was checked; no exact SKU / screen configuration target was located. This is not a claim that future upstream support is impossible."
+      },
+      {
+        "id": "uiflow2",
+        "label": "UIFlow2 exact product build",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "uiflow2-source",
+          "uiflow2-xiao-board"
+        ],
+        "notes": "The base XIAO ESP32-S3 board does not establish compatibility with this exact peripheral set or selected panel."
+      },
+      {
+        "id": "xiaozhi",
+        "label": "XiaoZhi exact product build",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "xiaozhi-board-inventory"
+        ],
+        "notes": "The reviewed fixed board inventory did not establish this exact commercial edition or panel configuration. No same-MCU compatibility is inferred."
+      }
+    ],
+    "sourceRecordCount": 47
+  },
+  "sources": "docs/platform/round17-onboarding-fixed20/sources/seeed-xiao-epaper-ee04-p0154-mono.json.gz",
+  "ports": "docs/platform/round17-onboarding-fixed20/ports/seeed-xiao-epaper-ee04-p0154-mono.json.gz",
+  "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/seeed-xiao-epaper-ee04-p0154-mono.json.gz",
+  "oldHold": "MATCHES_UNCHANGED_B047_ROLE_AND_FUTURE37_BEFORE",
+  "currentSeparateQualification": "ACTUAL4D06_OWN_DATA_CAT_INDEX_SOURCE_GUARDS_PREPARED",
+  "historicalProofsNotResigned": true,
+  "newGPUPhysicalWholeOrGlobalAcceptance": false
+}

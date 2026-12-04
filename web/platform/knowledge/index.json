@@ -920,7 +920,7 @@
       "catalogId": "lilygo-t-beam-1w",
       "name": "LILYGO T-Beam 1W",
       "url": "./lilygo-t-beam-1w.json",
-      "updatedAt": "2026-11-23T03:29:32Z"
+      "updatedAt": "2026-12-03T06:40:32.995269Z"
     },
     {
       "id": "lilygo-t-beam-bpf",
@@ -1880,7 +1880,7 @@
       "catalogId": "seeed-reterminal-d1001",
       "name": "Seeed Studio reTerminal D1001",
       "url": "./seeed-reterminal-d1001.json",
-      "updatedAt": "2026-12-03T03:42:54.153608Z"
+      "updatedAt": "2026-12-03T05:06:16.224139Z"
     },
     {
       "id": "seeed-reterminal-e1004",
@@ -2160,7 +2160,7 @@
       "catalogId": "seeed-xiao-epaper-ee04-p0154-mono",
       "name": "Seeed Studio XIAO EE04 DIY Kit · 1.54\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee04-p0154-mono.json",
-      "updatedAt": "2026-12-02T05:59:11.233270Z"
+      "updatedAt": "2026-12-03T06:14:33.395573Z"
     },
     {
       "id": "seeed-xiao-epaper-ee05-p0154-mono",
@@ -2168,7 +2168,7 @@
       "catalogId": "seeed-xiao-epaper-ee05-p0154-mono",
       "name": "Seeed Studio XIAO EE05 DIY Kit · 1.54\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee05-p0154-mono.json",
-      "updatedAt": "2026-12-02T05:59:07.361935Z"
+      "updatedAt": "2026-12-03T06:45:00.810049Z"
     },
     {
       "id": "seeed-sensecap-watcher-w1-a",
@@ -2676,14 +2676,14 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-touch-amoled-2-06",
       "url": "./waveshare-esp32-s3-touch-amoled-2-06.json",
-      "updatedAt": "2026-11-23T17:23:07Z"
+      "updatedAt": "2026-12-03T04:14:34.757246Z"
     },
     {
       "id": "waveshare-esp32-s3-touch-amoled-2-06-sku-31958",
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-touch-amoled-2-06-sku-31958",
       "url": "./waveshare-esp32-s3-touch-amoled-2-06-sku-31958.json",
-      "updatedAt": "2026-11-23T17:23:07Z"
+      "updatedAt": "2026-12-03T04:14:34.757246Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-lcd-1-28",
@@ -2718,56 +2718,56 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-2-73",
       "url": "./waveshare-esp32-c6-lcd-2-73.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-03T05:35:12.305941Z"
     },
     {
       "id": "waveshare-esp32-c6-lcd-2-73-en",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-2-73-en",
       "url": "./waveshare-esp32-c6-lcd-2-73-en.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-03T05:35:12.305941Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-lcd-2-8",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-lcd-2-8",
       "url": "./waveshare-esp32-c6-touch-lcd-2-8.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-03T04:37:09.168332Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-lcd-2-8-en",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-lcd-2-8-en",
       "url": "./waveshare-esp32-c6-touch-lcd-2-8-en.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-03T04:37:09.168332Z"
     },
     {
       "id": "waveshare-esp32-c6-lcd-1-54",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-1-54",
       "url": "./waveshare-esp32-c6-lcd-1-54.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-03T11:41:33.499617Z"
     },
     {
       "id": "waveshare-esp32-c6-lcd-1-54-en",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-lcd-1-54-en",
       "url": "./waveshare-esp32-c6-lcd-1-54-en.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-03T11:41:33.499617Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-lcd-1-54",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-lcd-1-54",
       "url": "./waveshare-esp32-c6-touch-lcd-1-54.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-03T11:41:33.499617Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-lcd-1-54-en",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-lcd-1-54-en",
       "url": "./waveshare-esp32-c6-touch-lcd-1-54-en.json",
-      "updatedAt": "2026-11-23T17:15:54Z"
+      "updatedAt": "2026-12-03T11:41:33.499617Z"
     },
     {
       "id": "waveshare-esp32-s31-touch-lcd-4-3c",
@@ -3399,14 +3399,14 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-lcd-1-83",
       "url": "./waveshare-esp32-c6-touch-lcd-1-83.json",
-      "updatedAt": "2026-11-23T18:59:04Z"
+      "updatedAt": "2026-12-03T06:51:38.332096Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-lcd-1-83-en",
       "kind": "product",
       "catalogId": "waveshare-esp32-c6-touch-lcd-1-83-en",
       "url": "./waveshare-esp32-c6-touch-lcd-1-83-en.json",
-      "updatedAt": "2026-11-23T18:59:04Z"
+      "updatedAt": "2026-12-03T06:51:38.332096Z"
     },
     {
       "id": "waveshare-esp32-c6-touch-amoled-1-32",
@@ -7312,7 +7312,7 @@
       "catalogId": "m5stack-module-fan-v11-m013",
       "name": "M5Stack Fan Modulev1.1 · M013-V11",
       "url": "./m5stack-module-fan-v11-m013.json",
-      "updatedAt": "2026-11-27T14:07:27Z"
+      "updatedAt": "2026-12-03T06:19:26.315784Z"
     },
     {
       "id": "m5stack-module-lan-v12-k012b",
@@ -7536,7 +7536,7 @@
       "catalogId": "m5stack-stepmotor-m012",
       "name": "M5Stack Module Stepmotor · M012",
       "url": "./m5stack-stepmotor-m012.json",
-      "updatedAt": "2026-11-30T15:01:16Z"
+      "updatedAt": "2026-12-03T04:46:17.703730Z"
     },
     {
       "id": "m5stack-atomic-motion-v12-a090-v12",
@@ -7648,7 +7648,7 @@
       "catalogId": "m5stack-module-stepmotor-driver-v11-m039-v11",
       "name": "M5Stack Module13.2 Stepmotor Driver v1.1 · M039-V11",
       "url": "./m5stack-module-stepmotor-driver-v11-m039-v11.json",
-      "updatedAt": "2026-11-30T16:45:42Z"
+      "updatedAt": "2026-12-03T04:18:09.053272Z"
     },
     {
       "id": "m5stack-atomic-hdriver-base-a092",
@@ -7712,7 +7712,7 @@
       "catalogId": "m5stack-module-4relay-v11-m121",
       "name": "M5Stack Module13.2 4Relay v1.1 · M121-V11",
       "url": "./m5stack-module-4relay-v11-m121.json",
-      "updatedAt": "2026-12-01T03:20:17Z"
+      "updatedAt": "2026-12-03T05:43:36.943039Z"
     },
     {
       "id": "m5stack-audio-module-m144",

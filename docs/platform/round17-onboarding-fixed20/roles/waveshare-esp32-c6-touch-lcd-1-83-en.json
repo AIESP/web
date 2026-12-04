@@ -1,0 +1,93 @@
+{
+  "id": "waveshare-esp32-c6-touch-lcd-1-83-en",
+  "sku": "32794",
+  "status": "FIXED20_SOURCE_CURATION_PROPOSAL_NOT_ADOPTED_OR_RUNTIME_ACCEPTED",
+  "model": {
+    "ownerId": "waveshare-esp32-c6-touch-lcd-1-83",
+    "sha256": "7f5a9a48d36d346ba9d0f5fc255ba038b2321ed2670c419d60997f075e971a2e",
+    "unit": "mm",
+    "dimensions": {
+      "enclosure": {
+        "outerSizeMm": [
+          37.2,
+          44.2,
+          17.7
+        ],
+        "cornerRadiusMm": null,
+        "illustrativeCornerRadiusMm": 6,
+        "sourceIds": [
+          "dimension-photo"
+        ],
+        "wallThicknessMm": null
+      },
+      "display": {
+        "visibleSizeMm": [
+          29.9,
+          35.3
+        ],
+        "centerYmm": 0,
+        "sourceIds": [
+          "dimension-photo"
+        ]
+      }
+    },
+    "limitations": [
+      "This model is a dimension/photo reconstruction, not manufacturer CAD.",
+      "Unmeasured depths, corner radii and connector contact geometry are explicit illustrative estimates; no fit, drop-in enclosure or hardware acceptance claim.",
+      "Source photographs are unchanged. Any display artwork shown in them is reference only; the live screen receives the simulator framebuffer.",
+      "Measured exterior dimensions are retained; unsupplied corner radius, wall thickness and internal support geometry are explicit estimates.",
+      "Connector openings, rear labels, key travel and hidden battery position remain reference-only. BOOT/PWR are workbench controls; no approximate exterior actuator is promoted to a precise3D target.",
+      "Public gallery original URLs returned403; unchanged official documentation images supply exterior reference.",
+      "Own source metadata correction removes unrelated V1/V2 SH8601/FT3168 limitation; exact rear label/ST7789P-CST816D documentation contradict it. Old before/negative retained; no shipping revision newly accepted.",
+      "Own37.2×44.2×17.7body/19overall inferred convex front visibleface1.3 with FB1.308, roundedAA29.9×35.3/R3.8estimate and separated roundedmask. Printed depth endpoints refer frontcover rise, not extra actuator thickness. Fine curvature/laminate/emissive/refraction unknown.",
+      "TF/USB finishedcase entrances,6grille/2unknownfunctionroundbores and4crosshead recesses are own photoestimated nativegeometry. Fine USB/buttonsprofiles±1mm,TF/grille/rounds±2mm; source metal/contact/mating/acousticalignment unknown.",
+      "InternalBAT/SPK/8bareholes/FPC documented but installedpose/carrierZ unknown, no fabricatedframe or solderedpins. BothfaceUNKNOWN neutralPCB onlyfit envelope, actualinstalledposition null. Rearlabel originalraw croppedgeometry only;three shellparts recolor, nonShell material remains independent. No newelectrical endpoint/runtime/bridge/wiring permission."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "c7362119b995989ba8a019d90c35c19c1b88078a2fad9f7060c453d5e4b75ab4",
+    "hardwareRevision": "Rev1.2 schematic; sales revision unspecified",
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "硬件真实发布日期",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "product",
+          "overview"
+        ]
+      },
+      {
+        "id": "full-app-acceptance",
+        "label": "完整应用与实物验收",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "factory"
+        ],
+        "notes": "Exact native outcome retained. No full app or browser WebGL acceptance inferred."
+      },
+      {
+        "id": "touch-and-physical-calibration",
+        "label": "物理扫描与触摸配准",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "overview",
+          "resources"
+        ]
+      }
+    ],
+    "sourceRecordCount": 33
+  },
+  "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-1-83-en.json.gz",
+  "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-1-83-en.json.gz",
+  "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-1-83-en.json.gz",
+  "oldHold": "MATCHES_UNCHANGED_B047_ROLE_AND_FUTURE37_BEFORE",
+  "currentSeparateQualification": "ACTUAL4D06_OWN_DATA_CAT_INDEX_SOURCE_GUARDS_PREPARED",
+  "historicalProofsNotResigned": true,
+  "newGPUPhysicalWholeOrGlobalAcceptance": false
+}

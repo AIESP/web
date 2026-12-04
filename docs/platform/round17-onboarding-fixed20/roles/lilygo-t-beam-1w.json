@@ -1,0 +1,85 @@
+{
+  "id": "lilygo-t-beam-1w",
+  "sku": "T-Beam 1W",
+  "status": "FIXED20_SOURCE_CURATION_PROPOSAL_NOT_ADOPTED_OR_RUNTIME_ACCEPTED",
+  "model": {
+    "ownerId": "lilygo-t-beam-1w",
+    "sha256": "8ca256b33386f4bb81ca56855aa9108cdb6e42cbad3e4d348396ef61f6c89cb2",
+    "unit": "mm",
+    "dimensions": {
+      "width": 43.99237060546875,
+      "height": 131.7755584716797,
+      "depth": 26.423721313476562,
+      "basis": "Unscaled source PCB/carrier/four-axis rigid-qualified battery plus explicitly photo estimated visible additions; scope includes SMA, not certification of official133x43x27 envelope."
+    },
+    "limitations": [
+      "OwnSKU V1.0 schematic/photos selected; unversioned2026CAD dates and library part names do not establish current production revision. Original revision/runtime/firmware fields and electrical pins unchanged.",
+      "1911native solid instances inventoried; source invalid BRep653 retained. Original source part2 fan-placeholder region is replaced by separate native basic-PCB member, source1909 closed SMA end has explicit photo-estimated cavity/dielectric repair; originals retained. Old long case1910 remains unplaced, independently rigid four-axis registered dc.stp case substituted, maximum mounting-axis residual .00011694mm. No unscaled source shape moved to clear a camera.",
+      "Runtime .05mm/.35rad native retessellation is new mesh, not original finer triangles byteexact. Only617 exactly zero Float32-area facets/area0 removed; every nonzero area retained and normals recomputed, source shapes retained. Loader limits unchanged.",
+      "Fan30x30x10, estimated seven visible blades, heatsink strips, supports/screws, top-facing GNSS ceramic and RF shield cover are visible photo references. Width/depth/profile +/-1.5 to2mm, hidden thermal mount/antenna feed/fastenerBOM/complete internal assembly unknown. Native7mm fan region was a placeholder, not accepted full fan thickness. Earlier shallow fan/flat antenna and low RF cover negatives retained.",
+      "OLED35x22 module and nominal1.3inch2:1 AA supported by actual native9.6floor/11.2lip; estimated glass front11.1/recess.1. Body/AA/adhesive/cover thickness/ink/optics are references with unknown actual supplier die/stack/tolerances. Only visible gold flex segments are reconstructed; hidden continuation unknown. No detached debugpanel.",
+      "P1 GNSS RF_IN, P4 radio ANT, P2 switched fan power and P3 external7.4V battery documented by V1.0 schematic. Native P1/P4 rims independently surface-IN, but actual buried cable endpoints/current production population unknown. P3 physical power contacts not located; silver battery retention rails are mechanical observers. One external LoRa SMA only, mounted GNSS patch is occupied assembly.",
+      "Rear four-contact pair visually reconstructed, which is UART vs I2C unresolved. Fan P2 actual native two-bore row is2.5mm vs schematic2.54nominal; no scale correction. Generic JST XH primary body7/assembled9.8 reference does not certify actual supplier, latch, terminals, pin1 or mating. Plug/red-black insulation occupied in closed pose; wire routes/profile are photo estimates, hidden conductor ends/polarity unknown.",
+      "USB/TF retain native shell/tongue/mouth; TF-X entry independently confirmed by opposite+X eight solder tails and generic supplier drawing only. Nominal card keepout is not insertion certification; original J1/contact intersections retained separately. Legacy SD CLK13/MISO12 catalog differs from own pinmap12/13, original implemented SPI pins retained and conflict explicit. USERIO17 retained despite info-imageIO03 contradiction.",
+      "Thirty actual R.45 bores at2.54pitch retained. Four native-coplanar copper visual artwork parts use opt-in rasterbias{-1,-2}; outerR.8 estimated, no geometry offset/laminate stack claim. BOOT/USER native caps retained with original logical bindings; RESET/power source hardware unbound where no existing control route.",
+      "13anchors allowConnections=false. Native/photo normals are observation surface directions, not certified insertion axes. Closed occupied P2 obstruction and actual expanded results must be preserved. NativePCB chunks one rigid body; fan harness/antenna/case/display observation units have exact reset, not verified service procedure. No opaque source hidden or port camera modified for clear counts.",
+      "Historical original source records retained. Newly recovered fixed factory source body has its own actual2026-12-03 fetch receipt, not proof of original November archived body; same bytehash comparison explicit. Source-only primary HTML/CAD/PDF archives are provenance, not runtime dependencies. No factory firmware executed or new peripherals implemented."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "b0d5a65c9b2b169d9a594a11fc817bc38c6ff47055bce2f1cea6630a122a53ce",
+    "hardwareRevision": "T-Beam 1W V1.0, T_BEAM_1W_SX1262 manufacturer target",
+    "unknowns": [
+      {
+        "id": "hardware-variant",
+        "label": "具体硬件版次与选配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "商品页可能覆盖多个硬件、射频或屏幕选项；需要逐个核对。"
+      },
+      {
+        "id": "inputs-interfaces",
+        "label": "按键、引脚、接口与电气参数",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "已核实的按键与接线见 adapter-hardware；其余接口与电气细节仍需按具体硬件确认。"
+      },
+      {
+        "id": "mechanical",
+        "label": "尺寸、结构和 CAD",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "已建立可检查的模型；来源、估算和缺失结构见 modelReview。调试占位的尺寸不代表实物尺寸。"
+      },
+      {
+        "id": "runtime",
+        "label": "模拟执行与实机结果",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "spark-product-catalog"
+        ],
+        "notes": "板级协议和调试程序的实现范围见 runtimeSupport；完整出厂固件、未实现外设与实机结果仍未验证。"
+      }
+    ],
+    "sourceRecordCount": 27
+  },
+  "sources": "docs/platform/round17-onboarding-fixed20/sources/lilygo-t-beam-1w.json.gz",
+  "ports": "docs/platform/round17-onboarding-fixed20/ports/lilygo-t-beam-1w.json.gz",
+  "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/lilygo-t-beam-1w.json.gz",
+  "oldHold": "MATCHES_UNCHANGED_B047_ROLE_AND_FUTURE37_BEFORE",
+  "currentSeparateQualification": "ACTUAL4D06_OWN_DATA_CAT_INDEX_SOURCE_GUARDS_PREPARED",
+  "historicalProofsNotResigned": true,
+  "newGPUPhysicalWholeOrGlobalAcceptance": false
+}

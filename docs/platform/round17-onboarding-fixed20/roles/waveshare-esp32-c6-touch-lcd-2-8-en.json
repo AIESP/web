@@ -1,0 +1,169 @@
+{
+  "id": "waveshare-esp32-c6-touch-lcd-2-8-en",
+  "sku": "35066",
+  "status": "FIXED20_SOURCE_CURATION_PROPOSAL_NOT_ADOPTED_OR_RUNTIME_ACCEPTED",
+  "model": {
+    "ownerId": "waveshare-esp32-c6-touch-lcd-2-8",
+    "sha256": "5f3493e7d6fee64bcabcaddeac7163127561906460724d0a6dbc066286441785",
+    "unit": "mm",
+    "dimensions": {
+      "pcb": {
+        "sizeMm": [
+          49.91358143632378,
+          69.01108689836522,
+          1.5999995400000002
+        ],
+        "nominalSizeMm": [
+          49.9,
+          69.0,
+          1.6
+        ],
+        "sourceIds": [
+          "official-cad",
+          "mechanical-drawing"
+        ],
+        "scope": "Native board geometry; nominal PDF tolerance difference preserved."
+      },
+      "display": {
+        "activeSizeMm": [
+          43.2,
+          57.6
+        ],
+        "viewingAreaSizeMm": [
+          43.8,
+          58.2
+        ],
+        "sourceIds": [
+          "official-cad",
+          "mechanical-drawing",
+          "dimension-photo"
+        ],
+        "nativeActiveFace": {
+          "sourceComponent": 1,
+          "faceIndex": 32,
+          "boundsMm": [
+            [
+              -21.6,
+              -28.8,
+              -0.6
+            ],
+            [
+              21.6,
+              28.8,
+              -0.6
+            ]
+          ]
+        },
+        "nativeViewingFace": {
+          "sourceComponent": 0,
+          "faceIndex": 11,
+          "boundsMm": [
+            [
+              -21.9,
+              -29.1,
+              0.65
+            ],
+            [
+              21.9,
+              29.1,
+              0.65
+            ]
+          ]
+        }
+      },
+      "cover": {
+        "outerSizeMm": [
+          50.54,
+          73.06
+        ],
+        "frontLaminateReferenceMm": 0.7,
+        "cornerRadiusMm": 2,
+        "sourceIds": [
+          "mechanical-drawing"
+        ],
+        "scope": "Native component also includes folded flex; complete component depth is not front glass thickness."
+      },
+      "sourceAssemblySizeMm": [
+        50.54,
+        73.06,
+        10.199999439999997
+      ],
+      "sourceAssemblyBoundsMm": [
+        [
+          -25.27,
+          -39.53,
+          -9.499999439999998
+        ],
+        [
+          25.27,
+          33.53,
+          0.7
+        ]
+      ]
+    },
+    "limitations": [
+      "All 728 native source components, including five open shells, are retained in their original millimetre assembly positions. Small components are grouped for rendering only; each source index is independently exported and bounds-checked.",
+      "SKU35065 includes a separate lithium battery; SKU35066 (-EN) omits it. This model is the native board/display assembly, without an invented battery or external speaker placement. No additional enclosure is present in the supplied assembly.",
+      "The 0.70 mm cover reference in the PDF is a front laminate dimension. Native touch component0 also includes folded flex reaching below the PCB; its 7.00 mm total component depth is not glass thickness.",
+      "The LCD AA is 43.20×57.60 mm. The separate touch VA is 43.80×58.20 mm, and cover outer size50.54×73.06 mm has R2 corners. The runtime uses rectangular AA, not cover or VA dimensions.",
+      "Native PCB49.913581×69.011087×1.600000 mm differs slightly from PDF nominal49.90×69.00×1.60 mm. Native geometry is preserved without scaling.",
+      "BOOT is physical component9 and binds to runtime control boot, GPIO9 active-low. RESET component8 and power component712 remain visible but unbound; PWR belongs to the CH32/power circuit and is not exposed as a fictitious ordinary GPIO key.",
+      "Native shielding part271 has the reused library name ESP32-WROOM-32E_SHIELDING_CASE_. This is a mechanical library label in the published C6 assembly; it is not evidence that the board uses a classic ESP32. The actual C6 module identity comes from separate electrical sources and photographs.",
+      "Native colors are retained except for a dark optical cover and black PCB, selected from the exact official photographs. Source photographs remain unchanged references and no stock screenshot replaces the live framebuffer.",
+      "Optical text-to-USB registration and physical fit have not been calibrated on hardware. The identity transform preserves the supplied portrait assembly and 240×320 framebuffer shape; firmware/native execution is separately documented.",
+      "Repository and CAD dates are source dates, not a product release-date certification or proof of a specific shipping PCB revision.",
+      "Native parts are not Boolean-unioned; any source assembly overlaps remain as provided. The 0.008 mm screen offset is a rendering offset, not a physical layer.",
+      "No pre-reset model, source archive or lost historical acceptance result is reused.",
+      "The independently downloaded exact C6 STEP is linewise identical to the preceding C5 mechanical export; only line endings differ. This does not equate their chips, GPIO routes or firmware. C6 board-specific source and simulation are recorded separately.",
+      "Own35065/35066 pinned STEP face/void-derived eight observation frames (120 absolute local points) add visual focus only. TF retains its original electrical pins/transport/permissions; seven new display-only observations do not enter electrical graph or connector registry. Exact current production population, connector manufacturer/series, polarity-to-contact/pin1 and mating fit remain unaccepted.",
+      "Original surrounding module/PCB/flex obstacles remain at native pose; complete outside100mm source-normal checks have only4/15 expansion samples and0/15 BAT/RTC/speaker clear. Normal-segment or own-void clearance is not finite-camera or mating clearance. No source part moved/hidden or normal flipped to clear obstacles.",
+      "The exact own C6 pinned mechanical body retains the historical C5/C6 line-ending identity source-version boundary. Eight native housing positions are independently compared against own asymmetric C6 back photograph; no C5 electrical identity or neighbouring-SKU pose is adopted. Official photos show the bare board/display assembly, so no invented outer shell or PCB proxy is added. Base35065 included external battery pack remains unrepresented, EN35066 omits it."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "bfa2de78c2aa14c40d79cd26ae7aaa16f174f5f1e9215429906be1d25bbd9132",
+    "hardwareRevision": "unspecified",
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "真实硬件发布日期",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "overview",
+          "product"
+        ]
+      },
+      {
+        "id": "full-app-acceptance",
+        "label": "完整原厂应用验收",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "factory"
+        ],
+        "notes": "Native 5-second bounded run: waveshare-c6-touch28.log; 1743 RGB colors. No browser/WebGL or hardware acceptance inferred."
+      },
+      {
+        "id": "hardware-depth",
+        "label": "未出版内部/深度尺寸",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "resources"
+        ],
+        "notes": "Exact source/model limits are retained in waveshare-esp32-c6-touch-lcd-2-8/model-plan.json."
+      }
+    ],
+    "sourceRecordCount": 53
+  },
+  "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-2-8-en.json.gz",
+  "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-2-8-en.json.gz",
+  "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-2-8-en.json.gz",
+  "oldHold": "MATCHES_UNCHANGED_B047_ROLE_AND_FUTURE37_BEFORE",
+  "currentSeparateQualification": "ACTUAL4D06_OWN_DATA_CAT_INDEX_SOURCE_GUARDS_PREPARED",
+  "historicalProofsNotResigned": true,
+  "newGPUPhysicalWholeOrGlobalAcceptance": false
+}

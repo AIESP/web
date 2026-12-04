@@ -1,0 +1,53 @@
+{
+  "id": "waveshare-esp32-s3-touch-amoled-2-06",
+  "sku": "31957",
+  "status": "FIXED20_SOURCE_CURATION_PROPOSAL_NOT_ADOPTED_OR_RUNTIME_ACCEPTED",
+  "model": {
+    "ownerId": "waveshare-esp32-s3-touch-amoled-2-06",
+    "sha256": "67852bac57f802309e0c66f763ca5a16d87966d1a4bf8b89989f5a58c1db3e32",
+    "unit": "mm",
+    "dimensions": null,
+    "limitations": [
+      "The manufacturer STEP describes the bare electrical assembly (37.79x46.59 mm optical body), while the PDF/photo describe the 42.00x50.80x13.60 mm enclosure. The CAD is kept at native scale; enclosure/strap are omitted.",
+      "All653 source components retained with simplified materials; no claimed component identities beyond visible connector/optical groups.",
+      "Screen placement is approximate; side-switch function-to-position has not been physically calibrated.",
+      "New exact31957/31958 source-derived case and straps supersede the original omitted-exterior presentation only. Native653 source geometry stays byte exact;11 added shapes are estimates. Body42x50.8x12.9 and optical-rim-to-rear13.6 are different extents. Source glass convex footprint plus .1 cavity offset and .3-thick annular support ledge atZ.89 below source edge baseZ.9 close the prototype four-edge gap; this numerical clearance is not a measured manufacturing tolerance. Fine case profile/walls/recesses/registration approximately±1.5mm, no manufacturing or hidden assembly fit acceptance. Own material composition not established; related-product CNC text not applied.",
+      "Actual source AA is optical component0 face17 atZ1.95/centreXY0,0/33.09x40.51/R9.2. OldFB used rimZ2.0 and outer-centreY-.44. NewFB1.958 is true viewing plane plus .008 visual separation, no AA resize; physical inner-emissive/transmission stack remains unknown.",
+      "Source published unfolded overall250mm and bandwidth22 retained as constraints; estimated long116 +short rubber69.2+buckle14+case50.8=250. Manual split±2mm, closed bend radius35.5 and layered tail/configuration approximate.17 long/6 short confirmed visible holes; additional dark/covered short holes, fine tread/fastener/hinge retention and wrist fit unknown.",
+      "TF case-opening visual focus and actual source metal mouth remain distinct. USB original metal socket is preserved under an opaque CLOSED estimated source cover. Internal battery/RF source frames are observation only and may be blocked by case/optical assembly. Native1.25-pitch battery exact manufacturer/mating, coax series and current population remain unaccepted. Native645 meets coax lipZ=-1.4 and covers it; own-coax aperture OUT does not imply whole-assembly clearance. A short ray starting inside that original body can miss its boundary; complete outside/finite blockers remain, with no source part hidden or moved.",
+      "Base includes battery and EN omits it; battery pack geometry/installed pose not supplied by this native source and not copied across variants. Occupied FPC and motor/speaker/debug solder-pad3D frames remain unknown; old runtime/transport/pins/permissions untouched, TF SPI source-vs-existingSDMMC scope conflict retained."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "6f6145968314d812a26a208ad300eb93426a3ebcb6fc2ea41d4dc9e7c8db0517",
+    "hardwareRevision": "unspecified",
+    "unknowns": [
+      {
+        "id": "physical-acceptance",
+        "label": "实物验收",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [],
+        "notes": "未连接实物，未声明通过。"
+      },
+      {
+        "id": "unimplemented-scope",
+        "label": "未覆盖范围",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [],
+        "notes": "FT3168为初始化与单触点数字子集；电池/充电模拟、RF、音频PCM、RTC闹钟及PWR物理关机未完成。；厂家STEP为裸板与屏幕653组件，已逐一导出并保持原尺度；50.80×42.00×13.60mm外壳与表带仅作官方尺寸参考，不强制缩放CAD匹配外壳。；本型号尚未完成实物验证。目录、数字外设测试、原厂固件原生执行和浏览器worker验收是不同证据层；逐项范围见知识页。；商品页顺序用作带屏优先的工作队列，不能据此认定发布日期。"
+      }
+    ],
+    "sourceRecordCount": 24
+  },
+  "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-s3-touch-amoled-2-06.json.gz",
+  "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-s3-touch-amoled-2-06.json.gz",
+  "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-s3-touch-amoled-2-06.json.gz",
+  "oldHold": "MATCHES_UNCHANGED_B047_ROLE_AND_FUTURE37_BEFORE",
+  "currentSeparateQualification": "ACTUAL4D06_OWN_DATA_CAT_INDEX_SOURCE_GUARDS_PREPARED",
+  "historicalProofsNotResigned": true,
+  "newGPUPhysicalWholeOrGlobalAcceptance": false
+}

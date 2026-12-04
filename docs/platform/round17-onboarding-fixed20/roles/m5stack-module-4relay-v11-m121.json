@@ -1,0 +1,119 @@
+{
+  "id": "m5stack-module-4relay-v11-m121",
+  "sku": "M121-V11",
+  "status": "FIXED20_SOURCE_CURATION_PROPOSAL_NOT_ADOPTED_OR_RUNTIME_ACCEPTED",
+  "model": {
+    "ownerId": "m5stack-module-4relay-v11-m121",
+    "sha256": "deb10e7caec0cd1625d154dd1a24a6234914c0c373be1ed844134a1e94af97c7",
+    "unit": "mm",
+    "dimensions": {
+      "width": 104.512,
+      "height": 107.25,
+      "depth": 19.7,
+      "unit": "mm",
+      "sourceId": "photo-8",
+      "scope": "module-plus-detached-included-resource-inspection-layout",
+      "notes": "FullvisualAABBincludeslefttrayplacements, not manufacturerpack/modulephysicalsize. Sourcebody54x54x13.2/whole19.7 separate."
+    },
+    "limitations": [
+      "本件仅M121-V11自身54×54/R5/13.2壳/19.7总高；104.512×107.25×19.7为已明确的主件加15随附件摆放范围，不重标单位、不当主模块尺寸。",
+      "自身−X端尺寸图针脚向右证明+Z向右，13.2mm壳在裁图X29..310、接点225得Z2.607；实拍约2.57，修10接点到2.6±0.4mm，针距/口法向及其它好原件不动，非邻SKU坐标。",
+      "−Y源实拍/尺寸图有三块黑内片与U形边缝，补原只开洞遗漏；中心X−8.45/+1.5/+11.2、外形±0.6/深度1.9±0.8/上连边0.37±0.35mm为作者显示估计，不证明隐藏卡扣连接或机械拆装，不挪无关cap/relay填洞。",
+      "保留自身M-BUS前后独立照片列及其余约±1.5mm登记误差；未知实际隐藏触点、同轴插合、铜层、继电器内部和15随附件夹持/跳帽导电桥不造细节。只补黑色电容侧色，原位置与源银色端面不动。",
+      "两M-BUS面/五板端口/五2x2跳线/五平ISP焊盘共13主体观察，随附五绿色端子和十黄色跳帽另15组；跳帽底孔为既有估算查看几何，不冒称15独立外接执行端口或CPU。",
+      "四NO/COM干接点不等于固定单向数据OUT；VIN电源、HPWR、5V、3V3及跳帽模式/MCU G030与F030/网站DC5521文字与五绿口/16V电容与5–24V范围冲突均保留，不添圆DC插座，不新增路由/固件/切换/电气权限。",
+      "所有主体与PCB/继电器/板座/跳线/源色面固定，仅未安装15随附件整体+Z20作者查看；16.2mm次级图示特征尚未在当前实拍独立识别，保留版次/源符号未知，不凭其虚构外露块或宣称完整原厂CAD/制造验收。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "dcc26b566149624fa5950b6a8aa8a975614be591edf6c1159de3cb8560f2d488",
+    "hardwareRevision": "ExactM121-V11; sourceFeatureG030 vs spec/schematic/F030project, exacthardware/firmware correspondenceunknown",
+    "unknowns": [
+      {
+        "id": "mcu-revision",
+        "label": "G030/F030/实物与出厂版次对应",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "interface-review",
+          "internal-main-h"
+        ]
+      },
+      {
+        "id": "hidden-pcb",
+        "label": "真实PCB层叠/隐藏继电器接点/线圈/夹持/跳帽导电桥",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-1",
+          "photo-8",
+          "schematic"
+        ]
+      },
+      {
+        "id": "pin1",
+        "label": "MBus/五2P/五2x2/SWD逐触点和背视镜像",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "schematic",
+          "photo-0",
+          "photo-1"
+        ]
+      },
+      {
+        "id": "power-unknowns",
+        "label": "各电源域仲裁/额定差异/电流/热/夹线",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "schematic",
+          "interface-review"
+        ]
+      },
+      {
+        "id": "firmware-version",
+        "label": "协议ADC/地址/FE与链接旧内部源和精确镜像对应",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "protocol",
+          "internal-main-c",
+          "internal-i2c-ex-c",
+          "host-module-4relay-h"
+        ]
+      },
+      {
+        "id": "guest",
+        "label": "继电器/ADC/I2C/跳帽/供电/宿主行为及执行",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "docs",
+          "interface-review"
+        ]
+      },
+      {
+        "id": "fit",
+        "label": "实机宿主/堆叠/外部配件和包含件插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "dimensions",
+          "photo-7",
+          "photo-8"
+        ]
+      }
+    ],
+    "sourceRecordCount": 44
+  },
+  "sources": "docs/platform/round17-onboarding-fixed20/sources/m5stack-module-4relay-v11-m121.json.gz",
+  "ports": "docs/platform/round17-onboarding-fixed20/ports/m5stack-module-4relay-v11-m121.json.gz",
+  "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-module-4relay-v11-m121.json.gz",
+  "oldHold": "MATCHES_UNCHANGED_B047_ROLE_AND_FUTURE37_BEFORE",
+  "currentSeparateQualification": "ACTUAL4D06_OWN_DATA_CAT_INDEX_SOURCE_GUARDS_PREPARED",
+  "historicalProofsNotResigned": true,
+  "newGPUPhysicalWholeOrGlobalAcceptance": false
+}

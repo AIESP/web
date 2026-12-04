@@ -47,3 +47,14 @@ test('one DOM legend explains schematic guides without adding model labels',()=>
   const saved=globalThis.document,nodes=[],element=()=>{const node={style:{},dataset:{},clientWidth:160,clientHeight:80,setAttribute(){},append(){},addEventListener(){},removeEventListener(){},remove(){}};nodes.push(node);return node;};let ruler;
   try{globalThis.document={createElement:element};ruler=createViewerScaleRuler(element());const legend=nodes.find(n=>n.className==='viewer-assembly-legend'),options={camera:camera(),reference:new THREE.Vector3(),width:444,height:238};ruler.update({...options,assemblyHint:true});assert.equal(legend.textContent,'虚线为位置／装配示意');assert.equal(legend.hidden,false);assert.equal(ruler.element.dataset.compact,'true');ruler.update({...options,assemblyHint:false});assert.equal(legend.hidden,true);}finally{ruler?.dispose();if(saved===undefined)delete globalThis.document;else globalThis.document=saved;}
 });
+
+
+test('size-reference identity stays explicit for every view and follows user hide/show choices',()=>{
+  const saved=globalThis.document,nodes=[],element=()=>{const node={style:{},dataset:{},children:[],attributes:{},clientWidth:160,clientHeight:80,setAttribute(k,v){this.attributes[k]=v;},append(...children){this.children.push(...children);},addEventListener(k,f){this[k]=f;},removeEventListener(k){delete this[k];},remove(){}};nodes.push(node);return node;};let ruler;
+  try{globalThis.document={createElement:element};ruler=createViewerScaleRuler(element());const select=nodes.find(n=>n.className==='viewer-scale-reference-select'),purpose=nodes.find(n=>n.className==='viewer-scale-reference-purpose'),stage=nodes.find(n=>n.className==='viewer-scale-reference-stage'),options={camera:camera(),reference:new THREE.Vector3()};
+    assert.deepEqual(select.children.map(n=>[n.value,n.textContent]),[['usb-c','USB-C 尺寸参照'],['usb-a','USB-A 尺寸参照'],['','隐藏参照物']]);assert.equal(purpose.textContent,'仅比较尺寸，不表示接口或插合');assert.equal(stage.attributes['aria-label'],'独立尺寸参照物；与产品接口选择无关');
+    for(const [width,height]of[[800,600],[444,238],[390,844]])for(const assemblyHint of[true,false]){ruler.update({...options,width,height,assemblyHint});assert.equal(purpose.hidden,false);assert.equal(ruler.getState().reference.id,'usb-c');}
+    select.value='';select.change();assert.equal(purpose.hidden,true);assert.equal(stage.hidden,true);select.value='usb-a';select.change();assert.equal(purpose.hidden,false);assert.equal(ruler.getState().reference.id,'usb-a');
+    ruler.update({...options,width:800,height:600,visible:false});assert.equal(ruler.element.hidden,true);ruler.update({...options,width:800,height:600});assert.equal(purpose.hidden,false);assert.equal(ruler.getState().reference.id,'usb-a');
+  }finally{ruler?.dispose();if(saved===undefined)delete globalThis.document;else globalThis.document=saved;}
+});

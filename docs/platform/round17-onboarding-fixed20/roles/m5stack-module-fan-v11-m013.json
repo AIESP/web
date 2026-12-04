@@ -1,0 +1,69 @@
+{
+  "id": "m5stack-module-fan-v11-m013",
+  "sku": "M013-V11",
+  "status": "FIXED20_SOURCE_CURATION_PROPOSAL_NOT_ADOPTED_OR_RUNTIME_ACCEPTED",
+  "model": {
+    "ownerId": "m5stack-module-fan-v11-m013",
+    "sha256": "f5d277f44909ed6851ebb5cb17e76284d119dae1c05802659d580e442ee00306",
+    "unit": "mm",
+    "dimensions": {
+      "width": 54,
+      "height": 54,
+      "depth": 13.1,
+      "unit": "mm",
+      "basis": "source-drawing-and-explicit-photo-estimate",
+      "sourceId": "reference-1",
+      "scope": "Complete primary module source scope; visible component geometry estimated, no exact mechanical fit."
+    },
+    "limitations": [
+      "仅M013-V11自身54×54/6.6壳/13.1总高，113原零件身份与17原色面保留；不借U063或M128 CAD，不新增CPU。",
+      "修原银色鼓风机盖片缺失Ø2.2孔：自身尺寸图前基准x−21.7/y12.7，后视镜像有依据；仅穿原0.35mm盖片，不猜隐藏孔深/螺钉/整风扇通孔。自身实拍7四44mm孔登记约x−23.1/y12.95，X差1.4mm具体保留为照片透视/版次未分清，采用图纸名义值，作者登记±1.5mm不是厂家公差。",
+      "已插内部四线fan座原整盒改为源实拍可见座/插头肩部层次；白体/深度±1.5mm为作者照片估算，四原线位/颜色不变，隐藏触点/PN/插入轴未知，不提供拔线或可外接口。",
+      "上下M-BUS两面共享实体总线，原前19.05±0.8/后19.3±0.2mm投影登记保留；其误差不是制造公差/同轴插合/针1证明。五平ISP焊盘仅观察，旧in空pins/protocols与原桥接/电压/运行不变。",
+      "进气圆孔/出风20槽作为通风几何另核，不把风向当电气方向或可连接插座。风扇实物叶片/遮挡保持，不以全口射线空透声称气流/热学/转速模拟。",
+      "原CASE−Z17只是有界查看行程；PCB/风扇/四线插头固定，源侧标随壳。隐藏螺钉释放/柔性变形/全部工业拆卸未知，不以此永久阻止照片所见外观核验。",
+      "UNKNOWN是缺PCB工程资料注记，不是实体丝印；自身照片只证可见颜色/表面，隐藏板层/具体器件尺寸未知。金属反光未作实物光学校准。",
+      "自身PCB照片V1.3/5024与销售v1.1分开；手册1.23CFM/15.58mmH2O与曲线1.13/10.58、FW1/12/24/48k与手册18–30k等冲突保留，不新增电气/协议/固件/PWM/转速/airflow权限。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "716508eecf224d3225ebda1b1c0f77a09d916ef6aa8f486f78aace6f6fb2a396",
+    "hardwareRevision": "M013-V11; exact production subrevision unknown",
+    "unknowns": [
+      {
+        "id": "guest-route",
+        "label": "客体路由/协议/输入输出",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [],
+        "notes": "Visual/knowledge only; no implemented guest protocol or automaticphysicalmating."
+      },
+      {
+        "id": "layout-stackup-fit",
+        "label": "PCB工程/隐藏尺寸/物理pin1与插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [],
+        "notes": "No electricalPCB/layout/stackup/mating accepted; source images do not establish hiddengeometry."
+      },
+      {
+        "id": "power-source-combination",
+        "label": "多电源、回供与叠层负载预算",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [],
+        "notes": "Multiple powered host/module/DC sources, backfeed/isolation and total loaded5V/3V3 rail budgets are not implemented or approved for any stacked combination. Review each source net/diode/fuse and host limits before permitting sourcecombining; a nominalvoltage label alone is insufficient."
+      }
+    ],
+    "sourceRecordCount": 59
+  },
+  "sources": "docs/platform/round17-onboarding-fixed20/sources/m5stack-module-fan-v11-m013.json.gz",
+  "ports": "docs/platform/round17-onboarding-fixed20/ports/m5stack-module-fan-v11-m013.json.gz",
+  "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-module-fan-v11-m013.json.gz",
+  "oldHold": "MATCHES_UNCHANGED_B047_ROLE_AND_FUTURE37_BEFORE",
+  "currentSeparateQualification": "ACTUAL4D06_OWN_DATA_CAT_INDEX_SOURCE_GUARDS_PREPARED",
+  "historicalProofsNotResigned": true,
+  "newGPUPhysicalWholeOrGlobalAcceptance": false
+}

@@ -1,0 +1,40 @@
+{
+  "scope": "Exactly20 IDs plus same4 Wave154 correction; not an expansion of current37 source or other arrivals.",
+  "D1001": "Current37 screen/U19/U21/J5/J7 must precede MIC21f9/3f7b, FPCcedf/62c0, SIM7f81/17a3. Retain J7 47/48, candidate maker not shipping PN, FPC141/144 realPCB blockers, SIM original wrong-zero negative.",
+  "EE04EE05": "Separate own p0154 before/KB, each3 linked references; no invented fetch clocks.",
+  "Wave273": "Only378f2a06 public-evidence-manifest-v2 plus knowledge/validate-public-v2.py is knowledge public authority. Original private validator/tar unchanged, not public authority.",
+  "M121": "Final15bd own sourceformat correction + ownKG/final public contracts. f59 privacy false-match and a41 old proof retain historical identity, never final-model GPU evidence.",
+  "Lily": "3 JPEG NO_WRITE, old plain geometry retained, new gzip before:null; true check49e388→8502. Historical factory29c/GPU not relabelled current combination. P2 closed blocked/exposed clear, TF native hits not mating proof.",
+  "Wave154OriginalHold": {
+    "status": "SOURCE_POSITION_ESTIMATE_REVIEW_HOLD",
+    "inputSha256": "34a5da837762bda32ed1fb72ca4fa215a34e5c57ff9d78a9d82e9addb26bff27",
+    "unchanged": true
+  },
+  "Wave154SeparateCorrection": {
+    "chain": [
+      "bfb6",
+      "998d",
+      "bbe4",
+      "ee3637"
+    ],
+    "noNewIds": true,
+    "perCoordinateBoxUncertaintyMm": 3,
+    "notRadialToleranceOrManufacturingCI": true,
+    "TFReprojectionResidualPx": 10.638895,
+    "deepBlockedLowerSamples": 5,
+    "all360TrialsAndFallbackRangesRetained": true,
+    "neighbour216PoseBorrowed": false,
+    "fullyCalibrated": false,
+    "historicalProducerCore": "8107aec7159c502402390518ddb869e8e4cbcf3e",
+    "historicalFactorySha256": "3c42e2628839c8c7d74e5c156362b3eb3a139c67aae0c524860653661de8a462"
+  },
+  "inheritedDebts": {
+    "unlocatedModelSourceRecordInstances": 232,
+    "newLinkedEE04EE05RecordInstances": 6,
+    "indexMissingNameSchemaErrors": 420,
+    "LilyKnowledgeSchemaErrors": 21,
+    "notSummedIntoNewGlobalDebt": true
+  },
+  "hiddenBOMOpticsInternalCarrierPin1MatingFirmwareUnknownsRetained": true,
+  "newHTTPGuestGpuBrowserRuntimeUI": false
+}

@@ -1,0 +1,102 @@
+{
+  "id": "waveshare-esp32-c6-lcd-2-73-en",
+  "sku": "35302",
+  "status": "FIXED20_SOURCE_CURATION_PROPOSAL_NOT_ADOPTED_OR_RUNTIME_ACCEPTED",
+  "model": {
+    "ownerId": "waveshare-esp32-c6-lcd-2-73",
+    "sha256": "736ef92b67a25590820d1516b244c3df5ff713ecc9d35f3253f7093cc9c9c849",
+    "unit": "mm",
+    "dimensions": {
+      "cover": {
+        "sizeMm": [
+          68,
+          68,
+          null
+        ],
+        "sourceIds": [
+          "dimension-photo"
+        ]
+      },
+      "display": {
+        "activeSizeMm": [
+          48.96,
+          48.96
+        ],
+        "sourceIds": [
+          "dimension-photo"
+        ]
+      },
+      "mounting": {
+        "pitchMm": [
+          62,
+          62
+        ],
+        "holeDiameterMm": 2.2,
+        "edgeOffsetMm": 3,
+        "sourceIds": [
+          "dimension-photo"
+        ]
+      },
+      "depthMm": null
+    },
+    "limitations": [
+      "This model is a dimension/photo reconstruction, not manufacturer CAD.",
+      "Unmeasured depths, corner radii and connector contact geometry are explicit illustrative estimates; no fit, drop-in enclosure or hardware acceptance claim.",
+      "Source photographs are unchanged. Any display artwork shown in them is reference only; the live screen receives the simulator framebuffer.",
+      "The current official overview references a mechanical drawing but the retained resource page and complete fixed tree expose only the schematic. Exact mechanical-file availability remains unresolved.",
+      "Published front68×68 mm, active48.96×48.96 mm and62 mm mounting pitch/2.2 mm holes are used; depth, PCB thickness and radii are unmeasured estimates.",
+      "Separate battery is included in SKU35303 and omitted in SKU35302 (-EN); the preview represents the same board without inventing battery placement.",
+      "The exact rear photo supplies package appearance at a uniform6.4 px/mm registration; all package heights and connector geometry are unverified. Physical PWR is unbound; PREV4/NEXT5/BOOT9 are source-backed runtime controls.",
+      "Own35303/35302 bounded visible connector/holes/test-pad/occupied-FPC estimates added. Existing rear photograph, UV, key carrier vertices and framebuffer are unchanged; photograph is appearance only, not hidden component-height proof.16 bare holes on each side are perforated, no soldered header invented. XY/depth/profile approximately±1mm, not manufacturer CAD/mating fit.",
+      "RTC body cap may be observed but its entry normal/tangent/aperture remain absent, not fabricated from a generic connector. Other entrance directions are photo-axis estimates; BAT approximately±15deg. Test pads are surfaces, not apertures. No new electrical endpoint, registry/bridge/runtime or wiring permission.",
+      "Physical KEY_R at rear-image left keeps its geometry and now binds next(GPIO5); physical KEY_L at rear-image right binds prev(GPIO4). Existing runtime ids/pins/default keyboard mapping remain unchanged. Initial thumbnail suspicion of changed photo key labels was rejected: old and new photos have same labels.",
+      "Mandatory neutral PCB UNKNOWN remains on both faces, source holes/flex opening approximate; illustrated centre/thickness do not certify real PCB/layout/installation. Source current product CH32V006 vs fixed V003/N8 schematic/version conflict and unknown production/series/pin1/polarity/mating remain. Base external battery pack not modeled, EN omits it."
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "828bbe54382ad337b7f217bf62b833deeba65fd3c2c24fe2ca440015332e7425",
+    "hardwareRevision": "unspecified",
+    "unknowns": [
+      {
+        "id": "release-date",
+        "label": "真实硬件发布日期",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "overview",
+          "product"
+        ]
+      },
+      {
+        "id": "full-app-acceptance",
+        "label": "完整原厂应用验收",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "factory"
+        ],
+        "notes": "Native 5-second bounded run: waveshare-c6-lcd273.log; 4032 RGB colors. No browser/WebGL or hardware acceptance inferred."
+      },
+      {
+        "id": "hardware-depth",
+        "label": "未出版内部/深度尺寸",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "resources"
+        ],
+        "notes": "Exact source/model limits are retained in waveshare-esp32-c6-lcd-2-73/model-plan.json."
+      }
+    ],
+    "sourceRecordCount": 37
+  },
+  "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-lcd-2-73-en.json.gz",
+  "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-lcd-2-73-en.json.gz",
+  "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-lcd-2-73-en.json.gz",
+  "oldHold": "MATCHES_UNCHANGED_B047_ROLE_AND_FUTURE37_BEFORE",
+  "currentSeparateQualification": "ACTUAL4D06_OWN_DATA_CAT_INDEX_SOURCE_GUARDS_PREPARED",
+  "historicalProofsNotResigned": true,
+  "newGPUPhysicalWholeOrGlobalAcceptance": false
+}

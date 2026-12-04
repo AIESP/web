@@ -6,7 +6,7 @@
       "id": "waveshare-runtime",
       "path": "materials/waveshare/runtime",
       "profile": "runtime",
-      "manifestSha256": "869111f57a12084ef5ed2d4f2cd89fd234fb2c9ea5a7820b74f881f7e7dfb0a8",
+      "manifestSha256": "626690cfb3fd0067a213dd6075bc7d56b1f82e24c8dc110dffdfec576f030f0e",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -14,7 +14,7 @@
       "id": "waveshare-sources",
       "path": "materials/waveshare/sources",
       "profile": "full",
-      "manifestSha256": "01ed9cb6f5b9abcd3fcea86dfdcc41d631b8655944bdacf9b19395908eac0a93",
+      "manifestSha256": "95eafb1d9b7891a87d692ba24263612523213a11ae3a17e4d8038bc0c74ef585",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -22,7 +22,7 @@
       "id": "m5stack-runtime",
       "path": "materials/m5stack/runtime",
       "profile": "runtime",
-      "manifestSha256": "e7a664d35109806f4c9d6471575b90fd09b89154ffd56e0e2a1d013dc24d02f3",
+      "manifestSha256": "f9494f2a1cc246551537617fd14bd93d40c792551a1b39bf15da57193821b8a0",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -30,7 +30,7 @@
       "id": "m5stack-sources",
       "path": "materials/m5stack/sources",
       "profile": "full",
-      "manifestSha256": "c0c04f5ff20819878ae9d3ec92f4494e99c4386b08adbbacda75a5e594389c6a",
+      "manifestSha256": "53e8555eba87955d9bd223b865380c2864ff01d99c7e8806dc37b8ee4bf5f8b0",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -38,7 +38,7 @@
       "id": "seeed-runtime",
       "path": "materials/seeed/runtime",
       "profile": "runtime",
-      "manifestSha256": "13fbbca75a4a36234f5642f5f23a336df1134bd7ca0c305d30991c754a78185d",
+      "manifestSha256": "246bce44c916d27c1f318c47af03778e3181e46ae9d8cf4053dc0f9342e10113",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -46,7 +46,7 @@
       "id": "seeed-sources",
       "path": "materials/seeed/sources",
       "profile": "full",
-      "manifestSha256": "a40ef5b68d5b2a599bd97a263439c934ceafc523089e9d529dfa4b32ae172f76",
+      "manifestSha256": "0b27c5933c72fbb2bc00d0d9c4ff00e6aec2b28fb973b768b86dcbc905696e21",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -54,7 +54,7 @@
       "id": "lilygo-runtime",
       "path": "materials/lilygo/runtime",
       "profile": "runtime",
-      "manifestSha256": "85941a99772370d26f9b20468ddfd8ec0cd3e0ca71b6e5e2537e64a1466416ed",
+      "manifestSha256": "316e901804fe31294c3b53e2d3a454edefb30f939906d0f0d7b3e5bca7bde1fa",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -62,7 +62,7 @@
       "id": "lilygo-sources",
       "path": "materials/lilygo/sources",
       "profile": "full",
-      "manifestSha256": "ac5ee2cfd11f6b1fbdf0a19f3c3098c7cf257d3a0930193ce9f50ba33f1e45f4",
+      "manifestSha256": "0531881a51d6b0e4fe6498c153c68e24880d2577eca858a7af2d4540c004620d",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -102,7 +102,7 @@
       "id": "research-evidence",
       "path": "archives/research-evidence",
       "profile": "full",
-      "manifestSha256": "57d052a0b2ff838ecdd2883411570e8c3fc76a6592e74de0f98fc6e12531b35c"
+      "manifestSha256": "2917de37aabc174b3d36f15c6376ba6b2d509e4b9b1419c67a2907be5076b6d0"
     }
   ],
   "coreFiles": [
@@ -493,7 +493,7 @@
     },
     {
       "path": "config/pages-publication.json",
-      "sha256": "818c0d5a7eb053a33d624cb876836d7a39515197c94745857bd654bc1309c63c",
+      "sha256": "a697ba67198d04a4548caaf688e6fbe7910f5aeba6e59d8f3412bd373bbcec51",
       "bytes": 29862,
       "mode": 420,
       "addedAfterImport": true,
@@ -6798,6 +6798,1210 @@
       "path": "docs/platform/round16-onboarding/v11-target-qualification.json",
       "sha256": "da6ff2f6c3d129bc4ee1046880e2e285d39bf178c81c7d552654d8f21ed5280c",
       "bytes": 4221,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/coverage.json",
+      "sha256": "6215d135255212dae0dc4867f3feec3e6727a75c6dd5dbd953383bc0c2fe90f3",
+      "bytes": 26289,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/critical-chains.json",
+      "sha256": "748b52082559d9195d759f529546edaea3eecf5b12e8df589c6226e0241143f4",
+      "bytes": 2184,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/lilygo-t-beam-1w.json.gz",
+      "sha256": "6c3cc6604f492c3788fded10e503dc1782ab7332c1180fc99f28496b71c9393f",
+      "bytes": 12505,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-module-4relay-v11-m121.json.gz",
+      "sha256": "c0560c44487ef0f48e00c892b235bb8fb53fe4a32370159563cbac0c5e514362",
+      "bytes": 6585,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-module-fan-v11-m013.json.gz",
+      "sha256": "c88015c8c24891aeec6eb8a104438c28793a0cc5fb5b196a82287d5f3419152b",
+      "bytes": 7461,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-module-stepmotor-driver-v11-m039-v11.json.gz",
+      "sha256": "39d2dbc53fe6c2ef5b30dec284baaa88d7d04a6fb70fb10b9e827d03f89f93f8",
+      "bytes": 5745,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-stepmotor-m012.json.gz",
+      "sha256": "f45beceda2f68cbfd55b60e5c8bc3cdf5affe1cd16321950f95fe17767238257",
+      "bytes": 6661,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/seeed-reterminal-d1001.json.gz",
+      "sha256": "93c4de86d753a9218332a3f7a0b4b9b103f84895fe9ab8db4e2a765b6c674340",
+      "bytes": 14645,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/seeed-xiao-epaper-ee04-p0154-mono.json.gz",
+      "sha256": "68f610702c9ec126677db4005f6471482f2ba4cbf10c27dce0b648c88ed7e0e1",
+      "bytes": 6114,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/seeed-xiao-epaper-ee05-p0154-mono.json.gz",
+      "sha256": "04c638ec968e2db320bc6a238747d3dbf72edc2d813d249818c25ba92e03afb4",
+      "bytes": 6124,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-lcd-1-54-en.json.gz",
+      "sha256": "533a9e5d2692262f26e27d723d38df7f5d5a5f29a142b50b7c4c594bdf97aa8d",
+      "bytes": 12189,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-lcd-1-54.json.gz",
+      "sha256": "c11a5766a8f25460528252601e33ecd8c93f3f5756744879fb0b7f25591c3f32",
+      "bytes": 12185,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-lcd-2-73-en.json.gz",
+      "sha256": "e02ba4d5eef50a394c04b35d931a72732a9568ef9aea166e956cbf36f55ec429",
+      "bytes": 6539,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-lcd-2-73.json.gz",
+      "sha256": "c79c063586b15b8f95852a1bc2fe6129cfd657784a1ccbe0311aeb7bf2f62507",
+      "bytes": 6537,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-1-54-en.json.gz",
+      "sha256": "32d5d9f7e66f2018e46a6b7a88940d73bf2097129bde240ae45caabd4c3801a2",
+      "bytes": 12192,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-1-54.json.gz",
+      "sha256": "3b46e8947eb80a86dd4647a9915321a9eb81ad19a48032418350da3a2230577d",
+      "bytes": 12190,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-1-83-en.json.gz",
+      "sha256": "04d6f40723e3648c4d21bcfd71ae49738d04b4d2497e8d8958964ee240f15085",
+      "bytes": 6967,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-1-83.json.gz",
+      "sha256": "8e5b4ea7faf3994a3c7248679e49702725fb456031e148575bba7da3d0360910",
+      "bytes": 6963,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-2-8-en.json.gz",
+      "sha256": "a48981e7fa9a949c137c75449be56eab030ea33d99d944261ea8c47c62d73c96",
+      "bytes": 5528,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-2-8.json.gz",
+      "sha256": "ab9dfa85c1307f91e65cbf24f298c3ad7680312683be97a026bdcfe7111e8552",
+      "bytes": 5525,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-s3-touch-amoled-2-06-sku-31958.json.gz",
+      "sha256": "a5552870dc78a6ab2e32625fa7f00b64d0637564127592ef6e8b701cd9904629",
+      "bytes": 7893,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-s3-touch-amoled-2-06.json.gz",
+      "sha256": "33e1721a3421d3eebc63eb547cf2b9df06c1639523550fb95bd11186179f935c",
+      "bytes": 7890,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/lilygo-t-beam-1w.json.gz",
+      "sha256": "205374d6817d9f19edb7d7dbf3657f1347d09d8920c04c6aa801b8ca8f927f93",
+      "bytes": 4866,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/m5stack-module-4relay-v11-m121.json.gz",
+      "sha256": "360cbfa163e19219462720f44e351de38463d1a980958f63ebc1e000658fff85",
+      "bytes": 8318,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/m5stack-module-fan-v11-m013.json.gz",
+      "sha256": "f5807043a6af9d6e4ef6d81958e8cec02183726c7518451e0dbdc04efaaa1dec",
+      "bytes": 4191,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/m5stack-module-stepmotor-driver-v11-m039-v11.json.gz",
+      "sha256": "0697e4d9b77e73212e47eb05e91780a538b5eb407d8210edf99af2887dc48403",
+      "bytes": 8339,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/m5stack-stepmotor-m012.json.gz",
+      "sha256": "5837609260d7894f4d02fa65e75b030649db9d2463de721a9a48e0d3f02c17f8",
+      "bytes": 4962,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/seeed-reterminal-d1001.json.gz",
+      "sha256": "f35f1045623ff1575895893a2335f80adad35c70b04f3e8708648a5d413fa926",
+      "bytes": 6780,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/seeed-xiao-epaper-ee04-p0154-mono.json.gz",
+      "sha256": "b0ebf2bf4af902b520ac9fd787ee9cd48833f0903b3400b49aea8f78085a2f25",
+      "bytes": 7036,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/seeed-xiao-epaper-ee05-p0154-mono.json.gz",
+      "sha256": "ea61543ee22a1c91f5613cb17b0d6ec317a7717cfb3b047f42e3106256a668eb",
+      "bytes": 6185,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-lcd-1-54-en.json.gz",
+      "sha256": "f14e5e98b15e3aee63f92035ee7e760961ecba850065dbbc37b27edf0d746a6b",
+      "bytes": 1707,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-lcd-1-54.json.gz",
+      "sha256": "b625a50ba6066b40a22bedc7360b5bf0d682e830ae5cedd12c253f54e1726306",
+      "bytes": 1705,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-lcd-2-73-en.json.gz",
+      "sha256": "bd2b10b8b299b50505b84d6a4d099a6aa00517a83b3e1c5edd8b10070583adc2",
+      "bytes": 2936,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-lcd-2-73.json.gz",
+      "sha256": "e2b3e28ad40c8ba476c5173e15d3a64348ad1ddf7feb1ab36d8c3ce1032cd38d",
+      "bytes": 2934,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-1-54-en.json.gz",
+      "sha256": "c07ebe0be613e9a88b547f214672c233de31e9ccbe2f1aded3ca24d7e8d496c1",
+      "bytes": 1711,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-1-54.json.gz",
+      "sha256": "0af630f9d6e3439e6416a486eaa3d877d4df2c92dac8c046b17cec6afdcd259f",
+      "bytes": 1709,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-1-83-en.json.gz",
+      "sha256": "11ed23f7799d1c29dc3ac3b1b0ca7e82c76c035b3636a1c561892f7dcb3fbec1",
+      "bytes": 1359,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-1-83.json.gz",
+      "sha256": "0315b5a3d85e4980c3fa0175615296a778c4659387bc039e5c3ab07949276149",
+      "bytes": 1357,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-2-8-en.json.gz",
+      "sha256": "71632e54c9bf56889bb137d1ae0dbde15522fd3156e13323973954981d1bbf4b",
+      "bytes": 2248,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-2-8.json.gz",
+      "sha256": "95144de77046d5384ff2b616725d22a0c214ce3af0a1a05d9893046e2760fe3a",
+      "bytes": 2245,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-s3-touch-amoled-2-06-sku-31958.json.gz",
+      "sha256": "9b89c31d1d7769f96e07c437260af21fd6b840504375029c8e28a1717e331b33",
+      "bytes": 2801,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-s3-touch-amoled-2-06.json.gz",
+      "sha256": "b506bce4e2aa9eea8ad89cb905dc291c109491e9b88b5ee0559b27e55e2d1f63",
+      "bytes": 2792,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/00d12da96ce7-pixel-negative-diagnostic.json.gz",
+      "sha256": "e0453d6c5625f3786ec2a00d48b055fa1ecbb6be64fe52d17f237eb6efed8f82",
+      "bytes": 2331,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/04c76a2b451e-m012-draft1-mounting-bore-negative.json.gz",
+      "sha256": "9537c3dd610e1f6633c340769a0bcbb357504ccb1d36bcc66052a89188caf620",
+      "bytes": 1919,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/0790f1e5fb60-macro-zoom8-receipt.json.gz",
+      "sha256": "9f01e3f0a896463bd2e2532b4ab7dfdfde1d9452a2f66cd15e80b04980adc873",
+      "bytes": 941,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/085dee6c8702-replay-checks.json.gz",
+      "sha256": "6e392e189d84448e7f2e7b469c6f07a19b9f4f6f1b27960c789c1724b89753f7",
+      "bytes": 847,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/091f69121bfa-initial-observation-label-negative.json.gz",
+      "sha256": "d2662d078d003b74fe1cf0f7db710ada14fd0835cc38946ce1ad2a13bf27ef3d",
+      "bytes": 928,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/0fe3153e0b2a-perimeter-before-seat.json.gz",
+      "sha256": "9e44b61f6591a7737bfcb45bbe39d341d94d7a311c160e23cc11c8b94a8785ff",
+      "bytes": 959,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/141a3159c0ba-replay-checks.json.gz",
+      "sha256": "b3cd6676df42d81f360962684e2daa1aca415c7c6beab12a5aff3b6131b13531",
+      "bytes": 867,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/143301abd0d7-independent-rebuild.json.gz",
+      "sha256": "a829735f9db0be94a852da2316cbbdf8a687a3e39c4bbddf353ad6e3ebbd218b",
+      "bytes": 1756,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/16f2642eaf28-m039v11-independent-rebuild-check.json.gz",
+      "sha256": "0f965fe1029cf890ead6c491b6de8e8843e1741403532ca433d01ee1ba1c2163",
+      "bytes": 1215,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/212037550794-browser-summary.json.gz",
+      "sha256": "b0463bd4a936c960f1849e78f5ae8cd6c04aa6488fbfa17b173979b7c04f35c0",
+      "bytes": 1836,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/26222d7da6aa-replay-plan.json.gz",
+      "sha256": "712031bfdd355a7500eea1ba1c762a1a16cebf56f066f8eaccf6a8fda97b04eb",
+      "bytes": 1008,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/262bf6369ad1-surface-field-correction-negative.json.gz",
+      "sha256": "571d4624c093adba5fb30f391c30346da3c99e59dcb580f0172ae5a0b5cc4fc6",
+      "bytes": 924,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/264ea1d90113-replay-checks.json.gz",
+      "sha256": "9d910f63504f2cbaa07e8cda03e8f85a6c671f0d3290e851e09ee8477a765111",
+      "bytes": 1848,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/2ee1719bd2aa-recorded-update-time.json.gz",
+      "sha256": "1115c66f547ac999262674b0378fce173d5500f41a30607c1d83f63353c3c387",
+      "bytes": 715,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/347bfc205e15-replay-checks.json.gz",
+      "sha256": "81128fd8d8aa64a0f6c90d729c3dc5450fc5118f7e79a2ed198e28ab1eeba386",
+      "bytes": 2255,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/37d6ea846804-replay-checks.json.gz",
+      "sha256": "fa2ae539fc71db281280669d7b166ab67109594aa9f2a3e3620a03881e38f5e2",
+      "bytes": 961,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/37dae13e6c78-initial-tip-zoom8-receipt.json.gz",
+      "sha256": "0906e24aed519fa2a8a302512e044b925f1d64f7ebd1aaf4fdabbd1f10724db0",
+      "bytes": 994,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/4416f21d99b1-m013v11-source-repair-check.json.gz",
+      "sha256": "3321602edd00071fc18c80fe0fb633de5b928b9c3abbc3a95d4ff2ad82797425",
+      "bytes": 5168,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/4c714777c35a-fresh-source-replay-check.json.gz",
+      "sha256": "6bee827954614e03f1a9f7a07201190ec166441004522b6f2a706e4e694349a8",
+      "bytes": 2420,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/4d7d7fee930d-before-old-round-wall-rays.json.gz",
+      "sha256": "7570b3164b73ab85c32095d2b445badd20300440a1ae73312751faa9ff5a4dd8",
+      "bytes": 1132,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/4e8117bf8edf-reverse-validation.json.gz",
+      "sha256": "1896d35763db0a063332cc700b6e7caac28f5d3fa9ffc46f14edf9762150acc7",
+      "bytes": 804,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/519c55d8e3ce-independent-rebuild.json.gz",
+      "sha256": "6325d7b98988f845a79b814ec4901816329ff1981c083b0ee26525394809b0cf",
+      "bytes": 1737,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/51e70a65c9eb-validation.json.gz",
+      "sha256": "0fd2a7d0e7810391d9f7230bac0a4d48037eb5f733f3d86bc32d56efdf20f262",
+      "bytes": 880,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/52f2bb84f914-replay-plan.json.gz",
+      "sha256": "945c5c68d497a72a0a6f4e2588bb2540355f30c28b84c742592a898108a9240a",
+      "bytes": 1049,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/554df6b4181d-m013v11-independent-rebuild-check.json.gz",
+      "sha256": "3c069102d3bb30800c1f1ac64aea2888dac6ba1f40b9196277808c334c02e367",
+      "bytes": 1119,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/55770f8ab067-recorded-update-time.json.gz",
+      "sha256": "bcb8dc0169ad67f4723964f8b151f1d60a4b9aa9c11f7c2d70ada897092de8ca",
+      "bytes": 713,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/573ba3e554ef-source-qualification.json.gz",
+      "sha256": "bf7934de8b89b83a72ab8832589068850b83c66de1a3d04602fc251de092d64d",
+      "bytes": 3196,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/57cbb73cf59c-strict-before-after.json.gz",
+      "sha256": "cc3b5c9fa6a081a327097731701c262a7077938d50e7c67361fb02092bbb27cb",
+      "bytes": 1038,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/5a1dc0747f9e-m012-independent-rebuild-check.json.gz",
+      "sha256": "c0feb95e00866b72b9afc585d47c40cec99af7373cb826a06e1bf189e2bf6214",
+      "bytes": 1188,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/5b6bb548874b-replay-checks.json.gz",
+      "sha256": "03221812e2e2b6b44ade929147252704d2cbf0ccf39d5825de8fbf81b49d9c1a",
+      "bytes": 942,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/63aaec8ab969-independent-comparison.json.gz",
+      "sha256": "72f1eb91565622f9bbb32b8b96e303e39d4c8df688c586b3c6b0faa390122e77",
+      "bytes": 2497,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/63ad7650609f-replay-plan.json.gz",
+      "sha256": "792e7920ba12cfb7fd59503be6118ff297801a5c1929689c820e17ed71d941ff",
+      "bytes": 1050,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/66c96f37bf54-replay-checks.json.gz",
+      "sha256": "1e44388d1b392ebeaa4df8868fe25d8ed3cae81b7a403952688babb6058cade5",
+      "bytes": 836,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/6a3e8b65cf19-independent-rebuild.json.gz",
+      "sha256": "ccfc907a4ee7229d9632243a3715634fad95ea33fdd94542319b3293a7d9624c",
+      "bytes": 1751,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/6ba4dc90ff3c-negative-and-limitations.json.gz",
+      "sha256": "b15f346605752b023925b434f2e46a340dcd213fb7b73ff2e88cc1e70644dc3a",
+      "bytes": 1873,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/6bc3660488d2-m012-source-repair-check.json.gz",
+      "sha256": "1ce962a5ed2fba01591154f3766a0566684bf601204920827eb13d9041b8cb01",
+      "bytes": 5920,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/6c4187e28442-browser-summary.json.gz",
+      "sha256": "e38b96636b6e10c885f6d1ecb4109de13bf26aabde2659c1a86f83ae2ef6bd79",
+      "bytes": 1612,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/6e7a33c7ed51-replay-checks.json.gz",
+      "sha256": "072880512019089f7bcd65870f089bb52eba1387eec98a1efb2adff26a696d3c",
+      "bytes": 827,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/6f0684d86943-browser-summary.json.gz",
+      "sha256": "749ce8e3ddc113cc8e7bd6261c209f781fb2ad18093acd048f7ba477eb674080",
+      "bytes": 2215,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/6f8826ed6d34-reverse-validation.json.gz",
+      "sha256": "586ed0195cd3df195e975532dc365c2c5f8d44ea11412a3c691c6999f7520e66",
+      "bytes": 694,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/6fb591976e47-m012-draft2-source-crop-negative.json.gz",
+      "sha256": "2bfd2a56225dd69976456fe42224d5b73f0d0a68bf83abf78dbb001194a4d29a",
+      "bytes": 1317,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/75b91063509b-retained-source-differences.json.gz",
+      "sha256": "94238abfa133c2321636bb6375ed8c5487a724d19ce6701d7bc1cc01d19cbc53",
+      "bytes": 1073,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/78ec6620b6c0-negative-draft-timestamp-receipt.json.gz",
+      "sha256": "80409d78fde84a77c4ce310537f7a57143f9ebf8d8fd0d8265fe36d4c7e130f0",
+      "bytes": 829,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/797829f5f033-recorded-update-time.json.gz",
+      "sha256": "16596965c03a92ec2f146771ae74786e22fe65b1028a5bb0a553a0e87f74d419",
+      "bytes": 680,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/7fdd2c8cac14-metadata-cache-negative.json.gz",
+      "sha256": "1d3080400bed76a5f121db89a812f6ae33f2fd305e8c683af61eceb06244629b",
+      "bytes": 1039,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/81430c1cf7e4-negative-isolated-tf-low-mouth-probe.json.gz",
+      "sha256": "92ea881dce5a2801358b9946e29d6ef59209ae4b1b79eaeab89c52807323c531",
+      "bytes": 822,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/855249dd99c5-recorded-update-time.json.gz",
+      "sha256": "4bde439a4ced8388bfe6454e36c60612d1905a1d0a674e274677194d5a859387",
+      "bytes": 688,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/89b7a87947f9-m121v11-source-repair-check.json.gz",
+      "sha256": "710843f0583035ab60f8233e6a66ceb497f9782380bb5d1e5c0effd88a9941e6",
+      "bytes": 8680,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/8c690daf2aea-source-registration.json.gz",
+      "sha256": "2871cf7bbae351962655bee4446488406e30add677dea8f33b628de438f040c4",
+      "bytes": 3581,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/8d14ce39e2ba-m039v11-source-repair-check.json.gz",
+      "sha256": "fc00d736ec36563d1a358f87b769467be74e51c8efe798873399cf7e4caefe66",
+      "bytes": 8412,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/8f02cbd8d9c0-m039v11-before-source-geometry-negative.json.gz",
+      "sha256": "958de141f0eed62407228be8c2d2349ad0e476a2b143bdf26c4187ec0ae76282",
+      "bytes": 3646,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/90c5cd479136-source-registration.json.gz",
+      "sha256": "f3f9f1b3a3bb0d9689453440d60b9b92d41585212e02b4e4c008e3e68598ac90",
+      "bytes": 3578,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/93845ef8b3f1-original-body-whitespace-negative.json.gz",
+      "sha256": "bd1dd043647f482a4e5c2430ec598c0b4121e95c02cf469b10e495d1b6f60a22",
+      "bytes": 851,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/9bbfec05d22c-reproduced-strict-AA-receipt.json.gz",
+      "sha256": "2990e94a07ea6e6e2c9562ce5f11f03e05dfb1a9275ff540489c436a9eabb680",
+      "bytes": 1045,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/9e54bf2ff500-browser-summary.json.gz",
+      "sha256": "23c8057b8abb25552ec9ad98beecec9f31726e2c68b802b556e4774f38f39b2c",
+      "bytes": 1601,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/9effe67dc5fa-recorded-update-time.json.gz",
+      "sha256": "edba771cada9055bae88a47cb029bd03c2e045be089409c6100a4591fc313cb3",
+      "bytes": 691,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/a378c4fc5e22-validation.json.gz",
+      "sha256": "b37af0eb1cb551af86d8067f65ff344446b9526b2faa8e6912a7148b1b663700",
+      "bytes": 876,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/a45cc90b0435-negative-and-limitations.json.gz",
+      "sha256": "d7827d6122ee9e27f8b2e963962eff0c6e4158944f623ed1765c4c9864a7a01f",
+      "bytes": 1608,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/a50a36cabe46-reverse-and-producer-validation.json.gz",
+      "sha256": "e0a7d15be351c64f4d8bf8915b59abea12dcd763690890805d330cc9ed6c4ae9",
+      "bytes": 865,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/aac2f2c91868-original-body-whitespace-negative.json.gz",
+      "sha256": "90fd47ed2b8cf38383ab16a4c02e8fbde6a220d1bb12f69404ac3c10c26615ad",
+      "bytes": 871,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/ae70d968a204-strict-AA-receipt.json.gz",
+      "sha256": "fd18f3d6690ad674255bd4c1df471bc09be8c088e126cd5f6c9bd00e3115b0c7",
+      "bytes": 976,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/b172b66321ef-source-qualification.json.gz",
+      "sha256": "df0ccb02a6c8a71b2b6aa9c66fc14095cda3d0c3d32c8afd6b1b462fb72fd5b7",
+      "bytes": 4157,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/b5176987429f-recorded-update-time.json.gz",
+      "sha256": "3210bc8ddcc2096062c00d5506d116249b1b09e30071e42872403579ce6f8fd0",
+      "bytes": 696,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/bc92d955f75e-source-qualification.json.gz",
+      "sha256": "d0ba9652c5254db01afc23fab81590f781a8523e92bdf8557e57feacab5e6ab4",
+      "bytes": 4119,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/c6eab92ac2d5-validation.json.gz",
+      "sha256": "18051dfb79130a23077d0d40ecc19ea74593734176996f9d4bb4db1a9ce1d39f",
+      "bytes": 887,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/c7f17574d400-initial-inherited-closed-zero-receipt.json.gz",
+      "sha256": "93da3e263db2607f095eb6e060423c41279565e679c04917097f6f5bb098c625",
+      "bytes": 992,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/cdc9ae284d96-numeric-acceptance-summary.json.gz",
+      "sha256": "83d5fd283cfb3c7dfdfe8979dc737d6cebdafb7754cd4375781b082d611d057c",
+      "bytes": 1666,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/ce0a91b73f89-reverse-validation.json.gz",
+      "sha256": "8da6d6692dba5b945a0aa5bd04e83b465b28d19d641c55a7fb61895f9c7fc9c6",
+      "bytes": 806,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/d2eee2ffe33c-initial-picker-interception-negative.json.gz",
+      "sha256": "d5f448b338ee39487df1eb6bd9b99f52e16d0f6aa0c4f8be60022a7e2a2c1833",
+      "bytes": 903,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/d66ac0fc2420-replay-checks.json.gz",
+      "sha256": "d217a6f02fed2dfdd14a9dbe408096a341a87342ac273926f5131485a4cfba7c",
+      "bytes": 2185,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/d779470e040a-browser-summary.json.gz",
+      "sha256": "12ff611788d35b293834487d63227a86b0e573c1fb3b3b4d9d8e150e3e9f78a3",
+      "bytes": 1496,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/d80c3b4fd790-source-qualification.json.gz",
+      "sha256": "3c0be305b8398c57eb4549efc622f6c1ab5603f0d290b580bc4a79ef036b88a4",
+      "bytes": 2179,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/d906c88be0a6-candidate-maker-model-identity-negative.json.gz",
+      "sha256": "386dedcd314da34fc50931b11528dfc8fe90d4578d88dc15a5d8a214c88cde99",
+      "bytes": 1015,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/db50063e3861-validation.json.gz",
+      "sha256": "45f8b12b7ac88288e8365e16bc67ffb62380aae6af5849e5f51bf12cc5225132",
+      "bytes": 873,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/dd494e17fe06-browser-summary.json.gz",
+      "sha256": "3a3124a52adefa4d46962a0eb3b8be8c825e2989785873bca3a6cfe48e09d6f3",
+      "bytes": 1696,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/de3800cc74df-negative-and-limitations.json.gz",
+      "sha256": "0fda517f9f2b3660ea4bcd7ca550b89bfae93e0eb454ffb3386dc2211765cacb",
+      "bytes": 1988,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/de8bf3e95bc7-preparation-summary.json.gz",
+      "sha256": "9ccd4551cf0758260ad5c2c74da37576696f0aa22ad4622fec88efbfb801f0f3",
+      "bytes": 778,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/e193b0f21dff-replay-checks.json.gz",
+      "sha256": "5981c6b4688e74d97d81f9cd5b35127f8bf5ce217a7e28abef11f4881c44ff85",
+      "bytes": 2496,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/e1d999ae7ae4-source-qualification.json.gz",
+      "sha256": "f7b0c6e794c9c3a1c2f1f17035edecfcf3e9a250f56045982677743835b09c34",
+      "bytes": 2266,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/e587c5fec79f-m121v11-independent-rebuild-check.json.gz",
+      "sha256": "87fb73af65259ad1f807d252040dff5ac4c5da5967548edaed514670f16c7e5d",
+      "bytes": 1137,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/ecb9631cada3-negative-source-replay-metadata-interpreter-path.json.gz",
+      "sha256": "48ad14a889f9c9aaa67cf33f6771c2e0f0099043d9b320a03ea0783f627f70e8",
+      "bytes": 790,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/f2e1bc5b469e-replay-checks.json.gz",
+      "sha256": "b1aa0af883d38b8a6869a595b79e805f624caeafbcc5856abd046c386dacff18",
+      "bytes": 2257,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/f3c24cc62dea-reverse-and-producer-validation.json.gz",
+      "sha256": "6391d2f954b72dba977126b7b5ce6b0eb8717fd0af801f5f977cb478ce8334c5",
+      "bytes": 863,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/f56a0765c625-source-registration.json.gz",
+      "sha256": "6d7af4f7deed4263c0d7b3072d199626630f9df7f9bc805f93bb31a533e3ed4b",
+      "bytes": 6756,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/f823b6991cdb-replay-plan.json.gz",
+      "sha256": "4c2588f5bff1fb49314513a7eb554538dee6188b7bfe5ab0b0b1f0dbe6cb6a4f",
+      "bytes": 1007,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/f84651571e37-independent-rebuild.json.gz",
+      "sha256": "d67a5124b129e67a1e285faddbabc229e3fb3b7293a603fb9e56590c296b5089",
+      "bytes": 1740,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/f865cd1b26bd-rtc-overwide-sampling-negative.json.gz",
+      "sha256": "94c1bd7fec8376c8fc6139a4ae1a991f35c211901cb41dfad6d05670e6c209e9",
+      "bytes": 6011,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/fab298ff2481-source-photo-registration.json.gz",
+      "sha256": "2c89189114ad4191a2583fac36e4ca03e13ef78fa4fe2224e7e29ed4acaacb69",
+      "bytes": 1822,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/fcb49cc0b7a3-replay-plan.json.gz",
+      "sha256": "c0d0b4149c92d814ce64fa74397608abdaa9b3d24e7f319ab142bd79ac2530b5",
+      "bytes": 1009,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/reports/fcdcd7452798-source-registration.json.gz",
+      "sha256": "21879edbafba9af09537db630bd84d5ec8a8606d487f6e7be3d73196fed37591",
+      "bytes": 6091,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/lilygo-t-beam-1w.json",
+      "sha256": "726856b7d6255c3a80400d3ad8bc07d5a42c47ad28349b4bd688a4d3ec8c4e2c",
+      "bytes": 6920,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/m5stack-module-4relay-v11-m121.json",
+      "sha256": "83e70c6d08becb1472fdbf427f0c89270a94eea57dcdd53494e44ebaef02b0bc",
+      "bytes": 5146,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/m5stack-module-fan-v11-m013.json",
+      "sha256": "4b1594462798f59370dad170e3e9121eb9d2770d910760ca543511c63df64333",
+      "bytes": 4327,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/m5stack-module-stepmotor-driver-v11-m039-v11.json",
+      "sha256": "22f05c66550c6f03bc31315c2b49eca7c07241f82eaad112f68def714ef923fa",
+      "bytes": 4181,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/m5stack-stepmotor-m012.json",
+      "sha256": "e3d264fe81ce02f37a7c01dd4391e42d6259db1d96f41d98c212fa9fb44d39dd",
+      "bytes": 3907,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/seeed-reterminal-d1001.json",
+      "sha256": "3cea07b09374f646f9b98076e5aa4ae46e13a965a452fe3444f266b690cc7ef7",
+      "bytes": 19330,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/seeed-xiao-epaper-ee04-p0154-mono.json",
+      "sha256": "0c2e05e6af4506c53f4a671d8c561354e0521626dc94acce98a1d0d411d9922f",
+      "bytes": 24318,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/seeed-xiao-epaper-ee05-p0154-mono.json",
+      "sha256": "610cbe5ba4f0291023c668f843ae09e7442fc0c7faa00cc2c90993c7e387aea4",
+      "bytes": 21490,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-lcd-1-54-en.json",
+      "sha256": "433be8c7239ee468864c1d88951be7a80ecb74165376484a3b55cefb4226b14a",
+      "bytes": 5693,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-lcd-1-54.json",
+      "sha256": "7bc71caf7143a722082c12ee60072f8c3d9c47b8ae5558c39f0dc167eb45dbfc",
+      "bytes": 5681,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-lcd-2-73-en.json",
+      "sha256": "0bb5b241f04c1b3a0ed729ada8e11d0059538f66316f596bebb4b4274bb89666",
+      "bytes": 5126,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-lcd-2-73.json",
+      "sha256": "bd887567a7f1c68386201fc629e884c44753c974c0fd39336f28f5d7e5f47623",
+      "bytes": 5114,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-1-54-en.json",
+      "sha256": "724899aaa17ac99e687679dbd62bf8fd2bc3135878fecbdbb59991cc8c5787a2",
+      "bytes": 5723,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-1-54.json",
+      "sha256": "440c814eb5574af69ab94e7a5bedc891d16ca25cb83ed9b9b49ea7cff089f002",
+      "bytes": 5711,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-1-83-en.json",
+      "sha256": "5303f8e7b19568d18d2ee1ddbc64099a4758d0699b40c0c6fe2086b0003eca0e",
+      "bytes": 4431,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-1-83.json",
+      "sha256": "6fce57b2c948bacba539b0986922fab9a1536624e516a19af2bc9e00d7949db7",
+      "bytes": 4419,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-2-8-en.json",
+      "sha256": "8f780e1ab2ae0ba14804d5204fb8fcc0b3957d359ddd0556705b8b47e4f092d2",
+      "bytes": 7989,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-2-8.json",
+      "sha256": "3274d8f34584aafa9cf72f3b0bdcfd445a1ee5bb9defe9123a8699b475d618cc",
+      "bytes": 7977,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-s3-touch-amoled-2-06-sku-31958.json",
+      "sha256": "086fdfc7771a641c9659eccf837872679499e6e7c85a94817aa233a37f838072",
+      "bytes": 4964,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-s3-touch-amoled-2-06.json",
+      "sha256": "1909cea196c99864312587fa3fa3ef7cdea530fcfe6b5d40a48adb3b4cea3825",
+      "bytes": 4924,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/lilygo-t-beam-1w.json.gz",
+      "sha256": "28fa7128bb9b6cb126f89f4bddbe8d2e49b12b937bccaa29b15fe03c59e2e915",
+      "bytes": 4265,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/m5stack-module-4relay-v11-m121.json.gz",
+      "sha256": "ebcda39386dfbaf1d0fb0cea5714958a63f1b06dd566374b0b0a7057f447d152",
+      "bytes": 7780,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/m5stack-module-fan-v11-m013.json.gz",
+      "sha256": "66ad19ab344afd5921eea2906254a13fdc2dbe27cdbdd8f9285a221f77ec0a5c",
+      "bytes": 4964,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/m5stack-module-stepmotor-driver-v11-m039-v11.json.gz",
+      "sha256": "c005d1ca2275c743e4c5dc61ce7156d29d47a5e73cbf8cb830a5789cf4c426a8",
+      "bytes": 6243,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/m5stack-stepmotor-m012.json.gz",
+      "sha256": "2e66a21097cd5e79170464e1bf541093620c8d98fa05154db37b16a8bded830a",
+      "bytes": 6234,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/seeed-reterminal-d1001.json.gz",
+      "sha256": "58d5de265f4e04283d800a9860037735ed2670c46a4958504380954280ce981d",
+      "bytes": 4338,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/seeed-xiao-epaper-ee04-p0154-mono.json.gz",
+      "sha256": "b8f736fd5449d2f5d404bbe8f7a8904d814997387c9ff4b6667215e518886ee0",
+      "bytes": 8920,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/seeed-xiao-epaper-ee05-p0154-mono.json.gz",
+      "sha256": "a54c671df48b0731f3599abb0ec2b496d34b3da4653929ba08ae6b1abd4289d3",
+      "bytes": 7852,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-lcd-1-54-en.json.gz",
+      "sha256": "5831375f4cfb50df442f1980795f3e7fb96d528a5a8ce17b5ab7aa55ceae337d",
+      "bytes": 6146,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-lcd-1-54.json.gz",
+      "sha256": "67b534fb75415c2082e0b076c9a1fd26d31d31009f90bd355bcc9da3ca10ba3b",
+      "bytes": 6144,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-lcd-2-73-en.json.gz",
+      "sha256": "59d2126dbae2a92fd70dfedc6c7c9c8afa01d82712f2f30010eeeaa8c4a885dd",
+      "bytes": 4510,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-lcd-2-73.json.gz",
+      "sha256": "a0a629643f2da6248dd9bee71eb579b769db124d15e7c2cca859f3b9c2707c49",
+      "bytes": 4507,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-1-54-en.json.gz",
+      "sha256": "008756fbff471a7e976678a0aaccdeefc503ba4fa3353b46b206707b35dda9ac",
+      "bytes": 6151,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-1-54.json.gz",
+      "sha256": "bc8a5fc623256ddfcbe2d2f663f4f563d5d53ab8fd7bcc0014f7fc3425f846da",
+      "bytes": 6149,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-1-83-en.json.gz",
+      "sha256": "f2356a396ef5682bcf0959c650d709c7542d55d674a446443ad2cb1aba224b3c",
+      "bytes": 4036,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-1-83.json.gz",
+      "sha256": "65c8baf82e58cc4d84bf5b5b6514c8781caa4279be68138ac92de568ab9aac61",
+      "bytes": 4035,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-2-8-en.json.gz",
+      "sha256": "841df9a692024afe2cd7151a0a0c735f1363d887200fa73e4b282b947089bacc",
+      "bytes": 5123,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-2-8.json.gz",
+      "sha256": "aac990227d05de3bd2fea738006ca5a5cf34bab691c97f0226dc7d324c2552a3",
+      "bytes": 5120,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-s3-touch-amoled-2-06-sku-31958.json.gz",
+      "sha256": "df2c0054c9aa2c9683ce3e0fa43e3dbd7defb36f313e2e856ef280edd9812855",
+      "bytes": 3756,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-s3-touch-amoled-2-06.json.gz",
+      "sha256": "8c160e06bf346ea1d4d9d264dc1afc096c1c44dc9fa98935d41ef16497c9483e",
+      "bytes": 3748,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -28834,8 +30038,8 @@
     },
     {
       "path": "tools/platform-viewer-scale-test.mjs",
-      "sha256": "8fce40324a01dde3ce1dea3cc09217d4af8c1e07fb68a3b4b8f860a821d1c289",
-      "bytes": 7867,
+      "sha256": "c58ff909d208ddbcdd20290ea48bdedc140ae52c55985cd6192e95eedf474f77",
+      "bytes": 9858,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "6434d94996b5521fb69c9000f48a241e0713ab2146e0879da681c5ae7c67ddcd"
@@ -38608,8 +39812,8 @@
     },
     {
       "path": "web/platform/catalog/accessories.json",
-      "sha256": "4f0410c2ac975065804b18420dfe8442decc576215090246bd42b0035308f66d",
-      "bytes": 1783495,
+      "sha256": "01ad592fb655ca946db15d756192c323294210f07b176a7a5cd20e9cbf7a661f",
+      "bytes": 1822279,
       "mode": 420,
       "originalSha256": "48157bb13c8be25ae68cd1f546ad84dffc8b8be65a0350d34e319a7656564afa"
     },
@@ -38622,8 +39826,8 @@
     },
     {
       "path": "web/platform/catalog/accessory-connections.json",
-      "sha256": "128f0a5ab80bc5ca058ca6651ef69ae75df0c0b8dad270067ef7973e0f5d3746",
-      "bytes": 1840424,
+      "sha256": "a0d71e39c7a29f9f18b0f06ba57f12382b5896a61a40de793c0eea810848f3f5",
+      "bytes": 1949806,
       "mode": 420,
       "originalSha256": "5d2193b3940ea7ffa51d26056de4539bfcf8c3490d8195b8ca72c482c37c20fc"
     },
@@ -38690,8 +39894,8 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "9a2c78ddeb0f20bfeaf68fd3617c479b0eec971a0382e6df42b0606107c8d90d",
-      "bytes": 6247111,
+      "sha256": "b16b2c6f84e893c8ba945e51ccda060241f733e8512fb3381d46a92d1ccc1b70",
+      "bytes": 6446590,
       "mode": 420,
       "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },
@@ -39356,8 +40560,8 @@
     },
     {
       "path": "web/platform/knowledge/index.json",
-      "sha256": "f6eb2b8721eff7e751a3759971c1b9329939e11b365168512dfc6f342a5436e2",
-      "bytes": 261104,
+      "sha256": "a308d3be2dae437113457eae3ee2a8c2282a31bc03de2bdd4f08a0acbdcf16e7",
+      "bytes": 261223,
       "mode": 420,
       "originalSha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892"
     },
@@ -39431,8 +40635,8 @@
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "2c1944643579e2f8d8206d6cfe69dedc73eb66679d97747ff5035e37fa9ad582",
-      "bytes": 142041,
+      "sha256": "44fa008c68959450f5035bf6be485f960bd2bfd6f02a34ca433649694ce0e53c",
+      "bytes": 144507,
       "mode": 420,
       "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },
@@ -40134,8 +41338,8 @@
     },
     {
       "path": "web/platform/viewer-scale.js",
-      "sha256": "59a4c5149ba81b37db5201f7d772704382f2ba92b464554f70e81b8d88fb3a88",
-      "bytes": 7573,
+      "sha256": "2be85ed331f14deacedcb33ec6ee4eacfdb571b60fb123f5cfbaddaab45299e4",
+      "bytes": 7822,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "41d019d6e3fe48f17cbd8bf1ca86b52fc3c7134f46eed821de5bf9c722ea9d0e"

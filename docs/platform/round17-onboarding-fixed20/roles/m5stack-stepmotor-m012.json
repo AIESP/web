@@ -1,0 +1,93 @@
+{
+  "id": "m5stack-stepmotor-m012",
+  "sku": "M012",
+  "status": "FIXED20_SOURCE_CURATION_PROPOSAL_NOT_ADOPTED_OR_RUNTIME_ACCEPTED",
+  "model": {
+    "ownerId": "m5stack-stepmotor-m012",
+    "sha256": "60bbe15ac872e2950bebf406eaf13be666f2b64158960a2b30ad172505b79d89",
+    "unit": "mm",
+    "dimensions": {
+      "width": 54.2,
+      "height": 54.2,
+      "depth": 12.8,
+      "unit": "mm",
+      "sourceId": "official-docs"
+    },
+    "limitations": [
+      "本件为M012自身54.2×54.2×12.8mm灰框/MEGA328P/三DRV8825，不套M039-V11的54mm壳、STM32扩展器或主控STEP/DIR行为。",
+      "自身两M-BUS面同一总线、三HY2.0四针电机输出、XT30电源共6主体观察；随附单个XT30仅已知焊杯面另列1观察，包装/Option风扇与电源不计入件数或CPU。",
+      "保持原自身照片登记X20.3 M-BUS、XT30 X9.3/Z5.3等约±1..1.5mm估计；HY口据自身底照登记为Y14.1/−0.2/−14.55±0.6及座体Y10.4±0.6mm，修原第三座遮安装孔，不移动真实孔，不借相邻SKU的19.05或宣称精确原厂CAD；现有宽连续键形腔保留，不能以有限射线代替源口形证明。",
+      "补源图可见XT30两侧小黄凸片/圆孔及背面AMASS来源色面，凸片半径0.6±0.3/孔0.26±0.15/印面登记±0.8mm均作者估计；未定紧固/料号/隐藏结构不造新BOM。",
+      "主壳/主板/三已安装驱动子板和所有原接点、源图固定，仅未安装随附件whole+Z20作者查看，保留原拆板斜向展示负例，不称真实拆卸/全kit工业插合完成。",
+      "原GRBL_I2C/0x70与固定源码地址/固件链接冲突、I/O与ISP映射和真正供电/电机/电流/温升行为未知保留，不增加GPIO/bridge/runtime/固件或电源并接权限。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "3f0c0bebd087d08235ef11ccee217eac2f172eeb7d62e1fdab7c8e0e94bc636f",
+    "hardwareRevision": "M012; exact assembly/firmware revision unknown; docs default70 and pinned source73 conflict retained",
+    "unknowns": [
+      {
+        "id": "hidden-mainboard",
+        "label": "隐藏MEGA328P位置/主板走线/遮挡器件",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-1",
+          "schematic"
+        ]
+      },
+      {
+        "id": "revision",
+        "label": "实际已售硬件/已刷写固件版次",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "internal-fw-survey"
+        ]
+      },
+      {
+        "id": "mating",
+        "label": "本地pin1/极性/镜像/机械vendor与插合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-0",
+          "photo-1",
+          "photo-3"
+        ]
+      },
+      {
+        "id": "runtime",
+        "label": "GRBL/步进电机/限位/功率热客体模型",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "internal-fw-survey"
+        ]
+      },
+      {
+        "id": "physical-fit",
+        "label": "与主机/电机/第三方连接器的实际配合",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "photo-0",
+          "photo-1"
+        ]
+      }
+    ],
+    "sourceRecordCount": 26
+  },
+  "sources": "docs/platform/round17-onboarding-fixed20/sources/m5stack-stepmotor-m012.json.gz",
+  "ports": "docs/platform/round17-onboarding-fixed20/ports/m5stack-stepmotor-m012.json.gz",
+  "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-stepmotor-m012.json.gz",
+  "oldHold": "MATCHES_UNCHANGED_B047_ROLE_AND_FUTURE37_BEFORE",
+  "currentSeparateQualification": "ACTUAL4D06_OWN_DATA_CAT_INDEX_SOURCE_GUARDS_PREPARED",
+  "historicalProofsNotResigned": true,
+  "newGPUPhysicalWholeOrGlobalAcceptance": false
+}

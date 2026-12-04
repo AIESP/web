@@ -1,0 +1,105 @@
+{
+  "id": "m5stack-module-stepmotor-driver-v11-m039-v11",
+  "sku": "M039-V11",
+  "status": "FIXED20_SOURCE_CURATION_PROPOSAL_NOT_ADOPTED_OR_RUNTIME_ACCEPTED",
+  "model": {
+    "ownerId": "m5stack-module-stepmotor-driver-v11-m039-v11",
+    "sha256": "dac376fe88d717f0059b64b0ef49b0916af691b14d9bb1928af0eea06be4e29e",
+    "unit": "mm",
+    "dimensions": {
+      "width": 54,
+      "height": 54,
+      "depth": 19.7,
+      "unit": "mm",
+      "sourceId": "official-docs"
+    },
+    "limitations": [
+      "本件仅M039-V11自身54×54/R5/壳高13.2/总高19.7来源；壳体以Z0居中，−6.6..+6.6与针尖+13.1原基准正确，不套其它SKU高度。",
+      "同SKU44mm孔距图登记M-BUS X19.05±0.35、输入金属行Z2.65±0.35、电机金属行2.15±0.4、DC轴Z−0.15±0.35；均作者图像登记估计，非厂家公差。源CAD/隐藏夹持/真实插合未知。",
+      "两M-BUS面同一总线，四限位2P输入、三电机4P输出、PWR485与DC共11组主体观察；随附4个2P/3个4P绿色及1个橙色端子各两面共16观察，不倍增CPU或执行口。",
+      "补全自身GND/L0–L3纸贴及DC外壳、七绿色端子的可见阶梯/开口；真实接点深度与暗部无法据图确定者保留估计，不合成隐藏铜层/夹簧。",
+      "主壳/PCB/可见器件/贴纸和原接点全部固定，仅八个未安装随附端子+Z24作者查看；不声称真实拆解、插线、全kit工业装配完成，默认真实遮挡保留。",
+      "STM32F030F4P6为I2C GPIO扩展，STEP/DIR由主控提供；三焊接跳线共用微步、旧协议/软件微步及固件版本冲突仍未知，无GRBL/电机运行/自动电源并接或新增GPIO权限。"
+    ],
+    "omittedComponents": [],
+    "completeness": null
+  },
+  "knowledge": {
+    "sha256": "afd1e1fc3d48517092dcbc9df52ee77b566b22721ed46f5d3f982403336ad922",
+    "hardwareRevision": "M039-V11 owncurrentphotos; protocol/source/shippedfirmware revisionunresolved",
+    "unknowns": [
+      {
+        "id": "pcb",
+        "label": "真实PCB层叠/隐藏路径/器件制造封装",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "schematic",
+          "photo-1"
+        ]
+      },
+      {
+        "id": "pin1",
+        "label": "局部pin1/镜像/插合公差/夹持弹片",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "photo-1",
+          "photo-2",
+          "photo-3",
+          "photo-5"
+        ]
+      },
+      {
+        "id": "power",
+        "label": "总电源预算/驱动器热学/真实电流校准",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "schematic"
+        ]
+      },
+      {
+        "id": "firmware-revision",
+        "label": "协议V3/源码2/实际HEX和出厂版对应",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "protocol",
+          "factory-main-header",
+          "official-internal-hex"
+        ]
+      },
+      {
+        "id": "microstep-api",
+        "label": "UIFlow2软件细分API与共享焊桥实物版次对应",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "uiflow2-reference",
+          "factory-main"
+        ]
+      },
+      {
+        "id": "cross-host",
+        "label": "多宿主或跨品牌物理电气适配",
+        "value": null,
+        "basis": "unknown",
+        "sourceIds": [
+          "official-docs",
+          "schematic"
+        ]
+      }
+    ],
+    "sourceRecordCount": 44
+  },
+  "sources": "docs/platform/round17-onboarding-fixed20/sources/m5stack-module-stepmotor-driver-v11-m039-v11.json.gz",
+  "ports": "docs/platform/round17-onboarding-fixed20/ports/m5stack-module-stepmotor-driver-v11-m039-v11.json.gz",
+  "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-module-stepmotor-driver-v11-m039-v11.json.gz",
+  "oldHold": "MATCHES_UNCHANGED_B047_ROLE_AND_FUTURE37_BEFORE",
+  "currentSeparateQualification": "ACTUAL4D06_OWN_DATA_CAT_INDEX_SOURCE_GUARDS_PREPARED",
+  "historicalProofsNotResigned": true,
+  "newGPUPhysicalWholeOrGlobalAcceptance": false
+}

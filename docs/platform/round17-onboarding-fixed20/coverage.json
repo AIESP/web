@@ -1,0 +1,342 @@
+{
+  "status": "MINIMAL_FIXED20_PUBLIC_CURATION_PROPOSAL",
+  "roles": [
+    {
+      "id": "lilygo-t-beam-1w",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/lilygo-t-beam-1w.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/lilygo-t-beam-1w.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/lilygo-t-beam-1w.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/lilygo-t-beam-1w.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/ecb9631cada3-negative-source-replay-metadata-interpreter-path.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/81430c1cf7e4-negative-isolated-tf-low-mouth-probe.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/cdc9ae284d96-numeric-acceptance-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/4c714777c35a-fresh-source-replay-check.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/de8bf3e95bc7-preparation-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/57cbb73cf59c-strict-before-after.json.gz"
+      ]
+    },
+    {
+      "id": "m5stack-module-4relay-v11-m121",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/m5stack-module-4relay-v11-m121.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/m5stack-module-4relay-v11-m121.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/m5stack-module-4relay-v11-m121.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-module-4relay-v11-m121.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/e587c5fec79f-m121v11-independent-rebuild-check.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/89b7a87947f9-m121v11-source-repair-check.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6a3e8b65cf19-independent-rebuild.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/51e70a65c9eb-validation.json.gz"
+      ]
+    },
+    {
+      "id": "m5stack-module-fan-v11-m013",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/m5stack-module-fan-v11-m013.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/m5stack-module-fan-v11-m013.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/m5stack-module-fan-v11-m013.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-module-fan-v11-m013.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/554df6b4181d-m013v11-independent-rebuild-check.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/4416f21d99b1-m013v11-source-repair-check.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/f84651571e37-independent-rebuild.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/a378c4fc5e22-validation.json.gz"
+      ]
+    },
+    {
+      "id": "m5stack-module-stepmotor-driver-v11-m039-v11",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/m5stack-module-stepmotor-driver-v11-m039-v11.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/m5stack-module-stepmotor-driver-v11-m039-v11.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/m5stack-module-stepmotor-driver-v11-m039-v11.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-module-stepmotor-driver-v11-m039-v11.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/8f02cbd8d9c0-m039v11-before-source-geometry-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/16f2642eaf28-m039v11-independent-rebuild-check.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/8d14ce39e2ba-m039v11-source-repair-check.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/143301abd0d7-independent-rebuild.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/c6eab92ac2d5-validation.json.gz"
+      ]
+    },
+    {
+      "id": "m5stack-stepmotor-m012",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/m5stack-stepmotor-m012.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/m5stack-stepmotor-m012.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/m5stack-stepmotor-m012.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/m5stack-stepmotor-m012.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/6fb591976e47-m012-draft2-source-crop-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/04c76a2b451e-m012-draft1-mounting-bore-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/5a1dc0747f9e-m012-independent-rebuild-check.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6bc3660488d2-m012-source-repair-check.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/519c55d8e3ce-independent-rebuild.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/db50063e3861-validation.json.gz"
+      ]
+    },
+    {
+      "id": "seeed-reterminal-d1001",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/seeed-reterminal-d1001.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/seeed-reterminal-d1001.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/seeed-reterminal-d1001.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/seeed-reterminal-d1001.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/d906c88be0a6-candidate-maker-model-identity-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/75b91063509b-retained-source-differences.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/63aaec8ab969-independent-comparison.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/573ba3e554ef-source-qualification.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6f8826ed6d34-reverse-validation.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/f823b6991cdb-replay-plan.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/00d12da96ce7-pixel-negative-diagnostic.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/e1d999ae7ae4-source-qualification.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/f56a0765c625-source-registration.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/78ec6620b6c0-negative-draft-timestamp-receipt.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/ce0a91b73f89-reverse-validation.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/fcb49cc0b7a3-replay-plan.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/c7f17574d400-initial-inherited-closed-zero-receipt.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/d80c3b4fd790-source-qualification.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/fcdcd7452798-source-registration.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/4e8117bf8edf-reverse-validation.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/26222d7da6aa-replay-plan.json.gz"
+      ]
+    },
+    {
+      "id": "seeed-xiao-epaper-ee04-p0154-mono",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/seeed-xiao-epaper-ee04-p0154-mono.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/seeed-xiao-epaper-ee04-p0154-mono.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/seeed-xiao-epaper-ee04-p0154-mono.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/seeed-xiao-epaper-ee04-p0154-mono.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/0790f1e5fb60-macro-zoom8-receipt.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/9bbfec05d22c-reproduced-strict-AA-receipt.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/8c690daf2aea-source-registration.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/bc92d955f75e-source-qualification.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/f3c24cc62dea-reverse-and-producer-validation.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/52f2bb84f914-replay-plan.json.gz"
+      ]
+    },
+    {
+      "id": "seeed-xiao-epaper-ee05-p0154-mono",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/seeed-xiao-epaper-ee05-p0154-mono.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/seeed-xiao-epaper-ee05-p0154-mono.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/seeed-xiao-epaper-ee05-p0154-mono.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/seeed-xiao-epaper-ee05-p0154-mono.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/37dae13e6c78-initial-tip-zoom8-receipt.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/ae70d968a204-strict-AA-receipt.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/90c5cd479136-source-registration.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/b172b66321ef-source-qualification.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/a50a36cabe46-reverse-and-producer-validation.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/63ad7650609f-replay-plan.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-1-54",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-lcd-1-54.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-lcd-1-54.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-lcd-1-54.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-lcd-1-54.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/aac2f2c91868-original-body-whitespace-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6ba4dc90ff3c-negative-and-limitations.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/9e54bf2ff500-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/347bfc205e15-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/5b6bb548874b-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/b5176987429f-recorded-update-time.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/a45cc90b0435-negative-and-limitations.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/fab298ff2481-source-photo-registration.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6f0684d86943-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/4d7d7fee930d-before-old-round-wall-rays.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/37d6ea846804-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/2ee1719bd2aa-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-1-54-en",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-lcd-1-54-en.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-lcd-1-54-en.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-lcd-1-54-en.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-lcd-1-54-en.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/aac2f2c91868-original-body-whitespace-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6ba4dc90ff3c-negative-and-limitations.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/9e54bf2ff500-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/347bfc205e15-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/5b6bb548874b-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/b5176987429f-recorded-update-time.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/a45cc90b0435-negative-and-limitations.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/fab298ff2481-source-photo-registration.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6f0684d86943-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/4d7d7fee930d-before-old-round-wall-rays.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/37d6ea846804-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/2ee1719bd2aa-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-2-73",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-lcd-2-73.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-lcd-2-73.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-lcd-2-73.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-lcd-2-73.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/d2eee2ffe33c-initial-picker-interception-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/262bf6369ad1-surface-field-correction-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/212037550794-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/e193b0f21dff-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6e7a33c7ed51-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/797829f5f033-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-c6-lcd-2-73-en",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-lcd-2-73-en.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-lcd-2-73-en.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-lcd-2-73-en.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-lcd-2-73-en.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/d2eee2ffe33c-initial-picker-interception-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/262bf6369ad1-surface-field-correction-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/212037550794-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/e193b0f21dff-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6e7a33c7ed51-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/797829f5f033-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-c6-touch-lcd-1-54",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-1-54.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-1-54.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-1-54.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-1-54.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/aac2f2c91868-original-body-whitespace-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6ba4dc90ff3c-negative-and-limitations.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/9e54bf2ff500-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/347bfc205e15-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/5b6bb548874b-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/b5176987429f-recorded-update-time.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/a45cc90b0435-negative-and-limitations.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/fab298ff2481-source-photo-registration.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6f0684d86943-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/4d7d7fee930d-before-old-round-wall-rays.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/37d6ea846804-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/2ee1719bd2aa-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-c6-touch-lcd-1-54-en",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-1-54-en.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-1-54-en.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-1-54-en.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-1-54-en.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/aac2f2c91868-original-body-whitespace-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6ba4dc90ff3c-negative-and-limitations.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/9e54bf2ff500-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/347bfc205e15-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/5b6bb548874b-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/b5176987429f-recorded-update-time.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/a45cc90b0435-negative-and-limitations.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/fab298ff2481-source-photo-registration.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6f0684d86943-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/4d7d7fee930d-before-old-round-wall-rays.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/37d6ea846804-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/2ee1719bd2aa-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-c6-touch-lcd-1-83",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-1-83.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-1-83.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-1-83.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-1-83.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/93845ef8b3f1-original-body-whitespace-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/091f69121bfa-initial-observation-label-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/dd494e17fe06-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/d66ac0fc2420-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/66c96f37bf54-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/855249dd99c5-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-c6-touch-lcd-1-83-en",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-1-83-en.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-1-83-en.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-1-83-en.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-1-83-en.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/93845ef8b3f1-original-body-whitespace-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/091f69121bfa-initial-observation-label-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/dd494e17fe06-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/d66ac0fc2420-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/66c96f37bf54-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/855249dd99c5-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-c6-touch-lcd-2-8",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-2-8.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-2-8.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-2-8.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-2-8.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/de3800cc74df-negative-and-limitations.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/f865cd1b26bd-rtc-overwide-sampling-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6c4187e28442-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/264ea1d90113-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/141a3159c0ba-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/9effe67dc5fa-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-c6-touch-lcd-2-8-en",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-c6-touch-lcd-2-8-en.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-c6-touch-lcd-2-8-en.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-c6-touch-lcd-2-8-en.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-c6-touch-lcd-2-8-en.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/de3800cc74df-negative-and-limitations.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/f865cd1b26bd-rtc-overwide-sampling-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/6c4187e28442-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/264ea1d90113-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/141a3159c0ba-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/9effe67dc5fa-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-s3-touch-amoled-2-06",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-s3-touch-amoled-2-06.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-s3-touch-amoled-2-06.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-s3-touch-amoled-2-06.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-s3-touch-amoled-2-06.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/0fe3153e0b2a-perimeter-before-seat.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/7fdd2c8cac14-metadata-cache-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/d779470e040a-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/f2e1bc5b469e-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/085dee6c8702-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/55770f8ab067-recorded-update-time.json.gz"
+      ]
+    },
+    {
+      "id": "waveshare-esp32-s3-touch-amoled-2-06-sku-31958",
+      "roleSummary": "docs/platform/round17-onboarding-fixed20/roles/waveshare-esp32-s3-touch-amoled-2-06-sku-31958.json",
+      "sources": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-s3-touch-amoled-2-06-sku-31958.json.gz",
+      "ports": "docs/platform/round17-onboarding-fixed20/ports/waveshare-esp32-s3-touch-amoled-2-06-sku-31958.json.gz",
+      "inputContract": "docs/platform/round17-onboarding-fixed20/inputs/waveshare-esp32-s3-touch-amoled-2-06-sku-31958.json.gz",
+      "reports": [
+        "docs/platform/round17-onboarding-fixed20/reports/0fe3153e0b2a-perimeter-before-seat.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/7fdd2c8cac14-metadata-cache-negative.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/d779470e040a-browser-summary.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/f2e1bc5b469e-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/085dee6c8702-replay-checks.json.gz",
+        "docs/platform/round17-onboarding-fixed20/reports/55770f8ab067-recorded-update-time.json.gz"
+      ]
+    }
+  ],
+  "sourceMetadataRecordInstances": 885,
+  "declaredOriginalInputs": 860,
+  "selectedNumericNegativeReports": 90,
+  "newHTTP": false,
+  "cutoffExpanded": false,
+  "sourceNativeAccessAndPublicAvailabilityNotCertified": true,
+  "criticalChains": "critical-chains.json"
+}
