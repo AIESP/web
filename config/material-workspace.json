@@ -1374,10 +1374,11 @@
     },
     {
       "path": "docs/platform/corep4x-onboarding/dimension-ledger-20261204.json",
-      "sha256": "b2078ee3a80b2e6f66111be6ffb5f7c8fb9891d1647180083819f8524117ec93",
-      "bytes": 18044,
+      "sha256": "a6fbc7f947382f3a9d2b818cc9563c37728cdf6a79bf8bb7c436e01c7d6dc874",
+      "bytes": 17981,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "b2078ee3a80b2e6f66111be6ffb5f7c8fb9891d1647180083819f8524117ec93"
     },
     {
       "path": "docs/platform/corep4x-onboarding/source-frame-delta-20261204.json",

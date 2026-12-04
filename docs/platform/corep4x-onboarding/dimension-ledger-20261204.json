@@ -578,7 +578,7 @@
   "sourceViewTransforms": "source-view-transforms.json",
   "negativePredecessor": {
     "status": "REJECTED_SOURCE_VIEW_INTERPRETATION",
-    "path": "/Users/zhuzhe/Workspace/AIESP/.butler/runs/20261201-161054-run/parallel/corep4x-dimension-after-20261204",
+    "path": "parallel/corep4x-dimension-after-20261204",
     "archiveSha256": "8cd5137f72701704cbd23b0871f15bc738643fde5f29ee60abd8f76035814f2e",
     "modelSha256": "8ec2ec84fb8e0e906aa49577f9156a771f09e5396cc91f4ffb707c876cf3398a",
     "geometrySha256": "062a57da6025370c460031713c0d9ffe37a74cb1cacb248e2ba898e3bd9f8c18",
