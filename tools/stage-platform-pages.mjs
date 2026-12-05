@@ -45,9 +45,22 @@ const assetPath=(base,name)=>{
   if(!path.startsWith(assetsRoot+sep))throw new Error('Model dependency must stay inside platform/assets.');
   return path;
 };
+// Alternate model filenames participate only when a catalog declares them.
+// Keep the historical canonical scan, without treating arbitrary JSON as models.
+const declaredModels=new Set();
+const collectDeclaredModels=value=>{
+  if(Array.isArray(value)){value.forEach(collectDeclaredModels);return;}
+  if(!value||typeof value!=='object')return;
+  for(const url of [value.model?.url,value.visual?.modelUrl])if(typeof url==='string'&&/^(?:\.\/)?assets\//.test(url)){
+    const name=url.split(/[?#]/)[0];
+    if(extname(name).toLowerCase()==='.json')declaredModels.add(assetPath(join(source,'platform'),name));
+  }
+  Object.values(value).forEach(collectDeclaredModels);
+};
+for(const name of await readdir(join(source,'platform/catalog')))if(name.endsWith('.json'))collectDeclaredModels(JSON.parse(await readFile(join(source,'platform/catalog',name),'utf8')));
 for await(const path of walk(assetsRoot)){
   assetFiles.add(path);
-  if(!path.endsWith('/model.json'))continue;
+  if(!path.endsWith('/model.json')&&!declaredModels.has(path))continue;
   const model=JSON.parse(await readFile(path,'utf8'));models.push({path,model});liveAssets.add(path);
   // Public review pages can inspect any catalog model, including its references.
   for(const photo of model.referencePhotos||[])if(photo?.file){
@@ -66,6 +79,7 @@ for await(const path of walk(assetsRoot)){
     await access(asset);liveAssets.add(asset);protectedReferencePhotos.add(asset);
   }
 }
+for(const path of declaredModels)if(!assetFiles.has(path))await readFile(path); // Preserve missing-input failure.
 // Firmware profiles load pinned symbol ELFs independently of model.json.
 for(const path of assetFiles)if(relative(assetsRoot,path).startsWith('firmware-profiles/')&&path.endsWith('/profile.json')){
   const profile=JSON.parse(await readFile(path,'utf8')),symbols=profile.symbols;

@@ -1032,7 +1032,7 @@
       "catalogId": "lilygo-t3-tcxo",
       "name": "LILYGO T3 TCXO",
       "url": "./lilygo-t3-tcxo.json",
-      "updatedAt": "2026-11-22T09:33:51Z"
+      "updatedAt": "2026-12-05T04:50:41.684115Z"
     },
     {
       "id": "lilygo-t-lora-c6",
@@ -1920,7 +1920,7 @@
       "catalogId": "seeed-xiao-epaper-75",
       "name": "Seeed Studio XIAO 7.5\" ePaper Panel",
       "url": "./seeed-xiao-epaper-75.json",
-      "updatedAt": "2026-11-22T09:17:02Z"
+      "updatedAt": "2026-12-05T01:08:47.941379Z"
     },
     {
       "id": "seeed-sensecap-watcher",
@@ -2323,7 +2323,7 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-p4-module-32mb",
       "url": "./waveshare-esp32-p4-module-32mb.json",
-      "updatedAt": "2026-11-23T19:12:17Z"
+      "updatedAt": "2026-12-05T00:10:52Z"
     },
     {
       "id": "waveshare-esp32-p4-module-16mb-ipex",

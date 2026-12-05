@@ -122,6 +122,41 @@ class MaterialWorkspaceTests(unittest.TestCase):
         manifest = json.loads((runtime / 'manifest.json').read_text())
         self.assertEqual(sum(e['path'].endswith('/m5stack-u202/model.json') for e in manifest['files']), 1)
 
+    def test_declared_alternate_models_expand_only_their_actual_dependency_closure(self):
+        _, records = workspace.tracked_snapshot(self.source)
+        products = json.loads((self.source / 'web/platform/catalog/products.json').read_bytes())
+        products['items'][0]['model']['url'] = './assets/waveshare-board/model-alternate.json?v=fixture#part'
+        self.json('web/platform/catalog/products.json', products)
+        accessories = json.loads((self.source / 'web/platform/catalog/accessories.json').read_bytes())
+        accessories['items'][0]['visual']['modelUrl'] = 'assets/m5stack-u202/visual-alternate.json'
+        self.json('web/platform/catalog/accessories.json', accessories)
+        for identity, filename in [('waveshare-board', 'model-alternate.json'), ('m5stack-u202', 'visual-alternate.json')]:
+            for name, body in [(filename, json.dumps({'binary': 'alternate.bin', 'parts': [{'texture': {'file': 'alternate.png'}}],
+                                                      'referencePhotos': [{'file': 'alternate-photo.jpg'}]})),
+                               ('alternate.bin', 'declared geometry'), ('alternate.png', 'declared texture'),
+                               ('alternate-photo.jpg', 'declared photograph'),
+                               ('unrelated.json', '{"binary":"does-not-exist.bin"}'), ('unreferenced.bin', 'unused')]:
+                path = f'web/platform/assets/{identity}/{name}'
+                self.put(path, body)
+                records.append({'path': path})
+        info = workspace.inventory(self.source, records)
+        for identity in ['waveshare-board', 'm5stack-u202']:
+            for name in ['geometry.bin', 'alternate.bin', 'alternate.png', 'alternate-photo.jpg']:
+                path = f'web/platform/assets/{identity}/{name}'
+                self.assertIn(path, info['live'], 'Canonical closure and declared alternate closure both remain live')
+                self.assertTrue(workspace.classify({'path': path}, info).endswith('-runtime'))
+            self.assertNotIn(f'web/platform/assets/{identity}/does-not-exist.bin', info['live'])
+            self.assertNotIn(f'web/platform/assets/{identity}/unreferenced.bin', info['live'])
+
+    def test_declared_alternate_model_missing_or_escaping_path_is_rejected(self):
+        _, records = workspace.tracked_snapshot(self.source)
+        products = json.loads((self.source / 'web/platform/catalog/products.json').read_bytes())
+        for url in ['./assets/waveshare-board/missing.json', './assets/../../outside.json']:
+            products['items'][0]['model']['url'] = url
+            self.json('web/platform/catalog/products.json', products)
+            with self.assertRaises(ValueError):
+                workspace.inventory(self.source, records)
+
     def test_identical_objects_stored_once_and_runtime_independent_of_sources(self):
         sources = json.loads((self.module('waveshare-sources') / 'manifest.json').read_text())
         steps = [e['storage'] for e in sources['files'] if e['path'].endswith('.step')]

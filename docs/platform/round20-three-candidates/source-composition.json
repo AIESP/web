@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "status": "COMPOSED_SOURCE_CANDIDATE_NOT_RUNTIME_ACCEPTANCE",
+  "baseCore": "fdd33b486ec517310d72022de4dbc09abfc39f49",
+  "products": [
+    "lilygo-t3-tcxo",
+    "seeed-xiao-epaper-75",
+    "waveshare-esp32-p4-module-32mb"
+  ],
+  "frozenIndices": {
+    "Lily43": {
+      "sha256": "9094f6f8c4050280abeefc2e761f00f7b6e91f21e332d0129dc399dad6fd811c",
+      "bytes": 19227
+    },
+    "Seeed75": {
+      "sha256": "d1ed6168b043bba5a95943c954f49824a2b23a5b1e07d4e4ba14374edfe307e0",
+      "bytes": 13805
+    },
+    "Wave32604": {
+      "sha256": "7f307a3b2a99430990388a778dc9e584d5c6929513b18cb420c36678708136cb",
+      "bytes": 10889
+    }
+  },
+  "selectedModels": [
+    {
+      "productId": "lilygo-t3-tcxo",
+      "modelSha256": "a0210bac138009f57d6daa208c138545be388f4b65ca3a2e7ac3f31457ad6028"
+    },
+    {
+      "productId": "seeed-xiao-epaper-75",
+      "modelSha256": "3c8ba28c1eba2a83545345d47234a8ebe84d300af8623d4799c7ce968df3617d"
+    },
+    {
+      "productId": "waveshare-esp32-p4-module-32mb",
+      "modelSha256": "92a33487699aa8efec698fb1b693f554bae3fb61b40bb61d8b88df76433c48e6"
+    }
+  ],
+  "historicalGpuProducerCore": "3af8985fcbb8fa678c4bb44949c0d03793e96c0f",
+  "newGpuNativeGuestElectricalFitAccepted": false,
+  "fullyCalibrated": false,
+  "sourceRegistries": [
+    {
+      "module": "lilygo-sources",
+      "path": "shared/source-archives-round20-three-candidates.json",
+      "rows": 11,
+      "resolved": 11,
+      "inheritedUnlocated": 0,
+      "sha256": "d425ca727cebb3d0d06b388fb0f932be3e303f2be0aca4ed6b08488ece1222ec",
+      "bytes": 18238
+    },
+    {
+      "module": "seeed-sources",
+      "path": "shared/source-archives-round20-three-candidates.json",
+      "rows": 4,
+      "resolved": 4,
+      "inheritedUnlocated": 0,
+      "sha256": "73c2abbffe9b4d2c6c318ae316370a14fd797ca6a4abd800753dc7deec449902",
+      "bytes": 6487
+    },
+    {
+      "module": "waveshare-sources",
+      "path": "shared/source-archives-round20-three-candidates.json",
+      "rows": 13,
+      "resolved": 13,
+      "inheritedUnlocated": 0,
+      "sha256": "e3016d064927b558e03f2dd3f12c5e7c52c8b2632542e923b18f7f131b409da3",
+      "bytes": 19440
+    }
+  ],
+  "originalUnknownsAndNegativesRetained": true,
+  "necessaryToolFix": "Follow explicitly declared catalog model.url or visual.modelUrl local assets JSON using existing canonical dependency semantics; no arbitrary JSON scanning or SKU branch."
+}

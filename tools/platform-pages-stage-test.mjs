@@ -79,6 +79,51 @@ test('Pages rejects an excluded file used by any actual loader dependency shape'
   }finally{await rm(root,{recursive:true,force:true});}
 });
 
+test('Pages follows declared alternate product and visual models without expanding unrelated JSON',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'platform-pages-declared-model-')),source=join(root,'web'),destination=join(root,'public');
+  const put=async(name,body)=>{const file=join(source,name);await mkdir(join(file,'..'),{recursive:true});await writeFile(file,body);};
+  try{
+    await put('platform/catalog/products.json',JSON.stringify({items:[{id:'declared',model:{url:'./assets/device/model-alternate.json?v=fixture#part'}}]}));
+    await put('platform/catalog/accessories.json',JSON.stringify({items:[{id:'visual',visual:{modelUrl:'assets/device/visual-alternate.json'}}]}));
+    await put('platform/catalog/firmwares.json',JSON.stringify({items:[]}));
+    await put('wasm/fw/public/example.bin','public');
+    const canonical=JSON.stringify({binary:'canonical.bin',parts:[]});
+    await put('platform/assets/device/model.json',canonical);await put('platform/assets/device/canonical.bin','canonical geometry');
+    for(const filename of ['model-alternate.json','visual-alternate.json']){
+      const stem=filename.slice(0,-5);
+      await put(`platform/assets/device/${filename}`,JSON.stringify({binary:`${stem}.bin`,parts:[{texture:{file:`${stem}.png`}}],referencePhotos:[{file:`${stem}.jpg`}]}));
+      for(const [extension,body]of [['bin',`${stem} geometry`],['png',`${stem} texture`],['jpg',`${stem} photograph`]])await put(`platform/assets/device/${stem}.${extension}`,body);
+    }
+    await put('platform/assets/device/unrelated.json','{"binary":"missing-unrelated.bin"}');
+    await put('platform/assets/device/unreferenced.bin','unrelated geometry');
+    const receipt=JSON.parse(execFileSync(process.execPath,[script.pathname,source,destination],{encoding:'utf8'}));
+    assert.equal(receipt.compressedGeometry.length,3,'Canonical model plus only two catalog-declared alternate models');
+    for(const filename of ['model.json','model-alternate.json','visual-alternate.json']){
+      const published=JSON.parse(await readFile(join(destination,'platform/assets/device',filename)));
+      const original=JSON.parse(await readFile(join(source,'platform/assets/device',filename)));
+      const packed=await readFile(join(destination,'platform/assets/device',published.binary));
+      assert.deepEqual(Buffer.from(await readModelBinary(new Response(packed),published.binaryCompression)),await readFile(join(source,'platform/assets/device',original.binary)));
+      for(const photo of original.referencePhotos||[])await access(join(destination,'platform/assets/device',photo.file));
+      for(const part of original.parts)if(part.texture)await access(join(destination,'platform/assets/device',part.texture.file));
+    }
+    assert.equal(await readFile(join(source,'platform/assets/device/model.json'),'utf8'),canonical,'Canonical source is unchanged');
+    await assert.rejects(access(join(destination,'platform/assets/device/unreferenced.bin')),{code:'ENOENT'});
+  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('Pages rejects missing or root-escaping declared alternate models',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'platform-pages-declared-negative-')),source=join(root,'web');
+  const put=async(name,body)=>{const file=join(source,name);await mkdir(join(file,'..'),{recursive:true});await writeFile(file,body);};
+  try{
+    await put('platform/catalog/firmwares.json',JSON.stringify({items:[]}));
+    await put('platform/assets/device/unrelated.json','{}');
+    for(const [name,url,message]of [['missing','./assets/device/missing.json','ENOENT'],['escape','./assets/../../outside.json','inside platform/assets']]){
+      await put('platform/catalog/products.json',JSON.stringify({items:[{id:'declared',model:{url}}]}));
+      assert.throws(()=>execFileSync(process.execPath,[script.pathname,source,join(root,name)],{stdio:'pipe'}),error=>String(error.stderr).includes(message));
+    }
+  }finally{await rm(root,{recursive:true,force:true});}
+});
+
 test('Pages keeps specialized loaders and review photographs while omitting unused reconstruction inputs',async()=>{
   const root=await mkdtemp(join(tmpdir(),'platform-pages-sources-')),source=join(root,'web'),destination=join(root,'public');
   const put=async(name,body)=>{const file=join(source,name);await mkdir(join(file,'..'),{recursive:true});await writeFile(file,body);};

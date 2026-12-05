@@ -9,6 +9,24 @@ const root=new URL('../',import.meta.url),hash=bytes=>createHash('sha256').updat
 const read=async path=>JSON.parse(await readFile(new URL(path,root)));
 const patches=await read('docs/platform/research/lilygo-model-catalog-patches-2026-11-22.json');
 const products=(await read('web/platform/catalog/products.json')).items;
+function validateBuildReceipt(check,{model,modelBytes,storedGeometry,geometry}){
+  assert.equal(check.modelSha256,hash(modelBytes));
+  if(typeof check.geometrySha256==='string'){
+    assert.equal(check.geometrySha256,hash(geometry));assert.equal(check.exportPassed,true);
+  }else{
+    // Source geometry receipts bind stored bytes; they do not claim the older
+    // exportPassed contract or a new firmware/physical calibration result.
+    const source=check.sourceGeometryChecks;assert.ok(source);
+    assert.equal(check.storedGeometrySha256,hash(storedGeometry));
+    assert.equal(source.geometrySha256,hash(storedGeometry));assert.equal(source.modelSha256,hash(modelBytes));
+    assert.equal(source.rawBytes,geometry.length);assert.equal(source.storedBytes,storedGeometry.length);
+    assert.equal(source.meshParts,model.parts.length);assert.equal(source.triangles,model.parts.reduce((sum,p)=>sum+p.vertexCount/3,0));
+    assert.equal(check.finiteCoordinates,true);assert.equal(check.completeByteRanges,true);
+    assert.equal(source.allFinite,true);assert.equal(source.completeRanges,true);
+    assert.equal(check.runtimeValidation,false);assert.equal(check.fullyCalibrated,false);
+  }
+  if(model.binaryCompression==='gzip')assert.equal(check.storedGeometrySha256,hash(storedGeometry));
+}
 test('all 122 previously missing LilyGO previews have intact geometry and explicit reconstruction limits',async()=>{
   assert.equal(patches.items.length,122);assert.equal(new Set(patches.items.map(item=>item.id)).size,122);
   for(const patch of patches.items){
@@ -30,8 +48,7 @@ test('all 122 previously missing LilyGO previews have intact geometry and explic
     }
     assert.equal(end,geometry.length);assert(model.limitations.length>0);
     const check=JSON.parse(await readFile(new URL('build-check.json',base)));
-    assert.equal(check.modelSha256,hash(modelBytes));assert.equal(check.geometrySha256,hash(geometry));assert.equal(check.exportPassed,true);
-    if(model.binaryCompression==='gzip')assert.equal(check.storedGeometrySha256,hash(storedGeometry));
+    validateBuildReceipt(check,{model,modelBytes,storedGeometry,geometry});
     if(['screen-only','debug-placeholder'].includes(patch.mode)){
       assert.notEqual(model.debugPreview?.isPhysicalReplica,true);
       if(product.dimensions)assert.equal(product.dimensions.basis,'official','Only independently sourced physical dimensions may accompany a debug preview');
@@ -42,6 +59,16 @@ test('all 122 previously missing LilyGO previews have intact geometry and explic
       const ratio=product.display.width/product.display.height;
       assert(Math.abs(w/h-ratio)<.02||Math.abs(h/w-ratio)<.02,patch.id+' live screen aspect ratio');
     }
+  }
+});
+
+test('source geometry receipt rejects changed byte identity, size and range claims',()=>{
+  const model={parts:[{vertexCount:3}]},modelBytes=Buffer.from(JSON.stringify(model)),geometry=Buffer.alloc(72),storedGeometry=geometry;
+  const check={modelSha256:hash(modelBytes),storedGeometrySha256:hash(storedGeometry),finiteCoordinates:true,completeByteRanges:true,runtimeValidation:false,fullyCalibrated:false,
+    sourceGeometryChecks:{modelSha256:hash(modelBytes),geometrySha256:hash(storedGeometry),rawBytes:72,storedBytes:72,meshParts:1,triangles:1,allFinite:true,completeRanges:true}};
+  const actual={model,modelBytes,geometry,storedGeometry};validateBuildReceipt(check,actual);
+  for(const change of [c=>c.sourceGeometryChecks.geometrySha256='0'.repeat(64),c=>c.sourceGeometryChecks.rawBytes++,c=>c.sourceGeometryChecks.triangles++,c=>c.completeByteRanges=false]){
+    const changed=structuredClone(check);change(changed);assert.throws(()=>validateBuildReceipt(changed,actual));
   }
 });
 

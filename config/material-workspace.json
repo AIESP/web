@@ -6,7 +6,7 @@
       "id": "waveshare-runtime",
       "path": "materials/waveshare/runtime",
       "profile": "runtime",
-      "manifestSha256": "626690cfb3fd0067a213dd6075bc7d56b1f82e24c8dc110dffdfec576f030f0e",
+      "manifestSha256": "5888c1750704910567dec6209835835a1c6590337b44046187c79df49b5354c4",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -14,7 +14,7 @@
       "id": "waveshare-sources",
       "path": "materials/waveshare/sources",
       "profile": "full",
-      "manifestSha256": "95eafb1d9b7891a87d692ba24263612523213a11ae3a17e4d8038bc0c74ef585",
+      "manifestSha256": "1dd3322e8959621dd378d6e86acf382cfc4892ad2e86e67d6896a05e664dfcaf",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -38,7 +38,7 @@
       "id": "seeed-runtime",
       "path": "materials/seeed/runtime",
       "profile": "runtime",
-      "manifestSha256": "246bce44c916d27c1f318c47af03778e3181e46ae9d8cf4053dc0f9342e10113",
+      "manifestSha256": "d5b23efa5d796a2e5b30caf58841d2e7ddfab365c7abacbdbdde730bb82b365e",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -46,7 +46,7 @@
       "id": "seeed-sources",
       "path": "materials/seeed/sources",
       "profile": "full",
-      "manifestSha256": "0b27c5933c72fbb2bc00d0d9c4ff00e6aec2b28fb973b768b86dcbc905696e21",
+      "manifestSha256": "dc759ef0c751adb9dcb22dc09003f8f1cad8e25dce9115eeb46445ade02d4409",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -54,7 +54,7 @@
       "id": "lilygo-runtime",
       "path": "materials/lilygo/runtime",
       "profile": "runtime",
-      "manifestSha256": "316e901804fe31294c3b53e2d3a454edefb30f939906d0f0d7b3e5bca7bde1fa",
+      "manifestSha256": "1603cd6b5ade44dbbc0197f3f10e40d93b380805e4543e5e254c67f953d09b9e",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -62,7 +62,7 @@
       "id": "lilygo-sources",
       "path": "materials/lilygo/sources",
       "profile": "full",
-      "manifestSha256": "0531881a51d6b0e4fe6498c153c68e24880d2577eca858a7af2d4540c004620d",
+      "manifestSha256": "958b431115060b59ab82e22b0d9c0ede382faded6f617e13245de4371b5f13d6",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -102,7 +102,7 @@
       "id": "research-evidence",
       "path": "archives/research-evidence",
       "profile": "full",
-      "manifestSha256": "2917de37aabc174b3d36f15c6376ba6b2d509e4b9b1419c67a2907be5076b6d0"
+      "manifestSha256": "f22b5010d5e6461b4722718f58e74e65ed31ad1f632379a2a63dd2a4bf418953"
     }
   ],
   "coreFiles": [
@@ -120,21 +120,21 @@
     },
     {
       "path": ".github/workflows/check-firmware-update.yml",
-      "sha256": "614b790d7ec350becc4b8a0b1a4bbab659c128e207424d85b71151773a162f37",
+      "sha256": "04efdb595e29bf481f629afd09606669af3e4f1029143852d2f6e44e7f4ebc4c",
       "bytes": 5403,
       "mode": 420,
       "originalSha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "d7737808522bc8cfda6cdf98d8b7b8bd5fe1bef484c4845d7de426dba06effcb",
+      "sha256": "4319c91b0e80b28bf5c7b0a87598f9f0e0af696949401324421b7ef51f45cfa0",
       "bytes": 9747,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "0b731dbce1746aa45a8aad4651d3a6065b177760195b0186c2aaa4530a1a4ea2",
+      "sha256": "2fc602dbe2d8b8a80079f39e662e5c462502276685d6ee614c635a914ea97e3d",
       "bytes": 6776,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
@@ -8002,6 +8002,20 @@
       "path": "docs/platform/round17-onboarding-fixed20/sources/waveshare-esp32-s3-touch-amoled-2-06.json.gz",
       "sha256": "8c160e06bf346ea1d4d9d264dc1afc096c1c44dc9fa98935d41ef16497c9483e",
       "bytes": 3748,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round20-three-candidates/README.md",
+      "sha256": "77c379499a5fc37da7f7750fe602309a30df69a60f81ac2e114bed4bc17599b5",
+      "bytes": 748,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/round20-three-candidates/source-composition.json",
+      "sha256": "be2cbc596ab9c9ae76193b79d101cbe7b033b57585f868633e90da2c3c4c6e1e",
+      "bytes": 2434,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -28134,8 +28148,8 @@
     },
     {
       "path": "tools/material-workspace.py",
-      "sha256": "ec4afd400d7d2a518fb505937e57237d587a3a0c8cc02c671b31ef063fa3b80c",
-      "bytes": 59298,
+      "sha256": "e3add3a2209e48333f35e47dc6ef400d8c7340ec2bc2205e7cca4b56a22b45b0",
+      "bytes": 60404,
       "mode": 420,
       "originalSha256": "6a80060d0b1dded453d5d5584a17c8dd98a86138a339859dae48fc803b2671c5"
     },
@@ -29246,9 +29260,10 @@
     },
     {
       "path": "tools/platform-lilygo-models-test.mjs",
-      "sha256": "2ab4acf5fa1e68466ab1fe8df3d258b016e5de0b0828309a5e7acb3dbe68fe85",
-      "bytes": 5383,
-      "mode": 420
+      "sha256": "91faacb3387ebaa8b1d204487187dbe3b50b6f811ee11cff41037c4d203db286",
+      "bytes": 7498,
+      "mode": 420,
+      "originalSha256": "2ab4acf5fa1e68466ab1fe8df3d258b016e5de0b0828309a5e7acb3dbe68fe85"
     },
     {
       "path": "tools/platform-lilygo-p4-test.mjs",
@@ -29683,8 +29698,8 @@
     },
     {
       "path": "tools/platform-pages-stage-test.mjs",
-      "sha256": "34c3f3af7ac3b79e8436901d1f72a44015212d131ebe0b723323f6cb858f4f02",
-      "bytes": 15900,
+      "sha256": "bca038208573ada529f683902f98336917f3ca01aad5b4cc5cf08e84294a789d",
+      "bytes": 19899,
       "mode": 420,
       "originalSha256": "74e83a2831ff8b5f4950f8492e02586952f487b262ce3c70da1b4274f565ec3a"
     },
@@ -35677,8 +35692,8 @@
     },
     {
       "path": "tools/stage-platform-pages.mjs",
-      "sha256": "4d7a96ef25cdc0717fef55e9e4ebce66c0e325afd8dd89d446ec283c552dbff4",
-      "bytes": 18955,
+      "sha256": "17dac3b3c7329234aff1f664656ca3109963e44b0f74fe600f60f3e588a0149e",
+      "bytes": 19954,
       "mode": 420,
       "originalSha256": "d4b14bfa1e1c622d002c12522253f962ab516822932221b2f4ebb998ad4fd9d6"
     },
@@ -35842,8 +35857,8 @@
     },
     {
       "path": "tools/test-material-workspace.py",
-      "sha256": "497d01cf9dff2d09c2556d88b391f83327e1fe3fec8524ad333731d50b88612c",
-      "bytes": 49302,
+      "sha256": "e554c1719c68d3518f466ef483f588d3847d3d0a2e759951adfd4ae351ba5ac0",
+      "bytes": 52077,
       "mode": 420,
       "originalSha256": "3658d5b84688d5fdb816a7c43450c2f05f29ec64c62bae82f3b6313a8a6d0ce5"
     },
@@ -39826,8 +39841,8 @@
     },
     {
       "path": "web/platform/catalog/accessory-connections.json",
-      "sha256": "a0d71e39c7a29f9f18b0f06ba57f12382b5896a61a40de793c0eea810848f3f5",
-      "bytes": 1949806,
+      "sha256": "60ee8605a3c429cfd64634c88c9adfae9f41ad0fe1edcbe12728fcedb8fcaa99",
+      "bytes": 1962865,
       "mode": 420,
       "originalSha256": "5d2193b3940ea7ffa51d26056de4539bfcf8c3490d8195b8ca72c482c37c20fc"
     },
@@ -39894,8 +39909,8 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "b16b2c6f84e893c8ba945e51ccda060241f733e8512fb3381d46a92d1ccc1b70",
-      "bytes": 6446590,
+      "sha256": "4a177944e6fc8f41ad7a608eda13cb83733e42c6901c8f5da990b7c2b9119af4",
+      "bytes": 6468258,
       "mode": 420,
       "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },
@@ -40560,8 +40575,8 @@
     },
     {
       "path": "web/platform/knowledge/index.json",
-      "sha256": "a308d3be2dae437113457eae3ee2a8c2282a31bc03de2bdd4f08a0acbdcf16e7",
-      "bytes": 261223,
+      "sha256": "b24ccc5db742948c2aa99bb1d7ca85e63bba9759ae8a848794bbd26c24e00694",
+      "bytes": 261237,
       "mode": 420,
       "originalSha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892"
     },

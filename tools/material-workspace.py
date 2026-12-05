@@ -115,6 +115,21 @@ def asset_reference(value):
     return None
 
 
+def declared_model_references(value):
+    """Only explicit catalog model declarations expand model dependency closure."""
+    if isinstance(value, dict):
+        for field, key in (('model', 'url'), ('visual', 'modelUrl')):
+            declaration = value.get(field)
+            reference = asset_reference(declaration.get(key)) if isinstance(declaration, dict) else None
+            if reference and PurePosixPath(reference).suffix.lower() == '.json':
+                yield reference
+        for child in value.values():
+            yield from declared_model_references(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from declared_model_references(child)
+
+
 def inventory(root, records, read_overrides=None):
     # Incremental imports inspect staged JSON and existing pinned objects without
     # copying or first modifying the assembled compatibility tree.
@@ -256,9 +271,15 @@ def inventory(root, records, read_overrides=None):
             if dependency not in paths:
                 raise ValueError('Missing tracked firmware profile dependency: ' + dependency)
             live.add(dependency)
+    model_paths = {path for path in paths if path.startswith(ASSETS) and path.endswith('/model.json')}
     for path in paths:
-        if not path.startswith(ASSETS) or not path.endswith('/model.json'):
-            continue
+        if path.startswith('web/platform/catalog/') and path.endswith('.json'):
+            for reference in declared_model_references(json.loads(read(path))):
+                safe_path(root, reference)
+                if reference not in paths:
+                    raise ValueError('Missing tracked catalog model: ' + reference)
+                model_paths.add(reference)
+    for path in model_paths:
         model = json.loads(read(path))
         parent = PurePosixPath(path).parent
         dependencies = [model.get('binary')]
