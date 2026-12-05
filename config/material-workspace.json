@@ -120,21 +120,21 @@
     },
     {
       "path": ".github/workflows/check-firmware-update.yml",
-      "sha256": "7e7419f178f6c6147cd128a3a9aa9810e65ffecb236398fa93f4b625067859e3",
+      "sha256": "614b790d7ec350becc4b8a0b1a4bbab659c128e207424d85b71151773a162f37",
       "bytes": 5403,
       "mode": 420,
       "originalSha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "3c1777ade9f984061f0f70ef82080e1f1f99267f1abeb5c0eb60bdbf6b27fb4a",
+      "sha256": "d7737808522bc8cfda6cdf98d8b7b8bd5fe1bef484c4845d7de426dba06effcb",
       "bytes": 9747,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "a3ce4f95097b1f463e755ae447e9ebbf8ac807054e6453e61bb21f454f3192ac",
+      "sha256": "0b731dbce1746aa45a8aad4651d3a6065b177760195b0186c2aaa4530a1a4ea2",
       "bytes": 6776,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
@@ -35849,8 +35849,8 @@
     },
     {
       "path": "tools/test-migration-workflows.py",
-      "sha256": "66c44f79eaf72bdf39df0077305b500523f06d40fa3bf8269e3dc337fd137fb1",
-      "bytes": 5728,
+      "sha256": "05b999440e81ea44cc6d5af5bab20e9c21048a0a1035a619a71e638c1b7d68b1",
+      "bytes": 7199,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "bac5278b8491b1fc10b7bf27c5124afb2e5f67fe54fab2689a478e39768f2817"

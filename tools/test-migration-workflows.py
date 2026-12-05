@@ -3,6 +3,8 @@
 from pathlib import Path
 import unittest
 import subprocess
+import hashlib
+import json
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +16,11 @@ class Workflows(unittest.TestCase):
         return yaml.load((ROOT / '.github/workflows' / name).read_text(), Loader=yaml.BaseLoader)
 
     def test_full_jobs_check_out_private_evidence_before_assembly(self):
-        archive_ref = '81a692700c6d7c777e640b2a65e49804cfde9f67'
+        archive_ref = next(step['with']['ref']
+                           for job in self.workflow('ci.yml')['jobs'].values()
+                           for step in job.get('steps', [])
+                           if step.get('with', {}).get('repository') == 'AIESP/research-evidence')
+        self.assertRegex(archive_ref, r'^[0-9a-f]{40}$')
         for name in ['ci.yml', 'pages.yml', 'check-firmware-update.yml']:
             with self.subTest(workflow=name):
                 checkouts = 0
@@ -42,6 +48,23 @@ class Workflows(unittest.TestCase):
                     })
                     self.assertIn('material-workspace.py assemble --profile full', assembly['run'])
                 self.assertGreater(checkouts, 0)
+
+    def test_private_checkout_revisions_match_reviewed_manifest(self):
+        layout = json.loads((ROOT / 'config/material-workspace.json').read_bytes())
+        module = next(item for item in layout['modules'] if item['id'] == 'research-evidence')
+        for name in ['ci.yml', 'pages.yml', 'check-firmware-update.yml']:
+            for job_name, job in self.workflow(name)['jobs'].items():
+                for step in job.get('steps', []):
+                    if step.get('with', {}).get('repository') != 'AIESP/research-evidence':
+                        continue
+                    revision = step['with']['ref']
+                    with self.subTest(workflow=name, job=job_name, revision=revision):
+                        self.assertRegex(revision, r'^[0-9a-f]{40}$')
+                        # Resolve what CI actually checks out; local HEAD may already be newer.
+                        body = subprocess.check_output([
+                            'git', '-C', str(ROOT / module['path']),
+                            'show', revision + ':manifest.json'])
+                        self.assertEqual(hashlib.sha256(body).hexdigest(), module['manifestSha256'])
 
     def test_private_guard_fails_without_credentials(self):
         steps = self.workflow('pages.yml')['jobs']['build']['steps']
