@@ -41338,8 +41338,8 @@
     },
     {
       "path": "web/platform/viewer-scale.js",
-      "sha256": "2be85ed331f14deacedcb33ec6ee4eacfdb571b60fb123f5cfbaddaab45299e4",
-      "bytes": 7822,
+      "sha256": "0c4c76311825c2178d637adffb41326bd937bbab7c459a186ce20886916f591a",
+      "bytes": 8038,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "41d019d6e3fe48f17cbd8bf1ca86b52fc3c7134f46eed821de5bf9c722ea9d0e"
