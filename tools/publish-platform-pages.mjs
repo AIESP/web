@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // One CI entry point. A missing committed opt-in keeps ordinary local staging.
-import {readFile,mkdir,access,writeFile,stat,rename} from 'node:fs/promises';
+import {readFile,mkdir,access,writeFile,rename} from 'node:fs/promises';
 import {resolve,join,dirname,relative,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync,spawn} from 'node:child_process';
@@ -10,6 +10,7 @@ import {randomUUID} from 'node:crypto';
 import {atomicJson,createRecoveryKey,readRecoveryKey,readSealed,seal,canonical,errorDiagnostic} from './publication-recovery.mjs';
 import {publicationInventory,verifyIntermediate} from './brand-asset-publication.mjs';
 import {assertPublicationBudget} from './brand-asset-publication.mjs';
+import {collectModelPaths} from './catalog-model-paths.mjs';
 const TOOL_ROOT=dirname(fileURLToPath(import.meta.url)),ROOT=dirname(TOOL_ROOT),CONFIG='config/pages-publication.json',BRANDS=Object.freeze(['cloudzao','espressif','lilygo','m5stack','seeed','waveshare']),PIN=/^[a-f0-9]{40}$/,ID=/^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringify(x,null,2)+'\n',exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const abort=s=>{if(s?.aborted)throw s.reason||new DOMException('Aborted','AbortError');};
@@ -42,7 +43,8 @@ async function committedConfig(root,commit){
 }
 export async function checkPagesPublicationInputs({root,sourceWeb,commit,config,signal}){
  for(const brand of BRANDS){abort(signal);const path='materials/'+brand,pin=git(root,['ls-tree',commit,path]).toString().split(/\s+/)[2];if(pin!==config.brands[brand])throw Error('Configured brand commit differs from fixed core gitlink: '+brand);const repo=join(root,path);if(git(repo,['rev-parse','HEAD']).toString().trim()!==pin)throw Error('Material checkout is not at its fixed core commit: '+brand);git(repo,['cat-file','-e',pin+'^{commit}']);const manifest=JSON.parse(git(repo,['show',pin+':distribution/v1/manifest.json']));if(manifest.schemaVersion!==1||!Array.isArray(manifest.objects))throw Error('Existing schema1 packed distribution manifest required: '+brand);const sources=new Set(manifest.objects.flatMap(o=>(o.sources||[]).map(s=>s.materialSource?.commit)));for(const original of sources){abort(signal);if(!PIN.test(original||''))throw Error('Distribution source commit must be fixed40hex: '+brand);try{git(repo,['cat-file','-e',original+'^{commit}']);}catch{throw Error('Missing fixed source commit; checkout full submodule history: '+brand+'/'+original);}}}
- for(const id of config.models){abort(signal);if(['m5stack-stopwatch','m5stack-papermono','m5stack-gps-u032-v11'].includes(id))throw Error('Specialized local-only model cannot be selected: '+id);const path=join(sourceWeb,'platform/assets',id,'model.json');let s;try{s=await stat(path);}catch(e){if(e.code==='ENOENT')throw Error('Unknown selected model directory: '+id);throw e;}if(!s.isFile())throw Error('Selected model metadata is not a file: '+id);}
+ for(const id of config.models){abort(signal);if(['m5stack-stopwatch','m5stack-papermono','m5stack-gps-u032-v11'].includes(id))throw Error('Specialized local-only model cannot be selected: '+id);}
+ await collectModelPaths({sourceWeb,modelIds:config.models});abort(signal);
 }
 export async function runPublicationCommand(script,args,{signal}={}){
  abort(signal);await new Promise((resolve,reject)=>{const grouped=process.platform!=='win32',child=spawn(process.execPath,[join(TOOL_ROOT,script),...args],{stdio:['ignore','inherit','inherit'],detached:grouped});const stop=()=>{try{if(grouped)process.kill(-child.pid,'SIGTERM');else child.kill('SIGTERM');}catch(e){if(e.code!=='ESRCH')reject(e);}};signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();const cleanup=()=>signal?.removeEventListener('abort',stop);child.once('error',e=>{cleanup();reject(e);});child.once('exit',(code,why)=>{cleanup();if(signal?.aborted)reject(signal.reason||new DOMException('Aborted','AbortError'));else code===0?resolve():reject(Error(`${script} failed (${why||code})`));});});abort(signal);

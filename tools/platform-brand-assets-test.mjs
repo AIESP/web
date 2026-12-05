@@ -100,3 +100,31 @@ test('intermediate inventory is exact, default checker refuses deployment and th
  assert.equal(assertPublicationBudget(1_000_000_000).publishedBytes,1_000_000_000);assert.throws(()=>assertPublicationBudget(1_000_000_001),/exceeds/);assert.throws(()=>assertPublicationBudget(1,1_000_000_001),/Invalid/);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+// A directory may retain its canonical model and declare additional SKU metadata.
+test('native distribution and final checker cover declared same-directory model and visual paths',async()=>{
+ const base=process.env.BRAND_ASSET_TEST_ROOT||tmpdir();await mkdir(base,{recursive:true});const root=await mkdtemp(join(base,'brand-declared-'));
+ try{
+  const f=await materialFixture(root),manifestFile=join(f.brand,'runtime/manifest.json'),manifest=JSON.parse(await readFile(manifestFile)),extra=[];
+  for(const [name,binary,offset]of [['model-alternate.json','geometry-alternate.bin',2],['model-visual.json','geometry-visual.bin',3]]){
+   const geometry=Buffer.from(raw);geometry.writeFloatLE(offset,0);const m=JSON.parse(f.mb);m.binary=binary;m.artifacts={...m.artifacts,[binary]:hash(geometry)};
+   for(const [file,body]of [[name,Buffer.from(JSON.stringify(m)+'\n')],[binary,geometry]]){const path=`objects/${hash(body).slice(0,2)}/${hash(body)}${file.endsWith('.json')?'.json':'.bin'}`;await put(join(f.brand,'runtime',path),body);await put(join(f.web,'platform/assets',f.id,file),body);manifest.files.push({path:`web/platform/assets/${f.id}/${file}`,...bytes(body),storage:{module:'m5stack-runtime',path}});}
+   extra.push({name,binary});
+  }
+  await put(join(f.web,'platform/assets',f.id,'unrelated.json'),JSON.stringify({binary:'must-not-be-read.bin'}));
+  const manifestBody=Buffer.from(JSON.stringify(manifest));await put(manifestFile,manifestBody);runGit(f.brand,['add','.']);runGit(f.brand,['-c','user.name=Fixture','-c','user.email=fixture','commit','-qm','declared same-directory fixture']);const next=runGit(f.brand,['rev-parse','HEAD']).toString().trim();
+  const configFile=join(f.core,'config/material-workspace.json'),config=JSON.parse(await readFile(configFile));config.modules[0].manifestSha256=hash(manifestBody);await put(configFile,JSON.stringify(config));runGit(f.core,['add',configFile]);runGit(f.core,['update-index','--cacheinfo',`160000,${next},materials/m5stack`]);runGit(f.core,['-c','user.name=Fixture','-c','user.email=fixture','commit','-qm','pin declared fixture']);
+  await put(join(f.web,'platform/catalog/products.json'),JSON.stringify({items:[{id:'alternate',model:{url:`./assets/${f.id}/model-alternate.json?v=fixed#part`}}]}));await put(join(f.web,'platform/catalog/accessories.json'),JSON.stringify({items:[{id:'visual',visual:{modelUrl:`assets/${f.id}/model-visual.json`}}]}));
+  const draft=await prepareDistribution({root:f.core,sourceWeb:f.web,output:join(root,'draft'),modelIds:[f.id]});
+  for(const e of extra)assert(draft.entries[`${f.id}/${e.binary}`],'Native prepare must include '+e.name);
+  assert(draft.uses.slice(0,3).every(u=>u.modelMetadata.sha256===hash(f.mb)&&!Object.hasOwn(u,'modelPath')),'Canonical uses remain the unchanged original prefix');
+  assert.equal(new Set(draft.uses.filter(u=>u.modelPath).map(u=>u.modelPath)).size,2,'Same physical directory needs complete metadata path provenance');
+  const entries=Object.fromEntries(Object.entries(draft.entries).map(([key,value])=>[key,value.entry])),indexFile=join(root,'index.json'),indexBytes=Buffer.from(JSON.stringify({schemaVersion:1,entries}));await put(indexFile,indexBytes);await put(indexFile+'.receipt.json',JSON.stringify({status:'PUBLIC_VERIFIED',index:bytes(indexBytes)}));
+  const output=join(root,'slim');await assembleDistribution({sourceWeb:f.web,indexFile,output,capabilityOnly:true});
+  for(const e of extra)await assert.rejects(access(join(output,'platform/assets',f.id,e.binary)),{code:'ENOENT'});
+  const checker=file=>JSON.parse(execFileSync(process.execPath,[new URL('./check-staged-model-assets.mjs',import.meta.url).pathname,f.web,file],{encoding:'utf8'}));
+  assert.equal(checker(f.web).models,3,'Final checker includes canonical and both declared models');
+  const path=join(f.web,'platform/assets',f.id,extra[0].binary),original=await readFile(path),wrong=Buffer.from(original);wrong[0]^=1;const published=join(root,'checker-copy');await cp(f.web,published,{recursive:true});await put(join(published,'platform/assets',f.id,extra[0].binary),wrong);
+  assert.throws(()=>checker(published),/decoded vertex bytes|published geometry hash/,'Alternate model dependency corruption must be checked');
+ }finally{await rm(root,{recursive:true,force:true});}
+});

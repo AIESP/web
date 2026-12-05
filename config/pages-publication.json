@@ -4,10 +4,10 @@
   "brands": {
     "cloudzao": "493d5df3e6acf683358a03d8c7e8b5d305de314b",
     "espressif": "09c72ec3b485c57a878af8f13c17a4c75a359547",
-    "lilygo": "1d0013ac875ac2c046360e91a6719d729d3287e2",
+    "lilygo": "6b887154d353fe1d1a2097f1d1e62400a3507fe3",
     "m5stack": "87e1c43cc4c29b3f36391faf61cfae8eca3bf053",
-    "seeed": "2be8a2f4f48aba1b73c06c60dd868978ce11b66a",
-    "waveshare": "5ac324358c997d4a4deaf55165970281bbf023eb"
+    "seeed": "1b9ada2c576508724050cfeb66e5e1c3435f8f38",
+    "waveshare": "785b2858b8804b5b6554797033887b2ebe4b7543"
   },
   "models": [
     "cloudzao-claw-154",

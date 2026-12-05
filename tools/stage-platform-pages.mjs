@@ -11,6 +11,7 @@ import {compactPublishedKnowledge,checkPublishedKnowledge} from './knowledge-pub
 import {prepareCatalogPublication,finishCatalogPublication,checkPublishedCatalogs} from './catalog-publication.mjs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {catalogModelPaths} from './catalog-model-paths.mjs';
 const hash=data=>createHash('sha256').update(data).digest('hex');
 import {INTERMEDIATE_MARKER,publicationInventory,readIntermediate,assertPublicationBudget} from './brand-asset-publication.mjs';
 const argv=process.argv.slice(2),intermediate=argv.includes('--brand-raw-intermediate'),positional=argv.filter(a=>a!=='--brand-raw-intermediate');
@@ -47,17 +48,7 @@ const assetPath=(base,name)=>{
 };
 // Alternate model filenames participate only when a catalog declares them.
 // Keep the historical canonical scan, without treating arbitrary JSON as models.
-const declaredModels=new Set();
-const collectDeclaredModels=value=>{
-  if(Array.isArray(value)){value.forEach(collectDeclaredModels);return;}
-  if(!value||typeof value!=='object')return;
-  for(const url of [value.model?.url,value.visual?.modelUrl])if(typeof url==='string'&&/^(?:\.\/)?assets\//.test(url)){
-    const name=url.split(/[?#]/)[0];
-    if(extname(name).toLowerCase()==='.json')declaredModels.add(assetPath(join(source,'platform'),name));
-  }
-  Object.values(value).forEach(collectDeclaredModels);
-};
-for(const name of await readdir(join(source,'platform/catalog')))if(name.endsWith('.json'))collectDeclaredModels(JSON.parse(await readFile(join(source,'platform/catalog',name),'utf8')));
+const declaredModels=await catalogModelPaths(source);
 for await(const path of walk(assetsRoot)){
   assetFiles.add(path);
   if(!path.endsWith('/model.json')&&!declaredModels.has(path))continue;

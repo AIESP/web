@@ -493,7 +493,7 @@
     },
     {
       "path": "config/pages-publication.json",
-      "sha256": "53e8bf4f5de5815a085f33d848bdb47072d834fe489022362f32ef7fd3912a49",
+      "sha256": "be22b996098c3cead89a57be68cddfc140fc86d155fee6609f0a6b64c38e8ef6",
       "bytes": 29862,
       "mode": 420,
       "addedAfterImport": true,
@@ -17761,8 +17761,8 @@
     },
     {
       "path": "tools/brand-assets.mjs",
-      "sha256": "5853f90032eb2a3ccfeddb722b408f6c308f553b38a880f3683b388107824e4c",
-      "bytes": 34195,
+      "sha256": "131adc2e0fe82e6fefb3ab84f42850139c28f680afeaa7c821a6ea8d093b04c7",
+      "bytes": 34399,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a061964c63df03ad6537a45b6d9b62d1d7e92ea3dcf909c5240e03c6b9e9ad1c"
@@ -18299,6 +18299,13 @@
       "path": "tools/capture-waveshare-c6lcd085-usb-speaker-palettes-20261202.js",
       "sha256": "b5f42c6d0ecd15bda2e39b934224d15eaf6cbfdd9fe788d939e9e0babdc45674",
       "bytes": 1321,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/catalog-model-paths.mjs",
+      "sha256": "70951b43f81e605f28a24fbf777e4b60b054d0d6d039949e0863c7c96bf02523",
+      "bytes": 2240,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -19020,8 +19027,8 @@
     },
     {
       "path": "tools/check-staged-model-assets.mjs",
-      "sha256": "8ae4c29790b50c5a3defa77886921191400d7462a014af1c49effc77a124b42f",
-      "bytes": 7878,
+      "sha256": "c468b9cee3d6b149520274a890b77cc58064f669600be707c5d583cdb73e756e",
+      "bytes": 7721,
       "mode": 420,
       "originalSha256": "2896543cd03ab251c243b906df688f220bdb83239fe0af3acf24e39b373688f8"
     },
@@ -28758,8 +28765,8 @@
     },
     {
       "path": "tools/platform-brand-assets-test.mjs",
-      "sha256": "c89b4199ebbdaa2c3c4e9deaa4b48d125ac13ba4bd49f090df613d86e85f9862",
-      "bytes": 22668,
+      "sha256": "2b9272331ac60b1a93f6a0974a32a3b9e4b195bd1d500a03b07438a2c3db6e48",
+      "bytes": 26955,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a474fcf2ecb47ad75fe7751ff78518059a910be2d6e31c31d89a22e973ab1e48"
@@ -29690,8 +29697,8 @@
     },
     {
       "path": "tools/platform-pages-publication-test.mjs",
-      "sha256": "69ba58f0a94f9372d20e13cf34d66674eaad77e30b1052ec4bf9d9509238e07f",
-      "bytes": 34105,
+      "sha256": "249af189ca4affa44625bc8fbe3fdb0dabfe38c4689cfcf91238eb8e1ef52e7a",
+      "bytes": 35501,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "e299457b80bd02ed8687504bf0f55c9e2f191949c90422ae08027b089b462d5a"
@@ -31319,8 +31326,8 @@
     },
     {
       "path": "tools/publish-platform-pages.mjs",
-      "sha256": "37aed1addf7813f57c26d1df600b97a9d66aad8b3d6852d964f563207c5c9480",
-      "bytes": 16860,
+      "sha256": "32cc4359c0f3526bad300ba7985c32773f511ca159c90ab0842835a191b1e262",
+      "bytes": 16736,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "744a341ee2852c9a40e8636e11e1c21be4bfb976e56e13486b3ec148f15cf843"
@@ -35692,8 +35699,8 @@
     },
     {
       "path": "tools/stage-platform-pages.mjs",
-      "sha256": "17dac3b3c7329234aff1f664656ca3109963e44b0f74fe600f60f3e588a0149e",
-      "bytes": 19954,
+      "sha256": "8e9298eb8ec9a8674ea7b876a0d68ef107cbb29be467fbf204e55f200944ed5e",
+      "bytes": 19370,
       "mode": 420,
       "originalSha256": "d4b14bfa1e1c622d002c12522253f962ab516822932221b2f4ebb998ad4fd9d6"
     },
@@ -40650,8 +40657,8 @@
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "44fa008c68959450f5035bf6be485f960bd2bfd6f02a34ca433649694ce0e53c",
-      "bytes": 144507,
+      "sha256": "d72a0fd55d4c31411aab163387f0c916ad9cdce3b2cb674f2a83773296a2fc83",
+      "bytes": 145535,
       "mode": 420,
       "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },

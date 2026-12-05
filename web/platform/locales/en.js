@@ -6,6 +6,17 @@ import deviceTools from './en-device-tools.js';
 import cloudzao from './en-cloudzao.js';
 
 export default {
+ // T3 TCXO observation labels retain their source limitations.
+ "USB-C实体开口（仅观察）": "Physical USB-C opening (observation only)",
+ "后左UART四触点（仅观察）": "Rear-left UART four contacts (observation only)",
+ "后侧I2C21/22四触点（仅观察）": "Rear I2C 21/22 four contacts (observation only)",
+ "PH2.0电池向内入口（极性待核）": "PH2.0 battery inward entry (polarity unverified)",
+ "独立太阳能顶入口（仅观察）": "Separate top solar input (observation only)",
+ "LoRa同轴外露口沿（仅观察）": "Exposed LoRa coax rim (observation only)",
+ "前左13个空置GPIO孔（仅观察）": "Front-left 13 unpopulated GPIO holes (observation only)",
+ "前右13个空置GPIO孔（仅观察）": "Front-right 13 unpopulated GPIO holes (observation only)",
+ "内部OLED已占用右排线（仅观察）": "Internal OLED right flex cable (occupied; observation only)",
+ "空置SMA五孔足迹（无已装插座）": "Unpopulated five-hole SMA footprint (no socket fitted)",
  "已占用扬声器插头（仅观察）": "Occupied speaker plug (observation only)",
  "已占用软排线承载面（功能待核）": "Occupied flex carrier (function unverified)",
  // Round15 source-bound observation labels; display only, no added connection permission.
