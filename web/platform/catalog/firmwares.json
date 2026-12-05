@@ -1179,7 +1179,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000015/versions/2113660506860756993/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000015",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -1810,7 +1810,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002463/versions/1897300000000005416/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002463",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -2993,7 +2993,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2089633464953118721/versions/2122949752049844225/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2089633464953118721",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -3263,7 +3263,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001469/versions/2122949975908237314/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001469",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -3528,7 +3528,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000284/versions/2122953662202331137/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000284",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -3796,7 +3796,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002050/versions/2122949075441500161/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002050",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -4052,7 +4052,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000718/versions/2122949414366429186/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000718",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -4232,7 +4232,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003117/versions/2122949254232096769/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003117",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -4415,7 +4415,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001772/versions/2122949224620310530/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001772",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -4614,7 +4614,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000004/versions/2122949193527934978/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2099000000000000004",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -4790,7 +4790,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000594/versions/2117074309089955841/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000594",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -4970,7 +4970,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000006/versions/2122950124407570434/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2099000000000000006",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -5103,7 +5103,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001805/versions/2117072771420360705/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001805",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -5283,7 +5283,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003037/versions/2122950031046557698/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003037",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -5470,7 +5470,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003173/versions/2117072049891020802/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003173",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -5650,7 +5650,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000786/versions/2122949314256781313/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000786",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -5933,7 +5933,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001950/versions/2122962394541932546/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001950",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -6222,7 +6222,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002716/versions/2122962502742392834/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002716",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -6418,7 +6418,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003173/versions/2117072049891020802/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003173",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -6598,7 +6598,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000786/versions/2122949314256781313/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000786",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -6732,7 +6732,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003268/versions/2117074051576467458/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003268",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -6913,7 +6913,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001513/versions/2122949496000167938/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001513",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -7099,7 +7099,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000874/versions/2122949556503003138/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000874",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -7304,7 +7304,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000709/versions/2122949364861059073/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000709",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -7537,7 +7537,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000775/versions/2122949101580402689/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000775",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -7676,7 +7676,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001508/versions/2117073885842739201/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001508",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -7863,7 +7863,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000002/versions/2122949144702042114/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2099000000000000002",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -7996,7 +7996,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002280/versions/2117072426812149762/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002280",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -8176,7 +8176,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003470/versions/2122949474026209282/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003470",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -8356,7 +8356,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001183/versions/2122973368644747266/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001183",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -8564,7 +8564,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001079/versions/2122949948246802433/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001079",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -8697,7 +8697,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003173/versions/2117072049891020802/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003173",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -8877,7 +8877,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000786/versions/2122949314256781313/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000786",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -9050,7 +9050,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000020/versions/2122949858195095553/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000020",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -9327,7 +9327,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000936/versions/2122949439364481025/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000936",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -10082,7 +10082,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002172/versions/2122962770586451969/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002172",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -10308,7 +10308,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001693/versions/2122962646011428866/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001693",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -10478,7 +10478,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2110563172188712962/versions/2122949726909186050/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2110563172188712962",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -10648,7 +10648,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003117/versions/2122949254232096769/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003117",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -10818,7 +10818,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003091/versions/2122949882232651778/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003091",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -10988,7 +10988,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003091/versions/2122949882232651778/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003091",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -11159,7 +11159,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002638/versions/2122950196969029633/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002638",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -11337,7 +11337,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002059/versions/2122973546466459650/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002059",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -11507,7 +11507,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002379/versions/2122950087187316737/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002379",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -11677,7 +11677,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002182/versions/2122950005327085569/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002182",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -11847,7 +11847,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001222/versions/2122949834350477314/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001222",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -12018,7 +12018,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001048/versions/2122949805896318978/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001048",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -12190,7 +12190,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002849/versions/2122949787491713026/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002849",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -12360,7 +12360,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002033/versions/2122949696710197249/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002033",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -12530,7 +12530,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001159/versions/2122949615055486978/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001159",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -12700,7 +12700,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000879/versions/2122949537481834498/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000879",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -12870,7 +12870,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003470/versions/2122949474026209282/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003470",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -13040,7 +13040,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2099000000000000005/versions/2122949279855099906/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2099000000000000005",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -13210,7 +13210,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002444/versions/2122955576574951425/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002444",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -13380,7 +13380,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002571/versions/2122949122090549250/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002571",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -13503,7 +13503,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002280/versions/2117072426812149762/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002280",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -13626,7 +13626,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001221/versions/2117072688809349121/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001221",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -13749,7 +13749,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001028/versions/2117072840936755201/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001028",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -13874,7 +13874,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000758/versions/2117074218652372993/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000758",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -13937,7 +13937,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000491/versions/1897300000000000879/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000491",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -14001,7 +14001,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001480/versions/1897300000000003049/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001480",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -14086,7 +14086,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000855/versions/1897300000000001856/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000855",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -14149,7 +14149,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002138/versions/1897300000000004618/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002138",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -14212,7 +14212,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002138/versions/1897300000000004618/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002138",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -14275,7 +14275,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001077/versions/1897300000000002335/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001077",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -14339,7 +14339,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000395/versions/1897300000000000728/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000395",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -14406,7 +14406,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002559/versions/1897300000000005568/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002559",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -14470,7 +14470,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002559/versions/1897300000000005569/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002559",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -14648,7 +14648,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000020/versions/2122949858195095553/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000020",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -15618,7 +15618,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001048/versions/2122949805896318978/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001048",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -15959,7 +15959,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2104482080746106881/versions/2122949518179647490/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2104482080746106881",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -16437,7 +16437,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002911/versions/2122949576170094593/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002911",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -31508,7 +31508,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2110309776206622722/versions/2110309776210817025/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2110309776206622722",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -31554,7 +31554,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2108433529612562434/versions/2108433529616756738/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2108433529612562434",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -31600,7 +31600,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002756/versions/1897300000000006151/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002756",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -31699,7 +31699,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2110563172188712962/versions/2122949726909186050/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2110563172188712962",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -31745,7 +31745,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/2104414213652606978/versions/2122950150349340673/download",
         "officialUrl": "https://burner.m5stack.com/firmware/2104414213652606978",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -31791,7 +31791,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003037/versions/2122950031046557698/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003037",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -32302,7 +32302,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000003115/versions/1897300000000006765/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000003115",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -32347,7 +32347,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000742/versions/2122950056795389954/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000742",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -32392,7 +32392,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000002738/versions/2117078204033896450/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000002738",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -32437,7 +32437,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000877/versions/1897300000000001934/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000877",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -32510,7 +32510,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000475/versions/1897300000000000820/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000475",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -32637,7 +32637,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001729/versions/2122949913895452673/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001729",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -32932,7 +32932,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000000528/versions/1897300000000000927/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000000528",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
@@ -33011,7 +33011,7 @@
       "downloadAccess": {
         "sourceUrl": "https://burner.m5stack.com/api/v1/firmwares/1897200000000001678/versions/1897300000000003601/download",
         "officialUrl": "https://burner.m5stack.com/firmware/1897200000000001678",
-        "checkedAt": "2026-12-04T04:38:17.712Z",
+        "checkedAt": "2026-12-05T12:19:51.628Z",
         "status": "verification-required",
         "providerCode": "BURN_CAPTCHA_INVALID",
         "httpStatus": 400
