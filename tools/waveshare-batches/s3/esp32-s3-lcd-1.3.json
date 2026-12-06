@@ -59,7 +59,7 @@
         }
       ],
       "limitations": [
-        "原始factory应用在有界5秒运行中未写显示像素；显示/背光已初始化而BLE/QMI及完整交互未完成。",
+        "原始factory应用旧有界5秒运行未写显示像素；旧GPIO4背光配置已纠正为GPIO20，修复后未重验该镜像；BLE/QMI及完整交互未完成。",
         "原理图GPIO0是引出信号，未发现物理BOOT按钮，目录不制造按键；USB串口桥/电池模拟/IMU IRQ校准/射频与棱镜折射光学未实现。",
         "有来源LCD窗口23.4×23.4mm；棱镜外尺寸与支座尺寸有厂家图片，内部精确安装和真实光学路径UNKNOWN。",
         "本型号尚未完成实物验证。目录、数字外设测试、原厂固件原生执行和浏览器worker验收是不同证据层；逐项范围见知识页。",
@@ -255,7 +255,7 @@
         }
       ],
       "limitations": [
-        "原始factory应用在有界5秒运行中未写显示像素；显示/背光已初始化而BLE/QMI及完整交互未完成。",
+        "原始factory应用旧有界5秒运行未写显示像素；旧GPIO4背光配置已纠正为GPIO20，修复后未重验该镜像；BLE/QMI及完整交互未完成。",
         "原理图GPIO0是引出信号，未发现物理BOOT按钮，目录不制造按键；USB串口桥/电池模拟/IMU IRQ校准/射频与棱镜折射光学未实现。",
         "有来源LCD窗口23.4×23.4mm；棱镜外尺寸与支座尺寸有厂家图片，内部精确安装和真实光学路径UNKNOWN。",
         "本型号尚未完成实物验证。目录、数字外设测试、原厂固件原生执行和浏览器worker验收是不同证据层；逐项范围见知识页。",
@@ -451,7 +451,7 @@
         }
       ],
       "limitations": [
-        "原始factory应用在有界5秒运行中未写显示像素；显示/背光已初始化而BLE/QMI及完整交互未完成。",
+        "原始factory应用旧有界5秒运行未写显示像素；旧GPIO4背光配置已纠正为GPIO20，修复后未重验该镜像；BLE/QMI及完整交互未完成。",
         "原理图GPIO0是引出信号，未发现物理BOOT按钮，目录不制造按键；USB串口桥/电池模拟/IMU IRQ校准/射频与棱镜折射光学未实现。",
         "有来源LCD窗口23.4×23.4mm；棱镜外尺寸与支座尺寸有厂家图片，内部精确安装和真实光学路径UNKNOWN。",
         "本型号尚未完成实物验证。目录、数字外设测试、原厂固件原生执行和浏览器worker验收是不同证据层；逐项范围见知识页。",
@@ -627,7 +627,7 @@
         }
       ],
       "limitations": [
-        "官方Wiki03_FactoryProgram和Firmware目录明确测试原图用途；原Demo.zip中精确factory.bin2175616B、S3 boot/table/app checksum通过。169812763B原ZIP/521594027B声明展开/5470成员，显式zip-bundle仅取该BIN。5guest秒显示初始化开启、BL全亮但0写像素，SD成功挂载64MB/读1616B；保留BLE阶段停点，不换诊断图。",
+        "官方Wiki03_FactoryProgram和Firmware目录明确测试原图用途；原Demo.zip中精确factory.bin2175616B、S3 boot/table/app checksum通过。169812763B原ZIP/521594027B声明展开/5470成员，显式zip-bundle仅取该BIN。旧5guest秒记录显示初始化但0写像素，SD成功挂载64MB/读1616B；旧GPIO4背光接线已纠正为GPIO20，原BL全亮记录不验证真实背光。修复后未重验本镜像；保留BLE阶段停点。",
         "已注册trial表示可按精确板型尝试ROM启动，不代表完整应用已通过。"
       ],
       "watchlistId": "waveshare-esp32-s3-lcd-1-3-factory-watch"
@@ -700,12 +700,12 @@
     "docs/research/waveshare-s3-20261123/firmware-manifest.json"
   ],
   "tests": [
-    "SPI240×240/ygap80/MADCTLC0真实像素与错误MOSI，BL4高有效PWM独立于频率。",
+    "SPI240×240/ygap80/MADCTLC0真实像素与错误MOSI；背光已按2025-03-19官方原理图纠正为GPIO20高有效。原生MMIO/LEDC回归验证GPIO20电平与0/25/100%占空比、GPIO4无效、时钟关闭、IO_MUX断开和LCD复位；非原厂完整固件验收。",
     "原厂完整ZIP目录/精确成员/两层SHA与S3镜像结构审计；完整ROM5秒真实SD1bit挂载。",
     "官方结构RAR补取板级STEP与两个壳体STEP，原坐标/组件保留；棱镜/支座来源和未知装配边界独立。"
   ],
   "limitations": [
-    "原始factory应用在有界5秒运行中未写显示像素；显示/背光已初始化而BLE/QMI及完整交互未完成。",
+    "原始factory应用旧有界5秒运行未写显示像素；旧GPIO4背光配置已纠正为GPIO20，修复后未重验该镜像；BLE/QMI及完整交互未完成。",
     "原理图GPIO0是引出信号，未发现物理BOOT按钮，目录不制造按键；USB串口桥/电池模拟/IMU IRQ校准/射频与棱镜折射光学未实现。",
     "有来源LCD窗口23.4×23.4mm；棱镜外尺寸与支座尺寸有厂家图片，内部精确安装和真实光学路径UNKNOWN。"
   ],

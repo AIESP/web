@@ -10,7 +10,8 @@ struct Wiring{name:&'static str,touch:bool,leds:bool,clock:u8,mosi:u8,cs:u8,dc:u
 static CONFIGS:&[Wiring]=&[
  Wiring{name:"waveshare-s3-lcd19",touch:false,leds:true,clock:10,mosi:13,cs:12,dc:11,reset:9,backlight:14,active_low:true,width:170,height:320,gap:(35,0),reference:0,sd:[41,39,40,255,255,255]},
  Wiring{name:"waveshare-s3-touch-lcd19",touch:true,leds:false,clock:10,mosi:13,cs:12,dc:11,reset:9,backlight:14,active_low:true,width:170,height:320,gap:(35,0),reference:0,sd:[41,39,40,255,255,255]},
- Wiring{name:"waveshare-s3-lcd13",touch:false,leds:false,clock:40,mosi:41,cs:39,dc:38,reset:42,backlight:4,active_low:false,width:240,height:240,gap:(0,80),reference:0xc0,sd:[21,18,16,255,255,255]},
+ // ESP32S3_1.3inch.pdf (2025-03-19): GP20 -> BL_PWM/R22/Q5; GPIO4 is H2 expansion.
+ Wiring{name:"waveshare-s3-lcd13",touch:false,leds:false,clock:40,mosi:41,cs:39,dc:38,reset:42,backlight:20,active_low:false,width:240,height:240,gap:(0,80),reference:0xc0,sd:[21,18,16,255,255,255]},
 ];
 pub fn make_board(name:&str)->Option<Board>{CONFIGS.iter().find(|w|w.name==name).map(|w|Box::new(WaveshareSmallSpi::new(w))as Board)}
 struct WaveshareSmallSpi{w:&'static Wiring,panel:DcsPanel,command:u8,dc:Option<bool>,reset:bool,light:u32,gpio_light:u32,pwm:Option<u32>,version:u64,cycle:u64,rejected:u64,spi_modes:[u64;4],full_duplex_transfers:u64,read_transfers:u64,card:bool,i2c:I2cBitBang,attached:bool,levels:[bool;3],edges:Vec<BoardEdge>,touch:Arc<Mutex<Cst816State>>,motion:Arc<ImuMotion>,qmi:Rc<RefCell<Qmi8658>>,led:Ws2812Chain}
@@ -57,6 +58,52 @@ impl BoardModel for WaveshareSmallSpi{
  #[test]fn exact_windows_distinct_touch_leds_and_native_sd(){for w in CONFIGS{let mut b=WaveshareSmallSpi::new(w);for c in[0x11,0x29]{cmd(&mut b,c,&[]);}cmd(&mut b,0x36,&[w.reference]);cmd(&mut b,0x3a,&[5]);let(x,y)=(w.gap.0 as u8,w.gap.1 as u8+5);cmd(&mut b,0x2a,&[0,x,0,x]);cmd(&mut b,0x2b,&[0,y,0,y]);cmd(&mut b,0x2c,&[0xf8,0]);assert_eq!(b.display().unwrap().2[5*w.width],0xf800);let n=b.panel.pixels_written;let mut p=pins(&b,2);p.data[0]=1<<37;b.spi_transfer_qspi_pins(2,p,&[0,0],0);assert_eq!(b.panel.pixels_written,n);let mut ds=b.i2c_devices();assert!(ds.iter().all(|(_,_,d)|d.pins()==Some((47,48))));if w.touch{b.touch(30,200,true);let d=ds.iter_mut().find(|(bus,a,_)|*bus==0&&*a==0x15).unwrap().2.as_mut();assert!(d.start(false));assert!(d.write(0));assert!(d.start(true));assert_eq!((0..7).map(|_|d.read()).collect::<Vec<_>>(),[0,0,1,0,30,0,200]);assert!(b.leds().is_none());}else{assert!(ds.iter().all(|(_,a,_)|*a!=0x15));}
  if w.leds{let bits=[0x123456_u32,0xabcdef].into_iter().flat_map(|v|(0..24).rev().map(move|shift|(v>>shift)&1!=0)).collect::<Vec<_>>();b.rmt_frame(38,&bits);assert_eq!(b.leds().unwrap().0,[[0;3];2]);b.rmt_frame(15,&bits);assert_eq!(b.leds().unwrap().0,[[0x34,0x12,0x56],[0xcd,0xab,0xef]]);}b.set_sd_card_present(true);assert_eq!(b.sd_card_slot(),Some((w.sd,true)));route(&mut b,true,false);assert!(b.display().unwrap().2.iter().all(|p|*p==0));}}
  #[test]fn low_and_high_backlights_use_duty_not_frequency(){for w in CONFIGS{let mut b=WaveshareSmallSpi::new(w);route(&mut b,true,true);b.gpio_pwm_at(0,&|p|(p==w.backlight).then_some((5000.0,16384)));let light=b.light;assert_eq!(light,if w.active_low{49151}else{16384});b.gpio_pwm_at(0,&|p|(p==w.backlight).then_some((19000.0,16384)));assert_eq!(b.light,light);b.gpio_pwm_at(0,&|_|None);assert_eq!(b.light,65535);}}
+ #[test]fn lcd13_backlight_gpio20_and_real_ledc_reject_gpio4(){
+  use emu_core::Bus;use esp_soc::SocBus as _;
+  // ESP32S3_1.3inch.pdf, 2025-03-19, GP20 -> BL_PWM/R22/Q5; GP4 -> H2.
+  // Explicit physical pins here must not follow the profile under test.
+  let mut b=WaveshareSmallSpi::new(&CONFIGS[2]);
+  for c in[0x11,0x29]{cmd(&mut b,c,&[]);}cmd(&mut b,0x36,&[0xc0]);cmd(&mut b,0x3a,&[5]);
+  cmd(&mut b,0x2a,&[0,0,0,0]);cmd(&mut b,0x2b,&[0,80,0,80]);cmd(&mut b,0x2c,&[0xff,0xff]);
+  let mut bus=crate::bus::SocBus::new(1,1,[0;6]);let gpio=0x6000_4000;let ledc=0x6001_9000;
+  // IDF v5.5.4 S3 gpio_reg.h/io_mux_reg.h: software selector256, MCU_SEL1.
+  for pin in[4,20,38,42]{bus.write32(0x6000_9004+4*pin,1<<12).unwrap();}
+  bus.write32(gpio+0x20,(1<<4)|(1<<20)).unwrap();bus.write32(gpio+0x2c,(1<<6)|(1<<10)).unwrap();
+  bus.write32(gpio+0x10,(1<<6)|(1<<10)).unwrap();bus.board=Box::new(b);
+  let pixel=|bus:&mut crate::bus::SocBus|{bus.refresh_board_outputs();bus.board.display().unwrap().2[0]};
+  bus.write32(gpio+4,1<<4).unwrap();assert_eq!(pixel(&mut bus),0,"GPIO4 HIGH cannot light the LCD");
+  bus.write32(gpio+4,1<<20).unwrap();assert_eq!(pixel(&mut bus),0xffff,"GPIO20 HIGH lights actual GRAM pixels");
+  bus.write32(gpio+8,1<<4).unwrap();assert_eq!(pixel(&mut bus),0xffff,"GPIO4 cannot dim GPIO20");
+  bus.write32(gpio+0x28,1<<20).unwrap();assert_eq!(pixel(&mut bus),0,"GPIO20 output disabled");
+  bus.write32(gpio+0x24,1<<20).unwrap();assert_eq!(pixel(&mut bus),0xffff,"GPIO20 output restored");
+  bus.write32(gpio+4,0).unwrap();assert_eq!(pixel(&mut bus),0,"GPIO20 LOW switches off");
+  // IDF v5.5.4 S3 gpio_sig_map.h/ledc_reg.h: LS channel0 signal73;
+  // XTAL40MHz, 8-bit timer/divider384, quarter duty latched at wrap.
+  bus.write32(0x600c_0018,1<<11).unwrap();bus.write32(0x600c_0020,0).unwrap();
+  bus.write32(ledc+0xd0,3).unwrap();bus.write32(ledc+0xa0,8|(384<<4)|(1<<25)).unwrap();
+  bus.write32(ledc+8,64<<4).unwrap();bus.write32(ledc+12,1<<31).unwrap();bus.write32(ledc,4|(1<<4)).unwrap();
+  bus.write32(gpio+0x554+4*4,73).unwrap();emu_core::Bus::tick(&mut bus,2400);bus.flush_ticks();
+  assert_eq!(bus.pwm_output(4).unwrap().1,16384,"real LEDC reaches GPIO4");
+  assert_eq!(pixel(&mut bus),0,"LEDC on GPIO4 remains disconnected from backlight");
+  bus.write32(gpio+0x554+4*20,73).unwrap();assert_eq!(pixel(&mut bus),0x39e7,"GPIO20 quarter duty scales actual RGB565");
+  for (duty,expected) in[(0,0),(256,0xffff),(64,0x39e7)]{
+   bus.write32(ledc+8,duty<<4).unwrap();bus.write32(ledc+12,1<<31).unwrap();bus.write32(ledc,4|(1<<4)).unwrap();
+   emu_core::Bus::tick(&mut bus,2400);bus.flush_ticks();assert_eq!(pixel(&mut bus),expected,"latched duty {duty}/256");
+  }
+  bus.write32(ledc+0xa0,8|(768<<4)|(1<<25)).unwrap();assert_eq!(pixel(&mut bus),0x39e7,"same duty at half frequency");
+  bus.write32(gpio+0x554+4*20,73|(1<<9)).unwrap();assert_eq!(pixel(&mut bus),0xbdf7,"matrix inversion preserves physical high-time");
+  bus.write32(gpio+0x554+4*20,73).unwrap();bus.write32(0x600c_0018,0).unwrap();
+  assert_eq!(pixel(&mut bus),0,"gated LEDC clock cannot leave stale brightness");
+  bus.write32(0x600c_0018,1<<11).unwrap();assert_eq!(pixel(&mut bus),0x39e7);
+  bus.write32(gpio+0x554+4*20,73|(1<<11)).unwrap();assert_eq!(pixel(&mut bus),0,"unsupported OEN inversion is disconnected");
+  bus.write32(gpio+0x554+4*20,73).unwrap();bus.write32(0x6000_9004+4*20,0).unwrap();
+  assert_eq!(pixel(&mut bus),0,"wrong IO_MUX function disconnects PWM");
+  bus.write32(0x6000_9004+4*20,1<<12).unwrap();assert_eq!(pixel(&mut bus),0x39e7);
+  bus.write32(gpio+0x554+4*20,256).unwrap();assert_eq!(pixel(&mut bus),0,"detaching PWM restores LOW GPIO20");
+  bus.write32(gpio+8,1<<20).unwrap();assert_eq!(pixel(&mut bus),0xffff);
+  bus.write32(gpio+0x18,1<<10).unwrap();assert_eq!(pixel(&mut bus),0,"panel reset dominates illuminated backlight");
+  bus.write32(gpio+0x14,1<<10).unwrap();assert_eq!(pixel(&mut bus),0,"reset cannot resurrect old GRAM");
+ }
  #[test]fn full_duplex_mosi_and_mode3_preserve_real_pixels(){for w in CONFIGS{for idle in[false,true]{let mut b=WaveshareSmallSpi::new(w);for c in[0x11,0x29]{cmd(&mut b,c,&[]);}cmd(&mut b,0x36,&[w.reference]);cmd(&mut b,0x3a,&[5]);let(x,y)=(w.gap.0 as u8,w.gap.1 as u8+7);cmd(&mut b,0x2a,&[0,x,0,x]);cmd(&mut b,0x2b,&[0,y,0,y]);route(&mut b,false,true);let mut p=pins(&b,1);p.clock_idle_high=idle;p.full_duplex=true;assert_eq!(b.spi_transfer_qspi_pins(2,p,&[0x2c],1),[255]);route(&mut b,true,true);p=pins(&b,2);p.clock_idle_high=idle;p.full_duplex=true;assert_eq!(b.spi_transfer_qspi_pins(2,p,&[0x07,0xe0],2),[255;2]);assert_eq!(b.display().unwrap().2[7*w.width],0x07e0);let n=b.panel.pixels_written;
  for (idle,edge) in[(false,true),(true,true)]{let mut wrong=p;wrong.clock_idle_high=idle;wrong.clock_output_edge=edge;b.spi_transfer_qspi_pins(2,wrong,&[0xf8,0],2);assert_eq!(b.panel.pixels_written,n);}
  for pin in[36,37]{let mut wrong=p;wrong.data[0]=1<<pin;b.spi_transfer_qspi_pins(2,wrong,&[0xf8,0],2);assert_eq!(b.panel.pixels_written,n);}let mut wrong=p;wrong.cs=1<<43;b.spi_transfer_qspi_pins(2,wrong,&[0xf8,0],2);assert_eq!(b.panel.pixels_written,n);assert_eq!(b.display().unwrap().2[7*w.width],0x07e0);}}}

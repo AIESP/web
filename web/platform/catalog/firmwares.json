@@ -27649,7 +27649,7 @@
         }
       ],
       "limitations": [
-        "官方Wiki03_FactoryProgram和Firmware目录明确测试原图用途；原Demo.zip中精确factory.bin2175616B、S3 boot/table/app checksum通过。169812763B原ZIP/521594027B声明展开/5470成员，显式zip-bundle仅取该BIN。5guest秒显示初始化开启、BL全亮但0写像素，SD成功挂载64MB/读1616B；保留BLE阶段停点，不换诊断图。",
+        "官方Wiki03_FactoryProgram和Firmware目录明确测试原图用途；原Demo.zip中精确factory.bin2175616B、S3 boot/table/app checksum通过。169812763B原ZIP/521594027B声明展开/5470成员，显式zip-bundle仅取该BIN。旧5guest秒记录显示初始化但0写像素，SD成功挂载64MB/读1616B；旧GPIO4背光接线已纠正为GPIO20，原BL全亮记录不验证真实背光。修复后未重验本镜像；保留BLE阶段停点。",
         "已注册trial表示可按精确板型尝试ROM启动，不代表完整应用已通过。"
       ],
       "watchlistId": "waveshare-esp32-s3-lcd-1-3-factory-watch"

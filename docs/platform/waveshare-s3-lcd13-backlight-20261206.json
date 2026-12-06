@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-06",
+  "baseRevision": "1c8a3bd67083409a0732edd63b8f0cc608dad36a",
+  "board": "waveshare-s3-lcd13",
+  "products": [
+    {
+      "id": "waveshare-esp32-s3-lcd-1-3",
+      "sku": "30558",
+      "variant": "Standard version"
+    },
+    {
+      "id": "waveshare-esp32-s3-lcd-1-3-sku-29962",
+      "sku": "29962",
+      "variant": "With plastic case"
+    },
+    {
+      "id": "waveshare-esp32-s3-lcd-1-3-sku-30559",
+      "sku": "30559",
+      "variant": "With case and prism cube"
+    }
+  ],
+  "hardwareRevision": "unspecified",
+  "schematic": {
+    "url": "https://files.waveshare.com/wiki/ESP32-S3-LCD-1.3/ESP32S3_1.3inch.pdf",
+    "resolvedUrl": "https://files.waveshare.com/wiki/ESP32-S3-LCD-1.3/ESP32S3_1.3inch.pdf",
+    "drawingDate": "2025-03-19",
+    "revisionField": "blank",
+    "bytes": 511900,
+    "sha256": "37e55cd676ff4ce70460c4c0895ae3c1ca6ecd16c76ac0322de4c001bf251a10",
+    "originalFetchedAt": "2026-11-23T21:33:24Z",
+    "independentFetchedAt": "2026-12-06T00:43:41.732650Z",
+    "mediaType": "application/pdf",
+    "finding": "GP20 -> BL_PWM -> R22/Q5 -> LCD LEDK, active-high; GP4 is GPIO_OUT/H2 expansion",
+    "visualReview": "Complete single page rendered with Poppler; LCD block, U3 net and GPIO table independently checked"
+  },
+  "otherSourceChecks": [
+    {
+      "url": "https://www.waveshare.com/wiki/ESP32-S3-LCD-1.3",
+      "result": "HTTP403, previous source receipt retained"
+    },
+    {
+      "url": "https://www.waveshare.com/product/esp32-related/esp32-s3-lcd-1.3.htm",
+      "result": "HTTP403, previous SKU source receipt retained"
+    }
+  ],
+  "change": {
+    "beforeBacklightGpio": 4,
+    "afterBacklightGpio": 20,
+    "activeLow": false,
+    "scope": "One board profile; existing GPIO and LEDC routing unchanged",
+    "rendererChanged": false,
+    "guestFirmwareChanged": false,
+    "sharedHotPathChanged": false
+  },
+  "validation": {
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "before": {
+      "test": "board::waveshare_small_spi::tests::lcd13_backlight_gpio20_and_real_ledc_reject_gpio4",
+      "exitCode": 101,
+      "failedAssertion": "GPIO4 HIGH cannot light the LCD",
+      "observedRgb565": 65535,
+      "expectedRgb565": 0
+    },
+    "after": {
+      "nativeSmallSpiTests": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0,
+        "exitCode": 0
+      },
+      "clippy": {
+        "package": "esp32s3",
+        "targets": [
+          "lib",
+          "tests"
+        ],
+        "warningsDenied": true,
+        "exitCode": 0
+      },
+      "catalogSchemas": {
+        "products": 729,
+        "accessories": 299,
+        "firmwares": 673,
+        "watchlist": 541,
+        "exitCode": 0
+      },
+      "knowledgePayloadSchemas": {
+        "passed": 3,
+        "exitCode": 0
+      },
+      "platformConfig": {
+        "behaviorGroups": 17,
+        "artifactHashes": 3,
+        "exitCode": 0,
+        "romHashVerified": false
+      },
+      "platformInput": {
+        "groups": 11,
+        "exitCode": 0
+      },
+      "platformView": {
+        "framebufferLifecycleChecks": 4,
+        "appearanceChecks": 2,
+        "exitCode": 0
+      },
+      "platformRuntime": {
+        "exitCode": 1,
+        "status": "not completed",
+        "reason": "Fresh isolated worktree has no ROM/demo/WASM assets; test stops at missing esp32s3_rev0_rom.elf, no new asset download/build"
+      },
+      "refreshCoreLock": {
+        "exitCode": 1,
+        "status": "integration required",
+        "reason": "Isolated worktree has no pinned material modules; full material verification refuses missing cloudzao-runtime"
+      }
+    },
+    "observedPixels": [
+      {
+        "condition": "GPIO4 HIGH, GPIO20 LOW",
+        "rgb565": "0000"
+      },
+      {
+        "condition": "GPIO20 HIGH",
+        "rgb565": "ffff"
+      },
+      {
+        "condition": "GPIO4 toggle while GPIO20 HIGH",
+        "rgb565": "ffff"
+      },
+      {
+        "condition": "GPIO20 output disabled",
+        "rgb565": "0000"
+      },
+      {
+        "condition": "GPIO20 LOW",
+        "rgb565": "0000"
+      },
+      {
+        "condition": "real LEDC quarter duty routed only to GPIO4",
+        "rgb565": "0000"
+      },
+      {
+        "condition": "real LEDC GPIO20 duty0/256",
+        "rgb565": "0000"
+      },
+      {
+        "condition": "real LEDC GPIO20 duty64/256",
+        "rgb565": "39e7"
+      },
+      {
+        "condition": "real LEDC GPIO20 duty256/256",
+        "rgb565": "ffff"
+      },
+      {
+        "condition": "real LEDC GPIO20 same duty half frequency",
+        "rgb565": "39e7"
+      },
+      {
+        "condition": "real LEDC GPIO20 matrix inversion",
+        "rgb565": "bdf7"
+      },
+      {
+        "condition": "LEDC clock gated / wrong IO_MUX / OEN inversion / PWM detached with low latch / LCD reset",
+        "rgb565": "0000"
+      }
+    ]
+  },
+  "limits": [
+    "No physical hardware verification",
+    "No factory-firmware boot/input rerun after this fix; factory remains trial, simulationVerified false",
+    "No new production WASM/browser result; release must rebuild WASM from the corrected profile",
+    "GPIO output and peripheral-clock disable were checked; no new analog board-power model is claimed",
+    "No bus/tick code changed, so no performance matrix was needed"
+  ],
+  "materialKnowledgeChanges": [
+    {
+      "logicalPath": "web/platform/knowledge/waveshare-esp32-s3-lcd-1-3.json",
+      "materialPath": "runtime/knowledge/waveshare-esp32-s3-lcd-1-3.json",
+      "beforeSha256": "f34b2da674b8b98925ad3d9f43a2a2d6222245c7b9e0a2fc0785a44c02df5d4d",
+      "beforeBytes": 42577,
+      "afterSha256": "d0d7f3da82dc272a9930bbff56dc856d98f5cf3bfd08b6ed9830d70e6c665a07",
+      "afterBytes": 43890
+    },
+    {
+      "logicalPath": "web/platform/knowledge/waveshare-esp32-s3-lcd-1-3-sku-30559.json",
+      "materialPath": "runtime/knowledge/waveshare-esp32-s3-lcd-1-3-sku-30559.json",
+      "beforeSha256": "85f10ec4f85e1e9caaea81fbae04bdd6ebec6f6dc083f2459ee673ff8f35465e",
+      "beforeBytes": 45307,
+      "afterSha256": "f4520b19eb75d3e84c7c0210a2a550c69e46c575694a77593aa0fcb755e13a91",
+      "afterBytes": 46620
+    },
+    {
+      "logicalPath": "web/platform/knowledge/waveshare-esp32-s3-lcd-1-3-sku-29962.json",
+      "materialPath": "runtime/knowledge/waveshare-esp32-s3-lcd-1-3-sku-29962.json",
+      "beforeSha256": "1a82379c09436e8e8a77d6f15df7ca286a9391f306a4c871b2d62bb03f3e7e2b",
+      "beforeBytes": 45178,
+      "afterSha256": "d0539d0039f8963db9ed80d5b498041770f350cbf0a8540fcd5c7f0d37729ebc",
+      "afterBytes": 46491
+    }
+  ],
+  "resources": {
+    "newDownloadedBytes": 511900,
+    "newNativeTargetBytes": 48012531,
+    "buildBudgetBytes": 1073741824,
+    "evidenceBudgetBytes": 16777216,
+    "minimumFreeGiBObserved": 22,
+    "stopFreeGiB": 3,
+    "taskOwnedServers": 0,
+    "taskOwnedBrowsers": 0,
+    "allCommandSessionsExited": true,
+    "flashOrTfDataModified": false
+  },
+  "privacy": {
+    "scope": "Changed core text and three knowledge JSON payloads; source PDF reviewed visually",
+    "personalDataAdded": false,
+    "rawProcessInventoryRetained": false,
+    "privatePathsInPublicReceipt": false
+  }
+}
