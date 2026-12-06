@@ -29,12 +29,21 @@ USB 继续采用同一 STEP 中的 `TYPE-C-31-M-14_1_1`：0 个 solid、511 个�
 半透明紫色的正面、斜视、侧面、USB 近景，以及展开截图均已检查；屏幕、密封
 和连接器不随外壳改色。浏览器测试纹理为明确的合成测试图，未作为客体画面。
 
-官方固件问题仍未修复。固定 1.2.0 镜像的历史实际 WASM 记录显示：LCD 与 TF
-初始化后，`/storage` 挂载和字体文件加载失败，800×480 全白，没有可用 UI。
-参见 [历史执行记录](seeed-final-wasm-runtime.md)。本次相同官方 BIN 与 manifest
-返回 HTTP 403、`cf-mitigated: challenge`，未取得镜像，因而没有重新执行启动、
-按键或触摸验收。不能用此次下载失败推断当前客体兼容性，也不能确定历史
-LittleFS 失败的底层原因。目录继续保持 trial/partial。
+模型专项检查中的纹理是合成测试图；后续客体显示验收使用未修改的官方 1.2.0
+镜像，二者分别记录。历史实际 WASM 曾在 LCD/TF 初始化后发生 `/storage` 挂载、
+字体加载失败和 800×480 全白，见[历史执行记录](seeed-final-wasm-runtime.md)。
+官网 BIN/manifest 返回 HTTP 403、`cf-mitigated: challenge` 的访问负例也保留；
+后来取得的官方 GitHub 发布文件有固定 SHA，不能将两种访问结果相互替代。
+
+[32 MiB Flash 修复](reterminal-sticky-flash-20261206.md)和
+[SSD1677 像素落位修复](reterminal-sticky-display-20261206.md)后，同一官方 BIN
+的实际生产 WASM 输出已能清楚显示 `Starting` 和圆角进度条，串口确认 Winbond、
+字体及 UI 初始化完成；默认视角和恢复视角均保持竖向。此结果验证显示与姿态，
+没有把合成纹理或旋转后的诊断图当作客体输出。
+
+观测至 184.64 客体秒仍停在 `Starting`；网络测试关闭。AI 按键保持 0.3 客体秒、
+再观察 3 客体秒，没有新增串口输出或像素变化。完整 factory 后续交互、按键功能、
+触摸、网络/cloud、传感器和实机兼容仍未验收，目录保持 trial/partial。
 
 可复现入口：
 
@@ -45,12 +54,8 @@ python tools/repair-seeed-sticky-20261206.py \
 python tools/derive-seeed-sticky-knowledge-20261206.py \
   --before "$BEFORE_ROOT/web/platform/knowledge/seeed-reterminal-sticky.json" \
   --payload "$PAYLOAD"
-python tools/serve-seeed-sticky-review-20261206.py \
-  --before-root "$BEFORE_ROOT" --output "$REVIEW_OUTPUT" --port 19039
 ```
 
-模型导出需要仓库模型工具的 OCP 与 NumPy 环境。浏览器打开
-`/sticky-review.html?before=1` 和 `/sticky-review.html?after=1`，等待 `data-ready=true`，
-执行 `sticky.check()`；输出标注合成纹理和 `guestExecution:false`，服务仅写入调用者
-指定的本地收据目录。运行相关 Node 检查及目录 schema 检查，按任务的浏览器生命周期
-关闭自建 session/server。接口插合、公母针序、电气与协议校准仍保留原有待办。
+模型导出需要仓库模型工具的 OCP 与 NumPy 环境。专项模型检查的输出标注
+合成纹理和 `guestExecution:false`，不能替代上述实际客体显示记录。接口插合、
+公母针序、电气与协议校准仍保留原有未知项。

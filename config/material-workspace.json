@@ -38,7 +38,7 @@
       "id": "seeed-runtime",
       "path": "materials/seeed/runtime",
       "profile": "runtime",
-      "manifestSha256": "de7b3d775dd991e989fc0ad87ae22e869fc06c781e8946f0e0b69273764df2a0",
+      "manifestSha256": "69a41b21b9d7e6bdac462b8bdf7b354225cd07d5ac3e806a058b032d7b6f302b",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
