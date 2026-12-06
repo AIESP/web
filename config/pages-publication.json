@@ -6,8 +6,8 @@
     "espressif": "09c72ec3b485c57a878af8f13c17a4c75a359547",
     "lilygo": "6b887154d353fe1d1a2097f1d1e62400a3507fe3",
     "m5stack": "87e1c43cc4c29b3f36391faf61cfae8eca3bf053",
-    "seeed": "1b9ada2c576508724050cfeb66e5e1c3435f8f38",
-    "waveshare": "785b2858b8804b5b6554797033887b2ebe4b7543"
+    "seeed": "c7bc97f95d65b35328e96ae25e6bed3d64466fb2",
+    "waveshare": "2729753d26afc8882b6d0f992a6030550a10ead0"
   },
   "models": [
     "cloudzao-claw-154",

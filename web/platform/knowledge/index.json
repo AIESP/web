@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "updatedAt": "2026-12-02T06:07:01.532282Z",
+  "updatedAt": "2026-12-06T02:40:29.247965Z",
   "entries": [
     {
       "id": "m5stack-stopwatch",
@@ -1864,7 +1864,7 @@
       "catalogId": "seeed-reterminal-sticky",
       "name": "Seeed Studio reTerminal Sticky",
       "url": "./seeed-reterminal-sticky.json",
-      "updatedAt": "2026-12-02T21:41:04.706143Z"
+      "updatedAt": "2026-12-06T01:58:11.847334Z"
     },
     {
       "id": "seeed-reterminal-e1003",
@@ -4366,21 +4366,21 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-lcd-1-3",
       "url": "./waveshare-esp32-s3-lcd-1-3.json",
-      "updatedAt": "2026-11-23T22:50:11Z"
+      "updatedAt": "2026-12-06T00:47:56Z"
     },
     {
       "id": "waveshare-esp32-s3-lcd-1-3-sku-29962",
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-lcd-1-3-sku-29962",
       "url": "./waveshare-esp32-s3-lcd-1-3-sku-29962.json",
-      "updatedAt": "2026-11-23T22:50:11Z"
+      "updatedAt": "2026-12-06T00:47:56Z"
     },
     {
       "id": "waveshare-esp32-s3-lcd-1-3-sku-30559",
       "kind": "product",
       "catalogId": "waveshare-esp32-s3-lcd-1-3-sku-30559",
       "url": "./waveshare-esp32-s3-lcd-1-3-sku-30559.json",
-      "updatedAt": "2026-11-23T22:50:11Z"
+      "updatedAt": "2026-12-06T00:47:56Z"
     },
     {
       "id": "waveshare-esp32-s3-touch-lcd-1-85c",
