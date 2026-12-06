@@ -1,5 +1,14 @@
 # Exploded model view
 
+Manufacturer models can declare `presentation.defaultRotation` as three finite
+XYZ Euler angles in radians (each within ±2π). This is the upright assembly datum
+under the shared viewer tilt, used for a fresh product and **Reset view**. Native
+CAD coordinates, connector frames and framebuffer pixels stay unchanged. A saved
+page view or an explicit orientation chosen while the model loads takes priority.
+Models without this field retain the existing viewer pose. Record its source and
+interpretation in `presentation.defaultRotationBasis`; do not use a camera angle
+to compensate for an incorrect screen or connector assembly.
+
 The workbench and embedded player place the screen capture button to the right of **3D / 2D**. In 3D, models with valid inspection groups get a **爆炸图 / Exploded view** slider to the left of the shell settings. The slider shows 0% for the assembled model and 100% for the declared viewing offsets. Intermediate values help reveal covered parts and `UNKNOWN` surfaces.
 
 Add the same declaration to the reproducible model plan and exported `model.json`:

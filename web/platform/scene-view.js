@@ -11,6 +11,7 @@ import {applyFlightPose, createFlightGround} from './flight-view.js';
 import {normalizeShellAppearance, applyShellAppearance, DEFAULT_STOPWATCH_APPEARANCE} from './shell-appearance.js';
 import {createStickerController} from './sticker-view.js';
 import {normalizeOrientation} from './imu.js';
+import {defaultViewerOrientation} from './viewer-orientation.js';
 import {frameAssembly, planVisiblePortCamera, updateAssemblyClipNear, VIEWER_FRAMING_NEAR} from './viewer-camera.js';
 import {createPinchGesture} from './viewer-gestures.js';
 import {planVisualAccessoryLayout} from './accessory-layout.js';
@@ -134,7 +135,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     const recipe=pendingFrameRecipe;pendingFrameRecipe=null;
     if(Object.keys(recipe.poses).every(id=>pageRoots().has(id)))holdCameraFrame(recipe);
   }
-  let orientationTimer = null, orientationIdle = null, lastOrientationAt = -Infinity, orientationEnabled = false;
+  let orientationTimer = null, orientationIdle = null, lastOrientationAt = -Infinity, orientationEnabled = false, defaultOrientationPending = false;
   const getOrientation = () => orbitGroup.quaternion.toArray();
   function clearOrientationTimers() { clearTimeout(orientationTimer); clearTimeout(orientationIdle); orientationTimer = orientationIdle = null; }
   function publishOrientation(rotating = false) {
@@ -143,6 +144,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     Promise.resolve(onOrientation({quaternion: getOrientation(), rotating})).catch(error => console.error('Scene orientation failed:', error));
   }
   function orientationChanged() {
+    defaultOrientationPending=false;
     if (!orientationEnabled || previewOnly || mode !== '3d' || flightActive) return;
     clearTimeout(orientationIdle);
     if (orientationTimer === null) orientationTimer = setTimeout(() => { orientationTimer = null; publishOrientation(true); }, Math.max(0, 1000 / 30 - (performance.now() - lastOrientationAt)));
@@ -150,6 +152,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
   }
   function setOrientationEnabled(enabled) { orientationEnabled = enabled === true; if (!orientationEnabled) clearOrientationTimers(); }
   function setOrientation(value, {notify = true} = {}) {
+    defaultOrientationPending=false;
     cancelPortFocus();
     const normalized = normalizeOrientation(value); clearOrientationTimers(); orbitGroup.quaternion.fromArray(normalized);
     if (notify) publishOrientation(false); frameCamera(); draw(); return getOrientation();
@@ -277,6 +280,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
       mount.dataset.modelStatus = 'loading';
       model.ready.then(() => {
         if (disposed || productGeneration !== token) return;
+        if(defaultOrientationPending&&!flightActive){orbitGroup.quaternion.copy(defaultViewerOrientation(model.group.userData.provenance?.presentation));defaultOrientationPending=false;}
         scaleNotice.set(model.group.userData.scaleCalibration||null);if(model.group.userData.scaleCalibration)flightGround.visible=false;
         refreshEstimateNotice();
         screen = model.screen; if(screen)screen.userData.screen=true;
@@ -322,6 +326,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if(disposed||flightActive||(renderer&&mode!=='3d'))return;
     if(portFocusFrame!==null){if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(portFocusFrame);portFocusFrame=null;}
     if(!port.normal&&!port.focusDirection){onUnsupported('此端口的三维定位资料不足，视角保持不变。');return;}
+    defaultOrientationPending=false;
     // Selecting a known port is a navigation action. Old magnification or a
     // partial saved frame can leave a ray-clear mouth outside the viewport.
     const changedFrame=zoom!==1||!!modelFocus.getSelectedId()||!!navigationFrame||!!pendingFrameRecipe;
@@ -504,11 +509,11 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     if(!value||!Number.isFinite(value.zoom)||value.zoom<.4||value.zoom>3||!Array.isArray(value.pan)||value.pan.length!==3||value.pan.some(n=>!Number.isFinite(n)||Math.abs(n)>100000)||!Number.isFinite(value.inspection)||value.inspection<0||value.inspection>1||typeof value.focus!=='string'||value.focus.length>160)throw Error('Invalid saved viewer state.');
     const orientation=normalizeOrientation(value.orientation);let recipe=null;
     if(value.frame){if(!Number.isFinite(value.frame.inspection)||value.frame.inspection<0||value.frame.inspection>1)throw Error('Invalid saved framing.');recipe={poses:normalizeAssemblyPoses(value.frame.poses),inspection:value.frame.inspection};}
-    cancelPortFocus();releaseInputs();clearNavigationFrame();clearOrientationTimers();orbitGroup.quaternion.fromArray(orientation);
+    defaultOrientationPending=false;cancelPortFocus();releaseInputs();clearNavigationFrame();clearOrientationTimers();orbitGroup.quaternion.fromArray(orientation);
     modelFocus.select(modelFocus.getTargets().some(target=>target.id===value.focus)?value.focus:'');zoom=value.zoom;viewPan.fromArray(value.pan);
     setInspectionProgress(value.inspection);pendingFrameRecipe=recipe;frameCamera();draw();onFocusChange(focusState());return getPageView();
   }
-  function resetView() { cancelPortFocus();releaseInputs();clearNavigationFrame(); modelFocus.reset(); onFocusChange(focusState()); inspection?.setExpanded(false); onInspectionChange(getInspection()); orbitGroup.rotation.set(...(flightActive?[-1,-.2,0]:[-.13,-.25,.025])); zoom = 1; publishOrientation(false); resize(); }
+  function resetView() { cancelPortFocus();releaseInputs();clearNavigationFrame(); modelFocus.reset(); onFocusChange(focusState()); inspection?.setExpanded(false); onInspectionChange(getInspection()); defaultOrientationPending=mount.dataset.modelStatus==='loading';if(flightActive)orbitGroup.rotation.set(-1,-.2,0);else orbitGroup.quaternion.copy(defaultViewerOrientation(hostModelRoot?.userData.provenance?.presentation)); zoom = 1; publishOrientation(false); resize(); }
   function setMode(next) {
     releaseInputs();
     mode = next === '3d' && renderer ? '3d' : '2d';

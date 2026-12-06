@@ -19,6 +19,8 @@ try {
  assert.equal(translucent.parts.case.material.opacity,1);assert.equal(translucent.parts.case.material.depthWrite,true);
  for(const shell of translucent.group.userData.shellMeshes)applyShellAppearance(shell,{shell:{color:'#8054b3',opacity:.35,finish:'plastic'}});
  assert.equal(blade.opacity,.38);assert.equal(blade.color.getHexString(),'225522','Propeller tint stays independent of custom shell appearance');translucent.dispose();
+ metadata={...fixture,parts:[{...fixture.parts[0],material:{side:'double'}}]};const sheet=createManufacturerModel(product,null);await sheet.ready;
+ const reverse=new Raycaster(new Vector3(0,0,-1),new Vector3(0,0,1));assert.ok(reverse.intersectObject(sheet.group,true).length,'An open CAD sheet must remain visible from its reverse face');sheet.dispose();
  for(const material of [null,[],{opacity:-.1},{opacity:1.1},{roughness:'0.5'},{metalness:null},{side:2}]) {
   metadata={...fixture,parts:[{...fixture.parts[0],material}]};const malformed=createManufacturerModel(product,null);await assert.rejects(malformed.ready,/Invalid model part material/);malformed.dispose();
  }

@@ -205,14 +205,14 @@ export function createManufacturerModel(product, screenTexture, {isolatedPreview
       if(!Number.isInteger(part.byteOffset)||part.byteOffset<0||part.byteOffset%4||!Number.isInteger(part.vertexCount)||part.vertexCount<3||part.vertexCount%3||part.byteOffset+part.vertexCount*24>binary.byteLength)throw Error('Invalid model part bounds');
       const values=new Float32Array(binary,part.byteOffset,part.vertexCount*6);if(!values.every(Number.isFinite))throw Error('Invalid model coordinate');
       const surface=part.material===undefined?{}:part.material;
-      if(!surface||typeof surface!=='object'||Array.isArray(surface)||Object.keys(surface).some(key=>!['opacity','roughness','metalness','polygonOffset'].includes(key))||Object.entries(surface).some(([key,v])=>key!=='polygonOffset'&&(!Number.isFinite(v)||v<0||v>1)))throw Error('Invalid model part material');
+      if(!surface||typeof surface!=='object'||Array.isArray(surface)||Object.keys(surface).some(key=>!['opacity','roughness','metalness','polygonOffset','side'].includes(key))||Object.entries(surface).some(([key,v])=>!['polygonOffset','side'].includes(key)&&(!Number.isFinite(v)||v<0||v>1))||(surface.side!==undefined&&surface.side!=='double'))throw Error('Invalid model part material');
       const hasOffset=Object.hasOwn(surface,'polygonOffset'),offset=surface.polygonOffset;
       if(hasOffset&&(!offset||typeof offset!=='object'||Array.isArray(offset)||Object.keys(offset).length!==2||Object.keys(offset).some(key=>!['factor','units'].includes(key))||['factor','units'].some(key=>!Object.hasOwn(offset,key)||!Number.isFinite(offset[key])||Math.abs(offset[key])>8)))throw Error('Invalid model part material');
       const opticalLayer=readModelOpticalLayer(part.opticalLayer,metadata.provenance?.sources);
       if(opticalLayer?.kind==='opaque'&&surface.opacity!==undefined&&surface.opacity!==1)throw Error('Opaque optical layer conflicts with material opacity');
       const opacity=opticalLayer?.rendering?.opacity??surface.opacity??1;
       // Opt-in raster bias for coplanar visual surfaces; geometry and raycasts stay unchanged.
-      const standard=new THREE.MeshStandardMaterial({color:part.color || '#737b79',roughness:surface.roughness??.7,metalness:surface.metalness??0,opacity,transparent:opacity<1,depthWrite:opacity===1,...(hasOffset?{polygonOffset:true,polygonOffsetFactor:offset.factor,polygonOffsetUnits:offset.units}:{})});
+      const standard=new THREE.MeshStandardMaterial({color:part.color || '#737b79',roughness:surface.roughness??.7,metalness:surface.metalness??0,opacity,transparent:opacity<1,depthWrite:opacity===1,side:surface.side==='double'?THREE.DoubleSide:THREE.FrontSide,...(hasOffset?{polygonOffset:true,polygonOffsetFactor:offset.factor,polygonOffsetUnits:offset.units}:{})});
       let regular=values,painted=null,uv=null,texture,decal=false;
       if(part.texture) {
         const projection=part.texture,[xmin,ymin,xmax,ymax]=projection.boundsMm || [];decal=projection.mode==='decal';

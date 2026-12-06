@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>Sticky source-bound geometry review</title><style>body{margin:0;background:#d6dcd8}canvas{display:block}</style><script type="module">
+import * as T from '/platform/vendor/three.module.min.js';
+import {createManufacturerModel} from '/platform/manufacturer-model.js';
+import {applyShellAppearance} from '/platform/shell-appearance.js';
+import {defaultViewerOrientation} from '/platform/viewer-orientation.js';
+import {frameAssembly} from '/platform/viewer-camera.js';
+const before=new URLSearchParams(location.search).has('before'),c=await(await fetch('/platform/catalog/products.json')).json(),p=c.items.find(x=>x.id==='seeed-reterminal-sticky');
+if(before)p.model.url='./assets/before-sticky/model.json';
+const display=document.createElement('canvas');display.width=800;display.height=480;const ctx=display.getContext('2d');ctx.fillStyle='#dddcd1';ctx.fillRect(0,0,800,480);ctx.strokeStyle='#333';ctx.lineWidth=8;ctx.strokeRect(4,4,792,472);const tex=new T.CanvasTexture(display);
+const model=createManufacturerModel(p,tex),metadata=await model.ready;
+const scene=new T.Scene();scene.background=new T.Color('#d6dcd8');scene.add(model.group,new T.HemisphereLight(0xffffff,0x53615c,3));const light=new T.DirectionalLight(0xffffff,3);light.position.set(-60,80,180);scene.add(light);
+const camera=new T.PerspectiveCamera(32,innerWidth/innerHeight,.1,3000),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);const original=(model.group.userData.shellMeshes||[]).map(mesh=>({mesh,color:'#'+mesh.material.color.getHexString()}));
+function draw(view='front',progress=0,color=null){model.group.rotation.set(0,0,0);model.group.userData.inspection.setProgress(progress);for(const {mesh,color:base}of original)applyShellAppearance(mesh,{shell:color||{color:base,opacity:1,finish:'plastic'}});model.group.updateMatrixWorld(true);if(view==='portrait'){model.group.quaternion.copy(defaultViewerOrientation(metadata.presentation));model.group.updateMatrixWorld(true);frameAssembly(camera,model.group,{fill:.82});}if(view==='front'){camera.position.set(0,0,230);camera.lookAt(0,0,0);}if(view==='side'){camera.position.set(120,0,23);camera.lookAt(0,0,2);}if(view==='edge'){camera.position.set(-2.86,55,30);camera.lookAt(-2.86,24,2.8);}if(view==='usb'){camera.position.set(84,15.62,4);camera.lookAt(50,15.62,-.294);}if(view==='oblique'){camera.position.set(135,95,180);camera.lookAt(0,0,0);}if(view==='expanded'){camera.position.set(195,145,240);camera.lookAt(0,0,0);}r.render(scene,camera);}
+async function check(){
+ const rows=[],baseline=new Map(),need=(v,s)=>{if(!v)throw Error(s);},opaque=hit=>hit.object.name!=='front-glass-window-native'&&hit.object.material?.opacity===1;
+ for(const rotation of[[0,0,0],[.3,.7,-.2]])for(const progress of[0,.5,1,0]){
+  model.group.rotation.set(...rotation);model.group.userData.inspection.setProgress(progress);model.group.updateMatrixWorld(true);
+  const inverse=model.group.matrixWorld.clone().invert(),board=model.parts['pcb-main'].matrixWorld.clone().invert(),positions={};
+  for(const name of['front-glass','display-perimeter-seal','display-inactive-reflector','usb-c-native-open-assembly','usb-c-native-tongue']){
+   const part=model.parts[name];if(!part)continue;const reference=name.startsWith('usb')?board:model.parts['front-glass'].matrixWorld.clone().invert(),relative=reference.clone().multiply(part.matrixWorld).elements;positions[name]=relative;
+   if(!baseline.has(name))baseline.set(name,relative);need(relative.every((v,i)=>Math.abs(v-baseline.get(name)[i])<1e-9),'Rigid carrier '+name);
+  }
+  const ports=metadata.connectorAnchors.map(anchor=>{const object=model.group.getObjectByName('connector:'+anchor.id+':mouth'),pos=object.getWorldPosition(new T.Vector3()).applyMatrix4(board);return {id:anchor.id,relativeToBoard:pos.toArray()};});
+  for(const port of ports){const key='port:'+port.id;if(!baseline.has(key))baseline.set(key,port.relativeToBoard);need(port.relativeToBoard.every((v,i)=>Math.abs(v-baseline.get(key)[i])<1e-9),'Anchor carrier '+port.id);}
+  // Finite rays through the real glass window at a grazing angle. A missing
+  // inactive panel used to expose the board. Threshold/targets are fixed in mm.
+  let leaks=0,reflector=0,screen=0;const rays=[];
+  for(const direction of[1,2,3].flatMap(s=>[[s,0,1],[-s,0,1],[0,s,1],[0,-s,1]]))for(const xy of[[-45.9,0],[40.18,0],[-2.86,-25.75],[-2.86,25.77]]){
+   const target=model.parts['front-glass-window-native'].localToWorld(new T.Vector3(...xy,3.6703591346740723)),normal=new T.Vector3(...direction).normalize().transformDirection(model.group.matrixWorld),ray=new T.Raycaster(target.clone().addScaledVector(normal,200),normal.clone().negate(),0,230),hits=ray.intersectObject(model.group,true),first=hits.find(opaque);if(first?.object.name==='display-inactive-reflector')reflector++;if(first?.object.name==='live-display')screen++;const leak=!!first&&['pcb-main','pcba-hardware','battery','rear-cover','rear-magnetic-hardware'].includes(first.object.name);if(leak)leaks++;rays.push({xy,direction,firstOpaque:first?.object.name??null,leak});
+  }
+  rows.push({rotation,progress,rigidity:true,ports,leaks,reflector,screen,rays});
+ }
+ model.group.rotation.set(0,0,0);model.group.userData.inspection.setProgress(0);model.group.updateMatrixWorld(true);
+ const protectedParts=['front-glass','front-glass-window-native','usb-c-native-open-assembly','usb-c-native-tongue','display-inactive-reflector','display-perimeter-seal'].filter(n=>model.parts[n]),colors=Object.fromEntries(protectedParts.map(n=>[n,model.parts[n].material.color.getHexString()]));
+ for(const shell of[{color:'#d5a846',opacity:1,finish:'brushed-metal'},{color:'#8456cf',opacity:.36,finish:'plastic'}]){draw('oblique',0,shell);for(const n of protectedParts)need(model.parts[n].material.color.getHexString()===colors[n],'Independent fixed material '+n);}
+ const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('');const bytes=await(await fetch(new URL(p.model.url,new URL('/platform/',location.origin)))).arrayBuffer(),report={schemaVersion:1,productId:p.id,before,syntheticTexture:true,guestExecution:false,modelSha256:await hash(bytes),geometrySha256:metadata.artifacts['geometry.bin'],rows,summary:{rigidPoses:rows.length,finiteRays:rows.reduce((n,r)=>n+r.rays.length,0),internalLeaks:rows.reduce((n,r)=>n+r.leaks,0),reflectorHits:rows.reduce((n,r)=>n+r.reflector,0),fixedMaterialChecks:protectedParts.length*2,anchorsUnchanged:true}};if(!before)need(report.summary.internalLeaks===0,'No grazing sightline to internals through display');await fetch('/results',{method:'POST',body:JSON.stringify(report)});draw('front');return report.summary;
+}
+window.sticky={model,metadata,draw,camera,r,T,check};draw();document.body.dataset.ready='true';
+</script>
