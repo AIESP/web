@@ -309,6 +309,7 @@ impl SocBus {
 
     /// Attach fresh peripheral-side devices and restore the levels driven by the persistent board.
     pub fn attach_board_devices(&mut self) {
+        for spi in [&mut self.periph.spi0,&mut self.periph.spi1] {crate::board::configure_flash_identity(self.board.name(),self.flash.len(),spi);}
         for (pin,source) in self.board.default_analog_inputs() {
             if (1..=20).contains(&pin) { self.periph.rtc.analog.set_default(pin,source); }
         }

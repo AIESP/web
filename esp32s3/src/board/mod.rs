@@ -293,3 +293,30 @@ pub fn make_board(name: &str) -> Option<Board> {
 pub fn configure_chip_identity(board:&str,efuse:&mut esp_periph::efuse::Efuse) {
     if matches!(board,"atoms3r"|"atom-voices3r"|"atoms3r-chatbot"|"stamps3bat"|"atoms3r-cam-chatbot"|"atoms3r-ext"|"atoms3r-cam"|"atoms3r-m12"|"atoms3r-m12-volcengine"|"sticks3"|"m5stack-k150"|"xiaozhi-card"|"m5stack-k146") {let r=efuse.ram.read(0x50);efuse.ram.write(0x50,(r&!(7<<21))|(1<<21));}
 }
+
+/// Sticky Rev01 schematic (2026-06-05), sheet7: fitted U17 W25Q256JVEIQ;
+/// alternative U9 ZB25Q256A is DNP. Official OSHW-reTerminal-Sticky 53b67d85.
+/// Select the Winbond family, retaining the capacity of the actual backing array.
+/// IDF v5.4 67c1de1e spi_flash_chip_winbond.c uses EFh and capacity19h for32MB/4B.
+pub fn configure_flash_identity(board:&str,flash_bytes:usize,spi:&mut esp_periph::spi_mem::SpiMem) {
+    if board=="seeed-reterminal-sticky"&&!spi.octal_flash {spi.jedec=[0xef,0x40,esp_periph::flash_jedec(false,flash_bytes)[2]];}
+}
+
+#[cfg(test)]
+mod identity_tests {
+    #[test]
+    fn sticky_flash_family_keeps_backing_capacity_and_other_boards_unchanged() {
+        let mut spi=esp_periph::spi_mem::SpiMem::new(true);spi.jedec=esp_periph::flash_jedec(false,32<<20);
+        super::configure_flash_identity("seeed-reterminal-sticky",32<<20,&mut spi);assert_eq!(spi.jedec,[0xef,0x40,0x19]);
+        super::configure_flash_identity("seeed-reterminal-sticky",16<<20,&mut spi);assert_eq!(spi.jedec,[0xef,0x40,0x18],"capacity is not hardcoded");
+        for board in ["none","seeed-reterminal-e1001","papermono","metalio-ink4"] {let mut p=esp_periph::spi_mem::SpiMem::new(true);let before=p.jedec;super::configure_flash_identity(board,32<<20,&mut p);assert_eq!(p.jedec,before);}
+        spi.octal_flash=true;spi.jedec=esp_periph::flash_jedec(true,32<<20);let before=spi.jedec;super::configure_flash_identity("seeed-reterminal-sticky",32<<20,&mut spi);assert_eq!(spi.jedec,before);
+    }
+    #[test]
+    fn sticky_flash_identity_survives_soc_reboot_without_clearing_storage() {
+        use esp_soc::SocBus as _;
+        let mut bus=crate::bus::SocBus::new(32<<20,0,[0;6]);bus.board=super::make_board("seeed-reterminal-sticky").unwrap();bus.attach_board_devices();
+        assert_eq!(bus.periph.spi0.jedec,[0xef,0x40,0x19]);assert_eq!(bus.periph.spi1.jedec,[0xef,0x40,0x19]);bus.flash[0x15c0000]=0x42;bus.periph.spi1.status|=2;
+        bus.reboot([0;6]);assert_eq!(bus.periph.spi1.jedec,[0xef,0x40,0x19]);assert_eq!(bus.flash[0x15c0000],0x42);assert_eq!(bus.periph.spi1.status&2,0);
+    }
+}

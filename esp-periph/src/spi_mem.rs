@@ -15,7 +15,7 @@ pub struct SpiMem {
     /// than 32 bits the HAL writes `(addr << (32 - bitlen)) | ones` (IDF v5.5.4
     /// hal/esp32/include/hal/spi_flash_ll.h:365-377), so a 24-bit address sits in bits 31:8 and the
     /// ROM's SPIRead writes `addr << 8` for its 32-bit 0xBB/0xEB phases; only a full 32-bit address
-    /// (4-byte-address commands, :368-370, not decoded here) stays right-aligned. The SPI_MEM
+    /// (explicit 4-byte-address commands, :368-370, decoded below) stays right-aligned. The SPI_MEM
     /// controllers (S3/C3/C6) take the register right-aligned
     /// (esp32s3/include/hal/spimem_flash_ll.h:590-594). Dedicated flash commands (FLASH_READ/PP/SE/BE)
     /// keep the address in bits 23:0 and a length in 31:24 on both (hal/spi_flash_hal_iram.c:75-82;
@@ -264,6 +264,15 @@ impl SpiMem {
                 return;
             }
             if self.log { eprintln!("[spi1] usr cmd {:#04x} addr {:#x}{} miso {} mosi {}", c, addr, if has_addr { "" } else { " (no addr)" }, if has_miso { miso_bytes } else { 0 }, if has_mosi { mosi_bytes } else { 0 }); }
+            // W25Q256JV explicit4-byte commands, independent of EN4B/EX4B mode.
+            // IDF v5.4 67c1de1e spi_flash_chip_winbond.c and spi_flash_defs.h:
+            // read13/0C/3C/6C/BC/EC, program12, erase21/DC.
+            // Only the sourced32MB Winbond profile opts in; other quad identities
+            // reject these opcodes. OPI is decoded above. A short address
+            // must not alias the upper bank into the lower16MB.
+            let four_byte=matches!(c,0x13|0x0c|0x3c|0x6c|0xbc|0xec|0x12|0x21|0xdc);
+            if four_byte&&(self.jedec!=[0xef,0x40,0x19]||!has_addr||addr_bits!=32) {if has_miso {self.set_w_bytes(&vec![0xff;miso_bytes]);}return;}
+            let flash_addr=if four_byte {addr_reg}else{addr};
             // A 24-bit erase takes its address from the first 24 bits on the wire: the address
             // phase, then MOSI bytes. ESP-IDF v5.5.5 on the S3 sends an erase through
             // `spi_flash_hal_common_command` as 16 address bits plus the low byte as data
@@ -271,10 +280,10 @@ impl SpiMem {
             // no such split. Its quad erases below 16 MB use the dedicated FLASH_SE / FLASH_BE
             // bits instead (components/hal/spi_flash_hal_iram.c:42-47), which carry the whole address.
             let erase_addr = if has_mosi && addr_bits < 24 {
-                self.w_bytes(((24 - addr_bits) / 8) as usize).iter().fold(addr, |a, &b| (a << 8) | u32::from(b))
-            } else { addr };
+                self.w_bytes(((24 - addr_bits) / 8) as usize).iter().fold(flash_addr, |a, &b| (a << 8) | u32::from(b))
+            } else { flash_addr };
             match c {
-                0x03 | 0x0b | 0x3b | 0x6b | 0xbb | 0xeb => { let d = rd(addr, miso_bytes); self.set_w_bytes(&d); }
+                0x03 | 0x0b | 0x3b | 0x6b | 0xbb | 0xeb | 0x13 | 0x0c | 0x3c | 0x6c | 0xbc | 0xec => { let d = rd(flash_addr, miso_bytes); self.set_w_bytes(&d); }
                 0x9f => { let j = self.jedec; self.set_w_bytes(&j); }
                 0x05 => { let s = self.status; self.set_w_bytes(&[s as u8]); }
                 0x35 => { let s = self.status; self.set_w_bytes(&[(s >> 8) as u8]); }
@@ -282,10 +291,10 @@ impl SpiMem {
                 0x04 => self.status &= !0x02,                      // WRDI
                 0x01 | 0x31 | 0x11 => self.status &= !0x02,        // WRSR*: latch consumed (keep QE set)
                 0x15 => self.set_w_bytes(&[0x00]),
-                0x02 | 0x32 | 0x38 => { let d = self.w_bytes(mosi_bytes); for (i, b) in d.iter().enumerate() { let x = addr as usize + i; if x < fsize { flash[x] &= *b; } } self.dirty.push((DirtyMem::Flash, addr as usize, d.len())); self.status &= !0x02; }
-                0x20 => { let a = (erase_addr as usize) & !0xfff; for b in flash.iter_mut().take((a + 0x1000).min(fsize)).skip(a) { *b = 0xff; } self.dirty.push((DirtyMem::Flash, a, 0x1000)); self.status &= !0x02; }
+                0x02 | 0x32 | 0x38 | 0x12 => { let d = self.w_bytes(mosi_bytes); for (i, b) in d.iter().enumerate() { let x = flash_addr as usize + i; if x < fsize { flash[x] &= *b; } } self.dirty.push((DirtyMem::Flash, flash_addr as usize, d.len())); self.status &= !0x02; }
+                0x20 | 0x21 => { let a = (erase_addr as usize) & !0xfff; for b in flash.iter_mut().take((a + 0x1000).min(fsize)).skip(a) { *b = 0xff; } self.dirty.push((DirtyMem::Flash, a, 0x1000)); self.status &= !0x02; }
                 0x52 => { let a = (erase_addr as usize) & !0x7fff; for b in flash.iter_mut().take((a + 0x8000).min(fsize)).skip(a) { *b = 0xff; } self.dirty.push((DirtyMem::Flash, a, 0x8000)); self.status &= !0x02; }
-                0xd8 => { let a = (erase_addr as usize) & !0xffff; for b in flash.iter_mut().take((a + 0x10000).min(fsize)).skip(a) { *b = 0xff; } self.dirty.push((DirtyMem::Flash, a, 0x10000)); self.status &= !0x02; }
+                0xd8 | 0xdc => { let a = (erase_addr as usize) & !0xffff; for b in flash.iter_mut().take((a + 0x10000).min(fsize)).skip(a) { *b = 0xff; } self.dirty.push((DirtyMem::Flash, a, 0x10000)); self.status &= !0x02; }
                 0xc7 | 0x60 => { for b in flash.iter_mut() { *b = 0xff; } self.dirty.push((DirtyMem::Flash, 0, fsize)); self.status &= !0x02; }
                 _ => { if has_miso { self.set_w_bytes(&vec![0u8; miso_bytes]); } }
             }
@@ -389,6 +398,26 @@ impl Device for SpiMem {
 #[cfg(test)]
 mod tests {
     use super::{DirtyMem, SpiMem};
+
+    fn w25_transaction(spi:&mut SpiMem,flash:&mut[u8],op:u8,address:u32,bits:u32,data:&[u8],read:bool)->u32 {
+        spi.write(0x34,2);spi.write(0x18,(1<<31)|if bits!=0 {1<<30}else{0}|if read {1<<28}else{0}|if !data.is_empty(){1<<27}else{0});
+        spi.write(0x1c,bits.saturating_sub(1)<<26);spi.write(0x20,(7<<28)|u32::from(op));spi.write(0x04,address);
+        spi.write(0x28,31);spi.write(0x24,(data.len().max(1)*8-1) as u32);spi.set_w_bytes(data);spi.write(0,1<<18);spi.execute(flash,&mut[]);spi.w[0]
+    }
+    #[test]
+    fn w25q256_explicit_four_byte_commands_do_not_alias_low_flash() {
+        const HIGH:usize=0x15c0000;const LOW:usize=HIGH&0xffffff;
+        let mut flash=vec![255;32<<20];flash[HIGH..HIGH+4].copy_from_slice(&[0x12,0x34,0x56,0x78]);flash[LOW..LOW+4].copy_from_slice(&[0x9a,0xbc,0xde,0xf0]);
+        let mut spi=SpiMem::new(true);spi.jedec=[0xef,0x40,0x19];
+        for op in[0x13,0x0c,0x3c,0x6c,0xbc,0xec] {assert_eq!(w25_transaction(&mut spi,&mut flash,op,HIGH as u32,32,&[],true),0x78563412);assert_eq!(w25_transaction(&mut spi,&mut flash,op,HIGH as u32,24,&[],true),0xffffffff,"short4B address is not a low-bank read");}
+        assert_eq!(w25_transaction(&mut spi,&mut flash,0x03,LOW as u32,24,&[],true),0xf0debc9a,"legacy24-bit read remains intact");
+        spi.dirty.clear();w25_transaction(&mut spi,&mut flash,0x06,0,0,&[],false);assert_eq!(spi.status&2,2);
+        w25_transaction(&mut spi,&mut flash,0x12,(HIGH+4)as u32,24,&[0;4],false);assert!(spi.dirty.is_empty());assert_eq!(&flash[LOW+4..LOW+8],&[255;4]);
+        w25_transaction(&mut spi,&mut flash,0x12,(HIGH+4)as u32,32,&[0x12,0x34,0x56,0x78],false);assert_eq!(&flash[HIGH+4..HIGH+8],&[0x12,0x34,0x56,0x78]);assert_eq!(spi.status&2,0,"existing WEL-consumption policy");assert_eq!(spi.dirty.last(),Some(&(DirtyMem::Flash,HIGH+4,4)));
+        for(op,size)in[(0x21,0x1000),(0xdc,0x10000)] {flash[HIGH..HIGH+size].fill(0);flash[LOW..LOW+size].fill(0x5a);let dirty=spi.dirty.len();w25_transaction(&mut spi,&mut flash,op,HIGH as u32,24,&[],false);assert_eq!(spi.dirty.len(),dirty);assert!(flash[HIGH..HIGH+size].iter().all(|b|*b==0));assert!(flash[LOW..LOW+size].iter().all(|b|*b==0x5a));w25_transaction(&mut spi,&mut flash,0x06,0,0,&[],false);w25_transaction(&mut spi,&mut flash,op,HIGH as u32,32,&[],false);assert!(flash[HIGH..HIGH+size].iter().all(|b|*b==255));assert!(flash[LOW..LOW+size].iter().all(|b|*b==0x5a));assert_eq!(spi.dirty.last(),Some(&(DirtyMem::Flash,HIGH,size)));}
+        flash[HIGH]=0x42;let id=spi.jedec;spi=SpiMem::new(true);spi.jedec=id;assert_eq!(spi.status&2,0);assert_eq!(w25_transaction(&mut spi,&mut flash,0x13,HIGH as u32,32,&[],true)&255,0x42,"controller reset needs no unmodeled EN4B latch");
+        spi.jedec=[0x20,0x40,0x19];assert_eq!(w25_transaction(&mut spi,&mut flash,0x13,HIGH as u32,32,&[],true),0xffffffff,"generic profile cannot pretend to implement Winbond4B");
+    }
 
     /// IDF v5.5.4 hal/esp32/include/hal/spi_flash_ll.h:365-378: the classic ESP32 shifts SPI_ADDR_REG out MSB first,
     /// so a 24-bit user address is written as `(addr << 8) | 0xff`, and the DIO read 0xBB uses a 28-bit address
