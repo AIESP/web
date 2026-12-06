@@ -1,0 +1,128 @@
+{
+  "sources": [
+    {
+      "path": "esp-periph/src/spi_mem.rs",
+      "sha256": "7eaf838e443e599c1c6bdb102ef2214606632fb866c1c171a86531fd4b4c1440"
+    },
+    {
+      "path": "esp32s3/src/bus.rs",
+      "sha256": "a67688eb67842473e53476be1fc89e1c891751bb7374e9eac7b83cea4c050fa6"
+    }
+  ],
+  "checkedAt": "2026-12-06T03:41:43.321281+00:00",
+  "sourceAfter": [
+    {
+      "path": "esp-periph/src/spi_mem.rs",
+      "sha256": "7911116dd72943e5c8260d7bacab58bfa70b67dae1165d8898b899767980f6c2",
+      "bytes": 48613
+    },
+    {
+      "path": "esp32s3/src/bus.rs",
+      "sha256": "8283787a49aafca9add8b843daacc8a8619a297fbec8e31f75f6a1d7ab323855",
+      "bytes": 64473
+    },
+    {
+      "path": "esp32s3/src/bus/flash_4b_tests.rs",
+      "sha256": "f0bdc7cf2d53fbbe71aa8585ad671fded4a03cca4d26f1cc35c79fa97867a93c",
+      "bytes": 3800
+    }
+  ],
+  "negative": {
+    "command": "cargo test -p esp32s3 --lib bus::flash_4b_regressions",
+    "exitCode": 101,
+    "passed": 1,
+    "failed": 4,
+    "indexPanics": 3,
+    "pageVersionLength": 135233,
+    "badIndex": 16780543,
+    "panickingAddress": "0xffff0000",
+    "opcodes": [
+      "0x12",
+      "0x21",
+      "0xdc"
+    ],
+    "argv": [
+      "cargo",
+      "test",
+      "-p",
+      "esp32s3",
+      "--lib",
+      "bus::flash_4b_regressions"
+    ]
+  },
+  "positive": {
+    "spiMemTestsPassed": 11,
+    "socMmioTestsPassed": 5,
+    "commands": [
+      "cargo test -p esp-periph --lib spi_mem::tests",
+      "cargo test -p esp32s3 --lib bus::flash_4b_regressions"
+    ],
+    "outOfBackingAddresses": [
+      "0xffff0000",
+      "0x02000000",
+      "0xffffffff"
+    ],
+    "actualMmioPath": true,
+    "newWasmOrGuestExecution": false,
+    "runs": [
+      {
+        "argv": [
+          "cargo",
+          "test",
+          "-p",
+          "esp-periph",
+          "--lib",
+          "spi_mem::tests"
+        ],
+        "exitCode": 0,
+        "passed": 11
+      },
+      {
+        "argv": [
+          "cargo",
+          "test",
+          "-p",
+          "esp32s3",
+          "--lib",
+          "bus::flash_4b_regressions"
+        ],
+        "exitCode": 0,
+        "passed": 5
+      }
+    ]
+  },
+  "scope": "Only actual nonempty physical writes from new Winbond quad4B12/21/DC may enter dirty; legacy/OPI/note_written unchanged.",
+  "privacyManualReview": "No user image/serial/data/Flash, BIN/WASM, hostnames, absolute personal paths or new source download in this delta.",
+  "schemaVersion": 1,
+  "baseCommit": "ab7ddca7020240e69f5a4512643fbbf74bbb2ca3",
+  "buildEnvironment": {
+    "CARGO_TARGET_DIR": "<task-native-target>",
+    "CARGO_BUILD_JOBS": "2",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0"
+  },
+  "privateArtifacts": [
+    {
+      "path": "output/sticky-flash-bounds/soc-mmio-negative.log",
+      "sha256": "4b2948cc78fba12fb083585c530df00973ef0caa3d79cc8e91c10f6d48ba6351",
+      "bytes": 2859
+    },
+    {
+      "path": "output/sticky-flash-bounds/soc-mmio-positive.log",
+      "sha256": "6cedfd9da4e26a45f8dfc972ff3fef7d2754b5294252dbdbca2017503c9f01ec",
+      "bytes": 1174
+    },
+    {
+      "path": "output/sticky-flash-bounds/spimem-positive.log",
+      "sha256": "ac7479ea79598c203aba6f1522d80378b9066897584cb26b61bc4173d804c31a",
+      "bytes": 1381
+    },
+    {
+      "path": "output/sticky-flash-bounds/negative-test-only.patch",
+      "sha256": "ef16c05d644d4c2104ec0fb88127f4d991ad248ac2e6fb3ffae1ba8450903892",
+      "bytes": 4253
+    }
+  ],
+  "privateArtifactPolicy": "Logs and negative patch remain task-local output; only their hashes and relative paths are tracked. No material pin or prior frozen payload changed."
+}

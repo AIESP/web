@@ -1066,3 +1066,7 @@ mod memory_origin_regressions;
 
 #[path = "bus/pins.rs"]
 mod pins;
+
+#[cfg(test)]
+#[path = "bus/flash_4b_tests.rs"]
+mod flash_4b_regressions;

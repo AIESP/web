@@ -291,10 +291,23 @@ impl SpiMem {
                 0x04 => self.status &= !0x02,                      // WRDI
                 0x01 | 0x31 | 0x11 => self.status &= !0x02,        // WRSR*: latch consumed (keep QE set)
                 0x15 => self.set_w_bytes(&[0x00]),
-                0x02 | 0x32 | 0x38 | 0x12 => { let d = self.w_bytes(mosi_bytes); for (i, b) in d.iter().enumerate() { let x = flash_addr as usize + i; if x < fsize { flash[x] &= *b; } } self.dirty.push((DirtyMem::Flash, flash_addr as usize, d.len())); self.status &= !0x02; }
-                0x20 | 0x21 => { let a = (erase_addr as usize) & !0xfff; for b in flash.iter_mut().take((a + 0x1000).min(fsize)).skip(a) { *b = 0xff; } self.dirty.push((DirtyMem::Flash, a, 0x1000)); self.status &= !0x02; }
+                // The new explicit4B commands can address beyond the backing.
+                // Only actual physical writes may invalidate SoC/JIT pages;
+                // never enqueue an out-of-range or zero-length dirty interval.
+                0x12 => {
+                    let a=flash_addr as usize;let d=self.w_bytes(mosi_bytes);let n=d.len().min(fsize.saturating_sub(a));
+                    if n!=0 {for (dst,&src) in flash[a..a+n].iter_mut().zip(&d) {*dst&=src;}self.dirty.push((DirtyMem::Flash,a,n));}
+                    self.status&=!0x02;
+                }
+                0x21 | 0xdc => {
+                    let size=if c==0x21 {0x1000}else{0x10000};let a=(erase_addr as usize)&!(size-1);let n=size.min(fsize.saturating_sub(a));
+                    if n!=0 {flash[a..a+n].fill(0xff);self.dirty.push((DirtyMem::Flash,a,n));}
+                    self.status&=!0x02;
+                }
+                0x02 | 0x32 | 0x38 => { let d = self.w_bytes(mosi_bytes); for (i, b) in d.iter().enumerate() { let x = flash_addr as usize + i; if x < fsize { flash[x] &= *b; } } self.dirty.push((DirtyMem::Flash, flash_addr as usize, d.len())); self.status &= !0x02; }
+                0x20 => { let a = (erase_addr as usize) & !0xfff; for b in flash.iter_mut().take((a + 0x1000).min(fsize)).skip(a) { *b = 0xff; } self.dirty.push((DirtyMem::Flash, a, 0x1000)); self.status &= !0x02; }
                 0x52 => { let a = (erase_addr as usize) & !0x7fff; for b in flash.iter_mut().take((a + 0x8000).min(fsize)).skip(a) { *b = 0xff; } self.dirty.push((DirtyMem::Flash, a, 0x8000)); self.status &= !0x02; }
-                0xd8 | 0xdc => { let a = (erase_addr as usize) & !0xffff; for b in flash.iter_mut().take((a + 0x10000).min(fsize)).skip(a) { *b = 0xff; } self.dirty.push((DirtyMem::Flash, a, 0x10000)); self.status &= !0x02; }
+                0xd8 => { let a = (erase_addr as usize) & !0xffff; for b in flash.iter_mut().take((a + 0x10000).min(fsize)).skip(a) { *b = 0xff; } self.dirty.push((DirtyMem::Flash, a, 0x10000)); self.status &= !0x02; }
                 0xc7 | 0x60 => { for b in flash.iter_mut() { *b = 0xff; } self.dirty.push((DirtyMem::Flash, 0, fsize)); self.status &= !0x02; }
                 _ => { if has_miso { self.set_w_bytes(&vec![0u8; miso_bytes]); } }
             }
@@ -417,6 +430,26 @@ mod tests {
         for(op,size)in[(0x21,0x1000),(0xdc,0x10000)] {flash[HIGH..HIGH+size].fill(0);flash[LOW..LOW+size].fill(0x5a);let dirty=spi.dirty.len();w25_transaction(&mut spi,&mut flash,op,HIGH as u32,24,&[],false);assert_eq!(spi.dirty.len(),dirty);assert!(flash[HIGH..HIGH+size].iter().all(|b|*b==0));assert!(flash[LOW..LOW+size].iter().all(|b|*b==0x5a));w25_transaction(&mut spi,&mut flash,0x06,0,0,&[],false);w25_transaction(&mut spi,&mut flash,op,HIGH as u32,32,&[],false);assert!(flash[HIGH..HIGH+size].iter().all(|b|*b==255));assert!(flash[LOW..LOW+size].iter().all(|b|*b==0x5a));assert_eq!(spi.dirty.last(),Some(&(DirtyMem::Flash,HIGH,size)));}
         flash[HIGH]=0x42;let id=spi.jedec;spi=SpiMem::new(true);spi.jedec=id;assert_eq!(spi.status&2,0);assert_eq!(w25_transaction(&mut spi,&mut flash,0x13,HIGH as u32,32,&[],true)&255,0x42,"controller reset needs no unmodeled EN4B latch");
         spi.jedec=[0x20,0x40,0x19];assert_eq!(w25_transaction(&mut spi,&mut flash,0x13,HIGH as u32,32,&[],true),0xffffffff,"generic profile cannot pretend to implement Winbond4B");
+    }
+
+    #[test]
+    fn w25q256_four_byte_dirty_ranges_are_only_the_actual_backing_writes() {
+        // Deliberately truncated backing is a bounds fixture, not another SKU
+        // or a claim that the physical Winbond part has a partial final block.
+        let end=(32<<20)-17;let mut flash=vec![255;end];
+        let mut spi=SpiMem::new(true);spi.jedec=[0xef,0x40,0x19];
+        w25_transaction(&mut spi,&mut flash,0x12,(end-2)as u32,32,&[0x12,0x34,0x56,0x78],false);
+        assert_eq!(spi.dirty,[(DirtyMem::Flash,end-2,2)]);assert_eq!(&flash[end-2..],&[0x12,0x34]);
+        for(op,size)in[(0x21,0x1000),(0xdc,0x10000)] {
+            let start=(end-1)&!(size-1);flash[start..].fill(0);spi.dirty.clear();
+            w25_transaction(&mut spi,&mut flash,op,(end-1)as u32,32,&[],false);
+            assert_eq!(spi.dirty,[(DirtyMem::Flash,start,end-start)]);assert!(flash[start..].iter().all(|&b|b==255));
+        }
+        let before=flash.clone();
+        for op in[0x12,0x21,0xdc] {for address in[32<<20,0xffff0000,u32::MAX] {
+            spi.dirty.clear();w25_transaction(&mut spi,&mut flash,op,address,32,if op==0x12{&[0;4]}else{&[]},false);
+            assert!(spi.dirty.is_empty(),"opcode {op:02x} at {address:08x}");assert!(flash==before,"must not wrap a high address");
+        }}
     }
 
     /// IDF v5.5.4 hal/esp32/include/hal/spi_flash_ll.h:365-378: the classic ESP32 shifts SPI_ADDR_REG out MSB first,
