@@ -1,0 +1,74 @@
+# Sticky SSD1677 X-decrement pixel order
+
+The unmodified official Sticky factory 1.2.0 image boots after the sourced
+Winbond/32 MiB Flash fix, but its display contains broken glyphs and a long bar.
+This change fixes RAM pixel placement for decreasing X. It leaves display
+presentation, RAM windows/counters, AM byte traversal, refresh/LUTs and firmware
+bytes unchanged.
+
+## Evidence and scope
+
+The image is 33,292,288 bytes, SHA-256
+`5cd55031ddee26cf32ed9e01dd89ed8d820bdbfe752d0140b136177fab26a2a2`.
+Its official pinned [firmware README](https://github.com/Seeed-Projects/OSHW-reTerminal-Sticky/blob/53b67d8536bb187f5a456912ef1a6912155e01d3/firmware/README.md)
+links the public release. No guest image, filesystem or user storage was edited.
+
+A single temporary native observation at source `7d4418840693a5417500c1d7ff8b8dfd6e7d6466`
+ran that unique image for 15 guest seconds, with the existing ROM, 32 MiB Flash
+and 8 MiB PSRAM. It reproduced the broken glyphs. The bounded trace captured
+128 summaries /15,708 bytes, SHA-256
+`67557a7b0766acb893de28bbe3c2b213f9b4bbc29eec2998fbb735206b33c4ea`:
+
+| Actual factory setting | Value |
+| --- | --- |
+| Data entry 11h | `02`: X decrement, Y increment, AM=0 |
+| Initial X/Y window | `799..0`, `0..479` |
+| Each initial 24h/26h bank | 48,000 bytes |
+| Progress region | X `679..600`, Y `83..396`, 3,140 bytes |
+| Glyph region | X `679..656`, Y `133..176`, 132 bytes |
+
+Only 11h/44h/45h/4Eh/4Fh parameters and 24h/26h length/first16 bytes plus
+entry/window/cursors were observed. There was no PC/full-SPI trace. The temporary
+patch was saved then removed, restoring the original source SHA-256
+`f0eee4b9fbf68ecaef6eb8869d3e8402fc634444eba3cb3e4ab1eb8b59e59192`.
+The diagnostic executable and every task-owned process exited.
+
+[SSD1677 Rev1.0](https://www.e-paper-display.com/SSD1677Specification.pdf),
+November2018, sections6.1.2,8.2–8.5 (printed pp12,38–40), defines MSB-first
+SPI data, independently selected X/Y direction and pixel-coordinate windows.
+The 2,576,883-byte source PDF SHA-256 is
+`4b5cc241f410722e54c4d756424907b90ed988502216ed5ed864dd0df78b7e0c`.
+The fixed official [panel conversion](https://github.com/Seeed-Projects/OSHW-reTerminal-Sticky/blob/53b67d8536bb187f5a456912ef1a6912155e01d3/examples/esp-idf/components/seeed_epaper/epaper_panel.c)
+uses MSB-first mono rasters, excluding SSD1677 from software X mirroring; its
+[driver](https://github.com/Seeed-Projects/OSHW-reTerminal-Sticky/blob/53b67d8536bb187f5a456912ef1a6912155e01d3/examples/esp-idf/components/seeed_epaper/driver/ssd1677.c)
+uses X decrement for mirror-X. This newer example is corroborating source;
+the old factory command values above were measured, rather than assumed equal.
+
+Previously `write_ram` decremented the cursor by eight but stored the byte
+unchanged: D7 remained at the lower physical X, even when the first stream
+pixel was at the higher X. Reversing the byte bits for X decrement fixes the
+within-byte order. The default X-increment path is identical. The bit direction
+applies to either bank; AM continues to choose the next byte's cursor traversal.
+No AM, gate/SM/GD, analog waveform or timing expansion is claimed.
+
+An offline counterfactual of the original raw frame, reversing only each
+8-source group, makes the broken glyphs readable as “Starting” and resolves
+the bar into a rounded progress indicator. That transformed image is only a
+diagnostic and is not post-fix guest evidence. Rotation is not the fix.
+
+## Regression and execution boundary
+
+Two tests construct a non-symmetric logical raster, pack it MSB-first, and
+independently place each logical pixel at its physical X/Y coordinate. Expected
+pixels are not derived by byte reversal or by the production cursor helper.
+They compare every RAM pixel, bank isolation, window wrap and the published
+frame for all four AM=0 X/Y directions, both banks, a partial window, the actual
+800x480 full window, and the actual 24x44 glyph window. Both new tests fail
+against the pre-fix implementation, including factory entry02 at RAM(0,0).
+
+`cargo test -p esp-soc --lib devices::ssd1677::tests` passes all11 tests,
+including existing gray/LUT, BUSY, mode2 bank swaps, segmented update, reset and
+malformed-command coverage. No new production WASM build or same-image
+post-fix execution was performed in this lane. The integrating lane must rebuild
+and compare the actual 2D frame and 3D carrier, serial output and inputs; boot
+progress alone does not establish full guest compatibility.

@@ -112,6 +112,11 @@ impl Ssd1677 {
     }
     fn write_ram(&mut self, bank: usize, byte: u8) {
         let x=usize::from(self.x); let y=usize::from(self.y);
+        // D7 is the first source pixel in the selected X direction (R11h
+        // ID0). A decreasing cursor reverses pixels within each addressed
+        // byte as well as the byte groups; leaving D7 at the lower X breaks
+        // MSB-first rasters into mirrored eight-pixel strips.
+        let byte=if self.entry & 1 == 0 {byte.reverse_bits()}else{byte};
         if x < RAM_WIDTH && y < RAM_HEIGHT { self.planes[bank][y*(RAM_WIDTH/8)+x/8]=byte; self.ram_bytes_written+=1; }
         let step_x=|x:u16| if self.entry & 1 != 0 {x.wrapping_add(8)} else {x.wrapping_sub(8)};
         let step_y=|y:u16| if self.entry & 2 != 0 {y.wrapping_add(1)} else {y.wrapping_sub(1)};
@@ -226,6 +231,59 @@ mod tests {
         lut[50..54].fill(2);lut[55..57].fill(1);lut[100..].fill(0x8f);send(&mut panel,0x32,&lut);
         send(&mut panel,0x22,&[0xcc]);send(&mut panel,0x20,&[]);panel.advance_to(40);
         assert_eq!(&panel.frame[..4],&[0xffff,0xffff,0,0]);
+    }
+    // Independent pixel oracle: start with a logical MSB-first raster, as in
+    // Seeed's fixed build_native_1bpp, then place each pixel in RAM coordinates.
+    // Do not derive expectations by reversing bytes or using write_ram's cursor.
+    fn check_x_mode_raster(entry: u8, bank: usize, left: u16, top: u16, width: u16, height: u16) {
+        let mut panel=Ssd1677::new(800,480,18,1);
+        let x_inc=entry & 1 != 0;let y_inc=entry & 2 != 0;
+        let (xs,xe)=if x_inc {(left,left+width-1)}else{(left+width-1,left)};
+        let (ys,ye)=if y_inc {(top,top+height-1)}else{(top+height-1,top)};
+        send(&mut panel,0x11,&[entry]);
+        let mut range=Vec::from(xs.to_le_bytes());range.extend(xe.to_le_bytes());send(&mut panel,0x44,&range);
+        let mut range=Vec::from(ys.to_le_bytes());range.extend(ye.to_le_bytes());send(&mut panel,0x45,&range);
+        send(&mut panel,0x4e,&xs.to_le_bytes());send(&mut panel,0x4f,&ys.to_le_bytes());
+        let mut data=vec![0;usize::from(width/8)*usize::from(height)];
+        let mut expected=vec![255;RAM_BYTES];
+        for v in 0..height {for u in 0..width {
+            // Nonperiodic and not invariant under a byte's bit reversal.
+            let (column,row)=(u32::from(u),u32::from(v));
+            let white=(column*13+row*7+column*row)%17<8;
+            if white {data[usize::from(v)*usize::from(width/8)+usize::from(u/8)]|=0x80>>(u%8);}
+            let x=usize::from(if x_inc {left+u}else{left+width-1-u});
+            let y=usize::from(if y_inc {top+v}else{top+height-1-v});
+            let pixel=&mut expected[y*(RAM_WIDTH/8)+x/8];let mask=0x80>>(x%8);
+            if white {*pixel|=mask;}else{*pixel&=!mask;}
+        }}
+        send(&mut panel,if bank==0 {0x24}else{0x26},&data);
+        // Report an individual physical pixel before comparing complete banks.
+        for y in 0..RAM_HEIGHT {for x in 0..RAM_WIDTH {
+            let i=y*(RAM_WIDTH/8)+x/8;let mask=0x80>>(x%8);
+            assert_eq!(panel.planes[bank][i]&mask,expected[i]&mask,"entry {entry}, bank {bank}, RAM ({x},{y})");
+        }}
+        assert_eq!(panel.planes[bank],expected);
+        assert!(panel.planes[1-bank].iter().all(|&v|v==255),"the other bank is isolated");
+        assert_eq!((panel.x,panel.y),(xs,ys),"the completed window wraps to its own start");
+        assert_eq!(panel.ram_bytes_written,data.len() as u64);
+        assert!(panel.frame.iter().all(|&p|p==0xffff),"RAM writes alone retain the optical image");
+        send(&mut panel,0x22,&[0xc4]);send(&mut panel,0x20,&[]);panel.advance_to(20);
+        // With OTP-default mono endpoints, BW alone controls black/white.
+        if bank==0 {for gate in 0..480 {for source in 0..800 {
+            let index=gate*(RAM_WIDTH/8)+source/8;let mask=0x80>>(source%8);
+            assert_eq!(panel.frame[(479-gate)*800+source],if expected[index]&mask!=0 {0xffff}else{0});
+        }}}
+    }
+    #[test]
+    fn x_mode_msb_raster_matches_independent_pixels_in_each_direction_and_bank() {
+        for entry in 0..4 {for bank in 0..2 {check_x_mode_raster(entry,bank,8,2,24,5);}}
+    }
+    #[test]
+    fn sticky_factory_decrement_x_full_and_glyph_windows_match_pixel_oracle() {
+        // Actual unmodified 1.2.0: entry=02, 800x480 full window /48000 B,
+        // and X 679..656, Y 133..176 /132 B. Native bounded trace 2026-12-06.
+        check_x_mode_raster(2,0,0,0,800,480);
+        for bank in 0..2 {check_x_mode_raster(2,bank,656,133,24,44);}
     }
     #[test]
     fn malformed_addresses_and_long_commands_do_not_panic() {
