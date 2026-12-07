@@ -22,33 +22,51 @@
 
 3MF 没有显示屏、PCB、连接器、螺丝、电池或扬声器 CAD，也没有明确的 V1.2 机械版号。与 CoreBoard/BaseBoard V1.2 的对应关系来自官方装配说明及可见布局，不能据此认证全部机械差异。
 
-显示盖板 **43.3×43.3×0.7 mm**、显示有效区 **38.39×38.39 mm** 来自 H0216F002AMT004-1 图纸；盖板圆角和装配高度仍为估算。盖板前面 Z=6.25，显示面 Z=6.26 mm。
+当前正式模型已包含 after05 及此前屏幕、可见 PCB、印刷与接口修复。2026-12-07 的[逐口与屏壳 CPU 复核](evidence/ports-espressif-20261201/round21-doc-consistency-20261207/cpu-observations.json)绑定模型 `79318548…`、几何 `6e82682e…`，用于纠正本页沿用旧资产数值的问题。本次是 **doc consistency repair**，没有修改几何，也没有提升整机或端口的完成状态。
 
-`pcb-main`、`pcb-base` 保持稳定 ID 和可读的 **UNKNOWN**。背面深色表面是估算的 base PCB，不是官方背盖；背字、七个焊盘和四个可见螺丝头仍是照片派生外观，QR、走线、元件和隐藏螺纹没有补造。USB 是置于官方开口内的通用视觉口，插合深度未核实，`allowConnections` 仍为 false。厂家 CAD 已有侧孔、通风孔和键帽纹路，旧的估算孔洞标记已移除。
+显示盖板 **43.3×43.3×0.7 mm**、显示有效区 **38.39×38.39 mm**、LCM **40.29×41.09×0.8 mm** 和 OCA **0.18 mm** 来自 H0216F002AMT004-1 V1。当前名义堆叠如下；这些装配 Z 依赖 CAD 座台与模型注册，不是实机剖面测量：
+
+| 对象 | 当前模型 Z（mm，+Z 朝显示面外） | 依据与边界 |
+| --- | --- | --- |
+| CG 盖板 | 后面 4.75，前面 5.45 | 后面贴合 CAD 座台；R5 与绝对装配位置仍为估算 |
+| LCM 模组 | 后面 3.77，前面 4.57 | 从 CG 后面扣除 0.18 OCA 与 0.8 LCM 名义厚度；Y=−0.415 为图纸约束的注册估算 |
+| AA 客体帧承载面 | 4.59，完整 38.39×38.39 | 在 CG 前面以内约 0.86 mm；具体发光层深度未知，不能视作材料剖面 |
+| CAD 前框最高面 | 5.54997015 | CG 前面低约 0.09997 mm；下边中部存在原始 CAD 开口，座台并非整圈连续 |
+
+旧说明的 CG 前面 6.25、显示面 6.26 mm 不适用于当前资产。CG 是实际机械与输入首个命中面；按其来源注册把接触点映射到完整 AA。显示面使用传入的客体纹理，未抬到玻璃外侧。CG 的透光渲染参数是视觉估算，不能据此认证实物光学或触摸传感器标定。正面直边每侧名义边框为 `(43.3−38.39)/2=2.455 mm`；圆角、隐藏 FPC 与装机公差仍未闭合。
+
+`pcb-main`、`pcb-base` 保持稳定 ID 与 **UNKNOWN**。当前板形、开孔、可见器件外形、印刷和部分线段已有同型号照片依据；它们仍是照片重建与估算高度，不是板级 CAD、铜层或完整 BOM。CoreBoard 名义中面 Z=2.1、BaseBoard 中面 Z=−4.9、各厚 1 mm 均沿用占位估算。背面深色表面属于 BaseBoard，不是官方背盖。四个背面可见螺丝的头体与凹面表示四颗紧固件；装配指南另画出的四颗 CoreBoard 螺丝，其装机尺寸仍未知。隐藏螺纹、完整线束及精确插合没有补齐。UNKNOWN 的本轮 GPU 可读性未重新验证。
+
+四组外露口的稳定图 ID、当前口沿架与刚体归属如下。坐标为毫米模型装配架；`n` 朝外，`u` 为切向。它们是当前注册结果，不是新的安装精度测量。
+
+| 图 ID／来源身份 | 口沿中心 (X,Y,Z) | n；u | 承载刚体 |
+| --- | --- | --- | --- |
+| `usb-c`／CoreBoard USB | (0.001, −21.95, −1.6310275) | (0,−1,0)；(1,0,0) | `pcb-main` |
+| `module-left`／前视 H2 | (−21.95, 0.014, −2.0510275) | (−1,0,0)；(0,1,0) | `pcb-base` |
+| `module-right`／前视 H1 | (21.95, 0.014, −2.0510275) | (1,0,0)；(0,1,0) | `pcb-base` |
+| `back-pads`／七个背触点组 | (−0.0704895284, −15.2266176142, −5.48) | (0,0,−1)；(−1,0,0) | `pcb-base` |
+
+USB 仍是位于原厂开口内的通用视觉口。原理图 USB2 设计料号 `161N-4OSD43` 的系列组件候选与安装 datum 调查尚未采用为正式模型；0.5610275 mm 是占位板面与条件系列图注册的差，不是实测安装错位，不能用来移动 PCB。左右 2×10 排母保留原 CAD 2.54 mm 孔阵列，黑壳深度采用 6.2±0.5 mm 条件照片估计；供应商通用系列图 8.5 mm 与它的冲突仍未解决。七个背触点的 XY 来自条件照片标定，Z 继承名义板厚。精确实装版次、pin1、插深与止挡尚未确认，四口均保持机械草稿与 `allowConnections=false`。厂家 CAD 的侧孔、通风孔和按键纹路仍原样保留。
 
 ## 核验结果
 
-[几何核验](evidence/mosaico-model-official/geometry-verification.json)绑定本次最终模型摘要。逐一比较 71,196 个原件顶点实例，Float32 导出最大误差 **0.000000479 mm**；23,732 个原三角形全部对应。主壳为 **44.8980027×44.8980027×11.10000038 mm**。完整查看器约 44.898×44.900×12.015 mm，包含派生显示/背板外观；它不是独立制造尺寸证据。
+[本轮几何核验](evidence/ports-espressif-20261201/round21-doc-consistency-20261207/geometry-verification.json)重新读取固定原始 3MF，与当前正式几何逐一比较 71,196 个原件顶点实例，Float32 导出最大误差 **0.000000479 mm**；23,732 个原三角形全部对应。主壳为 **44.8980027×44.8980027×11.10000038 mm**。这个尺寸只描述壳，不是完整产品制造尺寸。原[几何核验](evidence/mosaico-model-official/geometry-verification.json)保留历史身份。
 
-[照片对照参数](evidence/mosaico-model-official/alignment.json)继续采用官方 V1.2 原图中的独立盖板角点标定相机，模型没有拉伸。正斜视/另一斜视的盖板拟合 RMS 分别为 6.77/3.39 px，外壳边界角点平均偏差为 **10.09/8.03 px**。角点为直边外推，约 ±5 px；外壳圆角、照片透视、版次和估算的显示座高均影响结果。这是有限地标对照，**没有通过整机 1:1、完整照片或制造公差验收**。
+[原照片对照参数](evidence/mosaico-model-official/alignment.json)属于当时资产与相机，保留正斜视/另一斜视盖板拟合 RMS 6.77/3.39 px、外壳角点平均偏差 10.09/8.03 px 及约 ±5 px 的地标不确定度。它不因本页更新而成为当前盖板高度或后续资产的照片验收；**没有通过整机 1:1、完整照片或制造公差验收**。
 
-无头浏览器检查了[原色](evidence/mosaico-model-official/mosaico-official-isometric.png)、[背面](evidence/mosaico-model-official/mosaico-official-back.png)、[USB/双键边](evidence/mosaico-model-official/mosaico-official-bottom.png)、[金色](evidence/mosaico-model-official/mosaico-official-gold.png)、[透明紫色](evidence/mosaico-model-official/mosaico-official-purple.png)及[完整展开](evidence/mosaico-model-official/mosaico-official-expanded-purple.png)。两层 UNKNOWN 清楚可读，反复展开/复位 20 次无位置漂移。完整检查和截图摘要见[本次回执](evidence/mosaico-model-official/receipt.json)。旧的[照片估算模型回执](evidence/mosaico-model/receipt.json)保留为历史，不作为本次官方几何的验收依据。
+历史无头浏览器记录包含[原色](evidence/mosaico-model-official/mosaico-official-isometric.png)、[背面](evidence/mosaico-model-official/mosaico-official-back.png)、[USB/双键边](evidence/mosaico-model-official/mosaico-official-bottom.png)、[金色](evidence/mosaico-model-official/mosaico-official-gold.png)、[透明紫色](evidence/mosaico-model-official/mosaico-official-purple.png)与[完整展开](evidence/mosaico-model-official/mosaico-official-expanded-purple.png)，身份见[原回执](evidence/mosaico-model-official/receipt.json)。这些图与更早的[照片估算模型回执](evidence/mosaico-model/receipt.json)均保持历史资格，不转签本轮。
+
+本轮仅调用当前生产 `createManufacturerModel` 作 CPU 构造与射线检查：四口正交架、旋转与 0/50/100/0% 展开后的承载相对架、屏/CG 同步及 20 次精确复位均通过；八个座台采样保留下边中部开口，三处 CG 接触点映射到真实 AA 的 host UV。测试使用空 CPU 纹理，不评估像素、照片外观或 GPU 可读性。本页修正也不授予电气、协议或固件兼容。
 
 ## 重建
 
-导入器仅用 Python 标准库；必须提供固定摘要的本地来源，或显式允许网络获取。
+原始导入器仅用 Python 标准库；它重建最初的壳/按钮与估算显示层，不包含全部后续修复，不能直接覆盖当前资产或将它与当前模型 `cmp` 当成成功条件。当前资产的独立 CPU 复核命令如下；输出须指向新目录。
 
 ```sh
-python3 tools/build-mosaico-model.py --source /path/to/ESP-MOSAICO.3mf --output /tmp/mosaico-rebuilt
-# 或直接从固定官方 URL 获取并核对摘要，不保存原始大包：
-python3 tools/build-mosaico-model.py --allow-network --output /tmp/mosaico-rebuilt
-cmp web/platform/assets/espressif-esp-mosaico/model.json /tmp/mosaico-rebuilt/model.json
-cmp web/platform/assets/espressif-esp-mosaico/geometry.bin /tmp/mosaico-rebuilt/geometry.bin
-python3 tools/verify-mosaico-model.py --source /path/to/ESP-MOSAICO.3mf
-# 可选照片相机复算另需 numpy/scipy：
-python3 tools/verify-mosaico-model.py --source /path/to/ESP-MOSAICO.3mf --photo-alignment
-node --test tools/platform-mosaico-model-test.mjs tools/platform-model-inspection-test.mjs tools/platform-input-test.mjs tools/platform-view-test.mjs
-python3 -m http.server 8187 --directory web
+mkdir /tmp/mosaico-review-new
+node tools/audit-mosaico-round21.mjs /path/to/assembled-source /tmp/mosaico-review-new/cpu-observations.json
+PYTHONDONTWRITEBYTECODE=1 python3 -B tools/verify-mosaico-model.py --source /path/to/ESP-MOSAICO.3mf --output /tmp/mosaico-review-new
+node --test tools/platform-mosaico-model-test.mjs tools/platform-mosaico-source-test.mjs
 ```
 
 访问 `/platform/mosaico-model-review.html` 可复查三种配色和展开结构。此页不启动固件。产品的新默认固件为官方 **Vibe 0.3.0 raw 恢复镜像**，不含 Hello；完整 Hello 恢复项仍保留为 factory。下载链路和 CORS 检查见[下载回执](evidence/mosaico-download-20261115/README.md)，真实触控/按键后的固件结果仍由运行报告单独记录。

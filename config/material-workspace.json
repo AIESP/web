@@ -2836,9 +2836,10 @@
     },
     {
       "path": "docs/platform/mosaico-model.md",
-      "sha256": "1bf3cc8f24eb6f3770ee772e3d1f6e31581a8117e164d130ba72ebd88ef23059",
-      "bytes": 7161,
-      "mode": 420
+      "sha256": "5bb1716b07fe0f3e152c24c26f2707251341a166cb390995d088cf0c58d45784",
+      "bytes": 10363,
+      "mode": 420,
+      "originalSha256": "1bf3cc8f24eb6f3770ee772e3d1f6e31581a8117e164d130ba72ebd88ef23059"
     },
     {
       "path": "docs/platform/mosaico-runtime.md",
@@ -17652,6 +17653,20 @@
       "mode": 420
     },
     {
+      "path": "tools/audit-mosaico-round21.mjs",
+      "sha256": "40627b32e5601e511741d96a147fc064d57279a9eaf9dd795655a430b739ec93",
+      "bytes": 9927,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/audit-mosaico-source-round21.py",
+      "sha256": "20d05f2e0e8ce9e6c83b18e96b1a225ff432fa221e610afdfd624fc5937e177f",
+      "bytes": 3098,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/audit-platform-i18n.mjs",
       "sha256": "07a31affadcff02ff5a855f0cb28f157d3c712cef93be999cbd1f5e21f89620a",
       "bytes": 2701,
@@ -26520,6 +26535,27 @@
       "addedAfterImport": true
     },
     {
+      "path": "tools/m5stack-u002-cpu-20261207.py",
+      "sha256": "6a9e64abbefc6911fa516ace4c5250d10baf989a085de020c3da45aec0af30c4",
+      "bytes": 7984,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/m5stack-u002-frame-cpu-20261207.mjs",
+      "sha256": "c487df276d14fa023d65dab2b2b4078f1a33f25c09644a84c41a6046a2726a71",
+      "bytes": 9296,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/m5stack-u002-portframe-20261207.py",
+      "sha256": "c2e4727d1625cce5bd66ac96a4d4894023e5d8a60dd09887f9f153f430c8c6c2",
+      "bytes": 11934,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/m5stack-u006-browser-20261201.js",
       "sha256": "d19b2048d248346fc93418d1cbbdb2eef40f9d5cc5ed9e1f4c47785180ca16ad",
       "bytes": 5676,
@@ -33168,6 +33204,13 @@
       "path": "tools/repair-cloudzao-ink4-recess-appearance-20261202.py",
       "sha256": "2749bb445e74a4f73b51444ff0cb73bd32dda587b595d8b1ab163f5e39c2ed00",
       "bytes": 3423,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/repair-cloudzao-ink4plus-20261207.py",
+      "sha256": "f8af2f09034d5168446e46b119307e4502093660432d047fa5975d4378b14fb8",
+      "bytes": 4561,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -39951,8 +39994,8 @@
     },
     {
       "path": "web/platform/catalog/accessory-connections.json",
-      "sha256": "60ee8605a3c429cfd64634c88c9adfae9f41ad0fe1edcbe12728fcedb8fcaa99",
-      "bytes": 1962865,
+      "sha256": "a2f61f6f5e8013cad2d49f0762988203e2701430e8541e523eeba567f09f4548",
+      "bytes": 1965810,
       "mode": 420,
       "originalSha256": "5d2193b3940ea7ffa51d26056de4539bfcf8c3490d8195b8ca72c482c37c20fc"
     },
