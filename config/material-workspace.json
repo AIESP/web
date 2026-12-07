@@ -6,7 +6,7 @@
       "id": "waveshare-runtime",
       "path": "materials/waveshare/runtime",
       "profile": "runtime",
-      "manifestSha256": "5cb05079d2eaed80cfb44e08b022ed310e416b3273b87266a7b49bab94b55edb",
+      "manifestSha256": "caa51c0a0e6cd4f4d196edf7560dadf4a2965cd8d9067a7fbfcf632af2f7f6c8",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -14,7 +14,7 @@
       "id": "waveshare-sources",
       "path": "materials/waveshare/sources",
       "profile": "full",
-      "manifestSha256": "4eb21ed35e3a85f830202d4f8f0a0e1c70cf32ca54ed218b533d615224159d87",
+      "manifestSha256": "a5109a7ed29a4a5086e250fcddf343d07b59bcd757d014991e8a5308ec5d9e6b",
       "repository": "https://github.com/AIESP/waveshare.git",
       "gitlinkPath": "materials/waveshare"
     },
@@ -38,7 +38,7 @@
       "id": "seeed-runtime",
       "path": "materials/seeed/runtime",
       "profile": "runtime",
-      "manifestSha256": "69a41b21b9d7e6bdac462b8bdf7b354225cd07d5ac3e806a058b032d7b6f302b",
+      "manifestSha256": "159a8a07c97a41b4a2cae16cad6c9070af522570035b0630f4d0939da915c069",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -46,7 +46,7 @@
       "id": "seeed-sources",
       "path": "materials/seeed/sources",
       "profile": "full",
-      "manifestSha256": "d3e636b4e2bafa483f37f22c7844dd2c58f0b7e2001de3dff337db9c86944cf1",
+      "manifestSha256": "8e0307523f237f5f2b400a685a3f8e59492c9b81fffe1e6e749333b8e0151f90",
       "repository": "https://github.com/AIESP/seeed.git",
       "gitlinkPath": "materials/seeed"
     },
@@ -54,7 +54,7 @@
       "id": "lilygo-runtime",
       "path": "materials/lilygo/runtime",
       "profile": "runtime",
-      "manifestSha256": "1603cd6b5ade44dbbc0197f3f10e40d93b380805e4543e5e254c67f953d09b9e",
+      "manifestSha256": "e1b6d6f62bdc33a05648cafd780abcdc9900b26eae3adb13e64f484f545ba2cd",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -62,7 +62,7 @@
       "id": "lilygo-sources",
       "path": "materials/lilygo/sources",
       "profile": "full",
-      "manifestSha256": "958b431115060b59ab82e22b0d9c0ede382faded6f617e13245de4371b5f13d6",
+      "manifestSha256": "2a8160d82e266bf54d48b858fab1f0ea2a9cfa63ef465293d12cdb456feac044",
       "repository": "https://github.com/AIESP/lilygo.git",
       "gitlinkPath": "materials/lilygo"
     },
@@ -102,7 +102,7 @@
       "id": "research-evidence",
       "path": "archives/research-evidence",
       "profile": "full",
-      "manifestSha256": "b1c7630e4174395904abe45aa71fe8b2658545f88f58393e6fab7cabb84a56cb"
+      "manifestSha256": "f53289cc0fc2789c1fd9de210b7bf7c433bcaa16a437fb89aa2dea4dabd8aef2"
     }
   ],
   "coreFiles": [
@@ -120,21 +120,21 @@
     },
     {
       "path": ".github/workflows/check-firmware-update.yml",
-      "sha256": "e71b0f96767182e52d82d7a9614654bf52571ae8281d4d3de3d23551b847dd2d",
+      "sha256": "1e73734068f3975b8a343314a23b3c52ad20db5c530ffce81e97e73cde5c4443",
       "bytes": 5403,
       "mode": 420,
       "originalSha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "f39381fe143bd730df710f3490c32599eb134283161df927706811754af9a134",
+      "sha256": "4087733493b828fad118581860eee27a3611edd8cd745603dc67aea071d81955",
       "bytes": 9747,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "0e2f905e6e63d5a28508534a69122f1e358140383ee489b4f024073cf177de1a",
+      "sha256": "eae355e2af78c3bd5861e62db6427966ca2809f6d6427f350dc183dd889414ba",
       "bytes": 6776,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
@@ -493,8 +493,8 @@
     },
     {
       "path": "config/pages-publication.json",
-      "sha256": "cda2dc61f040eb6d0c9b118bb39c056c3c4ceaec94fa74ab1991a7ae3a71294d",
-      "bytes": 29862,
+      "sha256": "76835a95e3a94ff412370ab7e74a7699379ccc33519990edca15c533ce84b987",
+      "bytes": 29910,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "4446f2a58fef4852db6f110a7689db880df5c31b76a07ac809d5ccf5429594cf"

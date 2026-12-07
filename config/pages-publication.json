@@ -4,10 +4,10 @@
   "brands": {
     "cloudzao": "e335066b83d6b69f6571bbb409f91d0c4066e24c",
     "espressif": "09c72ec3b485c57a878af8f13c17a4c75a359547",
-    "lilygo": "6b887154d353fe1d1a2097f1d1e62400a3507fe3",
+    "lilygo": "37a0f0bd5a2c798dacc2b12d06950a8abbb13399",
     "m5stack": "7329acddf49898e6778129b26cc0f7214326818b",
-    "seeed": "497e09a0bfcea83b1b674d169c8365a54ad0a07a",
-    "waveshare": "2729753d26afc8882b6d0f992a6030550a10ead0"
+    "seeed": "f72e613fba74a29c860a408f6674683abab3bf9f",
+    "waveshare": "75ddd361022c938ed37f0c953767ad35c90d56d6"
   },
   "models": [
     "cloudzao-claw-154",
@@ -898,6 +898,7 @@
     "m5stack-unitv2-u078-d-case-cad",
     "m5stack-unitv2-m12-u078-m12-case-cad",
     "m5stack-unit-cat1-cn-u204-case-cad",
-    "m5stack-unit-nbiot-cn-u112-case-cad"
+    "m5stack-unit-nbiot-cn-u112-case-cad",
+    "waveshare-p4-module-16mb-ipex-mechanical"
   ]
 }
