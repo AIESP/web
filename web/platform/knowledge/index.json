@@ -1040,7 +1040,7 @@
       "catalogId": "lilygo-t-lora-c6",
       "name": "LILYGO T-Lora C6",
       "url": "./lilygo-t-lora-c6.json",
-      "updatedAt": "2026-11-22T09:33:51Z"
+      "updatedAt": "2026-12-07T07:51:36.556707Z"
     },
     {
       "id": "lilygo-t-lora-dual",
@@ -2008,7 +2008,7 @@
       "catalogId": "seeed-xiao-epaper-ee03-p103-mono",
       "name": "Seeed Studio XIAO EE03 DIY Kit · 10.3\" Monochrome eInk",
       "url": "./seeed-xiao-epaper-ee03-p103-mono.json",
-      "updatedAt": "2026-12-02T05:59:07.361935Z"
+      "updatedAt": "2026-12-07T07:24:15.351855Z"
     },
     {
       "id": "seeed-xiao-epaper-ee04-p0583-mono",
@@ -2330,7 +2330,8 @@
       "kind": "product",
       "catalogId": "waveshare-esp32-p4-module-16mb-ipex",
       "url": "./waveshare-esp32-p4-module-16mb-ipex.json",
-      "updatedAt": "2026-11-23T19:12:17Z"
+      "updatedAt": "2026-12-07T07:44:23Z",
+      "name": "Waveshare ESP32-P4-MODULE-16MB-IPEX"
     },
     {
       "id": "waveshare-esp32-p4-module-32mb-ipex",

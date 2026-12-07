@@ -63713,30 +63713,78 @@
       "controls": [],
       "interfaces": [],
       "sources": [
-        {
+{
           "id": "overview",
           "title": "官方规格、SKU 与选项",
           "url": "https://www.waveshare.com/esp32-p4-module.htm",
           "checkedAt": "2026-11-23"
         },
-        {
+{
           "id": "schematic",
           "title": "官方原理图／数据资料",
           "url": "https://files.waveshare.com/wiki/ESP32-P4-Module/ESP32-P4-Module-datasheet.pdf",
           "checkedAt": "2026-11-23"
         },
-        {
+{
           "id": "platform-factory",
           "title": "官方原厂镜像适用板表",
           "url": "https://raw.githubusercontent.com/waveshareteam/ESP32-P4-Platform/c943ea11a74024ca46ee57d413a7d271760d2a37/firmware/README.md",
           "checkedAt": "2026-11-23"
         },
-        {
+{
           "id": "platform-bsp",
           "title": "Waveshare esp32_p4_platform 2.0.1 BSP",
           "url": "https://components-file.espressif.com/components/waveshare/esp32_p4_platform/2.0.1/download/4d1f0663-bf7a-4c19-acb4-ec8af0687c8f.zip",
           "checkedAt": "2026-11-23"
-        }
+        },
+{
+  "id": "manufacturer-cad-archive",
+  "title": "manufacturer-cad-archive",
+  "url": "https://files.waveshare.com/wiki/ESP32-P4-Module/ESP32-P4-Module-3D.zip",
+  "checkedAt": "2026-11-23"
+},
+{
+  "id": "manufacturer-cad",
+  "title": "manufacturer-cad",
+  "url": "https://files.waveshare.com/wiki/ESP32-P4-Module/ESP32-P4-Module-3D.zip",
+  "checkedAt": "2026-11-23"
+},
+{
+  "id": "manufacturer-schematic",
+  "title": "manufacturer-schematic",
+  "url": "https://files.waveshare.com/wiki/ESP32-P4-Module/ESP32-P4-Module-datasheet.pdf",
+  "checkedAt": "2026-11-23"
+},
+{
+  "id": "current-cn-sku35057",
+  "title": "current-cn-sku35057",
+  "url": "https://www.waveshare.net/shop/ESP32-P4-Module-U.htm",
+  "checkedAt": "2026-12-05"
+},
+{
+  "id": "own-sku35057-front",
+  "title": "own-sku35057-front",
+  "url": "https://www.waveshare.net/photo/development-board/ESP32-P4-Module/ESP32-P4-Module-U-1.jpg",
+  "checkedAt": "2026-12-05"
+},
+{
+  "id": "own-sku35057-back-normal",
+  "title": "own-sku35057-back-normal",
+  "url": "https://www.waveshare.net/photo/development-board/ESP32-P4-Module/ESP32-P4-Module-U-3.jpg",
+  "checkedAt": "2026-12-05"
+},
+{
+  "id": "common-land-pattern",
+  "title": "common-land-pattern",
+  "url": "https://files.waveshare.com/wiki/ESP32-P4-Module/ESP32-P4-Module-PCB-Land-Pattern.zip",
+  "checkedAt": "2026-12-04"
+},
+{
+  "id": "common-module-doc",
+  "title": "common-module-doc",
+  "url": "https://docs.waveshare.com/ESP32-P4-Module",
+  "checkedAt": "2026-12-04"
+}
       ],
       "limitations": [
         "当前虚拟芯片使用 P4 rev3.1 / ECO5 ROM；硬件修订版须按实物确认，不能把该虚拟版本等同于全部在售实物。",
@@ -63745,17 +63793,17 @@
         "商城 With/Without IPEX 选项指射频连接器，不是排针；带 IPEX 两个 SKU 当次商城显示不可售。",
         "未确认此精确模块／选项的独立原厂恢复镜像；通用 ESP-IDF hello_world 作为独立示例，不冒充出厂固件。",
         "精确 SKU 35057：排针、天线、相机、PoE 与附屏套件按商品页逐项区分；芯片修订版不是另一个 SKU。",
-        "3D 可视来源尚在转换；暂不宣称机械装配或屏幕原厂运行通过。",
+        "已采用来源可追溯的局部模型：黑色基材、金色孔壁及遮罩照片；5个坐标架仅供观察，不代表机械插合、电气或固件通过。",
         "此 SKU 不含显示器；原厂恢复镜像的外接屏需求不会隐式变成板载屏幕。",
         "已调查官方模块资料与当前平台原厂清单，未找到该裸模块专用原厂镜像；默认通用 Hello 示例明确为 example，不冒充出厂体验。",
-        "3D 来源：official-cad；生产Three加载器、来源哈希、尺寸和适用部分的射线/展开复位已检验；部分结构和光学尺寸有明确限制，未宣称浏览器WebGL或实物装配通过。",
+        "3D 来源为厂家 CAD 与 U/16MB 实拍；全部282个原生组件的三角形、孔洞与 ANT 原位保留。背图由厂家跨选项复用，未知银色结构已遮罩；实物版次、针1和射频路由仍未知。",
         "Model: No hardware-fit or browser/WebGL acceptance is implied by the retained CAD or CPU geometry checks.",
         "Model: Factory display execution is independently recorded in product limitations; a model screen only shows the actual emulator framebuffer.",
         "Model: This asset depicts the exact retained manufacturer assembly. Materials and unidentified component semantics are approximate; dimensions and all native relative placements remain unscaled.",
         "Model: Packaged cameras, external display, speaker, PoE add-on, antenna cables and other optional accessories absent from sourceCAD are not fabricated as included geometry. Exact packaging remains in product knowledge.",
         "Model: BOOT uses a verified product input control where present. No GPIO hit target is placed on an uncalibrated native component; bare modules do not gain a nonexistent button or codec.",
         "Model: No Ethernet/radio/DSI/CSI/analog hardware or firmware execution is established by this mechanical model.",
-        "Model: Native source has no explicit16/32MiB SKUlabel. Its cornercomponent281 has a socket-like nativegeometry; comparison to officialno-IPEX photos showing an unpopulated RFfootprint supports selecting this component only for theIPEX option. This is visualcomponentclassification, not an identified connectorpart or certifiedSKUrevision. No-IPEX variant explicitly omits281; other281sourcecomponents remain unchanged. Manufacturer-datasheetPDF contains schematics, not placementdimensions."
+        "Model: Manufacturer CAD has no explicit16/32MB SKU or revision label. Native ANT is retained from the original ANT product and independently checked against SKU35057 U/front photo; dimensions and native placement are retained, not certified as an exact physical production revision."
       ],
       "chronology": {
         "date": null,
@@ -63768,10 +63816,82 @@
       "defaultFirmwareId": "waveshare-p4-rev3-idf-hello",
       "model": {
         "type": "manufacturer-cad",
-        "url": "./assets/waveshare-p4-module-mechanical/model.json",
+        "url": "./assets/waveshare-p4-module-16mb-ipex-mechanical/model.json",
         "status": "partial",
         "provenance": "official-cad"
-      }
+      },
+      "displayPorts": [
+        {
+          "id": "module35057-left-bank",
+          "label": "左侧22端子组（仅观察）",
+          "connector": "castellated-terminal-bank",
+          "modelAnchorId": "module35057-left-bank",
+          "modelAnchorType": "castellated-terminal-bank",
+          "sourceIds": [
+            "manufacturer-cad",
+            "common-land-pattern",
+            "own-sku35057-front"
+          ],
+          "allowConnections": false,
+          "status": "draft"
+        },
+        {
+          "id": "module35057-bottom-bank",
+          "label": "下侧22端子组（仅观察）",
+          "connector": "castellated-terminal-bank",
+          "modelAnchorId": "module35057-bottom-bank",
+          "modelAnchorType": "castellated-terminal-bank",
+          "sourceIds": [
+            "manufacturer-cad",
+            "common-land-pattern",
+            "own-sku35057-front"
+          ],
+          "allowConnections": false,
+          "status": "draft"
+        },
+        {
+          "id": "module35057-right-bank",
+          "label": "右侧22端子组（仅观察）",
+          "connector": "castellated-terminal-bank",
+          "modelAnchorId": "module35057-right-bank",
+          "modelAnchorType": "castellated-terminal-bank",
+          "sourceIds": [
+            "manufacturer-cad",
+            "common-land-pattern",
+            "own-sku35057-front"
+          ],
+          "allowConnections": false,
+          "status": "draft"
+        },
+        {
+          "id": "module35057-top-bank",
+          "label": "上侧22端子组（仅观察）",
+          "connector": "castellated-terminal-bank",
+          "modelAnchorId": "module35057-top-bank",
+          "modelAnchorType": "castellated-terminal-bank",
+          "sourceIds": [
+            "manufacturer-cad",
+            "common-land-pattern",
+            "own-sku35057-front"
+          ],
+          "allowConnections": false,
+          "status": "draft"
+        },
+        {
+          "id": "module35057-antenna",
+          "label": "天线座（仅观察）",
+          "connector": "IPEX1-antenna-observation",
+          "modelAnchorId": "module35057-antenna",
+          "modelAnchorType": "IPEX1-antenna-observation",
+          "sourceIds": [
+            "manufacturer-cad",
+            "current-cn-sku35057",
+            "own-sku35057-front"
+          ],
+          "allowConnections": false,
+          "status": "draft"
+        }
+      ]
     },
     {
       "id": "waveshare-esp32-p4-module-32mb-ipex",

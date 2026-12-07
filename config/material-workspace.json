@@ -8429,6 +8429,13 @@
       "mode": 420
     },
     {
+      "path": "docs/platform/three-requested-models-20261207.md",
+      "sha256": "5ce9399653929ca2813e770b4ad9e550970d8715fed2bb140538edcdcc6c854d",
+      "bytes": 2251,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "docs/platform/tough-runtime.md",
       "sha256": "dd55b13b80f730b6c3884c0066fc2f3f97b735a0e902bd7c0ce0fe96756aac2e",
       "bytes": 3688,
@@ -18696,6 +18703,20 @@
       "sha256": "f984534fd38c13630286aea56e4e1cf859fd2c52c1aafb9018bc63c7b2c56244",
       "bytes": 4689,
       "mode": 420
+    },
+    {
+      "path": "tools/check-lilygo-c6-inspection-cpu.mjs",
+      "sha256": "dc9527c4e40c07e3fdda04f9494369856251481a9daed7e0205b9f34c988d0a0",
+      "bytes": 3865,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/check-lilygo-c6-retained-artifacts.py",
+      "sha256": "6283c212c88af4588ade420d2c92f07a6114dc29da7241d0e0526eaf0d134135",
+      "bytes": 12614,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "tools/check-lilygo-expansion-browser.mjs",
@@ -34884,6 +34905,13 @@
       "addedAfterImport": true
     },
     {
+      "path": "tools/seeed-ee03-p103-source-reference-only-20261207.py",
+      "sha256": "7e1693f7e8852e4daa49705b2132baf908db51f5b5bfbfdb99effb8d53017eaf",
+      "bytes": 10798,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/seeed-ee04-battery-ph-drawing-compare-20261202.py",
       "sha256": "790dc0b9078665ed627adce29b7afe6d0284c42adbf8716fd921bc74984bb141",
       "bytes": 4257,
@@ -37303,6 +37331,13 @@
       "path": "tools/verify-round16-onboarding.py",
       "sha256": "2b026bd4a5847478195f5c31522c2845b1da2df34c1a4e695beb98e2c38a7631",
       "bytes": 3572,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/verify-seeed-ee03-p103-source-reference-only-20261207.mjs",
+      "sha256": "7815f6cc9f10471f0a31cd1499903c834c352ce313c0ad92909b52cd187a0cc2",
+      "bytes": 14109,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -40069,8 +40104,8 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "28952a174bbe70e8a5f9c27e8ad5cf63a362d16517f0bdb1b8d4f3344b1fb14c",
-      "bytes": 6468378,
+      "sha256": "5b1912018f7aefb4dfad0c824d7534db3adde1a8677947c1899780ba6bd2bcde",
+      "bytes": 6472148,
       "mode": 420,
       "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },
@@ -40735,8 +40770,8 @@
     },
     {
       "path": "web/platform/knowledge/index.json",
-      "sha256": "092db1e1de79334c36d68e51c8425aba14491d32e8408d24470cbdb519274b38",
-      "bytes": 261237,
+      "sha256": "7244bf564768e90da8163ec12f3c630bfca403b4055b456633d9ca980c9a01ba",
+      "bytes": 261297,
       "mode": 420,
       "originalSha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892"
     },
