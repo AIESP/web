@@ -22,7 +22,7 @@
       "id": "m5stack-runtime",
       "path": "materials/m5stack/runtime",
       "profile": "runtime",
-      "manifestSha256": "f9494f2a1cc246551537617fd14bd93d40c792551a1b39bf15da57193821b8a0",
+      "manifestSha256": "6db5f0ddf1b68d1f2940ae52cc4a7f15ac47e66d5786ea2fa0e393ae8bbef67e",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -30,7 +30,7 @@
       "id": "m5stack-sources",
       "path": "materials/m5stack/sources",
       "profile": "full",
-      "manifestSha256": "53e8555eba87955d9bd223b865380c2864ff01d99c7e8806dc37b8ee4bf5f8b0",
+      "manifestSha256": "9a96fd42e038b697a72ba66380f785b3e66a890ebfe5c14ac8a927ee3901f76a",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -70,7 +70,7 @@
       "id": "cloudzao-runtime",
       "path": "materials/cloudzao/runtime",
       "profile": "runtime",
-      "manifestSha256": "321642a6772d86d461e394b945cda1456f169ab476f9b9b07ce5faffc29a5fbf",
+      "manifestSha256": "72da3bc5632e018c495f7f13823c2818bf77a1f8d3a05d9df18238d7abedb428",
       "repository": "https://github.com/AIESP/cloudzao.git",
       "gitlinkPath": "materials/cloudzao"
     },
@@ -78,7 +78,7 @@
       "id": "cloudzao-sources",
       "path": "materials/cloudzao/sources",
       "profile": "full",
-      "manifestSha256": "49027de21d23874d114840edb9548580bbd18f91daceb2e44dc3872897c128ab",
+      "manifestSha256": "50a6d81eaca1d693c0929e55757bd906feaac12dd2319e63c79c016c5b685d59",
       "repository": "https://github.com/AIESP/cloudzao.git",
       "gitlinkPath": "materials/cloudzao"
     },
@@ -102,7 +102,7 @@
       "id": "research-evidence",
       "path": "archives/research-evidence",
       "profile": "full",
-      "manifestSha256": "e4cca0687a7cd79e62ec3ba6997e0f9af72913aaa28dda92eadb5f1e41abe9e1"
+      "manifestSha256": "b1c7630e4174395904abe45aa71fe8b2658545f88f58393e6fab7cabb84a56cb"
     }
   ],
   "coreFiles": [
@@ -120,21 +120,21 @@
     },
     {
       "path": ".github/workflows/check-firmware-update.yml",
-      "sha256": "e06f0b4ed49ddf3a63ed69668fcba6380351727c6f658d53e46211074c53d241",
+      "sha256": "e71b0f96767182e52d82d7a9614654bf52571ae8281d4d3de3d23551b847dd2d",
       "bytes": 5403,
       "mode": 420,
       "originalSha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "4e31098a9bdfaf83e8aed7a3c457eff03d594f2cf923f342795dfb38646869a7",
+      "sha256": "f39381fe143bd730df710f3490c32599eb134283161df927706811754af9a134",
       "bytes": 9747,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "de5e5ad7176a233fd3b62885af6516c7e632acaefb30d352dd897acc48d5db96",
+      "sha256": "0e2f905e6e63d5a28508534a69122f1e358140383ee489b4f024073cf177de1a",
       "bytes": 6776,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
@@ -493,7 +493,7 @@
     },
     {
       "path": "config/pages-publication.json",
-      "sha256": "a961b8ce03acc848d4c1affce23f7a6759bc54481ea6fb2b48ae0606084e6328",
+      "sha256": "cda2dc61f040eb6d0c9b118bb39c056c3c4ceaec94fa74ab1991a7ae3a71294d",
       "bytes": 29862,
       "mode": 420,
       "addedAfterImport": true,
@@ -2182,6 +2182,13 @@
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "0d6ea50d1682aaf02977b45b67206f82964b7a2edac8d69e468746d1ec4884c2"
+    },
+    {
+      "path": "docs/platform/model-port-closeout-20261207.json",
+      "sha256": "8f26ca2c7e6b572a55eafe17d57a4f72002c5accace918f26f5f131dfb95f591",
+      "bytes": 3386,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "docs/platform/model-reproduction.md",

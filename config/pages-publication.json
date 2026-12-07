@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "mode": "brand-raw",
   "brands": {
-    "cloudzao": "493d5df3e6acf683358a03d8c7e8b5d305de314b",
+    "cloudzao": "e335066b83d6b69f6571bbb409f91d0c4066e24c",
     "espressif": "09c72ec3b485c57a878af8f13c17a4c75a359547",
     "lilygo": "6b887154d353fe1d1a2097f1d1e62400a3507fe3",
-    "m5stack": "87e1c43cc4c29b3f36391faf61cfae8eca3bf053",
+    "m5stack": "7329acddf49898e6778129b26cc0f7214326818b",
     "seeed": "497e09a0bfcea83b1b674d169c8365a54ad0a07a",
     "waveshare": "2729753d26afc8882b6d0f992a6030550a10ead0"
   },

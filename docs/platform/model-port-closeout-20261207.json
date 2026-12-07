@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "scope": "Bounded current-development closeout before the user-requested goal pause",
+  "runtime": {
+    "sourceCommit": "871fdaa37ce1fce975d1fb7806fc3c5119154673",
+    "testedFeatureCommit": "9bfed30348b06daf3aa2806cbad1becd0300f66a",
+    "featureCiRun": 47748556000,
+    "featureCiConclusion": "success",
+    "unchangedRuntimeFiles": 1205,
+    "wasmSha256": "adf707ed464d99db94a9d7a36faba4a150547bdb70a0bd100124c45312bd9712",
+    "report": "sticky-lcd13-release-20261206.json",
+    "scopeQualification": "Runtime code remains byte-exact to the tested feature. New metadata is separately checked; the old CI or guest evidence is not reassigned to a different snapshot."
+  },
+  "included": [
+    {
+      "id": "seeed-reterminal-sticky",
+      "change": "Portrait default/reset, screen support and native USB surfaces; sourced Winbond32MiB and SSD1677 pixel placement",
+      "status": "factory remains partial/trial; Starting/interaction/cloud limitations retained"
+    },
+    {
+      "id": "waveshare-s3-lcd13",
+      "change": "GPIO20 backlight correction covering exact three catalog variants",
+      "status": "native MMIO/LEDC verified; factory not rerun"
+    },
+    {
+      "id": "metalio-ink4-plus",
+      "modelSha256": "28bd16a7573553366f0aec067fc447ed5309a8d17836614ce0cf32d0273c1577",
+      "change": "Fixed-shell entrance observer; original outer tray face separates for inspection",
+      "status": "hidden socket mounting, real travel, mating and display stack unknown"
+    },
+    {
+      "id": "m5stack-unit-ir-u002",
+      "modelSha256": "a6585298a45790c7dc96d31b50044144762ad0f1df91d6c1ac715a1637e9cd16",
+      "change": "Source-based Grove centre5.4mm with0.4mm authored uncertainty; PCB-local observer and explicit graph mapping",
+      "status": "4unique graph source receipts; original dangling-ID failure preserved and resolved; physical socket registry empty; hidden parts/pin1/mating/runtime unverified"
+    },
+    {
+      "id": "espressif-esp-mosaico",
+      "change": "Documentation corrected to the actual current model/frame/display stack, with reproducible audits",
+      "status": "No geometry/knowledge/firmware promotion; all installed datum/header depth/physical optics limits retained"
+    }
+  ],
+  "checks": {
+    "completePlatformTests": {
+      "passed": 1090,
+      "skipped": 6,
+      "failed": 0
+    },
+    "catalog": {
+      "products": 729,
+      "accessories": 299,
+      "firmwares": 673,
+      "watchlist": 541
+    },
+    "selectedMaterialImport": {
+      "selectedRows": 15,
+      "unselectedRowsExact": 41506,
+      "metadataChanges": 0,
+      "reclassified": 0,
+      "writes": 36,
+      "writeSetSha256": "b6189b9173ee226c46dce4b909bf82beb268e004e8bf26a11bd580c7fa26e339"
+    },
+    "visualEvidence": "docs/platform/evidence/closeout-ready-three-20261207/visual/visual-summary.json"
+  },
+  "notAdopted": [
+    "Lily T-LoRa C6 observation-only candidate with remaining USB/PCB overlap and unknown installedZ",
+    "Waveshare35057 CPU/photo candidate awaiting full visual/source acceptance",
+    "SeeedEE03 P103 flatreference candidate HOLD: default-visible reference/glass intersection18.757234mm3, no direct adoption"
+  ],
+  "fullSixBrandGoalComplete": false,
+  "goalPause": "Only after normal GitHub/main/Pages publication and actual final live verification; current unmerged candidates remain recoverable."
+}
