@@ -12,6 +12,13 @@ const audit = await read(`${base}mapping-2026-10-28.json`);
 const firmwareAudit = await read('docs/platform/research/lilygo-official-firmware-links-2026-11-23.json');
 const catalog = Object.fromEntries(await Promise.all(['products', 'accessories', 'firmwares'].map(async name => [name, (await read(`web/platform/catalog/${name}.json`)).items])));
 const lilygo = catalog.products.filter(p => p.manufacturer === 'LILYGO');
+function recordedPlatformField(record,name){
+  if(Object.hasOwn(record,name))return record[name];
+  const prefix='Legacy platform metadata from current formal before; not revalidated by this model merge. JSON: ';
+  const matches=(record.collectionNotes||[]).filter(n=>n.startsWith(prefix)).map(n=>JSON.parse(n.slice(prefix.length))).filter(v=>Object.hasOwn(v,name));
+  assert.equal(matches.length,1,`${record.id}: missing or ambiguous retained ${name}`);
+  return matches[0][name];
+}
 const byProvider = new Map(lilygo.map(p => [p.providers?.['lilygo-spark']?.productId, p]));
 const curated = {
   't-display': ['lilygo-ttgo-t-display', 4, 0, 'lilygo-ttgo-t-display-factory'],
@@ -94,10 +101,10 @@ test('every LilyGO preview round-trips and new protocol support stays separate f
       assert.equal(knowledge.facts.find(f => f.id === 'factory-firmware')?.value.firmwareId, factory.id);
     } else assert.ok(knowledge.unknowns.some(f => f.id === 'factory-firmware' && f.value === null));
     assert.equal(knowledge.sources.find(s => s.id === 'spark-product-catalog').sha256, receipt.source.sha256);
-    assert.ok(knowledge.factoryFirmwareInvestigation,'Each product has a recorded factory-source investigation');
+    assert.ok(recordedPlatformField(knowledge,'factoryFirmwareInvestigation'),'Each product has a recorded factory-source investigation');
     assert.ok(knowledge.sources.filter(s => s.status === 'linked').every(s => !s.fetchedAt && !s.sha256));
     assert.ok(knowledge.sources.filter(s => s.status === 'fetched').every(s => /^[a-f0-9]{64}$/.test(s.sha256) && s.fetchedAt));
-    if(product.runtime.board)assert.equal(knowledge.runtimeSupport.status,'diagnostic');
+    if(product.runtime.board)assert.equal(recordedPlatformField(knowledge,'runtimeSupport').status,'diagnostic');
   }
 });
 

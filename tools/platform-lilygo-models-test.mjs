@@ -2,17 +2,34 @@
 // or factory-firmware execution; those need independent per-device evidence.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 const root=new URL('../',import.meta.url),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const read=async path=>JSON.parse(await readFile(new URL(path,root)));
 const patches=await read('docs/platform/research/lilygo-model-catalog-patches-2026-11-22.json');
 const products=(await read('web/platform/catalog/products.json')).items;
-function validateBuildReceipt(check,{model,modelBytes,storedGeometry,geometry}){
+function validateBuildReceipt(check,{model,modelBytes,storedGeometry,geometry,installedReview}){
   assert.equal(check.modelSha256,hash(modelBytes));
   if(typeof check.geometrySha256==='string'){
     assert.equal(check.geometrySha256,hash(geometry));assert.equal(check.exportPassed,true);
+  }else if(check.installedArtifactStdlibCheckSha256){
+    // The installed-source review checks real retained triangles and source files;
+    // it does not claim the former CAD exporter contract.
+    assert.ok(installedReview);assert.equal(installedReview.modelSha256,hash(modelBytes));
+    assert.equal(installedReview.geometrySha256,hash(storedGeometry));
+    assert.equal(installedReview.allFiniteCompleteRangesNondegenerate,true);
+    assert.equal(check.partCount,model.parts.length);
+    assert.equal(check.readonlyObservationFrames,installedReview.observers.length);
+    assert.equal(check.sourceHoleVoidCount,installedReview.sourceContactPowerApertures);
+    assert.equal(check.actualStoredTriangleVoidRays,installedReview.actualStoredTriangleVoidRays);
+    assert.equal(check.actualStoredTriangleRimRays,installedReview.actualStoredTriangleRimRays);
+    assert.equal(check.coldCadOrGeometryRebuildClaimed,false);
+    assert.equal(check.runtimeValidation,false);assert.equal(check.fullyCalibrated,false);
   }else{
     // Source geometry receipts bind stored bytes; they do not claim the older
     // exportPassed contract or a new firmware/physical calibration result.
@@ -48,7 +65,21 @@ test('all 122 previously missing LilyGO previews have intact geometry and explic
     }
     assert.equal(end,geometry.length);assert(model.limitations.length>0);
     const check=JSON.parse(await readFile(new URL('build-check.json',base)));
-    validateBuildReceipt(check,{model,modelBytes,storedGeometry,geometry});
+    let installedReview;
+    if(check.installedArtifactStdlibCheckSha256){
+      const plan=JSON.parse(await readFile(new URL('model-plan.json',base))),review=plan.portableReview;
+      assert.match(check.installedArtifactStdlibCheckSha256,/^[a-f0-9]{64}$/);
+      assert.match(review.standardLibraryChecker,/^tools\/[a-z0-9-]+\.py$/i);
+      const checker=new URL(review.standardLibraryChecker,root);
+      assert.equal(hash(await readFile(checker)),review.standardLibraryCheckerSha256);
+      assert.equal(hash(await readFile(new URL(review.sourceArtifactManifest,base))),review.sourceArtifactManifestSha256);
+      const temp=await mkdtemp(join(tmpdir(),'lilygo-installed-review-')),report=join(temp,'review.json');
+      try{
+        execFileSync('python3',['-I','-B',fileURLToPath(checker),'--model',fileURLToPath(new URL('model.json',base)),'--geometry',fileURLToPath(new URL(model.binary,base)),'--ports',fileURLToPath(new URL('port-calibration.json',base)),'--source-root',fileURLToPath(new URL('source-artifacts/',base)),'--manifest',fileURLToPath(new URL(review.sourceArtifactManifest,base)),'--report',report],{stdio:'pipe',maxBuffer:1024*1024});
+        installedReview=JSON.parse(await readFile(report));
+      }finally{await rm(temp,{recursive:true,force:true});}
+    }
+    validateBuildReceipt(check,{model,modelBytes,storedGeometry,geometry,installedReview});
     if(['screen-only','debug-placeholder'].includes(patch.mode)){
       assert.notEqual(model.debugPreview?.isPhysicalReplica,true);
       if(product.dimensions)assert.equal(product.dimensions.basis,'official','Only independently sourced physical dimensions may accompany a debug preview');

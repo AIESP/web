@@ -29399,9 +29399,10 @@
     },
     {
       "path": "tools/platform-lilygo-catalog-test.mjs",
-      "sha256": "10ae07df987ee2e1a3c12b2af698fbd33f74aaa227c688d4109a723fb7b736d8",
-      "bytes": 9623,
-      "mode": 420
+      "sha256": "6285661a387b96ff581aac8e4172aa439e531f923e8d15a880b90345882f2c1f",
+      "bytes": 10157,
+      "mode": 420,
+      "originalSha256": "10ae07df987ee2e1a3c12b2af698fbd33f74aaa227c688d4109a723fb7b736d8"
     },
     {
       "path": "tools/platform-lilygo-chronology-test.mjs",
@@ -29411,8 +29412,8 @@
     },
     {
       "path": "tools/platform-lilygo-models-test.mjs",
-      "sha256": "91faacb3387ebaa8b1d204487187dbe3b50b6f811ee11cff41037c4d203db286",
-      "bytes": 7498,
+      "sha256": "be58025b04f63865227f8dedc6085faf467756c269b8d47f4177701350f41901",
+      "bytes": 9991,
       "mode": 420,
       "originalSha256": "2ab4acf5fa1e68466ab1fe8df3d258b016e5de0b0828309a5e7acb3dbe68fe85"
     },
