@@ -98,3 +98,35 @@ An AI pulse held for 0.3 guest seconds followed by 3 guest seconds produced no
 new observed serial or framebuffer output. This does not accept button behavior,
 complete factory startup, touch, cloud/network, sensors or physical hardware.
 The catalog remains trial/partial. No performance result is claimed here.
+
+## Final Flash-boundary rebuild
+
+Source `871fdaa37ce1fce975d1fb7806fc3c5119154673` also includes the
+[bounded Flash dirty notification fix](reterminal-sticky-flash-boundary-20261206.json).
+Its actual production WASM is 9,336,662 bytes, SHA-256
+`adf707ed464d99db94a9d7a36faba4a150547bdb70a0bd100124c45312bd9712`.
+A fresh run of the same unmodified official image at 8/16/30 guest seconds
+produced all three raw frames byte-for-byte identical to the table above, with
+Winbond/font/UI initialization confirmed and no LittleFS corruption message.
+This is a new execution, rather than a reassignment of the earlier WASM proof.
+The complete factory interaction remains unaccepted.
+
+## Native CPU regression
+
+Compared fixed `f62eae497536a590a987de0e5965baa6f4e28963` with
+`871fdaa37ce1fce975d1fb7806fc3c5119154673`, using three alternating pairs
+per workload, 30 virtual seconds and identical inputs from the committed demo
+manifests. Every pair had identical instruction counts and UART bytes.
+
+| Workload | Baseline median user s | Candidate median user s | Difference |
+| --- | ---: | ---: | ---: |
+| hello | 0.236373 | 0.235532 | -0.356% |
+| c3-hello | 2.503670 | 2.503021 | -0.026% |
+| c6-hello | 1.565031 | 1.574843 | +0.627% |
+| pocket-tank | 39.998832 | 40.515790 | +1.292% |
+
+No speed improvement is claimed. Desktop load was not controlled; these small
+differences alone do not establish a performance regression. The earlier
+comparison at b66ce88d remains historical evidence. Final measured inputs,
+CPU samples, work counts and limits are in the
+[release record](sticky-lcd13-release-20261206.json).

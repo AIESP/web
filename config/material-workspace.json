@@ -493,7 +493,7 @@
     },
     {
       "path": "config/pages-publication.json",
-      "sha256": "0cb42c7b125f80ccc7d4b7fb5aac2c60cdf4098ac131797503787dfeaf91e04c",
+      "sha256": "a961b8ce03acc848d4c1affce23f7a6759bc54481ea6fb2b48ae0606084e6328",
       "bytes": 29862,
       "mode": 420,
       "addedAfterImport": true,
@@ -3024,22 +3024,32 @@
     },
     {
       "path": "docs/platform/reterminal-sticky-display-20261206.md",
-      "sha256": "2753bc0dd4f630f7a1612031c9a6c217aec1176ce03df05d78241bc2d13352c4",
-      "bytes": 4495,
+      "sha256": "30653bf56dec2104601d450d41d67a27315ab6c2803761b298e5b75d6452eeaf",
+      "bytes": 7564,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "2753bc0dd4f630f7a1612031c9a6c217aec1176ce03df05d78241bc2d13352c4"
     },
     {
       "path": "docs/platform/reterminal-sticky-fix-20261206.md",
-      "sha256": "8e5ff0cc90c53703ebc790c037e5786117a19a97fa0369db2c75ddba08334585",
-      "bytes": 3909,
+      "sha256": "702c63d7f37d7fdbb1b684efaddc2b9536a4bd9a225f8274323b120aaac504e4",
+      "bytes": 4225,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "8e5ff0cc90c53703ebc790c037e5786117a19a97fa0369db2c75ddba08334585"
     },
     {
       "path": "docs/platform/reterminal-sticky-flash-20261206.md",
-      "sha256": "37a015fe2032867a3bc340fd773719ad84e4cfc18470c1421c8cb31b131866cb",
-      "bytes": 4016,
+      "sha256": "b59deeb1c9dada5f35671ec218c69ed2edeea91fd300dfe1b4390af95ca94605",
+      "bytes": 7012,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "37a015fe2032867a3bc340fd773719ad84e4cfc18470c1421c8cb31b131866cb"
+    },
+    {
+      "path": "docs/platform/reterminal-sticky-flash-boundary-20261206.json",
+      "sha256": "5b7ddec1c688a67ce1ecf1cb647dd6dcbe00a617123677ef40c91620a71a77df",
+      "bytes": 3654,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -8362,6 +8372,13 @@
       "mode": 420
     },
     {
+      "path": "docs/platform/sticky-lcd13-release-20261206.json",
+      "sha256": "6c5193c72e21e1536858f9dc6081ce123733b0b982514a4acc9ee67243e72800",
+      "bytes": 12039,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "docs/platform/stopwatch-burner-startup.md",
       "sha256": "ea0f9800f662a518256089d297268098d478ab8d0ba8e24aa53f2999af450daf",
       "bytes": 3904,
@@ -8564,10 +8581,11 @@
     },
     {
       "path": "docs/platform/waveshare-s3-lcd13-backlight-20261206.md",
-      "sha256": "73b243c6f8c19352b949c73b4417a954b2bad492163fdf938d0d3b380796be86",
-      "bytes": 3522,
+      "sha256": "2b5efd41f96d1445b34a9ec5ed2b579e22940737ce63c1aa910dbd19ee0e5b35",
+      "bytes": 3628,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "73b243c6f8c19352b949c73b4417a954b2bad492163fdf938d0d3b380796be86"
     },
     {
       "path": "docs/platform/waveshare-spi-legacy-runtime.md",
@@ -9100,8 +9118,8 @@
     },
     {
       "path": "esp-periph/src/spi_mem.rs",
-      "sha256": "7eaf838e443e599c1c6bdb102ef2214606632fb866c1c171a86531fd4b4c1440",
-      "bytes": 46439,
+      "sha256": "7911116dd72943e5c8260d7bacab58bfa70b67dae1165d8898b899767980f6c2",
+      "bytes": 48613,
       "mode": 420,
       "originalSha256": "c1dba35bb541e2cb53848d792e07bb54561f68983e5be4bfd2aade2b836f9feb"
     },
@@ -13010,8 +13028,8 @@
     },
     {
       "path": "esp32s3/src/bus.rs",
-      "sha256": "a67688eb67842473e53476be1fc89e1c891751bb7374e9eac7b83cea4c050fa6",
-      "bytes": 64399,
+      "sha256": "8283787a49aafca9add8b843daacc8a8619a297fbec8e31f75f6a1d7ab323855",
+      "bytes": 64473,
       "mode": 420,
       "originalSha256": "5858f944d122eb33bb09a7fc315c7e5d16db9c3e162e81195bfa25bb5b6f2d21"
     },
@@ -13032,6 +13050,13 @@
       "sha256": "b0d8fae77f403fd97ef5ea1d89a8591b6bdf81a2e98d0100db1f96865f1d93df",
       "bytes": 45553,
       "mode": 420
+    },
+    {
+      "path": "esp32s3/src/bus/flash_4b_tests.rs",
+      "sha256": "f0bdc7cf2d53fbbe71aa8585ad671fded4a03cca4d26f1cc35c79fa97867a93c",
+      "bytes": 3800,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "esp32s3/src/bus/gpspi_rx.rs",

@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "runtimeSourceCommit": "871fdaa37ce1fce975d1fb7806fc3c5119154673",
+  "scope": [
+    "Sticky portrait default/reset, screen border and USB surface repair",
+    "Sticky source-backed Winbond32MiB and SSD1677 pixel placement",
+    "Waveshare S3 LCD1.3 GPIO20 backlight"
+  ],
+  "officialStickyFirmware": {
+    "version": "1.2.0",
+    "bytes": 33292288,
+    "sha256": "5cd55031ddee26cf32ed9e01dd89ed8d820bdbfe752d0140b136177fab26a2a2",
+    "modified": false
+  },
+  "productionWasm": {
+    "sha256": "adf707ed464d99db94a9d7a36faba4a150547bdb70a0bd100124c45312bd9712",
+    "bytes": 9336662
+  },
+  "actualDisplay": {
+    "status": "FINAL_BOUNDARY_WASM_SAME_OFFICIAL_BIN_ACTUAL_GUEST_FRAMES_IDENTICAL",
+    "sourceHead": "871fdaa37ce1fce975d1fb7806fc3c5119154673",
+    "wasm": {
+      "sha256": "adf707ed464d99db94a9d7a36faba4a150547bdb70a0bd100124c45312bd9712",
+      "bytes": 9336662
+    },
+    "frames": [
+      {
+        "name": "seeed-reterminal-sticky-boot.rgba",
+        "bytes": 1536000,
+        "sha256": "886dcb6b8cb733c570901d11ae2beecda2f90de67c0e27e7cdfe5cf4609e003b",
+        "equalPriorActual": true
+      },
+      {
+        "name": "seeed-reterminal-sticky-observe-16s.rgba",
+        "bytes": 1536000,
+        "sha256": "8cbe2f887fafc86f02bd0ac754c7054d10f9883139ed95f3c5029b283a4b61ba",
+        "equalPriorActual": true
+      },
+      {
+        "name": "seeed-reterminal-sticky-observe-30s.rgba",
+        "bytes": 1536000,
+        "sha256": "8cbe2f887fafc86f02bd0ac754c7054d10f9883139ed95f3c5029b283a4b61ba",
+        "equalPriorActual": true
+      }
+    ],
+    "serialAssertions": {
+      "winbond": true,
+      "font init done": true,
+      "UI subsystem init done": true
+    },
+    "fullFactoryAccepted": false
+  },
+  "nativeChecks": {
+    "passed": 33,
+    "spiMem": 11,
+    "s3FlashIdentity": 2,
+    "socMmioFlashBoundary": 5,
+    "ssd1677": 11,
+    "gpio20": 4,
+    "clippyWorkspaceAllTargets": 0,
+    "clippyWasmReleaseJitTests": 0,
+    "sourceInputAggregateSha256": "e67bb9ae1eea8ed3e188b87d55beaa225c03585b8c532a503270fc54c6ebfe6e"
+  },
+  "platformChecks": {
+    "nodeMajor": 24,
+    "passed": 1090,
+    "skipped": 6,
+    "failed": 0,
+    "pythonDependencies": "tools/requirements-platform-test.txt",
+    "firstRunFailures": "A source receipt used +00:00 where the validator requires Z and missed archiveName; four other files used a local Python without Pillow. Original negatives retained; same instant normalized and exact source filename added, no validator changes; final complete run passed."
+  },
+  "nativeCpuRegression": {
+    "baselineCommit": "f62eae497536a590a987de0e5965baa6f4e28963",
+    "candidateCommit": "871fdaa37ce1fce975d1fb7806fc3c5119154673",
+    "startedAt": "2026-12-06T15:38:47.983931+00:00",
+    "completedAt": "2026-12-06T15:43:19.842152+00:00",
+    "pairsPerWorkload": 3,
+    "virtualSeconds": 30,
+    "timer": "RUSAGE_CHILDREN.ru_utime; alternating baseline/candidate",
+    "commands": [
+      "cargo +stable build --release --bins",
+      "<binary> <same inputs from committed web/wasm/fw/<workload>.json> --boot rom --max-seconds 30 --no-dump"
+    ],
+    "results": [
+      {
+        "workload": "hello",
+        "medianUserSeconds": {
+          "base": 0.236373,
+          "new": 0.23553199999999996
+        },
+        "newVsBasePercent": -0.3557935974075055,
+        "instructionAndUartExact": true,
+        "instructionVector": [
+          11934783,
+          6775776
+        ],
+        "uartSha256": "fd9dc186fba25898e9442c249f8f6d82e8bdf8d0951f32d7dae91aa5c1b065ef",
+        "samplesUserSeconds": {
+          "base": [
+            0.235319,
+            0.236373,
+            0.23861299999999996
+          ],
+          "new": [
+            0.24375599999999997,
+            0.23553199999999996,
+            0.230726
+          ]
+        },
+        "binarySha256": {
+          "base": "3e6707f8251c699cbb5265c57a41808f66ddc1fba1ca9188b98d627e2e022c9c",
+          "new": "70198eb276cf373dce08a28ba54aed7181184dc65b40ba0ee2334024366b72a8"
+        },
+        "manifestSha256": "effb7f5d7fb33dcbabbe8ef8310c2b32ae875594553c056cde09c3fa762e5412",
+        "inputs": [
+          {
+            "role": "rom",
+            "file": "esp32s3_rev0_rom.elf",
+            "sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+            "bytes": 949552
+          },
+          {
+            "role": "bootloader",
+            "file": "public/hello-bootloader.bin",
+            "sha256": "7efecb4df4463ece11ab286068a505ecd174f66fd4aacc53d887fcb9c18f0579",
+            "bytes": 20832
+          },
+          {
+            "role": "ptable",
+            "file": "public/hello-ptable.bin",
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+            "bytes": 3072
+          },
+          {
+            "role": "app",
+            "file": "public/hello_world.bin",
+            "sha256": "d9142e72453e8b71f6903f4dd869a4ee09c34d94cfafcb4f4309f8d2bf9040c9",
+            "bytes": 161712
+          }
+        ]
+      },
+      {
+        "workload": "c3-hello",
+        "medianUserSeconds": {
+          "base": 2.5036700000000014,
+          "new": 2.5030209999999986
+        },
+        "newVsBasePercent": -0.025921946582529998,
+        "instructionAndUartExact": true,
+        "instructionVector": [
+          4800000000,
+          0
+        ],
+        "uartSha256": "3b9d8d3eb053a97670f11896674e70ffc968fd7a803cb2cdc5c051414af94efd",
+        "samplesUserSeconds": {
+          "base": [
+            2.495805,
+            2.556108,
+            2.5036700000000014
+          ],
+          "new": [
+            2.485659,
+            2.7622339999999994,
+            2.5030209999999986
+          ]
+        },
+        "binarySha256": {
+          "base": "bcf69fdf7b3629e1a55394e5c4295c5109f0f713622d8bd2256234113c752cb7",
+          "new": "08fe62f012201843d4ca5f8746fdb8004c6c12127eb1d462211eb899c56e4412"
+        },
+        "manifestSha256": "87dfa2297c18be37992657f35e0c62e1d0314fe3827cc8b30ca640965d93cb22",
+        "inputs": [
+          {
+            "role": "rom",
+            "file": "esp32c3_rev3_rom.elf",
+            "sha256": "19ac22e08707df926fb0cf4c54795d4067b983fae8635f396ded173a6d78fc3c",
+            "bytes": 556332
+          },
+          {
+            "role": "bootloader",
+            "file": "public/c3-hello-bootloader.bin",
+            "sha256": "3eaeaa5fb91d462a6ce6dbd8f8d488c8dc059216bc5841e50b784aea8348eb7b",
+            "bytes": 20960
+          },
+          {
+            "role": "ptable",
+            "file": "public/c3-hello-ptable.bin",
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+            "bytes": 3072
+          },
+          {
+            "role": "app",
+            "file": "public/c3-hello_world.bin",
+            "sha256": "3fd8606fd2fb10d2387ed4d238e16e7f80cd4832f380da02f0128f7bf4e0e8be",
+            "bytes": 137104
+          }
+        ]
+      },
+      {
+        "workload": "c6-hello",
+        "medianUserSeconds": {
+          "base": 1.5650310000000012,
+          "new": 1.5748429999999978
+        },
+        "newVsBasePercent": 0.626952437363637,
+        "instructionAndUartExact": true,
+        "instructionVector": [
+          4800000000,
+          0
+        ],
+        "uartSha256": "bd69fbb9ac5c677337a293c1ec0ff7941306eec82c499290917a7c42360f86ad",
+        "samplesUserSeconds": {
+          "base": [
+            1.5650310000000012,
+            1.5722320000000032,
+            1.5539760000000022
+          ],
+          "new": [
+            1.5748429999999978,
+            1.5546899999999972,
+            1.6125679999999996
+          ]
+        },
+        "binarySha256": {
+          "base": "e583084bc54a91872dcddffad49ca14f59eccabfb25a9fde544c3793b66f6462",
+          "new": "15d6f9cf024765097c689fd6e632eaa32386e3401f17d19fbb271ad50e58ed4c"
+        },
+        "manifestSha256": "e27476ddb020e09a57d02b05f274b1aa7f02e9e5c5b9f21aa38688da6c5f27e8",
+        "inputs": [
+          {
+            "role": "rom",
+            "file": "esp32c6_rev0_rom.elf",
+            "sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
+            "bytes": 489768
+          },
+          {
+            "role": "bootloader",
+            "file": "public/c6-hello-bootloader.bin",
+            "sha256": "88fd358b406ebc874cda1f4d14c1fd50d37cd064a1826192ee275ce67741ff75",
+            "bytes": 22464
+          },
+          {
+            "role": "ptable",
+            "file": "public/c6-hello-ptable.bin",
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+            "bytes": 3072
+          },
+          {
+            "role": "app",
+            "file": "public/c6-hello_world.bin",
+            "sha256": "e302a3769d3122759ea85ed6caff857da36f558f83f9bf0eb652276657de0131",
+            "bytes": 120848
+          }
+        ]
+      },
+      {
+        "workload": "pocket-tank",
+        "medianUserSeconds": {
+          "base": 39.99883200000001,
+          "new": 40.51578999999998
+        },
+        "newVsBasePercent": 1.2924327390359203,
+        "instructionAndUartExact": true,
+        "instructionVector": [
+          4595734479,
+          6171560740
+        ],
+        "uartSha256": "dc0b80c430acc8bf6c968954f6f78858a19bf7a07ca539832a7025c833bb96e2",
+        "samplesUserSeconds": {
+          "base": [
+            39.810314000000005,
+            39.99883200000001,
+            41.491765000000015
+          ],
+          "new": [
+            39.547884999999994,
+            40.51578999999998,
+            41.213772000000006
+          ]
+        },
+        "binarySha256": {
+          "base": "3e6707f8251c699cbb5265c57a41808f66ddc1fba1ca9188b98d627e2e022c9c",
+          "new": "70198eb276cf373dce08a28ba54aed7181184dc65b40ba0ee2334024366b72a8"
+        },
+        "manifestSha256": "af3a571b4cba0e65a1259171bc8e7906f1e421f0ea7f2f4832056e926ef1e101",
+        "inputs": [
+          {
+            "role": "rom",
+            "file": "esp32s3_rev0_rom.elf",
+            "sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+            "bytes": 949552
+          },
+          {
+            "role": "bootloader",
+            "file": "public/pocket-tank-bootloader.bin",
+            "sha256": "9556d59f3a10f6b04fa6d75f3142a66034339afafffbd4bbc3d9a127eaa73859",
+            "bytes": 22464
+          },
+          {
+            "role": "ptable",
+            "file": "public/pocket-tank-ptable.bin",
+            "sha256": "7af5b28608c91167e00778b7f20622f3b47849efebeb3e64117162d73f3e0508",
+            "bytes": 3072
+          },
+          {
+            "role": "app",
+            "file": "public/pocket-tank.bin",
+            "sha256": "443dd24aed14a509e6df597eb3a02635cc07e0fbee6f04db85a62f4d4dadb113",
+            "bytes": 470096
+          },
+          {
+            "role": "flash-at",
+            "offset": "0x290000",
+            "file": "local/model_q4.bin",
+            "sha256": "b200bf87c78dc85c4d727f68941ac0b83cced9827037cc169cd2122d71002c2a",
+            "bytes": 7557640
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "No speed improvement is claimed.",
+      "Desktop background load was recorded but not controlled; small elapsed CPU differences do not establish a performance regression.",
+      "Native CPU comparison does not accept full Sticky factory functionality."
+    ]
+  },
+  "limits": [
+    "Official Sticky factory remains trial/partial. Bounded browser still showed Starting at184.64 guest seconds with network disabled.",
+    "AI pulse produced no observed UART/framebuffer response; complete application, buttons, touch, cloud, sensors and physical hardware are not accepted.",
+    "Final 871fdaa3 production-WASM raw frames were measured anew. The earlier actual browser and its image were not relabeled as a new browser run.",
+    "Official website URL returned403 challenge. Read-only local transport supplied exact official Release bytes for the runtime tests; no public firmware CORS claim.",
+    "Waveshare factory firmware was not rerun."
+  ]
+}
