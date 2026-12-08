@@ -21,7 +21,7 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
   svg.append(ticks,spoke,marker);
   const tickElements=Array.from({length:72},(_,i)=>{const line=svgElement(doc,'path',{class:i%3===0?'viewer-rotation-tick major':'viewer-rotation-tick'});ticks.append(line);return line;});
   let options={visible:false,orientation:[0,0,0,1],cameraQuaternion:[0,0,0,1],center:{x:0,y:0},width:0,height:0};
-  let disposed=false,inside=false,alt=false,fine=false,hoverAxis=null,drag=null,lastDegrees=0,shown=false,signature='',handlePositions=[];
+  let disposed=false,inside=false,alt=false,rightAlt=false,fine=false,hoverAxis=null,drag=null,lastDegrees=0,shown=false,signature='',handlePositions=[];
   const listeners=[];
   function listen(target,type,callback,capture=false){target.addEventListener(type,callback,capture);listeners.push(()=>target.removeEventListener(type,callback,capture));}
   function scope(){return inside||mount.contains?.(doc.activeElement);}
@@ -91,10 +91,13 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
   }
   function end(event){if(!drag)return;event.preventDefault();event.stopPropagation();if(event.pointerId===drag.id)finish(event.type!=='pointerup');}
   function key(event){
+    if(event.code==='AltRight')rightAlt=event.type==='keydown';
     if(event.key==='Escape'&&drag){event.preventDefault();event.stopImmediatePropagation?.();event.stopPropagation();cancel({hide:true});return;}
     if(editable(event.target)||event.ctrlKey||event.metaKey||event.getModifierState?.('AltGraph')){if(!drag){alt=false;hoverAxis=null;render();}return;}
     const wasFine=fine;fine=event.shiftKey;alt=event.type==='keydown'?(event.key==='Alt'||event.altKey):event.altKey;
-    if(options.visible&&(drag||alt&&scope())&&['Alt','Shift'].includes(event.key))event.preventDefault();
+    // Right Alt is the existing Fn mapping on keyboard devices. Preserve that
+    // chord until a pointer rotation is actually captured; left Alt owns HUD use.
+    if(options.visible&&(drag||alt&&scope())&&((event.key==='Alt'&&event.code!=='AltRight')||(event.key==='Shift'&&(!rightAlt||drag))))event.preventDefault();
     const focusedAxis=doc.activeElement?.closest?.('.viewer-rotation-handle')?.getAttribute('data-axis');
     if(event.type==='keydown'&&shown&&!drag&&AXES.includes(focusedAxis)){
       if(['ArrowLeft','ArrowRight'].includes(event.key)){
@@ -109,7 +112,7 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
   function enter(event){inside=true;if(!drag)fine=event.shiftKey===true;if(!event.ctrlKey&&!event.metaKey)alt=event.altKey;render();}
   function leave(){inside=false;if(!drag)hoverAxis=null;render();}
   function lost(event){if(drag&&event.pointerId===drag.id)finish(true);}
-  function blur(){inside=false;fine=false;cancel({hide:true});}
+  function blur(){inside=false;rightAlt=false;fine=false;cancel({hide:true});}
   function visibility(){if(doc.hidden)blur();}
   function swallowed(event){event.preventDefault();event.stopPropagation();}
   function secondaryPointer(event){if(drag&&event.pointerId!==drag.id&&mount.contains?.(event.target))swallowed(event);}
