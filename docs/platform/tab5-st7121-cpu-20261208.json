@@ -1,0 +1,1428 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-08T08:43:20+00:00",
+  "method": "Sequential RUSAGE_CHILDREN user/system CPU deltas; 30 emulated seconds; one excluded warmup per arm; alternating AB/BA measurement pairs",
+  "rounds": 5,
+  "selectedWorkloads": [
+    "hello",
+    "c3-hello",
+    "c6-hello",
+    "classic-hello",
+    "p4-hello",
+    "pocket-tank"
+  ],
+  "environment": {
+    "os": "Darwin",
+    "architecture": "arm64",
+    "logicalCpus": 18,
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "python": "3.15.2",
+    "measurementConditions": "Shared macOS arm64 host, no dedicated isolation; all task-owned browser/Worker tests and builds stopped during paired timings; no samples discarded; preceding release build may affect thermal state"
+  },
+  "buildCommand": "CARGO_TARGET_DIR=<shared-target> cargo build --release --bins",
+  "source": {
+    "baseline": {
+      "head": "905e9eb7f74c309040a5201aa279e907b70c8b83",
+      "rustSourceManifestSha256": "9f42e05c69da5bc58acaf7b2323e22f23da231fd69a788692d6d00213f792899",
+      "rustSourceFiles": 992,
+      "rustSourceScope": "All tracked/unignored Rust files, Cargo.toml and Cargo.lock; paths and content SHA-256 sorted as compact JSON",
+      "uncommittedRustFiles": {}
+    },
+    "candidate": {
+      "head": "819fab339993d30ffed4d6858ee4d693ae768898",
+      "rustSourceManifestSha256": "41d3ee4104f2a2e9c3b06f55354cc4d1a34feeb65a5bd740f8bbb0784e1b2927",
+      "rustSourceFiles": 993,
+      "rustSourceScope": "All tracked/unignored Rust files, Cargo.toml and Cargo.lock; paths and content SHA-256 sorted as compact JSON",
+      "uncommittedRustFiles": {}
+    }
+  },
+  "harnessSha256": "a2df664797ee1e6c4ba042509277d9e18a2ac4a1e27112efe60487fc32837d83",
+  "workloads": {
+    "hello": {
+      "command": "{arm}/target/release/esp32sim --boot rom --flash-mb 8 --max-seconds 30 --no-dump --board none --psram-mb 2 --rom {assets}/esp32s3_rev0_rom.elf --bootloader {assets}/public/hello-bootloader.bin --ptable {assets}/public/hello-ptable.bin --app {assets}/public/hello_world.bin",
+      "inputs": {
+        "rom": {
+          "path": "esp32s3_rev0_rom.elf",
+          "sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+          "bytes": 949552
+        },
+        "bootloader": {
+          "path": "public/hello-bootloader.bin",
+          "sha256": "7efecb4df4463ece11ab286068a505ecd174f66fd4aacc53d887fcb9c18f0579",
+          "bytes": 20832
+        },
+        "ptable": {
+          "path": "public/hello-ptable.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+          "bytes": 3072
+        },
+        "app": {
+          "path": "public/hello_world.bin",
+          "sha256": "d9142e72453e8b71f6903f4dd869a4ee09c34d94cfafcb4f4309f8d2bf9040c9",
+          "bytes": 161712
+        }
+      },
+      "binarySha256": {
+        "baseline": "287331df290588e990820db6898888dd28b759ffd4ff8c4aca4f8aed71967076",
+        "candidate": "d0766a3d9d4bba372058cf7f60e6ec56bf72d12ccec5839bf905fddf69b1709e"
+      },
+      "warmups": [
+        {
+          "round": 0,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.264892,
+          "systemSeconds": 0.013029999999999986,
+          "wallSeconds": 0.7844488341361284,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "3381e15707a84dbb04038e2950fa8ba006f4e1aceea87463ca70fad015629ff4"
+        },
+        {
+          "round": 0,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.252746,
+          "systemSeconds": 0.012361999999999984,
+          "wallSeconds": 0.5952234580181539,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "097dea75f9ed04fc70dffb7dbc3431b603e19f5c992914878ee0d0f58bd72f4f"
+        }
+      ],
+      "samples": [
+        {
+          "round": 1,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.24729499999999993,
+          "systemSeconds": 0.009751999999999983,
+          "wallSeconds": 0.2675868752412498,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "9c9872d0f6a6bc4e5c35498b77843315b5bc599b4f30d1dfbbce370bf7fb2999"
+        },
+        {
+          "round": 1,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.247243,
+          "systemSeconds": 0.009982000000000046,
+          "wallSeconds": 0.26598941674456,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "f6fcd16e263b00ddc3fe4d6de9f8630acdd23848157ac42b55c52818676b8e6e"
+        },
+        {
+          "round": 2,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.24340399999999995,
+          "systemSeconds": 0.008683999999999914,
+          "wallSeconds": 0.2601557089947164,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "1647092dccb2e7656a7a5d5c91629ff00d349089ba8aebcd401c7cc83cd468fd"
+        },
+        {
+          "round": 2,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.24376799999999998,
+          "systemSeconds": 0.008516999999999997,
+          "wallSeconds": 0.26023029163479805,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "10a6f054b7282661e29c954622d9691b5a77ce2b2a0ceea2911b5fab7e9e93f5"
+        },
+        {
+          "round": 3,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.24829500000000015,
+          "systemSeconds": 0.008646000000000154,
+          "wallSeconds": 0.2662811251357198,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "6942b98435878338ecbd94ff5b2efb82a2693279b0dbf81ede1697a670175f86"
+        },
+        {
+          "round": 3,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.24392900000000006,
+          "systemSeconds": 0.008140999999999954,
+          "wallSeconds": 0.2597617502324283,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "1647092dccb2e7656a7a5d5c91629ff00d349089ba8aebcd401c7cc83cd468fd"
+        },
+        {
+          "round": 4,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.24997500000000006,
+          "systemSeconds": 0.010002999999999984,
+          "wallSeconds": 0.2704956252127886,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "aa2d112b868c46a6851010756c9a69fab8f1343cca8e5592b99363b60d5f96bd"
+        },
+        {
+          "round": 4,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.2446349999999997,
+          "systemSeconds": 0.009716000000000058,
+          "wallSeconds": 0.26460104202851653,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "5b16765b4af18b4889137a2d15241dc79dc646a888909aaa7984f8f2f02d4dde"
+        },
+        {
+          "round": 5,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.25286600000000004,
+          "systemSeconds": 0.011309999999999931,
+          "wallSeconds": 0.27629804192110896,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "a0da1f750a00986799dccbf244d23eb4d94862163826346d2c76b413511e7256"
+        },
+        {
+          "round": 5,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.2504280000000003,
+          "systemSeconds": 0.010858999999999952,
+          "wallSeconds": 0.27221958292648196,
+          "aggregateLoadBefore": [
+            4.236328125,
+            11.45458984375,
+            15.46923828125
+          ],
+          "stderrSha256": "aa2d112b868c46a6851010756c9a69fab8f1343cca8e5592b99363b60d5f96bd"
+        }
+      ],
+      "identicalWorkAndOutput": true,
+      "medianUserSeconds": {
+        "baseline": 0.24729499999999993,
+        "candidate": 0.247243
+      },
+      "userSecondsRange": {
+        "baseline": [
+          0.24376799999999998,
+          0.25286600000000004
+        ],
+        "candidate": [
+          0.24340399999999995,
+          0.2504280000000003
+        ]
+      },
+      "candidatePercentChange": -0.021027517741945,
+      "slowerCandidatePairs": 1,
+      "identicalWorkForEveryRun": {
+        "stop": "Halted",
+        "instructions": "core0 11934783 + core1 6775776",
+        "guestSeconds": "30.000",
+        "cycles": 7200000000,
+        "exceptions": 27229,
+        "interrupts": 6032,
+        "stdoutSha256": "fd9dc186fba25898e9442c249f8f6d82e8bdf8d0951f32d7dae91aa5c1b065ef"
+      }
+    },
+    "c3-hello": {
+      "command": "{arm}/target/release/esp32sim-c3 --boot rom --flash-mb 4 --max-seconds 30 --no-dump --rom {assets}/esp32c3_rev3_rom.elf --bootloader {assets}/public/c3-hello-bootloader.bin --ptable {assets}/public/c3-hello-ptable.bin --app {assets}/public/c3-hello_world.bin",
+      "inputs": {
+        "rom": {
+          "path": "esp32c3_rev3_rom.elf",
+          "sha256": "19ac22e08707df926fb0cf4c54795d4067b983fae8635f396ded173a6d78fc3c",
+          "bytes": 556332
+        },
+        "bootloader": {
+          "path": "public/c3-hello-bootloader.bin",
+          "sha256": "3eaeaa5fb91d462a6ce6dbd8f8d488c8dc059216bc5841e50b784aea8348eb7b",
+          "bytes": 20960
+        },
+        "ptable": {
+          "path": "public/c3-hello-ptable.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+          "bytes": 3072
+        },
+        "app": {
+          "path": "public/c3-hello_world.bin",
+          "sha256": "3fd8606fd2fb10d2387ed4d238e16e7f80cd4832f380da02f0128f7bf4e0e8be",
+          "bytes": 137104
+        }
+      },
+      "binarySha256": {
+        "baseline": "afa7dd9d31336845e031864a7d54c400dde7145e64dfa45a1e881d30853a711e",
+        "candidate": "7aa664793382dd4bdc3e1d6eefdec88f5278db3fce1b9865a5cd834067c4ea5e"
+      },
+      "warmups": [
+        {
+          "round": 0,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 2.614519,
+          "systemSeconds": 0.017706,
+          "wallSeconds": 2.972095916979015,
+          "aggregateLoadBefore": [
+            4.13720703125,
+            11.31396484375,
+            15.39599609375
+          ],
+          "stderrSha256": "e2794a28b8bd228582c4fcd6198251962eeeb18e6452c43e9429d960341eb4c4"
+        },
+        {
+          "round": 0,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 2.545076999999999,
+          "systemSeconds": 0.02400700000000011,
+          "wallSeconds": 2.973139583133161,
+          "aggregateLoadBefore": [
+            4.13720703125,
+            11.31396484375,
+            15.39599609375
+          ],
+          "stderrSha256": "6bc41baea5c2de77f7cffdd3047129a495426a68a63287b56fa0e5e4efb3d404"
+        }
+      ],
+      "samples": [
+        {
+          "round": 1,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 2.588934,
+          "systemSeconds": 0.036275999999999975,
+          "wallSeconds": 2.68917208397761,
+          "aggregateLoadBefore": [
+            3.9658203125,
+            11.1591796875,
+            15.3173828125
+          ],
+          "stderrSha256": "f00ee24dae52f59fd278fc341406b764cd222ad7126f8700176fd9995301bda6"
+        },
+        {
+          "round": 1,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 2.5665899999999997,
+          "systemSeconds": 0.012210999999999972,
+          "wallSeconds": 2.5984890828840435,
+          "aggregateLoadBefore": [
+            3.9658203125,
+            11.1591796875,
+            15.3173828125
+          ],
+          "stderrSha256": "c4b652abb707065a7835ca32e205def2ac601ebde159dd25274f9ae3dfb583e3"
+        },
+        {
+          "round": 2,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 2.5520700000000005,
+          "systemSeconds": 0.009109000000000034,
+          "wallSeconds": 2.5767171662300825,
+          "aggregateLoadBefore": [
+            4.28857421875,
+            11.1064453125,
+            15.2744140625
+          ],
+          "stderrSha256": "18a023e3a31d04d042da914bebe5eb797247b985ab2b075e41466369dc6f0c3c"
+        },
+        {
+          "round": 2,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 2.5121969999999987,
+          "systemSeconds": 0.0063429999999999875,
+          "wallSeconds": 2.5291253747418523,
+          "aggregateLoadBefore": [
+            4.28857421875,
+            11.1064453125,
+            15.2744140625
+          ],
+          "stderrSha256": "c5c9793279fd8b54849dd2d2463f4e9a576ce7e166c6bfd5a5d4a74e2aa8f766"
+        },
+        {
+          "round": 3,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 2.517393000000002,
+          "systemSeconds": 0.005203000000000069,
+          "wallSeconds": 2.532003458123654,
+          "aggregateLoadBefore": [
+            4.34521484375,
+            11.0048828125,
+            15.2138671875
+          ],
+          "stderrSha256": "a29177f5be9fb615d02ba2c6afc07c893b842ed1dfcf943bf80758f49daa2d89"
+        },
+        {
+          "round": 3,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 2.5741650000000007,
+          "systemSeconds": 0.008224000000000009,
+          "wallSeconds": 2.5972400419414043,
+          "aggregateLoadBefore": [
+            4.34521484375,
+            11.0048828125,
+            15.2138671875
+          ],
+          "stderrSha256": "bc008532791e0c9f45882555e8d9b8a37aacb831e5e38da4dd1e23ffb20a9d3b"
+        },
+        {
+          "round": 4,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 2.6375589999999995,
+          "systemSeconds": 0.017699999999999827,
+          "wallSeconds": 2.6830368330702186,
+          "aggregateLoadBefore": [
+            4.3173828125,
+            10.88818359375,
+            15.14794921875
+          ],
+          "stderrSha256": "970e7359d8c24cb1f13d4f54689fa411cf1a5ff1e7b629fe9e8d5e69469f282d"
+        },
+        {
+          "round": 4,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 2.542307000000001,
+          "systemSeconds": 0.015522000000000036,
+          "wallSeconds": 2.5817077909596264,
+          "aggregateLoadBefore": [
+            4.3173828125,
+            10.88818359375,
+            15.14794921875
+          ],
+          "stderrSha256": "039283b15db8695be34c06c1097f51306b08eebdf6c1c2611b5f31cadf53bc27"
+        },
+        {
+          "round": 5,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 2.6019429999999986,
+          "systemSeconds": 0.014637000000000011,
+          "wallSeconds": 2.6449514580890536,
+          "aggregateLoadBefore": [
+            4.37158203125,
+            10.7900390625,
+            15.08837890625
+          ],
+          "stderrSha256": "8d19d4f8c7687af7b71685ca424d0cc077441f933b41a22819c7544b6cc0dbb4"
+        },
+        {
+          "round": 5,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 2.560130000000001,
+          "systemSeconds": 0.009309000000000012,
+          "wallSeconds": 2.5829825843684375,
+          "aggregateLoadBefore": [
+            4.37158203125,
+            10.7900390625,
+            15.08837890625
+          ],
+          "stderrSha256": "d49d12ceb9033a3c1f4e9acb2660c13c568c4de87647fd04f530b541f2acd9f0"
+        }
+      ],
+      "identicalWorkAndOutput": true,
+      "medianUserSeconds": {
+        "baseline": 2.542307000000001,
+        "candidate": 2.5665899999999997
+      },
+      "userSecondsRange": {
+        "baseline": [
+          2.5121969999999987,
+          2.6019429999999986
+        ],
+        "candidate": [
+          2.5520700000000005,
+          2.6375589999999995
+        ]
+      },
+      "candidatePercentChange": 0.9551560846112972,
+      "slowerCandidatePairs": 3,
+      "identicalWorkForEveryRun": {
+        "stop": "Halted",
+        "instructions": "4800000000",
+        "guestSeconds": "30.000",
+        "cycles": 4800000000,
+        "exceptions": 0,
+        "interrupts": 3028,
+        "stdoutSha256": "3b9d8d3eb053a97670f11896674e70ffc968fd7a803cb2cdc5c051414af94efd"
+      }
+    },
+    "c6-hello": {
+      "command": "{arm}/target/release/esp32sim-c6 --boot rom --flash-mb 4 --max-seconds 30 --no-dump --rom {assets}/esp32c6_rev0_rom.elf --bootloader {assets}/public/c6-hello-bootloader.bin --ptable {assets}/public/c6-hello-ptable.bin --app {assets}/public/c6-hello_world.bin",
+      "inputs": {
+        "rom": {
+          "path": "esp32c6_rev0_rom.elf",
+          "sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
+          "bytes": 489768
+        },
+        "bootloader": {
+          "path": "public/c6-hello-bootloader.bin",
+          "sha256": "88fd358b406ebc874cda1f4d14c1fd50d37cd064a1826192ee275ce67741ff75",
+          "bytes": 22464
+        },
+        "ptable": {
+          "path": "public/c6-hello-ptable.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+          "bytes": 3072
+        },
+        "app": {
+          "path": "public/c6-hello_world.bin",
+          "sha256": "e302a3769d3122759ea85ed6caff857da36f558f83f9bf0eb652276657de0131",
+          "bytes": 120848
+        }
+      },
+      "binarySha256": {
+        "baseline": "c15499fcb0b24bcf67382ebd1305707935345fbf5dfa9611aece5c46f511fad8",
+        "candidate": "5eb4fda05d77532357bdda738fce46bc62e6ff0e03f2738e93a53ffab28d3dba"
+      },
+      "warmups": [
+        {
+          "round": 0,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 1.6372250000000008,
+          "systemSeconds": 0.010336000000000123,
+          "wallSeconds": 1.9891629163175821,
+          "aggregateLoadBefore": [
+            4.181640625,
+            10.64404296875,
+            15.01123046875
+          ],
+          "stderrSha256": "df9736335a09c40c4951226576145a91642e7dcec3789d9ec1727d2f881f7107"
+        },
+        {
+          "round": 0,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 1.5913539999999955,
+          "systemSeconds": 0.011203999999999992,
+          "wallSeconds": 1.9459574590437114,
+          "aggregateLoadBefore": [
+            4.181640625,
+            10.64404296875,
+            15.01123046875
+          ],
+          "stderrSha256": "e3decbabb51ed3d03190b5cce04f2d542d349306b8a2f3416b0f31a43a28f0c0"
+        }
+      ],
+      "samples": [
+        {
+          "round": 1,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 1.5316660000000013,
+          "systemSeconds": 0.003166000000000002,
+          "wallSeconds": 1.5417194999754429,
+          "aggregateLoadBefore": [
+            4.1669921875,
+            10.53369140625,
+            14.9462890625
+          ],
+          "stderrSha256": "8b6b919e4dbed2300eca8d463da47fb225e391866baf0af03a3341b136176622"
+        },
+        {
+          "round": 1,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 1.5477660000000029,
+          "systemSeconds": 0.0036889999999998313,
+          "wallSeconds": 1.5585505827330053,
+          "aggregateLoadBefore": [
+            4.1669921875,
+            10.53369140625,
+            14.9462890625
+          ],
+          "stderrSha256": "91db1b5594b1248663640be5dcc97163429ba718725fc48a4913c839d146d8ad"
+        },
+        {
+          "round": 2,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 1.6016270000000006,
+          "systemSeconds": 0.007365000000000066,
+          "wallSeconds": 1.6225879578851163,
+          "aggregateLoadBefore": [
+            4.1669921875,
+            10.53369140625,
+            14.9462890625
+          ],
+          "stderrSha256": "6057886c9975a9bc603fa43abd4a896059430b620e7d06bfb816bd629ff5cd16"
+        },
+        {
+          "round": 2,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 1.5913189999999986,
+          "systemSeconds": 0.008688999999999947,
+          "wallSeconds": 1.6158749172464013,
+          "aggregateLoadBefore": [
+            4.7138671875,
+            10.541015625,
+            14.9228515625
+          ],
+          "stderrSha256": "4f0347b129fdcf17a9ddd8a29b628c71e3cb68a940a82258f0aae2e8f7a442e2"
+        },
+        {
+          "round": 3,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 1.5886519999999962,
+          "systemSeconds": 0.009340000000000126,
+          "wallSeconds": 1.6150053748860955,
+          "aggregateLoadBefore": [
+            4.7138671875,
+            10.541015625,
+            14.9228515625
+          ],
+          "stderrSha256": "21e654a9f080b9c857635e861323f26f94180144238ed285d2585a7bcced5d96"
+        },
+        {
+          "round": 3,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 1.6047220000000024,
+          "systemSeconds": 0.007723999999999842,
+          "wallSeconds": 1.6257599997334182,
+          "aggregateLoadBefore": [
+            4.7138671875,
+            10.541015625,
+            14.9228515625
+          ],
+          "stderrSha256": "b972df4ad990a808ee33d55092da0abdaa8b0635c8559e7dfead3667685441ba"
+        },
+        {
+          "round": 4,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 1.6032459999999986,
+          "systemSeconds": 0.022509000000000112,
+          "wallSeconds": 1.6689272499643266,
+          "aggregateLoadBefore": [
+            4.736328125,
+            10.44873046875,
+            14.8642578125
+          ],
+          "stderrSha256": "4b4e0dc4e9c848b7d7130e8765a3860a03661af19c25c2327a369edab85053e9"
+        },
+        {
+          "round": 4,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 1.5927450000000007,
+          "systemSeconds": 0.007025000000000059,
+          "wallSeconds": 1.6125798341818154,
+          "aggregateLoadBefore": [
+            4.736328125,
+            10.44873046875,
+            14.8642578125
+          ],
+          "stderrSha256": "6c6300735496e6f9571c48430155752d4673518be503cdd8d4ce6689bf618b45"
+        },
+        {
+          "round": 5,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 1.5832620000000048,
+          "systemSeconds": 0.011846999999999941,
+          "wallSeconds": 1.614741750061512,
+          "aggregateLoadBefore": [
+            4.736328125,
+            10.44873046875,
+            14.8642578125
+          ],
+          "stderrSha256": "88d170d42dcdcd8e8eb0c542c318de4392347f9c4b20596bea8dfdd700ba0f62"
+        },
+        {
+          "round": 5,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 1.6106459999999956,
+          "systemSeconds": 0.008148000000000044,
+          "wallSeconds": 1.6324810828082263,
+          "aggregateLoadBefore": [
+            4.51708984375,
+            10.30810546875,
+            14.78857421875
+          ],
+          "stderrSha256": "8219e2fe108f1676409c46e56be1959472a0b0fc5c9f8b66c6aa34fcbe57369c"
+        }
+      ],
+      "identicalWorkAndOutput": true,
+      "medianUserSeconds": {
+        "baseline": 1.5886519999999962,
+        "candidate": 1.6032459999999986
+      },
+      "userSecondsRange": {
+        "baseline": [
+          1.5316660000000013,
+          1.5927450000000007
+        ],
+        "candidate": [
+          1.5477660000000029,
+          1.6106459999999956
+        ]
+      },
+      "candidatePercentChange": 0.9186404574445861,
+      "slowerCandidatePairs": 5,
+      "identicalWorkForEveryRun": {
+        "stop": "Halted",
+        "instructions": "4800000000",
+        "guestSeconds": "30.000",
+        "cycles": 4800000000,
+        "exceptions": 0,
+        "interrupts": 3029,
+        "stdoutSha256": "bd69fbb9ac5c677337a293c1ec0ff7941306eec82c499290917a7c42360f86ad"
+      }
+    },
+    "classic-hello": {
+      "command": "{arm}/target/release/esp32sim --boot rom --flash-mb 4 --max-seconds 30 --no-dump --chip esp32 --board esp32dev --psram-mb 0 --console uart0 --rom {assets}/esp32_rev300_rom.elf --bootloader {assets}/public/classic-hello-bootloader.bin --ptable {assets}/public/classic-hello-ptable.bin --app {assets}/public/classic-hello_world.bin",
+      "inputs": {
+        "rom": {
+          "path": "esp32_rev300_rom.elf",
+          "sha256": "920b70635440517866aab2230964a570d2cf2b676658d93c52fbac108c1cca31",
+          "bytes": 857500
+        },
+        "bootloader": {
+          "path": "public/classic-hello-bootloader.bin",
+          "sha256": "faa4ac0961a9ec6c02d865c874c82bfe0a01225491b89d54fe4b7393f712be2a",
+          "bytes": 26096
+        },
+        "ptable": {
+          "path": "public/classic-hello-ptable.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+          "bytes": 3072
+        },
+        "app": {
+          "path": "public/classic-hello_world.bin",
+          "sha256": "fa4307fe9545e6599155ac38ad61205946b3f56e92890ad10a69c1592e120cdd",
+          "bytes": 162832
+        }
+      },
+      "binarySha256": {
+        "baseline": "287331df290588e990820db6898888dd28b759ffd4ff8c4aca4f8aed71967076",
+        "candidate": "d0766a3d9d4bba372058cf7f60e6ec56bf72d12ccec5839bf905fddf69b1709e"
+      },
+      "warmups": [
+        {
+          "round": 0,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.3784950000000009,
+          "systemSeconds": 0.005722999999999923,
+          "wallSeconds": 0.3901435830630362,
+          "aggregateLoadBefore": [
+            4.51708984375,
+            10.30810546875,
+            14.78857421875
+          ],
+          "stderrSha256": "15a20495fc0df62efcca4795514f938bc7b4b8ac0fe565b87d144833c7ae4229"
+        },
+        {
+          "round": 0,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.4060479999999984,
+          "systemSeconds": 0.011654000000000053,
+          "wallSeconds": 0.4410468339920044,
+          "aggregateLoadBefore": [
+            4.51708984375,
+            10.30810546875,
+            14.78857421875
+          ],
+          "stderrSha256": "b27142af94a114ddead5c85efefe2cc5e7aa1f492b5a647d155aedc0145faee4"
+        }
+      ],
+      "samples": [
+        {
+          "round": 1,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.39434599999999875,
+          "systemSeconds": 0.007120000000000015,
+          "wallSeconds": 0.40861945785582066,
+          "aggregateLoadBefore": [
+            4.51708984375,
+            10.30810546875,
+            14.78857421875
+          ],
+          "stderrSha256": "0fdc2eb4daa403e151d7832438e428fb8beaa6a458940042e5e30686c374b8b6"
+        },
+        {
+          "round": 1,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.3851879999999994,
+          "systemSeconds": 0.0072389999999999954,
+          "wallSeconds": 0.4005811670795083,
+          "aggregateLoadBefore": [
+            4.51708984375,
+            10.30810546875,
+            14.78857421875
+          ],
+          "stderrSha256": "952d33f9d23e272c63742883a2bc7ed622a67275e2f4d1c23c517a4be10a009b"
+        },
+        {
+          "round": 2,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.38405600000000106,
+          "systemSeconds": 0.006701999999999986,
+          "wallSeconds": 0.39827525010332465,
+          "aggregateLoadBefore": [
+            4.51708984375,
+            10.30810546875,
+            14.78857421875
+          ],
+          "stderrSha256": "6b3361e9cd3931a997b5f4312f3fc927e183fcabd44cfc047fcffe3231960df5"
+        },
+        {
+          "round": 2,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.3876500000000007,
+          "systemSeconds": 0.006397999999999904,
+          "wallSeconds": 0.40077445888891816,
+          "aggregateLoadBefore": [
+            4.51708984375,
+            10.30810546875,
+            14.78857421875
+          ],
+          "stderrSha256": "952d33f9d23e272c63742883a2bc7ed622a67275e2f4d1c23c517a4be10a009b"
+        },
+        {
+          "round": 3,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.3989660000000015,
+          "systemSeconds": 0.008550999999999975,
+          "wallSeconds": 0.4174460838548839,
+          "aggregateLoadBefore": [
+            4.51708984375,
+            10.30810546875,
+            14.78857421875
+          ],
+          "stderrSha256": "66b3a5e5be761a3c7f977bac60f1e323484beeb54f4178a21fe9f2a31fc1d56b"
+        },
+        {
+          "round": 3,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.3866650000000007,
+          "systemSeconds": 0.007194000000000145,
+          "wallSeconds": 0.4009751668199897,
+          "aggregateLoadBefore": [
+            4.3154296875,
+            10.169921875,
+            14.71337890625
+          ],
+          "stderrSha256": "1961c15da2c9dc2a27e4c9461488d8f68b02a1736adb4ff169e14b6318ca01aa"
+        },
+        {
+          "round": 4,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.3938050000000004,
+          "systemSeconds": 0.010371999999999826,
+          "wallSeconds": 0.4164340002462268,
+          "aggregateLoadBefore": [
+            4.3154296875,
+            10.169921875,
+            14.71337890625
+          ],
+          "stderrSha256": "463831a75011cebf47cb58273034d6f25cd84d66a372cc94dc2bb1e2669529a9"
+        },
+        {
+          "round": 4,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.405462,
+          "systemSeconds": 0.012805000000000177,
+          "wallSeconds": 0.4339922918006778,
+          "aggregateLoadBefore": [
+            4.3154296875,
+            10.169921875,
+            14.71337890625
+          ],
+          "stderrSha256": "30f66eca2a3704668fcca1d8b4df3a53257d3fe487de669e3a4359bb82b1ba7e"
+        },
+        {
+          "round": 5,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 0.3947519999999969,
+          "systemSeconds": 0.010240999999999945,
+          "wallSeconds": 0.4181906245648861,
+          "aggregateLoadBefore": [
+            4.3154296875,
+            10.169921875,
+            14.71337890625
+          ],
+          "stderrSha256": "66b3a5e5be761a3c7f977bac60f1e323484beeb54f4178a21fe9f2a31fc1d56b"
+        },
+        {
+          "round": 5,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 0.39316300000000126,
+          "systemSeconds": 0.008472000000000035,
+          "wallSeconds": 0.41176241682842374,
+          "aggregateLoadBefore": [
+            4.3154296875,
+            10.169921875,
+            14.71337890625
+          ],
+          "stderrSha256": "e8736a1bccbc998cd019bac44273bf0225be8893d439d674dcc6fd8bb4d80e7a"
+        }
+      ],
+      "identicalWorkAndOutput": true,
+      "medianUserSeconds": {
+        "baseline": 0.3947519999999969,
+        "candidate": 0.3866650000000007
+      },
+      "userSecondsRange": {
+        "baseline": [
+          0.3876500000000007,
+          0.405462
+        ],
+        "candidate": [
+          0.38405600000000106,
+          0.3938050000000004
+        ]
+      },
+      "candidatePercentChange": -2.0486279993505385,
+      "slowerCandidatePairs": 0,
+      "identicalWorkForEveryRun": {
+        "stop": "Halted",
+        "instructions": "core0 16634667 + core1 4500635",
+        "guestSeconds": "30.000",
+        "cycles": 7200000000,
+        "exceptions": 27408,
+        "interrupts": 6016,
+        "stdoutSha256": "79376f4b33320fd343dc090d71ca1c694c8e033196b9079195d24b68d98c27ee"
+      }
+    },
+    "p4-hello": {
+      "command": "{arm}/target/release/esp32sim-p4 --boot rom --flash-mb 2 --max-seconds 30 --no-dump --rom {assets}/esp32p4_rev0_rom.elf --bootloader {assets}/public/p4-hello-bootloader.bin --ptable {assets}/public/p4-hello-ptable.bin --app {assets}/public/p4-hello_world.bin",
+      "inputs": {
+        "rom": {
+          "path": "esp32p4_rev0_rom.elf",
+          "sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44",
+          "bytes": 243316
+        },
+        "bootloader": {
+          "path": "public/p4-hello-bootloader.bin",
+          "sha256": "0e26660af390c44f5713e6b1cee662706a6db6abeb48e9579cafc743b0976818",
+          "bytes": 22976
+        },
+        "ptable": {
+          "path": "public/p4-hello-ptable.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+          "bytes": 3072
+        },
+        "app": {
+          "path": "public/p4-hello_world.bin",
+          "sha256": "685543d64440eb109dc0a56108a06273e85b18700bd585b39d067ad45e770293",
+          "bytes": 158832
+        }
+      },
+      "binarySha256": {
+        "baseline": "bd6e1ab6c6f46e702b33c6f61205506858af80e1783a939000a12cbac001e04e",
+        "candidate": "8b4c063e19fe5b0308e3f4c5dd4fc48367fe3c757b07b68c165c627da7884cb5"
+      },
+      "warmups": [
+        {
+          "round": 0,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 15.42257,
+          "systemSeconds": 0.09391299999999991,
+          "wallSeconds": 15.990582125261426,
+          "aggregateLoadBefore": [
+            4.3154296875,
+            10.169921875,
+            14.71337890625
+          ],
+          "stderrSha256": "c2258e910e89018e1c6e17b02a83911ec9e8fc6a152d8ba8df414e899c519de3"
+        },
+        {
+          "round": 0,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 15.262106000000003,
+          "systemSeconds": 0.07505300000000004,
+          "wallSeconds": 15.76149983284995,
+          "aggregateLoadBefore": [
+            5.68505859375,
+            10.17919921875,
+            14.63623046875
+          ],
+          "stderrSha256": "95f455f2411779d2a5f34d89e5720895e6b1293606da27b606813d2a8e40e027"
+        }
+      ],
+      "samples": [
+        {
+          "round": 1,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 15.255600000000001,
+          "systemSeconds": 0.10528199999999988,
+          "wallSeconds": 15.52860516635701,
+          "aggregateLoadBefore": [
+            5.384765625,
+            9.89208984375,
+            14.45556640625
+          ],
+          "stderrSha256": "01672d467d0b86ad7ec91a85823691cbe6cf32e15c5639d50e690a74dcb4acce"
+        },
+        {
+          "round": 1,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 15.114378000000002,
+          "systemSeconds": 0.06461800000000006,
+          "wallSeconds": 15.286979707889259,
+          "aggregateLoadBefore": [
+            5.01513671875,
+            9.5869140625,
+            14.2666015625
+          ],
+          "stderrSha256": "d5d05a82f38f5ef62237379bd73abdae3fd3f366f540e49f13ee134817cb871b"
+        },
+        {
+          "round": 2,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 15.112091000000007,
+          "systemSeconds": 0.04830500000000004,
+          "wallSeconds": 15.232978416606784,
+          "aggregateLoadBefore": [
+            5.26318359375,
+            9.412109375,
+            14.12158203125
+          ],
+          "stderrSha256": "ec6c0639cdb9462a1b49bee54b8c90a5a573da6d15aab59c1bdd5be33127a961"
+        },
+        {
+          "round": 2,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 15.861345,
+          "systemSeconds": 0.06773399999999996,
+          "wallSeconds": 16.04672733321786,
+          "aggregateLoadBefore": [
+            5.10498046875,
+            9.177734375,
+            13.95556640625
+          ],
+          "stderrSha256": "4eed2781020b67f2f6b50d68590503e2303da11c3a4f4bc67048a7c3c78d8d6d"
+        },
+        {
+          "round": 3,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 15.226771999999983,
+          "systemSeconds": 0.0495810000000001,
+          "wallSeconds": 15.348241958301514,
+          "aggregateLoadBefore": [
+            5.61474609375,
+            9.0341796875,
+            13.79296875
+          ],
+          "stderrSha256": "dd5a702d8caf6e3e26e546b12dcbbc2ea8546b04fa1fb9ad96c75f1ce4ca1b05"
+        },
+        {
+          "round": 3,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 15.388764000000009,
+          "systemSeconds": 0.05204899999999979,
+          "wallSeconds": 15.51693749986589,
+          "aggregateLoadBefore": [
+            5.3916015625,
+            8.81884765625,
+            13.6328125
+          ],
+          "stderrSha256": "3ee3a71cf50bd6808fc4711838331c681c646fb6e55a87f5c9c7cdc382493c5d"
+        },
+        {
+          "round": 4,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 15.103227000000004,
+          "systemSeconds": 0.05540500000000037,
+          "wallSeconds": 15.242023000027984,
+          "aggregateLoadBefore": [
+            4.6455078125,
+            8.484375,
+            13.42919921875
+          ],
+          "stderrSha256": "11dd2319809c484b14d62919bfc7476d95c8e0d4b308cacc78720f8757ab129f"
+        },
+        {
+          "round": 4,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 15.02180899999999,
+          "systemSeconds": 0.039764999999999606,
+          "wallSeconds": 15.118021958041936,
+          "aggregateLoadBefore": [
+            5.6845703125,
+            8.525390625,
+            13.3564453125
+          ],
+          "stderrSha256": "e79166f4329112cbe89cd643bdecb145a64b8839083f51096f6631faf6209e36"
+        },
+        {
+          "round": 5,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 15.194341000000009,
+          "systemSeconds": 0.05829300000000037,
+          "wallSeconds": 15.334217708092183,
+          "aggregateLoadBefore": [
+            6.46533203125,
+            8.5634765625,
+            13.28515625
+          ],
+          "stderrSha256": "d726002632474f73199f99787646b37ba7cb93aff630924013cd98d33b7465c7"
+        },
+        {
+          "round": 5,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 15.139793999999995,
+          "systemSeconds": 0.057232999999999645,
+          "wallSeconds": 15.276807624846697,
+          "aggregateLoadBefore": [
+            6.041015625,
+            8.37060546875,
+            13.1337890625
+          ],
+          "stderrSha256": "b82d08031f5cd168872774797fbaa693f34824a7eacb5a4d6b5da603627ac3ee"
+        }
+      ],
+      "identicalWorkAndOutput": true,
+      "medianUserSeconds": {
+        "baseline": 15.226771999999983,
+        "candidate": 15.114378000000002
+      },
+      "userSecondsRange": {
+        "baseline": [
+          15.02180899999999,
+          15.861345
+        ],
+        "candidate": [
+          15.103227000000004,
+          15.388764000000009
+        ]
+      },
+      "candidatePercentChange": -0.738134123240175,
+      "slowerCandidatePairs": 2,
+      "identicalWorkForEveryRun": {
+        "stop": "Halted",
+        "instructions": "core0 10800000000 + core1 0",
+        "guestSeconds": "30.000",
+        "cycles": 10800000000,
+        "exceptions": 0,
+        "interrupts": 3031,
+        "stdoutSha256": "3d24ec4ac730ed8f8843eda1997dea9cf115707ce7832196076a8a6730842be5"
+      }
+    },
+    "pocket-tank": {
+      "command": "{arm}/target/release/esp32sim --boot rom --flash-mb 16 --max-seconds 30 --no-dump --board waveshare-amoled18-v2 --psram-mb 8 --rom {assets}/esp32s3_rev0_rom.elf --bootloader {assets}/public/pocket-tank-bootloader.bin --ptable {assets}/public/pocket-tank-ptable.bin --app {assets}/public/pocket-tank.bin --flash-at 0x290000={assets}/local/model_q4.bin",
+      "inputs": {
+        "rom": {
+          "path": "esp32s3_rev0_rom.elf",
+          "sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+          "bytes": 949552
+        },
+        "bootloader": {
+          "path": "public/pocket-tank-bootloader.bin",
+          "sha256": "9556d59f3a10f6b04fa6d75f3142a66034339afafffbd4bbc3d9a127eaa73859",
+          "bytes": 22464
+        },
+        "ptable": {
+          "path": "public/pocket-tank-ptable.bin",
+          "sha256": "7af5b28608c91167e00778b7f20622f3b47849efebeb3e64117162d73f3e0508",
+          "bytes": 3072
+        },
+        "app": {
+          "path": "public/pocket-tank.bin",
+          "sha256": "443dd24aed14a509e6df597eb3a02635cc07e0fbee6f04db85a62f4d4dadb113",
+          "bytes": 470096
+        },
+        "flash_at_0x290000": {
+          "path": "local/model_q4.bin",
+          "sha256": "b200bf87c78dc85c4d727f68941ac0b83cced9827037cc169cd2122d71002c2a",
+          "bytes": 7557640
+        }
+      },
+      "binarySha256": {
+        "baseline": "287331df290588e990820db6898888dd28b759ffd4ff8c4aca4f8aed71967076",
+        "candidate": "d0766a3d9d4bba372058cf7f60e6ec56bf72d12ccec5839bf905fddf69b1709e"
+      },
+      "warmups": [
+        {
+          "round": 0,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 39.966082,
+          "systemSeconds": 0.1755880000000003,
+          "wallSeconds": 40.380518541671336,
+          "aggregateLoadBefore": [
+            5.21923828125,
+            8.07421875,
+            12.9443359375
+          ],
+          "stderrSha256": "93fa167a3e07b2f017732648450eaf291f224e36436b850152615565391d8311"
+        },
+        {
+          "round": 0,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 39.69859300000002,
+          "systemSeconds": 0.13900500000000005,
+          "wallSeconds": 40.013183707837015,
+          "aggregateLoadBefore": [
+            7.13916015625,
+            8.2919921875,
+            12.80419921875
+          ],
+          "stderrSha256": "0f1afaef2d4f6aa28851713e72927d8703459414c9212eaf6daf70ba295b3fb1"
+        }
+      ],
+      "samples": [
+        {
+          "round": 1,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 39.899887999999976,
+          "systemSeconds": 0.11476299999999995,
+          "wallSeconds": 40.14649933343753,
+          "aggregateLoadBefore": [
+            5.8515625,
+            7.828125,
+            12.42626953125
+          ],
+          "stderrSha256": "529036dd488ba66ec41c5c95e66d5e8c8ece5d13e761edd23e4db5137d9e4573"
+        },
+        {
+          "round": 1,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 39.41914200000002,
+          "systemSeconds": 0.11863000000000001,
+          "wallSeconds": 39.664092583116144,
+          "aggregateLoadBefore": [
+            4.9462890625,
+            7.34619140625,
+            12.037109375
+          ],
+          "stderrSha256": "c7a41883f76c7d30d810a8858bc220ef84d3f187411ab1d52c68b0539249ff8a"
+        },
+        {
+          "round": 2,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 39.847875999999985,
+          "systemSeconds": 0.1656089999999999,
+          "wallSeconds": 40.217804540880024,
+          "aggregateLoadBefore": [
+            5.55322265625,
+            7.13037109375,
+            11.73681640625
+          ],
+          "stderrSha256": "7d59965d14bb44210c40fbe7fafa19e6ce77dd709e624adc0987acc45af1f28e"
+        },
+        {
+          "round": 2,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 40.07211100000001,
+          "systemSeconds": 0.1977500000000001,
+          "wallSeconds": 40.53020529169589,
+          "aggregateLoadBefore": [
+            5.25439453125,
+            6.884765625,
+            11.4365234375
+          ],
+          "stderrSha256": "338440efc9b1af1c25497a09e95892e57624677cf0ac38a2dad2a32fed566f85"
+        },
+        {
+          "round": 3,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 40.18305499999997,
+          "systemSeconds": 0.2172989999999997,
+          "wallSeconds": 40.700216374825686,
+          "aggregateLoadBefore": [
+            5.48291015625,
+            6.765625,
+            11.18408203125
+          ],
+          "stderrSha256": "fc043231f794e848cb3d27b7c83254160b2f08f065d244396aaeeda4175d77bc"
+        },
+        {
+          "round": 3,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 39.83455200000003,
+          "systemSeconds": 0.14816200000000013,
+          "wallSeconds": 40.18786416668445,
+          "aggregateLoadBefore": [
+            10.85791015625,
+            7.73095703125,
+            11.31884765625
+          ],
+          "stderrSha256": "2d234c6cd3fafc2cfb04d936a251c5cc805ad1a5d1611437b7b5530fc18fa538"
+        },
+        {
+          "round": 4,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 39.63956299999995,
+          "systemSeconds": 0.07826200000000005,
+          "wallSeconds": 39.7725834576413,
+          "aggregateLoadBefore": [
+            7.58642578125,
+            7.27783203125,
+            10.986328125
+          ],
+          "stderrSha256": "d0fa464bc39258823496b121f1f0ace890af0f076733fc1e15bf217ff106d433"
+        },
+        {
+          "round": 4,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 39.14934200000005,
+          "systemSeconds": 0.07465600000000006,
+          "wallSeconds": 39.27637375006452,
+          "aggregateLoadBefore": [
+            5.361328125,
+            6.75341796875,
+            10.623046875
+          ],
+          "stderrSha256": "3ed00fa1fd0be7d44c5140b9f3953e6f59a2b59bfa4408f48d507e32a092cd8f"
+        },
+        {
+          "round": 5,
+          "label": "baseline",
+          "exitCode": 0,
+          "userSeconds": 39.08700699999997,
+          "systemSeconds": 0.07747599999999988,
+          "wallSeconds": 39.2248385832645,
+          "aggregateLoadBefore": [
+            4.25927734375,
+            6.2841796875,
+            10.271484375
+          ],
+          "stderrSha256": "830b475ba36ee5d9020ab82d28da53e2b2d9149ecbe96fdc0e2cddb1da0145ea"
+        },
+        {
+          "round": 5,
+          "label": "candidate",
+          "exitCode": 0,
+          "userSeconds": 38.96876400000008,
+          "systemSeconds": 0.07712200000000013,
+          "wallSeconds": 39.10336987487972,
+          "aggregateLoadBefore": [
+            4.53662109375,
+            6.1044921875,
+            10.02197265625
+          ],
+          "stderrSha256": "b90d2670fcf1476a6edc351a0fe5ae898f195601c35e518a607c2770cd49d91c"
+        }
+      ],
+      "identicalWorkAndOutput": true,
+      "medianUserSeconds": {
+        "baseline": 39.899887999999976,
+        "candidate": 39.63956299999995
+      },
+      "userSecondsRange": {
+        "baseline": [
+          39.08700699999997,
+          40.18305499999997
+        ],
+        "candidate": [
+          38.96876400000008,
+          39.847875999999985
+        ]
+      },
+      "candidatePercentChange": -0.6524454404484126,
+      "slowerCandidatePairs": 1,
+      "identicalWorkForEveryRun": {
+        "stop": "Halted",
+        "instructions": "core0 4595734479 + core1 6171560740",
+        "guestSeconds": "30.000",
+        "cycles": 7200000000,
+        "exceptions": 1048080,
+        "interrupts": 100430,
+        "stdoutSha256": "dc0b80c430acc8bf6c968954f6f78858a19bf7a07ca539832a7025c833bb96e2"
+      }
+    }
+  },
+  "finishedAt": "2026-12-08T08:55:27+00:00",
+  "curation": {
+    "rawReceiptSha256": "a419623abe6d5c85921429deba4f05ae4ed2c4f79862e244f2c19a9785d12403",
+    "removed": "Duplicate identical guest-work/stdout fields factored once per workload; no timings, warmups, order, load samples, stderr hashes or failures discarded. Raw private command output remains outside Git.",
+    "limitations": "Five measured pairs per workload on a shared host; CPU differences are measurements, not a universal speed guarantee."
+  },
+  "observations": {
+    "c6Hello": {
+      "medianCpuIncreasePercent": 0.9186404574445861,
+      "slowerPairs": 5,
+      "measuredPairs": 5,
+      "interpretation": "Small consistent measured increase; cause not isolated on shared host. No zero-overhead claim."
+    },
+    "c3Hello": {
+      "medianCpuIncreasePercent": 0.9551560846112972,
+      "slowerPairs": 3,
+      "measuredPairs": 5
+    }
+  }
+}

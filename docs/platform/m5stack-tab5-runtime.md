@@ -65,8 +65,7 @@ idle-low state that could precede Linux's falling-edge IRQ registration. It foll
 the idle/report/read-ack sequence in the
 [Sitronix TDDI V01.11 protocol](https://dl.espressif.com/AE/esp-iot-solution/ST7123%2BTDDI%2BInterface%2BProtocol%2BV01.11.pdf),
 pages 5 and 18. Actual RV32 GPIO-I²C tests cover idle, Linux-style probe, press,
-release and acknowledgement; browser evdev and reset acceptance remain pending
-as described below.
+release and acknowledgement; browser evdev and reset acceptance are recorded below.
 
 The original ILI tests in `esp32p4/tests/tab5.rs` execute RV32 instructions to generate all
 921,600 RGB565 pixels, copy the 1,843,200-byte drawing buffer through DMA2D,
@@ -202,7 +201,8 @@ valid routed PWM backlight; reset or an invalid/absent PWM source still blanks i
 A real Chromium production Worker runs the original Linux processes and their
 `/dev/fb0` writes. Linux `dd`/`tr` commands produced three full-width horizontal
 RGB565 bands: words `0xf8f8`, `0x0707` and `0x1f1f`, on rows 0–425, 426–851 and
-852–1279. After pausing at 83.46 guest seconds with 4,611 accepted frames, the
+852–1279. The final touch-corrected build paused at 40.72 guest seconds with 2,164
+accepted frames (an earlier run recorded 83.46 seconds and 4,611 frames). Its
 720×1280 RGBA capture was compared against all 921,600 expected pixels.
 There were **zero mismatched bytes** across the 3,686,400-byte RGBA result;
 actual and independently computed expected SHA-256 were both:
@@ -214,10 +214,28 @@ ee3ef3b322ebd70b894d9a0792c2be3947ddd75c86662dd842ba78d6e5a469d4
 The expected buffer is used only for comparison. Guest Linux framebuffer writes,
 DMA reads, DSI completion and the modeled panel/backlight produce the captured
 pixels. An initial black host surface or a static product photo does not satisfy
-this check. This proves the exact image's full-frame Linux drawing path;
-**browser touch/evdev and reset/reboot acceptance are still pending** after the
-idle-IRQ correction and are not claimed by the frame result or the older ILI
-Worker020 tests. Physical hardware has not been validated. C6 networking,
+this check. This proves the exact image's full-frame Linux drawing path.
+The touch-corrected build also passed Linux evdev press `(120,350)`, move
+`(220,500)` and release through the real GPIO-I²C/controller path. A separate
+platform reset cleared execution progress, repeated the unchanged shim self-test
+and produced 133 fresh frames with 93,749 nonblack pixels at 5.24 guest seconds.
+The ILI-only Worker diagnostic was rerun on that same WASM and passed its
+full-frame, touch, reset and four negative cases.
+
+For a fresh production WASM and caller-supplied original image, reproduce the
+Linux checks with:
+
+```sh
+node tools/probe-tab5-linux.mjs --firmware "$TAB5_LINUX_BIN" --timeout-ms 240000
+```
+
+The probe verifies the input hash, runs ROM boot without stubs, obtains real USB
+command results, compares every pixel, parses aligned RV32 evdev records in
+press/move/release order and repeats boot after platform reset. It retains only
+compact numeric/hash results, excluding serial credentials and framebuffer QR
+captures. Bands are checked before touch because the running Linux UI can
+legitimately redraw its framebuffer in response to input. The older ILI
+Worker020 result alone does not establish ST7121 support. Physical hardware has not been validated. C6 networking,
 camera/audio, RTC/IMU/current monitoring, charging, guest SD transport and USB
 Host remain outside the accepted subset. Factory catalog entries retain trial
 status.
@@ -240,3 +258,9 @@ resets GPIO23 with its pull-up before TP_RST. The
 also probes Goodix's `0x14` backup address. Programmable GT911 address strapping,
 analog pull contention and alternate panel identities remain unimplemented;
 adding an address alias is not used to conceal those limits.
+
+The [curated validation receipt](tab5-st7121-validation-20261208.json) binds the
+unchanged firmware, production WASM and local check results. The
+[paired CPU receipt](tab5-st7121-cpu-20261208.json) retains all five measured
+pairs and both warmups for each of six workloads, including Pocket Tank.
+Shared-host timing does not establish a universal performance guarantee.

@@ -22,7 +22,7 @@
       "id": "m5stack-runtime",
       "path": "materials/m5stack/runtime",
       "profile": "runtime",
-      "manifestSha256": "6db5f0ddf1b68d1f2940ae52cc4a7f15ac47e66d5786ea2fa0e393ae8bbef67e",
+      "manifestSha256": "fdedeb8b49080be6730f932761b88280ace74ac01be5c7fcefc0d90fb571f356",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -30,7 +30,7 @@
       "id": "m5stack-sources",
       "path": "materials/m5stack/sources",
       "profile": "full",
-      "manifestSha256": "9a96fd42e038b697a72ba66380f785b3e66a890ebfe5c14ac8a927ee3901f76a",
+      "manifestSha256": "4034ef54d6c7a6f3020f33a401d4a8abc719d19a25ebfcc5e413986daac8a1d9",
       "repository": "https://github.com/AIESP/m5stack.git",
       "gitlinkPath": "materials/m5stack"
     },
@@ -493,7 +493,7 @@
     },
     {
       "path": "config/pages-publication.json",
-      "sha256": "4c994d78e25791a7985e75bcbc057411fadc162f539d8d7b8ae11350c3cd507a",
+      "sha256": "5ec293e72b790cf9b7462aba8de1847acb60cedfb5e6f42e7db46d33905dd079",
       "bytes": 29910,
       "mode": 420,
       "addedAfterImport": true,
@@ -648,9 +648,10 @@
     },
     {
       "path": "docs/experiments.md",
-      "sha256": "f50ae307202559e53876399e5a317d5318372ea2b19f41abd040f57099e283f9",
-      "bytes": 386868,
-      "mode": 420
+      "sha256": "74f089803687f3ec47f074e7833bc72434a83899afb06544c4e4bafecd3aee7d",
+      "bytes": 387812,
+      "mode": 420,
+      "originalSha256": "f50ae307202559e53876399e5a317d5318372ea2b19f41abd040f57099e283f9"
     },
     {
       "path": "docs/fixtures/classic-psram-arduino2/README.md",
@@ -1408,9 +1409,10 @@
     },
     {
       "path": "docs/platform/device-runtime-queue.md",
-      "sha256": "a6151ebc5f39d8bcd763bed280c7fe59d1c7b1ea8b7df1ac84e8e94d3ba16dee",
-      "bytes": 26297,
-      "mode": 420
+      "sha256": "b486f3d4f18c42461aa40f7c63da8df8ef6d1d7a60950504040fd1df322b8383",
+      "bytes": 28443,
+      "mode": 420,
+      "originalSha256": "a6151ebc5f39d8bcd763bed280c7fe59d1c7b1ea8b7df1ac84e8e94d3ba16dee"
     },
     {
       "path": "docs/platform/device-storage.md",
@@ -2111,8 +2113,8 @@
     },
     {
       "path": "docs/platform/m5stack-tab5-runtime.md",
-      "sha256": "9cd0b533c63e1c1a66bb5f22d37958128bde319d1ea2c19e76b891946720ccd0",
-      "bytes": 11268,
+      "sha256": "f35ed841819caaeea575043a98f27e035ea24fea338370e2b4bee8f24f48bfe9",
+      "bytes": 19188,
       "mode": 420,
       "originalSha256": "472ddf10387824dc0422ac96ae863b16e01f0ff97eb7dfb0286134649a63c992"
     },
@@ -8418,6 +8420,20 @@
       "mode": 420
     },
     {
+      "path": "docs/platform/tab5-st7121-cpu-20261208.json",
+      "sha256": "74d8ad20d43fbd57605d3d55342e7baf9af707f06ffac61edd3b99166b89805e",
+      "bytes": 48839,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "docs/platform/tab5-st7121-validation-20261208.json",
+      "sha256": "b510efd2b2c99ec3d575fb8ad0c812c45afac1f1440292c83e0394ac212b44d0",
+      "bytes": 14402,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "docs/platform/tca9554-register-model.md",
       "sha256": "f45a282719c2d6e0ff5f5201dc40c924523ef1f8a5180a8d23987dd6bb5d6a03",
       "bytes": 2837,
@@ -9026,9 +9042,10 @@
     },
     {
       "path": "esp-periph/src/ledc.rs",
-      "sha256": "f0211bbc38aa5bffcc24862e42d4e367840444f37e1c4ce24e5139f9cbfa1c5a",
-      "bytes": 19485,
-      "mode": 420
+      "sha256": "0c226c16b7f45840be3e4bafcd0877645925b979083f5944bc420efb5050f2a0",
+      "bytes": 24918,
+      "mode": 420,
+      "originalSha256": "f0211bbc38aa5bffcc24862e42d4e367840444f37e1c4ce24e5139f9cbfa1c5a"
     },
     {
       "path": "esp-periph/src/lib.rs",
@@ -12162,9 +12179,10 @@
     },
     {
       "path": "esp32p4/src/board.rs",
-      "sha256": "fcd343b8ae56648cbf033faea0f7dd889038bf7adbd3ab9eb0937c44ad516061",
-      "bytes": 14154,
-      "mode": 420
+      "sha256": "7cf486a6517bffe277fec5c036ada66d22e42d92df34d620aa9c8cd61d1c46a1",
+      "bytes": 14247,
+      "mode": 420,
+      "originalSha256": "fcd343b8ae56648cbf033faea0f7dd889038bf7adbd3ab9eb0937c44ad516061"
     },
     {
       "path": "esp32p4/src/board/lilygo.rs",
@@ -12180,9 +12198,17 @@
     },
     {
       "path": "esp32p4/src/board/tab5.rs",
-      "sha256": "981195ce5b25e338872399d1597066c99340448dfc2d2c8179e2d6e89ce7f900",
-      "bytes": 9305,
-      "mode": 420
+      "sha256": "787f6a0d4abd4ac2e4af6442071b70cee814d20b9acf574eee038cd6838374e0",
+      "bytes": 18975,
+      "mode": 420,
+      "originalSha256": "981195ce5b25e338872399d1597066c99340448dfc2d2c8179e2d6e89ce7f900"
+    },
+    {
+      "path": "esp32p4/src/board/tab5/st7121.rs",
+      "sha256": "0e5c870e8acddbeefff47018c4e7e40f9922821e40c61d46f32e086873c42ae3",
+      "bytes": 3741,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "esp32p4/src/board/waveshare_platform.rs",
@@ -12198,9 +12224,10 @@
     },
     {
       "path": "esp32p4/src/bus.rs",
-      "sha256": "859f83ef4fe573850978a4408f59040ece8917c914fd432feb8f551f9fa21df4",
-      "bytes": 49745,
-      "mode": 420
+      "sha256": "e158b8538abef457abee2cae5284946f1796c5fc533bebfed8438952fc8b6a45",
+      "bytes": 55762,
+      "mode": 420,
+      "originalSha256": "859f83ef4fe573850978a4408f59040ece8917c914fd432feb8f551f9fa21df4"
     },
     {
       "path": "esp32p4/src/coproc.rs",
@@ -12210,15 +12237,17 @@
     },
     {
       "path": "esp32p4/src/dsi.rs",
-      "sha256": "c4ab8f91fd11fd2804ea6e6e9353db4750fbaa2e7182cf862318f1331031e2a9",
-      "bytes": 8711,
-      "mode": 420
+      "sha256": "173aaa72c8cce0191d21811d09548c89d2a980446ad288ef7d8eb026d4a171a6",
+      "bytes": 8962,
+      "mode": 420,
+      "originalSha256": "c4ab8f91fd11fd2804ea6e6e9353db4750fbaa2e7182cf862318f1331031e2a9"
     },
     {
       "path": "esp32p4/src/dw_gdma.rs",
-      "sha256": "f20eb9f07f5d8bac9da096ec55a470d2544cc9e194c364897469c3648cc84b91",
-      "bytes": 6147,
-      "mode": 420
+      "sha256": "19363a4edf02ba71a68b9be2529ff5583c8c0480d9d60bc027cb71e86b83c782",
+      "bytes": 21886,
+      "mode": 420,
+      "originalSha256": "f20eb9f07f5d8bac9da096ec55a470d2544cc9e194c364897469c3648cc84b91"
     },
     {
       "path": "esp32p4/src/ethernet.rs",
@@ -12234,9 +12263,10 @@
     },
     {
       "path": "esp32p4/src/periph.rs",
-      "sha256": "a0397bd9896d7d1a6fae1f59b6b2cf226e74ae827fd809fc348d2040e9addbd2",
-      "bytes": 65434,
-      "mode": 420
+      "sha256": "6a69101909754524e0979bcc59dc6df77cb84881cea5681e01280fecb5ad0c1a",
+      "bytes": 69185,
+      "mode": 420,
+      "originalSha256": "a0397bd9896d7d1a6fae1f59b6b2cf226e74ae827fd809fc348d2040e9addbd2"
     },
     {
       "path": "esp32p4/src/soc.rs",
@@ -12276,9 +12306,10 @@
     },
     {
       "path": "esp32p4/tests/tab5.rs",
-      "sha256": "0dae467a45e8416f65a11811ec6cfac76afa92c4f9f36e101e58b92b66114bfd",
-      "bytes": 9336,
-      "mode": 420
+      "sha256": "1abd45e06aef00187847ff3ed078a8a1393026ac7f443d2326e7ef21ffcc6fce",
+      "bytes": 19874,
+      "mode": 420,
+      "originalSha256": "0dae467a45e8416f65a11811ec6cfac76afa92c4f9f36e101e58b92b66114bfd"
     },
     {
       "path": "esp32p4/tests/waveshare.rs",
@@ -29596,9 +29627,10 @@
     },
     {
       "path": "tools/platform-m5-p4-test.mjs",
-      "sha256": "7b5c844254cbcbacd6da1a33eca43d364e0b8379b858b73e23d29350295ca6b6",
-      "bytes": 2391,
-      "mode": 420
+      "sha256": "52bfac0b1bd4da2d74c4b03190f0125e29bc02744796bf6b34a43fcc61cbe1c3",
+      "bytes": 6707,
+      "mode": 420,
+      "originalSha256": "7b5c844254cbcbacd6da1a33eca43d364e0b8379b858b73e23d29350295ca6b6"
     },
     {
       "path": "tools/platform-m5-paper-repairs-test.mjs",
@@ -31314,10 +31346,18 @@
       "mode": 420
     },
     {
+      "path": "tools/probe-tab5-linux.mjs",
+      "sha256": "fca3b43f4f703f4030f41349cdda968173ae6300a345e7872dfaf951be3cdb88",
+      "bytes": 17055,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/probe-tab5.mjs",
-      "sha256": "36798a8958c9ce0afc51768ac6cf1c9a452afa160d2ac8150383b202812aa566",
-      "bytes": 6536,
-      "mode": 420
+      "sha256": "61115f8f9bbaeb7df6caaea73f667ee7fdccdb25bcf17c22be5572b6a045e739",
+      "bytes": 6602,
+      "mode": 420,
+      "originalSha256": "36798a8958c9ce0afc51768ac6cf1c9a452afa160d2ac8150383b202812aa566"
     },
     {
       "path": "tools/probe-tdisplay-s3-official.mjs",
@@ -39842,9 +39882,10 @@
     },
     {
       "path": "web/platform/app-image.js",
-      "sha256": "290df6e9fe999ae243c2f34241df0af09d335771b8f8d5d9dc615332d62130a9",
-      "bytes": 13854,
-      "mode": 420
+      "sha256": "976575cc657ef50f23065c817543e5485b63306026d53e94015556281b2427cd",
+      "bytes": 13876,
+      "mode": 420,
+      "originalSha256": "290df6e9fe999ae243c2f34241df0af09d335771b8f8d5d9dc615332d62130a9"
     },
     {
       "path": "web/platform/app.js",
@@ -39962,9 +40003,10 @@
     },
     {
       "path": "web/platform/board-compatibility.js",
-      "sha256": "a15100848a54a957988d288d8661d6177fa6d38bb1031c18a39b94e32eff0891",
-      "bytes": 2043,
-      "mode": 420
+      "sha256": "144978cce91b42b52f171c5dac8270d85f2e17ce26422c5c677a01d8bfb282e5",
+      "bytes": 2065,
+      "mode": 420,
+      "originalSha256": "a15100848a54a957988d288d8661d6177fa6d38bb1031c18a39b94e32eff0891"
     },
     {
       "path": "web/platform/bootstrap.js",
@@ -40060,8 +40102,8 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "5e00c1bc243c22851c6a6ee7b1cd7a182e4670ad164d99856c6b115dff1b4ff1",
-      "bytes": 2497907,
+      "sha256": "de5d1ba1a01209d0dc6dba02bc0e4ec3c24a3f987e882f7818c5bc057f1323ef",
+      "bytes": 2522959,
       "mode": 420,
       "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"
     },
@@ -40108,8 +40150,8 @@
     },
     {
       "path": "web/platform/catalog/products.json",
-      "sha256": "5b1912018f7aefb4dfad0c824d7534db3adde1a8677947c1899780ba6bd2bcde",
-      "bytes": 6472148,
+      "sha256": "49aaa0b3db103da0632e32bf061ab298bbb6a62123ae4a40051a4ab9c1e6d42b",
+      "bytes": 6499193,
       "mode": 420,
       "originalSha256": "ab963b5e8a5434ccbf44348014b88bd27f7ddbc33db6b1ccdb9da4955ebd1248"
     },

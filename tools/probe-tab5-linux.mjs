@@ -117,10 +117,10 @@ async function checkFramebuffer(){
  await guestDelay(0.1);const result=await capture('linux-dd-tr-three-bands',expectedBands());
  checked('linux-fb0-complete-rgba',{pixelCount:720*1280,rgbaBytes:720*1280*4,mismatchedBytes:result.mismatchedBytes});return result;
 }
-function parseRv32Events(body){
+function parseRv32Events(body,allowEmpty=false){
  const lines=body.split('\n').filter(line=>/^\s*(?:[0-9a-fA-F]{8}\s*)+$/.test(line));
  const words=lines.flatMap(line=>line.trim().split(/\s+/)).map(value=>Number.parseInt(value,16));
- requireCheck(words.length>0&&words.length%4===0,'EVDEV_PACKED_LENGTH');
+ requireCheck((allowEmpty||words.length>0)&&words.length%4===0,'EVDEV_PACKED_LENGTH');
  const packed=Buffer.alloc(words.length*4);words.forEach((value,index)=>packed.writeUInt32LE(value,index*4));
  const events=[];for(let at=0;at<packed.length;at+=16)events.push({type:packed.readUInt16LE(at+8),code:packed.readUInt16LE(at+10),value:packed.readInt32LE(at+12)});
  return {packed,events};
@@ -146,10 +146,31 @@ async function checkTouch(){
  requireCheck(x120>=0&&y350>=0,'EVDEV_PRESS_COORDINATES');
  const x220=find([0,53],220,first+1),y500=find([1,54],500,first+1),moved=Math.max(x220,y500);
  requireCheck(x220>=0&&y500>=0,'EVDEV_MOVE_COORDINATES');
- const released=events.some((event,index)=>index>moved&&(event.type===3&&event.code===57&&event.value===-1||event.type===1&&event.code===330&&event.value===0));
- requireCheck(released,'EVDEV_RELEASE_AFTER_MOVE');
- receipt.evdev={packedBytes:packed.length,eventBytes:16,eventCount:events.length,packedSha256:sha256(packed),pressX:120,pressY:350,moveX:220,moveY:500,releasedAfterMove:true};
+ const releaseIndex=events.findIndex((event,index)=>index>moved&&(event.type===3&&event.code===57&&event.value===-1||event.type===1&&event.code===330&&event.value===0));
+ requireCheck(releaseIndex>moved,'EVDEV_RELEASE_AFTER_MOVE');
+ receipt.evdev={packedBytes:packed.length,eventBytes:16,eventCount:events.length,packedSha256:sha256(packed),pressX:120,pressY:350,moveX:220,moveY:500,releasedAfterMove:true,sequenceExcerpt:[...new Set([x120,y350,x220,y500,releaseIndex])].sort((a,b)=>a-b).map(index=>({index,...events[index]})),omitted:'Other aligned events and all timeval fields; selected event indices retain order.'};
  checked('original-linux-evdev-press-move-release',{eventCount:events.length});
+ // The original kernel drains an empty report as a release even while held.
+ // Prove host-up stops future contacts, rather than accepting that incidental
+ // release as evidence that the host-up input reached the touch controller.
+ await guestDelay(0.1);let idleArmed=false,idleBody;
+ const idleFile=`/tmp/aiesp-tab5-idle-${nonce()}.bin`;
+ try{
+  await usbCommand(`dd if=/dev/input/event0 of=${idleFile} bs=16 2>/dev/null & AIESP_TAB5_PROBE_IDLE_PID=$!`,'EVDEV_IDLE_ARM_TIMEOUT');idleArmed=true;
+  await guestDelay(0.02);
+  const alive=await usbCommand(`kill -0 "$AIESP_TAB5_PROBE_IDLE_PID" 2>/dev/null && printf 'IDLE_%s\\n' ALIVE`,'EVDEV_IDLE_ALIVE_TIMEOUT');
+  requireCheck(alive.split('\n').includes('IDLE_ALIVE'),'EVDEV_IDLE_READER_NOT_ALIVE');
+  await guestDelay(0.15);
+  const stillAlive=await usbCommand(`kill -0 "$AIESP_TAB5_PROBE_IDLE_PID" 2>/dev/null && printf 'IDLE_%s\\n' ALIVE`,'EVDEV_IDLE_ALIVE_TIMEOUT');
+  requireCheck(stillAlive.split('\n').includes('IDLE_ALIVE'),'EVDEV_IDLE_READER_EXITED_EARLY');
+ }finally{
+  if(idleArmed)idleBody=await usbCommand(`kill "$AIESP_TAB5_PROBE_IDLE_PID" 2>/dev/null; wait "$AIESP_TAB5_PROBE_IDLE_PID" 2>/dev/null; unset AIESP_TAB5_PROBE_IDLE_PID; od -An -v -tx4 ${idleFile}`,'EVDEV_IDLE_READ_TIMEOUT');
+ }
+ const idle=parseRv32Events(idleBody||'',true);
+ const newContacts=idle.events.filter(event=>event.type===3&&([53,54].includes(event.code)||event.code===57&&event.value>=0)||event.type===1&&event.code===330&&event.value===1);
+ requireCheck(newContacts.length===0,'EVDEV_HOST_RELEASE_NOT_STABLE');
+ receipt.evdev.idleAfterRelease={settleGuestSeconds:0.1,windowGuestSeconds:0.15,eventCount:idle.events.length,newContactEvents:newContacts.length};
+ checked('host-release-stops-new-linux-contacts',{windowGuestSeconds:0.15,newContactEvents:0});
 }
 
 try{
