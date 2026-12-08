@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
-import {rotationQuaternion,rotationCirclePoint,projectRotationPoint,rotationPointerAngle,signedRotationDelta,snapRotationDegrees} from '../web/platform/viewer-rotation-math.js';
+import {rotationQuaternion,rotationCirclePoint,projectRotationPoint,rotationPointerAngle,rotationRulerTicks,rotationRulerDistance,signedRotationDelta,snapRotationDegrees} from '../web/platform/viewer-rotation-math.js';
 
 const identity=[0,0,0,1],rad=degrees=>degrees*Math.PI/180;
 const near=(actual,expected,tolerance=1e-10)=>assert.ok(Math.abs(actual-expected)<=tolerance,`${actual} != ${expected}`);
@@ -88,13 +88,53 @@ test('accumulated signed increments preserve multiple turns',()=>{
   near(total,rad(725));
 });
 
-test('15-degree snapping is symmetric at half steps and removes negative zero',()=>{
-  for(const [input,expected]of [[0,0],[-0,0],[7.49,0],[-7.49,0],[7.5,15],[-7.5,-15],[22.5,30],[-22.5,-30],[359,360],[-359,-360],[721,720]])assert.equal(snapRotationDegrees(input),expected);
+test('small five-degree ticks snap symmetrically and remove negative zero',()=>{
+  for(const [input,expected]of [[0,0],[-0,0],[2.49,0],[-2.49,0],[2.5,5],[-2.5,-5],[7.5,10],[-7.5,-10],[359,360],[-359,-360],[721,720]])assert.equal(snapRotationDegrees(input),expected);
   assert.equal(Object.is(snapRotationDegrees(-.1),-0),false);
 });
 
 test('fine snapping uses one degree in either direction',()=>{
   for(const [input,expected]of [[.49,0],[-.49,0],[.5,1],[-.5,-1],[12.4,12],[-12.4,-12],[12.5,13],[-12.5,-13]])assert.equal(snapRotationDegrees(input,{fine:true}),expected);
+});
+
+test('ruler ticks include five-degree minor and fifteen-degree major strokes',()=>{
+  const ticks=rotationRulerTicks('z',identity,identity,{x:100,y:100},50);
+  assert.equal(ticks.length,72);assert.equal(ticks.filter(t=>t.major).length,24);
+  assert.deepEqual(ticks[0],{major:true,from:{x:150,y:100},to:{x:161,y:100}});
+  near(Math.hypot(ticks[1].from.x-100,ticks[1].from.y-100),50);
+  near(Math.hypot(ticks[1].to.x-100,ticks[1].to.y-100),55);
+  near(Math.atan2(100-ticks[1].from.y,ticks[1].from.x-100),rad(5));
+});
+
+test('tick hit distance uses the drawn segment and its finite endpoints',()=>{
+  const ticks=[{from:{x:100,y:50},to:{x:111,y:50}}];
+  near(rotationRulerDistance({x:105,y:50},ticks),0);
+  near(rotationRulerDistance({x:105,y:57},ticks),7);
+  near(rotationRulerDistance({x:115,y:53},ticks),5);
+  near(rotationRulerDistance({x:94,y:50},ticks),6);
+  assert.equal(rotationRulerDistance({x:0,y:0},[]),Infinity);
+});
+
+test('proximity follows projected tick geometry on every tilted axis',()=>{
+  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.6,.7,.2)).toArray(),camera=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.2,.1,.3)).toArray(),center={x:250,y:180};
+  for(const axis of ['x','y','z']){
+    const ticks=rotationRulerTicks(axis,q,camera,center,140,.37);
+    for(const i of [0,1,17,35,60]){
+      const {from:a,to:b}=ticks[i],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};near(rotationRulerDistance(mid,ticks),0);
+      const length=Math.hypot(b.x-a.x,b.y-a.y),offset={x:mid.x-(b.y-a.y)/length*9,y:mid.y+(b.x-a.x)/length*9};
+      near(rotationRulerDistance(offset,[ticks[i]]),9);
+    }
+  }
+  const front=rotationRulerTicks('z',identity,identity,center,140);
+  assert.ok(rotationRulerDistance(center,front)>100);
+  assert.ok(rotationRulerDistance({x:center.x+210,y:center.y},front)>50);
+});
+
+test('an edge-on collapsed tick remains a finite point target',()=>{
+  const ticks=rotationRulerTicks('x',identity,identity,{x:0,y:0},100);
+  near(rotationRulerDistance({x:7,y:0},[ticks[18]]),7);
+  assert.throws(()=>rotationRulerDistance({x:NaN,y:0},ticks));
+  assert.throws(()=>rotationRulerTicks('z',identity,identity,{x:0,y:0},100,NaN));
 });
 
 test('invalid axes, nonfinite values and invalid quaternions fail explicitly',()=>{

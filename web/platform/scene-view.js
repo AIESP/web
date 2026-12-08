@@ -206,7 +206,7 @@ export function createSceneView(mount, {onInput = () => {}, onModeChange = () =>
     renderer = new THREE.WebGLRenderer({alpha: true, antialias: true, powerPreference: 'low-power'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.domElement.setAttribute('aria-label', '三维设备；拖动外壳移动对象，按住Alt显示三轴旋转环，悬停轴箭头显示角度尺，拖动按15度吸附、Shift微调1度；Alt加拖动自由旋转，Shift加拖动平移，滚轮缩放');
+    renderer.domElement.setAttribute('aria-label', '三维设备；拖动外壳移动对象，按住Alt显示三轴旋转环，悬停轴箭头显示角度尺，靠近刻度按5度吸附、Shift微调1度，离开刻度自由旋转；Alt加拖动自由旋转，Shift加拖动平移，滚轮缩放');
     renderer.domElement.tabIndex = 0;
     mount.append(renderer.domElement);
   } catch { mode = '2d'; }

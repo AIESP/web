@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {rotationQuaternion,projectRotationPoint,rotationPointerAngle,signedRotationDelta,snapRotationDegrees} from './viewer-rotation-math.js';
+import {rotationQuaternion,projectRotationPoint,rotationPointerAngle,rotationRulerTicks,rotationRulerDistance,signedRotationDelta,snapRotationDegrees} from './viewer-rotation-math.js';
 
 const AXES=['x','y','z'],TAU=Math.PI*2,DEGREES=180/Math.PI;
 const editable=target=>Boolean(target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'));
@@ -12,7 +12,7 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
   const doc=mount.ownerDocument||document,win=doc.defaultView||window;
   const root=doc.createElement('div'),svg=svgElement(doc,'svg',{'aria-label':'三轴旋转辅助环'}),readout=doc.createElement('div'),value=doc.createElement('span'),hint=doc.createElement('small');
   root.className='viewer-rotation-gizmo';root.hidden=true;root.setAttribute('aria-hidden','true');
-  svg.classList.add('viewer-rotation-svg');readout.className='viewer-rotation-readout';value.className='viewer-rotation-value';hint.textContent='15° 吸附 · Shift 1°';readout.append(value,hint);root.append(svg,readout);mount.append(root);
+  svg.classList.add('viewer-rotation-svg');readout.className='viewer-rotation-readout';value.className='viewer-rotation-value';hint.textContent='靠近刻度 5° 吸附 · Shift 1°';readout.append(value,hint);root.append(svg,readout);mount.append(root);
   const rings=new Map(),ticks=svgElement(doc,'g',{class:'viewer-rotation-ticks','aria-hidden':'true'}),spoke=svgElement(doc,'path',{class:'viewer-rotation-spoke','aria-hidden':'true'}),marker=svgElement(doc,'circle',{class:'viewer-rotation-marker',r:4,'aria-hidden':'true'});
   for(const axis of AXES){
     const ring=svgElement(doc,'g',{'data-axis':axis,class:'viewer-rotation-axis'}),back=svgElement(doc,'path',{class:'viewer-rotation-ring viewer-rotation-back'}),front=svgElement(doc,'path',{class:'viewer-rotation-ring viewer-rotation-front'}),hit=svgElement(doc,'path',{class:'viewer-rotation-hit','data-axis':axis}),line=svgElement(doc,'path',{class:'viewer-rotation-axis-line'}),handle=svgElement(doc,'g',{class:'viewer-rotation-handle','data-axis':axis,role:'button',tabindex:0,'aria-label':`绕 ${axis.toUpperCase()} 轴拖动旋转；Shift 精细吸附`}),grip=svgElement(doc,'circle',{class:'viewer-rotation-grip',r:17}),arrows=svgElement(doc,'path',{class:'viewer-rotation-arrows',d:'M -15 0 L -5 -5 L -5 5 Z M 15 0 L 5 -5 L 5 5 Z M -5 -2 L 5 -2 L 5 2 L -5 2 Z'}),label=svgElement(doc,'text',{class:'viewer-rotation-axis-name'});
@@ -48,18 +48,25 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
     shown=options.visible&&(!!drag||alt&&scope()&&!editable(doc.activeElement));root.hidden=!shown;root.setAttribute('aria-hidden',String(!shown));
     if(!shown){signature='';return;}
     const view=drag?.view||options,active=drag?.axis||hoverAxis,{radius,center}=geometry(view),degrees=drag?.degrees||0;
-    const nextSignature=JSON.stringify([view.orientation,view.cameraQuaternion,center,view.width,view.height,active,degrees,drag?.startAngle,fine]);if(nextSignature===signature)return;signature=nextSignature;
+    const nextSignature=JSON.stringify([view.orientation,view.cameraQuaternion,center,view.width,view.height,active,degrees,drag?.startAngle,drag?.snapping,fine]);if(nextSignature===signature)return;signature=nextSignature;
     svg.setAttribute('viewBox',`0 0 ${view.width} ${view.height}`);root.classList.toggle('has-ruler',!!active);root.classList.toggle('is-dragging',!!drag);root.dataset.axis=active||'';
     handlePositions=[];
     for(const axis of AXES){const elements=rings.get(axis),d=paths(axis,view,radius),position=arrow(axis,view,radius);handlePositions.push(position);elements.ring.classList.toggle('active',axis===active);elements.front.setAttribute('d',d.front);elements.back.setAttribute('d',d.back);elements.hit.setAttribute('d',d.all);elements.line.setAttribute('d',`M${number(center.x)} ${number(center.y)}L${number(position.x)} ${number(position.y)}`);elements.handle.setAttribute('transform',`translate(${number(position.x)} ${number(position.y)}) rotate(${number(position.angle)})`);elements.label.setAttribute('x',number(position.x+9));elements.label.setAttribute('y',number(position.y-10));}
     ticks.style.display=spoke.style.display=marker.style.display=readout.style.display=active?'':'none';
     if(!active)return;
     const start=drag?.startAngle??0,current=start+degrees/DEGREES;
-    for(let i=0;i<tickElements.length;i++){const angle=start+i/72*TAU,major=i%3===0,a=project(active,angle,view,radius),b=project(active,angle,view,radius+(major?11:5));tickElements[i].setAttribute('d',`M${number(a.x)} ${number(a.y)}L${number(b.x)} ${number(b.y)}`);}
+    const ruler=drag?.ruler||rotationRulerTicks(active,view.orientation,view.cameraQuaternion,center,radius,start);
+    for(let i=0;i<tickElements.length;i++){const {from:a,to:b}=ruler[i];tickElements[i].setAttribute('d',`M${number(a.x)} ${number(a.y)}L${number(b.x)} ${number(b.y)}`);}
     const end=project(active,current,view,radius);spoke.setAttribute('d',`M${number(center.x)} ${number(center.y)}L${number(end.x)} ${number(end.y)}`);marker.setAttribute('cx',number(end.x));marker.setAttribute('cy',number(end.y));
-    value.textContent=`${active.toUpperCase()}: ${degrees.toFixed(2)}°`;hint.textContent=fine?'1° 精细吸附':'15° 吸附 · Shift 1°';readout.style.left=`${Math.max(6,Math.min(view.width-174,center.x-83))}px`;readout.style.top=`${Math.max(8,center.y-radius-58)}px`;
+    value.textContent=`${active.toUpperCase()}: ${degrees.toFixed(2)}°`;hint.textContent=drag?(drag.snapping?(fine?'1° 精细吸附':'5° 小刻度吸附'):'自由旋转 · 靠近刻度吸附'):'靠近刻度 5° 吸附 · Shift 1°';readout.style.left=`${Math.max(6,Math.min(view.width-174,center.x-83))}px`;readout.style.top=`${Math.max(8,center.y-radius-58)}px`;
   }
-  function emitPreview(){if(!drag)return;drag.degrees=snapRotationDegrees(drag.totalDegrees,{fine});lastDegrees=drag.degrees;onChange(rotationQuaternion(drag.view.orientation,drag.axis,drag.degrees),{phase:'preview',axis:drag.axis,degrees:drag.degrees});render();}
+  function emitPreview(){
+    if(!drag)return;drag.rulerDistance=rotationRulerDistance(drag.previousPoint,drag.ruler);
+    // A small release margin prevents flickering at the edge of the tick band.
+    drag.snapping=drag.rulerDistance<=(drag.snapping?12:8);
+    drag.degrees=drag.snapping?snapRotationDegrees(drag.totalDegrees,{fine}):drag.totalDegrees;lastDegrees=drag.degrees;
+    onChange(rotationQuaternion(drag.view.orientation,drag.axis,drag.degrees),{phase:'preview',axis:drag.axis,degrees:drag.degrees});render();
+  }
   function finish(cancelled){
     if(!drag)return;const current=drag;drag=null;
     const quaternion=cancelled?[...current.view.orientation]:rotationQuaternion(current.view.orientation,current.axis,current.degrees);
@@ -78,7 +85,8 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
     // Near edge-on, inverse ellipse coordinates amplify tiny pointer errors.
     // Select a fixed visible tangent and use only screen displacement there.
     if(angle===null||det<.08){let length=0;for(let i=0;i<16;i++){const at=i/16*TAU,a=project(axis,at-.01,view,radius),b=project(axis,at+.01,view,radius),n=Math.hypot(b.x-a.x,b.y-a.y);if(n>length){length=n;startAngle=at;tangent={x:(b.x-a.x)/n,y:(b.y-a.y)/n};}}}
-    fine=event.shiftKey;hoverAxis=axis;drag={id:event.pointerId,axis,view,startAngle,previousAngle:angle,totalDegrees:0,degrees:0,previousPoint:p,tangent,linear:angle===null||det<.08};
+    const ruler=rotationRulerTicks(axis,view.orientation,view.cameraQuaternion,view.center,radius,startAngle),rulerDistance=rotationRulerDistance(p,ruler);
+    fine=event.shiftKey;hoverAxis=axis;drag={id:event.pointerId,axis,view,startAngle,ruler,rulerDistance,snapping:rulerDistance<=8,previousAngle:angle,totalDegrees:0,degrees:0,previousPoint:p,tangent,linear:angle===null||det<.08};
     svg.setPointerCapture?.(event.pointerId);canvas?.focus?.({preventScroll:true});render();
   }
   function move(event){
@@ -102,7 +110,7 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
     if(event.type==='keydown'&&shown&&!drag&&AXES.includes(focusedAxis)){
       if(['ArrowLeft','ArrowRight'].includes(event.key)){
         event.preventDefault();event.stopPropagation();onBegin();
-        const degrees=(event.key==='ArrowLeft'?-1:1)*(fine?1:15),q=rotationQuaternion(options.orientation,focusedAxis,degrees);
+        const degrees=(event.key==='ArrowLeft'?-1:1)*(fine?1:5),q=rotationQuaternion(options.orientation,focusedAxis,degrees);
         options={...options,orientation:q};lastDegrees=degrees;hoverAxis=focusedAxis;onChange(q,{phase:'commit',axis:focusedAxis,degrees});render();return;
       }
       if(event.key==='Enter'||event.key===' '){event.preventDefault();hoverAxis=focusedAxis;render();return;}
@@ -123,7 +131,7 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
   return {
     update(next){if(disposed)return;if(!next?.visible){cancel({hide:true});options={...options,visible:false};render();return;}options={visible:true,orientation:[...next.orientation],cameraQuaternion:[...next.cameraQuaternion],center:{...next.center},width:next.width,height:next.height};render();},
     cancel,
-    getState(){return {visible:shown,hoverAxis,axis:drag?.axis||hoverAxis,dragging:!!drag,pointerId:drag?.id??null,degrees:drag?.degrees??lastDegrees,snapDegrees:fine?1:15,center:{...options.center},radius:geometry(drag?.view||options).radius,handles:handlePositions.map(({axis,x,y})=>({axis,x,y})),hasRuler:shown&&!!(drag||hoverAxis)};},
+    getState(){return {visible:shown,hoverAxis,axis:drag?.axis||hoverAxis,dragging:!!drag,pointerId:drag?.id??null,degrees:drag?.degrees??lastDegrees,snapping:!!drag?.snapping,snapDegrees:drag&&!drag.snapping?0:fine?1:5,rulerDistance:drag?.rulerDistance??null,center:{...options.center},radius:geometry(drag?.view||options).radius,handles:handlePositions.map(({axis,x,y})=>({axis,x,y})),hasRuler:shown&&!!(drag||hoverAxis)};},
     dispose(){if(disposed)return;cancel({hide:true});disposed=true;for(const remove of listeners)remove();root.remove();},
   };
 }

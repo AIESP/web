@@ -52,6 +52,24 @@ export function rotationPointerAngle(axis,orientation,camera,center,radius,point
   return zero(Math.atan2(sine,cosine));
 }
 
+// Share the actual projected tick strokes between rendering and hit testing.
+// Screen distance stays in CSS pixels even on a tilted or edge-on plane.
+export function rotationRulerTicks(axis,orientation,camera,center,radius,startAngle=0){
+  point(center);radiusValue(radius);finite(startAngle);const [u,v]=viewBasis(axis,orientation,camera);
+  const screen=(angle,r)=>{const c=Math.cos(angle),s=Math.sin(angle);return {x:center.x+r*(u.x*c+v.x*s),y:center.y-r*(u.y*c+v.y*s)};};
+  return Array.from({length:72},(_,i)=>{const angle=startAngle+i/72*TAU,major=i%3===0;return {major,from:screen(angle,radius),to:screen(angle,radius+(major?11:5))};});
+}
+
+export function rotationRulerDistance(pointer,ticks){
+  point(pointer);if(!Array.isArray(ticks))throw Error('Rotation ruler requires tick segments');let distance=Infinity;
+  for(const tick of ticks){
+    const a=point(tick.from),b=point(tick.to),dx=b.x-a.x,dy=b.y-a.y,length=dx*dx+dy*dy;
+    const t=length?Math.max(0,Math.min(1,((pointer.x-a.x)*dx+(pointer.y-a.y)*dy)/length)):0;
+    distance=Math.min(distance,Math.hypot(pointer.x-a.x-t*dx,pointer.y-a.y-t*dy));
+  }
+  return distance;
+}
+
 export function signedRotationDelta(previous,current){
   finite(previous);finite(current);let delta=((current%TAU)-(previous%TAU))%TAU;
   if(delta>Math.PI)delta-=TAU;else if(delta<-Math.PI)delta+=TAU;
@@ -60,7 +78,7 @@ export function signedRotationDelta(previous,current){
 
 export function snapRotationDegrees(degrees,options={}){
   finite(degrees);if(!options||typeof options!=='object'||Array.isArray(options)||options.fine!==undefined&&typeof options.fine!=='boolean')throw Error('Invalid rotation snap settings');
-  const step=options.fine?1:15;
+  const step=options.fine?1:5;
   // Math.round alone rounds negative half-steps toward zero. Matching both
   // directions keeps equal clockwise/counterclockwise drags symmetric.
   return zero(finite(Math.sign(degrees)*Math.floor(Math.abs(degrees)/step+.5)*step));

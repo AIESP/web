@@ -9,9 +9,11 @@ export default {
  "按住 Alt 显示三轴旋转环 · 悬停箭头显示角度尺": "Hold Alt for rotation rings · Hover an arrow for the angle guide",
  "拖动对象移动 · 按住 Alt 显示三轴环，悬停箭头显示角度尺 · Shift＋拖动平移 · 滚轮缩放": "Drag objects to move · Hold Alt for rotation rings and hover an arrow for the angle guide · Shift+drag to pan · Scroll to zoom",
  "三轴旋转辅助环": "Three-axis rotation rings",
- "15° 吸附 · Shift 1°": "15° snap · Shift: 1°",
+ "靠近刻度 5° 吸附 · Shift 1°": "Near ticks: 5° snap · Shift: 1°",
+ "5° 小刻度吸附": "5° minor-tick snap",
+ "自由旋转 · 靠近刻度吸附": "Free rotation · Move near ticks to snap",
  "1° 精细吸附": "1° fine snap",
- "三维设备；拖动外壳移动对象，按住Alt显示三轴旋转环，悬停轴箭头显示角度尺，拖动按15度吸附、Shift微调1度；Alt加拖动自由旋转，Shift加拖动平移，滚轮缩放": "3D device: drag the case to move; hold Alt for rotation rings and hover an arrow for the angle guide; drag with 15-degree snapping or hold Shift for 1 degree; Alt+drag to orbit, Shift+drag to pan, scroll to zoom",
+ "三维设备；拖动外壳移动对象，按住Alt显示三轴旋转环，悬停轴箭头显示角度尺，靠近刻度按5度吸附、Shift微调1度，离开刻度自由旋转；Alt加拖动自由旋转，Shift加拖动平移，滚轮缩放": "3D device: drag the case to move; hold Alt for rotation rings and hover an arrow for the angle guide; move near ticks for 5-degree snapping or hold Shift for 1 degree, move away for free rotation; Alt+drag to orbit, Shift+drag to pan, scroll to zoom",
  // T3 TCXO observation labels retain their source limitations.
  "USB-C实体开口（仅观察）": "Physical USB-C opening (observation only)",
  "后左UART四触点（仅观察）": "Rear-left UART four contacts (observation only)",

@@ -1028,8 +1028,8 @@
     },
     {
       "path": "docs/platform/assembly-scene-preview.md",
-      "sha256": "965f03efa8885d0ac5a5766917bb79c792caf57e2773baea820b15423e256173",
-      "bytes": 8362,
+      "sha256": "e999949958df2d2e776e707f03eab89ec1135d4529551360d1238c41b35a81e6",
+      "bytes": 8923,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "49a386dee720c5405592013bd9724ff67723a6629095c3e6d08ebe285cc178f4"
@@ -19237,8 +19237,8 @@
     },
     {
       "path": "tools/check-viewer-rotation-browser.js",
-      "sha256": "48943f3ba5db116f06e8cee87a1e094ac45636eea44f612010fdcc2bc58bd568",
-      "bytes": 12875,
+      "sha256": "8f68156d9e7bd37aaace3e33ecc6de4bac9a9291518ff4d83036ec4ce618d825",
+      "bytes": 14369,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "b0d79bec30b61918df1685a87609786447f6d4f128e4c24d6ffa70bc60710b0a"
@@ -30257,10 +30257,11 @@
     },
     {
       "path": "tools/platform-viewer-rotation-math-test.mjs",
-      "sha256": "449d934b07582ac3f58d039c5c4d3952d851b4d8813e7759f730a93942c40f03",
-      "bytes": 7472,
+      "sha256": "16a4270db291d62f027e4ab8b80bc4278bec921cde2da2f402969b094f812ab8",
+      "bytes": 9666,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "449d934b07582ac3f58d039c5c4d3952d851b4d8813e7759f730a93942c40f03"
     },
     {
       "path": "tools/platform-viewer-scale-test.mjs",
@@ -40909,8 +40910,8 @@
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "ad56d5a0e427aaacdce65f721ea459fafd2df878dbce9b952a1a2edb0293571e",
-      "bytes": 146508,
+      "sha256": "6af60417a68d9b9f486b5c30f1e7017c8eac5dbe547c32b338cb6810f2e5b0e7",
+      "bytes": 146731,
       "mode": 420,
       "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },
@@ -41261,8 +41262,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "60de86299dd5fe9aa9eb08a9f532319717e941350b0b9a800b91f198719e2ba1",
-      "bytes": 65367,
+      "sha256": "296e98d1f558812e507e8ed96aa94609b3405dcb4c3bd1c22ec76ce3b7c41919",
+      "bytes": 65399,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
@@ -41627,18 +41628,19 @@
     },
     {
       "path": "web/platform/viewer-rotation-gizmo.js",
-      "sha256": "32160c5fe6b6aacc71a33f788a1f24cd4c92ca678b7c876277f2fb38874f2507",
-      "bytes": 14886,
+      "sha256": "2e594a98db1ce752183e58ec2325dab5f1d58f0d4c2ea1ab2b3be36c6b3a0461",
+      "bytes": 15618,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "8151700f833fa7ff943cc1db228502983a1e9fd2877a7712ef755bc14567f008"
     },
     {
       "path": "web/platform/viewer-rotation-math.js",
-      "sha256": "0a0242c6dfaa6b60631b9c126c18a028a3b715ede44bfb6d58d24d76b85ea1f8",
-      "bytes": 4134,
+      "sha256": "94c3d1e8f62847f8964b57687cdcc7160c0de3b6741264fe09656ddba6bead06",
+      "bytes": 5272,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "0a0242c6dfaa6b60631b9c126c18a028a3b715ede44bfb6d58d24d76b85ea1f8"
     },
     {
       "path": "web/platform/viewer-scale.js",
