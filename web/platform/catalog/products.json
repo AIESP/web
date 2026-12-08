@@ -16475,7 +16475,7 @@
       "name": "M5Stack Tab5 · C145 ST7121批次",
       "manufacturer": "M5Stack",
       "sku": "C145",
-      "hardwareRevision": "ST7121 display batch; board revision unspecified",
+      "hardwareRevision": "ST7121 屏幕批次；主板版次未知",
       "chip": "esp32p4",
       "module": "ESP32-P4NRW32",
       "summary": "Tab5 C145 的 ST7121 屏幕批次，须主动选择此硬件配置；16 MiB Flash、32 MiB PSRAM，采用独立 ST7121 显示与触摸协议。复用 C145 外观和资料，其他硬件版次未知；不按固件内容自动切换批次。",
@@ -17175,6 +17175,7 @@
       "limitations": [
         "显式选择的 C145 ST7121 屏幕批次；独立显示/触摸协议，保持 720×1280 MIPI-DSI 与 16 MiB Flash / 32 MiB PSRAM 配置。ST7123 屏幕批次不在此入口范围内。",
         "共用 C145 的官方固件目录仅供未验证试运行，不继承 ILI9881C＋GT911 批次的出厂身份、固件或实机验收；本入口未声明整机兼容。",
+        "触摸仅实现 FW1、单个声明触点与理想 10 ms 扫描；固件修订号未知，不声明多点触摸、ST7123 屏幕或真机时序验证。",
         "外观和接口资料复用 C145，屏幕以外的硬件版次未知；C6 无线、摄像头、音频、RTC/IMU/电流监测、充电/PMS150G及 USB 应用尚未核验。TF 默认本地虚拟卡不代表客体 SD 总线已实现。",
         "尺寸和照片的通过、未通过、未测量分别保留；内部 UNKNOWN 不表示真实 PCB。",
         "No physical hardware measurement performed; official photographs may include shipping films and uncalibrated perspective.",
