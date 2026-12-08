@@ -761,6 +761,11 @@ impl Peripherals {
         }
         if addr == 0x500e_60c4 && v & 1 != 0 { self.ppa = esp_periph::ppa::Ppa::new(); Dispatch::refresh_optional(self, 0x50087); }
         if matches!(addr >> 12, 0x500e6 | 0x50115) { self.sync_dsi_environment(); }
+        if addr == 0x500e_60c4 {
+            // IDF v5.5.3 hw_ver1/3 hp_sys_clkrst_reg.h: HP_RST_EN1.RST_EN_LEDC, bit 29.
+            if v & (1 << 29) != 0 { self.ledc = Ledc::new(LedcLayout::P4); }
+            let clock = self.hp_clkrst.read(0x9c); self.ledc_clock(clock);
+        }
         if addr == 0x500e_609c { self.ledc_clock(v); }
         if fx.contains(WriteEffect::SPI_EXEC | WriteEffect::PERIPH_RESET) {
             if fx.contains(WriteEffect::PERIPH_RESET) {
@@ -775,10 +780,12 @@ impl Peripherals {
     }
 
     /// HP_SYS_CLKRST PERI_CLK_CTRL22: LEDC_CLK_SRC_SEL 1:0 (0 XTAL, 1 RC_FAST, 2 PLL_F80M),
-    /// LEDC_CLK_EN bit 2 (register/hw_ver3/soc/hp_sys_clkrst_reg.h:2510-2524, hal/ledc_ll.h:98-115;
-    /// RC_FAST is SOC_CLK_RC_FAST_FREQ_APPROX, 20 MHz).
+    /// LEDC_CLK_EN bit 2 (IDF v5.5.3 hw_ver1/3/soc/hp_sys_clkrst_reg.h, hal/ledc_ll.h).
+    /// Both revisions use this path; LEDC_CONF.CLK_EN only forces its register clock open.
+    /// RC_FAST is clk_tree_defs.h's SOC_CLK_RC_FAST_FREQ_APPROX, 17.5 MHz.
     fn ledc_clock(&mut self, v: u32) {
-        self.ledc.external_clock_hz = if v & (1 << 2) == 0 { 0 } else { match v & 3 { 0 => 40_000_000, 1 => 20_000_000, 2 => 80_000_000, _ => 0 } };
+        self.ledc.clock_enabled = self.hp_clkrst.read(0xc4) & (1 << 29) == 0;
+        self.ledc.external_clock_hz = if v & (1 << 2) == 0 { 0 } else { match v & 3 { 0 => 40_000_000, 1 => 17_500_000, 2 => 80_000_000, _ => 0 } };
     }
 
     /// Which device each SDMMC slot reaches. Slot 0 is wired to its IO MUX pins: a device on
@@ -1041,6 +1048,41 @@ mod tests {
         }
         p.write32(0x5012_6000, 1);                                    // CFG stays register RAM
         assert_eq!(p.read32(0x5012_6000), 1);
+    }
+
+    /// IDF v5.5.3 hw_ver1/3 HP_SYS_CLKRST+0x9c: source[1:0], function enable[2];
+    /// +0xc4 RST_EN_LEDC[29]. LEDC+0x170 CLK_EN[31] only forces its register clock open.
+    #[test]
+    fn ledc_clock_gate_and_reset_use_hp_clkrst_on_both_revisions() {
+        for wafer in [(1, 0), (3, 2)] {
+            let mut p = Peripherals::new([0; 6], wafer);
+            p.gpio.g.enable = 1 << 22; p.gpio.g.func_out_sel[22] = 126;
+            // The Linux driver's exact timer/channel programming order, including its CONF.
+            for (off, v) in [(0x170, (1 << 31) | 2), (0xa0, 1 << 24),
+                (0xa0, 10 | (2000 << 5) | (1 << 26)), (4, 0), (8, 306 << 4), (0, 4 | (1 << 4)), (12, 1 << 31)] {
+                p.write32(0x500d_3000 + off, v);
+            }
+            p.ledc.tick(16000);
+            assert!(p.ledc.output(&p.gpio.g, 22).is_none(), "register force-on is not a function clock");
+            p.write32(0x500e_609c, 4); p.ledc.tick(16000);
+            assert_eq!(p.read32(0x500d_3010), 0x1320);
+            assert_eq!(p.ledc.output(&p.gpio.g, 22), Some((5000.0, 19584)));
+            p.write32(0x500d_3170, 0);
+            assert_eq!(p.ledc.output(&p.gpio.g, 22), Some((5000.0, 19584)), "automatic register gate leaves function clock on");
+            for (sel, hz) in [(1, 2187.5), (2, 10000.0)] {
+                p.write32(0x500e_609c, 4 | sel);
+                assert_eq!(p.ledc.output(&p.gpio.g, 22), Some((hz, 19584)));
+            }
+            p.write32(0x500e_609c, 7); assert!(p.ledc.output(&p.gpio.g, 22).is_none());
+            p.write32(0x500e_609c, 0); assert!(p.ledc.output(&p.gpio.g, 22).is_none());
+            p.write32(0x500e_609c, 4);
+            p.write32(0x500e_60c4, 1 << 29);
+            assert!(p.ledc.output(&p.gpio.g, 22).is_none());
+            assert_eq!(p.read32(0x500d_3010), 0);
+            assert_eq!(p.read32(0x500d_300c), 0);
+            p.write32(0x500e_60c4, 0);
+            assert!(p.ledc.output(&p.gpio.g, 22).is_none(), "reset does not restore old PWM");
+        }
     }
 
     #[test]

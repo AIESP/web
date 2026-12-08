@@ -106,6 +106,15 @@ impl Ledc<$classic> {
         if self.regs.read(0xa0 + n as u32 * 8) & (3 << (22 + self.shift())) != 0 { return None; }
         self.timer_settings(n)
     }
+    fn start_duty_update(&mut self, n: usize) {
+        let fade = match self.layout {
+            LedcLayout::C6 => (self.regs.read(0x100 + n as u32 * 16) >> 11) & 0x3ff,
+            LedcLayout::P4 | LedcLayout::C5 => (self.regs.read(0x400 + n as u32 * 0x40) >> 21) & 0x3ff,   // range 0's DUTY_NUM
+            _ => self.regs.read(n as u32 * 0x14 + 12) & 0x3ff,
+        };
+        self.unsupported_fade[n] = fade != 0;
+        self.pending[n] = fade == 0;
+    }
     /// Timer period and divider of an enabled channel with a modelled duty.
     #[inline(always)]
     fn channel_timer_settings(&self, channel: usize) -> Option<(u64, u64)> {
@@ -183,17 +192,17 @@ impl Device for Ledc<$classic> {
                     0x10 => {},
                     0x08 => self.regs.write(off, value & if self.shift() == 1 { 0x1ffffff } else { 0x7ffff }),
                     0x04 => self.regs.write(off, value & if self.shift() == 1 { 0xfffff } else { 0x3fff }),
+                    // P4 also accepts START after PARA_UP (Tab5 Linux a378170a, 0101 PWM driver).
+                    // IDF v5.5.3 hw_ver1/3 ledc_reg.h: CH_CONF1.DUTY_START is R/W/SC, bit 31.
+                    0x0c if matches!(self.layout, LedcLayout::P4) => {
+                        self.regs.write(off, value);
+                        if value & (1 << 31) != 0 { self.start_duty_update(n); }
+                    }
                     0x00 => {
                         self.regs.write(off, value & !(1 << 4));
                         if $classic { self.pending[n] = false; }
                         if value & (1 << 4) != 0 && self.regs.read(off + 12) & (1 << 31) != 0 {
-                            let fade = match self.layout {
-                                LedcLayout::C6 => (self.regs.read(0x100 + n as u32 * 16) >> 11) & 0x3ff,
-                                LedcLayout::P4 | LedcLayout::C5 => (self.regs.read(0x400 + n as u32 * 0x40) >> 21) & 0x3ff,   // range 0's DUTY_NUM
-                                _ => self.regs.read(off + 12) & 0x3ff,
-                            };
-                            self.unsupported_fade[n] = fade != 0;
-                            self.pending[n] = fade == 0;
+                            self.start_duty_update(n);
                         }
                     }
                     _ => self.regs.write(off, value),
@@ -288,6 +297,47 @@ mod tests {
         ledc.write(0x8c + 12, 1 << 31);
         ledc.write(0x8c, 4 | (1 << 4));
         assert!(ledc.output(&gpio, 28).is_none());
+    }
+
+    /// The pinned Tab5 Linux 0101 PWM driver writes CONF0.PARA_UP before CONF1.DUTY_START.
+    /// IDF v5.5.3 hw_ver1/3 ledc_reg.h: DUTY_START is self-clearing at CH_CONF1 bit 31;
+    /// timer reset/pause/parameter update are bits 24/23/26, with a Q10.8 divider at bit 5.
+    #[test]
+    fn p4_linux_start_after_channel_update_latches_real_duty_at_wrap() {
+        let mut ledc = Ledc::new(LedcLayout::P4);
+        ledc.external_clock_hz = 40_000_000;
+        let mut gpio = Gpio::with_pins(57); gpio.enable = 1 << 22; gpio.func_out_sel[22] = 126;
+        let timer = 10 | (2000 << 5);                            // XTAL / 7.8125 / 1024 = 5 kHz
+        ledc.write(0xa0, 1 << 24);
+        ledc.write(0xa0, timer | (1 << 26));
+        ledc.write(4, 0); ledc.write(8, 306 << 4);               // the original BIN's 0x1320 duty
+        ledc.write(0, 4 | (1 << 4)); ledc.write(12, 1 << 31);
+        assert_eq!(ledc.read(8), 0x1320);
+        assert_eq!(ledc.read(16), 0, "target duty is not running duty");
+        assert_eq!(ledc.next_output_change(), Some(16000));
+        ledc.tick(15999); assert_eq!(ledc.read(16), 0);
+        ledc.tick(1);
+        assert_eq!(ledc.read(16), 0x1320);
+        assert_eq!(ledc.read(12) >> 31, 0);
+        assert_eq!(ledc.output(&gpio, 22), Some((5000.0, 19584)));
+        assert_ne!(ledc.read(0xc0) & (1 << 4), 0);
+        // A later Linux apply can set a real zero duty with the same CONF0 -> CONF1 order.
+        ledc.write(8, 0); ledc.write(0, 4 | (1 << 4)); ledc.write(12, 1 << 31); ledc.tick(16000);
+        assert_eq!(ledc.output(&gpio, 22), Some((5000.0, 0)));
+        assert_eq!(ledc.read(16), 0);
+        ledc.write(0, 1 << 4); assert!(ledc.output(&gpio, 22).is_none());
+        ledc.write(0, 4 | (1 << 4));
+        for stop in [1 << 23, 1 << 24] {
+            ledc.write(0xa0, timer | stop); assert!(ledc.output(&gpio, 22).is_none());
+            ledc.write(0xa0, timer); assert_eq!(ledc.output(&gpio, 22), Some((5000.0, 0)));
+        }
+        ledc.external_clock_hz = 0; assert!(ledc.output(&gpio, 22).is_none());
+        ledc.external_clock_hz = 40_000_000;
+        ledc.write(0x400, 1 << 21); ledc.write(8, 512 << 4);
+        ledc.write(0, 4 | (1 << 4)); ledc.write(12, 1 << 31); ledc.write(0xcc, u32::MAX);
+        ledc.tick(16000); assert!(ledc.output(&gpio, 22).is_none(), "unsupported fade is not a static duty");
+        assert_eq!(ledc.read(16), 0); assert_eq!(ledc.read(0xc0) & (1 << 4), 0);
+        assert_ne!(ledc.read(12) & (1 << 31), 0);
     }
 
     #[test]
