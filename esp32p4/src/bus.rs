@@ -451,12 +451,14 @@ impl SocBus {
         if video && expected != 0 && dma_clock && self.periph.dw_dma.pending() {
             let period = self.periph.dsi.frame_cycles();
             let old_irq = self.periph.dw_dma.irq_sources(); let old_errors = self.periph.dw_dma.errors;
-            let mut elapsed = cycles;
-            loop {
-                let mut mem = DmaView { l2mem: &mut self.l2mem, psram: &mut self.psram, mmu: &self.mmu_psram };
-                let Some(data) = self.periph.dw_dma.service_dsi(&mut mem, expected, elapsed, period) else { break };
+            // One frame and one DMA byte budget per bus service. Any remaining
+            // elapsed-cycle credit belongs to the channel and drains on later
+            // device ticks; a large guest tick cannot create an unbounded loop.
+            let mut mem = DmaView { l2mem: &mut self.l2mem, psram: &mut self.psram, mmu: &self.mmu_psram };
+            if let Some(data) = self.periph.dw_dma.service_dsi(&mut mem, expected, cycles, period) {
                 if let Some((w,h,pixels)) = self.periph.dsi.finish_frame(&data) { self.board.lcd_frame(w,h,&pixels); }
-                completed = true; elapsed = 0;
+                esp_periph::Dispatch::refresh_optional(&mut self.periph, 0x500a0);
+                completed = true;
             }
             if completed || self.periph.dw_dma.errors != old_errors || self.periph.dw_dma.irq_sources() != old_irq {
                 esp_periph::Dispatch::refresh_optional(&mut self.periph, 0x50081);
@@ -877,6 +879,38 @@ mod tests {
         assert_eq!(b.read32(0x5008_1018).unwrap()&1,0); assert_eq!(b.periph.dw_dma.irq_sources(),1);
         b.tick(period*2); assert_eq!(b.periph.dsi.frames,1,"no ISR means no second DMA frame");
         b.write32(0x5008_1198,2).unwrap(); assert_eq!(b.periph.dw_dma.irq_sources(),0);
+    }
+
+    #[test]
+    fn dsi_completion_refreshes_bridge_source_without_fabricating_vsync() {
+        let mut b = dsi_scanout_bus(); let period = b.periph.dsi.frame_cycles() as u32;
+        b.write32(0x500a_0850,1).unwrap();
+        let source = crate::periph::src::DSI_BRIDGE;
+        assert_eq!(b.periph.source_status()[source/32]>>(source%32)&1,0);
+        // A hardware event changes the block before Dispatch samples its line.
+        // IDF v5.5.3 rev<3 has UNDERRUN bit0 and no bridge VSYNC event; the
+        // frame completion path must refresh this independent bridge source.
+        b.periph.dsi.underrun();
+        assert_eq!(b.periph.source_status()[source/32]>>(source%32)&1,0);
+        b.run_dsi(u64::from(period)); assert_eq!(b.periph.dsi.frames,1);
+        assert_eq!(b.periph.source_status()[source/32]>>(source%32)&1,1);
+        assert_eq!(b.read32(0x500a_0858).unwrap(),1);
+        b.write32(0x500a_0854,1).unwrap(); assert_eq!(b.periph.source_status()[source/32]>>(source%32)&1,0);
+        assert_eq!(b.read32(0x500a_0858).unwrap(),0,"successful completion does not fabricate a bridge VSYNC event");
+    }
+
+    #[test]
+    fn dsi_large_tick_is_limited_to_one_frame_and_invalid_totals_do_not_scan() {
+        let mut b = dsi_scanout_bus();
+        b.write32(0x5008_1018,0x100).unwrap(); b.write32(0x5008_1120,5).unwrap(); b.write32(0x5008_1018,0x101).unwrap();
+        b.tick(u32::MAX); assert_eq!(b.periph.dsi.frames,1); assert_eq!(b.periph.dw_dma.transfers,1); assert_eq!(b.periph.dw_dma.errors,0);
+        b.tick(0); assert_eq!(b.periph.dsi.frames,2,"later service drains retained credit one frame at a time");
+        let mut b = dsi_scanout_bus();
+        for (h,v) in [(2048<<16,2048<<16),(2048<<16|1,2048<<16|1)] {
+            b.write32(0x500a_0838,h).unwrap(); b.write32(0x500a_0830,v).unwrap();
+            assert!(b.periph.dsi.geometry().is_none()); assert!(!b.periph.dsi.video_enabled()); assert!(!b.periph.dsi.scanning());
+            b.tick(u32::MAX); assert_eq!(b.periph.dsi.frames,0); assert_eq!(b.periph.dw_dma.transfers,0); assert_eq!(b.read32(0x5008_1100).unwrap(),0x8800_ffe0);
+        }
     }
 
     #[test]

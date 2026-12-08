@@ -34,17 +34,17 @@ impl Dsi {
     pub fn locked(&self) -> bool { self.phy_enabled() && self.lock_at.is_some_and(|at| at <= self.cycle) }
     pub fn video_enabled(&self) -> bool {
         self.locked() && self.ram.read(4) & 1 != 0 && self.ram.read(0x34) & 1 == 0 && self.ram.read(0x804) & 1 != 0
-            && self.ram.read(0x840) & 1 != 0 && self.dpi_hz != 0 && self.ram.read(0xa8) & 5 == 0
+            && self.ram.read(0x840) & 1 != 0 && self.dpi_hz != 0 && self.ram.read(0xa8) & 5 == 0 && self.geometry().is_some()
     }
     pub fn geometry(&self) -> Option<(u32, u32, usize)> {
         let (w, h) = (self.ram.read(0x838) >> 16 & 0xfff, self.ram.read(0x830) >> 16 & 0xfff);
         let format = self.ram.read(0x818);
         let bytes = match format & 3 { 2 => 2, 0 | 1 => 3, _ => return None };
-        if w == 0 || h == 0 || w > 2048 || h > 2048 || format & 0x40 != 0 { None } else { Some((w, h, bytes)) }
+        if w == 0 || h == 0 || w > 2048 || h > 2048 || self.ram.read(0x838) & 0xffff < w || self.ram.read(0x830) & 0xffff < h || format & 0x40 != 0 { None } else { Some((w, h, bytes)) }
     }
     pub fn frame_cycles(&self) -> u64 {
         let ht = self.ram.read(0x838) & 0xffff; let vt = self.ram.read(0x830) & 0xffff;
-        if self.dpi_hz == 0 { return crate::periph::CPU_HZ / 60; }
+        if self.dpi_hz == 0 || ht == 0 || vt == 0 { return 0; }
         (ht as u64 * vt as u64 * crate::periph::CPU_HZ / self.dpi_hz).max(1)
     }
     fn update(&mut self) {
@@ -60,7 +60,7 @@ impl Dsi {
     pub fn scanning(&self) -> bool { self.next_frame.is_some() }
     pub fn frame_due(&self) -> bool { self.due && self.video_enabled() }
     pub fn finish_frame(&mut self, data: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
-        self.due = false; self.next_frame = Some(self.cycle.saturating_add(self.frame_cycles()));
+        self.due = false; self.next_frame = self.video_enabled().then(|| self.cycle.saturating_add(self.frame_cycles()));
         let Some((w, h, bytes)) = self.geometry() else { self.underrun(); return None };
         if !self.video_enabled() || data.len() != w as usize * h as usize * bytes { self.underrun(); return None; }
         let out = if bytes == 2 { data.to_vec() } else {

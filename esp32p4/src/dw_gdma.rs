@@ -4,6 +4,9 @@
 use esp_periph::{Device, RegRam, WriteEffect};
 use esp_periph::sdmmc::SdmmcMemory;
 pub const MAX_FRAME_BYTES: usize = 16 * 1024 * 1024;
+// One host service may fetch at most this much pixel payload. Unspent guest
+// cycle credit stays in the channel, including when a large tick spans frames.
+pub const MAX_SERVICE_BYTES: usize = 256 * 1024;
 const CHANNELS: usize = 4;
 const MAX_ITEMS: usize = 1024;
 // IDF v5.5.3 components/hal/esp32p4/include/hal/dw_gdma_ll.h channel events.
@@ -86,6 +89,7 @@ impl DwGdma {
         let ch = (self.enabled & !self.suspended).trailing_zeros() as usize;
         let b = (ch as u32 + 1) * 0x100;
         self.channels[ch].credit = self.channels[ch].credit.saturating_add(u128::from(cycles) * expected as u128);
+        let mut budget = MAX_SERVICE_BYTES;
         loop {
             let mut block = match self.channels[ch].block.take() {
                 Some(block) => block,
@@ -93,13 +97,13 @@ impl DwGdma {
             };
             let quantum = 1usize << block.width;
             let available = (self.channels[ch].credit / u128::from(frame_cycles)).min(usize::MAX as u128) as usize;
-            let n = available.min(block.len - block.done) / quantum * quantum;
+            let n = available.min(block.len - block.done).min(budget) / quantum * quantum;
             if n != 0 {
                 let Some(src) = block.src.checked_add(block.done as u32) else { self.fail(ch, SRC_ERR); return None; };
                 if src.checked_add(n as u32).is_none() { self.fail(ch, SRC_ERR); return None; }
                 let at = self.channels[ch].out.len(); self.channels[ch].out.resize(at + n, 0);
                 if mem.read(src, &mut self.channels[ch].out[at..]).is_err() { self.fail(ch, SRC_ERR); return None; }
-                block.done += n; self.channels[ch].credit -= n as u128 * u128::from(frame_cycles);
+                block.done += n; budget -= n; self.channels[ch].credit -= n as u128 * u128::from(frame_cycles);
                 self.ram.write(b, block.src + block.done as u32); self.ram.write(b + 0x30, (block.done >> block.width) as u32);
             }
             if block.done < block.len { self.channels[ch].block = Some(block); return None; }
@@ -237,6 +241,21 @@ mod tests {
         assert!(d.service_dsi(&mut m,64,0,1000).is_none()); assert_eq!(d.read(0x100),SRC+16);
         for _ in 0..3 { assert!(d.service_dsi(&mut m,64,1000,1000).is_some()); assert!(d.service_dsi(&mut m,64,0,1000).is_none()); }
         assert_eq!(d.transfers,4); assert_eq!(d.read(0x18)&1,1); assert_eq!(d.irq_sources(),0); assert_eq!(d.errors,0);
+    }
+    #[test]
+    fn dsi_large_elapsed_and_max_frame_respect_byte_budget_and_keep_credit() {
+        let bytes = MAX_FRAME_BYTES; let mut m = Memory { bytes: vec![0; SRC as usize+bytes], read_bytes: 0 }; let mut d = dma(5);
+        d.write(0x18,0x100); d.write(0x110,(bytes/8-1) as u32); d.write(0x190,0); d.write(0x18,0x101);
+        assert!(d.service_dsi(&mut m,bytes,u64::MAX,1).is_none());
+        assert_eq!(m.read_bytes,MAX_SERVICE_BYTES); assert_eq!(d.read(0x100),SRC+MAX_SERVICE_BYTES as u32); assert_eq!(d.transfers,0);
+        for i in 1..bytes/MAX_SERVICE_BYTES {
+            let before = m.read_bytes; let frame = d.service_dsi(&mut m,bytes,0,1);
+            assert_eq!(m.read_bytes-before,MAX_SERVICE_BYTES);
+            if i+1 == bytes/MAX_SERVICE_BYTES { assert_eq!(frame.unwrap().len(),bytes); } else { assert!(frame.is_none()); }
+        }
+        assert_eq!(d.transfers,1); assert_eq!(d.read(0x100),SRC); assert!(d.pending());
+        let before = m.read_bytes; assert!(d.service_dsi(&mut m,bytes,0,1).is_none()); assert_eq!(m.read_bytes-before,MAX_SERVICE_BYTES);
+        assert_eq!(d.read(0x100),SRC+MAX_SERVICE_BYTES as u32,"unspent elapsed credit drains without inventing time");
     }
     #[test]
     fn dsi_tab5_reload_sar_wraps_at_programmed_dpi_rate_without_interrupts() {
