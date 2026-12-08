@@ -2111,9 +2111,10 @@
     },
     {
       "path": "docs/platform/m5stack-tab5-runtime.md",
-      "sha256": "472ddf10387824dc0422ac96ae863b16e01f0ff97eb7dfb0286134649a63c992",
-      "bytes": 5125,
-      "mode": 420
+      "sha256": "9cd0b533c63e1c1a66bb5f22d37958128bde319d1ea2c19e76b891946720ccd0",
+      "bytes": 11268,
+      "mode": 420,
+      "originalSha256": "472ddf10387824dc0422ac96ae863b16e01f0ff97eb7dfb0286134649a63c992"
     },
     {
       "path": "docs/platform/manufacturer-xz-decal-projection.md",
@@ -9182,15 +9183,17 @@
     },
     {
       "path": "esp-periph/src/usb_serial_jtag.rs",
-      "sha256": "2a747ad637a1d8bec9b1b21c484742fee13406ee1e2c690b1ab35f918c62c306",
-      "bytes": 4742,
-      "mode": 420
+      "sha256": "6b6ce4d54e2bc5a4ab4137d01ef5b97129e8d8b6ac480e64582474ef116f4c14",
+      "bytes": 5296,
+      "mode": 420,
+      "originalSha256": "2a747ad637a1d8bec9b1b21c484742fee13406ee1e2c690b1ab35f918c62c306"
     },
     {
       "path": "esp-periph/tests/devices.rs",
-      "sha256": "8d60b0c6faf7691f3635358da673b3d0e409f959f99e4e4312255517d0da633d",
-      "bytes": 21942,
-      "mode": 420
+      "sha256": "262c81ac9ea8967b7e693e00d7d6b69693e936da364931e27af590d4eb90d83c",
+      "bytes": 23199,
+      "mode": 420,
+      "originalSha256": "8d60b0c6faf7691f3635358da673b3d0e409f959f99e4e4312255517d0da633d"
     },
     {
       "path": "esp-periph/tests/gpio_interrupts.rs",
@@ -39845,8 +39848,8 @@
     },
     {
       "path": "web/platform/app.js",
-      "sha256": "94f659527ba751ecc426b8988a86273415a2f4b1eef363a6ba50f60bce09ad71",
-      "bytes": 129480,
+      "sha256": "3d0e79b7e0f03fe47e6d7ac7d94cef38f89607760b0b07d2e2e91fdea7eba2e8",
+      "bytes": 130622,
       "mode": 420,
       "originalSha256": "6bec63a3ec5524f1787e465f84e48148503b9780ba51b09d0fa587e5f14f1841"
     },
@@ -40172,9 +40175,10 @@
     },
     {
       "path": "web/platform/embed.html",
-      "sha256": "2fbbe75e4da87e5fc7d2397076414af8310819244ef62aa1b7965e162af02f37",
-      "bytes": 5695,
-      "mode": 420
+      "sha256": "db21fd1dd633e186cc1172c640c2288716238e069687a03984502134d47fae7f",
+      "bytes": 5801,
+      "mode": 420,
+      "originalSha256": "2fbbe75e4da87e5fc7d2397076414af8310819244ef62aa1b7965e162af02f37"
     },
     {
       "path": "web/platform/embed.js",
@@ -40752,8 +40756,8 @@
     },
     {
       "path": "web/platform/index.html",
-      "sha256": "c8ff5266b86c63af9c4d7383e744df2ee7fdb16afd482d53797680394e75cd93",
-      "bytes": 20456,
+      "sha256": "d811e199f5dcf0cc36e611edb4e06178a1ef035a8f531b3856cda2b6b1e8a0ae",
+      "bytes": 20562,
       "mode": 420,
       "originalSha256": "1d270a8b3d017e42b6b47fc89697ff5b1a84acefdf9dfd7e419e9eecca7adfad"
     },
@@ -40839,8 +40843,8 @@
     },
     {
       "path": "web/platform/locales/en-templates.js",
-      "sha256": "ff50c88e34de037f0f1dc91b3995d2aa369c6f00ede5ba155d51f00e9555cac3",
-      "bytes": 6122,
+      "sha256": "e4abc627da236578cae62ba1e28a0e33eba27b1b888983d6553dc7a36ea4c336",
+      "bytes": 6241,
       "mode": 420,
       "originalSha256": "8b79606eb7fafb991899ff745c981c896a81160c5ebdb8a6bfd1b4cad973ddb7"
     },
@@ -41347,9 +41351,10 @@
     },
     {
       "path": "web/platform/styles.css",
-      "sha256": "fa3204c47da71f6f628510b728b35f5dbf055d102944e8b878dac4b29f403010",
-      "bytes": 50079,
-      "mode": 420
+      "sha256": "a1a332becc8fee81acb364f02fd0370900aad3140429a7b83b1f4299bfc47760",
+      "bytes": 50304,
+      "mode": 420,
+      "originalSha256": "fa3204c47da71f6f628510b728b35f5dbf055d102944e8b878dac4b29f403010"
     },
     {
       "path": "web/platform/tf-card-capability.js",
