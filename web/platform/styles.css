@@ -161,3 +161,5 @@
 .environment-fields input[type="checkbox"]{align-self:flex-start}
 
 .serial-form .serial-port-activity{flex:none;color:#35674b;background:#edf5ec;white-space:nowrap}.serial-form .serial-port-activity[hidden]{display:none}
+
+.serial-form input{min-width:0;flex:1}.serial-form select{flex:none}

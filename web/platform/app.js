@@ -345,8 +345,7 @@ function onRuntimeEvent(event) {
     if (Object.hasOwn(consoleBuffers, event.source)) {
       consoleBuffers[event.source] = (consoleBuffers[event.source] + event.data).slice(-65536);
       if (event.source === ($('serial-port')?.value || 'uart0')) appendConsole();
-      else if(event.data)unreadSerialPorts.add(event.source);
-      renderSerialActivity();
+      else if(event.data&&!unreadSerialPorts.has(event.source)){unreadSerialPorts.add(event.source);renderSerialActivity();}
     } else log(event.data);
   }
   else if (event.type === 'error') { text('load-status', errorMessages[event.error.code] || event.error.message); if(!busy)report(event.error); }
