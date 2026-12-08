@@ -1028,8 +1028,8 @@
     },
     {
       "path": "docs/platform/assembly-scene-preview.md",
-      "sha256": "4a9c85b4119cd1eabc230261e9d67ccce3ceef47aa4165bf198d7153aed3017b",
-      "bytes": 6652,
+      "sha256": "9d0dedd53475032cda882fdd5b046be217123b67e9a9a75154e9a68138733981",
+      "bytes": 8246,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "49a386dee720c5405592013bd9724ff67723a6629095c3e6d08ebe285cc178f4"
@@ -19236,6 +19236,13 @@
       "mode": 420
     },
     {
+      "path": "tools/check-viewer-rotation-browser.js",
+      "sha256": "b0d79bec30b61918df1685a87609786447f6d4f128e4c24d6ffa70bc60710b0a",
+      "bytes": 11012,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/check-wasm-sections.mjs",
       "sha256": "73af3db7e7dc0b280752c66f12811afb2ab6854307f063ce184cd0183ebdabfd",
       "bytes": 1357,
@@ -29383,9 +29390,10 @@
     },
     {
       "path": "tools/platform-input-test.mjs",
-      "sha256": "833fc37274a035bf8443f3c16382167710f0ac7d4605585abf047dcc4dbcd1a9",
-      "bytes": 6767,
-      "mode": 420
+      "sha256": "ca099f4ee20b7e9ca9032f4ec0efeae3d7dfce014d41ce78c71d9e97a9c4227f",
+      "bytes": 7042,
+      "mode": 420,
+      "originalSha256": "833fc37274a035bf8443f3c16382167710f0ac7d4605585abf047dcc4dbcd1a9"
     },
     {
       "path": "tools/platform-ip-location-test.mjs",
@@ -30243,6 +30251,13 @@
       "path": "tools/platform-viewer-polar-camera-test.mjs",
       "sha256": "de277c790ccb126dcdeb2d709571949e7db769eb3199c5a63081018c62423fe8",
       "bytes": 5952,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-viewer-rotation-math-test.mjs",
+      "sha256": "449d934b07582ac3f58d039c5c4d3952d851b4d8813e7759f730a93942c40f03",
+      "bytes": 7472,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -39889,8 +39904,8 @@
     },
     {
       "path": "web/platform/app.js",
-      "sha256": "3d0e79b7e0f03fe47e6d7ac7d94cef38f89607760b0b07d2e2e91fdea7eba2e8",
-      "bytes": 130622,
+      "sha256": "4db791e2b27a74a83a59f57c6280883becee3edba2ecc2319053e116c35c64ae",
+      "bytes": 130660,
       "mode": 420,
       "originalSha256": "6bec63a3ec5524f1787e465f84e48148503b9780ba51b09d0fa587e5f14f1841"
     },
@@ -40185,9 +40200,10 @@
     },
     {
       "path": "web/platform/control-input.js",
-      "sha256": "9e8e519c74732bd49d3b676256e88ae945f2766e3fbf61a467f1d0b08d7af3b7",
-      "bytes": 1019,
-      "mode": 420
+      "sha256": "4fa34680dc0e4f5f09808eefa693608de032f87c279e321ed0d59cdb52f9472c",
+      "bytes": 1046,
+      "mode": 420,
+      "originalSha256": "9e8e519c74732bd49d3b676256e88ae945f2766e3fbf61a467f1d0b08d7af3b7"
     },
     {
       "path": "web/platform/device-search.js",
@@ -40217,8 +40233,8 @@
     },
     {
       "path": "web/platform/embed.html",
-      "sha256": "db21fd1dd633e186cc1172c640c2288716238e069687a03984502134d47fae7f",
-      "bytes": 5801,
+      "sha256": "daacac20a07c78e9939d2afdf6e81e3ab4e5df5d536af8597939dc1ee670112a",
+      "bytes": 5889,
       "mode": 420,
       "originalSha256": "2fbbe75e4da87e5fc7d2397076414af8310819244ef62aa1b7965e162af02f37"
     },
@@ -40798,8 +40814,8 @@
     },
     {
       "path": "web/platform/index.html",
-      "sha256": "d811e199f5dcf0cc36e611edb4e06178a1ef035a8f531b3856cda2b6b1e8a0ae",
-      "bytes": 20562,
+      "sha256": "a830a9afa7376b6ef338ba1dfa29c79b721c1a9d8c60bac1d40193f9395b1c1b",
+      "bytes": 20652,
       "mode": 420,
       "originalSha256": "1d270a8b3d017e42b6b47fc89697ff5b1a84acefdf9dfd7e419e9eecca7adfad"
     },
@@ -40885,15 +40901,15 @@
     },
     {
       "path": "web/platform/locales/en-templates.js",
-      "sha256": "e4abc627da236578cae62ba1e28a0e33eba27b1b888983d6553dc7a36ea4c336",
-      "bytes": 6241,
+      "sha256": "b96bf9623379f052f314548e7c40c3a9f0e417cf1271f6226585cfaa777b0e02",
+      "bytes": 6351,
       "mode": 420,
       "originalSha256": "8b79606eb7fafb991899ff745c981c896a81160c5ebdb8a6bfd1b4cad973ddb7"
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "d72a0fd55d4c31411aab163387f0c916ad9cdce3b2cb674f2a83773296a2fc83",
-      "bytes": 145535,
+      "sha256": "ad56d5a0e427aaacdce65f721ea459fafd2df878dbce9b952a1a2edb0293571e",
+      "bytes": 146508,
       "mode": 420,
       "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },
@@ -41244,8 +41260,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "ecb536155bc8070891f4fe7a5da269a96295976fa89261e810cc3f297df117a8",
-      "bytes": 63802,
+      "sha256": "60de86299dd5fe9aa9eb08a9f532319717e941350b0b9a800b91f198719e2ba1",
+      "bytes": 65367,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
@@ -41598,6 +41614,27 @@
       "path": "web/platform/viewer-reference.js",
       "sha256": "6e496f94456378be7e084b675ee775903c2e406ae0690cc9259fd1450a0cfe88",
       "bytes": 5851,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/viewer-rotation-gizmo.css",
+      "sha256": "79a974b4be903a15c4d03cdf8e11ea89d361f4c2d01748bc9334e15b0af07c4a",
+      "bytes": 3087,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/viewer-rotation-gizmo.js",
+      "sha256": "8151700f833fa7ff943cc1db228502983a1e9fd2877a7712ef755bc14567f008",
+      "bytes": 14504,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/viewer-rotation-math.js",
+      "sha256": "0a0242c6dfaa6b60631b9c126c18a028a3b715ede44bfb6d58d24d76b85ea1f8",
+      "bytes": 4134,
       "mode": 420,
       "addedAfterImport": true
     },

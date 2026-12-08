@@ -98,9 +98,11 @@ tests.push(['matrix modifiers are playable while GPIO shortcuts and unmapped hos
   const matrix={controls:[{id:'fn',type:'matrix-key',row:2,column:0},{id:'a',type:'matrix-key',row:2,column:2}]}, mapping={AltRight:'fn',KeyA:'a'};
   assert.equal(shouldCaptureMappedKey({code:'AltRight',altKey:true},matrix,mapping),true);
   assert.equal(shouldCaptureMappedKey({code:'KeyA',ctrlKey:true,altKey:true},matrix,mapping),true);
+  assert.equal(shouldCaptureMappedKey({code:'AltRight',altKey:true,defaultPrevented:true},matrix,mapping),false,'The rotation HUD consumes Alt before firmware keyboard routing');
   assert.equal(shouldCaptureMappedKey({code:'KeyL',metaKey:true},matrix,mapping),false);
   const gpio={controls:[{id:'a',type:'button',pin:2}]};
   assert.equal(shouldCaptureMappedKey({code:'KeyA'},gpio,mapping),true);
+  assert.equal(shouldCaptureMappedKey({code:'KeyA',defaultPrevented:true},gpio,mapping),false);
   assert.equal(shouldCaptureMappedKey({code:'KeyA',ctrlKey:true},gpio,mapping),false);
 }]);
 for (const [name, test] of tests) { await test(); console.log(`ok ${name}`); }

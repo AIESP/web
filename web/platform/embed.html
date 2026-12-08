@@ -3,6 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f4f5f4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2326765c'/%3E%3Cpath d='M19 15h28v7H27v8h17v7H27v8h20v7H19z' fill='white'/%3E%3C/svg%3E"><title>ESP Player</title><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./firmware-download-recovery.css"><link rel="stylesheet" href="./stampfly-demo-controls.css">  <link rel="stylesheet" href="./visual-variant-menu.css">
 <script type="module" src="./analytics.js"></script>
 <link rel="stylesheet" href="./viewer-layout.css">
+<link rel="stylesheet" href="./viewer-rotation-gizmo.css">
 </head>
 <body data-mode="embed">
   <main class="embed-workspace workspace" aria-label="可交互 ESP32 设备">
@@ -25,7 +26,7 @@
         <a id="edit-scene" class="button quiet" href="./index.html" target="_blank" rel="noopener noreferrer">编辑 ↗</a>
       </div>
     </div>
-    <div id="device-stage" class="device-stage"><div class="stage-grid" aria-hidden="true"></div><div id="scene-mount" class="scene-mount"></div><div class="stage-topline"><span id="runtime-badge" class="runtime-badge"><span></span>未启动</span><div class="stage-status-actions"><span id="runtime-speed" class="small-label"></span><div id="browser-audio-controls"></div></div></div><div id="screen-empty" class="screen-empty"><strong id="empty-title">准备加载设备</strong><span id="empty-description">通过共享场景配置当前设备。</span></div><div class="stage-caption"><span id="stage-gesture">拖动模型旋转 · 滚轮缩放</span><span id="model-origin" class="small-label">示意外壳 · 实际帧缓冲</span></div></div>
+    <div id="device-stage" class="device-stage"><div class="stage-grid" aria-hidden="true"></div><div id="scene-mount" class="scene-mount"></div><div class="stage-topline"><span id="runtime-badge" class="runtime-badge"><span></span>未启动</span><div class="stage-status-actions"><span id="runtime-speed" class="small-label"></span><div id="browser-audio-controls"></div></div></div><div id="screen-empty" class="screen-empty"><strong id="empty-title">准备加载设备</strong><span id="empty-description">通过共享场景配置当前设备。</span></div><div class="stage-caption"><span id="stage-gesture">按住 Alt 显示三轴旋转环 · 悬停箭头显示角度尺</span><span id="model-origin" class="small-label">示意外壳 · 实际帧缓冲</span></div></div>
     <div id="firmware-run-boundary" class="notice firmware-run-boundary" role="status" hidden></div>
     <div class="transport"><div class="transport-main"><button id="start-runtime" class="button primary" disabled>▶ 启动</button><button id="pause-runtime" class="button" disabled>Ⅱ 暂停</button><button id="reset-runtime" class="button quiet" disabled>↻ 重启</button></div><div id="device-buttons" class="device-buttons"></div></div>
     <div id="session-tools-mount"></div>

@@ -95,6 +95,15 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
     if(editable(event.target)||event.ctrlKey||event.metaKey||event.getModifierState?.('AltGraph')){if(!drag){alt=false;hoverAxis=null;render();}return;}
     const wasFine=fine;fine=event.shiftKey;alt=event.type==='keydown'?(event.key==='Alt'||event.altKey):event.altKey;
     if(options.visible&&alt&&scope()&&event.key==='Alt')event.preventDefault();
+    const focusedAxis=doc.activeElement?.closest?.('.viewer-rotation-handle')?.getAttribute('data-axis');
+    if(event.type==='keydown'&&shown&&!drag&&AXES.includes(focusedAxis)){
+      if(['ArrowLeft','ArrowRight'].includes(event.key)){
+        event.preventDefault();event.stopPropagation();onBegin();
+        const degrees=(event.key==='ArrowLeft'?-1:1)*(fine?1:15),q=rotationQuaternion(options.orientation,focusedAxis,degrees);
+        options={...options,orientation:q};lastDegrees=degrees;hoverAxis=focusedAxis;onChange(q,{phase:'commit',axis:focusedAxis,degrees});render();return;
+      }
+      if(event.key==='Enter'||event.key===' '){event.preventDefault();hoverAxis=focusedAxis;render();return;}
+    }
     if(drag&&fine!==wasFine)emitPreview();else render();
   }
   function enter(event){inside=true;if(!event.ctrlKey&&!event.metaKey)alt=event.altKey;render();}
@@ -105,11 +114,13 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
   function swallowed(event){event.preventDefault();event.stopPropagation();}
   function secondaryPointer(event){if(drag&&event.pointerId!==drag.id&&mount.contains?.(event.target))swallowed(event);}
   function focus(){if(editable(doc.activeElement)){alt=false;hoverAxis=null;}render();}
-  listen(mount,'pointerenter',enter);listen(mount,'pointerleave',leave);listen(svg,'pointerdown',begin);listen(svg,'pointermove',move);listen(svg,'pointerup',end);listen(svg,'pointercancel',end);listen(svg,'lostpointercapture',lost);listen(svg,'pointerleave',()=>{if(!drag){hoverAxis=null;render();}});listen(root,'click',swallowed);listen(root,'dblclick',swallowed);listen(doc,'pointerdown',secondaryPointer,true);listen(doc,'keydown',key,true);listen(doc,'keyup',key,true);listen(doc,'focusin',focus);listen(win,'blur',blur);listen(doc,'visibilitychange',visibility);
+  // Refocusing a window or replacing 2D with 3D need not produce pointerenter
+  // when the pointer never left the mount. A real move re-establishes scope.
+  listen(mount,'pointerenter',enter);listen(mount,'pointermove',enter);listen(mount,'pointerleave',leave);listen(svg,'pointerdown',begin);listen(svg,'pointermove',move);listen(svg,'pointerup',end);listen(svg,'pointercancel',end);listen(svg,'lostpointercapture',lost);listen(svg,'pointerleave',()=>{if(!drag){hoverAxis=null;render();}});listen(root,'click',swallowed);listen(root,'dblclick',swallowed);listen(doc,'pointerdown',secondaryPointer,true);listen(doc,'keydown',key,true);listen(doc,'keyup',key,true);listen(doc,'focusin',focus);listen(win,'blur',blur);listen(doc,'visibilitychange',visibility);
   return {
     update(next){if(disposed)return;if(!next?.visible){cancel({hide:true});options={...options,visible:false};render();return;}options={visible:true,orientation:[...next.orientation],cameraQuaternion:[...next.cameraQuaternion],center:{...next.center},width:next.width,height:next.height};render();},
     cancel,
-    getState(){return {visible:shown,hoverAxis,axis:drag?.axis||hoverAxis,dragging:!!drag,degrees:drag?.degrees??lastDegrees,snapDegrees:fine?1:15,center:{...options.center},radius:geometry(drag?.view||options).radius,handles:handlePositions.map(({axis,x,y})=>({axis,x,y})),hasRuler:shown&&!!(drag||hoverAxis)};},
+    getState(){return {visible:shown,hoverAxis,axis:drag?.axis||hoverAxis,dragging:!!drag,pointerId:drag?.id??null,degrees:drag?.degrees??lastDegrees,snapDegrees:fine?1:15,center:{...options.center},radius:geometry(drag?.view||options).radius,handles:handlePositions.map(({axis,x,y})=>({axis,x,y})),hasRuler:shown&&!!(drag||hoverAxis)};},
     dispose(){if(disposed)return;cancel({hide:true});disposed=true;for(const remove of listeners)remove();root.remove();},
   };
 }
