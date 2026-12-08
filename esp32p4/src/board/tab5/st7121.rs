@@ -1,7 +1,8 @@
 //! ST7121 single-contact touch subset at 0x55. M5Tab5-UserDemo fe8aa051
 //! selects FW byte 1 and uses esp_lcd_touch_st7123 for this batch; M5GFX
 //! 28d47949 Touch_ST7123.inl defines the shared 16-bit register/report format.
-//! Sitronix TDDI protocol V01.11 pp.14,17-18: RO capabilities, control at 2,
+//! Sitronix TDDI protocol V01.11 pp.5,14,17-18: idle INT high, periodic
+//! reports while touched, RO capabilities, control at 2,
 //! read-final-coordinate acknowledgement and active-low report INT. This
 //! implements one advertised contact, with ideal 10 ms scans, not a measured
 //! hardware scan rate, firmware revision, proximity, gestures or bootloader.
@@ -23,7 +24,14 @@ impl State {
         self.low_edges=low;self.powered=released;if !released {self.ready=false;}
     }
     pub fn update(&mut self,x:u16,y:u16,down:bool) {self.x=x.min(W-1);self.y=y.min(H-1);self.down=down;}
-    pub fn advance_to(&mut self,cycle:u64) {self.cycle=cycle;if self.powered && self.control&2==0 && !self.ready && cycle>=self.next_scan {self.report=(self.x,self.y,self.down);self.ready=true;}}
+    pub fn advance_to(&mut self,cycle:u64) {
+        self.cycle=cycle;
+        // The protocol's I2C waveform keeps INT high before the first touch
+        // and after release. Only held contacts and the transition from a
+        // reported contact to no contact need coordinate reports. An empty
+        // scan must not hold INT low before a falling-edge driver probes.
+        if self.powered && self.control&2==0 && !self.ready && cycle>=self.next_scan && (self.down || self.report.2) {self.report=(self.x,self.y,self.down);self.ready=true;}
+    }
     fn ack(&mut self) {self.ready=false;self.next_scan=self.cycle.saturating_add(self.period);}
 }
 pub(super) struct Touch {state:Arc<Mutex<State>>,io:Io,address:u16,phase:u8}

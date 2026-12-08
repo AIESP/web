@@ -97,7 +97,7 @@ fn st7121_guest_detects_the_batch_and_draws_a_second_frame_from_its_touch_report
 // bank0 ENABLE W1TS/W1TC=24/28, bank1=30/34, IN/IN1=3c/40.
 const GPIO_RESULT:u32=RESULT+0x400;
 fn gpio_i2c_init(c:&mut Vec<u32>,sda:u8){for pin in [sda,32]{write(c,0x500e_1004+4*u32::from(pin),1<<12|1<<9|1<<8);write(c,0x500e_0558+4*u32::from(pin),256);gpio_i2c_drive(c,pin,true);}}
-fn gpio_i2c_drive(c:&mut Vec<u32>,pin:u8,released:bool){let high=pin>=32;let bit=1u32<<(pin%32);if !released{write(c,0x500e_0000+if high{0x18}else{0x0c},bit);}write(c,0x500e_0000+match(high,released){(false,false)=>0x24,(false,true)=>0x28,(true,false)=>0x30,(true,true)=>0x34},bit);if pin==32{delay(c,2_000);}}
+fn gpio_i2c_drive(c:&mut Vec<u32>,pin:u8,released:bool){let high=pin>=32;let bit=1u32<<(pin%32);if !released{write(c,0x500e_0000+if high{0x18}else{0x0c},bit);}write(c,0x500e_0000+match(high,released){(false,false)=>0x24,(false,true)=>0x28,(true,false)=>0x30,(true,true)=>0x34},bit);if pin==32{delay(c,(esp32p4::periph::CPU_HZ/200_000)as u32);}}
 fn gpio_i2c_start(c:&mut Vec<u32>,sda:u8){gpio_i2c_drive(c,32,false);gpio_i2c_drive(c,sda,true);gpio_i2c_drive(c,32,true);gpio_i2c_drive(c,sda,false);}
 fn gpio_i2c_stop(c:&mut Vec<u32>,sda:u8){gpio_i2c_drive(c,32,false);gpio_i2c_drive(c,sda,false);gpio_i2c_drive(c,32,true);gpio_i2c_drive(c,sda,true);}
 fn gpio_i2c_send(c:&mut Vec<u32>,sda:u8,byte:u8,ack_to:u32){for bit in (0..8).rev(){gpio_i2c_drive(c,32,false);gpio_i2c_drive(c,sda,byte&(1<<bit)!=0);gpio_i2c_drive(c,32,true);}gpio_i2c_drive(c,32,false);gpio_i2c_drive(c,sda,true);gpio_i2c_drive(c,32,true);copy(c,0x500e_003c,ack_to);gpio_i2c_drive(c,32,false);}
@@ -128,4 +128,19 @@ fn st7121_guest_gpio_i2c_reports_press_release_irq_and_reset(){
     let mut c=Vec::new();gpio_i2c_init(&mut c,30);gpio_i2c_start(&mut c,30);gpio_i2c_send(&mut c,30,0xaa,GPIO_RESULT+0xa0);gpio_i2c_stop(&mut c,30);run(&mut m,c,500_000);assert_ne!(m.bus.read32(GPIO_RESULT+0xa0).unwrap()&1<<30,0);
     // Reset through that same GPIO-I2C expander removes the ST endpoint's ACK.
     let mut c=Vec::new();gpio_i2c_init(&mut c,31);gpio_i2c_start(&mut c,31);for b in [0x86,5,0x46]{gpio_i2c_send(&mut c,31,b,GPIO_RESULT);}gpio_i2c_stop(&mut c,31);gpio_i2c_start(&mut c,31);gpio_i2c_send(&mut c,31,0xaa,GPIO_RESULT+0xa4);gpio_i2c_stop(&mut c,31);run(&mut m,c,1_000_000);assert_eq!(m.bus.read32(GPIO_RESULT).unwrap()&1<<31,0);assert_ne!(m.bus.read32(GPIO_RESULT+0xa4).unwrap()&1<<31,0);
+}
+
+#[test]
+fn st7121_idle_probe_then_irq_enable_receives_the_first_api_touch_and_release(){
+    let mut m=machine_with_board("m5stack-tab5-st7121");let mut c=Vec::new();board_init(&mut c);delay(&mut c,8_000_000);gpio_i2c_init(&mut c,31);
+    // Linux 0096 probe reads identity/geometry, never a touch report before
+    // request_threaded_irq. An untouched controller must still have INT high.
+    gpio_i2c_register(&mut c,0x55,&[0,0],1,GPIO_RESULT+0xb0);gpio_i2c_register(&mut c,0x55,&[0,5],5,GPIO_RESULT+0xb4);copy(&mut c,0x500e_003c,GPIO_RESULT+0xd0);
+    write(&mut c,0x500e_0074+4*23,1<<13|2<<7);write(&mut c,0x500e_004c,1<<23);run(&mut m,c,10_000_000);
+    assert_ne!(m.bus.read32(GPIO_RESULT+0xd0).unwrap()&1<<23,0,"idle/probe cannot latch an unread empty report before IRQ registration");assert_eq!(gpio_bytes(&mut m,GPIO_RESULT+0xb0,1),[1]);
+    // SocBus::touch_input is the API/JSON parser's path, not an evdev injection.
+    m.bus.touch_input(120,350,true);let mut c=Vec::new();delay(&mut c,4_000_000);copy(&mut c,0x500e_003c,GPIO_RESULT+0xd4);copy(&mut c,0x500e_0044,GPIO_RESULT+0xd8);gpio_i2c_register(&mut c,0x55,&[0,0x10],1,GPIO_RESULT+0xdc);gpio_i2c_register(&mut c,0x55,&[0,0x14],7,GPIO_RESULT+0xe0);copy(&mut c,0x500e_003c,GPIO_RESULT+0xfc);run(&mut m,c,6_000_000);
+    assert_eq!(m.bus.read32(GPIO_RESULT+0xd4).unwrap()&1<<23,0);assert_ne!(m.bus.read32(GPIO_RESULT+0xd8).unwrap()&1<<23,0,"the first touch creates a real falling GPIO interrupt");assert_eq!(gpio_bytes(&mut m,GPIO_RESULT+0xdc,1),[8]);assert_eq!(gpio_bytes(&mut m,GPIO_RESULT+0xe0,7),[0x80,120,1,94,0,0,0]);assert_ne!(m.bus.read32(GPIO_RESULT+0xfc).unwrap()&1<<23,0);
+    m.bus.touch_input(120,350,false);let mut c=Vec::new();write(&mut c,0x500e_004c,1<<23);delay(&mut c,4_000_000);copy(&mut c,0x500e_0044,GPIO_RESULT+0x100);gpio_i2c_register(&mut c,0x55,&[0,0x14],7,GPIO_RESULT+0x104);write(&mut c,0x500e_004c,1<<23);delay(&mut c,8_000_000);copy(&mut c,0x500e_0044,GPIO_RESULT+0x120);copy(&mut c,0x500e_003c,GPIO_RESULT+0x124);gpio_i2c_register(&mut c,0x55,&[0,0x10],1,GPIO_RESULT+0x128);run(&mut m,c,14_000_000);
+    assert_ne!(m.bus.read32(GPIO_RESULT+0x100).unwrap()&1<<23,0,"release also generates a report edge");assert_eq!(gpio_bytes(&mut m,GPIO_RESULT+0x104,7),[0,120,1,94,0,0,0]);assert_eq!(m.bus.read32(GPIO_RESULT+0x120).unwrap()&1<<23,0,"after release ack, idle creates no new coordinate interrupt");assert_ne!(m.bus.read32(GPIO_RESULT+0x124).unwrap()&1<<23,0);assert_eq!(gpio_bytes(&mut m,GPIO_RESULT+0x128,1),[0]);
 }
