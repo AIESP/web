@@ -21,7 +21,6 @@
 .viewer-rotation-ticks,.viewer-rotation-spoke,.viewer-rotation-marker{pointer-events:none;filter:drop-shadow(0 0 1px #153b2c)}
 .viewer-rotation-tick{stroke:#fff;stroke-width:1;opacity:.85}
 .viewer-rotation-tick.major{stroke-width:1.4;opacity:1}
-.viewer-rotation-tick-label{fill:#fff;font:9px ui-monospace,SFMono-Regular,monospace;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#254a37b3;stroke-width:2px;pointer-events:none}
 .viewer-rotation-spoke{stroke:#fff;stroke-width:1.25;stroke-dasharray:5 3}
 .viewer-rotation-marker{fill:#fff;stroke:#315640;stroke-width:1}
 .viewer-rotation-readout{position:absolute;min-width:164px;box-sizing:border-box;padding:7px 10px;border:1px solid #ffffff45;border-radius:7px;background:#193b2eea;color:#fff;box-shadow:0 3px 14px #193b2e28;backdrop-filter:blur(7px);text-align:center;pointer-events:none}

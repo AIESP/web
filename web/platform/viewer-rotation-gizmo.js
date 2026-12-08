@@ -19,7 +19,7 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
     label.textContent=axis.toUpperCase();handle.append(grip,arrows);ring.append(back,front,hit,line,handle,label);svg.append(ring);rings.set(axis,{ring,back,front,hit,line,handle,label});
   }
   svg.append(ticks,spoke,marker);
-  const tickElements=Array.from({length:72},(_,i)=>{const line=svgElement(doc,'path',{class:i%3===0?'viewer-rotation-tick major':'viewer-rotation-tick'});ticks.append(line);let label=null;if(i%9===0){label=svgElement(doc,'text',{class:'viewer-rotation-tick-label'});label.textContent=`${i*5}°`;ticks.append(label);}return {line,label};});
+  const tickElements=Array.from({length:72},(_,i)=>{const line=svgElement(doc,'path',{class:i%3===0?'viewer-rotation-tick major':'viewer-rotation-tick'});ticks.append(line);return line;});
   let options={visible:false,orientation:[0,0,0,1],cameraQuaternion:[0,0,0,1],center:{x:0,y:0},width:0,height:0};
   let disposed=false,inside=false,alt=false,fine=false,hoverAxis=null,drag=null,lastDegrees=0,shown=false,signature='',handlePositions=[];
   const listeners=[];
@@ -55,7 +55,7 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
     ticks.style.display=spoke.style.display=marker.style.display=readout.style.display=active?'':'none';
     if(!active)return;
     const start=drag?.startAngle??0,current=start+degrees/DEGREES;
-    for(let i=0;i<tickElements.length;i++){const angle=start+i/72*TAU,major=i%3===0,a=project(active,angle,view,radius),b=project(active,angle,view,radius+(major?11:5)),entry=tickElements[i];entry.line.setAttribute('d',`M${number(a.x)} ${number(a.y)}L${number(b.x)} ${number(b.y)}`);if(entry.label){const p=project(active,angle,view,radius+24);entry.label.setAttribute('x',number(p.x));entry.label.setAttribute('y',number(p.y));}}
+    for(let i=0;i<tickElements.length;i++){const angle=start+i/72*TAU,major=i%3===0,a=project(active,angle,view,radius),b=project(active,angle,view,radius+(major?11:5));tickElements[i].setAttribute('d',`M${number(a.x)} ${number(a.y)}L${number(b.x)} ${number(b.y)}`);}
     const end=project(active,current,view,radius);spoke.setAttribute('d',`M${number(center.x)} ${number(center.y)}L${number(end.x)} ${number(end.y)}`);marker.setAttribute('cx',number(end.x));marker.setAttribute('cy',number(end.y));
     value.textContent=`${active.toUpperCase()}: ${degrees.toFixed(2)}°`;hint.textContent=fine?'1° 精细吸附':'15° 吸附 · Shift 1°';readout.style.left=`${Math.max(6,Math.min(view.width-174,center.x-83))}px`;readout.style.top=`${Math.max(8,center.y-radius-58)}px`;
   }
