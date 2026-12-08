@@ -1057,6 +1057,9 @@ mod tests {
         for wafer in [(1, 0), (3, 2)] {
             let mut p = Peripherals::new([0; 6], wafer);
             p.gpio.g.enable = 1 << 22; p.gpio.g.func_out_sel[22] = 126;
+            // The boot shim's ledc_set_duty leaves IDF v5.5.3's single static gamma range:
+            // ledc.c/ledc_duty_config: one step/cycle, zero scale; Linux preserves this RAM.
+            p.write32(0x500d_3100, 1); p.write32(0x500d_3400, (1 << 21) | (1 << 1) | 1);
             // The Linux driver's exact timer/channel programming order, including its CONF.
             for (off, v) in [(0x170, (1 << 31) | 2), (0xa0, 1 << 24),
                 (0xa0, 10 | (2000 << 5) | (1 << 26)), (4, 0), (8, 306 << 4), (0, 4 | (1 << 4)), (12, 1 << 31)] {

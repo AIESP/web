@@ -111,7 +111,15 @@ impl Ledc<$classic> {
     fn start_duty_update(&mut self, n: usize) {
         let fade = match self.layout {
             LedcLayout::C6 => (self.regs.read(0x100 + n as u32 * 16) >> 11) & 0x3ff,
-            LedcLayout::P4 | LedcLayout::C5 => (self.regs.read(0x400 + n as u32 * 0x40) >> 21) & 0x3ff,   // range 0's DUTY_NUM
+            LedcLayout::P4 => {
+                let range = self.regs.read(0x400 + n as u32 * 0x40);
+                let entries = self.regs.read(0x100 + n as u32 * 4) & 0x1f;
+                // IDF v5.5.3 ledc.c: ledc_set_duty uses one range, one step/cycle and
+                // zero scale. Its nonzero DUTY_NUM is a static update, not a real ramp.
+                let idf_static = entries == 1 && range & 0x7fff_fffe == (1 << 21) | (1 << 1);
+                u32::from(entries > 1 || (range >> 21 & 0x3ff != 0 && !idf_static))
+            }
+            LedcLayout::C5 => (self.regs.read(0x400 + n as u32 * 0x40) >> 21) & 0x3ff,   // range 0's DUTY_NUM
             _ => self.regs.read(n as u32 * 0x14 + 12) & 0x3ff,
         };
         self.unsupported_fade[n] = fade != 0;
@@ -341,6 +349,33 @@ mod tests {
         ledc.tick(8000); assert!(ledc.output(&gpio, 22).is_none(), "unsupported fade is not a static duty");
         assert_eq!(ledc.read(16), 0); assert_eq!(ledc.read(0xc0) & (1 << 4), 0);
         assert_ne!(ledc.read(12) & (1 << 31), 0);
+    }
+
+    #[test]
+    fn p4_idf_static_gamma_is_distinct_from_unimplemented_ramps() {
+        for ch in [0, 7] { for start_last in [false, true] {
+            let mut ledc = Ledc::new(LedcLayout::P4); ledc.external_clock_hz = 40_000_000;
+            let off = ch * 0x14; let gamma = 0x400 + ch * 0x40; let count = 0x100 + ch * 4;
+            ledc.write(0xa0, 10 | (2000 << 5) | (1 << 26));
+            ledc.write(count, 1); ledc.write(gamma, (1 << 21) | (1 << 1) | 1);
+            ledc.write(off + 8, 306 << 4);
+            if start_last { ledc.write(off, 4 | (1 << 4)); ledc.write(off + 12, 1 << 31); }
+            else { ledc.write(off + 12, 1 << 31); ledc.write(off, 4 | (1 << 4)); }
+            let mut gpio = Gpio::with_pins(57); gpio.enable = 1 << 22; gpio.func_out_sel[22] = 126 + ch;
+            ledc.tick(8000);
+            assert_eq!(ledc.output(&gpio, 22), Some((5000.0, 19584)));
+            assert_eq!(ledc.read(off + 12) >> 31, 0);
+            ledc.write(off + 8, 0); ledc.write(off, 4 | (1 << 4)); ledc.write(off + 12, 1 << 31); ledc.tick(8000);
+            assert_eq!(ledc.output(&gpio, 22), Some((5000.0, 0))); assert_eq!(ledc.read(off + 16), 0);
+            for (entries, range) in [(1, (1 << 21) | (1 << 11) | 3), (1, (2 << 21) | 3),
+                (1, (1 << 21) | (2 << 1) | 1), (2, (1 << 21) | 3)] {
+                ledc.write(count, entries); ledc.write(gamma, range);
+                ledc.write(off, 4 | (1 << 4)); ledc.write(off + 12, 1 << 31); ledc.write(0xcc, u32::MAX);
+                ledc.tick(8000); assert!(ledc.output(&gpio, 22).is_none());
+                assert_ne!(ledc.read(off + 12) & (1 << 31), 0);
+                assert_eq!(ledc.read(0xc0) & (1 << (4 + ch)), 0);
+            }
+        } }
     }
 
     #[test]
