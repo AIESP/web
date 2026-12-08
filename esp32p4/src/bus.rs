@@ -286,7 +286,7 @@ impl SocBus {
         self.periph.write32(a, v);
         if matches!(a >> 12, 0x50098 | 0x50099) && self.emac_config.is_some() { self.emac_step(); }
         if matches!(a >> 12, 0x50087 | 0x50088) { self.run_dma2d(); }
-        if matches!(a >> 12, 0x500a0 | 0x50081 | 0x500e6 | 0x50115) { self.run_dsi(); }
+        if matches!(a >> 12, 0x500a0 | 0x50081 | 0x500e6 | 0x50115) { self.run_dsi(0); }
         if matches!(a >> 12, 0x500e0 | 0x500e1) && self.board.uses_gpio_routes() {
             self.board.gpio_waveform_at(self.cycles, crate::periph::GPIO_PINS.routes(&self.periph.gpio.g, &self.periph.io_mux));
         }
@@ -436,22 +436,36 @@ impl SocBus {
     }
 
     #[cold]
-    fn run_dsi(&mut self) {
+    fn run_dsi(&mut self, cycles: u64) {
         while let Some(p) = self.periph.dsi.take_packet() {
             let reply = self.board.dsi_packet(p.vc, p.kind, &p.payload);
             if matches!(p.kind, 0x04 | 0x06 | 0x14 | 0x24) { self.periph.dsi.response(&reply); }
         }
         self.board.dsi_link(self.periph.dsi.video_enabled());
-        if self.periph.dsi.frame_due() {
-            let expected = self.periph.dsi.geometry().map(|(w,h,b)| w as usize * h as usize * b).unwrap_or(0);
-            let dma_clock = self.periph.hp_clkrst.read(0x14) & (1 << 13) != 0 && self.periph.hp_clkrst.read(0x18) & (1 << 5) != 0 && self.periph.hp_clkrst.read(0xc0) & (1 << 21) == 0;
-            let data = if expected != 0 && dma_clock {
+        let video = self.periph.dsi.video_enabled();
+        let expected = self.periph.dsi.geometry().map(|(w,h,b)| w as usize * h as usize * b).unwrap_or(0);
+        // IDF v5.5.3 hp_sys_clkrst_reg.h: GDMA_CPU_CLK_EN, GDMA_SYS_CLK_EN,
+        // RST_EN_GDMA. Gating either clock pauses actual DMA memory accesses.
+        let dma_clock = self.periph.hp_clkrst.read(0x14) & (1 << 13) != 0 && self.periph.hp_clkrst.read(0x18) & (1 << 5) != 0 && self.periph.hp_clkrst.read(0xc0) & (1 << 21) == 0;
+        let mut completed = false;
+        if video && expected != 0 && dma_clock && self.periph.dw_dma.pending() {
+            let period = self.periph.dsi.frame_cycles();
+            let old_irq = self.periph.dw_dma.irq_sources(); let old_errors = self.periph.dw_dma.errors;
+            let mut elapsed = cycles;
+            loop {
                 let mut mem = DmaView { l2mem: &mut self.l2mem, psram: &mut self.psram, mmu: &self.mmu_psram };
-                self.periph.dw_dma.service_dsi(&mut mem, expected)
-            } else { None };
-            if let Some((w,h,pixels)) = self.periph.dsi.finish_frame(data.as_deref().unwrap_or(&[])) { self.board.lcd_frame(w,h,&pixels); }
+                let Some(data) = self.periph.dw_dma.service_dsi(&mut mem, expected, elapsed, period) else { break };
+                if let Some((w,h,pixels)) = self.periph.dsi.finish_frame(&data) { self.board.lcd_frame(w,h,&pixels); }
+                completed = true; elapsed = 0;
+            }
+            if completed || self.periph.dw_dma.errors != old_errors || self.periph.dw_dma.irq_sources() != old_irq {
+                esp_periph::Dispatch::refresh_optional(&mut self.periph, 0x50081);
+                self.irq_dirty = true;
+            }
+        }
+        if self.periph.dsi.frame_due() && !completed {
+            let _ = self.periph.dsi.finish_frame(&[]);
             esp_periph::Dispatch::refresh_optional(&mut self.periph, 0x500a0);
-            esp_periph::Dispatch::refresh_optional(&mut self.periph, 0x50081);
             self.irq_dirty = true;
         }
     }
@@ -558,7 +572,7 @@ impl SocBus {
         }
         self.periph.tick(cycles as u64);
         if self.emac_config.is_some() { self.emac_step(); }
-        if self.periph.dsi.frame_due() { self.run_dsi(); }
+        if self.periph.dsi.scanning() { self.run_dsi(cycles as u64); }
         if self.uart_busy { self.pace_uart_input(cycles); }
         if edges { self.irq_dirty |= esp_soc::gpio::drain_board_inputs(&mut *self.board, &mut self.periph.gpio.g, &mut self.gpio_events, self.cycles); }
         if self.periph.spi2.dma_tx_pending.is_some() { self.spi2_dma_tx(); }
@@ -834,6 +848,44 @@ mod tests {
         assert!(d.read(0x4802_0000, &mut r).is_err(), "an unmapped PSRAM page");
         assert!(d.read(0x4FFB_FFFE, &mut r).is_err(), "past the end of L2MEM");
         assert!(d.write(0x3010_0000, &r).is_err(), "TCM is out of its reach");
+    }
+
+    fn dsi_scanout_bus() -> SocBus {
+        let mut b = SocBus::new(0x1000, [0; 6], (1, 0)); b.psram = vec![0; 0x20000];
+        b.mmu_psram[0] = MMU_PSRAM_VALID | 1 << 10 | 1; b.mmu_psram[1] = MMU_PSRAM_VALID | 1 << 10;
+        // The same clock/supply/PHY programming path as esp_lcd, with a small
+        // digital frame so that an exact half-frame is convenient to inspect.
+        for (a,v) in [(0x5011_51c4,9<<28|6<<23),(0x5011_51c0,1<<7|1<<8),(0x500e_6014,1<<13),(0x500e_6018,1<<12|1<<5),(0x500e_603c,3|1<<5|1<<7|3<<8),
+            (0x500a_0004,1),(0x500a_00a4,1),(0x500a_00a0,7)] { b.write32(a,v).unwrap(); }
+        for (o,v) in [(0xb4,0),(0xb8,1<<16|0x18),(0xb4,2),(0xb4,0),(0xb8,0x80),(0xb4,2),(0xb4,0)] { b.write32(0x500a_0000+o,v).unwrap(); }
+        b.tick(32);
+        for (o,v) in [(0x804,1),(0x818,2),(0x838,4<<16|40),(0x830,8<<16|40),(0x34,0),(0x840,1)] { b.write32(0x500a_0000+o,v).unwrap(); }
+        for (o,v) in [(0x10,3),(0x100,0x8800_ffe0),(0x108,crate::dsi::PIXEL_SINK),(0x110,7),(0x118,1|1<<6|3<<8|3<<11),(0x120,0),(0x124,1),(0x190,2),(0x18,0x101)] { b.write32(0x5008_1000+o,v).unwrap(); }
+        assert!(b.periph.dsi.video_enabled()); b
+    }
+
+    #[test]
+    fn dsi_dma_uses_guest_cycles_and_pauses_on_either_dma_clock_or_dpi_gate() {
+        let mut b = dsi_scanout_bus(); let period = b.periph.dsi.frame_cycles() as u32;
+        b.tick(period/2); assert_eq!(b.read32(0x5008_1100).unwrap(),0x8801_0000); assert_eq!(b.periph.dsi.frames,0);
+        for _ in 0..100 { assert_eq!(b.read32(0x5008_1100).unwrap(),0x8801_0000); }
+        for (a,off,on) in [(0x500e_6014,0,1<<13),(0x500e_6018,1<<12,1<<12|1<<5),(0x500e_603c,3|1<<5|3<<8,3|1<<5|1<<7|3<<8)] {
+            b.write32(a,off).unwrap(); b.tick(period*2); assert_eq!(b.read32(0x5008_1100).unwrap(),0x8801_0000); assert_eq!(b.periph.dsi.frames,0);
+            b.write32(a,on).unwrap();
+        }
+        b.tick(period/2); assert_eq!(b.periph.dsi.frames,1); assert_eq!(b.periph.dw_dma.transfers,1); assert_eq!(b.periph.dw_dma.errors,0);
+        assert_eq!(b.read32(0x5008_1018).unwrap()&1,0); assert_eq!(b.periph.dw_dma.irq_sources(),1);
+        b.tick(period*2); assert_eq!(b.periph.dsi.frames,1,"no ISR means no second DMA frame");
+        b.write32(0x5008_1198,2).unwrap(); assert_eq!(b.periph.dw_dma.irq_sources(),0);
+    }
+
+    #[test]
+    fn dsi_dma_rechecks_the_mmu_for_each_progressive_read() {
+        let mut b = dsi_scanout_bus(); let period = b.periph.dsi.frame_cycles() as u32;
+        b.tick(period/2); assert_eq!(b.read32(0x5008_1100).unwrap(),0x8801_0000);
+        b.mmu_psram[1] = 0; b.tick(period/2);
+        assert_eq!(b.periph.dsi.frames,0); assert_eq!(b.periph.dw_dma.transfers,0); assert_eq!(b.periph.dw_dma.errors,1);
+        assert_ne!(b.read32(0x5008_1188).unwrap()&1<<5,0); assert_eq!(b.read32(0x5008_1018).unwrap()&1,0);
     }
 
     /// A command through the bus: the CMD write is carried out before the next access.

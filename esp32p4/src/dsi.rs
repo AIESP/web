@@ -1,4 +1,4 @@
-//! P4 DSI host/bridge digital subset, ESP-IDF v5.4.2 mipi_dsi_{host,bridge}_reg.h
+//! P4 DSI host/bridge digital subset, ESP-IDF v5.5.3 mipi_dsi_{host,bridge}_reg.h
 //! and hal/{mipi_dsi,mipi_dsi_phy,mipi_dsi_brg}_ll.h. Fixed D-PHY lanes, packet
 //! FIFOs and DPI scanout; no analog signalling, ECC injection, YUV conversion or BIST.
 use emu_core::ClockDomain;
@@ -42,10 +42,10 @@ impl Dsi {
         let bytes = match format & 3 { 2 => 2, 0 | 1 => 3, _ => return None };
         if w == 0 || h == 0 || w > 2048 || h > 2048 || format & 0x40 != 0 { None } else { Some((w, h, bytes)) }
     }
-    fn frame_cycles(&self) -> u64 {
+    pub fn frame_cycles(&self) -> u64 {
         let ht = self.ram.read(0x838) & 0xffff; let vt = self.ram.read(0x830) & 0xffff;
         if self.dpi_hz == 0 { return crate::periph::CPU_HZ / 60; }
-        (ht as u64 * vt as u64 * crate::periph::CPU_HZ / self.dpi_hz).max(crate::periph::CPU_HZ / 240)
+        (ht as u64 * vt as u64 * crate::periph::CPU_HZ / self.dpi_hz).max(1)
     }
     fn update(&mut self) {
         if self.phy_enabled() { if self.lock_at.is_none() { self.lock_at = Some(self.cycle.saturating_add(32)); } }
@@ -56,6 +56,8 @@ impl Dsi {
             if self.cycle >= at { self.due = true; }
         } else { self.next_frame = None; self.due = false; }
     }
+    /// Cached by update(), so boards without scanout pay only the idle flag check.
+    pub fn scanning(&self) -> bool { self.next_frame.is_some() }
     pub fn frame_due(&self) -> bool { self.due && self.video_enabled() }
     pub fn finish_frame(&mut self, data: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
         self.due = false; self.next_frame = Some(self.cycle.saturating_add(self.frame_cycles()));
