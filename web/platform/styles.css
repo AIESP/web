@@ -159,3 +159,5 @@
 .accessory-card .environment-fields label{display:flex;flex-direction:column;gap:4px;margin-top:0}
 .environment-fields input[type="number"]{width:100%;min-width:0}
 .environment-fields input[type="checkbox"]{align-self:flex-start}
+
+.serial-form .serial-port-activity{flex:none;color:#35674b;background:#edf5ec;white-space:nowrap}.serial-form .serial-port-activity[hidden]{display:none}

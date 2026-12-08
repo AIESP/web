@@ -1,6 +1,8 @@
 // Rendered UI templates. Captures are opaque unless their slot is listed in the
 // third item; those slots contain UI fragments, never user data or guest output.
 export default [
+ ["{0} 有新输出", "{0} has new output"],
+ ["切换到 {0}，查看新输出", "Switch to {0} to view new output"],
  ["{0} 款匹配配件 · 添加后自动连接此接口", "{0} matching accessories · Added accessories connect to this port automatically"],
  ["{0} 个位置 · 替换会保留原配件与参数。", "{0} positions · Replacement keeps the original accessory and parameters."],
  ['Metalio 官方固件 · {0}', 'Metalio official firmware · {0}'],
