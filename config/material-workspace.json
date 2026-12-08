@@ -39811,8 +39811,8 @@
     },
     {
       "path": "web/platform/accessory-planner.html",
-      "sha256": "9518746fdfe2b7719e8dd36f66a31262ff5bebdb3ef20c0ddf4dd0f7f934aaed",
-      "bytes": 6431,
+      "sha256": "e271fa3dac7e208c3961dd597dc94de3a64127c985db0a2af96c9fc9bcd1b6bb",
+      "bytes": 6492,
       "mode": 420,
       "originalSha256": "eb59cf6a19b7ee8e60194f521127572c2435a0f0ab66a53e043d41c6b05ef85c"
     },
