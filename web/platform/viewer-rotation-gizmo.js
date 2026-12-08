@@ -106,10 +106,10 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
     }
     if(drag&&fine!==wasFine)emitPreview();else render();
   }
-  function enter(event){inside=true;if(!event.ctrlKey&&!event.metaKey)alt=event.altKey;render();}
+  function enter(event){inside=true;if(!drag)fine=event.shiftKey===true;if(!event.ctrlKey&&!event.metaKey)alt=event.altKey;render();}
   function leave(){inside=false;if(!drag)hoverAxis=null;render();}
   function lost(event){if(drag&&event.pointerId===drag.id)finish(true);}
-  function blur(){inside=false;cancel({hide:true});}
+  function blur(){inside=false;fine=false;cancel({hide:true});}
   function visibility(){if(doc.hidden)blur();}
   function swallowed(event){event.preventDefault();event.stopPropagation();}
   function secondaryPointer(event){if(drag&&event.pointerId!==drag.id&&mount.contains?.(event.target))swallowed(event);}
