@@ -17,7 +17,8 @@ fn half(c:&mut Vec<u32>,a:u32,v:u16){li(c,1,a);li(c,2,v.into());c.push(2<<20|1<<
 fn copy(c:&mut Vec<u32>,a:u32,b:u32){li(c,1,a);c.push(1<<15|2<<12|2<<7|3);li(c,1,b);c.push(2<<20|1<<15|2<<12|0x23);}
 fn delay(c:&mut Vec<u32>,cycles:u32){li(c,3,cycles/2);c.extend([0xfff1_8193,0xfe01_9ee3]);}
 fn run(m:&mut Machine,mut c:Vec<u32>,cycles:u64){write(&mut c,RESULT+0x100,0xabc);c.push(0x0000_006f);m.bus.load_bytes(ENTRY,&c.into_iter().flat_map(u32::to_le_bytes).collect::<Vec<_>>()).unwrap();m.cores[0].pc=ENTRY;m.run(cycles);assert_eq!(m.exceptions,0);assert_eq!(m.bus.read32(RESULT+0x100).unwrap(),0xabc);}
-fn machine()->Machine{let mut m=esp32p4::machine([0;6],16<<20);m.bus.psram=vec![0;32<<20];m.bus.board=esp32p4::board::make_board("m5stack-tab5").unwrap();m.bus.attach_board_devices();m.boot_rom();m}
+fn machine()->Machine{machine_with_board("m5stack-tab5")}
+fn machine_with_board(name:&str)->Machine{let mut m=esp32p4::machine([0;6],16<<20);m.bus.psram=vec![0;32<<20];m.bus.board=esp32p4::board::make_board(name).unwrap();m.bus.attach_board_devices();m.boot_rom();m}
 fn route(c:&mut Vec<u32>,sda:u32){for(pin,signal)in[(sda,69),(32,68)]{write(c,0x500e_1004+4*pin,1<<12|1<<9);write(c,0x500e_0558+4*pin,signal);write(c,0x500e_0158+4*signal,0x80|pin);}write(c,I2C,19);write(c,I2C+0x38,20);}
 fn transfer(c:&mut Vec<u32>,bytes:&[u8],reads:usize){write(c,I2C+0x18,3<<12);write(c,I2C+0x24,u32::MAX);for &v in bytes{write(c,I2C+0x1c,u32::from(v));}let mut cmds=vec![6<<11,1<<11|1<<8|bytes.len()as u32];if reads!=0{cmds.push(3<<11|reads as u32);}cmds.push(2<<11);for(i,v)in cmds.into_iter().enumerate(){write(c,I2C+0x58+4*i as u32,v);}write(c,I2C+4,1<<5);li(c,1,I2C+0x20);c.extend([0x0000_a183,0x4801_f193,0xfe01_8ce3]);copy(c,I2C+0x20,RESULT);for i in 0..reads{copy(c,I2C+0x1c,RESULT+4+4*i as u32);}}
 fn io(c:&mut Vec<u32>,reg:u8,v:u8){transfer(c,&[0x86,reg,v],0);}
@@ -76,4 +77,17 @@ fn malformed_dw_dma_and_unpowered_phy_never_publish_pixels(){
     let mut m=machine();let mut c=Vec::new();board_init(&mut c);dsi_init(&mut c);dma(&mut c,0xffff_fff0,720*1280/4,true);delay(&mut c,9_000_000);run(&mut m,c,11_000_000);assert_eq!(m.bus.periph.dw_dma.transfers,0);assert!(m.bus.periph.dw_dma.errors>0);assert_eq!(m.bus.board.display_frames(),0);assert_ne!(m.bus.read32(0x5008_1188).unwrap()&1<<5,0);
     let mut c=Vec::new();write(&mut c,0x5011_51c0,0);copy(&mut c,DSI+0xb0,RESULT+0x80);run(&mut m,c,2000);assert_eq!(m.bus.read32(RESULT+0x80).unwrap(),0,"LDO3 off loses PLL and lane readiness");
     let mut c=Vec::new();write(&mut c,0x5011_51c0,1<<7|1<<8);delay(&mut c,100);dma(&mut c,FB,1,false);delay(&mut c,9_000_000);run(&mut m,c,10_000_000);assert_ne!(m.bus.read32(0x5008_1188).unwrap()&1<<13,0);assert_eq!(m.bus.board.display_frames(),0);
+}
+
+fn read_st7121(c:&mut Vec<u32>,reg:u16,n:usize){transfer(c,&[0xaa,(reg>>8)as u8,reg as u8],0);transfer(c,&[0xab],n);}
+#[test]
+fn st7121_guest_detects_the_batch_and_draws_a_second_frame_from_its_touch_report(){
+    let mut m=machine_with_board("m5stack-tab5-st7121");let mut c=Vec::new();board_init(&mut c);read_st7121(&mut c,0,1);run(&mut m,c,1_000_000);assert_eq!(m.bus.read32(RESULT).unwrap()&1<<10,0);assert_eq!(m.bus.read32(RESULT+4).unwrap(),1,"actual guest I2C reads the ST7121 firmware byte");
+    let mut c=Vec::new();read_touch(&mut c,0x8140,3);run(&mut m,c,1_000_000);assert_ne!(m.bus.read32(RESULT).unwrap()&1<<10,0,"ST7121 is not also a GT911");
+    let mut c=Vec::new();for page in 1..61{write(&mut c,0x5008_e380,page);write(&mut c,0x5008_e37c,0xc00|page);}dsi_init(&mut c);dcs(&mut c,0x60,&[0x71,0x21,0xa4]);dcs(&mut c,0x10,&[]);dcs(&mut c,0x60,&[0x71,0x21,0]);dma(&mut c,FB,720*1280/4,true);delay(&mut c,9_000_000);run(&mut m,c,11_000_000);assert_eq!(m.bus.board.display_frames(),1);let first=m.bus.board.display().unwrap().2;
+    m.bus.board.touch(123,456,true);let mut c=Vec::new();read_st7121(&mut c,0x14,7);delay(&mut c,4_000_000);read_st7121(&mut c,0x14,7);li(&mut c,1,RESULT+8);c.push(1<<15|2<<12|2<<7|3);li(&mut c,1,FB+2*721);c.push(2<<20|1<<15|1<<12|0x23);dma(&mut c,FB,720*1280/4,true);delay(&mut c,9_000_000);run(&mut m,c,15_000_000);
+    assert_eq!((0..4).map(|i|m.bus.read32(RESULT+4+4*i).unwrap()as u8).collect::<Vec<_>>(),[0x80,123,1,200]);let second=m.bus.board.display().unwrap().2;assert_eq!(second[721],123);assert_ne!(fnv(&first),fnv(&second));assert_eq!(m.bus.board.display_frames(),2);
+    m.bus.board.touch(123,456,false);let mut c=Vec::new();read_st7121(&mut c,0x14,7);delay(&mut c,4_000_000);read_st7121(&mut c,0x14,7);run(&mut m,c,5_000_000);assert_eq!(m.bus.read32(RESULT+4).unwrap()&0x80,0,"release is a new report with Valid cleared");
+    let mut c=Vec::new();route(&mut c,30);read_st7121(&mut c,0,1);run(&mut m,c,1_000_000);assert_ne!(m.bus.read32(RESULT).unwrap()&1<<10,0,"wrong SDA cannot read ST7121");
+    let mut c=Vec::new();route(&mut c,31);io(&mut c,5,0x46);read_st7121(&mut c,0,1);run(&mut m,c,1_000_000);assert_ne!(m.bus.read32(RESULT).unwrap()&1<<10,0,"TP reset removes ST7121 ACK");
 }
