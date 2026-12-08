@@ -91,3 +91,41 @@ fn st7121_guest_detects_the_batch_and_draws_a_second_frame_from_its_touch_report
     let mut c=Vec::new();route(&mut c,30);read_st7121(&mut c,0,1);run(&mut m,c,1_000_000);assert_ne!(m.bus.read32(RESULT).unwrap()&1<<10,0,"wrong SDA cannot read ST7121");
     let mut c=Vec::new();route(&mut c,31);io(&mut c,5,0x46);read_st7121(&mut c,0,1);run(&mut m,c,1_000_000);assert_ne!(m.bus.read32(RESULT).unwrap()&1<<10,0,"TP reset removes ST7121 ACK");
 }
+
+// Linux i2c-gpio emulates open drain with output-low/input direction changes.
+// 0002-gpio-esp32p4 + 0097-single-bit-direction at shim source a378170a:
+// bank0 ENABLE W1TS/W1TC=24/28, bank1=30/34, IN/IN1=3c/40.
+const GPIO_RESULT:u32=RESULT+0x400;
+fn gpio_i2c_init(c:&mut Vec<u32>,sda:u8){for pin in [sda,32]{write(c,0x500e_1004+4*u32::from(pin),1<<12|1<<9|1<<8);write(c,0x500e_0558+4*u32::from(pin),256);gpio_i2c_drive(c,pin,true);}}
+fn gpio_i2c_drive(c:&mut Vec<u32>,pin:u8,released:bool){let high=pin>=32;let bit=1u32<<(pin%32);if !released{write(c,0x500e_0000+if high{0x18}else{0x0c},bit);}write(c,0x500e_0000+match(high,released){(false,false)=>0x24,(false,true)=>0x28,(true,false)=>0x30,(true,true)=>0x34},bit);if pin==32{delay(c,2_000);}}
+fn gpio_i2c_start(c:&mut Vec<u32>,sda:u8){gpio_i2c_drive(c,32,false);gpio_i2c_drive(c,sda,true);gpio_i2c_drive(c,32,true);gpio_i2c_drive(c,sda,false);}
+fn gpio_i2c_stop(c:&mut Vec<u32>,sda:u8){gpio_i2c_drive(c,32,false);gpio_i2c_drive(c,sda,false);gpio_i2c_drive(c,32,true);gpio_i2c_drive(c,sda,true);}
+fn gpio_i2c_send(c:&mut Vec<u32>,sda:u8,byte:u8,ack_to:u32){for bit in (0..8).rev(){gpio_i2c_drive(c,32,false);gpio_i2c_drive(c,sda,byte&(1<<bit)!=0);gpio_i2c_drive(c,32,true);}gpio_i2c_drive(c,32,false);gpio_i2c_drive(c,sda,true);gpio_i2c_drive(c,32,true);copy(c,0x500e_003c,ack_to);gpio_i2c_drive(c,32,false);}
+fn gpio_i2c_read(c:&mut Vec<u32>,sda:u8,ack:bool,to:u32){li(c,7,0);gpio_i2c_drive(c,sda,true);for _ in 0..8{gpio_i2c_drive(c,32,true);li(c,1,0x500e_003c);c.push(1<<15|2<<12|2<<7|3);c.push(u32::from(sda)<<20|2<<15|5<<12|2<<7|0x13);c.push(1<<20|7<<15|1<<12|7<<7|0x13);c.push(2<<20|7<<15|6<<12|7<<7|0x33);gpio_i2c_drive(c,32,false);}li(c,1,to);c.push(7<<20|1<<15|2<<12|0x23);gpio_i2c_drive(c,sda,!ack);gpio_i2c_drive(c,32,true);gpio_i2c_drive(c,32,false);gpio_i2c_drive(c,sda,true);}
+fn gpio_i2c_register(c:&mut Vec<u32>,address:u8,reg:&[u8],n:usize,to:u32){gpio_i2c_start(c,31);gpio_i2c_send(c,31,address<<1,GPIO_RESULT);for &b in reg{gpio_i2c_send(c,31,b,GPIO_RESULT+4);}gpio_i2c_start(c,31);gpio_i2c_send(c,31,address<<1|1,GPIO_RESULT+8);for i in 0..n{gpio_i2c_read(c,31,i+1<n,to+4*i as u32);}gpio_i2c_stop(c,31);}
+fn gpio_bytes(m:&mut Machine,at:u32,n:usize)->Vec<u8>{(0..n).map(|i|m.bus.read32(at+4*i as u32).unwrap()as u8).collect()}
+#[test]
+fn tab5_guest_gpio_i2c_uses_the_same_expanders_and_identity_as_hardware(){
+    for (board,address,reg,identity) in [("m5stack-tab5",0x14,0x8140,vec![b'9',b'1',b'1',0]),("m5stack-tab5-st7121",0x55,0,vec![1])]{
+        let mut m=machine_with_board(board);let mut c=Vec::new();board_init(&mut c);gpio_i2c_init(&mut c,31);
+        gpio_i2c_register(&mut c,0x43,&[3],1,GPIO_RESULT+0x20);gpio_i2c_register(&mut c,0x44,&[3],1,GPIO_RESULT+0x24);
+        // A software write leaves the pointer at register5; a hardware read
+        // without a pointer write must see that exact endpoint and its latch.
+        gpio_i2c_start(&mut c,31);for b in [0x88,5,0xa5]{gpio_i2c_send(&mut c,31,b,GPIO_RESULT+0x30);}gpio_i2c_stop(&mut c,31);
+        route(&mut c,31);transfer(&mut c,&[0x89],1);copy(&mut c,RESULT+4,GPIO_RESULT+0x28);
+        gpio_i2c_init(&mut c,31);gpio_i2c_register(&mut c,address,&(reg as u16).to_be_bytes(),identity.len(),GPIO_RESULT+0x40);run(&mut m,c,4_000_000);
+        assert_eq!(m.bus.read32(GPIO_RESULT+0x20).unwrap(),0x6f);assert_eq!(m.bus.read32(GPIO_RESULT+0x24).unwrap(),0);assert_eq!(m.bus.read32(GPIO_RESULT+0x28).unwrap(),0xa5);
+        assert_eq!(gpio_bytes(&mut m,GPIO_RESULT+0x40,identity.len()),identity);for at in [GPIO_RESULT,GPIO_RESULT+4,GPIO_RESULT+8,GPIO_RESULT+0x30]{assert_eq!(m.bus.read32(at).unwrap()&1<<31,0,"GPIO samples slave ACK, not a host-only transfer");}
+    }
+}
+#[test]
+fn st7121_guest_gpio_i2c_reports_press_release_irq_and_reset(){
+    let mut m=machine_with_board("m5stack-tab5-st7121");let mut c=Vec::new();board_init(&mut c);gpio_i2c_init(&mut c,31);gpio_i2c_register(&mut c,0x55,&[0,0x14],7,GPIO_RESULT+0x20);run(&mut m,c,1_000_000);
+    m.bus.board.touch(321,654,true);let mut c=Vec::new();delay(&mut c,4_000_000);copy(&mut c,0x500e_003c,GPIO_RESULT+0x90);gpio_i2c_register(&mut c,0x55,&[0,0x10],1,GPIO_RESULT+0x80);gpio_i2c_register(&mut c,0x55,&[0,0x14],7,GPIO_RESULT+0x40);copy(&mut c,0x500e_003c,GPIO_RESULT+0x94);run(&mut m,c,6_000_000);
+    assert_eq!(gpio_bytes(&mut m,GPIO_RESULT+0x80,1),[8]);assert_eq!(gpio_bytes(&mut m,GPIO_RESULT+0x40,7),[0x81,0x41,2,0x8e,0,0,0]);assert_eq!(m.bus.read32(GPIO_RESULT+0x90).unwrap()&1<<23,0);assert_ne!(m.bus.read32(GPIO_RESULT+0x94).unwrap()&1<<23,0,"read-final-report releases active-low IRQ23");
+    m.bus.board.touch(321,654,false);let mut c=Vec::new();gpio_i2c_register(&mut c,0x55,&[0,0x14],7,GPIO_RESULT+0x20);delay(&mut c,4_000_000);gpio_i2c_register(&mut c,0x55,&[0,0x14],7,GPIO_RESULT+0x60);run(&mut m,c,6_000_000);assert_eq!(gpio_bytes(&mut m,GPIO_RESULT+0x60,7),[1,0x41,2,0x8e,0,0,0]);
+    // A correct wave on the wrong SDA cannot reach the physical bus.
+    let mut c=Vec::new();gpio_i2c_init(&mut c,30);gpio_i2c_start(&mut c,30);gpio_i2c_send(&mut c,30,0xaa,GPIO_RESULT+0xa0);gpio_i2c_stop(&mut c,30);run(&mut m,c,500_000);assert_ne!(m.bus.read32(GPIO_RESULT+0xa0).unwrap()&1<<30,0);
+    // Reset through that same GPIO-I2C expander removes the ST endpoint's ACK.
+    let mut c=Vec::new();gpio_i2c_init(&mut c,31);gpio_i2c_start(&mut c,31);for b in [0x86,5,0x46]{gpio_i2c_send(&mut c,31,b,GPIO_RESULT);}gpio_i2c_stop(&mut c,31);gpio_i2c_start(&mut c,31);gpio_i2c_send(&mut c,31,0xaa,GPIO_RESULT+0xa4);gpio_i2c_stop(&mut c,31);run(&mut m,c,1_000_000);assert_eq!(m.bus.read32(GPIO_RESULT).unwrap()&1<<31,0);assert_ne!(m.bus.read32(GPIO_RESULT+0xa4).unwrap()&1<<31,0);
+}

@@ -4,7 +4,7 @@
 //! transport does not substitute the selected panel/touch identity. Analog charging, C6, camera/audio,
 //! RTC/IMU/current monitors, USB host and card wiring remain outside this subset.
 use esp_periph::i2c::{I2cDevice, gt911::{Gt911, Gt911State}, pi4ioe5v6408::{Pi4ioe5v6408, Pi4ioState}};
-use esp_soc::{BoardModel, board::BoardEdge, pins::PinRoutes};
+use esp_soc::{BoardModel, board::BoardEdge, pins::PinRoutes, devices::i2c_bitbang::I2cBitBang};
 use std::sync::{Arc, Mutex};
 mod st7121;
 #[derive(Clone,Copy,PartialEq)] enum Batch {Ili9881c,St7121}
@@ -13,14 +13,6 @@ const W: usize = 720;
 const H: usize = 1280;
 type Io = Arc<Mutex<Pi4ioState>>;
 fn reset_released(s: &Pi4ioState, pin: u8) -> bool { s.powered && s.drive(pin).unwrap_or_else(|| s.input() & (1 << pin) != 0) }
-struct Wired { inner: Box<dyn I2cDevice> }
-impl I2cDevice for Wired {
-    fn pins(&self) -> Option<(u8,u8)> { Some((31,32)) }
-    fn start(&mut self, r:bool) -> bool { self.inner.start(r) }
-    fn write(&mut self, b:u8) -> bool { self.inner.write(b) }
-    fn read(&mut self) -> u8 { self.inner.read() }
-    fn stop(&mut self) { self.inner.stop(); }
-}
 struct Touch { inner:Gt911, state:Arc<Mutex<Gt911State>>, io:Io, low_edges:u64 }
 impl I2cDevice for Touch {
     fn start(&mut self, r:bool) -> bool {
@@ -36,8 +28,8 @@ impl I2cDevice for Touch {
 pub struct Tab5 {
     pub io1:Io, pub io2:Io, touch_state:TouchState,batch:Batch,
     pixels:Vec<u16>, frames:u64, version:u64, page:u8, sleeping:bool, on:bool,
-    colmod:u8, colmod_written:bool, madctl:u8, reset:bool, reset_edges:u64, link:bool, backlight:bool, fresh:bool,
-    cycle:u64, irq:bool, edges:Vec<BoardEdge>,
+    colmod:u8, colmod_written:bool, madctl:u8, reset:bool, reset_edges:u64, link:bool, backlight:bool, gpio_backlight:Option<bool>, fresh:bool,
+    cycle:u64, irq:bool, edges:Vec<BoardEdge>,i2c:I2cBitBang,levels:[bool;2],
 }
 impl Default for Tab5 {fn default()->Self {Self::new()}}
 impl Tab5 {
@@ -49,7 +41,7 @@ impl Tab5 {
             Batch::Ili9881c=>{let s=Arc::new(Mutex::new(Gt911State::new(W as u16,H as u16,crate::periph::CPU_HZ/100)));s.lock().unwrap().powered=false;TouchState::Gt911(s)},
             Batch::St7121=>TouchState::St7121(Arc::new(Mutex::new(st7121::State::new())))};
         Self {io1:Arc::new(Mutex::new(Pi4ioState::default())),io2:Arc::new(Mutex::new(Pi4ioState::default())),touch_state,batch,
-            pixels:vec![0;W*H],frames:0,version:0,page:0,sleeping:true,on:false,colmod:0x66,colmod_written:false,madctl:0,reset:true,reset_edges:0,link:false,backlight:false,fresh:false,cycle:0,irq:true,edges:Vec::new()}
+            pixels:vec![0;W*H],frames:0,version:0,page:0,sleeping:true,on:false,colmod:0x66,colmod_written:false,madctl:0,reset:true,reset_edges:0,link:false,backlight:false,gpio_backlight:None,fresh:false,cycle:0,irq:true,edges:Vec::new(),i2c:I2cBitBang::new(),levels:[true;2]}
     }
     fn visible(&self)->bool {self.on && !self.sleeping && !self.reset && self.link && self.backlight && self.fresh}
     fn reset_panel(&mut self) {self.page=0;self.sleeping=true;self.on=false;self.colmod=0x66;self.colmod_written=false;self.madctl=0;self.fresh=false;self.version=self.version.wrapping_add(1);}
@@ -65,21 +57,29 @@ impl Tab5 {
 impl BoardModel for Tab5 {
     fn name(&self)->&'static str {match self.batch{Batch::Ili9881c=>"m5stack-tab5",Batch::St7121=>"m5stack-tab5-st7121"}}
     fn uses_gpio_routes(&self)->bool {true}
-    fn gpio_waveform_at(&mut self,cycle:u64,routes:PinRoutes<'_>) {self.cycle=cycle;self.sync_resets();self.update_backlight(routes.software_output(22)==Some(true));}
+    fn gpio_waveform_at(&mut self,cycle:u64,routes:PinRoutes<'_>) {
+        self.cycle=cycle;self.sync_resets();self.gpio_backlight=routes.software_output(22);
+        // A peripheral route returns None here. GPIO writes on SDA/SCL must
+        // not overwrite a valid LEDC level; the clock query below owns PWM.
+        if let Some(on)=self.gpio_backlight{self.update_backlight(on);}
+        // Linux a378170a i2c-gpio uses direction_input (release) and
+        // direction_output(0) on SDA31/SCL32. Peripheral matrix outputs
+        // are not GPIO clocks. The same endpoint instances serve both paths.
+        let scl=routes.software_output(32)!=Some(false);let sda=self.i2c.drive(scl,routes.software_output(31)!=Some(false));
+        for (i,(pin,level)) in [(31,sda),(32,scl)].into_iter().enumerate(){if self.levels[i]!=level{self.levels[i]=level;self.edges.push(BoardEdge{cycle,pin,level});}}
+    }
     fn i2c_devices(&mut self)->Vec<(u8,u8,Box<dyn I2cDevice>)> {
-        // SDA/SCL may be routed to either hardware controller, but the physical
-        // pins must match on every address phase. They are not two separate buses.
-        let mut out=Vec::new();
-        for bus in [0,1] {
-            let touch:(u8,Box<dyn I2cDevice>)=match &self.touch_state {
-                TouchState::Gt911(s)=>(0x14,Box::new(Touch{inner:Gt911::new(s.clone()),state:s.clone(),io:self.io1.clone(),low_edges:self.io1.lock().unwrap().low_edges[5]})),
-                TouchState::St7121(s)=>(0x55,Box::new(st7121::Touch::new(s.clone(),self.io1.clone())))};
-            let entries:Vec<(u8,Box<dyn I2cDevice>)>=vec![
-                (0x43,Box::new(Pi4ioe5v6408::new(self.io1.clone()))),
-                (0x44,Box::new(Pi4ioe5v6408::new(self.io2.clone()))),touch];
-            for (addr,inner) in entries {out.push((bus,addr,Box::new(Wired{inner}) as Box<dyn I2cDevice>));}
-        }
-        out
+        // Build one physical bus, then adapt it to either hardware controller.
+        // GPIO bit-banging during Linux handoff must see the same pointers,
+        // report acknowledgement and expander state as the boot shim.
+        self.i2c.clear();
+        self.i2c.attach(0x43,Box::new(Pi4ioe5v6408::new(self.io1.clone())));
+        self.i2c.attach(0x44,Box::new(Pi4ioe5v6408::new(self.io2.clone())));
+        let (address,touch):(u8,Box<dyn I2cDevice>)=match &self.touch_state {
+            TouchState::Gt911(s)=>(0x14,Box::new(Touch{inner:Gt911::new(s.clone()),state:s.clone(),io:self.io1.clone(),low_edges:self.io1.lock().unwrap().low_edges[5]})),
+            TouchState::St7121(s)=>(0x55,Box::new(st7121::Touch::new(s.clone(),self.io1.clone())))};
+        self.i2c.attach(address,touch);
+        (0..2).flat_map(|bus|self.i2c.controller_devices(Some((31,32))).into_iter().map(move |(address,device)|(bus,address,device))).collect()
     }
     fn advance_to(&mut self,cycle:u64) {
         self.cycle=cycle;self.sync_resets();let irq=match &self.touch_state {
@@ -87,9 +87,11 @@ impl BoardModel for Tab5 {
             TouchState::St7121(s)=>{let mut t=s.lock().unwrap();t.advance_to(cycle);!t.powered || !t.ready}};
         if self.irq!=irq{self.irq=irq;self.edges.push(BoardEdge{cycle,pin:23,level:irq});}
     }
-    fn advance_inputs_with_clock(&mut self,cycle:u64,clock:&dyn Fn(u8)->Option<(f64,u32)>) {self.advance_to(cycle);if let Some((hz,duty))=clock(22){self.update_backlight(hz>0.0 && duty!=0);}}
+    fn advance_inputs_with_clock(&mut self,cycle:u64,clock:&dyn Fn(u8)->Option<(f64,u32)>) {
+        self.advance_to(cycle);let on=self.gpio_backlight.unwrap_or_else(||clock(22).is_some_and(|(hz,duty)|hz>0.0 && duty!=0));self.update_backlight(on);
+    }
     fn take_edges(&mut self)->Vec<BoardEdge> {std::mem::take(&mut self.edges)}
-    fn input_levels(&self)->Vec<(u8,bool)> {vec![(23,self.irq)]}
+    fn input_levels(&self)->Vec<(u8,bool)> {vec![(23,self.irq),(31,self.levels[0]),(32,self.levels[1])]}
     fn touch(&mut self,x:u16,y:u16,down:bool) {match &self.touch_state {TouchState::Gt911(s)=>s.lock().unwrap().update(x,y,down),TouchState::St7121(s)=>s.lock().unwrap().update(x,y,down)}}
     fn dsi_packet(&mut self,vc:u8,kind:u8,payload:&[u8])->Vec<u8> {
         self.sync_resets();if vc!=0 || self.reset || payload.is_empty(){return Vec::new();}
@@ -137,6 +139,16 @@ impl BoardModel for Tab5 {
     fn io_write(io:&mut Pi4ioe5v6408,reg:u8,value:u8) {assert!(io.start(false));assert!(io.write(reg));assert!(io.write(value));io.stop();}
     fn release_resets(b:&Tab5)->Pi4ioe5v6408 {let mut io=Pi4ioe5v6408::new(b.io1.clone());for (r,v) in [(13,0x30),(11,0x30),(5,0x20),(7,0),(3,0x20)]{io_write(&mut io,r,v);}io}
     fn read_touch(d:&mut dyn I2cDevice,reg:u16,n:usize)->Vec<u8> {assert!(d.start(false));for b in reg.to_be_bytes(){assert!(d.write(b));}assert!(d.start(true));let out=(0..n).map(|_|d.read()).collect();d.stop();out}
+    #[test]
+    fn gpio_i2c_writes_preserve_valid_pwm_and_absent_pwm_never_keeps_stale_backlight() {
+        let mut b=Tab5::st7121();let mut gpio=esp_periph::Gpio::with_pins(57);let mut mux=esp_periph::RegRam::new();
+        gpio.enable=1<<22;gpio.func_out_sel[22]=126;mux.write(4+4*22,1<<12|1<<9);
+        b.gpio_waveform_at(0,crate::periph::GPIO_PINS.routes(&gpio,&mux));b.advance_inputs_with_clock(1,&|_|Some((5000.0,19648)));assert!(b.backlight);
+        for cycle in 2..6 {b.gpio_waveform_at(cycle,crate::periph::GPIO_PINS.routes(&gpio,&mux));assert!(b.backlight,"unrelated GPIO callbacks do not replace LEDC with false GPIO drive");}
+        b.advance_inputs_with_clock(6,&|_|None);assert!(!b.backlight,"stopped/unrouted/unsupported PWM cannot keep a previous true level");
+        gpio.func_out_sel[22]=256;gpio.out=1<<22;b.gpio_waveform_at(7,crate::periph::GPIO_PINS.routes(&gpio,&mux));b.advance_inputs_with_clock(8,&|_|None);assert!(b.backlight,"actual GPIO high is independent of an absent PWM route");
+        gpio.out=0;b.gpio_waveform_at(9,crate::periph::GPIO_PINS.routes(&gpio,&mux));assert!(!b.backlight);
+    }
     #[test]
     fn profiles_preserve_their_sourced_identity_addresses_and_memory() {
         for (name,addr) in [("m5stack-tab5",0x14),("m5stack-tab5-st7121",0x55)] {
