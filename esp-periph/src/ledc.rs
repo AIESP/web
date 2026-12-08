@@ -89,6 +89,8 @@ impl Ledc<$classic> {
     }
     fn channels(&self) -> usize { if matches!(self.layout, LedcLayout::S3 | LedcLayout::P4) { 8 } else { 6 } }
     fn shift(&self) -> u32 { u32::from($classic || matches!(self.layout, LedcLayout::C6 | LedcLayout::P4 | LedcLayout::C5)) }
+    // The P4 adapter dispatches APB ticks at CPU_HZ / 9 = 40 MHz; other adapters use 80 MHz.
+    fn reference_hz(&self) -> u64 { if matches!(self.layout, LedcLayout::P4) { 40_000_000 } else { APB_HZ } }
     fn source_hz(&self) -> u64 {
         if !self.clock_enabled { return 0; }
         if matches!(self.layout, LedcLayout::C6 | LedcLayout::P4 | LedcLayout::C5) { return self.external_clock_hz; }
@@ -140,16 +142,17 @@ impl Ledc<$classic> {
         (0..4).filter_map(|n| {
             if !(0..self.channels()).any(|ch| self.pending[ch] && self.regs.read(ch as u32 * 0x14) & 3 == n as u32) { return None; }
             let (period, div) = self.timer(n)?;
-            Some(((APB_HZ / 256 * div * period) - self.phase[n]).div_ceil(hz))
+            Some(((self.reference_hz() / 256 * div * period) - self.phase[n]).div_ceil(hz))
         }).min()
     }
     /// Advance the timers, each clocked at `source(timer, timer_conf)` Hz.
     #[inline(always)]
     pub fn tick_with_source(&mut self, ticks: u64, source: impl Fn(usize, u32) -> u64) {
+        let reference = self.reference_hz() / 256;
         for n in 0..4 {
             let Some((period, divider)) = self.timer(n) else { continue; };
             let hz = source(n, self.timer_params[n]);
-            let modulus = (APB_HZ / 256) * divider * period;
+            let modulus = reference * divider * period;
             let (phase, wrapped) = match ticks.checked_mul(hz).and_then(|delta| self.phase[n].checked_add(delta)) {
                 Some(total) => (if total < modulus { total } else { total % modulus }, total >= modulus),
                 None => {
@@ -179,7 +182,7 @@ impl Device for Ledc<$classic> {
         if off < self.channels() as u32 * 0x14 && off % 0x14 == 0x10 { return self.duty[(off / 0x14) as usize]; }
         if (0xa4..=0xbc).contains(&off) && off % 8 == 4 {
             let n = ((off - 0xa4) / 8) as usize;
-            return self.timer_settings(n).map_or(0, |(_, div)| (self.phase[n] / (APB_HZ / 256 * div)) as u32);
+            return self.timer_settings(n).map_or(0, |(_, div)| (self.phase[n] / (self.reference_hz() / 256 * div)) as u32);
         }
         match off { 0xc0 => self.raw, 0xc4 => self.raw & self.ena, 0xc8 => self.ena, 0xcc => 0, _ => self.regs.read(off) }
     }
@@ -314,15 +317,15 @@ mod tests {
         ledc.write(0, 4 | (1 << 4)); ledc.write(12, 1 << 31);
         assert_eq!(ledc.read(8), 0x1320);
         assert_eq!(ledc.read(16), 0, "target duty is not running duty");
-        assert_eq!(ledc.next_output_change(), Some(16000));
-        ledc.tick(15999); assert_eq!(ledc.read(16), 0);
+        assert_eq!(ledc.next_output_change(), Some(8000));
+        ledc.tick(7999); assert_eq!(ledc.read(16), 0);
         ledc.tick(1);
         assert_eq!(ledc.read(16), 0x1320);
         assert_eq!(ledc.read(12) >> 31, 0);
         assert_eq!(ledc.output(&gpio, 22), Some((5000.0, 19584)));
         assert_ne!(ledc.read(0xc0) & (1 << 4), 0);
         // A later Linux apply can set a real zero duty with the same CONF0 -> CONF1 order.
-        ledc.write(8, 0); ledc.write(0, 4 | (1 << 4)); ledc.write(12, 1 << 31); ledc.tick(16000);
+        ledc.write(8, 0); ledc.write(0, 4 | (1 << 4)); ledc.write(12, 1 << 31); ledc.tick(8000);
         assert_eq!(ledc.output(&gpio, 22), Some((5000.0, 0)));
         assert_eq!(ledc.read(16), 0);
         ledc.write(0, 1 << 4); assert!(ledc.output(&gpio, 22).is_none());
@@ -335,7 +338,7 @@ mod tests {
         ledc.external_clock_hz = 40_000_000;
         ledc.write(0x400, 1 << 21); ledc.write(8, 512 << 4);
         ledc.write(0, 4 | (1 << 4)); ledc.write(12, 1 << 31); ledc.write(0xcc, u32::MAX);
-        ledc.tick(16000); assert!(ledc.output(&gpio, 22).is_none(), "unsupported fade is not a static duty");
+        ledc.tick(8000); assert!(ledc.output(&gpio, 22).is_none(), "unsupported fade is not a static duty");
         assert_eq!(ledc.read(16), 0); assert_eq!(ledc.read(0xc0) & (1 << 4), 0);
         assert_ne!(ledc.read(12) & (1 << 31), 0);
     }

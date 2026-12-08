@@ -1062,9 +1062,13 @@ mod tests {
                 (0xa0, 10 | (2000 << 5) | (1 << 26)), (4, 0), (8, 306 << 4), (0, 4 | (1 << 4)), (12, 1 << 31)] {
                 p.write32(0x500d_3000 + off, v);
             }
-            p.ledc.tick(16000);
+            p.tick(8000 * 9);
             assert!(p.ledc.output(&p.gpio.g, 22).is_none(), "register force-on is not a function clock");
-            p.write32(0x500e_609c, 4); p.ledc.tick(16000);
+            p.write32(0x500e_609c, 4);
+            assert_eq!(p.ledc.clock(), Some(ClockDomain::Apb));
+            assert_eq!(p.ledc.next_output_change(), Some(8000)); // 200 us at the adapter's 40 MHz
+            p.tick(7999 * 9); assert_eq!(p.read32(0x500d_3010), 0);
+            p.tick(9);
             assert_eq!(p.read32(0x500d_3010), 0x1320);
             assert_eq!(p.ledc.output(&p.gpio.g, 22), Some((5000.0, 19584)));
             p.write32(0x500d_3170, 0);
@@ -1082,6 +1086,16 @@ mod tests {
             assert_eq!(p.read32(0x500d_300c), 0);
             p.write32(0x500e_60c4, 0);
             assert!(p.ledc.output(&p.gpio.g, 22).is_none(), "reset does not restore old PWM");
+            // Timer field readback does not arm a timer before PARA_UP; the IDF channel order
+            // (CONF1 -> CONF0) also works once the real timer parameter update has arrived.
+            p.write32(0x500d_30a0, 10 | (2000 << 5));
+            p.write32(0x500d_3008, 512 << 4); p.write32(0x500d_300c, 1 << 31); p.write32(0x500d_3000, 4 | (1 << 4));
+            p.tick(72000); assert_eq!(p.read32(0x500d_3010), 0);
+            assert_eq!(p.ledc.clock(), None);
+            p.write32(0x500d_30a0, 10 | (2000 << 5) | (1 << 26));
+            assert_eq!(p.read32(0x500d_30a0), 10 | (2000 << 5));
+            p.tick(71999); assert_eq!(p.read32(0x500d_3010), 0);
+            p.tick(1); assert_eq!(p.ledc.output(&p.gpio.g, 22), Some((5000.0, 32768)));
         }
     }
 
