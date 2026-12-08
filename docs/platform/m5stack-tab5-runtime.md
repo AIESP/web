@@ -65,6 +65,39 @@ verified subset. The prepared TF card remains local when no verified guest
 transport is attached. Official factory and UIFlow entries retain unverified
 trial status and remote-only original download sources.
 
+## Linux v0.7.1 USB console
+
+The unchanged image identified below boots Linux 7.2.11 in NOMMU mode, brings
+both HP cores online, mounts its squashfs root and starts `/sbin/init`. The shim
+logs on UART0, but Linux uses USB Serial/JTAG (`ttyGS1`). Its two UART0 `U`
+markers come from the kernel entry code; they are not a boot-failure message.
+Select **USB** in the serial panel, or click **USB 有新输出** when it appears.
+Sending a command uses that selected port.
+
+The Linux [`esp32_acm` driver](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/kernel-patches/0000-esp32-serial-resurrect.patch)
+clears the receive interrupt and reads OUT_EP1_ST before draining EP1. The model
+previously returned zero there even with bytes waiting, so displayed boot output
+and a host input acknowledgement did not establish an interactive console.
+The shared USB peripheral now exposes its active packet's unread byte count at
+`0x3c[22:16]`, ignoring writes to this read-only status. The offset, field and
+access type match ESP-IDF **v5.5.3**, the shim's version:
+[P4 hw_ver1 header](https://github.com/espressif/esp-idf/blob/v5.5.3/components/soc/esp32p4/register/hw_ver1/soc/usb_serial_jtag_reg.h),
+[S3 header](https://github.com/espressif/esp-idf/blob/v5.5.3/components/soc/esp32s3/register/soc/usb_serial_jtag_reg.h).
+Endpoint state and physical FIFO address fields remain unmodeled; this does not
+implement USB OTG/Host.
+
+A real Chromium worker using the unchanged image and candidate WASM
+SHA-256 `221767576323da613982f16525e2a7cfb655a16624eed825dcaa9445085ed69c`
+(9,336,788 bytes, local build) returned `7.2.11` for `uname -r` and `0-1` for
+`cat /sys/devices/system/cpu/online`. Separate 25-, 205- and 24-byte command
+submissions returned their exact generated result lines, covering short input,
+four USB packets and a following command without reset. The result token was
+constructed by `printf` and was absent from the submitted text, so terminal
+echo alone could not pass. Unit tests also drain 150 bytes as 64/64/22-byte
+packets, clearing each interrupt before reading its count, and retain the
+existing Arduino HWCDC packet test. The original BIN remains unchanged and is
+not distributed with this platform.
+
 ## Linux v0.7.1 display boundary
 
 The caller-supplied `m5stack-tab5-linux-smp-v0.7.1-16mb.bin` is a complete

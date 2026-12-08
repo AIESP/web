@@ -33,6 +33,12 @@ impl UsbSerialJtag {
             0xc => { if self.dbg { eprintln!("[usb] int_st read -> {:#x} (ena {:#x})", self.raw() & self.int_ena, self.int_ena); } self.raw() & self.int_ena }
             0x10 => self.int_ena,
             0x18 => self.conf0,
+            // ESP-IDF v5.5.3, esp32p4/register/hw_ver1/soc/usb_serial_jtag_reg.h:
+            // OUT_EP1_ST.REC_DATA_CNT [22:16] is the current OUT packet's byte count
+            // (same offset/field in v5.5.3 esp32s3/register/soc/usb_serial_jtag_reg.h).
+            // Linux's esp32_acm driver reads it before draining EP1. The endpoint state
+            // and physical FIFO address fields remain unmodeled (zero).
+            0x3c => ((self.rx.len() as u32) & 0x7f) << 16,
             _ => self.ram.read(off),
         }
     }
@@ -43,6 +49,7 @@ impl UsbSerialJtag {
             0x10 => { if self.dbg && v != self.int_ena { eprintln!("[usb] int_ena {:#x} -> {:#x} (raw {:#x}, fifo {} bytes)", self.int_ena, v, self.raw(), self.tx_fifo.len()); } self.int_ena = v }
             0x14 => { if self.dbg && v & !2 != 0 { eprintln!("[usb] int_clr {:#x} (raw before {:#x})", v, self.raw()); } self.int_raw &= !v; }
             0x18 => self.conf0 = v,
+            0x3c => {} // OUT_EP1_ST is read-only, including REC_DATA_CNT.
             _ => self.ram.write(off, v),
         }
     }

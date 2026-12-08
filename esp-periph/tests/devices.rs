@@ -323,6 +323,40 @@ fn usb_serial_host_input_arrives_as_64_byte_packets_with_an_interrupt_each() {
     assert_eq!(drain(&mut u).len(), 34);
 }
 
+/// Linux esp32_acm clears RECV_PKT, reads OUT_EP1_ST's count, then drains exactly
+/// that packet. The next packet must get a fresh interrupt, including its newline.
+#[test]
+fn usb_serial_out_count_drives_linux_packet_reads() {
+    let mut u = UsbSerialJtag::new(360_000_000);
+    u.write(0x10, 1 << 2);
+    assert_eq!(u.read(0x3c), 0);
+    u.write(0x3c, u32::MAX);
+    assert_eq!(u.read(0x3c), 0, "status cannot be supplied by a guest write");
+    let input: Vec<u8> = (0..150u8).collect();
+    u.host_input(&input);
+    let mut received = Vec::new();
+    for expected in [64, 64, 22] {
+        assert!(u.irq());
+        u.write(0x14, 1 << 2);
+        assert!(!u.irq());
+        let count = (u.read(0x3c) >> 16) & 0x7f;
+        assert_eq!(count, expected);
+        u.write(0x3c, 0);
+        assert_eq!((u.read(0x3c) >> 16) & 0x7f, count, "read-only while receiving");
+        for _ in 0..count { received.push(u.read(0x0) as u8); }
+    }
+    assert_eq!(received, input);
+    assert!(!u.irq());
+    assert_eq!(u.read(0x3c), 0);
+    assert_eq!(u.read(0x4) & (1 << 2), 0);
+    u.host_input(b"ok\n");
+    for expected in (1..=3).rev() {
+        assert_eq!((u.read(0x3c) >> 16) & 0x7f, expected);
+        u.read(0x0);
+    }
+    assert_eq!(u.read(0x3c), 0);
+}
+
 // ------------------------------------------------------------------ rng
 /// The RISC-V chips' `WDEV_RND_REG`: the xorshift32 sequence from the default seed is the one
 /// the C3 and C6 produced before the model was shared, and the cycle count the chip stamps into
