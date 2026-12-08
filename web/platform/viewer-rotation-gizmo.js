@@ -94,7 +94,7 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
     if(event.key==='Escape'&&drag){event.preventDefault();event.stopImmediatePropagation?.();event.stopPropagation();cancel({hide:true});return;}
     if(editable(event.target)||event.ctrlKey||event.metaKey||event.getModifierState?.('AltGraph')){if(!drag){alt=false;hoverAxis=null;render();}return;}
     const wasFine=fine;fine=event.shiftKey;alt=event.type==='keydown'?(event.key==='Alt'||event.altKey):event.altKey;
-    if(options.visible&&alt&&scope()&&event.key==='Alt')event.preventDefault();
+    if(options.visible&&(drag||alt&&scope())&&['Alt','Shift'].includes(event.key))event.preventDefault();
     const focusedAxis=doc.activeElement?.closest?.('.viewer-rotation-handle')?.getAttribute('data-axis');
     if(event.type==='keydown'&&shown&&!drag&&AXES.includes(focusedAxis)){
       if(['ArrowLeft','ArrowRight'].includes(event.key)){

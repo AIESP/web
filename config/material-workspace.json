@@ -19237,8 +19237,8 @@
     },
     {
       "path": "tools/check-viewer-rotation-browser.js",
-      "sha256": "29e6605c6bc9eaf538f2d3e137cbb4bd738afcaaa944ce7ecbb8b015422a422d",
-      "bytes": 11603,
+      "sha256": "f2492f9e24a3d2dcd53b619ce324b9bfbcc1eff8ad3a591406875c60821cf418",
+      "bytes": 12349,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "b0d79bec30b61918df1685a87609786447f6d4f128e4c24d6ffa70bc60710b0a"
@@ -29391,8 +29391,8 @@
     },
     {
       "path": "tools/platform-input-test.mjs",
-      "sha256": "ca099f4ee20b7e9ca9032f4ec0efeae3d7dfce014d41ce78c71d9e97a9c4227f",
-      "bytes": 7042,
+      "sha256": "2dc5e529a652db4e2f1afbd03189f7c3fbe08d6042cb038e961da09d7bbac6bb",
+      "bytes": 7239,
       "mode": 420,
       "originalSha256": "833fc37274a035bf8443f3c16382167710f0ac7d4605585abf047dcc4dbcd1a9"
     },
@@ -41627,8 +41627,8 @@
     },
     {
       "path": "web/platform/viewer-rotation-gizmo.js",
-      "sha256": "af8444806fc67f5f2aa1659be8e51933a551ef8cd863669d1ccf924a7bb4d7a0",
-      "bytes": 14551,
+      "sha256": "309dd985605e586b8a51508c459874ffbf1c8b67e9a2cb71357ec9b10d9ce47d",
+      "bytes": 14577,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "8151700f833fa7ff943cc1db228502983a1e9fd2877a7712ef755bc14567f008"

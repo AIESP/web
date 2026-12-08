@@ -95,10 +95,11 @@ const tests = [
 ];
 
 tests.push(['matrix modifiers are playable while GPIO shortcuts and unmapped host keys stay protected',async()=>{
-  const matrix={controls:[{id:'fn',type:'matrix-key',row:2,column:0},{id:'a',type:'matrix-key',row:2,column:2}]}, mapping={AltRight:'fn',KeyA:'a'};
+  const matrix={controls:[{id:'fn',type:'matrix-key',row:2,column:0},{id:'a',type:'matrix-key',row:2,column:2}]}, mapping={AltRight:'fn',KeyA:'a',ShiftLeft:'a'};
   assert.equal(shouldCaptureMappedKey({code:'AltRight',altKey:true},matrix,mapping),true);
   assert.equal(shouldCaptureMappedKey({code:'KeyA',ctrlKey:true,altKey:true},matrix,mapping),true);
   assert.equal(shouldCaptureMappedKey({code:'AltRight',altKey:true,defaultPrevented:true},matrix,mapping),false,'The rotation HUD consumes Alt before firmware keyboard routing');
+  assert.equal(shouldCaptureMappedKey({code:'ShiftLeft',altKey:true,shiftKey:true,defaultPrevented:true},matrix,mapping),false,'Fine snapping must not become a firmware matrix key');
   assert.equal(shouldCaptureMappedKey({code:'KeyL',metaKey:true},matrix,mapping),false);
   const gpio={controls:[{id:'a',type:'button',pin:2}]};
   assert.equal(shouldCaptureMappedKey({code:'KeyA'},gpio,mapping),true);
