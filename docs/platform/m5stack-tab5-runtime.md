@@ -1,31 +1,74 @@
-# Tab5 C145: ILI9881C + GT911 digital runtime
+# Tab5 C145: ILI9881C and ST7121 digital runtimes
 
-The `m5stack-tab5` board runs the ESP32-P4 main controller with 16 MiB Flash,
-32 MiB PSRAM and a rev < 3 virtual ABI. It selects the **ILI9881C + GT911 batch**.
-ST7121/ST7123 are separate physical variants and are not identified as Goodix or
-enabled by this profile. No factory-image or physical-hardware acceptance is claimed.
+Tab5 has two explicitly selected ESP32-P4 profiles, each with 16 MiB Flash,
+32 MiB PSRAM and virtual revision 1.0 (the rev < 3 ABI):
 
-The earlier [blocker audit](m5stack-tab5-runtime-blockers-20261126.md) remains a
-historical baseline. Its missing DSI/DMA blocks are implemented in this revision;
-its hardware batch distinctions, official source hashes and unverified analog
-boundaries remain relevant. The source contract is M5Tab5-UserDemo
-`fe8aa051beb9385468f7e46b909e764169df3f7a`, M5GFX
-`28d47949bdc84f30881623476f555398e2194313` and ESP-IDF v5.4.2.
-[Additional clock/LDO/PHY/DMA source receipts](evidence/m5stack-tab5-dsi-20261126/source-receipts.json)
-retain actual URLs, fetch timestamps, byte counts and SHA-256 values.
+| Catalog product | Board | Selected physical batch |
+| --- | --- | --- |
+| `m5stack-c145` | `m5stack-tab5` | Original ILI9881C + GT911; identity and default selection unchanged |
+| `m5stack-c145-st7121` | `m5stack-tab5-st7121` | C145 ST7121 display with FW1 touch protocol at `0x55` |
+
+Choose **M5Stack → Core 系列 → M5Stack Tab5 · C145 ST7121批次** for the
+ST7121 batch. It is a runnable hardware choice, not a visual preview or a new
+manufacturer SKU. Both products reuse the existing C145 model and documented
+connector facts. Firmware contents or hashes never switch the selected batch.
+ST7123 remains unsupported; the ST profile does not impersonate Goodix or add a
+GT911 address alias. Factory entries, including the ST product's explicitly shared
+C145 firmware catalog, remain unverified trials. Exact-image display acceptance
+below does not establish complete factory, Linux or physical-hardware compatibility.
+
+The earlier [blocker audit](m5stack-tab5-runtime-blockers-20261126.md) and core
+baseline `905e9eb7f74c309040a5201aa279e907b70c8b83` remain historical records.
+Their missing DSI/DMA features and original-image failures are superseded only
+where the implementation and evidence below say so. The original ILI source
+contract is M5Tab5-UserDemo
+[`fe8aa051beb9385468f7e46b909e764169df3f7a`](https://github.com/m5stack/M5Tab5-UserDemo/blob/fe8aa051beb9385468f7e46b909e764169df3f7a/platforms/tab5/components/m5stack_tab5/m5stack_tab5.c),
+M5GFX [`28d47949bdc84f30881623476f555398e2194313`](https://github.com/m5stack/M5GFX/tree/28d47949bdc84f30881623476f555398e2194313)
+and ESP-IDF v5.4.2.
+[Earlier clock/LDO/PHY/DMA source receipts](evidence/m5stack-tab5-dsi-20261126/source-receipts.json)
+retain URLs, fetch times, byte counts and SHA-256 values. The Linux image audited
+below uses ESP-IDF **v5.5.3**, commit
+[`2c211b236707889e8400c4dc5644dd5c4ee071e0`](https://github.com/espressif/esp-idf/tree/2c211b236707889e8400c4dc5644dd5c4ee071e0);
+its register and driver behavior is checked against that version separately.
 
 | Layer | Implemented path | Limit |
 | --- | --- | --- |
-| PHY | Host 0x500A0000; test address on falling TESTCLK, data on rising TESTCLK; programmed PLL, lane stop/ULPS status | Ideal 32-cycle lock transition; no analog signal integrity or silicon PLL calibration |
+| PHY | Host `0x500A0000`; test address on falling TESTCLK, data on rising TESTCLK; programmed PLL, lane stop/ULPS status | Ideal 32-cycle lock transition; no analog signal integrity or silicon PLL calibration |
 | Supply/clocks | PMU VO3 nominal 2500 mV selector and XPD; SYSCLK/PHY/DPI gates and digital reset | No analog charging, rail transients or brownout timing |
-| DCS | Virtual channel 0; short/long packet FIFO, ILI9881C page selection, base-page sleep/on/off/COLMOD/MADCTL | Vendor analog/gamma registers are accepted without optical simulation; unknown read replies are unsupported |
-| Pixel stream | DW-GDMA at 0x50081000 consumes actual 64-byte LLIs and guest PSRAM; fixed destination 0x50105000; bridge 0x500A0800 publishes completed frames | Memory-to-DSI flow, bounded descriptors/bytes; no CSI/ISP, ECC injection or arbitration timing |
-| Drawing | Shared DMA2D at 0x50088000 and PPA at 0x50087000 use the P4 MMU-backed DMA view | Supported shared copy/PPA operations only; unsupported conversions are refused; 32 MiB service-pass bound |
-| Board | PI4IO 0x43/0x44 on physical SDA31/SCL32, LCD reset P4 and touch reset P5 | LCD reset releases through input pull-up, not a fabricated high output; charging/USB/C6 nets are not emulated merely by register writes |
-| Touch | GT911 at 0x14; ready/count 0x814E, coordinates 0x8150, report acknowledgement, GPIO23 level | Single contact, ideal 10 ms scanning; address strap changes and full Goodix configuration/firmware are not modeled |
-| Visibility | Physical GPIO22 or routed LEDC backlight, panel sleep/off/reset and DSI link state | No calibrated optical brightness curve |
+| DCS | Virtual channel 0; short/long packet FIFO; separate ILI `ff 98 81 page` and ST `60 71 21 page` vendor pages; sleep/on/off and panel-specific MADCTL | Vendor analog/gamma writes do not simulate optical behavior; unknown reads remain unsupported |
+| Pixel stream | DW-GDMA at `0x50081000` reads actual guest memory/64-byte LLIs into DSI destination `0x50105000`; bridge `0x500A0800` publishes complete frames | SAR/STATUS advance only with timed memory reads; service payload bounded to 256 KiB; no CSI/ISP, ECC injection or calibrated AXI arbitration |
+| DMA continuation | Interrupt generation/propagation/masks/W1C, LLI writeback and software rearm; source/destination automatic reload (`CFG0=5`) continues without ISR rearm | Only supported memory-to-DSI block/list modes; suspend, disable, abort, reset and lost clocks cannot publish an incomplete frame |
+| Drawing | Shared DMA2D at `0x50088000` and PPA at `0x50087000` use the P4 MMU-backed DMA view | Supported copy/PPA operations only; unsupported conversions refused; 32 MiB service-pass bound |
+| Board I²C/reset | PI4IO `0x43/0x44` and the selected touch endpoint share physical SDA31/SCL32 across hardware-controller and GPIO bit-bang access; LCD reset P4, touch reset P5 | Resolved open-drain GPIO levels, shared pointer/report state and reset NACKs; no analog pull-up/rise-time model |
+| ILI touch | GT911 at `0x14`, ready/count `0x814E`, coordinates `0x8150`, report acknowledgement and GPIO23 level | One contact, ideal 10 ms scanning; no programmable address strap or full Goodix firmware/configuration |
+| ST touch | ST at `0x55`, FW1, BE16 pointers, one advertised contact and 7-byte report; final-coordinate read acknowledges GPIO23 active-low IRQ | One contact, ideal 10 ms scanning; revision bytes unknown/zero; no proximity, gestures, multitouch or ST7123 acceptance |
+| Visibility | GPIO22 or routed LEDC backlight, panel sleep/off/reset and DSI link state; P4 static-duty START/latch semantics | No calibrated brightness curve or general LEDC fade/ramp implementation |
 
-`esp32p4/tests/tab5.rs` executes original RV32 instructions to generate all
+The ST panel follows the pinned
+[M5GFX ST7121 profile](https://github.com/m5stack/M5GFX/blob/28d47949bdc84f30881623476f555398e2194313/src/lgfx/v1/platforms/esp32p4/Panel_ST7121.hpp)
+and the image's
+[vendored ST7121 driver](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/boot-shim/components/esp_lcd_st7121/esp_lcd_st7121.c).
+Its MADCTL GS/SS mirror bits are 0/1 and BGR is bit 3. This driver configures
+16-bit RGB565 DPI without a COLMOD write: the profile accepts the DSI bridge's
+normalized RGB565 stream without fabricating a COLMOD reset readback. Explicit
+unsupported pixel-mode requests still fail.
+
+The [Linux DTS](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/dts/esp32p4-tab5.dts)
+uses `i2c-gpio` on SDA31/SCL32 with a 5 µs delay. Its
+[GPIO direction writes](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/tab5/0097-gpio-esp32p4-single-bit-direction.patch)
+now reach the same endpoints used by the shim's hardware I²C controller.
+The [kernel touch driver](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/tab5/0096-touchscreen-st7123.patch)
+name covers both FW1 and FW3, but this profile advertises FW1 only. No-touch idle
+keeps INT high with no pending empty report; contact and release produce reports,
+and reading their final coordinate byte clears INT. This corrects the earlier
+idle-low state that could precede Linux's falling-edge IRQ registration. It follows
+the idle/report/read-ack sequence in the
+[Sitronix TDDI V01.11 protocol](https://dl.espressif.com/AE/esp-iot-solution/ST7123%2BTDDI%2BInterface%2BProtocol%2BV01.11.pdf),
+pages 5 and 18. Actual RV32 GPIO-I²C tests cover idle, Linux-style probe, press,
+release and acknowledgement; browser evdev and reset acceptance remain pending
+as described below.
+
+The original ILI tests in `esp32p4/tests/tab5.rs` execute RV32 instructions to generate all
 921,600 RGB565 pixels, copy the 1,843,200-byte drawing buffer through DMA2D,
 then scan it through the DW descriptor and DSI bridge. The test compares all
 pixels through a full-frame FNV hash and four distinct corners. A real GT911
@@ -57,7 +100,8 @@ generated faulty guests use SDA30, lose LDO3, supply an unmapped DMA source
 or clear LLI validity; each publishes zero accepted panel frames and an
 entirely black RGBA surface. The [actual Worker receipt](evidence/m5stack-p4-worker-20261126/tab5-worker020.json)
 records exact guest, harness, fixture-module and Worker hashes. This remains
-original SRAM diagnostic acceptance, with final released-batch verification separate.
+original ILI SRAM diagnostic acceptance, retained separately from the ST7121
+Linux-image results below.
 
 Camera/CSI, ES8388/ES7210 audio, BMI270, RX8130CE, INA226, PMS150G/charging,
 USB applications, the Tab5 SD socket and ESP-Hosted/C6 remain outside this
@@ -86,9 +130,8 @@ access type match ESP-IDF **v5.5.3**, the shim's version:
 Endpoint state and physical FIFO address fields remain unmodeled; this does not
 implement USB OTG/Host.
 
-A real Chromium worker using the unchanged image and candidate WASM
-SHA-256 `221767576323da613982f16525e2a7cfb655a16624eed825dcaa9445085ed69c`
-(9,336,788 bytes, local build) returned `7.2.11` for `uname -r` and `0-1` for
+The earlier real Chromium Worker check using the unchanged image returned
+`7.2.11` for `uname -r` and `0-1` for
 `cat /sys/devices/system/cpu/online`. Separate 25-, 205- and 24-byte command
 submissions returned their exact generated result lines, covering short input,
 four USB packets and a following command without reset. The result token was
@@ -98,31 +141,102 @@ packets, clearing each interrupt before reading its count, and retain the
 existing Arduino HWCDC packet test. The original BIN remains unchanged and is
 not distributed with this platform.
 
-## Linux v0.7.1 display boundary
+## Linux v0.7.1: exact-image display acceptance
 
 The caller-supplied `m5stack-tab5-linux-smp-v0.7.1-16mb.bin` is a complete
 16,777,216-byte image, SHA-256
 `13ef3e8e19c25de30932edcad8a801d0ea14216f64585f8c6a5bbf2eca6cdbab`.
-Its boot log identifies boot-shim `a378170a4230`; the source audit pins
+It is unchanged, is not bundled or redistributed by this platform, and requires
+explicit local import into `m5stack-c145-st7121`. Its boot log identifies boot-shim
+`a378170a4230`; the source audit pins
 [`a378170a4230562b7981fca39e4f1c7f013e9170`](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/tree/a378170a4230562b7981fca39e4f1c7f013e9170).
-This identifies the audited source and image; it is not a reproducible-build
-claim. The image is not bundled or modified by this platform.
+This identifies the audited source and image, not a reproducible-build claim.
+No image patch, app-direct bypass, substituted self-test or host-generated
+framebuffer is used for the following results.
 
-Booting this image and initializing its screen are separate checks. Its
+### Timed DMA and Linux handoff
+
+The shim's
 [`tab5_display.c`](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/boot-shim/main/tab5_display.c)
-was brought up on an **ST7121** unit and also includes ST7123 and ILI9881C
-branches. The current board remains the ILI9881C + GT911 batch. Source review
-found two independent limits for the unchanged image:
+now runs its original scanout self-test on the explicitly selected ST7121 profile.
+The native run reports 17 frame wraps in 300 ms with ISR continuation, stops after
+interrupts are disabled, then reports **35 wraps in 600 ms after rearm**, exceeding
+its required 30. These are guest observations of the DMA source register during
+actual reads, not a host acknowledgement or progress value advanced by polling.
+The subsequent `scanout_start_reload()` source/destination automatic-reload mode
+continues scanning after Linux takes over. ESP-IDF v5.5.3
+[`dw_gdma_types.h`](https://github.com/espressif/esp-idf/blob/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/hal/include/hal/dw_gdma_types.h)
+and
+[`dw_gdma_ll.h`](https://github.com/espressif/esp-idf/blob/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/hal/esp32p4/include/hal/dw_gdma_ll.h)
+define and program these RELOAD fields. The model paces memory consumption from
+guest cycles and programmed DPI totals; average scanout timing does not establish
+physical AXI burst/FIFO phase or signal-level timing accuracy.
 
-| Layer | Exact source contract | Current model / consequence |
-| --- | --- | --- |
-| Batch detection | The shim's [`tab5_board.c`](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/boot-shim/main/tab5_board.c) probes ST712x at `0x55`, then GT911 at `0x5d`. It does not probe `0x14`. | The selected board attaches GT911 only at `0x14`, so the shim reports `display skipped`. No ST712x identity or second-address alias is fabricated to pass detection. |
-| Reset and GT911 address | The shim calls `gpio_reset_pin(GPIO23)` before pulsing TP_RST. [ESP-IDF v5.5.3 `gpio_reset_pin`](https://github.com/espressif/esp-idf/blob/v5.5.3/components/esp_driver_gpio/src/gpio.c) enables the pull-up and disables output. [GT911 address selection](https://www.topwaydisplay.com/sites/default/files/2025-05/GT911.pdf) uses INT high for 7-bit `0x14`, low for `0x5d`. | The reset sequence does not explicitly drive INT low to select `0x5d`. Correct address-strapping support alone cannot justify adding a `0x5d` response for this image. The model still does not implement programmable strapping or analog pull contention. The [pinned manufacturer BSP](https://github.com/m5stack/M5Tab5-UserDemo/blob/fe8aa051beb9385468f7e46b909e764169df3f7a/platforms/tab5/components/m5stack_tab5/m5stack_tab5.c) uses the same reset pattern and probes the GT911 backup address `0x14`. |
-| Scanout self-test and handoff | `scanout_self_test()` in the shim samples the DW-GDMA source-address register to count frame wraps, requiring at least 30 wraps in 600 ms after re-arm. Before Linux, `scanout_start_reload()` selects source and destination automatic reload. [IDF v5.5.3 `dw_gdma_types.h`](https://github.com/espressif/esp-idf/blob/v5.5.3/components/hal/include/hal/dw_gdma_types.h) defines RELOAD as 1; [`dw_gdma_ll.h`](https://github.com/espressif/esp-idf/blob/v5.5.3/components/hal/esp32p4/include/hal/dw_gdma_ll.h) writes it to both CFG0 fields. | [The current DW-GDMA model](../../esp32p4/src/dw_gdma.rs) supports contiguous direct blocks and linked lists, rejects CFG0 source/destination reload (`0x5` in the low nibble), and does not advance the source-address register during a block. Merely adding a truthful ST7121 touch identity would not satisfy this self-test; the shim keeps the backlight off on failure. Progress timing and continuous reload require separate implementation and actual-image validation. |
+### LEDC backlight
 
-These are source-derived limits, not an ST7121 execution or hardware acceptance
-result. The unchanged image currently yields zero accepted guest display frames.
-The API may expose an initial 720×1280 black surface before any DMA frame arrives;
-that surface is a placeholder and is not evidence of guest drawing. USB console
-boot or command execution does not establish screen, touch, C6 networking or
-complete Linux compatibility.
+The shim leaves the LEDC gamma RAM in the ordinary static-duty form used by
+ESP-IDF v5.5.3
+[`ledc.c`](https://github.com/espressif/esp-idf/blob/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/esp_driver_ledc/src/ledc.c)
+and
+[`ledc_ll.h`](https://github.com/espressif/esp-idf/blob/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/hal/esp32p4/include/hal/ledc_ll.h):
+one range, one step, one cycle and zero scale (`0x00200003` for range 0).
+The model recognizes that static configuration while continuing to reject
+unsupported nonzero-scale/multiple-step fades. The
+[Linux PWM driver](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/kernel-patches/0101-pwm-esp32p4-ledc.patch)
+writes CONF0.PARA_UP before CONF1.DUTY_START. Both this order and the IDF order
+now request a duty update that latches at the actual timer wrap and clears START.
+
+P4 uses its 40 MHz adapter reference and the HP_SYS_CLKRST function-clock gate;
+`LEDC_CONF` bit 31 only force-opens the register clock. The v5.5.3
+[clock/reset register definition](https://github.com/espressif/esp-idf/blob/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/soc/esp32p4/register/hw_ver1/soc/hp_sys_clkrst_reg.h)
+and
+[clock-tree constants](https://github.com/espressif/esp-idf/blob/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/soc/esp32p4/include/soc/clk_tree_defs.h)
+separately define the selected 40 MHz XTAL and 17.5 MHz RC_FAST sources; no
+unsupported revision-specific clock split is inferred. In the unchanged image's
+8.000-second native run, DUTY_R is `0x1320`, START is clear, backlight is active
+and 291 complete DMA frames have arrived. GPIO-I²C activity no longer clears a
+valid routed PWM backlight; reset or an invalid/absent PWM source still blanks it.
+
+### Real browser framebuffer
+
+A real Chromium production Worker runs the original Linux processes and their
+`/dev/fb0` writes. Linux `dd`/`tr` commands produced three full-width horizontal
+RGB565 bands: words `0xf8f8`, `0x0707` and `0x1f1f`, on rows 0–425, 426–851 and
+852–1279. After pausing at 83.46 guest seconds with 4,611 accepted frames, the
+720×1280 RGBA capture was compared against all 921,600 expected pixels.
+There were **zero mismatched bytes** across the 3,686,400-byte RGBA result;
+actual and independently computed expected SHA-256 were both:
+
+```text
+ee3ef3b322ebd70b894d9a0792c2be3947ddd75c86662dd842ba78d6e5a469d4
+```
+
+The expected buffer is used only for comparison. Guest Linux framebuffer writes,
+DMA reads, DSI completion and the modeled panel/backlight produce the captured
+pixels. An initial black host surface or a static product photo does not satisfy
+this check. This proves the exact image's full-frame Linux drawing path;
+**browser touch/evdev and reset/reboot acceptance are still pending** after the
+idle-IRQ correction and are not claimed by the frame result or the older ILI
+Worker020 tests. Physical hardware has not been validated. C6 networking,
+camera/audio, RTC/IMU/current monitoring, charging, guest SD transport and USB
+Host remain outside the accepted subset. Factory catalog entries retain trial
+status.
+
+### Preserved baseline failures
+
+At baseline `905e9eb7f74c309040a5201aa279e907b70c8b83`, the same unchanged image
+published zero accepted guest display frames. The ILI-only board attached GT911
+at `0x14`, whereas the shim probed ST at `0x55` and Goodix at `0x5d`; the model
+correctly did not invent either identity. Its DMA also lacked timed SAR progress
+and rejected source/destination automatic reload. Those failures explain the
+original audit; they do not describe the current ST7121 profile. The original ILI
+profile still keeps its genuine `0x14` identity, and no claim is made that this
+ST7121 image is a verified ILI-batch firmware.
+
+The shim's
+[`tab5_board.c`](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/boot-shim/main/tab5_board.c)
+resets GPIO23 with its pull-up before TP_RST. The
+[pinned manufacturer BSP](https://github.com/m5stack/M5Tab5-UserDemo/blob/fe8aa051beb9385468f7e46b909e764169df3f7a/platforms/tab5/components/m5stack_tab5/m5stack_tab5.c)
+also probes Goodix's `0x14` backup address. Programmable GT911 address strapping,
+analog pull contention and alternate panel identities remain unimplemented;
+adding an address alias is not used to conceal those limits.
