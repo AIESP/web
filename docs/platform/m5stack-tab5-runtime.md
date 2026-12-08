@@ -64,3 +64,32 @@ USB applications, the Tab5 SD socket and ESP-Hosted/C6 remain outside this
 verified subset. The prepared TF card remains local when no verified guest
 transport is attached. Official factory and UIFlow entries retain unverified
 trial status and remote-only original download sources.
+
+## Linux v0.7.1 display boundary
+
+The caller-supplied `m5stack-tab5-linux-smp-v0.7.1-16mb.bin` is a complete
+16,777,216-byte image, SHA-256
+`13ef3e8e19c25de30932edcad8a801d0ea14216f64585f8c6a5bbf2eca6cdbab`.
+Its boot log identifies boot-shim `a378170a4230`; the source audit pins
+[`a378170a4230562b7981fca39e4f1c7f013e9170`](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/tree/a378170a4230562b7981fca39e4f1c7f013e9170).
+This identifies the audited source and image; it is not a reproducible-build
+claim. The image is not bundled or modified by this platform.
+
+Booting this image and initializing its screen are separate checks. Its
+[`tab5_display.c`](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/boot-shim/main/tab5_display.c)
+was brought up on an **ST7121** unit and also includes ST7123 and ILI9881C
+branches. The current board remains the ILI9881C + GT911 batch. Source review
+found two independent limits for the unchanged image:
+
+| Layer | Exact source contract | Current model / consequence |
+| --- | --- | --- |
+| Batch detection | The shim's [`tab5_board.c`](https://github.com/tsuyoshi-otake/m5stack-tab5-linux/blob/a378170a4230562b7981fca39e4f1c7f013e9170/linux/boot-shim/main/tab5_board.c) probes ST712x at `0x55`, then GT911 at `0x5d`. It does not probe `0x14`. | The selected board attaches GT911 only at `0x14`, so the shim reports `display skipped`. No ST712x identity or second-address alias is fabricated to pass detection. |
+| Reset and GT911 address | The shim calls `gpio_reset_pin(GPIO23)` before pulsing TP_RST. [ESP-IDF v5.5.3 `gpio_reset_pin`](https://github.com/espressif/esp-idf/blob/v5.5.3/components/esp_driver_gpio/src/gpio.c) enables the pull-up and disables output. [GT911 address selection](https://www.topwaydisplay.com/sites/default/files/2025-05/GT911.pdf) uses INT high for 7-bit `0x14`, low for `0x5d`. | The reset sequence does not explicitly drive INT low to select `0x5d`. Correct address-strapping support alone cannot justify adding a `0x5d` response for this image. The model still does not implement programmable strapping or analog pull contention. The [pinned manufacturer BSP](https://github.com/m5stack/M5Tab5-UserDemo/blob/fe8aa051beb9385468f7e46b909e764169df3f7a/platforms/tab5/components/m5stack_tab5/m5stack_tab5.c) uses the same reset pattern and probes the GT911 backup address `0x14`. |
+| Scanout self-test and handoff | `scanout_self_test()` in the shim samples the DW-GDMA source-address register to count frame wraps, requiring at least 30 wraps in 600 ms after re-arm. Before Linux, `scanout_start_reload()` selects source and destination automatic reload. [IDF v5.5.3 `dw_gdma_types.h`](https://github.com/espressif/esp-idf/blob/v5.5.3/components/hal/include/hal/dw_gdma_types.h) defines RELOAD as 1; [`dw_gdma_ll.h`](https://github.com/espressif/esp-idf/blob/v5.5.3/components/hal/esp32p4/include/hal/dw_gdma_ll.h) writes it to both CFG0 fields. | [The current DW-GDMA model](../../esp32p4/src/dw_gdma.rs) supports contiguous direct blocks and linked lists, rejects CFG0 source/destination reload (`0x5` in the low nibble), and does not advance the source-address register during a block. Merely adding a truthful ST7121 touch identity would not satisfy this self-test; the shim keeps the backlight off on failure. Progress timing and continuous reload require separate implementation and actual-image validation. |
+
+These are source-derived limits, not an ST7121 execution or hardware acceptance
+result. The unchanged image currently yields zero accepted guest display frames.
+The API may expose an initial 720×1280 black surface before any DMA frame arrives;
+that surface is a placeholder and is not evidence of guest drawing. USB console
+boot or command execution does not establish screen, touch, C6 networking or
+complete Linux compatibility.
