@@ -8,7 +8,7 @@ import {M5_EDGE_BOARD_CHIPS} from './m5-edge-board-families.js';
 import {LILYGO_BOARD_CHIPS} from './lilygo-board-families.js';
 import {WAVESHARE_BOARD_CAPABILITIES} from './waveshare-board-families.js';
 import {isM5ClassicCameraBoard} from './m5-camera-profiles.js';
-export const isM5P4Board=board=>['m5stack-tab5','m5stack-c145','m5stack-poe-p4','m5stack-u213'].includes(board);
+export const isM5P4Board=board=>['m5stack-tab5','m5stack-tab5-st7121','m5stack-c145','m5stack-poe-p4','m5stack-u213'].includes(board);
 export const isP4Rev3Board=board=>WAVESHARE_BOARD_CAPABILITIES[board]?.virtualRevision===301||['waveshare-p4-lcd35','p4-lcd35','lcd35','esp32p4-rev3','p4-rev3'].includes(board);
 const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
 const check=(value,code,message)=>{if(!value)fail(code,message);};
