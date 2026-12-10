@@ -155,6 +155,21 @@ test('an old queued save cannot write the previous scene into a newly active pro
   await opening;await assert.rejects(stale,errorCode('STALE_CONTEXT'));assert.equal(services.project.controller.get().projectId,next.projectId);services.dispose();
 });
 
+test('an automatic save queued behind opening an imported project discards the previous project layout',async t=>{
+  const {services,store}=await fixture();
+  t.after(()=>services.dispose());
+  const original=services.project.controller.get();
+  const next=services.project.createProject({name:'Imported project',productId:'test-s3'});
+  const opening=services.project.activateProject(next,{reason:'import'});
+  const oldAutosave=services.project.saveProject({background:true,scene:original.scene,layout:{resource:'old-controller'}});
+  await opening;
+  assert.equal(await oldAutosave,null);
+  const active=await store.load(next.projectId);
+  assert.equal(active.name,'Imported project');
+  assert.equal(active.workspace.ui,undefined);
+  assert.equal((await store.load(original.projectId)).workspace.ui,undefined);
+});
+
 const twoControllers={...catalog,products:[...catalog.products,{...catalog.products[0],id:'test-other',name:'Other controller'}]};
 
 test('a runtime SYSTEM_PORT_CONFLICT keeps the old project, epoch, layout and running guest intact',async t=>{

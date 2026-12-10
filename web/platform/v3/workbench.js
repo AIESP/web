@@ -422,7 +422,7 @@ export async function mountV3Workbench({api,sceneView,getScene,getCatalog,action
   function projectService(){const value=serviceSet.project;if(!value?.controller||!value?.store||!value.createProject||!value.importProject||!value.exportProject)throw new Error(aiText('项目存储未连接。',"Project storage unavailable."));return value;}
   function currentContext(){return serviceSet.project?.controller?.getContext?.()||{projectId:getScene()?.productId,revision:0,epoch:0};}
   function sameContext(a,b){return a?.projectId===b?.projectId&&a?.revision===b?.revision&&a?.epoch===b?.epoch;}
-  function scheduleSave(){win.clearTimeout(saveTimer);if(serviceSet.project?.controller)saveTimer=win.setTimeout(()=>void saveProject().catch(report),700);}
+  function scheduleSave(){win.clearTimeout(saveTimer);if(serviceSet.project?.controller)saveTimer=win.setTimeout(()=>void saveProject({background:true}).catch(report),700);}
   function syncProjectDocument(){
     const service=projectService();let value=service.controller.get();const actual=structuredClone(getScene()),preferences={...value.workspace,ui:getLayout()};
     if(JSON.stringify(value.scene)!==JSON.stringify(actual))service.controller.apply([{type:'set',field:'scene',value:actual}],{expected:service.controller.getContext()});
@@ -432,19 +432,23 @@ export async function mountV3Workbench({api,sceneView,getScene,getCatalog,action
     }
     return service.controller.get();
   }
-  async function saveProject({wait=false}={}){
+  async function saveProject({wait=false,background=false}={}){
     if (projectSavePromise) {
       if (!wait) { scheduleSave(); return null; }
       await projectSavePromise;
-      return saveProject({wait});
+      return saveProject({wait,background});
     }
     const service=projectService();
     saving=true;
     const pending=(async()=>{
       await saveSource({quiet:true});
       const value=service.controller.get(),receipt=service.saveProject
-        ? await service.saveProject({scene:structuredClone(getScene()),layout:getLayout()})
+        ? await service.saveProject({scene:structuredClone(getScene()),layout:getLayout(),background})
         : await service.store.save(syncProjectDocument());
+      if (!receipt) {
+        if (background&&!disposed&&currentContext().projectId===value.projectId) scheduleSave();
+        return null;
+      }
       const stored=receipt.project || value,current=service.controller.get();
       if (current.projectId===stored.projectId) {
         savedRevision=stored.revision;

@@ -30898,8 +30898,8 @@
     },
     {
       "path": "tools/platform-v3-workbench-services-test.mjs",
-      "sha256": "97dc408d1a97f038a65859e03b7cab8c4ae6767e5a9f27b3a57b53bb5249e468",
-      "bytes": 25681,
+      "sha256": "c9e5f13d14075b279c9dd827ba61a52f28401650920603b74f024e52cb24a616",
+      "bytes": 26501,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "f62245edf94741dc5d583cb0f4ce4a04a02d9a6a2e77ab8b247c3cdc6efcd620"
@@ -42804,8 +42804,8 @@
     },
     {
       "path": "web/platform/v3/workbench-services.js",
-      "sha256": "1793efa9f5a7524afc786b369b19834bdfda85d5fb42381b9be46a7bed56e932",
-      "bytes": 40511,
+      "sha256": "4915a3e92281d18df4d7af73629a3cc5ec48495fa13d376ae627c8e55a70142a",
+      "bytes": 40726,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "409b2efd3b267d0654d5f3dd059d08070d74d33ca9a1f56f6bcb292e6a3b141f"
@@ -42820,8 +42820,8 @@
     },
     {
       "path": "web/platform/v3/workbench.js",
-      "sha256": "c9e7c8fd99a423aa278173d37881560bed006579ef2b2b92b4f7755c57996992",
-      "bytes": 95508,
+      "sha256": "9183a9e1fba75c0488b343c7158a3275be41cae345994b82a5efb904bc83ab2b",
+      "bytes": 95712,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "8ad5129a223598c01279d81bd832508052454f573dadc46c0484f6adff56e190"

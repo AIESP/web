@@ -315,8 +315,13 @@ export async function createWorkbenchServices({
   const saveProject = (options={}) => {
     const expected=controller.getContext();
     return exclusive(async()=>{
-      assertProjectContext(controller.getContext(),expected,{allowRevisionAdvance:true});
-      if(options.scene&&!same(coreScene(options.scene),coreScene(state.scene)))throw projectError('STALE_SCENE','The device changed before this save. Save its current state instead.');
+      const current=controller.getContext();
+      if (options.background && (expected.projectId!==current.projectId || expected.epoch!==current.epoch)) return null;
+      assertProjectContext(current,expected,{allowRevisionAdvance:true});
+      if (options.scene&&!same(coreScene(options.scene),coreScene(state.scene))) {
+        if (options.background) return null;
+        throw projectError('STALE_SCENE','The device changed before this save. Save its current state instead.');
+      }
       return saveProjectNow({...options,scene:state.scene||options.scene});
     });
   };
