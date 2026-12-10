@@ -28,6 +28,7 @@ const SDKCONFIG: &str = r#"CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
 CONFIG_FREERTOS_UNICORE=y
 CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
 CONFIG_ESP_TASK_WDT_EN=n
 CONFIG_COMPILER_OPTIMIZATION_SIZE=y
 CONFIG_APP_REPRODUCIBLE_BUILD=y
@@ -342,7 +343,7 @@ impl Job {
             }
         }
         let component = format!(
-            "idf_component_register(SRCS {} INCLUDE_DIRS \".\" PRIV_REQUIRES esp_driver_gpio esp_driver_i2c esp_driver_ledc esp_driver_uart esp_driver_spi esp_adc esp_timer)\n",
+            "idf_component_register(SRCS {} INCLUDE_DIRS \".\" PRIV_REQUIRES driver esp_driver_gpio esp_driver_i2c esp_driver_ledc esp_driver_uart esp_driver_spi esp_adc esp_timer)\n",
             files.join(" ")
         );
         let sdkconfig = format!("CONFIG_IDF_TARGET=\"{}\"\n{SDKCONFIG}", self.target.target());

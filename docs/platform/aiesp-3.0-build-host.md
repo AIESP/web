@@ -17,7 +17,7 @@ cargo run --locked --manifest-path aiesp-tool-host/Cargo.toml -- \
 
 自定义安装可用 `--idf-path`、`--tools-path`、`--python-env`。未指定路径时，宿主读取 `IDF_PATH`、`IDF_TOOLS_PATH`、`IDF_PYTHON_ENV_PATH`。默认尝试工具缓存中的 `frameworks/esp-idf-v5.5.3` 与 `python_env/idf5.5_py3.11_env`。编译产物暂存于独立目录，可用 `--work-root` 指定父目录。
 
-输入为 `main/` 下的相对路径与文本，只接受 `.c`、`.cpp`、`.h`、`.hpp`。宿主生成固定的 CMake 项目和 sdkconfig。编译进程禁用网络，仅可读取允许的工具和当前项目目录，写入限定在本次任务目录。每次仅运行一个构建，取消会终止其进程组。任务完成后移除构建目录，最近八项结果可在十五分钟内下载。
+输入为 `main/` 下的相对路径与文本，只接受 `.c`、`.cpp`、`.h`、`.hpp`。宿主生成固定的 CMake 项目和 sdkconfig，支持 SDK 的 `driver/i2c.h` 旧接口并使用 UART0 作为固件控制台。编译进程禁用网络，仅可读取允许的工具和当前项目目录，写入限定在本次任务目录。每次仅运行一个构建，取消会终止其进程组。任务完成后移除构建目录，最近八项结果可在十五分钟内下载。
 
 ## 应用接口与验证
 
