@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "2ffb20ca7edaf102202debd9766be75f18fdbe10",
+  "framework": {
+    "name": "rig-agent / rig-core",
+    "version": "0.47.2",
+    "browserWasmCheck": "passed"
+  },
+  "artifact": {
+    "path": "web/platform/v3/agent/wasm/aiesp_agent_wasm_bg.wasm",
+    "bytes": 1260111,
+    "sha256": "fbc9d3e9b1370fc2b6d4ac13f73946c8c93d316badce8f9f60b09650604ab561"
+  },
+  "checks": {
+    "nativeClippyWarningsDenied": "passed",
+    "wasmClippyWarningsDenied": "passed",
+    "nativeLifecycleTests": 6,
+    "javascriptProtocolAndActualWasmTests": 10,
+    "browserOwnedModuleWorker": {
+      "passed": true,
+      "modelTurns": 3,
+      "toolCalls": 2,
+      "revision": 1,
+      "provider": "deterministic fixture"
+    },
+    "liveConfiguredLanModel": {
+      "passed": true,
+      "status": "completed",
+      "model": "qwen3.8-flash-next-iq3_xxs",
+      "toolCalls": 2,
+      "revision": 1,
+      "usage": {
+        "inputTokens": 1997,
+        "outputTokens": 595,
+        "totalTokens": 2592
+      },
+      "durationMs": 7345,
+      "sourceVerified": true,
+      "credentialLeak": false
+    }
+  },
+  "negativeResults": [
+    {
+      "scenario": "live fixture context comparison",
+      "outcome": "failed before correction",
+      "cause": "Comparing serialized JSON treated object property order as a context change.",
+      "reproduction": "JSON.stringify({epoch:1,projectId:\"a\",revision:0}) !== JSON.stringify({projectId:\"a\",revision:0,epoch:1})",
+      "correction": "Compare projectId, revision and epoch fields, then rerun the real model test."
+    }
+  ],
+  "limitations": [
+    "Live acceptance covers one OpenAI-compatible LAN model; Anthropic has protocol fixtures only.",
+    "The live test uses actual isolated project source tools, not compiler or MCU tools.",
+    "Browser direct access to a LAN service requires CORS/mixed-content acceptance or a user-controlled host.",
+    "Images are not supported by this transport.",
+    "A checkpoint waiting for a tool requires receipt reconciliation before replay.",
+    "No emulator core behavior or full-workspace CI was changed or certified by this module test."
+  ],
+  "privacy": "No credentials, private endpoint addresses or personal home paths are retained in this receipt or shipped binary.",
+  "openPullRequestsAtSharedCargoChange": 0
+}

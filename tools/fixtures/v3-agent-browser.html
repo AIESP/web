@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>Rust Agent Worker integration fixture</title>
+<body><h1>Rust Agent Worker integration fixture</h1><pre id="result">Running the compiled Worker/WASM with deterministic provider fixtures…</pre>
+<script type="module">
+import {createAgentSession} from '../../web/platform/v3/agent/session.js';
+let context={projectId:'browser-fixture',revision:0,epoch:1};let value='';let calls=0;let modelTurns=0;
+const registry={list:()=>[{name:'write_source',description:'Write fixture source',inputSchema:{type:'object'},mutates:true},{name:'read_source',description:'Read fixture source',inputSchema:{type:'object'},mutates:false}],execute:async(name,args,options)=>{
+  options.signal.throwIfAborted();calls++;
+  if(['projectId','revision','epoch'].some(key=>context[key]!==options.context[key]))throw new Error('STALE_CONTEXT');
+  if(name==='write_source'){value=args.content;context={...context,revision:context.revision+1};}
+  return {ok:true,stage:name==='write_source'?'applied':'executed',context,value};
+}};
+const provider={complete:async()=>{modelTurns++;return modelTurns===1?{text:'',toolCalls:[{id:'write',name:'write_source',arguments:{content:'int target = 45;'}}]}:modelTurns===2?{text:'',toolCalls:[{id:'read',name:'read_source',arguments:{}}]}:{text:'Fixture source read back.',toolCalls:[]};}};
+let agent;
+try{
+  agent=await createAgentSession({registry,getContext:()=>({...context}),provider,worker:true});
+  const result=await agent.run('Write source then read it.');
+  window.__v3AgentResult={passed:result.status==='completed'&&calls===2&&modelTurns===3&&value==='int target = 45;',worker:true,status:result.status,toolCalls:calls,modelTurns,revision:context.revision,provider:'deterministic protocol fixture; live LAN model is tested separately'};
+}catch(error){window.__v3AgentResult={passed:false,error:String(error.message||error)};}
+finally{agent?.dispose();document.querySelector('#result').textContent=JSON.stringify(window.__v3AgentResult,null,2);}
+</script></body></html>
