@@ -12,6 +12,7 @@ import {buildProjectShare, readProjectShare} from './project-sharing.js';
 import {createRunTimeline} from './timeline.js';
 import {createControllerRuntimes} from './controller-runtimes.js';
 import {applyProjectTargetChanges,listProjectTargets,resolveProjectTarget,projectTargetStorageIdentity} from './project-targets.js';
+import {forkProjectDocument} from './project.js';
 
 const same = (left,right) => JSON.stringify(left)===JSON.stringify(right);
 const reports = (callback,value) => {
@@ -37,7 +38,7 @@ function createBrowserStore() {
 }
 
 export async function createWorkbenchServices({
-  api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,createTargetRuntime,
+  api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,createTargetRuntime,defaultExample=false,
   pageUrl=globalThis.location?.href,viewportWidth=()=>globalThis.innerWidth || 1440,
   storage=globalThis.localStorage,store=createBrowserStore(),
   browserFetch=globalThis.fetch,onError=()=>{},onProjectFirmware=()=>{},
@@ -50,6 +51,10 @@ export async function createWorkbenchServices({
   const memorySet = (key,value) => { try { storage?.setItem(key,value); } catch {} };
   const fragment = new URLSearchParams(location.hash.slice(1));
   const catalogValidator = scene => validateScene(scene,catalog);
+  const openExample = async () => {
+    const {openStackomaV6Example}=await import('./examples/stackoma-v6/starter.js');
+    return openStackomaV6Example({store,validateScene:catalogValidator,fetchImpl:browserFetch});
+  };
   const legacyKey = activeKey + ':legacy';
   let legacyProjectId = memoryGet(legacyKey);
   let loaded = null;
@@ -58,6 +63,10 @@ export async function createWorkbenchServices({
   if (!initial && !fragment.has('scene') && memoryGet(activeKey)) {
     loaded = await store.load(memoryGet(activeKey));
     initial = loaded;
+  }
+  if (!initial && defaultExample && !fragment.has('scene') && !fragment.has('recording') && !legacyProjectId && !legacyFirmware) {
+    try { initial=loaded=await openExample(); }
+    catch(error) { reports(onError,error); }
   }
   const fresh = (options={}) => {
     const selected=options.productId?createDefaultScene(catalog,options.productId):options.scene||createDefaultScene(catalog,getScene()?.productId);
@@ -215,7 +224,7 @@ export async function createWorkbenchServices({
     });
   };
   const addTarget = ({id,name,productId,firmware='separate'},transaction) => {
-    const current=controller.get(),product=catalog.products.find(item=>item.id===productId);
+    const product=catalog.products.find(item=>item.id===productId);
     if (!product?.runtime?.board) throw projectError('INVALID_CONTROLLER','Choose a controller with a supported runtime.');
     const scene=createDefaultScene(catalog,productId);
     const source=firstFirmware(catalog.firmwares,product)?.source;
@@ -282,9 +291,14 @@ export async function createWorkbenchServices({
     });
   };
   const registryCapabilities = () => ({
-    builder:firmware.attached() && (runtimes.multiple || chipForBoard(state.product?.runtime?.board)==='esp32s3'),
+    builder:firmware.attached() && listProjectTargets(controller.get()).some(target=>{
+      const product=catalog.products.find(item=>item.id===target.productId);
+      return firmware.supportsProduct?.(product,{controllerId:target.id}) ?? chipForBoard(product?.runtime?.board)==='esp32s3';
+    }),
     imu:!!capabilities.controlledStep?.rawImu, assembly:typeof api.assemblyObserve==='function',
-    system:!!state.productSystem, plant:!!state.productSystem?.plant, workbench:!!workbench, multicontroller:runtimes.multiple,
+    system:!!state.productSystem || !!controller.get().controllers?.targets.some(target=>target.system?.type==='aiesp-system'),
+    plant:!!state.productSystem?.plant || !!controller.get().controllers?.targets.some(target=>target.system?.plant),
+    workbench:!!workbench, multicontroller:runtimes.multiple,
   });
   const registry = createCommandRegistry({
     getContext:controller.getContext, getCapabilities:registryCapabilities,
@@ -440,7 +454,7 @@ export async function createWorkbenchServices({
   ]) registry.register({name,description,inputSchema:noArgs,mutates:true,advancesEpoch},handler);
 
   const project = {
-    controller,store,createProject:fresh,importProject,exportProject,
+    controller,store,createProject:fresh,importProject,exportProject,openExample,
     listTargets:()=>listProjectTargets(controller.get()),
     addTarget,
     removeTarget:id=>changeTargets([{type:'remove',targetId:id}]),
@@ -552,11 +566,7 @@ export async function createWorkbenchServices({
     async importArchive(input) {
       const {isProjectZip,readProjectZip}=await import('./project-zip.js');
       const options={validateScene:catalogValidator,expectedRevision:null};
-      const fork=value=>{
-        const original=importProject(value,{validateScene:catalogValidator}),identity=createProject({name:original.name});
-        return importProject({...original,projectId:identity.projectId,createdAt:identity.createdAt,updatedAt:identity.updatedAt,
-          checkpoints:original.checkpoints.map(checkpoint=>({...checkpoint,projectId:identity.projectId}))},{validateScene:catalogValidator});
-      };
+      const fork=value=>forkProjectDocument(importProject(value,{validateScene:catalogValidator}));
       if(typeof input!=='string'&&await isProjectZip(input)){
         const archive=await readProjectZip(input,{validateScene:catalogValidator});
         return store.importArchive(fork(archive.project),archive.assets,options);
