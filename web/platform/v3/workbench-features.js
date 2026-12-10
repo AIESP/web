@@ -208,6 +208,43 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
       button(tr('重放记录',"Replay recording"),run('timeline_replay')),detail);
     workbench.mounts.timeline.prepend(bar);
   }
+  if (workbench.mounts.environment) {
+    const demo=create('section',null,'v3-tests-panel');
+    const feedback=create('output',null,'v3-muted');
+    feedback.setAttribute('role','status');
+    const send=command=>execute('run_send_serial',{controllerId:'primary',port:'uart0',data:`STACKOMA ${command}\n`});
+    const drive=button(tr('运行短程演示','Run short driving demo'),async()=>{
+      const {targets}=await runtimes.observe();
+      for (const target of targets) {
+        if (!['ready','paused','running'].includes(target.status)) {
+          await execute('firmware_load',{controllerId:target.id,source:'project'});
+        }
+      }
+      await execute('run_start');
+      await execute('run_radio_link',{id:'control-radio',enabled:true});
+      await execute('run_assert_serial',{controllerId:'primary',port:'uart0',includes:'STACKOMA HEAD STATUS',timeoutMs:20_000});
+      await send('DEMO');
+      feedback.textContent=tr('动作指令已送达机头。','Driving command sent to the head controller.');
+    },'v3-button v3-primary');
+    const stopDemo=button(tr('停车','Stop motion'),async()=>{
+      await send('STOP');
+      feedback.textContent=tr('停车指令已送达机头。','Stop command sent to the head controller.');
+    });
+    const radio=button(tr('断开控制链路','Disconnect control link'),async()=>{
+      const {logicalLinks}=await runtimes.observe();
+      const state=logicalLinks.find(link=>link.id==='control-radio');
+      if (!state) return;
+      const result=await execute('run_radio_link',{id:state.id,enabled:!state.enabled});
+      radio.textContent=result.enabled ? tr('断开控制链路','Disconnect control link') : tr('恢复控制链路','Reconnect control link');
+    });
+    const group=create('div',null,'v3-code-toolbar');
+    group.append(drive,stopDemo,radio);
+    demo.append(group,feedback);
+    workbench.mounts.environment.prepend(demo);
+    const refreshDemo=()=>{demo.hidden=project.controller.get().projectId!=='example-stackoma-v6';};
+    cleanups.push(project.controller.subscribe(refreshDemo));
+    refreshDemo();
+  }
 
   let systemPanel,systemPending,disposed=false;
   const systemMount=workbench.mounts.mechanics || workbench.mounts.environment;

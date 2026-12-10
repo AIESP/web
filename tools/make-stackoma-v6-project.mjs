@@ -92,7 +92,7 @@ with zipfile.ZipFile(sys.argv[1]) as source, zipfile.ZipFile(sys.argv[2], 'w') a
 `,temporary,compressed]);
   const zip=await readFile(compressed);
   const reopened=await readProjectZip(zip,{validateScene:validate});
-  assert.deepEqual(reopened.project,project);
+  assert.deepEqual(reopened.project,JSON.parse(JSON.stringify(project)));
   assert.equal(reopened.assets.length,assets.size);
   await writeFile(resolve(outputPath),zip);
   console.log(JSON.stringify({projectId:project.projectId,controllers:project.controllers.targets.map(({id})=>id),

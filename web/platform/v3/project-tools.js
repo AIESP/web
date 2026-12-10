@@ -70,7 +70,7 @@ function summarizeSystem(system) {
     battery:system.plant?.battery ?? null, joints:system.plant?.joints ?? [],
     actuators:system.plant?.actuators ?? [], sensors:system.plant?.sensors ?? [],
     mounts:system.plant?.mounts ?? [], bodies:system.plant?.bodies ?? [],
-    rails:system.plant?.power?.rails ?? [], drives:system.drive ?? [],
+    rails:system.plant?.power?.rails ?? [], packs:system.plant?.power?.packs ?? [], drives:system.drive ?? [],
     coupling:system.coupling,
   };
 }
@@ -400,8 +400,10 @@ export function registerWorkbenchTools({
   },['spec']),({spec,controllerId},transaction) => system.apply(spec,transaction,controllerId),{mutates:true,advancesEpoch:true});
   add('system_observe','Read actual PWM, drive state, simulated pose, powered rails and sensor feedback for one controller.',fields({controllerId:string(64)}),
     async ({controllerId}) => summarizeSystem(await systemRuntime(controllerId).readProductSystem()),{capabilities:['system']});
-  add('system_environment','Change the battery power switch or the external joint torque map in N·m at the current guest boundary.',fields({
+  add('system_environment','Switch global battery power, configured battery packs or regulated rails, or set joint loads at the current guest boundary.',fields({
     powerEnabled:{type:'boolean'},controllerId:string(64),externalJointTorqueNm:{type:'object',additionalProperties:{type:'number',minimum:-2,maximum:2},maxProperties:32},
+    packEnabled:{type:'object',additionalProperties:{type:'boolean'},maxProperties:8},
+    railEnabled:{type:'object',additionalProperties:{type:'boolean'},maxProperties:32},
   }), ({controllerId,...patch},transaction) => sceneChange(transaction,()=>systemRuntime(controllerId).setProductEnvironment(patch)),{mutates:true,capabilities:['plant']});
   add('system_device_fault','Change a routed instance connection, VCC, V+ or output enable where available.',fields({
     instanceId:string(),controllerId:string(64),patch:fields({connected:{type:'boolean'},logicVoltageV:{type:'number'},servoVoltageV:{type:'number'},supplyVoltageV:{type:'number'},outputEnabled:{type:'boolean'}}),

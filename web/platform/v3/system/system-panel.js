@@ -494,6 +494,33 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     if (!system?.plant) throw new Error(t.waiting);
     return {powerEnabled: !system.plant.environment.powerEnabled};
   }, readResult, t.switched));
+  const english=locale?.startsWith('en');
+  const powerChannels=element('select');
+  const channelState=element('output','ps-hint');
+  const powerControl=details(english?'Battery packs and rails':'分组电池与电源轨');
+  const switchChannel=button(t.powerOff,()=>perform('system_environment',()=>{
+    const item=powerItems().find(entry=>entry.key===powerChannels.value);
+    if (!item) throw new Error(t.waiting);
+    return {[item.field]:{[item.id]:!item.closed}};
+  },readResult,t.switched));
+  powerControl.append(label(english?'Power circuit':'电源回路',powerChannels),channelState,row(switchChannel));
+  powerChannels.addEventListener('change',()=>updatePowerControl());
+  function powerItems() {
+    const plant=system?.plant;
+    const packs=list(plant?.power?.packs).map(pack=>({...pack,key:`pack:${pack.id}`,field:'packEnabled',closed:pack.connected}));
+    const rails=list(plant?.power?.rails).map(rail=>({...rail,key:`rail:${rail.id}`,field:'railEnabled',
+      closed:plant.environment.railEnabled[rail.id]!==false}));
+    return [...packs,...rails];
+  }
+  function updatePowerControl() {
+    const items=powerItems();
+    powerControl.hidden=!items.length;
+    setOptions(powerChannels,items.map(item=>[item.key,item.id]),t.waiting);
+    const item=items.find(entry=>entry.key===powerChannels.value);
+    channelState.textContent=item ? `${item.enabled?t.on:t.off} · ${numeric(item.voltageV,2,' V')} · ${numeric(item.currentA,3,' A')}` : '';
+    switchChannel.disabled=busy || !item;
+    switchChannel.textContent=item?.closed ? t.powerOff : t.powerOn;
+  }
   const setLoad = button(t.setLoad, () => changeLoad(false));
   const clearLoad = button(t.clearLoad, () => changeLoad(true));
   const toggleConnection = button(t.disconnect, () => deviceChange({connected: !selectedDevice()?.connected}));
@@ -510,7 +537,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
 
   parameterBox.append(label(t.parameter, parameter), parameterFields, row(writeFields));
   configuration.append(parameterBox, label(t.json, editor), row(resetDraft));
-  batteryControl.append(supplyState, row(togglePower));
+  batteryControl.append(supplyState, row(togglePower), powerControl);
   jointBox.append(label(t.joint, joints), jointState, row(label(t.load, load), setLoad, clearLoad));
   faultBox.append(label(t.routedDevice, devices), liveDevice, row(toggleConnection, toggleOutput), vccControl, vplusControl, pwms);
   liveBody.append(batteryControl, jointBox, faultBox);
@@ -663,6 +690,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     runtimeNote.textContent = plant?.fault || (system ? plant ? t.running : t.electronicsOnly : t.waiting);
     supplyState.textContent = !supply ? '' : t[supply.cutoff] ?? `${t.liveState} · ${supply.enabled ? t.on : t.off}`;
     togglePower.textContent = plant?.environment?.powerEnabled ? t.powerOff : t.powerOn;
+    updatePowerControl();
     const beforeDevice = devices.value;
     const beforeJoint = joints.value;
     setOptions(devices, list(system?.devices).map(device => [device.instanceId, `${device.kind} · ${device.instanceId}`]), t.noDevice);
