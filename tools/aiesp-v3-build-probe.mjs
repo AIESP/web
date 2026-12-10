@@ -17,12 +17,15 @@ import { createFirmwareClient } from '../web/platform/v3/firmware/client.js';
 import { createDefaultScene } from '../web/platform/catalog.js';
 import { createPlatformRuntime } from '../web/platform/runtime.js';
 import { installAutomation } from '../web/platform/automation.js';
+import { createFirmwareBuildService, firmwareBuildTarget } from '../web/platform/v3/firmware/build-service.js';
+import { createProject, createProjectController } from '../web/platform/v3/project.js';
+import { createProjectStore } from '../web/platform/v3/project-storage.js';
 
 const args = parseArgs({options: {
-  'host-bin': {type: 'string'}, assets: {type: 'string'}, receipt: {type: 'string'},
+  'host-bin': {type: 'string'}, assets: {type: 'string'}, receipt: {type: 'string'}, dual: {type:'boolean'},
 }}).values;
 if (!args['host-bin'] || !args.assets) {
-  throw new Error('Usage: node tools/aiesp-v3-build-probe.mjs --host-bin <executable> --assets <web directory> [--receipt <path>]');
+  throw new Error('Usage: node tools/aiesp-v3-build-probe.mjs --host-bin <executable> --assets <web directory> [--dual] [--receipt <path>]');
 }
 const origin = 'http://127.0.0.1:8088';
 const work = await mkdtemp(join(tmpdir(), 'aiesp-tool-host-probe-'));
@@ -32,7 +35,9 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const id = () => randomBytes(16).toString('hex');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const sentinel = 'AIESP_PROBE_CREDENTIAL_SENTINEL';
-const child = spawn(resolve(args['host-bin']), ['--port', '0', '--origin', origin, '--work-root', work], {
+const child = spawn(resolve(args['host-bin']), ['--port', '0', '--origin', origin, '--work-root', work,
+  ...(args.dual ? ['--target','esp32s3','--target','esp32'] : []),
+], {
   stdio: ['ignore', 'pipe', 'inherit'], env: {...process.env, AIESP_PROBE_CREDENTIAL: sentinel},
 });
 const closed = once(child, 'close');
@@ -113,6 +118,111 @@ function wasmWorker(url) {
   return bridge;
 }
 
+const readCatalog = async () => Object.fromEntries(await Promise.all(['products', 'accessories', 'firmwares'].map(async type => {
+  const data = await readFile(new URL('platform/catalog/' + type + '.json', assets), 'utf8');
+  return [type, JSON.parse(data).items];
+})));
+
+function runtimeApi(catalog) {
+  const fetchImpl = async url => {
+    try {
+      const bytes = await readFile(new URL(new URL(url).pathname.slice(1), assets));
+      return new Response(bytes, {headers:{'content-length':String(bytes.length)}});
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      return new Response('Build the platform WASM and fetch the release ROM.', {status:404});
+    }
+  };
+  runtime = createPlatformRuntime({
+    catalog, fetchImpl, assetBaseUrl:'https://platform.example/',
+    baseUrl:'https://platform.example/platform/index.html',
+    workerFactory: url => wasmWorker(new URL(url.pathname.slice(1), assets)),
+  });
+  return installAutomation(runtime,{target:{}});
+}
+
+async function verifyEsp32(pairedOptions,client,request,auth,health,catalog) {
+  const productId = 'm5stack-k010-v11';
+  const product = catalog.products.find(item=>item.id===productId);
+  const expected = firmwareBuildTarget(product);
+  const source = {'main/main.c':`#include <stdio.h>
+#include "sdkconfig.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+#if !CONFIG_IDF_TARGET_ESP32
+#error Expected original ESP32 compiler target
+#endif
+
+void app_main(void) {
+    puts("AIESP_ESP32_CORE2_V11_READY");
+    fflush(stdout);
+    for (;;) vTaskDelay(pdMS_TO_TICKS(1000));
+}
+`};
+  if (!args.dual) {
+    await assert.rejects(client.startBuild({files:source,...expected}),{code:'BUILD_TARGET_UNAVAILABLE'});
+    passed('default S3 host requires explicit enablement for legacy ESP32');
+    return;
+  }
+  assert.deepEqual(health.profiles.map(item=>item.target).sort(), ['esp32','esp32s3']);
+  const requestMismatch = async fields => {
+    const response = await request('/v1/builds',{method:'POST',headers:{...auth,'Content-Type':'application/json'},
+      body:JSON.stringify({id:id(),files:source,...fields}),
+    });
+    assert.equal(response.status,422);
+    assert.equal((await response.json()).code,'BUILD_TARGET_MISMATCH');
+  };
+  await requestMismatch({...expected,profile:'esp-idf-v5.5.3-esp32s3'});
+  await requestMismatch({...expected,device:{...expected.device,board:'core2'}});
+  await requestMismatch({...expected,device:{...expected.device,productId:'unknown-core2'}});
+  await requestMismatch({profile:expected.profile});
+  passed('native builder rejects wrong chip, wrong board, unknown product and unbound targets');
+
+  const scene = createDefaultScene(catalog,productId);
+  const controller = createProjectController(createProject({name:'Build target probe',scene,files:source}));
+  const store = createProjectStore();
+  const api = runtimeApi(catalog);
+  const service = createFirmwareBuildService({controller,store,api,catalog});
+  await service.connect(pairedOptions);
+  assert.ok(service.supportsProduct(product));
+  const context = controller.getContext();
+  const assertCurrent = () => assert.deepEqual(controller.getContext(),context);
+  await service.build({assertCurrent,commit:operation=>{assertCurrent();return operation();}});
+  const build = controller.get().build;
+  const manifest = build.lastBuild.receipt;
+  assert.deepEqual(manifest.device,expected.device);
+  assert.equal(manifest.target,'esp32');
+  assert.deepEqual(manifest.artifacts.map(file=>file.offset),[null,0x1000,0x8000,0x10000]);
+  assert.ok(manifest.sourceSha256===hash(JSON.stringify(source)));
+  const swapped = {...build,lastBuild:{...build.lastBuild,paths:[...build.lastBuild.paths].reverse()}};
+  controller.apply([{type:'set',field:'build',value:swapped}]);
+  await assert.rejects(service.load({source:'build'}),{code:'BUILD_LAYOUT_MISMATCH'});
+  controller.apply([{type:'set',field:'build',value:build}]);
+  const differentCore2 = catalog.products.find(item=>item.id==='m5stack-k010');
+  const otherScene = createDefaultScene(catalog,differentCore2.id);
+  controller.apply([{type:'set',field:'scene',value:otherScene}]);
+  await assert.rejects(service.load({source:'build'}), {code:'BUILD_TARGET_MISMATCH'});
+  await assert.rejects(client.download(manifest.buildId,firmwareBuildTarget(differentCore2)), {code:'BUILD_TARGET_MISMATCH'});
+  controller.apply([{type:'set',field:'scene',value:scene}]);
+  const loaded = await service.load({source:'build'});
+  assert.equal(loaded.product.id,productId);
+  assert.equal(loaded.firmware.appDirect,false);
+  assert.deepEqual(loaded.firmware.localLayout.segments.map(part=>part.sha256),manifest.artifacts.slice(1).map(part=>part.sha256));
+  await api.start();
+  const bootMarker = 'AIESP_ESP32_CORE2_V11_READY';
+  const boot = await api.waitFor({port:'uart0',serialIncludes:bootMarker,timeoutMs:60000});
+  assert.equal(boot.status,'running');
+  await api.pause();
+  await api.dispose();
+  runtime = null;
+  const {buildId,...evidence} = manifest;
+  const rom = await readFile(new URL('wasm/fw/esp32_rev300_rom.elf',assets));
+  passed('Core2 v1.1 build, exact catalog binding and production Worker ESP32 ROM boot', {
+    ...evidence,romSha256:hash(rom),bootMarker,wrongSameChipDeviceRejected:true,swappedStoredResourcesRejected:true,
+  });
+}
+
 try {
   const [line] = await Promise.race([
     once(lines, 'line'),
@@ -126,9 +236,10 @@ try {
   assert.equal((await stat(pairFile)).mode & 0o777, 0o600);
   const auth = {Authorization: 'Bearer ' + pairing.token};
   const request = (path, options) => fetch(listening.baseUrl + path, options);
-  const client = createFirmwareClient({...pairing, fetchImpl: (url, options) => {
+  const pairedOptions = {...pairing, fetchImpl: (url, options) => {
     return fetch(url, {...options, headers: {...options.headers, Origin: origin}});
-  }});
+  }};
+  const client = createFirmwareClient(pairedOptions);
   receipt.host = await client.health();
   assert.equal(receipt.host.isolation, 'macos-seatbelt');
   const accepted = await request('/v1/builds', {method:'OPTIONS', headers: {
@@ -150,6 +261,8 @@ try {
   });
   assert.equal(wrongHost, 421);
   passed('exact origin preflight, unauthorized origin, token, Host and private pairing file');
+  const catalog = await readCatalog();
+  await verifyEsp32(pairedOptions,client,request,auth,receipt.host,catalog);
 
   const invalid = await request('/v1/builds', {method:'POST', headers: {...auth, 'Content-Type':'application/json'},
     body: JSON.stringify({id:id(), files: {'main/main.c':code['main/main.c'], 'main/CMakeLists.txt':'invalid user build script'}}),
@@ -224,13 +337,15 @@ try {
   let logCount = 0;
   let elapsedMs;
   const logs = [];
-  const build = await client.build({files:code}, {
+  const s3Target = args.dual ? firmwareBuildTarget(catalog.products.find(item=>item.id===receipt.fixture)) : {};
+  const build = await client.build({files:code,...s3Target}, {
     onProgress: status => { elapsedMs = status.elapsedMs; },
     onLog: line => { logCount++; logs.push(line.text); },
   });
   const proof = JSON.stringify({build:build.receipt, logs, failureLogs, deniedLogs});
   assert.ok(!proof.includes(pairing.token) && !proof.includes(sentinel));
   assert.equal(build.receipt.target, 'esp32s3');
+  if (args.dual) assert.deepEqual(build.receipt.device,s3Target.device);
   assert.deepEqual(build.receipt.artifacts.map(file => file.offset), [null, 0, 0x8000, 0x10000]);
   const {buildId, ...artifactProof} = build.receipt;
   receipt.compileSuccess = {...artifactProof, elapsedMs, logCount};
@@ -246,25 +361,7 @@ try {
   await assert.rejects(corrupted.download(buildId), {code:'ARTIFACT_HASH_MISMATCH'});
   passed('browser client rejects changed artifact bytes');
 
-  const catalog = Object.fromEntries(await Promise.all(['products', 'accessories', 'firmwares'].map(async type => {
-    const data = await readFile(new URL('platform/catalog/' + type + '.json', assets), 'utf8');
-    return [type, JSON.parse(data).items];
-  })));
-  const fetchImpl = async url => {
-    try {
-      const bytes = await readFile(new URL(new URL(url).pathname.slice(1), assets));
-      return new Response(bytes, {headers:{'content-length':String(bytes.length)}});
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-      return new Response('Build the platform WASM and fetch the release ROM.', {status:404});
-    }
-  };
-  runtime = createPlatformRuntime({
-    catalog, fetchImpl, assetBaseUrl:'https://platform.example/',
-    baseUrl:'https://platform.example/platform/index.html',
-    workerFactory: url => wasmWorker(new URL(url.pathname.slice(1), assets)),
-  });
-  const api = installAutomation(runtime, {target:{}});
+  const api = runtimeApi(catalog);
   await api.configure(createDefaultScene(catalog, receipt.fixture));
   const loaded = await api.loadFirmware(build.source);
   assert.equal(loaded.firmware.source, 'local');

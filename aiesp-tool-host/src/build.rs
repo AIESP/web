@@ -13,7 +13,7 @@ use std::{
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use crate::toolchain::{Toolchain, COMPILER_VERSION, FLASH_BYTES, PROFILE, SDK_VERSION, TARGET};
+use crate::{profile::{BuildChip, BuildDevice, COMPILER_VERSION, FLASH_BYTES, SDK_VERSION}, toolchain::Toolchain};
 
 pub const MAX_REQUEST_BYTES: usize = 768 * 1024;
 const MAX_SOURCE: usize = 512 * 1024;
@@ -24,8 +24,7 @@ const MAX_BUILD_DISK: u64 = 512 * 1024 * 1024;
 const BUILD_TIMEOUT: Duration = Duration::from_secs(180);
 pub const RESULT_TTL: Duration = Duration::from_secs(15 * 60);
 
-const SDKCONFIG: &str = r#"CONFIG_IDF_TARGET="esp32s3"
-CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+const SDKCONFIG: &str = r#"CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
 CONFIG_FREERTOS_UNICORE=y
 CONFIG_ESP_CONSOLE_UART_DEFAULT=y
@@ -61,6 +60,8 @@ const CANCELLED: BuildError = BuildError::new("BUILD_CANCELLED", "The firmware b
 pub struct BuildRequest {
     pub id: String,
     pub files: BTreeMap<String, String>,
+    pub profile: Option<String>,
+    pub device: Option<BuildDevice>,
 }
 
 pub fn valid_id(id: &str) -> bool {
@@ -79,6 +80,26 @@ fn source_extension(path: &str) -> bool {
 }
 
 impl BuildRequest {
+    pub fn select_target(&self, enabled: &[BuildChip]) -> Result<BuildChip, BuildError> {
+        let unavailable = BuildError::new("BUILD_TARGET_UNAVAILABLE", "Enable this firmware profile when launching the local host.");
+        let mismatch = BuildError::new("BUILD_TARGET_MISMATCH", "The profile does not match the catalog product, board and chip.");
+        let chip = match (&self.profile, &self.device) {
+            (None, None) => BuildChip::Esp32s3,
+            (Some(id), Some(device)) => {
+                let chip = BuildChip::from_id(id).ok_or_else(|| unavailable.clone())?;
+                if device.chip != chip || !device.is_trusted() {
+                    return Err(mismatch);
+                }
+                chip
+            }
+            _ => return Err(mismatch),
+        };
+        if !enabled.contains(&chip) {
+            return Err(unavailable);
+        }
+        Ok(chip)
+    }
+
     pub fn validate(&self) -> Result<(), BuildError> {
         if !valid_id(&self.id) {
             return Err(BuildError::new("INVALID_BUILD_ID", "Build IDs must be 32 lowercase hexadecimal characters."));
@@ -169,7 +190,9 @@ struct ArtifactMeta {
 struct BuildReceipt {
     build_id: String,
     profile: &'static str,
-    target: &'static str,
+    target: BuildChip,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    device: Option<BuildDevice>,
     sdk_version: &'static str,
     compiler_version: &'static str,
     source_sha256: String,
@@ -184,6 +207,9 @@ struct Output { receipt: BuildReceipt, files: Vec<Arc<[u8]>> }
 pub struct Status {
     id: String,
     profile: &'static str,
+    target: BuildChip,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    device: Option<BuildDevice>,
     phase: Phase,
     elapsed_ms: u128,
     cursor: u64,
@@ -206,15 +232,18 @@ struct Live {
 
 pub struct Job {
     pub id: String,
+    target: BuildChip,
+    device: Option<BuildDevice>,
     started: Instant,
     cancelled: AtomicBool,
     live: Mutex<Live>,
 }
 
 impl Job {
-    pub fn new(id: String) -> Self {
+    pub fn new(request: &BuildRequest, target: BuildChip) -> Self {
         Self {
-            id, started: Instant::now(), cancelled: AtomicBool::new(false),
+            id: request.id.clone(), target, device: request.device.clone(),
+            started: Instant::now(), cancelled: AtomicBool::new(false),
             live: Mutex::new(Live {
                 phase: Phase::Queued, closed: None, cursor: 0, logs: VecDeque::new(),
                 diagnostics: Vec::new(), error: None, output: None,
@@ -261,7 +290,7 @@ impl Job {
         let after = after.min(live.cursor);
         let logs = live.logs.iter().filter(|line| line.seq > after).take(64).cloned().collect::<Vec<_>>();
         Status {
-            id: self.id.clone(), profile: PROFILE, phase: live.phase,
+            id: self.id.clone(), profile: self.target.id(), target: self.target, device: self.device.clone(), phase: live.phase,
             elapsed_ms: live.closed.unwrap_or_else(Instant::now).duration_since(self.started).as_millis(),
             cursor: logs.last().map_or(after, |line| line.seq),
             lost_logs: live.logs.front().map_or(0, |line| line.seq.saturating_sub(after + 1)),
@@ -316,13 +345,14 @@ impl Job {
             "idf_component_register(SRCS {} INCLUDE_DIRS \".\" PRIV_REQUIRES esp_driver_gpio esp_driver_i2c esp_driver_ledc esp_driver_uart esp_driver_spi esp_adc esp_timer)\n",
             files.join(" ")
         );
-        for (name, content) in [("CMakeLists.txt", CMAKE), ("sdkconfig.defaults", SDKCONFIG), ("main/CMakeLists.txt", &component)] {
+        let sdkconfig = format!("CONFIG_IDF_TARGET=\"{}\"\n{SDKCONFIG}", self.target.target());
+        for (name, content) in [("CMakeLists.txt", CMAKE), ("sdkconfig.defaults", &sdkconfig), ("main/CMakeLists.txt", &component)] {
             fs::write(path.join(name), content).map_err(|_| scratch_error.clone())?;
         }
         if self.cancelled() {
             return Err(CANCELLED);
         }
-        let mut command = toolchain.build_command(path)
+        let mut command = toolchain.build_command(path, self.target)
             .map_err(|_| BuildError::new("TOOLCHAIN_INVALID", "The isolated build command could not be prepared."))?;
         command.process_group(0);
         // These calls only change the child before exec. It inherits no server
@@ -355,7 +385,7 @@ impl Job {
         if !status.success() {
             return Err(BuildError::new("BUILD_FAILED", "ESP-IDF did not produce firmware. See the build output."));
         }
-        collect_artifacts(path, request)
+        collect_artifacts(path, request, self.target)
     }
 
     fn wait(&self, child: &mut Child, project: &Path) -> Result<ExitStatus, BuildError> {
@@ -439,10 +469,14 @@ fn read_logs(
 struct Layout {
     flash_files: BTreeMap<String, String>,
     extra_esptool_args: Esptool,
+    flash_settings: FlashSettings,
 }
 
 #[derive(Deserialize)]
-struct Esptool { chip: String }
+struct Esptool { chip: BuildChip }
+
+#[derive(Deserialize)]
+struct FlashSettings { flash_size: String, flash_mode: String }
 
 fn load_artifact(root: &Path, path: &str, max_bytes: usize) -> Result<Vec<u8>, BuildError> {
     if !safe_parts(path) {
@@ -462,14 +496,16 @@ fn load_artifact(root: &Path, path: &str, max_bytes: usize) -> Result<Vec<u8>, B
     Ok(data)
 }
 
-fn collect_artifacts(project: &Path, request: &BuildRequest) -> Result<Output, BuildError> {
+fn collect_artifacts(project: &Path, request: &BuildRequest, target: BuildChip) -> Result<Output, BuildError> {
     let root = project.join("build").canonicalize().map_err(|_| ARTIFACT_ERROR)?;
     if !root.starts_with(project) {
         return Err(ARTIFACT_ERROR);
     }
     let json = load_artifact(&root, "flasher_args.json", 32 * 1024)?;
     let layout: Layout = serde_json::from_slice(&json).map_err(|_| ARTIFACT_ERROR)?;
-    if layout.extra_esptool_args.chip != TARGET || layout.flash_files.len() != 3 {
+    if layout.extra_esptool_args.chip != target || layout.flash_files.len() != 3
+        || layout.flash_settings.flash_size != "4MB" || layout.flash_settings.flash_mode != "dio"
+    {
         return Err(ARTIFACT_ERROR);
     }
     let mut segments = Vec::new();
@@ -489,9 +525,9 @@ fn collect_artifacts(project: &Path, request: &BuildRequest) -> Result<Output, B
     let [(boot, _, loader), (table, _, partitions), (app, _, firmware)] = segments.as_slice() else {
         return Err(ARTIFACT_ERROR);
     };
-    if *boot != 0 || loader.first() != Some(&0xe9) || loader.len() > *table
-        || *table < 0x8000 || partitions.len() > 0x1000 || !partitions.starts_with(&[0xaa, 0x50])
-        || *table + partitions.len() > *app || firmware.first() != Some(&0xe9)
+    if *boot != target.boot_offset() || *table < 0x8000 || loader.len() > *table - *boot
+        || !target.matches_image(loader) || !target.matches_image(firmware)
+        || partitions.len() > 0x1000 || !partitions.starts_with(&[0xaa, 0x50]) || *table + partitions.len() > *app
     {
         return Err(ARTIFACT_ERROR);
     }
@@ -513,7 +549,7 @@ fn collect_artifacts(project: &Path, request: &BuildRequest) -> Result<Output, B
     }
     let source = serde_json::to_vec(&request.files).expect("serializable input map");
     Ok(Output { files, receipt: BuildReceipt {
-        build_id: request.id.clone(), profile: PROFILE, target: TARGET, sdk_version: SDK_VERSION,
+        build_id: request.id.clone(), profile: target.id(), target, device: request.device.clone(), sdk_version: SDK_VERSION,
         compiler_version: COMPILER_VERSION, source_sha256: sha256(&source), flash_bytes: FLASH_BYTES, artifacts,
     } })
 }

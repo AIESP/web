@@ -1,4 +1,5 @@
 mod build;
+mod profile;
 mod relay;
 mod toolchain;
 
@@ -27,8 +28,9 @@ use serde_json::{json, Value};
 use subtle::ConstantTimeEq;
 
 use build::{valid_id, BuildError, BuildRequest, Job, MAX_REQUEST_BYTES};
+use profile::{BuildChip, COMPILER_VERSION, FLASH_BYTES, SDK_VERSION};
 use relay::{Protocol, Relay};
-use toolchain::{Toolchain, COMPILER_VERSION, FLASH_BYTES, PROFILE, SDK_VERSION, TARGET};
+use toolchain::Toolchain;
 
 const MAX_RESULTS: usize = 8;
 
@@ -40,18 +42,21 @@ struct Options {
     python: Option<PathBuf>,
     work_root: Option<PathBuf>,
     llm_only: bool,
+    targets: Vec<BuildChip>,
 }
 
 impl Options {
     fn from_args() -> Result<Option<Self>, String> {
         let mut options = Self {
             port: 17839, origins: Vec::new(), sdk: None, tools: None, python: None, work_root: None, llm_only: false,
+            targets: Vec::new(),
         };
         let mut args = env::args().skip(1);
         while let Some(flag) = args.next() {
             if flag == "--help" || flag == "-h" {
                 println!("aiesp-tool-host --origin <exact browser origin> [--port 17839] [--idf-path <path>] \\
-                          \n                [--tools-path <path>] [--python-env <path>] [--work-root <path>] [--llm-only]");
+                          \n                [--tools-path <path>] [--python-env <path>] [--work-root <path>] [--llm-only] \\
+                          \n                [--target <esp32s3|esp32>] (repeat for both targets; default esp32s3)");
                 return Ok(None);
             }
             if flag == "--llm-only" {
@@ -66,11 +71,23 @@ impl Options {
                 "--tools-path" => options.tools = Some(value.into()),
                 "--python-env" => options.python = Some(value.into()),
                 "--work-root" => options.work_root = Some(value.into()),
+                "--target" => {
+                    let target = BuildChip::from_target(&value).ok_or("Build target must be esp32 or esp32s3")?;
+                    if !options.targets.contains(&target) {
+                        options.targets.push(target);
+                    }
+                }
                 _ => return Err(format!("Unknown option {flag}")),
             }
         }
         if options.origins.is_empty() || options.origins.len() > 8 {
             return Err("Supply one to eight --origin values for the workbench pages you trust".into());
+        }
+        if options.llm_only && !options.targets.is_empty() {
+            return Err("Model-only mode cannot enable firmware targets".into());
+        }
+        if !options.llm_only && options.targets.is_empty() {
+            options.targets.push(BuildChip::Esp32s3);
         }
         Ok(Some(options))
     }
@@ -95,6 +112,7 @@ struct Jobs {
 
 struct Host {
     toolchain: Option<Arc<Toolchain>>,
+    targets: Vec<BuildChip>,
     relay: Option<Relay>,
     scratch: PathBuf,
     origins: Vec<HeaderValue>,
@@ -112,6 +130,11 @@ fn fail(status: StatusCode, code: &'static str, message: &'static str) -> ApiErr
 }
 
 impl Host {
+    fn primary_target(&self) -> Option<BuildChip> {
+        self.targets.iter().copied().find(|chip| *chip == BuildChip::Esp32s3)
+            .or_else(|| self.targets.first().copied())
+    }
+
     fn job(&self, id: &str) -> Result<Arc<Job>, ApiError> {
         if !valid_id(id) {
             return Err(fail(StatusCode::BAD_REQUEST, "INVALID_BUILD_ID", "Invalid build ID."));
@@ -201,10 +224,14 @@ async fn authenticate(State(host): State<Shared>, request: Request, next: Next) 
 
 async fn health(State(host): State<Shared>) -> Json<Value> {
     let builds = host.toolchain.is_some();
+    let primary = host.primary_target();
+    let profiles: Vec<_> = host.targets.iter().map(|target| json!({
+        "profile":target.id(), "target":target, "flashBytes":FLASH_BYTES,
+    })).collect();
     Json(json!({
         "version": 1, "available": true, "scope": "local", "buildAvailable": builds,
-        "isolation": builds.then_some("macos-seatbelt"), "profile": builds.then_some(PROFILE),
-        "target": builds.then_some(TARGET), "sdkVersion": builds.then_some(SDK_VERSION),
+        "isolation": builds.then_some("macos-seatbelt"), "profile": primary.map(BuildChip::id), "profiles": profiles,
+        "target": primary, "sdkVersion": builds.then_some(SDK_VERSION),
         "compilerVersion": builds.then_some(COMPILER_VERSION), "flashBytes": builds.then_some(FLASH_BYTES),
         "llm": host.relay.as_ref().map_or_else(|| json!({"available":false}), Relay::description),
     }))
@@ -217,6 +244,7 @@ async fn start(State(host): State<Shared>, payload: Result<Json<BuildRequest>, J
         fail(error.status(), "INVALID_BUILD_REQUEST", "Send a bounded JSON request with an ID and source files.")
     })?;
     request.validate().map_err(|error| (StatusCode::UNPROCESSABLE_ENTITY, Json(error)))?;
+    let target = request.select_target(&host.targets).map_err(|error| (StatusCode::UNPROCESSABLE_ENTITY, Json(error)))?;
     let job = {
         let mut jobs = host.jobs.lock().unwrap();
         jobs.entries.retain(|job| !job.expired());
@@ -235,7 +263,7 @@ async fn start(State(host): State<Shared>, payload: Result<Json<BuildRequest>, J
         while jobs.entries.len() >= MAX_RESULTS {
             jobs.entries.pop_front();
         }
-        let job = Arc::new(Job::new(request.id.clone()));
+        let job = Arc::new(Job::new(&request, target));
         jobs.entries.push_back(Arc::clone(&job));
         job
     };
@@ -321,7 +349,7 @@ async fn run(options: Options) -> Result<(), String> {
     let toolchain = if options.llm_only {
         None
     } else {
-        Some(Arc::new(Toolchain::discover(options.sdk, options.tools, options.python)?))
+        Some(Arc::new(Toolchain::discover(options.sdk, options.tools, options.python, &options.targets)?))
     };
     let mut job_dir = tempfile::Builder::new();
     job_dir.prefix("aiesp-tool-host-");
@@ -342,7 +370,7 @@ async fn run(options: Options) -> Result<(), String> {
         .map_err(|_| "Cannot write the pairing file")?;
     drop(file);
     let host = Arc::new(Host {
-        toolchain, relay, scratch: scratch.clone(), origins: options.origins, port,
+        toolchain, targets: options.targets, relay, scratch: scratch.clone(), origins: options.origins, port,
         authorization: format!("Bearer {secret}").into_bytes(), jobs: Mutex::new(Jobs::default()),
         closing: AtomicBool::new(false),
     });
@@ -357,7 +385,7 @@ async fn run(options: Options) -> Result<(), String> {
         .layer(DefaultBodyLimit::max(MAX_REQUEST_BYTES))
         .layer(middleware::from_fn_with_state(Arc::clone(&host), authenticate))
         .with_state(Arc::clone(&host));
-    println!("{}", json!({"event":"listening", "baseUrl": base_url, "pairingFile": pairing, "profile": host.toolchain.is_some().then_some(PROFILE)}));
+    println!("{}", json!({"event":"listening", "baseUrl": base_url, "pairingFile": pairing, "profile": host.primary_target().map(BuildChip::id)}));
     io::stdout().flush().map_err(|_| "Cannot report the listening address")?;
     let result = axum::serve(listener, router).with_graceful_shutdown(shutdown(Arc::clone(&host))).await;
     host.cancel_all();

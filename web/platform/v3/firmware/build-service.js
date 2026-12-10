@@ -1,14 +1,35 @@
-import {createFirmwareClient, FIRMWARE_BUILD_PROFILE} from './client.js';
+import {createFirmwareClient, FIRMWARE_BUILD_PROFILES} from './client.js';
 import {commandOutcome} from '../commands.js';
 import {assertProjectContext,projectContext,projectError, safeProjectPath} from '../project.js';
 import {hashProjectBytes} from '../project-storage.js';
 import {firmwaresForProduct} from '../../firmware-target.js';
+import {chipForBoard} from '../../app-image.js';
 
 const notify = (listener, value) => {
   try { listener(value); } catch { /* Presentation errors do not change a build. */ }
 };
 const digestFiles = files => hashProjectBytes(JSON.stringify(Object.entries(files).sort(([a],[b]) => a.localeCompare(b))));
 const resourceId = (group,index,sha256) => `firmware-${group}-${index}-${sha256.slice(0,16)}`;
+
+export function firmwareBuildTarget(product) {
+  const {chip,id:productId,runtime} = product ?? {};
+  const profile = Object.hasOwn(FIRMWARE_BUILD_PROFILES,chip) ? FIRMWARE_BUILD_PROFILES[chip] : null;
+  if (!profile || !productId || !runtime?.board || chipForBoard(runtime.board)!==chip ||
+    !['partial','diagnostic','supported'].includes(runtime.status) ||
+    !(runtime.flashMb*1024*1024>=profile.flashBytes)) return null;
+  return {profile:profile.profile,device:{productId,board:runtime.board,chip}};
+}
+
+export function validateBuildDevice(product,receipt) {
+  if (!receipt?.device && !receipt?.profile && !receipt?.target) return;
+  const expected = firmwareBuildTarget(product);
+  const device = receipt.device;
+  if (!expected || receipt.profile!==expected.profile || receipt.target!==expected.device.chip ||
+    (device ? device.productId!==expected.device.productId || device.board!==expected.device.board || device.chip!==expected.device.chip
+      : receipt.target!=='esp32s3')) {
+    throw projectError('BUILD_TARGET_MISMATCH','This firmware build belongs to a different controller. Build again for the selected controller.');
+  }
+}
 
 function fileWithPath(bytes,path) {
   safeProjectPath(path);
@@ -40,12 +61,20 @@ export async function restoreFirmwareSource(store,project,selection) {
   if (!selection?.paths?.length || !['build','image'].includes(selection.format)) {
     throw projectError('NO_FIRMWARE_SOURCE','Select a project firmware source or build its source files.');
   }
+  const manifest = selection.receipt?.device ? selection.receipt.artifacts : null;
+  if (selection.receipt?.device && (!Array.isArray(manifest) || manifest.length!==selection.paths.length)) {
+    throw projectError('BUILD_LAYOUT_MISMATCH','The stored firmware files do not match the build manifest.');
+  }
   const items = new Map(project.resources.map(resource=>[resource.id,resource]));
   const files = [];
-  for (const id of selection.paths) {
+  for (const [index,id] of selection.paths.entries()) {
     const resource = items.get(id);
     if (resource?.type !== 'firmware-file' || resource.storage!=='local') {
       throw projectError('MISSING_FIRMWARE_RESOURCE','A local firmware file is missing from this project.');
+    }
+    const artifact = manifest?.[index];
+    if (manifest && (!artifact || artifact.path!==resource.path || artifact.sha256!==resource.sha256 || artifact.bytes!==resource.bytes)) {
+      throw projectError('BUILD_LAYOUT_MISMATCH','The stored firmware files do not match the build manifest.');
     }
     const bytes = await store.getAsset(resource.sha256);
     if (!bytes || bytes.byteLength !== resource.bytes) {
@@ -62,9 +91,16 @@ export async function restoreFirmwareSource(store,project,selection) {
 
 export function createFirmwareBuildService({controller,store,api,catalog,configureProject,emit=()=>{}}) {
   let client = null;
+  let profiles = [];
+  let deviceBinding = false;
   let receipt = null;
   let projectId = null;
   let pendingSelection = null;
+  const productFor = project => catalog.products.find(item => item.id===project.scene?.productId);
+  const supportsProduct = (product = productFor(controller.get())) => {
+    const target = firmwareBuildTarget(product);
+    return !!client && !!target && profiles.includes(target.profile);
+  };
   const configure = configureProject || (async (scene,project) => api.configureProject
     ? api.configureProject(scene,await hashProjectBytes(project.projectId),{system:project.system?.type==='aiesp-system'?project.system:null})
     : api.configure(scene));
@@ -73,12 +109,13 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
     if (source==='project') source=selection?.type==='build'?'build':selection?.type==='import'?'import':selection?.type==='scene'?'scene':project.scene?.firmware?'scene':project.build.imported?'import':'build';
     if (source==='build') {
       if (!project.build.lastBuild) throw projectError('NO_BUILD','Build the project firmware first.');
+      validateBuildDevice(productFor(project),project.build.lastBuild.receipt);
       if (verifyBuild&&project.build.lastBuild.sourceFingerprint!==await digestFiles(project.files)) throw projectError('STALE_BUILD','The source files changed. Build again before testing.');
       return {source:await restoreFirmwareSource(store,project,project.build.lastBuild),selection:{type:'build'}};
     }
     if (source==='import') return {source:await restoreFirmwareSource(store,project,project.build.imported),selection:{type:'import'}};
     if (source==='catalog') {
-      const product=catalog.products.find(item=>item.id===project.scene?.productId),item=firmwaresForProduct(catalog.firmwares,product).find(item=>item.id===firmwareId);
+      const item=firmwaresForProduct(catalog.firmwares,productFor(project)).find(item=>item.id===firmwareId);
       if (!item||['unavailable','unverified'].includes(item.status)||!item.source) throw projectError('UNKNOWN_FIRMWARE','Select a compatible, runnable catalog firmware.');
       return {source:item.source,selection:{type:'scene',firmwareId}};
     }
@@ -87,31 +124,41 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
   };
   const service = {
     describe() {
-      const derived = controller.get().build;
-      return {connected:!!client, profile:FIRMWARE_BUILD_PROFILE,
+      const project = controller.get(), derived = project.build, target = firmwareBuildTarget(productFor(project));
+      return {connected:!!client, profile:target?.profile ?? null, profiles:[...profiles], device:target?.device ?? null,
         artifact:derived.lastBuild ?? null, localFirmware:!!derived.imported,selection:derived.selection??null};
     },
     attached:() => !!client,
+    supportsProduct,
     async connect(options) {
       const candidate = createFirmwareClient(options);
       const health = await candidate.health();
       client = health.buildAvailable===false ? null : candidate;
-      notify(emit,{type:'build-connection',connected:!!client,profile:health.profile});
-      return {connected:!!client,profile:health.profile,llm:health.llm ?? null};
+      deviceBinding = !!client && Array.isArray(health.profiles);
+      profiles = !client ? [] : deviceBinding ? health.profiles.map(profile=>profile.profile) : [health.profile];
+      notify(emit,{type:'build-connection',connected:!!client,profile:health.profile,profiles:[...profiles]});
+      return {connected:!!client,profile:health.profile,profiles:[...profiles],llm:health.llm ?? null};
     },
     disconnect() {
       client = null;
+      profiles = [];
+      deviceBinding = false;
       notify(emit,{type:'build-connection',connected:false});
     },
     async build(transaction) {
       const actualClient = client;
       if (!actualClient) throw projectError('BUILD_HOST_NOT_CONNECTED','Connect the ESP-IDF build host.');
       const source = controller.get();
+      const product = productFor(source), target = firmwareBuildTarget(product);
+      if (!target || !supportsProduct(product)) {
+        throw projectError('BUILD_TARGET_UNAVAILABLE','The connected build host does not offer a profile for this controller.');
+      }
+      const binding = deviceBinding ? target : {};
       const sourceFingerprint = await digestFiles(source.files);
       transaction.assertCurrent();
       let result;
       try {
-        result = await actualClient.build({files:source.files},{
+        result = await actualClient.build({files:source.files,...binding},{
           signal:transaction.signal,
           onProgress:value => notify(emit,{type:'build-progress',value}),
           onLog:line => notify(emit,{type:'build-log',line}),
@@ -126,6 +173,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
           ? `${primary.path}:${primary.line} ${String(primary.message).slice(0,400)}`
           : 'The firmware host could not complete compilation. See the build log.');
       }
+      validateBuildDevice(product,result.receipt);
       transaction.assertCurrent();
       const encoded = await preserveFirmwareSource(store,result.source,{group:'build',kind:'derived'});
       transaction.assertCurrent();
@@ -178,8 +226,13 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
     async selectedLocalSource(project=controller.get()) {
       if (project.scene?.firmware||project.build.selection?.type==='scene') return null;
       if (!project.build.imported&&!project.build.lastBuild) return null;
-      const resolved=await resolveSource(project,{verifyBuild:false});
-      return resolved.source.file||resolved.source.files?resolved.source:null;
+      try {
+        const resolved=await resolveSource(project,{verifyBuild:false});
+        return resolved.source.file||resolved.source.files?resolved.source:null;
+      } catch (error) {
+        if (error.code==='BUILD_TARGET_MISMATCH') return null;
+        throw error;
+      }
     },
     recordImport(project,source) {
       return preserveFirmwareSource(store,source).then(value => {

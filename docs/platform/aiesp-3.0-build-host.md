@@ -1,6 +1,6 @@
 # AIESP 3.0 本机固件构建
 
-本机宿主为工作台提供 C/C++ 编译和诊断。当前固定 ESP-IDF v5.5.3、ESP32-S3、4 MiB DIO 全量烧录配置。应用源码可使用 GPIO、I²C、LEDC、UART、SPI、ADC 和定时器。现有装载器负责校验目标板、分区和完整镜像，通过同一个运行器执行。
+本机宿主为工作台提供 C/C++ 编译和诊断。ESP32-S3 和 ESP32 使用固定的 ESP-IDF v5.5.3 和 4 MiB DIO 仿真启动镜像。应用源码可使用 GPIO、I²C、LEDC、UART、SPI、ADC 和定时器。现有装载器校验目标芯片、分区和完整镜像，实际设备的 Flash 容量由产品配置决定。
 
 ## 启动并配对
 
@@ -11,6 +11,8 @@ cargo run --locked --manifest-path aiesp-tool-host/Cargo.toml -- \
   --origin http://127.0.0.1:8088 --port 17839
 ```
 
+缺省启用 ESP32-S3。启动时加 `--target esp32s3 --target esp32` 可在同一宿主启用两种构建目标。单独使用 `--target esp32` 只启用 ESP32。每次启动仍共享同一个配对令牌和一条构建队列。
+
 `--origin` 填写实际工作台的协议、主机名和端口。宿主在标准输出报告本机地址和配对文件路径。在「设置 → 模型服务」导入配对文件。每次启动生成新 Token，文件权限为 `0600`，正常退出时移除。选择「记住连接」时，令牌保存在此浏览器的独立加密记录中。刷新会恢复已保存的连接，宿主重启后需要重新配对。
 
 自定义安装可用 `--idf-path`、`--tools-path`、`--python-env`。未指定路径时，宿主读取 `IDF_PATH`、`IDF_TOOLS_PATH`、`IDF_PYTHON_ENV_PATH`。默认尝试工具缓存中的 `frameworks/esp-idf-v5.5.3` 与 `python_env/idf5.5_py3.11_env`。编译产物暂存于独立目录，可用 `--work-root` 指定父目录。
@@ -19,7 +21,7 @@ cargo run --locked --manifest-path aiesp-tool-host/Cargo.toml -- \
 
 ## 应用接口与验证
 
-`createFirmwareClient({baseUrl, token})` 提供 `health`、`startBuild`、`status`、`cancel`、`download`、`build`。高层调用 `build({files}, {signal, onProgress, onLog})` 绑定输入摘要、检查每个产物的 SHA-256，并返回 `{receipt, source}`。把 `source` 交给当前项目的 `espTester.loadFirmware(source)`，按项目设置选择存储空间。诊断使用项目相对路径与从 1 开始的行、列号。
+`createFirmwareClient({baseUrl, token})` 提供 `health`、`startBuild`、`status`、`cancel`、`download`、`build`。`health().profiles` 列出启用的配置。工作台对选中的产品调用 `build({files, profile, device}, {signal, onProgress, onLog})`，其中 `device` 包含 `productId`、`board` 和 `chip`。宿主根据构建时的产品目录校验这三项，并在回执中记录配置、板型、源码摘要和产物 SHA-256。`build({files})` 继续兼容旧版 ESP32-S3 调用。把返回的 `source` 交给当前项目的 `espTester.loadFirmware(source)`，按项目设置选择存储空间。诊断使用项目相对路径与从 1 开始的行、列号。
 
 烧录偏移以 ESP-IDF 原始布局和产物为准。[ESP-IDF flasher_args 格式](https://github.com/espressif/esp-idf/blob/v5.5.3/components/esptool_py/flasher_args.json.in)
 
@@ -30,7 +32,7 @@ node tools/aiesp-v3-build-probe.mjs \
   --host-bin aiesp-tool-host/target/debug/aiesp-tool-host --assets web
 ```
 
-联合探针要求已生成的 WASM 和 ESP32-S3 ROM。它实际启动宿主，检查配对与取消，验证编译诊断、产物摘要和相对偏移，并在浏览器同款 Worker 中从 ROM 装载编译结果。用 StopWatch 的按键 A 触发固件读取 GPIO2，检查新的串口输出。触屏、屏幕、其他芯片和真实设备刷写需要各自的验收。[联合验收记录](aiesp-3.0-build-host-verification.json)
+联合探针要求已生成的 WASM 和 ESP32-S3 ROM。它实际启动宿主，检查配对与取消，验证编译诊断、产物摘要和相对偏移，并在浏览器同款 Worker 中从 ROM 装载编译结果。用 StopWatch 的按键 A 触发固件读取 GPIO2，检查新的串口输出。添加 `--dual` 并准备 `esp32_rev300_rom.elf`，可用同一宿主验证 Core2 v1.1 的原始 ESP32 编译、装载和串口启动，并检查型号或芯片不匹配的请求。触屏、屏幕和真实设备刷写需要各自的验收。[ESP32-S3 验收记录](aiesp-3.0-build-host-verification.json)
 
 ## 配对的模型转发
 

@@ -23,6 +23,10 @@ const PATH = /^main\/(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\/)*[a-zA-Z0-9_-][a-zA-Z0-9_
 const ARTIFACT_PATH = /^(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(json|bin)$/;
 const MAX_SOURCE = 512 * 1024;
 const MAX_FLASH = 4 * 1024 * 1024;
+export const FIRMWARE_BUILD_PROFILES = Object.freeze({
+  esp32: Object.freeze({profile:'esp-idf-v5.5.3-esp32', target:'esp32', flashBytes:MAX_FLASH, bootOffset:0x1000, chipId:0}),
+  esp32s3: Object.freeze({profile:FIRMWARE_BUILD_PROFILE, target:'esp32s3', flashBytes:MAX_FLASH, bootOffset:0, chipId:9}),
+});
 const MAX_JSON = 2 * 1024 * 1024;
 const MAX_BODY = 768 * 1024;
 const SESSION = /^[0-9a-f]{64}$/;
@@ -121,21 +125,49 @@ async function boundedBytes(response, limit) {
   return data;
 }
 
-function statusShape(status, id) {
-  ensure(status?.id === id && status.profile === FIRMWARE_BUILD_PROFILE &&
+const profileByName = name => Object.values(FIRMWARE_BUILD_PROFILES).find(profile => profile.profile === name);
+const sameDevice = (a,b) => a == null ? b == null : !!b && a.productId===b.productId && a.board===b.board && a.chip===b.chip;
+const validDevice = (device,target) => device && Object.keys(device).length===3 && device.chip===target &&
+  typeof device.productId==='string' && /^[a-z0-9][a-z0-9:-]{0,79}$/.test(device.productId) &&
+  typeof device.board==='string' && /^[a-z0-9][a-z0-9_-]{0,79}$/.test(device.board);
+
+function buildTarget(profile,device) {
+  if (profile===undefined && device===undefined) return {profile:FIRMWARE_BUILD_PROFILE,device:null};
+  const selected = profileByName(profile);
+  ensure(selected, 'BUILD_TARGET_UNAVAILABLE', 'Select a trusted ESP-IDF firmware profile.');
+  ensure(validDevice(device,selected.target), 'BUILD_TARGET_MISMATCH', 'The profile must match the catalog product, board and chip.');
+  return {profile,device:{productId:device.productId,board:device.board,chip:device.chip}};
+}
+
+function assertBuildTarget(value,expected) {
+  ensure(!expected || value.profile===expected.profile && sameDevice(value.device,expected.device),
+    'BUILD_TARGET_MISMATCH', 'The host result belongs to a different build target.');
+}
+
+function validBoundTarget(value,profile) {
+  return value.device == null ? profile.target==='esp32s3' : validDevice(value.device,profile.target);
+}
+
+function statusShape(status, id, expected) {
+  const profile = profileByName(status?.profile);
+  ensure(status?.id === id && profile && validBoundTarget(status,profile) &&
+    (status.target===profile.target || status.target===undefined && !status.device) &&
     (ACTIVE.has(status.phase) || CLOSED.has(status.phase)) &&
     Number.isSafeInteger(status.cursor) && status.cursor >= 0 &&
     Array.isArray(status.logs) && status.logs.length <= 64 &&
     Array.isArray(status.diagnostics), 'INVALID_BUILD_REPLY', 'The build host returned an invalid job status.');
+  assertBuildTarget(status,expected);
   return status;
 }
 
-function artifactReceipt(receipt, id) {
-  ensure(receipt?.buildId === id && receipt.profile === FIRMWARE_BUILD_PROFILE &&
-    receipt.target === 'esp32s3' && receipt.sdkVersion === 'v5.5.3' &&
-    receipt.flashBytes === MAX_FLASH && SHA256.test(receipt.sourceSha256) &&
+function artifactReceipt(receipt, id, expected) {
+  const profile = profileByName(receipt?.profile);
+  ensure(receipt?.buildId === id && profile && validBoundTarget(receipt,profile) &&
+    receipt.target === profile.target && receipt.sdkVersion === 'v5.5.3' && receipt.compilerVersion === 'esp-14.2.0_20251107' &&
+    receipt.flashBytes === profile.flashBytes && SHA256.test(receipt.sourceSha256) &&
     Array.isArray(receipt.artifacts) && receipt.artifacts.length === 4,
   'INVALID_BUILD_REPLY', 'The build host returned an invalid flash receipt.');
+  assertBuildTarget(receipt,expected);
   let end = 0;
   const paths = new Set();
   for (const [index, artifact] of receipt.artifacts.entries()) {
@@ -154,7 +186,19 @@ function artifactReceipt(receipt, id) {
       end = artifact.offset + artifact.bytes;
     }
   }
+  ensure(receipt.artifacts[1].offset===profile.bootOffset, 'BUILD_LAYOUT_MISMATCH', 'The bootloader offset does not match the target chip.');
   return receipt;
+}
+
+function advertisedProfiles(health) {
+  if (health.profiles===undefined) return health.profile===FIRMWARE_BUILD_PROFILE;
+  const profiles = health.profiles;
+  return Array.isArray(profiles) && profiles.length>=1 && profiles.length<=2 &&
+    new Set(profiles.map(item=>item?.profile)).size===profiles.length && profiles.some(item=>item?.profile===health.profile) &&
+    profiles.every(item=>{
+      const profile = profileByName(item?.profile);
+      return profile && item.target===profile.target && item.flashBytes===profile.flashBytes;
+    });
 }
 
 function pairedLoopback(baseUrl, token, fetchImpl) {
@@ -237,33 +281,41 @@ export function createFirmwareClient({baseUrl = DEFAULT_FIRMWARE_HOST, token, fe
     return '/v1/builds/' + id;
   };
   const cancel = id => request(endpoint(id), {method: 'DELETE'});
-  const status = async (id, {after = 0, signal} = {}) => {
+  const readStatus = async (id, {after = 0, signal, expected} = {}) => {
     ensure(Number.isSafeInteger(after) && after >= 0, 'INVALID_BUILD_CURSOR', 'Invalid build log cursor.');
-    return statusShape(await request(endpoint(id) + '?after=' + after, {signal}), id);
+    return statusShape(await request(endpoint(id) + '?after=' + after, {signal}), id, expected);
   };
 
-  async function startBuild({files}, {signal, id = buildId()} = {}) {
+  const status = (id, {after, signal, profile, device} = {}) => readStatus(id, {after,signal,
+    expected:profile===undefined&&device===undefined ? null : buildTarget(profile,device),
+  });
+
+  async function startBuild({files, profile, device}, {signal, id = buildId()} = {}) {
     const source = normalizeFiles(files);
+    const target = buildTarget(profile,device);
+    const body = {id,files:source,...(target.device ? target : {})};
     endpoint(id);
     try {
-      return statusShape(await request('/v1/builds', {method: 'POST', body: {id, files: source}, signal}), id);
+      return statusShape(await request('/v1/builds', {method:'POST',body,signal}), id, target);
     } catch (cause) {
-      if (signal?.aborted || ['BUILD_HOST_UNREACHABLE', 'INVALID_BUILD_REPLY'].includes(cause.code)) {
+      if (signal?.aborted || !cause.details?.status && ['BUILD_HOST_UNREACHABLE','INVALID_BUILD_REPLY','BUILD_TARGET_MISMATCH'].includes(cause.code)) {
         await cancel(id).catch(() => {});
       }
       throw cause;
     }
   }
 
-  async function download(id, {signal} = {}) {
-    const job = await status(id, {signal});
-    ensure(job.phase === 'succeeded', 'BUILD_NOT_READY', 'Wait for successful compilation before loading firmware.');
-    const receipt = artifactReceipt(job.receipt, id);
+  async function downloadReceipt(receipt, signal) {
+    const profile = profileByName(receipt.profile);
     const files = [];
     for (const artifact of receipt.artifacts) {
-      const bytes = await request(endpoint(id) + '/artifacts/' + artifact.index, {signal, binaryLimit: artifact.bytes});
+      const bytes = await request(endpoint(receipt.buildId) + '/artifacts/' + artifact.index, {signal, binaryLimit: artifact.bytes});
       ensure(bytes?.length === artifact.bytes && await sha256(bytes) === artifact.sha256,
         'ARTIFACT_HASH_MISMATCH', 'The downloaded artifact failed verification.');
+      if (artifact.index === 1 || artifact.index === 3) {
+        ensure(bytes.length>=24 && bytes[0]===0xe9 && (bytes[12] | bytes[13]<<8)===profile.chipId,
+          'BUILD_LAYOUT_MISMATCH', 'A firmware image header targets a different chip.');
+      }
       const file = new File([bytes], artifact.path.split('/').at(-1));
       Object.defineProperty(file, 'webkitRelativePath', {value: artifact.path});
       files.push(file);
@@ -277,8 +329,16 @@ export function createFirmwareClient({baseUrl = DEFAULT_FIRMWARE_HOST, token, fe
     return {receipt, source: {format: 'build', files}};
   }
 
-  async function build({files}, {signal, onProgress, onLog} = {}) {
+  async function download(id, {signal,profile,device} = {}) {
+    const job = await status(id,{signal,profile,device});
+    ensure(job.phase === 'succeeded', 'BUILD_NOT_READY', 'Wait for successful compilation before loading firmware.');
+    const receipt = artifactReceipt(job.receipt,id,{profile:job.profile,device:job.device});
+    return downloadReceipt(receipt,signal);
+  }
+
+  async function build({files,profile,device}, {signal, onProgress, onLog} = {}) {
     const normalized = normalizeFiles(files);
+    const target = buildTarget(profile,device);
     const expected = await sha256(encoder.encode(JSON.stringify(normalized)));
     const id = buildId();
     let job;
@@ -287,11 +347,11 @@ export function createFirmwareClient({baseUrl = DEFAULT_FIRMWARE_HOST, token, fe
       onProgress?.(current);
     };
     try {
-      job = await startBuild({files: normalized}, {signal, id});
+      job = await startBuild({files:normalized,...(target.device ? target : {})},{signal,id});
       report(job);
       while (ACTIVE.has(job.phase) || job.logs.length === 64) {
         if (job.logs.length < 64) await wait(250, signal);
-        job = await status(id, {after: job.cursor, signal});
+        job = await readStatus(id, {after:job.cursor,signal,expected:target});
         report(job);
       }
       if (job.phase !== 'succeeded') {
@@ -299,9 +359,9 @@ export function createFirmwareClient({baseUrl = DEFAULT_FIRMWARE_HOST, token, fe
           id, phase: job.phase, diagnostics: job.diagnostics, elapsedMs: job.elapsedMs,
         });
       }
-      const receipt = artifactReceipt(job.receipt, id);
+      const receipt = artifactReceipt(job.receipt,id,target);
       ensure(receipt.sourceSha256 === expected, 'BUILD_SOURCE_MISMATCH', 'The build receipt was for different source files.');
-      return await download(id, {signal});
+      return await downloadReceipt(receipt,signal);
     } catch (cause) {
       if (job && ACTIVE.has(job.phase)) await cancel(id).catch(() => {});
       throw cause;
@@ -312,7 +372,7 @@ export function createFirmwareClient({baseUrl = DEFAULT_FIRMWARE_HOST, token, fe
     async health({signal} = {}) {
       const health = await request('/v1/health', {signal});
       ensure(health?.version === 1 && health.available === true &&
-        (health.profile === FIRMWARE_BUILD_PROFILE || health.buildAvailable === false && health.llm?.available === true),
+        (health.buildAvailable === false ? health.llm?.available === true : advertisedProfiles(health)),
         'BUILD_HOST_INCOMPATIBLE', 'The local host does not support this ESP-IDF build profile.');
       return health;
     },

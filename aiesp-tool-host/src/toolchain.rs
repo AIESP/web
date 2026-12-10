@@ -4,11 +4,7 @@ use std::{
     process::{Command, Stdio},
 };
 
-pub const TARGET: &str = "esp32s3";
-pub const SDK_VERSION: &str = "v5.5.3";
-pub const COMPILER_VERSION: &str = "esp-14.2.0_20251107";
-pub const PROFILE: &str = "esp-idf-v5.5.3-esp32s3";
-pub const FLASH_BYTES: usize = 4 * 1024 * 1024;
+use crate::profile::{BuildChip, COMPILER_VERSION, SDK_VERSION};
 
 pub struct Toolchain {
     sdk: PathBuf,
@@ -52,7 +48,7 @@ fn command_text(program: &Path, args: &[&str]) -> Result<String, String> {
 }
 
 impl Toolchain {
-    pub fn discover(sdk: Option<PathBuf>, tools: Option<PathBuf>, python_env: Option<PathBuf>) -> Result<Self, String> {
+    pub fn discover(sdk: Option<PathBuf>, tools: Option<PathBuf>, python_env: Option<PathBuf>, targets: &[BuildChip]) -> Result<Self, String> {
         if !cfg!(target_os = "macos") {
             return Err("The isolated native builder requires macOS Seatbelt".into());
         }
@@ -81,9 +77,12 @@ impl Toolchain {
             &tools.join("tools/xtensa-esp-elf").join(COMPILER_VERSION).join("xtensa-esp-elf"),
             "Pinned Xtensa compiler",
         )?;
-        let compiler = command_text(&xtensa.join("bin/xtensa-esp32s3-elf-gcc"), &["--version"])?;
-        if !compiler.lines().next().is_some_and(|line| line.contains(COMPILER_VERSION)) {
-            return Err(format!("This profile requires the Xtensa compiler {COMPILER_VERSION}"));
+        for target in targets {
+            let compiler = xtensa.join(format!("bin/xtensa-{}-elf-gcc", target.target()));
+            let version = command_text(&compiler, &["--version"])?;
+            if !version.lines().next().is_some_and(|line| line.contains(COMPILER_VERSION)) {
+                return Err(format!("The {} profile requires the Xtensa compiler {COMPILER_VERSION}", target.target()));
+            }
         }
         let developer = command_text(Path::new("/usr/bin/xcode-select"), &["-p"])?;
         let developer = canonical_dir(Path::new(developer.trim()), "Xcode command-line developer tools")?;
@@ -164,7 +163,7 @@ impl Toolchain {
         ))
     }
 
-    pub fn build_command(&self, project: &Path) -> Result<Command, String> {
+    pub fn build_command(&self, project: &Path, target: BuildChip) -> Result<Command, String> {
         let mut command = Command::new("/usr/bin/sandbox-exec");
         command
             .arg("-p")
@@ -181,7 +180,7 @@ impl Toolchain {
             .env("IDF_TOOLS_PATH", &self.tools)
             .env("IDF_PYTHON_ENV_PATH", &self.python_env)
             .env("DEVELOPER_DIR", &self.developer)
-            .env("IDF_TARGET", TARGET)
+            .env("IDF_TARGET", target.target())
             .env("IDF_COMPONENT_MANAGER", "0")
             .env("PYTHONDONTWRITEBYTECODE", "1")
             .env("PYTHONNOUSERSITE", "1")
