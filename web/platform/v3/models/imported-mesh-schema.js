@@ -1,0 +1,134 @@
+export const IMPORTED_MESH_KIND = 'imported-mesh';
+export const MODEL_MESH_MIME = 'model/gltf-binary';
+export const MODEL_MESH_RESOURCE_TYPE = 'model-mesh';
+export const MAX_GLB_BYTES = 64 * 1024 * 1024;
+export const MAX_GLB_NODES = 512;
+export const MAX_GLB_DEPTH = 32;
+
+const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/u;
+const RESOURCE_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
+const CONTROLS = /[\x00-\x1f\x7f]/u;
+
+export function meshError(code, message) {
+  return Object.assign(new Error(message), {code});
+}
+
+function invalid(message) {
+  throw meshError('INVALID_IMPORTED_MESH', message);
+}
+
+function fields(value, allowed, label) {
+  if (!value || ![Object.prototype, null].includes(Object.getPrototypeOf(value)) ||
+    Object.getOwnPropertySymbols(value).length ||
+    Object.entries(Object.getOwnPropertyDescriptors(value)).some(([key, descriptor]) =>
+      !allowed.includes(key) || !Object.hasOwn(descriptor, 'value'))) {
+    invalid(label + ' has unknown or invalid fields.');
+  }
+}
+
+function identifier(value, label, pattern = ID) {
+  if (typeof value !== 'string' || !pattern.test(value)) invalid(label + ' requires a stable ID.');
+  return value;
+}
+
+function labelText(value, label, max) {
+  if (typeof value !== 'string' || !value.trim() || value.length > max || CONTROLS.test(value)) {
+    invalid(label + ' must contain at most ' + max + ' characters.');
+  }
+  return value.trim();
+}
+
+function vector(values, low, high, label) {
+  if (!Array.isArray(values) || values.length !== 3 ||
+    Array.from(values).some(value => !Number.isFinite(value) || value < low || value > high)) {
+    invalid(label + ' must contain three finite values within the supported range.');
+  }
+  return [...values];
+}
+
+export function identityMeshPose() {
+  return {positionM:[0, 0, 0], rotationRad:[0, 0, 0], scale:[1, 1, 1]};
+}
+
+export function validateMeshPose(value) {
+  fields(value, ['positionM','rotationRad','scale'], 'Mesh pose');
+  return {
+    positionM: vector(value.positionM, -100, 100, 'Mesh position'),
+    rotationRad: vector(value.rotationRad, -2 * Math.PI, 2 * Math.PI, 'Mesh rotation'),
+    scale: vector(value.scale, 0.0001, 1000, 'Mesh scale'),
+  };
+}
+
+function mount(value) {
+  fields(value, ['bodyId'], 'Mesh mount');
+  return {bodyId:identifier(value.bodyId, 'Simulation body')};
+}
+
+function declaredNodes(value) {
+  if (!Array.isArray(value) || !value.length || value.length > MAX_GLB_NODES) {
+    invalid('An imported mesh requires a bounded node list.');
+  }
+  const nodes = Array.from(value, item => {
+    fields(item, ['id','name','parentId','mesh'], 'Imported node');
+    if (typeof item.mesh !== 'boolean') invalid('Each imported node must identify whether it contains a mesh.');
+    return {
+      id:identifier(item.id, 'Imported node'),
+      name:labelText(item.name, 'Imported node name', 160),
+      ...(item.parentId === undefined ? {} : {parentId:identifier(item.parentId, 'Parent node')}),
+      mesh:item.mesh,
+    };
+  });
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  if (byId.size !== nodes.length || !nodes.some(node => node.mesh)) {
+    invalid('Imported node IDs must be unique and include at least one mesh.');
+  }
+  for (const node of nodes) {
+    let depth = 1;
+    let parent = node.parentId;
+    while (parent !== undefined) {
+      if (++depth > MAX_GLB_DEPTH || !byId.has(parent)) invalid('Imported node hierarchy is cyclic, missing a parent or too deep.');
+      parent = byId.get(parent).parentId;
+    }
+  }
+  return {nodes, byId};
+}
+
+export function validateImportedMeshModel(value) {
+  fields(value, ['kind','id','name','assemblyId','assetId','pose','nodes','placements','mount','source'], 'Imported mesh');
+  if (value.kind !== IMPORTED_MESH_KIND) invalid('Expected an imported mesh.');
+  const {nodes, byId} = declaredNodes(value.nodes);
+  const placements = value.placements ?? [];
+  if (!Array.isArray(placements) || placements.length > nodes.length) invalid('Invalid imported mesh node placements.');
+  const placed = new Set();
+  const normalizedPlacements = Array.from(placements, item => {
+    fields(item, ['nodeId','pose','mount'], 'Imported node placement');
+    if (!byId.has(item.nodeId) || placed.has(item.nodeId) || (!Object.hasOwn(item,'pose') && !Object.hasOwn(item,'mount'))) {
+      invalid('Each node placement must address a distinct imported node and supply a pose or mount.');
+    }
+    placed.add(item.nodeId);
+    return {
+      nodeId:item.nodeId,
+      ...(item.pose === undefined ? {} : {pose:validateMeshPose(item.pose)}),
+      ...(item.mount === undefined ? {} : {mount:mount(item.mount)}),
+    };
+  });
+  fields(value.source, ['format','name','axis','unit','preparation'], 'Mesh source');
+  if (value.source.format !== 'glb2' || value.source.axis !== 'y-up' || value.source.unit !== 'm') {
+    invalid('Mesh sources use glTF 2.0 GLB coordinates in metres, with Y up.');
+  }
+  return {
+    kind:IMPORTED_MESH_KIND,
+    id:identifier(value.id, 'Imported mesh'),
+    name:labelText(value.name, 'Imported mesh name', 160),
+    ...(value.assemblyId === undefined ? {} : {assemblyId:identifier(value.assemblyId, 'Model assembly')}),
+    assetId:identifier(value.assetId, 'Mesh asset', RESOURCE_ID),
+    pose:validateMeshPose(value.pose ?? identityMeshPose()),
+    nodes,
+    placements:normalizedPlacements,
+    ...(value.mount === undefined ? {} : {mount:mount(value.mount)}),
+    source:{
+      format:'glb2', name:labelText(value.source.name, 'Mesh source name', 160), axis:'y-up', unit:'m',
+      ...(value.source.preparation === undefined ? {} : {preparation:labelText(value.source.preparation, 'Mesh coordinate preparation', 600)}),
+    },
+  };
+}
