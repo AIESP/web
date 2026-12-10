@@ -251,7 +251,8 @@ function applyTorques(bodies, specs, joints, states, drives, actuatorSpecs, exte
     if (spec.kind !== 'revolute') continue;
     const {parent, child, joint} = joints.get(spec.id);
     const speed = states.get(spec.id).speedRadS;
-    const friction = spec.frictionNm * clamp(speed / 0.2, -1, 1) + spec.dampingNmsPerRad * speed;
+    const dryFrictionNm = spec.frictionModel === 'constraint' ? 0 : spec.frictionNm * clamp(speed / 0.2, -1, 1);
+    const friction = dryFrictionNm + spec.dampingNmsPerRad * speed;
     const drive = drives.get(spec.id);
     if (drive?.controlModel === 'constraint') {
       const {stiffnessNmPerRad, dampingNmsPerRad} = actuatorSpecs.get(drive.id);
@@ -277,7 +278,15 @@ export async function createProductPlant(value) {
     world.numSolverIterations = 8;
     for (const body of spec.bodies) bodies.set(body.id, createBody(rapier, world, body));
     for (const mount of spec.mounts) attachPayload(rapier, world, bodies, mount);
-    for (const joint of spec.joints) joints.set(joint.id, createJoint(rapier, world, bodies, joint));
+    for (const jointSpec of spec.joints) {
+      const entry = createJoint(rapier, world, bodies, jointSpec);
+      if (jointSpec.frictionModel === 'constraint') {
+        entry.joint.configureMotorModel(rapier.MotorModel.ForceBased);
+        entry.joint.configureMotorVelocity(0, 2);
+        entry.joint.setMotorMaxForce(jointSpec.frictionNm);
+      }
+      joints.set(jointSpec.id, entry);
+    }
     for (const actuator of spec.actuators) {
       if (actuator.controlModel === 'constraint') {
         joints.get(actuator.jointId).joint.configureMotorModel(rapier.MotorModel.ForceBased);
@@ -307,6 +316,12 @@ export async function createProductPlant(value) {
     throw error;
   }
   const jointsById = () => new Map(jointStates.map(joint => [joint.id, joint]));
+  const initialJoints = jointsById();
+  const measurementWindows = new Map(spec.actuators.filter(actuator => actuator.drive?.feedbackWindowS)
+    .map(actuator => [actuator.jointId,{
+      samples:[{step:0,angleRad:initialJoints.get(actuator.jointId).angleRad}],
+      limit:Math.ceil(actuator.drive.feedbackWindowS / spec.stepSeconds) + 1,
+    }]));
   const requests = () => readRequests(spec.actuators, jointsById(), pwm, busDrive);
   const supply = (cutoff, commands = requests()) => network ? network.sample(environment, commands) : {
     battery:powerAt(spec.battery, remainingAh / spec.battery.capacityAh, cutoff, environment, commands),
@@ -350,8 +365,11 @@ export async function createProductPlant(value) {
       const model = actuatorSpecs.get(actuator.id);
       const voltageV = voltageFor(provision, model);
       const powered = voltageV > 0 && actuator.powered;
+      const first = measurementWindows.get(actuator.jointId)?.samples[0];
+      const speedRadS = first && step > first.step
+        ? (actuator.angleRad - first.angleRad) / ((step - first.step) * spec.stepSeconds) : actuator.speedRadS;
       return {instanceId:model.drive.instanceId, angleRad:actuator.angleRad * model.direction,
-        speedRadS:actuator.speedRadS * model.direction, currentA:powered ? actuator.currentA : 0, voltageV, powered};
+        speedRadS:speedRadS * model.direction, currentA:powered ? actuator.currentA : 0, voltageV, powered};
     });
     return structuredClone({
       type: spec.type, version: spec.version, engine,
@@ -413,6 +431,12 @@ export async function createProductPlant(value) {
       }
       step++;
       drives = nextDrives;
+      for (const joint of jointStates) {
+        const window = measurementWindows.get(joint.id);
+        if (!window) continue;
+        window.samples.push({step,angleRad:joint.angleRad});
+        if (window.samples.length > window.limit) window.samples.shift();
+      }
       return snapshot();
     },
     dispose() {

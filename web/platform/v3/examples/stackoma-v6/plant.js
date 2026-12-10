@@ -107,10 +107,10 @@ function addLeg(plant, chassis, corner, channel, servoInstanceId) {
     hinge(`hip-carrier-${id}`,upper,carrier,upperEnd,hipAxis),
     hinge(`hip-loop-${id}`,lower,carrier,lowerEnd,hipAxis,{closure:true}),
     hinge(steeringId,carrier,steering,hub,Y,{limitsRad:[steer.angleRangeRad[0],steer.angleRangeRad[2]]}),
-    hinge(axleId,steering,wheel,hub,axle,{frictionNm:.004,dampingNmsPerRad:.004}),
+    hinge(axleId,steering,wheel,hub,axle,{frictionNm:.008,frictionModel:'constraint',dampingNmsPerRad:.004}),
   );
   plant.actuators.push(hip,steer,{
-    id:`roller-${id}`,kind:'bus-velocity',jointId:axleId,drive:{instanceId:`wheel-${id}`},
+    id:`roller-${id}`,kind:'bus-velocity',jointId:axleId,drive:{instanceId:`wheel-${id}`,feedbackWindowS:.10},
     railId:`roller-${id}-12v`,referenceVoltageV:12,minSupplyVoltageV:6,maxSupplyVoltageV:16,
     maxCommandSpeedRadS:40,noLoadSpeedRadS:251,stallTorqueNm:.049,speedGainNmsPerRad:.016,
     idleCurrentA:.038,stallCurrentA:.73,

@@ -58,10 +58,16 @@ test('Four low-current wheel commands roll the loaded chassis forward, then stop
   const plant = await createProductPlant(createStackomaV6PlantSpec());
   t.after(() => plant.dispose());
   const rest = advance(plant, 250, {pwm:signals()});
-  const driven = advance(plant, 50, {pwm:signals({8:1680,9:1320,12:1580,13:1420}), drive:wheels(true)});
-  assert.equal(driven.step, 300);
+  advance(plant, 100, {pwm:signals({8:1680,9:1320,12:1580,13:1420}), drive:wheels(true)});
+  const prior = plant.snapshot();
+  const driven = advance(plant, 20);
+  assert.equal(driven.step, 370);
   assert.ok(chassis(driven).positionM[2] < chassis(rest).positionM[2] - .001);
-  assert.ok(wheelSpeeds(driven).every(speed => speed > .10 && speed < 1.83));
+  assert.ok(wheelSpeeds(driven).every(speed => speed > .04 && speed < 1.83));
+  for (const wheel of driven.driveFeedback) {
+    const angleChange = wheel.angleRad - prior.driveFeedback.find(item => item.instanceId === wheel.instanceId).angleRad;
+    close(wheel.speedRadS, angleChange / .10, 1e-10);
+  }
   assert.ok(driven.driveFeedback.every(wheel => wheel.powered && wheel.voltageV === 12 && wheel.currentA <= .20000001));
   assert.ok(Math.abs(byId(driven.joints, 'shoulder-l').angleRad - byId(rest.joints, 'shoulder-l').angleRad) > .06);
   assert.equal(byId(driven.actuators, 'shoulder-l').appliedTorqueNm, null);

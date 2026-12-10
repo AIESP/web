@@ -180,7 +180,7 @@ function mountSpec(value, path, bodies) {
 
 function jointSpec(value, path, bodies) {
   const entry = object(value, ['id', 'kind', 'parentId', 'childId', 'parentAnchorM', 'childAnchorM',
-    'axis', 'limitsRad', 'frictionNm', 'dampingNmsPerRad', 'closure'], path);
+    'axis', 'limitsRad', 'frictionNm', 'frictionModel', 'dampingNmsPerRad', 'closure'], path);
   const id = identifier(entry.id, `${path}.id`);
   const kind = choice(entry.kind, ['fixed', 'revolute'], `${path}.kind`);
   const parentId = identifier(entry.parentId, `${path}.parentId`);
@@ -197,7 +197,7 @@ function jointSpec(value, path, bodies) {
   if (Math.hypot(...sub(end, start)) > 0.0001) invalid(path, 'initial anchors differ by more than 0.1 mm');
   const result = {id, kind, parentId, childId, parentAnchorM, childAnchorM};
   if (kind === 'fixed') {
-    const field = ['axis', 'limitsRad', 'frictionNm', 'dampingNmsPerRad', 'closure'].find(key => entry[key] !== undefined);
+    const field = ['axis', 'limitsRad', 'frictionNm', 'frictionModel', 'dampingNmsPerRad', 'closure'].find(key => entry[key] !== undefined);
     if (field) invalid(`${path}.${field}`, 'requires a revolute joint');
     return result;
   }
@@ -210,6 +210,9 @@ function jointSpec(value, path, bodies) {
   }
   result.frictionNm = number(entry.frictionNm ?? 0, 0, 1, `${path}.frictionNm`);
   result.dampingNmsPerRad = number(entry.dampingNmsPerRad ?? 0.001, 0, 1, `${path}.dampingNmsPerRad`);
+  if (entry.frictionModel !== undefined) {
+    result.frictionModel = choice(entry.frictionModel, ['constraint'], `${path}.frictionModel`);
+  }
   return result;
 }
 
@@ -259,6 +262,7 @@ function actuatorSpec(value, path, joints) {
   }
   if (entry.controlModel !== undefined) {
     if (kind !== 'pwm-position') invalid(`${path}.controlModel`, 'requires a position actuator');
+    if (joint.frictionModel === 'constraint') invalid(`${path}.controlModel`, 'the joint constraint motor already models friction');
     actuator.controlModel = choice(entry.controlModel, ['constraint'], `${path}.controlModel`);
   }
   if (bus) {
@@ -266,8 +270,11 @@ function actuatorSpec(value, path, joints) {
       .find(key => entry[key] !== undefined);
     if (inapplicable) invalid(`${path}.${inapplicable}`, 'does not apply to a bus velocity actuator');
     if (joint.limitsRad) invalid(`${path}.jointId`, 'a velocity actuator needs a joint without angular limits');
-    const drive = object(entry.drive, ['instanceId'], `${path}.drive`);
+    const drive = object(entry.drive, ['instanceId', 'feedbackWindowS'], `${path}.drive`);
     actuator.drive = {instanceId: identifier(drive.instanceId, `${path}.drive.instanceId`)};
+    if (drive.feedbackWindowS !== undefined) {
+      actuator.drive.feedbackWindowS = number(drive.feedbackWindowS, .01, .25, `${path}.drive.feedbackWindowS`);
+    }
     actuator.maxCommandSpeedRadS = number(entry.maxCommandSpeedRadS ?? Math.min(actuator.noLoadSpeedRadS, 100),
       0.1, Math.min(actuator.noLoadSpeedRadS, 100), `${path}.maxCommandSpeedRadS`);
     actuator.speedGainNmsPerRad = number(entry.speedGainNmsPerRad, 0.0001, 0.3, `${path}.speedGainNmsPerRad`);
