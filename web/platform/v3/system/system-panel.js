@@ -1,0 +1,735 @@
+const messages = {
+  zh: {
+    title: '产品系统', unsupported: '当前可执行的 I²C 路由为 StopWatch Grove（SDA 10、SCL 11），逻辑 VCC 与执行器 V+ 分开。',
+    configured: '系统已应用', noSystem: '未应用系统', editing: '草稿有改动', checking: '正在处理…',
+    mechanical: '机电示例', electronic: '电子示例', check: '检查配置', apply: '应用系统', remove: '解除系统',
+    applyHelp: '应用或解除系统会停止当前运行，请重新载入固件。草稿中的参数和模型来自估计时，应在校验和实测后再用于设备。',
+    sampleReady: '示例已载入草稿。', checked: '配置检查通过。', applied: '系统已应用。请载入固件。', removed: '系统已解除。',
+    changedElsewhere: '已应用配置发生变化，草稿仍保留。',
+    sampleMissing: '示例未返回有效的产品系统描述。',
+    invalidJson: '草稿需要有效的 JSON 系统描述。', invalidNumber: '请输入有效且在范围内的数值。',
+    topology: '系统连接', draftTopology: '草稿连接', noTopology: '载入示例或编辑系统描述以查看连接。',
+    supplyRail: '执行器 V+', logicRail: '逻辑 VCC', i2cRoute: 'I²C · SDA 10 / SCL 11 · 共地',
+    noBattery: '独立供电', battery: '电池模型', voltage: '负载电压', current: '负载电流', charge: '剩余电量', time: '客体时间',
+    joint: '关节', noJoint: '无可选关节', encoder: '角度传感器样本', target: '目标', measured: '实际', speed: '角速度', torque: '驱动力矩',
+    runtime: '运行与故障', waiting: '载入固件后显示运行数据，可在运行或暂停时调整环境。',
+    running: '运行观测', electronicsOnly: '此系统只启用电子外设，可查看固件产生的 PWM。',
+    off: '断开', on: '接通', liveState: 'V+ 当前状态', noReading: '—',
+    powerOn: '接通电池', powerOff: '切断电池', switched: '已更新电池开关。',
+    undervoltage: '欠压锁断，请检查供电后重启。', depleted: '电量耗尽，请重启以恢复初始电量。',
+    load: '外部负载（N·m）', loadNow: '当前负载', setLoad: '施加负载', clearLoad: '清除负载', loadSet: '已更新关节负载。',
+    routedDevice: '外设实例', noDevice: '无可选外设', disconnect: '模拟断线', connect: '恢复连接', stateChanged: '已更新外设状态。',
+    turnOffOutput: '关闭 PWM 输出', turnOnOutput: '启用 PWM 输出', setVcc: '设置 VCC（V）', setVPlus: '设置 V+（V）',
+    setVoltage: '设置', enable: '驱动有效', signalOnly: '有信号 · 无负载供电',
+    draft: '配置表单与 JSON', resetDraft: '重载已应用配置', json: '系统描述 JSON', parameter: '参数对象',
+    noParameters: '草稿没有可编辑的参数对象。', applyFields: '写入草稿', draftChanged: '参数已写入草稿，请检查后应用。',
+    address: 'I²C 地址（十六进制）', capacity: '容量（Ah）', resistance: '内阻（Ω）', cutoff: '欠压阈值（V）',
+    soc: '初始电量（%）', friction: '摩擦力矩（N·m）', damping: '阻尼（N·m·s/rad）',
+    view: '展开 3D 场景', orbit: '斜视', top: '俯视', resetView: '重新居中', liveView: '当前仿真位置',
+    preview: '初始配置预览', noView: '配置机械模型后可查看场景。', noWebgl: '3D 视图不可用，仍可读取系统数据。',
+  },
+  en: {
+    title: 'Product system', unsupported: 'The executable I²C route is StopWatch Grove (SDA 10, SCL 11). Logic VCC and actuator V+ are separate.',
+    configured: 'System applied', noSystem: 'No system applied', editing: 'Draft edited', checking: 'Working…',
+    mechanical: 'Mechanical example', electronic: 'Electronics example', check: 'Check configuration', apply: 'Apply system', remove: 'Remove system',
+    applyHelp: 'Applying or removing a system stops execution. Reload firmware to run again. Verify estimated parameters against hardware before relying on them.',
+    sampleReady: 'Example loaded into the draft.', checked: 'Configuration passed validation.', applied: 'System applied. Load firmware next.', removed: 'System removed.',
+    changedElsewhere: 'The applied system changed. Your draft is preserved.',
+    sampleMissing: 'The example did not return a valid system description.',
+    invalidJson: 'Enter a valid JSON system description.', invalidNumber: 'Enter a finite number within the allowed range.',
+    topology: 'System connections', draftTopology: 'Draft connections', noTopology: 'Load an example or edit the description to see its connections.',
+    supplyRail: 'Actuator V+', logicRail: 'Logic VCC', i2cRoute: 'I²C · SDA 10 / SCL 11 · common ground',
+    noBattery: 'Separate supply', battery: 'Battery model', voltage: 'Loaded voltage', current: 'Load current', charge: 'Remaining charge', time: 'Guest time',
+    joint: 'Joint', noJoint: 'No available joints', encoder: 'Angle sensor sample', target: 'Target', measured: 'Actual', speed: 'Angular speed', torque: 'Drive torque',
+    runtime: 'Runtime and faults', waiting: 'Load firmware to see readings. Adjust the environment while running or paused.',
+    running: 'Runtime readings', electronicsOnly: 'Electronics only. Firmware PWM is available.',
+    off: 'Disconnected', on: 'Connected', liveState: 'Actuator supply state', noReading: '—',
+    powerOn: 'Connect battery', powerOff: 'Cut battery', switched: 'Battery switch updated.',
+    undervoltage: 'Undervoltage cutoff latched. Check power and restart.', depleted: 'Capacity depleted. Restart to restore initial charge.',
+    load: 'External load (N·m)', loadNow: 'Current load', setLoad: 'Apply load', clearLoad: 'Clear load', loadSet: 'Joint load updated.',
+    routedDevice: 'Device instance', noDevice: 'No available devices', disconnect: 'Disconnect device', connect: 'Reconnect device', stateChanged: 'Device state updated.',
+    turnOffOutput: 'Disable PWM output', turnOnOutput: 'Enable PWM output', setVcc: 'Set VCC (V)', setVPlus: 'Set V+ (V)',
+    setVoltage: 'Set', enable: 'Drive enabled', signalOnly: 'Signal present · load supply disconnected',
+    draft: 'Parameters and JSON', resetDraft: 'Reload applied configuration', json: 'System JSON', parameter: 'Parameter object',
+    noParameters: 'The draft has no editable parameter objects.', applyFields: 'Write to draft', draftChanged: 'Parameters saved to the draft. Validate before applying.',
+    address: 'I²C address (hex)', capacity: 'Capacity (Ah)', resistance: 'Resistance (Ω)', cutoff: 'Undervoltage cutoff (V)',
+    soc: 'Initial charge (%)', friction: 'Friction torque (N·m)', damping: 'Damping (N·m·s/rad)',
+    view: 'Expand 3D scene', orbit: 'Oblique', top: 'Top', resetView: 'Recenter', liveView: 'Simulated pose',
+    preview: 'Initial configuration preview', noView: 'Configure mechanics to see its scene.', noWebgl: '3D view is unavailable. System readings remain available.',
+  },
+};
+
+const isSystem = value => value?.type === 'aiesp-system' && value.version === 1;
+const systemFrom = value => [value, value?.spec, value?.value, value?.value?.spec].find(isSystem) ?? null;
+const serialize = value => value ? JSON.stringify(value, null, 2) : '';
+const list = value => Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : [];
+const hexAddress = value => Number.isInteger(value) ? `0x${value.toString(16).padStart(2, '0')}` : '—';
+const degrees = radians => Number.isFinite(radians) ? radians * 180 / Math.PI : null;
+const numeric = (value, digits, unit = '') => Number.isFinite(value) ? `${value.toFixed(digits)}${unit}` : '—';
+
+function makeViewer({THREE, createProductSceneBinding, viewport, labels}) {
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xfffffb, 0x83978c, 2.15));
+  const key = new THREE.DirectionalLight(0xfff8e9, 2);
+  key.position.set(2, 4, 3);
+  scene.add(key);
+  const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'low-power'});
+  renderer.setClearColor('#edf3ef');
+  renderer.setPixelRatio(Math.min(viewport.ownerDocument.defaultView.devicePixelRatio || 1, 2));
+  renderer.domElement.setAttribute('aria-label', labels.view);
+  viewport.prepend(renderer.domElement);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 120);
+  const center = new THREE.Vector3();
+  const bounds = new THREE.Box3();
+  const corner = new THREE.Vector3();
+  let cameraDistance = 0.5;
+  let canvasWidth = 0;
+  let canvasHeight = 0;
+  let side = 'orbit';
+  let binding;
+  let configuration;
+  let sourceText;
+
+  function render() {
+    const {clientWidth: width, clientHeight: height} = viewport;
+    if (!binding || !width || !height) return;
+    const aspect = width / height;
+    let span = 0.06;
+    for (const x of [bounds.min.x, bounds.max.x]) {
+      for (const y of [bounds.min.y, bounds.max.y]) {
+        for (const z of [bounds.min.z, bounds.max.z]) {
+          corner.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+          span = Math.max(span, Math.abs(corner.x) / aspect, Math.abs(corner.y));
+        }
+      }
+    }
+    span *= 1.18;
+    camera.left = -span * aspect;
+    camera.right = span * aspect;
+    camera.top = span;
+    camera.bottom = -span;
+    camera.updateProjectionMatrix();
+    if (width !== canvasWidth || height !== canvasHeight) {
+      renderer.setSize(width, height, false);
+      canvasWidth = width;
+      canvasHeight = height;
+    }
+    renderer.render(scene, camera);
+  }
+
+  function positionCamera() {
+    camera.up.set(0, side === 'top' ? 0 : 1, side === 'top' ? -1 : 0);
+    const eye = side === 'top' ? [0, 2, 0] : [1.6, 1.15, 1.5];
+    camera.position.set(...eye).multiplyScalar(cameraDistance).add(center);
+    camera.lookAt(center);
+    camera.updateMatrixWorld();
+    render();
+  }
+
+  function recenter() {
+    if (!binding) return;
+    bounds.makeEmpty();
+    binding.group.updateMatrixWorld(true);
+    for (const body of configuration.bodies) {
+      if (body.kind === 'dynamic') bounds.expandByObject(binding.group.getObjectByName(body.id));
+    }
+    if (bounds.isEmpty()) bounds.setFromObject(binding.group);
+    bounds.getCenter(center);
+    cameraDistance = Math.max(0.5, bounds.getBoundingSphere(new THREE.Sphere()).radius * 1.4);
+    positionCamera();
+  }
+
+  const observer = new ResizeObserver(render);
+  observer.observe(viewport);
+  return {
+    update(spec, text, snapshot) {
+      if (text !== sourceText) {
+        binding?.dispose();
+        binding = null;
+        sourceText = null;
+        binding = createProductSceneBinding(THREE, spec);
+        configuration = spec;
+        sourceText = text;
+        scene.add(binding.group);
+        if (snapshot) binding.update(snapshot);
+        recenter();
+        return;
+      }
+      if (snapshot) binding.update(snapshot);
+      render();
+    },
+    setView(next) { side = next; positionCamera(); },
+    recenter,
+    dispose() {
+      observer.disconnect();
+      binding?.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+    },
+  };
+}
+
+export function mountProductSystemPanel({container, api, project, execute, onError = () => {}, locale = 'zh-CN'}) {
+  if (!container || typeof api?.subscribe !== 'function' || typeof project?.get !== 'function' || typeof execute !== 'function') {
+    throw new TypeError('The product system panel needs a project, runtime and command dispatcher.');
+  }
+  const doc = container.ownerDocument;
+  const win = doc.defaultView;
+  const t = locale?.startsWith('en') ? messages.en : messages.zh;
+  const labelPrefix = `ps-${win.crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
+  let labelSequence = 0;
+  const element = (name, cls, content) => {
+    const el = doc.createElement(name);
+    if (cls) el.className = cls;
+    if (content !== undefined) el.textContent = content;
+    return el;
+  };
+  const line = (text, cls = 'ps-hint') => element('p', cls, text);
+  const row = (...children) => {
+    const el = element('div', 'ps-actions');
+    el.append(...children);
+    return el;
+  };
+  const button = (text, handler, primary = false) => {
+    const el = element('button', primary ? 'ps-button ps-primary' : 'ps-button', text);
+    el.type = 'button';
+    el.addEventListener('click', handler);
+    return el;
+  };
+  const details = title => {
+    const el = element('details', 'ps-details');
+    el.append(element('summary', '', title));
+    return el;
+  };
+  const label = (text, control) => {
+    const el = element('label', 'ps-field');
+    const caption = element('span', '', text);
+    caption.id = `${labelPrefix}-${++labelSequence}`;
+    control.setAttribute('aria-labelledby', caption.id);
+    el.append(caption, control);
+    return el;
+  };
+  const numberInput = (min, max, step) => {
+    const el = element('input');
+    Object.assign(el, {type: 'number', min, max, step, inputMode: 'decimal'});
+    return el;
+  };
+  const select = () => element('select');
+  const styleUrl = new URL('./system-panel.css', import.meta.url).href;
+  if (![...doc.styleSheets].some(sheet => sheet.href === styleUrl) &&
+      ![...doc.head.querySelectorAll('link[rel="stylesheet"]')].some(link => link.href === styleUrl)) {
+    const stylesheet = element('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = styleUrl;
+    doc.head.append(stylesheet);
+  }
+
+  const shell = element('section', 'product-system-panel');
+  shell.setAttribute('aria-label', t.title);
+  const header = element('header', 'ps-heading');
+  const badge = element('span', 'ps-badge', t.noSystem);
+  header.append(element('h3', '', t.title), badge);
+  const status = line('', 'ps-status');
+  status.setAttribute('role', 'status');
+  const configuration = details(t.draft);
+  const parameter = select();
+  const parameterFields = element('div', 'ps-field-grid');
+  const parameterBox = element('div', 'ps-parameters');
+  const editor = element('textarea', 'ps-json');
+  editor.rows = 9;
+  editor.spellcheck = false;
+  editor.maxLength = 180_000;
+  editor.wrap = 'off';
+  editor.dataset.systemJson = '';
+  const connections = element('section', 'ps-connections');
+  const board = element('p', 'ps-bus');
+  const deviceCards = element('div', 'ps-device-grid');
+  const supplyLine = line('');
+  const connectionTitle = element('h4', '', t.topology);
+  connections.append(connectionTitle, board, deviceCards, supplyLine);
+
+  const metrics = element('dl', 'ps-meter-grid');
+  const meter = title => {
+    const item = element('div');
+    const value = element('dd', '', t.noReading);
+    item.append(element('dt', '', title), value);
+    metrics.append(item);
+    return value;
+  };
+  const batteryVoltage = meter(t.voltage), batteryCurrent = meter(t.current), batteryCharge = meter(t.charge), time = meter(t.time);
+  const runtime = details(t.runtime);
+  runtime.open = true;
+  const runtimeNote = line(t.waiting);
+  const liveBody = element('div', 'ps-runtime');
+  const batteryControl = element('div', 'ps-control');
+  const supplyState = line('');
+  const joints = select();
+  const load = numberInput(-2, 2, 0.001);
+  const jointState = element('div', 'ps-joint-state');
+  const jointBox = element('div', 'ps-control');
+  const jointReadings = line('');
+  const sensorReadings = line('');
+  const feedbackLoad = line('');
+  jointState.append(jointReadings, sensorReadings, feedbackLoad);
+  const faultBox = element('div', 'ps-control');
+  const devices = select();
+  const liveDevice = line('');
+  const vcc = numberInput(0, 5.5, 0.1);
+  const vplus = numberInput(0, 12, 0.1);
+  const pwms = element('ul', 'ps-pwm-list');
+  const view = details(t.view);
+  const viewport = element('div', 'ps-viewport');
+  const viewState = element('p', 'ps-view-state', t.noView);
+  viewport.append(viewState);
+
+  let disposed = false;
+  let scope = 0;
+  let eventSerial = 0;
+  let busy = false;
+  let projectId;
+  let appliedSpec;
+  let appliedText;
+  let draftSpec = null;
+  let dirty = false;
+  let system = null;
+  let frame = 0;
+  let editedLoad = false;
+  let cameraMode = 'orbit';
+  let viewEpoch = 0;
+  let viewImport;
+  let viewer;
+  let viewFailed = false;
+  let choices = [];
+  let pendingFields = [];
+  let lastPwmText = '';
+  const drafts = new Map();
+
+  function announce(text, error = false) {
+    status.textContent = text;
+    status.classList.toggle('ps-error', error);
+  }
+
+  function setOptions(control, entries, empty) {
+    const keys = JSON.stringify(entries);
+    if (control.dataset.options === keys) return;
+    const before = control.value;
+    control.dataset.options = keys;
+    const options = entries.length ? entries : [['', empty]];
+    control.replaceChildren(...options.map(([key, label]) => {
+      const option = element('option', '', label);
+      option.value = key;
+      return option;
+    }));
+    if (options.some(([key]) => key === before)) control.value = before;
+  }
+
+  function parseDraft() {
+    try {
+      const parsed = JSON.parse(editor.value);
+      if (!isSystem(parsed)) throw new Error(t.invalidJson);
+      editor.removeAttribute('aria-invalid');
+      return parsed;
+    } catch (error) {
+      editor.setAttribute('aria-invalid', 'true');
+      throw new Error(error instanceof SyntaxError ? `${t.invalidJson} ${error.message}` : t.invalidJson);
+    }
+  }
+
+  function replaceDraft(spec, nextDirty = serialize(spec) !== appliedText) {
+    editor.value = serialize(spec);
+    editor.removeAttribute('aria-invalid');
+    draftSpec = spec;
+    dirty = nextDirty;
+    drawConnections();
+    drawParameterChoices();
+    drawRuntime();
+  }
+
+  function loadProject(next) {
+    const identity = next?.projectId;
+    const spec = systemFrom(next?.system);
+    const text = serialize(spec);
+    if (identity !== projectId) {
+      if (projectId !== undefined && dirty) {
+        if (drafts.size >= 6) drafts.delete(drafts.keys().next().value);
+        drafts.set(projectId, {text: editor.value, spec: draftSpec});
+      }
+      scope++;
+      eventSerial++;
+      busy = false;
+      system = null;
+      editedLoad = false;
+      projectId = identity;
+      appliedSpec = spec;
+      appliedText = text;
+      const saved = drafts.get(identity);
+      drafts.delete(identity);
+      replaceDraft(saved?.spec ?? spec, !!saved);
+      if (saved) editor.value = saved.text;
+      announce('');
+      return;
+    }
+    if (appliedText === text) return;
+    appliedSpec = spec;
+    appliedText = text;
+    if (dirty) {
+      if (!busy) announce(t.changedElsewhere);
+      drawRuntime();
+    } else replaceDraft(spec, false);
+  }
+
+  async function perform(name, args, after, message) {
+    if (busy || disposed) return;
+    const owner = scope;
+    try {
+      busy = true;
+      announce(t.checking);
+      syncControls();
+      const data = typeof args === 'function' ? args() : args;
+      const result = await execute(name, data);
+      if (disposed || scope !== owner) return;
+      after?.(result, data);
+      announce(message);
+    } catch (error) {
+      if (disposed || scope !== owner) return;
+      announce(error?.message ?? String(error), true);
+      onError(error);
+    } finally {
+      if (!disposed && scope === owner) {
+        busy = false;
+        syncControls();
+      }
+    }
+  }
+
+  function sample(mechanics) {
+    return perform('system_example', {mechanics}, value => {
+      const spec = systemFrom(value);
+      if (!spec) throw new Error(t.sampleMissing);
+      replaceDraft(spec);
+    }, t.sampleReady);
+  }
+
+  const mechanicalSample = button(t.mechanical, () => sample(true));
+  const electronicSample = button(t.electronic, () => sample(false));
+  const validate = button(t.check, () => perform('system_validate', () => ({spec: parseDraft()}),
+    (value, args) => replaceDraft(systemFrom(value) ?? args.spec), t.checked));
+  const apply = button(t.apply, () => perform('system_apply', () => ({spec: parseDraft()}),
+    (value, args) => replaceDraft(systemFrom(project.get().system) ?? systemFrom(value) ?? args.spec, false), t.applied), true);
+  const remove = button(t.remove, () => perform('system_apply', {spec: null}, () => replaceDraft(null, false), t.removed));
+  const resetDraft = button(t.resetDraft, () => { replaceDraft(appliedSpec, false); announce(''); });
+  const writeFields = button(t.applyFields, writeParameters);
+
+  const togglePower = button(t.powerOff, () => perform('system_environment', () => {
+    if (!system?.plant) throw new Error(t.waiting);
+    return {powerEnabled: !system.plant.environment.powerEnabled};
+  }, readResult, t.switched));
+  const setLoad = button(t.setLoad, () => changeLoad(false));
+  const clearLoad = button(t.clearLoad, () => changeLoad(true));
+  const toggleConnection = button(t.disconnect, () => deviceChange({connected: !selectedDevice()?.connected}));
+  const toggleOutput = button(t.turnOffOutput, () => deviceChange({outputEnabled: !selectedDevice()?.outputEnabled}));
+  const writeVcc = button(t.setVoltage, () => deviceChange(() => ({logicVoltageV: readNumber(vcc)})));
+  const writeVPlus = button(t.setVoltage, () => deviceChange(() => ({servoVoltageV: readNumber(vplus)})));
+  const vccControl = row(label(t.setVcc, vcc), writeVcc);
+  const vplusControl = row(label(t.setVPlus, vplus), writeVPlus);
+  const oblique = button(t.orbit, () => setView('orbit'));
+  const bird = button(t.top, () => setView('top'));
+  const recenter = button(t.resetView, () => viewer?.recenter());
+  oblique.setAttribute('aria-pressed', 'true');
+  bird.setAttribute('aria-pressed', 'false');
+
+  parameterBox.append(label(t.parameter, parameter), parameterFields, row(writeFields));
+  configuration.append(parameterBox, label(t.json, editor), row(resetDraft));
+  batteryControl.append(supplyState, row(togglePower));
+  jointBox.append(label(t.joint, joints), jointState, row(label(t.load, load), setLoad, clearLoad));
+  faultBox.append(label(t.routedDevice, devices), liveDevice, row(toggleConnection, toggleOutput), vccControl, vplusControl, pwms);
+  liveBody.append(batteryControl, jointBox, faultBox);
+  runtime.append(runtimeNote, liveBody);
+  view.append(row(oblique, bird, recenter), viewport);
+  shell.append(header, line(t.unsupported), row(mechanicalSample, electronicSample, validate, apply, remove),
+    status, line(t.applyHelp), connections, metrics, runtime, view, configuration);
+  container.replaceChildren(shell);
+
+  function readNumber(control) {
+    const value = control.valueAsNumber;
+    if (!Number.isFinite(value) || value < Number(control.min) || value > Number(control.max)) throw new Error(t.invalidNumber);
+    return value;
+  }
+
+  function showDraftParameters(spec) {
+    const result = [];
+    for (const device of list(spec?.electronics?.devices)) {
+      result.push({key: `device:${device.instanceId}`, label: `${device.kind} · ${device.instanceId}`, value: device,
+        fields: [
+          ...(device.kind === 'pca9685' ? [['address', t.address, 'hex']] : []),
+          ['logicVoltageV', t.logicRail, 0, 5.5, 0.1, 3.3],
+          ...(device.kind === 'pca9685' ? [['servoVoltageV', t.supplyRail, 0, 12, 0.1, 5]] : []),
+        ]});
+    }
+    if (spec?.plant?.battery) {
+      result.push({key: 'battery', label: t.battery, value: spec.plant.battery,
+        fields: [['capacityAh', t.capacity, 0.0001, 50, 'any'], ['internalResistanceOhm', t.resistance, 0, 10, 'any'],
+          ['cutoffVoltageV', t.cutoff, 0.1, 24, 'any'], ['initialSoc', t.soc, 0, 100, 'any', 1, 100]]});
+    }
+    for (const joint of list(spec?.plant?.joints).filter(joint => joint.kind === 'revolute')) {
+      result.push({key: `joint:${joint.id}`, label: `${t.joint} · ${joint.id}`, value: joint,
+        fields: [['frictionNm', t.friction, 0, 1, 'any', 0], ['dampingNmsPerRad', t.damping, 0, 1, 'any', .001]]});
+    }
+    return result;
+  }
+
+  function drawParameterChoices() {
+    choices = showDraftParameters(draftSpec);
+    setOptions(parameter, choices.map(({key, label}) => [key, label]), t.noParameters);
+    drawFields();
+  }
+
+  function drawFields() {
+    const choice = choices.find(choice => choice.key === parameter.value);
+    parameterFields.replaceChildren();
+    pendingFields = [];
+    for (const [key, title, min, max, step, defaultValue, scale = 1] of choice?.fields ?? []) {
+      const isHex = min === 'hex';
+      const input = isHex ? element('input') : numberInput(min, max, step);
+      const value = choice.value[key] ?? defaultValue;
+      input.value = isHex ? hexAddress(value ?? 0x40) : Number.isFinite(value) ? String(value * scale) : '';
+      pendingFields.push({input, key, isHex, scale});
+      parameterFields.append(label(title, input));
+    }
+    writeFields.hidden = !pendingFields.length;
+  }
+
+  function writeParameters() {
+    try {
+      const spec = parseDraft();
+      const target = showDraftParameters(spec).find(item => item.key === parameter.value);
+      if (!target) throw new Error(t.noParameters);
+      for (const {input, key, isHex, scale} of pendingFields) {
+        if (isHex && !/^0x[\da-f]{1,2}$/i.test(input.value.trim())) throw new Error(t.invalidNumber);
+        target.value[key] = isHex ? Number(input.value.trim()) : readNumber(input) / scale;
+      }
+      replaceDraft(spec);
+      announce(t.draftChanged);
+    } catch (error) {
+      announce(error.message, true);
+    }
+  }
+
+  function drawConnections() {
+    const spec = draftSpec ?? appliedSpec;
+    connectionTitle.textContent = dirty ? t.draftTopology : t.topology;
+    board.textContent = spec?.electronics?.board === 'stopwatch' && spec.electronics.port === 'grove'
+      ? `StopWatch · Grove   /   ${t.i2cRoute}` : spec ? `${spec.electronics?.board ?? '—'} / ${spec.electronics?.port ?? '—'}` : t.noTopology;
+    deviceCards.replaceChildren();
+    const drivers = new Set(list(spec?.plant?.actuators).map(actuator => actuator.pwm?.instanceId));
+    for (const device of list(spec?.electronics?.devices).slice(0, 8)) {
+      const card = button('', () => {
+        configuration.open = true;
+        parameter.value = `device:${device.instanceId}`;
+        drawFields();
+        parameter.focus();
+      });
+      card.className = 'ps-device';
+      card.append(element('strong', '', `${device.kind ?? '—'} · ${device.instanceId ?? '—'}`),
+        element('span', 'ps-mono', `${hexAddress(device.address ?? (device.kind === 'pca9685' ? 0x40 : 0x36))} · ${t.logicRail} ${numeric(device.logicVoltageV ?? 3.3, 1, ' V')}`));
+      if (device.kind === 'pca9685') {
+        const bound = list(spec?.plant?.actuators).filter(actuator => actuator.pwm?.instanceId === device.instanceId);
+        for (const actuator of bound) card.append(element('span', '', `CH${actuator.pwm.channel} → ${actuator.jointId}`));
+      } else {
+        const sensor = list(spec?.plant?.sensors).find(sensor => sensor.instanceId === device.instanceId);
+        if (sensor) card.append(element('span', '', `${t.joint} ${sensor.jointId} → AS5600`));
+      }
+      deviceCards.append(card);
+    }
+    supplyLine.textContent = !spec ? '' : drivers.size ? `${t.battery} / ${t.supplyRail} → ${[...drivers].join(', ')}` : `${t.supplyRail} · ${t.noBattery}`;
+  }
+
+  const selectedDevice = () => list(system?.devices).find(device => device.instanceId === devices.value);
+  const selectedJoint = () => list(system?.plant?.joints).find(joint => joint.kind === 'revolute' && joint.id === joints.value);
+  function syncControls() {
+    const active = !!system;
+    const plant = system?.plant;
+    const joint = selectedJoint();
+    const device = selectedDevice();
+    const ownsVPlus = !!plant && list(plant.actuators).some(item => item.pwm?.instanceId === device?.instanceId);
+    for (const control of [mechanicalSample, electronicSample]) control.disabled = busy;
+    for (const control of [validate, apply]) control.disabled = busy || !editor.value.trim();
+    remove.hidden = !appliedSpec;
+    remove.disabled = busy;
+    resetDraft.disabled = busy || !dirty;
+    writeFields.disabled = busy;
+    editor.readOnly = busy;
+    togglePower.disabled = busy || !plant || !!plant.battery?.cutoff;
+    setLoad.disabled = clearLoad.disabled = load.disabled = busy || !joint;
+    toggleConnection.disabled = writeVcc.disabled = busy || !device;
+    toggleOutput.hidden = device?.kind !== 'pca9685';
+    toggleOutput.disabled = busy;
+    vplusControl.hidden = device?.kind !== 'pca9685' || ownsVPlus;
+    writeVPlus.disabled = busy || vplusControl.hidden;
+    batteryControl.hidden = !plant;
+    jointBox.hidden = !joint;
+    liveBody.hidden = !active;
+    badge.textContent = dirty ? t.editing : appliedSpec ? t.configured : t.noSystem;
+    badge.dataset.applied = String(!!appliedSpec && !dirty);
+  }
+
+  function reflectDeviceInputs() {
+    const device = selectedDevice();
+    vcc.value = device ? String(device.logicVoltageV) : '';
+    vplus.value = device?.kind === 'pca9685' ? String(device.servoVoltageV) : '';
+  }
+
+  function drawRuntime() {
+    const plant = system?.plant;
+    const supply = plant?.battery;
+    batteryVoltage.textContent = numeric(supply?.voltageV, 2, ' V');
+    batteryCurrent.textContent = numeric(supply?.currentA, 3, ' A');
+    batteryCharge.textContent = numeric(Number.isFinite(supply?.soc) ? supply.soc * 100 : null, 1, '%');
+    time.textContent = numeric(system?.time, 3, ' s');
+    runtimeNote.textContent = plant?.fault || (system ? plant ? t.running : t.electronicsOnly : t.waiting);
+    supplyState.textContent = !supply ? '' : t[supply.cutoff] ?? `${t.liveState} · ${supply.enabled ? t.on : t.off}`;
+    togglePower.textContent = plant?.environment?.powerEnabled ? t.powerOff : t.powerOn;
+    const beforeDevice = devices.value;
+    const beforeJoint = joints.value;
+    setOptions(devices, list(system?.devices).map(device => [device.instanceId, `${device.kind} · ${device.instanceId}`]), t.noDevice);
+    setOptions(joints, list(plant?.joints).filter(joint => joint.kind === 'revolute').map(joint => [joint.id, joint.id]), t.noJoint);
+    if (beforeDevice !== devices.value) reflectDeviceInputs();
+    if (beforeJoint !== joints.value) editedLoad = false;
+    const joint = selectedJoint();
+    const motor = list(plant?.actuators).find(item => item.jointId === joint?.id);
+    const sensor = list(plant?.sensors).find(item => item.jointId === joint?.id && item.valid);
+    const value = plant?.environment?.externalJointTorqueNm?.[joints.value] ?? 0;
+    if (!editedLoad) load.value = String(value);
+    const target = Number.isFinite(motor?.targetAngleRad) ? numeric(degrees(motor.targetAngleRad), 1, '°') : numeric(motor?.targetSpeedRadS, 2, ' rad/s');
+    jointReadings.textContent = `${t.measured} ${numeric(degrees(joint?.angleRad), 1, '°')} · ${t.target} ${target} · ${t.speed} ${numeric(joint?.speedRadS, 2, ' rad/s')} · ${t.torque} ${numeric(motor?.appliedTorqueNm, 3, ' N·m')}`;
+    sensorReadings.textContent = `${t.encoder}${sensor ? ` (${sensor.instanceId})` : ''} ${numeric(degrees(sensor?.angleRad), 1, '°')}`;
+    feedbackLoad.textContent = `${t.loadNow} ${numeric(value, 3, ' N·m')}`;
+    const device = selectedDevice();
+    liveDevice.textContent = !device ? '' : `${device.connected ? t.on : t.off} · ${t.logicRail} ${numeric(device.logicVoltageV, 2, ' V')}` +
+      (device.kind === 'pca9685' ? ` · ${t.supplyRail} ${numeric(device.servoVoltageV, 2, ' V')}` : '');
+    toggleConnection.textContent = device?.connected ? t.disconnect : t.connect;
+    toggleOutput.textContent = device?.outputEnabled ? t.turnOffOutput : t.turnOnOutput;
+    const outputs = list(system?.pwm).filter(pwm => pwm.instanceId === device?.instanceId && (pwm.signalEnabled || pwm.enabled));
+    const display = outputs.map(pwm => `CH${pwm.channel} · ${numeric(pwm.pulseWidthUs, 1, ' µs')} · ${numeric(pwm.frequencyHz, 2, ' Hz')} · ${pwm.enabled ? t.enable : t.signalOnly}`);
+    const key = display.join('\n');
+    if (key !== lastPwmText) {
+      pwms.replaceChildren(...display.map(value => element('li', '', value)));
+      lastPwmText = key;
+    }
+    syncControls();
+    drawView();
+  }
+
+  function readResult(value) {
+    const snapshot = value?.system ?? value?.productSystem ?? value;
+    if (Array.isArray(snapshot?.devices) && Array.isArray(snapshot.pwm) && Object.hasOwn(snapshot, 'plant')) acceptSystem(snapshot);
+  }
+
+  function acceptSystem(snapshot) {
+    if (snapshot && system && Number.isFinite(snapshot.cycle) && snapshot.cycle < system.cycle) return;
+    system = snapshot ?? null;
+    if (!frame) frame = win.requestAnimationFrame(() => { frame = 0; if (!disposed) drawRuntime(); });
+  }
+
+  function changeLoad(clear) {
+    const jointId = joints.value;
+    return perform('system_environment', () => {
+      if (!system?.plant || !selectedJoint()) throw new Error(t.waiting);
+      return {externalJointTorqueNm: {...system.plant.environment.externalJointTorqueNm, [jointId]: clear ? 0 : readNumber(load)}};
+    }, value => { editedLoad = false; readResult(value); }, t.loadSet);
+  }
+
+  function deviceChange(patch) {
+    return perform('system_device_fault', () => ({instanceId: devices.value, patch: typeof patch === 'function' ? patch() : patch}),
+      readResult, t.stateChanged);
+  }
+
+  function setView(next) {
+    cameraMode = next;
+    oblique.setAttribute('aria-pressed', String(next === 'orbit'));
+    bird.setAttribute('aria-pressed', String(next === 'top'));
+    viewer?.setView(next);
+  }
+
+  function releaseView() {
+    viewEpoch++;
+    viewImport = undefined;
+    viewer?.dispose();
+    viewer = undefined;
+  }
+
+  function drawView() {
+    if (!view.open || disposed) return;
+    const active = !!system?.plant && !!appliedSpec?.plant;
+    const spec = active ? appliedSpec.plant : (draftSpec ?? appliedSpec)?.plant;
+    if (!spec) {
+      if (viewer || viewImport) releaseView();
+      viewState.textContent = t.noView;
+      return;
+    }
+    if (viewFailed) { viewState.textContent = t.noWebgl; return; }
+    if (viewer) {
+      try {
+        viewer.update(spec, `${projectId}:${active ? 'live' : 'draft'}:${serialize(spec)}`, active ? system.plant : null);
+        viewState.textContent = active ? t.liveView : t.preview;
+      } catch (error) {
+        viewState.textContent = error.message;
+      }
+      return;
+    }
+    if (viewImport) return;
+    const nonce = ++viewEpoch;
+    viewState.textContent = t.checking;
+    viewImport = Promise.all([import('../../vendor/three.module.min.js'), import('./product-plant-view.js')])
+      .then(([THREE, {createProductSceneBinding}]) => {
+        if (viewEpoch !== nonce || disposed || !view.open) return;
+        viewer = makeViewer({THREE, createProductSceneBinding, viewport, labels: t});
+        viewer.setView(cameraMode);
+        drawView();
+      }).catch(() => {
+        if (viewEpoch !== nonce || disposed) return;
+        viewFailed = true;
+        viewState.textContent = t.noWebgl;
+      }).finally(() => { if (viewEpoch === nonce) viewImport = undefined; });
+  }
+
+  loadProject(project.get());
+  drawRuntime();
+  const stopProject = project.subscribe?.(change => loadProject(change?.project ?? project.get()));
+  const stopRuntime = api.subscribe(event => {
+    if (disposed || event.type !== 'product-system') return;
+    eventSerial++;
+    acceptSystem(event.system);
+  });
+  const initialSerial = eventSerial;
+  Promise.resolve().then(() => api.observe?.()).then(state => {
+    if (!disposed && initialSerial === eventSerial) acceptSystem(state?.productSystem);
+  }).catch(error => { if (!disposed) onError(error); });
+  editor.addEventListener('input', () => { dirty = editor.value !== appliedText; editor.removeAttribute('aria-invalid'); syncControls(); });
+  editor.addEventListener('change', () => {
+    try { draftSpec = parseDraft(); } catch { draftSpec = null; }
+    drawConnections();
+    drawParameterChoices();
+    drawView();
+  });
+  parameter.addEventListener('change', drawFields);
+  joints.addEventListener('change', () => { editedLoad = false; drawRuntime(); });
+  load.addEventListener('input', () => { editedLoad = true; });
+  devices.addEventListener('change', () => { reflectDeviceInputs(); drawRuntime(); });
+  view.addEventListener('toggle', () => {
+    if (view.open) { viewFailed = false; drawView(); }
+    else releaseView();
+  });
+  return {
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      stopRuntime?.();
+      stopProject?.();
+      if (frame) win.cancelAnimationFrame(frame);
+      releaseView();
+      drafts.clear();
+      shell.remove();
+    },
+  };
+}
