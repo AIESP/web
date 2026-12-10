@@ -83,7 +83,7 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
         const lag = current - nextBoundary;
         if (lag >= stepCycles) throw new Error('The guest execution crossed more than one physics boundary.');
         peakLagCycles = Math.max(peakLagCycles, lag);
-        plantState = plant.step({pwm,drive});
+        plantState = plant.step(hasDrive ? {pwm,drive} : {pwm});
         couplingSteps++;
         writeFeedback();
         pwm = electronics.readPwm();
