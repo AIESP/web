@@ -1347,6 +1347,15 @@ async function init() {
     window.addEventListener('pagehide',()=>recovery.dispose(),{once:true});
     window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});pageRecoveryReady=true;pageAutosave.schedule();
   }
+  if(!embedded&&new URLSearchParams(location.search).get('workbench')==='3'){
+    connectionResize?.dispose();
+    const {mountV3Workbench}=await import('./v3/workbench.js');
+    const workbench=await mountV3Workbench({api,sceneView,getScene:()=>portableScene(),getCatalog:()=>({...catalog,accessories:allDefinitions()}),
+      actions:{configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs:async()=>{heldKeys.clear();sceneView.releaseInputs();await humanButtons?.releaseAll();}},
+      services:window.aiespV3Services||{},onError:report});
+    Object.defineProperty(window,'aiespWorkbench',{value:workbench,configurable:true});
+    window.addEventListener('pagehide',()=>workbench?.dispose(),{once:true});
+  }
   const startup = sharedStartup(params, {restored:savedPage?null:restored, product: product(), recording: recordingDocument, invalidRecording});
   const describeStartup = message => { text('empty-description', message); text('load-status', message); };
   if (startup === 'unavailable') describeStartup('尚未完成适配，当前只能预览设备。');

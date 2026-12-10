@@ -1,0 +1,11 @@
+{
+  "package": "dockview-core",
+  "version": "8.11.1",
+  "license": "MIT",
+  "source": "https://www.npmjs.com/package/dockview-core/v/8.11.1",
+  "upstream": "https://github.com/dockview/dockview",
+  "entry": "dockview-core-8.11.1.min.js",
+  "sha256": "86559e0247731b6487c732cd842c82b7184eff72101e95de8ceceaf9c8cb04ce",
+  "archiveIntegrity": "sha512-i/SeMMke/i08MdFO9DvQNR06dZNGBIzP/V3oKw8lhxaZDltjUkv97ch6RKSmMbIb54X4Dr3Edotcc+p+nUwfZw==",
+  "includes": "Official zero-dependency UMD distribution with built-in CSS; loaded locally as an ESM side effect. No enterprise package."
+}
