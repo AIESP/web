@@ -18,6 +18,13 @@ enum {
 // Wheel IDs 1–4 are right front, left front, left rear and right rear.
 static const uart_port_t wheel_uart[STACKOMA_WHEELS] = { UART_NUM_2, UART_NUM_1, UART_NUM_1, UART_NUM_2 };
 
+// Keep a simulated chassis supported while it waits for a fresh arm request.
+#ifdef CONFIG_STACKOMA_SIMULATOR
+static const bool hold_disarmed_pose = true;
+#else
+static const bool hold_disarmed_pose = false;
+#endif
+
 static TickType_t wait_ticks(unsigned ms) {
     // The Workbench build can use coarser ticks than the standalone profile.
     return (ms * configTICK_RATE_HZ + 999) / 1000;
@@ -162,7 +169,7 @@ void stackoma_actuators_open(stackoma_actuators_t *parts) {
     parts->wheel_bus[1] = open_uart(UART_NUM_2, 32, 33);
     parts->pwm_ready = parts->bus_ready && pwm_init();
     parts->imu_ready = parts->bus_ready && imu_init();
-    if (parts->pwm_ready) parts->pwm_ack = pwm_pose(false, 0);
+    if (parts->pwm_ready) parts->pwm_ack = pwm_pose(hold_disarmed_pose, 0);
     for (unsigned wheel = 0; wheel < STACKOMA_WHEELS; ++wheel) roller_set(parts, wheel, ROLLER_ENABLE, 0, 0);
 }
 
@@ -244,12 +251,6 @@ uint8_t stackoma_actuators_stop(stackoma_actuators_t *parts) {
     parts->enabled = false;
     parts->target_crpm = 0;
     parts->pose = 0;
-    if (parts->pwm_ready) {
-#ifdef CONFIG_STACKOMA_SIMULATOR
-        parts->pwm_ack = pwm_pose(true, 0);
-#else
-        parts->pwm_ack = pwm_pose(false, 0);
-#endif
-    }
+    if (parts->pwm_ready) parts->pwm_ack = pwm_pose(hold_disarmed_pose, 0);
     return acknowledged;
 }
