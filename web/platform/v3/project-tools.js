@@ -56,6 +56,7 @@ export function summarizeRun(state) {
     serial:serialSummary(state.serialByPort), imu:state.imu ?? null,
     motors:state.motors ?? [], servos:state.servos ?? [],
     system:summarizeSystem(state.productSystem),
+    ...(state.targets ? {targets:state.targets, logicalLinks:state.logicalLinks} : {}),
   };
 }
 function summarizeSystem(system) {
@@ -78,7 +79,7 @@ function relevance(needle, values) {
 }
 
 export function registerWorkbenchTools({
-  registry, controller, api, catalog, runtimeAction, firmware, system, timeline,
+  registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes,
   openPanel,getSelection,getKnowledge,getSkill,getModelPresentation=()=>null,getStickerService=()=>null,
   setWorkbenchSpace,viewDevice,saveLocalProject,downloadProject,applyAssembly,
 }) {
@@ -88,6 +89,7 @@ export function registerWorkbenchTools({
     tools.push(registry.register({name,description,inputSchema,mutates,advancesEpoch,capabilities},handler));
   };
   const project = () => controller.get();
+  const targetRuntime = targetId => runtimes?.get(targetId) ?? api;
   const apply = (operations, transaction) => transaction.commit(() =>
     controller.apply(operations,{expected:controller.getContext()}));
   const describeFiles = files => files.map(({path,addedLines,removedLines,startLine}) =>
@@ -98,10 +100,11 @@ export function registerWorkbenchTools({
 
   add('project_context','Inspect the current project, selected object and executable firmware/board.',fields(),async () => {
     const value = project();
+    const guests = runtimes?.multiple ? await runtimes.observe() : {};
     return {
       name:value.name, ...controller.getContext(), selection:getSelection(),
       files:Object.keys(value.files).sort(), firmwareBuild:firmware.describe(),
-      system:system.describe(), run:summarizeRun(await api.observe()),
+      system:system.describe(), run:summarizeRun(await api.observe()), ...guests,
     };
   });
   add('project_list_files','Search project filenames and text using a short string.',fields({
@@ -210,39 +213,44 @@ export function registerWorkbenchTools({
   },['source']),({source,firmwareId},transaction) =>
     sceneChange(transaction,() => firmware.load({source,firmwareId},transaction.signal),{advancesEpoch:true}),
     {mutates:true,advancesEpoch:true});
-  add('run_start','Start or resume the loaded guest firmware.',fields(),(_args,transaction) =>
-    sceneChange(transaction,() => api.start()),{mutates:true});
-  add('run_pause','Pause the current guest firmware and preserve its storage.',fields(),(_args,transaction) =>
-    sceneChange(transaction,() => api.pause()),{mutates:true});
-  add('run_restart','Reload current firmware and restart. Use paused=true with a fixed rtcEpochMs for controlled steps.',fields({
+  add('run_start','Start or resume the loaded firmware on every controller in the project.',fields(),(_args,transaction) =>
+    sceneChange(transaction,() => runtimes ? runtimes.start() : api.start()),{mutates:true});
+  add('run_pause','Pause the project controllers and preserve their device storage.',fields(),(_args,transaction) =>
+    sceneChange(transaction,() => runtimes ? runtimes.pause() : api.pause()),{mutates:true});
+  add('run_restart','Reload and restart the project controllers. Use paused=true with a fixed rtcEpochMs for controlled steps.',fields({
     paused:{type:'boolean'},rtcEpochMs:integer(0,8_640_000_000_000_000),
   }),({paused=false,rtcEpochMs},transaction) => sceneChange(transaction,
-    () => paused ? api.resetPaused({rtcEpochMs}) : api.reset(),{advancesEpoch:true}),{mutates:true,advancesEpoch:true});
-  add('run_step','Advance a loaded paused guest by a bounded cycle budget. A ready guest boots paused first.',fields({
+    () => runtimes ? runtimes.restart({paused,rtcEpochMs}) : paused ? api.resetPaused({rtcEpochMs}) : api.reset(),{advancesEpoch:true}),{mutates:true,advancesEpoch:true});
+  add('run_step','Advance each loaded paused guest by a bounded cycle budget. Each controller reports its own clock.',fields({
     cycles:integer(1,MAX_STEP_CYCLES),
-  },['cycles']),({cycles},transaction) => sceneChange(transaction,() => api.step({cycles,signal:transaction.signal})),{mutates:true});
-  add('run_read','Observe guest serial output, exact firmware, clock and current signals.',fields(),async () => summarizeRun(await api.observe()));
-  add('run_send_serial','Send exact text to a running guest UART or USB port. Include a newline in data only if the target firmware expects one. Check guest output to verify consumption.',fields({
-    port:option('uart0','uart1','usb'),data:string(4096),
-  },['port','data']),({port,data},transaction) => sceneChange(transaction,()=>api.input({type:'serial',port,data})),{mutates:true});
+  },['cycles']),({cycles},transaction) => sceneChange(transaction,() => (runtimes ?? api).step({cycles,signal:transaction.signal})),{mutates:true});
+  add('run_read','Observe guest serial output, exact firmware, clock and signals. Omit controllerId to read the primary controller.',fields({controllerId:string(64)}),async ({controllerId}) => summarizeRun(await targetRuntime(controllerId).observe()));
+  if (runtimes) {
+    add('run_controllers','Read all controller identities, firmware digests, separate clocks and logical link counters.',fields(),()=>runtimes.observe());
+    add('run_radio_link','Connect or disconnect a configured logical ESP-NOW link to test loss of communication.',fields({id:string(64),enabled:{type:'boolean'}},['id','enabled']),
+      (input,transaction)=>sceneChange(transaction,()=>runtimes.setLinkEnabled(input)),{mutates:true,capabilities:['multicontroller']});
+  }
+  add('run_send_serial','Send exact text to one running guest. Include a newline only if its firmware expects one. Check guest output to verify consumption.',fields({
+    port:option('uart0','uart1','usb'),data:string(4096),controllerId:string(64),
+  },['port','data']),({port,data,controllerId},transaction) => sceneChange(transaction,()=>targetRuntime(controllerId).input({type:'serial',port,data})),{mutates:true});
   add('run_input','Send a supported semantic control or environmental input to the guest. Inspect subsequent firmware output to verify consumption.',fields({
-    event:jsonObject,
-  },['event']),({event},transaction) => {
+    event:jsonObject,controllerId:string(64),
+  },['event']),({event,controllerId},transaction) => {
     if (!['button','matrix-key','encoder','touch','serial','accessory-button','accessory-connection',
       'accessory-angle','accessory-motion','accessory-environment','accessory-illuminance','power-environment'].includes(event.type)) {
       throw projectError('INVALID_ARGUMENTS','This input type has no registered project tool.');
     }
-    return sceneChange(transaction,()=>api.input(event));
+    return sceneChange(transaction,()=>targetRuntime(controllerId).input(event));
   },{mutates:true});
   add('run_raw_imu','Supply raw accelerometer values in g and gyro in degrees/s on a supported board.',fields({
     accelG:enabledSignal,gyroDps:enabledSignal,
   },['accelG','gyroDps']),(input,transaction) => sceneChange(transaction,()=>api.setRawImu(input)),
     {mutates:true,capabilities:['imu']});
   add('run_assert_serial','Verify a literal substring in the actual guest serial stream. Use fromNow=false for boot messages already in the current run, or true to require fresh serial after starting this check.',fields({
-    includes:string(300),port:option('uart0','uart1','usb'),timeoutMs:integer(1,120_000),fromNow:{type:'boolean'},
-  },['includes']),async ({includes,port,timeoutMs=15_000,fromNow=false},transaction) => {
+    includes:string(300),port:option('uart0','uart1','usb'),timeoutMs:integer(1,120_000),fromNow:{type:'boolean'},controllerId:string(64),
+  },['includes']),async ({includes,port,timeoutMs=15_000,fromNow=false,controllerId},transaction) => {
     try {
-      const result = await api.waitFor({serialIncludes:includes,port,timeoutMs,fromNow,signal:transaction.signal});
+      const result = await targetRuntime(controllerId).waitFor({serialIncludes:includes,port,timeoutMs,fromNow,signal:transaction.signal});
       return commandOutcome('asserted',{
         includes,port:port??'any',status:result.status, productId:result.scene?.productId ?? null,
         firmware:describeFirmware(result.firmware), time:result.stats?.time ?? null,

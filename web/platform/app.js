@@ -1403,6 +1403,7 @@ async function init() {
     };
     const releaseViewInputs=async()=>{sceneView.releaseInputs();await releaseHumanInputs();};
     const services=await createWorkbenchServices({api,catalog,getScene,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
+      createTargetRuntime:()=>installAutomation(createPlatformRuntime({catalog}),{target:Object.create(null)}),
       applyAssemblyGraph:apply=>assemblyWorkbench.apply({onApply:next=>configure(next,{configureProject:apply})}),
       viewportWidth:()=>document.documentElement.clientWidth,onError:report});
     v3ProjectServices=services;

@@ -10,6 +10,7 @@ import {DEFAULT_FIRMWARE_TEMPLATE} from './firmware/client.js';
 import {registerWorkbenchTools, summarizeRun} from './project-tools.js';
 import {buildProjectShare, readProjectShare} from './project-sharing.js';
 import {createRunTimeline} from './timeline.js';
+import {createControllerRuntimes} from './controller-runtimes.js';
 
 const same = (left,right) => JSON.stringify(left)===JSON.stringify(right);
 const reports = (callback,value) => {
@@ -35,7 +36,7 @@ function createBrowserStore() {
 }
 
 export async function createWorkbenchServices({
-  api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,
+  api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,createTargetRuntime,
   pageUrl=globalThis.location?.href,viewportWidth=()=>globalThis.innerWidth || 1440,
   storage=globalThis.localStorage,store=createBrowserStore(),
   browserFetch=globalThis.fetch,onError=()=>{},onProjectFirmware=()=>{},
@@ -71,6 +72,7 @@ export async function createWorkbenchServices({
   const controller = createProjectController(initial,{validateScene:catalogValidator});
   const listeners = new Set();
   const publish = event => { for (const listener of listeners) reports(listener,event); };
+  const runtimes = createControllerRuntimes({primary:api,createRuntime:createTargetRuntime,onEvent:publish,onError});
   const firmware = createFirmwareBuildService({controller,store,api,catalog,emit:publish,
     configureProject:async (next,value,signal)=>{
       signal?.throwIfAborted();assertProjectContext(controller.getContext(),projectContext(value));
@@ -92,6 +94,20 @@ export async function createWorkbenchServices({
   };
   const namespace = value => value.projectId===legacyProjectId ? null : hashProjectBytes(value.projectId);
   const systemOf = value => value.system?.type==='aiesp-system' ? value.system : null;
+  const prepareTargets = async value => {
+    if (!value.controllers) return {id:value.projectId};
+    const {resolveProjectTarget} = await import('./project-targets.js');
+    const {primaryId, links} = value.controllers;
+    const targets = await Promise.all(value.controllers.targets.filter(({id})=>id!==primaryId).map(async ({id})=>{
+      const target=resolveProjectTarget(value,id);
+      const source=await firmware.selectedLocalSource({...value,scene:target.scene,files:target.files,build:target.build});
+      const signature=JSON.stringify([coreScene(target.scene),target.system,target.build.selection,
+        target.build.imported?.fingerprint,target.build.lastBuild?.fingerprint]);
+      return {id,scene:target.scene,system:systemOf(target),source,signature,
+        namespace:await hashProjectBytes(`${value.projectId}/controller/${id}`)};
+    }));
+    return {id:value.projectId,primaryId,links,targets};
+  };
   const syncScene = (operations,next,current) => {
     if (next && !same(coreScene(next),coreScene(current.scene))) {
       operations.push({type:'set',field:'scene',value:next});
@@ -108,8 +124,10 @@ export async function createWorkbenchServices({
   const prepareScene = async value => {
     const desired=uiScene(value);
     if (!desired) throw projectError('NO_SCENE','Select a controller for this project.');
-    const localSource=await firmware.selectedLocalSource(value);
-    return {desired,localSource,namespace:await namespace(value),system:systemOf(value)};
+    const [localSource, preparedNamespace, targets]=await Promise.all([
+      firmware.selectedLocalSource(value),namespace(value),prepareTargets(value),
+    ]);
+    return {desired,localSource,namespace:preparedNamespace,system:systemOf(value),targets};
   };
   const applyPreparedScene = async (prepared,signal,assertCurrent=()=>{},onChanged=()=>{}) => {
     await releaseInputs();
@@ -129,6 +147,7 @@ export async function createWorkbenchServices({
   const applyScene = async (value,signal) => {
     const prepared=await prepareScene(value),result=await applyPreparedScene(prepared,signal);
     if(!same(coreScene(result.scene),coreScene(prepared.desired)))throw projectError('PROJECT_CONFIGURATION_CHANGED','The configured device changed while opening the project.');
+    await runtimes.configure(prepared.targets,{signal});
     return {localSource:prepared.localSource,state:result};
   };
   const reflectFirmware = async (source,value=controller.get()) => {
@@ -143,6 +162,7 @@ export async function createWorkbenchServices({
       const current=controller.get(),guard=controller.getContext(),prepared=await prepareScene(current);
       assertProjectContext(controller.getContext(),guard);
       state=await applyPreparedScene(prepared,undefined,()=>assertProjectContext(controller.getContext(),guard));
+      await runtimes.configure(prepared.targets);
       const nextCapabilities=await api.capabilities();assertProjectContext(controller.getContext(),guard);
       capabilities=nextCapabilities;controller.beginEpoch({external:true});await reflectFirmware(prepared.localSource);
     } catch(error) { reports(onError,error); }
@@ -207,9 +227,9 @@ export async function createWorkbenchServices({
     });
   };
   const registryCapabilities = () => ({
-    builder:firmware.attached() && chipForBoard(state.product?.runtime?.board)==='esp32s3',
+    builder:firmware.attached() && (runtimes.multiple || chipForBoard(state.product?.runtime?.board)==='esp32s3'),
     imu:!!capabilities.controlledStep?.rawImu, assembly:typeof api.assemblyObserve==='function',
-    system:!!state.productSystem, plant:!!state.productSystem?.plant, workbench:!!workbench,
+    system:!!state.productSystem, plant:!!state.productSystem?.plant, workbench:!!workbench, multicontroller:runtimes.multiple,
   });
   const registry = createCommandRegistry({
     getContext:controller.getContext, getCapabilities:registryCapabilities,
@@ -343,7 +363,7 @@ export async function createWorkbenchServices({
     return {id,summary:value.summary?.slice(0,500),revision:value.hardwareRevision,facts,sources,
       matchedFacts:matched.length,omittedFacts:matched.length-facts.length,limitations,updatedAt:value.updatedAt};
   }
-  const unbindTools = registerWorkbenchTools({registry,controller,api,catalog,runtimeAction,firmware,system,timeline,
+  const unbindTools = registerWorkbenchTools({registry,controller,api,catalog,runtimeAction,firmware,system,timeline,runtimes,
     applyAssembly:applyAssemblyGraph ? transaction=>applyAssemblyGraph(next=>exclusive(()=>configureSceneNow(next,transaction))) : undefined,
     getSelection:()=>layout.get().selection,
     openPanel:id=>!!workbench?.openPanel(id),
@@ -432,6 +452,7 @@ export async function createWorkbenchServices({
         try {
           const configured=await applyPreparedScene(prepared,undefined,assertCurrent,()=>{changed=true;});
           if(!same(coreScene(configured.scene),coreScene(prepared.desired)))throw projectError('PROJECT_CONFIGURATION_CHANGED','The configured device changed while opening the project.');
+          await runtimes.configure(prepared.targets);assertCurrent();
           const nextCapabilities=await api.capabilities();assertCurrent();
           controller.activate(candidate);
           applied=true;
@@ -497,9 +518,9 @@ export async function createWorkbenchServices({
   } finally { managed--; }
 
   return {
-    project, registry, firmware, workspace:layout, system, timeline, execute,
+    project, registry, firmware, workspace:layout, system, timeline, runtimes, execute,
     setWorkbench(value) { workbench=value;if(controller.get().workspace.ui)workbench?.restoreLayout?.(controller.get().workspace.ui); },
     subscribe(listener) { listeners.add(listener); return ()=>listeners.delete(listener); },
-    dispose() { unsub(); unbindTools(); registry.close(); timeline.dispose(); store.close(); listeners.clear(); },
+    dispose() { unsub(); unbindTools(); registry.close(); timeline.dispose(); store.close(); listeners.clear(); return runtimes.dispose(); },
   };
 }
