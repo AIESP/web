@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: MIT
+#include <inttypes.h>
+#include <stdio.h>
+#include <string.h>
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "head-display.h"
+#include "link.h"
+#include "sdkconfig.h"
+
+enum { INTENT_US = 50000, STATUS_FRESH_US = 350000, DEMO_US = 2400000, ARM_TIMEOUT_US = 5000000 };
+typedef enum { HEAD_IDLE, HEAD_ARM, HEAD_DRIVE, HEAD_STOP } head_stage_t;
+
+static stackoma_status_t status;
+static uint32_t session, sequence, first_request;
+static int64_t last_status_us, stage_until_us, next_send_us;
+static head_stage_t stage;
+
+static void begin(head_stage_t next, int64_t until) {
+    stage = next;
+    stage_until_us = until;
+    next_send_us = 0;
+    first_request = 0;
+}
+
+static void command(const char *value) {
+    const int64_t now = esp_timer_get_time();
+    if (strcmp(value, "STOP") == 0) {
+        begin(HEAD_STOP, now + ARM_TIMEOUT_US);
+        puts("STACKOMA HEAD STOP requested");
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    } else if (strcmp(value, "DEMO") == 0 && stage == HEAD_IDLE) {
+        begin(HEAD_ARM, now + ARM_TIMEOUT_US);
+        puts("STACKOMA HEAD DEMO requested");
+    } else if (strcmp(value, "CUT") == 0) {
+        begin(HEAD_IDLE, 0);
+        puts("STACKOMA HEAD CUT lease refresh stopped");
+#endif
+    } else if (strcmp(value, "HELP") == 0) {
+#ifdef CONFIG_STACKOMA_SIMULATOR
+        puts("STACKOMA HEAD commands: STACKOMA DEMO | STACKOMA STOP | STACKOMA CUT | STACKOMA HELP");
+#else
+        puts("STACKOMA HEAD commands: STACKOMA STOP | STACKOMA HELP");
+#endif
+    }
+}
+
+static bool at_rest(const stackoma_status_t *value) {
+    if (value->wheel_valid != 0x0f || value->wheel_fault) return false;
+    for (unsigned wheel = 0; wheel < STACKOMA_WHEELS; ++wheel) {
+        if (value->speed_crpm[wheel] > 100 || value->speed_crpm[wheel] < -100) return false;
+    }
+    return true;
+}
+
+static void receive(const stackoma_packet_t *packet, int64_t now) {
+    stackoma_status_t sample;
+    if (!stackoma_decode_status(packet->bytes, packet->length, &sample) || !sample.challenge) return;
+    if (status.challenge == sample.challenge && last_status_us) {
+        const uint32_t age = sample.sample_us - status.sample_us;
+        if (!age || age >= UINT32_C(0x80000000)) return;
+    }
+    const bool changed = !last_status_us || status.state != sample.state || status.reason != sample.reason;
+    status = sample;
+    last_status_us = now;
+    if (changed) {
+        printf("STACKOMA HEAD STATUS state=%u reason=%u sequence=%" PRIu32 " valid=0x%x sensors=0x%x\n",
+               status.state, status.reason, status.sequence, status.wheel_valid, status.sensor_flags);
+    }
+    const bool confirmed = first_request && status.session == session && status.sequence >= first_request;
+    if (stage == HEAD_ARM && confirmed && status.state == STACKOMA_ARMED_IDLE) {
+        begin(HEAD_DRIVE, now + DEMO_US);
+        puts("STACKOMA HEAD ARM confirmed");
+    } else if (stage == HEAD_DRIVE && (status.session != session || status.state == STACKOMA_LOCKED ||
+                                     status.state == STACKOMA_DISARMED)) {
+        begin(HEAD_IDLE, 0);
+        puts("STACKOMA HEAD DEMO interrupted; rearm required");
+    } else if (stage == HEAD_STOP && confirmed && status.state == STACKOMA_DISARMED && at_rest(&status)) {
+        begin(HEAD_IDLE, 0);
+        puts("STACKOMA HEAD STOP confirmed by wheel feedback");
+    }
+}
+
+static void send_intent(int64_t now, bool live) {
+    if (stage == HEAD_IDLE) return;
+    if (now >= stage_until_us) {
+        if (stage == HEAD_DRIVE) begin(HEAD_STOP, now + ARM_TIMEOUT_US);
+        else {
+            begin(HEAD_IDLE, 0);
+            puts("STACKOMA HEAD command timed out; rearm required");
+            return;
+        }
+    }
+    if (stage == HEAD_DRIVE && !live) {
+        begin(HEAD_IDLE, 0);
+        puts("STACKOMA HEAD link expired; rearm required");
+        return;
+    }
+    if (!live || now < next_send_us) return;
+    if (stage == HEAD_ARM && (!at_rest(&status) || status.sensor_flags != (STACKOMA_IMU_VALID | STACKOMA_PWM_ACK))) return;
+    if (stage == HEAD_STOP && first_request && status.session == session && status.sequence >= first_request &&
+        status.state == STACKOMA_DISARMED) return;
+
+    const stackoma_intent_t intent = {
+        .session = session, .sequence = ++sequence, .challenge = status.challenge, .lease_ms = STACKOMA_MAX_LEASE_MS,
+        .flags = stage == HEAD_ARM ? STACKOMA_ARM : (stage == HEAD_STOP ? STACKOMA_STOP : 0),
+        .vx_mm_s = stage == HEAD_DRIVE ? 100 : 0, .posture = stage == HEAD_DRIVE ? 1 : 0,
+    };
+    uint8_t bytes[STACKOMA_INTENT_BYTES];
+    stackoma_encode_intent(&intent, bytes);
+    if (stackoma_link_send(bytes, sizeof(bytes)) && !first_request) first_request = intent.sequence;
+    next_send_us = now + INTENT_US;
+}
+
+void app_main(void) {
+    setvbuf(stdout, NULL, _IONBF, 0);
+    session = stackoma_nonce();
+    const esp_err_t radio = stackoma_link_open();
+    const bool display = stackoma_display_open();
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    const char *transport = "simulated-peer";
+#else
+    const char *transport = "esp-now";
+#endif
+    printf("STACKOMA HEAD BOOT transport=%s link=%s lcd=%u\n", transport, esp_err_to_name(radio), display);
+
+    for (;;) {
+        stackoma_link_pump(command);
+        const int64_t now = esp_timer_get_time();
+        stackoma_packet_t packet;
+        while (stackoma_link_receive(&packet)) receive(&packet, now);
+        const bool live = last_status_us && now - last_status_us < STATUS_FRESH_US;
+        send_intent(now, live);
+        if (display) stackoma_display_status(live, status.state);
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+}

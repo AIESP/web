@@ -1,0 +1,10 @@
+menu "Stackoma V6"
+
+config STACKOMA_SIMULATOR
+    bool "Use the AIESP application packet bridge"
+    default n
+    help
+        Use UART0 for the simulation bridge and scripted head controls.
+        On-device builds use encrypted ESP-NOW with provisioned peers.
+
+endmenu

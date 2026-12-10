@@ -1,0 +1,62 @@
+# Stackoma V6 dual-controller firmware
+
+This ESP-IDF project builds two applications from the same source tree. Select `esp32s3` for the StackChan CoreS3 head and `esp32` for the Core2 v1.1 chassis. The V6 assembly archive provides the CAD, parts list and wiring. The chassis-control document provides the roles, safety requirements and electrical interfaces used here. [V6 assembly](https://stackchan-v6-assembly.zhuzhe1983.chatgpt.site/) · [Chassis control design](https://stackchan-v6-assembly.zhuzhe1983.chatgpt.site/firmware/Core2_Chassis_Control.md)
+
+## Build
+
+Activate ESP-IDF **v5.5.3** and run these commands from this directory. Each target uses a separate build directory and configuration.
+
+```sh
+mkdir -p build/head build/chassis
+idf.py -B build/head -DIDF_TARGET=esp32s3 -DSDKCONFIG="$PWD/build/head/sdkconfig" \
+  '-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.simulator' build
+idf.py -B build/chassis -DIDF_TARGET=esp32 -DSDKCONFIG="$PWD/build/chassis/sdkconfig" \
+  '-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.simulator' build
+```
+
+Import `flasher_args.json` with its bootloader, partition table and application files for each target. Both layouts use 16 MiB flash. The head uses the `stackchan` runtime and the chassis uses `core2-v11`.
+
+The hardware-transport builds use the same commands with fresh output directories and `-DSDKCONFIG_DEFAULTS=sdkconfig.defaults`. They initialize encrypted ESP-NOW when both devices have been provisioned externally. Provision the `stackoma` NVS namespace on each board with `peer_mac` as a 6-byte blob, `channel` as a `u8`, and `pmk` and `lmk` as 16-byte blobs. The link stays idle on absent or invalid provisioning. The hardware chassis stays locked while it can report actual input and motor status. Physical operation requires the calibration, independent drive cutoff and bench acceptance specified in the assembly design. [ESP-NOW in ESP-IDF 5.5.3](https://docs.espressif.com/projects/esp-idf/en/v5.5.3/esp32/api-reference/network/esp_now.html)
+
+## Connections and demo exercise
+
+| Target | Connection | Use |
+| --- | --- | --- |
+| CoreS3 | Internal I²C SDA12/SCL11, LCD SPI MOSI37/SCLK36/CS3/DC35 | Configure display power and draw the face/status with the guest LCD driver. |
+| Core2 v1.1 | Internal I²C SDA21/SCL22 | Servo2 PCA9685 at `0x42`, 50 Hz, and MPU6886 at `0x68`. |
+| Core2 v1.1 | UART1 TX14/RX13 via left ISO485 | Roller485 Lite IDs 2 and 3. |
+| Core2 v1.1 | UART2 TX32/RX33 via right ISO485 | Roller485 Lite IDs 1 and 4. |
+
+The simulator profile uses a project-declared logical peer link for application packets. Both guests use UART0 with an ASCII `~AIESP_RADIO:` prefix, 1–56 hexadecimal bytes and a newline. Each complete redirected line fits in the 128-byte guest UART RX input. The link models delivery of the application payload. RF conditions, ESP-NOW hardware behavior and USB transport still require separate validation. The name `STACKOMA ` is reserved for local console commands, separate from routed packets.
+
+- Send `STACKOMA DEMO` with a newline to the **head** UART0. It requests a fresh neutral arm and waits for live chassis feedback. Then it requests 100 mm/s forward and the demo arm pose, with a fresh intent every 50 ms. After 2.4 seconds it requests stop.
+- Send `STACKOMA STOP` to stop the demonstration. Confirmation requires a disarmed report and fresh readings showing the four wheels at rest.
+- Send `STACKOMA CUT` during active movement to stop sending fresh intent in the simulator profile. The chassis lease expires after 250 ms of guest time and the chassis requests zero speed and drive disable. Restarting the link requires another explicit arm.
+
+The nominal simulator geometry uses a 54.61 mm wheel radius and maps positive wheel rate to the forward rolling axis in the initial stance. A 100 mm/s request produces `1749` centi-RPM commands with a 200 mA motor-current limit. Four hips and four ankles use nominal 1500 µs PWM in this stance. CH08/09 switch to 1680/1320 µs and CH12/13 to 1580/1420 µs for the demonstration. CH10/11 stay neutral and CH14/15 stay off. The chassis uses actual guest I²C writes and Roller485 RS485 responses. It reports pulse-write acknowledgement separately from wheel and IMU readback. Joint calibration and physical sign verification are hardware work. [V6 channel and axis map](https://stackchan-v6-assembly.zhuzhe1983.chatgpt.site/firmware/Core2_Chassis_Control.md) · [Roller485 RS485 protocol](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/776/Unit-Roller485-RS485-Protocol-EN.pdf)
+
+## Application packet format
+
+All integers on the wire are little-endian. Both packets use version 1, a source identifier, and CRC-8/MAXIM with initial value `0` and reflected polynomial `0x8c`, applied to all prior bytes. There are no credentials in the payload or simulator profile.
+
+| Offset | DriveIntent (28 bytes) | ChassisStatus (56 bytes) |
+| --- | --- | --- |
+| 0–3 | version, type `1`, flags (`1` arm, `2` stop), wheel mode `0` | version, type `2`, reserved `0`, state (`0` disarmed, `1` armed idle, `2` driving, `3` locked) |
+| 4–15 | source session, sequence, current chassis challenge (three `u32`) | last accepted session and sequence, current chassis challenge (three `u32`) |
+| 16–27 | lease in ms (`u16`); vx/vy in mm/s and yaw in mrad/s (three `i16`); posture, source `1`, reserved `0`, CRC | chassis sample time modulo 2³² in µs (`u32`); four measured centi-RPM values (`i16`) |
+| 28–47 | | four measured currents in mA (`i16`), raw acceleration XYZ (`i16` at ±2 g), angular rate XYZ (`i16` at ±250 °/s) |
+| 48–55 | | wheel-valid mask, wheel-fault mask, sensor flags (`1` IMU, `2` PWM-write acknowledgement), stop reason, commanded posture, source `2`, reserved `0`, CRC |
+
+The chassis supports longitudinal travel at up to 150 mm/s and two arm-pose commands in this example. It requires fresh zero wheel readback, working I²C peripherals and a neutral command when arming. Duplicate, expired and wrong-challenge packets cannot renew permission to drive. A session change during motion or a local peripheral fault revokes permission. The reported wheel samples are valid only with their corresponding bit set. Wheel-only motion, configured nominal geometry, and command acknowledgement do not establish calibrated physical posture, wheel load or terrain performance.
+
+## Run the protocol test
+
+```sh
+mkdir -p .host-tests
+cc -std=c11 -Wall -Wextra -Werror -Imain main/protocol.c tests/protocol-test.c -o .host-tests/protocol
+.host-tests/protocol
+```
+
+With a built WASM runtime and the mask ROMs available, run `node tests/probe-boot.mjs ../.. build/head build/chassis`. The probe boots both real images in isolated workers, relays an actual chassis status packet to the head, checks the SPI framebuffer and verifies the unwired chassis cannot arm. The complete wired example uses the project's PCA/RS485 connections and plant.
+
+The display initialization uses the same pin map and operations as the existing [K151 internal protocol fixture](../platform-stackchan/README.md). This example source is MIT and builds with ESP-IDF's Apache-2.0 runtime and vendor Wi-Fi components.
