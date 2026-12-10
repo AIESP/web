@@ -101,7 +101,7 @@ export function mountAccessoryTests({container, api, project, onError = console.
   const previous = [...container.childNodes];
   container.replaceChildren(form);
 
-  let state, targets = [], signature, systemSignature, active, receipt, generation = 0, disposed = false;
+  let state, targets = [], signature, systemSignature, active, receipt, notice = false, generation = 0, disposed = false;
   const seenRgb = new Set();
   let readStimulus = () => ({kind:'none'});
   const selected = () => targets.find(item => item.id === choice.value);
@@ -173,7 +173,7 @@ export function mountAccessoryTests({container, api, project, onError = console.
     const booted = state?.status === 'running' || state?.status === 'paused';
     const available = selected() && selected().kind !== 'visual';
     action.disabled = !!active || !available || !booted || (mode.value === 'serial' && state.status !== 'running');
-    if (!receipt && !active) status.textContent = !available || !booted ? t('启动固件后可以执行测试。', 'Start firmware to run a test.')
+    if (!receipt && !active && !notice) status.textContent = !available || !booted ? t('启动固件后可以执行测试。', 'Start firmware to run a test.')
       : action.disabled ? t('继续运行固件后可等待新输出。', 'Resume the firmware to wait for new output.') : '';
   }
 
@@ -248,6 +248,7 @@ export function mountAccessoryTests({container, api, project, onError = console.
   const update = () => void refresh().catch(onError);
   const clearReceipt = () => {
     receipt = null;
+    notice = false;
     copy.hidden = result.hidden = true;
     status.textContent = '';
   };
@@ -311,6 +312,7 @@ export function mountAccessoryTests({container, api, project, onError = console.
       result.hidden = copy.hidden = false;
       status.textContent = '';
     } catch (error) {
+      notice = true;
       if (!disposed) status.textContent = {
         ABORTED:t('测试已取消或暂停。', 'Test cancelled or paused.'),
         TEST_SESSION_CHANGED:t('运行会话已更换，请重新测试。', 'Session changed. Run the test again.'),
