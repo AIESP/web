@@ -178,8 +178,8 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
       if(project.revision<before.revision||project.epoch<before.epoch)fail('PROJECT_ROLLBACK','Apply an old version as a new change instead of rolling back its revision or running epoch.');
       if(project.createdAt!==before.createdAt)fail('PROJECT_IDENTITY_MISMATCH','An existing project must retain its original creation identity.');
       if(project.revision===before.revision) {
-        const content=value=>({...value,epoch:0,updatedAt:''});
-        if(JSON.stringify(canonical(content(project)))!==JSON.stringify(canonical(content(before))))fail('PROJECT_REVISION_REQUIRED','Source, configuration and layout changes need a new project revision.');
+        const content=value=>({...value,epoch:0,updatedAt:'',workspace:{}});
+        if(JSON.stringify(canonical(content(project)))!==JSON.stringify(canonical(content(before))))fail('PROJECT_REVISION_REQUIRED','Source and executable configuration changes need a new project revision.');
       }
     }
     const oldHashes=previous?localHashes(previous.value.project):new Set(),newHashes=localHashes(project),allHashes=new Set([...oldHashes,...newHashes,...staged.map(item=>item.sha256)]),changes=[],written=[];

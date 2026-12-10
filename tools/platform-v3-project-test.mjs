@@ -64,6 +64,26 @@ test('small task checkpoints carry project identity and are retained until expli
   assert.throws(()=>applyProjectChanges(p,[{type:'checkpoint',checkpoint:{taskId:'task-a',state:{api_key:'private'}}}]),code('FORBIDDEN_DATA'));
 });
 
+test('presentation changes persist without invalidating an in-flight project tool',async()=>{
+  const controller=createProjectController(project({files:{'main/main.c':'keep'}}),{now}),persistence=store(),registry=createCommandRegistry({getContext:controller.getContext}),gate=deferred(),started=deferred();
+  await persistence.save(controller.get());const original=controller.getContext();
+  registry.register(tool('test.presentation-read'),async()=>{started.resolve();await gate.promise;return 'current-result';});
+  const task=registry.execute('test.presentation-read');await started.promise;
+  const result=controller.setPresentation({space:'simulate',layouts:{'simulate:mobile':{mainView:'3d'}}},{expected:original});
+  assert.deepEqual(result.context,original);assert.equal(result.project.files['main/main.c'],'keep');await persistence.save(result.project);
+  assert.equal((await persistence.load(result.project.projectId)).workspace.space,'simulate');gate.resolve();assert.equal((await task).ok,true);
+  controller.beginEpoch();assert.throws(()=>controller.setPresentation({space:'build'},{expected:original}),code('STALE_CONTEXT'));
+});
+
+test('presentation-only saves cannot smuggle source edits or overwrite a later content revision',async()=>{
+  const controller=createProjectController(project({files:{'main/main.c':'original'}})),persistence=store();await persistence.save(controller.get());
+  const presentation=controller.setPresentation({space:'program'}).project,altered=structuredClone(presentation);altered.files['main/main.c']='without-revision';
+  await assert.rejects(persistence.save(altered),code('PROJECT_REVISION_REQUIRED'));
+  await persistence.save(controller.apply([{type:'writeFile',path:'main/main.c',content:'new-source'}]).project);
+  await assert.rejects(persistence.save(presentation),code('PROJECT_ROLLBACK'));assert.equal((await persistence.load(presentation.projectId)).files['main/main.c'],'new-source');
+  const epoch=controller.beginEpoch();assert.deepEqual(epoch.project,controller.get());
+});
+
 test('export rejects configured private markers while project files remain ordinary source text',()=>{
   const marker='private-test-marker-only',p=project({files:{'main/main.c':`const char* x = "${marker}";`}});
   assert.throws(()=>exportProject(p,{forbiddenValues:[marker]}),code('FORBIDDEN_DATA'));

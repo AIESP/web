@@ -195,6 +195,12 @@ export function createProjectController(initial,{onChange=()=>{},now,validateSce
     apply(operations,options={}) {
       const result=applyProjectChanges(project,operations,{now,validateScene,...options});project=result.project;emit({type:'change',...result});return clone(result);
     },
+    setPresentation(workspace,{expected=projectContext(project)}={}) {
+      const previousContext=assertProjectContext(project,expected);
+      assertSafeJson(workspace);
+      const candidate={...project,workspace:clone(workspace),updatedAt:timestamp(now)};validateProject(candidate,{validateScene});project=candidate;
+      const change={type:'presentation',project:clone(project),files:[],previousContext,context:projectContext(project)};emit(change);return clone(change);
+    },
     activate(input) {
       const previousContext=projectContext(project),candidate=importProject(input,{validateScene});
       candidate.epoch=next(Math.max(project.epoch,candidate.epoch));project=candidate;
@@ -202,7 +208,7 @@ export function createProjectController(initial,{onChange=()=>{},now,validateSce
     },
     beginEpoch() {
       const previousContext=projectContext(project);project={...project,epoch:next(project.epoch),updatedAt:timestamp(now)};
-      const change={type:'epoch',previousContext,context:projectContext(project)};emit(change);return clone(change);
+      const change={type:'epoch',project:clone(project),previousContext,context:projectContext(project)};emit(change);return clone(change);
     },
   };
 }
