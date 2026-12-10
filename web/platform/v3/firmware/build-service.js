@@ -38,7 +38,7 @@ function fileWithPath(bytes,path) {
   return file;
 }
 
-export async function preserveFirmwareSource(store,source,{group='import',kind='source',scopeId,firmwareResourceId}={}) {
+export async function preserveFirmwareSource(store,source,{group='import',kind='source',scopeId,controllerId,firmwareResourceId}={}) {
   if(source?.bootMode!==undefined&&!['app-direct','rom'].includes(source.bootMode))throw projectError('INVALID_FIRMWARE_SOURCE','Unsupported local firmware boot mode.');
   if (scopeId!==undefined && typeof firmwareResourceId!=='function') throw projectError('FIRMWARE_ROUTE_UNAVAILABLE','The requested firmware scope does not have a resource allocator.');
   const files = source?.files ?? (source?.file ? [source.file] : []);
@@ -49,7 +49,7 @@ export async function preserveFirmwareSource(store,source,{group='import',kind='
     const value = await store.putAsset(await file.arrayBuffer(),{kind,mime:file.type || 'application/octet-stream'});
     const id = resourceId(group,index,value.sha256);
     resources.push({
-      id:scopeId ? firmwareResourceId(scopeId,id) : id, type:'firmware-file', group,
+      id:scopeId ? firmwareResourceId(scopeId,id,controllerId) : id, type:'firmware-file', group,
       storage:'local', path, sha256:value.sha256, bytes:value.bytes,
     });
   }
@@ -116,8 +116,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
   };
   const assertRouteContext = (actual,expected,controllerId) => {
     if (!routeEnabled(controllerId)) return assertProjectContext(actual,expected);
-    if (!actual || ['projectId','generation','targetId','revision','epoch','firmwareScopeId','firmwareRevision']
-      .some(key=>actual[key]!==expected[key])) {
+    if (!actual || Object.keys(expected).some(key=>actual[key]!==expected[key])) {
       throw projectError('STALE_TARGET_CONTEXT','The controller, firmware or project session changed. Read its current target context.');
     }
     return actual;
@@ -131,7 +130,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
   const sourceScope = view => {
     if (!view.firmware) return {};
     if (typeof firmwareResourceId!=='function') throw targetUnavailable();
-    return {scopeId:view.firmware.scopeId,firmwareResourceId};
+    return {scopeId:view.firmware.scopeId,controllerId:view.id,firmwareResourceId};
   };
   const productFor = project => catalog.products.find(item => item.id===project.scene?.productId);
   const supportsProduct = (product = productFor(controller.get()), {controllerId}={}) => {
