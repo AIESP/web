@@ -157,8 +157,7 @@ function artifactReceipt(receipt, id) {
   return receipt;
 }
 
-/** Browser client for the user's paired, loopback-only compiler. No settings or token are persisted. */
-export function createFirmwareClient({baseUrl = DEFAULT_FIRMWARE_HOST, token, fetchImpl = globalThis.fetch} = {}) {
+function pairedLoopback(baseUrl, token, fetchImpl) {
   let parsed;
   try { parsed = new URL(baseUrl); }
   catch { throw error('INVALID_BUILD_HOST', 'Enter the local host URL shown by aiesp-tool-host.'); }
@@ -167,7 +166,36 @@ export function createFirmwareClient({baseUrl = DEFAULT_FIRMWARE_HOST, token, fe
   'INVALID_BUILD_HOST', 'The compiler host must use a loopback HTTP origin.');
   ensure(SESSION.test(token), 'PAIRING_REQUIRED', 'Enter the pairing token from the local host.');
   ensure(typeof fetchImpl === 'function', 'INVALID_BUILD_HOST', 'The local host requires fetch support.');
-  const origin = parsed.origin;
+  return parsed.origin;
+}
+
+/** These options go directly to createProvider(). The pairing token stays in fetchImpl. */
+export function createLocalModelProviderOptions({
+  baseUrl = DEFAULT_FIRMWARE_HOST, token, protocol = 'openai-compatible', model,
+  stream = true, fetchImpl = globalThis.fetch,
+} = {}) {
+  const origin = pairedLoopback(baseUrl, token, fetchImpl);
+  ensure(['openai', 'openai-compatible', 'anthropic'].includes(protocol) &&
+    typeof model === 'string' && model.trim() && model.length <= 256,
+  'INVALID_MODEL_RELAY', 'Select the paired host protocol and model.');
+  const baseURL = origin + '/v1/llm';
+  const expected = baseURL + (protocol === 'anthropic' ? '/messages' : '/chat/completions');
+  return Object.freeze({
+    protocol, model, stream, baseURL, allowBrowserDirect: true,
+    fetchImpl(endpoint, options) {
+      ensure(String(endpoint) === expected && options?.method === 'POST' && typeof options.body === 'string',
+        'INVALID_MODEL_RELAY_REQUEST', 'The paired host accepts only this model completion route.');
+      return fetchImpl(expected, {
+        method:'POST', body:options.body, signal:options.signal, credentials:'omit', cache:'no-store', redirect:'error',
+        headers:{Authorization:'Bearer ' + token, 'Content-Type':'application/json'},
+      });
+    },
+  });
+}
+
+/** Browser client for the user's paired, loopback-only compiler. No settings or token are persisted. */
+export function createFirmwareClient({baseUrl = DEFAULT_FIRMWARE_HOST, token, fetchImpl = globalThis.fetch} = {}) {
+  const origin = pairedLoopback(baseUrl, token, fetchImpl);
 
   async function request(path, {method = 'GET', body, signal, binaryLimit} = {}) {
     signal?.throwIfAborted();
@@ -283,7 +311,8 @@ export function createFirmwareClient({baseUrl = DEFAULT_FIRMWARE_HOST, token, fe
   return Object.freeze({
     async health({signal} = {}) {
       const health = await request('/v1/health', {signal});
-      ensure(health?.version === 1 && health.available === true && health.profile === FIRMWARE_BUILD_PROFILE,
+      ensure(health?.version === 1 && health.available === true &&
+        (health.profile === FIRMWARE_BUILD_PROFILE || health.buildAvailable === false && health.llm?.available === true),
         'BUILD_HOST_INCOMPATIBLE', 'The local host does not support this ESP-IDF build profile.');
       return health;
     },

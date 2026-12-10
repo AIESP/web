@@ -31,3 +31,15 @@ node tools/aiesp-v3-build-probe.mjs \
 ```
 
 联合探针要求已生成的 WASM 和 ESP32-S3 ROM。它实际启动宿主，检查配对与取消，验证编译诊断、产物摘要和相对偏移，并在浏览器同款 Worker 中从 ROM 装载编译结果。用 StopWatch 的按键 A 触发固件读取 GPIO2，检查新的串口输出。触屏、屏幕、其他芯片和真实设备刷写需要各自的验收。[联合验收记录](aiesp-3.0-build-host-verification.json)
+
+## 配对的模型转发
+
+当模型服务需要代管凭据或缺少浏览器 CORS 时，可给本机宿主设置固定上游。浏览器仍使用同一份配对文件。启动时设置 `AIESP_LLM_BASE_URL`、`AIESP_LLM_PROTOCOL`（`openai-compatible` 或 `anthropic`），并由本机凭据管理方式注入 `AIESP_LLM_API_KEY`。如设置 `AIESP_LLM_MODEL`，该会话只接受指定的模型。密钥保留在宿主进程，浏览器填本机配对 Token。没有安装固件 SDK 的机器可以用 `--llm-only` 启动模型转发。
+
+浏览器使用 `createLocalModelProviderOptions({baseUrl, token, protocol, model, stream})` 生成现有 `createProvider` 的参数。转发支持 JSON 和流式响应。协议只使用固定上游的模型列表和完成接口，拒绝重定向和由请求修改上游。模型连接状态由 `health().llm` 返回，实际模型可达性以一次请求的结果为准。[OpenAI Chat API](https://developers.openai.com/api/reference/resources/chat) · [Anthropic Messages API](https://platform.claude.com/docs/en/api/messages)
+
+```bash
+node tools/aiesp-v3-build-relay-probe.mjs --host-bin aiesp-tool-host/target/debug/aiesp-tool-host
+```
+
+附加 `--config` 和 `--provider` 可测试用户授权的 OpenCode 模型配置。探针记录协议、模型与响应验证结果，略去上游地址和凭据。Anthropic 路由使用受控协议夹具验收，授权的 Strata 服务使用真实 JSON 与 SSE 请求验收。[模型转发验收记录](aiesp-3.0-model-relay-verification.json)

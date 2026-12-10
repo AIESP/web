@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "mode": "loopback authenticated relay",
+  "checks": [
+    {
+      "name": "openai-compatible fixed route and headers, JSON/SSE, key redaction, origin and redirect refusal",
+      "details": true
+    },
+    {
+      "name": "client cancellation closes an active upstream SSE connection",
+      "details": true
+    },
+    {
+      "name": "anthropic fixed route and headers, JSON/SSE, key redaction, origin and redirect refusal",
+      "details": true
+    },
+    {
+      "name": "real authorized LAN model through native relay using JSON and SSE",
+      "details": {
+        "provider": "strata",
+        "model": "qwen3.8-flash-next-iq3_xxs",
+        "elapsedMs": 1453,
+        "authorizationForwardedPrivately": true
+      }
+    }
+  ]
+}

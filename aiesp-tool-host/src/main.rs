@@ -1,4 +1,5 @@
 mod build;
+mod relay;
 mod toolchain;
 
 use std::{
@@ -22,10 +23,11 @@ use axum::{
     Json, Router,
 };
 use serde::Deserialize;
-use serde_json::json;
+use serde_json::{json, Value};
 use subtle::ConstantTimeEq;
 
 use build::{valid_id, BuildError, BuildRequest, Job, MAX_REQUEST_BYTES};
+use relay::{Protocol, Relay};
 use toolchain::{Toolchain, COMPILER_VERSION, FLASH_BYTES, PROFILE, SDK_VERSION, TARGET};
 
 const MAX_RESULTS: usize = 8;
@@ -37,19 +39,24 @@ struct Options {
     tools: Option<PathBuf>,
     python: Option<PathBuf>,
     work_root: Option<PathBuf>,
+    llm_only: bool,
 }
 
 impl Options {
     fn from_args() -> Result<Option<Self>, String> {
         let mut options = Self {
-            port: 17839, origins: Vec::new(), sdk: None, tools: None, python: None, work_root: None,
+            port: 17839, origins: Vec::new(), sdk: None, tools: None, python: None, work_root: None, llm_only: false,
         };
         let mut args = env::args().skip(1);
         while let Some(flag) = args.next() {
             if flag == "--help" || flag == "-h" {
                 println!("aiesp-tool-host --origin <exact browser origin> [--port 17839] [--idf-path <path>] \\
-                          \n                [--tools-path <path>] [--python-env <path>] [--work-root <path>]");
+                          \n                [--tools-path <path>] [--python-env <path>] [--work-root <path>] [--llm-only]");
                 return Ok(None);
+            }
+            if flag == "--llm-only" {
+                options.llm_only = true;
+                continue;
             }
             let value = args.next().ok_or_else(|| format!("Missing value for {flag}"))?;
             match flag.as_str() {
@@ -87,7 +94,8 @@ struct Jobs {
 }
 
 struct Host {
-    toolchain: Arc<Toolchain>,
+    toolchain: Option<Arc<Toolchain>>,
+    relay: Option<Relay>,
     scratch: PathBuf,
     origins: Vec<HeaderValue>,
     authorization: Vec<u8>,
@@ -116,6 +124,9 @@ impl Host {
 
     fn cancel_all(&self) {
         self.closing.store(true, Ordering::Release);
+        if let Some(relay) = &self.relay {
+            relay.close();
+        }
         for job in &self.jobs.lock().unwrap().entries {
             job.cancel();
         }
@@ -165,7 +176,8 @@ async fn authenticate(State(host): State<Shared>, request: Request, next: Next) 
     } else if !authenticated {
         fail(StatusCode::UNAUTHORIZED, "PAIRING_REQUIRED", "Enter the host's current pairing token.").into_response()
     } else {
-        tokio::time::timeout(Duration::from_secs(10), next.run(request)).await.unwrap_or_else(|_| {
+        let wait_seconds = if request.uri().path().starts_with("/v1/llm/") { 80 } else { 10 };
+        tokio::time::timeout(Duration::from_secs(wait_seconds), next.run(request)).await.unwrap_or_else(|_| {
             fail(StatusCode::REQUEST_TIMEOUT, "REQUEST_TIMEOUT", "The request was too slow.").into_response()
         })
     };
@@ -187,15 +199,20 @@ async fn authenticate(State(host): State<Shared>, request: Request, next: Next) 
     response
 }
 
-async fn health() -> Json<serde_json::Value> {
+async fn health(State(host): State<Shared>) -> Json<Value> {
+    let builds = host.toolchain.is_some();
     Json(json!({
-        "version": 1, "available": true, "scope": "local", "isolation": "macos-seatbelt",
-        "profile": PROFILE, "target": TARGET, "sdkVersion": SDK_VERSION,
-        "compilerVersion": COMPILER_VERSION, "flashBytes": FLASH_BYTES,
+        "version": 1, "available": true, "scope": "local", "buildAvailable": builds,
+        "isolation": builds.then_some("macos-seatbelt"), "profile": builds.then_some(PROFILE),
+        "target": builds.then_some(TARGET), "sdkVersion": builds.then_some(SDK_VERSION),
+        "compilerVersion": builds.then_some(COMPILER_VERSION), "flashBytes": builds.then_some(FLASH_BYTES),
+        "llm": host.relay.as_ref().map_or_else(|| json!({"available":false}), Relay::description),
     }))
 }
 
 async fn start(State(host): State<Shared>, payload: Result<Json<BuildRequest>, JsonRejection>) -> Result<impl IntoResponse, ApiError> {
+    let toolchain = host.toolchain.as_ref().cloned()
+        .ok_or_else(|| fail(StatusCode::SERVICE_UNAVAILABLE, "BUILD_UNAVAILABLE", "This host is running in model-only mode."))?;
     let Json(request) = payload.map_err(|error| {
         fail(error.status(), "INVALID_BUILD_REQUEST", "Send a bounded JSON request with an ID and source files.")
     })?;
@@ -223,7 +240,7 @@ async fn start(State(host): State<Shared>, payload: Result<Json<BuildRequest>, J
         job
     };
     let status = job.snapshot(0);
-    tokio::task::spawn_blocking(move || job.run(request, Arc::clone(&host.toolchain), host.scratch.clone()));
+    tokio::task::spawn_blocking(move || job.run(request, toolchain, host.scratch.clone()));
     Ok((StatusCode::ACCEPTED, Json(status)))
 }
 
@@ -259,6 +276,34 @@ async fn artifact(State(host): State<Shared>, Path((id, index)): Path<(String, u
     Ok(([(header::CONTENT_TYPE, "application/octet-stream")], Bytes::from_owner(data)))
 }
 
+fn relay_for<'a>(host: &'a Host, uri: &Uri) -> Result<&'a Relay, ApiError> {
+    if uri.query().is_some() {
+        return Err(fail(StatusCode::BAD_REQUEST, "MODEL_QUERY_DENIED", "Queries are unavailable on the paired model route."));
+    }
+    host.relay.as_ref().ok_or_else(|| {
+        fail(StatusCode::SERVICE_UNAVAILABLE, "MODEL_RELAY_UNAVAILABLE", "Configure a model API when starting the local host.")
+    })
+}
+
+async fn models(State(host): State<Shared>, uri: Uri) -> Result<Response, ApiError> {
+    relay_for(&host, &uri)?.models().await
+}
+
+async fn completion(host: Shared, uri: Uri, payload: Result<Json<Value>, JsonRejection>, protocol: Protocol) -> Result<Response, ApiError> {
+    let Json(body) = payload.map_err(|error| {
+        fail(error.status(), "MODEL_REQUEST_INVALID", "Send a bounded JSON model request.")
+    })?;
+    relay_for(&host, &uri)?.completion(protocol, body).await
+}
+
+async fn openai(State(host): State<Shared>, uri: Uri, payload: Result<Json<Value>, JsonRejection>) -> Result<Response, ApiError> {
+    completion(host, uri, payload, Protocol::OpenAi).await
+}
+
+async fn anthropic(State(host): State<Shared>, uri: Uri, payload: Result<Json<Value>, JsonRejection>) -> Result<Response, ApiError> {
+    completion(host, uri, payload, Protocol::Anthropic).await
+}
+
 async fn shutdown(host: Shared) {
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).expect("SIGTERM handler");
     tokio::select! {
@@ -269,7 +314,15 @@ async fn shutdown(host: Shared) {
 }
 
 async fn run(options: Options) -> Result<(), String> {
-    let toolchain = Toolchain::discover(options.sdk, options.tools, options.python)?;
+    let relay = Relay::from_env()?;
+    if options.llm_only && relay.is_none() {
+        return Err("Model-only mode needs AIESP_LLM_BASE_URL".into());
+    }
+    let toolchain = if options.llm_only {
+        None
+    } else {
+        Some(Arc::new(Toolchain::discover(options.sdk, options.tools, options.python)?))
+    };
     let mut job_dir = tempfile::Builder::new();
     job_dir.prefix("aiesp-tool-host-");
     let root = match options.work_root {
@@ -289,7 +342,7 @@ async fn run(options: Options) -> Result<(), String> {
         .map_err(|_| "Cannot write the pairing file")?;
     drop(file);
     let host = Arc::new(Host {
-        toolchain: Arc::new(toolchain), scratch: scratch.clone(), origins: options.origins, port,
+        toolchain, relay, scratch: scratch.clone(), origins: options.origins, port,
         authorization: format!("Bearer {secret}").into_bytes(), jobs: Mutex::new(Jobs::default()),
         closing: AtomicBool::new(false),
     });
@@ -298,10 +351,13 @@ async fn run(options: Options) -> Result<(), String> {
         .route("/v1/builds", post(start))
         .route("/v1/builds/{id}", get(status).delete(cancel))
         .route("/v1/builds/{id}/artifacts/{index}", get(artifact))
+        .route("/v1/llm/models", get(models))
+        .route("/v1/llm/chat/completions", post(openai))
+        .route("/v1/llm/messages", post(anthropic))
         .layer(DefaultBodyLimit::max(MAX_REQUEST_BYTES))
         .layer(middleware::from_fn_with_state(Arc::clone(&host), authenticate))
         .with_state(Arc::clone(&host));
-    println!("{}", json!({"event":"listening", "baseUrl": base_url, "pairingFile": pairing, "profile": PROFILE}));
+    println!("{}", json!({"event":"listening", "baseUrl": base_url, "pairingFile": pairing, "profile": host.toolchain.is_some().then_some(PROFILE)}));
     io::stdout().flush().map_err(|_| "Cannot report the listening address")?;
     let result = axum::serve(listener, router).with_graceful_shutdown(shutdown(Arc::clone(&host))).await;
     host.cancel_all();
