@@ -1,5 +1,8 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import {validateProjectModels} from './parametric-model.js';
+import {IMPORTED_MESH_KIND} from './imported-mesh-schema.js';
+import {createImportedMeshLayer} from './imported-mesh-preview.js';
+import {mountImportedMeshPanel} from './imported-mesh-panel.js';
 
 const MM_PER_M = 1000;
 const toM = value=>value/MM_PER_M;
@@ -92,9 +95,10 @@ export function createProjectModelLayer({onChange=()=>{}}={}) {
       rebuild();
     },
     setModels(value=[]) {
-      const next=JSON.stringify(value);
+      const parametric=value.filter(model=>model.kind!==IMPORTED_MESH_KIND);
+      const next=JSON.stringify(parametric);
       if (signature===next) return;
-      models=validateProjectModels(value);
+      models=validateProjectModels(parametric);
       signature=next;
       rebuild();
     },
@@ -117,7 +121,9 @@ export function createProjectModelLayer({onChange=()=>{}}={}) {
   };
 }
 
-export function mountProjectModels({container,controller,sceneView,showPreview,locale='zh-CN'}) {
+export function mountProjectModels({container,controller,sceneView,store,showPreview,locale='zh-CN',
+  importMesh,editMesh,removeMesh,subscribeBodies,onError,
+}) {
   const en=locale.startsWith('en'), tr=(zh,english)=>en?english:zh;
   const doc=container.ownerDocument;
   const section=doc.createElement('section'), title=doc.createElement('h3'), list=doc.createElement('ul');
@@ -131,7 +137,10 @@ export function mountProjectModels({container,controller,sceneView,showPreview,l
     view.type='button';
     view.className='v3-button';
     view.textContent=tr('查看三维模型','View 3D model');
-    view.addEventListener('click',showPreview);
+    view.addEventListener('click',()=>{
+      if(sceneView.importedMeshPreview)sceneView.setImportedMeshPreview(false);
+      showPreview('device');
+    });
     section.append(view);
   }
   const layer=createProjectModelLayer({onChange:()=>{
@@ -152,11 +161,38 @@ export function mountProjectModels({container,controller,sceneView,showPreview,l
     sceneView.refreshProjectModels();
   }});
   container.append(section);
-  sceneView.setProjectModelLayer(layer);
-  layer.setModels(controller.get().models ?? []);
-  const off=controller.subscribe(({project})=>layer.setModels(project?.models ?? controller.get().models ?? []));
+  let meshPanel;
+  const meshObservers = new Set();
+  const meshLayer=createImportedMeshLayer({store,onChange:()=>{
+    meshPanel?.refresh();
+    for(const listener of meshObservers){
+      try{listener();}catch(error){onError?.(error);}
+    }
+    sceneView.refreshProjectModels();
+  },onMotion:()=>sceneView.refreshOverlayLayout?.()});
+  sceneView.setProjectModelLayer({
+    setHost(value){
+      layer.setHost(value);
+      meshLayer.setHost(value?.assemblyRoot ?? null);
+    },
+  });
+  if (store) meshPanel=mountImportedMeshPanel({container,controller,store,layer:meshLayer,sceneView,showPreview,locale,
+    importMesh,editMesh,removeMesh,onError});
+  function sync(project) {
+    layer.setModels(project.models ?? []);
+    meshLayer.setProject(project);
+  }
+  sync(controller.get());
+  const off=controller.subscribe(({project})=>sync(project ?? controller.get()));
+  const offBodies=subscribeBodies?.(bodies=>meshLayer.setBodies(bodies));
   return {
-    getPresentation:layer.getPresentation,
-    dispose() { off();sceneView.setProjectModelLayer(null);layer.dispose();section.remove(); },
+    getPresentation:options=>({...layer.getPresentation(options),importedMeshes:meshLayer.presentation()}),
+    getMeshNode:meshLayer.getMeshNode,
+    importedPose:(id,nodeId)=>meshLayer.observedPose(id,nodeId),
+    subscribeMeshNodes(listener){meshObservers.add(listener);listener();return ()=>meshObservers.delete(listener);},
+    dispose() {
+      off();offBodies?.();meshPanel?.dispose();sceneView.setProjectModelLayer(null);
+      meshObservers.clear();meshLayer.dispose();layer.dispose();section.remove();
+    },
   };
 }

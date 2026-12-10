@@ -52,10 +52,12 @@ export function identityMeshPose() {
 
 export function validateMeshPose(value) {
   fields(value, ['positionM','rotationRad','scale'], 'Mesh pose');
+  const scale = vector(value.scale, -1000, 1000, 'Mesh scale');
+  if (scale.some(component => Math.abs(component) < 0.0001)) invalid('Mesh scale cannot be zero.');
   return {
     positionM: vector(value.positionM, -100, 100, 'Mesh position'),
     rotationRad: vector(value.rotationRad, -2 * Math.PI, 2 * Math.PI, 'Mesh rotation'),
-    scale: vector(value.scale, 0.0001, 1000, 'Mesh scale'),
+    scale,
   };
 }
 

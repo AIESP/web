@@ -1,3 +1,5 @@
+import {IMPORTED_MESH_KIND} from './imported-mesh-schema.js';
+
 export const MAX_PROJECT_MODELS = 24;
 export const MAX_MODEL_PARTS = 24;
 export const MODEL_SHAPES = Object.freeze(['box','sphere','cylinder']);
@@ -73,7 +75,10 @@ export function upsertParametricModel(project,value) {
   const model=validateParametricModel(value);
   if (model.productId!==project.scene?.productId) invalid('The model must target the controller selected in this project.');
   const models=project.models ?? [];
-  const index=models.findIndex(entry=>entry.id===model.id);
-  return {model,models:validateProjectModels(index===-1
-    ? [...models,model] : models.map((entry,offset)=>offset===index ? model : entry))};
+  const existing=models.find(entry=>entry.id===model.id);
+  if (existing?.kind===IMPORTED_MESH_KIND) invalid('This ID already belongs to an imported mesh.');
+  const next=existing ? models.map(entry=>entry.id===model.id ? model : entry) : [...models,model];
+  if(next.length>MAX_PROJECT_MODELS)invalid('A project can have up to '+MAX_PROJECT_MODELS+' models.');
+  validateProjectModels(next.filter(entry=>entry.kind!==IMPORTED_MESH_KIND));
+  return {model,models:next};
 }

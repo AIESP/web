@@ -100,10 +100,13 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 2, 3000); camera.layers.enable(1);
   const orbitGroup = new THREE.Group(), flightGroup = new THREE.Group(), group = new THREE.Group();
+  const displayAssembly = new THREE.Group(), importedMeshRoot = new THREE.Group();
+  let importedMeshPreview = false;
   let rotationGizmo=null,rotationReference=null;
   orbitGroup.name='viewer-orbit';flightGroup.name='flight-pose';group.name='device-assembly';
-  scene.add(orbitGroup);orbitGroup.add(flightGroup);flightGroup.add(group);
-  const flightGround=createFlightGround();orbitGroup.add(flightGround);
+  scene.add(orbitGroup);orbitGroup.add(displayAssembly);displayAssembly.add(flightGroup,importedMeshRoot);flightGroup.add(group);
+  const flightGround=createFlightGround(),flightGroundLayer=new THREE.Group();
+  flightGroundLayer.add(flightGround);orbitGroup.add(flightGroundLayer);
   let flightActive=false,preflightOrientation=null;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x64775b, 2.5));
   const light = new THREE.DirectionalLight(0xffffff, 3.1); light.position.set(-55, 95, 140); scene.add(light);
@@ -219,7 +222,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     if(disposed)return;const signature=JSON.stringify(getPageView());if(signature!==pageViewSignature){pageViewSignature=signature;onViewChange();}
     if (paintPending) return;
     paintPending = true;
-    requestAnimationFrame(() => { paintPending = false; if (!disposed && renderer && mode === '3d') {updateAssemblyClipNear(camera,group);updatePortLabels();renderer.render(scene, camera);scaleRuler.render(renderer);} });
+    requestAnimationFrame(() => { paintPending = false; if (!disposed && renderer && mode === '3d') {updateAssemblyClipNear(camera,displayRoot());updatePortLabels();renderer.render(scene, camera);scaleRuler.render(renderer);} });
   }
   function updateRotationGizmo(){
     if(!rotationGizmo)return;
@@ -228,17 +231,21 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   }
   const stickers = createStickerController({draw,onChange:state=>mount.dispatchEvent?.(new CustomEvent('stickerschange',{detail:state}))});
   function updatePortLabels(){onSourcePortProjection?.(mode==='3d'?assemblyPreview.getSelectedSourceBounds(camera,[mount.clientWidth||500,mount.clientHeight||450]):null);assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450,getLabelObstacles());}
+  function displayRoot() {
+    return importedMeshPreview ? importedMeshRoot : importedMeshRoot.children.length ? displayAssembly : group;
+  }
   function frameCamera() {
     restoreFrame();
     const focused = modelFocus.getObject();
     if (modelFocus.getSelectedId() && !focused) {modelFocus.reset(); onFocusChange(focusState());}
-    group.updateWorldMatrix(true,true);if(navigationFrame)navigationFrame.matrix.copy(group.matrixWorld);const framed=navigationFrame||focused||group;
-    frameAssembly(camera,framed,{clipRoot:group,zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
-    camera.position.add(viewPan);camera.updateMatrixWorld();updateAssemblyClipNear(camera,group);
+    group.updateWorldMatrix(true,true);if(navigationFrame)navigationFrame.matrix.copy(group.matrixWorld);
+    const clipRoot=displayRoot(),framed=importedMeshPreview ? clipRoot : navigationFrame||focused||clipRoot;
+    frameAssembly(camera,framed,{clipRoot,zoom,fill:mount.closest?.('.viewer-immersive') ? .92 : .86});
+    camera.position.add(viewPan);camera.updateMatrixWorld();updateAssemblyClipNear(camera,clipRoot);
     updatePortLabels();
     const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
     rotationReference=viewerReferencePoint(framed);
-    scaleRuler.update({camera,assemblyHint,reference:rotationReference,width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d'&&mount.dataset.modelScale!=='uncalibrated',immersive:!!mount.closest?.('.viewer-immersive')});
+    scaleRuler.update({camera,assemblyHint,reference:rotationReference,width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d'&&(importedMeshPreview||mount.dataset.modelScale!=='uncalibrated'),immersive:!!mount.closest?.('.viewer-immersive')});
     updateRotationGizmo();
   }
   function resize() {
@@ -248,16 +255,32 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   }
   const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(mount);
   let projectModelLayer=null;
+  function setImportedMeshPreview(active, {front=true}={}) {
+    if (active && (!renderer || previewOnly || !projectModelLayer)) return false;
+    importedMeshPreview=Boolean(active);
+    flightGroup.visible=!importedMeshPreview;
+    flightGroundLayer.visible=!importedMeshPreview;
+    clearNavigationFrame();
+    releaseInputs();
+    zoom=1;
+    if (importedMeshPreview && front) setOrientation([0,1,0,0],{notify:false});
+    else if (!importedMeshPreview) resetView();
+    if (importedMeshPreview && mode!=='3d') setMode('3d');
+    frameCamera();draw();
+    return importedMeshPreview;
+  }
   function syncProjectModelHost() {
     if (!projectModelLayer) return;
     const status=previewOnly || !renderer || mount.dataset.modelScale==='uncalibrated'
       ? 'unavailable' : mount.dataset.modelStatus;
-    projectModelLayer.setHost({product,root:status==='ready'?hostModelRoot:null,status});
+    projectModelLayer.setHost({product,root:status==='ready'?hostModelRoot:null,
+      assemblyRoot:renderer&&!previewOnly?importedMeshRoot:null,status});
   }
   function setProjectModelLayer(layer) {
     if (projectModelLayer===layer) return;
     projectModelLayer?.setHost();
     projectModelLayer=layer;
+    if (!layer && importedMeshPreview) setImportedMeshPreview(false);
     syncProjectModelHost();
   }
   function refreshProjectModels() {
@@ -267,7 +290,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   }
   function clearGroup() {
     rotationGizmo?.cancel({hide:true});rotationReference=null;
-    projectModelLayer?.setHost({product,status:'loading'});
+    projectModelLayer?.setHost({product,assemblyRoot:renderer&&!previewOnly?importedMeshRoot:null,status:'loading'});
     cancelPortFocus();refreshAssemblyPreview=null;assemblyPreview.clear();assemblyPresentation=null;selectedAssemblyPort=null;hostModelRoot=null;assemblyPoses={};poseRevision++;poseVersions.clear();pendingPoseCommits.clear();delete mount.dataset.assemblyPoseSaving;clearNavigationFrame();
     for(const key of ['assemblyPreviewLinks','assemblyPreviewPorts'])delete mount.dataset[key];
     modelFocus.setModel(null); onFocusChange(focusState());
@@ -573,7 +596,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
     camera.updateMatrixWorld(); orbitGroup.updateMatrixWorld(true); raycaster.setFromCamera(pointer, camera);
   }
-  function hit(event) { setRay(event); return pickVisibleSurface(raycaster, group); }
+  function hit(event) { if(importedMeshPreview)return null;setRay(event);return pickVisibleSurface(raycaster, group); }
   function nativePoint(u, v) { return {x: Math.max(0, Math.min(frameWidth - 1, Math.floor(u * frameWidth))), y: Math.max(0, Math.min(frameHeight - 1, Math.floor(v * frameHeight)))}; }
   function flatPoint(event) {
     const rect = display.getBoundingClientRect(), style = getComputedStyle(display), xBorder = parseFloat(style.borderLeftWidth) || 0, yBorder = parseFloat(style.borderTopWidth) || 0;
@@ -702,7 +725,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   if(renderer)rotationGizmo=createViewerRotationGizmo(mount,{canvas:renderer.domElement,onBegin(){defaultOrientationPending=false;cancelPortFocus();releaseInputs();},onChange(value,{phase}){if(disposed)return;orbitGroup.quaternion.fromArray(value);if(phase==='preview')orientationChanged();else{clearOrientationTimers();publishOrientation(false);}frameCamera();draw();}});
   function wheel(event) { if (mode !== '3d') return; event.preventDefault(); rotationGizmo?.cancel();cancelPortFocus(); clearHover(); zoom = Math.max(.4, Math.min(3,zoom + event.deltaY * .001)); resize(); }
   mount.addEventListener('wheel', wheel, {passive: false});
-  return {refreshOverlayLayout:draw,stickers,getPageView,setPageView,setProduct, setProjectModelLayer, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses, getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
+  return {refreshOverlayLayout:draw,stickers,getPageView,setPageView,setProduct, setProjectModelLayer, setImportedMeshPreview, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses, getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get importedMeshPreview() { return importedMeshPreview; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
     dispose() { rotationGizmo?.cancel({hide:true});disposed = true;rotationGizmo?.dispose(); stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();flightGround.traverse(object=>{object.geometry?.dispose();for(const material of [].concat(object.material||[]))material.dispose();}); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
   };
 }

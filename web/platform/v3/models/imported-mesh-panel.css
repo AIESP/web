@@ -1,0 +1,41 @@
+.v3-mesh-panel .v3-mesh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v3-mesh-panel .v3-mesh-placement {
+  display: grid;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.v3-mesh-panel [hidden] { display: none !important; }
+
+.v3-mesh-panel .v3-mesh-field {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  color: #4c6154;
+  font-size: 0.9em;
+}
+
+.v3-mesh-panel :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px;
+}
+
+.v3-mesh-panel .v3-mesh-vector {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 5px 5px;
+  border: 1px solid var(--line, #cadbd0);
+  border-radius: 4px;
+}
+
+.v3-mesh-panel legend { color: #43574a; }
