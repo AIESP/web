@@ -1,4 +1,5 @@
 import {assertSafeJson,validateProject,importProject,exportProject,projectError} from './project.js';
+import {assertStoredControllerVersions,projectControllerContent} from './project-targets.js';
 
 const clone=value=>structuredClone(value),encoder=new TextEncoder();
 const hashPattern=/^[a-f0-9]{64}$/;
@@ -198,8 +199,9 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
       const before=previous.value.project;
       if(project.revision<before.revision||project.epoch<before.epoch)fail('PROJECT_ROLLBACK','Apply an old version as a new change instead of rolling back its revision or running epoch.');
       if(project.createdAt!==before.createdAt)fail('PROJECT_IDENTITY_MISMATCH','An existing project must retain its original creation identity.');
+      assertStoredControllerVersions(before,project);
       if(project.revision===before.revision) {
-        const content=value=>({...value,epoch:0,updatedAt:'',workspace:{}});
+        const content=value=>({...value,epoch:0,updatedAt:'',workspace:{},...(value.controllers?{controllers:projectControllerContent(value)}:{})});
         if(JSON.stringify(canonical(content(project)))!==JSON.stringify(canonical(content(before))))fail('PROJECT_REVISION_REQUIRED','Source and executable configuration changes need a new project revision.');
       }
     }

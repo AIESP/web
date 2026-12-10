@@ -1,4 +1,6 @@
 import {validateProjectModels} from './models/parametric-model.js';
+import {validateImportedMeshModel,IMPORTED_MESH_KIND,MODEL_MESH_MIME,MODEL_MESH_RESOURCE_TYPE,MAX_GLB_BYTES} from './models/imported-mesh-schema.js';
+import {validateProjectControllers,reconcileProjectControllers,advanceProjectTargetGeneration,beginProjectTargetEpoch,applyProjectTargetChanges,resolveProjectTarget,projectTargetContext} from './project-targets.js';
 
 // Portable project documents contain configuration/source, never a running CPU or BYOK credentials.
 export const PROJECT_VERSION = 1;
@@ -8,7 +10,7 @@ const encoder = new TextEncoder();
 const poison = new Set(['__proto__','prototype','constructor']);
 const privateKeys = new Set(['apikey','token','bearertoken','accesstoken','refreshtoken','authorization','credentials','credential','password','secret','clientsecret','secretkey','llmkey','modelkey','providerkey','openaikey','anthropickey','flashimage','flashpages','sdimage','ramdump','cpustate']);
 const privateField=key=>{const normalized=key.replace(/[-_.\s]/g,'').toLowerCase();return privateKeys.has(normalized)||normalized.endsWith('apikey');};
-const fields = new Set(['kind','schemaVersion','projectId','name','revision','epoch','createdAt','updatedAt','scene','files','build','system','models','resources','workspace','checkpoints']);
+const fields = new Set(['kind','schemaVersion','projectId','name','revision','epoch','createdAt','updatedAt','scene','files','build','system','models','controllers','resources','workspace','checkpoints']);
 const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/;
 const hashPattern = /^[a-f0-9]{64}$/;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -98,7 +100,11 @@ export function validateProject(project,{validateScene,forbiddenValues=[]}={}) {
   }
   for(const key of ['build','system','workspace'])if(!record(project[key]))fail('INVALID_PROJECT',`Invalid ${key} description.`);
   if(Object.hasOwn(project,'models')) {
-    try { validateProjectModels(project.models); }
+    try {
+      if(!Array.isArray(project.models)||project.models.length>24)fail('INVALID_PARAMETRIC_MODEL','A project can have up to 24 models.');
+      validateProjectModels(project.models.filter(model=>model?.kind!==IMPORTED_MESH_KIND));
+      const ids=new Set();for(const model of project.models){if(model?.kind===IMPORTED_MESH_KIND)validateImportedMeshModel(model);if(ids.has(model.id))fail('INVALID_PARAMETRIC_MODEL','Project model IDs must be unique across all model types.');ids.add(model.id);}
+    }
     catch (error) { fail(error.code || 'INVALID_PARAMETRIC_MODEL',error.message); }
   }
   if(!Array.isArray(project.resources)||project.resources.length>PROJECT_LIMITS.resources)fail('PROJECT_LIMIT','Invalid project resource list.');
@@ -115,6 +121,10 @@ export function validateProject(project,{validateScene,forbiddenValues=[]}={}) {
     }
     if(resource.bytes!==undefined&&(!Number.isSafeInteger(resource.bytes)||resource.bytes<0))fail('INVALID_RESOURCE','Invalid resource size.');
   }
+  for(const model of project.models??[])if(model.kind===IMPORTED_MESH_KIND) {
+    const resource=project.resources.find(item=>item.id===model.assetId);
+    if(!resource||resource.type!==MODEL_MESH_RESOURCE_TYPE||resource.storage!=='local'||resource.mime!==MODEL_MESH_MIME||!Number.isSafeInteger(resource.bytes)||resource.bytes<12||resource.bytes>MAX_GLB_BYTES)fail('INVALID_RESOURCE','An imported mesh must reference a bounded local GLB original asset.');
+  }
   if(!Array.isArray(project.checkpoints)||project.checkpoints.length>PROJECT_LIMITS.checkpoints)fail('PROJECT_LIMIT','Invalid or excessive task checkpoints.');
   const checkpointIds=new Set();
   for(const checkpoint of project.checkpoints) {
@@ -123,13 +133,14 @@ export function validateProject(project,{validateScene,forbiddenValues=[]}={}) {
     if(checkpoint.revision>project.revision||checkpoint.epoch>project.epoch)fail('INVALID_CHECKPOINT','A task checkpoint cannot refer to a future revision or session.');
     assertSafeJson(checkpoint,{maxBytes:256*1024});
   }
+  validateProjectControllers(project,{validateScene});
   for(const value of forbiddenValues)if(typeof value==='string'&&value.length>=8&&JSON.stringify(project).includes(value))fail('FORBIDDEN_DATA','The project contains a configured private value.');
   return project;
 }
 
-export function createProject({projectId=globalThis.crypto?.randomUUID?.()||`project-${Date.now()}-${Math.random().toString(36).slice(2)}`,name='未命名项目',scene=null,files={},build={},system={},models,resources=[],workspace={},now}={}) {
+export function createProject({projectId=globalThis.crypto?.randomUUID?.()||`project-${Date.now()}-${Math.random().toString(36).slice(2)}`,name='未命名项目',scene=null,files={},build={},system={},models,controllers,resources=[],workspace={},now}={}) {
   const time=timestamp(now);
-  const project={kind:PROJECT_KIND,schemaVersion:PROJECT_VERSION,projectId,name,revision:0,epoch:0,createdAt:time,updatedAt:time,scene,files,build,system,...(models===undefined?{}:{models}),resources,workspace,checkpoints:[]};
+  const project={kind:PROJECT_KIND,schemaVersion:PROJECT_VERSION,projectId,name,revision:0,epoch:0,createdAt:time,updatedAt:time,scene,files,build,system,...(models===undefined?{}:{models}),...(controllers===undefined?{}:{controllers}),resources,workspace,checkpoints:[]};
   return clone(validateProject(project));
 }
 
@@ -144,6 +155,13 @@ export function importProject(input,options={}) {
   return clone(validateProject(value,options));
 }
 export function exportProject(project,options={}) {return JSON.stringify(validateProject(project,options),null,2)+'\n';}
+
+export function forkProjectDocument(input,{projectId,name,now}={}) {
+  const source=importProject(input),identity=createProject({projectId,name:name??source.name,now});
+  return importProject({...source,projectId:identity.projectId,name:identity.name,createdAt:identity.createdAt,updatedAt:identity.updatedAt,
+    checkpoints:source.checkpoints.map(item=>({...item,projectId:identity.projectId,...(item.target?{target:{...item.target,projectId:identity.projectId}}:{})})),
+  });
+}
 
 export function diffProjectFiles(before,after) {
   const changes=[];
@@ -177,7 +195,7 @@ export function applyProjectChanges(project,operations,{expected=projectContext(
         delete draft.files[path];
       }
     } else if(operation.type==='rename')draft.name=operation.name;
-    else if(operation.type==='set'&&['scene','build','system','models','resources','workspace'].includes(operation.field))draft[operation.field]=clone(operation.value);
+    else if(operation.type==='set'&&['scene','build','system','models','controllers','resources','workspace'].includes(operation.field))draft[operation.field]=clone(operation.value);
     else if(operation.type==='checkpoint') {
       const checkpoint={...clone(operation.checkpoint),...projectContext(project)};
       if(!idPattern.test(checkpoint.taskId||''))fail('INVALID_CHECKPOINT','A task checkpoint needs a stable task ID.');
@@ -188,6 +206,7 @@ export function applyProjectChanges(project,operations,{expected=projectContext(
     else fail('INVALID_CHANGESET','Unknown project operation.');
   }
   draft.revision=next(project.revision);draft.updatedAt=timestamp(now);
+  reconcileProjectControllers(project,draft);
   validateProject(draft,{validateScene});
   return {project:draft,files:diffProjectFiles(project,draft),previousContext:projectContext(project),context:projectContext(draft)};
 }
@@ -197,9 +216,13 @@ export function createProjectController(initial,{onChange=()=>{},now,validateSce
   const emit=change=>{try{onChange(clone(change));}catch{}for(const listener of listeners)try{listener(clone(change));}catch{}};
   return {
     get:()=>clone(project),getContext:()=>projectContext(project),
+    getTarget:(id='primary')=>resolveProjectTarget(project,id),getTargetContext:(id='primary')=>projectTargetContext(project,id),
     subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);},
     apply(operations,options={}) {
       const result=applyProjectChanges(project,operations,{now,validateScene,...options});project=result.project;emit({type:'change',...result});return clone(result);
+    },
+    applyTargets(operations,options={}) {
+      const result=applyProjectTargetChanges(project,operations,{now,validateScene,...options});project=result.project;emit({type:'change',...result});return clone(result);
     },
     setPresentation(workspace,{expected=projectContext(project)}={}) {
       const previousContext=assertProjectContext(project,expected);
@@ -208,13 +231,17 @@ export function createProjectController(initial,{onChange=()=>{},now,validateSce
       const change={type:'presentation',project:clone(project),files:[],previousContext,context:projectContext(project)};emit(change);return clone(change);
     },
     activate(input) {
-      const previousContext=projectContext(project),candidate=importProject(input,{validateScene});
-      candidate.epoch=next(Math.max(project.epoch,candidate.epoch));project=candidate;
+      const previous=project,previousContext=projectContext(project),candidate=importProject(input,{validateScene});
+      candidate.epoch=next(Math.max(project.epoch,candidate.epoch));advanceProjectTargetGeneration(previous,candidate);project=candidate;
       const change={type:'activate',project:clone(project),previousContext,context:projectContext(project)};emit(change);return clone(change);
     },
     beginEpoch({external=false}={}) {
-      const previousContext=projectContext(project);project={...project,epoch:next(project.epoch),updatedAt:timestamp(now)};
+      const previousContext=projectContext(project);project=beginProjectTargetEpoch(project,'primary',{now});
       const change={type:'epoch',external,project:clone(project),previousContext,context:projectContext(project)};emit(change);return clone(change);
+    },
+    beginTargetEpoch(targetId,{external=false,expected}={}) {
+      const previousContext=projectTargetContext(project,targetId);project=beginProjectTargetEpoch(project,targetId,{now,...(expected?{expected}:{})});
+      const change={type:'target-epoch',targetId,external,project:clone(project),previousContext,context:projectTargetContext(project,targetId)};emit(change);return clone(change);
     },
   };
 }
