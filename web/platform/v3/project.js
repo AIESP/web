@@ -123,7 +123,7 @@ export function validateProject(project,{validateScene,forbiddenValues=[]}={}) {
   }
   for(const model of project.models??[])if(model.kind===IMPORTED_MESH_KIND) {
     const resource=project.resources.find(item=>item.id===model.assetId);
-    if(!resource||resource.type!==MODEL_MESH_RESOURCE_TYPE||resource.storage!=='local'||resource.mime!==MODEL_MESH_MIME||!Number.isSafeInteger(resource.bytes)||resource.bytes<12||resource.bytes>MAX_GLB_BYTES)fail('INVALID_RESOURCE','An imported mesh must reference a bounded local GLB original asset.');
+    if(!resource||resource.type!==MODEL_MESH_RESOURCE_TYPE||resource.storage!=='local'||resource.mime!==MODEL_MESH_MIME||!Number.isSafeInteger(resource.bytes)||resource.bytes<28||resource.bytes>MAX_GLB_BYTES)fail('INVALID_RESOURCE','An imported mesh must reference a bounded local GLB original asset.');
   }
   if(!Array.isArray(project.checkpoints)||project.checkpoints.length>PROJECT_LIMITS.checkpoints)fail('PROJECT_LIMIT','Invalid or excessive task checkpoints.');
   const checkpointIds=new Set();
@@ -159,7 +159,7 @@ export function exportProject(project,options={}) {return JSON.stringify(validat
 export function forkProjectDocument(input,{projectId,name,now}={}) {
   const source=importProject(input),identity=createProject({projectId,name:name??source.name,now});
   return importProject({...source,projectId:identity.projectId,name:identity.name,createdAt:identity.createdAt,updatedAt:identity.updatedAt,
-    checkpoints:source.checkpoints.map(item=>({...item,projectId:identity.projectId,...(item.target?{target:{...item.target,projectId:identity.projectId}}:{})})),
+    checkpoints:source.checkpoints.map(item=>({...item,projectId:identity.projectId,...(record(item.target)&&item.target.targetId!==undefined?{target:{...item.target,projectId:identity.projectId}}:{})})),
   });
 }
 
@@ -206,6 +206,7 @@ export function applyProjectChanges(project,operations,{expected=projectContext(
     else fail('INVALID_CHANGESET','Unknown project operation.');
   }
   draft.revision=next(project.revision);draft.updatedAt=timestamp(now);
+  if(draft.controllers)validateProject(draft,{validateScene});
   reconcileProjectControllers(project,draft);
   validateProject(draft,{validateScene});
   return {project:draft,files:diffProjectFiles(project,draft),previousContext:projectContext(project),context:projectContext(draft)};

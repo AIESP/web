@@ -1,8 +1,9 @@
 import {assertSafeJson, createProject, projectError, validateProject} from './project.js';
+import {listProjectTargets,resolveProjectTarget} from './project-targets.js';
 
 const MAX_SHARE_BYTES = 16_384;
 const MAX_SHARE_CHARS = Math.ceil(MAX_SHARE_BYTES / 3) * 4;
-const shareFields = ['kind','version','name','scene','system','models','resources'];
+const shareFields = ['kind','version','name','scene','system','models','controllers','resources'];
 
 function verifySource(value, base) {
   if (!value) return;
@@ -19,8 +20,10 @@ function verifySource(value, base) {
 export function buildProjectShare(project, baseUrl) {
   validateProject(project);
   if (!project.scene) throw projectError('NO_SCENE','Select a controller before sharing.');
-  if (!project.scene.firmware && (project.build?.imported || project.build?.lastBuild)) {
-    throw projectError('LOCAL_FIRMWARE','This project uses local firmware. Export a project package with its files.');
+  for(const item of listProjectTargets(project)) {
+    const target=resolveProjectTarget(project,item.id),selection=target.build?.selection?.type;
+    if(selection==='import'||selection==='build'||!target.scene?.firmware&&(target.build?.imported||target.build?.lastBuild))throw projectError('LOCAL_FIRMWARE','A project controller uses local firmware. Export its complete project package.');
+    verifySource(target.scene?.firmware?.manifestUrl||target.scene?.firmware?.url,baseUrl);
   }
   if (project.resources.some(item=>item.storage==='local' && item.type!=='firmware-file')) {
     throw projectError('LOCAL_RESOURCE','This project uses local assets. Export a project package with its files.');
@@ -29,7 +32,8 @@ export function buildProjectShare(project, baseUrl) {
   const resources = project.resources.filter(item=>item.storage==='remote');
   for (const item of resources) verifySource(item.url,baseUrl);
   const value = {kind:'aiesp-project-share',version:1,name:project.name,scene:project.scene,system:project.system,
-    ...(project.models?.length?{models:project.models}:{}),resources};
+    ...(project.models?.length?{models:project.models}:{}),
+    ...(project.controllers?{controllers:{...project.controllers,firmwareScopes:project.controllers.firmwareScopes.map(scope=>scope.id==='primary'?scope:{...scope,build:{}})}}:{}),resources};
   assertSafeJson(value,{maxBytes:MAX_SHARE_BYTES});
   const bytes = new TextEncoder().encode(JSON.stringify(value));
   const code = btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
@@ -55,5 +59,7 @@ export function readProjectShare(code,baseUrl) {
   }
   verifySource(value.scene?.firmware?.manifestUrl || value.scene?.firmware?.url,baseUrl);
   for (const item of value.resources) verifySource(item.url,baseUrl);
-  return createProject({name:value.name,scene:value.scene,system:value.system,models:value.models,resources:value.resources});
+  const project=createProject({name:value.name,scene:value.scene,system:value.system,models:value.models,controllers:value.controllers,resources:value.resources});
+  for(const target of listProjectTargets(project))if(!target.primary){const scene=resolveProjectTarget(project,target.id).scene;verifySource(scene.firmware?.manifestUrl||scene.firmware?.url,baseUrl);}
+  return project;
 }

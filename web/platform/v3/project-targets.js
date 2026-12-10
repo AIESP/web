@@ -51,7 +51,7 @@ export function validateProjectControllers(project,{validateScene}={}) {
     linkIds.add(link.id);linked.add(link.a);linked.add(link.b);
   }
   for(const resource of project.resources)if(resource.firmwareScopeId!==undefined&&!scopeIds.has(resource.firmwareScopeId))fail('INVALID_RESOURCE','An asset references an unknown firmware scope.');
-  for(const checkpoint of project.checkpoints)if(checkpoint.target!==undefined) {
+  for(const checkpoint of project.checkpoints)if(record(checkpoint.target)&&(checkpoint.target.targetId!==undefined||checkpoint.target.firmwareScopeId!==undefined)) {
     const context=checkpoint.target;exact(context,['projectId','generation','targetId','revision','epoch','firmwareScopeId','firmwareRevision'],'checkpoint target');
     identifier(context.targetId,'checkpoint controller');identifier(context.firmwareScopeId,'checkpoint firmware scope');
     for(const key of ['generation','revision','epoch','firmwareRevision'])integer(context[key],`checkpoint ${key}`);
@@ -107,13 +107,13 @@ const contentTarget=(project,target)=>target.id==='primary'?[target.name,target.
 // Root source tools remain valid: changing a file under one declared firmware
 // root updates only that firmware version, and never copies it to another root.
 export function reconcileProjectControllers(before,after) {
-  if(!before.controllers||!after.controllers)return after;
+  if(!after.controllers)return after;
   for(const scope of after.controllers.firmwareScopes) {
-    const old=before.controllers.firmwareScopes.find(item=>item.id===scope.id);if(!old)continue;
+    const old=scopes(before).find(item=>item.id===scope.id);if(!old)continue;
     if(scope.revision===old.revision&&!same([old.root,scopeFiles(before,old),scopeBuild(before,old),scopeResources(before,old.id)],[scope.root,scopeFiles(after,scope),scopeBuild(after,scope),scopeResources(after,scope.id)]))touch(scope,after.updatedAt);
   }
   for(const target of after.controllers.targets) {
-    const old=before.controllers.targets.find(item=>item.id===target.id);if(old&&target.revision===old.revision&&!same(contentTarget(before,old),contentTarget(after,target)))touch(target,after.updatedAt);
+    const old=targets(before).find(item=>item.id===target.id);if(old&&target.revision===old.revision&&!same(contentTarget(before,old),contentTarget(after,target)))touch(target,after.updatedAt);
   }
   return after;
 }
@@ -127,16 +127,15 @@ export function projectControllerContent(project) {
 }
 
 export function assertStoredControllerVersions(before,after) {
-  if(!before.controllers)return;
-  if(!after.controllers)fail('PROJECT_CONTROLLER_ROLLBACK','An existing multi-controller project cannot be replaced with a single-target projection.');
-  if(after.controllers.generation<before.controllers.generation)fail('PROJECT_ROLLBACK','The project controller generation cannot move backwards.');
+  if(!after.controllers){if(before.controllers)fail('PROJECT_CONTROLLER_ROLLBACK','An existing multi-controller project cannot be replaced with a single-target projection.');return;}
+  if(after.controllers.generation<(before.controllers?.generation??before.epoch))fail('PROJECT_ROLLBACK','The project controller generation cannot move backwards.');
   for(const target of after.controllers.targets) {
-    const old=before.controllers.targets.find(item=>item.id===target.id);if(!old)continue;
+    const old=targets(before).find(item=>item.id===target.id);if(!old)continue;
     if(target.createdAt!==old.createdAt||target.revision<old.revision||target.epoch<old.epoch)fail('PROJECT_ROLLBACK','A controller identity or version moved backwards.');
     if(target.revision===old.revision&&!same(contentTarget(before,old),contentTarget(after,target)))fail('TARGET_REVISION_REQUIRED','Controller configuration changes need a target revision.');
   }
   for(const scope of after.controllers.firmwareScopes) {
-    const old=before.controllers.firmwareScopes.find(item=>item.id===scope.id);if(!old)continue;
+    const old=scopes(before).find(item=>item.id===scope.id);if(!old)continue;
     if(scope.createdAt!==old.createdAt||scope.revision<old.revision)fail('PROJECT_ROLLBACK','A firmware scope identity or version moved backwards.');
     if(scope.revision===old.revision&&!same([old.root,scopeFiles(before,old),scopeBuild(before,old),scopeResources(before,old.id)],[scope.root,scopeFiles(after,scope),scopeBuild(after,scope),scopeResources(after,scope.id)]))fail('FIRMWARE_REVISION_REQUIRED','Firmware source and build changes need their scope revision.');
   }
@@ -188,6 +187,10 @@ export function applyProjectTargetChanges(project,operations,{expected=projectCo
       collection.targets=collection.targets.filter(item=>item.id!==targetId);collection.links=collection.links.filter(link=>link.a!==targetId&&link.b!==targetId);
       if(operation.removeFirmware===true){if(scope.id==='primary'||collection.targets.some(item=>item.firmwareScopeId===scope.id))fail('FIRMWARE_SCOPE_IN_USE','Other controllers still use this firmware scope.');collection.firmwareScopes=collection.firmwareScopes.filter(item=>item.id!==scope.id);for(const path of Object.keys(draft.files))if(path.startsWith(scope.root))delete draft.files[path];draft.resources=draft.resources.filter(item=>item.firmwareScopeId!==scope.id);}
       else if(operation.removeFirmware!==undefined&&operation.removeFirmware!==false)fail('INVALID_CHANGESET','Use an explicit boolean firmware removal decision.');
+    } else if(operation.type==='removeFirmwareScope') {
+      exact(operation,['type','scopeId'],'remove firmware scope');const scope=scopeOf(draft,operation.scopeId);
+      if(scope.id==='primary'||collection.targets.some(item=>item.firmwareScopeId===scope.id))fail('FIRMWARE_SCOPE_IN_USE','Only an explicitly unused secondary firmware scope can be removed.');
+      collection.firmwareScopes=collection.firmwareScopes.filter(item=>item.id!==scope.id);for(const path of Object.keys(draft.files))if(path.startsWith(scope.root))delete draft.files[path];draft.resources=draft.resources.filter(item=>item.firmwareScopeId!==scope.id);
     } else if(operation.type==='setLinks') {
       exact(operation,['type','links'],'controller links');collection.links=clone(operation.links);
     } else if(operation.type==='setFirmwareRoot') {

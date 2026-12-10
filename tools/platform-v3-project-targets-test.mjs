@@ -4,6 +4,7 @@ import {createProject,createProjectController,applyProjectChanges,validateProjec
 import {applyProjectTargetChanges,resolveProjectTarget,projectTargetContext,assertProjectTargetContext,projectTargetStorageIdentity,listProjectTargets,projectFirmwareResourceId} from '../web/platform/v3/project-targets.js';
 import {createProjectStore} from '../web/platform/v3/project-storage.js';
 import {createProjectZip,readProjectZip} from '../web/platform/v3/project-zip.js';
+import {buildProjectShare,readProjectShare} from '../web/platform/v3/project-sharing.js';
 
 const t0='2026-12-11T00:00:00.000Z',t1='2026-12-11T00:00:01.000Z';
 const scene=productId=>({schemaVersion:'1',productId,firmware:null,accessories:[],keyMapping:{},view:{mode:'studio',deviceView:'3d'}});
@@ -81,4 +82,46 @@ test('the ordinary project ZIP keeps both source trees and scoped assets, and fo
     const fork=forkProjectDocument(p,{projectId:'forked-target-project',now:t1});assert.equal(fork.checkpoints[0].target.projectId,fork.projectId);validateProject(fork);
     assert.notEqual(projectTargetStorageIdentity(p,'chassis'),projectTargetStorageIdentity(fork,'chassis'));
   } finally {store.close();}
+});
+
+test('the first scoped edit promotes legacy versions without accepting a stale primary source context',()=>{
+  const p=single(),before=projectTargetContext(p),changed=apply(p,[{type:'writeFile',path:'main/main.c',content:'first scoped edit'}]);
+  assert.equal(projectTargetContext(changed).firmwareRevision,before.firmwareRevision+1);assert.throws(()=>assertProjectTargetContext(changed,before),{code:'STALE_TARGET_CONTEXT'});
+  const malformed=structuredClone(changed.controllers);malformed.targets={};assert.throws(()=>applyProjectChanges(changed,[{type:'set',field:'controllers',value:malformed}]),{code:'INVALID_PROJECT_TARGETS'});
+});
+
+test('a complete target ZIP import is atomic on quota failure and preserves all scoped original assets on success',async()=>{
+  const source=createProjectStore({name:`target-original-${++sequence}`,indexedDB:null}),small=createProjectStore({name:`target-small-${++sequence}`,indexedDB:null,quotaBytes:1}),restored=createProjectStore({name:`target-restored-${++sequence}`,indexedDB:null});
+  try {
+    const bytes=new Uint8Array([1,2,3]),asset=await source.putAsset(bytes),resource={id:projectFirmwareResourceId('chassis','app'),type:'firmware-file',storage:'local',sha256:asset.sha256,bytes:asset.bytes};
+    const p=apply(single(),[add(),{type:'setFirmware',targetId:'chassis',build:{imported:{paths:[resource.id]}},resources:[resource]}]);
+    await source.save(p);const decoded=await readProjectZip(await createProjectZip(p,{getAsset:hash=>source.getAsset(hash)}));
+    await assert.rejects(small.importArchive(decoded.project,decoded.assets),{code:'STORAGE_QUOTA'});assert.equal(await small.load(p.projectId),null);assert.equal(await small.getAsset(asset.sha256),null);
+    await restored.importArchive(decoded.project,decoded.assets);assert.deepEqual(await restored.getAsset(asset.sha256),bytes);assert.deepEqual(await restored.load(p.projectId),p);
+  } finally {source.close();small.close();restored.close();}
+});
+
+test('public shares include secondary scenes and explicit links, omit local source/build data, and reject local selections',()=>{
+  let p=single();p.scene.firmware={url:'https://example.com/primary.bin',sha256:'a'.repeat(64)};
+  p=apply(p,[{type:'add',target:{id:'chassis',name:'Chassis',scene:{...scene('board-b'),firmware:{url:'https://example.com/chassis.bin',sha256:'b'.repeat(64)}}}},{type:'setLinks',links:[{id:'radio',kind:'esp-now-logical',a:'primary',b:'chassis'}]}]);
+  const base='https://example.com/web/platform/',shared=readProjectShare(new URLSearchParams(new URL(buildProjectShare(p,base)).hash.slice(1)).get('project'),base);
+  assert.notEqual(shared.projectId,p.projectId);assert.deepEqual(shared.controllers.links,p.controllers.links);assert.deepEqual(shared.files,{});assert.equal(resolveProjectTarget(shared,'chassis').scene.firmware.url,'https://example.com/chassis.bin');
+  const local=apply(p,[{type:'setFirmware',targetId:'chassis',build:{selection:{type:'build'},lastBuild:{paths:['local-image']}},resources:[]}]);
+  assert.throws(()=>buildProjectShare(local,base),{code:'LOCAL_FIRMWARE'});
+  const privateScene=structuredClone(p);privateScene.controllers.targets[1].scene.firmware.url='https://example.com/chassis.bin?token=private';assert.throws(()=>buildProjectShare(privateScene,base),{code:'FORBIDDEN_DATA'});
+});
+
+test('unused source workspaces need explicit removal and independent asset resource IDs cannot collide',()=>{
+  let p=apply(single(),[add()]);p=apply(p,[{type:'remove',targetId:'chassis'}]);
+  p=apply(p,[{type:'removeFirmwareScope',scopeId:'chassis'}]);assert.equal(p.files['firmware/chassis/main/main.c'],undefined);assert.equal(p.controllers.firmwareScopes.length,1);
+  const a=apply(single(),[add()]),asset={id:'same',type:'firmware-file',storage:'local',sha256:'a'.repeat(64),bytes:3};
+  assert.throws(()=>apply(a,[{type:'setFirmware',build:{},resources:[asset]},{type:'setFirmware',targetId:'chassis',build:{},resources:[asset]}]),{code:'INVALID_RESOURCE'});
+  for(const links of [[{id:'self',kind:'esp-now-logical',a:'primary',b:'primary'}],[{id:'bad',kind:'tcp',a:'primary',b:'chassis'}],[{id:'absent',kind:'esp-now-logical',a:'primary',b:'missing'}]])assert.throws(()=>apply(a,[{type:'setLinks',links}]),{code:'INVALID_PROJECT_TARGETS'});
+});
+
+test('mesh and parametric models share IDs while imported GLB originals must exist and remain bounded local assets',()=>{
+  const resource={id:'mesh-original',type:'model-mesh',storage:'local',sha256:'a'.repeat(64),bytes:100,mime:'model/gltf-binary'},mesh={kind:'imported-mesh',id:'mesh',name:'Imported',assetId:resource.id,nodes:[{id:'root',name:'Root',mesh:true}],source:{name:'part.glb',format:'glb2',axis:'y-up',unit:'m'}};
+  const p=single();p.resources=[resource];p.models=[mesh];validateProject(p);
+  for(const change of [{resources:[]},{resources:[{...resource,mime:'image/svg+xml'}]},{resources:[{...resource,bytes:65*1024*1024}]}])assert.throws(()=>validateProject({...p,...change}),{code:'INVALID_RESOURCE'});
+  assert.throws(()=>validateProject({...p,models:[mesh,{id:'mesh',name:'Parametric',productId:'board-a',parts:[{id:'box',shape:'box',sizeM:[.01,.01,.01]}]}]}),{code:'INVALID_PARAMETRIC_MODEL'});
 });
