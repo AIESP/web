@@ -34,6 +34,8 @@ const modelMount=fields({
   source:fields({kind:option('estimate','datasheet','measurement','unknown'),reference:string(512),note:string(512)},['kind']),
 },['id','bodyId','target','appearance']);
 const enabledSignal = {type:'array',items:{type:'number'},minItems:3,maxItems:3};
+const meshPose=fields({positionM:vector(3,-100,100),rotationRad:vector(3,-2*Math.PI,2*Math.PI),scale:vector(3,.0001,1000)},
+  ['positionM','rotationRad','scale']);
 
 function notFound(message) { throw projectError('NOT_FOUND',message); }
 function serialSummary(serialByPort={}) {
@@ -64,10 +66,11 @@ function summarizeSystem(system) {
   return {
     cycle:system.cycle, clockHz:system.clockHz, time:system.time,
     devices:system.devices,
-    pwm:system.pwm.filter(channel => channel.signalEnabled || channel.enabled || channel.duty===1),
+    pwm:(system.pwm ?? []).filter(channel => channel.signalEnabled || channel.enabled || channel.duty===1),
     battery:system.plant?.battery ?? null, joints:system.plant?.joints ?? [],
     actuators:system.plant?.actuators ?? [], sensors:system.plant?.sensors ?? [],
-    mounts:system.plant?.mounts ?? [],
+    mounts:system.plant?.mounts ?? [], bodies:system.plant?.bodies ?? [],
+    rails:system.plant?.power?.rails ?? [], drives:system.drive ?? [],
     coupling:system.coupling,
   };
 }
@@ -79,7 +82,7 @@ function relevance(needle, values) {
 }
 
 export function registerWorkbenchTools({
-  registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes,
+  registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes, targets, meshTools,
   openPanel,getSelection,getKnowledge,getSkill,getModelPresentation=()=>null,getStickerService=()=>null,
   setWorkbenchSpace,viewDevice,saveLocalProject,downloadProject,applyAssembly,
 }) {
@@ -105,6 +108,7 @@ export function registerWorkbenchTools({
       name:value.name, ...controller.getContext(), selection:getSelection(),
       files:Object.keys(value.files).sort(), firmwareBuild:firmware.describe(),
       system:system.describe(), run:summarizeRun(await api.observe()), ...guests,
+      ...(targets&&runtimes?.multiple?{controllers:targets.list()}:{}),
     };
   });
   add('project_list_files','Search project filenames and text using a short string.',fields({
@@ -156,6 +160,15 @@ export function registerWorkbenchTools({
     tx.assertCurrent();
     return commandOutcome('accepted',await downloadProject(tx.assertCurrent));
   },{capabilities:['workbench']});
+  if (targets) {
+    add('controller_list','List live project controller IDs, identified products and their source scopes.',fields(),()=>targets.list());
+    add('controller_add','Add a controller to the same project. Explicitly choose shared source or a separate firmware folder.',fields({
+      id:string(48),name:string(100),productId:string(128),firmware:option('shared','separate'),
+    },['id','productId','firmware']),async (input,tx)=>commandOutcome('applied',await targets.add(input,tx)),{mutates:true});
+    add('controller_remove','Remove an additional controller and its links while keeping its project source files.',fields({
+      id:string(48),
+    },['id']),async ({id},tx)=>commandOutcome('applied',await targets.remove(id,tx)),{mutates:true,capabilities:['multicontroller']});
+  }
 
   add('catalog_search','Search the installed controller, accessory, model or firmware catalog. Returned support fields are scoped to each entry.',fields({
     collection:option('controllers','accessories','models','firmware'),query:searchText, limit:integer(1,40),
@@ -291,9 +304,13 @@ export function registerWorkbenchTools({
     try { return instantiateActuatorPreset(presetId,options); }
     catch (error) { throw projectError('INVALID_ACTUATOR',error.message); }
   });
-  add('model_context','Read the selected controller’s actual model dimensions and available mount anchors, and list the project’s current parametric models. Use before designing a part such as a case, bracket, or hat.',fields(),()=>{
+  add('model_context','Read the selected controller’s model dimensions and anchors. List the project’s parametric models and imported meshes.',fields(),()=>{
     const value=project();
-    return {productId:value.scene?.productId,presentation:getModelPresentation(),models:(value.models||[]).map(({id,name,productId,anchor,jointId})=>({id,name,productId,anchor,jointId:jointId??null}))};
+    return {productId:value.scene?.productId,presentation:getModelPresentation(),models:(value.models||[]).map(model=>{
+      const {id,name,productId,anchor,jointId}=model;
+      return model.kind==='imported-mesh' ? {id,name,kind:model.kind,nodes:model.nodes.length,assemblyId:model.assemblyId} :
+        {id,name,productId,anchor,jointId:jointId??null};
+    })};
   });
   add('model_save','Create or replace a parametric 3D model in the current project and show it on the selected product. X is right, Y up, Z forward. Dimensions and positions are in meters, relative to the anchor. For a hat use top and an available head joint, and combine a brim and crown. Use model_context for measured dimensions.',fields({
     id:string(64),name:string(100),productId:string(128),anchor:option('top','origin'),
@@ -307,10 +324,23 @@ export function registerWorkbenchTools({
     openPanel('device');
     return commandOutcome('applied',{model:saved.model,render:getModelPresentation()});
   },{mutates:true});
-  add('model_remove','Remove a project parametric model by ID.',fields({id:string(64)},['id']),({id},tx)=>{
+  if (meshTools) {
+    add('model_mesh_inspect','Inspect named parts and source or edited transforms of a project GLB mesh. Use a small page before editing a part.',fields({
+      id:string(64),offset:integer(0,512),limit:integer(1,50),
+    },['id']),(input,tx)=>meshTools.inspect(input,tx));
+    add('model_mesh_edit','Move a project GLB model or a named part. Supply a pose in metres and radians. A body mount uses a body-local pose.',fields({
+      id:string(64),nodeId:string(64),pose:meshPose,mount:{...fields({bodyId:string(64)},['bodyId']),type:['object','null']},
+    },['id']),async (input,tx)=>{
+      const result=await meshTools.edit(input,tx);
+      return commandOutcome('applied',{id:result.id,nodeId:input.nodeId??null,edited:true});
+    },{mutates:true});
+  }
+  add('model_remove','Remove a parametric model or imported mesh from the project by ID.',fields({id:string(64)},['id']),async ({id},tx)=>{
     const models=project().models ?? [];
-    if (!models.some(model=>model.id===id)) notFound('This project has no model with that ID.');
-    apply([{type:'set',field:'models',value:models.filter(model=>model.id!==id)}],tx);
+    const model=models.find(model=>model.id===id);
+    if (!model) notFound('This project has no model with that ID.');
+    if (model.kind==='imported-mesh' && meshTools) await meshTools.remove(id,tx);
+    else apply([{type:'set',field:'models',value:models.filter(model=>model.id!==id)}],tx);
     return commandOutcome('applied',{id});
   },{mutates:true});
   add('sticker_surfaces','List a small page of real shell surfaces for stickers, including a suggested placement when one can be verified. Use suggested part/face/u/v or specify a different placement when requested.',fields({
@@ -366,11 +396,11 @@ export function registerWorkbenchTools({
   add('system_apply','Apply a validated system including electronics and optional physics. Stops the previous device execution.',fields({
     spec:{type:['object','null'],maxProperties:16},
   },['spec']),({spec},transaction) => system.apply(spec,transaction),{mutates:true,advancesEpoch:true});
-  add('system_observe','Read actual PWM registers, measured simulated pose, battery and encoder samples.',fields(),
-    async () => summarizeSystem(await api.readProductSystem()),{capabilities:['system']});
+  add('system_observe','Read actual PWM, drive state, simulated pose, powered rails and sensor feedback for one controller.',fields({controllerId:string(64)}),
+    async ({controllerId}) => summarizeSystem(await targetRuntime(controllerId).readProductSystem()),{capabilities:['system']});
   add('system_environment','Change the battery power switch or the external joint torque map in N·m at the current guest boundary.',fields({
-    powerEnabled:{type:'boolean'},externalJointTorqueNm:{type:'object',additionalProperties:{type:'number',minimum:-2,maximum:2},maxProperties:32},
-  }), (patch,transaction) => sceneChange(transaction,()=>api.setProductEnvironment(patch)),{mutates:true,capabilities:['plant']});
+    powerEnabled:{type:'boolean'},controllerId:string(64),externalJointTorqueNm:{type:'object',additionalProperties:{type:'number',minimum:-2,maximum:2},maxProperties:32},
+  }), ({controllerId,...patch},transaction) => sceneChange(transaction,()=>targetRuntime(controllerId).setProductEnvironment(patch)),{mutates:true,capabilities:['plant']});
   add('system_device_fault','Change a routed instance connection, VCC, V+ or output enable where available.',fields({
     instanceId:string(),patch:fields({connected:{type:'boolean'},logicVoltageV:{type:'number'},servoVoltageV:{type:'number'},outputEnabled:{type:'boolean'}}),
   },['instanceId','patch']), (input,transaction) => sceneChange(transaction,()=>api.setProductDeviceState(input)),

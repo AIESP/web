@@ -11,6 +11,7 @@ import {registerWorkbenchTools, summarizeRun} from './project-tools.js';
 import {buildProjectShare, readProjectShare} from './project-sharing.js';
 import {createRunTimeline} from './timeline.js';
 import {createControllerRuntimes} from './controller-runtimes.js';
+import {applyProjectTargetChanges,listProjectTargets,resolveProjectTarget,projectTargetStorageIdentity} from './project-targets.js';
 
 const same = (left,right) => JSON.stringify(left)===JSON.stringify(right);
 const reports = (callback,value) => {
@@ -96,7 +97,6 @@ export async function createWorkbenchServices({
   const systemOf = value => value.system?.type==='aiesp-system' ? value.system : null;
   const prepareTargets = async value => {
     if (!value.controllers) return {id:value.projectId};
-    const {resolveProjectTarget} = await import('./project-targets.js');
     const {primaryId, links} = value.controllers;
     const targets = await Promise.all(value.controllers.targets.filter(({id})=>id!==primaryId).map(async ({id})=>{
       const target=resolveProjectTarget(value,id);
@@ -104,7 +104,7 @@ export async function createWorkbenchServices({
       const signature=JSON.stringify([coreScene(target.scene),target.system,target.build.selection,
         target.build.imported?.fingerprint,target.build.lastBuild?.fingerprint]);
       return {id,scene:target.scene,system:systemOf(target),source,signature,
-        namespace:await hashProjectBytes(`${value.projectId}/controller/${id}`)};
+        namespace:await hashProjectBytes(projectTargetStorageIdentity(value,id))};
     }));
     return {id:value.projectId,primaryId,links,targets};
   };
@@ -194,6 +194,61 @@ export async function createWorkbenchServices({
       if(changed)await restoreAfterConfiguration(expected);
       throw error;
     } finally {managed--;}
+  };
+  const changeTargets = (changes,transaction) => {
+    const expected=controller.getContext();
+    return exclusive(async()=>{
+      assertProjectContext(controller.getContext(),expected);transaction?.assertCurrent();
+      const current=controller.get();
+      const planned=applyProjectTargetChanges(current,changes,{expected,validateScene:catalogValidator}).project;
+      try {
+        await runtimes.configure(await prepareTargets(planned),{signal:transaction?.signal});
+        assertProjectContext(controller.getContext(),expected);transaction?.assertCurrent();
+        const commit=()=>controller.applyTargets(changes,{expected,now:planned.updatedAt});
+        const result=transaction ? transaction.commit(commit) : commit();
+        return listProjectTargets(result.project);
+      } catch(error) {
+        try { await runtimes.configure(await prepareTargets(controller.get())); }
+        catch(restoreError) { reports(onError,restoreError); }
+        throw error;
+      }
+    });
+  };
+  const addTarget = ({id,name,productId,firmware='separate'},transaction) => {
+    const current=controller.get(),product=catalog.products.find(item=>item.id===productId);
+    if (!product?.runtime?.board) throw projectError('INVALID_CONTROLLER','Choose a controller with a supported runtime.');
+    const scene=createDefaultScene(catalog,productId);
+    const source=firstFirmware(catalog.firmwares,product)?.source;
+    if (source) scene.firmware=structuredClone(source);
+    const separate=firmware==='separate';
+    const target={id,name:name||product.name,scene,...(separate?{}:{firmwareScopeId:'primary'})};
+    const changes=[{type:'add',target,...(separate?{firmware:{files:DEFAULT_FIRMWARE_TEMPLATE}}:{})}];
+    if (separate && controller.getTarget('primary').firmware.root==='') changes.unshift({type:'setFirmwareRoot',root:'firmware/primary/',targetId:'primary'});
+    return changeTargets(changes,transaction);
+  };
+  const modelFailure=error=>{throw typeof error.code==='string'&&/^[A-Z_]+$/.test(error.code) ? projectError(error.code,error.message) : error;};
+  const editMesh = async (command,input,transaction) => {
+    try {
+      const mesh=await import('./models/imported-mesh.js');
+      transaction?.assertCurrent();
+      const current=controller.get(),expected=controller.getContext();
+      const result=command==='remove' ? mesh.removeImportedMesh(current,input.id) : mesh.editImportedMesh(current,input);
+      const commit=()=>controller.apply(result.operations,{expected});
+      if(transaction)transaction.commit(commit);else commit();
+      return result.model ?? {id:input.id};
+    } catch(error) { modelFailure(error); }
+  };
+  const meshTools = {
+    async inspect(input,transaction) {
+      try {
+        const {readImportedMesh}=await import('./models/imported-mesh.js');
+        const value=await readImportedMesh({...input,project:controller.get(),store,signal:transaction?.signal});
+        transaction?.assertCurrent();
+        return value;
+      } catch(error) { modelFailure(error); }
+    },
+    edit:(input,transaction)=>editMesh('edit',input,transaction),
+    remove:(id,transaction)=>editMesh('remove',{id},transaction),
   };
   const consumeSharedLocation = () => {
     for(const key of ['project','scene','recording','autostart','autoplay'])fragment.delete(key);
@@ -364,6 +419,8 @@ export async function createWorkbenchServices({
       matchedFacts:matched.length,omittedFacts:matched.length-facts.length,limitations,updatedAt:value.updatedAt};
   }
   const unbindTools = registerWorkbenchTools({registry,controller,api,catalog,runtimeAction,firmware,system,timeline,runtimes,
+    targets:{list:()=>listProjectTargets(controller.get()),add:addTarget,remove:(id,transaction)=>changeTargets([{type:'remove',targetId:id}],transaction)},
+    meshTools,
     applyAssembly:applyAssemblyGraph ? transaction=>applyAssemblyGraph(next=>exclusive(()=>configureSceneNow(next,transaction))) : undefined,
     getSelection:()=>layout.get().selection,
     openPanel:id=>!!workbench?.openPanel(id),
@@ -384,6 +441,22 @@ export async function createWorkbenchServices({
 
   const project = {
     controller,store,createProject:fresh,importProject,exportProject,
+    listTargets:()=>listProjectTargets(controller.get()),
+    addTarget,
+    removeTarget:id=>changeTargets([{type:'remove',targetId:id}]),
+    async importMesh(file) {
+      const expected=controller.getContext();
+      try {
+        const {prepareImportedMesh}=await import('./models/imported-mesh.js');
+        assertProjectContext(controller.getContext(),expected);
+        const prepared=await prepareImportedMesh({file,project:controller.get(),store});
+        assertProjectContext(controller.getContext(),expected);
+        controller.apply(prepared.operations,{expected});
+        return prepared.model;
+      } catch(error) { modelFailure(error); }
+    },
+    editMesh:meshTools.edit,
+    removeMesh:meshTools.remove,
     get savedRevision() { return revisionSaved; },
     saveProject,
     async configureScene(next) {
