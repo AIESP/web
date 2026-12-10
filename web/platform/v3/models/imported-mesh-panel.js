@@ -32,6 +32,7 @@ export function mountImportedMeshPanel({
   };
   function field(label, control) {
     const element = el('label','','v3-mesh-field');
+    control.setAttribute('aria-label',label);
     element.append(el('span',label),control);
     return element;
   }
@@ -143,7 +144,10 @@ export function mountImportedMeshPanel({
     preview.disabled = !placed;
     returnToDevice.hidden = !sceneView.importedMeshPreview;
     for (const control of form.elements) control.disabled = busy;
-    status.textContent = message || (info?.error ?? (info?.status==='ready'
+    const waitingForBody = placement?.mount && !layer.bodyIds().includes(placement.mount.bodyId);
+    status.textContent = message || (info?.error ?? (waitingForBody
+      ? tr('等待挂载刚体的位姿。','Waiting for the mounted body pose.')
+      : info?.status==='ready'
       ? tr(info.statistics.nodeCount+' 个命名部件',info.statistics.nodeCount+' named parts')
       : info?.status==='loading' ? tr('正在读取模型…','Reading mesh…')
       : !model ? tr('选择本地 GLB 文件添加到项目。','Choose a local GLB file to add to the project.') : ''));

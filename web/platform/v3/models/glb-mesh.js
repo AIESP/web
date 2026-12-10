@@ -9,6 +9,7 @@ const MAX_VERTICES = 1_000_000;
 const MAX_TRIANGLES = 1_500_000;
 const MAX_ACCESSORS = MAX_DRAWS * 5;
 const MAX_COORDINATES_M = 1000;
+const MAX_WORLD_TERM = 1e12;
 const PART_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/u;
 const POISON = new Set(['__proto__', 'constructor', 'prototype']);
 const ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
@@ -220,6 +221,18 @@ function nodeTransform(raw) {
     rotation:rotation.map(value => value / norm), scale};
 }
 
+function transformEnvelope(transform, parent) {
+  const matrix = transform.matrix;
+  const offset = matrix ? Math.hypot(matrix[12],matrix[13],matrix[14]) : Math.hypot(...transform.positionM);
+  const linear = matrix
+    ? Math.hypot(matrix[0],matrix[1],matrix[2],matrix[4],matrix[5],matrix[6],matrix[8],matrix[9],matrix[10])
+    : Math.max(...transform.scale.map(Math.abs));
+  const reach = parent.reach + offset * parent.scale;
+  const scale = linear * parent.scale;
+  if (scale > MAX_WORLD_TERM || reach > MAX_WORLD_TERM) limit('Combined GLB node transforms exceed the scene budget.');
+  return {scale,reach};
+}
+
 function nodeLayout(json, meshes) {
   const nodes = entries(json.nodes, MAX_GLB_NODES, 'GLB nodes');
   const scenes = entries(json.scenes, 32, 'GLB scenes');
@@ -227,7 +240,7 @@ function nodeLayout(json, meshes) {
   const roots = entries(scene.nodes || [], MAX_GLB_NODES, 'Scene roots');
   const encountered = new Map();
   let draws = 0, triangles = 0, vertices = 0;
-  function visit(index, parentIndex, depth) {
+  function visit(index, parentIndex, depth, parentEnvelope) {
     if (depth > MAX_GLB_DEPTH) limit('GLB node hierarchy is too deep.');
     if (encountered.has(index)) invalid('GLB scene nodes must form a tree without cycles or shared children.');
     const raw = record(at(nodes, index, 'Scene node'));
@@ -242,10 +255,14 @@ function nodeLayout(json, meshes) {
       limit('GLB scene exceeds its primitive, vertex or triangle budget.');
     }
     const name = (typeof raw.name === 'string' ? raw.name.replace(/[\x00-\x1f\x7f]/gu,' ').trim() : '').slice(0, 160);
-    encountered.set(index, {index, parentIndex, name, meshIndex:raw.mesh, transform:nodeTransform(raw)});
-    for (const child of entries(raw.children ?? [], MAX_GLB_NODES, 'Node children')) visit(child, index, depth + 1);
+    const transform = nodeTransform(raw);
+    const envelope = transformEnvelope(transform,parentEnvelope);
+    encountered.set(index, {index, parentIndex, name, meshIndex:raw.mesh, transform});
+    for (const child of entries(raw.children ?? [], MAX_GLB_NODES, 'Node children')) {
+      visit(child, index, depth + 1, envelope);
+    }
   }
-  for (const root of roots) visit(root, undefined, 1);
+  for (const root of roots) visit(root, undefined, 1, {scale:1,reach:0});
   if (!draws) invalid('The default GLB scene contains no triangle mesh.');
 
   const names = new Map();

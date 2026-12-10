@@ -164,6 +164,7 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
   let meshPanel;
   const meshObservers = new Set();
   const meshLayer=createImportedMeshLayer({store,onChange:()=>{
+    if (sceneView.importedMeshPreview && !meshLayer.presentation().length) sceneView.setImportedMeshPreview(false);
     meshPanel?.refresh();
     for(const listener of meshObservers){
       try{listener();}catch(error){onError?.(error);}

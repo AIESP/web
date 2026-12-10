@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>AIESP imported mesh fixture</title>
+<link rel="icon" href="data:,">
+<style>
+  body{margin:12px;display:grid;grid-template-columns:minmax(240px,300px) minmax(440px,1fr);gap:18px;font:14px/1.4 system-ui,sans-serif}
+  #viewport{height:700px;border:1px solid #cedbd0;background:#f2f7f2;min-width:0;position:relative;overflow:hidden}
+  #viewport canvas[hidden]{display:none}
+  #viewport canvas{display:block}
+</style>
+<aside id="models"></aside><main id="viewport"></main>
+<script type="module">
+  import {createSceneView} from '../../web/platform/scene-view.js';
+  import {mountProjectModels} from '../../web/platform/v3/models/model-preview.js';
+  import {createProject,createProjectController} from '../../web/platform/v3/project.js';
+  import {createProjectStore,createOpfsProjectBlobs} from '../../web/platform/v3/project-storage.js';
+  import {createProjectZip,readProjectZip} from '../../web/platform/v3/project-zip.js';
+
+  const projectId='cad-browser-fixture';
+  const original='cad-mesh-source';
+  const restored='cad-mesh-restored';
+  const database=sessionStorage.getItem('cad-fixture-source') || original;
+  function openStore(name) {
+    return createProjectStore({name,blobs:createOpfsProjectBlobs({name})});
+  }
+  const store=openStore(database);
+  const saved=await store.load(projectId);
+  const controller=createProjectController(saved || createProject({projectId,name:'CAD assembly fixture',
+    scene:{schemaVersion:'1',productId:'model-fixture'}}));
+  const sceneView=createSceneView(document.querySelector('#viewport'));
+  const bodyObservers=new Set();
+  let body={id:'test-body',positionM:[0,0,0],rotation:[0,0,0,1]};
+  const mesh=mountProjectModels({container:document.querySelector('#models'),controller,sceneView,store,locale:'en',
+    subscribeBodies(listener){bodyObservers.add(listener);listener([body]);return ()=>bodyObservers.delete(listener);},
+  });
+  window.cadFixture={
+    project:controller.get,
+    model:mesh.getPresentation,
+    pose(nodeId){return mesh.importedPose(controller.get().models?.[0]?.id,nodeId);},
+    move(positionM){body={...body,positionM};for(const listener of bodyObservers)listener([body]);},
+    async restoreZip(){
+      const source=controller.get();
+      const blob=await createProjectZip(source,{getAsset:store.getAsset});
+      const archive=await readProjectZip(blob);
+      const next=openStore(restored);
+      try{await next.importArchive(archive.project,archive.assets);}
+      finally{next.close();}
+      sessionStorage.setItem('cad-fixture-source',restored);
+      return {zipBytes:blob.size,sha256:archive.assets[0]?.sha256 ?? null,assetBytes:archive.assets[0]?.bytes ?? 0};
+    },
+    get orientation(){return sceneView.getOrientation();},
+  };
+  window.addEventListener('pagehide',()=>{mesh.dispose();sceneView.dispose();store.close();},{once:true});
+</script>
+</html>
