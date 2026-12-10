@@ -6,7 +6,7 @@ use rig_core::{completion::{ToolDefinition, Usage}, message::{AssistantContent, 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-pub const FORMAT: u32 = 1;
+pub const FORMAT: u32 = 2;
 const MAX_ENVELOPE_BYTES: usize = 2_097_152;
 fn default_turns() -> usize { 12 }
 fn default_context_bytes() -> usize { 131_072 }
@@ -57,6 +57,9 @@ struct Call { id: String, name: String, arguments: Value }
 #[serde(tag="type", rename_all="snake_case", deny_unknown_fields)]
 enum Event {
     Next { context: Context },
+    Pause { context: Context },
+    Resume { context: Context },
+    ToolStarted { context: Context, #[serde(rename="requestId")] request_id: String },
     ModelResult { context: Context, #[serde(rename="requestId")] request_id: String, response: Reply },
     ToolResult { context: Context, #[serde(rename="currentContext")] current_context: Context, #[serde(rename="requestId")] request_id: String, result: Value },
     Cancel { #[serde(default)] reason: String },
@@ -74,6 +77,7 @@ pub struct Agent {
     #[serde(default)] pending: Option<Value>,
     #[serde(default)] failures: u32,
     #[serde(default)] tool_receipts: Vec<Value>,
+    #[serde(default)] tool_in_flight: bool,
 }
 
 impl Agent {
@@ -86,22 +90,25 @@ impl Agent {
             if tool.name.is_empty() || tool.name.len()>128 || !names.insert(tool.name.clone()) || !tool.input_schema.is_object() { return Err("INVALID_TOOLS".into()); }
         }
         let run=AgentRun::new(config.prompt.clone()).max_turns(config.max_turns).max_invalid_tool_call_retries(2);
-        Ok(Self { format:FORMAT, config, run, status:"running".into(), pending:None, failures:0, tool_receipts:vec![] })
+        Ok(Self { format:FORMAT, config, run, status:"running".into(), pending:None, failures:0, tool_receipts:vec![], tool_in_flight:false })
     }
 
     pub fn restore(snapshot: &str, context: &str) -> Result<Self, String> {
         if snapshot.len()>MAX_ENVELOPE_BYTES { return Err("CHECKPOINT_TOO_LARGE".into()); }
         let mut restored: Self=serde_json::from_str(snapshot).map_err(|_| "INVALID_CHECKPOINT")?;
         let current: Context=serde_json::from_str(context).map_err(|_| "INVALID_CONTEXT")?;
-        if restored.format!=FORMAT { return Err("UNSUPPORTED_CHECKPOINT".into()); }
+        let legacy=restored.format==1;
+        if restored.format!=FORMAT && !legacy { return Err("UNSUPPORTED_CHECKPOINT".into()); }
+        if !["running","paused","waiting_retry","completed","cancelled","failed"].contains(&restored.status.as_str()) {return Err("INVALID_CHECKPOINT".into());}
         // Imported snapshots must obey the same bounds as a newly created task.
         Self::from_config(&serde_json::to_string(&restored.config).map_err(|_| "INVALID_CHECKPOINT")?)?;
         restored.check_context(&current)?;
         // A tool might have committed before the browser persisted its receipt.
         // Never replay an ambiguous mutating effect automatically after reload.
-        if restored.pending.as_ref().and_then(|p|p.get("type")).and_then(Value::as_str)==Some("tool") { return Err("CHECKPOINT_NEEDS_TOOL_RECONCILIATION".into()); }
+        if restored.pending.as_ref().and_then(|p|p.get("type")).and_then(Value::as_str)==Some("tool") && (legacy || restored.tool_in_flight || restored.status!="paused") { return Err("CHECKPOINT_NEEDS_TOOL_RECONCILIATION".into()); }
         if restored.status=="cancelled" || restored.status=="failed" { return Err("TERMINAL_CHECKPOINT".into()); }
         if restored.status=="waiting_retry" { restored.status="running".into(); }
+        restored.format=FORMAT;
         Ok(restored)
     }
 
@@ -134,12 +141,25 @@ impl Agent {
 
     fn dispatch(&mut self, event: Event) -> Result<Value,String> {
         if let Event::Cancel {reason}=event {
-            self.status="cancelled".into();self.pending=None;
+            self.status="cancelled".into();self.pending=None;self.tool_in_flight=false;
             return Ok(json!({"type":"stopped","reason":if reason.is_empty(){"cancelled"}else{&reason}}));
         }
         if self.status=="cancelled" || self.status=="failed" { return Err("TERMINAL_TASK".into()); }
+        if self.status=="paused" && !matches!(event,Event::Next {..}|Event::Pause {..}|Event::Resume {..}) {return Err("TASK_PAUSED".into());}
         match event {
-            Event::Next {context}=>{self.check_context(&context)?;self.advance()},
+            Event::Next {context}=>{self.check_context(&context)?;if self.status=="paused" {Ok(json!({"type":"paused"}))}else{self.advance()}},
+            Event::Pause {context}=>{
+                self.check_context(&context)?;
+                if self.status=="completed" {return Err("TASK_COMPLETED".into());}
+                if self.tool_in_flight {return Err("TOOL_IN_FLIGHT".into());}
+                self.status="paused".into();Ok(json!({"type":"paused"}))
+            },
+            Event::Resume {context}=>{self.check_context(&context)?;self.status="running".into();self.advance()},
+            Event::ToolStarted {context,request_id}=>{
+                self.check_context(&context)?;self.check_request(&request_id,"tool")?;
+                if self.tool_in_flight {return Err("TOOL_ALREADY_STARTED".into());}
+                self.tool_in_flight=true;Ok(json!({"type":"tool_in_flight","requestId":request_id}))
+            },
             Event::Retry {context}=>{
                 self.check_context(&context)?;
                 if self.status!="waiting_retry" || self.failures>2 {return Err("RETRY_NOT_AVAILABLE".into());}
@@ -175,6 +195,7 @@ impl Agent {
             },
             Event::ToolResult {context,current_context,request_id,result}=>{
                 self.check_request(&request_id,"tool")?;
+                if !self.tool_in_flight {return Err("TOOL_NOT_STARTED".into());}
                 let prior=&self.config.context;
                 let tool_name=self.pending.as_ref().and_then(|p|p.get("call")).and_then(|p|p.get("name")).and_then(Value::as_str).ok_or("INVALID_PENDING_TOOL")?;
                 let mutates=self.config.tools.iter().any(|tool|tool.name==tool_name && tool.mutates);
@@ -196,7 +217,7 @@ impl Agent {
                 }
                 if !answered {return Err("UNKNOWN_TOOL_RESULT".into());}
                 self.tool_receipts.push(json!({"requestId":request_id,"context":context,"result":result}));
-                self.config.context=context;self.pending=None;self.advance()
+                self.config.context=context;self.pending=None;self.tool_in_flight=false;self.advance()
             },
             Event::Cancel {..}=>unreachable!(),
         }

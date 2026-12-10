@@ -14,14 +14,26 @@ import {createAgentSession} from './session.js';
 const provider=createProvider({protocol:'openai-compatible',baseURL,model,apiKey,
   allowBrowserDirect:true}); // Only after the user's direct-connection choice.
 const agent=await createAgentSession({registry,getContext,provider,onEvent});
-const result=await agent.run('Inspect the selected accessory and run its test.');
+const running=agent.run('Inspect the selected accessory and run its test.');
+const checkpoint=await agent.suspend(); // During a running task; pause() is an alias.
+await running; // Resolves with status paused once the current operation settles.
+// Persist the redacted JSON through the project store; do not copy a worktree.
+const result=await agent.resume(checkpoint); // The same or a newly created session.
 await agent.cancel();
 agent.dispose();
 ```
 
 `registry.list()` provides `{name,description,inputSchema,mutates}`. `registry.execute(name,args,{context,signal,requestId})` returns structured `{ok,stage,context,value?,error?}`. An applied mutation can advance revision/epoch only within the same project; late model responses require an exact context match. Before asynchronous mutation commit, the registry must enforce its bound context.
 
-`onEvent` emits `state`, `text`, `tool_start`, `tool_result`, `usage`, `error`, `complete`. `run` and `resume` resolve a structured status/result rather than inventing success after failures. `checkpoint()` returns agent state, never a MCU/physics snapshot. A model-pending checkpoint can resume with the exact same project context. A checkpoint waiting for a tool is refused until its real receipt is reconciled, to avoid replaying a write whose outcome is unknown. Terminal failed/cancelled tasks are not silently restarted.
+`onEvent` emits `state`, `text`, `tool_start`, `tool_result`, `usage`, `error`, `complete`, `paused`, and `text_reset`. `run` and `resume` resolve a structured status/result rather than inventing success after failures. `checkpoint()` returns agent state, never a MCU/physics snapshot.
+
+## Pause, persist and resume
+
+`await session.suspend()` (alias `pause()`) requests a pause and resolves the redacted, JSON-serializable checkpoint once the task settles. The original `run()` promise resolves `{status:'paused',checkpoint,...}`. UI state passes through `pausing` to `paused`; `phase` identifies model/tool/retry work. A `paused` event carries `{checkpoint,context,interruptedModel}`. `text_reset` tells the UI to discard an interrupted model turn's uncommitted streamed text. If a task finishes before the pause wins the race, its completed checkpoint/status is returned instead of pretending to pause it.
+
+In the model phase, suspend aborts that HTTP request and keeps the same pending model turn. Late responses are ignored. In the tool phase, it does **not** abort the accepted tool: it waits for the actual receipt, records the resulting revision/epoch, then pauses before the next side effect. `cancel()` remains terminal and aborts the session's owned operation. A failed/cancelled checkpoint cannot resume; the project store should replace/remove an older paused checkpoint after Stop.
+
+Pass the persisted checkpoint to a fresh `session.resume(checkpoint)`, or call `resume()` to use this session's last checkpoint. Exact project/revision/epoch is required before any request. Checkpoint format 2 distinguishes an unstarted next tool from a tool already in flight. Only a paused, unstarted tool can be resumed; an in-flight tool still requires receipt reconciliation. Safe format-1 model checkpoints migrate, while legacy pending-tool checkpoints remain refused. Snapshots are bounded to 2 MiB and contain structured state/history/references, never a directory copy or model connection credentials. Persist a settled `suspend()` result for durable continuation; an arbitrary in-flight `checkpoint()` may intentionally be non-resumable.
 
 The browser uses an owned module Worker. Node tests may provide `wasmBytes` and use the same real compiled module inline. Stop aborts only this session's network/tool request. Dispose terminates only its own Worker.
 
@@ -35,6 +47,10 @@ Run `cargo test -p aiesp-agent-core`, `node --test tools/platform-v3-agent-test.
 
 ```sh
 node tools/v3-agent-live-test.mjs --config /path/to/opencode.json --provider strata --receipt output/v3-agent-live.json
+node tools/v3-agent-live-test.mjs --config /path/to/opencode.json --provider strata --protocol anthropic --receipt output/v3-agent-anthropic.json
+node tools/v3-agent-live-test.mjs --config /path/to/opencode.json --provider strata --suspend-on-first-tool --checkpoint output/paused.json --receipt output/v3-agent-suspend.json
 ```
 
-The live test reads credentials in-process, runs a real model request and actual isolated project write/read tools through the compiled Rust WASM, and records only redacted aggregate evidence. It verifies tool execution; it does not certify firmware compilation or MCU behavior. Those require the build host and real runtime tools during integration.
+The live test reads credentials in-process, runs a real model request and actual isolated project write/read tools through the compiled Rust WASM, and records only redacted aggregate evidence. Both configured OpenAI-compatible and native Anthropic Messages routes have passed actual model/tool acceptance. The suspend variant writes a checkpoint, disposes the original session, reads the checkpoint and resumes with one actual write and one read. This verifies tool execution; it does not certify firmware compilation or MCU behavior. Those require the build host and real runtime tools during integration.
+
+To test the paired local relay, pass `--local-relay-pairing-file /private/path/to/pairing.json` (with `{baseUrl,token}`), plus `--model` or the OpenCode config for model selection. The browser client module is dynamically loaded only for that option; `--local-relay-client /path/to/client.js` permits isolated worktree integration tests. Pairing/upstream secrets are excluded from receipts.

@@ -8,21 +8,84 @@
   },
   "artifact": {
     "path": "web/platform/v3/agent/wasm/aiesp_agent_wasm_bg.wasm",
-    "bytes": 1260111,
-    "sha256": "fbc9d3e9b1370fc2b6d4ac13f73946c8c93d316badce8f9f60b09650604ab561"
+    "bytes": 1281378,
+    "sha256": "747e62a30092a0a97633499222ba7b2938142f3526e8607eb6bf43b3ce34ede5"
   },
   "checks": {
     "nativeClippyWarningsDenied": "passed",
     "wasmClippyWarningsDenied": "passed",
-    "nativeLifecycleTests": 6,
-    "javascriptProtocolAndActualWasmTests": 10,
+    "nativeLifecycleTests": 9,
+    "javascriptProtocolAndActualWasmTests": 14,
     "browserOwnedModuleWorker": {
       "passed": true,
       "modelTurns": 3,
       "toolCalls": 2,
+      "writes": 1,
+      "resumed": true,
+      "checkpointBytes": 3839,
       "revision": 1,
       "provider": "deterministic fixture"
     },
+    "liveConfiguredLanAnthropic": {
+      "passed": true,
+      "status": "completed",
+      "protocol": "anthropic",
+      "model": "qwen3.8-flash-next-iq3_xxs",
+      "toolCalls": 2,
+      "writes": 1,
+      "resumed": false,
+      "revision": 1,
+      "usage": {
+        "inputTokens": 2089,
+        "outputTokens": 583,
+        "totalTokens": 2672
+      },
+      "durationMs": 7922,
+      "sourceVerified": true,
+      "credentialLeak": false
+    },
+    "liveConfiguredLanSuspendResume": {
+      "passed": true,
+      "status": "completed",
+      "protocol": "openai-compatible",
+      "model": "qwen3.8-flash-next-iq3_xxs",
+      "toolCalls": 2,
+      "writes": 1,
+      "resumed": true,
+      "revision": 1,
+      "usage": {
+        "inputTokens": 2067,
+        "outputTokens": 412,
+        "totalTokens": 2479
+      },
+      "durationMs": 10999,
+      "sourceVerified": true,
+      "credentialLeak": false
+    }
+  },
+  "negativeResults": [
+    {
+      "scenario": "live fixture context comparison",
+      "outcome": "failed before correction",
+      "cause": "Comparing serialized JSON treated object property order as a context change.",
+      "reproduction": "JSON.stringify({epoch:1,projectId:\"a\",revision:0}) !== JSON.stringify({projectId:\"a\",revision:0,epoch:1})",
+      "correction": "Compare projectId, revision and epoch fields, then rerun the real model test."
+    }
+  ],
+  "limitations": [
+    "Live acceptance covers OpenAI-compatible and native Anthropic Messages protocols on one user-authorized LAN service.",
+    "Live tests use actual isolated project source tools, not compiler or MCU tools.",
+    "Browser direct access to a LAN service requires CORS/mixed-content acceptance or a user-controlled host.",
+    "Images are not supported by this transport.",
+    "In-flight and legacy ambiguous tool checkpoints require receipt reconciliation; a paused unstarted next tool can resume.",
+    "No emulator core behavior or full-workspace CI was changed or certified by this module test."
+  ],
+  "privacy": "No credentials, private endpoint addresses or personal home paths are retained in this receipt or shipped binary.",
+  "openPullRequestsAtSharedCargoChange": 0,
+  "checkpointFormat": 2,
+  "historicalChecks": {
+    "commit": "acae454b9940c1da5723a94f473a98da31a4be08",
+    "artifactSha256": "fbc9d3e9b1370fc2b6d4ac13f73946c8c93d316badce8f9f60b09650604ab561",
     "liveConfiguredLanModel": {
       "passed": true,
       "status": "completed",
@@ -38,24 +101,5 @@
       "sourceVerified": true,
       "credentialLeak": false
     }
-  },
-  "negativeResults": [
-    {
-      "scenario": "live fixture context comparison",
-      "outcome": "failed before correction",
-      "cause": "Comparing serialized JSON treated object property order as a context change.",
-      "reproduction": "JSON.stringify({epoch:1,projectId:\"a\",revision:0}) !== JSON.stringify({projectId:\"a\",revision:0,epoch:1})",
-      "correction": "Compare projectId, revision and epoch fields, then rerun the real model test."
-    }
-  ],
-  "limitations": [
-    "Live acceptance covers one OpenAI-compatible LAN model; Anthropic has protocol fixtures only.",
-    "The live test uses actual isolated project source tools, not compiler or MCU tools.",
-    "Browser direct access to a LAN service requires CORS/mixed-content acceptance or a user-controlled host.",
-    "Images are not supported by this transport.",
-    "A checkpoint waiting for a tool requires receipt reconciliation before replay.",
-    "No emulator core behavior or full-workspace CI was changed or certified by this module test."
-  ],
-  "privacy": "No credentials, private endpoint addresses or personal home paths are retained in this receipt or shipped binary.",
-  "openPullRequestsAtSharedCargoChange": 0
+  }
 }

@@ -62,7 +62,7 @@ test('actual Rust WASM drives write/read tools, revision updates and final resul
     assert(effect.messages.some(message=>message.role==='tool'&&message.content.includes('int angle = 45;')));return {text:'Source verified through the read tool.',toolCalls:[]};
   }};
   const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>events.push(event)});
-  try{const result=await agent.run('Write and read source.');assert.equal(result.status,'completed');assert.equal(turns,3);assert.equal(fixture.executions.length,2);assert.equal(result.context.revision,1);assert(events.some(event=>event.type==='tool_result'));assert.equal((await agent.checkpoint()).format,1);}
+  try{const result=await agent.run('Write and read source.');assert.equal(result.status,'completed');assert.equal(turns,3);assert.equal(fixture.executions.length,2);assert.equal(result.context.revision,1);assert(events.some(event=>event.type==='tool_result'));assert.equal((await agent.checkpoint()).format,2);}
   finally{agent.dispose();}
 });
 
@@ -117,4 +117,64 @@ test('Model-pending checkpoint resumes through real WASM with the same context',
 test('Truncated model output cannot be reported as a completed reply',async()=>{
   const provider=createProvider({baseURL:'http://localhost:9999/v1',model:'fixture',fetchImpl:async()=>jsonResponse({choices:[{finish_reason:'length',message:{content:'partial'}}]})});
   await assert.rejects(provider.complete(request),error=>error.code==='MODEL_OUTPUT_TRUNCATED');
+});
+
+test('Suspend aborts a model request and round-trips a redacted durable checkpoint',async()=>{
+  const fixture=host();let entered;let aborted=false;const waiting=new Promise(resolve=>entered=resolve);const events=[];
+  const credential='suspend-secret-marker';
+  const redactor=createProvider({baseURL:'http://localhost:9999/v1',model:'fixture',apiKey:credential});
+  const provider={redact:redactor.redact,complete:(_effect,{signal})=>new Promise((_resolve,reject)=>{entered();signal.addEventListener('abort',()=>{aborted=true;reject(new DOMException('Suspended','AbortError'));},{once:true});})};
+  const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>events.push(event)});
+  let saved;
+  try{
+    const running=agent.run(`Use project tools; do not expose ${credential}.`);await waiting;
+    saved=JSON.parse(JSON.stringify(await agent.suspend()));
+    assert(aborted);assert.equal((await running).status,'paused');assert.equal(saved.status,'paused');assert.equal(saved.pending.type,'model');assert(!JSON.stringify(saved).includes(credential));
+    assert(events.some(event=>event.type==='paused'&&event.interruptedModel));assert(events.some(event=>event.type==='text_reset'));
+  }finally{agent.dispose();}
+  const resumed=await createAgentSession({...fixture,provider:{complete:async()=>({text:'Resumed safely.',toolCalls:[]})},wasmBytes});
+  try{assert.equal((await resumed.resume(saved)).status,'completed');assert.equal(fixture.executions.length,0);}
+  finally{resumed.dispose();}
+});
+
+test('Suspend settles an in-flight write then resumes the next tool exactly once',async()=>{
+  const fixture=host();let entered;let release;let signal;const waiting=new Promise(resolve=>entered=resolve);const gate=new Promise(resolve=>release=resolve);const execute=fixture.registry.execute;
+  fixture.registry.execute=async(name,args,options)=>{if(args.path==='a.cpp'){signal=options.signal;entered();await gate;}return execute(name,args,options);};
+  const first={complete:async()=>({text:'',toolCalls:[{id:'write-a',name:'project_write',arguments:{path:'a.cpp',content:'a'}},{id:'write-b',name:'project_write',arguments:{path:'b.cpp',content:'b'}}]})};
+  const agent=await createAgentSession({...fixture,provider:first,wasmBytes});let saved;
+  try{
+    const running=agent.run('Write both files.');await waiting;const pausing=agent.pause();
+    assert.equal(agent.state.status,'pausing');assert.equal(signal.aborted,false);assert.equal(fixture.executions.length,0);
+    release();saved=await pausing;assert.equal((await running).status,'paused');
+    assert.equal(saved.toolInFlight,false);assert.equal(saved.pending.call.id,'write-b');assert.equal(saved.config.context.revision,1);assert.equal(saved.toolReceipts.length,1);
+    assert.equal(fixture.executions.length,1);
+  }finally{release();agent.dispose();}
+  const resumed=await createAgentSession({...fixture,provider:{complete:async effect=>{assert.equal(effect.messages.filter(message=>message.role==='tool').length,2);return {text:'Both files were written.',toolCalls:[]};}},wasmBytes});
+  try{
+    const result=await resumed.resume(JSON.parse(JSON.stringify(saved)));assert.equal(result.status,'completed');assert.equal(fixture.executions.length,2);
+    assert.deepEqual(fixture.executions.map(entry=>entry.args.path),['a.cpp','b.cpp']);assert.equal(fixture.getContext().revision,2);
+  }finally{resumed.dispose();}
+});
+
+test('A suspended task cannot resume after project context changed',async()=>{
+  const fixture=host();let entered;const waiting=new Promise(resolve=>entered=resolve);
+  const first={complete:(_effect,{signal})=>new Promise((_resolve,reject)=>{entered();signal.addEventListener('abort',()=>reject(new DOMException('Suspended','AbortError')),{once:true});})};
+  const agent=await createAgentSession({...fixture,provider:first,wasmBytes});let saved;
+  try{const running=agent.run('Inspect source.');await waiting;saved=await agent.suspend();await running;}
+  finally{agent.dispose();}
+  fixture.change({revision:1});let requests=0;
+  const resumed=await createAgentSession({...fixture,provider:{complete:async()=>{requests++;return {text:'bad',toolCalls:[]};}},wasmBytes});
+  try{const result=await resumed.resume(saved);assert.equal(result.status,'failed');assert.equal(result.error.code,'STALE_CONTEXT');assert.equal(requests,0);assert.equal(fixture.executions.length,0);}
+  finally{resumed.dispose();}
+});
+
+test('Cancel while paused writes a terminal checkpoint rather than a resumable pause',async()=>{
+  const fixture=host();let entered;const waiting=new Promise(resolve=>entered=resolve);
+  const first={complete:(_effect,{signal})=>new Promise((_resolve,reject)=>{entered();signal.addEventListener('abort',()=>reject(new DOMException('Suspended','AbortError')),{once:true});})};
+  const agent=await createAgentSession({...fixture,provider:first,wasmBytes});let terminal;
+  try{const running=agent.run('Inspect source.');await waiting;await agent.suspend();await running;await agent.cancel();terminal=await agent.checkpoint();assert.equal(terminal.status,'cancelled');}
+  finally{agent.dispose();}
+  const resumed=await createAgentSession({...fixture,provider:{complete:async()=>({text:'not called',toolCalls:[]})},wasmBytes});
+  try{const result=await resumed.resume(terminal);assert.equal(result.status,'failed');assert.equal(result.error.code,'TERMINAL_CHECKPOINT');}
+  finally{resumed.dispose();}
 });

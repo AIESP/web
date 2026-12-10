@@ -12,6 +12,7 @@ fn real_loop_commits_tools_then_finishes(){
     assert_eq!(request["effect"]["type"],"model");
     let effect=model(&mut agent,json!({"toolCalls":[{"id":"call-a","name":"read_file","arguments":{"path":"main.cpp"}}]}));
     assert_eq!(effect["effect"]["type"],"tool");
+    send(&mut agent,json!({"type":"tool_started","context":context(),"requestId":effect["effect"]["requestId"]}));
     let result=send(&mut agent,json!({"type":"tool_result","context":context(),"currentContext":context(),"requestId":effect["effect"]["requestId"],"result":{"ok":true,"stage":"executed","value":"int main() {}"}}));
     assert_eq!(result["effect"]["type"],"model");
     assert!(result["effect"]["messages"].as_array().unwrap().iter().any(|m|m["role"]=="tool"));
@@ -34,7 +35,8 @@ fn checkpoint_restores_model_but_refuses_ambiguous_tool_replay(){
     let mut agent=make();send(&mut agent,json!({"type":"next","context":context()}));
     let mut restored=Agent::restore(&agent.snapshot().unwrap(),&context().to_string()).unwrap();
     assert_eq!(send(&mut restored,json!({"type":"next","context":context()}))["effect"]["requestId"],"task-a:model:1");
-    model(&mut agent,json!({"toolCalls":[{"id":"call-a","name":"read_file","arguments":{}}]}));
+    let pending=model(&mut agent,json!({"toolCalls":[{"id":"call-a","name":"read_file","arguments":{}}]}));
+    send(&mut agent,json!({"type":"tool_started","context":context(),"requestId":pending["effect"]["requestId"]}));
     assert!(matches!(Agent::restore(&agent.snapshot().unwrap(),&context().to_string()),Err(code) if code=="CHECKPOINT_NEEDS_TOOL_RECONCILIATION"));
 }
 
@@ -60,4 +62,43 @@ fn imported_checkpoint_cannot_remove_task_limits(){
     let mut snapshot:Value=serde_json::from_str(&agent.snapshot().unwrap()).unwrap();
     snapshot["config"]["maxTurns"]=json!(usize::MAX);
     assert!(Agent::restore(&snapshot.to_string(),&context().to_string()).is_err());
+}
+
+#[test]
+fn paused_model_rejects_late_response_and_explicitly_resumes(){
+    let mut agent=make();send(&mut agent,json!({"type":"next","context":context()}));
+    assert_eq!(send(&mut agent,json!({"type":"pause","context":context()}))["status"],"paused");
+    assert_eq!(model(&mut agent,json!({"text":"late"}))["error"]["code"],"TASK_PAUSED");
+    assert_eq!(send(&mut agent,json!({"type":"next","context":context()}))["effect"]["type"],"paused");
+    let mut restored=Agent::restore(&agent.snapshot().unwrap(),&context().to_string()).unwrap();
+    assert_eq!(send(&mut restored,json!({"type":"resume","context":context()}))["effect"]["requestId"],"task-a:model:1");
+}
+
+#[test]
+fn pause_waits_for_receipt_and_restores_only_the_next_unstarted_tool(){
+    let mut agent=make();send(&mut agent,json!({"type":"next","context":context()}));
+    let first=model(&mut agent,json!({"toolCalls":[{"id":"call-a","name":"read_file","arguments":{"path":"a.cpp"}},{"id":"call-b","name":"read_file","arguments":{"path":"b.cpp"}}]}));
+    assert_eq!(send(&mut agent,json!({"type":"tool_started","context":context(),"requestId":first["effect"]["requestId"]}))["effect"]["type"],"tool_in_flight");
+    assert_eq!(send(&mut agent,json!({"type":"pause","context":context()}))["error"]["code"],"TOOL_IN_FLIGHT");
+    let next=send(&mut agent,json!({"type":"tool_result","context":context(),"currentContext":context(),"requestId":first["effect"]["requestId"],"result":{"ok":true,"stage":"executed","value":"a"}}));
+    assert_eq!(next["effect"]["call"]["id"],"call-b");
+    send(&mut agent,json!({"type":"pause","context":context()}));
+    let snapshot=agent.snapshot().unwrap();
+    let mut restored=Agent::restore(&snapshot,&context().to_string()).unwrap();
+    let resumed=send(&mut restored,json!({"type":"resume","context":context()}));
+    assert_eq!(resumed["effect"]["call"]["id"],"call-b");
+    let stored:Value=serde_json::from_str(&snapshot).unwrap();
+    assert_eq!(stored["toolReceipts"].as_array().unwrap().len(),1);
+    assert_eq!(stored["toolInFlight"],false);
+}
+
+#[test]
+fn safe_legacy_model_checkpoint_migrates_but_cancelled_cannot_resume(){
+    let mut agent=make();send(&mut agent,json!({"type":"next","context":context()}));
+    let mut legacy:Value=serde_json::from_str(&agent.snapshot().unwrap()).unwrap();
+    legacy["format"]=json!(1);legacy.as_object_mut().unwrap().remove("toolInFlight");
+    let migrated=Agent::restore(&legacy.to_string(),&context().to_string()).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&migrated.snapshot().unwrap()).unwrap()["format"],2);
+    send(&mut agent,json!({"type":"cancel"}));
+    assert!(matches!(Agent::restore(&agent.snapshot().unwrap(),&context().to_string()),Err(code) if code=="TERMINAL_CHECKPOINT"));
 }
