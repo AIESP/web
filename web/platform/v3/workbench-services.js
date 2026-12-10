@@ -106,13 +106,14 @@ export async function createWorkbenchServices({
       }));
     },
   });
-  const timeline = createRunTimeline(api);
+  const timeline = createRunTimeline(api,{runtimes});
   const layout = createWorkspaceController(initial.workspace.layout,{
     width:viewportWidth(), onChange:event => publish({type:'workspace',state:event.state}),
   });
   let revisionSaved = loaded?.revision ?? null;
   let managed = 0, workbench = null, queue = Promise.resolve();
   let state = await api.observe(), capabilities = await api.capabilities();
+  let previousNetworkEnabled;
 
   const exclusive = fn => {
     const job = queue.then(fn);
@@ -121,16 +122,27 @@ export async function createWorkbenchServices({
   };
   const namespace = value => value.projectId===legacyProjectId ? null : hashProjectBytes(value.projectId);
   const systemOf = value => value.system?.type==='aiesp-system' ? value.system : null;
+  const offline = value => value.workspace.guestNetwork==='offline' || value.projectId==='example-stackoma-v6';
+  const setPrimaryNetwork = async isolated => {
+    if (!api.readNetwork || !api.configureNetwork) return;
+    if (isolated) {
+      previousNetworkEnabled ??= (await api.readNetwork()).enabled;
+      await api.configureNetwork({enabled:false});
+    } else if (previousNetworkEnabled!==undefined) {
+      await api.configureNetwork({enabled:previousNetworkEnabled});
+      previousNetworkEnabled=undefined;
+    }
+  };
   const prepareTargets = async value => {
     if (!value.controllers) return {id:value.projectId};
     const {primaryId, links} = value.controllers;
     const targets = await Promise.all(value.controllers.targets.filter(({id})=>id!==primaryId).map(async ({id})=>{
       const target=resolveProjectTarget(value,id);
       const source=await firmware.selectedLocalSource(target);
-      const signature=JSON.stringify([coreScene(target.scene),target.system,target.build.selection,
+      const signature=JSON.stringify([coreScene(target.scene),target.system,offline(value),target.build.selection,
         target.build.imported?.fingerprint,target.build.lastBuild?.fingerprint]);
       return {id,scene:target.scene,system:systemOf(target),source,signature,
-        namespace:await hashProjectBytes(projectTargetStorageIdentity(value,id))};
+        namespace:await hashProjectBytes(projectTargetStorageIdentity(value,id)),offline:offline(value)};
     }));
     return {id:value.projectId,primaryId,links,targets};
   };
@@ -153,7 +165,7 @@ export async function createWorkbenchServices({
     const [localSource, preparedNamespace, targets]=await Promise.all([
       firmware.selectedLocalSource(value),namespace(value),prepareTargets(value),
     ]);
-    return {desired,localSource,namespace:preparedNamespace,system:systemOf(value),targets};
+    return {desired,localSource,namespace:preparedNamespace,system:systemOf(value),targets,offline:offline(value)};
   };
   const applyPreparedScene = async (prepared,signal,assertCurrent=()=>{},onChanged=()=>{}) => {
     await releaseInputs();
@@ -161,7 +173,10 @@ export async function createWorkbenchServices({
     const before=await api.observe();
     assertCurrent();
     try {
-      const result=await api.configureProject(prepared.desired,prepared.namespace,{system:prepared.system});onChanged();return result;
+      const result=await api.configureProject(prepared.desired,prepared.namespace,{system:prepared.system});
+      onChanged();
+      await setPrimaryNetwork(prepared.offline);
+      return result;
     } catch(error) {
       // Runtime preparation can reject after replacing the scene or detaching
       // firmware. Observe actual identity; advancing guest stats alone is safe.
@@ -201,7 +216,7 @@ export async function createWorkbenchServices({
     let changed=false;managed++;
     try {
       const scope=await namespace(candidate);assertProjectContext(controller.getContext(),expected);
-      const result=await applyPreparedScene({desired:next,namespace:scope,system:systemOf(candidate)},transaction?.signal,()=>{
+      const result=await applyPreparedScene({desired:next,namespace:scope,system:systemOf(candidate),offline:offline(candidate)},transaction?.signal,()=>{
         assertProjectContext(controller.getContext(),expected);transaction?.assertCurrent();
       },()=>{changed=true;});
       if(!same(coreScene(result.scene),coreScene(next)))throw projectError('PROJECT_CONFIGURATION_CHANGED','The configured device changed while updating the project.');
@@ -325,7 +340,8 @@ export async function createWorkbenchServices({
     if (result.ok && result.context.projectId===controller.getContext().projectId) {
       const time = result.value?.time ?? result.value?.guestTime ?? state.stats?.time;
       if (name.startsWith('run_') || name.startsWith('system_') || name==='firmware_load') {
-        timeline.capture(name,args,result.value);
+        const tapeArgs=name==='system_environment'||name==='system_device_fault' ? {controllerId:system.targetId(),...args} : args;
+        timeline.capture(name,tapeArgs,result.value);
       }
       if (name.startsWith('system_') || name.startsWith('run_') || name.startsWith('firmware_')) {
         timeline.note(name,time,{stage:result.stage});

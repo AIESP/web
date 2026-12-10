@@ -16,6 +16,14 @@ idf.py -B build/chassis -DIDF_TARGET=esp32 -DSDKCONFIG="$PWD/build/chassis/sdkco
 
 Import `flasher_args.json` with its bootloader, partition table and application files for each target. Both layouts use 16 MiB flash. The head uses the `stackchan` runtime and the chassis uses `core2-v11`.
 
+The built-in workbench project uses a compact portable ZIP. To rebuild it, export the current release CAD to the pinned Y-up GLB, build the two simulator profiles above and run this command from the repository root. The tool validates the GLB digest, target layouts and complete ZIP round trip.
+
+```sh
+node tools/make-stackoma-v6-project.mjs /path/to/stackoma-v6.glb \
+  examples/stackoma-v6/build/head examples/stackoma-v6/build/chassis \
+  web/platform/v3/examples/stackoma-v6/stackoma-v6.aiesp.zip
+```
+
 The AIESP Workbench seed selects the simulator profile in each target's scoped source tree with an optional `main/stackoma-config.h` containing `#define CONFIG_STACKOMA_SIMULATOR 1`. The standalone project reads the selected SDK profile directly. The chassis rounds short peripheral waits up to the next FreeRTOS tick, including when the Workbench's tick rate is 100 Hz.
 
 The hardware-transport builds use the same commands with fresh output directories and `-DSDKCONFIG_DEFAULTS=sdkconfig.defaults`. They initialize encrypted ESP-NOW when both devices have been provisioned externally. Provision the `stackoma` NVS namespace on each board with `peer_mac` as a 6-byte blob, `channel` as a `u8`, and `pmk` and `lmk` as 16-byte blobs. The link stays idle on absent or invalid provisioning. The hardware chassis stays locked while it can report actual input and motor status. Physical operation requires the calibration, independent drive cutoff and bench acceptance specified in the assembly design. [ESP-NOW in ESP-IDF 5.5.3](https://docs.espressif.com/projects/esp-idf/en/v5.5.3/esp32/api-reference/network/esp_now.html)

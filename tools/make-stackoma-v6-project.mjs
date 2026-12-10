@@ -62,7 +62,7 @@ const [head,chassis,headFiles,chassisFiles,cad]=await Promise.all([
 ]);
 assert.equal(await hashProjectBytes(cad),cadSha,'Use the canonical released Stackoma V6 CAD export.');
 let project=createProject({projectId:'example-stackoma-v6',name:'Stackoma V6',now:stamp,
-  scene:createDefaultScene(catalog,'m5stack-k151'),files:headFiles});
+  scene:createDefaultScene(catalog,'m5stack-k151'),files:headFiles,workspace:{guestNetwork:'offline'}});
 project=applyProjectTargetChanges(project,[
   {type:'configure',targetId:'primary',name:'StackChan · K151'},
   {type:'setFirmwareRoot',targetId:'primary',root:'firmware/primary/'},

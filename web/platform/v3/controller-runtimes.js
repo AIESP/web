@@ -133,6 +133,7 @@ export function createControllerRuntimes({primary, createRuntime, onEvent=()=>{}
             try {
               signal?.throwIfAborted();
               await runtime.configureProject(target.scene, target.namespace, {system:target.system});
+              if (target.offline) await runtime.configureNetwork?.({enabled:false});
               signal?.throwIfAborted();
               if (target.source || target.scene.firmware) await runtime.loadFirmware(target.source ?? target.scene.firmware);
               signal?.throwIfAborted();
@@ -175,6 +176,9 @@ export function createControllerRuntimes({primary, createRuntime, onEvent=()=>{}
     async observe() {
       const guests = await observeGuests();
       return {targets:guests.map(({id,state}) => summarizeTarget(id,state)), logicalLinks:linkStates()};
+    },
+    async snapshots() {
+      return (await observeGuests()).map(({id,state})=>({id,state}));
     },
     start() {
       return exclusive(async () => {

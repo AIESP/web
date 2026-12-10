@@ -69,7 +69,7 @@ export function createLogicalRadio({id, a, b}, runtimes) {
       const sendingGeneration = generation;
       side.sending = Promise.resolve().then(() => {
         if (!open || !enabled || disposed || sendingGeneration !== generation) return null;
-        return side.receiver.input({type:'serial', port:'uart0', data});
+        return side.receiver.input({type:'serial', port:'uart0', data, logicalLinkId:id});
       });
       try {
         const receipt = await side.sending;
