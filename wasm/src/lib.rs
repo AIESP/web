@@ -27,6 +27,7 @@ mod s3;
 mod lora;
 mod motion;
 mod system_i2c;
+mod roller485;
 mod hardware_diagnostics;
 mod sdio_host;
 mod audio;
@@ -37,6 +38,7 @@ use machine::MachineKind;
 pub use network::*;
 pub use s3::*;
 pub use system_i2c::*;
+pub use roller485::*;
 #[cfg(target_arch = "wasm32")]
 pub use browser_jit::*;
 #[cfg(target_arch = "wasm32")]
@@ -68,6 +70,7 @@ pub struct Emu {
     audio_state: String,
     sd_image: Option<std::sync::Arc<std::sync::Mutex<Vec<u8>>>>,
     system_i2c: Option<esp_soc::devices::system_i2c::SystemI2c>,
+    roller485: Option<esp_soc::devices::roller485::Roller485>,
     booted: bool,
     /// a mask ROM ELF was loaded: a ROM boot without one would run from empty memory and print nothing
     rom_loaded: bool,
@@ -356,7 +359,7 @@ pub unsafe extern "C" fn esp32sim_new(board: *const u8, board_len: usize, flash_
     Box::into_raw(Box::new(Emu {
         m,
         out: Vec::new(), ethernet_out: Vec::new(), softap_out: Vec::new(), softap_status: String::new(), ble_out: String::new(), audio_state: String::new(),
-        booted: false, rom_loaded: false, sd_image: None, system_i2c: None,
+        booted: false, rom_loaded: false, sd_image: None, system_i2c: None, roller485: None,
         #[cfg(target_arch = "wasm32")]
         jit: BrowserJit::default(),
     }))

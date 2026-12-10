@@ -14,7 +14,12 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
     plant?.dispose();
     throw error;
   }
-  const batteryDrivers = new Set(config.plant?.actuators.map(device => device.pwm.instanceId));
+  const actuators = config.plant?.actuators || [];
+  const batteryDrivers = new Set(config.plant?.powerNetwork ? [] :
+    actuators.flatMap(({pwm}) => pwm ? [pwm.instanceId] : []));
+  const rollerRailDrivers = new Set(config.plant?.powerNetwork ?
+    actuators.flatMap(({drive}) => drive ? [drive.instanceId] : []) : []);
+  const hasDrive = !!config.electronics.rs485?.length;
   const cycle = () => wasm.esp32sim_cycles(emu);
   const stepCycles = plant ? Math.max(1, Math.round(plant.stepSeconds * clockHz)) : null;
   const publishCycles = Math.max(1, Math.round(clockHz / 20));
@@ -24,6 +29,7 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
   let couplingSteps = 0;
   let plantState = plant?.snapshot() ?? null;
   let pwm = electronics.readPwm();
+  let drive = electronics.readDrive();
 
   function writeFeedback() {
     if (!plantState) return;
@@ -33,6 +39,12 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
     for (const sensor of plantState.sensors) {
       electronics.writeAngle(sensor.instanceId, sensor.angleRad, sensor.valid);
     }
+    for (const feedback of plantState.driveFeedback || []) {
+      if (rollerRailDrivers.has(feedback.instanceId)) {
+        electronics.setDeviceState(feedback.instanceId, {supplyVoltageV:feedback.voltageV});
+      }
+      electronics.writeDriveFeedback(feedback);
+    }
   }
 
   function observe() {
@@ -40,6 +52,7 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
       ...guestClock(cycle(), clockHz),
       devices:electronics.observeDevices(),
       pwm:electronics.readPwm(),
+      ...(hasDrive ? {drive:electronics.readDrive()} : {}),
       plant:plantState,
       coupling:{steps:couplingSteps, periodCycles:stepCycles, peakLagCycles},
     };
@@ -70,10 +83,11 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
         const lag = current - nextBoundary;
         if (lag >= stepCycles) throw new Error('The guest execution crossed more than one physics boundary.');
         peakLagCycles = Math.max(peakLagCycles, lag);
-        plantState = plant.step({pwm});
+        plantState = plant.step({pwm,drive});
         couplingSteps++;
         writeFeedback();
         pwm = electronics.readPwm();
+        drive = electronics.readDrive();
         nextBoundary += stepCycles;
       }
     }
@@ -84,6 +98,7 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
   try {
     writeFeedback();
     pwm = electronics.readPwm();
+    drive = electronics.readDrive();
   } catch (error) {
     plant?.dispose();
     electronics.dispose();
@@ -98,6 +113,7 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
       plantState = plant.setEnvironment(patch);
       writeFeedback();
       pwm = electronics.readPwm();
+      drive = electronics.readDrive();
       publishLatest();
       return observe();
     },
@@ -105,8 +121,12 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
       if (batteryDrivers.has(instanceId) && Object.hasOwn(patch, 'servoVoltageV')) {
         throw new Error('The battery supplies this V+ rail. Change the battery environment to control it.');
       }
+      if (rollerRailDrivers.has(instanceId) && Object.hasOwn(patch, 'supplyVoltageV')) {
+        throw new Error('This motor uses a dedicated power rail. Change that rail through the power environment.');
+      }
       electronics.setDeviceState(instanceId, patch);
       pwm = electronics.readPwm();
+      drive = electronics.readDrive();
       publishLatest();
       return observe();
     },

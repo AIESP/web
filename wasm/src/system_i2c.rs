@@ -1,5 +1,5 @@
 //! Cold ABI for opt-in, physically routed I²C assemblies.
-use super::{bytes, Emu};
+use super::{bytes, Emu, MachineKind};
 use esp_soc::devices::system_i2c::{ChipKind, DeviceConfig, DevicePower, SystemI2c};
 
 const RECORD_SIZE: usize = 8;
@@ -37,13 +37,21 @@ pub unsafe extern "C" fn esp32sim_v3_i2c_configure(e: *mut Emu, p: *const u8, le
     let e = unsafe { &mut *e };
     if e.booted || e.system_i2c.is_some() || len == 0 || len > 8 * RECORD_SIZE
         || !len.is_multiple_of(RECORD_SIZE) { return 1; }
-    let Some(machine) = e.m.s3_mut() else { return 1; };
     let (records, _) = unsafe { bytes(p, len) }.as_chunks::<RECORD_SIZE>();
     let Some(config) = records.iter().map(parse_record).collect::<Option<Vec<_>>>()
         else { return 1; };
     let Some(assembly) = SystemI2c::new(&config) else { return 1; };
-    if !machine.bus.board.attach_system_i2c(assembly.clone()) { return 1; }
-    machine.bus.attach_board_devices();
+    match &mut e.m {
+        MachineKind::S3(machine) => {
+            if !machine.bus.board.attach_system_i2c(assembly.clone()) { return 1; }
+            machine.bus.attach_board_devices();
+        }
+        MachineKind::Esp32(machine) => {
+            if !machine.bus.board.attach_system_i2c(assembly.clone()) { return 1; }
+            machine.bus.attach_board_devices();
+        }
+        _ => return 1,
+    }
     e.system_i2c = Some(assembly);
     0
 }

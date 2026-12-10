@@ -6,6 +6,9 @@ use esp_periph::i2c::{I2cDevice,axp192::{AXP192_ADDRESS,Axp192,Axp192State},ft63
 use esp_periph::sdmmc::{SdCardConfig,SdStore,card::spi::SpiSdCard};
 use esp_soc::board::{BoardEdge,BoardModel,SpiPins,VirtualCycle};
 use esp_soc::devices::{DcsPanel,bm8563::{Bm8563,Bm8563State},i2c_bitbang::I2cBitBang};
+
+use esp_soc::devices::{roller485::Roller485, system_i2c::SystemI2c};
+use esp_soc::uart::{UartInput,UartRoute};
 use crate::periph::CPU_HZ;
 use super::tbeam::axp2101::{Axp2101,AxpDevice};
 
@@ -160,6 +163,8 @@ pub struct Core2 {
     panel_touch:Option<(u16,u16)>,
     touch_keys:[bool;3],
     power_held:bool,
+    system_i2c:Option<SystemI2c>,
+    rollers:Option<Roller485>,
 }
 
 impl Core2 {
@@ -172,7 +177,7 @@ impl Core2 {
             power:Rc::new(Core2Power::new(revision)),tf:Default::default(),touch:Default::default(),imu,
             rtc:Arc::new(Mutex::new(Bm8563State::new(CPU_HZ))),i2c:I2cBitBang::new(),i2c_levels:[true;2],edges:Vec::new(),
             cycle:Default::default(),touch_irq_high:true,
-            panel_touch:None,touch_keys:[false;3],power_held:false,
+            panel_touch:None,touch_keys:[false;3],power_held:false,system_i2c:None,rollers:None,
         }
     }
     fn contact(&self)->Option<(u16,u16)> {
@@ -265,7 +270,40 @@ impl BoardModel for Core2 {
             let state=Arc::new(Mutex::new(Ina3221State::new(CPU_HZ)));
             self.i2c.attach(0x40,Box::new(Core2Ina{device:Ina3221::with_pins(state.clone(),(21,22)),state,cycle:self.cycle.clone()}));
         }
+        if let Some(assembly) = &self.system_i2c {
+            for (address, device) in assembly.controller_devices((21,22)) {
+                self.i2c.attach(address,device);
+            }
+        }
         (0..2).flat_map(|index|self.i2c.controller_devices(Some((21,22))).into_iter().map(move |(address,device)|(index,address,device))).collect()
+    }
+    fn attach_system_i2c(&mut self, assembly:SystemI2c)->bool {
+        // The v1.1 M-Bus shares the internal I²C and already has an INA3221 at 0x40.
+        if self.revision != Revision::V11 || self.system_i2c.is_some() ||
+            [AXP192_ADDRESS,TOUCH_I2C,RTC_I2C,IMU_I2C,0x40].into_iter().any(|address| assembly.occupies(address)) {
+            return false;
+        }
+        self.system_i2c=Some(assembly);
+        true
+    }
+    fn attach_roller485(&mut self, rollers:Roller485)->bool {
+        // Core2 v1.1 Port A G32/G33 and the M-Bus G14/G13 UART adapter.
+        if self.revision != Revision::V11 || self.rollers.is_some() ||
+            !rollers.permits_routes(|pins| matches!(pins,(32,33)|(14,13))) {
+            return false;
+        }
+        self.rollers=Some(rollers);
+        true
+    }
+    fn uses_uart_pins(&self)->bool {self.rollers.is_some()}
+    fn uart_tx(&mut self,cycle:VirtualCycle,route:UartRoute,byte:u8) {
+        if let Some(rollers)=&self.rollers {rollers.transmit(cycle,route,byte);}
+    }
+    fn uart_rx(&mut self,cycle:VirtualCycle)->Vec<UartInput> {
+        self.rollers.as_ref().map_or_else(Vec::new,|rollers|rollers.receive(cycle))
+    }
+    fn next_deadline(&self)->Option<VirtualCycle> {
+        self.rollers.as_ref().and_then(Roller485::next_deadline)
     }
     fn attach_spi_sd_card(&mut self,image:Box<dyn SdStore>,config:SdCardConfig)->Result<String,String> {
         let card=SpiSdCard::new(image,config)?;let description=card.describe();*self.tf.borrow_mut()=Some(card);Ok(description)

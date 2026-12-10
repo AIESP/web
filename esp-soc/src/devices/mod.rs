@@ -18,6 +18,7 @@ pub mod i2c_bitbang;
 pub mod as5600;
 pub mod pca9685;
 pub mod system_i2c;
+pub mod roller485;
 pub mod es8311;
 pub mod es7210;
 pub mod dcs_panel;

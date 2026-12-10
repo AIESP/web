@@ -12,11 +12,17 @@ export function validateSystemSpec(spec, board, {productId, accessoryIds = []} =
   const plant = spec.plant == null ? null : validateProductPlantSpec(spec.plant);
   if (plant) {
     const instances = new Map(electronics.devices.map(device => [device.instanceId, device.kind]));
-    if (plant.actuators.length && plant.battery.openCircuitVoltageCurve.at(-1)[1] > 12) {
+    if (!plant.powerNetwork && plant.actuators.some(actuator => actuator.pwm) &&
+        plant.battery.openCircuitVoltageCurve.at(-1)[1] > 12) {
       throw new TypeError('The PCA9685 actuator supply route is limited to 12 V.');
     }
+    const rollers = new Set(electronics.rs485?.map(({instanceId}) => instanceId));
     for (const actuator of plant.actuators) {
-      if (instances.get(actuator.pwm.instanceId) !== 'pca9685') {
+      if (actuator.kind === 'bus-velocity') {
+        if (!rollers.has(actuator.drive.instanceId)) {
+          throw new TypeError(`Actuator ${actuator.id} requires a configured Roller485-Lite instance.`);
+        }
+      } else if (instances.get(actuator.pwm.instanceId) !== 'pca9685') {
         throw new TypeError(`Actuator ${actuator.id} requires a configured PCA9685 instance.`);
       }
     }
@@ -31,7 +37,7 @@ export function validateSystemSpec(spec, board, {productId, accessoryIds = []} =
       if (kind === 'controller' && id !== productId) {
         throw new TypeError(`Mount ${mount.id} refers to controller ${id}. Select that controller or update the mount target.`);
       }
-      if (kind === 'accessory' && !instances.has(id) && !configuredAccessories.has(id)) {
+      if (kind === 'accessory' && !instances.has(id) && !rollers.has(id) && !configuredAccessories.has(id)) {
         throw new TypeError(`Mount ${mount.id} needs configured accessory instance ${id}.`);
       }
     }

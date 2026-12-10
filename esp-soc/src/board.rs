@@ -358,6 +358,8 @@ pub trait BoardModel {
     /// Cold preboot assembly. The board validates its physical route and retains
     /// the external chips when the MCU reboots. Appended after the hot slots.
     fn attach_system_i2c(&mut self, _assembly: crate::devices::system_i2c::SystemI2c) -> bool { false }
+    /// Cold opt-in UART-to-RS485 device attachment. The board validates the real GPIO routes.
+    fn attach_roller485(&mut self, _rollers: crate::devices::roller485::Roller485) -> bool { false }
 }
 
 pub type Board = Box<dyn BoardModel>;
