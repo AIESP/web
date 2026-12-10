@@ -38,16 +38,18 @@ function fileWithPath(bytes,path) {
   return file;
 }
 
-export async function preserveFirmwareSource(store,source,{group='import',kind='source'}={}) {
+export async function preserveFirmwareSource(store,source,{group='import',kind='source',scopeId,firmwareResourceId}={}) {
   if(source?.bootMode!==undefined&&!['app-direct','rom'].includes(source.bootMode))throw projectError('INVALID_FIRMWARE_SOURCE','Unsupported local firmware boot mode.');
+  if (scopeId!==undefined && typeof firmwareResourceId!=='function') throw projectError('FIRMWARE_ROUTE_UNAVAILABLE','The requested firmware scope does not have a resource allocator.');
   const files = source?.files ?? (source?.file ? [source.file] : []);
   if (!files.length) return null;
   const resources = [];
   for (const [index,file] of files.entries()) {
     const path = safeProjectPath(file.webkitRelativePath || file.name);
     const value = await store.putAsset(await file.arrayBuffer(),{kind,mime:file.type || 'application/octet-stream'});
+    const id = resourceId(group,index,value.sha256);
     resources.push({
-      id:resourceId(group,index,value.sha256), type:'firmware-file', group,
+      id:scopeId ? firmwareResourceId(scopeId,id) : id, type:'firmware-file', group,
       storage:'local', path, sha256:value.sha256, bytes:value.bytes,
     });
   }
@@ -89,17 +91,53 @@ export async function restoreFirmwareSource(store,project,selection) {
   return {format:'build',files};
 }
 
-export function createFirmwareBuildService({controller,store,api,catalog,configureProject,emit=()=>{}}) {
+export function createFirmwareBuildService({controller,store,api,catalog,configureProject,emit=()=>{},
+  getTarget=controller.getTarget,getTargetContext=controller.getTargetContext,runtimeFor,configureTarget,applyTargetBuild,firmwareResourceId,
+}) {
   let client = null;
   let profiles = [];
   let deviceBinding = false;
   let receipt = null;
   let projectId = null;
-  let pendingSelection = null;
+  const pendingSelections = new Map();
+  const routeEnabled = controllerId => controllerId!==undefined;
+  const targetUnavailable = () => projectError('FIRMWARE_ROUTE_UNAVAILABLE','The requested controller does not have a firmware route.');
+  const targetView = controllerId => {
+    if (!routeEnabled(controllerId)) return controller.get();
+    const target = getTarget?.(controllerId);
+    if (!target || target.id!==controllerId || !target.firmware?.scopeId) throw targetUnavailable();
+    return target;
+  };
+  const contextFor = controllerId => {
+    if (!routeEnabled(controllerId)) return controller.getContext();
+    const context = getTargetContext?.(controllerId);
+    if (!context || context.targetId!==controllerId) throw targetUnavailable();
+    return context;
+  };
+  const assertRouteContext = (actual,expected,controllerId) => {
+    if (!routeEnabled(controllerId)) return assertProjectContext(actual,expected);
+    if (!actual || ['projectId','generation','targetId','revision','epoch','firmwareScopeId','firmwareRevision']
+      .some(key=>actual[key]!==expected[key])) {
+      throw projectError('STALE_TARGET_CONTEXT','The controller, firmware or project session changed. Read its current target context.');
+    }
+    return actual;
+  };
+  const assertRouteCurrent = (controllerId,expected) => {
+    let actual;
+    try { actual=contextFor(controllerId); }
+    catch (error) { if (!routeEnabled(controllerId)) throw error; }
+    return assertRouteContext(actual,expected,controllerId);
+  };
+  const sourceScope = view => {
+    if (!view.firmware) return {};
+    if (typeof firmwareResourceId!=='function') throw targetUnavailable();
+    return {scopeId:view.firmware.scopeId,firmwareResourceId};
+  };
   const productFor = project => catalog.products.find(item => item.id===project.scene?.productId);
-  const supportsProduct = (product = productFor(controller.get())) => {
+  const supportsProduct = (product = productFor(controller.get()), {controllerId}={}) => {
     const target = firmwareBuildTarget(product);
-    return !!client && !!target && profiles.includes(target.profile);
+    return !!client && !!target && profiles.includes(target.profile) &&
+      (deviceBinding || controllerId===undefined || controllerId==='primary');
   };
   const configure = configureProject || (async (scene,project) => api.configureProject
     ? api.configureProject(scene,await hashProjectBytes(project.projectId),{system:project.system?.type==='aiesp-system'?project.system:null})
@@ -109,7 +147,11 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
     if (source==='project') source=selection?.type==='build'?'build':selection?.type==='import'?'import':selection?.type==='scene'?'scene':project.scene?.firmware?'scene':project.build.imported?'import':'build';
     if (source==='build') {
       if (!project.build.lastBuild) throw projectError('NO_BUILD','Build the project firmware first.');
-      validateBuildDevice(productFor(project),project.build.lastBuild.receipt);
+      const {receipt} = project.build.lastBuild;
+      if (project.primary===false && !receipt?.device) {
+        throw projectError('BUILD_TARGET_MISMATCH','Build firmware for this controller before loading it.');
+      }
+      validateBuildDevice(productFor(project),receipt);
       if (verifyBuild&&project.build.lastBuild.sourceFingerprint!==await digestFiles(project.files)) throw projectError('STALE_BUILD','The source files changed. Build again before testing.');
       return {source:await restoreFirmwareSource(store,project,project.build.lastBuild),selection:{type:'build'}};
     }
@@ -123,8 +165,8 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
     return {source:project.scene.firmware,selection:{type:'scene'}};
   };
   const service = {
-    describe() {
-      const project = controller.get(), derived = project.build, target = firmwareBuildTarget(productFor(project));
+    describe(controllerId) {
+      const project = targetView(controllerId), derived = project.build, target = firmwareBuildTarget(productFor(project));
       return {connected:!!client, profile:target?.profile ?? null, profiles:[...profiles], device:target?.device ?? null,
         artifact:derived.lastBuild ?? null, localFirmware:!!derived.imported,selection:derived.selection??null};
     },
@@ -145,28 +187,38 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
       deviceBinding = false;
       notify(emit,{type:'build-connection',connected:false});
     },
-    async build(transaction) {
+    async build(transaction,{controllerId}={}) {
       const actualClient = client;
       if (!actualClient) throw projectError('BUILD_HOST_NOT_CONNECTED','Connect the ESP-IDF build host.');
-      const source = controller.get();
+      const scoped = routeEnabled(controllerId);
+      if (scoped && typeof applyTargetBuild!=='function') throw targetUnavailable();
+      const source = targetView(controllerId);
+      const context = contextFor(controllerId);
+      const scope = sourceScope(source);
+      const assertCurrent = () => {
+        transaction.assertCurrent();
+        assertRouteCurrent(controllerId,context);
+      };
+      const emitBuild = value => notify(emit,scoped ? {...value,controllerId} : value);
       const product = productFor(source), target = firmwareBuildTarget(product);
-      if (!target || !supportsProduct(product)) {
+      if (!target || !supportsProduct(product,{controllerId})) {
         throw projectError('BUILD_TARGET_UNAVAILABLE','The connected build host does not offer a profile for this controller.');
       }
       const binding = deviceBinding ? target : {};
       const sourceFingerprint = await digestFiles(source.files);
-      transaction.assertCurrent();
+      assertCurrent();
       let result;
       try {
         result = await actualClient.build({files:source.files,...binding},{
           signal:transaction.signal,
-          onProgress:value => notify(emit,{type:'build-progress',value}),
-          onLog:line => notify(emit,{type:'build-log',line}),
+          onProgress:value => emitBuild({type:'build-progress',value}),
+          onLog:line => emitBuild({type:'build-log',line}),
         });
       } catch (cause) {
+        transaction.signal?.throwIfAborted();
         const diagnostics = (cause.details?.diagnostics || []).slice(0,40).map(({path,line,column,severity,message}) =>
           ({path,line,column,severity,message}));
-        notify(emit,{type:'build-diagnostics',diagnostics});
+        emitBuild({type:'build-diagnostics',diagnostics});
         const primary = diagnostics.find(item=>item.severity==='error');
         const code = /^[A-Z][A-Z0-9_]{0,63}$/.test(cause.code || '') ? cause.code : 'BUILD_FAILED';
         throw projectError(code, primary
@@ -174,53 +226,74 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
           : 'The firmware host could not complete compilation. See the build log.');
       }
       validateBuildDevice(product,result.receipt);
-      transaction.assertCurrent();
-      const encoded = await preserveFirmwareSource(store,result.source,{group:'build',kind:'derived'});
-      transaction.assertCurrent();
+      assertCurrent();
+      const encoded = await preserveFirmwareSource(store,result.source,{group:'build',kind:'derived',...scope});
+      assertCurrent();
       const {resources,...selection} = encoded;
-      const current = controller.get();
+      const current = targetView(controllerId);
       const lastBuild = {...selection,sourceFingerprint,receipt:result.receipt};
-      transaction.commit(() => controller.apply([
-        {type:'set',field:'build',value:{...current.build,lastBuild}},
-        {type:'set',field:'resources',value:[
-          ...current.resources.filter(item => item.type!=='firmware-file' || item.group!=='build'), ...resources,
-        ]},
-      ]));
-      receipt = result.receipt;
-      projectId = source.projectId;
-      notify(emit,{type:'build-diagnostics',diagnostics:[]});
-      notify(emit,{type:'build-complete',receipt});
+      const nextBuild = {...current.build,lastBuild};
+      const nextResources = [...current.resources.filter(item => item.type!=='firmware-file' || item.group!=='build'), ...resources];
+      if (scoped) {
+        await applyTargetBuild(controllerId,nextBuild,nextResources,{
+          ...transaction,targetContext:context,assertCurrent,commit:operation=>{assertCurrent();return transaction.commit(operation);},
+        });
+      } else {
+        transaction.commit(() => controller.apply([
+          {type:'set',field:'build',value:nextBuild},
+          {type:'set',field:'resources',value:nextResources},
+        ]));
+      }
+      if (!scoped) {
+        receipt = result.receipt;
+        projectId = context.projectId;
+      }
+      emitBuild({type:'build-diagnostics',diagnostics:[]});
+      emitBuild({type:'build-complete',receipt:result.receipt});
       return commandOutcome('executed',{
-        ...receipt, sourceFiles:Object.keys(source.files).length,
+        ...result.receipt, sourceFiles:Object.keys(source.files).length,...(scoped ? {controllerId,firmwareScopeId:scope.scopeId} : {}),
       });
     },
-    async load({source,firmwareId},signal) {
-      const project = controller.get();
-      const context=projectContext(project);pendingSelection=null;
+    async load({source,firmwareId,controllerId},signal) {
+      const scoped = routeEnabled(controllerId);
+      if (scoped && (typeof runtimeFor!=='function' || typeof configureTarget!=='function')) throw targetUnavailable();
+      const project = targetView(controllerId);
+      const context = scoped ? contextFor(controllerId) : projectContext(project);
+      const assertCurrent = () => {
+        signal?.throwIfAborted();
+        assertRouteCurrent(controllerId,context);
+      };
+      pendingSelections.delete(controllerId);
+      assertCurrent();
       const resolved=await resolveSource(project,{source,firmwareId}),selected=resolved.source;
-      signal?.throwIfAborted();
-      assertProjectContext(controller.getContext(),context);
+      assertCurrent();
+      const targetApi = scoped ? await runtimeFor(controllerId) : api;
+      if (!targetApi) throw targetUnavailable();
+      assertCurrent();
       const local = !!(selected.file || selected.files);
       const candidate = {...project.scene,firmware:local ? null : selected};
-      await configure(candidate,project,signal);
-      signal?.throwIfAborted();
-      assertProjectContext(controller.getContext(),context);
-      const cancel = () => { void api.cancelPendingLoad().catch(()=>{}); };
+      if (scoped) await configureTarget(candidate,project,signal);
+      else await configure(candidate,project,signal);
+      assertCurrent();
+      const cancel = () => { void targetApi.cancelPendingLoad().catch(()=>{}); };
       signal?.addEventListener('abort',cancel,{once:true});
       try {
-        const result = await api.loadFirmware(selected);
-        signal?.throwIfAborted();
-        assertProjectContext(controller.getContext(),context);
-        pendingSelection={context,selection:resolved.selection};
+        const result = await targetApi.loadFirmware(selected);
+        assertCurrent();
+        pendingSelections.set(controllerId,{context,selection:resolved.selection});
         return result;
       } finally {
         signal?.removeEventListener('abort',cancel);
       }
     },
-    takeSelection(context) {
-      const value=pendingSelection;pendingSelection=null;
+    takeSelection(context,{controllerId}={}) {
+      const value = pendingSelections.get(controllerId);
+      pendingSelections.delete(controllerId);
       if (!value) return null;
-      try{assertProjectContext(context,value.context);}catch{return null;}
+      try {
+        assertRouteCurrent(controllerId,value.context);
+        if (context!==undefined) assertRouteContext(context,value.context,controllerId);
+      } catch { return null; }
       return value.selection;
     },
     async selectedLocalSource(project=controller.get()) {
@@ -235,7 +308,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
       }
     },
     recordImport(project,source) {
-      return preserveFirmwareSource(store,source).then(value => {
+      return preserveFirmwareSource(store,source,sourceScope(project)).then(value => {
         if (!value) return project;
         const {resources,...imported} = value;
         if(project.build.imported?.fingerprint===imported.fingerprint&&project.build.selection?.type==='import'&&!project.scene?.firmware)return project;
@@ -244,7 +317,10 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
         ]};
       });
     },
-    lastReceipt() { return controller.getContext().projectId===projectId ? receipt : null; },
+    lastReceipt(controllerId) {
+      if (routeEnabled(controllerId)) return targetView(controllerId).build.lastBuild?.receipt ?? null;
+      return controller.getContext().projectId===projectId ? receipt : null;
+    },
   };
   return service;
 }
