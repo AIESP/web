@@ -287,8 +287,15 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
       }));
     }});
     workbench.projectStickers=stickers;
+    let examplePreviewed=false;
     const previewExample=()=>{
-      if (project.controller.get().projectId==='example-stackoma-v6') sceneView.setImportedMeshPreview(true);
+      const value=project.controller.get();
+      if (value.projectId!=='example-stackoma-v6') {
+        if (examplePreviewed && sceneView.importedMeshPreview) sceneView.setImportedMeshPreview(false);
+        examplePreviewed=false;
+      } else if (!examplePreviewed&&models.getMeshNode({modelId:'stackoma-v6',nodeId:'chassis'})) {
+        examplePreviewed=sceneView.setImportedMeshPreview(true);
+      }
     };
     cleanups.push(models.subscribeMeshNodes(previewExample));
     cleanups.push(()=>liveDisplays.dispose(),()=>models.dispose(),()=>stickers.dispose());

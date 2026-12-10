@@ -187,3 +187,4 @@ body[data-workbench-version="3"] .v3-workspace.viewer-immersive.viewer-chrome-hi
   .v3-accessory-library .v3-accessory-search { min-height: 44px; font-size: 13px; }
   .v3-accessory-library #add-accessory { font-size: 13px; }
 }
+.v3-device-panel:has(#scene-mount[data-imported-mesh-preview]) #screen-empty{display:none}

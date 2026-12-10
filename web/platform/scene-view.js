@@ -258,6 +258,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function setImportedMeshPreview(active, {front=true}={}) {
     if (active && (!renderer || previewOnly || !projectModelLayer)) return false;
     importedMeshPreview=Boolean(active);
+    mount.toggleAttribute('data-imported-mesh-preview',importedMeshPreview);
     flightGroup.visible=!importedMeshPreview;
     flightGroundLayer.visible=!importedMeshPreview;
     clearNavigationFrame();
