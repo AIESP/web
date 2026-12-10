@@ -355,6 +355,9 @@ pub trait BoardModel {
     fn dsi_packet(&mut self, _vc:u8, _kind:u8, _payload:&[u8])->Vec<u8> {Vec::new()}
     /// Link/clock shutdown gates a streaming display independently of its RAM.
     fn dsi_link(&mut self, _enabled:bool) {}
+    /// Cold preboot assembly. The board validates its physical route and retains
+    /// the external chips when the MCU reboots. Appended after the hot slots.
+    fn attach_system_i2c(&mut self, _assembly: crate::devices::system_i2c::SystemI2c) -> bool { false }
 }
 
 pub type Board = Box<dyn BoardModel>;

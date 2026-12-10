@@ -11,6 +11,7 @@ use esp_soc::board::{BoardEdge, BoardModel, VirtualCycle};
 use esp_soc::devices::Ws2812Chain;
 use esp_soc::devices::co5300::{Co5300, Co5300Scan};
 use esp_soc::devices::i2c_bitbang::I2cBitBang;
+use esp_soc::devices::system_i2c::SystemI2c;
 use esp_periph::i2c::Reg8Device;
 
 use crate::i2c::{Cst820, I2cDevice, TouchState};
@@ -136,6 +137,7 @@ pub struct StopWatch {
     i2c_levels: [bool; 2],
     i2c_edges: Vec<BoardEdge>,
     unit_relay: Option<UnitRelay>,
+    system_grove_i2c: Option<SystemI2c>,
 }
 
 impl StopWatch {
@@ -173,6 +175,7 @@ impl StopWatch {
             i2c_levels: [true, true],
             i2c_edges: Vec::new(),
             unit_relay: None,
+            system_grove_i2c: None,
         }
     }
     fn sync_rgb_power(&mut self) {
@@ -252,7 +255,20 @@ impl BoardModel for StopWatch {
         // StopWatch schematic: internal SDA47/SCL48. M5GFX probes with GPIO,
         // then uses either controller; all paths access the same physical chips.
         let mut routed:Vec<(u8,u8,Box<dyn I2cDevice>)>=(0..2).flat_map(|bus|self.i2c.controller_devices(Some((47,48))).into_iter().map(move |(address,device)|(bus,address,device))).collect();
-        for bus in [0,1] {for address in [0x44,0x76] {routed.push((bus,address,Box::new(EnvDevice{wiring:self.wiring.clone(),address})));}routed.push((bus,0x23,Box::new(LightDevice{wiring:self.wiring.clone()})));}routed
+        for bus in [0,1] {for address in [0x44,0x76] {routed.push((bus,address,Box::new(EnvDevice{wiring:self.wiring.clone(),address})));}routed.push((bus,0x23,Box::new(LightDevice{wiring:self.wiring.clone()})));}
+        if let Some(assembly) = &self.system_grove_i2c {
+            for bus in [0, 1] {
+                routed.extend(assembly.controller_devices((10, 11)).map(|(address, device)| (bus, address, device)));
+            }
+        }
+        routed
+    }
+    fn attach_system_i2c(&mut self, assembly: SystemI2c) -> bool {
+        // Preserve the existing Grove endpoints, including when they have no
+        // live accessory. The assembly uses external logic power, not Grove 5 V.
+        if self.system_grove_i2c.is_some() || [0x23, 0x44, 0x76].into_iter().any(|a| assembly.occupies(a)) { return false; }
+        self.system_grove_i2c = Some(assembly);
+        true
     }
     fn gpio_output_at(&mut self,cycle:VirtualCycle,changes:&[(u8,bool)],enabled:u64,output:u64) {
         self.gpio_changes(changes);

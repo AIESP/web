@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "backend": "production WASM C ABI, full mask ROM and ESP-IDF application",
+  "firmware": "tools/fixtures/v3-electronics-firmware, ESP-IDF v5.5.3",
+  "sha256": {
+    "wasm": "54180da90e9114846600f7a45997fa36728f6831067358a14aef5a473ac263a0",
+    "rom": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "flasherArgs": "f4dec58f1e64c2cd88c8f628ab6903371b652a1a95b2149d7dadbe44f3b9a466"
+  },
+  "flashFiles": [
+    {
+      "offset": 0,
+      "name": "bootloader/bootloader.bin",
+      "sha256": "bf14ef08fe1bc10c8a6631d834599c39ce1a87839e9e439f4325fa5bfb942584",
+      "bytes": 20608
+    },
+    {
+      "offset": 65536,
+      "name": "v3_electronics_fixture.bin",
+      "sha256": "53ca3a059a2ef195e93abe61baf79739bc04e4c7c35b8be166abd398f3709405",
+      "bytes": 162912
+    },
+    {
+      "offset": 32768,
+      "name": "partition_table/partition-table.bin",
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+      "bytes": 3072
+    }
+  ],
+  "checks": [
+    {
+      "id": "topology",
+      "detail": "Duplicate address, reserved slot, wrong port and wrong board rejected before boot."
+    },
+    {
+      "id": "boot-and-outputs",
+      "detail": {
+        "initial": "V3_PROBE primary=0/11 secondary=0/11 absent=-1",
+        "configured": "V3_PWM_INIT primary=0 secondary=0 wheel=0",
+        "primary": {
+          "instanceId": "pwm",
+          "channel": 0,
+          "frequencyHz": 50.028816598360656,
+          "pulseWidthUs": 1810.48,
+          "duty": 0.090576171875,
+          "signalEnabled": true,
+          "enabled": true,
+          "servoVoltageV": 5
+        },
+        "wheel": {
+          "instanceId": "pwm",
+          "channel": 1,
+          "frequencyHz": 50.028816598360656,
+          "pulseWidthUs": 1830,
+          "duty": 0.091552734375,
+          "signalEnabled": true,
+          "enabled": true,
+          "servoVoltageV": 5
+        },
+        "secondary": {
+          "instanceId": "pwm-secondary",
+          "channel": 0,
+          "frequencyHz": 50.028816598360656,
+          "pulseWidthUs": 1249.28,
+          "duty": 0.0625,
+          "signalEnabled": true,
+          "enabled": true,
+          "servoVoltageV": 5
+        }
+      }
+    },
+    {
+      "id": "isolated-addresses",
+      "detail": {
+        "changed": "V3_PWM_STEP primary=0",
+        "primary": {
+          "instanceId": "pwm",
+          "channel": 0,
+          "frequencyHz": 50.028816598360656,
+          "pulseWidthUs": 951.6,
+          "duty": 0.047607421875,
+          "signalEnabled": true,
+          "enabled": true,
+          "servoVoltageV": 5
+        },
+        "secondary": {
+          "instanceId": "pwm-secondary",
+          "channel": 0,
+          "frequencyHz": 50.028816598360656,
+          "pulseWidthUs": 1249.28,
+          "duty": 0.0625,
+          "signalEnabled": true,
+          "enabled": true,
+          "servoVoltageV": 5
+        }
+      }
+    },
+    {
+      "id": "independent-encoder",
+      "detail": {
+        "angle": "V3_ANGLE err=0 md=1 raw=512",
+        "wrap": "V3_ANGLE err=0 md=1 raw=3072",
+        "missingMagnet": "V3_ANGLE err=0 md=0 raw=3072"
+      }
+    },
+    {
+      "id": "real-pin-routing",
+      "detail": {
+        "wrongPins": "V3_PROBE primary=-1/00 secondary=-1/00 absent=-1",
+        "correctPins": "V3_PROBE primary=0/21 secondary=0/21 absent=-1",
+        "controller0": "V3_PROBE primary=0/21 secondary=0/21 absent=-1"
+      }
+    },
+    {
+      "id": "separate-load-rail-and-oe",
+      "detail": {
+        "noLoadRail": {
+          "instanceId": "pwm",
+          "channel": 0,
+          "frequencyHz": 50.028816598360656,
+          "pulseWidthUs": 951.6,
+          "duty": 0.047607421875,
+          "signalEnabled": true,
+          "enabled": false,
+          "servoVoltageV": 0
+        },
+        "logicStillOn": "V3_PROBE primary=0/21 secondary=0/21 absent=-1",
+        "otherInstanceUnaffected": true
+      }
+    },
+    {
+      "id": "disconnect-and-power-loss",
+      "detail": {
+        "disconnected": "V3_PROBE primary=-1/00 secondary=0/21 absent=-1",
+        "logicOff": "V3_PROBE primary=-1/00 secondary=0/21 absent=-1",
+        "powerOnReset": "V3_PROBE primary=0/11 secondary=0/21 absent=-1"
+      }
+    },
+    {
+      "id": "encoder-rail-and-mcu-reset",
+      "detail": {
+        "encoderOff": "V3_ANGLE err=-1 md=0 raw=0",
+        "encoderRestored": "V3_ANGLE err=0 md=1 raw=512",
+        "retained": "V3_PROBE primary=0/21 secondary=0/21 absent=-1",
+        "rebootFeedback": "V3_ANGLE err=0 md=1 raw=512"
+      }
+    },
+    {
+      "id": "general-call-reset",
+      "detail": {
+        "softwareReset": "V3_SWRST err=0",
+        "resetProbe": "V3_PROBE primary=0/11 secondary=0/11 absent=-1"
+      }
+    },
+    {
+      "id": "opt-in-and-session-isolation",
+      "detail": {
+        "absent": "V3_PROBE primary=-1/00 secondary=-1/00 absent=-1",
+        "noAngle": "V3_ANGLE err=-1 md=0 raw=0"
+      }
+    }
+  ],
+  "status": "passed",
+  "sourceBaseline": "2ffb20ca7edaf102202debd9766be75f18fdbe10",
+  "sourceSha256": {
+    "esp-soc/src/board.rs": "9dbb72b99672cb743076531fa8b4d16d71c9f0ba350e90e5aa71c8642484da2b",
+    "esp-soc/src/devices/pca9685.rs": "3e08aede80a1473c66ab731eff5ff2c7906db9964541e46e8bd2bf53dee51b5c",
+    "esp-soc/src/devices/as5600.rs": "985370d7bfe28971049bc56bf49c003caa2723142fa5908034bb1734cab3fe3f",
+    "esp-soc/src/devices/system_i2c.rs": "bcfdcf7eea63a91f00fe3fe4a5c7833c1341aaf4501ca92eee727ac588c68f1c",
+    "esp32s3/src/board/stopwatch.rs": "0ee9defb904375d4fb9eb89e0b58a251fad433e1f9f76e8fa6dc480f2810a1bc",
+    "wasm/src/lib.rs": "9e10dead293155b4d81e4b36062b8c927d59b9126fd27a5dbce70844b048b074",
+    "wasm/src/system_i2c.rs": "a91a787b5c93703db06624f8ba41d27c1657533a3c37c731d74adf0bbd1aab10",
+    "web/platform/v3/system/electronics.js": "59a5ba5548f5de92b4da5c6a440faf5989d0969d645128eb2cb7ca1cf286b7fd",
+    "tools/probe-v3-electronics.mjs": "f5baa70dd6109dc01769604636c0efb6adada1f109211214896758d691a10351",
+    "tools/fixtures/v3-electronics-firmware/CMakeLists.txt": "f48c891e46f3bb5dba649b21001d75ba8d7a9c0622e98cf9dd7977b0bbf28c59",
+    "tools/fixtures/v3-electronics-firmware/main/CMakeLists.txt": "051cb7bc4fb69067bcea43a2cbfdb529ab185cd3d3346c8c94af970de530c622",
+    "tools/fixtures/v3-electronics-firmware/main/main.c": "0cc8d8b71fc07fa145e0f3bcd99d3eedba62e38d7a5d30af26ae0c010fb0b30f",
+    "tools/fixtures/v3-electronics-firmware/sdkconfig.defaults": "a955084ea4c0286e103029beaf118f8e79846288487f8c7dcf533356591a2c5c"
+  },
+  "environment": {
+    "Rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "ESP-IDF": "v5.5.3",
+    "Xtensa": "esp-14.2.0_20251107",
+    "Python": "3.11.15",
+    "Node": "v22.23.1"
+  },
+  "regression": {
+    "WASM": "tools/wasm-test.mjs demo-stopwatch and JIT handoff passed",
+    "RustDeviceTests": "163 passed; cargo test -p esp-soc --lib devices::",
+    "WASMClippy": "cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings passed"
+  },
+  "boundaries": [
+    "Exact board route is hardware I2C0/1 on StopWatch Grove SDA10/SCL11 with separately powered virtual logic.",
+    "No external PWM, PROG/OTP/encoder analog output, bus contention modeling, or reference-hardware timing calibration.",
+    "This probe injects controlled physical-angle samples. It does not claim mechanical-load integration or a browser UI result."
+  ]
+}
