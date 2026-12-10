@@ -18,10 +18,10 @@ function fakeApi() {
   const listeners=new Set(),configured=[],loaded=[],systems=[];
   const emit=()=>{for(const listener of listeners)listener({type:'state',state:clone(state)});};
   return {
-    configured,loaded,systems,
+    configured,loaded,systems,setState(next){state={...state,...clone(next)};emit();},
     observe:async()=>clone(state),capabilities:async()=>({productSystem:{configurable:true}}),
     subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);},
-    async configureProject(scene,namespace){configured.push({scene:clone(scene),namespace});state={...state,scene:clone(scene),status:'configured',firmware:null,namespace};emit();return clone(state);},
+    async configureProject(scene,namespace,options){configured.push({scene:clone(scene),namespace,options:clone(options)});state={...state,scene:clone(scene),status:'configured',firmware:null,namespace};emit();return clone(state);},
     async configureSystem(spec){systems.push(clone(spec));state={...state,status:'configured',firmware:null};emit();return clone(state);},
     async loadFirmware(value){loaded.push(value);const file=value.file||value.files.find(file=>file.name.endsWith('.bin')),data=await file.arrayBuffer();state={...state,status:'ready',firmware:{source:'local',artifacts:[{sha256:await hashProjectBytes(data),bytes:data.byteLength,kind:'app'}]}};emit();return clone(state);},
     async cancelPendingLoad(){return clone(state);},
@@ -52,9 +52,9 @@ test('mount-only edits validate and apply through the runtime while preserving t
   assert.equal(api.systems.length,2);
   assert.deepEqual(current,{...previous,plant:{...previous.plant,mounts:[]}});
 });
-async function fixture({store,storage=memory(),api=fakeApi(),legacyFirmware,pageUrl='https://example.com/platform/?workbench=3'}={}) {
+async function fixture({store,storage=memory(),api=fakeApi(),legacyFirmware,pageUrl='https://example.com/platform/?workbench=3',testCatalog=catalog,applyAssemblyGraph,releaseInputs}={}) {
   store??=createProjectStore({name:`service-test-${++sequence}`});const reflected=[],replaced=[];
-  const services=await createWorkbenchServices({api,catalog,store,storage,legacyFirmware,pageUrl,getScene:()=>clone(api.configured.at(-1)?.scene||makeScene()),
+  const services=await createWorkbenchServices({api,catalog:testCatalog,store,storage,legacyFirmware,pageUrl,applyAssemblyGraph,releaseInputs,getScene:()=>clone(api.configured.at(-1)?.scene||makeScene()),
     onProjectFirmware:(source,context)=>reflected.push({source,context}),replacePageUrl:url=>replaced.push(url)});
   return {services,store,storage,api,reflected,replaced};
 }
@@ -123,6 +123,15 @@ test('opening the current project preserves the latest unpersisted source instea
   services.dispose();
 });
 
+test('reopening the active project preserves its running epoch and leaves storage ready for the next save',async t=>{
+  const {services,store,api}=await fixture();t.after(()=>services.dispose());
+  api.setState({status:'running',stats:{time:99},firmware:{source:'fixture'}});
+  const current=services.project.controller.get(),runtime=await api.observe(),receipt=await services.project.activateProject(current,{savedRevision:current.revision});
+  assert.deepEqual(await api.observe(),runtime);assert.equal(api.configured.length,0);assert.equal(receipt.project.epoch,current.epoch);
+  services.project.controller.apply([{type:'writeFile',path:'main/after-open.c',content:'still writable'}]);await services.project.saveProject();
+  assert.equal((await store.load(current.projectId)).files['main/after-open.c'],'still writable');
+});
+
 test('ZIP import forks identity, keeps the old working project and consumes a legacy share only after activation',async()=>{
   const value=await fixture({pageUrl:'https://example.com/platform/?workbench=3#scene=legacy-code&recording=legacy-recording&theme=light'}),{services,store}=value;
   await services.project.recordLocalFirmware(source('private-app.bin',[4,5,6]),{productId:'test-s3'});
@@ -144,4 +153,116 @@ test('legacy JSON import still works and does not borrow another project local a
 test('an old queued save cannot write the previous scene into a newly active project',async()=>{
   const {services}=await fixture(),next=services.project.createProject({name:'next',productId:'test-s3'}),opening=services.project.activateProject(next,{reason:'new'}),stale=services.project.saveProject({scene:makeScene()});
   await opening;await assert.rejects(stale,errorCode('STALE_CONTEXT'));assert.equal(services.project.controller.get().projectId,next.projectId);services.dispose();
+});
+
+const twoControllers={...catalog,products:[...catalog.products,{...catalog.products[0],id:'test-other',name:'Other controller'}]};
+
+test('a runtime SYSTEM_PORT_CONFLICT keeps the old project, epoch, layout and running guest intact',async t=>{
+  const {services,api,storage}=await fixture({testCatalog:twoControllers});t.after(()=>services.dispose());
+  services.workspace.setSpace('simulate');services.workspace.setSelection({objectId:'keep-me'});
+  api.setState({status:'running',stats:{time:123,cycles:456},firmware:{source:'fixture',sha256:'a'.repeat(64)}});
+  const before=services.project.controller.get(),layout=services.workspace.get(),runtime=await api.observe(),active=clone([...storage.data]);
+  const configure=api.configureProject;let rejected=0;
+  api.configureProject=async(...args)=>{if(args[0].productId==='test-other'){rejected++;throw Object.assign(Error('occupied Grove route'),{code:'SYSTEM_PORT_CONFLICT'});}return configure(...args);};
+  await assert.rejects(services.project.configureScene(createDefaultScene(twoControllers,'test-other')),errorCode('SYSTEM_PORT_CONFLICT'));
+  assert.equal(rejected,1);assert.deepEqual(services.project.controller.get(),before);assert.deepEqual(services.workspace.get(),layout);
+  assert.deepEqual(await api.observe(),runtime);assert.deepEqual([...storage.data],active);assert.equal(api.configured.length,0);
+});
+
+for(const transition of ['configure','activate'])test(`a partial runtime ${transition} rejection restores the actual still-active project without deleting its data`,async t=>{
+  const {services,store,api}=await fixture({testCatalog:twoControllers});t.after(()=>services.dispose());
+  const controller=services.project.controller;controller.apply([{type:'writeFile',path:'main/retained.c',content:'preserved source'}]);await services.project.saveProject();
+  const before=controller.get(),configure=api.configureProject;let rejected=false;
+  api.configureProject=async(...args)=>{
+    const result=await configure(...args);
+    if(!rejected&&args[0].productId==='test-other'){rejected=true;throw Object.assign(Error('prepared media checksum failed after detaching old firmware'),{code:'STORAGE_CORRUPT'});}
+    return result;
+  };
+  const next=services.project.createProject({name:'partial runtime target',productId:'test-other'});
+  await assert.rejects(transition==='configure'?services.project.configureScene(next.scene):services.project.activateProject(next,{reason:'new'}),errorCode('STORAGE_CORRUPT'));
+  assert.equal(controller.get().projectId,before.projectId);assert.equal(controller.get().files['main/retained.c'],'preserved source');
+  assert.equal((await api.observe()).scene.productId,before.scene.productId);assert.ok(controller.get().epoch>before.epoch);
+  assert.equal(api.configured.length,2);await services.project.saveProject();assert.equal((await store.load(before.projectId)).files['main/retained.c'],'preserved source');
+});
+
+test('actual target quota admission fails before changing the active project, runtime or local controls',async t=>{
+  const store=createProjectStore({name:`activation-quota-${++sequence}`,quotaBytes:10000});
+  const {services,api,storage,reflected}=await fixture({store,testCatalog:twoControllers});t.after(()=>services.dispose());
+  api.setState({status:'running',stats:{time:321},firmware:{source:'fixture'}});
+  services.workspace.setSpace('simulate');services.workspace.setSelection({objectId:'retained'});
+  const before=services.project.controller.get(),context=services.project.controller.getContext(),runtime=await api.observe(),layout=services.workspace.get(),active=clone([...storage.data]),reflections=reflected.length;
+  const next=services.project.createProject({name:'quota target',productId:'test-other',files:{'main/large.c':'x'.repeat(20000)}});
+  await assert.rejects(services.project.activateProject(next,{reason:'new'}),errorCode('STORAGE_QUOTA'));
+  assert.deepEqual(services.project.controller.getContext(),context);assert.equal(services.project.controller.get().projectId,before.projectId);
+  assert.deepEqual(await api.observe(),runtime);assert.deepEqual(services.workspace.get(),layout);assert.deepEqual([...storage.data],active);
+  assert.equal(reflected.length,reflections);assert.equal(api.configured.length,0);assert.equal(await store.load(next.projectId),null);
+  assert.equal((await store.load(before.projectId)).projectId,before.projectId);
+});
+
+test('a rejected activation keeps the previous running session and a successful activation persists its exact final epoch',async t=>{
+  const {services,store,api}=await fixture({testCatalog:twoControllers});t.after(()=>services.dispose());
+  api.setState({status:'running',stats:{time:44},firmware:{source:'fixture'}});
+  const before=services.project.controller.getContext(),runtime=await api.observe(),next=services.project.createProject({name:'new target',productId:'test-other'}),configure=api.configureProject;
+  api.configureProject=async()=>{throw Object.assign(Error('occupied'),{code:'SYSTEM_PORT_CONFLICT'});};
+  await assert.rejects(services.project.activateProject(next,{reason:'new'}),errorCode('SYSTEM_PORT_CONFLICT'));
+  assert.deepEqual(services.project.controller.getContext(),before);assert.deepEqual(await api.observe(),runtime);assert.equal(api.configured.length,0);
+  const draft=await store.load(next.projectId);assert.ok(draft);api.configureProject=configure;
+  const receipt=await services.project.activateProject(draft,{savedRevision:draft.revision});
+  assert.deepEqual(receipt.project,services.project.controller.get());assert.deepEqual(await store.load(next.projectId),receipt.project);
+  assert.equal((await api.observe()).scene.productId,'test-other');assert.equal(api.configured.length,1);
+});
+
+test('late source edits during target admission abort opening while retaining the actual current project',async t=>{
+  const base=createProjectStore({name:`activation-stale-${++sequence}`}),gate=deferred(),started=deferred();let target;
+  const store={...base,async save(value,options){if(value.projectId===target){started.resolve();await gate.promise;}return base.save(value,options);}};
+  const {services,api}=await fixture({store});t.after(()=>services.dispose());
+  const controller=services.project.controller,before=controller.getContext(),next=services.project.createProject({name:'blocked admission',productId:'test-s3'});target=next.projectId;
+  const pending=services.project.activateProject(next,{reason:'new'});await started.promise;
+  controller.apply([{type:'writeFile',path:'main/during-save.c',content:'preserve latest source'}]);gate.resolve();
+  await assert.rejects(pending,errorCode('STALE_CONTEXT'));assert.equal(controller.get().projectId,before.projectId);
+  assert.equal(controller.get().files['main/during-save.c'],'preserve latest source');assert.equal(api.configured.length,0);
+});
+
+test('a source edit during runtime activation is retained when the stale opening is rolled back',async t=>{
+  const api=fakeApi(),gate=deferred(),started=deferred(),configure=api.configureProject;let block=false;
+  api.configureProject=async(...args)=>{if(block){block=false;started.resolve();await gate.promise;}return configure(...args);};
+  const {services,store}=await fixture({api,testCatalog:twoControllers});t.after(()=>services.dispose());
+  const controller=services.project.controller,before=controller.getContext(),next=services.project.createProject({name:'stale open',productId:'test-other'});
+  block=true;const pending=services.project.activateProject(next,{reason:'new'});await started.promise;
+  controller.apply([{type:'writeFile',path:'main/during-configure.c',content:'retained on rollback'}]);gate.resolve();
+  await assert.rejects(pending,errorCode('STALE_CONTEXT'));
+  assert.equal(controller.get().projectId,before.projectId);assert.equal(controller.get().files['main/during-configure.c'],'retained on rollback');
+  assert.equal((await api.observe()).scene.productId,'test-s3');assert.ok(controller.get().epoch>before.epoch);
+  await services.project.saveProject();assert.equal((await store.load(before.projectId)).files['main/during-configure.c'],'retained on rollback');
+});
+
+test('normal scene changes preserve source edits made during configuration and select the right system',async t=>{
+  const api=fakeApi(),gate=deferred(),started=deferred(),configure=api.configureProject;let block=false;
+  api.configureProject=async(...args)=>{if(block){block=false;started.resolve();await gate.promise;}return configure(...args);};
+  const {services}=await fixture({api,testCatalog:twoControllers});t.after(()=>services.dispose());
+  const controller=services.project.controller,spec=await services.system.example(false);controller.apply([{type:'set',field:'system',value:spec}]);
+  block=true;const pending=services.project.configureScene({...makeScene(),firmware:{url:'https://example.com/app.bin'}});await started.promise;
+  controller.apply([{type:'writeFile',path:'main/concurrent.c',content:'keep this edit'}]);gate.resolve();await pending;
+  assert.equal(controller.get().files['main/concurrent.c'],'keep this edit');assert.deepEqual(api.configured.at(-1).options.system,spec);
+  await services.project.configureScene(createDefaultScene(twoControllers,'test-other'));
+  assert.equal(api.configured.at(-1).options.system,null);assert.deepEqual(controller.get().system,{});
+});
+
+test('assembly tools use one owning project transaction and return the new context without an external epoch',async t=>{
+  const api=fakeApi();api.assemblyObserve=()=>({graph:{revision:1,appliedRevision:0}});
+  const next={...makeScene(),firmware:{url:'https://example.com/assembly.bin'}};
+  const {services}=await fixture({api,applyAssemblyGraph:async configure=>{await configure(next);return {graph:{revision:1,appliedRevision:1},pending:false};}});t.after(()=>services.dispose());
+  const controller=services.project.controller,events=[],stop=controller.subscribe(event=>events.push(event));t.after(stop);
+  const before=controller.getContext(),receipt=await services.registry.execute('assembly_apply',{}, {context:before,requestId:'agent-assembly'});
+  assert.equal(receipt.ok,true);assert.equal(receipt.value.pending,false);assert.equal(receipt.context.epoch,before.epoch+1);assert.equal(receipt.context.revision,before.revision+1);
+  assert.deepEqual(receipt.context,controller.getContext());assert.deepEqual(events.filter(event=>event.type==='epoch').map(event=>event.external),[false]);
+  assert.equal(api.configured.length,1);assert.equal((await services.registry.execute('run_read',{}, {context:receipt.context})).ok,true);
+});
+
+test('an assembly projection that became stale while waiting cannot reconfigure or overwrite newer source',async t=>{
+  const api=fakeApi(),gate=deferred(),started=deferred();api.assemblyObserve=()=>({graph:{}});
+  const {services}=await fixture({api,applyAssemblyGraph:async configure=>{started.resolve();await gate.promise;return configure(makeScene());}});t.after(()=>services.dispose());
+  const controller=services.project.controller,before=controller.getContext(),pending=services.registry.execute('assembly_apply',{}, {context:before});await started.promise;
+  controller.apply([{type:'writeFile',path:'main/new.c',content:'latest source'}]);const latest=controller.get();gate.resolve();
+  const receipt=await pending;assert.equal(receipt.ok,false);assert.equal(receipt.error.code,'STALE_CONTEXT');assert.deepEqual(controller.get(),latest);assert.equal(api.configured.length,0);
 });

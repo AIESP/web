@@ -2,7 +2,7 @@ import {createDefaultScene,validateScene} from '../catalog.js';
 import {firstFirmware} from '../catalog-selection.js';
 import {chipForBoard} from '../app-image.js';
 import {commandOutcome, createCommandRegistry} from './commands.js';
-import {assertProjectContext,projectContext,createProject, createProjectController, importProject, exportProject, projectError} from './project.js';
+import {assertProjectContext,projectContext,applyProjectChanges,createProject, createProjectController, importProject, exportProject, projectError} from './project.js';
 import {createOpfsProjectBlobs, createProjectStore, hashProjectBytes} from './project-storage.js';
 import {createWorkspaceController} from './workspace.js';
 import {createFirmwareBuildService} from './firmware/build-service.js';
@@ -22,6 +22,9 @@ function coreScene(scene) {
   return runtime;
 }
 const uiScene = project => project.scene && {...project.scene,view:project.workspace.sceneView || project.scene.view};
+const runtimeConfiguration = value => [coreScene(value.scene),value.product?.id,value.firmware,value.storage?.scope,
+  !!value.productSystem,...['scope','slot','supported','present','mounted','bytes','format'].map(key=>value.sdCard?.[key]),
+];
 const knowledgeEncoder = new TextEncoder();
 const KNOWLEDGE_FACT_BYTES = 4500;
 
@@ -32,7 +35,7 @@ function createBrowserStore() {
 }
 
 export async function createWorkbenchServices({
-  api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},
+  api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,
   pageUrl=globalThis.location?.href,viewportWidth=()=>globalThis.innerWidth || 1440,
   storage=globalThis.localStorage,store=createBrowserStore(),
   browserFetch=globalThis.fetch,onError=()=>{},onProjectFirmware=()=>{},
@@ -97,18 +100,80 @@ export async function createWorkbenchServices({
       }
     }
   };
-  const applyScene = async (value, signal) => {
+  const sceneOperations = (next,current) => {
+    const operations=[];syncScene(operations,next,current);
+    if(next.productId!==current.scene?.productId||next.firmware)operations.push({type:'set',field:'build',value:{...current.build,selection:{type:'scene'}}});
+    return operations;
+  };
+  const prepareScene = async value => {
     const desired=uiScene(value);
     if (!desired) throw projectError('NO_SCENE','Select a controller for this project.');
     const localSource=await firmware.selectedLocalSource(value);
+    return {desired,localSource,namespace:await namespace(value),system:systemOf(value)};
+  };
+  const applyPreparedScene = async (prepared,signal,assertCurrent=()=>{},onChanged=()=>{}) => {
     await releaseInputs();
     signal?.throwIfAborted();
-    const result=await api.configureProject(desired,await namespace(value),{system:systemOf(value)});
-    if(!same(coreScene(result.scene),coreScene(desired)))throw projectError('PROJECT_CONFIGURATION_CHANGED','The configured device changed while opening the project.');
-    return {localSource,state:result};
+    const before=await api.observe();
+    assertCurrent();
+    try {
+      const result=await api.configureProject(prepared.desired,prepared.namespace,{system:prepared.system});onChanged();return result;
+    } catch(error) {
+      // Runtime preparation can reject after replacing the scene or detaching
+      // firmware. Observe actual identity; advancing guest stats alone is safe.
+      try {const actual=await api.observe();state=actual;if(!same(runtimeConfiguration(actual),runtimeConfiguration(before)))onChanged();}
+      catch(observeError){reports(onError,observeError);}
+      throw error;
+    }
+  };
+  const applyScene = async (value,signal) => {
+    const prepared=await prepareScene(value),result=await applyPreparedScene(prepared,signal);
+    if(!same(coreScene(result.scene),coreScene(prepared.desired)))throw projectError('PROJECT_CONFIGURATION_CHANGED','The configured device changed while opening the project.');
+    return {localSource:prepared.localSource,state:result};
   };
   const reflectFirmware = async (source,value=controller.get()) => {
-    try{await onProjectFirmware(source,{projectId:value.projectId,productId:value.scene?.productId,context:controller.getContext()});}catch(error){onError(error);}
+    try{await onProjectFirmware(source,{projectId:value.projectId,productId:value.scene?.productId,context:controller.getContext()});}catch(error){reports(onError,error);}
+  };
+  const restoreAfterConfiguration = async expected => {
+    // Restore only a configuration this operation actually changed, and only
+    // while its old project/session still owns the controller. A validation
+    // rejection must never reset a guest that is still running unchanged.
+    try {
+      assertProjectContext(controller.getContext(),expected,{allowRevisionAdvance:true});
+      const current=controller.get(),guard=controller.getContext(),prepared=await prepareScene(current);
+      assertProjectContext(controller.getContext(),guard);
+      state=await applyPreparedScene(prepared,undefined,()=>assertProjectContext(controller.getContext(),guard));
+      const nextCapabilities=await api.capabilities();assertProjectContext(controller.getContext(),guard);
+      capabilities=nextCapabilities;controller.beginEpoch({external:true});await reflectFirmware(prepared.localSource);
+    } catch(error) { reports(onError,error); }
+  };
+  const configureSceneNow = async (next,transaction) => {
+    transaction?.assertCurrent();
+    const validation=catalogValidator(next);if(!validation.valid)throw projectError('INVALID_SCENE','The selected device configuration is invalid.');
+    const current=controller.get(),expected=controller.getContext(),operations=sceneOperations(next,current);
+    const candidate=operations.length?applyProjectChanges(current,operations,{validateScene:catalogValidator}).project:current;
+    let changed=false;managed++;
+    try {
+      const scope=await namespace(candidate);assertProjectContext(controller.getContext(),expected);
+      const result=await applyPreparedScene({desired:next,namespace:scope,system:systemOf(candidate)},transaction?.signal,()=>{
+        assertProjectContext(controller.getContext(),expected);transaction?.assertCurrent();
+      },()=>{changed=true;});
+      if(!same(coreScene(result.scene),coreScene(next)))throw projectError('PROJECT_CONFIGURATION_CHANGED','The configured device changed while updating the project.');
+      const nextCapabilities=await api.capabilities();
+      const commit=()=>{
+        const latest=controller.get();assertProjectContext(latest,expected,{allowRevisionAdvance:!transaction});
+        // Normal source edits can continue while the runtime configures. They
+        // must not be overwritten by a draft made before the asynchronous call.
+        if(!same([latest.scene,latest.build,latest.system],[current.scene,current.build,current.system]))throw projectError('STALE_CONTEXT','The executable project configuration changed before this device update.');
+        if(operations.length)controller.apply(operations,{expected:controller.getContext()});
+        controller.beginEpoch({external:!transaction});
+      };
+      if(transaction)transaction.commit(commit);else commit();
+      state=result;capabilities=nextCapabilities;return result;
+    } catch(error) {
+      if(changed)await restoreAfterConfiguration(expected);
+      throw error;
+    } finally {managed--;}
   };
   const consumeSharedLocation = () => {
     for(const key of ['project','scene','recording','autostart','autoplay'])fragment.delete(key);
@@ -279,6 +344,7 @@ export async function createWorkbenchServices({
       matchedFacts:matched.length,omittedFacts:matched.length-facts.length,limitations,updatedAt:value.updatedAt};
   }
   const unbindTools = registerWorkbenchTools({registry,controller,api,catalog,runtimeAction,firmware,system,timeline,
+    applyAssembly:applyAssemblyGraph ? transaction=>applyAssemblyGraph(next=>exclusive(()=>configureSceneNow(next,transaction))) : undefined,
     getSelection:()=>layout.get().selection,
     openPanel:id=>!!workbench?.openPanel(id),
     setWorkbenchSpace:async space=>{await workbench.setSpace(space);return {space:workbench.space};},
@@ -304,18 +370,7 @@ export async function createWorkbenchServices({
       const expected=controller.getContext();
       return exclusive(async()=>{
         assertProjectContext(controller.getContext(),expected,{allowRevisionAdvance:true});
-        const validation=catalogValidator(next);if(!validation.valid)throw projectError('INVALID_SCENE','The selected device configuration is invalid.');
-        managed++;
-        try {
-          const current=controller.get(),operations=[];syncScene(operations,next,current);
-          if(next.productId!==current.scene?.productId||next.firmware)operations.push({type:'set',field:'build',value:{...current.build,selection:{type:'scene'}}});
-          if(operations.length)controller.apply(operations);
-          controller.beginEpoch({external:true});
-          await releaseInputs();
-          const result=await api.configureProject(next,await namespace(controller.get()),{system:systemOf(controller.get())});
-          state=await api.observe();capabilities=await api.capabilities();
-          return result;
-        } finally {managed--;}
+        return configureSceneNow(next);
       });
     },
     async recordLocalFirmware(source,{productId,context=controller.getContext(),isCurrent=()=>true}={}) {
@@ -351,27 +406,46 @@ export async function createWorkbenchServices({
       registry.cancel({projectId:controller.getContext().projectId});
       return exclusive(async()=>{
         assertProjectContext(controller.getContext(),origin,{allowRevisionAdvance:true,allowEpochAdvance:true});
-        await saveProjectNow();
+        const previousReceipt=await saveProjectNow();
+        assertProjectContext(controller.getContext(),previousReceipt.project);
+        const previous=controller.get(),expected=controller.getContext();
+        const assertCurrent=()=>assertProjectContext(controller.getContext(),expected);
         let candidate=importProject(value,{validateScene:catalogValidator});
         if(savedRevision!==null){candidate=await store.load(candidate.projectId);if(!candidate)throw projectError('PROJECT_NOT_FOUND','This stored project was removed before it could be opened.');savedRevision=candidate.revision;}
-        const previous=controller.get();let applied=false;
+        assertCurrent();
+        if(candidate.projectId===previous.projectId) {
+          if(savedRevision===null)throw projectError('PROJECT_CONFLICT','This project already exists. Open its latest saved version.');
+          // The current project was just saved above. Reopening it needs no
+          // runtime reset or speculative stored epoch ahead of the live guest.
+          consumeSharedLocation();publish({type:'project-open',projectId:candidate.projectId,reason});return previousReceipt;
+        }
+        const candidateLayout=createWorkspaceController(undefined,{width:viewportWidth()}).restore(candidate.workspace.layout,{width:viewportWidth()});
+        const prepared=await prepareScene(candidate);assertCurrent();
+        candidate={...candidate,workspace:{...candidate.workspace,layout:candidateLayout,...(prepared.desired.view?{sceneView:prepared.desired.view}:{})}};
+        // Compute the exact activation epoch without changing the live controller.
+        // Admission (including quota/assets/layout) finishes before the old guest
+        // or active project is touched. A rejected runtime may leave a valid draft.
+        const activation=createProjectController(previous,{validateScene:catalogValidator}).activate(candidate).project;
+        const receipt=await store.save(activation,{expectedRevision:savedRevision});assertCurrent();
+        let changed=false,applied=false;
         managed++;
         try {
-          const configured=await applyScene(candidate);
+          const configured=await applyPreparedScene(prepared,undefined,assertCurrent,()=>{changed=true;});
+          if(!same(coreScene(configured.scene),coreScene(prepared.desired)))throw projectError('PROJECT_CONFIGURATION_CHANGED','The configured device changed while opening the project.');
+          const nextCapabilities=await api.capabilities();assertCurrent();
           controller.activate(candidate);
           applied=true;
-          layout.restore(candidate.workspace.layout,{width:viewportWidth()});
+          layout.restore(candidateLayout,{width:viewportWidth()});
           timeline.clear();
-          revisionSaved=savedRevision;
-          state=await api.observe();
-          capabilities=await api.capabilities();
-          await reflectFirmware(configured.localSource);
-          const receipt=await saveProjectNow({scene:state.scene});
+          revisionSaved=receipt.project.revision;
+          memorySet(activeKey,candidate.projectId);
+          state=configured;capabilities=nextCapabilities;
+          await reflectFirmware(prepared.localSource);
           consumeSharedLocation();
           publish({type:'project-open',projectId:candidate.projectId,reason});
           return receipt;
         } catch(error) {
-          if(!applied){try{const restored=await applyScene(previous);state=await api.observe();capabilities=await api.capabilities();controller.beginEpoch({external:true});await reflectFirmware(restored.localSource);}catch(restoreError){onError(restoreError);}}
+          if(changed&&!applied)await restoreAfterConfiguration(expected);
           throw error;
         } finally { managed--; }
       });

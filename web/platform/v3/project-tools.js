@@ -80,7 +80,7 @@ function relevance(needle, values) {
 export function registerWorkbenchTools({
   registry, controller, api, catalog, runtimeAction, firmware, system, timeline,
   openPanel,getSelection,getKnowledge,getSkill,getModelPresentation=()=>null,getStickerService=()=>null,
-  setWorkbenchSpace,viewDevice,saveLocalProject,downloadProject,
+  setWorkbenchSpace,viewDevice,saveLocalProject,downloadProject,applyAssembly,
 }) {
   const tools = [];
   const add = (name, description, inputSchema, handler, options={}) => {
@@ -200,7 +200,7 @@ export function registerWorkbenchTools({
     return sceneChange(transaction,()=>api.assemblyEdit(command));
   },{mutates:true,capabilities:['assembly']});
   add('assembly_apply','Apply the graph through the existing runtime route validator. This reconfigures the device and requires loading firmware again.',
-    fields(),(_args,transaction) => sceneChange(transaction,()=>api.assemblyApply(),{advancesEpoch:true}),
+    fields(),(_args,transaction) => applyAssembly ? applyAssembly(transaction) : sceneChange(transaction,()=>api.assemblyApply(),{advancesEpoch:true}),
     {mutates:true,advancesEpoch:true,capabilities:['assembly']});
 
   add('firmware_build','Compile the project C/C++ source with the connected ESP-IDF build host. Returns actual compiler status and artifacts.',fields(),

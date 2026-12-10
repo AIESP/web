@@ -744,14 +744,14 @@ function reflectMode(mode, unavailable = false) {
   const touch = product()?.runtime?.board && (product()?.runtime?.touch ?? product()?.display?.touch);
   text('stage-gesture', mode === '3d' ? `拖动对象移动 · 按住 Alt 显示三轴环，悬停箭头显示角度尺 · Shift＋拖动平移 · 滚轮缩放${touch ? ' · 点击或滑动触摸屏' : ''}` : touch ? '点击或滑动触摸屏 · 按键支持键盘映射' : '实际固件画面 · 按键支持键盘映射');
 }
-async function configure(next, {reflectSource = false} = {}) {
+async function configure(next, {reflectSource = false,configureProject} = {}) {
   const validation = validateScene(next, catalog);
   if (!validation.valid) throw Object.assign(new Error(validation.errors.map(item => `${item.path}: ${item.message}`).join('\n')), {code: 'INVALID_SCENE'});
   if ($('firmware-issue')) $('firmware-issue').hidden = true;
   await transportUi?.settleForConfiguration();
   await releaseHumanInputs();
   uiConfiguring = true;
-  try { if(v3ProjectServices)await v3ProjectServices.project.configureScene(next);else await runtime.configure(next); } finally { uiConfiguring = false; }
+  try { if(configureProject)await configureProject(next);else if(v3ProjectServices)await v3ProjectServices.project.configureScene(next);else await runtime.configure(next); } finally { uiConfiguring = false; }
   if (reflectSource) reflectFirmwareSource();
   text('load-status', '配置已更新，启动时会重新加载固件。');
 }
@@ -1403,6 +1403,7 @@ async function init() {
     };
     const releaseViewInputs=async()=>{sceneView.releaseInputs();await releaseHumanInputs();};
     const services=await createWorkbenchServices({api,catalog,getScene,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
+      applyAssemblyGraph:apply=>assemblyWorkbench.apply({onApply:next=>configure(next,{configureProject:apply})}),
       viewportWidth:()=>document.documentElement.clientWidth,onError:report});
     v3ProjectServices=services;
     renderTransport();

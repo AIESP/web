@@ -38,6 +38,7 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
   await import('./vendor/dockview-core-8.11.1.min.js');
   const {createDockview,themeLight}=globalThis['dockview-core'];
   const doc=container.ownerDocument,win=doc.defaultView,definitions=new Map(panels.map(panel=>[panel.id,panel]));
+  const english=doc.documentElement.lang.toLowerCase().startsWith('en'),tr=(zh,en)=>english?en:zh;
   const parking=doc.createElement('div');parking.className='v3-panel-parking';parking.hidden=true;container.after(parking);
   for(const panel of panels)parking.append(panel.element);
   if(headerActions)parking.append(headerActions);
@@ -92,11 +93,11 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
   }
   function restoreCurrent(){
     restoring=true;
-    try{dock.updateOptions({disableDnd:activeBand==='mobile'});if(layouts[key()])dock.fromJSON(sanitizeDockLayout(layouts[key()],[...definitions.keys()]));else defaults();}
+    try{dock.updateOptions({disableDnd:activeBand==='mobile'});if(layouts[key()]){const saved=sanitizeDockLayout(layouts[key()],[...definitions.keys()]);for(const [id,panel]of Object.entries(saved.panels))panel.title=definitions.get(id)?.title||panel.title;dock.fromJSON(saved);}else defaults();}
     catch(error){delete layouts[key()];defaults();onError(error);}
     finally{restoring=false;layout();schedule();}
   }
-  function layout(){if(disposed)return;const width=container.clientWidth,height=container.clientHeight;if(width>0&&height>0)dock.layout(width,height);placeHeaderActions();for(const sash of container.querySelectorAll('.dv-sash')){const horizontal=sash.parentElement?.parentElement?.classList.contains('dv-vertical');sash.dataset.v3Sash=horizontal?'rows':'columns';sash.title=horizontal?'拖动调整上下区域高度':'拖动调整分组宽度';sash.setAttribute('aria-label',sash.title);}resize();}
+  function layout(){if(disposed)return;const width=container.clientWidth,height=container.clientHeight;if(width>0&&height>0)dock.layout(width,height);placeHeaderActions();for(const sash of container.querySelectorAll('.dv-sash')){const horizontal=sash.parentElement?.parentElement?.classList.contains('dv-vertical');sash.dataset.v3Sash=horizontal?'rows':'columns';sash.title=horizontal?tr('拖动调整上下区域高度','Drag to resize upper and lower areas'):tr('拖动调整分组宽度','Drag to resize panel groups');sash.setAttribute('aria-label',sash.title);}resize();}
   const observer=new ResizeObserver(layout);observer.observe(container);
   const subscriptions=[dock.onDidLayoutChange(()=>{if(!restoring&&!disposed){try{layouts[key()]=capture();}catch(error){onError(error);}schedule();}}),dock.onDidActivePanelChange(schedule)];
   restoreCurrent();

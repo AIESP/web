@@ -32,7 +32,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
     field.append(create('span',label),input);
     return {field,input};
   };
-  const status = create('output','编译宿主未连接','v3-muted');
+  const status = create('output',tr('编译宿主未连接',"Compiler host not connected"),'v3-muted');
   status.setAttribute('role','status');
   const host = create('details',null,'v3-model-connection');
   host.open=true;
@@ -84,9 +84,9 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
     const selected=pairFile.files?.[0];
     if (!selected) return;
     try {
-      if (selected.size>16_384) throw new Error('配对文件太大。');
+      if (selected.size>16_384) throw new Error(tr('配对文件太大。',"The pairing file is too large."));
       const data=JSON.parse(await selected.text());
-      if (typeof data.baseUrl!=='string' || !/^[a-f0-9]{64}$/.test(data.token || '')) throw new Error('配对文件格式有误。');
+      if (typeof data.baseUrl!=='string' || !/^[a-f0-9]{64}$/.test(data.token || '')) throw new Error(tr('配对文件格式有误。',"Invalid pairing file."));
       address.input.value=data.baseUrl;
       pairing.input.value=data.token;
     } catch (error) { result.textContent=error.message; }
@@ -99,7 +99,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
   const controls=create('div',null,'v3-code-toolbar');
   let activeBuild = null;
   let busy = false;
-  const build=button('构建',async()=>{
+  const build=button(tr('构建',"Build"),async()=>{
     if (busy) return;
     await workbench.flushSource?.();
     const pending=new AbortController();
@@ -107,16 +107,16 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
     workbench.mounts.buildLog.textContent='';
     try {
       const receipt=await execute('firmware_build',{}, {signal:pending.signal});
-      status.textContent=`构建完成 · ${receipt.target} · ${receipt.sourceSha256.slice(0,12)}`;
+      status.textContent=`${tr('构建完成','Build complete')} · ${receipt.target} · ${receipt.sourceSha256.slice(0,12)}`;
     } finally {
       if (activeBuild===pending) activeBuild=null;
       busy=false;stop.disabled=true;build.disabled=!firmware.attached();
     }
   },'v3-button v3-primary');
   build.disabled=!firmware.attached();
-  const stop=button('停止构建',()=>activeBuild?.abort());
+  const stop=button(tr('停止构建',"Stop build"),()=>activeBuild?.abort());
   stop.disabled=true;
-  const load=button('装载并运行',async()=>{
+  const load=button(tr('装载并运行',"Load and run"),async()=>{
     await workbench.flushSource?.();
     await execute('firmware_load',{source:'build'});
     await execute('run_start');
@@ -130,10 +130,10 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
   cleanups.push(services.subscribe(event=>{
     if (event.type==='build-log') workbench.appendBuildLog(event.line.text ?? event.line.message ?? String(event.line));
     else if (event.type==='build-diagnostics') workbench.setBuildDiagnostics?.(event.diagnostics);
-    else if (event.type==='build-progress') status.textContent={queued:'构建排队中',running:'正在本机编译',cancelling:'正在停止构建',cancelled:'构建已停止',failed:'构建失败',succeeded:'编译完成'}[event.value.phase] || event.value.phase;
+    else if (event.type==='build-progress') status.textContent={queued:tr('构建排队中',"Build queued"),running:tr('正在本机编译',"Compiling locally"),cancelling:tr('正在停止构建',"Stopping build"),cancelled:tr('构建已停止',"Build stopped"),failed:tr('构建失败',"Build failed"),succeeded:tr('编译完成',"Build complete")}[event.value.phase] || event.value.phase;
     else if (event.type==='build-connection') {
       build.disabled=!event.connected||busy;
-      status.textContent=event.connected ? 'ESP-IDF 宿主已连接' : '编译宿主未连接';
+      status.textContent=event.connected ? tr('ESP-IDF 宿主已连接',"ESP-IDF host connected") : tr('编译宿主未连接',"Compiler host not connected");
     } else if (event.type==='project-open') {
       activeBuild?.abort();
       workbench.mounts.buildLog.textContent='';
@@ -147,13 +147,13 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
     const run = (name,args={}) => async ()=>{
       const value=await execute(name,args);
       if (name==='timeline_replay') {
-        detail.textContent=`重放 ${value.events} 项 · 时钟差异 ${value.discrepancies.length} 项`;
-      } else if (name==='run_step') detail.textContent=`推进 ${value.advancedCycles} 周期`;
-      else detail.textContent=timeline.read().recording?'记录受控步进与输入中':'已停止记录';
+        detail.textContent=tr(`重放 ${value.events} 项 · 时钟差异 ${value.discrepancies.length} 项`,`Replayed ${value.events} events · ${value.discrepancies.length} clock discrepancies`);
+      } else if (name==='run_step') detail.textContent=tr(`推进 ${value.advancedCycles} 周期`,`Advanced ${value.advancedCycles} cycles`);
+      else detail.textContent=timeline.read().recording?tr('记录受控步进与输入中',"Recording controlled steps and inputs"):tr('已停止记录',"Recording stopped");
     };
-    bar.append(button('单步 500 万周期',run('run_step',{cycles:5_000_000})),
-      button('从初态记录',run('timeline_record')),button('停止记录',run('timeline_stop')),
-      button('重放记录',run('timeline_replay')),detail);
+    bar.append(button(tr('单步 500 万周期',"Step 5M cycles"),run('run_step',{cycles:5_000_000})),
+      button(tr('从初态记录',"Record from initial state"),run('timeline_record')),button(tr('停止记录',"Stop recording"),run('timeline_stop')),
+      button(tr('重放记录',"Replay recording"),run('timeline_replay')),detail);
     workbench.mounts.timeline.prepend(bar);
   }
 
