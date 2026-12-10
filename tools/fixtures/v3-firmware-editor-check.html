@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>AIESP firmware editor verification</title>
+  <style>
+    body { margin:12px; font-family:system-ui,sans-serif }
+    #v3-code-editor-mount { height:300px; min-width:0 }
+    button { margin-bottom:6px }
+  </style>
+  <button id="cpp">C++</button>
+  <button id="json">JSON</button>
+  <button id="diagnose">Diagnostics</button>
+  <button id="diff">Review changes</button>
+  <div id="v3-code-editor-mount"></div>
+  <script type="module">
+    import {mountFirmwareEditor} from '../../web/platform/v3/firmware/editor.js';
+    const files = {
+      'main/main.cpp': '#include <cstdio>\r\nextern "C" void app_main() {\r\n  std::puts("查看");\r\n}\r\n',
+      'fixture.json': '{\n  "gpio": 10\n}\n',
+    };
+    const receipt = {edits:[], saves:[], failures:[], deviceEvents:0};
+    let rejectSave = false;
+    let releaseSave = null;
+    let nextSaveGate = null;
+    const locale = new URL(location.href).searchParams.get('lang') || 'zh-CN';
+    document.documentElement.lang = locale;
+    const editor = mountFirmwareEditor({
+      container:document.getElementById('v3-code-editor-mount'),
+      locale,
+      onOpenFile(path) { editor.openFile(path, files[path]); },
+      onChange(text, event) { receipt.edits.push({path:event.path,text}); },
+      async onSave(value) {
+        if (rejectSave) throw new Error('The source changed in another session.');
+        const gate = nextSaveGate;
+        nextSaveGate = null;
+        if (gate) await gate;
+        receipt.saves.push(value);
+      },
+      onError(error) { receipt.failures.push(error.message); },
+    });
+    editor.openFile('main/main.cpp', files['main/main.cpp']);
+    document.addEventListener('keydown', () => { receipt.deviceEvents++; });
+    document.getElementById('cpp').onclick = () => editor.openFile('main/main.cpp', files['main/main.cpp']);
+    document.getElementById('json').onclick = () => editor.openFile('fixture.json', files['fixture.json']);
+    document.getElementById('diagnose').onclick = async () => {
+      const issue = {path:'main/main.cpp', line:3, column:3, severity:'error', message:'expected expression'};
+      editor.setDiagnostics([issue]);
+      receipt.jumped = await editor.goToLocation(issue);
+      editor.showDiagnostics();
+    };
+    document.getElementById('diff').onclick = () => {
+      editor.openDiff({
+        path:'main/main.cpp', before:files['main/main.cpp'],
+        after:files['main/main.cpp'].replace('查看', 'AIESP_BUILD_OK'),
+      });
+    };
+    window.editorFixture = {
+      editor, files, receipt,
+      rejectSaves(value) { rejectSave = value; },
+      holdNextSave() { nextSaveGate = new Promise(resolve => { releaseSave = resolve; }); },
+      releaseSave() { releaseSave?.(); },
+    };
+  </script>
+</html>
