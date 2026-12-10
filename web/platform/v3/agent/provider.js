@@ -1,10 +1,13 @@
 // Credentials belong to this closure, never to project documents or Rust state.
 const LIMIT=2*1024*1024;
+const DEFAULT_TIMEOUT_MS=45_000;
 const failure=(code,retryable=false)=>Object.assign(new Error(code),{code,retryable});
 export const PROVIDER_PROTOCOLS=Object.freeze(['openai','openai-compatible','anthropic']);
 
-export function createProvider({protocol='openai-compatible',baseURL,model,apiKey='',fetchImpl=globalThis.fetch,stream=true,allowBrowserDirect=false}={}){
+export function createProvider({protocol='openai-compatible',baseURL,model,apiKey='',fetchImpl=globalThis.fetch,
+  stream=true,allowBrowserDirect=false,firstResponseTimeoutMs=DEFAULT_TIMEOUT_MS,idleTimeoutMs=DEFAULT_TIMEOUT_MS}={}){
   if(!PROVIDER_PROTOCOLS.includes(protocol)||typeof model!=='string'||!model.trim()||typeof apiKey!=='string'||apiKey.length>8192||typeof fetchImpl!=='function')throw failure('INVALID_PROVIDER');
+  if(![firstResponseTimeoutMs,idleTimeoutMs].every(value=>Number.isSafeInteger(value)&&value>0&&value<=0x7fff_ffff))throw failure('INVALID_MODEL_TIMEOUT');
   let url;
   try{url=new URL(baseURL);}catch{throw failure('INVALID_PROVIDER_URL');}
   if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.search||url.hash)throw failure('INVALID_PROVIDER_URL');
@@ -14,8 +17,8 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
   return Object.freeze({
     describe:()=>({protocol,model,stream,tools:true,images:false}),
     redact,
-    async complete(effect,{signal,onText=()=>{}}={}){
-      signal?.throwIfAborted();
+    async complete(effect,{signal,onText=()=>{},onActivity=()=>{}}={}){
+      if(signal?.aborted)throw failure('CANCELLED');
       const headers={'Content-Type':'application/json'};
       if(protocol==='anthropic'){
         headers['anthropic-version']='2023-06-01';
@@ -23,23 +26,88 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         if(apiKey)headers['x-api-key']=apiKey;
       }else if(apiKey)headers.Authorization=`Bearer ${apiKey}`;
       const body=protocol==='anthropic'?anthropicRequest(effect,model,stream):openaiRequest(effect,model,stream);
-      let response;
-      try{response=await fetchImpl(endpoint,{method:'POST',headers,body:JSON.stringify(body),signal,credentials:'omit',redirect:'error'});}
-      catch(error){if(signal?.aborted||error?.name==='AbortError')throw failure('CANCELLED');throw failure('MODEL_NETWORK_OR_CORS',true);}
-      if(!response.ok){try{await response.body?.cancel();}catch{}throw failure(response.status===401||response.status===403?'MODEL_AUTH':response.status===429?'MODEL_RATE_LIMIT':`MODEL_HTTP_${response.status}`,response.status===429||response.status>=500);}
-      const type=response.headers.get('content-type')||'';
-      if(type.includes('text/event-stream')){
-        const emitter=secretSafeEmitter(apiKey,onText);
-        const result=await parseStream(response,protocol,{signal,onText:emitter.append});
-        emitter.flush();return redact(result);
+      const request=createModelRequest(signal,firstResponseTimeoutMs,idleTimeoutMs);
+      let phase;
+      const activity=next=>{
+        request.signal.throwIfAborted();
+        if(next!=='waiting')request.progress();
+        if(next===phase)return;
+        phase=next;
+        onActivity({phase});
+        request.signal.throwIfAborted();
+      };
+      try{
+        activity('waiting');
+        const response=await request.wait(()=>fetchImpl(endpoint,{
+          method:'POST',headers,body:JSON.stringify(body),signal:request.signal,credentials:'omit',redirect:'error',
+        }),'MODEL_NETWORK_OR_CORS');
+        if(!response.ok){
+          void response.body?.cancel().catch(()=>{});
+          const {status}=response;
+          const code=status===401||status===403?'MODEL_AUTH':status===429?'MODEL_RATE_LIMIT':`MODEL_HTTP_${status}`;
+          throw failure(code,status===408||status===429||status>=500);
+        }
+        const type=response.headers.get('content-type')||'';
+        if(type.includes('text/event-stream')){
+          const emitter=secretSafeEmitter(apiKey,onText);
+          const result=await parseStream(response,protocol,{request,onText:emitter.append,activity});
+          request.signal.throwIfAborted();
+          emitter.flush();
+          return redact(result);
+        }
+        const source=await boundedText(response,request);
+        let data;try{data=JSON.parse(source);}catch{throw failure('INVALID_MODEL_JSON');}
+        if(data?.error)throw modelStreamError(data.error);
+        const result=protocol==='anthropic'?anthropicResponse(data):openaiResponse(data);
+        if(result.text||result.toolCalls.length)activity('responding');
+        if(result.text)onText(redact(result.text));
+        return redact(result);
+      }finally{
+        request.dispose();
       }
-      const source=await boundedText(response,signal);
-      let data;try{data=JSON.parse(source);}catch{throw failure('INVALID_MODEL_JSON');}
-      const result=protocol==='anthropic'?anthropicResponse(data):openaiResponse(data);
-      if(result.text)onText(redact(result.text));
-      return redact(result);
     },
   });
+}
+
+function createModelRequest(callerSignal,firstResponseTimeoutMs,idleTimeoutMs){
+  const controller=new AbortController();
+  const {signal}=controller;
+  const abortByCaller=()=>controller.abort(failure('CANCELLED'));
+  if(callerSignal?.aborted)abortByCaller();
+  else callerSignal?.addEventListener('abort',abortByCaller,{once:true});
+  let timer=setTimeout(()=>controller.abort(failure('MODEL_FIRST_RESPONSE_TIMEOUT',true)),firstResponseTimeoutMs);
+
+  return {
+    signal,
+    progress(){
+      clearTimeout(timer);
+      timer=setTimeout(()=>controller.abort(failure('MODEL_IDLE_TIMEOUT',true)),idleTimeoutMs);
+    },
+    wait(operation,transportError){
+      return new Promise((resolve,reject)=>{
+        if(signal.aborted){reject(signal.reason);return;}
+        const abort=()=>reject(signal.reason);
+        const cleanup=()=>signal.removeEventListener('abort',abort);
+        signal.addEventListener('abort',abort,{once:true});
+        Promise.resolve().then(()=>{
+          signal.throwIfAborted();
+          return operation();
+        }).then(value=>{
+          cleanup();
+          if(signal.aborted)reject(signal.reason);
+          else resolve(value);
+        },error=>{
+          cleanup();
+          if(signal.aborted)reject(signal.reason);
+          else reject(error?.name==='AbortError'?failure('CANCELLED'):failure(transportError,true));
+        });
+      });
+    },
+    dispose(){
+      clearTimeout(timer);
+      callerSignal?.removeEventListener('abort',abortByCaller);
+    },
+  };
 }
 
 // Retain a key-sized tail so credentials split across SSE frames cannot leak.
@@ -99,35 +167,91 @@ function anthropicResponse(data){
   return {text:data.content.filter(block=>block.type==='text').map(block=>block.text||'').join(''),toolCalls:data.content.filter(block=>block.type==='tool_use').map(block=>({id:block.id||'',name:block.name||'',arguments:block.input??{}})),inputTokens:tokenCount(data.usage?.input_tokens),outputTokens:tokenCount(data.usage?.output_tokens)};
 }
 
-async function boundedText(response,signal){
-  if(!response.body)throw failure('EMPTY_MODEL_RESPONSE');
-  const reader=response.body.getReader();let bytes=0;let text='';const decoder=new TextDecoder();
-  try{while(true){signal?.throwIfAborted();const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;if(bytes>LIMIT)throw failure('MODEL_RESPONSE_TOO_LARGE');text+=decoder.decode(part.value,{stream:true});}return text+decoder.decode();}
-  finally{try{await reader.cancel();}catch{}reader.releaseLock();}
+async function boundedText(response,request){
+  let text='';
+  const decoder=new TextDecoder();
+  await readBody(response,request,chunk=>{
+    request.progress();
+    text+=decoder.decode(chunk,{stream:true});
+  });
+  return text+decoder.decode();
 }
 
-async function parseStream(response,protocol,{signal,onText}){
+function modelStreamError(error){
+  const kind=error?.type;
+  if(kind==='rate_limit_error'||error?.code==='rate_limit_exceeded')return failure('MODEL_RATE_LIMIT',true);
+  if(kind==='overloaded_error')return failure('MODEL_OVERLOADED',true);
+  return failure('MODEL_STREAM_ERROR',kind==='api_error'||kind==='server_error');
+}
+
+async function readBody(response,request,consume){
   if(!response.body)throw failure('EMPTY_MODEL_RESPONSE');
-  const reader=response.body.getReader();const decoder=new TextDecoder();let buffer='';let bytes=0;let ended=false;
+  const reader=response.body.getReader();
+  let bytes=0;
+  try{
+    while(true){
+      const part=await request.wait(()=>reader.read(),'MODEL_STREAM_INTERRUPTED');
+      if(part.done)return;
+      bytes+=part.value.byteLength;
+      if(bytes>LIMIT)throw failure('MODEL_RESPONSE_TOO_LARGE');
+      if(part.value.byteLength&&consume(part.value)===false)return;
+    }
+  }finally{
+    // Some transports never settle cancellation. Release the read lock
+    // immediately so they cannot delay a timeout or a completed SSE reply.
+    void reader.cancel().catch(()=>{});
+    reader.releaseLock();
+  }
+}
+
+async function parseStream(response,protocol,{request,onText,activity}){
+  const decoder=new TextDecoder();
+  let buffer='';
+  let ended=false;
+  let terminal=false;
   const result={text:'',toolCalls:[],inputTokens:null,outputTokens:null};const calls=new Map();
+  function appendText(value){
+    if(typeof value!=='string'||!value)return;
+    activity('responding');
+    result.text+=value;
+    onText(value);
+  }
   function ingest(data){
-    if(data==='[DONE]'){ended=true;return;}
+    if(data==='[DONE]'){ended=true;terminal=true;return;}
     let chunk;try{chunk=JSON.parse(data);}catch{throw failure('INVALID_MODEL_STREAM');}
-    if(chunk.error)throw failure('MODEL_STREAM_ERROR');
+    if(!chunk||typeof chunk!=='object')throw failure('INVALID_MODEL_STREAM');
+    if(chunk.error||chunk.type==='error')throw modelStreamError(chunk.error);
     if(protocol==='anthropic'){
       if(chunk.type==='message_start')result.inputTokens=tokenCount(chunk.message?.usage?.input_tokens);
-      if(chunk.type==='content_block_start'&&chunk.content_block?.type==='tool_use')calls.set(chunk.index,{id:chunk.content_block.id||'',name:chunk.content_block.name||'',initial:chunk.content_block.input??{},arguments:''});
+      if(chunk.type==='content_block_start'){
+        const block=chunk.content_block;
+        if(block?.type==='thinking')activity('thinking');
+        if(block?.type==='text')appendText(block.text);
+        if(block?.type==='tool_use'){
+          activity('responding');
+          calls.set(chunk.index,{id:block.id||'',name:block.name||'',initial:block.input??{},arguments:''});
+        }
+      }
       if(chunk.type==='content_block_delta'){
-        if(chunk.delta?.type==='text_delta'){const text=chunk.delta.text||'';result.text+=text;onText(text);}
-        if(chunk.delta?.type==='input_json_delta'){const call=calls.get(chunk.index);if(!call)throw failure('INVALID_MODEL_STREAM');call.arguments+=chunk.delta.partial_json||'';}
+        if(chunk.delta?.type==='thinking_delta')activity('thinking');
+        if(chunk.delta?.type==='text_delta')appendText(chunk.delta.text);
+        if(chunk.delta?.type==='input_json_delta'){
+          const call=calls.get(chunk.index);
+          if(!call)throw failure('INVALID_MODEL_STREAM');
+          activity('responding');
+          call.arguments+=chunk.delta.partial_json||'';
+        }
       }
       if(chunk.type==='message_delta'){if(chunk.delta?.stop_reason==='max_tokens')throw failure('MODEL_OUTPUT_TRUNCATED');result.outputTokens=tokenCount(chunk.usage?.output_tokens);}
-      if(chunk.type==='message_stop')ended=true;
+      if(chunk.type==='message_stop'){ended=true;terminal=true;}
     }else{
       const choice=chunk.choices?.[0];const delta=choice?.delta;
-      if(typeof delta?.content==='string'){result.text+=delta.content;onText(delta.content);}
+      if((typeof delta?.reasoning_content==='string'&&delta.reasoning_content)||
+        (typeof delta?.reasoning==='string'&&delta.reasoning))activity('thinking');
+      appendText(delta?.content);
       for(const part of delta?.tool_calls||[]){
         if(!Number.isInteger(part.index)||part.index<0||part.index>15)throw failure('INVALID_MODEL_STREAM');
+        activity('responding');
         const call=calls.get(part.index)||{id:'',name:'',arguments:''};
         if(part.id)call.id=part.id;
         if(part.function?.name)call.name+=part.function.name;
@@ -141,12 +265,17 @@ async function parseStream(response,protocol,{signal,onText}){
   }
   function consume(){
     let match;
-    while((match=/\r?\n\r?\n/.exec(buffer))){const block=buffer.slice(0,match.index);buffer=buffer.slice(match.index+match[0].length);const data=block.split(/\r?\n/).filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trimStart()).join('\n');if(data)ingest(data);}
+    while(!terminal&&(match=/\r?\n\r?\n/.exec(buffer))){const block=buffer.slice(0,match.index);buffer=buffer.slice(match.index+match[0].length);const data=block.split(/\r?\n/).filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trimStart()).join('\n');if(data)ingest(data);}
   }
-  try{
-    while(true){signal?.throwIfAborted();const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;if(bytes>LIMIT)throw failure('MODEL_RESPONSE_TOO_LARGE');buffer+=decoder.decode(part.value,{stream:true});consume();}
-    buffer+=decoder.decode();if(buffer.trim()){buffer+='\n\n';consume();}
-  }finally{try{await reader.cancel();}catch{}reader.releaseLock();}
+  await readBody(response,request,chunk=>{
+    buffer+=decoder.decode(chunk,{stream:true});
+    consume();
+    return !terminal;
+  });
+  if(!terminal){
+    buffer+=decoder.decode();
+    if(buffer.trim()){buffer+='\n\n';consume();}
+  }
   if(!ended)throw failure('INCOMPLETE_MODEL_STREAM',true);
   result.toolCalls=[...calls.entries()].sort(([a],[b])=>a-b).map(([,call])=>({id:call.id,name:call.name,arguments:call.arguments||call.initial||{}}));
   return result;

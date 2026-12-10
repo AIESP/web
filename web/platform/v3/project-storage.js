@@ -4,6 +4,7 @@ const clone=value=>structuredClone(value),encoder=new TextEncoder();
 const hashPattern=/^[a-f0-9]{64}$/;
 const memoryDatabases=new Map(),lockQueues=new Map();
 const DEFAULT_QUOTA=256*1024*1024,MAX_ASSET_BYTES=64*1024*1024,MAX_BUNDLE_BYTES=128*1024*1024;
+export const MAX_INLINE_ASSET_BYTES=64*1024;
 const fail=(code,message)=>{throw projectError(code,message);};
 const bytes=value=>value instanceof Uint8Array?value.slice():value instanceof ArrayBuffer?new Uint8Array(value.slice(0)):ArrayBuffer.isView(value)?new Uint8Array(value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength)):typeof value==='string'?encoder.encode(value):null;
 const validKey=key=>{if(typeof key!=='string'||!key||key.length>300||/[\u0000-\u001f]/.test(key))fail('INVALID_STORAGE_KEY','Invalid project storage key.');return key;};
@@ -118,12 +119,15 @@ function base64Decode(value) {
   if(typeof value!=='string'||value.length>Math.ceil(MAX_ASSET_BYTES/3)*4||value.length%4||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value))fail('INVALID_ASSET','Invalid bundled asset encoding.');
   const text=atob(value),result=new Uint8Array(text.length);for(let index=0;index<text.length;index++)result[index]=text.charCodeAt(index);return result;
 }
-function assetDefinition(input,{kind='source',mime='application/octet-stream',source=null,pinned=false}={}) {
+function assetDefinition(input,{kind='source',mime='application/octet-stream',source=null,pinned=false,blobStorage}={}) {
   const data=bytes(input);
   if(!data||data.byteLength>MAX_ASSET_BYTES)fail('ASSET_LIMIT','Invalid asset or asset byte limit exceeded.');
   if(!['source','derived','cache'].includes(kind)||typeof mime!=='string'||mime.length>160||typeof pinned!=='boolean'||source!==null&&(typeof source!=='string'||source.length>4096))fail('INVALID_ASSET','Invalid asset metadata.');
-  const definition={kind,mime,source,pinned,bytes:data.byteLength};assertSafeJson(definition,{maxBytes:8192});return {data,definition};
+  if(blobStorage!==undefined&&blobStorage!=='metadata')fail('INVALID_ASSET','The optional asset storage override must be metadata.');
+  if(blobStorage==='metadata'&&data.byteLength>MAX_INLINE_ASSET_BYTES)fail('ASSET_LIMIT','Explicit inline assets must not exceed 64 KiB.');
+  const definition={kind,mime,source,pinned,bytes:data.byteLength};assertSafeJson(definition,{maxBytes:8192});return {data,definition,blobStorage};
 }
+const importedBlobStorage=({data,definition})=>data.byteLength<=MAX_INLINE_ASSET_BYTES&&definition.mime.split(';',1)[0].trim().toLowerCase()==='image/svg+xml'?'metadata':undefined;
 
 export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBKeyRange=globalThis.IDBKeyRange,name='aiesp-projects-v1',blobs=null,quotaBytes=DEFAULT_QUOTA,withLock,now=()=>new Date().toISOString()}={}) {
   metadata??=indexedDB?createIndexedDbProjectMetadata({indexedDB,IDBKeyRange,name}):createMemoryProjectMetadata({name});
@@ -170,6 +174,23 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
     knownRevisions.set(id,project.revision);return project;
   }
   function expectedFor(project,options) {return Object.hasOwn(options,'expectedRevision')?options.expectedRevision:knownRevisions.get(project.projectId)??null;}
+  async function stageAssetBytes(hash,data,storage,changes,written,existing) {
+    // The caller verified these supplied bytes against the digest. Inline repair and
+    // the asset receipt commit together; no older file or reference is discarded.
+    if(storage==='metadata') {
+      const key=`blob/${hash}`,row=await metadata.read(key),previous=row?.value;
+      const intact=previous&&previous.byteLength===data.byteLength&&await hashProjectBytes(previous)===hash;
+      if(!intact)changes.push({key,expectedVersion:versionOf(row),value:data});
+      return !!existing&&(!intact||existing.value.blobStorage!=='metadata');
+    }
+    if(!blobs)fail('STORAGE_UNAVAILABLE','The project asset file store is not connected.');
+    const previous=await blobs.get(hash);
+    if(previous) {
+      if(previous.byteLength!==data.byteLength||await hashProjectBytes(previous)!==hash)fail('STORAGE_CORRUPT','An existing asset is corrupt; keep the original input for recovery.');
+      return false;
+    }
+    await blobs.put(hash,data);written.push(hash);return !!existing;
+  }
   async function saveLocked(project,options={},staged=[]) {
     const expectedRevision=expectedFor(project,options),key=projectKey(project.projectId),previous=await metadata.read(key);
     if(previous?previous.value.project.revision!==expectedRevision:expectedRevision!==null)fail('PROJECT_CONFLICT','This project was changed or removed by another writer. Reload before saving.');
@@ -188,13 +209,15 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
       for(const hash of allHashes) {
         const row=await metadata.read(assetKey(hash)),imported=staged.find(item=>item.sha256===hash);
         if(!row&&!imported)fail('MISSING_ASSET','A referenced local asset is missing. Import its original bytes before saving.');
-        let value=row?clone(row.value):{...imported.definition,sha256:hash,references:[],lastUsedAt:now(),blobStorage:blobs?'external':'metadata'};
+        let value=row?clone(row.value):{...imported.definition,sha256:hash,references:[],lastUsedAt:now(),blobStorage:imported.blobStorage||(blobs?'external':'metadata')};
         if(imported)value.kind='source';
         for(const resource of project.resources)if(resource.storage==='local'&&resource.sha256===hash&&resource.bytes!==undefined&&resource.bytes!==value.bytes)fail('ASSET_HASH_MISMATCH','A local resource size does not match its stored asset.');
-        if(!row) {
-          delta+=value.bytes;
-          if(blobs){await blobs.put(hash,imported.data);written.push(hash);}else changes.push({key:`blob/${hash}`,expectedVersion:null,value:imported.data});
+        if(imported) {
+          if(value.bytes!==imported.data.byteLength)fail('STORAGE_CORRUPT','The stored asset byte receipt is invalid.');
+          if(imported.blobStorage==='metadata')value.blobStorage='metadata';
+          await stageAssetBytes(hash,imported.data,value.blobStorage,changes,written,row);
         }
+        if(!row)delta+=value.bytes;
         value.references=value.references.filter(id=>id!==project.projectId);if(newHashes.has(hash))value.references.push(project.projectId);
         changes.push({key:assetKey(hash),expectedVersion:versionOf(row),value});
       }
@@ -224,21 +247,26 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
     },
     async putAsset(input,options={}) {
       if(typeof Blob!=='undefined'&&input instanceof Blob){if(input.size>MAX_ASSET_BYTES)fail('ASSET_LIMIT','The asset byte limit was exceeded.');options={mime:input.type||'application/octet-stream',...options};input=await input.arrayBuffer();}
-      alive();const {data,definition}=assetDefinition(input,options),sha256=await hashProjectBytes(data);
+      alive();const {data,definition,blobStorage}=assetDefinition(input,options),sha256=await hashProjectBytes(data);
       return locked(async()=>{
         const key=assetKey(sha256),existing=await metadata.read(key);
         if(existing) {
           if(existing.value.bytes!==data.byteLength)fail('STORAGE_CORRUPT','The stored asset byte receipt is invalid.');
           // A source import upgrades a rebuildable cache so LRU cannot discard the user's unique input.
-          const value={...existing.value,kind:definition.kind==='source'?'source':existing.value.kind,pinned:definition.pinned||existing.value.pinned,lastUsedAt:now()};
-          await metadata.batch([{key,expectedVersion:existing.version,value}]);return {...clone(value),storage:'local',deduplicated:true};
+          const value={...existing.value,kind:definition.kind==='source'?'source':existing.value.kind,pinned:definition.pinned||existing.value.pinned,lastUsedAt:now()},changes=[],written=[];
+          if(blobStorage==='metadata')value.blobStorage='metadata';
+          try {
+            const repaired=await stageAssetBytes(sha256,data,value.blobStorage,changes,written,existing);
+            changes.push({key,expectedVersion:existing.version,value});await metadata.batch(changes);
+            return {...clone(value),storage:'local',deduplicated:true,repaired};
+          }catch(error){throw storageFailure(error);}
         }
-        const value={...definition,sha256,references:[],lastUsedAt:now(),blobStorage:blobs?'external':'metadata'};
-        const changes=[{key,expectedVersion:null,value}];let wrote=false;
+        const value={...definition,sha256,references:[],lastUsedAt:now(),blobStorage:blobStorage||(blobs?'external':'metadata')};
+        const changes=[{key,expectedVersion:null,value}],written=[];
         try {
-          if(blobs){await blobs.put(sha256,data);wrote=true;}else changes.push({key:`blob/${sha256}`,expectedVersion:null,value:data});
+          await stageAssetBytes(sha256,data,value.blobStorage,changes,written,null);
           const result=await budgetBatch(changes,data.byteLength,{exclude:[sha256]});return {...clone(value),storage:'local',deduplicated:false,...result};
-        }catch(error){if(wrote&&!await metadata.read(key))try{await blobs.remove(sha256);}catch{}throw storageFailure(error);}
+        }catch(error){if(written.length&&!await metadata.read(key))try{await blobs.remove(sha256);}catch{}throw storageFailure(error);}
       });
     },
     async getAsset(hash) {
@@ -281,7 +309,20 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
         if(seen.has(item.sha256))fail('INVALID_BUNDLE','Duplicate bundled asset.');seen.add(item.sha256);
         const {data,definition}=assetDefinition(base64Decode(item.base64),{kind:'source',mime:item.mime});
         if(item.bytes!==data.byteLength||await hashProjectBytes(data)!==item.sha256)fail('ASSET_HASH_MISMATCH','A bundled asset does not match its receipt.');
-        if(!localHashes(project).has(item.sha256))fail('INVALID_BUNDLE','The bundle contains an unrelated asset.');staged.push({sha256:item.sha256,data,definition});
+        if(!localHashes(project).has(item.sha256))fail('INVALID_BUNDLE','The bundle contains an unrelated asset.');staged.push({sha256:item.sha256,data,definition,blobStorage:importedBlobStorage({data,definition})});
+      }
+      return locked(()=>saveLocked(project,options,staged));
+    },
+    async importArchive(input,assets,options={}) {
+      alive();const project=importProject(input,options),references=localHashes(project),staged=[],seen=new Set();
+      if(!Array.isArray(assets)||assets.length>2048)fail('INVALID_BUNDLE','Invalid project archive asset list.');
+      for(const item of assets) {
+        validHash(item?.sha256);
+        if(seen.has(item.sha256)||!references.has(item.sha256))fail('INVALID_BUNDLE','The archive contains duplicate or unrelated assets.');
+        seen.add(item.sha256);
+        const {data,definition}=assetDefinition(item.data,{kind:'source',mime:item.mime});
+        if(item.bytes!==data.byteLength||await hashProjectBytes(data)!==item.sha256)fail('ASSET_HASH_MISMATCH','An archived asset does not match its receipt.');
+        staged.push({sha256:item.sha256,data,definition,blobStorage:importedBlobStorage({data,definition})});
       }
       return locked(()=>saveLocked(project,options,staged));
     },

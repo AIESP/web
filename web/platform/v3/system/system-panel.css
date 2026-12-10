@@ -118,6 +118,8 @@
 .ps-control + .ps-control { margin-top: 9px; border-top: 1px solid var(--ps-line); padding-top: 9px; }
 .ps-joint-state, .ps-meter-grid { font-variant-numeric: tabular-nums; }
 .ps-pwm-list { margin: 8px 0; padding: 7px 7px 7px 23px; border-radius: 5px; background: #f5f8f5; font-size: 11px; }
+.ps-mount-legend li { overflow-wrap: anywhere; }
+.ps-mount-color { display: inline-block; margin-inline-end: 5px; width: 8px; height: 8px; border: 1px solid #8ca69b; border-radius: 2px; }
 .ps-viewport {
   position: relative;
   height: clamp(165px, 30vh, 310px);

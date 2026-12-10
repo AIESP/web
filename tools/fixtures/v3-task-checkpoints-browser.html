@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>Agent pause-point persistence fixture</title>
+<body><h1>Agent task pause-point persistence fixture</h1><pre id="result">Running local IndexedDB and compiled WASM checks…</pre>
+<script type="module">
+import {createTaskCheckpointStore} from '../../web/platform/v3/agent/task-checkpoints.js';
+const stage=new URL(location.href).searchParams.get('stage')||'save';
+const storageKey='aiesp-task-checkpoint-source-fixture';
+const database='aiesp-task-checkpoint-browser-fixture-v1';
+const marker='browser-task-fixture-key';
+const fresh=()=>({context:{projectId:'browser-checkpoint-project',revision:0,epoch:1},source:'',writes:0,reads:0,modelTurns:0});
+let state=stage==='save'?fresh():JSON.parse(sessionStorage.getItem(storageKey)||'null');
+const ensure=(condition,message)=>{if(!condition)throw new Error(message);};
+ensure(state,'The source fixture was not saved in this tab.');
+const persist=()=>sessionStorage.setItem(storageKey,JSON.stringify(state));
+const getContext=()=>({...state.context});
+const store=createTaskCheckpointStore({getContext,name:database});
+let agent,second;
+try{
+  if(stage==='save'){
+    await store.clear(state.context.projectId);persist();
+    const {createAgentSession}=await import('../../web/platform/v3/agent/session.js');
+    const {createProvider}=await import('../../web/platform/v3/agent/provider.js');
+    const redactor=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',apiKey:marker,allowBrowserDirect:true});
+    let pausing;
+    const registry={list:()=>[{name:'write_source',description:'Write fixture source',inputSchema:{type:'object'},mutates:true},{name:'read_source',description:'Read actual fixture source',inputSchema:{type:'object'},mutates:false}],execute:async(name,args,{context,signal})=>{
+      signal.throwIfAborted();ensure(['projectId','revision','epoch'].every(key=>context[key]===state.context[key]),'Unexpected fixture context.');
+      if(name==='write_source'){state.source=args.source;state.writes++;state.context.revision++;}
+      else if(name==='read_source')state.reads++;
+      else throw new Error('Unexpected fixture tool.');
+      persist();return {ok:true,stage:name==='write_source'?'applied':'executed',context:getContext(),value:{source:state.source}};
+    }};
+    const provider={redact:redactor.redact,complete:async()=>{state.modelTurns++;persist();return {text:'',toolCalls:[{id:'write-once',name:'write_source',arguments:{source:'int target = 45;'}},{id:'read-once',name:'read_source',arguments:{}}]};}};
+    agent=await createAgentSession({registry,getContext,provider,worker:true,onEvent:event=>{if(event.type==='tool_result'&&event.result.stage==='applied'){pausing=agent.suspend();pausing.catch(()=>{});}}});
+    const run=await agent.run('Write and verify the source. Never expose '+marker+'.');
+    ensure(run.status==='paused','The task did not pause after its first settled write.');
+    const checkpoint=await pausing;ensure(!JSON.stringify(checkpoint).includes(marker),'Fixture credential was not redacted.');
+    const saved=await store.save(checkpoint);const status=await store.peek();
+    ensure(saved.persistent&&saved.backend==='indexeddb'&&status.resumable,'The pause point was not durably stored.');
+    ensure(!('checkpoint' in status)&&!('serialized' in status),'Metadata exposed a replayable copy.');
+    ensure(state.writes===1&&state.reads===0,'The next tool ran before pause.');
+    const corrupt=structuredClone(checkpoint);corrupt.config.apiKey=marker;
+    let rejected=false;try{await store.save(corrupt);}catch(error){rejected=error.code==='CHECKPOINT_FORBIDDEN_DATA';}
+    ensure(rejected,'A credential field was accepted.');
+    window.__taskCheckpointResult={passed:true,stage,backend:saved.backend,persistent:saved.persistent,checkpointBytes:saved.bytes,sourceWrites:state.writes,sourceReads:state.reads,credentialMarkerAbsent:true,credentialFieldRejected:true,guestSnapshot:saved.guestSnapshot};
+  }else if(stage==='resume'){
+    const status=await store.peek();ensure(status?.resumable&&status.persistent,'The pause point did not survive document reload.');
+    second=createTaskCheckpointStore({getContext,name:database});
+    const attempts=await Promise.all([store.take(undefined,{taskId:status.taskId}),second.take(undefined,{taskId:status.taskId})]);
+    const winners=attempts.filter(Boolean);ensure(winners.length===1,'More than one consumer obtained the pause point.');
+    const saved=winners[0];ensure(await store.peek()===null,'The pause point remained available after take.');
+    const {createAgentSession}=await import('../../web/platform/v3/agent/session.js');
+    const registry={list:()=>[{name:'write_source',description:'Write fixture source',inputSchema:{type:'object'},mutates:true},{name:'read_source',description:'Read actual fixture source',inputSchema:{type:'object'},mutates:false}],execute:async(name,_args,{context,signal})=>{
+      signal.throwIfAborted();ensure(['projectId','revision','epoch'].every(key=>context[key]===state.context[key]),'Unexpected resumed context.');
+      if(name==='write_source'){state.writes++;persist();throw new Error('A settled write was replayed.');}
+      ensure(name==='read_source','Unexpected resumed tool.');state.reads++;persist();return {ok:true,stage:'executed',context:getContext(),value:{source:state.source}};
+    }};
+    const provider={complete:async effect=>{state.modelTurns++;persist();ensure(effect.messages.some(message=>message.role==='tool'&&message.content.includes('int target = 45;')),'The source was not actually read back.');return {text:'Actual source verified.',toolCalls:[]};}};
+    agent=await createAgentSession({registry,getContext,provider,worker:true});const result=await agent.resume(saved.checkpoint);
+    ensure(result.status==='completed'&&state.writes===1&&state.reads===1,'Cold resume did not execute only the remaining read.');
+    window.__taskCheckpointResult={passed:true,stage,persistent:true,coldResume:true,atomicConsumers:winners.length,sourceWrites:state.writes,sourceReads:state.reads,modelTurns:state.modelTurns,sourceVerified:state.source==='int target = 45;',pausePointConsumed:true,guestSnapshot:saved.guestSnapshot};
+  }else if(stage==='verify'){
+    ensure(await store.peek()===null,'A consumed pause point reappeared after another reload.');
+    ensure(state.writes===1&&state.reads===1,'A consumed task executed again.');
+    const fallback=createTaskCheckpointStore({getContext,name:database+'-memory',indexedDB:null});
+    ensure(fallback.info().persistent===false&&!!fallback.info().warning,'Session-only storage was presented as durable.');fallback.close();
+    window.__taskCheckpointResult={passed:true,stage,secondReloadNoReplay:true,sourceWrites:state.writes,sourceReads:state.reads,fallbackVisible:true};
+  }else throw new Error('Unknown fixture stage.');
+}catch(error){window.__taskCheckpointResult={passed:false,stage,error:error.code||String(error.message||error)};}
+finally{agent?.dispose();second?.close();store.close();document.querySelector('#result').textContent=JSON.stringify(window.__taskCheckpointResult,null,2);}
+</script></body></html>

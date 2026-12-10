@@ -78,6 +78,7 @@ let imuLink, imuSceneSession = 0;
 let visualVariantMenu, lastRuntimeState, viewerLayout, c5WifiCompatUi;
 let localFiles = [], localSource = null, localSelectionToken = 0;
 let assemblyWorkbench,pageAutosave,pendingViewerRestore,localFileReference=null;
+let v3ProjectServices=null,v3LocalSave=Promise.resolve();
 const pageFiles=createPageFileStore();
 const gpsLookups = new Map(), gpsMessages = new Map();
 const heldKeys = new Map();
@@ -366,7 +367,8 @@ function renderTransport() {
   for (const id of ['accessory-brand','accessory-select']) if ($(id)&&!$(id).value) $(id).disabled=true;
   burnerUi?.setDisabled(configurationBusy);sparkUi?.setDisabled(configurationBusy);
   if ($('add-accessory')) $('add-accessory').disabled = configurationBusy || !$('accessory-select')?.value;
-  if ($('clear-accessories')) $('clear-accessories').disabled = configurationBusy || !scene?.accessories.length;
+  const clearableAccessories = v3ProjectServices ? scene?.assembly?.devices ?? scene?.accessories : scene?.accessories;
+  if ($('clear-accessories')) $('clear-accessories').disabled = configurationBusy || !clearableAccessories?.length;
   if ($('start-runtime')) {
     $('start-runtime').hidden = !executable;
     $('start-runtime').disabled = busy || sessionBusy || !executable || status === 'running' || status === 'loading' || !(['ready', 'paused'].includes(status) || canLoad);
@@ -548,6 +550,8 @@ function reflectFirmwareSource({preserveLocal = false} = {}) {
     if ($('firmware-url')) $('firmware-url').value = '';
     if ($('firmware-sha')) $('firmware-sha').value = '';
     if (preserveLocal && localFile && firmwareTab === 'local') return;
+    const active=v3ProjectServices?.project.controller.get(),selection=active?.build.selection?.type;
+    if(localSource&&active?.scene?.productId===scene.productId&&['import','build'].includes(selection)){setFirmwareTab('local');return;}
     clearLocalFiles();
     if ($('firmware-file')) $('firmware-file').value = '';
     text('local-file-name', sramProduct()?'SRAM 应用 .bin · 文件留在本机':'merged .bin · 文件留在本机'); setFirmwareTab('library'); return;
@@ -747,11 +751,18 @@ async function configure(next, {reflectSource = false} = {}) {
   await transportUi?.settleForConfiguration();
   await releaseHumanInputs();
   uiConfiguring = true;
-  try { await runtime.configure(next); } finally { uiConfiguring = false; }
+  try { if(v3ProjectServices)await v3ProjectServices.project.configureScene(next);else await runtime.configure(next); } finally { uiConfiguring = false; }
   if (reflectSource) reflectFirmwareSource();
   text('load-status', '配置已更新，启动时会重新加载固件。');
 }
 async function loadSelected() {
+  if(v3ProjectServices&&firmwareTab==='local'){
+    const selected=localSource,selectedProduct=scene.productId;
+    await v3LocalSave;
+    if(!selected||selected!==localSource||selectedProduct!==scene.productId)throw new Error('设备或本地固件选择已改变，请重新点击运行。');
+    await v3ProjectServices.execute('firmware_load',{source:'project'});
+    return selected;
+  }
   if ($('toast')?.classList.contains('error')) { clearTimeout(toastTimer); $('toast').hidden = true; }
   if ($('firmware-issue')) $('firmware-issue').hidden = true;
   const selectedProductId=scene.productId,selectedSource=sourceFromInputs();
@@ -1091,7 +1102,22 @@ function setupEvents() {
   bind('browse-spark','click',()=>{ $('firmware-kind').value='lilygo-spark'; setFirmwareTab('remote'); $('firmware-kind').focus(); });
   bind('firmware-kind','change',()=>{updateRemoteMode();renderTransport();});
   for (const id of ['firmware-url', 'firmware-sha']) bind(id, 'input', renderTransport);
-  const chooseProduct = async (id, keepFamily = false) => { visualVariantMenu?.reset(); clearLocalFiles(); const next = defaultFirmware(createDefaultScene(catalog, id)); productChoiceTarget = keepFamily ? id : ''; try { await configure(next, {reflectSource: true}); } finally { productChoiceTarget = ''; } };
+  const chooseProduct = async (id, keepFamily = false) => {
+    if (id===scene.productId) return;
+    const currentId=scene.productId;
+    const selected=catalog.products.find(item=>item.id===id);
+    const confirm=window.aiespWorkbench?.confirmTargetChange;
+    if (confirm && !await confirm(selected?.name) || scene.productId!==currentId) {
+      renderProduct();
+      return;
+    }
+    visualVariantMenu?.reset();
+    clearLocalFiles();
+    const next=defaultFirmware(createDefaultScene(catalog,id));
+    productChoiceTarget=keepFamily ? id : '';
+    try { await configure(next,{reflectSource:true}); }
+    finally { productChoiceTarget=''; }
+  };
   mountDeviceSearch({button:$('search-devices'),products:catalog.products,onSelect:id=>action(()=>chooseProduct(id)),onError:report});
   mountAccessorySearch({button:$('search-accessories'),getItems:allDefinitions,onSelect:id=>{const item=definition(id);if(!item)return;renderAccessoryChoices(accessorySearchPreference(product(),item));$('add-accessory').focus();},onError:report});
   bind('manufacturer-select', 'change', () => action(async () => { const choices = renderProductChoices($('manufacturer-select').value); if (choices.length) await chooseProduct(choices[0].id, true); }));
@@ -1193,9 +1219,27 @@ function setupEvents() {
 }
 
 async function rememberLocalFiles(token){
-  const files=localFiles,productId=scene.productId;
-  try{const reference=await pageFiles.save(files,productId);if(token===localSelectionToken&&productId===scene.productId&&files===localFiles){localFileReference=reference;pageAutosave?.flush();}}
+  const files=localFiles,source=localSource,productId=scene.productId;
+  try{
+    if(v3ProjectServices){
+      const context=v3ProjectServices.project.controller.getContext();
+      const pending=v3ProjectServices.project.recordLocalFirmware(source,{productId,context,isCurrent:()=>token===localSelectionToken&&productId===scene.productId&&files===localFiles});
+      v3LocalSave=pending;await pending;
+    }else{const reference=await pageFiles.save(files,productId);if(token===localSelectionToken&&productId===scene.productId&&files===localFiles){localFileReference=reference;pageAutosave?.flush();}}
+  }
   catch{if(token===localSelectionToken)toast('本地固件文件未能自动保存，请保留原文件以便重新选择。',true);}
+}
+function reflectProjectFirmware(source,{productId}={}){
+  if(productId&&productId!==scene.productId)return;
+  v3LocalSave=Promise.resolve();
+  localFileReference=null;
+  if(!source){clearLocalFiles();reflectFirmwareSource();return;}
+  localSelectionToken++;
+  localSource=source;localFiles=source.files?[...source.files]:[source.file];localFile=localFiles[0]||null;
+  for(const id of ['firmware-file','firmware-folder'])if($(id))$(id).value='';
+  text('local-file-name',localFiles.length===1?localFiles[0].name:`已恢复 ${localFiles.length} 个项目固件文件`);
+  text('local-build-status','已按项目内容摘要恢复本地固件；运行时仍会校验目标芯片、烧录布局与镜像。');
+  setFirmwareTab('local');renderTransport();
 }
 function restoreViewerPage(){
   const saved=pendingViewerRestore;if(!saved||$('scene-mount')?.dataset.modelStatus!=='ready')return;
@@ -1257,7 +1301,7 @@ async function init() {
   }
   const hintLayout=mountViewerHintLayout({mount:$('scene-mount'),element:$('screen-empty'),obstacles:()=>[document.querySelector('#device-stage .stage-topline'),document.querySelector('#device-stage .stage-caption')],onChange:()=>sceneView?.refreshOverlayLayout()});
   window.addEventListener('pagehide',event=>{if(!event.persisted)hintLayout.dispose();});
-  sceneView = createSceneView($('scene-mount'), {onSourcePortProjection:projection=>hintLayout.update(projection),getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能移动对象。');return assemblyWorkbench.edit({type:'position3d',id:nodeId,position:positionMm});}});
+  sceneView = createSceneView($('scene-mount'), {frontByDefault:!embedded&&new URLSearchParams(location.search).get('workbench')==='3',onSourcePortProjection:projection=>hintLayout.update(projection),getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能移动对象。');return assemblyWorkbench.edit({type:'position3d',id:nodeId,position:positionMm});}});
   let copyNetworkPassword;
   runtime = createPlatformRuntime({catalog, onEvent: onRuntimeEvent,bindNetworkPasswordCopy:copy=>{copyNetworkPassword=copy;}});
   imuLink = createSceneImuLink({getContext:imuLinkContext, send:sample => runtime.setImu(sample), onError:report});
@@ -1349,12 +1393,51 @@ async function init() {
   }
   if(!embedded&&new URLSearchParams(location.search).get('workbench')==='3'){
     connectionResize?.dispose();
-    const {mountV3Workbench}=await import('./v3/workbench.js');
-    const workbench=await mountV3Workbench({api,sceneView,getScene:()=>portableScene(),getCatalog:()=>({...catalog,accessories:allDefinitions()}),
-      actions:{configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs:async()=>{heldKeys.clear();sceneView.releaseInputs();await humanButtons?.releaseAll();}},
-      services:window.aiespV3Services||{},onError:report});
+    const [{mountV3Workbench},{createWorkbenchServices},{mountWorkbenchFeatures},{usePulseBrand}]=await Promise.all([
+      import('./v3/workbench.js'),import('./v3/workbench-services.js'),import('./v3/workbench-features.js'),import('./v3/branding/pulse-brand.js'),
+    ]);
+    const getScene=()=>{
+      const current=portableScene();
+      if (loadedFirmware?.source==='local') current.firmware=null;
+      return current;
+    };
+    const releaseViewInputs=async()=>{sceneView.releaseInputs();await releaseHumanInputs();};
+    const services=await createWorkbenchServices({api,catalog,getScene,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
+      viewportWidth:()=>document.documentElement.clientWidth,onError:report});
+    v3ProjectServices=services;
+    renderTransport();
+    const oldOverrides=window.aiespV3Services||{};
+    const doRun=async()=>{
+      const current=await api.observe();
+      if (!['ready','paused','running'].includes(current.status)) {
+        const active=services.project.controller.get();
+        if (!getScene().firmware && (active.build.imported || active.build.lastBuild)) {
+          await services.execute('firmware_load',{source:'project'});
+        } else {
+          if (!await confirmSelectedRun()) return;
+          await loadSelected();
+        }
+      }
+      return services.execute('run_start');
+    };
+    const workbench=await mountV3Workbench({api,sceneView,getScene,getCatalog:()=>({...catalog,accessories:allDefinitions()}),
+      actions:{configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
+        start:doRun,
+        pause:async()=>{await releaseViewInputs();return services.execute('run_pause');},
+        restart:async()=>{await releaseViewInputs();return services.execute('run_restart');},
+        share:async()=>{const url=services.project.share();await copy(url,'项目链接已复制。','浏览器未允许复制，请使用“导出项目”保存项目包。');},
+      },
+      services:{...services,firmware:{...services.firmware,mountFirmwareEditor:async options=>(await import('./v3/firmware/editor.js')).mountFirmwareEditor(options)},...oldOverrides},onError:report});
+    services.setWorkbench(workbench);
+    usePulseBrand(document.querySelector('.v3-header'));
+    const unmountFeatures=mountWorkbenchFeatures({workbench,services,api,sceneView,onError:report});
+    workbench.execute=services.execute;
+    workbench.getProject=services.project.controller.get;
+    pageRecoveryReady=false;
+    pageAutosave?.dispose();
+    pageAutosave=null;
     Object.defineProperty(window,'aiespWorkbench',{value:workbench,configurable:true});
-    window.addEventListener('pagehide',()=>workbench?.dispose(),{once:true});
+    window.addEventListener('pagehide',()=>{unmountFeatures();workbench.dispose();services.dispose();},{once:true});
   }
   const startup = sharedStartup(params, {restored:savedPage?null:restored, product: product(), recording: recordingDocument, invalidRecording});
   const describeStartup = message => { text('empty-description', message); text('load-status', message); };

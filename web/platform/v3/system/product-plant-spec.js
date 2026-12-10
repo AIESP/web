@@ -146,6 +146,30 @@ function bodySpec(value, path) {
   return result;
 }
 
+function mountSpec(value, path, bodies) {
+  const entry = object(value, ['id', 'bodyId', 'target', 'positionM', 'rotation', 'appearance', 'collision', 'massKg', 'source'], path);
+  const bodyId = identifier(entry.bodyId, `${path}.bodyId`);
+  const body = bodies.get(bodyId);
+  if (!body) invalid(`${path}.bodyId`, 'mount needs an existing body');
+  const target = object(entry.target, ['kind', 'id'], `${path}.target`);
+  const kind = choice(target.kind, ['controller', 'accessory'], `${path}.target.kind`);
+  if (typeof target.id !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,79}$/.test(target.id)) {
+    invalid(`${path}.target.id`, 'expected a controller or accessory instance identifier');
+  }
+  const collision = entry.collision == null ? null : geometry(entry.collision, `${path}.collision`, false);
+  const massKg = number(entry.massKg ?? 0, 0, 5, `${path}.massKg`);
+  if (massKg > 0 && (!collision || body.kind !== 'dynamic')) {
+    invalid(`${path}.massKg`, 'payload mass needs a collision shape on a dynamic body');
+  }
+  return {
+    id: identifier(entry.id, `${path}.id`), bodyId, target: {kind, id: target.id},
+    positionM: tuple(entry.positionM ?? ZERO, 3, -5, 5, `${path}.positionM`),
+    rotation: unitVector(entry.rotation ?? IDENTITY, 4, `${path}.rotation`),
+    appearance: geometry(entry.appearance, `${path}.appearance`, true), collision, massKg,
+    source: source(entry.source, `${path}.source`),
+  };
+}
+
 function jointSpec(value, path, bodies) {
   const entry = object(value, ['id', 'kind', 'parentId', 'childId', 'parentAnchorM', 'childAnchorM',
     'axis', 'limitsRad', 'frictionNm', 'dampingNmsPerRad'], path);
@@ -179,31 +203,34 @@ function jointSpec(value, path, bodies) {
   return result;
 }
 
-function pwmSpec(value, path) {
-  const entry = object(value, ['instanceId', 'channel', 'frequencyRangeHz', 'pulseWidthsUs'], path);
-  const channel = number(entry.channel, 0, 15, `${path}.channel`);
+function pwmChannel(value, path) {
+  const channel = number(value.channel, 0, 15, `${path}.channel`);
   if (!Number.isInteger(channel)) invalid(`${path}.channel`, 'expected an integer PWM channel');
-  return {
-    instanceId: identifier(entry.instanceId, `${path}.instanceId`),
-    channel,
-    frequencyRangeHz: ascending(entry.frequencyRangeHz, 2, 1, 500, `${path}.frequencyRangeHz`),
-    pulseWidthsUs: ascending(entry.pulseWidthsUs, 3, 250, 3000, `${path}.pulseWidthsUs`),
-  };
+  return {instanceId: identifier(value.instanceId, `${path}.instanceId`), channel};
+}
+
+function pwmSpec(value, path, dc) {
+  const entry = object(value, ['instanceId', 'channel', 'frequencyRangeHz', ...(dc ? [] : ['pulseWidthsUs'])], path);
+  const frequencyRangeHz = ascending(entry.frequencyRangeHz, 2, 1, dc ? 1600 : 500, `${path}.frequencyRangeHz`);
+  const result = {...pwmChannel(entry, path), frequencyRangeHz};
+  if (!dc) result.pulseWidthsUs = ascending(entry.pulseWidthsUs, 3, 250, 3000, `${path}.pulseWidthsUs`);
+  return result;
 }
 
 function actuatorSpec(value, path, joints) {
-  const entry = object(value, ['id', 'kind', 'jointId', 'pwm', 'direction', 'referenceVoltageV', 'maxSupplyVoltageV', 'stallTorqueNm',
+  const entry = object(value, ['id', 'kind', 'jointId', 'pwm', 'reversePwm', 'direction', 'referenceVoltageV', 'maxSupplyVoltageV', 'stallTorqueNm',
     'noLoadSpeedRadS', 'idleCurrentA', 'stallCurrentA', 'angleRangeRad', 'stiffnessNmPerRad',
     'dampingNmsPerRad', 'speedGainNmsPerRad', 'deadbandUs', 'source'], path);
   const jointId = identifier(entry.jointId, `${path}.jointId`);
   const joint = joints.get(jointId);
-  const kind = choice(entry.kind, ['pwm-position', 'pwm-continuous'], `${path}.kind`);
+  const kind = choice(entry.kind, ['pwm-position', 'pwm-continuous', 'dual-pwm-dc'], `${path}.kind`);
+  const dc = kind === 'dual-pwm-dc';
   if (joint?.kind !== 'revolute') invalid(`${path}.jointId`, 'requires a revolute joint');
   const idleCurrentA = number(entry.idleCurrentA, 0, 20, `${path}.idleCurrentA`);
   const referenceVoltageV = number(entry.referenceVoltageV, 1, 24, `${path}.referenceVoltageV`);
   const actuator = {
     id: identifier(entry.id, `${path}.id`), kind, jointId,
-    pwm: pwmSpec(entry.pwm, `${path}.pwm`),
+    pwm: pwmSpec(entry.pwm, `${path}.pwm`, dc),
     direction: choice(entry.direction ?? 1, [1, -1], `${path}.direction`),
     referenceVoltageV,
     maxSupplyVoltageV: number(entry.maxSupplyVoltageV ?? Math.min(24, referenceVoltageV * 1.25),
@@ -214,6 +241,19 @@ function actuatorSpec(value, path, joints) {
     stallCurrentA: number(entry.stallCurrentA, idleCurrentA, 20, `${path}.stallCurrentA`),
     source: source(entry.source, `${path}.source`),
   };
+  if (dc) {
+    if (joint.limitsRad) invalid(`${path}.jointId`, 'a DC motor needs a joint without angular limits');
+    const reverse = object(entry.reversePwm, ['instanceId', 'channel'], `${path}.reversePwm`);
+    actuator.reversePwm = pwmChannel(reverse, `${path}.reversePwm`);
+    if (actuator.reversePwm.instanceId !== actuator.pwm.instanceId || actuator.reversePwm.channel === actuator.pwm.channel) {
+      invalid(`${path}.reversePwm`, 'use a different channel on the same PCA9685 instance');
+    }
+    const servoField = ['angleRangeRad', 'stiffnessNmPerRad', 'dampingNmsPerRad', 'speedGainNmsPerRad', 'deadbandUs']
+      .find(key => entry[key] !== undefined);
+    if (servoField) invalid(`${path}.${servoField}`, 'this parameter requires an RC servo');
+    return actuator;
+  }
+  if (entry.reversePwm !== undefined) invalid(`${path}.reversePwm`, 'a reverse PWM channel requires a DC motor');
   if (kind === 'pwm-position') {
     if (!joint.limitsRad) invalid(`${path}.jointId`, 'a position actuator needs joint limits');
     if (entry.speedGainNmsPerRad !== undefined || entry.deadbandUs !== undefined) {
@@ -284,11 +324,20 @@ function uniqueMap(values, key, path) {
 
 export function validateProductPlantSpec(value) {
   const entry = object(value, ['type', 'version', 'name', 'stepSeconds', 'gravityMps2', 'bodies', 'joints',
-    'actuators', 'sensors', 'battery'], 'plant');
+    'actuators', 'sensors', 'battery', 'mounts'], 'plant');
   choice(entry.type, [PRODUCT_PLANT_TYPE], 'plant.type');
   choice(entry.version, [PRODUCT_PLANT_VERSION], 'plant.version');
   const bodies = Array.from(array(entry.bodies, 1, 24, 'plant.bodies'), (body, i) => bodySpec(body, `plant.bodies[${i}]`));
   const bodyById = uniqueMap(bodies, body => body.id, 'plant.bodies');
+  const mounts = Array.from(array(entry.mounts ?? [], 0, 24, 'plant.mounts'), (mount, i) => mountSpec(mount, `plant.mounts[${i}]`, bodyById));
+  uniqueMap(mounts, mount => mount.id, 'plant.mounts');
+  uniqueMap(mounts, mount => mount.target.kind === 'controller' ? 'controller' : `accessory:${mount.target.id}`, 'plant.mounts');
+  const carriedMass = new Map(bodies.map(body => [body.id, body.massKg ?? 0]));
+  for (const mount of mounts) {
+    const total = carriedMass.get(mount.bodyId) + mount.massKg;
+    if (total > 25) invalid('plant.mounts', `total mass on body ${mount.bodyId} exceeds 25 kg`);
+    carriedMass.set(mount.bodyId, total);
+  }
   const joints = Array.from(array(entry.joints ?? [], 0, 23, 'plant.joints'), (joint, i) => jointSpec(joint, `plant.joints[${i}]`, bodyById));
   const jointById = uniqueMap(joints, joint => joint.id, 'plant.joints');
   const jointByChild = uniqueMap(joints, joint => joint.childId, 'plant.joints');
@@ -304,7 +353,8 @@ export function validateProductPlantSpec(value) {
   const actuators = Array.from(array(entry.actuators ?? [], 0, 16, 'plant.actuators'), (actuator, i) => actuatorSpec(actuator, `plant.actuators[${i}]`, jointById));
   uniqueMap(actuators, actuator => actuator.id, 'plant.actuators');
   uniqueMap(actuators, actuator => actuator.jointId, 'plant.actuators');
-  uniqueMap(actuators, actuator => pwmKey(actuator.pwm), 'plant.actuators');
+  uniqueMap(actuators.flatMap(actuator => actuator.reversePwm ? [actuator.pwm, actuator.reversePwm] : [actuator.pwm]),
+    pwmKey, 'plant.actuators');
   const sensors = Array.from(array(entry.sensors ?? [], 0, 16, 'plant.sensors'), (sensor, i) => sensorSpec(sensor, `plant.sensors[${i}]`, jointById));
   uniqueMap(sensors, sensor => sensor.instanceId, 'plant.sensors');
   const battery = batterySpec(entry.battery, 'plant.battery');
@@ -319,7 +369,7 @@ export function validateProductPlantSpec(value) {
     name: text(entry.name, 100, 'plant.name'),
     stepSeconds: number(entry.stepSeconds ?? DEFAULT_PLANT_STEP_S, 0.001, 0.01, 'plant.stepSeconds'),
     gravityMps2: tuple(entry.gravityMps2 ?? [0, -9.81, 0], 3, -30, 30, 'plant.gravityMps2'),
-    bodies, joints, actuators, sensors,
+    bodies, joints, actuators, sensors, mounts,
     battery,
   };
 }
@@ -337,6 +387,8 @@ export function normalizePlantPwm(samples) {
       frequencyHz: number(sample.frequencyHz, 0, 10_000_000, `${path}.frequencyHz`),
       pulseWidthUs: number(sample.pulseWidthUs, 0, 1_000_000, `${path}.pulseWidthUs`),
       enabled: choice(sample.enabled, [true, false], `${path}.enabled`),
+      ...(sample.duty === undefined ? {} : {duty: number(sample.duty, 0, 1, `${path}.duty`)}),
+      ...(sample.servoVoltageV === undefined ? {} : {servoVoltageV: number(sample.servoVoltageV, 0, 12, `${path}.servoVoltageV`)}),
     };
   });
   return uniqueMap(list, pwmKey, 'step.pwm');

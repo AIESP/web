@@ -11,7 +11,7 @@ cargo run --locked --manifest-path aiesp-tool-host/Cargo.toml -- \
   --origin http://127.0.0.1:8088 --port 17839
 ```
 
-`--origin` 填写实际工作台的协议、主机名和端口。宿主在标准输出报告本机地址和配对文件路径。用该文件中的 Token 连接工作台。每次启动生成新 Token，文件权限为 `0600`，正常退出时移除。项目导出和浏览器存储均不包含 Token。
+`--origin` 填写实际工作台的协议、主机名和端口。宿主在标准输出报告本机地址和配对文件路径。在「设置 → 模型服务」导入配对文件。每次启动生成新 Token，文件权限为 `0600`，正常退出时移除。选择「记住连接」时，令牌保存在此浏览器的独立加密记录中。刷新会恢复已保存的连接，宿主重启后需要重新配对。
 
 自定义安装可用 `--idf-path`、`--tools-path`、`--python-env`。未指定路径时，宿主读取 `IDF_PATH`、`IDF_TOOLS_PATH`、`IDF_PYTHON_ENV_PATH`。默认尝试工具缓存中的 `frameworks/esp-idf-v5.5.3` 与 `python_env/idf5.5_py3.11_env`。编译产物暂存于独立目录，可用 `--work-root` 指定父目录。
 

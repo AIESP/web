@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "kind": "agent-task-pause-point-persistence-acceptance",
+  "files": [
+    {
+      "path": "web/platform/v3/agent/task-checkpoints.js",
+      "bytes": 14810,
+      "sha256": "d4fa0f36ba4a40fe10ca5a8a8671b753eef04bd22e7730bd73e0d7f685846acd"
+    },
+    {
+      "path": "tools/platform-v3-task-checkpoints-test.mjs",
+      "bytes": 9952,
+      "sha256": "7e61368b3981dbbdd463b99295ba969626306dada1051eec58bae2f18c700c29"
+    },
+    {
+      "path": "tools/fixtures/v3-task-checkpoints-browser.html",
+      "bytes": 7199,
+      "sha256": "d57a5700cf9992dd76abe42372af9e66c2d338856c1f28ae52aa3e3966579932"
+    },
+    {
+      "path": "tools/fixtures/v3-task-checkpoints-ui-check.js",
+      "bytes": 8004,
+      "sha256": "357ad03f2e09009b03807789d380da3364fcfae6d16dadf5a2c43b23a9a19b70"
+    }
+  ],
+  "kernel": {
+    "checkpointFormat": 2,
+    "rigRunFormat": 7,
+    "wasmSha256": "747e62a30092a0a97633499222ba7b2938142f3526e8607eb6bf43b3ce34ede5"
+  },
+  "storage": {
+    "oneRecordPerProject": true,
+    "defaultMaxCheckpointBytes": 524288,
+    "defaultMaxProjects": 16,
+    "autoEviction": false,
+    "guestSnapshot": false,
+    "portableProjectExport": false,
+    "input": "Already provider-redacted settled checkpoint from session.suspend()."
+  },
+  "checks": {
+    "nodePassed": 12,
+    "chromium": {
+      "save": {
+        "passed": true,
+        "backend": "indexeddb",
+        "persistent": true,
+        "checkpointBytes": 3829,
+        "sourceWrites": 1,
+        "sourceReads": 0,
+        "credentialMarkerAbsent": true,
+        "credentialFieldRejected": true,
+        "guestSnapshot": false
+      },
+      "resumeAfterDocumentReload": {
+        "passed": true,
+        "coldResume": true,
+        "atomicConsumers": 1,
+        "sourceWrites": 1,
+        "sourceReads": 1,
+        "modelTurns": 2,
+        "sourceVerified": true,
+        "pausePointConsumed": true
+      },
+      "secondDocumentReload": {
+        "passed": true,
+        "secondReloadNoReplay": true,
+        "sourceWrites": 1,
+        "sourceReads": 1,
+        "fallbackVisible": true
+      },
+      "consoleErrors": 0,
+      "consoleWarnings": 0
+    },
+    "ownedBrowserClosed": true,
+    "ownedStaticServerStopped": true,
+    "fixturePrompt": "Focused explicit system prompt keeps storage-size tests independent of the product tool prompt; production caps and the negative oversized-input test are unchanged.",
+    "workbenchUI": {
+      "controlledModel": true,
+      "lanModelRequests": 0,
+      "attempts": [
+        {
+          "passed": false,
+          "stage": "immediate reload after settled source write pause",
+          "modelStagePauseReloadPassed": true,
+          "acceptedSourceWrites": 1,
+          "storedCheckpointRevision": 1,
+          "restoredProjectRevision": 0,
+          "restoredSourceFilePresent": false,
+          "checkpointRefusedAs": "STALE_CONTEXT",
+          "issue": "Pause point published before the source project debounce was flushed."
+        },
+        {
+          "passed": true,
+          "modelRequests": 5,
+          "controlledModel": true,
+          "lanModelRequests": 0,
+          "modelStagePause": true,
+          "settledWritePause": true,
+          "documentReloads": 2,
+          "restoredTaskIdentity": true,
+          "acceptedWrites": 1,
+          "acceptedReads": 1,
+          "projectRevisionDelta": 1,
+          "restoredProjectRevision": 1,
+          "restoredProjectEpoch": 0,
+          "sourceVerified": true,
+          "guestRuntimeUnchanged": true,
+          "pausePointConsumed": true,
+          "unexpectedPageErrors": 0,
+          "ownedBrowserClosed": true,
+          "fix": "Await durable project save before storing the settled pause point and showing Continue."
+        }
+      ],
+      "final": {
+        "passed": true,
+        "modelRequests": 5,
+        "controlledModel": true,
+        "lanModelRequests": 0,
+        "modelStagePause": true,
+        "settledWritePause": true,
+        "documentReloads": 2,
+        "restoredTaskIdentity": true,
+        "acceptedWrites": 1,
+        "acceptedReads": 1,
+        "projectRevisionDelta": 1,
+        "restoredProjectRevision": 1,
+        "restoredProjectEpoch": 0,
+        "sourceVerified": true,
+        "guestRuntimeUnchanged": true,
+        "pausePointConsumed": true,
+        "unexpectedPageErrors": 0,
+        "ownedBrowserClosed": true
+      },
+      "verifiedWorkbenchSha256": "8ad5129a223598c01279d81bd832508052454f573dadc46c0484f6adff56e190",
+      "isolatedHeadlessBrowser": true,
+      "existingPreviewServerPreserved": true
+    }
+  },
+  "reproduction": {
+    "node": "node --test tools/platform-v3-task-checkpoints-test.mjs",
+    "browserFixture": "tools/fixtures/v3-task-checkpoints-browser.html",
+    "stages": [
+      "save",
+      "resume",
+      "verify"
+    ],
+    "result": "window.__taskCheckpointResult",
+    "workbenchUIFixture": "tools/fixtures/v3-task-checkpoints-ui-check.js"
+  },
+  "limitations": [
+    "The browser test uses deterministic model protocol fixtures and the real compiled Rust/WASM Worker; it makes no LAN LLM request.",
+    "Project fixture source/context is retained separately across document reload; no CPU/RAM/Flash/physics state is restored.",
+    "The helper validates the persistence envelope and wrapper format; session.resume performs authoritative full Rig-state validation.",
+    "Initial IndexedDB unavailability may use explicit session-only memory. Later quota/write failures remain visible and preserve previous stored records.",
+    "Only settled provider-redacted pause points are accepted; this helper has no access to provider settings or keys."
+  ]
+}

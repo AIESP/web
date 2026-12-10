@@ -1,5 +1,5 @@
 import {
-  clamp, dot, IDENTITY, inverseRotation, jointFrame, localTwist, multiplyRotation, rotate, rotation,
+  add, clamp, dot, IDENTITY, inverseRotation, jointFrame, localTwist, multiplyRotation, rotate, rotation,
   rotationArray, scale, sub, vector, vectorArray, wrapAngle,
 } from './product-plant-math.js';
 import {applyPlantEnvironment, normalizePlantPwm, pwmKey, validateProductPlantSpec} from './product-plant-spec.js';
@@ -20,6 +20,17 @@ function loadRapier() {
   return rapierModule;
 }
 
+function createCollider(rapier, shape) {
+  let collider;
+  switch (shape.shape) {
+    case 'box': collider = rapier.ColliderDesc.cuboid(...scale(shape.sizeM, 0.5)); break;
+    case 'sphere': collider = rapier.ColliderDesc.ball(shape.radiusM); break;
+    case 'cylinder': collider = rapier.ColliderDesc.cylinder(shape.heightM / 2, shape.radiusM); break;
+  }
+  return collider.setTranslation(...shape.positionM).setRotation(rotation(shape.rotation))
+    .setFriction(shape.friction).setRestitution(shape.restitution);
+}
+
 function createBody(rapier, world, spec) {
   const desc = (spec.kind === 'fixed' ? rapier.RigidBodyDesc.fixed() : rapier.RigidBodyDesc.dynamic())
     .setTranslation(...spec.positionM).setRotation(rotation(spec.rotation));
@@ -30,20 +41,36 @@ function createBody(rapier, world, spec) {
       desc.setAdditionalMassProperties(spec.massKg, vector(spec.centerOfMassM), vector(spec.inertiaKgM2), rotation(IDENTITY));
     }
   }
-  const shape = spec.collision;
-  let collider;
-  switch (shape.shape) {
-    case 'box': collider = rapier.ColliderDesc.cuboid(...scale(shape.sizeM, 0.5)); break;
-    case 'sphere': collider = rapier.ColliderDesc.ball(shape.radiusM); break;
-    case 'cylinder': collider = rapier.ColliderDesc.cylinder(shape.heightM / 2, shape.radiusM); break;
-  }
-  collider.setTranslation(...shape.positionM).setRotation(rotation(shape.rotation))
-    .setFriction(shape.friction).setRestitution(shape.restitution);
+  const collider = createCollider(rapier, spec.collision);
   if (spec.kind === 'fixed' || spec.inertiaKgM2) collider.setDensity(0);
   else collider.setMass(spec.massKg);
   const body = world.createRigidBody(desc);
   world.createCollider(collider, body);
   return body;
+}
+
+function attachPayload(rapier, world, bodies, mount) {
+  if (!mount.collision) return;
+  const collider = createCollider(rapier, {
+    ...mount.collision,
+    positionM: add(mount.positionM, rotate(mount.rotation, mount.collision.positionM)),
+    rotation: multiplyRotation(mount.rotation, mount.collision.rotation),
+  });
+  if (mount.massKg > 0) collider.setMass(mount.massKg);
+  else collider.setDensity(0);
+  world.createCollider(collider, bodies.get(mount.bodyId));
+}
+
+function readMounts(mounts, states) {
+  if (!mounts.length) return [];
+  const bodies = new Map(states.map(body => [body.id, body]));
+  return mounts.map(mount => {
+    const {id, bodyId, target, collision, massKg} = mount;
+    const body = bodies.get(bodyId);
+    return {id, bodyId, target, collisionMode: collision ? 'collider' : 'visual', massKg,
+      positionM: add(body.positionM, rotate(body.rotation, mount.positionM)),
+      rotation: multiplyRotation(body.rotation, mount.rotation)};
+  });
 }
 
 function createJoint(rapier, world, bodies, spec) {
@@ -102,10 +129,41 @@ function readJoints(specs, joints, previous) {
   });
 }
 
+function readDuty(sample, minHz, maxHz) {
+  if (!sample) return 0;
+  // A PCA9685 static high has duty 1 but no measurable period or pulse width.
+  if (!sample.frequencyHz) return sample.duty === 1 && sample.servoVoltageV > 0 ? 1 : 0;
+  if (!sample.enabled) return 0;
+  if (sample.frequencyHz < minHz || sample.frequencyHz > maxHz) return null;
+  return clamp(sample.duty ?? sample.frequencyHz * sample.pulseWidthUs / 1e6, 0, 1);
+}
+
+function readDcRequest(spec, speedRadS, forward, reverse) {
+  const [minHz, maxHz] = spec.pwm.frequencyRangeHz;
+  const forwardDuty = readDuty(forward, minHz, maxHz);
+  const reverseDuty = readDuty(reverse, minHz, maxHz);
+  let driverState = 'coast';
+  let signedDuty = 0;
+  if (forwardDuty === null || reverseDuty === null) {
+    driverState = 'invalid-frequency';
+  } else if (forwardDuty > 0 && reverseDuty > 0) {
+    // The virtual driver coasts rather than modeling a short or regenerative braking.
+    driverState = 'conflicting-direction';
+  } else if (forwardDuty || reverseDuty) {
+    driverState = forwardDuty ? 'forward' : 'reverse';
+    signedDuty = spec.direction * (forwardDuty - reverseDuty);
+  }
+  return {spec, pwm: forward, reversePwm: reverse, speedRadS, signedDuty, driverState,
+    valid: signedDuty !== 0, targetAngleRad: null, targetSpeedRadS: signedDuty * spec.noLoadSpeedRadS};
+}
+
 function readRequests(actuators, jointStates, pwm) {
   return actuators.map(spec => {
     const sample = pwm.get(pwmKey(spec.pwm)) ?? null;
     const {angleRad, speedRadS} = jointStates.get(spec.jointId);
+    if (spec.kind === 'dual-pwm-dc') {
+      return readDcRequest(spec, speedRadS, sample, pwm.get(pwmKey(spec.reversePwm)) ?? null);
+    }
     const [minHz, maxHz] = spec.pwm.frequencyRangeHz;
     const [minUs, neutralUs, maxUs] = spec.pwm.pulseWidthsUs;
     const pulse = sample?.pulseWidthUs;
@@ -130,12 +188,14 @@ function readRequests(actuators, jointStates, pwm) {
 
 function driveAt(request, voltageV) {
   if (!request.valid || voltageV <= 0) return {appliedTorqueNm: 0, currentA: 0, powered: false};
-  const {spec, torque, speedRadS} = request;
+  const {spec, torque, speedRadS, signedDuty} = request;
   const ratio = voltageV / spec.referenceVoltageV;
-  const forwardSpeed = Math.max(0, Math.sign(torque) * speedRadS);
-  const maxTorqueNm = spec.stallTorqueNm * Math.max(0, ratio - forwardSpeed / spec.noLoadSpeedRadS);
-  const appliedTorqueNm = clamp(torque, -maxTorqueNm, maxTorqueNm);
-  const currentA = spec.idleCurrentA * ratio + (spec.stallCurrentA - spec.idleCurrentA) * Math.abs(appliedTorqueNm) / spec.stallTorqueNm;
+  const direction = Math.sign(signedDuty ?? torque);
+  const duty = signedDuty === undefined ? 1 : Math.abs(signedDuty);
+  const forwardSpeed = Math.max(0, direction * speedRadS);
+  const maxTorqueNm = spec.stallTorqueNm * Math.max(0, duty * ratio - forwardSpeed / spec.noLoadSpeedRadS);
+  const appliedTorqueNm = signedDuty === undefined ? clamp(torque, -maxTorqueNm, maxTorqueNm) : direction * maxTorqueNm;
+  const currentA = spec.idleCurrentA * ratio + duty * (spec.stallCurrentA - spec.idleCurrentA) * Math.abs(appliedTorqueNm) / spec.stallTorqueNm;
   return {appliedTorqueNm, currentA, powered: true};
 }
 
@@ -196,6 +256,7 @@ export async function createProductPlant(value) {
     world.timestep = spec.stepSeconds;
     world.numSolverIterations = 8;
     for (const body of spec.bodies) bodies.set(body.id, createBody(rapier, world, body));
+    for (const mount of spec.mounts) attachPayload(rapier, world, bodies, mount);
     for (const joint of spec.joints) joints.set(joint.id, createJoint(rapier, world, bodies, joint));
   } catch (error) {
     world.free();
@@ -229,7 +290,10 @@ export async function createProductPlant(value) {
     const drive = driveAt(request, voltageV);
     return {id: spec.id, kind: spec.kind, jointId: spec.jointId, pwm, targetAngleRad, targetSpeedRadS,
       appliedTorqueNm: drive.appliedTorqueNm * supplyFraction, currentA: drive.currentA * supplyFraction,
-      powered: drive.powered, sampleStep};
+      powered: drive.powered, sampleStep,
+      ...(spec.kind === 'dual-pwm-dc' ? {reversePwm: request.reversePwm, signedDuty: request.signedDuty,
+        driverState: request.driverState} : {}),
+    };
   }
 
   function assertActive() {
@@ -243,7 +307,7 @@ export async function createProductPlant(value) {
     return structuredClone({
       type: spec.type, version: spec.version, engine,
       step, stepSeconds: spec.stepSeconds, simTimeS: step * spec.stepSeconds,
-      environment, bodies: bodyStates, joints: jointStates,
+      environment, bodies: bodyStates, joints: jointStates, mounts: readMounts(spec.mounts, bodyStates),
       actuators: drives.map(drive => {
         const {angleRad, speedRadS} = byId.get(drive.jointId);
         return {...drive, angleRad, speedRadS};

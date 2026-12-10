@@ -1,0 +1,79 @@
+export const MAX_PROJECT_MODELS = 24;
+export const MAX_MODEL_PARTS = 24;
+export const MODEL_SHAPES = Object.freeze(['box','sphere','cylinder']);
+const ID = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
+const ZERO = [0,0,0];
+const IDENTITY = [0,0,0,1];
+
+function invalid(message) {
+  throw Object.assign(new Error(message),{code:'INVALID_PARAMETRIC_MODEL'});
+}
+
+function properties(value,allowed,label) {
+  if (!value || ![Object.prototype,null].includes(Object.getPrototypeOf(value)) ||
+    Object.getOwnPropertySymbols(value).length ||
+    Object.entries(Object.getOwnPropertyDescriptors(value)).some(([key,descriptor])=>
+      !allowed.includes(key) || !Object.hasOwn(descriptor,'value'))) {
+    invalid(label+' has unknown or invalid fields.');
+  }
+}
+
+function vector(value,length,low,high,label) {
+  if (!Array.isArray(value) || value.length!==length ||
+    Array.from(value).some(entry=>!Number.isFinite(entry) || entry<low || entry>high)) {
+    invalid(label+' must contain '+length+' finite values between '+low+' and '+high+'.');
+  }
+  return [...value];
+}
+
+function part(value) {
+  properties(value,['id','shape','sizeM','positionM','rotation','color'],'Model part');
+  if (typeof value.id!=='string' || !ID.test(value.id)) invalid('Use a stable model part ID.');
+  if (!MODEL_SHAPES.includes(value.shape)) invalid('Choose box, sphere, or cylinder for each model part.');
+  const color = value.color ?? '#71857c';
+  if (typeof color!=='string' || !/^#[a-f\d]{6}$/i.test(color)) invalid('Model color must be an RGB hex value.');
+  const rotation = vector(value.rotation ?? IDENTITY,4,-1,1,'Model part rotation');
+  const norm = Math.hypot(...rotation);
+  if (norm<1e-6) invalid('A model part rotation needs a nonzero quaternion.');
+  return {id:value.id,shape:value.shape,sizeM:vector(value.sizeM,3,0.0005,1,'Model part dimensions'),
+    positionM:vector(value.positionM ?? ZERO,3,-1,1,'Model part position'),
+    rotation:rotation.map(component=>component/norm),color:color.toLowerCase()};
+}
+
+// X is right, Y is up and Z points toward the device's front in the local CAD.
+// Cylinders use local Y as their axis. Size gives the full width, height, and depth.
+export function validateParametricModel(value) {
+  properties(value,['id','name','productId','anchor','jointId','positionM','parts'],'Parametric model');
+  if (typeof value.id!=='string' || !ID.test(value.id)) invalid('Use a stable model ID.');
+  if (typeof value.productId!=='string' || !ID.test(value.productId)) invalid('Specify the target product ID.');
+  if (typeof value.name!=='string' || !value.name.trim() || value.name.length>100) invalid('Supply a short model name.');
+  const anchor=value.anchor ?? 'top';
+  if (!['origin','top'].includes(anchor)) invalid('Model anchor must be top or origin.');
+  if (value.jointId!==undefined && (typeof value.jointId!=='string' || !ID.test(value.jointId))) {
+    invalid('Use one of the product model joint IDs.');
+  }
+  if (!Array.isArray(value.parts) || !value.parts.length || value.parts.length>MAX_MODEL_PARTS) {
+    invalid('Supply 1–'+MAX_MODEL_PARTS+' solid parts.');
+  }
+  const parts=Array.from(value.parts,part);
+  if (new Set(parts.map(entry=>entry.id)).size!==parts.length) invalid('Model part IDs must be unique.');
+  return {id:value.id,name:value.name.trim(),productId:value.productId,anchor,
+    ...(value.jointId!==undefined ? {jointId:value.jointId} : {}),
+    positionM:vector(value.positionM ?? ZERO,3,-1,1,'Model position'),parts};
+}
+
+export function validateProjectModels(value) {
+  if (!Array.isArray(value) || value.length>MAX_PROJECT_MODELS) invalid('A project can have up to '+MAX_PROJECT_MODELS+' models.');
+  const models=Array.from(value,validateParametricModel);
+  if (new Set(models.map(model=>model.id)).size!==models.length) invalid('Project model IDs must be unique.');
+  return models;
+}
+
+export function upsertParametricModel(project,value) {
+  const model=validateParametricModel(value);
+  if (model.productId!==project.scene?.productId) invalid('The model must target the controller selected in this project.');
+  const models=project.models ?? [];
+  const index=models.findIndex(entry=>entry.id===model.id);
+  return {model,models:validateProjectModels(index===-1
+    ? [...models,model] : models.map((entry,offset)=>offset===index ? model : entry))};
+}

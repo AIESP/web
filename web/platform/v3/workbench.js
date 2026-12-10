@@ -1,7 +1,38 @@
 import {mountDockPanels,workbenchBand,WORKBENCH_SPACES} from './panels.js';
+import {createTaskCheckpointStore} from './agent/task-checkpoints.js';
 
 const LABELS={program:'编程',build:'搭建',simulate:'仿真'};
-const RESOURCE_LABELS={project:'项目',controller:'主控',accessories:'配件',models:'模型',firmware:'固件'};
+const RESOURCE_LABELS={project:['项目','Project'],controller:['主控','Controller'],accessories:['配件','Accessories'],models:['模型','Models'],firmware:['固件','Firmware']};
+const AGENT_TOOL_LABELS = {
+  catalog_search: ['查找设备', 'Searching the catalog'],
+  controller_select: ['选择主控', 'Selecting the controller'],
+  firmware_build: ['编译固件', 'Building firmware'],
+  firmware_load: ['装载固件', 'Loading firmware'],
+  knowledge_read: ['查阅设备资料', 'Reading device references'],
+  project_apply_files: ['更新源码', 'Updating source'],
+  project_context: ['检查当前项目', 'Inspecting the project'],
+  project_list_files: ['查看项目文件', 'Listing project files'],
+  project_read_file: ['读取源码', 'Reading source'],
+  project_write_file: ['写入源码', 'Writing source'],
+  run_assert_serial: ['核对串口输出', 'Checking serial output'],
+  run_start: ['启动仿真', 'Starting simulation'],
+  skill_read: ['读取工作台操作说明', 'Reading workbench instructions'],
+};
+const AGENT_ERRORS = {
+  CONTEXT_BUDGET: ['任务资料超出上下文上限。', 'The task exceeded its context limit.'],
+  MODEL_FIRST_RESPONSE_TIMEOUT: ['模型服务超时，尚未收到回复。', 'The model service timed out before responding.'],
+  MODEL_IDLE_TIMEOUT: ['模型响应中断，等待后续数据超时。', 'The model stream timed out while waiting for more data.'],
+  MODEL_OVERLOADED: ['模型服务负载过高，请稍后再试。', 'The model service is overloaded. Try again shortly.'],
+  MODEL_STREAM_INTERRUPTED: ['模型连接在回复过程中断开。', 'The model disconnected during its response.'],
+  MODEL_STREAM_ERROR: ['模型服务返回了流式错误。', 'The model service reported a streaming error.'],
+  MODEL_AUTH: ['模型服务拒绝了认证，请检查配对或 API Key。', 'The model service rejected authentication. Check the pairing or API key.'],
+  MODEL_NETWORK_OR_CORS: ['连不上模型服务，请检查服务地址和网络。', 'The model service is unreachable. Check its URL and network access.'],
+  MODEL_OUTPUT_TRUNCATED: ['模型回复达到输出上限，当前任务已停止。', 'The model reached its output limit and the task stopped.'],
+  MODEL_RATE_LIMIT: ['模型服务正忙，请稍后再试。', 'The model service is busy. Try again shortly.'],
+  STALE_CONTEXT: ['任务期间项目发生变化，请基于当前项目重新发起任务。', 'The project changed during this task. Submit a task for the current project.'],
+  TOKEN_BUDGET: ['任务已达到用量上限。可在任务页查看已执行的步骤。', 'The task reached its token limit. Check Tasks for the steps that ran.'],
+};
+const WORKBENCH_AGENT_BUDGET = {maxTurns:12,maxTotalTokens:96_000,maxOutputTokens:4096};
 const ICONS={project:'M4 5h6l2 2h8v12H4z',controller:'M7 7h10v10H7z M4 9h3m-3 6h3m10-6h3m-3 6h3M9 4v3m6-3v3M9 17v3m6-3v3',accessories:'m12 3 8 5v9l-8 5-8-5V8z M4 8l8 5 8-5M12 13v9',models:'m12 3 9 5-9 5-9-5z M3 12l9 5 9-5M3 16l9 5 9-5',firmware:'m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',ai:'M8 8h8l3 3v7H5v-7zM12 3v5M8 13h1m6 0h1M9 17h6',menu:'M4 6h16M4 12h16M4 18h16',close:'m6 6 12 12M18 6 6 18',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',save:'M5 3h12l4 4v14H3V3z M7 3v6h10V3M7 21v-8h10v8',plus:'M12 4v16M4 12h16',help:'M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3v1 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20'};
 const text=(tag,cls,value)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
 function icon(name){const node=document.createElementNS('http://www.w3.org/2000/svg','svg');node.setAttribute('viewBox','0 0 24 24');node.setAttribute('fill','none');node.setAttribute('stroke','currentColor');node.setAttribute('stroke-width','1.7');node.setAttribute('stroke-linecap','round');node.setAttribute('stroke-linejoin','round');node.setAttribute('aria-hidden','true');const path=document.createElementNS(node.namespaceURI,'path');path.setAttribute('d',ICONS[name]||ICONS.project);node.append(path);return node;}
@@ -28,30 +59,99 @@ export async function mountV3Workbench({api,sceneView,getScene,getCatalog,action
   let disposed=false,space='build',band=workbenchBand(document.documentElement.clientWidth),resource='controller',overlay=null,aiPinned=true,resourcePinned=true,latestState=await api.observe(),serviceSet=services,projectStop,workspaceStop,agentSession,agentBusy=false,agentOutput,selectedFile=null,fileBaseline=null,dirtyFile=false,activeAiTab='chat',saveTimer=0,saving=false,savedRevision=null,projectStatus='项目服务未连接',lastContext=null,advancedEditor,editorLoading,advancedFile=null,advancedContent=null,activeSignal=null,syncingWorkspace=false;
   const sizes={left:248,right:336};
   let sensorFrame=0;
-  const cleanups=[],resourceViews={},fileButtons=new Map(),samples=[],timelineRows=[],tasks=[];
+  let buildDiagnostics=[];
+  const cleanups=[],resourceViews={},fileButtons=new Map(),samples=[],timelineRows=[],tasks=new Map();
+  const responseText=new Map();
+  let agentClock,agentStartedAt=0;
+  let markdownRenderer,markdownLoad,markdownFrame,markdownReply;
+  let projectSavePromise;
+  let agentOperation,resumeRecord;
+  const checkpointStore=createTaskCheckpointStore({getContext:currentContext});
+  const aiLanguage = document.documentElement.lang.toLowerCase().startsWith('en') ? 1 : 0;
+  const aiText = (zh,en) => aiLanguage ? en : zh;
+  const taskTime=new Intl.DateTimeFormat(aiLanguage?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  let connectionStorePromise;
   const report=error=>{onError(error);announce(error?.message||String(error),true);};
   const header=text('header','v3-header');header.id='v3-header';
   const brand=text('a','v3-brand');brand.href='./';brand.setAttribute('aria-label','AIESP 工作台');brand.append(text('span','v3-brand-mark','E·'),text('strong','','AIESP 3.0'));
   const projectArea=text('div','v3-project-area'),projectButton=button('未命名项目','v3-project-button','project'),saveState=text('span','v3-save-state','场景自动保存');projectButton.id='v3-project-menu-button';projectButton.setAttribute('aria-haspopup','menu');projectButton.setAttribute('aria-expanded','false');
   const projectMenu=text('div','v3-menu');projectMenu.id='v3-project-menu';projectMenu.hidden=true;projectMenu.setAttribute('role','menu');projectButton.setAttribute('aria-controls',projectMenu.id);projectArea.append(projectButton,saveState,projectMenu);
-  const spaces=text('nav','v3-spaces');spaces.setAttribute('aria-label','工作空间');
-  for(const id of WORKBENCH_SPACES){const tab=button(LABELS[id],'v3-space-button');tab.dataset.workspace=id;tab.setAttribute('aria-pressed',String(id===space));tab.addEventListener('click',()=>void setSpace(id));spaces.append(tab);}
+  const spaces=text('nav','v3-spaces');spaces.setAttribute('aria-label',aiText('工作空间','Workspaces'));
+  for(const id of WORKBENCH_SPACES){const tab=button(aiText(LABELS[id],{program:'Code',build:'Build',simulate:'Simulate'}[id]),'v3-space-button');tab.dataset.workspace=id;tab.setAttribute('aria-pressed',String(id===space));tab.addEventListener('click',()=>void setSpace(id));spaces.append(tab);}
   const runtimeControls=text('div','v3-runtime-controls');runtimeControls.setAttribute('aria-label','项目运行控制');
   const start=document.getElementById('start-runtime'),pause=document.getElementById('pause-runtime'),restart=document.getElementById('reset-runtime'),clock=text('output','v3-clock',formatSimulationTime(latestState.stats?.time));clock.id='v3-simulation-time';clock.setAttribute('aria-label','仿真时间');runtimeControls.append(start,pause,restart,clock);
-  const globalActions=text('div','v3-global-actions'),share=document.getElementById('share-scene'),help=button('帮助说明','v3-icon-button','help'),settings=button('工作台设置','v3-icon-button','settings'),more=button('更多','v3-icon-button v3-more','menu');help.setAttribute('aria-label','帮助与说明');settings.setAttribute('aria-label','工作台设置');more.setAttribute('aria-label','更多项目与运行操作');more.setAttribute('aria-expanded','false');
-  const moreMenu=text('div','v3-menu v3-more-menu');moreMenu.id='v3-more-menu';moreMenu.hidden=true;moreMenu.setAttribute('role','menu');more.setAttribute('aria-controls',moreMenu.id);globalActions.append(share,help,settings,more,moreMenu);header.append(brand,projectArea,spaces,runtimeControls,globalActions);
+  const globalActions=text('div','v3-global-actions'),share=document.getElementById('share-scene'),help=button('帮助说明','v3-icon-button','help'),settings=button(aiText('设置','Settings'),'v3-icon-button','settings'),more=button('更多','v3-icon-button v3-more','menu');help.setAttribute('aria-label','帮助与说明');settings.setAttribute('aria-label',aiText('设置','Settings'));settings.title=aiText('设置','Settings');more.setAttribute('aria-label',aiText('更多操作与链接','More actions and links'));more.setAttribute('aria-expanded','false');
+  const headerLinks=[...originalHeader.querySelectorAll('.header-secondary > .header-repositories,.header-secondary > .header-skills')];
+  if(share?.firstChild?.nodeType===3)share.firstChild.nodeValue=aiText('分享 ','Share ');
+  for(const [node,label]of [[pause,aiText('暂停仿真','Pause simulation')],[restart,aiText('重启仿真','Restart simulation')]]){node.setAttribute('aria-label',label);node.title=label;}
+  const moreMenu=text('div','v3-menu v3-more-menu');moreMenu.id='v3-more-menu';moreMenu.hidden=true;moreMenu.setAttribute('role','menu');more.setAttribute('aria-controls',moreMenu.id);globalActions.append(share,help,settings,more,moreMenu);
+  const headerLeft=text('div','v3-header-left'),headerCenter=text('div','v3-header-center'),headerRight=text('div','v3-header-right');headerLeft.append(brand,projectArea);headerCenter.append(spaces);headerRight.append(runtimeControls,globalActions);header.append(headerLeft,headerCenter,headerRight);
   const rail=text('nav','v3-activity-rail');rail.setAttribute('aria-label','项目与资源');
   const sidebar=text('aside','v3-resources');sidebar.id='v3-resources';sidebar.setAttribute('aria-label','项目资源');
   const sidebarHeading=text('div','v3-sidebar-heading'),sidebarTitle=text('h2','','主控'),closeResource=button('','v3-icon-button','close');closeResource.setAttribute('aria-label','关闭资源栏');closeResource.addEventListener('click',()=>{if(band==='desktop'){resourcePinned=false;paintLayout();persistLayout();}else setOverlay(null);});sidebarHeading.append(sidebarTitle,closeResource);sidebar.append(sidebarHeading);
-  for(const [id,label]of Object.entries(RESOURCE_LABELS)){const entry=button(label,'v3-activity',id);entry.dataset.resource=id;entry.setAttribute('aria-label',label);entry.addEventListener('click',()=>showResource(id));rail.append(entry);const view=text('section','v3-resource-view');view.dataset.resourceView=id;view.hidden=id!==resource;resourceViews[id]=view;sidebar.append(view);}
+  for(const [id,translation]of Object.entries(RESOURCE_LABELS)){const label=translation[aiLanguage],entry=button(label,'v3-activity',id);entry.dataset.resource=id;entry.setAttribute('aria-label',label);entry.addEventListener('click',()=>showResource(id));rail.append(entry);const view=text('section','v3-resource-view');view.dataset.resourceView=id;view.hidden=id!==resource;resourceViews[id]=view;sidebar.append(view);}
+  const resourceSwitch=text('select','v3-resource-switch');
+  resourceSwitch.setAttribute('aria-label',aiText('资源分类','Resource category'));
+  resourceSwitch.hidden=band!=='mobile';
+  sidebarTitle.hidden=band==='mobile';
+  for(const [id,translation] of Object.entries(RESOURCE_LABELS)){
+    resourceSwitch.append(new Option(translation[aiLanguage],id));
+  }
+  resourceSwitch.addEventListener('change',()=>showResource(resourceSwitch.value));
+  sidebarHeading.insertBefore(resourceSwitch,closeResource);
   const collapse=button('','v3-activity v3-collapse','menu');collapse.setAttribute('aria-label','展开或收起资源栏');collapse.addEventListener('click',()=>{if(band==='desktop'){resourcePinned=!resourcePinned;paintLayout();}else setOverlay(overlay==='resources'?null:'resources');});rail.append(collapse);
   const projectHeading=text('h3','','项目文件'),projectSummary=text('p','helper','连接项目后可保存源码、装配和布局。'),newFile=button('新建文件','v3-button v3-quiet','plus'),fileTree=text('div','v3-file-tree');newFile.addEventListener('click',()=>void createSourceFile());resourceViews.project.append(projectHeading,projectSummary,newFile,fileTree);
   const controllerSection=configuration.querySelector(':scope > .panel-section:not(.firmware-section):not(.keyboard-section)');if(controllerSection)resourceViews.controller.append(controllerSection);const keys=configuration.querySelector('.keyboard-section');if(keys)resourceViews.controller.append(keys);
-  const firmwareSection=configuration.querySelector('.firmware-section');if(firmwareSection)resourceViews.firmware.append(firmwareSection);
+  const deviceSearch=document.getElementById('search-devices');
+  if(deviceSearch){const searchRow=text('div','v3-controller-search');deviceSearch.classList.add('v3-device-search');deviceSearch.append(text('span','',aiText('搜索所有设备','Search devices')));searchRow.append(deviceSearch);resourceViews.controller.prepend(searchRow);}
+  const firmwareSection=configuration.querySelector('.firmware-section');
+  if(firmwareSection){
+    firmwareSection.querySelector(':scope > .section-label')?.remove();
+    resourceViews.firmware.append(firmwareSection);
+  }
   const detailSections=[...inspector.querySelectorAll(':scope > details.connection-tools')];
-  for(const details of detailSections){const label=details.querySelector('summary')?.textContent||'';if(label.includes('浏览全部配件')){details.open=true;resourceViews.accessories.append(details);}else if(label.includes('DIY'))resourceViews.models.append(details);}
+  const objectSection=text('section','v3-accessory-objects'),objectList=text('div','v3-project-objects');
+  const objectHeading=text('div','v3-accessory-heading'),objectTitle=text('h3','',aiText('项目对象','Project objects'));
+  const objectActions=text('div','v3-accessory-actions');
+  objectTitle.id='v3-accessory-objects-title';
+  objectSection.setAttribute('aria-labelledby',objectTitle.id);
+  objectHeading.append(objectTitle,objectActions);
+  objectSection.append(objectHeading,objectList);
+  for(const details of detailSections){
+    if(details.querySelector('#open-diy,#copy-embed')){
+      details.querySelector(':scope > .panel-section > .section-label > h2')?.remove();
+    }
+    if(details.querySelector('#accessory-select')){
+      const library=details.querySelector(':scope > .panel-section');
+      const heading=text('div','v3-accessory-heading'),title=text('h3','',aiText('配件库','Accessory library'));
+      title.id='v3-accessory-library-title';
+      library.classList.add('v3-accessory-library');
+      library.setAttribute('aria-labelledby',title.id);
+      const search=library.querySelector('#search-accessories');
+      search.classList.add('v3-accessory-search');
+      search.append(text('span','',aiText('搜索','Search')));
+      heading.append(title,search);
+      const badge=library.querySelector('#accessory-count'),clear=library.querySelector('#clear-accessories');
+      badge.title=aiText('项目配件数量','Accessories in the project');
+      clear.textContent=aiText('清空草稿','Clear draft');
+      objectActions.append(badge,clear);
+      const add=library.querySelector('#add-accessory'),notice=library.querySelector('#accessory-filter-note');
+      add.textContent=aiText('添加','Add');
+      add.parentElement.after(notice);
+      const planner=library.querySelector('a[href="./accessory-planner.html"]');
+      if(planner){
+        planner.textContent=aiText('配件兼容与接线规划 ↗','Compatibility and wiring ↗');
+        notice.after(planner.parentElement);
+      }
+      library.querySelector(':scope > .section-label')?.replaceWith(heading);
+      resourceViews.accessories.append(library);
+      details.remove();
+    }else if(details.querySelector('#open-diy')){
+      resourceViews.models.append(details);
+    }
+  }
+  resourceViews.accessories.append(objectSection);
   const modelInfo=text('div','v3-model-info'),modelName=text('h3'),modelNote=text('p','helper','外观、电子行为与机械描述分别管理。'),modelAppearance=button('外壳与贴纸','v3-button');modelAppearance.addEventListener('click',()=>{void dockPanels.open('device');const details=document.getElementById('shell-settings');if(details)details.open=true;setOverlay(null);});modelInfo.append(modelName,modelNote,modelAppearance);resourceViews.models.prepend(modelInfo);
-  const objectList=text('div','v3-project-objects');resourceViews.accessories.append(text('h3','','项目对象'),objectList);
   const stageContent=text('div','v3-device-panel'),stageToolbar=workspace.querySelector('.workspace-toolbar'),viewer=workspace.querySelector('.viewer-area')||stage,transport=workspace.querySelector('.transport');if(stageToolbar)stageContent.append(stageToolbar);stageContent.append(viewer);if(transport)stageContent.append(transport);
   const properties=text('div','v3-properties-panel'),accessoryList=document.getElementById('accessory-list');if(accessoryList)properties.append(accessoryList);
   const extras=text('div','v3-environment-panel'),viewerChrome=workspace.querySelector(':scope > .viewer-chrome-toggle'),workspaceDialogs=[...workspace.querySelectorAll(':scope > dialog')];extras.append(text('p','helper','仅显示当前设备已实现的输入与环境能力。'));
@@ -63,24 +163,175 @@ export async function mountV3Workbench({api,sceneView,getScene,getCatalog,action
   const code=text('section','v3-code-panel'),codeToolbar=text('div','v3-code-toolbar'),fileName=text('strong','','未打开源文件'),saveCode=button('保存源码','v3-button','save'),sourceStatus=text('span','v3-muted','项目工具未连接'),editor=text('textarea','v3-source-editor'),editorMount=text('div','v3-editor-host');editorMount.id='v3-code-editor-mount';editor.spellcheck=false;editor.setAttribute('aria-label','固件源码');editor.placeholder='在左侧项目中创建或打开源文件。';editor.disabled=true;editor.maxLength=1024*1024;editor.addEventListener('input',()=>{dirtyFile=true;sourceStatus.textContent='源码尚未保存';scheduleSave();});editor.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();void saveSource();}});saveCode.addEventListener('click',()=>void saveSource());codeToolbar.append(fileName,sourceStatus,saveCode);editorMount.append(editor);code.append(codeToolbar,editorMount);
   const buildOutput=text('div','v3-build-output'),buildLog=text('pre','','编译环境未连接。源码编辑与导入已有固件仍可使用。');buildLog.id='v3-build-log';buildLog.setAttribute('aria-label','真实构建输出');buildOutput.append(buildLog);
   const testsPanel=text('section','v3-tests-panel'),testText=labelledInput('期望当前 UART0 包含',{placeholder:'输入固件实际输出中的文字'}),testRun=button('检查运行输出','v3-button'),testResult=text('pre','v3-test-result','尚未执行断言。');testRun.addEventListener('click',async()=>{if(!testText.input.value.trim())return;testRun.disabled=true;const context=currentContext();try{const state=await api.waitFor({port:'uart0',serialIncludes:testText.input.value.slice(0,1000),timeoutMs:10000});if(!sameContext(context,currentContext()))throw new Error('项目已更换，请重新检查。');testResult.textContent=`断言通过 · ${state.product?.id||state.scene?.productId}\n固件：${state.firmware?.artifacts?.[0]?.sha256||state.firmware?.sha256||'以当前运行产物为准'}\n匹配内容：${testText.input.value.slice(0,1000)}`;}catch(error){testResult.textContent=`断言失败：${error.message}`;}finally{testRun.disabled=false;}});testsPanel.append(text('p','helper','读取当前真实固件日志；此检查不会生成或替换测试固件。'),testText.root,testRun,testResult);
-  const panelHeader=text('div','v3-dock-toolbar'),panelCaption=text('span','v3-dock-caption','产品工作台'),panelSelect=text('select','v3-panel-select');panelSelect.setAttribute('aria-label','选择功能面板');const addPanel=button('添加面板','v3-button v3-quiet','plus'),splitPanel=button('分组','v3-button v3-quiet'),maximize=button('最大化','v3-button v3-quiet'),resetPanels=button('恢复布局','v3-button v3-quiet');panelHeader.append(panelCaption,panelSelect,addPanel,splitPanel,maximize,resetPanels);
-  const dockMount=text('div','v3-dock-mount');dockMount.id='v3-dock';workspace.replaceChildren(panelHeader,dockMount,...workspaceDialogs,...(viewerChrome?[viewerChrome]:[]));workspace.classList.add('v3-workspace');
-  const definitions=[{id:'device',title:'3D 工作台',element:stageContent},{id:'code',title:'固件源码',element:code},{id:'connections',title:'系统连接图',element:originalNodes.connections},{id:'serial',title:'串口与事件',element:originalNodes.console},{id:'sensors',title:'传感器',element:sensors},{id:'properties',title:'对象属性',element:properties},{id:'environment',title:'环境与设备工具',element:extras},{id:'timeline',title:'事件时间轴',element:timeline},{id:'build-output',title:'构建输出',element:buildOutput},{id:'tests',title:'运行断言',element:testsPanel}].filter(item=>item.element);
+  const panelHeader=text('div','v3-dock-toolbar v3-tab-actions'),panelSelect=text('select','v3-panel-select');panelHeader.id='v3-panel-actions';panelHeader.setAttribute('role','toolbar');panelHeader.setAttribute('aria-label','中央面板操作');panelSelect.setAttribute('aria-label','选择功能面板');const addPanel=button('添加面板','v3-button v3-quiet','plus'),splitPanel=button('分组','v3-button v3-quiet'),maximize=button('最大化','v3-button v3-quiet'),resetPanels=button('恢复布局','v3-button v3-quiet');for(const [node,id,label]of [[addPanel,'add','打开所选面板'],[splitPanel,'split','分组显示所选面板'],[maximize,'maximize','最大化或还原当前组'],[resetPanels,'reset','恢复当前空间布局']]){node.dataset.dockAction=id;node.setAttribute('aria-label',label);node.title=label;}panelHeader.append(panelSelect,addPanel,splitPanel,maximize,resetPanels);
+  const dockMount=text('div','v3-dock-mount');dockMount.id='v3-dock';workspace.replaceChildren(dockMount,...workspaceDialogs,...(viewerChrome?[viewerChrome]:[]));workspace.classList.add('v3-workspace');
+  const mechanicsMount=text('section','v3-mechanics-panel');mechanicsMount.id='v3-mechanics-mount';
+  const definitions=[{id:'device',title:'3D 工作台',element:stageContent},{id:'code',title:'固件源码',element:code},{id:'connections',title:'系统连接图',element:originalNodes.connections},{id:'serial',title:'串口与事件',element:originalNodes.console},{id:'sensors',title:'传感器',element:sensors},{id:'properties',title:'对象属性',element:properties},{id:'mechanics',title:document.documentElement.lang.startsWith('en')?'Mechanics':'机械结构',element:mechanicsMount},{id:'environment',title:'环境与设备工具',element:extras},{id:'timeline',title:'事件时间轴',element:timeline},{id:'build-output',title:'构建输出',element:buildOutput},{id:'tests',title:'运行断言',element:testsPanel}].filter(item=>item.element);
   for(const definition of definitions)panelSelect.append(new Option(definition.title,definition.id));
   const ai=text('aside','v3-ai');ai.id='v3-ai';ai.setAttribute('aria-label','AI 智能体');const aiHeading=text('div','v3-sidebar-heading'),aiTitle=text('h2','','AI 智能体'),closeAi=button('','v3-icon-button','close');closeAi.setAttribute('aria-label','关闭 AI 区域');closeAi.addEventListener('click',()=>{if(band==='desktop'){aiPinned=false;paintLayout();}else setOverlay(null);});aiHeading.append(aiTitle,closeAi);
   const aiTabs=text('div','v3-ai-tabs');aiTabs.setAttribute('role','tablist');const aiViews={chat:text('div','v3-ai-chat'),tasks:text('div','v3-ai-task-list'),changes:text('div','v3-ai-changes')};
   for(const [id,label]of Object.entries({chat:'对话',tasks:'任务',changes:'变更'})){const tab=button(label,'v3-ai-tab');tab.dataset.aiTab=id;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(id==='chat'));tab.setAttribute('aria-controls',`v3-ai-${id}`);tab.addEventListener('click',()=>{activeAiTab=id;paintAiTab();});aiTabs.append(tab);aiViews[id].id=`v3-ai-${id}`;aiViews[id].hidden=id!=='chat';aiViews[id].setAttribute('role','tabpanel');}
-  const providerButton=button('自备 Key · 未配置','v3-provider-button','settings'),aiBody=text('div','v3-ai-body'),aiWelcome=text('div','v3-ai-welcome');aiWelcome.append(icon('ai'),text('h3','','让 AI 参与设备开发'),text('p','','连接自己的模型服务后，使用项目工具编程、搭建和验证设备。'));aiViews.chat.append(aiWelcome);aiBody.append(...Object.values(aiViews));
-  const aiContext=text('div','v3-ai-context','当前项目 · 当前设备'),composer=text('form','v3-ai-composer'),prompt=text('textarea');prompt.placeholder='让 AI 编程、搭建或验证设备…';prompt.setAttribute('aria-label','向 AI 发送项目任务');prompt.rows=3;const composerActions=text('div','v3-composer-actions'),usage=text('span','v3-muted','使用量由模型服务返回'),stop=button('停止任务','v3-button v3-quiet'),send=button('发送','v3-button v3-primary');send.type='submit';stop.disabled=true;stop.addEventListener('click',()=>agentSession?.cancel('user'));composerActions.append(usage,stop,send);composer.append(prompt,composerActions);composer.addEventListener('submit',event=>{event.preventDefault();void runAgent();});ai.append(aiHeading,aiTabs,providerButton,aiBody,aiContext,composer);
+  const providerButton=button(aiText('模型未连接 · 打开设置','Connect a model in Settings'),'v3-provider-button','settings'),aiBody=text('div','v3-ai-body'),aiWelcome=text('div','v3-ai-welcome');aiWelcome.append(icon('ai'),text('h3','','让 AI 参与设备开发'),text('p','','连接自己的模型服务后，使用项目工具编程、搭建和验证设备。'));aiViews.chat.append(aiWelcome);aiBody.append(...Object.values(aiViews));
+  const aiContext=text('div','v3-ai-context','当前项目 · 当前设备'),composer=text('form','v3-ai-composer'),prompt=text('textarea');
+  prompt.placeholder=aiText('让 AI 编程、搭建或验证设备…','Ask AI to program, assemble or test a device…');
+  prompt.setAttribute('aria-label',aiText('向 AI 发送项目任务','Send a project task to AI'));
+  prompt.rows=3;
+  const aiProgress=text('div','v3-ai-progress'),composerActions=text('div','v3-composer-actions');
+  const progressLabel=text('span'),progressTime=text('span','v3-progress-time');
+  progressLabel.setAttribute('role','status');
+  progressTime.setAttribute('aria-hidden','true');
+  aiProgress.append(progressLabel,progressTime);
+  aiProgress.hidden=true;
+  const usage=text('span','v3-muted'),stop=button(aiText('停止任务','Stop task'),'v3-button v3-quiet');
+  const pauseTask=button(aiText('暂停任务','Pause task'),'v3-button v3-quiet');
+  const send=button(aiText('发送','Send'),'v3-button v3-primary');
+  send.type='submit';
+  stop.disabled=true;
+  pauseTask.disabled=true;
+  stop.addEventListener('click',()=>void stopAgent('user').catch(report));
+  pauseTask.addEventListener('click',()=>{
+    if (agentBusy && agentOperation?.canPause) {
+      agentOperation.canPause=false;
+      pauseTask.disabled=true;
+      setAiProgress('pausing',aiText('正在暂停，等待已开始的操作结束…','Pausing after the current operation settles…'));
+      void agentSession.suspend().catch(error=>showAgentError(error.code,error.message));
+    } else if (!agentBusy && resumeRecord?.resumable) {
+      void runAgent(resumeRecord);
+    }
+  });
+  prompt.addEventListener('keydown',event=>{
+    if (event.key!=='Enter' || event.shiftKey || event.isComposing || event.keyCode===229) return;
+    event.preventDefault();
+    if (!agentBusy) composer.requestSubmit();
+  });
+  composerActions.append(usage,pauseTask,stop,send);
+  composer.append(prompt,composerActions);
+  composer.addEventListener('submit',event=>{event.preventDefault();void runAgent();});
+  ai.append(aiHeading,aiTabs,providerButton,aiBody,aiContext,aiProgress,composer);
   const scrim=button('关闭面板','v3-scrim');scrim.tabIndex=-1;scrim.hidden=true;scrim.addEventListener('click',()=>setOverlay(null));
   const mobileNav=text('nav','v3-mobile-nav');mobileNav.setAttribute('aria-label','移动工作区');for(const [id,label,symbol]of [['resources','项目','project'],['workbench','工作台','accessories'],['ai','AI','ai']]){const entry=button(label,'v3-mobile-entry',symbol);entry.dataset.mobileView=id;entry.addEventListener('click',()=>id==='workbench'?setOverlay(null):setOverlay(overlay===id?null:id));mobileNav.append(entry);}
   const footer=text('footer','v3-statusbar'),saveFooter=text('span','','场景自动保存'),runtimeFooter=text('span'),toolsFooter=text('span','','项目工具未连接'),notice=text('div','v3-notice');notice.id='v3-workbench-notice';notice.hidden=true;notice.setAttribute('role','status');footer.append(saveFooter,runtimeFooter,toolsFooter);
-  const legacyDialog=text('dialog','v3-dialog'),legacyTitle=text('div','v3-dialog-heading'),legacyClose=button('关闭','v3-button');legacyTitle.append(text('h2','','说明与工作台设置'),legacyClose);legacyDialog.append(legacyTitle);const legacyActions=originalHeader.querySelector('.header-secondary');if(legacyActions)legacyDialog.append(legacyActions);for(const child of [...configuration.children])legacyDialog.append(child);legacyClose.addEventListener('click',()=>legacyDialog.close());help.addEventListener('click',()=>legacyDialog.showModal());settings.addEventListener('click',()=>legacyDialog.showModal());
+  const legacyDialog=text('dialog','v3-dialog v3-settings-dialog'),legacyTitle=text('div','v3-dialog-heading');
+  const settingsTitle=text('h2','',aiText('设置','Settings')),legacyClose=button(aiText('关闭','Close'),'v3-button');
+  settingsTitle.id='v3-settings-title';
+  legacyDialog.setAttribute('aria-labelledby',settingsTitle.id);
+  legacyTitle.append(settingsTitle,legacyClose);
+  const settingsTabs=text('div','v3-settings-tabs');
+  settingsTabs.setAttribute('role','tablist');
+  settingsTabs.setAttribute('aria-label',aiText('设置分类','Settings categories'));
+  const settingsPages={general:text('section','v3-settings-panel'),model:text('section','v3-settings-panel')};
+  const settingsButtons={};
+  for (const [id,label] of Object.entries({general:aiText('常规','General'),model:aiText('模型服务','Model service')})) {
+    const tab=button(label,'v3-ai-tab');
+    const page=settingsPages[id];
+    tab.id='v3-settings-tab-'+id;
+    tab.setAttribute('role','tab');
+    page.id='v3-settings-panel-'+id;
+    page.setAttribute('role','tabpanel');
+    page.setAttribute('aria-labelledby',tab.id);
+    tab.setAttribute('aria-controls',page.id);
+    tab.addEventListener('click',()=>selectSettings(id));
+    tab.addEventListener('keydown',event=>{
+      if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      const next=id==='general'?'model':'general';
+      selectSettings(next);
+      settingsButtons[next].focus();
+    });
+    settingsButtons[id]=tab;
+    settingsTabs.append(tab);
+  }
+  function selectSettings(section) {
+    const current=Object.hasOwn(settingsPages,section)?section:'general';
+    for (const [id,page] of Object.entries(settingsPages)) {
+      page.hidden=id!==current;
+      settingsButtons[id].setAttribute('aria-selected',String(id===current));
+      settingsButtons[id].tabIndex=id===current?0:-1;
+    }
+  }
+  function openSettings(section='general') {
+    selectSettings(section);
+    if (!legacyDialog.open) legacyDialog.showModal();
+    settingsButtons[section]?.focus();
+  }
+  const legacyActions=originalHeader.querySelector('.header-secondary');
+  for(const link of headerLinks)globalActions.insertBefore(link,help);
+  const generalList=text('div','v3-settings-list');
+  const languageMount=legacyActions?.querySelector('[data-language-mount]');
+  if(languageMount){const row=text('div','v3-setting-row'),label=text('label','v3-setting-label',aiText('语言','Language'));label.htmlFor='language-select';row.append(label,languageMount);generalList.append(row);}
+  const sceneConfig=legacyActions?.querySelector('.header-config');
+  if(sceneConfig){const row=text('div','v3-setting-row'),label=text('span','v3-setting-label',aiText('场景配置','Scene configuration')),toggle=sceneConfig.querySelector('[data-menu-toggle]');if(toggle?.firstChild?.nodeType===3)toggle.firstChild.nodeValue=aiText('导入 / 导出 ','Import / export ');row.append(label,sceneConfig);generalList.append(row);}
+  if(legacyActions)for(const child of [...legacyActions.children])if(!headerLinks.includes(child)&&child!==languageMount&&child!==sceneConfig)generalList.append(child);
+  settingsPages.general.append(generalList);
+  configuration.querySelector(':scope > .panel-heading')?.remove();
+  configuration.querySelector(':scope > .panel-footer > a[href*="github.com"]')?.remove();
+  for(const child of [...configuration.children])settingsPages.general.append(child);
+  const providerSettings=createProviderSettings();
+  const connectionPrivacy=text('div','v3-model-privacy');
+  const connectionStatus=text('p','helper');
+  connectionStatus.setAttribute('role','status');
+  const forgetConnection=button(aiText('清除保存的连接','Forget saved connection'),'v3-button v3-quiet');
+  forgetConnection.hidden=true;
+  forgetConnection.addEventListener('click',async()=>{
+    try {
+      await (await connectionStore()).clear();
+      forgetConnection.hidden=true;
+      connectionStatus.textContent=aiText('已清除本机保存的连接。','Saved connection cleared.');
+    } catch (error) {
+      connectionStatus.textContent=bounded(error.message,250);
+    }
+  });
+  connectionPrivacy.append(connectionStatus,forgetConnection);
+  settingsPages.model.append(providerSettings.details,connectionPrivacy);
+  legacyDialog.append(legacyTitle,settingsTabs,settingsPages.general,settingsPages.model);
+  selectSettings('general');
+  legacyClose.addEventListener('click',()=>legacyDialog.close());
+  legacyDialog.addEventListener('close',providerSettings.clear);
+  help.addEventListener('click',()=>openSettings('general'));
+  settings.addEventListener('click',()=>openSettings('general'));
   originalHeader.replaceWith(header);main.replaceChildren(rail,sidebar,workspace,ai,scrim);document.body.append(legacyDialog,notice,mobileNav,footer);document.body.dataset.workbenchVersion='3';main.classList.remove('connection-layout');main.style.removeProperty('--connection-panel-width');
-  const providerDialog=createProviderDialog();document.body.append(providerDialog.dialog);providerButton.addEventListener('click',()=>providerDialog.dialog.showModal());
-  const menuActions={new:'创建项目',open:'打开项目',save:'保存项目',rename:'重命名',import:'导入项目',export:'导出项目'};
+  providerButton.addEventListener('click',()=>openSettings('model'));
+  const menuActions={
+    new:aiText('新建项目','New project'),open:aiText('打开项目','Open project'),
+    import:aiText('导入项目','Import project'),save:aiText('保存项目','Save project'),
+    export:aiText('下载项目 ZIP','Download project ZIP'),rename:aiText('重命名项目','Rename project'),
+  };
   const projectEntries={};for(const [id,label]of Object.entries(menuActions)){const entry=button(label,'v3-menu-item');entry.dataset.projectAction=id;entry.setAttribute('role','menuitem');entry.addEventListener('click',()=>{closeMenus();void projectAction(id);});projectMenu.append(entry);projectEntries[id]=entry;}
-  const importInput=text('input');importInput.type='file';importInput.accept='.json,application/json';importInput.hidden=true;importInput.addEventListener('change',async()=>{const file=importInput.files?.[0];if(!file)return;try{if(file.size>128*1024*1024)throw new Error('项目包超过 128 MiB。');const service=projectService(),raw=await file.text();let project,revision=null;if(service.importBundle||service.store.importBundle){const receipt=await (service.importBundle?service.importBundle(raw):service.store.importBundle(raw));project=receipt.project||receipt;revision=project.revision;}else project=await service.importProject(raw,{validateScene:actions.validateScene});await activateProject(project,revision,'import');}catch(error){report(error);}finally{importInput.value='';}});projectMenu.append(importInput);
+  const importInput=text('input','v3-project-import');
+  importInput.type='file';
+  importInput.accept='.zip,.json,application/zip,application/json';
+  importInput.hidden=true;
+  importInput.addEventListener('change',async()=>{
+    const file=importInput.files?.[0];
+    if (!file) return;
+    try {
+      await saveSource({quiet:true});
+      const service=projectService();
+      let project,revision=null;
+      if (service.importArchive) {
+        const receipt=await service.importArchive(file);
+        project=receipt.project;
+        revision=receipt.project.revision;
+      } else {
+        if (file.size>128*1024*1024) throw new Error(aiText('项目包超过 128 MiB。','The project package exceeds 128 MiB.'));
+        const raw=await file.text();
+        if (service.importBundle || service.store.importBundle) {
+          const receipt=await (service.importBundle ? service.importBundle(raw) : service.store.importBundle(raw));
+          project=receipt.project || receipt;
+          revision=project.revision;
+        } else {
+          project=await service.importProject(raw,{validateScene:actions.validateScene});
+        }
+      }
+      await activateProject(project,revision,'import');
+      announce(aiText('项目已导入。','Project imported.'));
+    } catch (error) {
+      report(error);
+    } finally {
+      importInput.value='';
+    }
+  });
+  projectMenu.append(importInput);
   projectButton.addEventListener('click',()=>{const opening=projectMenu.hidden;closeMenus();projectMenu.hidden=!opening;projectButton.setAttribute('aria-expanded',String(opening));});more.addEventListener('click',()=>{const opening=moreMenu.hidden;closeMenus();moreMenu.hidden=!opening;more.setAttribute('aria-expanded',String(opening));});
   for(const [opener,menu]of [[projectButton,projectMenu],[more,moreMenu]]){
     const navigate=event=>{
@@ -94,9 +345,9 @@ export async function mountV3Workbench({api,sceneView,getScene,getCatalog,action
   }
   const aiToggle=button('AI','v3-ai-toggle','ai');aiToggle.setAttribute('aria-label','打开 AI 智能体');globalActions.prepend(aiToggle);aiToggle.addEventListener('click',()=>{if(band==='desktop'){aiPinned=!aiPinned;paintLayout();}else setOverlay(overlay==='ai'?null:'ai');});
   const keydown=event=>{if(event.key==='Escape'){closeMenus();if(overlay)setOverlay(null);}};const dismiss=event=>{if(!projectArea.contains(event.target)&&!globalActions.contains(event.target))closeMenus();};document.addEventListener('keydown',keydown);document.addEventListener('pointerdown',dismiss);cleanups.push(()=>document.removeEventListener('keydown',keydown),()=>document.removeEventListener('pointerdown',dismiss));
-  const dockPanels=await mountDockPanels({container:dockMount,panels:definitions,space,band,resize:()=>sceneView.resize(),onError:report,onChange:()=>{persistLayout();},onVisibility:(id,visible)=>{if(!visible&&id==='device')sceneView.releaseInputs();if(visible&&id==='sensors')queueSensors();}});
+  const dockPanels=await mountDockPanels({container:dockMount,panels:definitions,headerActions:panelHeader,space,band,resize:()=>sceneView.resize(),onError:report,onChange:()=>{persistLayout();},onVisibility:(id,visible)=>{if(!visible&&id==='device')sceneView.releaseInputs();if(visible&&id==='sensors')queueSensors();}});
   addPanel.addEventListener('click',()=>dockPanels.open(panelSelect.value));splitPanel.addEventListener('click',()=>dockPanels.open(panelSelect.value,{split:true}));maximize.addEventListener('click',()=>dockPanels.maximize());resetPanels.addEventListener('click',()=>dockPanels.reset());
-  for(const [node,name]of [[start,'start'],[pause,'pause'],[restart,'restart']]){
+  for(const [node,name]of [[start,'start'],[pause,'pause'],[restart,'restart'],[share,'share']]){
     const run=event=>{if(typeof actions[name]!=='function')return;event.preventDefault();event.stopImmediatePropagation();void Promise.resolve().then(()=>actions[name]()).catch(report);};
     node.addEventListener('click',run,{capture:true});cleanups.push(()=>node.removeEventListener('click',run,{capture:true}));
   }
@@ -124,19 +375,43 @@ export async function mountV3Workbench({api,sceneView,getScene,getCatalog,action
 
   function announce(message,error=false){notice.textContent=bounded(message);notice.classList.toggle('is-error',error);notice.hidden=false;win.clearTimeout(announce.timer);announce.timer=win.setTimeout(()=>notice.hidden=true,error?8000:3500);}
   function closeMenus(){projectMenu.hidden=moreMenu.hidden=true;projectButton.setAttribute('aria-expanded','false');more.setAttribute('aria-expanded','false');}
-  function showResource(next){resource=next;for(const [id,view]of Object.entries(resourceViews))view.hidden=id!==next;sidebarTitle.textContent=RESOURCE_LABELS[next];for(const entry of rail.querySelectorAll('[data-resource]'))entry.setAttribute('aria-pressed',String(entry.dataset.resource===next));if(band==='desktop'){resourcePinned=true;paintLayout();}else setOverlay('resources');}
+  function showResource(next){resource=next;resourceSwitch.value=next;for(const [id,view]of Object.entries(resourceViews))view.hidden=id!==next;sidebarTitle.textContent=RESOURCE_LABELS[next][aiLanguage];for(const entry of rail.querySelectorAll('[data-resource]'))entry.setAttribute('aria-pressed',String(entry.dataset.resource===next));if(band==='desktop'){resourcePinned=true;paintLayout();}else setOverlay('resources');}
   function setOverlay(next){if(next)void actions.releaseViewInputs?.();if(next!=='ai')prompt.blur();overlay=next;serviceSet.workspace?.show?.(next||'workbench');paintLayout();if(next==='ai')win.requestAnimationFrame(()=>prompt.focus({preventScroll:true}));}
   function paintLayout(){
+    resourceSwitch.hidden=band!=='mobile';
+    sidebarTitle.hidden=band==='mobile';
     document.body.dataset.responsiveBand=band;document.body.dataset.workbenchOverlay=overlay||'';main.style.setProperty('--v3-resource-width',`${sizes.left}px`);main.style.setProperty('--v3-ai-width',`${sizes.right}px`);workspace.inert=band!=='desktop'&&!!overlay;main.dataset.resourceOpen=String(band==='desktop'?resourcePinned:overlay==='resources');main.dataset.aiOpen=String(band==='desktop'?aiPinned:overlay==='ai');scrim.hidden=band==='desktop'||!overlay;
     sidebar.inert=band==='desktop'?!resourcePinned:overlay!=='resources';ai.inert=band==='desktop'?!aiPinned:overlay!=='ai';
     if(band==='mobile'){moreMenu.append(pause,restart,share,help,settings);}else{runtimeControls.insertBefore(pause,clock);runtimeControls.insertBefore(restart,clock);globalActions.insertBefore(share,more);globalActions.insertBefore(help,more);globalActions.insertBefore(settings,more);}
+    header.dataset.linksOverflow=String(band!=='desktop');
+    for(const link of headerLinks){const target=band==='desktop'?globalActions:moreMenu;if(link.parentElement!==target){const toggle=link.querySelector('[data-menu-toggle]'),menu=link.querySelector('[data-menu-panel]');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');if(target===globalActions)target.insertBefore(link,help);else target.append(link);}}
     for(const entry of mobileNav.children)entry.setAttribute('aria-current',(entry.dataset.mobileView===(overlay||'workbench'))?'page':'false');
   }
   async function setSpace(next){if(next===space)return;try{await actions.releaseViewInputs?.();space=next;for(const tab of spaces.children)tab.setAttribute('aria-pressed',String(tab.dataset.workspace===space));dockPanels.setSpace(space);serviceSet.workspace?.setSpace?.(space);setOverlay(null);if(space==='program')await ensureEditor();persistLayout();}catch(error){report(error);}}
   function paintRuntime(){clock.textContent=formatSimulationTime(latestState.stats?.time);const names={idle:'未启动',configured:'配置就绪',loading:'正在加载',ready:'固件就绪',running:'仿真运行中',paused:'仿真已暂停',error:'运行失败',disposed:'运行已结束'};runtimeFooter.textContent=names[latestState.status]||latestState.status;runtimeFooter.dataset.status=latestState.status;modelName.textContent=latestState.product?.name||'当前设备模型';aiContext.textContent=`当前项目 · ${latestState.product?.name||getScene()?.productId||'未选择设备'}`;}
   function queueSensors(){if(sensorFrame||disposed)return;sensorFrame=win.requestAnimationFrame(()=>{sensorFrame=0;paintSensors();});}
   function paintSensors(){if(!sensors.isConnected||!sensors.getClientRects().length)return;const values=telemetryValues(latestState),primary=values[0];if(activeSignal!==primary?.id){samples.length=0;activeSignal=primary?.id;}sensorValue.textContent=primary?`${primary.value.toFixed(primary.unit==='g'?3:1)}${primary.unit}`:'—';sensorName.textContent=primary?.name||'设备信号';sensorSource.textContent=primary?.source||'此设备尚无可显示的信号';sensorRows.replaceChildren(...values.slice(0,8).map(value=>{const row=text('div','v3-sensor-row');row.append(text('span','',value.name),text('strong','',`${value.value.toFixed(value.unit==='g'?3:1)} ${value.unit}`));return row;}));if(primary){samples.push(primary.value);if(samples.length>160)samples.shift();const low=Math.min(...samples),high=Math.max(...samples),range=high-low||1;chartLine.setAttribute('points',samples.map((value,i)=>`${samples.length===1?0:i/(samples.length-1)*470+5},${110-(value-low)/range*100}`).join(' '));}else{samples.length=0;chartLine.setAttribute('points','');}}
-  function renderObjects(){objectList.replaceChildren();const product=latestState.product;const host=button(product?.name||'主控','v3-object');host.addEventListener('click',()=>showResource('controller'));objectList.append(host);for(const accessory of latestState.scene?.accessories||[]){const definition=getCatalog().accessories.find(item=>item.id===accessory.catalogId)||latestState.scene.localAccessories?.find(item=>item.id===accessory.catalogId);const entry=button(definition?.name||accessory.id,'v3-object','accessories');entry.addEventListener('click',()=>{dockPanels.open('properties');setOverlay(null);serviceSet.workspace?.setSelection?.({objectId:accessory.id});});objectList.append(entry);}}
+  function renderObjects(){
+    objectList.replaceChildren();
+    const product=latestState.product,scene=latestState.scene;
+    const host=button(product?.name||aiText('主控','Controller'),'v3-object','controller');
+    host.addEventListener('click',()=>showResource('controller'));
+    objectList.append(host);
+    const catalog=getCatalog().accessories;
+    const applied=new Set((scene?.accessories||[]).map(accessory=>accessory.id));
+    for(const accessory of scene?.assembly?.devices ?? scene?.accessories ?? []){
+      const definition=catalog.find(item=>item.id===accessory.catalogId)||scene.localAccessories?.find(item=>item.id===accessory.catalogId);
+      const isDraft=!applied.has(accessory.id);
+      const entry=button(definition?.name||accessory.id,'v3-object','accessories');
+      if(isDraft)entry.append(text('span','v3-object-draft',aiText('待应用','Draft')));
+      entry.addEventListener('click',()=>{
+        dockPanels.open(isDraft?'connections':'properties');
+        setOverlay(null);
+        serviceSet.workspace?.setSelection?.({objectId:accessory.id});
+      });
+      objectList.append(entry);
+    }
+  }
   function addEvent(message,time){if(timelineRows.at(-1)?.message===message)return;timelineRows.push({message,time});if(timelineRows.length>120)timelineRows.shift();timelineList.replaceChildren(...timelineRows.slice(-60).reverse().map(row=>text('li','',`${formatSimulationTime(row.time)}  ${row.message}`)));}
   function layoutKey(){return `aiesp:v3:layout:${new URL('.',location.href).pathname}`;}
   function getLayout(){return {schemaVersion:1,space,band,resource,resourcePinned,aiPinned,sizes:{...sizes},dock:dockPanels.getState()};}
@@ -155,15 +430,31 @@ export async function mountV3Workbench({api,sceneView,getScene,getCatalog,action
     }
     return service.controller.get();
   }
-  async function saveProject(){
-    if(saving){scheduleSave();return null;}const service=projectService();saving=true;
-    try{
+  async function saveProject({wait=false}={}){
+    if (projectSavePromise) {
+      if (!wait) { scheduleSave(); return null; }
+      await projectSavePromise;
+      return saveProject({wait});
+    }
+    const service=projectService();
+    saving=true;
+    const pending=(async()=>{
       await saveSource({quiet:true});
-      const value=service.controller.get(),receipt=service.saveProject?await service.saveProject({scene:structuredClone(getScene()),layout:getLayout()}):await service.store.save(syncProjectDocument());
-      const stored=receipt.project||value,current=service.controller.get();
-      if(current.projectId===stored.projectId){savedRevision=stored.revision;projectStatus=receipt.persistent===false?'仅保存到本次会话':current.revision===stored.revision?'已保存到浏览器':'有未保存的修改';paintProject();if(current.revision!==stored.revision||dirtyFile)scheduleSave();}
+      const value=service.controller.get(),receipt=service.saveProject
+        ? await service.saveProject({scene:structuredClone(getScene()),layout:getLayout()})
+        : await service.store.save(syncProjectDocument());
+      const stored=receipt.project || value,current=service.controller.get();
+      if (current.projectId===stored.projectId) {
+        savedRevision=stored.revision;
+        projectStatus=receipt.persistent===false?'仅保存到本次会话':current.revision===stored.revision?'已保存到浏览器':'有未保存的修改';
+        paintProject();
+        if (current.revision!==stored.revision || dirtyFile) scheduleSave();
+      }
       return receipt;
-    }finally{saving=false;}
+    })();
+    projectSavePromise=pending;
+    try { return await pending; }
+    finally { projectSavePromise=null;saving=false; }
   }
 
   function paintProject(){const service=serviceSet.project,value=service?.controller?.get?.();projectButton.querySelector('span').textContent=value?.name||'未命名项目';saveState.textContent=saveFooter.textContent=value?projectStatus:'场景自动保存';projectSummary.textContent=value?`${Object.keys(value.files).length} 个源文件 · 修订 ${value.revision}`:'项目服务未连接；现有设备与场景仍可使用。';for(const entry of Object.values(projectEntries))entry.disabled=!value;newFile.disabled=!value;saveCode.disabled=!value||!selectedFile;renderFiles();toolsFooter.textContent=serviceSet.registry?'项目工具已连接':'项目工具未连接';}
@@ -171,32 +462,491 @@ export async function mountV3Workbench({api,sceneView,getScene,getCatalog,action
   function openFile(path){const files=serviceSet.project?.controller?.get?.().files||{};if(!Object.hasOwn(files,path))return;if(dirtyFile){if(path!==selectedFile)announce('请先保存当前源码，再打开其他文件。',true);else{dockPanels.open('code');setOverlay(null);advancedEditor?.focus?.();}return;}selectedFile=path;fileBaseline=files[path];editor.value=fileBaseline;dirtyFile=false;editor.disabled=false;if(advancedEditor){advancedEditor.openFile(path,fileBaseline);advancedFile=path;advancedContent=fileBaseline;}fileName.textContent=path;sourceStatus.textContent='源码已载入';void ensureEditor().catch(report);saveCode.disabled=false;for(const [name,entry]of fileButtons)entry.setAttribute('aria-pressed',String(name===path));dockPanels.open('code');setOverlay(null);}
   async function saveSource({quiet=false}={}){if(!dirtyFile||!selectedFile)return;try{const service=projectService();service.controller.apply([{type:'writeFile',path:selectedFile,content:advancedEditor?.getValue?.()??editor.value,expectedContent:fileBaseline}],{expected:service.controller.getContext()});fileBaseline=advancedEditor?.getValue?.()??editor.value;advancedContent=fileBaseline;dirtyFile=false;sourceStatus.textContent='源码已更新';paintProject();if(!quiet)scheduleSave();}catch(error){sourceStatus.textContent='保存冲突 · 内容已保留';if(quiet)throw error;report(error);}}
   async function createSourceFile(){try{await saveSource({quiet:true});const service=projectService(),path=await ask('新建源文件','相对路径','main/main.cpp');if(!path)return;const value=service.controller.get();if(Object.hasOwn(value.files,path))throw new Error('该文件已经存在。');service.controller.apply([{type:'writeFile',path,content:'',expectedContent:null}],{expected:service.controller.getContext()});openFile(path);scheduleSave();}catch(error){report(error);}}
-  async function activateProject(value,revision,reason='open'){await saveSource({quiet:true});await agentSession?.cancel('project-changed');const service=projectService();if(service.activateProject)await service.activateProject(value,{savedRevision:revision,reason});else{if(value.scene)await actions.configure?.(value.scene);service.controller.activate(value);}savedRevision=revision;selectedFile=null;dirtyFile=false;fileBaseline=null;editor.value='';editor.disabled=true;projectStatus=revision===null?'尚未保存':'已打开项目';if(value.workspace?.ui)restoreLayout(value.workspace.ui);paintProject();setOverlay(null);}
-  async function projectAction(action){try{const service=projectService();if(action==='new'){const name=await ask('创建项目','项目名称','未命名项目');if(name)await activateProject(await service.createProject({name,scene:structuredClone(getScene())}),null,'new');}else if(action==='open'){const projects=await service.store.list();if(!projects.length){announce('当前浏览器尚无已保存项目。');return;}const dialog=text('dialog','v3-dialog'),heading=text('h2','','打开项目');dialog.append(heading);for(const project of projects){const entry=button(project.name||project.projectId,'v3-project-choice');entry.addEventListener('click',async()=>{try{const value=await service.store.load(project.projectId);if(!value)throw new Error('该项目已被移除。');await activateProject(value,value.revision);dialog.close();}catch(error){report(error);}});dialog.append(entry);}const close=button('关闭','v3-button');close.addEventListener('click',()=>dialog.close());dialog.append(close);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();}else if(action==='save'){const receipt=await saveProject();if(receipt)announce(receipt.persistent===false?'项目仅保存在本次会话，请导出备份。':'项目已保存。');}else if(action==='rename'){const name=await ask('重命名项目','项目名称',service.controller.get().name);if(name){service.controller.apply([{type:'rename',name}],{expected:service.controller.getContext()});scheduleSave();}}else if(action==='import')importInput.click();else if(action==='export'){await saveSource({quiet:true});const value=syncProjectDocument(),snapshot=value,payload=service.exportBundle?await service.exportBundle(snapshot):service.store.exportBundle?await service.store.exportBundle(snapshot):await service.exportProject(snapshot),blob=new Blob([payload],{type:'application/json'}),url=URL.createObjectURL(blob),link=text('a');link.href=url;link.download=`${value.name.replace(/[^\p{L}\p{N}_.-]+/gu,'-')||'aiesp'}.aiesp.json`;link.click();win.setTimeout(()=>URL.revokeObjectURL(url),1000);}}catch(error){report(error);}}
+  async function activateProject(value,revision,reason='open') {
+    await saveSource({quiet:true});
+    if (agentOperation) await stopAgent('project-changed');
+    const service=projectService();
+    if (service.activateProject) {
+      const receipt=await service.activateProject(value,{savedRevision:revision,reason});
+      if (receipt?.project) { value=receipt.project; revision=receipt.project.revision; }
+    } else {
+      if (value.scene) await actions.configure?.(value.scene);
+      service.controller.activate(value);
+    }
+    savedRevision=revision;
+    selectedFile=null;dirtyFile=false;fileBaseline=null;editor.value='';editor.disabled=true;
+    projectStatus=revision===null?'尚未保存':'已打开项目';
+    if (value.workspace?.ui) restoreLayout(value.workspace.ui);
+    paintProject();
+    setOverlay(null);
+    void refreshCheckpoint();
+  }
+  async function projectAction(action) {
+    try {
+      const service=projectService();
+      if (action==='import') {
+        importInput.click();
+      } else if (action==='new') {
+        const name=await ask(aiText('新建项目','New project'),aiText('项目名称','Project name'),aiText('未命名项目','Untitled project'));
+        if (name) {
+          const scene=getScene();
+          const value=await service.createProject({name,productId:scene?.productId,scene:structuredClone(scene)});
+          await activateProject(value,null,'new');
+        }
+      } else if (action==='open') {
+        const projects=await service.store.list();
+        if (!projects.length) {
+          announce(aiText('当前浏览器尚无已保存项目。','This browser has no saved projects.'));
+          return;
+        }
+        const dialog=text('dialog','v3-dialog');
+        dialog.append(text('h2','',aiText('打开项目','Open project')));
+        for (const item of projects) {
+          const entry=button(item.name || item.projectId,'v3-project-choice');
+          entry.addEventListener('click',async()=>{
+            const choices=dialog.querySelectorAll('.v3-project-choice');
+            for (const choice of choices) choice.disabled=true;
+            try {
+              const value=await service.store.load(item.projectId);
+              if (!value) throw new Error(aiText('该项目已被移除。','This project has been removed.'));
+              await activateProject(value,value.revision);
+              dialog.close();
+            } catch (error) {
+              report(error);
+              for (const choice of choices) choice.disabled=false;
+            }
+          });
+          dialog.append(entry);
+        }
+        const close=button(aiText('关闭','Close'),'v3-button');
+        close.addEventListener('click',()=>dialog.close());
+        dialog.append(close);
+        dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+        document.body.append(dialog);
+        dialog.showModal();
+      } else if (action==='save') {
+        const receipt=await saveProject();
+        if (receipt) {
+          announce(receipt.persistent===false
+            ? aiText('项目仅保存在本次会话。','The project was saved for this session.')
+            : aiText('项目已保存。','Project saved.'));
+        }
+      } else if (action==='rename') {
+        const name=await ask(aiText('重命名项目','Rename project'),aiText('项目名称','Project name'),service.controller.get().name);
+        if (name) {
+          service.controller.apply([{type:'rename',name}],{expected:service.controller.getContext()});
+          scheduleSave();
+        }
+      } else if (action==='export') {
+        await downloadProject({persist:true});
+      }
+    } catch (error) {
+      report(error);
+    }
+  }
+  async function downloadProject({persist=false,zipOnly=false,checkCurrent=()=>{}}={}) {
+    const service=projectService();
+    if (persist) {
+      await saveSource({quiet:true});
+      await saveProject();
+    }
+    checkCurrent();
+    const value=service.controller.get();
+    const zip=typeof service.exportZip==='function';
+    if (zipOnly && !zip) throw new Error(aiText('项目 ZIP 导出尚未就绪。','Project ZIP export is unavailable.'));
+    const payload=zip ? await service.exportZip(value)
+      : await (service.exportBundle?.(value) ?? service.store.exportBundle?.(value) ?? service.exportProject(value));
+    checkCurrent();
+    const blob=payload instanceof Blob ? payload : new Blob([payload],{type:zip?'application/zip':'application/json'});
+    const url=URL.createObjectURL(blob),link=text('a');
+    const filename=(value.name.replace(/[^\p{L}\p{N}_.-]+/gu,'-')||'aiesp')+(zip?'.aiesp.zip':'.aiesp.json');
+    link.href=url;
+    link.download=filename;
+    link.click();
+    win.setTimeout(()=>URL.revokeObjectURL(url),1000);
+    return {filename,bytes:blob.size,projectId:value.projectId,revision:value.revision};
+  }
+  function viewDevice({mode,front=false}) {
+    dockPanels.open('device');
+    setOverlay(null);
+    if (mode) sceneView.setMode(mode);
+    if (front) sceneView.resetView();
+    return {mode:sceneView.mode,view:sceneView.getPageView()};
+  }
   function ask(title,label,initial=''){return new Promise(resolve=>{const dialog=text('dialog','v3-dialog v3-input-dialog'),form=text('form'),field=labelledInput(label,{value:initial}),actionsRow=text('div','v3-dialog-actions'),cancel=button('取消','v3-button'),accept=button('确定','v3-button v3-primary');field.input.required=true;field.input.maxLength=240;accept.type='submit';actionsRow.append(cancel,accept);form.append(text('h2','',title),field.root,actionsRow);dialog.append(form);let result=null;cancel.addEventListener('click',()=>dialog.close());form.addEventListener('submit',event=>{event.preventDefault();if(field.input.reportValidity()){result=field.input.value.trim();dialog.close();}});dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});document.body.append(dialog);dialog.showModal();field.input.focus();field.input.select();});}
   function paintAiTab(){for(const tab of aiTabs.children)tab.setAttribute('aria-selected',String(tab.dataset.aiTab===activeAiTab));for(const [id,view]of Object.entries(aiViews))view.hidden=id!==activeAiTab;}
+  function setAiProgress(status,message,code){
+    aiProgress.dataset.aiStatus=status;
+    if (code) aiProgress.dataset.errorCode=code;
+    else delete aiProgress.dataset.errorCode;
+    if (progressLabel.textContent!==message) progressLabel.textContent=message;
+    aiProgress.hidden=!message;
+  }
+  function paintAgentClock() {
+    progressTime.textContent=agentStartedAt ? `${Math.max(0,Math.floor((Date.now()-agentStartedAt)/1000))} s` : '';
+  }
+  function showAgentError(code,message){
+    const detail=AGENT_ERRORS[code]?.[aiLanguage] || message || (code?.startsWith('MODEL_HTTP_')
+      ? aiText('模型服务器请求失败。','The model server rejected the request.')
+      : aiText('任务失败。','The task failed.'));
+    setAiProgress('failed',code ? `${bounded(detail,300)} · ${code}` : bounded(detail,300),code);
+  }
+  function toolDetails(title,value) {
+    const body=JSON.stringify(value,null,2) || '{}';
+    const block=text('div','v3-task-detail');
+    block.append(text('strong','',title),text('pre','',body.length>6000 ? body.slice(0,6000)+'\n…' : body));
+    return block;
+  }
+  function paintAgentText({streaming=true,output}={}){
+    const transcript=bounded(output ?? [...responseText.values()].join(''),32000);
+    if (!transcript) {
+      agentOutput?.remove();
+      agentOutput=null;
+      markdownReply=null;
+      return;
+    }
+    if (!agentOutput) {
+      agentOutput=text('div','v3-message v3-message-assistant');
+      aiViews.chat.append(agentOutput);
+    }
+    markdownReply={element:agentOutput,text:transcript,streaming};
+    if (!markdownFrame) markdownFrame=win.requestAnimationFrame(()=>{
+      markdownFrame=0;
+      const reply=markdownReply;
+      if (disposed || !reply?.element.isConnected) return;
+      if (markdownRenderer) markdownRenderer(reply.element,reply.text,{locale:document.documentElement.lang,streaming:reply.streaming});
+      else reply.element.textContent=reply.text;
+      aiBody.scrollTop=aiBody.scrollHeight;
+    });
+    if (!markdownLoad) {
+      markdownLoad=import('./agent/chat-markdown.js').then(({renderChatMarkdown})=>{
+        markdownRenderer=renderChatMarkdown;
+        const reply=markdownReply;
+        if (!disposed && reply?.element.isConnected) {
+          renderChatMarkdown(reply.element,reply.text,{locale:document.documentElement.lang,streaming:reply.streaming});
+        }
+      },()=>{markdownLoad=null;});
+    }
+  }
   function onAgentEvent(event){
-    if(event.type==='text'){aiWelcome.hidden=true;if(!agentOutput){agentOutput=text('div','v3-message v3-message-assistant');aiViews.chat.append(agentOutput);}agentOutput.textContent=bounded((agentOutput.textContent||'')+(event.delta??event.text??''),32000);}
-    else if(event.type==='tool_start'){const row=text('div','v3-task-row',`执行工具 · ${bounded(event.call?.name||event.name||event.tool?.name||event.toolName||'项目操作',100)}`);row.dataset.taskStatus='running';aiViews.tasks.append(row);tasks.push(row);if(tasks.length>60)tasks.shift().remove();}
-    else if(event.type==='tool_result'){const row=tasks.findLast?.(item=>item.dataset.taskStatus==='running')||tasks.at(-1);if(row){const failed=event.error||event.result?.error||event.result?.ok===false||['error','failed','rejected'].includes(event.result?.status||event.result?.stage);row.dataset.taskStatus=failed?'error':'complete';row.textContent=row.textContent.replace('执行工具','工具返回');}}
-    else if(event.type==='usage'){const value=event.usage||event;usage.textContent=`用量 ${value.totalTokens??value.total_tokens??'—'} tokens`;}
-    else if(event.type==='error')announce(bounded(event.error?.message||event.message||'模型请求失败'),true);
+    if (event.type==='state' && agentBusy) {
+      if (event.state.phase==='model' && event.state.status==='running') setAiProgress('waiting',aiText('正在等待模型响应…','Waiting for the model…'));
+    } else if (event.type==='model_activity' && agentBusy) {
+      if (event.phase==='thinking') setAiProgress('thinking',aiText('模型正在思考…','The model is thinking…'));
+      else if (event.phase==='responding') setAiProgress('writing',aiText('正在接收回复…','Receiving a response…'));
+      else if (event.phase==='waiting') setAiProgress('waiting',aiText('正在等待模型响应…','Waiting for the model…'));
+    } else if (event.type==='text' && agentBusy) {
+      setAiProgress('writing',aiText('正在回复…','Writing a response…'));
+      const requestId=event.requestId || 'response';
+      responseText.set(requestId,bounded((responseText.get(requestId) || '')+(event.delta??event.text??''),32000));
+      paintAgentText();
+    } else if (event.type==='text_reset' && agentBusy) {
+      responseText.delete(event.requestId || 'response');
+      paintAgentText();
+    } else if (event.type==='tool_start' && agentBusy) {
+      const name=bounded(event.call?.name,100);
+      const label=AGENT_TOOL_LABELS[name]?.[aiLanguage] || name;
+      setAiProgress('tool',`${label}…`);
+      const row=text('details','v3-task-row');
+      const summary=text('summary','v3-task-summary');
+      const title=text('span','v3-task-label',label);
+      const startedAt=Number.isFinite(event.at) ? event.at : Date.now();
+      const time=text('time','v3-task-time',taskTime.format(startedAt));
+      time.dateTime=new Date(startedAt).toISOString();
+      summary.append(title,time);
+      row.append(summary,toolDetails(aiText('工具参数','Tool arguments'),event.call?.arguments));
+      row.dataset.taskStatus='running';
+      row.dataset.toolName=name;
+      tasks.get(event.requestId)?.row.remove();
+      aiViews.tasks.append(row);
+      tasks.set(event.requestId,{row,time,startedAt});
+      if (tasks.size>60) {
+        const [id,oldest]=tasks.entries().next().value;
+        oldest.row.remove();
+        tasks.delete(id);
+      }
+    } else if (event.type==='tool_result') {
+      const task=tasks.get(event.requestId);
+      if (task) {
+        const {result}=event;
+        task.row.dataset.taskStatus=result?.ok ? 'complete' : 'error';
+        task.row.dataset.stage=result?.stage || '';
+        const end=Number.isFinite(event.at) ? event.at : Date.now();
+        const elapsed=Math.max(0,end-task.startedAt);
+        task.time.textContent=taskTime.format(task.startedAt)+' · '+(elapsed>=1000 ? (elapsed/1000).toFixed(1)+' s' : elapsed+' ms');
+        task.row.append(toolDetails(result?.ok ? aiText('工具结果','Tool result') : aiText('错误详情','Error details'),
+          result?.ok ? {stage:result.stage,result:result.value} : result?.error));
+      }
+    } else if (event.type==='usage') {
+      const value=event.usage;
+      usage.textContent=Number.isFinite(value?.totalTokens) ? `${value.totalTokens} tokens` : '';
+    } else if (event.type==='error' && agentBusy) {
+      if (event.retryable) setAiProgress('waiting',aiText('正在重试模型请求…','Retrying the model request…')+(event.code?' · '+event.code:''),event.code);
+      else showAgentError(event.code,event.error?.message || event.message);
+    }
     aiBody.scrollTop=aiBody.scrollHeight;
   }
-  async function runAgent(){if(agentBusy||!prompt.value.trim())return;if(!agentSession){providerDialog.dialog.showModal();return;}const value=prompt.value.trim();prompt.value='';aiWelcome.hidden=true;aiViews.chat.append(text('div','v3-message v3-message-user',value));agentOutput=null;agentBusy=true;stop.disabled=false;send.disabled=true;try{const result=await agentSession.run(value);if(result.status==='completed')providerButton.querySelector('span').textContent='自备 Key · 已连接';if(!agentOutput&&result.output)aiViews.chat.append(text('div','v3-message v3-message-assistant',bounded(result.output,32000)));}catch(error){report(error);}finally{agentBusy=false;stop.disabled=true;send.disabled=false;}}
-  function createProviderDialog(){const dialog=text('dialog','v3-dialog v3-provider-dialog'),form=text('form'),heading=text('h2','','连接模型服务'),protocolField=text('label','v3-field'),protocol=text('select');protocol.setAttribute('aria-label','模型协议');for(const [value,label]of [['openai-compatible','OpenAI 兼容'],['openai','OpenAI'],['anthropic','Anthropic']])protocol.append(new Option(label,value));protocolField.append(text('span','','服务协议'),protocol);const endpoint=labelledInput('服务地址',{type:'url',placeholder:'https://your-service.example/v1'}),model=labelledInput('模型名称',{placeholder:'服务中的实际模型 ID'}),key=labelledInput('API Key（仅当前会话）',{type:'password'});key.input.autocomplete='off';key.input.setAttribute('data-private','true');const direct=text('label','v3-direct-choice'),allowDirect=text('input');allowDirect.type='checkbox';allowDirect.required=true;direct.append(allowDirect,text('span','','允许浏览器直连上述模型服务'));const message=text('p','helper','请求由你指定的服务处理，需要其支持跨域。也可填写自己控制的本机或服务端入口；Key 不进入项目、导出或页面自动保存。'),status=text('p','v3-provider-status'),row=text('div','v3-dialog-actions'),cancel=button('取消','v3-button'),connect=button('连接项目工具','v3-button v3-primary');connect.type='submit';cancel.addEventListener('click',()=>dialog.close());row.append(cancel,connect);form.append(heading,protocolField,endpoint.root,model.root,key.root,direct,message,status,row);dialog.append(form);form.addEventListener('submit',async event=>{event.preventDefault();if(!form.reportValidity())return;connect.disabled=true;try{if(!serviceSet.registry)throw new Error('项目工具未连接，暂不能执行 AI 任务。');const module=serviceSet.agent||{...await import('./agent/provider.js'),...await import('./agent/session.js')};const provider=module.createProvider({protocol:protocol.value,baseURL:endpoint.input.value.trim(),model:model.input.value.trim(),apiKey:key.input.value,stream:true,allowBrowserDirect:allowDirect.checked,...(module.fetchImpl?{fetchImpl:module.fetchImpl}:{})});agentSession?.dispose();agentSession=await module.createAgentSession({registry:serviceSet.registry,getContext:currentContext,provider,onEvent:onAgentEvent});key.input.value='';providerButton.querySelector('span').textContent=`自备 Key · 已配置 ${model.input.value.trim()}`;status.textContent='';dialog.close();}catch(error){status.textContent=bounded(error.message);key.input.value='';}finally{connect.disabled=false;}});endpoint.input.required=model.input.required=true;dialog.addEventListener('close',()=>{key.input.value='';});return {dialog};}
+  async function refreshCheckpoint(){
+    const context=currentContext();
+    try {
+      const record=await checkpointStore.peek(context);
+      if (!disposed && sameContext(context,currentContext())) {
+        resumeRecord=record;
+        if (!agentBusy) {
+          const resumable=!!record?.resumable;
+          pauseTask.querySelector('span').textContent=resumable ? aiText('继续任务','Resume task') : aiText('暂停任务','Pause task');
+          pauseTask.disabled=stop.disabled=!resumable;
+        }
+      }
+    } catch {
+      resumeRecord=null;
+    }
+  }
+  async function stopAgent(reason) {
+    const active=agentOperation;
+    if (active) {
+      active.cancelled=true;
+      active.canPause=false;
+      pauseTask.disabled=true;
+      setAiProgress('cancelling',aiText('正在停止任务…','Stopping the task…'));
+      await agentSession?.cancel(reason);
+      await active.done;
+    }
+    if (resumeRecord) {
+      await checkpointStore.clear(resumeRecord.context.projectId,{taskId:resumeRecord.taskId});
+      await refreshCheckpoint();
+    }
+    setAiProgress('cancelled',aiText('任务已停止','Task stopped'));
+  }
+  function confirmTargetChange(name) {
+    if (!agentOperation && !resumeRecord?.resumable) return Promise.resolve(true);
+    return new Promise(resolve=>{
+      const dialog=text('dialog','v3-dialog v3-input-dialog'),actions=text('div','v3-dialog-actions');
+      const title=text('h2','',aiText('切换主控？','Switch controller?'));
+      const explanation=text('p','helper',name
+        ? aiText('切换到 '+name+' 会停止当前 AI 任务。已保存的源码会保留。','Switching to '+name+' will stop the current AI task. Saved source stays in the project.')
+        : aiText('切换主控会停止当前 AI 任务。已保存的源码会保留。','Switching controllers will stop the current AI task. Saved source stays in the project.'));
+      const stay=button(aiText('返回任务','Return to task'),'v3-button');
+      const proceed=button(aiText('继续切换','Switch controller'),'v3-button v3-primary');
+      let confirmed=false;
+      stay.addEventListener('click',()=>dialog.close());
+      proceed.addEventListener('click',()=>{confirmed=true;dialog.close();});
+      actions.append(stay,proceed);
+      dialog.append(title,explanation,actions);
+      dialog.addEventListener('close',()=>{dialog.remove();resolve(confirmed);},{once:true});
+      document.body.append(dialog);
+      dialog.showModal();
+      stay.focus();
+    }).then(async confirmed=>{
+      if (confirmed) await stopAgent('controller-changed');
+      return confirmed;
+    });
+  }
+  async function runAgent(resume){
+    if (agentBusy || !resume && !prompt.value.trim()) return;
+    if (!agentSession) { openSettings('model'); return; }
+    const value=prompt.value.trim();
+    const session=agentSession;
+    agentBusy=true;
+    let complete;
+    const operation={cancelled:false,canPause:false,done:new Promise(resolve=>complete=resolve)};
+    agentOperation=operation;
+    agentStartedAt=Date.now();
+    paintAgentClock();
+    agentClock=win.setInterval(paintAgentClock,1000);
+    send.disabled=true;
+    setAiProgress('starting',aiText('正在提交任务…','Submitting the task…'));
+    try {
+      await saveSource({quiet:true});
+      if (agentSession!==session || operation.cancelled) return;
+      const checkpoint=resume ? await checkpointStore.take(currentContext(),{taskId:resume.taskId}) : null;
+      if (resume && !checkpoint) throw new Error(aiText('暂停的任务已失效，请重新发起。','The paused task is no longer available.'));
+      if (!resume && resumeRecord) await checkpointStore.clear(resumeRecord.context.projectId,{taskId:resumeRecord.taskId});
+      if (operation.cancelled) return;
+      resumeRecord=null;
+      if (!resume) prompt.value='';
+      aiWelcome.hidden=true;
+      aiViews.chat.append(text('div','v3-message v3-message-user',resume ? aiText('继续上一任务','Resume previous task') : value));
+      agentOutput=null;
+      responseText.clear();
+      activeAiTab='chat';
+      paintAiTab();
+      aiBody.scrollTop=aiBody.scrollHeight;
+      stop.disabled=false;
+      operation.canPause=typeof session.suspend==='function';
+      pauseTask.disabled=!operation.canPause;
+      pauseTask.querySelector('span').textContent=aiText('暂停任务','Pause task');
+      const result=checkpoint ? await session.resume(checkpoint.checkpoint) : await session.run(value,WORKBENCH_AGENT_BUDGET);
+      if (agentSession!==session) return;
+      if (result.status==='completed') {
+        setAiProgress('completed',aiText('任务已结束','Task finished'));
+        paintAgentText({streaming:false,output:result.output || undefined});
+      } else if (result.status==='cancelled') {
+        setAiProgress('cancelled',aiText('任务已停止','Task stopped'));
+      } else if (result.status==='paused' && !operation.cancelled) {
+        const saved=await saveProject({wait:true});
+        if (operation.cancelled) return;
+        const receipt=await checkpointStore.save(result.checkpoint);
+        setAiProgress('paused',receipt.persistent && saved.persistent!==false
+          ? aiText('任务已暂停，可以继续。','Task paused and ready to resume.')
+          : aiText('本页内可以继续任务。','Resume this task in the current page.'));
+      } else if (result.error) {
+        showAgentError(result.error.code,result.error.message);
+      }
+    } catch (error) {
+      showAgentError(error.code,error.message);
+    } finally {
+      agentBusy=false;
+      agentOperation=null;
+      complete();
+      win.clearInterval(agentClock);
+      paintAgentClock();
+      stop.disabled=true;
+      pauseTask.disabled=true;
+      send.disabled=false;
+      void refreshCheckpoint();
+      aiBody.scrollTop=aiBody.scrollHeight;
+    }
+  }
+  function connectAgentSession(session,model) {
+    if (disposed || agentBusy) {
+      session.dispose();
+      throw new Error(aiText('请在当前任务停止后切换模型。','Stop the current task before switching models.'));
+    }
+    agentSession?.dispose();
+    agentSession=session;
+    const label=aiText('模型已配置','Model configured');
+    providerButton.querySelector('span').textContent=model ? label+' · '+bounded(model,96) : label;
+    void refreshCheckpoint();
+  }
+  function connectionStore() {
+    connectionStorePromise ??= import('./agent/connection-store.js').then(module=>module.createModelConnectionStore());
+    return connectionStorePromise;
+  }
+  function askToRememberConnection() {
+    return new Promise(resolve=>{
+      const dialog=text('dialog','v3-dialog v3-input-dialog'),actions=text('div','v3-dialog-actions');
+      const title=text('h2','',aiText('这是你常用的电脑吗？','Is this a computer you use regularly?'));
+      const help=text('p','helper',aiText(
+        '你可以在此浏览器记住模型连接。选择仅本次使用时，刷新页面后需重新填写 API Key 或配对令牌。',
+        'You can remember the model connection in this browser. If you use it for this session, reload will require the API key or pairing token again.'));
+      const once=button(aiText('仅本次使用','Use for this session'),'v3-button');
+      const remember=button(aiText('记住连接','Remember connection'),'v3-button v3-primary');
+      let keep=false;
+      once.addEventListener('click',()=>dialog.close());
+      remember.addEventListener('click',()=>{keep=true;dialog.close();});
+      actions.append(once,remember);
+      dialog.append(title,help,actions);
+      dialog.addEventListener('close',()=>{dialog.remove();resolve(keep);},{once:true});
+      document.body.append(dialog);
+      dialog.showModal();
+      once.focus();
+    });
+  }
+  async function rememberModelConnection(config) {
+    const keep=await askToRememberConnection();
+    try {
+      const store=await connectionStore();
+      if (keep) {
+        await store.save(config,{confirmed:true});
+        connectionStatus.textContent=aiText('此浏览器已记住模型连接。','This browser remembered the model connection.');
+        forgetConnection.hidden=false;
+      } else {
+        await store.clear();
+        forgetConnection.hidden=true;
+        connectionStatus.textContent=aiText('仅本次使用。刷新后需重新连接。','This session only. Reconnect after reloading.');
+      }
+    } catch {
+      connectionStatus.textContent=aiText('本机存储不可用，请在刷新后重新连接。','Browser storage is unavailable. Reconnect after reloading.');
+    }
+    announce(connectionStatus.textContent);
+  }
+  async function connectDirectModel(config) {
+    if (!serviceSet.registry) throw new Error(aiText('项目工具尚未连接。','Project tools are unavailable.'));
+    const module=serviceSet.agent || {...await import('./agent/provider.js'),...await import('./agent/session.js')};
+    const {protocol,baseURL,model,apiKey}=config;
+    const provider=module.createProvider({protocol,baseURL,model,apiKey,stream:true,allowBrowserDirect:true,
+      ...(module.fetchImpl?{fetchImpl:module.fetchImpl}:{})});
+    const session=await module.createAgentSession({registry:serviceSet.registry,getContext:currentContext,provider,onEvent:onAgentEvent});
+    connectAgentSession(session,model);
+  }
+  async function restoreModelConnection(connectLocal) {
+    try {
+      const config=await (await connectionStore()).load();
+      if (!config || disposed) return;
+      forgetConnection.hidden=false;
+      if (agentSession) return;
+      if (config.mode==='local') await connectLocal(config);
+      else await connectDirectModel(config);
+      connectionStatus.textContent=aiText('已恢复此浏览器保存的连接。','Restored the connection saved in this browser.');
+    } catch (error) {
+      if (forgetConnection.hidden && error.code!=='MODEL_CONNECTION_CORRUPT') return;
+      forgetConnection.hidden=false;
+      connectionStatus.textContent=aiText('保存的连接需要重新配置。','The saved connection needs to be configured again.')
+        +(error.code ? ' · '+bounded(error.code,100) : '');
+    }
+  }
+  function createProviderSettings() {
+    const details=text('details','v3-model-connection');
+    const heading=text('summary','',aiText('浏览器直连','Direct browser connection'));
+    const form=text('form');
+    const protocolField=text('label','v3-field'),protocol=text('select');
+    protocol.setAttribute('aria-label',aiText('模型协议','Model protocol'));
+    for (const [value,label] of [['openai-compatible',aiText('OpenAI 兼容','OpenAI compatible')],['openai','OpenAI'],['anthropic','Anthropic']]) {
+      protocol.append(new Option(label,value));
+    }
+    protocolField.append(text('span','',aiText('服务协议','Protocol')),protocol);
+    const endpoint=labelledInput(aiText('服务地址','Service URL'),{type:'url',placeholder:'https://your-service.example/v1'});
+    const model=labelledInput(aiText('模型名称','Model name'),{placeholder:aiText('服务中的实际模型 ID','Model ID exposed by the service')});
+    const key=labelledInput('API Key',{type:'password'});
+    endpoint.input.required=model.input.required=true;
+    key.input.autocomplete='off';
+    key.input.setAttribute('data-private','true');
+    const direct=text('label','v3-direct-choice'),allowDirect=text('input');
+    allowDirect.type='checkbox';
+    allowDirect.required=true;
+    direct.append(allowDirect,text('span','',aiText('允许浏览器直连此模型服务','Allow this browser to connect directly')));
+    const message=text('p','helper',aiText('模型服务需要支持浏览器跨域请求。项目任务和相关资料会发送给你选中的服务。','The service must allow browser cross-origin requests. Tasks and relevant project context go to the selected provider.'));
+    const status=text('p','v3-provider-status');
+    status.setAttribute('role','status');
+    const row=text('div','v3-dialog-actions'),connect=button(aiText('连接项目工具','Connect project tools'),'v3-button v3-primary');
+    connect.type='submit';
+    row.append(connect);
+    form.append(protocolField,endpoint.root,model.root,key.root,direct,message,status,row);
+    details.append(heading,form);
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      connect.disabled=true;
+      try {
+        const config={mode:'direct',protocol:protocol.value,baseURL:endpoint.input.value.trim(),
+          model:model.input.value.trim(),apiKey:key.input.value};
+        await connectDirectModel(config);
+        status.textContent=aiText('已配置 · ','Configured · ')+bounded(config.model,96);
+        legacyDialog.close();
+        await rememberModelConnection(config);
+      } catch (error) {
+        status.textContent=bounded(error.message,300);
+      } finally {
+        key.input.value='';
+        connect.disabled=false;
+      }
+    });
+    return {details,clear(){key.input.value='';}};
+  }
   async function ensureEditor(){
     if(advancedEditor)return advancedEditor;if(editorLoading)return editorLoading;
     const mountEditor=serviceSet.firmware?.mountFirmwareEditor||serviceSet.firmware?.mountEditor;if(!mountEditor)return null;
     editorLoading=Promise.resolve(mountEditor({container:editorMount,locale:document.documentElement.lang||'zh-CN',onChange:()=>{dirtyFile=true;sourceStatus.textContent='源码尚未保存';scheduleSave();},onSave:()=>saveSource({quiet:true}),onError:report,onOpenFile:openFile})).then(instance=>{
       if(disposed){instance.dispose();return null;}advancedEditor=instance;editor.hidden=true;
+      instance.setDiagnostics?.(buildDiagnostics);
       if(selectedFile){instance.openFile(selectedFile,editor.value);advancedFile=selectedFile;advancedContent=editor.value;}else instance.clearFile?.();return instance;
     }).finally(()=>{editorLoading=null;});return editorLoading;
   }
   async function connectServices(next){
     win.clearTimeout(saveTimer);projectStop?.();workspaceStop?.();serviceSet={...serviceSet,...next};
     if(next.actions)actions={...actions,...next.actions};
-    if(next.agentSession){agentSession?.dispose();agentSession=next.agentSession;providerButton.querySelector('span').textContent='自备 Key · 已配置';}
+    if (next.agentSession) connectAgentSession(next.agentSession,next.agentModel);
     const project=serviceSet.project;
     if(project?.controller){
       savedRevision=project.savedRevision??savedRevision;lastContext=project.controller.getContext();projectStatus=savedRevision===null?'尚未保存':'项目已载入';
@@ -228,9 +978,10 @@ export async function mountV3Workbench({api,sceneView,getScene,getCatalog,action
   }
 
   try{const saved=localStorage.getItem(layoutKey());if(saved&&saved.length<=192*1024)restoreLayout(JSON.parse(saved));}catch{}
-  const controller={version:'3.0',originalNodes,mounts:{editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,ai,resources:resourceViews},onAgentEvent,api:existingApi,get space(){return space;},get band(){return band;},setSpace,showResource,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>dockPanels.open(id,options),closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
+  const controller={version:'3.0',originalNodes,mounts:{editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,restoreModelConnection,rememberModelConnection,confirmTargetChange,showWorkspace:()=>setOverlay(null),api:existingApi,get space(){return space;},get band(){return band;},setSpace,showResource,viewDevice,downloadProject,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>dockPanels.open(id,options),closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
+    setBuildDiagnostics(items){buildDiagnostics=items;advancedEditor?.setDiagnostics?.(items);},
     appendBuildLog(line){buildLog.textContent=(buildLog.textContent==='编译环境未连接。源码编辑与导入已有固件仍可使用。'?'':buildLog.textContent+'\n')+bounded(line,4000);if(buildLog.textContent.length>65536)buildLog.textContent=buildLog.textContent.slice(-65536);},
-    dispose(){if(disposed)return;disposed=true;win.clearTimeout(saveTimer);win.clearTimeout(announce.timer);if(sensorFrame)win.cancelAnimationFrame(sensorFrame);projectStop?.();workspaceStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();providerDialog.dialog.remove();legacyDialog.remove();notice.remove();css.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
+    dispose(){if(disposed)return;disposed=true;win.clearTimeout(saveTimer);win.clearInterval(agentClock);if(markdownFrame)win.cancelAnimationFrame(markdownFrame);checkpointStore.close();void connectionStorePromise?.then(store=>store.close(),()=>{});win.clearTimeout(announce.timer);if(sensorFrame)win.cancelAnimationFrame(sensorFrame);projectStop?.();workspaceStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();legacyDialog.remove();notice.remove();css.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
   };
   showResource(resource);overlay=null;paintRuntime();queueSensors();renderObjects();paintLayout();paintProject();await connectServices(services);win.requestAnimationFrame(()=>dockPanels.layout());return controller;
 }

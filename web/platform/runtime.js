@@ -26,6 +26,7 @@ import {hasTfSlot,preparedTfKey} from './tf-card-capability.js';
 import { loadCatalog, validateScene } from './catalog.js';
 import { buildFirmwareIssueUrl } from './watchlist.js';
 import {imuModelForBoard, orientationSample} from './imu.js';
+import {guestClock, validRtcEpoch, validStepCycles, MAX_STEP_CYCLES} from '../wasm/guest-clock.mjs';
 import { validateLoRaPacket } from './lora-input.js';
 import { firmwareCache } from './firmware-cache.js';
 import {firmwareDownloadUrl} from './firmware-relay.js';
@@ -33,7 +34,7 @@ import {checkFirmwareDownloadResponse} from './firmware-download-access.js';
 import { assembleLocalFirmware } from './local-firmware.js';
 import {firmwareMetadata} from './firmware-metadata.js';
 import {chipForBoard,chipIdForBoard,isP4Rev3Board,validateAppImage,validateBoardRevision,isC5Board,isSramOnlyBoard,isS2Board,isH2Board,isC61Board,isS31Board,C5_SRAM_RANGES,S2_SRAM_RANGES,H2_SRAM_RANGES} from './app-image.js';
-import { createDeviceStorage, deviceStorageScope } from './device-storage.js';
+import { createDeviceStorage, deviceStorageScope, validStorageNamespace } from './device-storage.js';
 import {UIFLOW2_PARTITION,virtualConfigurationPlan,encodeVirtualConfiguration,replaceConfigurationPages} from './virtual-firmware-configuration.js';
 
 export const API_VERSION = '1.0.0';
@@ -240,6 +241,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
   const emptySd=()=>({slot:false,supported:false,present:false,mounted:false,scope:null,bytes:0,format:null,status:'unloaded',backend:null,restored:false,pristine:true,changedPages:0,error:null});
   let sdCard=emptySd(),sdSession=null,sdPrepared=null,leds=[],servos=[],servoSupply=null,motors=[],motorOutput=null,hardwareDiagnostics=null,driverCompatibility=null;
   let flight=null,flightEpoch=0;
+  let productSystemSpec = null, productSystem = null;
   let bleNearby=[];
   let powerEnvironment=null,thermalEnvironment=null;
   const resetEnvironmentInputs = () => {
@@ -250,17 +252,23 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
   let accessoryInputs = [], accessoryOutputs = [];
   const resetAccessoryInputs=()=>{accessoryInputs=routedAccessories(scene,product,catalog).map(route=>({...route,connected:true,...(route.viaAccessoryId?{effectiveConnected:true}:{}),...(route.control==='button'?{pressed:releasedButtons(route)}:route.control==='knob'?{value:scene.accessories.find(item=>item.id===route.accessoryId)?.parameters?.position??0.5}:route.control==='motion'?{motion:motionParameter(scene.accessories.find(item=>item.id===route.accessoryId)?.parameters)}:route.control==='environment'?environmentParameters(scene.accessories.find(item=>item.id===route.accessoryId)?.parameters):route.control==='illuminance'?{lux:illuminanceParameter(scene.accessories.find(item=>item.id===route.accessoryId)?.parameters)}:{})}));accessoryOutputs=accessoryInputs.filter(route=>route.output).map(({accessoryId,model,port,output})=>({accessoryId,model,port,...(output==='relay-u023'?{relay:null}:{leds:[[0,0,0],[0,0,0],[0,0,0]]})}));};
   let storage = emptyStorage(), storageSession = null, storageSequence = 0;
+  let storageNamespace = null;
+  const scopedTfKey = key => storageNamespace === null ? key : `v1:project:${storageNamespace}:${key.slice(3)}`;
+  const preparedKey = () => scopedTfKey(preparedTfKey(product));
   const configurationSessionPrefix=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`;
   let configurationSequence=0;
   const configurationReceipts=new Map(),configurationReceipt=()=>clone(configurationReceipts.get(storage.scope?.key)||null);
   let booted = false, inputSequence = 0, loadCancelled = false, progressGeneration = 0, disposing = false;
+  let controlledStep = false;
   const imuModel = () => imuModelForBoard(product?.runtime?.board);
   const gpsSupported = () => product?.id === 'm5stack-stopwatch' && product.runtime?.board === 'stopwatch';
   const defaultImu = () => ({enabled: true, source: 'agent', ...orientationSample([0,0,0,1]), delivery: 'configured', guestTime: null});
   let imu = defaultImu(), imuPreviousAt = null, imuGeneration = 0;
   const observedImu=()=>!imuModel()?null:!flightEnabled()?clone(imu):{enabled:true,source:'flight',quaternion:null,accelG:flight?clone(flight.sensors.rawAccelG):null,gyroDps:flight?clone(flight.sensors.rawGyroDps):null,delivery:flight?'register-state':'configured',guestTime:flight?.guestTime??null};
   const pending = new Map(), listeners = new Set(onEvent ? [onEvent] : []);
-  const snapshot = () => ({ version: API_VERSION, status, audio:audio.snapshot(), network:network.snapshot(), scene: clone(scene), powerEnvironment:clone(powerEnvironment), thermalEnvironment:clone(thermalEnvironment), accessoryInputs: clone(accessoryInputs), accessoryOutputs: clone(accessoryOutputs), product: clone(product), firmware: clone(firmware), serial, serialByPort: { ...serialByPort }, stats: clone(stats), storage: clone(storage), firmwareConfiguration:configurationReceipt(), sdCard:clone(sdCard),leds:clone(leds),servos:clone(servos),servoSupply,motors:clone(motors),motorOutput:clone(motorOutput),flight:clone(flight),hardwareDiagnostics:clone(hardwareDiagnostics), driverCompatibility:clone(driverCompatibility), imu: observedImu(), frame: frame ? { width: frame.width, height: frame.height, frameNumber } : null, lastError: clone(lastError) });
+  const snapshot = () => ({ version: API_VERSION, status, audio:audio.snapshot(), network:network.snapshot(), scene: clone(scene), powerEnvironment:clone(powerEnvironment), thermalEnvironment:clone(thermalEnvironment), accessoryInputs: clone(accessoryInputs), accessoryOutputs: clone(accessoryOutputs), product: clone(product), firmware: clone(firmware), serial, serialByPort: { ...serialByPort }, stats: clone(stats), storage: clone(storage), firmwareConfiguration:configurationReceipt(), sdCard:clone(sdCard),leds:clone(leds),servos:clone(servos),servoSupply,motors:clone(motors),motorOutput:clone(motorOutput),flight:clone(flight),hardwareDiagnostics:clone(hardwareDiagnostics), driverCompatibility:clone(driverCompatibility), imu: observedImu(), frame: frame ? { width: frame.width, height: frame.height, frameNumber } : null, lastError: clone(lastError),
+    ...(productSystemSpec ? {productSystem:clone(productSystem)} : {}),
+  });
   const emit = event => { for (const listener of listeners) { try { listener(['hardware-diagnostics','motors','flight'].includes(event.type)?clone(event):event); } catch (e) { console.error('ESP tester event handler:', e); } } };
   const loadReporter = (loadId, signal) => {
     let fileIndex = 0;
@@ -295,7 +303,17 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
   };
   const clearMotors = () => {motors=[];motorOutput=null;emit({type:'motors',motors:[],motorOutput:null});};
   const clearFlight=()=>{flight=null;emit({type:'flight',flight:null});};
-  const stopWorker = () => { clearFlight();clearMotors(); clearHardwareDiagnostics();clearDriverCompatibility();network.detach(); audio.reset(); worker?.terminate(); worker = null; rejectPending(error('SESSION_REPLACED', 'The emulator session was replaced.')); booted = false; imuPreviousAt = null; imu.gyroDps = [0,0,0]; imu.delivery = 'configured'; imu.guestTime = null; };
+  const stopWorker = () => {
+    clearFlight(); clearMotors(); clearHardwareDiagnostics(); clearDriverCompatibility(); network.detach(); audio.reset();
+    worker?.terminate(); worker = null;
+    rejectPending(error('SESSION_REPLACED', 'The emulator session was replaced.'));
+    booted = false; controlledStep = false;
+    imuPreviousAt = null; imu.gyroDps = [0,0,0]; imu.delivery = 'configured'; imu.guestTime = null;
+    if (productSystem) {
+      productSystem = null;
+      emit({type:'product-system', system:null});
+    }
+  };
   const ask = (key, message, transfer = []) => new Promise((resolveRequest, reject) => {
     requireValue(worker, 'NOT_READY', 'The emulator worker is not ready.');
     requireValue(!pending.has(key), 'BUSY', 'A worker command is already pending.');
@@ -325,12 +343,28 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     serialByPort[source] = ((serialByPort[source] || '') + data).slice(-SERIAL_LIMIT);
     emit({ type: 'serial', source, data });
   };
+  const updateProductSystem = value => {
+    if (!productSystemSpec || !value ||
+      !Number.isSafeInteger(value.cycle) || value.cycle < 0 ||
+      !Number.isFinite(value.clockHz) || value.clockHz <= 0 ||
+      !Array.isArray(value.devices) || !Array.isArray(value.pwm) ||
+      (productSystem && value.cycle < productSystem.cycle)) return false;
+    productSystem = clone(value);
+    emit({type:'product-system', system:clone(productSystem)});
+    return true;
+  };
   const receive = message => {
     if(message.flight&&flightEnabled()&&hasFlight(product?.runtime?.board)){
       const next=parseFlightSnapshot(message.flight);
       if(next&&next.epoch===flightEpoch&&(!flight||next.cycle>=flight.cycle)){flight=next;emit({type:'flight',flight:clone(flight)});}
     }
     if(message.flightError){const e=error('FLIGHT_FAILED',message.flightError);report(e);setStatus('error');}
+    if (message.systemReply !== undefined) resolve(`product-system:${message.systemReply}`, message);
+    else if (message.productSystem) updateProductSystem(message.productSystem);
+    if (message.systemError) {
+      const e = error('SYSTEM_RUN_FAILED', message.systemError);
+      report(e); setStatus('error');
+    }
 
     if(message.networkFrame||message.softAp||message.networkError)network.receive(message);
     if(message.networkReply!==undefined)resolve(`network:${message.networkReply}`,message);
@@ -393,6 +427,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     if (message.loaded !== undefined) resolve(`loaded:${message.loaded}`, message);
     if (message.started !== undefined) resolve('started', message);
     if (message.resumed !== undefined) resolve('resumed', message);
+    if (message.stepReply !== undefined) resolve(`step:${message.stepReply}`, message);
     if (message.inputQueued !== undefined) resolve(`input:${message.inputQueued}`, message);
     if (message.imuApplied !== undefined) resolve(`imu:${message.imuApplied}`, message);
     if (message.sdioReply !== undefined) resolve(`sdio:${message.sdioReply}`,message);
@@ -471,7 +506,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     // identities. Preserve existing valid storage keys; use the routed CPU for
     // these new multi-controller boards without weakening scope validation.
     const storageChip=/^[a-zA-Z0-9_.-]{1,128}$/.test(product.chip||'')?product.chip:chipForBoard(bundle.cfg.board);
-    const scope = deviceStorageScope({productId:product.id, board:persistentBoard(product.id,bundle.cfg.board), chip:storageChip, flashBytes:baseline.length, firmwareSha256:await sha256(baseline)});
+    const scope = deviceStorageScope({productId:product.id, board:persistentBoard(product.id,bundle.cfg.board), chip:storageChip, flashBytes:baseline.length, firmwareSha256:await sha256(baseline), namespace:storageNamespace});
     const result = await deviceStorage.read(scope);
     requireValue(!aborter.signal.aborted, 'FETCH_ABORTED', 'Firmware load was cancelled.');
     const pages = new Map(result.row.pages.map(page=>[page.offset,page.data]));
@@ -494,7 +529,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
   const prepareSd=async()=>{
     sdPrepared=null;
     if(!hasTfSlot(product)){sdCard=emptySd();sdEvent();return;}
-    const key=preparedTfKey(product),pending={key,row:{epoch:-1,revision:-1},closed:false};sdPrepared=pending;
+    const key=preparedKey(),pending={key,row:{epoch:-1,revision:-1},closed:false};sdPrepared=pending;
     const current=()=>{alive();requireValue(sdPrepared===pending&&!pending.closed,'STORAGE_CONFLICT','The prepared TF card changed while it was loading. Select the device again.');};
     const r=await sdStorage.read(key);current();pending.row=r.row;
     requireValue(!!r.image===!!r.row.media,'STORAGE_CORRUPT','Saved prepared TF image is missing.');
@@ -529,7 +564,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     const firmwareSha256=sramAppDirect(bundle.cfg)&&bundle.receipt.artifacts.length===1
       ?bundle.receipt.artifacts[0].sha256:storage.scope?.firmwareSha256;
     requireValue(/^[a-f0-9]{64}$/.test(firmwareSha256||''),'SD_STORAGE_SCOPE','SD requires a loaded firmware identity.');
-    const key=`v1:${product.id}:${persistentBoard(product.id,bundle.cfg.board)}:${firmwareSha256}`;
+    const key=scopedTfKey(`v1:${product.id}:${persistentBoard(product.id,bundle.cfg.board)}:${firmwareSha256}`);
     // Subscribe to this identity before reading or hashing its base image. A clear
     // from another tab must invalidate even a read-only firmware's pending mount.
     const session={key,baseline:null,pages:new Map(),epoch:-1,revision:-1,version:0,savedVersion:0,saving:null,closed:false,isDefault:true};sdSession=session;
@@ -540,7 +575,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     // A prepared card seeds only a never-used firmware namespace. Existing media,
     // written pages and even an explicit previous clear always win.
     if(r.row.epoch===0&&r.row.revision===0&&!r.row.media&&!r.row.pages.length){
-      const prepared=await sdStorage.read(preparedTfKey(product));active();
+      const prepared=await sdStorage.read(preparedKey());active();
       requireValue(!!prepared.image===!!prepared.row.media&&!prepared.row.pages.length,'STORAGE_CORRUPT','Prepared TF metadata does not match its image.');
       if(prepared.image){const image=validateSdImage(prepared.image),media=prepared.row.media;requireValue(media&&media.bytes===image.length&&media.sha256===await sha256(image),'STORAGE_CORRUPT','Prepared TF image failed its checksum.');active();
         const saved=await sdStorage.replace(key,{image:prepared.image,media,expected:{epoch:0,revision:0}});active();r={...saved,image:prepared.image};}
@@ -558,7 +593,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     requireValue(hasTfSlot(product),'SD_UNSUPPORTED','This product has no declared TF card slot.');
     if(!sdSession){
       const image=bytes?.slice().buffer||null,hash=image?await sha256(new Uint8Array(image)):null;alive();
-      await sdStorage.replace(preparedTfKey(product),{image,media:image?{format,origin,sha256:hash,bytes:image.byteLength}:null});alive();await prepareSd();return snapshot();
+      await sdStorage.replace(preparedKey(),{image,media:image?{format,origin,sha256:hash,bytes:image.byteLength}:null});alive();await prepareSd();return snapshot();
     }
     requireValue(loaded&&!sdSession.closed,'SD_NOT_LOADED','Reload the firmware before replacing its SD card.');
     const session=sdSession,bundle=loaded,signal=aborter.signal;
@@ -786,6 +821,14 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     }
     await initializeStorage(bundle, result.flashStorage, progress);
     await initializeSd(bundle);
+    if (productSystemSpec) {
+      progress.prepare('product-system');
+      await systemRequest('configure', {
+        spec:productSystemSpec,
+        mountContext:{productId:scene.productId,accessoryIds:scene.accessories.map(item=>item.id)},
+      });
+      active();
+    }
     if(bundle.cfg.c5WifiDriverCompat){
       const requestId=++inputSequence,reply=await ask(`c5-driver-compat:${requestId}`,{op:'c5-driver-compat',requestId,profile:bundle.cfg.c5WifiDriverCompat});
       requireValue(reply.ok,'C5_DRIVER_COMPAT_REJECTED',reply.error||'The offline driver profile rejected this firmware.');
@@ -825,12 +868,12 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     const requestId=++inputSequence,reply=await ask(`ble:${requestId}`,{op:'ble-nearby',requestId,spec:nearby.join('\n')});
     requireValue(reply.ok,'BLE_CONFIG_REJECTED',reply.error||'Nearby BLE configuration rejected.');
   };
-  const applyImu = async () => {
+  const applyImu = async (sample = imu) => {
     if (!worker) return;
     const inputId = ++inputSequence;
-    const receipt = await ask(`imu:${inputId}`, {op: 'imu', inputId, accelG: imu.accelG, gyroDps: imu.gyroDps});
+    const receipt = await ask(`imu:${inputId}`, {op: 'imu', inputId, accelG: sample.accelG, gyroDps: sample.gyroDps});
     requireValue(receipt.ok && Number.isFinite(receipt.time), 'IMU_UNSUPPORTED', 'The loaded emulator does not support this IMU input.');
-    imu.delivery = 'register-state'; imu.guestTime = receipt.time;
+    sample.delivery = 'register-state'; sample.guestTime = receipt.time;
   };
   const accessoryMessage=route=>({t:route.control==='button'?'accessory-button':route.control==='knob'?'accessory-angle':route.control==='motion'?'accessory-motion':route.control==='environment'?'accessory-environment':route.control==='illuminance'?'accessory-illuminance':'accessory-connection',model:route.model,port:route.port,connected:accessoryPoweredPath(route)?1:0,...(route.control==='button'?{pressed:route.pressed?1:0}:route.control==='knob'?{value:route.value}:route.control==='motion'?{motion:route.motion?1:0}:route.control==='environment'?environmentParameters(route):route.control==='illuminance'?{lux:route.lux}:{})});
   const accessoryMessages=route=>route.controls?route.controls.map(control=>({...accessoryMessage({...route,pressed:route.pressed[control]}),control})):[accessoryMessage(route)];
@@ -840,7 +883,42 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     if (status === 'running') return snapshot();
     const resume = booted, result = await ask(resume ? 'resumed' : 'started', { op: resume ? 'resume' : 'start', appDirect: !!loaded.cfg.appDirect });
     requireValue(resume ? result.resumed : result.started, 'BOOT_FAILED', result.error || 'The emulator could not boot this firmware.');
-    booted = true; setStatus('running'); return snapshot();
+    booted = true; controlledStep = false; setStatus('running'); return snapshot();
+  };
+  const bootPaused = async (rtcEpochMs) => {
+    requireValue(loaded && status === 'ready', 'NOT_READY', 'Load firmware before a paused boot.');
+    requireValue(rtcEpochMs === undefined || validRtcEpoch(rtcEpochMs), 'INVALID_STEP', 'Invalid guest RTC epoch in milliseconds.');
+    const result = await ask('started', {op:'start', paused:true, appDirect:!!loaded.cfg.appDirect, rtcEpochMs});
+    requireValue(result.started, 'BOOT_FAILED', result.error || 'The emulator could not boot this firmware.');
+    booted = true;
+    controlledStep = true;
+    setStatus('paused');
+    return snapshot();
+  };
+  const stepGuest = async (cycles, signal) => {
+    requireValue(validStepCycles(cycles), 'INVALID_STEP', `Guest step must be 1 to ${MAX_STEP_CYCLES} cycles.`);
+    requireValue(!signal?.aborted, 'ABORTED', 'Guest step was cancelled before execution.');
+    if (status === 'ready') await bootPaused();
+    requireValue(loaded && booted && status === 'paused', 'PAUSE_REQUIRED', 'Pause the emulator before stepping.');
+    requireValue(!signal?.aborted, 'ABORTED', 'Guest step was cancelled before execution.');
+    const requestId = ++inputSequence;
+    const reply = await ask(`step:${requestId}`, {op:'step', cycles, requestId});
+    requireValue(reply.ok, 'STEP_FAILED', reply.error || 'The worker rejected this step.');
+    const receipt = reply.step;
+    requireValue(receipt?.requestedCycles === cycles && Number.isSafeInteger(receipt.startCycle) &&
+      receipt.startCycle >= 0 && receipt.advancedCycles === receipt.cycle - receipt.startCycle &&
+      receipt.advancedCycles >= 0 && Number.isSafeInteger(receipt.instructions) &&
+      Number.isInteger(receipt.stopCode) && validRtcEpoch(receipt.rtcEpochMs), 'INVALID_STEP_RECEIPT', 'Invalid worker step receipt.');
+    const clock = guestClock(receipt.cycle, receipt.clockHz);
+    stats = {...stats, cycles:clock.cycle, time:clock.time, insns:receipt.instructions};
+    emit({type:'stats', stats:clone(stats)});
+    controlledStep = true;
+    if (receipt.stopCode !== 0) {
+      setStatus('error');
+      throw error('EMULATOR_STOPPED', `Emulator stopped with code ${receipt.stopCode}.`, receipt);
+    }
+    emit({type:'guest-step', step:clone({...receipt, ...clock})});
+    return {...receipt, ...clock};
   };
   const controls = () => Array.isArray(product?.controls) ? product.controls : product?.controls?.buttons || [];
   const supportsTouch = () => product?.runtime?.touch ?? (product?.display?.touch === true || product?.display?.touch?.supported === true || product?.hardware?.display?.touch === true);
@@ -852,7 +930,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
   };
   const input = async event => {
     const releaseWhilePaused = status === 'paused' && ((['button','matrix-key','accessory-button'].includes(event?.type) && event.pressed === false) || (['accessory-connection','thermocouple-environment'].includes(event?.type) && event.connected===false) || (event?.type === 'touch' && event.down === false));
-    requireValue(status === 'running' || releaseWhilePaused, 'NOT_RUNNING', 'Start the emulator before sending input.');
+    requireValue(status === 'running' || releaseWhilePaused || (status === 'paused' && booted && controlledStep), 'NOT_RUNNING', 'Start the emulator before sending input.');
     requireValue(event && typeof event === 'object', 'INVALID_INPUT', 'Input must be an object.');
     let message, accessoryUpdate, accessoryBatch, powerUpdate, thermalUpdate;
     if (event.type === 'power-environment') {
@@ -964,6 +1042,54 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     listeners.add(listener);
     if (Number(stats.time) >= targetTime) finish();
   });
+  const systemRequest = async (operation, values = {}) => {
+    const requestId = ++inputSequence;
+    const reply = await ask(`product-system:${requestId}`, {op:`system-${operation}`, requestId, ...values});
+    requireValue(reply.ok, 'SYSTEM_COMMAND_REJECTED', reply.error || 'The running product system rejected the request.');
+    requireValue(updateProductSystem(reply.productSystem), 'INVALID_SYSTEM_RECEIPT', 'The Worker did not return a current product sample.');
+    return clone(productSystem);
+  };
+  const configureScene = (nextScene, namespace, selectedSystem) => {
+    progressGeneration++; imuGeneration++;
+    return exclusive(async () => {
+      catalog ||= await loadCatalog();
+      const validation = validateScene(nextScene, catalog);
+      requireValue(validation.valid, 'INVALID_SCENE', 'Scene configuration is invalid.', validation);
+      requireValue(namespace === undefined || validStorageNamespace(namespace), 'INVALID_STORAGE_SCOPE', 'Invalid project storage namespace.');
+      const nextProduct = catalog.products.find(item => item.id === nextScene.productId);
+      let system = selectedSystem === undefined && product?.id === nextProduct?.id ? productSystemSpec : selectedSystem;
+      if (system) {
+        requireValue(!nextScene.flight?.enabled, 'CONFLICTING_SYSTEM', 'Select either product mechanics or the built-in flight environment.');
+        const {validateSystemSpec} = await import('./v3/system/system-spec.js');
+        system = validateSystemSpec(system, nextProduct?.runtime?.board, {
+          productId:nextScene.productId,accessoryIds:nextScene.accessories.map(item=>item.id),
+        });
+        const addresses = new Set(system.electronics.devices.map(device=>device.address));
+        for (const route of routedAccessories(nextScene,nextProduct,catalog)) {
+          if (route.port !== system.electronics.port) continue;
+          requireValue(!route.hub && Array.isArray(route.addresses) && route.addresses.every(address=>!addresses.has(address)),
+            'SYSTEM_PORT_CONFLICT', 'The product system needs its Grove I²C lines. Remove the conflicting accessory or I²C address.');
+        }
+      }
+      bleNearby = [];
+      if (worker && status === 'running') await ask('stopped',{op:'stop'});
+      await preserveStorage();
+      alive(); aborter?.abort(); stopWorker(); detachStorage();
+      loaded = null; firmware = null; frame = null; frameNumber = 0;
+      serial = ''; serialByPort = {}; stats = {}; hostPace = {}; lastError = null;
+      if (sdSession) sdSession.closed = true;
+      sdSession = null; sdCard = emptySd(); leds = []; servos = []; servoSupply = null;
+      if (namespace !== undefined) storageNamespace = namespace;
+      scene = clone(nextScene);
+      product = nextProduct;
+      productSystemSpec = system || null;
+      await prepareSd();
+      emit({type:'leds',leds:[]}); emit({type:'servos',servos:[],supply:null});
+      resetEnvironmentInputs(); resetAccessoryInputs(); imu = defaultImu(); imuPreviousAt = null;
+      setStatus('configured');
+      return {...snapshot(), warnings:validation.warnings};
+    });
+  };
   const api = {
     version: API_VERSION,
     sdioHostCommand({command,arg}={}) {return exclusive(async()=>{
@@ -1112,6 +1238,8 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
         ...(thermalAvailable?{thermal:{model:product.id==='m5stack-u149'?'mlx90640-register-raw16-subset':product.id==='m5stack-k126'?'mlx90640-i2c-synthetic-raw-subset':'lepton3-cci-raw14-subset',sceneUnits:product.id==='m5stack-u149'?'virtual-adc-counts':product.id==='m5stack-k126'?'synthetic-adc-counts-normalized-160x120':'raw14-counts',defaultScene:'deterministic-synthetic-hotspot',environmentInput:'input:thermal-environment',calibrated:false,hardwareValidated:false,recordable:true,shareable:true}}:{}),
         camera:{hostPicture:CAMERA_BOARDS.has(product?.runtime?.board),formats:CAMERA_BOARDS.has(product?.runtime?.board)?cameraFormats(product.runtime.board):[],maxBytes:CAMERA_MAX_BYTES,methods:CAMERA_BOARDS.has(product?.runtime?.board)?['setCameraPicture']:[],source:'explicit-host-image-to-sensor',physicalCapture:false,recording:false,shareable:false,persistence:'current-worker-session'},
         lifecycle: ['configure', 'loadFirmware', 'start', 'pause', 'reset', 'dispose'],
+        controlledStep: {available:!!product?.runtime?.board, maxCycles:MAX_STEP_CYCLES, clock:'guest-cycles', rawImu:!!imuModel()&&!flightEnabled()},
+        productSystem: {configurable:product?.runtime?.board === 'stopwatch', configured:!!productSystemSpec, active:!!productSystem, clock:'guest-cycles'},
         deviceStorage: {available:!!storage.scope, backend:storage.backend, persistent:storage.backend==='indexeddb', scope:'product-board-chip-canonical-flash-sha256', autoSaveIntervalMs:500, crashSafe:false},
         firmware: { manifest: true, mergedImage: !sramOnly, localFile: true, localSegments: !sramOnly, localBuild: !sramOnly, sha256: true, maxFileBytes: MAX_FILE, maxBundleBytes: MAX_TOTAL, corsRequired: true,...(limited?{sramAppDirect:true,ota:false,targetRevision:s2?0:h2?null:100}:{}) },
         input: { accessories: accessoryInputs.map(({accessoryId,model,port,pin,pins,addresses,control,controls,hub,viaAccessoryId,viaAccessoryIds,portId})=>({accessoryId,model,port,...(pin===undefined?{}:{pin}),...(pins?{pins,addresses}:{}),controls:controls||(control?[control]:[]),...(hub?{hub:true}:{}),...(viaAccessoryId?{viaAccessoryId,portId,...(viaAccessoryIds?{viaAccessoryIds}:{})}:{})})), encoders: product?.runtime?.encoder ? controls().filter(c => c.type === 'encoder').map(c => ({id:c.id,detents:c.detents,stepsPerMessage:64,phaseMs:product.runtime.board==='seeed-sensecap-watcher'?20:2,direction:'positive-clk-first'})) : [], buttons: product?.runtime?.board ? controls().filter(c => Number.isInteger(c.pin ?? c.gpio) || boardButton(c)).map(c => c.id) : [], touch: !!(product?.runtime?.board && supportsTouch()), keyboard:keyboardForBoard(product?.runtime?.board), serialPorts: limited?['uart0']:s31?['usb','uart0']:['usb', 'uart0', 'uart1'] },
@@ -1126,19 +1254,17 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
         imu: { available: !!imuModel(), model: imuModel(), sceneOrientation: !!imuModel(), sceneMapping: 'virtual-model-xyz', sceneLinkDefault: false, orientation: 'quaternion-xyzw', accelerationUnit: 'g', angularVelocityUnit: 'deg/s', maxSceneHz: 30, hardwareValidated: false, sampleTiming: flightEnabled()?'guest-cycles':'host-input', inputOwner:flightEnabled()?'flight':'host', physicalMountingVerified: false },
         unsupported: ['arbitrary-dynamic-peripheral-attachment', 'uart2-input', 'physical-gps-radio', 'arbitrary-firmware-compatibility', 'cycle-exact-host-input', ...(thermalAvailable?product.id==='m5stack-u149'?['mlx90640-physical-calibration','external-i2c-slave-0x32','thermal2-buzzer-audio']:['lepton3-calibrated-thermal-imaging','lepton3-full-timing-telemetry-ffc','encoder-i2c-0x30','axp192-long-press-shutdown','physical-pdm-microphone','rtc']:[])] };
     },
-    configure(nextScene) { progressGeneration++; imuGeneration++; return exclusive(async () => {
-      catalog ||= await loadCatalog();
-      const validation = validateScene(nextScene, catalog);
-      requireValue(validation.valid, 'INVALID_SCENE', 'Scene configuration is invalid.', validation);
-      bleNearby=[];
-      if (worker && status==='running') await ask('stopped',{op:'stop'});
-      await preserveStorage(); alive(); aborter?.abort(); stopWorker(); detachStorage(); loaded = null; firmware = null; frame = null; frameNumber = 0; serial = ''; serialByPort = {}; stats = {}; hostPace = {}; lastError = null;
-      if(sdSession)sdSession.closed=true;sdSession=null;sdCard=emptySd();leds=[];servos=[];servoSupply=null;
-      scene = clone(nextScene); product = catalog.products.find(item => item.id === scene.productId);await prepareSd();emit({type:'leds',leds:[]});emit({type:'servos',servos:[],supply:null});
-      resetEnvironmentInputs(); resetAccessoryInputs(); imu = defaultImu(); imuPreviousAt = null;
-      setStatus('configured'); return { ...snapshot(), warnings: validation.warnings };
-    }); },
+    configure(nextScene) { return configureScene(nextScene); },
+    configureProject(nextScene, namespace, {system = null} = {}) { return configureScene(nextScene, namespace ?? null, system); },
+    configureSystem(system) {
+      const selected = clone(scene);
+      return configureScene(selected, undefined, system ?? null);
+    },
+    readProductSystem() { return exclusive(() => systemRequest('observe')); },
+    setProductEnvironment(patch) { return exclusive(() => systemRequest('environment', {patch})); },
+    setProductDeviceState({instanceId, patch}) { return exclusive(() => systemRequest('device', {instanceId,patch})); },
     configureFlight(options) { return exclusive(async () => {
+      requireValue(!productSystemSpec, 'CONFLICTING_SYSTEM', 'Remove the product system before configuring flight.');
       requireValue(scene&&hasFlight(product?.runtime?.board),'FLIGHT_UNSUPPORTED','Flight mode requires StampFly or StampFly v1.1.');
       requireValue(options&&typeof options==='object'&&!Array.isArray(options)&&Object.keys(options).length===1&&typeof options.enabled==='boolean','INVALID_FLIGHT','Specify only enabled: true or false.');
       requireValue(!['running','loading'].includes(status),'FLIGHT_PAUSE_REQUIRED','Pause the device before changing flight mode.');
@@ -1194,18 +1320,21 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       return snapshot();
     },
     start() { return exclusive(start); },
+    bootPaused({rtcEpochMs} = {}) { return exclusive(() => bootPaused(rtcEpochMs)); },
+    step({cycles, signal} = {}) { return exclusive(() => stepGuest(cycles, signal)); },
     pause() { return exclusive(async () => {
       requireValue(['running', 'paused'].includes(status), 'NOT_RUNNING', 'Only a running emulator can be paused.');
-      if (imuModel()&&!flightEnabled()) { imu.gyroDps = [0,0,0]; imuPreviousAt = null; await applyImu(); }
+      if (imuModel()&&!flightEnabled()&&imu.source!=='raw') { imu.gyroDps = [0,0,0]; imuPreviousAt = null; await applyImu(); }
       if (status === 'running') await ask('stopped', { op: 'stop' });
       await preserveStorage(); setStatus('paused'); return snapshot();
     }); },
-    reset() { const loadId = ++progressGeneration; return exclusive(async () => {
+    reset({paused = false, rtcEpochMs} = {}) { const loadId = ++progressGeneration; return exclusive(async () => {
       requireValue(loaded, 'NOT_READY', 'Load firmware before resetting.');
+      requireValue(typeof paused === 'boolean' && (rtcEpochMs === undefined || (paused && validRtcEpoch(rtcEpochMs))), 'INVALID_STEP', 'Invalid reset clock options.');
       if (worker && status==='running') await ask('stopped',{op:'stop'});
       await preserveStorage();
       clearMotors(); clearHardwareDiagnostics();clearDriverCompatibility(); loadCancelled = false; aborter = new AbortController(); serial = ''; serialByPort = {}; stats = {}; hostPace = {}; frame = null; frameNumber = 0; lastError = null;leds=[];servos=[];servoSupply=null; setStatus('loading');
-      try { await initialize(loaded, loadReporter(loadId, aborter.signal)); setStatus('ready'); return await start(); }
+      try { await initialize(loaded, loadReporter(loadId, aborter.signal)); setStatus('ready'); return paused ? await bootPaused(rtcEpochMs) : await start(); }
       catch (e) { stopWorker(); if (status !== 'disposed') setStatus(loadCancelled ? 'configured' : 'error'); if (loadCancelled) throw error('FETCH_ABORTED', 'Firmware load was cancelled.'); throw e; }
     }); },
     input(event) { return exclusive(() => input(event)); },
@@ -1219,12 +1348,31 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       requireValue(['agent', 'scene'].includes(source), 'INVALID_IMU', 'IMU source must be agent or scene.');
       if (source === 'scene' && !imu.enabled && options.enabled !== true) return clone(imu);
       const now = requestedAt;
-      const sample = orientationSample(options.quaternion || imu.quaternion, {previous: imu.quaternion,
+      const sample = orientationSample(options.quaternion || imu.quaternion || [0,0,0,1], {previous: imu.quaternion,
         elapsedSeconds: imuPreviousAt === null ? 0 : (now - imuPreviousAt) / 1000,
         angularVelocityDps: options.enabled === false || status !== 'running' || source === 'agent' && options.angularVelocityDps === undefined ? [0,0,0] : options.angularVelocityDps});
       imu = {...imu, ...sample, enabled: options.enabled ?? imu.enabled, source}; imuPreviousAt = now;
       await applyImu(); emit({type: 'imu', imu: clone(imu)}); return clone(imu);
     }); },
+    setRawImu(options) {
+      const generation = imuGeneration;
+      return exclusive(async () => {
+        requireValue(!flightEnabled(), 'FLIGHT_OWNS_IMU', 'Disable flight mode before supplying independent IMU samples.');
+        requireValue(imuModel(), 'IMU_UNSUPPORTED', 'This product does not have a host-fed IMU model.');
+        requireValue(generation === imuGeneration, 'SESSION_REPLACED', 'The device changed before the sample was applied.');
+        const boundedVector = (axes, limit) => Array.isArray(axes) && axes.length === 3 &&
+          axes.every(value => Number.isFinite(value) && Math.abs(value) <= limit);
+        requireValue(options && Object.keys(options).length === 2 &&
+          boundedVector(options.accelG, 32) && boundedVector(options.gyroDps, 4_000),
+        'INVALID_IMU', 'Supply three acceleration axes in g (±32) and three gyro axes in degrees/s (±4000).');
+        const sample = {enabled:true, source:'raw', quaternion:null, accelG:[...options.accelG],
+          gyroDps:[...options.gyroDps], delivery:'configured', guestTime:null};
+        await applyImu(sample);
+        imu = sample; imuPreviousAt = null;
+        emit({type:'imu', imu:clone(imu)});
+        return clone(imu);
+      });
+    },
     setGpsFix(options) { return exclusive(async () => {
       requireValue(options && typeof options === 'object' && Object.keys(options).every(key => ['accessoryId','latitude','longitude','altitude','speedKnots','course','satellites','positionSource'].includes(key)), 'INVALID_INPUT', 'GPS fix contains unknown fields.');
       const attached = scene?.accessories.find(item => item.id === options?.accessoryId);

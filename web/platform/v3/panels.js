@@ -1,6 +1,6 @@
 // The layout owns DOM placement only. Devices, workers and subscriptions belong to the page.
 export const WORKBENCH_SPACES = Object.freeze(['program','build','simulate']);
-export const PANEL_TYPES = Object.freeze(['device','code','connections','serial','sensors','properties','environment','timeline','build-output','tests']);
+export const PANEL_TYPES = Object.freeze(['device','code','connections','serial','sensors','properties','mechanics','environment','timeline','build-output','tests']);
 const bands = new Set(['desktop','compact','tablet','mobile']);
 export function workbenchBand(width) {
   if(!Number.isFinite(width)||width<0)throw new TypeError('Supply a finite viewport width.');
@@ -9,7 +9,7 @@ export function workbenchBand(width) {
 export function defaultPanelOrder(space,band) {
   if(!WORKBENCH_SPACES.includes(space)||!bands.has(band))throw new TypeError('Unknown workspace or responsive band.');
   const orders={program:['code','device','build-output','serial','tests'],build:['device','connections','sensors','properties'],simulate:['device','sensors','environment','timeline','serial']};
-  return [...orders[space]];
+  const order=[...orders[space]];if(band!=='mobile'&&space!=='program')order.splice(order.indexOf('sensors')+1,0,'mechanics');return order;
 }
 export function sanitizeDockLayout(value,allowed=PANEL_TYPES) {
   if(!value||typeof value!=='object'||Array.isArray(value))throw new TypeError('Invalid panel layout.');
@@ -33,18 +33,33 @@ export function sanitizeDockLayout(value,allowed=PANEL_TYPES) {
   return result;
 }
 
-export async function mountDockPanels({container,panels,onChange=()=>{},onVisibility=()=>{},onError=()=>{},resize=()=>{},space='build',band='desktop'}={}) {
+export async function mountDockPanels({container,panels,headerActions,onChange=()=>{},onVisibility=()=>{},onError=()=>{},resize=()=>{},space='build',band='desktop'}={}) {
   if(!container?.ownerDocument)throw new TypeError('A panel container is required.');
   await import('./vendor/dockview-core-8.11.1.min.js');
   const {createDockview,themeLight}=globalThis['dockview-core'];
   const doc=container.ownerDocument,win=doc.defaultView,definitions=new Map(panels.map(panel=>[panel.id,panel]));
   const parking=doc.createElement('div');parking.className='v3-panel-parking';parking.hidden=true;container.after(parking);
   for(const panel of panels)parking.append(panel.element);
+  if(headerActions)parking.append(headerActions);
   let activeSpace=space,activeBand=band,restoring=false,disposed=false,scheduled=0;
-  const layouts={};
-  const schedule=()=>{if(scheduled||disposed)return;scheduled=win.requestAnimationFrame(()=>{scheduled=0;if(disposed)return;resize();if(!restoring)onChange(getState());});};
-  const dock=createDockview(container,{
-    theme:themeLight,disableFloatingGroups:true,disableDnd:band==='mobile',singleTabMode:'default',
+  const layouts={},headerHolders=new Map();let dock,headerGroup;
+  function placeHeaderActions(){
+    if(!headerActions||!dock||disposed)return;
+    const groups=dock.groups.filter(group=>headerHolders.has(group.id));
+    groups.sort((a,b)=>{const x=a.api.boundingBox||{},y=b.api.boundingBox||{};return (x.top??x.y??0)-(y.top??y.y??0)||(x.left??x.x??0)-(y.left??y.x??0);});
+    headerGroup=groups[0];const holder=headerGroup&&headerHolders.get(headerGroup.id);
+    if(holder&&headerActions.parentElement!==holder)holder.append(headerActions);
+  }
+  const activateHeaderGroup=()=>headerGroup?.activePanel?.api.setActive();
+  headerActions?.addEventListener('focusin',activateHeaderGroup);
+  const headerPointer=event=>{activateHeaderGroup();event.stopPropagation();};headerActions?.addEventListener('pointerdown',headerPointer);
+  const schedule=()=>{if(scheduled||disposed)return;scheduled=win.requestAnimationFrame(()=>{scheduled=0;if(disposed)return;placeHeaderActions();resize();if(!restoring)onChange(getState());});};
+  dock=createDockview(container,{
+    theme:{...themeLight,gap:8},disableFloatingGroups:true,disableDnd:band==='mobile',singleTabMode:'default',
+    createRightHeaderActionComponent(group){
+      const element=doc.createElement('div');element.className='v3-dock-header-actions';headerHolders.set(group.id,element);
+      return {element,init(){placeHeaderActions();},dispose(){if(headerActions?.parentElement===element)parking.append(headerActions);headerHolders.delete(group.id);schedule();}};
+    },
     createComponent(){
       const element=doc.createElement('div');element.className='v3-panel-content';let id;
       return {element,init(parameters){id=parameters.params.panelId;const definition=definitions.get(id);if(!definition)throw new Error('Unknown workbench panel.');element.dataset.v3Panel=id;element.append(definition.element);},
@@ -68,9 +83,8 @@ export async function mountDockPanels({container,panels,onChange=()=>{},onVisibi
       let bottom;
       for(const id of order.slice(1)){
         if(id==='device'&&activeSpace==='program'){add(id,{referencePanel:first.id,direction:'within'},true);continue;}
-        const separate=activeBand==='desktop'&&activeSpace==='build'&&id==='sensors';
-        const position=!bottom?{referencePanel:first.id,direction:'below'}:separate?{referencePanel:bottom.id,direction:'right'}:{referencePanel:bottom.id,direction:'within'};
-        const panel=add(id,position,!!bottom&&!separate);if(!bottom)bottom=panel;
+        const position=!bottom?{referencePanel:first.id,direction:'below'}:{referencePanel:bottom.id,direction:'within'};
+        const panel=add(id,position,!!bottom);if(!bottom)bottom=panel;
       }
       if(bottom)bottom.group.api.setSize({height:Math.max(180,container.clientHeight*.35)});
     }
@@ -82,7 +96,7 @@ export async function mountDockPanels({container,panels,onChange=()=>{},onVisibi
     catch(error){delete layouts[key()];defaults();onError(error);}
     finally{restoring=false;layout();schedule();}
   }
-  function layout(){if(disposed)return;const width=container.clientWidth,height=container.clientHeight;if(width>0&&height>0)dock.layout(width,height);resize();}
+  function layout(){if(disposed)return;const width=container.clientWidth,height=container.clientHeight;if(width>0&&height>0)dock.layout(width,height);placeHeaderActions();for(const sash of container.querySelectorAll('.dv-sash')){const horizontal=sash.parentElement?.parentElement?.classList.contains('dv-vertical');sash.dataset.v3Sash=horizontal?'rows':'columns';sash.title=horizontal?'拖动调整上下区域高度':'拖动调整分组宽度';sash.setAttribute('aria-label',sash.title);}resize();}
   const observer=new ResizeObserver(layout);observer.observe(container);
   const subscriptions=[dock.onDidLayoutChange(()=>{if(!restoring&&!disposed){try{layouts[key()]=capture();}catch(error){onError(error);}schedule();}}),dock.onDidActivePanelChange(schedule)];
   restoreCurrent();
@@ -96,6 +110,6 @@ export async function mountDockPanels({container,panels,onChange=()=>{},onVisibi
     reset(){delete layouts[key()];restoreCurrent();},
     restore(value){if(value?.schemaVersion!==1||!value.layouts||typeof value.layouts!=='object')return false;const next={};for(const [name,json]of Object.entries(value.layouts)){const [savedSpace,savedBand,...rest]=name.split(':');if(rest.length||!WORKBENCH_SPACES.includes(savedSpace)||!bands.has(savedBand))continue;next[name]=sanitizeDockLayout(json,[...definitions.keys()]);}Object.assign(layouts,next);restoreCurrent();return true;},
     layout,
-    dispose(){if(disposed)return;disposed=true;observer.disconnect();if(scheduled)win.cancelAnimationFrame(scheduled);for(const subscription of subscriptions)subscription.dispose();dock.dispose();for(const panel of panels)parking.append(panel.element);},
+    dispose(){if(disposed)return;disposed=true;observer.disconnect();if(scheduled)win.cancelAnimationFrame(scheduled);for(const subscription of subscriptions)subscription.dispose();headerActions?.removeEventListener('focusin',activateHeaderGroup);headerActions?.removeEventListener('pointerdown',headerPointer);dock.dispose();headerHolders.clear();for(const panel of panels)parking.append(panel.element);},
   };
 }

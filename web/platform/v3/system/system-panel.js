@@ -1,3 +1,6 @@
+import {openActuatorBindingDialog} from './actuator-catalog-ui.js';
+import {listActuatorPresets} from './actuator-presets.js';
+
 const messages = {
   zh: {
     title: '产品系统', unsupported: '当前可执行的 I²C 路由为 StopWatch Grove（SDA 10、SCL 11），逻辑 VCC 与执行器 V+ 分开。',
@@ -21,12 +24,22 @@ const messages = {
     routedDevice: '外设实例', noDevice: '无可选外设', disconnect: '模拟断线', connect: '恢复连接', stateChanged: '已更新外设状态。',
     turnOffOutput: '关闭 PWM 输出', turnOnOutput: '启用 PWM 输出', setVcc: '设置 VCC（V）', setVPlus: '设置 V+（V）',
     setVoltage: '设置', enable: '驱动有效', signalOnly: '有信号 · 无负载供电',
+    staticHigh: '持续高电平', dcStates: {
+      forward: '正向输入', reverse: '反向输入', coast: '滑行', 'invalid-frequency': '频率超出范围',
+      'conflicting-direction': '双向输入冲突',
+    },
     draft: '配置表单与 JSON', resetDraft: '重载已应用配置', json: '系统描述 JSON', parameter: '参数对象',
     noParameters: '草稿没有可编辑的参数对象。', applyFields: '写入草稿', draftChanged: '参数已写入草稿，请检查后应用。',
     address: 'I²C 地址（十六进制）', capacity: '容量（Ah）', resistance: '内阻（Ω）', cutoff: '欠压阈值（V）',
     soc: '初始电量（%）', friction: '摩擦力矩（N·m）', damping: '阻尼（N·m·s/rad）',
     view: '展开 3D 场景', orbit: '斜视', top: '俯视', resetView: '重新居中', liveView: '当前仿真位置',
     preview: '初始配置预览', noView: '配置机械模型后可查看场景。', noWebgl: '3D 视图不可用，仍可读取系统数据。',
+    mounts: '机电安装件', mountHelp: '主控和配件使用参数化外形，随所属刚体移动。',
+    mountController: '主控', mountAccessory: '配件', mountCollision: '参与碰撞', mountVisual: '外形预览',
+    actuatorPlant: '请先载入机电示例，或在草稿中添加机械结构、转动关节和 PCA9685。',
+    actuatorPreset: '找不到这个执行器型号。',
+    actuatorMoved: '项目或系统草稿已更新。请关闭对话框后重新选择型号。',
+    actuatorDraft: '执行器已校验并写入草稿。点击「应用系统」后生效。',
   },
   en: {
     title: 'Product system', unsupported: 'The executable I²C route is StopWatch Grove (SDA 10, SCL 11). Logic VCC and actuator V+ are separate.',
@@ -50,12 +63,22 @@ const messages = {
     routedDevice: 'Device instance', noDevice: 'No available devices', disconnect: 'Disconnect device', connect: 'Reconnect device', stateChanged: 'Device state updated.',
     turnOffOutput: 'Disable PWM output', turnOnOutput: 'Enable PWM output', setVcc: 'Set VCC (V)', setVPlus: 'Set V+ (V)',
     setVoltage: 'Set', enable: 'Drive enabled', signalOnly: 'Signal present · load supply disconnected',
+    staticHigh: 'Constant high', dcStates: {
+      forward: 'Forward input', reverse: 'Reverse input', coast: 'Coasting', 'invalid-frequency': 'PWM frequency out of range',
+      'conflicting-direction': 'Conflicting direction inputs',
+    },
     draft: 'Parameters and JSON', resetDraft: 'Reload applied configuration', json: 'System JSON', parameter: 'Parameter object',
     noParameters: 'The draft has no editable parameter objects.', applyFields: 'Write to draft', draftChanged: 'Parameters saved to the draft. Validate before applying.',
     address: 'I²C address (hex)', capacity: 'Capacity (Ah)', resistance: 'Resistance (Ω)', cutoff: 'Undervoltage cutoff (V)',
     soc: 'Initial charge (%)', friction: 'Friction torque (N·m)', damping: 'Damping (N·m·s/rad)',
     view: 'Expand 3D scene', orbit: 'Oblique', top: 'Top', resetView: 'Recenter', liveView: 'Simulated pose',
     preview: 'Initial configuration preview', noView: 'Configure mechanics to see its scene.', noWebgl: '3D view is unavailable. System readings remain available.',
+    mounts: 'Mechanical mounts', mountHelp: 'Parametric controller and accessory shapes follow their parent bodies.',
+    mountController: 'Controller', mountAccessory: 'Accessory', mountCollision: 'Collision enabled', mountVisual: 'Visual geometry',
+    actuatorPlant: 'Load the mechanical example or add structure, a revolute joint and a PCA9685 to the draft first.',
+    actuatorPreset: 'This actuator preset is unavailable.',
+    actuatorMoved: 'The project or system draft changed. Close this dialog and select the model again.',
+    actuatorDraft: 'The validated actuator is in the draft. Select Apply system to use it.',
   },
 };
 
@@ -281,6 +304,11 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
   const viewport = element('div', 'ps-viewport');
   const viewState = element('p', 'ps-view-state', t.noView);
   viewport.append(viewState);
+  const mountLegend = element('section', 'ps-mount-legend');
+  const mountList = element('ul', 'ps-pwm-list');
+  mountLegend.setAttribute('aria-label', t.mounts);
+  mountLegend.append(line(t.mountHelp), mountList);
+  mountLegend.hidden = true;
 
   let disposed = false;
   let scope = 0;
@@ -299,9 +327,11 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
   let viewImport;
   let viewer;
   let viewFailed = false;
+  let displayedMountSpec;
   let choices = [];
   let pendingFields = [];
   let lastPwmText = '';
+  let actuatorDialog;
   const drafts = new Map();
 
   function announce(text, error = false) {
@@ -350,6 +380,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     const spec = systemFrom(next?.system);
     const text = serialize(spec);
     if (identity !== projectId) {
+      actuatorDialog?.close();
       if (projectId !== undefined && dirty) {
         if (drafts.size >= 6) drafts.delete(drafts.keys().next().value);
         drafts.set(projectId, {text: editor.value, spec: draftSpec});
@@ -402,6 +433,45 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     }
   }
 
+  function configureActuator(presetId) {
+    if (disposed || busy) return false;
+    if (actuatorDialog) return true;
+    const source = editor.value;
+    const baseline = appliedText;
+    const owner = scope;
+    try {
+      const preset = listActuatorPresets({locale}).find(item => item.id === presetId);
+      if (!preset) throw new Error(t.actuatorPreset);
+      const spec = source.trim() ? parseDraft() : null;
+      if (!spec?.plant) throw new Error(t.actuatorPlant);
+      const requireCurrentDraft = () => {
+        if (disposed || scope !== owner || editor.value !== source || appliedText !== baseline) throw new Error(t.actuatorMoved);
+      };
+      let saved = false;
+      actuatorDialog = openActuatorBindingDialog({
+        doc, locale, spec, preset,
+        onClose() {
+          actuatorDialog = undefined;
+          if (saved && !disposed) apply.focus();
+        },
+        async validate(next, signal) {
+          requireCurrentDraft();
+          const context = project.getContext?.();
+          const result = await execute('system_validate', {spec: next}, {context, signal});
+          signal.throwIfAborted();
+          requireCurrentDraft();
+          replaceDraft(systemFrom(result) ?? next);
+          announce(t.actuatorDraft);
+          saved = true;
+        },
+      });
+      return true;
+    } catch (error) {
+      announce(error.message, true);
+      return false;
+    }
+  }
+
   function sample(mechanics) {
     return perform('system_example', {mechanics}, value => {
       const spec = systemFrom(value);
@@ -445,7 +515,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
   faultBox.append(label(t.routedDevice, devices), liveDevice, row(toggleConnection, toggleOutput), vccControl, vplusControl, pwms);
   liveBody.append(batteryControl, jointBox, faultBox);
   runtime.append(runtimeNote, liveBody);
-  view.append(row(oblique, bird, recenter), viewport);
+  view.append(row(oblique, bird, recenter), viewport, mountLegend);
   shell.append(header, line(t.unsupported), row(mechanicalSample, electronicSample, validate, apply, remove),
     status, line(t.applyHelp), connections, metrics, runtime, view, configuration);
   container.replaceChildren(shell);
@@ -534,7 +604,11 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
         element('span', 'ps-mono', `${hexAddress(device.address ?? (device.kind === 'pca9685' ? 0x40 : 0x36))} · ${t.logicRail} ${numeric(device.logicVoltageV ?? 3.3, 1, ' V')}`));
       if (device.kind === 'pca9685') {
         const bound = list(spec?.plant?.actuators).filter(actuator => actuator.pwm?.instanceId === device.instanceId);
-        for (const actuator of bound) card.append(element('span', '', `CH${actuator.pwm.channel} → ${actuator.jointId}`));
+        for (const actuator of bound) {
+          const channels = actuator.reversePwm
+            ? `CH${actuator.pwm.channel} (+) / CH${actuator.reversePwm.channel} (−)` : `CH${actuator.pwm.channel}`;
+          card.append(element('span', '', `${channels} → ${actuator.jointId}`));
+        }
       } else {
         const sensor = list(spec?.plant?.sensors).find(sensor => sensor.instanceId === device.instanceId);
         if (sensor) card.append(element('span', '', `${t.joint} ${sensor.jointId} → AS5600`));
@@ -601,7 +675,9 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     const value = plant?.environment?.externalJointTorqueNm?.[joints.value] ?? 0;
     if (!editedLoad) load.value = String(value);
     const target = Number.isFinite(motor?.targetAngleRad) ? numeric(degrees(motor.targetAngleRad), 1, '°') : numeric(motor?.targetSpeedRadS, 2, ' rad/s');
-    jointReadings.textContent = `${t.measured} ${numeric(degrees(joint?.angleRad), 1, '°')} · ${t.target} ${target} · ${t.speed} ${numeric(joint?.speedRadS, 2, ' rad/s')} · ${t.torque} ${numeric(motor?.appliedTorqueNm, 3, ' N·m')}`;
+    const driver = motor?.kind === 'dual-pwm-dc'
+      ? ` · ${t.dcStates[motor.driverState] ?? t.noReading} ${numeric(motor.signedDuty * 100, 1, '%')}` : '';
+    jointReadings.textContent = `${t.measured} ${numeric(degrees(joint?.angleRad), 1, '°')} · ${t.target} ${target} · ${t.speed} ${numeric(joint?.speedRadS, 2, ' rad/s')} · ${t.torque} ${numeric(motor?.appliedTorqueNm, 3, ' N·m')}${driver}`;
     sensorReadings.textContent = `${t.encoder}${sensor ? ` (${sensor.instanceId})` : ''} ${numeric(degrees(sensor?.angleRad), 1, '°')}`;
     feedbackLoad.textContent = `${t.loadNow} ${numeric(value, 3, ' N·m')}`;
     const device = selectedDevice();
@@ -609,8 +685,15 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
       (device.kind === 'pca9685' ? ` · ${t.supplyRail} ${numeric(device.servoVoltageV, 2, ' V')}` : '');
     toggleConnection.textContent = device?.connected ? t.disconnect : t.connect;
     toggleOutput.textContent = device?.outputEnabled ? t.turnOffOutput : t.turnOnOutput;
-    const outputs = list(system?.pwm).filter(pwm => pwm.instanceId === device?.instanceId && (pwm.signalEnabled || pwm.enabled));
-    const display = outputs.map(pwm => `CH${pwm.channel} · ${numeric(pwm.pulseWidthUs, 1, ' µs')} · ${numeric(pwm.frequencyHz, 2, ' Hz')} · ${pwm.enabled ? t.enable : t.signalOnly}`);
+    const outputs = list(system?.pwm).filter(pwm =>
+      pwm.instanceId === device?.instanceId && (pwm.signalEnabled || pwm.enabled || pwm.duty === 1));
+    const display = outputs.map(pwm => {
+      const constantHigh = !pwm.frequencyHz && pwm.duty === 1;
+      const waveform = constantHigh ? t.staticHigh
+        : `${numeric(pwm.pulseWidthUs, 1, ' µs')} · ${numeric(pwm.frequencyHz, 2, ' Hz')} · ${numeric(pwm.duty * 100, 1, '%')}`;
+      const powered = pwm.enabled || (constantHigh && pwm.servoVoltageV > 0);
+      return `CH${pwm.channel} · ${waveform} · ${powered ? t.enable : t.signalOnly}`;
+    });
     const key = display.join('\n');
     if (key !== lastPwmText) {
       pwms.replaceChildren(...display.map(value => element('li', '', value)));
@@ -662,6 +745,22 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     if (!view.open || disposed) return;
     const active = !!system?.plant && !!appliedSpec?.plant;
     const spec = active ? appliedSpec.plant : (draftSpec ?? appliedSpec)?.plant;
+    if (displayedMountSpec !== spec) {
+      displayedMountSpec = spec;
+      const mounts = list(spec?.mounts).filter(mount => mount.target?.id && mount.bodyId);
+      mountLegend.hidden = !mounts.length;
+      mountList.replaceChildren(...mounts.map(mount => {
+        const kind = mount.target.kind === 'controller' ? t.mountController : t.mountAccessory;
+        const geometry = mount.collision ? t.mountCollision : t.mountVisual;
+        const mass = mount.massKg > 0 ? ` · ${numeric(mount.massKg, 3, ' kg')}` : '';
+        const label = element('li', '', `${kind} ${mount.target.id} → ${mount.bodyId} · ${geometry}${mass}`);
+        const swatch = element('span', 'ps-mount-color');
+        swatch.style.backgroundColor = mount.appearance?.color ?? '#73938b';
+        swatch.setAttribute('aria-hidden', 'true');
+        label.prepend(swatch);
+        return label;
+      }));
+    }
     if (!spec) {
       if (viewer || viewImport) releaseView();
       viewState.textContent = t.noView;
@@ -721,9 +820,11 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     else releaseView();
   });
   return {
+    configureActuator,
     dispose() {
       if (disposed) return;
       disposed = true;
+      actuatorDialog?.close();
       stopRuntime?.();
       stopProject?.();
       if (frame) win.cancelAnimationFrame(frame);

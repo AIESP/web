@@ -1,0 +1,431 @@
+import {createDefaultScene,validateScene} from '../catalog.js';
+import {firstFirmware} from '../catalog-selection.js';
+import {chipForBoard} from '../app-image.js';
+import {commandOutcome, createCommandRegistry} from './commands.js';
+import {assertProjectContext,projectContext,createProject, createProjectController, importProject, exportProject, projectError} from './project.js';
+import {createOpfsProjectBlobs, createProjectStore, hashProjectBytes} from './project-storage.js';
+import {createWorkspaceController} from './workspace.js';
+import {createFirmwareBuildService} from './firmware/build-service.js';
+import {DEFAULT_FIRMWARE_TEMPLATE} from './firmware/client.js';
+import {registerWorkbenchTools, summarizeRun} from './project-tools.js';
+import {buildProjectShare, readProjectShare} from './project-sharing.js';
+import {createRunTimeline} from './timeline.js';
+
+const same = (left,right) => JSON.stringify(left)===JSON.stringify(right);
+const reports = (callback,value) => {
+  try { callback(value); } catch { /* Observers do not write project state. */ }
+};
+
+function coreScene(scene) {
+  if (!scene) return null;
+  const {view,...runtime} = scene;
+  return runtime;
+}
+const uiScene = project => project.scene && {...project.scene,view:project.workspace.sceneView || project.scene.view};
+const knowledgeEncoder = new TextEncoder();
+const KNOWLEDGE_FACT_BYTES = 4500;
+
+function createBrowserStore() {
+  const hasOpfs = typeof globalThis.navigator?.storage?.getDirectory==='function' &&
+    typeof globalThis.navigator?.locks?.request==='function' && !!globalThis.indexedDB;
+  return createProjectStore({blobs:hasOpfs ? createOpfsProjectBlobs() : null});
+}
+
+export async function createWorkbenchServices({
+  api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},
+  pageUrl=globalThis.location?.href,viewportWidth=()=>globalThis.innerWidth || 1440,
+  storage=globalThis.localStorage,store=createBrowserStore(),
+  browserFetch=globalThis.fetch,onError=()=>{},onProjectFirmware=()=>{},
+  replacePageUrl=url=>globalThis.history?.replaceState(null,'',url),
+}) {
+  if (!pageUrl) throw projectError('NO_PAGE_URL','The project workbench requires a page URL.');
+  const location = new URL(pageUrl);
+  const activeKey = `aiesp:v3:active:${new URL('.',location).pathname}`;
+  const memoryGet = key => { try { return storage?.getItem(key); } catch { return null; } };
+  const memorySet = (key,value) => { try { storage?.setItem(key,value); } catch {} };
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const catalogValidator = scene => validateScene(scene,catalog);
+  const legacyKey = activeKey + ':legacy';
+  let legacyProjectId = memoryGet(legacyKey);
+  let loaded = null;
+  let initial = null;
+  if (fragment.has('project')) initial = readProjectShare(fragment.get('project'),pageUrl);
+  if (!initial && !fragment.has('scene') && memoryGet(activeKey)) {
+    loaded = await store.load(memoryGet(activeKey));
+    initial = loaded;
+  }
+  const fresh = (options={}) => {
+    const selected=options.productId?createDefaultScene(catalog,options.productId):options.scene||createDefaultScene(catalog,getScene()?.productId);
+    if(options.productId){const entry=firstFirmware(catalog.firmwares,catalog.products.find(item=>item.id===options.productId));if(entry?.source)selected.firmware=structuredClone(entry.source);}
+    return createProject({...options,scene:selected,files:{...DEFAULT_FIRMWARE_TEMPLATE,...options.files}});
+  };
+  if (!initial) {
+    initial = fresh({name:'设备实验台',scene:getScene()});
+    if (!legacyProjectId && !fragment.has('scene')) {
+      legacyProjectId=initial.projectId;
+    }
+  }
+  const controller = createProjectController(initial,{validateScene:catalogValidator});
+  const listeners = new Set();
+  const publish = event => { for (const listener of listeners) reports(listener,event); };
+  const firmware = createFirmwareBuildService({controller,store,api,catalog,emit:publish,
+    configureProject:async (next,value,signal)=>{
+      signal?.throwIfAborted();assertProjectContext(controller.getContext(),projectContext(value));
+      return api.configureProject(next,await namespace(value),{system:systemOf(value)});
+    },
+  });
+  const timeline = createRunTimeline(api);
+  const layout = createWorkspaceController(initial.workspace.layout,{
+    width:viewportWidth(), onChange:event => publish({type:'workspace',state:event.state}),
+  });
+  let revisionSaved = loaded?.revision ?? null;
+  let managed = 0, workbench = null, queue = Promise.resolve();
+  let state = await api.observe(), capabilities = await api.capabilities();
+
+  const exclusive = fn => {
+    const job = queue.then(fn);
+    queue = job.catch(()=>{});
+    return job;
+  };
+  const namespace = value => value.projectId===legacyProjectId ? null : hashProjectBytes(value.projectId);
+  const systemOf = value => value.system?.type==='aiesp-system' ? value.system : null;
+  const syncScene = (operations,next,current) => {
+    if (next && !same(coreScene(next),coreScene(current.scene))) {
+      operations.push({type:'set',field:'scene',value:next});
+      if (next.productId!==current.scene?.productId && !operations.some(item=>item.field==='system')) {
+        operations.push({type:'set',field:'system',value:{}});
+      }
+    }
+  };
+  const applyScene = async (value, signal) => {
+    const desired=uiScene(value);
+    if (!desired) throw projectError('NO_SCENE','Select a controller for this project.');
+    const localSource=await firmware.selectedLocalSource(value);
+    await releaseInputs();
+    signal?.throwIfAborted();
+    const result=await api.configureProject(desired,await namespace(value),{system:systemOf(value)});
+    if(!same(coreScene(result.scene),coreScene(desired)))throw projectError('PROJECT_CONFIGURATION_CHANGED','The configured device changed while opening the project.');
+    return {localSource,state:result};
+  };
+  const reflectFirmware = async (source,value=controller.get()) => {
+    try{await onProjectFirmware(source,{projectId:value.projectId,productId:value.scene?.productId,context:controller.getContext()});}catch(error){onError(error);}
+  };
+  const consumeSharedLocation = () => {
+    for(const key of ['project','scene','recording','autostart','autoplay'])fragment.delete(key);
+    location.hash=fragment.toString();replacePageUrl(location.href);
+  };
+  const saveProjectNow = async ({scene,layout:ui}={}) => {
+    const current = controller.get();
+    const actual = scene ?? state.scene;
+    const updates = [];
+    if (!managed) syncScene(updates,actual,current);
+    if (updates.length) controller.apply(updates);
+    const workspace = {...controller.get().workspace,layout:layout.get(),
+      ...(actual?.view ? {sceneView:actual.view} : {}), ...(ui ? {ui} : {}),
+    };
+    if (!same(workspace,controller.get().workspace)) controller.setPresentation(workspace);
+    const value = controller.get();
+    const result = await store.save(value,{expectedRevision:revisionSaved});
+    if (controller.getContext().projectId===value.projectId) {
+      revisionSaved = value.revision;
+      memorySet(activeKey,value.projectId);
+      if(value.projectId===legacyProjectId)memorySet(legacyKey,legacyProjectId);
+    }
+    return result;
+  };
+  const saveProject = (options={}) => {
+    const expected=controller.getContext();
+    return exclusive(async()=>{
+      assertProjectContext(controller.getContext(),expected,{allowRevisionAdvance:true});
+      if(options.scene&&!same(coreScene(options.scene),coreScene(state.scene)))throw projectError('STALE_SCENE','The device changed before this save. Save its current state instead.');
+      return saveProjectNow({...options,scene:state.scene||options.scene});
+    });
+  };
+  const registryCapabilities = () => ({
+    builder:firmware.attached() && chipForBoard(state.product?.runtime?.board)==='esp32s3',
+    imu:!!capabilities.controlledStep?.rawImu, assembly:typeof api.assemblyObserve==='function',
+    system:!!state.productSystem, plant:!!state.productSystem?.plant, workbench:!!workbench,
+  });
+  const registry = createCommandRegistry({
+    getContext:controller.getContext, getCapabilities:registryCapabilities,
+    onEvent:event=>publish({...event,type:'command',commandEvent:event.type}),
+  });
+  const executeRegistered = registry.execute;
+  registry.execute = async (name,args={},options={}) => {
+    const result = await executeRegistered(name,args,options);
+    if (result.ok && result.context.projectId===controller.getContext().projectId) {
+      const time = result.value?.time ?? result.value?.guestTime ?? state.stats?.time;
+      if (name.startsWith('run_') || name.startsWith('system_') || name==='firmware_load') {
+        timeline.capture(name,args,result.value);
+      }
+      if (name.startsWith('system_') || name.startsWith('run_') || name.startsWith('firmware_')) {
+        timeline.note(name,time,{stage:result.stage});
+      }
+    }
+    return result;
+  };
+  const execute = async (name,args={},options={}) => {
+    const result = await registry.execute(name,args,options);
+    if (!result.ok) throw projectError(result.error.code,result.error.message);
+    return result.value;
+  };
+  const runtimeAction = (transaction,effect,{advancesEpoch=false,operations=[]}={}) => exclusive(async()=>{
+    transaction.assertCurrent();
+    managed++;
+    try {
+      const result = await effect();
+      transaction.assertCurrent();
+      state = await api.observe();
+      capabilities = await api.capabilities();
+      transaction.assertCurrent();
+      transaction.commit(()=>{
+        const current = controller.get();
+        const selected=firmware.takeSelection(transaction.context);
+        if(selected)operations.push({type:'set',field:'build',value:{...current.build,selection:selected}});
+        syncScene(operations,state.scene,current);
+        if (operations.length) controller.apply(operations);
+        if (advancesEpoch) controller.beginEpoch();
+      });
+      if (result?.status) return commandOutcome('executed',summarizeRun(result));
+      if (result?.accepted) return commandOutcome('accepted',result);
+      return commandOutcome('executed',result);
+    } finally { managed--; }
+  });
+  const system = {
+    describe:()=>({configured:!!systemOf(controller.get()),active:!!state.productSystem,available:!!capabilities.productSystem?.configurable}),
+    example:async mechanics=>(await import('./system/system-spec.js')).createBenchSystemSpec({mechanics}),
+    async validate(spec) {
+      const {validateSystemSpec} = await import('./system/system-spec.js');
+      const scene=controller.get().scene;
+      try {
+        return validateSystemSpec(spec,state.product?.runtime?.board,{
+          productId:scene?.productId,accessoryIds:(scene?.accessories ?? []).map(item=>item.id),
+        });
+      }
+      catch (cause) { throw projectError('INVALID_SYSTEM_SPEC',cause.message); }
+    },
+    async selectScene(next) {
+      await releaseInputs();
+      return api.configureProject(next,await namespace(controller.get()),{system:null});
+    },
+    async apply(spec,transaction) {
+      const selected = spec===null ? null : await this.validate(spec);
+      return runtimeAction(transaction,async()=>{
+        await releaseInputs();
+        transaction.assertCurrent();
+        return api.configureSystem(selected);
+      },{advancesEpoch:true,operations:[{type:'set',field:'system',value:selected||{}}]});
+    },
+    async setMounts({base='project',mounts},transaction) {
+      const systemSpec=base==='example' ? await this.example(true) : systemOf(controller.get());
+      if (!systemSpec?.plant) {
+        throw projectError('NO_MECHANICAL_SYSTEM','Apply a mechanical system first or explicitly choose the example base.');
+      }
+      await this.apply({...systemSpec,plant:{...systemSpec.plant,mounts}},transaction);
+      return commandOutcome('applied',{base,mounts:controller.get().system.plant.mounts,requiresFirmwareLoad:true});
+    },
+  };
+  const unsub = api.subscribe(event=>{
+    if (event.type==='product-system') state={...state,productSystem:event.system};
+    if (event.type==='stats') state={...state,stats:event.stats};
+    if (event.type!=='state') return;
+    const previous = state; state=event.state;
+    if (managed) return;
+    try {
+      const updated = [];
+      syncScene(updated,state.scene,controller.get());
+      if (updated.length) controller.apply(updated);
+      if (state.status!==previous.status && ['configured','loading'].includes(state.status)) controller.beginEpoch({external:true});
+      void api.capabilities().then(value=>{capabilities=value;},onError);
+    } catch (error) { onError(error); }
+  });
+
+  async function fetchStoredText(path,signal) {
+    const response=await browserFetch(path,{signal,credentials:'omit',redirect:'error'});
+    if (!response.ok) throw projectError('KNOWLEDGE_UNAVAILABLE','The versioned project reference is unavailable.');
+    const input=await response.text();
+    if (input.length>512_000) throw projectError('KNOWLEDGE_LIMIT','The selected catalog entry exceeds the reference budget.');
+    return input;
+  }
+  async function getKnowledge(id,{query,limit,signal}) {
+    const item=[...catalog.products,...catalog.accessories].find(entry=>entry.id===id);
+    if (!item?.knowledgeUrl) throw projectError('KNOWLEDGE_UNAVAILABLE','No product knowledge is published for this ID.');
+    const base=new URL('../knowledge/',import.meta.url);
+    const url=new URL(item.knowledgeUrl,new URL('../',import.meta.url));
+    if (!url.href.startsWith(base.href) || !url.pathname.endsWith('.json')) {
+      throw projectError('KNOWLEDGE_UNAVAILABLE','This catalog entry needs a locally published knowledge file.');
+    }
+    const value=JSON.parse(await fetchStoredText(url,signal));
+    const tokens=query.toLowerCase().trim().split(/\s+/u).filter(Boolean);
+    const matched=(value.facts || []).filter(fact=>{
+      const content=JSON.stringify(fact).toLowerCase();
+      return tokens.every(token=>content.includes(token));
+    });
+    const facts=[];
+    let byteCount=0;
+    for (const fact of matched) {
+      const size=knowledgeEncoder.encode(JSON.stringify(fact)).byteLength;
+      if (byteCount+size>KNOWLEDGE_FACT_BYTES) continue;
+      facts.push(fact);
+      byteCount+=size;
+      if (facts.length>=limit) break;
+    }
+    const sourceIds=new Set([...(value.summarySourceIds||[]),...facts.flatMap(fact=>fact.sourceIds||[])]);
+    const sources=(value.sources || []).filter(source=>sourceIds.has(source.id)).slice(0,8)
+      .map(({id,title,url})=>({id,title:title?.slice(0,160),url:url?.slice(0,500)}));
+    const limitations=(value.limitations ?? value.unknowns ?? []).slice(0,6)
+      .map(item=>String(item?.value ?? item).slice(0,240));
+    return {id,summary:value.summary?.slice(0,500),revision:value.hardwareRevision,facts,sources,
+      matchedFacts:matched.length,omittedFacts:matched.length-facts.length,limitations,updatedAt:value.updatedAt};
+  }
+  const unbindTools = registerWorkbenchTools({registry,controller,api,catalog,runtimeAction,firmware,system,timeline,
+    getSelection:()=>layout.get().selection,
+    openPanel:id=>!!workbench?.openPanel(id),
+    setWorkbenchSpace:async space=>{await workbench.setSpace(space);return {space:workbench.space};},
+    viewDevice:options=>workbench.viewDevice(options),
+    saveLocalProject:()=>workbench.saveProject(),
+    downloadProject:checkCurrent=>workbench.downloadProject({zipOnly:true,checkCurrent}),
+    getModelPresentation:()=>workbench?.modelPresentation?.() ?? null,
+    getStickerService:()=>workbench?.projectStickers ?? null,
+    getKnowledge,getSkill:(id,signal)=>fetchStoredText(new URL(`./skills/${id}.md`,import.meta.url),signal),
+  });
+  const noArgs={type:'object',properties:{},additionalProperties:false};
+  for (const [name,description,handler,advancesEpoch] of [
+    ['timeline_record','Start recording from the loaded firmware paused at a fixed RTC epoch.',(_,tx)=>runtimeAction(tx,()=>timeline.start(tx.context),{advancesEpoch:true}),true],
+    ['timeline_stop','Stop recording controlled inputs and steps.',(_args,tx)=>tx.commit(()=>timeline.stop()),false],
+    ['timeline_replay','Re-execute recorded input and steps from initial state with matching firmware and clean storage.',(_,tx)=>runtimeAction(tx,()=>timeline.replay(tx.context,tx.signal),{advancesEpoch:true}),true],
+  ]) registry.register({name,description,inputSchema:noArgs,mutates:true,advancesEpoch},handler);
+
+  const project = {
+    controller,store,createProject:fresh,importProject,exportProject,
+    get savedRevision() { return revisionSaved; },
+    saveProject,
+    async configureScene(next) {
+      const expected=controller.getContext();
+      return exclusive(async()=>{
+        assertProjectContext(controller.getContext(),expected,{allowRevisionAdvance:true});
+        const validation=catalogValidator(next);if(!validation.valid)throw projectError('INVALID_SCENE','The selected device configuration is invalid.');
+        managed++;
+        try {
+          const current=controller.get(),operations=[];syncScene(operations,next,current);
+          if(next.productId!==current.scene?.productId||next.firmware)operations.push({type:'set',field:'build',value:{...current.build,selection:{type:'scene'}}});
+          if(operations.length)controller.apply(operations);
+          controller.beginEpoch({external:true});
+          await releaseInputs();
+          const result=await api.configureProject(next,await namespace(controller.get()),{system:systemOf(controller.get())});
+          state=await api.observe();capabilities=await api.capabilities();
+          return result;
+        } finally {managed--;}
+      });
+    },
+    async recordLocalFirmware(source,{productId,context=controller.getContext(),isCurrent=()=>true}={}) {
+      return exclusive(async()=>{
+        assertProjectContext(controller.getContext(),context,{allowRevisionAdvance:true});
+        const current=controller.get();
+        if(!isCurrent()||productId&&productId!==current.scene?.productId)throw projectError('STALE_LOCAL_SOURCE','The local firmware selection changed.');
+        const recorded=await firmware.recordImport(current,source);
+        assertProjectContext(controller.getContext(),context,{allowRevisionAdvance:true});
+        if(!isCurrent()||productId&&productId!==controller.get().scene?.productId)throw projectError('STALE_LOCAL_SOURCE','The local firmware selection changed.');
+        managed++;
+        try {
+          if(recorded!==current){
+            const latest=controller.get();
+            controller.apply([
+              {type:'set',field:'scene',value:{...latest.scene,firmware:null}},
+              {type:'set',field:'build',value:{...latest.build,imported:recorded.build.imported,selection:{type:'import'}}},
+              {type:'set',field:'resources',value:[...latest.resources.filter(item=>item.type!=='firmware-file'||item.group!=='import'),...recorded.resources.filter(item=>item.type==='firmware-file'&&item.group==='import')]},
+            ]);
+            controller.beginEpoch({external:true});
+            await saveProjectNow({scene:controller.get().scene});
+            await releaseInputs();
+            await api.configureProject(uiScene(controller.get()),await namespace(controller.get()),{system:systemOf(controller.get())});
+            state=await api.observe();capabilities=await api.capabilities();
+          }
+          if(isCurrent())await reflectFirmware(source);
+          return await saveProjectNow({scene:state.scene});
+        } finally {managed--;}
+      });
+    },
+    async activateProject(value,{savedRevision=null,reason='open'}={}) {
+      const origin=controller.getContext();
+      registry.cancel({projectId:controller.getContext().projectId});
+      return exclusive(async()=>{
+        assertProjectContext(controller.getContext(),origin,{allowRevisionAdvance:true,allowEpochAdvance:true});
+        await saveProjectNow();
+        let candidate=importProject(value,{validateScene:catalogValidator});
+        if(savedRevision!==null){candidate=await store.load(candidate.projectId);if(!candidate)throw projectError('PROJECT_NOT_FOUND','This stored project was removed before it could be opened.');savedRevision=candidate.revision;}
+        const previous=controller.get();let applied=false;
+        managed++;
+        try {
+          const configured=await applyScene(candidate);
+          controller.activate(candidate);
+          applied=true;
+          layout.restore(candidate.workspace.layout,{width:viewportWidth()});
+          timeline.clear();
+          revisionSaved=savedRevision;
+          state=await api.observe();
+          capabilities=await api.capabilities();
+          await reflectFirmware(configured.localSource);
+          const receipt=await saveProjectNow({scene:state.scene});
+          consumeSharedLocation();
+          publish({type:'project-open',projectId:candidate.projectId,reason});
+          return receipt;
+        } catch(error) {
+          if(!applied){try{const restored=await applyScene(previous);state=await api.observe();capabilities=await api.capabilities();controller.beginEpoch({external:true});await reflectFirmware(restored.localSource);}catch(restoreError){onError(restoreError);}}
+          throw error;
+        } finally { managed--; }
+      });
+    },
+    async exportBundle(value) { return store.exportBundle(value); },
+    async exportZip(value=controller.get()) {
+      const {createProjectZip}=await import('./project-zip.js');
+      return createProjectZip(importProject(value,{validateScene:catalogValidator}),{getAsset:hash=>store.getAsset(hash)});
+    },
+    async importArchive(input) {
+      const {isProjectZip,readProjectZip}=await import('./project-zip.js');
+      const options={validateScene:catalogValidator,expectedRevision:null};
+      const fork=value=>{
+        const original=importProject(value,{validateScene:catalogValidator}),identity=createProject({name:original.name});
+        return importProject({...original,projectId:identity.projectId,createdAt:identity.createdAt,updatedAt:identity.updatedAt,
+          checkpoints:original.checkpoints.map(checkpoint=>({...checkpoint,projectId:identity.projectId}))},{validateScene:catalogValidator});
+      };
+      if(typeof input!=='string'&&await isProjectZip(input)){
+        const archive=await readProjectZip(input,{validateScene:catalogValidator});
+        return store.importArchive(fork(archive.project),archive.assets,options);
+      }
+      let value=input;
+      if(typeof Blob!=='undefined'&&value instanceof Blob){if(value.size>128*1024*1024)throw projectError('BUNDLE_LIMIT','The project import exceeds its byte budget.');value=await value.text();}
+      else if(value instanceof Uint8Array||value instanceof ArrayBuffer)value=new TextDecoder().decode(value);
+      if(typeof value==='string'){if(new TextEncoder().encode(value).byteLength>128*1024*1024)throw projectError('BUNDLE_LIMIT','The project import exceeds its byte budget.');try{value=JSON.parse(value);}catch{throw projectError('INVALID_JSON','Cannot parse the project import.');}}
+      if(value?.kind==='aiesp-project-bundle'){
+        const imported=fork(value.project),supplied=new Set((value.assets||[]).map(asset=>asset.sha256));
+        if(imported.resources.some(resource=>resource.storage==='local'&&!supplied.has(resource.sha256)))throw projectError('MISSING_ASSET','Import a complete project archive containing its original local files.');
+        return store.importBundle({...value,project:imported},options);
+      }
+      if(value?.resources?.some(resource=>resource.storage==='local'))throw projectError('MISSING_ASSET','This project document references local files. Import its complete ZIP or JSON bundle.');
+      return store.save(fork(value),options);
+    },
+    async importBundle(value) { return project.importArchive(value); },
+    share:()=>buildProjectShare({...controller.get(),scene:getScene()},pageUrl),
+  };
+
+  managed++;
+  try {
+    if (initial!==loaded && initial.projectId===legacyProjectId && legacyFirmware && !fragment.has('scene') && !fragment.has('project')) {
+      const recorded = await firmware.recordImport(initial,legacyFirmware);
+      if (recorded!==initial) { controller.activate(recorded); initial=recorded; }
+    }
+    let configured;
+    if (loaded || fragment.has('project') || initial.projectId!==legacyProjectId || !same(coreScene(initial.scene),coreScene(state.scene))) configured=await applyScene(initial);
+    state=await api.observe(); capabilities=await api.capabilities();
+    await reflectFirmware(configured?.localSource??await firmware.selectedLocalSource(controller.get()));
+    await saveProjectNow();
+  } finally { managed--; }
+
+  return {
+    project, registry, firmware, workspace:layout, system, timeline, execute,
+    setWorkbench(value) { workbench=value;if(controller.get().workspace.ui)workbench?.restoreLayout?.(controller.get().workspace.ui); },
+    subscribe(listener) { listeners.add(listener); return ()=>listeners.delete(listener); },
+    dispose() { unsub(); unbindTools(); registry.close(); timeline.dispose(); store.close(); listeners.clear(); },
+  };
+}

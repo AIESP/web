@@ -3,6 +3,7 @@ import {realtimeInputPlan} from './audio-input-policy.js';
 import { createJitHost } from './jit.mjs';
 import { createPacing } from './pacing.mjs';
 import { applyExperiments } from './experiments.mjs';
+import { guestClock, validRtcEpoch, validStepCycles } from './guest-clock.mjs';
 let pacing = createPacing();
 // Optional host-stage diagnostics. Run entry is not controller consumption;
 // framebuffer output is not physical panel scanout. Epoch times match the page.
@@ -15,6 +16,8 @@ let CPU_HZ = 240e6;   // replaced from the module once an emulator exists: the C
 let wasm = null, emu = 0, running = false, t0 = 0, resyncs = 0, lastStat = { wall: 0, insns: 0, cycles: 0 };
 let loopGeneration = 0, booted = false, catchupTurns = 0;
 let runCycles=null,flight=null;
+let controlledRtcEpoch = null;
+let boardName = null, systemRunner = null, systemSetup = null;
 let flashShadow = null, flashWatchId = null, flashScanAt = 0;
 let flashStorageAllowed=false,ioRestricted=false,c5AppDirect=null;
 let c5DriverCompatProfile=null,c5DriverCompatEnabled=false,c5DriverCompatLast='',c5DriverCompatAt=-Infinity;
@@ -141,6 +144,24 @@ function drain() {
   }
 }
 
+function executeGuestStep(cycles) {
+  if (!emu || net || !booted || running) throw new Error('Pause a booted emulator before stepping.');
+  if (!validStepCycles(cycles)) throw new RangeError('Guest step must be 1 to 5000000 cycles.');
+  const startCycle = wasm.esp32sim_cycles(emu);
+  if (controlledRtcEpoch === null) controlledRtcEpoch = Math.max(0, Math.floor(Date.now() - startCycle / CPU_HZ * 1000));
+  const unixMs = controlledRtcEpoch + startCycle / CPU_HZ * 1000;
+  const stopCode = runCycles(emu, cycles, unixMs);
+  const clock = guestClock(wasm.esp32sim_cycles(emu), CPU_HZ);
+  drain(); drainNetwork();
+  collectFlash(); collectSd(); collectMotion(true); collectHardwareDiagnostics(true); collectC5DriverCompatibility(true);
+  flight?.publish(true);
+  systemRunner?.publish();
+  return {
+    ...clock, startCycle, requestedCycles: cycles, advancedCycles: clock.cycle - startCycle,
+    instructions: wasm.esp32sim_insns(emu), rtcEpochMs: controlledRtcEpoch, stopCode,
+  };
+}
+
 function loop(generation = loopGeneration) {
   if (!running || generation !== loopGeneration) return;
   const now = performance.now();
@@ -232,7 +253,10 @@ onmessage = async (ev) => {
     if (m.op === 'init') { frameAck = m.frameAck === true; traceEnabled = !!m.touchTrace; const r = await WebAssembly.instantiate(m.wasm, imports); wasm = r.instance.exports;  postMessage({ ready: true }); }
     else if (m.op === 'create') {
       if(m.c5WifiDriverCompat!==undefined&&(m.board!=='waveshare-c5-lcd273'||m.appDirect!==false||m.c5WifiDriverCompat!=='waveshare-lcd273-idf553-offline-v1'))throw new Error('Unsupported C5 Wi-Fi driver compatibility profile');
-      running = false; loopGeneration++; booted = false;ethernetRelay=false;softApEnabled=false;softApLastStatus='';softApStatusAt=0;
+      running = false; loopGeneration++; booted = false; controlledRtcEpoch = null;ethernetRelay=false;softApEnabled=false;softApLastStatus='';softApStatusAt=0;
+      systemSetup = null;
+      systemRunner?.dispose(); systemRunner = null;
+      boardName = m.board;
       flashShadow = null; flashWatchId = null;
       // Keep credits for already posted frames until their ACKs arrive, but never send
       // a retained frame from the emulator being replaced.
@@ -264,6 +288,41 @@ onmessage = async (ev) => {
         flight.publish(true);
       }
       postMessage({ created: emu !== 0, clockHz:CPU_HZ, audioAvailable, networkAvailable:!ioRestricted&&!!wasm.esp32sim_softap_configure&&!!wasm.esp32sim_ethernet_relay, flashStorage: flashStorageAllowed&&!!wasm.esp32sim_flash_ptr && !!wasm.esp32sim_flash_len });
+    }
+    else if (m.op === 'system-configure') {
+      let token;
+      try {
+        if (!emu || net || running || booted || flight || systemRunner || systemSetup) {
+          throw new Error('Configure the product system once before boot.');
+        }
+        token = {}; systemSetup = token;
+        const {createSystemRunner} = await import('../platform/v3/system/system-runner.js');
+        const runner = await createSystemRunner({
+          wasm, emu, clockHz:CPU_HZ, board:boardName, spec:m.spec,mountContext:m.mountContext,
+          isCurrent:() => systemSetup === token && !booted && !running,
+          publish:productSystem => postMessage({productSystem}),
+        });
+        systemRunner = runner;
+        runCycles = (...args) => {
+          try { return runner.run(...args); }
+          catch (error) { postMessage({systemError:error.message}); return 1; }
+        };
+        postMessage({systemReply:m.requestId, ok:true, productSystem:runner.observe()});
+      } catch (error) {
+        postMessage({systemReply:m.requestId, ok:false, error:error.message});
+      } finally {
+        if (systemSetup === token) systemSetup = null;
+      }
+    }
+    else if (m.op === 'system-environment' || m.op === 'system-device' || m.op === 'system-observe') {
+      try {
+        if (!systemRunner) throw new Error('The product system is not loaded.');
+        const productSystem = m.op === 'system-environment' ? systemRunner.setEnvironment(m.patch)
+          : m.op === 'system-device' ? systemRunner.setDeviceState(m.instanceId, m.patch) : systemRunner.observe();
+        postMessage({systemReply:m.requestId, ok:true, productSystem});
+      } catch (error) {
+        postMessage({systemReply:m.requestId, ok:false, error:error.message});
+      }
     }
     else if(m.op.startsWith('network-')) {
       try {
@@ -377,6 +436,8 @@ onmessage = async (ev) => {
     else if (m.op === 'wifi') { if (ioRestricted||withBytes(enc.encode(m.spec), (p, n) => wasm.esp32sim_wifi(emu, p, n)) !== 0) setupError ||= 'invalid WiFi configuration (see console)'; }
     else if (m.op === 'start') {
       if(c5AppDirect!==null&&!!m.appDirect!==c5AppDirect)throw new Error('C5 boot mode must match the created session');
+      if (m.rtcEpochMs !== undefined && (m.paused !== true || !validRtcEpoch(m.rtcEpochMs))) throw new Error('Invalid controlled boot RTC epoch.');
+      if (systemSetup) throw new Error('Wait for the product system before booting.');
       // Optional timing-model exports (`?timing=hw`), applied after the loads and before the first instruction.
       running = false; loopGeneration++; booted = false;
       if (!emu) throw new Error('no emulator to start');
@@ -385,10 +446,27 @@ onmessage = async (ev) => {
       if(c5DriverCompatEnabled)readC5DriverCompatibility();
       applyExperiments(wasm, emu, experiments);
       if (smoothDisplay && (!wasm.esp32sim_set_smooth_display || wasm.esp32sim_set_smooth_display(emu, 1) !== 0)) throw new Error('smooth display publication is unsupported');
-      const rc = wasm.esp32sim_boot(emu, m.appDirect ? 1 : 0);collectHardwareDiagnostics(true);collectC5DriverCompatibility(true); if (rc === 0) { running = true; booted = true; t0 = performance.now(); lastStat = { wall: t0, insns: wasm.esp32sim_insns(emu), cycles: wasm.esp32sim_cycles(emu) }; loop(); } postMessage({ started: rc === 0 }); }
+      const rc = wasm.esp32sim_boot(emu, m.appDirect ? 1 : 0);
+      collectHardwareDiagnostics(true); collectC5DriverCompatibility(true);
+      if (rc === 0) {
+        booted = true;
+        controlledRtcEpoch = m.paused === true ? (m.rtcEpochMs ?? Date.now()) : null;
+        if (m.paused !== true) {
+          running = true; t0 = performance.now();
+          lastStat = { wall: t0, insns: wasm.esp32sim_insns(emu), cycles: wasm.esp32sim_cycles(emu) };
+          loop();
+        }
+      }
+      postMessage({ started: rc === 0 });
+    }
+    else if (m.op === 'step') {
+      try { postMessage({ stepReply: m.requestId, ok: true, step: executeGuestStep(m.cycles) }); }
+      catch (error) { postMessage({ stepReply: m.requestId, ok: false, error: error.message }); }
+    }
     else if (m.op === 'resume') {
       if (!emu || !booted) throw new Error('no booted emulator to resume');
       if (!running) {
+        controlledRtcEpoch = null;
         loopGeneration++; pacing = createPacing(); catchupTurns = 0;
         const wall = performance.now(), cycles = wasm.esp32sim_cycles(emu);
         t0 = wall - cycles / CPU_HZ * 1000;
@@ -402,6 +480,8 @@ onmessage = async (ev) => {
       flashShadow = null; flashWatchId = null;sdShadow=null;sdWatchId=null;
       setupError = null;
       running = false; loopGeneration++; booted = false;
+      systemSetup = null;
+      systemRunner?.dispose(); systemRunner = null;
       pendingFrame = null;
       if (net) { wasm.esp32sim_net_delete(net); net = 0; }
       flight?.dispose();flight=null;runCycles=wasm.esp32sim_run;
@@ -423,7 +503,7 @@ onmessage = async (ev) => {
     else if (m.op === 'net-load') { const rc = withBytes(new Uint8Array(m.data), (p, n) => wasm.esp32sim_net_load(net, m.node, m.kind, p, n)); postMessage({ loaded: 'n' + m.node + ':' + m.kind, ok: rc === 0 }); }
     else if (m.op === 'net-stub') { if (withBytes(enc.encode(m.spec), (p, n) => wasm.esp32sim_net_stub_spec(net, m.node, p, n)) !== 0) setupError ||= 'invalid stub for node ' + m.node + ': ' + m.spec; }
     else if (m.op === 'net-start') { if (setupError) throw new Error(setupError); const rc = wasm.esp32sim_net_boot(net); if (rc === 0) { running = true; netT0 = performance.now(); netLoop(); } postMessage({ started: rc === 0 }); }
-    else if (m.op === 'stop') { if(emu&&wasm.esp32sim_audio_output_flush){wasm.esp32sim_audio_output_flush(emu);drain();} running = false; loopGeneration++; collectFlash(true);collectSd(true);collectMotion(true);collectHardwareDiagnostics(true);collectC5DriverCompatibility(true);flight?.publish(true); postMessage({ stopped: 0 }); }
+    else if (m.op === 'stop') { if(emu&&wasm.esp32sim_audio_output_flush){wasm.esp32sim_audio_output_flush(emu);drain();} running = false; loopGeneration++; collectFlash(true);collectSd(true);collectMotion(true);collectHardwareDiagnostics(true);collectC5DriverCompatibility(true);flight?.publish(true);systemRunner?.publish(); postMessage({ stopped: 0 }); }
     else if (m.op === 'imu') {
       const values = [...(m.accelG || []), ...(m.gyroDps || [])];
       const ok = !flight && !!emu && values.length === 6 && values.every(Number.isFinite) && !!wasm.esp32sim_set_imu_sample

@@ -4,14 +4,22 @@ const memoryRows = new Map(), memoryListeners = new Set();
 const clone = value => structuredClone(value);
 const err = (code,message) => Object.assign(new Error(message),{code});
 const PAGE = 4096, MAX_FLASH = 32*1024*1024;
+const identity = /^[a-zA-Z0-9_.-]{1,128}$/;
+export function validStorageNamespace(namespace) {
+  return namespace === null || (typeof namespace === 'string' && identity.test(namespace));
+}
+const scopeKey = ({namespace,productId,board,chip,flashBytes,firmwareSha256}) =>
+  `v1:${namespace == null ? '' : `project:${namespace}:`}${productId}:${board}:${chip}:${flashBytes}:${firmwareSha256}`;
+
 function validScope(scope) {
-  if (!scope || !/^[a-f0-9]{64}$/.test(scope.firmwareSha256) || !Number.isSafeInteger(scope.flashBytes) || scope.flashBytes < PAGE || scope.flashBytes > MAX_FLASH || !['productId','board','chip'].every(k=>typeof scope[k]==='string' && /^[a-zA-Z0-9_.-]{1,128}$/.test(scope[k]))) throw err('INVALID_STORAGE_SCOPE','Invalid loaded device storage identity.');
-  const key=`v1:${scope.productId}:${scope.board}:${scope.chip}:${scope.flashBytes}:${scope.firmwareSha256}`;
+  if (!scope || !validStorageNamespace(scope.namespace ?? null) || !/^[a-f0-9]{64}$/.test(scope.firmwareSha256) || !Number.isSafeInteger(scope.flashBytes) || scope.flashBytes < PAGE || scope.flashBytes > MAX_FLASH || !['productId','board','chip'].every(k=>typeof scope[k]==='string' && identity.test(scope[k]))) throw err('INVALID_STORAGE_SCOPE','Invalid loaded device storage identity.');
+  const key=scopeKey(scope);
   if(scope.key!==key)throw err('INVALID_STORAGE_SCOPE','Storage key does not match its device identity.');
   return key;
 }
-export function deviceStorageScope({productId,board,chip,flashBytes,firmwareSha256}) {
-  const scope={productId,board,chip,flashBytes,firmwareSha256};scope.key=`v1:${productId}:${board}:${chip}:${flashBytes}:${firmwareSha256}`;validScope(scope);return scope;
+export function deviceStorageScope({productId,board,chip,flashBytes,firmwareSha256,namespace=null}) {
+  const scope={productId,board,chip,flashBytes,firmwareSha256,...(namespace === null ? {} : {namespace})};
+  scope.key=scopeKey(scope);validScope(scope);return scope;
 }
 function empty(scope) {return {key:scope.key,scope:clone(scope),epoch:0,revision:0,pages:[],savedAt:null};}
 function validateRow(row,scope) {

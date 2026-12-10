@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Project SVG sticker verification</title>
+<style>
+  body { margin:0; background:#eef4f0; }
+  #scene-mount { width:min(100%,800px); height:580px; position:relative; }
+  canvas { max-width:100%; }
+  .flat-display, [hidden] { display:none; }
+</style>
+<div id="scene-mount"></div>
+<script type="module">
+  import {createSceneView} from '../../web/platform/scene-view.js';
+  import {createProject,createProjectController} from '../../web/platform/v3/project.js';
+  import {createProjectStore} from '../../web/platform/v3/project-storage.js';
+  import {createProjectZip,readProjectZip} from '../../web/platform/v3/project-zip.js';
+  import {createProjectStickerService} from '../../web/platform/v3/project-stickers.js';
+  import {rasterizeSvgSticker} from '../../web/platform/v3/project-svg-sticker.js';
+  const catalog=await fetch('../../web/platform/catalog/products.json').then(response=>response.json());
+  const productId=new URL(location.href).searchParams.get('product')||'m5stack-stopwatch';
+  const product=catalog.items.find(item=>item.id===productId);
+  if (!product) throw new Error('Fixture product is absent from the catalog.');
+  const mount=document.getElementById('scene-mount');
+  const errors=[];
+  const view=createSceneView(mount,{frontByDefault:true});
+  const project=createProject({name:'SVG decal proof',scene:{schemaVersion:'1',productId:product.id}});
+  const controller=createProjectController(project);
+  const store=createProjectStore({name:`v3-svg-sticker-browser-proof-${crypto.randomUUID()}`});
+  const stickers=createProjectStickerService({sceneView:view,controller,store,onError:error=>errors.push(error.code)});
+  view.setProduct(product);
+  view.setMode('3d');
+  window.fixture={
+    view,mount,controller,store,stickers,errors,rasterizeSvgSticker,
+    svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80"><rect x="4" y="4" width="152" height="72" rx="16" fill="#9919f0"/><path d="M19 40 H50 V18 H86 V59 H119 V39 H142" fill="none" stroke="#fbe04a" stroke-width="7" stroke-linejoin="round"/></svg>`,
+    async copyProjectArchive() {
+      const zip=await createProjectZip(controller.get(),{getAsset:hash=>store.getAsset(hash)});
+      const result=await readProjectZip(zip);
+      const portable={...result.project,projectId:'restored-svg-sticker-proof'};
+      return store.importArchive(portable,result.assets);
+    },
+  };
+</script>
+</html>

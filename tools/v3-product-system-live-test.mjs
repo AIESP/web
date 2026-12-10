@@ -10,9 +10,10 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {Worker} from 'node:worker_threads';
 
-const {values} = parseArgs({options:Object.fromEntries(
-  ['root', 'build', 'rom', 'report'].map(key => [key, {type:'string'}]),
-)});
+const {values} = parseArgs({options:{
+  ...Object.fromEntries(['root', 'build', 'rom', 'report'].map(key => [key, {type:'string'}])),
+  'actuator-presets': {type:'boolean', default:false},
+}});
 for (const key of ['root', 'build', 'rom', 'report']) assert.ok(values[key], `Supply --${key}`);
 const root = resolve(values.root);
 const build = resolve(values.build);
@@ -30,7 +31,8 @@ const integrationFiles = [
 const receipt = {
   schemaVersion:1,
   backend:'Production platform + module Worker + ESP32-S3 ROM/Flash + Rapier WASM',
-  command:'node tools/v3-product-system-live-test.mjs --root <integration> --build <IDF-build> --rom <S3-ROM> --report <JSON>',
+  command:'node tools/v3-product-system-live-test.mjs --root <integration> --build <IDF-build> --rom <S3-ROM> --report <JSON>' +
+    (values['actuator-presets'] ? ' --actuator-presets' : ''),
   nodeVersion:process.version,
   rtcEpochMs,
   sources:{},
@@ -439,6 +441,44 @@ try {
   record('pause-step-and-reset', {beforeRun, frozenCycle:frozen.cycle, advancedCycle:resumed.cycle, rtcDeviationMs,
     resetCycle:reset.cycle, couplingAfterStep:advanced.coupling, resetReadyCycle:lastStep.cycle});
   await closeCurrent();
+
+  if (values['actuator-presets']) {
+    stage = 'real guest drives the two DC H-bridge input directions';
+    const presetModule = 'web/platform/v3/system/actuator-presets.js';
+    receipt.sources[presetModule] = hash(await readFile(contained(root, presetModule)));
+    const {instantiateActuatorPreset} = await import(moduleUrl(presetModule));
+    const motorSystem = configuration(true);
+    motorSystem.plant.gravityMps2 = [0, 0, 0];
+    delete motorSystem.plant.joints.find(joint => joint.id === 'tilt').limitsRad;
+    motorSystem.plant.actuators = [
+      instantiateActuatorPreset('compact-geared-dc', {
+        id:'compact', jointId:'tilt', pwmInstanceId:'pwm', channel:0, reverseChannel:2,
+      }),
+      instantiateActuatorPreset('standard-geared-dc', {
+        id:'standard', jointId:'axle', pwmInstanceId:'pwm', channel:3, reverseChannel:1,
+      }),
+    ];
+    await boot('actuator-presets', motorSystem);
+    await untilGuest(/V3_PWM_INIT primary=0 secondary=0 wheel=0\r?\n/);
+    const driven = await advance(0.50);
+    const compact = actuator(driven, 'compact');
+    const standard = actuator(driven, 'standard');
+    assert.equal(compact.driverState, 'forward');
+    assert.equal(standard.driverState, 'reverse');
+    near(compact.signedDuty, 371 / 4096, 1e-10, 'CH0 forward duty');
+    near(standard.signedDuty, -375 / 4096, 1e-10, 'CH1 reverse duty');
+    assert.ok(compact.angleRad > 0.1 && compact.speedRadS > 0.15 && compact.currentA > 0);
+    assert.ok(standard.angleRad < -0.1 && standard.speedRadS < -0.15 && standard.currentA > 0);
+    await api.setProductDeviceState({instanceId:'pwm', patch:{outputEnabled:false}});
+    const coast = await advance(0.10);
+    assert.ok(coast.plant.actuators.every(device =>
+      device.driverState === 'coast' && !device.powered && device.appliedTorqueNm === 0 && device.currentA === 0));
+    record('guest-pwm-drives-both-dc-h-bridge-directions', {
+      configSha256:hash(JSON.stringify(motorSystem)), serial:'V3_PWM_INIT primary=0 secondary=0 wheel=0',
+      compact, standard, outputsDisabled:coast.plant.actuators,
+    });
+    await closeCurrent();
+  }
 
   stage = 'electronic-only and legacy modes';
   await boot('electronics-only', configuration(false));

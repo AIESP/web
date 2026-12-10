@@ -20,6 +20,8 @@ The discovery guide links the runtime and product-onboarding skills, their refer
 
 [Workbench](https://aiesp.github.io/web/platform/) · [Standalone player](https://aiesp.github.io/web/platform/embed.html) · [Parent-page integration example](https://aiesp.github.io/web/platform/integration.html)
 
+3.0 工作台的项目 ZIP、固件、机电仿真和 AI 操作见 [AIESP 3.0 工作台](aiesp-3.0-workbench.md)。
+
 工作台自动保存当前设备与配件配置、拼搭位置和视角、面板展开状态及固件草稿。F5 后恢复配置并保持未启动，点击启动可重新运行；不恢复 CPU/RAM 现场。展开拼搭占满当前视口。详见 [页面自动恢复](page-recovery.md)。
 
 选择三维端口会平滑转向端口所在侧，使用所有产品共用的计算。已知端口朝向时直接采用；只有有来源的端口位置时，结合模型自身坐标下的可见包围盒推导观察方向，并以模型的水平面保持视角平稳，无需逐产品配置相机角度。薄板厚度、模型原点偏移、整体移动和旋转均参与计算。角部位置采用两侧混合视角，中心位置或仅有连接图示意位置时保留正面观察；凹槽等位置无法唯一确定插口朝向时仍可使用已有明确法线。推导只用于相机，不补写物理法线、接口校准或插接资格。手动操作会中断自动转向，刷新恢复视角时不会重新转向。

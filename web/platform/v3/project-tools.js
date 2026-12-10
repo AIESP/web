@@ -1,0 +1,383 @@
+import {commandOutcome} from './commands.js';
+import {diffProjectFiles, projectError, safeProjectPath} from './project.js';
+import {createDefaultScene} from '../catalog.js';
+import {firmwaresForProduct} from '../firmware-target.js';
+import {MAX_STEP_CYCLES} from '../../wasm/guest-clock.mjs';
+import {accessoryTestStimuli,accessoryTestTargets,runAccessoryTest} from './accessory-tests.js';
+import {instantiateActuatorPreset,listActuatorPresets} from './system/actuator-presets.js';
+import {upsertParametricModel} from './models/parametric-model.js';
+
+const string = (maxLength=240) => ({type:'string',minLength:1,maxLength});
+const searchText = {type:'string',maxLength:240};
+const integer = (minimum,maximum) => ({type:'integer',minimum,maximum});
+const option = (...values) => ({type:'string',enum:values});
+const fields = (properties={},required=[]) => ({type:'object',properties,required,additionalProperties:false});
+const jsonObject = {type:'object',maxProperties:64};
+const textFile = {type:'string',maxLength:160_000};
+const vector=(length,low,high)=>({type:'array',items:{type:'number',minimum:low,maximum:high},minItems:length,maxItems:length});
+const modelPart=fields({
+  id:string(64),shape:option('box','sphere','cylinder'),sizeM:vector(3,.0005,1),
+  positionM:vector(3,-1,1),rotation:vector(4,-1,1),color:{type:'string',pattern:'^#[a-fA-F0-9]{6}$'},
+},['id','shape','sizeM']);
+const mountShape = extra => fields({
+  shape:option('box','sphere','cylinder'),sizeM:vector(3,0.002,20),
+  radiusM:{type:'number',minimum:0.001,maximum:10},heightM:{type:'number',minimum:0.001,maximum:10},
+  positionM:vector(3,-10,10),rotation:vector(4,-1,1),...extra,
+},['shape']);
+const modelMount=fields({
+  id:string(64),bodyId:string(64),target:fields({kind:option('controller','accessory'),id:string(80)},['kind','id']),
+  positionM:vector(3,-5,5),rotation:vector(4,-1,1),
+  appearance:mountShape({color:{type:'string',pattern:'^#[a-fA-F0-9]{6}$'}}),
+  collision:{...mountShape({friction:{type:'number',minimum:0,maximum:2},
+    restitution:{type:'number',minimum:0,maximum:1}}),type:['object','null']},
+  massKg:{type:'number',minimum:0,maximum:5},
+  source:fields({kind:option('estimate','datasheet','measurement','unknown'),reference:string(512),note:string(512)},['kind']),
+},['id','bodyId','target','appearance']);
+const enabledSignal = {type:'array',items:{type:'number'},minItems:3,maxItems:3};
+
+function notFound(message) { throw projectError('NOT_FOUND',message); }
+function serialSummary(serialByPort={}) {
+  return Object.fromEntries(Object.entries(serialByPort).map(([port,text]) => [port,text.slice(-2500)]));
+}
+function describeFirmware(firmware) {
+  if (!firmware) return null;
+  return {
+    source:firmware.source, manifestHash:firmware.manifestHash ?? null,
+    appDirect:firmware.appDirect ?? false,
+    artifacts:(firmware.artifacts || []).map(({kind,sha256,bytes}) => ({kind,sha256,bytes})),
+  };
+}
+
+export function summarizeRun(state) {
+  return {
+    status:state.status, productId:state.scene?.productId ?? null, board:state.product?.runtime?.board ?? null,
+    firmware:describeFirmware(state.firmware), time:state.stats?.time ?? null,
+    cycles:state.stats?.cycles ?? null, frame:state.frame ?? null,
+    serial:serialSummary(state.serialByPort), imu:state.imu ?? null,
+    motors:state.motors ?? [], servos:state.servos ?? [],
+    system:summarizeSystem(state.productSystem),
+  };
+}
+function summarizeSystem(system) {
+  if (!system) return null;
+  return {
+    cycle:system.cycle, clockHz:system.clockHz, time:system.time,
+    devices:system.devices,
+    pwm:system.pwm.filter(channel => channel.signalEnabled || channel.enabled || channel.duty===1),
+    battery:system.plant?.battery ?? null, joints:system.plant?.joints ?? [],
+    actuators:system.plant?.actuators ?? [], sensors:system.plant?.sensors ?? [],
+    mounts:system.plant?.mounts ?? [],
+    coupling:system.coupling,
+  };
+}
+function relevance(needle, values) {
+  if (!needle) return 1;
+  const words = needle.toLowerCase().trim().split(/\s+/u).filter(Boolean);
+  const haystack = values.filter(value => typeof value === 'string').join(' ').toLowerCase();
+  return words.every(word => haystack.includes(word)) ? 1 : 0;
+}
+
+export function registerWorkbenchTools({
+  registry, controller, api, catalog, runtimeAction, firmware, system, timeline,
+  openPanel,getSelection,getKnowledge,getSkill,getModelPresentation=()=>null,getStickerService=()=>null,
+  setWorkbenchSpace,viewDevice,saveLocalProject,downloadProject,
+}) {
+  const tools = [];
+  const add = (name, description, inputSchema, handler, options={}) => {
+    const {mutates=false, advancesEpoch=false, capabilities=[]} = options;
+    tools.push(registry.register({name,description,inputSchema,mutates,advancesEpoch,capabilities},handler));
+  };
+  const project = () => controller.get();
+  const apply = (operations, transaction) => transaction.commit(() =>
+    controller.apply(operations,{expected:controller.getContext()}));
+  const describeFiles = files => files.map(({path,addedLines,removedLines,startLine}) =>
+    ({path,addedLines,removedLines,startLine}));
+  const sceneChange = async (transaction, action, {advancesEpoch=false, operations=[]}={}) => {
+    return runtimeAction(transaction, action, {advancesEpoch, operations});
+  };
+
+  add('project_context','Inspect the current project, selected object and executable firmware/board.',fields(),async () => {
+    const value = project();
+    return {
+      name:value.name, ...controller.getContext(), selection:getSelection(),
+      files:Object.keys(value.files).sort(), firmwareBuild:firmware.describe(),
+      system:system.describe(), run:summarizeRun(await api.observe()),
+    };
+  });
+  add('project_list_files','Search project filenames and text using a short string.',fields({
+    prefix:searchText, query:searchText, limit:integer(1,100),
+  }),({prefix='',query='',limit=50}) => Object.entries(project().files)
+    .filter(([path, text]) => path.startsWith(prefix) && relevance(query,[path,text]))
+    .sort(([left],[right]) => left.localeCompare(right))
+    .slice(0,limit).map(([path, text]) => ({path, lines:text.split('\n').length})));
+  add('project_read_file','Read bounded source lines in the current project. Lines are 1-based.',fields({
+    path:string(), startLine:integer(1,100_000), lines:integer(1,400),
+  },['path']),({path,startLine=1,lines=160}) => {
+    const value = project().files[safeProjectPath(path)];
+    if (typeof value !== 'string') notFound('This source file is absent from the project.');
+    const source = value.split('\n');
+    const content = source.slice(startLine-1,startLine-1+lines).join('\n');
+    return {path,startLine,content:content.slice(0,24_000),totalLines:source.length,
+      truncated:content.length>24_000 || startLine-1+lines<source.length};
+  });
+  add('project_write_file','Write one UTF-8 source file, optionally matching its previous content. Read the file first when updating existing code.',fields({
+    path:string(), content:textFile, expectedContent:{type:['string','null'],maxLength:160_000},
+  },['path','content']),(input,transaction) => {
+    const changes = apply([{type:'writeFile',...input}],transaction);
+    return commandOutcome('applied',{files:describeFiles(changes.files)});
+  },{mutates:true});
+  add('project_apply_files','Apply an atomic set of source file writes or deletes. Each edit matches expectedContent.',fields({
+    changes:{type:'array',minItems:1,maxItems:32,items:fields({
+      type:option('writeFile','deleteFile'),path:string(),content:textFile,
+      expectedContent:{type:['string','null'],maxLength:160_000},
+    },['type','path','expectedContent'])},
+  },['changes']),({changes},transaction) => {
+    const result = apply(changes,transaction);
+    return commandOutcome('applied',{files:describeFiles(result.files)});
+  },{mutates:true});
+  add('project_compare_source','Compare selected source text against the current file and return the changed line range.',fields({
+    path:string(), previous:textFile,
+  },['path','previous']),({path,previous}) => describeFiles(diffProjectFiles({files:{[safeProjectPath(path)]:previous}},project())));
+  add('project_rename','Rename the current project.',fields({name:string(160)},['name']),({name},tx)=>{
+    apply([{type:'rename',name}],tx);
+    return commandOutcome('applied',{name:project().name});
+  },{mutates:true});
+  if (saveLocalProject) add('project_save','Save the current project and report whether browser persistence succeeded.',fields(),async(_args,tx)=>{
+    tx.assertCurrent();
+    const receipt=await saveLocalProject();
+    tx.assertCurrent();
+    if (!receipt) throw projectError('SAVE_IN_PROGRESS','Project autosave is already in progress.');
+    return {projectId:receipt.project?.projectId,revision:receipt.project?.revision,persistent:receipt.persistent!==false};
+  },{capabilities:['workbench']});
+  if (downloadProject) add('project_download_zip','Download the current portable project ZIP on this device when requested.',fields(),async(_args,tx)=>{
+    tx.assertCurrent();
+    return commandOutcome('accepted',await downloadProject(tx.assertCurrent));
+  },{capabilities:['workbench']});
+
+  add('catalog_search','Search the installed controller, accessory, model or firmware catalog. Returned support fields are scoped to each entry.',fields({
+    collection:option('controllers','accessories','models','firmware'),query:searchText, limit:integer(1,40),
+  },['collection']),({collection,query='',limit=20}) => {
+    const items = collection==='firmware' ? catalog.firmwares
+      : collection==='accessories' ? catalog.accessories : catalog.products;
+    return items.filter(item => relevance(query,[item.id,item.name,item.sku,item.manufacturer,item.description,item.runtime?.board]))
+      .slice(0,limit).map(item => ({id:item.id, name:item.name, revision:item.revision ?? null,
+        sku:item.sku ?? null, board:item.runtime?.board ?? null, support:item.runtime?.status ?? item.status ?? null,
+        model:item.model?.id ?? item.model?.format ?? null, productIds:item.productIds ?? null,
+        sources:(item.sources || []).slice(0,3).map(({title,url}) => ({title,url})),
+        knowledge:!!item.knowledgeUrl,
+      }));
+  });
+  add('knowledge_read','Read a bounded excerpt of catalog-backed hardware facts and source links. Search for the specific peripheral, pin, or fact ID you need. Omit id for the current controller.',fields({
+    id:string(), query:searchText,limit:integer(1,16),
+  }),({id,query='',limit=6},transaction) => getKnowledge(id||project().scene?.productId,{query,limit,signal:transaction.signal}));
+  add('skill_read','Read a versioned workflow for firmware, assembly, product modeling or verification.',fields({
+    id:option('firmware','assembly','modeling','verification'),
+  },['id']),({id},transaction) => getSkill(id,transaction.signal));
+  add('controller_select','Select an exact catalog controller. This stops and replaces the current configured device.',fields({
+    productId:string(),
+  },['productId']),({productId},transaction) => {
+    const controller = catalog.products.find(item=>item.id===productId);
+    if (!controller) notFound('Choose an exact controller ID from catalog_search.');
+    const next = createDefaultScene(catalog, productId);
+    const selected = firmwaresForProduct(catalog.firmwares,controller)[0];
+    if (selected?.source) next.firmware = structuredClone(selected.source);
+    return sceneChange(transaction,()=>system.selectScene(next),{
+      advancesEpoch:true,operations:[{type:'set',field:'system',value:{}}],
+    });
+  },{mutates:true,advancesEpoch:true});
+  add('assembly_inspect','Read the actual connection graph, port compatibility and pending applied revision.',fields(),
+    () => api.assemblyObserve(),{capabilities:['assembly']});
+  add('assembly_add','Add an exact accessory ID to the existing connection editor draft.',fields({
+    catalogId:string(),target:fields({nodeId:string(),portId:string()},['nodeId','portId']),
+  },['catalogId']),({catalogId,target},transaction) =>
+    sceneChange(transaction,()=>api.assemblyAdd(catalogId,target ? {target} : {})),{mutates:true,capabilities:['assembly']});
+  add('assembly_edit','Edit an existing connection draft with the typed connect, unplug, remove or parameters command.',fields({
+    command:jsonObject,
+  },['command']),({command},transaction) => {
+    if (!['connect','unplug','delete-link','remove','parameters'].includes(command.type)) {
+      throw projectError('INVALID_ARGUMENTS','Supported connection edits are connect, unplug, delete-link, remove and parameters.');
+    }
+    return sceneChange(transaction,()=>api.assemblyEdit(command));
+  },{mutates:true,capabilities:['assembly']});
+  add('assembly_apply','Apply the graph through the existing runtime route validator. This reconfigures the device and requires loading firmware again.',
+    fields(),(_args,transaction) => sceneChange(transaction,()=>api.assemblyApply(),{advancesEpoch:true}),
+    {mutates:true,advancesEpoch:true,capabilities:['assembly']});
+
+  add('firmware_build','Compile the project C/C++ source with the connected ESP-IDF build host. Returns actual compiler status and artifacts.',fields(),
+    (_args,transaction) => firmware.build(transaction),{mutates:true,capabilities:['builder']});
+  add('firmware_load','Load the most recent verified build, the active project firmware source, or a compatible catalog firmware. No execution occurs until start or step.',fields({
+    source:option('build','project','catalog'),firmwareId:string(),
+  },['source']),({source,firmwareId},transaction) =>
+    sceneChange(transaction,() => firmware.load({source,firmwareId},transaction.signal),{advancesEpoch:true}),
+    {mutates:true,advancesEpoch:true});
+  add('run_start','Start or resume the loaded guest firmware.',fields(),(_args,transaction) =>
+    sceneChange(transaction,() => api.start()),{mutates:true});
+  add('run_pause','Pause the current guest firmware and preserve its storage.',fields(),(_args,transaction) =>
+    sceneChange(transaction,() => api.pause()),{mutates:true});
+  add('run_restart','Reload current firmware and restart. Use paused=true with a fixed rtcEpochMs for controlled steps.',fields({
+    paused:{type:'boolean'},rtcEpochMs:integer(0,8_640_000_000_000_000),
+  }),({paused=false,rtcEpochMs},transaction) => sceneChange(transaction,
+    () => paused ? api.resetPaused({rtcEpochMs}) : api.reset(),{advancesEpoch:true}),{mutates:true,advancesEpoch:true});
+  add('run_step','Advance a loaded paused guest by a bounded cycle budget. A ready guest boots paused first.',fields({
+    cycles:integer(1,MAX_STEP_CYCLES),
+  },['cycles']),({cycles},transaction) => sceneChange(transaction,() => api.step({cycles,signal:transaction.signal})),{mutates:true});
+  add('run_read','Observe guest serial output, exact firmware, clock and current signals.',fields(),async () => summarizeRun(await api.observe()));
+  add('run_send_serial','Send exact text to a running guest UART or USB port. Include a newline in data only if the target firmware expects one. Check guest output to verify consumption.',fields({
+    port:option('uart0','uart1','usb'),data:string(4096),
+  },['port','data']),({port,data},transaction) => sceneChange(transaction,()=>api.input({type:'serial',port,data})),{mutates:true});
+  add('run_input','Send a supported semantic control or environmental input to the guest. Inspect subsequent firmware output to verify consumption.',fields({
+    event:jsonObject,
+  },['event']),({event},transaction) => {
+    if (!['button','matrix-key','encoder','touch','serial','accessory-button','accessory-connection',
+      'accessory-angle','accessory-motion','accessory-environment','accessory-illuminance','power-environment'].includes(event.type)) {
+      throw projectError('INVALID_ARGUMENTS','This input type has no registered project tool.');
+    }
+    return sceneChange(transaction,()=>api.input(event));
+  },{mutates:true});
+  add('run_raw_imu','Supply raw accelerometer values in g and gyro in degrees/s on a supported board.',fields({
+    accelG:enabledSignal,gyroDps:enabledSignal,
+  },['accelG','gyroDps']),(input,transaction) => sceneChange(transaction,()=>api.setRawImu(input)),
+    {mutates:true,capabilities:['imu']});
+  add('run_assert_serial','Verify a literal substring in the actual guest serial stream. Use fromNow=false for boot messages already in the current run, or true to require fresh serial after starting this check.',fields({
+    includes:string(300),port:option('uart0','uart1','usb'),timeoutMs:integer(1,120_000),fromNow:{type:'boolean'},
+  },['includes']),async ({includes,port,timeoutMs=15_000,fromNow=false},transaction) => {
+    try {
+      const result = await api.waitFor({serialIncludes:includes,port,timeoutMs,fromNow,signal:transaction.signal});
+      return commandOutcome('asserted',{
+        includes,port:port??'any',status:result.status, productId:result.scene?.productId ?? null,
+        firmware:describeFirmware(result.firmware), time:result.stats?.time ?? null,
+      });
+    } catch (error) {
+      if (transaction.signal.aborted) throw projectError('CANCELLED','The serial check was cancelled.');
+      if (error.code==='WAIT_TIMEOUT') {
+        throw projectError('WAIT_TIMEOUT',`The text did not appear in ${port ?? 'the guest serial stream'} within ${timeoutMs} ms${fromNow?' after this check started':''}.`);
+      }
+      if (error.code==='WAIT_INTERRUPTED') throw projectError('WAIT_INTERRUPTED','The simulator stopped before the serial check matched.');
+      throw error;
+    }
+  });
+
+  add('accessory_test_targets','List connected accessories and actuator targets with testable metrics and available stimuli.',fields(),async()=>{
+    const targets=accessoryTestTargets(await api.observe(),await api.capabilities());
+    return targets.map(target=>({...target,stimuli:accessoryTestStimuli(target)}));
+  });
+  add('accessory_test','Test a connected accessory with a measured output range or fresh guest UART after an optional stimulus. Use accessory_test_targets first.',fields({
+    targetId:string(),mode:option('range','serial','buffer'),metric:string(80),
+    min:{type:'number'},max:{type:'number'},channel:integer(0,15),
+    port:option('uart0','uart1','usb'),serialIncludes:string(256),timeoutMs:integer(100,120_000),
+    stimulus:jsonObject,
+  },['targetId','mode']),async({targetId,...request},tx)=>{
+    try {
+      const receipt=await runAccessoryTest({api,project:controller,targetId,request,signal:tx.signal});
+      return commandOutcome(receipt.outcome==='passed' ? 'asserted' : 'executed',receipt);
+    } catch (error) {
+      if (typeof error.code==='string' && /^[A-Z_]+$/.test(error.code)) throw projectError(error.code,error.message);
+      throw error;
+    }
+  },{mutates:true});
+  add('actuator_presets','List generic simulation servos and geared motors, their connection requirements, and estimated physical parameters.',fields(),()=>listActuatorPresets({locale:'en'}));
+  add('actuator_create','Create an editable actuator specification from a preset, without applying it. Use its output in a valid system draft. For a brushed DC motor provide a distinct reverseChannel. For a position servo use the limits of its chosen revolute joint.',fields({
+    presetId:string(80),id:string(64),jointId:string(64),pwmInstanceId:string(64),channel:integer(0,15),
+    reverseChannel:integer(0,15),direction:{type:'integer',enum:[-1,1]},limitsRad:vector(2,-Math.PI,Math.PI),
+  },['presetId','id','jointId','pwmInstanceId','channel']),({presetId,...options})=>{
+    try { return instantiateActuatorPreset(presetId,options); }
+    catch (error) { throw projectError('INVALID_ACTUATOR',error.message); }
+  });
+  add('model_context','Read the selected controller’s actual model dimensions and available mount anchors, and list the project’s current parametric models. Use before designing a part such as a case, bracket, or hat.',fields(),()=>{
+    const value=project();
+    return {productId:value.scene?.productId,presentation:getModelPresentation(),models:(value.models||[]).map(({id,name,productId,anchor,jointId})=>({id,name,productId,anchor,jointId:jointId??null}))};
+  });
+  add('model_save','Create or replace a parametric 3D model in the current project and show it on the selected product. X is right, Y up, Z forward. Dimensions and positions are in meters, relative to the anchor. For a hat use top and an available head joint, and combine a brim and crown. Use model_context for measured dimensions.',fields({
+    id:string(64),name:string(100),productId:string(128),anchor:option('top','origin'),
+    jointId:string(64),positionM:vector(3,-1,1),
+    parts:{type:'array',items:modelPart,minItems:1,maxItems:24},
+  },['id','name','productId','parts']),(model,tx)=>{
+    let saved;
+    try { saved=upsertParametricModel(project(),model); }
+    catch (error) { throw projectError('INVALID_MODEL',error.message); }
+    apply([{type:'set',field:'models',value:saved.models}],tx);
+    openPanel('device');
+    return commandOutcome('applied',{model:saved.model,render:getModelPresentation()});
+  },{mutates:true});
+  add('model_remove','Remove a project parametric model by ID.',fields({id:string(64)},['id']),({id},tx)=>{
+    const models=project().models ?? [];
+    if (!models.some(model=>model.id===id)) notFound('This project has no model with that ID.');
+    apply([{type:'set',field:'models',value:models.filter(model=>model.id!==id)}],tx);
+    return commandOutcome('applied',{id});
+  },{mutates:true});
+  add('sticker_surfaces','List a small page of real shell surfaces for stickers, including a suggested placement when one can be verified. Use suggested part/face/u/v or specify a different placement when requested.',fields({
+    query:{type:'string',maxLength:120},limit:integer(1,12),offset:integer(0,512),
+  }),({query='',limit=4,offset=0})=>{
+    const sticker=getStickerService();
+    if (!sticker) throw projectError('VIEW_UNAVAILABLE','Open the 3D workbench first.');
+    return sticker.listStickerSurfaces({query,limit,offset});
+  },{capabilities:['workbench']});
+  add('sticker_place_svg','Design and apply a static SVG sticker to a listed shell surface. Use only inline shapes, paths and text without external links. Face is local to the named part; u, v from 0 to 1. A rendered:true receipt means the SVG is saved as a project asset and drawn on the shell. Use sticker_status for verification.',fields({
+    svg:{type:'string',minLength:10,maxLength:65536},name:string(120),part:string(240),face:option('+x','-x','+y','-y','+z','-z'),
+    u:{type:'number',minimum:0,maximum:1},v:{type:'number',minimum:0,maximum:1},
+    size:{type:'number',minimum:.02,maximum:1},rotation:{type:'number',minimum:-180,maximum:180},
+  },['svg','name','part','face']),async(args,tx)=>{
+    const sticker=getStickerService();
+    if (!sticker) throw projectError('VIEW_UNAVAILABLE','Open the 3D workbench first.');
+    openPanel('device');
+    try { return commandOutcome('applied',await sticker.placeSvgSticker(args,tx)); }
+    catch (error) {
+      if (typeof error.code==='string' && /^[A-Z_]+$/.test(error.code)) throw projectError(error.code,error.message);
+      throw error;
+    }
+  },{mutates:true,capabilities:['workbench']});
+  add('sticker_status','List this product’s project SVG stickers with their real placement and rendering state.',fields(),()=>{
+    const sticker=getStickerService();
+    if (!sticker) throw projectError('VIEW_UNAVAILABLE','Open the 3D workbench first.');
+    return sticker.state();
+  },{capabilities:['workbench']});
+  add('sticker_remove','Remove one project SVG sticker by its exact ID.',fields({id:string(80)},['id']),({id},tx)=>{
+    const sticker=getStickerService();
+    if (!sticker) throw projectError('VIEW_UNAVAILABLE','Open the 3D workbench first.');
+    return commandOutcome('applied',sticker.removeSticker(id,tx));
+  },{mutates:true,capabilities:['workbench']});
+  add('system_mount_targets','List controller, accessory and body IDs, and the project’s applied mounts.',fields(),()=>{
+    const value=project();
+    return {
+      controller:value.scene?.productId ?? null,
+      accessories:(value.scene?.accessories ?? []).map(({id,catalogId})=>({id,catalogId})),
+      systemDevices:(value.system?.electronics?.devices ?? []).map(({instanceId,kind})=>({instanceId,kind})),
+      bodies:(value.system?.plant?.bodies ?? []).map(({id,kind})=>({id,kind})),
+      mounts:value.system?.plant?.mounts ?? [],
+    };
+  });
+  add('system_mount_set','Replace all mechanical mounts and apply the result. Project base preserves the applied bodies, joints and electronics. Use example base only to apply the standard StopWatch bench. Mount poses are body-local in meters and xyzw rotation. Applies the system and requires loading firmware again.',fields({
+    base:option('project','example'),mounts:{type:'array',maxItems:24,items:modelMount},
+  },['mounts']),(input,transaction) => system.setMounts(input,transaction),{mutates:true,advancesEpoch:true});
+  add('system_example','Inspect an editable system specification for a joint and driven wheel with PCA9685 and independent AS5600.',fields({
+    mechanics:{type:'boolean'},
+  }),({mechanics=true}) => system.example(mechanics));
+  add('system_validate','Check controller routing, electronics, geometry, joints and sensor bindings in a versioned system spec.',fields({
+    spec:jsonObject,
+  },['spec']),({spec}) => system.validate(spec));
+  add('system_apply','Apply a validated system including electronics and optional physics. Stops the previous device execution.',fields({
+    spec:{type:['object','null'],maxProperties:16},
+  },['spec']),({spec},transaction) => system.apply(spec,transaction),{mutates:true,advancesEpoch:true});
+  add('system_observe','Read actual PWM registers, measured simulated pose, battery and encoder samples.',fields(),
+    async () => summarizeSystem(await api.readProductSystem()),{capabilities:['system']});
+  add('system_environment','Change the battery power switch or the external joint torque map in N·m at the current guest boundary.',fields({
+    powerEnabled:{type:'boolean'},externalJointTorqueNm:{type:'object',additionalProperties:{type:'number',minimum:-2,maximum:2},maxProperties:32},
+  }), (patch,transaction) => sceneChange(transaction,()=>api.setProductEnvironment(patch)),{mutates:true,capabilities:['plant']});
+  add('system_device_fault','Change a routed instance connection, VCC, V+ or output enable where available.',fields({
+    instanceId:string(),patch:fields({connected:{type:'boolean'},logicVoltageV:{type:'number'},servoVoltageV:{type:'number'},outputEnabled:{type:'boolean'}}),
+  },['instanceId','patch']), (input,transaction) => sceneChange(transaction,()=>api.setProductDeviceState(input)),
+    {mutates:true,capabilities:['system']});
+  add('timeline_events','Read recent timestamped measurements, device transitions and input events.',fields({
+    limit:integer(1,100),
+  }),({limit=30}) => timeline.read(limit));
+  add('workbench_open_panel','Open a workbench panel without changing guest execution.',fields({
+    panel:option('device','code','connections','serial','sensors','properties','environment','timeline','build-output','tests','mechanics'),
+  },['panel']),({panel}) => commandOutcome('applied',{panel,opened:openPanel(panel)}),{capabilities:['workbench']});
+  if (setWorkbenchSpace) add('workbench_space','Switch the visible workbench among programming, assembly, and simulation.',fields({
+    space:option('program','build','simulate'),
+  },['space']),async({space})=>commandOutcome('applied',await setWorkbenchSpace(space)),{capabilities:['workbench']});
+  if (viewDevice) add('workbench_device_view','Open the live device view. Optionally reset to the product’s upright front or select the 2D display.',fields({
+    mode:option('2d','3d'),front:{type:'boolean'},
+  }),options=>commandOutcome('applied',viewDevice(options)),{capabilities:['workbench']});
+  return () => { for (const dispose of tools) dispose(); };
+}

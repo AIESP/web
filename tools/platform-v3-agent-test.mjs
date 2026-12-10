@@ -43,6 +43,102 @@ test('HTTP errors and provider serialization never expose credentials',async()=>
   assert.throws(()=>createProvider({baseURL:'https://user:password@example.invalid/v1',model:'fixture'}),error=>error.code==='INVALID_PROVIDER_URL');
 });
 
+test('OpenAI and Anthropic expose thinking and responding phases without disclosing reasoning',async()=>{
+  const reasoning='private reasoning marker';
+  const scenarios=[
+    ['openai-compatible',[
+      data({choices:[{delta:{role:'assistant'}}]}),
+      data({choices:[{delta:{reasoning_content:reasoning}}]}),
+      data({choices:[{delta:{reasoning_content:'more'}}]}),
+      data({choices:[{delta:{content:'Visible result'},finish_reason:'stop'}]}),
+      'data: [DONE]\n\n',
+    ]],
+    ['anthropic',[
+      data({type:'content_block_start',index:0,content_block:{type:'thinking',thinking:''}}),
+      data({type:'content_block_delta',index:0,delta:{type:'thinking_delta',thinking:reasoning}}),
+      data({type:'content_block_delta',index:1,delta:{type:'text_delta',text:'Visible result'}}),
+      data({type:'message_stop'}),
+    ]],
+  ];
+  for(const [protocol,chunks] of scenarios){
+    const phases=[];
+    const visible=[];
+    const provider=createProvider({protocol,baseURL:'https://example.invalid/v1',model:'fixture',fetchImpl:async()=>sse(chunks)});
+    const result=await provider.complete(request,{onActivity:event=>phases.push(event),onText:text=>visible.push(text)});
+    assert.deepEqual(phases,[{phase:'waiting'},{phase:'thinking'},{phase:'responding'}]);
+    assert.equal(result.text,'Visible result');
+    assert.equal(visible.join(''),result.text);
+    assert(!JSON.stringify({result,phases,visible}).includes(reasoning));
+  }
+});
+
+test('First-response timeout bounds missing headers and SSE heartbeats with no model activity',{timeout:2000},async()=>{
+  let transportSignal;
+  const base={baseURL:'https://example.invalid/v1',model:'fixture',firstResponseTimeoutMs:25};
+  const noHeaders=createProvider({...base,fetchImpl:(_url,{signal})=>{
+    transportSignal=signal;
+    return new Promise(()=>{});
+  }});
+  await assert.rejects(noHeaders.complete(request),error=>error.code==='MODEL_FIRST_RESPONSE_TIMEOUT'&&error.retryable);
+  assert.equal(transportSignal.aborted,true);
+
+  let cancelled=false;
+  const heartbeat=new Response(new ReadableStream({
+    start(controller){controller.enqueue(new TextEncoder().encode(': ping\n\n'));},
+    cancel(){cancelled=true;},
+  }),{headers:{'Content-Type':'text/event-stream'}});
+  const noDeltas=createProvider({...base,fetchImpl:async()=>heartbeat});
+  await assert.rejects(noDeltas.complete(request),error=>error.code==='MODEL_FIRST_RESPONSE_TIMEOUT'&&error.retryable);
+  assert.equal(cancelled,true);
+  assert.equal(heartbeat.body.locked,false);
+});
+
+test('Idle timeout aborts a stalled reader without waiting for transport cleanup',{timeout:2000},async()=>{
+  let cancelled=false;
+  const response=new Response(new ReadableStream({
+    start(controller){controller.enqueue(new TextEncoder().encode(data({choices:[{delta:{reasoning_content:'working'}}]})));},
+    cancel(){cancelled=true;return new Promise(()=>{});},
+  }),{headers:{'Content-Type':'text/event-stream'}});
+  const phases=[];
+  const provider=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',idleTimeoutMs:25,fetchImpl:async()=>response});
+  await assert.rejects(provider.complete(request,{onActivity:event=>phases.push(event.phase)}),error=>error.code==='MODEL_IDLE_TIMEOUT'&&error.retryable);
+  assert.deepEqual(phases,['waiting','thinking']);
+  assert.equal(cancelled,true);
+  assert.equal(response.body.locked,false);
+});
+
+test('SSE terminator finishes a reply if the upstream keeps the connection open',{timeout:2000},async()=>{
+  let cancelled=false;
+  const response=new Response(new ReadableStream({
+    start(controller){controller.enqueue(new TextEncoder().encode(data({choices:[{delta:{content:'Done'}}]})+'data: [DONE]\n\n'));},
+    cancel(){cancelled=true;},
+  }),{headers:{'Content-Type':'text/event-stream'}});
+  const provider=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',fetchImpl:async()=>response});
+  assert.equal((await provider.complete(request)).text,'Done');
+  assert.equal(cancelled,true);
+  assert.equal(response.body.locked,false);
+});
+
+test('Caller cancellation and safe upstream stream errors retain distinct states',async()=>{
+  const controller=new AbortController();
+  const secret='private provider error';
+  const provider=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',fetchImpl:async()=>sse([
+    data({choices:[{delta:{reasoning_content:'working'}}]}),
+    data({choices:[{delta:{content:'should not arrive'}}]}),
+    'data: [DONE]\n\n',
+  ])});
+  const text=[];
+  await assert.rejects(provider.complete(request,{
+    signal:controller.signal,
+    onActivity:({phase})=>{if(phase==='thinking')controller.abort(new Error(secret));},
+    onText:delta=>text.push(delta),
+  }),error=>error.code==='CANCELLED'&&!error.retryable&&!error.message.includes(secret));
+  assert.deepEqual(text,[]);
+  const failed=createProvider({protocol:'anthropic',baseURL:'https://example.invalid/v1',model:'fixture',
+    fetchImpl:async()=>sse([data({type:'error',error:{type:'overloaded_error',message:secret}})])});
+  await assert.rejects(failed.complete(request),error=>error.code==='MODEL_OVERLOADED'&&error.retryable&&!error.message.includes(secret));
+});
+
 function host(){
   let current=context();const files=new Map();const executions=[];
   const registry={list:()=>[{name:'project_write',description:'Write project source',inputSchema:{type:'object'},mutates:true},{name:'project_read',description:'Read project source',inputSchema:{type:'object'},mutates:false}],execute:async(name,args,{context:bound,signal,requestId})=>{
@@ -88,6 +184,53 @@ test('Retry is bounded to two additional model requests',async()=>{
   const agent=await createAgentSession({...fixture,provider,wasmBytes});
   try{const result=await agent.run('Read source.');assert.equal(requests,3);assert.equal(result.status,'failed');assert.equal(result.error.code,'MODEL_RATE_LIMIT');}
   finally{agent.dispose();}
+});
+
+test('Agent events distinguish model activity and reset partial text before retry',async()=>{
+  const fixture=host();
+  const events=[];
+  let requests=0;
+  const provider=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',idleTimeoutMs:25,fetchImpl:async()=>{
+    requests++;
+    if(requests===1)return new Response(new ReadableStream({
+      start(controller){controller.enqueue(new TextEncoder().encode(data({choices:[{delta:{content:'Stalled text'}}]})));},
+    }),{headers:{'Content-Type':'text/event-stream'}});
+    return sse([
+      data({choices:[{delta:{reasoning_content:'private retry reasoning'}}]}),
+      data({choices:[{delta:{content:'Recovered'},finish_reason:'stop'}]}),
+      'data: [DONE]\n\n',
+    ]);
+  }});
+  const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>events.push(event)});
+  try{
+    const result=await agent.run('Inspect source.');
+    assert.equal(requests,2);
+    assert.equal(result.status,'completed');
+    assert.equal(result.output,'Recovered');
+    const activity=events.filter(event=>event.type==='model_activity');
+    assert.deepEqual(activity.map(event=>event.phase),['waiting','responding','waiting','thinking','responding']);
+    assert(activity.every(event=>Number.isInteger(event.at)&&event.turn===1&&event.requestId===activity[0].requestId));
+    assert(events.some(event=>event.type==='error'&&event.code==='MODEL_IDLE_TIMEOUT'&&event.retryable));
+    assert(events.some(event=>event.type==='text_reset'&&event.reason==='retrying_model_request'&&event.requestId===activity[0].requestId));
+    assert(!JSON.stringify({events,result}).includes('private retry reasoning'));
+  }finally{agent.dispose();}
+});
+
+test('Cancelling in timeout retry state prevents another model request',async()=>{
+  const fixture=host();
+  let requests=0;
+  const provider=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',firstResponseTimeoutMs:25,fetchImpl:()=>{
+    requests++;
+    return new Promise(()=>{});
+  }});
+  const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>{
+    if(event.type==='error'&&event.retryable)void agent.cancel();
+  }});
+  try{
+    assert.equal((await agent.run('Inspect source.')).status,'cancelled');
+    assert.equal(requests,1);
+    assert.equal(fixture.executions.length,0);
+  }finally{agent.dispose();}
 });
 
 test('Terminal checkpoint refuses an implicit retry',async()=>{

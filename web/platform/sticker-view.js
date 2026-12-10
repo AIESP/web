@@ -2,9 +2,30 @@ import * as THREE from './vendor/three.module.min.js';
 import {createStickerGeometry} from './sticker-geometry.js';
 import {readStickers,saveStickers,prepareSticker,STICKER_LIMITS,validateStickerCollection} from './sticker-store.js';
 
+export function createStickerDecal(actual,item,texture,{order=3,prefix='user-sticker'}={}) {
+  actual.geometry.computeBoundingBox();
+  const size=actual.geometry.boundingBox.getSize(new THREE.Vector3()),extent=Math.max(size.x,size.y,size.z);
+  const geometry=createStickerGeometry(actual,item,extent);
+  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.76,metalness:0,transparent:true,alphaTest:.01,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-8});
+  if(actual.material.map&&actual.material.alphaTest>0){
+    material.onBeforeCompile=shader=>{shader.uniforms.stickerSupportMap={value:actual.material.map};shader.vertexShader='attribute vec2 surfaceUv; varying vec2 vStickerSupportUv;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvStickerSupportUv=surfaceUv;');shader.fragmentShader='uniform sampler2D stickerSupportMap; varying vec2 vStickerSupportUv;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(texture2D(stickerSupportMap,vStickerSupportUv).a<0.5) discard;');};
+    material.customProgramCacheKey=()=> 'private-sticker-support-alpha-v1';
+  }
+  const decal=new THREE.Mesh(geometry,material);
+  decal.name=`${prefix}:${item.id}`;
+  decal.userData.sticker=true;
+  decal.userData.framingIgnore=true;
+  decal.userData.ignoreRaycast=true;
+  decal.raycast=()=>{};
+  decal.renderOrder=order;
+  return decal;
+}
+
 export function createStickerController({draw=()=>{},onChange=()=>{}}={}){
   let productId=null,meshes=[],items=[],selected=null,placing=false,generation=0,persistent=true,message='',timer=null,disposed=false,busy=false,saving=0,saveQueue=Promise.resolve();
-  const resources=new Map(),pending=new Set();
+  const resources=new Map(),pending=new Set(),surfaceListeners=new Set();
+  const surfaceContext=()=>({productId,generation,meshes:[...meshes]});
+  const emitSurfaces=()=>{for(const listener of surfaceListeners)try{listener(surfaceContext());}catch{/* An observer cannot interrupt model loading. */}};
   const state=()=>({productId,items:items.map(({blob,...item})=>({...item,thumbnail:resources.get(item.id)?.url,rendered:!!resources.get(item.id)?.mesh})),selected,placing,persistent,message,busy,saving:saving>0,available:meshes.length>0});
   const emit=()=>{if(!disposed)onChange(state());};
   function release(){clearTimeout(timer);pending.clear();for(const r of resources.values()){r.mesh?.removeFromParent();r.mesh?.geometry.dispose();r.mesh?.material.dispose();r.texture?.dispose();r.bitmap?.close();URL.revokeObjectURL(r.url);}resources.clear();}
@@ -20,20 +41,15 @@ export function createStickerController({draw=()=>{},onChange=()=>{}}={}){
       item=items.find(value=>value.id===item.id);if(!item?.anchor)return;
     }
     const actual=meshes.find(mesh=>mesh.name===item.anchor.part);if(!actual)return;
-    actual.geometry.computeBoundingBox();const size=actual.geometry.boundingBox.getSize(new THREE.Vector3()),extent=Math.max(size.x,size.y,size.z);
-    const geometry=createStickerGeometry(actual,item,extent),material=new THREE.MeshStandardMaterial({map:r.texture,roughness:.76,metalness:0,transparent:true,alphaTest:.01,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-8});
-    if(actual.material.map&&actual.material.alphaTest>0){
-      material.onBeforeCompile=shader=>{shader.uniforms.stickerSupportMap={value:actual.material.map};shader.vertexShader='attribute vec2 surfaceUv; varying vec2 vStickerSupportUv;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvStickerSupportUv=surfaceUv;');shader.fragmentShader='uniform sampler2D stickerSupportMap; varying vec2 vStickerSupportUv;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(texture2D(stickerSupportMap,vStickerSupportUv).a<0.5) discard;');};
-      material.customProgramCacheKey=()=> 'private-sticker-support-alpha-v1';
-    }
-    const decal=new THREE.Mesh(geometry,material);decal.name=`user-sticker:${item.id}`;decal.userData.sticker=true;decal.userData.framingIgnore=true;decal.userData.ignoreRaycast=true;decal.raycast=()=>{};decal.renderOrder=3+items.indexOf(item);actual.add(decal);r.mesh=decal;draw();emit();
+    const decal=createStickerDecal(actual,item,r.texture,{order:3+items.indexOf(item)});
+    actual.add(decal);r.mesh=decal;draw();emit();
   }
   function render(){clearTimeout(timer);timer=null;pending.clear();for(const item of items)void renderItem(item).catch(()=>{message='有一张贴纸无法显示，请重新添加。';emit();});draw();}
   function persist(nextItems=items){
     const scope=productId,snapshot=structuredClone(nextItems);saving++;emit();saveQueue=saveQueue.then(()=>saveStickers(scope,snapshot)).then(saved=>{if(scope===productId&&!disposed){persistent=saved;}}).finally(()=>{saving--;emit();});return saveQueue;
   }
   async function setModel(id,nextMeshes=[]){
-    const token=++generation;release();productId=id;meshes=nextMeshes.filter(mesh=>mesh.isMesh&&mesh.name&&!mesh.userData.screen&&!mesh.userData.control&&!mesh.userData.encoder&&mesh.userData.ledIndex===undefined);items=[];selected=null;placing=false;message='';busy=false;emit();
+    const token=++generation;release();productId=id;meshes=nextMeshes.filter(mesh=>mesh.isMesh&&mesh.name&&!mesh.userData.screen&&!mesh.userData.control&&!mesh.userData.encoder&&mesh.userData.ledIndex===undefined);items=[];selected=null;placing=false;message='';busy=false;emit();emitSurfaces();
     if(!id||!meshes.length)return;
     await saveQueue;const loaded=await readStickers(id);if(disposed||token!==generation)return;
     items=loaded.items;persistent=loaded.persistent;selected=items[0]?.id||null;
@@ -73,5 +89,9 @@ export function createStickerController({draw=()=>{},onChange=()=>{}}={}){
     }finally{if(token===generation){busy=false;draw();emit();}}
   }
 
-  return {state,setModel,addFiles,select,place,placeAt,update,remove,accepts(mesh){return meshes.includes(mesh);},get placing(){return placing;},dispose(){disposed=true;generation++;release();}};
+  return {state,setModel,addFiles,select,place,placeAt,update,remove,surfaceContext,
+    subscribeSurfaceContext(listener){surfaceListeners.add(listener);return ()=>surfaceListeners.delete(listener);},
+    accepts(mesh){return meshes.includes(mesh);},get placing(){return placing;},
+    dispose(){disposed=true;generation++;release();productId=null;meshes=[];emitSurfaces();surfaceListeners.clear();},
+  };
 }

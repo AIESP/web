@@ -83,6 +83,12 @@ export function createWorkspaceController(initial,{width=1440,space='build',onCh
   const ensureLayout=()=>{state.layouts[layoutKey()]??=defaultWorkspaceLayout(state.space,state.band);};
   const api={
     get:()=>clone(state),
+    restore(value,{width=1440}={}) {
+      const replacement=value&&Object.keys(value).length?clone(validateWorkspaceState(value)):createWorkspaceState({width});
+      replacement.band=responsiveBand(width);replacement.overlay=null;replacement.mobileView='workbench';
+      const key=workspaceLayoutKey(replacement.space,replacement.band);replacement.layouts[key]??=defaultWorkspaceLayout(replacement.space,replacement.band);
+      state=validateWorkspaceState(replacement);return emit('restore');
+    },
     subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);},
     setWidth(value) {
       const band=responsiveBand(value);

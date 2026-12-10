@@ -45,3 +45,20 @@ node tools/probe-v3-electronics.mjs output/v3-electronics/fixture-build \
 ```
 
 [验收数据](v3-electronics-qualification.json)记录真实 PWM、客体读数、引脚与地址负例、独立供电、单设备断开、持久性和哈希。硬件协议复用 [EX201](../experiments.md#ex201) 的物理路由与 [EX216](../experiments.md#ex216) 的地址及传输机制。和 [EX250](../experiments.md#ex250) 的飞行方案不同，执行器指令来自额外 I²C 芯片，角度通过独立磁编码器返回。本文实验不调整 CPU、I²C 调度或 tick 策略。固件和角度在产品力学条件下的闭环由联合仿真验收。
+
+## 通用舵机和电机
+
+配件库提供微型与标准位置舵机、微型连续旋转舵机，以及 6 V 和 12 V 有刷减速电机。预设包含估算的尺寸、质量、速度、力矩和电流，应用到关节时再选择 PCA9685 实例与通道。位置舵机读取单路 RC 脉宽并受关节限位约束，连续旋转舵机使用同样的脉宽控制方向和转速。
+
+有刷减速电机通过虚拟双 PWM H 桥驱动。正转与反转接同一个 PCA9685 的两个不同通道，固件输出的占空比决定平均驱动力，Rapier 求解受载后的转速和角度。两路同时有效、频率超出范围或驱动电源断开时，模型进入滑行。一个通道可用持续高电平表示 100% 占空。驱动器采用平均模型，未校准实际电机或驱动器的开关、续流、再生制动与热特性。
+
+为以上述固件验收正反两种输入，用同一个 ROM、WASM 和本地构建运行联合验收，附加 `--actuator-presets`。
+
+```sh
+node tools/v3-product-system-live-test.mjs --root . \
+  --build output/v3-electronics/fixture-build \
+  --rom "$ESP32SIM_ROM_DIR/esp32s3_rev0_rom.elf" \
+  --report output/v3-electronics/actuator-presets.json --actuator-presets
+```
+
+联合仿真中，客体在 CH0 写入 371/4096 占空，微型电机达到 +0.576 rad、+1.179 rad/s。CH1 的 375/4096 接反向输入，标准电机达到 −0.335 rad、−0.731 rad/s。禁用 PCA9685 输出后两个电机均滑行，模型驱动力矩和电流归零。

@@ -25,12 +25,20 @@ export function installAutomation(runtime, { target = globalThis.window, assembl
     async injectGps(options) { await recorder.beforeLifecycle('gps-input'); return runtime.injectGps(options); },
     async configureFlight(options){await recorder.beforeLifecycle('flight-configure');return runtime.configureFlight(options);},
     async setImu(options) { await recorder.beforeLifecycle('imu-input'); return runtime.setImu(options); },
+    async setRawImu(options) { await recorder.beforeLifecycle('imu-input'); return runtime.setRawImu(options); },
     async sdioHostCommand(options) { await recorder.beforeLifecycle('sdio-host'); return runtime.sdioHostCommand(options); },
     async receiveLoRa(packet) { await recorder.beforeLifecycle('lora-input'); return runtime.receiveLoRa(packet); },
     async configure(scene) { await recorder.beforeLifecycle('configure'); return runtime.configure(scene); },
+    async configureProject(scene, namespace, options) { await recorder.beforeLifecycle('configure'); return runtime.configureProject(scene, namespace, options); },
+    async configureSystem(system) { await recorder.beforeLifecycle('configure'); return runtime.configureSystem(system); },
+    async setProductEnvironment(patch) { await recorder.beforeLifecycle('system-environment'); return runtime.setProductEnvironment(patch); },
+    async setProductDeviceState(options) { await recorder.beforeLifecycle('system-device'); return runtime.setProductDeviceState(options); },
     async loadFirmware(source) { await recorder.beforeLifecycle('load-firmware'); return runtime.loadFirmware(source); },
     async pause() { await recorder.beforeLifecycle('pause'); return runtime.pause(); },
+    async bootPaused(options) { await recorder.beforeLifecycle('paused-boot'); return runtime.bootPaused(options); },
+    async step(options) { await recorder.beforeLifecycle('controlled-step'); return runtime.step(options); },
     async reset() { await recorder.beforeLifecycle('reset'); return runtime.reset(); },
+    async resetPaused(options) { await recorder.beforeLifecycle('reset'); return runtime.reset({...options,paused:true}); },
     async clearDeviceStorage() { await recorder.beforeLifecycle('clear-device-storage'); return runtime.clearDeviceStorage(); },
     async writeFirmwareConfiguration(profile,options={}) {
       // Capture the target before recording shutdown can yield to another load.
@@ -52,8 +60,11 @@ export function installAutomation(runtime, { target = globalThis.window, assembl
       finally { await api.input(controlInput({type:'button',id,pressed:false},product)); }
       return { accepted: true, id, durationMs };
     },
-    async waitFor({ status, serialIncludes, port, fromNow = false, timeoutMs = 10000 } = {}) {
-      if ((!status && typeof serialIncludes !== 'string') || !Number.isFinite(timeoutMs) || timeoutMs < 0 || timeoutMs > 120000) throw Object.assign(new Error('waitFor needs status or serialIncludes and a timeout of 0…120000 ms.'), { code: 'INVALID_WAIT' });
+    async waitFor({ status, serialIncludes, port, fromNow = false, timeoutMs = 10000, signal } = {}) {
+      if ((!status && typeof serialIncludes !== 'string') || !Number.isFinite(timeoutMs) || timeoutMs < 0 || timeoutMs > 120000 ||
+        (signal !== undefined && typeof signal?.addEventListener !== 'function')) {
+        throw Object.assign(new Error('waitFor needs status or serialIncludes, a timeout of 0…120000 ms and an optional AbortSignal.'), { code: 'INVALID_WAIT' });
+      }
       const freshSerial = {};
       const matches = state => {
         const streams = fromNow ? freshSerial : state.serialByPort;
@@ -61,7 +72,17 @@ export function installAutomation(runtime, { target = globalThis.window, assembl
       };
       return new Promise((resolve, reject) => {
         let done = false, timer, lastState, unsubscribe = () => {};
-        const finish = (err, value) => { if (done) return; done = true; clearTimeout(timer); unsubscribe(); err ? reject(err) : resolve(value); };
+        const finish = (err, value) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          unsubscribe();
+          signal?.removeEventListener('abort', onAbort);
+          err ? reject(err) : resolve(value);
+        };
+        const onAbort = () => finish(Object.assign(new Error('Wait for firmware output was cancelled.'), {code:'ABORTED'}));
+        if (signal?.aborted) { onAbort(); return; }
+        signal?.addEventListener('abort', onAbort, {once:true});
         const check = async () => {
           try {
             const state = await runtime.observe();

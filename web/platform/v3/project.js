@@ -1,3 +1,5 @@
+import {validateProjectModels} from './models/parametric-model.js';
+
 // Portable project documents contain configuration/source, never a running CPU or BYOK credentials.
 export const PROJECT_VERSION = 1;
 export const PROJECT_KIND = 'aiesp-project';
@@ -6,7 +8,7 @@ const encoder = new TextEncoder();
 const poison = new Set(['__proto__','prototype','constructor']);
 const privateKeys = new Set(['apikey','token','bearertoken','accesstoken','refreshtoken','authorization','credentials','credential','password','secret','clientsecret','secretkey','llmkey','modelkey','providerkey','openaikey','anthropickey','flashimage','flashpages','sdimage','ramdump','cpustate']);
 const privateField=key=>{const normalized=key.replace(/[-_.\s]/g,'').toLowerCase();return privateKeys.has(normalized)||normalized.endsWith('apikey');};
-const fields = new Set(['kind','schemaVersion','projectId','name','revision','epoch','createdAt','updatedAt','scene','files','build','system','resources','workspace','checkpoints']);
+const fields = new Set(['kind','schemaVersion','projectId','name','revision','epoch','createdAt','updatedAt','scene','files','build','system','models','resources','workspace','checkpoints']);
 const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/;
 const hashPattern = /^[a-f0-9]{64}$/;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -95,6 +97,10 @@ export function validateProject(project,{validateScene,forbiddenValues=[]}={}) {
     if(typeof content!=='string'||encoder.encode(content).byteLength>PROJECT_LIMITS.fileBytes)fail('PROJECT_LIMIT','A source file is invalid or exceeds its byte budget.');
   }
   for(const key of ['build','system','workspace'])if(!record(project[key]))fail('INVALID_PROJECT',`Invalid ${key} description.`);
+  if(Object.hasOwn(project,'models')) {
+    try { validateProjectModels(project.models); }
+    catch (error) { fail(error.code || 'INVALID_PARAMETRIC_MODEL',error.message); }
+  }
   if(!Array.isArray(project.resources)||project.resources.length>PROJECT_LIMITS.resources)fail('PROJECT_LIMIT','Invalid project resource list.');
   const resourceIds=new Set();
   for(const resource of project.resources) {
@@ -121,9 +127,9 @@ export function validateProject(project,{validateScene,forbiddenValues=[]}={}) {
   return project;
 }
 
-export function createProject({projectId=globalThis.crypto?.randomUUID?.()||`project-${Date.now()}-${Math.random().toString(36).slice(2)}`,name='未命名项目',scene=null,files={},build={},system={},resources=[],workspace={},now}={}) {
+export function createProject({projectId=globalThis.crypto?.randomUUID?.()||`project-${Date.now()}-${Math.random().toString(36).slice(2)}`,name='未命名项目',scene=null,files={},build={},system={},models,resources=[],workspace={},now}={}) {
   const time=timestamp(now);
-  const project={kind:PROJECT_KIND,schemaVersion:PROJECT_VERSION,projectId,name,revision:0,epoch:0,createdAt:time,updatedAt:time,scene,files,build,system,resources,workspace,checkpoints:[]};
+  const project={kind:PROJECT_KIND,schemaVersion:PROJECT_VERSION,projectId,name,revision:0,epoch:0,createdAt:time,updatedAt:time,scene,files,build,system,...(models===undefined?{}:{models}),resources,workspace,checkpoints:[]};
   return clone(validateProject(project));
 }
 
@@ -171,7 +177,7 @@ export function applyProjectChanges(project,operations,{expected=projectContext(
         delete draft.files[path];
       }
     } else if(operation.type==='rename')draft.name=operation.name;
-    else if(operation.type==='set'&&['scene','build','system','resources','workspace'].includes(operation.field))draft[operation.field]=clone(operation.value);
+    else if(operation.type==='set'&&['scene','build','system','models','resources','workspace'].includes(operation.field))draft[operation.field]=clone(operation.value);
     else if(operation.type==='checkpoint') {
       const checkpoint={...clone(operation.checkpoint),...projectContext(project)};
       if(!idPattern.test(checkpoint.taskId||''))fail('INVALID_CHECKPOINT','A task checkpoint needs a stable task ID.');
@@ -206,9 +212,9 @@ export function createProjectController(initial,{onChange=()=>{},now,validateSce
       candidate.epoch=next(Math.max(project.epoch,candidate.epoch));project=candidate;
       const change={type:'activate',project:clone(project),previousContext,context:projectContext(project)};emit(change);return clone(change);
     },
-    beginEpoch() {
+    beginEpoch({external=false}={}) {
       const previousContext=projectContext(project);project={...project,epoch:next(project.epoch),updatedAt:timestamp(now)};
-      const change={type:'epoch',project:clone(project),previousContext,context:projectContext(project)};emit(change);return clone(change);
+      const change={type:'epoch',external,project:clone(project),previousContext,context:projectContext(project)};emit(change);return clone(change);
     },
   };
 }

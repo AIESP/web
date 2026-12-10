@@ -1,0 +1,452 @@
+{
+  "schemaVersion": 1,
+  "product": "AIESP",
+  "targetVersion": "3.0",
+  "status": "planned",
+  "date": "2026-12-10",
+  "baselineCommit": "2ffb20ca7edaf102202debd9766be75f18fdbe10",
+  "plan": "aiesp-3.0-development-plan.md",
+  "scheduling": "M0 实测后冻结目标、依赖版本、资源预算和工期；任务依赖不代表固定团队人数。",
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "可行性与契约",
+      "gate": "真实面板、Rig WASM、模型协议和构建宿主原型通过；固定首批板型与契约。"
+    },
+    {
+      "id": "M1",
+      "title": "项目式工作台",
+      "gate": "手工流程完整；布局切换不重启客体；项目与旧 scene 可恢复。"
+    },
+    {
+      "id": "M2",
+      "title": "可执行 AI",
+      "gate": "至少两种适配协议可调用真实工具；停止、预算、凭据和任务续接符合验收。"
+    },
+    {
+      "id": "M3",
+      "title": "固件与电子闭环",
+      "gate": "实际构建、客体运行和电子路由的正反用例通过。"
+    },
+    {
+      "id": "M4",
+      "title": "完整产品基础验证",
+      "gate": "参数化结构、单电池和基本机械的固件反馈闭环通过。"
+    },
+    {
+      "id": "M5",
+      "title": "3.0 发布验收",
+      "gate": "兼容性、回归、资源成本、存储和静态部署验收通过。"
+    }
+  ],
+  "deferred": [
+    "新增 USB Host/UVC 等完整 USB 配件",
+    "制造级 CAD、任意模型自动成为可执行外设",
+    "复杂多 MCU/RF、柔性和精细热/轮胎模型",
+    "任意时刻 MCU/物理/网络/存储同步倒带",
+    "云项目库、多人协作、跨窗口面板",
+    "任意 shell 与完整浏览器内 ESP 编译工具链",
+    "完整源级断点与变量调试"
+  ],
+  "tasks": [
+    {
+      "id": "V3-00",
+      "milestone": "M0",
+      "priority": "P0",
+      "area": "architecture",
+      "status": "planned",
+      "title": "验证关键技术并固定 Project/Panel/Tool/Run 契约",
+      "dependencies": [],
+      "deliverables": [
+        "真实 3D/代码/串口的 Dockview 社区包原型与许可核对",
+        "Rig browser WASM 流式、工具循环、取消、恢复和体积报告",
+        "两种模型协议与 CORS/用户自建连接路径验证",
+        "单模板单目标的原生构建原型及版本锁"
+      ],
+      "acceptanceRefs": [
+        "A02",
+        "A03",
+        "A06",
+        "A07",
+        "A10"
+      ],
+      "doneWhen": "记录实际命令、目标、输出、版本与失败范围；不能用空面板或虚构模型响应代替可行性验证。"
+    },
+    {
+      "id": "V3-01",
+      "milestone": "M1",
+      "priority": "P0",
+      "area": "project",
+      "status": "planned",
+      "title": "项目文档、保存恢复与导入导出",
+      "dependencies": [
+        "V3-00"
+      ],
+      "deliverables": [
+        "独立版本化 Project schema、稳定实例 ID 和 revision",
+        "IndexedDB/OPFS 保存、配额异常与项目包导入导出",
+        "旧 scene v1 包装与私有 Flash/TF 分离",
+        "公开引用分享与缺失私有资源提示"
+      ],
+      "acceptanceRefs": [
+        "A01",
+        "A06",
+        "A08",
+        "A09"
+      ],
+      "doneWhen": "项目重开后身份与配置一致，格式迁移可恢复；凭据和默认私有 Flash/TF 不进入分享。"
+    },
+    {
+      "id": "V3-02",
+      "milestone": "M1",
+      "priority": "P0",
+      "area": "workbench",
+      "status": "planned",
+      "title": "Header、三空间与左资源右 AI 布局",
+      "dependencies": [
+        "V3-00",
+        "V3-01"
+      ],
+      "deliverables": [
+        "项目菜单与编程/搭建/仿真导航",
+        "独立的运行、暂停、重启、仿真时间和任务状态",
+        "活动栏、单资源侧栏、AI 容器与底部状态",
+        "侧栏折叠、专注模式和四区间响应式布局",
+        "手机项目/工作台/AI 导航、抽屉互斥、软键盘与触摸/键盘操作"
+      ],
+      "acceptanceRefs": [
+        "A02",
+        "A07",
+        "A09"
+      ],
+      "doneWhen": "不用 AI 可完成现有操作；对象属性进入中央模块；1440×900、1280×720、1024×768、768×1024、390×844 及断点两侧无关键操作遮挡，手机 AI 软键盘与单侧面板切换可用。"
+    },
+    {
+      "id": "V3-03",
+      "milestone": "M1",
+      "priority": "P0",
+      "area": "panels",
+      "status": "planned",
+      "title": "面板注册、共享选择与布局生命周期",
+      "dependencies": [
+        "V3-01",
+        "V3-02"
+      ],
+      "deliverables": [
+        "页签、分组、停靠、分割、最大化与重新打开",
+        "每空间默认布局、布局 schema 迁移与恢复默认",
+        "共享实例/信号选择上下文",
+        "运行会话独立于视图挂载，订阅与显示缓存有界",
+        "按宽度区间保留布局偏好，自动重排不覆盖桌面布局、文档和选择状态"
+      ],
+      "acceptanceRefs": [
+        "A02",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "doneWhen": "拖动和关闭面板不重建 WASM/物理世界、不丢输入释放；隐藏展示不会停止客体传感器或累积无界日志。"
+    },
+    {
+      "id": "V3-04",
+      "milestone": "M1",
+      "priority": "P0",
+      "area": "tools",
+      "status": "planned",
+      "title": "人与 AI 共用 Command/Tool Registry",
+      "dependencies": [
+        "V3-00",
+        "V3-01"
+      ],
+      "deliverables": [
+        "工具 schema、能力条件、作用域与结构化结果",
+        "现有 espTester/assembly/嵌入接口适配",
+        "revision/epoch 检查、去重与取消约定",
+        "请求接纳、客体消费和断言通过分级结果"
+      ],
+      "acceptanceRefs": [
+        "A01",
+        "A03",
+        "A04",
+        "A07",
+        "A09"
+      ],
+      "doneWhen": "UI、快捷键和 Agent 经相同业务路径；旧嵌入白名单不扩大；过期请求不能跨项目落地。"
+    },
+    {
+      "id": "V3-05",
+      "milestone": "M2",
+      "priority": "P0",
+      "area": "agent",
+      "status": "planned",
+      "title": "Rust/WASM Agent 核心与任务工作区",
+      "dependencies": [
+        "V3-03",
+        "V3-04",
+        "V3-06",
+        "V3-07"
+      ],
+      "deliverables": [
+        "Worker 内工具循环、上下文预算与错误恢复",
+        "对话/任务/变更视图和可审阅差异",
+        "请求及任务取消、项目 revision 绑定",
+        "小型检查点、恢复和模型/工具使用量"
+      ],
+      "acceptanceRefs": [
+        "A03",
+        "A04",
+        "A06",
+        "A07",
+        "A08",
+        "A10"
+      ],
+      "doneWhen": "基于真实工具完成多步编辑和测试；停止可传播，旧响应不覆盖新项目或用户修改；不复制整目录保存任务。"
+    },
+    {
+      "id": "V3-06",
+      "milestone": "M2",
+      "priority": "P0",
+      "area": "providers",
+      "status": "planned",
+      "title": "BYOK 适配、凭据边界与连接诊断",
+      "dependencies": [
+        "V3-00",
+        "V3-04"
+      ],
+      "deliverables": [
+        "OpenAI/Anthropic 及经测试的兼容服务配置",
+        "按实际模型登记流式/工具/图像能力",
+        "显式浏览器直连与用户控制的本机/自建连接",
+        "会话内 Key、可选系统凭据存储、预算和限流恢复"
+      ],
+      "acceptanceRefs": [
+        "A06",
+        "A07",
+        "A09"
+      ],
+      "doneWhen": "至少两个协议适配调用真实工具；Key 不进入项目、分享、日志与模型上下文；断网或无 Key 时手工功能可用。"
+    },
+    {
+      "id": "V3-07",
+      "milestone": "M2",
+      "priority": "P0",
+      "area": "knowledge",
+      "status": "planned",
+      "title": "项目资料检索与可执行 Skills",
+      "dependencies": [
+        "V3-04"
+      ],
+      "deliverables": [
+        "主控/配件/模型/固件结构化检索与本地全文索引",
+        "板型、版次、固件摘要与来源绑定",
+        "编程、搭建、模型和运行验收的版本化指南",
+        "指南到实际工具/宿主能力的显式映射"
+      ],
+      "acceptanceRefs": [
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A10"
+      ],
+      "doneWhen": "资料能追溯来源和未知范围；未实现能力不会因文档存在或配置 Key 被标为可执行。"
+    },
+    {
+      "id": "V3-08",
+      "milestone": "M3",
+      "priority": "P0",
+      "area": "firmware",
+      "status": "planned",
+      "title": "固件编辑、Rust 构建宿主与真实运行",
+      "dependencies": [
+        "V3-01",
+        "V3-04",
+        "V3-05"
+      ],
+      "deliverables": [
+        "CodeMirror 项目文件、差异、编译诊断与串口/测试面板",
+        "回环连接的原生 Rust 构建宿主、固定模板和精确目标",
+        "隔离构建、取消、日志和产物摘要/地址清单",
+        "既有装载器集成与隔离 Flash/TF 测试空间"
+      ],
+      "acceptanceRefs": [
+        "A03",
+        "A06",
+        "A07",
+        "A08",
+        "A09"
+      ],
+      "doneWhen": "从源码实际构建并验证客体输出；保留失败和修复证据；宿主断开时可编辑源码并导入已有固件。"
+    },
+    {
+      "id": "V3-09",
+      "milestone": "M3",
+      "priority": "P1",
+      "area": "electronics",
+      "status": "planned",
+      "title": "系统连接图与高复用电子器件",
+      "dependencies": [
+        "V3-03",
+        "V3-04"
+      ],
+      "deliverables": [
+        "端口/总线/供电的图形编辑、校验和显式应用",
+        "PCA9685、PWM 执行器及既有 UART 舵机的能力核对/补齐",
+        "经验证宿主的真实路由与重复实例隔离",
+        "错地址、断线和断电的负向场景"
+      ],
+      "acceptanceRefs": [
+        "A04",
+        "A07",
+        "A10"
+      ],
+      "doneWhen": "正确图驱动实际协议行为，视觉连接与未支持边不冒充执行成功；错误连接有可诊断结果。"
+    },
+    {
+      "id": "V3-10",
+      "milestone": "M3",
+      "priority": "P1",
+      "area": "runtime",
+      "status": "planned",
+      "title": "系统时间、信号、raw 输入与记录面板",
+      "dependencies": [
+        "V3-04",
+        "V3-09"
+      ],
+      "deliverables": [
+        "唯一运行协调器、受控步进和 epoch/时间戳",
+        "raw sensor/执行器反馈的能力描述与数据格式",
+        "传感器、环境、断言与事件时间轴模块",
+        "事件定位和明确初态重放，采样与展示预算分离"
+      ],
+      "acceptanceRefs": [
+        "A02",
+        "A04",
+        "A05",
+        "A07",
+        "A10"
+      ],
+      "doneWhen": "按客体时间验证输入消费与反馈，暂停/重启边界明确；不宣称不具备 checkpoint 的任意倒带。"
+    },
+    {
+      "id": "V3-11",
+      "milestone": "M4",
+      "priority": "P1",
+      "area": "models",
+      "status": "planned",
+      "title": "参数化模型、结构装配与场景视角",
+      "dependencies": [
+        "V3-03",
+        "V3-04",
+        "V3-10"
+      ],
+      "deliverables": [
+        "可校验的尺寸/单位/形状/变换/安装描述",
+        "外观、碰撞/惯量与电子行为分离",
+        "固定/转动关节和执行器/传感器绑定",
+        "AI 建模工具与共享场景的观察视角"
+      ],
+      "acceptanceRefs": [
+        "A05",
+        "A07",
+        "A09",
+        "A10"
+      ],
+      "doneWhen": "参数和估计来源可追溯；多个视角不复制物理世界；3D 观察视角不被当作相机外设数据。"
+    },
+    {
+      "id": "V3-12",
+      "milestone": "M4",
+      "priority": "P1",
+      "area": "product-simulation",
+      "status": "planned",
+      "title": "基本机械、供电和单电池联合验证",
+      "dependencies": [
+        "V3-08",
+        "V3-10",
+        "V3-11"
+      ],
+      "deliverables": [
+        "按需加载的 Rapier 基本刚体/关节原型与固定步长约定",
+        "驱动与实际位置/负载反馈的唯一状态所有者",
+        "数字供电与单电池等效电压/电流模型",
+        "受力舵机关节和驱动轮的代表闭环与误差说明"
+      ],
+      "acceptanceRefs": [
+        "A04",
+        "A05",
+        "A07",
+        "A10"
+      ],
+      "doneWhen": "固件输出实际影响模型且经已实现客体路径读取反馈；目标值不替代实际状态；未标定不承诺真实精度。"
+    },
+    {
+      "id": "V3-13",
+      "milestone": "M1",
+      "priority": "P0",
+      "area": "storage",
+      "status": "planned",
+      "title": "资源去重、任务检查点与缓存治理",
+      "dependencies": [
+        "V3-01"
+      ],
+      "deliverables": [
+        "公共资产内容寻址、来源许可与引用关系",
+        "源码/唯一输入/证据/可重建缓存分类和容量统计",
+        "缓存预算、LRU、配额失败和可解释恢复",
+        "宿主工具链共享缓存及旧数据迁移边界"
+      ],
+      "acceptanceRefs": [
+        "A01",
+        "A06",
+        "A08",
+        "A10"
+      ],
+      "doneWhen": "清理不删除独有输入和未完成工作；新任务不克隆完整仓库；现有暂停任务仅按用户选择迁移。"
+    },
+    {
+      "id": "V3-14",
+      "milestone": "M5",
+      "priority": "P0",
+      "area": "release",
+      "status": "planned",
+      "title": "完整验收、兼容回归与静态发布",
+      "dependencies": [
+        "V3-00",
+        "V3-01",
+        "V3-02",
+        "V3-03",
+        "V3-04",
+        "V3-05",
+        "V3-06",
+        "V3-07",
+        "V3-08",
+        "V3-09",
+        "V3-10",
+        "V3-11",
+        "V3-12",
+        "V3-13"
+      ],
+      "deliverables": [
+        "A01—A10 的实际结果、产物和限制说明",
+        "现有平台/Rust/WASM CI 门槛与相同客体工作量性能对照",
+        "主工作台/mini/嵌入/旧链接及 GitHub Pages 子路径回归",
+        "五类视口、断点边界、抽屉互斥、手机 AI 键盘与横竖屏连续性检查",
+        "按需资源、本地静态依赖、迁移与发布版本核对"
+      ],
+      "acceptanceRefs": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "doneWhen": "所有必需门槛有证据且未支持范围明确；UI 预留、空面板、构建成功或模型自述不能代替闭环验收。"
+    }
+  ]
+}
