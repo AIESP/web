@@ -3,13 +3,17 @@ import {mountAccessoryTests} from './accessory-tests-panel.js';
 import {mountProjectModels} from './models/model-preview.js';
 import {createProjectStickerService} from './project-stickers.js';
 import {mountActuatorCatalog} from './system/actuator-catalog-ui.js';
+import {mountModelFramebuffers} from './model-framebuffers.js';
+import {STACKOMA_DISPLAY_BINDINGS} from './examples/stackoma-v6/displays.js';
 
 export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError}) {
-  const {project,execute,firmware,timeline} = services;
+  const {project,execute,firmware,timeline,runtimes,system} = services;
   const doc = workbench.mounts.buildOutput.ownerDocument;
   const english=doc.documentElement.lang.toLowerCase().startsWith('en');
   const tr=(zh,en)=>english ? en : zh;
   const cleanups = [];
+  let firmwareController='primary';
+  const firmwareArgs=()=>project.controller.get().controllers ? {controllerId:firmwareController} : {};
   if (workbench.mounts.tests) cleanups.push(mountAccessoryTests({
     container:workbench.mounts.tests,api,project:project.controller,onError,
   }));
@@ -106,7 +110,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
     activeBuild=pending;busy=true; stop.disabled=false; build.disabled=true;
     workbench.mounts.buildLog.textContent='';
     try {
-      const receipt=await execute('firmware_build',{}, {signal:pending.signal});
+      const receipt=await execute('firmware_build',firmwareArgs(), {signal:pending.signal});
       status.textContent=`${tr('构建完成','Build complete')} · ${receipt.target} · ${receipt.sourceSha256.slice(0,12)}`;
     } finally {
       if (activeBuild===pending) activeBuild=null;
@@ -118,8 +122,8 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
   stop.disabled=true;
   const load=button(tr('装载并运行',"Load and run"),async()=>{
     await workbench.flushSource?.();
-    await execute('firmware_load',{source:'build'});
-    await execute('run_start');
+    await execute('firmware_load',{source:'build',...firmwareArgs()});
+    if (!runtimes.multiple) await execute('run_start');
   });
   controls.append(button(tr('连接本机宿主','Connect local host'),()=>{
     host.open=true;
@@ -127,6 +131,54 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
     address.input.focus();
   }),build,stop,load,status);
   workbench.mounts.buildOutput.prepend(controls);
+  const targets=workbench.mounts.resources.controller;
+  const targetList=create('ul',null,'v3-object-list');
+  const scopeLabel=create('label',null,'v3-field');
+  const scopeSelect=create('select');
+  scopeLabel.append(create('span',tr('固件目标','Firmware target')),scopeSelect);
+  scopeSelect.setAttribute('aria-label',tr('固件目标','Firmware target'));
+  const scopedImport=create('input');
+  scopedImport.type='file';
+  scopedImport.accept='.bin,application/octet-stream';
+  scopedImport.hidden=true;
+  const importBin=button(tr('导入该主控的固件','Import firmware for this controller'),()=>scopedImport.click());
+  importBin.hidden=true;
+  scopedImport.addEventListener('change',async()=>{
+    const file=scopedImport.files?.[0], id=firmwareController;
+    scopedImport.value='';
+    if (!file) return;
+    try { await project.importTargetFirmware(id,file); }
+    catch(error) { onError(error); }
+  });
+  workbench.mounts.resources.firmware.prepend(scopeLabel,importBin,scopedImport);
+  targets.prepend(targetList);
+  function selectFirmwareController(id) {
+    firmwareController=id;
+    scopeSelect.value=id;
+    importBin.hidden=id==='primary';
+    load.textContent=runtimes.multiple ? tr('装载此固件','Load this firmware') : tr('装载并运行','Load and run');
+  }
+  function refreshFirmwareTargets() {
+    const current=project.listTargets();
+    scopeLabel.hidden=current.length<2;
+    targetList.hidden=current.length<2;
+    if (!current.some(target=>target.id===firmwareController)) firmwareController='primary';
+    scopeSelect.replaceChildren(...current.map(target=>new Option(target.name,target.id)));
+    targetList.replaceChildren(...current.map(target=>{
+      const row=create('li');
+      const choose=button(target.name,()=>{
+        selectFirmwareController(target.id);
+        workbench.showResource('firmware');
+      },'v3-button v3-quiet');
+      const shared=current.filter(other=>other.firmwareScopeId===target.firmwareScopeId).length>1;
+      row.append(choose,create('small',shared ? tr('共用源码','Shared source') : tr('独立固件','Separate firmware')));
+      return row;
+    }));
+    selectFirmwareController(firmwareController);
+  }
+  scopeSelect.addEventListener('change',()=>selectFirmwareController(scopeSelect.value));
+  cleanups.push(project.controller.subscribe(refreshFirmwareTargets));
+  refreshFirmwareTargets();
   cleanups.push(services.subscribe(event=>{
     if (event.type==='build-log') workbench.appendBuildLog(event.line.text ?? event.line.message ?? String(event.line));
     else if (event.type==='build-diagnostics') workbench.setBuildDiagnostics?.(event.diagnostics);
@@ -162,8 +214,23 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
   const modelResource=workbench.mounts.resources.models;
   const showPanel=id=>{workbench.openPanel(id); workbench.showWorkspace();};
   if (sceneView && modelResource) {
-    const models=mountProjectModels({container:modelResource,controller:project.controller,sceneView,
-      showPreview:()=>showPanel('device'),locale:doc.documentElement.lang});
+    const subscribeBodies=listener=>{
+      const emit=state=>listener(state?.plant?.bodies ?? []);
+      const refresh=()=>void runtimes.get(system.targetId()).observe().then(state=>emit(state.productSystem)).catch(onError);
+      const offPrimary=api.subscribe(event=>{if (system.targetId()==='primary'&&event.type==='product-system') emit(event.system);});
+      const offSecondary=services.subscribe(event=>{
+        if (event.type==='controller-system'&&event.controllerId===system.targetId()) emit(event.system);
+        if (event.type==='controllers-changed'||event.type==='project-open') refresh();
+      });
+      refresh();
+      return ()=>{offPrimary();offSecondary();};
+    };
+    const models=mountProjectModels({container:modelResource,controller:project.controller,sceneView,store:project.store,
+      showPreview:()=>showPanel('device'),locale:doc.documentElement.lang,onError,subscribeBodies,
+      importMesh:project.importMesh,editMesh:project.editMesh,removeMesh:project.removeMesh});
+    const liveDisplays=mountModelFramebuffers({models,runtimes,bindings:STACKOMA_DISPLAY_BINDINGS,
+      subscribe:services.subscribe,redraw:()=>sceneView.refreshOverlayLayout()});
+    workbench.observeModelDisplays=liveDisplays.observe;
     workbench.modelPresentation=models.getPresentation;
     const artwork=create('section',null,'v3-model-info');
     const artworkList=create('ul',null,'v3-object-list');
@@ -183,7 +250,11 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
       }));
     }});
     workbench.projectStickers=stickers;
-    cleanups.push(()=>models.dispose(),()=>stickers.dispose());
+    const previewExample=()=>{
+      if (project.controller.get().projectId==='example-stackoma-v6') sceneView.setImportedMeshPreview(true);
+    };
+    cleanups.push(models.subscribeMeshNodes(previewExample));
+    cleanups.push(()=>liveDisplays.dispose(),()=>models.dispose(),()=>stickers.dispose());
   }
   if (systemMount) {
     const container=create('div',null,'v3-product-system-mount');
@@ -191,7 +262,12 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
       if (systemPanel) return Promise.resolve(systemPanel);
       systemPending??=import('./system/system-panel.js').then(module=>{
         if (disposed) return null;
-        systemPanel=module.mountProductSystemPanel({container,api,project:project.controller,execute,onError,locale:doc.documentElement.lang});
+        const id=system.targetId();
+        const systemProject={get(){
+          const current=project.controller.get(),target=project.controller.getTarget(id);
+          return {...current,scene:target.scene,system:target.system};
+        },subscribe(listener){return project.controller.subscribe(change=>listener({...change,project:this.get()}));}};
+        systemPanel=module.mountProductSystemPanel({container,api:runtimes.get(id),project:systemProject,execute,onError,locale:doc.documentElement.lang});
         open.remove();
         return systemPanel;
       }).finally(()=>systemPending=null);
@@ -199,6 +275,12 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,onError
     };
     const open=button(tr('打开结构、供电与驱动配置','Open mechanics, power and actuator settings'),ensureSystemPanel);
     systemMount.prepend(open,container);
+    cleanups.push(services.subscribe(event=>{
+      if (event.type!=='project-open' && event.type!=='controllers-changed' || !systemPanel) return;
+      systemPanel.dispose();
+      systemPanel=null;
+      void ensureSystemPanel().catch(onError);
+    }));
     if (modelResource) {
       const entry=button(tr('编辑机械结构','Edit mechanics'),async()=>{
         showPanel(workbench.mounts.mechanics?'mechanics':'environment');

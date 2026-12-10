@@ -11,7 +11,7 @@ import {registerWorkbenchTools, summarizeRun} from './project-tools.js';
 import {buildProjectShare, readProjectShare} from './project-sharing.js';
 import {createRunTimeline} from './timeline.js';
 import {createControllerRuntimes} from './controller-runtimes.js';
-import {applyProjectTargetChanges,listProjectTargets,resolveProjectTarget,projectTargetStorageIdentity} from './project-targets.js';
+import {applyProjectTargetChanges,assertProjectTargetContext,listProjectTargets,resolveProjectTarget,projectFirmwareResourceId,projectTargetStorageIdentity} from './project-targets.js';
 import {forkProjectDocument} from './project.js';
 
 const same = (left,right) => JSON.stringify(left)===JSON.stringify(right);
@@ -88,6 +88,23 @@ export async function createWorkbenchServices({
       signal?.throwIfAborted();assertProjectContext(controller.getContext(),projectContext(value));
       return api.configureProject(next,await namespace(value),{system:systemOf(value)});
     },
+    firmwareResourceId:projectFirmwareResourceId,
+    runtimeFor:targetId=>runtimes.get(targetId),
+    async configureTarget(scene,target,signal) {
+      const value=controller.get();
+      const expected=controller.getTargetContext(target.id);
+      if (target.primary) await releaseInputs();
+      const identity=projectTargetStorageIdentity(value,target.id,{legacyPrimary:value.projectId===legacyProjectId});
+      const scope=identity===null ? null : await hashProjectBytes(identity);
+      signal?.throwIfAborted();
+      assertProjectTargetContext(controller.get(),expected);
+      return runtimes.get(target.id).configureProject(scene,scope,{system:systemOf(target)});
+    },
+    applyTargetBuild(id,build,resources,transaction) {
+      return transaction.commit(()=>controller.applyTargets([{type:'setFirmware',targetId:id,build,resources}],{
+        expectedTarget:transaction.targetContext,
+      }));
+    },
   });
   const timeline = createRunTimeline(api);
   const layout = createWorkspaceController(initial.workspace.layout,{
@@ -109,7 +126,7 @@ export async function createWorkbenchServices({
     const {primaryId, links} = value.controllers;
     const targets = await Promise.all(value.controllers.targets.filter(({id})=>id!==primaryId).map(async ({id})=>{
       const target=resolveProjectTarget(value,id);
-      const source=await firmware.selectedLocalSource({...value,scene:target.scene,files:target.files,build:target.build});
+      const source=await firmware.selectedLocalSource(target);
       const signature=JSON.stringify([coreScene(target.scene),target.system,target.build.selection,
         target.build.imported?.fingerprint,target.build.lastBuild?.fingerprint]);
       return {id,scene:target.scene,system:systemOf(target),source,signature,
@@ -227,8 +244,6 @@ export async function createWorkbenchServices({
     const product=catalog.products.find(item=>item.id===productId);
     if (!product?.runtime?.board) throw projectError('INVALID_CONTROLLER','Choose a controller with a supported runtime.');
     const scene=createDefaultScene(catalog,productId);
-    const source=firstFirmware(catalog.firmwares,product)?.source;
-    if (source) scene.firmware=structuredClone(source);
     const separate=firmware==='separate';
     const target={id,name:name||product.name,scene,...(separate?{}:{firmwareScopeId:'primary'})};
     const changes=[{type:'add',target,...(separate?{firmware:{files:DEFAULT_FIRMWARE_TEMPLATE}}:{})}];
@@ -323,7 +338,7 @@ export async function createWorkbenchServices({
     if (!result.ok) throw projectError(result.error.code,result.error.message);
     return result.value;
   };
-  const runtimeAction = (transaction,effect,{advancesEpoch=false,operations=[]}={}) => exclusive(async()=>{
+  const runtimeAction = (transaction,effect,{advancesEpoch=false,operations=[],firmwareControllerId,resetControllers=false}={}) => exclusive(async()=>{
     transaction.assertCurrent();
     managed++;
     try {
@@ -333,12 +348,26 @@ export async function createWorkbenchServices({
       capabilities = await api.capabilities();
       transaction.assertCurrent();
       transaction.commit(()=>{
-        const current = controller.get();
-        const selected=firmware.takeSelection(transaction.context);
-        if(selected)operations.push({type:'set',field:'build',value:{...current.build,selection:selected}});
+        let current = controller.get();
+        const selected=firmwareControllerId===undefined ? firmware.takeSelection(transaction.context) :
+          firmware.takeSelection(undefined,{controllerId:firmwareControllerId});
+        if (selected && firmwareControllerId!==undefined) {
+          const target=controller.getTarget(firmwareControllerId);
+          controller.applyTargets([
+            {type:'configure',targetId:firmwareControllerId,scene:result.scene},
+            {type:'setFirmware',targetId:firmwareControllerId,build:{...target.build,selection:selected}},
+          ]);
+          current=controller.get();
+        } else if(selected)operations.push({type:'set',field:'build',value:{...current.build,selection:selected}});
         syncScene(operations,state.scene,current);
         if (operations.length) controller.apply(operations);
-        if (advancesEpoch) controller.beginEpoch();
+        if (advancesEpoch) {
+          if (firmwareControllerId && firmwareControllerId!=='primary') controller.beginTargetEpoch(firmwareControllerId);
+          else controller.beginEpoch();
+          if (resetControllers && runtimes.multiple) {
+            for (const target of listProjectTargets(controller.get())) if (!target.primary) controller.beginTargetEpoch(target.id);
+          }
+        }
       });
       if (result?.status) return commandOutcome('executed',summarizeRun(result));
       if (result?.accepted) return commandOutcome('accepted',result);
@@ -346,13 +375,20 @@ export async function createWorkbenchServices({
     } finally { managed--; }
   });
   const system = {
-    describe:()=>({configured:!!systemOf(controller.get()),active:!!state.productSystem,available:!!capabilities.productSystem?.configurable}),
+    targetId:()=>systemOf(controller.get()) ? 'primary' :
+      controller.get().controllers?.targets.find(target=>!!systemOf(target))?.id ?? 'primary',
+    describe() {
+      const value=controller.getTarget(this.targetId());
+      return {controllerId:value.id,configured:!!systemOf(value),active:value.primary ? !!state.productSystem : null,
+        available:value.primary ? !!capabilities.productSystem?.configurable : !!systemOf(value)};
+    },
     example:async mechanics=>(await import('./system/system-spec.js')).createBenchSystemSpec({mechanics}),
-    async validate(spec) {
+    async validate(spec,controllerId=this.targetId()) {
       const {validateSystemSpec} = await import('./system/system-spec.js');
-      const scene=controller.get().scene;
+      const {scene}=controller.getTarget(controllerId);
+      const board=catalog.products.find(item=>item.id===scene?.productId)?.runtime?.board;
       try {
-        return validateSystemSpec(spec,state.product?.runtime?.board,{
+        return validateSystemSpec(spec,board,{
           productId:scene?.productId,accessoryIds:(scene?.accessories ?? []).map(item=>item.id),
         });
       }
@@ -362,21 +398,25 @@ export async function createWorkbenchServices({
       await releaseInputs();
       return api.configureProject(next,await namespace(controller.get()),{system:null});
     },
-    async apply(spec,transaction) {
-      const selected = spec===null ? null : await this.validate(spec);
+    async apply(spec,transaction,controllerId=this.targetId()) {
+      const selected = spec===null ? null : await this.validate(spec,controllerId);
+      if (controllerId!=='primary') {
+        await changeTargets([{type:'configure',targetId:controllerId,system:selected||{}}],transaction);
+        return commandOutcome('applied',{controllerId,configured:!!selected});
+      }
       return runtimeAction(transaction,async()=>{
         await releaseInputs();
         transaction.assertCurrent();
         return api.configureSystem(selected);
       },{advancesEpoch:true,operations:[{type:'set',field:'system',value:selected||{}}]});
     },
-    async setMounts({base='project',mounts},transaction) {
-      const systemSpec=base==='example' ? await this.example(true) : systemOf(controller.get());
+    async setMounts({base='project',mounts,controllerId=this.targetId()},transaction) {
+      const systemSpec=base==='example' ? await this.example(true) : systemOf(controller.getTarget(controllerId));
       if (!systemSpec?.plant) {
         throw projectError('NO_MECHANICAL_SYSTEM','Apply a mechanical system first or explicitly choose the example base.');
       }
-      await this.apply({...systemSpec,plant:{...systemSpec.plant,mounts}},transaction);
-      return commandOutcome('applied',{base,mounts:controller.get().system.plant.mounts,requiresFirmwareLoad:true});
+      await this.apply({...systemSpec,plant:{...systemSpec.plant,mounts}},transaction,controllerId);
+      return commandOutcome('applied',{base,controllerId,mounts:controller.getTarget(controllerId).system.plant.mounts,requiresFirmwareLoad:controllerId==='primary'});
     },
   };
   const unsub = api.subscribe(event=>{
@@ -458,6 +498,13 @@ export async function createWorkbenchServices({
     listTargets:()=>listProjectTargets(controller.get()),
     addTarget,
     removeTarget:id=>changeTargets([{type:'remove',targetId:id}]),
+    async importTargetFirmware(id,file) {
+      const expected=controller.getContext(),target=controller.getTarget(id);
+      const prepared=await firmware.recordImport(target,{file,bootMode:'rom'});
+      assertProjectContext(controller.getContext(),expected);
+      return changeTargets([{type:'configure',targetId:id,scene:prepared.scene},
+        {type:'setFirmware',targetId:id,build:prepared.build,resources:prepared.resources}]);
+    },
     async importMesh(file) {
       const expected=controller.getContext();
       try {

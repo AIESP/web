@@ -1103,11 +1103,25 @@ function setupEvents() {
   bind('firmware-kind','change',()=>{updateRemoteMode();renderTransport();});
   for (const id of ['firmware-url', 'firmware-sha']) bind(id, 'input', renderTransport);
   const chooseProduct = async (id, keepFamily = false) => {
-    if (id===scene.productId) return;
+    const workbench=window.aiespWorkbench;
+    if (id===scene.productId && (!workbench||keepFamily)) return;
     const currentId=scene.productId;
     const selected=catalog.products.find(item=>item.id===id);
-    const confirm=window.aiespWorkbench?.confirmTargetChange;
+    const plan=workbench && selected?.runtime?.board ? await workbench.chooseControllerPlan(selected.name) : 'replace';
+    if (!plan || plan==='replace' && id===currentId) { renderProduct();return; }
+    const confirm=workbench?.confirmTargetChange;
     if (confirm && !await confirm(selected?.name) || scene.productId!==currentId) {
+      renderProduct();
+      return;
+    }
+    if (plan!=='replace') {
+      await workbench.flushSource();
+      const project=v3ProjectServices.project;
+      const used=new Set(project.controller.get().controllers?.firmwareScopes.map(scope=>scope.id) ?? ['primary']);
+      const base=id.slice(0,32);
+      let targetId=base, count=2;
+      while(used.has(targetId))targetId=`${base}-${count++}`;
+      await project.addTarget({id:targetId,name:selected.name,productId:id,firmware:plan});
       renderProduct();
       return;
     }
@@ -1404,6 +1418,7 @@ async function init() {
     const releaseViewInputs=async()=>{sceneView.releaseInputs();await releaseHumanInputs();};
     const services=await createWorkbenchServices({api,catalog,getScene,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
       createTargetRuntime:()=>installAutomation(createPlatformRuntime({catalog}),{target:Object.create(null)}),
+      defaultExample:!savedPage&&!restored&&!recordingDocument&&new URLSearchParams(location.search).get('example')!=='none',
       applyAssemblyGraph:apply=>assemblyWorkbench.apply({onApply:next=>configure(next,{configureProject:apply})}),
       viewportWidth:()=>document.documentElement.clientWidth,onError:report});
     v3ProjectServices=services;

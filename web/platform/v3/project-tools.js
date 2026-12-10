@@ -93,20 +93,20 @@ export function registerWorkbenchTools({
   };
   const project = () => controller.get();
   const targetRuntime = targetId => runtimes?.get(targetId) ?? api;
+  const systemRuntime = targetId => targetRuntime(targetId ?? system.targetId?.());
+  const firmwareTarget = targetId => targetId ?? (project().controllers ? 'primary' : undefined);
   const apply = (operations, transaction) => transaction.commit(() =>
     controller.apply(operations,{expected:controller.getContext()}));
   const describeFiles = files => files.map(({path,addedLines,removedLines,startLine}) =>
     ({path,addedLines,removedLines,startLine}));
-  const sceneChange = async (transaction, action, {advancesEpoch=false, operations=[]}={}) => {
-    return runtimeAction(transaction, action, {advancesEpoch, operations});
-  };
+  const sceneChange = (transaction,action,options) => runtimeAction(transaction,action,options);
 
   add('project_context','Inspect the current project, selected object and executable firmware/board.',fields(),async () => {
     const value = project();
     const guests = runtimes?.multiple ? await runtimes.observe() : {};
     return {
       name:value.name, ...controller.getContext(), selection:getSelection(),
-      files:Object.keys(value.files).sort(), firmwareBuild:firmware.describe(),
+      files:Object.keys(value.files).sort(), firmwareBuild:firmware.describe(firmwareTarget()),
       system:system.describe(), run:summarizeRun(await api.observe()), ...guests,
       ...(targets&&runtimes?.multiple?{controllers:targets.list()}:{}),
     };
@@ -219,12 +219,14 @@ export function registerWorkbenchTools({
     fields(),(_args,transaction) => applyAssembly ? applyAssembly(transaction) : sceneChange(transaction,()=>api.assemblyApply(),{advancesEpoch:true}),
     {mutates:true,advancesEpoch:true,capabilities:['assembly']});
 
-  add('firmware_build','Compile the project C/C++ source with the connected ESP-IDF build host. Returns actual compiler status and artifacts.',fields(),
-    (_args,transaction) => firmware.build(transaction),{mutates:true,capabilities:['builder']});
+  add('firmware_build','Compile the C/C++ source scope for one controller with the connected ESP-IDF host. Returns the device and actual artifacts.',fields({controllerId:string(64)}),
+    ({controllerId},transaction) => firmware.build(transaction,{controllerId:firmwareTarget(controllerId)}),{mutates:true,capabilities:['builder']});
   add('firmware_load','Load the most recent verified build, the active project firmware source, or a compatible catalog firmware. No execution occurs until start or step.',fields({
-    source:option('build','project','catalog'),firmwareId:string(),
-  },['source']),({source,firmwareId},transaction) =>
-    sceneChange(transaction,() => firmware.load({source,firmwareId},transaction.signal),{advancesEpoch:true}),
+    source:option('build','project','catalog'),firmwareId:string(),controllerId:string(64),
+  },['source']),({source,firmwareId,controllerId},transaction) => {
+    const id=firmwareTarget(controllerId);
+    return sceneChange(transaction,() => firmware.load({source,firmwareId,controllerId:id},transaction.signal),{advancesEpoch:true,firmwareControllerId:id});
+  },
     {mutates:true,advancesEpoch:true});
   add('run_start','Start or resume the loaded firmware on every controller in the project.',fields(),(_args,transaction) =>
     sceneChange(transaction,() => runtimes ? runtimes.start() : api.start()),{mutates:true});
@@ -233,7 +235,7 @@ export function registerWorkbenchTools({
   add('run_restart','Reload and restart the project controllers. Use paused=true with a fixed rtcEpochMs for controlled steps.',fields({
     paused:{type:'boolean'},rtcEpochMs:integer(0,8_640_000_000_000_000),
   }),({paused=false,rtcEpochMs},transaction) => sceneChange(transaction,
-    () => runtimes ? runtimes.restart({paused,rtcEpochMs}) : paused ? api.resetPaused({rtcEpochMs}) : api.reset(),{advancesEpoch:true}),{mutates:true,advancesEpoch:true});
+    () => runtimes ? runtimes.restart({paused,rtcEpochMs}) : paused ? api.resetPaused({rtcEpochMs}) : api.reset(),{advancesEpoch:true,resetControllers:true}),{mutates:true,advancesEpoch:true});
   add('run_step','Advance each loaded paused guest by a bounded cycle budget. Each controller reports its own clock.',fields({
     cycles:integer(1,MAX_STEP_CYCLES),
   },['cycles']),({cycles},transaction) => sceneChange(transaction,() => (runtimes ?? api).step({cycles,signal:transaction.signal})),{mutates:true});
@@ -374,8 +376,8 @@ export function registerWorkbenchTools({
     if (!sticker) throw projectError('VIEW_UNAVAILABLE','Open the 3D workbench first.');
     return commandOutcome('applied',sticker.removeSticker(id,tx));
   },{mutates:true,capabilities:['workbench']});
-  add('system_mount_targets','List controller, accessory and body IDs, and the project’s applied mounts.',fields(),()=>{
-    const value=project();
+  add('system_mount_targets','List controller, accessory and body IDs, and the project’s applied mounts.',fields({controllerId:string(64)}),({controllerId})=>{
+    const value=controller.getTarget?.(controllerId ?? system.targetId?.()) ?? project();
     return {
       controller:value.scene?.productId ?? null,
       accessories:(value.scene?.accessories ?? []).map(({id,catalogId})=>({id,catalogId})),
@@ -385,25 +387,25 @@ export function registerWorkbenchTools({
     };
   });
   add('system_mount_set','Replace all mechanical mounts and apply the result. Project base preserves the applied bodies, joints and electronics. Use example base only to apply the standard StopWatch bench. Mount poses are body-local in meters and xyzw rotation. Applies the system and requires loading firmware again.',fields({
-    base:option('project','example'),mounts:{type:'array',maxItems:24,items:modelMount},
+    base:option('project','example'),mounts:{type:'array',maxItems:24,items:modelMount},controllerId:string(64),
   },['mounts']),(input,transaction) => system.setMounts(input,transaction),{mutates:true,advancesEpoch:true});
   add('system_example','Inspect an editable system specification for a joint and driven wheel with PCA9685 and independent AS5600.',fields({
     mechanics:{type:'boolean'},
   }),({mechanics=true}) => system.example(mechanics));
   add('system_validate','Check controller routing, electronics, geometry, joints and sensor bindings in a versioned system spec.',fields({
-    spec:jsonObject,
-  },['spec']),({spec}) => system.validate(spec));
+    spec:jsonObject,controllerId:string(64),
+  },['spec']),({spec,controllerId}) => system.validate(spec,controllerId));
   add('system_apply','Apply a validated system including electronics and optional physics. Stops the previous device execution.',fields({
-    spec:{type:['object','null'],maxProperties:16},
-  },['spec']),({spec},transaction) => system.apply(spec,transaction),{mutates:true,advancesEpoch:true});
+    spec:{type:['object','null'],maxProperties:16},controllerId:string(64),
+  },['spec']),({spec,controllerId},transaction) => system.apply(spec,transaction,controllerId),{mutates:true,advancesEpoch:true});
   add('system_observe','Read actual PWM, drive state, simulated pose, powered rails and sensor feedback for one controller.',fields({controllerId:string(64)}),
-    async ({controllerId}) => summarizeSystem(await targetRuntime(controllerId).readProductSystem()),{capabilities:['system']});
+    async ({controllerId}) => summarizeSystem(await systemRuntime(controllerId).readProductSystem()),{capabilities:['system']});
   add('system_environment','Change the battery power switch or the external joint torque map in N·m at the current guest boundary.',fields({
     powerEnabled:{type:'boolean'},controllerId:string(64),externalJointTorqueNm:{type:'object',additionalProperties:{type:'number',minimum:-2,maximum:2},maxProperties:32},
-  }), ({controllerId,...patch},transaction) => sceneChange(transaction,()=>targetRuntime(controllerId).setProductEnvironment(patch)),{mutates:true,capabilities:['plant']});
+  }), ({controllerId,...patch},transaction) => sceneChange(transaction,()=>systemRuntime(controllerId).setProductEnvironment(patch)),{mutates:true,capabilities:['plant']});
   add('system_device_fault','Change a routed instance connection, VCC, V+ or output enable where available.',fields({
-    instanceId:string(),patch:fields({connected:{type:'boolean'},logicVoltageV:{type:'number'},servoVoltageV:{type:'number'},outputEnabled:{type:'boolean'}}),
-  },['instanceId','patch']), (input,transaction) => sceneChange(transaction,()=>api.setProductDeviceState(input)),
+    instanceId:string(),controllerId:string(64),patch:fields({connected:{type:'boolean'},logicVoltageV:{type:'number'},servoVoltageV:{type:'number'},supplyVoltageV:{type:'number'},outputEnabled:{type:'boolean'}}),
+  },['instanceId','patch']), ({controllerId,...input},transaction) => sceneChange(transaction,()=>systemRuntime(controllerId).setProductDeviceState(input)),
     {mutates:true,capabilities:['system']});
   add('timeline_events','Read recent timestamped measurements, device transitions and input events.',fields({
     limit:integer(1,100),
