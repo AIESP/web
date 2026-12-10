@@ -7,7 +7,7 @@
 #include "freertos/task.h"
 #include "head-display.h"
 #include "link.h"
-#include "sdkconfig.h"
+#include "stackoma-profile.h"
 
 enum { INTENT_US = 50000, STATUS_FRESH_US = 350000, DEMO_US = 2400000, ARM_TIMEOUT_US = 5000000 };
 typedef enum { HEAD_IDLE, HEAD_ARM, HEAD_DRIVE, HEAD_STOP } head_stage_t;

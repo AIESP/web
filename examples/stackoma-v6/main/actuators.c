@@ -6,7 +6,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "sdkconfig.h"
+#include "stackoma-profile.h"
 
 enum {
     SERVO2 = 0x42, IMU6886 = 0x68, PRESCALE_50_HZ = 121,
@@ -18,13 +18,18 @@ enum {
 // Wheel IDs 1–4 are right front, left front, left rear and right rear.
 static const uart_port_t wheel_uart[STACKOMA_WHEELS] = { UART_NUM_2, UART_NUM_1, UART_NUM_1, UART_NUM_2 };
 
+static TickType_t wait_ticks(unsigned ms) {
+    // The Workbench build can use coarser ticks than the standalone profile.
+    return (ms * configTICK_RATE_HZ + 999) / 1000;
+}
+
 static bool register_write(uint8_t address, uint8_t reg, uint8_t value) {
     const uint8_t bytes[] = { reg, value };
-    return i2c_master_write_to_device(I2C_NUM_0, address, bytes, sizeof(bytes), pdMS_TO_TICKS(5)) == ESP_OK;
+    return i2c_master_write_to_device(I2C_NUM_0, address, bytes, sizeof(bytes), wait_ticks(5)) == ESP_OK;
 }
 
 static bool register_read(uint8_t address, uint8_t reg, uint8_t *bytes, size_t length) {
-    return i2c_master_write_read_device(I2C_NUM_0, address, &reg, 1, bytes, length, pdMS_TO_TICKS(5)) == ESP_OK;
+    return i2c_master_write_read_device(I2C_NUM_0, address, &reg, 1, bytes, length, wait_ticks(5)) == ESP_OK;
 }
 
 static bool open_i2c(void) {
@@ -50,7 +55,7 @@ static bool open_uart(uart_port_t port, int tx, int rx) {
 static bool pwm_init(void) {
     if (!register_write(SERVO2, 0x00, 0x30) || !register_write(SERVO2, 0xfe, PRESCALE_50_HZ) ||
         !register_write(SERVO2, 0x01, 0x04) || !register_write(SERVO2, 0x00, 0x20)) return false;
-    vTaskDelay(pdMS_TO_TICKS(1));
+    vTaskDelay(wait_ticks(1));
     return register_write(SERVO2, 0x00, 0xa0);
 }
 
@@ -72,7 +77,7 @@ static bool pwm_pose(bool on, uint8_t pose) {
                 value[3] = count >> 8;
             }
         }
-        if (i2c_master_write_to_device(I2C_NUM_0, SERVO2, data, sizeof(data), pdMS_TO_TICKS(5)) != ESP_OK) return false;
+        if (i2c_master_write_to_device(I2C_NUM_0, SERVO2, data, sizeof(data), wait_ticks(5)) != ESP_OK) return false;
     }
     return true;
 }
@@ -119,7 +124,7 @@ static bool roller_exchange(const stackoma_actuators_t *parts, unsigned wheel, u
     if (uart_write_bytes(port, send, send_length) != (int)send_length) return false;
 
     uint8_t response[2 + ROLLER_STATUS_BYTES];
-    const int length = uart_read_bytes(port, response, reply_length + 2, pdMS_TO_TICKS(4));
+    const int length = uart_read_bytes(port, response, reply_length + 2, wait_ticks(4));
     if (length != (int)reply_length + 2 || response[0] != 0xaa || response[1] != 0x55 ||
         response[2] != send[0] + 0x10 || response[3] != send[1]) return false;
     if (stackoma_crc8(response + 2, reply_length - 1) != response[reply_length + 1]) return false;

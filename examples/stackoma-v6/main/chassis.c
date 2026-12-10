@@ -6,7 +6,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "link.h"
-#include "sdkconfig.h"
+#include "stackoma-profile.h"
 
 enum { CONTROL_MS = 20, STATUS_US = 100000, LOG_US = 500000 };
 

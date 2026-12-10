@@ -6,7 +6,7 @@
 #include "esp_random.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
-#include "sdkconfig.h"
+#include "stackoma-profile.h"
 
 #ifndef CONFIG_STACKOMA_SIMULATOR
 #include "esp_event.h"
