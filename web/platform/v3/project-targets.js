@@ -23,17 +23,29 @@ const scopeOf=(project,id)=>{const value=scopes(project).find(item=>item.id===id
 const scopeFiles=(project,scope)=>Object.fromEntries(Object.entries(project.files).filter(([path])=>scope.root?path.startsWith(scope.root):!scopes(project).some(item=>item.root&&path.startsWith(item.root))).map(([path,text])=>[scope.root?path.slice(scope.root.length):path,text]));
 const scopeResources=(project,id)=>project.resources.filter(item=>item.firmwareScopeId===id||id==='primary'&&item.type==='firmware-file'&&item.firmwareScopeId===undefined);
 const scopeBuild=(project,scope)=>scope.id==='primary'?project.build:scope.build;
+const outputOf=(scope,id)=>scope.outputs?.find(item=>item.targetId===id);
+const targetBuild=(project,scope,id)=>id===scope.id?scopeBuild(project,scope):outputOf(scope,id)?.build??{};
+const targetResources=(project,scope,id)=>scopeResources(project,scope.id).filter(item=>item.firmwareTargetId===id||id===scope.id&&item.firmwareTargetId===undefined);
+const splitOutputs=(project,scope)=>scope.outputs!==undefined||targets(project).filter(item=>item.firmwareScopeId===scope.id).length>1;
+const ensureOutput=(scope,id,at)=>{scope.outputs??=[];let value=outputOf(scope,id);if(!value){value={targetId:id,...(id===scope.id?{}:{build:{}}),revision:0,createdAt:at,updatedAt:at};scope.outputs.push(value);}return value;};
+const scopeSource=(project,scope)=>[scope.root,scopeFiles(project,scope)];
+const scopeLegacyOutput=(project,scope)=>[scopeBuild(project,scope),targetResources(project,scope,scope.id)];
+const boundOutput=(project,scope,id)=>[targetBuild(project,scope,id),targetResources(project,scope,id)];
 
 export function validateProjectControllers(project,{validateScene}={}) {
-  if(project.controllers===undefined){if(project.resources.some(resource=>resource.firmwareScopeId!==undefined&&resource.firmwareScopeId!=='primary'))fail('INVALID_RESOURCE','An asset references an unknown firmware scope.');return;}
+  if(project.controllers===undefined){if(project.resources.some(resource=>resource.firmwareScopeId!==undefined&&resource.firmwareScopeId!=='primary'||resource.firmwareTargetId!==undefined&&resource.firmwareTargetId!=='primary'))fail('INVALID_RESOURCE','An asset references an unknown firmware scope or controller.');return;}
   const value=project.controllers;exact(value,['schemaVersion','primaryId','generation','targets','firmwareScopes','links'],'controller collection');
   if(value.schemaVersion!==1||value.primaryId!=='primary'||!Array.isArray(value.targets)||!value.targets.length||value.targets.length>16||!Array.isArray(value.firmwareScopes)||!value.firmwareScopes.length||value.firmwareScopes.length>16||!Array.isArray(value.links)||value.links.length>16)fail('INVALID_PROJECT_TARGETS','Invalid or excessive project controllers.');
   integer(value.generation,'controller generation');
   const ids=new Set(),folded=new Set(),scopeIds=new Set(),scopeFolded=new Set();
   for(const scope of value.firmwareScopes) {
-    exact(scope,['id','root','revision','createdAt','updatedAt',...(scope?.id==='primary'?[]:['build'])],'firmware scope');identifier(scope.id,'firmware scope');stamp(scope);
+    exact(scope,['id','root','revision','createdAt','updatedAt','outputs',...(scope?.id==='primary'?[]:['build'])],'firmware scope');identifier(scope.id,'firmware scope');stamp(scope);
     if(scopeIds.has(scope.id)||scopeFolded.has(scope.id.toLowerCase())||(scope.id==='primary'?!['','firmware/primary/'].includes(scope.root):scope.root!==`firmware/${scope.id}/`)||scope.id!=='primary'&&!record(scope.build))fail('INVALID_PROJECT_TARGETS','Firmware scopes need unique IDs and explicit project-relative source roots.');
     scopeIds.add(scope.id);scopeFolded.add(scope.id.toLowerCase());
+    if(scope.outputs!==undefined) {
+      if(!Array.isArray(scope.outputs)||scope.outputs.length>16)fail('INVALID_PROJECT_TARGETS','Too many bound controller firmware outputs.');
+      const outputIds=new Set();for(const output of scope.outputs){exact(output,['targetId','revision','createdAt','updatedAt',...(output?.targetId===scope.id?[]:['build'])],'controller firmware output');identifier(output.targetId,'output controller');stamp(output);if(outputIds.has(output.targetId)||output.targetId!==scope.id&&!record(output.build))fail('INVALID_PROJECT_TARGETS','Firmware outputs need unique bound controllers and explicit build records.');outputIds.add(output.targetId);}
+    }
   }
   if(!scopeIds.has('primary'))fail('INVALID_PROJECT_TARGETS','The primary firmware scope must remain present.');
   for(const target of value.targets) {
@@ -52,14 +64,22 @@ export function validateProjectControllers(project,{validateScene}={}) {
     if(linkIds.has(link.id)||link.kind!=='esp-now-logical'||!ids.has(link.a)||!ids.has(link.b)||link.a===link.b||linked.has(link.a)||linked.has(link.b))fail('INVALID_PROJECT_TARGETS','Logical point-to-point links need unique IDs and unoccupied distinct controller endpoints.');
     linkIds.add(link.id);linked.add(link.a);linked.add(link.b);
   }
-  for(const resource of project.resources)if(resource.firmwareScopeId!==undefined&&!scopeIds.has(resource.firmwareScopeId))fail('INVALID_RESOURCE','An asset references an unknown firmware scope.');
+  for(const resource of project.resources) {
+    if(resource.firmwareScopeId!==undefined&&!scopeIds.has(resource.firmwareScopeId))fail('INVALID_RESOURCE','An asset references an unknown firmware scope.');
+    if(resource.firmwareTargetId!==undefined){identifier(resource.firmwareTargetId,'asset controller');const scope=value.firmwareScopes.find(item=>item.id===(resource.firmwareScopeId??'primary'));if(!scope||resource.firmwareTargetId!==scope.id&&!outputOf(scope,resource.firmwareTargetId))fail('INVALID_RESOURCE','An asset references an unknown bound controller output.');}
+  }
+  for(const scope of value.firmwareScopes)for(const output of scope.outputs??[]) {
+    const available=new Set(targetResources(project,scope,output.targetId).filter(resource=>resource.type==='firmware-file'&&resource.storage==='local').map(resource=>resource.id)),build=targetBuild(project,scope,output.targetId);
+    for(const key of ['imported','lastBuild'])if(build[key]?.paths!==undefined){const paths=build[key].paths;if(!Array.isArray(paths)||!paths.length||new Set(paths).size!==paths.length||paths.some(id=>typeof id!=='string'||!available.has(id)))fail('FIRMWARE_OUTPUT_RESOURCE','A controller output must reference only its own local firmware assets.');}
+  }
   for(const checkpoint of project.checkpoints)if(record(checkpoint.target)&&(checkpoint.target.targetId!==undefined||checkpoint.target.firmwareScopeId!==undefined)) {
-    const context=checkpoint.target;exact(context,['projectId','generation','targetId','revision','epoch','firmwareScopeId','firmwareRevision'],'checkpoint target');
+    const context=checkpoint.target;exact(context,['projectId','generation','targetId','revision','epoch','firmwareScopeId','firmwareRevision','outputRevision'],'checkpoint target');
     identifier(context.targetId,'checkpoint controller');identifier(context.firmwareScopeId,'checkpoint firmware scope');
     for(const key of ['generation','revision','epoch','firmwareRevision'])integer(context[key],`checkpoint ${key}`);
+    if(context.outputRevision!==undefined)integer(context.outputRevision,'checkpoint output revision');
     if(context.projectId!==project.projectId||context.generation>value.generation)fail('INVALID_CHECKPOINT','The controller checkpoint has a different project or future generation.');
     const target=value.targets.find(item=>item.id===context.targetId),scope=value.firmwareScopes.find(item=>item.id===context.firmwareScopeId);
-    if(target&&(context.revision>target.revision||context.epoch>target.epoch)||scope&&context.firmwareRevision>scope.revision)fail('INVALID_CHECKPOINT','A controller checkpoint refers to a future target version.');
+    if(context.generation===value.generation&&(target&&(context.revision>target.revision||context.epoch>target.epoch)||scope&&(context.firmwareRevision>scope.revision||(context.outputRevision??0)>(outputOf(scope,context.targetId)?.revision??0))))fail('INVALID_CHECKPOINT','A controller checkpoint refers to a future target version.');
   }
 }
 
@@ -70,18 +90,18 @@ export function listProjectTargets(project) {
 
 export function resolveProjectTarget(project,targetId='primary') {
   validateProject(project);const value=targetOf(project,targetId),scope=scopeOf(project,value.firmwareScopeId),primary=value.id==='primary';
-  return clone({...value,primary,scene:primary?project.scene:value.scene,system:primary?project.system:value.system,files:scopeFiles(project,scope),build:scopeBuild(project,scope),resources:scopeResources(project,scope.id),
-    firmware:{scopeId:scope.id,root:scope.root,files:scopeFiles(project,scope),build:scopeBuild(project,scope),resources:scopeResources(project,scope.id),revision:scope.revision,createdAt:scope.createdAt,updatedAt:scope.updatedAt}});
+  return clone({...value,primary,scene:primary?project.scene:value.scene,system:primary?project.system:value.system,files:scopeFiles(project,scope),build:targetBuild(project,scope,targetId),resources:targetResources(project,scope,targetId),
+    firmware:{scopeId:scope.id,root:scope.root,files:scopeFiles(project,scope),build:targetBuild(project,scope,targetId),resources:targetResources(project,scope,targetId),revision:scope.revision,outputRevision:outputOf(scope,targetId)?.revision??0,createdAt:scope.createdAt,updatedAt:scope.updatedAt}});
 }
 
 export function projectTargetContext(project,targetId='primary') {
   validateProject(project);const target=targetOf(project,targetId),scope=scopeOf(project,target.firmwareScopeId);
-  return {projectId:project.projectId,generation:project.controllers?.generation??project.epoch,targetId,revision:target.revision,epoch:target.epoch,firmwareScopeId:scope.id,firmwareRevision:scope.revision};
+  return {projectId:project.projectId,generation:project.controllers?.generation??project.epoch,targetId,revision:target.revision,epoch:target.epoch,firmwareScopeId:scope.id,firmwareRevision:scope.revision,outputRevision:outputOf(scope,targetId)?.revision??0};
 }
 
 export function assertProjectTargetContext(project,expected,{allowEpochAdvance=false}={}) {
   assertSafeJson(expected);const actual=projectTargetContext(project,expected?.targetId);
-  if(['projectId','generation','targetId','revision','firmwareScopeId','firmwareRevision'].some(key=>actual[key]!==expected[key])||(!allowEpochAdvance&&actual.epoch!==expected.epoch)||actual.epoch<expected.epoch)fail('STALE_TARGET_CONTEXT','The controller, firmware or project session changed. Read its current target context.');
+  if(['projectId','generation','targetId','revision','firmwareScopeId','firmwareRevision'].some(key=>actual[key]!==expected[key])||actual.outputRevision!==(expected.outputRevision??0)||(!allowEpochAdvance&&actual.epoch!==expected.epoch)||actual.epoch<expected.epoch)fail('STALE_TARGET_CONTEXT','The controller, firmware or project session changed. Read its current target context.');
   return actual;
 }
 
@@ -93,10 +113,14 @@ export function projectTargetStorageIdentity(project,targetId='primary',{legacyP
   return targetId==='primary'?(legacyPrimary?null:project.projectId):`${project.projectId}/controller/${targetId}`;
 }
 
-export function projectFirmwareResourceId(scopeId,id) {
+export function projectFirmwareResourceId(scopeId,id,controllerId=scopeId) {
   identifier(scopeId,'firmware scope');if(typeof id!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/.test(id))fail('INVALID_RESOURCE','Use a stable firmware asset ID.');
-  const value=scopeId==='primary'?id:`fw:${scopeId}:${id}`;
-  if(value.length>128)fail('INVALID_RESOURCE','The scoped firmware asset ID is too long.');return value;
+  identifier(controllerId,'output controller');const value=controllerId!==scopeId?`fwt:${scopeId}:${controllerId}:${id}`:scopeId==='primary'?id:`fw:${scopeId}:${id}`;
+  if(value.length<=128)return value;
+  // This bounded label is not a content checksum. Actual assets always retain
+  // their verified SHA-256, and duplicate project resource IDs fail atomically.
+  let hash=0xcbf29ce484222325n;for(const byte of new TextEncoder().encode(value)){hash^=BigInt(byte);hash=BigInt.asUintN(64,hash*0x100000001b3n);}
+  return `${value.slice(0,96)}:${hash.toString(16).padStart(16,'0')}`;
 }
 
 function promote(project) {
@@ -110,9 +134,15 @@ const contentTarget=(project,target)=>target.id==='primary'?[target.name,target.
 // root updates only that firmware version, and never copies it to another root.
 export function reconcileProjectControllers(before,after) {
   if(!after.controllers)return after;
+  const generation=before.controllers?.generation??before.epoch;if(after.controllers.generation===generation&&targets(before).some(target=>!after.controllers.targets.some(item=>item.id===target.id)))after.controllers.generation=increment(generation);
   for(const scope of after.controllers.firmwareScopes) {
     const old=scopes(before).find(item=>item.id===scope.id);if(!old)continue;
-    if(scope.revision===old.revision&&!same([old.root,scopeFiles(before,old),scopeBuild(before,old),scopeResources(before,old.id)],[scope.root,scopeFiles(after,scope),scopeBuild(after,scope),scopeResources(after,scope.id)]))touch(scope,after.updatedAt);
+    const sourceChanged=!same(scopeSource(before,old),scopeSource(after,scope)),legacyChanged=!same(scopeLegacyOutput(before,old),scopeLegacyOutput(after,scope));
+    if(splitOutputs(after,scope)) {
+      if(scope.revision===old.revision&&sourceChanged)touch(scope,after.updatedAt);
+      if(legacyChanged)ensureOutput(scope,scope.id,after.updatedAt);
+      for(const output of scope.outputs??[]){const previous=outputOf(old,output.targetId);if(output.revision===(previous?.revision??0)&&!same(boundOutput(before,old,output.targetId),boundOutput(after,scope,output.targetId)))touch(output,after.updatedAt);}
+    } else if(scope.revision===old.revision&&(sourceChanged||legacyChanged))touch(scope,after.updatedAt);
   }
   for(const target of after.controllers.targets) {
     const old=targets(before).find(item=>item.id===target.id);if(old&&target.revision===old.revision&&!same(contentTarget(before,old),contentTarget(after,target)))touch(target,after.updatedAt);
@@ -124,7 +154,7 @@ export function projectControllerContent(project) {
   if(!project.controllers)return undefined;
   const value=clone(project.controllers);value.generation=0;
   for(const target of value.targets){target.epoch=0;target.updatedAt='';}
-  for(const scope of value.firmwareScopes)scope.updatedAt='';
+  for(const scope of value.firmwareScopes){scope.updatedAt='';for(const output of scope.outputs??[])output.updatedAt='';}
   return value;
 }
 
@@ -139,7 +169,15 @@ export function assertStoredControllerVersions(before,after) {
   for(const scope of after.controllers.firmwareScopes) {
     const old=scopes(before).find(item=>item.id===scope.id);if(!old)continue;
     if(scope.createdAt!==old.createdAt||scope.revision<old.revision)fail('PROJECT_ROLLBACK','A firmware scope identity or version moved backwards.');
-    if(scope.revision===old.revision&&!same([old.root,scopeFiles(before,old),scopeBuild(before,old),scopeResources(before,old.id)],[scope.root,scopeFiles(after,scope),scopeBuild(after,scope),scopeResources(after,scope.id)]))fail('FIRMWARE_REVISION_REQUIRED','Firmware source and build changes need their scope revision.');
+    const sourceChanged=!same(scopeSource(before,old),scopeSource(after,scope)),legacyChanged=!same(scopeLegacyOutput(before,old),scopeLegacyOutput(after,scope));
+    if(scope.revision===old.revision&&(sourceChanged||!splitOutputs(after,scope)&&legacyChanged))fail('FIRMWARE_REVISION_REQUIRED','Firmware source and build changes need their scope revision.');
+    for(const previous of old.outputs??[])if(!outputOf(scope,previous.targetId)&&targets(after).some(target=>target.id===previous.targetId&&target.firmwareScopeId===scope.id))fail('FIRMWARE_OUTPUT_REQUIRED','An active controller output cannot be removed by replacing its source scope.');
+    for(const output of scope.outputs??[]) {
+      const previous=outputOf(old,output.targetId);
+      if(previous&&(output.createdAt!==previous.createdAt||output.revision<previous.revision))fail('PROJECT_ROLLBACK','A controller output identity or version moved backwards.');
+      if(output.revision===(previous?.revision??0)&&!same(boundOutput(before,old,output.targetId),boundOutput(after,scope,output.targetId)))fail('OUTPUT_REVISION_REQUIRED','Controller artifacts and selection changes need their own output revision.');
+    }
+    if(splitOutputs(after,scope)&&legacyChanged&&scope.revision===old.revision&&!outputOf(scope,scope.id))fail('OUTPUT_REVISION_REQUIRED','A shared source owner needs its own artifact revision.');
   }
 }
 
@@ -174,7 +212,8 @@ export function applyProjectTargetChanges(project,operations,{expected=projectCo
         collection.firmwareScopes.push({id:scopeId,root,build:clone(firmware.build??{}),revision:0,createdAt:at,updatedAt:at});
         for(const [path,content] of Object.entries(firmware.files??{})){safeProjectPath(path);write(root+path,content,null,true);}
       }
-      collection.targets.push({id:input.id,name:input.name,scene:clone(input.scene),system:clone(input.system??{}),firmwareScopeId:scopeId,revision:0,epoch:0,createdAt:at,updatedAt:at});
+      const retired=targets(project).find(item=>item.id===input.id);
+      collection.targets.push({id:input.id,name:input.name,scene:clone(input.scene),system:clone(input.system??{}),firmwareScopeId:scopeId,revision:retired?increment(retired.revision):0,epoch:retired?increment(retired.epoch):0,createdAt:retired?.createdAt??at,updatedAt:at});
     } else if(operation.type==='configure') {
       exact(operation,['type','targetId','name','scene','system','firmwareScopeId'],'controller configuration');const target=targetOf(draft,targetId);
       if(operation.firmwareScopeId!==undefined){scopeOf(draft,operation.firmwareScopeId);if(targetId==='primary'&&operation.firmwareScopeId!=='primary')fail('FIRMWARE_SCOPE_CONFLICT','The primary controller retains the legacy firmware scope.');target.firmwareScopeId=operation.firmwareScopeId;}
@@ -187,6 +226,7 @@ export function applyProjectTargetChanges(project,operations,{expected=projectCo
       exact(operation,['type','targetId','removeFirmware'],'remove controller');if(targetId==='primary')fail('PRIMARY_TARGET_REQUIRED','The primary controller cannot be removed.');
       const target=targetOf(draft,targetId),scope=scopeOf(draft,target.firmwareScopeId);
       collection.targets=collection.targets.filter(item=>item.id!==targetId);collection.links=collection.links.filter(link=>link.a!==targetId&&link.b!==targetId);
+      collection.generation=increment(collection.generation);
       if(operation.removeFirmware===true){if(scope.id==='primary'||collection.targets.some(item=>item.firmwareScopeId===scope.id))fail('FIRMWARE_SCOPE_IN_USE','Other controllers still use this firmware scope.');collection.firmwareScopes=collection.firmwareScopes.filter(item=>item.id!==scope.id);for(const path of Object.keys(draft.files))if(path.startsWith(scope.root))delete draft.files[path];draft.resources=draft.resources.filter(item=>item.firmwareScopeId!==scope.id);}
       else if(operation.removeFirmware!==undefined&&operation.removeFirmware!==false)fail('INVALID_CHANGESET','Use an explicit boolean firmware removal decision.');
     } else if(operation.type==='removeFirmwareScope') {
@@ -208,9 +248,10 @@ export function applyProjectTargetChanges(project,operations,{expected=projectCo
       else {if(!Object.hasOwn(draft.files,path))fail('FILE_NOT_FOUND','The firmware source does not exist.');if(Object.hasOwn(operation,'expectedContent')&&draft.files[path]!==operation.expectedContent)fail('FILE_CONFLICT','The firmware source changed before removal.');delete draft.files[path];}
     } else if(operation.type==='setFirmware') {
       exact(operation,['type','targetId','build','resources'],'firmware update');const target=targetOf(draft,targetId),scope=scopeOf(draft,target.firmwareScopeId);
-      if(operation.build!==undefined){if(scope.id==='primary')draft.build=clone(operation.build);else scope.build=clone(operation.build);}
-      if(operation.resources!==undefined){if(!Array.isArray(operation.resources))fail('INVALID_RESOURCE','Supply a firmware resource list.');draft.resources=draft.resources.filter(item=>!scopeResources(draft,scope.id).includes(item));for(const resource of operation.resources){if(resource.firmwareScopeId!==undefined&&resource.firmwareScopeId!==scope.id)fail('FIRMWARE_SCOPE_CONFLICT','A firmware asset belongs to another scope.');draft.resources.push({...clone(resource),firmwareScopeId:scope.id});}}
-      touch(scope,at);
+      const bound=splitOutputs(draft,scope)||targetId!==scope.id,output=bound?ensureOutput(scope,targetId,at):null;
+      if(operation.build!==undefined){if(targetId!==scope.id)output.build=clone(operation.build);else if(scope.id==='primary')draft.build=clone(operation.build);else scope.build=clone(operation.build);}
+      if(operation.resources!==undefined){if(!Array.isArray(operation.resources))fail('INVALID_RESOURCE','Supply a firmware resource list.');const retired=new Set(targetResources(draft,scope,targetId));draft.resources=draft.resources.filter(item=>!retired.has(item));for(const resource of operation.resources){if(resource.firmwareScopeId!==undefined&&resource.firmwareScopeId!==scope.id||resource.firmwareTargetId!==undefined&&resource.firmwareTargetId!==targetId)fail('FIRMWARE_SCOPE_CONFLICT','A firmware asset belongs to another controller output.');draft.resources.push({...clone(resource),firmwareScopeId:scope.id,...(bound?{firmwareTargetId:targetId}:{})});}}
+      touch(output??scope,at);
     } else if(operation.type==='checkpoint') {
       exact(operation,['type','targetId','checkpoint'],'controller checkpoint');extra.push({type:'checkpoint',checkpoint:{...clone(operation.checkpoint),target:projectTargetContext(draft,targetId)}});
     } else fail('INVALID_CHANGESET','Unknown controller operation.');

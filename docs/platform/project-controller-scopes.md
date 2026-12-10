@@ -24,7 +24,9 @@ const result=applyProjectTargetChanges(original,[
 
 新增独立固件成员默认使用 `firmware/<id>/`，没有传入 files 时保持空目录的逻辑记录。`add` 不移动主固件。只有明确的 `setFirmwareRoot` 操作才在 `''` 与 `firmware/primary/` 之间原子迁移主固件；出现路径冲突时整体失败，原文件保留。需要并列开发时，主固件和底盘固件分别位于 `firmware/primary/main/...`、`firmware/chassis/main/...`。
 
-共享源码必须明确填写新成员的 `firmwareScopeId`，指向已有作用域，例如 `target:{id:'peer',name:'共享固件的成员',scene:peerScene,firmwareScopeId:'primary'}`。此时不得同时传入另一份 firmware。共享者看到同一份源码与构建记录；构建和装载仍须核对镜像所声明的 productId、board、chip，不得据此跨 MCU 使用旧镜像。
+共享源码必须明确填写新成员的 `firmwareScopeId`，指向已有作用域，例如 `target:{id:'peer',name:'共享固件的成员',scene:peerScene,firmwareScopeId:'primary'}`。此时不得同时传入另一份 firmware。共享者看到同一份源码，各自保存构建、镜像资源与装载选择；构建和装载仍须核对镜像所声明的 productId、board、chip，不得据此跨 MCU 使用旧镜像。
+
+共享作用域按需增加 `outputs` 数组，记录 targetId/revision/createdAt/updatedAt。作用域原所有者的构建仍位于旧 `build` 位置，其 output 只保存版本元数据；其他成员的构建保存在各自 output.build 中。资源用 firmwareTargetId 绑定到成员，构建 descriptor.paths 只能引用该成员自己的本地固件资产。`setFirmware` 替换一个成员的构建或 selection 时不会删除其他成员的资源。没有独立输出的共享新成员从空构建开始，不能借用原所有者的旧镜像。
 
 ## API
 
@@ -32,13 +34,13 @@ const result=applyProjectTargetChanges(original,[
 
 - `listProjectTargets(project)`：成员摘要。
 - `resolveProjectTarget(project,id='primary')`：返回 id/name/primary/scene/system/files/build/resources/firmwareScopeId、成员版本和时间；`firmware` 内还有 scopeId/root/files/build/resources/revision/createdAt/updatedAt。files 为作用域内的相对路径。
-- `projectTargetContext(project,id)`、`assertProjectTargetContext(project,expected)`：检查 `{projectId,generation,targetId,revision,epoch,firmwareScopeId,firmwareRevision}`，拒绝迟到的源码、构建及场景响应。
+- `projectTargetContext(project,id)`、`assertProjectTargetContext(project,expected)`：检查 `{projectId,generation,targetId,revision,epoch,firmwareScopeId,firmwareRevision,outputRevision}`，拒绝迟到的源码、构建及场景响应。旧检查点缺少 outputRevision 时按 0 读取。
 - `applyProjectTargetChanges(project,operations,{expected,expectedTarget,now,validateScene})`：返回普通项目变更回执，不修改传入对象。
 - `beginProjectTargetEpoch(project,id,{expected,now})`：推进一个成员的运行 epoch，不推进源码 revision。
 - `projectTargetStorageIdentity(project,id,{legacyPrimary:false})`：主成员返回原 projectId，显式旧迁移主成员返回 null，其他成员返回 `${projectId}/controller/${id}`。运行服务将非空值取 SHA-256 后作为 Flash/TF namespace。固件共享不共享可写介质。
-- `projectFirmwareResourceId(scopeId,id)`：主固件保留旧 ID，其他固件使用 `fw:<scopeId>:<id>`；过长 ID 直接失败。资源和构建 descriptor.paths 必须使用同一组映射。
+- `projectFirmwareResourceId(scopeId,id,controllerId=scopeId)`：作用域所有者保留原命名（主固件旧 ID，其他固件 `fw:<scopeId>:<id>`），共享成员使用 `fwt:<scopeId>:<controllerId>:<id>`。长名称保留前缀并增加确定性的标签摘要，将长度限制在 128 字符内；标签摘要不代替资产 SHA-256。资源和构建 descriptor.paths 必须使用同一组映射。
 
-项目 controller 同时提供 `getTarget`、`getTargetContext`、`applyTargets`、`beginTargetEpoch`。原 `get/apply/getContext/beginEpoch` 保留。根文件编辑器改动某一固件目录时，只推进对应的 firmwareRevision；根 scene/system 改动对应主成员 revision。整项目 activate 推进 generation，各成员单独启停只推进自己的 epoch。
+项目 controller 同时提供 `getTarget`、`getTargetContext`、`applyTargets`、`beginTargetEpoch`。原 `get/apply/getContext/beginEpoch` 保留。根文件编辑器改动某一固件目录时，只推进对应的 firmwareRevision；根 scene/system 改动对应主成员 revision。共享源码修改会作废全部共享成员的旧源上下文；一个成员更新产物或 selection 只推进自己的 outputRevision。原单主控与独立固件作用域没有 outputs 时保留既有版本行为。整项目 activate 或删除成员会推进 generation，防止删除后重加相同 ID 的成员接受旧请求；各成员单独启停只推进自己的 epoch。
 
 支持的成员操作为 `add`、`configure`、`remove`、`writeFile`、`deleteFile`、`setFirmware`、`setFirmwareRoot`、`setLinks`、`removeFirmwareScope`、`checkpoint`。`setFirmware` 接收目标成员的 build 和资源数组，将资源标记 firmwareScopeId；传入资源 ID 在整个项目内仍须唯一。迟到的构建写回应带开始时的 `expectedTarget`。不要把 `resolveProjectTarget` 的投影交给 `store.save`；保存对象始终是完整项目。
 

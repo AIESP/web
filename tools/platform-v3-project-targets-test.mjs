@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createProject,createProjectController,applyProjectChanges,validateProject,forkProjectDocument} from '../web/platform/v3/project.js';
 import {applyProjectTargetChanges,resolveProjectTarget,projectTargetContext,assertProjectTargetContext,projectTargetStorageIdentity,listProjectTargets,projectFirmwareResourceId} from '../web/platform/v3/project-targets.js';
-import {createProjectStore} from '../web/platform/v3/project-storage.js';
+import {createProjectStore,hashProjectBytes} from '../web/platform/v3/project-storage.js';
 import {createProjectZip,readProjectZip} from '../web/platform/v3/project-zip.js';
 import {buildProjectShare,readProjectShare} from '../web/platform/v3/project-sharing.js';
 
@@ -134,4 +134,76 @@ test('source member ordering in an ordinary ZIP cannot create a false scope revi
     await store.importArchive(decoded.project,decoded.assets);assert.deepEqual((await store.load(p.projectId)).files,p.files);
     assert.throws(()=>apply(p,[add('constructor')]),{code:'INVALID_PROJECT_TARGETS'});
   } finally {store.close();}
+});
+
+async function sharedOutputFixture() {
+  const store=createProjectStore({name:`shared-outputs-${++sequence}`,indexedDB:null});
+  const p=single();p.scene=scene('m5stack-core2-v11');
+  const multi=apply(p,[{type:'add',target:{id:'chassis',name:'S3 controller',scene:scene('m5stack-k151'),firmwareScopeId:'primary'}}]);
+  const sourceFingerprint=await hashProjectBytes(JSON.stringify(Object.entries(resolveProjectTarget(multi).files).sort(([a],[b])=>a.localeCompare(b))));
+  // Controlled metadata/byte fixtures exercise persistence, not guest execution.
+  const definitions=[['primary','esp32','core2','m5stack-core2-v11',0],['chassis','esp32s3','stackchan','m5stack-k151',9]],outputs=[];
+  for(const [id,chip,board,productId,chipId] of definitions) {
+    const data=new Uint8Array(32);data.set([0xe9,1,2,3]);data[12]=chipId;data[31]=chipId+41;
+    const asset=await store.putAsset(data),resourceId=projectFirmwareResourceId('primary','firmware-build-app',id);
+    const resource={id:resourceId,type:'firmware-file',group:'build',storage:'local',path:'app.bin',sha256:asset.sha256,bytes:data.length};
+    const build={selection:{type:'build'},lastBuild:{format:'image',paths:[resourceId],sourceFingerprint,receipt:{profile:chip,target:chip,device:{productId,board,chip},artifacts:[{path:'app.bin',sha256:asset.sha256,bytes:data.length}]}}};
+    outputs.push({id,build,resource,data});
+  }
+  return {store,multi,outputs};
+}
+
+test('one source tree retains two chip-specific builds, selections and assets without changing the other output context',async()=>{
+  const {store,multi,outputs}=await sharedOutputFixture();
+  try {
+    const controller=createProjectController(multi,{now:t1}),beforeB=controller.getTargetContext('chassis');
+    controller.applyTargets([{type:'setFirmware',targetId:'primary',build:outputs[0].build,resources:[outputs[0].resource]}]);
+    assert.deepEqual(controller.getTargetContext('chassis'),beforeB);const beforeA=controller.getTargetContext();
+    controller.applyTargets([{type:'setFirmware',targetId:'chassis',build:outputs[1].build,resources:[outputs[1].resource]}],{expectedTarget:beforeB});
+    assert.deepEqual(controller.getTargetContext(),beforeA);assert.equal(Object.keys(controller.get().files).length,1);assert.equal(controller.get().files['firmware/chassis/main/main.c'],undefined);
+    for(const output of outputs){assert.deepEqual(controller.getTarget(output.id).build,output.build);assert.equal(controller.getTarget(output.id).resources.length,1);assert.equal(controller.getTarget(output.id).resources[0].sha256,output.resource.sha256);}
+    assert.equal(controller.get().controllers.firmwareScopes[0].outputs.find(value=>value.targetId==='primary').build,undefined);
+    await store.save(controller.get());const stableA=controller.getTargetContext(),oldB=controller.getTargetContext('chassis');
+    controller.applyTargets([{type:'setFirmware',targetId:'chassis',build:{...outputs[1].build,selection:{type:'scene'}}}]);
+    assert.deepEqual(controller.getTargetContext(),stableA);assert.throws(()=>assertProjectTargetContext(controller.get(),oldB),{code:'STALE_TARGET_CONTEXT'});assert.equal(controller.getTarget('chassis').firmware.revision,0);
+    controller.applyTargets(outputs.map(output=>({type:'checkpoint',targetId:output.id,checkpoint:{taskId:`built-${output.id}`,state:{ready:true}}})));await store.save(controller.get());
+    const decoded=await readProjectZip(await createProjectZip(controller.get(),{getAsset:hash=>store.getAsset(hash)}));assert.deepEqual(decoded.project,controller.get());assert.equal(decoded.assets.length,2);
+    for(const output of outputs)assert.deepEqual(decoded.assets.find(asset=>asset.sha256===output.resource.sha256).data,output.data);
+    await store.importArchive(decoded.project,decoded.assets);
+    const publicProject=apply(controller.get(),[
+      {type:'configure',scene:{...controller.getTarget().scene,firmware:{url:'https://example.com/primary.bin'}}},
+      {type:'configure',targetId:'chassis',scene:{...controller.getTarget('chassis').scene,firmware:{url:'https://example.com/chassis.bin'}}},
+      ...outputs.map(output=>({type:'setFirmware',targetId:output.id,build:{...output.build,selection:{type:'scene'}}})),
+    ]);
+    const publicUrl=buildProjectShare(publicProject,'https://example.com/web/platform/'),publicCode=new URLSearchParams(new URL(publicUrl).hash.slice(1)).get('project'),publicCopy=readProjectShare(publicCode,publicUrl);
+    assert.equal(JSON.stringify(publicCopy).includes('lastBuild'),false);assert.equal(publicCopy.resources.length,0);assert.equal(resolveProjectTarget(publicCopy,'chassis').build.lastBuild,undefined);
+    const beforeSource=outputs.map(output=>controller.getTargetContext(output.id));
+    controller.applyTargets([{type:'writeFile',path:'main/main.c',content:'shared source changed'}]);
+    for(const context of beforeSource)assert.throws(()=>assertProjectTargetContext(controller.get(),context),{code:'STALE_TARGET_CONTEXT'});
+    assert.equal(controller.getTarget().firmware.revision,1);assert.equal(controller.getTarget('chassis').firmware.revision,1);
+  } finally {store.close();}
+});
+
+test('stored output versions and bound asset references reject cross-controller overwrite even with a newer project revision',async()=>{
+  const {store,multi,outputs}=await sharedOutputFixture();
+  try {
+    let p=apply(multi,outputs.map(output=>({type:'setFirmware',targetId:output.id,build:output.build,resources:[output.resource]})));await store.save(p);
+    const bad=structuredClone(p);bad.revision++;bad.controllers.firmwareScopes[0].outputs.find(output=>output.targetId==='chassis').build.selection={type:'scene'};
+    await assert.rejects(store.save(bad),{code:'OUTPUT_REVISION_REQUIRED'});
+    const cross=structuredClone(p);cross.controllers.firmwareScopes[0].outputs.find(output=>output.targetId==='chassis').build.lastBuild.paths=[outputs[0].resource.id];
+    assert.throws(()=>validateProject(cross),{code:'FIRMWARE_OUTPUT_RESOURCE'});
+    const overwritten=structuredClone(p);overwritten.revision++;overwritten.controllers.firmwareScopes[0].outputs=overwritten.controllers.firmwareScopes[0].outputs.filter(output=>output.targetId!=='chassis');
+    overwritten.resources=overwritten.resources.filter(resource=>resource.firmwareTargetId!=='chassis');
+    await assert.rejects(store.save(overwritten),{code:'FIRMWARE_OUTPUT_REQUIRED'});
+    assert.deepEqual(await store.load(p.projectId),p);
+  } finally {store.close();}
+});
+
+test('long shared controller names get stable bounded resource IDs and remove/re-add cannot reuse a pending target context',()=>{
+  const scope='s'.repeat(64),target='t'.repeat(64),id='firmware-build-app-'+('a'.repeat(64)),allocated=projectFirmwareResourceId(scope,id,target);
+  assert.ok(allocated.length<=128);assert.equal(projectFirmwareResourceId(scope,id,target),allocated);assert.notEqual(projectFirmwareResourceId(scope,id,target.slice(0,-1)+'u'),allocated);
+  let p=apply(single(),[add('chassis','primary'),{type:'configure',targetId:'chassis',name:'before removal'},{type:'checkpoint',targetId:'chassis',checkpoint:{taskId:'old-target',state:{waiting:true}}}]);const old=projectTargetContext(p,'chassis');
+  p=apply(p,[{type:'remove',targetId:'chassis'}]);p=apply(p,[add('chassis','primary')]);validateProject(p);
+  assert.throws(()=>assertProjectTargetContext(p,old),{code:'STALE_TARGET_CONTEXT'});assert.equal(p.checkpoints[0].target.generation,old.generation);assert.ok(p.controllers.generation>old.generation);
+  const combined=apply(p,[{type:'remove',targetId:'chassis'},add('chassis','primary')]);assert.ok(projectTargetContext(combined,'chassis').revision>projectTargetContext(p,'chassis').revision);assert.throws(()=>assertProjectTargetContext(combined,projectTargetContext(p,'chassis')),{code:'STALE_TARGET_CONTEXT'});
 });

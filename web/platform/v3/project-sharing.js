@@ -33,7 +33,7 @@ export function buildProjectShare(project, baseUrl) {
   for (const item of resources) verifySource(item.url,baseUrl);
   const value = {kind:'aiesp-project-share',version:1,name:project.name,scene:project.scene,system:project.system,
     ...(project.models?.length?{models:project.models}:{}),
-    ...(project.controllers?{controllers:{...project.controllers,firmwareScopes:project.controllers.firmwareScopes.map(scope=>scope.id==='primary'?scope:{...scope,build:{}})}}:{}),resources};
+    ...(project.controllers?{controllers:{...project.controllers,firmwareScopes:project.controllers.firmwareScopes.map(scope=>({...scope,...(scope.id==='primary'?{}:{build:{}}),...(scope.outputs?{outputs:scope.outputs.map(output=>({...output,...(output.targetId===scope.id?{}:{build:{}})}))}:{})}))}}:{}),resources};
   assertSafeJson(value,{maxBytes:MAX_SHARE_BYTES});
   const bytes = new TextEncoder().encode(JSON.stringify(value));
   const code = btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
