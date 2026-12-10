@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "fixture": "m5stack-stopwatch",
+  "check": "native-source-to-wasm",
+  "tests": [
+    {
+      "name": "exact origin preflight, unauthorized origin, token, Host and private pairing file",
+      "details": true
+    },
+    {
+      "name": "fixed template blocks user build scripts and pre-accept cancellation",
+      "details": true
+    },
+    {
+      "name": "active cancellation reaps the process group and removes build files",
+      "details": {
+        "elapsedMs": 173
+      }
+    },
+    {
+      "name": "abort after acceptance and before the client receives the build ID",
+      "details": true
+    },
+    {
+      "name": "compilation cannot read files outside the allowed roots",
+      "details": true
+    },
+    {
+      "name": "real compilation reports source-relative error location",
+      "details": true
+    },
+    {
+      "name": "corrected C/C++ source produces SHA-256 verified ESP-IDF flash files",
+      "details": true
+    },
+    {
+      "name": "browser client rejects changed artifact bytes",
+      "details": true
+    },
+    {
+      "name": "genuine WASM ROM boot and UART output after routed Button A input",
+      "details": {
+        "wasmSha256": "b4fb26a5f0e8a96b0425978ac9fb069cecbb0ec610499172dae0fdf6a931ca63",
+        "romSha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+        "bootMarker": "AIESP_BUILT_GUEST_READY",
+        "gpioMarker": "AIESP_BUILT_GPIO2_LOW"
+      }
+    }
+  ],
+  "host": {
+    "available": true,
+    "compilerVersion": "esp-14.2.0_20251107",
+    "flashBytes": 4194304,
+    "isolation": "macos-seatbelt",
+    "profile": "esp-idf-v5.5.3-esp32s3",
+    "scope": "local",
+    "sdkVersion": "v5.5.3",
+    "target": "esp32s3",
+    "version": 1
+  },
+  "compileFailure": {
+    "elapsedMs": 7384,
+    "diagnostics": [
+      {
+        "path": "main/main.c",
+        "line": 14,
+        "column": 10,
+        "severity": "error",
+        "message": "'aiesp_unknown_symbol' undeclared (first use in this function)"
+      }
+    ]
+  },
+  "compileSuccess": {
+    "profile": "esp-idf-v5.5.3-esp32s3",
+    "target": "esp32s3",
+    "sdkVersion": "v5.5.3",
+    "compilerVersion": "esp-14.2.0_20251107",
+    "sourceSha256": "2e43bb07c457f1376270e2a92091b44dffc32012d26062743ef2f67bdd0e0d15",
+    "flashBytes": 4194304,
+    "artifacts": [
+      {
+        "index": 0,
+        "path": "flasher_args.json",
+        "bytes": 919,
+        "sha256": "d5c19e7126f13e3059beaeaa251b14c22ea0470e6d0919428e1082d2bb432001",
+        "offset": null
+      },
+      {
+        "index": 1,
+        "path": "bootloader/bootloader.bin",
+        "bytes": 20608,
+        "sha256": "053ef23db64fc0a375b2b1d9ec5bfa745d9dd0b19b98b8e113af3bf2a19c14fc",
+        "offset": 0
+      },
+      {
+        "index": 2,
+        "path": "partition_table/partition-table.bin",
+        "bytes": 3072,
+        "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+        "offset": 32768
+      },
+      {
+        "index": 3,
+        "path": "aiesp_firmware.bin",
+        "bytes": 133792,
+        "sha256": "6598fe702b5348dd8483f3999d84efef0b8888694a0b2a242a3324b3410ce8f6",
+        "offset": 65536
+      }
+    ],
+    "elapsedMs": 10412,
+    "logCount": 894
+  }
+}
