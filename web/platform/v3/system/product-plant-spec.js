@@ -114,7 +114,8 @@ function geometry(value, path, visual) {
 
 function bodySpec(value, path) {
   const entry = object(value, ['id', 'kind', 'positionM', 'rotation', 'collision', 'appearance', 'massKg',
-    'centerOfMassM', 'inertiaKgM2', 'translationAxes', 'rotationAxes', 'source'], path);
+    'centerOfMassM', 'inertiaKgM2', 'translationAxes', 'rotationAxes', 'linearDamping', 'angularDamping',
+    'contactEnabled', 'source'], path);
   const kind = choice(entry.kind, ['fixed', 'dynamic'], `${path}.kind`);
   const collision = geometry(entry.collision, `${path}.collision`, false);
   const {friction, restitution, ...shape} = collision;
@@ -126,7 +127,11 @@ function bodySpec(value, path) {
     appearance: geometry(entry.appearance ?? shape, `${path}.appearance`, true),
     source: source(entry.source, `${path}.source`),
   };
-  const movingFields = ['massKg', 'centerOfMassM', 'inertiaKgM2', 'translationAxes', 'rotationAxes'];
+  if (entry.contactEnabled !== undefined) {
+    result.contactEnabled = choice(entry.contactEnabled, [true, false], `${path}.contactEnabled`);
+  }
+  const movingFields = ['massKg', 'centerOfMassM', 'inertiaKgM2', 'translationAxes', 'rotationAxes',
+    'linearDamping', 'angularDamping'];
   if (kind === 'fixed') {
     const field = movingFields.find(key => entry[key] !== undefined);
     if (field) invalid(`${path}.${field}`, 'requires a dynamic body');
@@ -143,6 +148,9 @@ function bodySpec(value, path) {
   }
   result.translationAxes = booleans(entry.translationAxes ?? [true, true, true], `${path}.translationAxes`);
   result.rotationAxes = booleans(entry.rotationAxes ?? [true, true, true], `${path}.rotationAxes`);
+  for (const key of ['linearDamping', 'angularDamping']) {
+    if (entry[key] !== undefined) result[key] = number(entry[key], 0, 12, `${path}.${key}`);
+  }
   return result;
 }
 
@@ -172,7 +180,7 @@ function mountSpec(value, path, bodies) {
 
 function jointSpec(value, path, bodies) {
   const entry = object(value, ['id', 'kind', 'parentId', 'childId', 'parentAnchorM', 'childAnchorM',
-    'axis', 'limitsRad', 'frictionNm', 'dampingNmsPerRad'], path);
+    'axis', 'limitsRad', 'frictionNm', 'dampingNmsPerRad', 'closure'], path);
   const id = identifier(entry.id, `${path}.id`);
   const kind = choice(entry.kind, ['fixed', 'revolute'], `${path}.kind`);
   const parentId = identifier(entry.parentId, `${path}.parentId`);
@@ -189,12 +197,14 @@ function jointSpec(value, path, bodies) {
   if (Math.hypot(...sub(end, start)) > 0.0001) invalid(path, 'initial anchors differ by more than 0.1 mm');
   const result = {id, kind, parentId, childId, parentAnchorM, childAnchorM};
   if (kind === 'fixed') {
-    const field = ['axis', 'limitsRad', 'frictionNm', 'dampingNmsPerRad'].find(key => entry[key] !== undefined);
+    const field = ['axis', 'limitsRad', 'frictionNm', 'dampingNmsPerRad', 'closure'].find(key => entry[key] !== undefined);
     if (field) invalid(`${path}.${field}`, 'requires a revolute joint');
     return result;
   }
+  if (entry.closure !== undefined) result.closure = choice(entry.closure, [true, false], `${path}.closure`);
   result.axis = unitVector(entry.axis, 3, `${path}.axis`);
   if (entry.limitsRad !== undefined) {
+    if (result.closure) invalid(`${path}.limitsRad`, 'put angular limits on a primary joint in the loop');
     result.limitsRad = ascending(entry.limitsRad, 2, -Math.PI + 0.01, Math.PI - 0.01, `${path}.limitsRad`);
     if (result.limitsRad[0] > 0 || result.limitsRad[1] < 0) invalid(`${path}.limitsRad`, 'must include the initial zero angle');
   }
@@ -218,29 +228,55 @@ function pwmSpec(value, path, dc) {
 }
 
 function actuatorSpec(value, path, joints) {
-  const entry = object(value, ['id', 'kind', 'jointId', 'pwm', 'reversePwm', 'direction', 'referenceVoltageV', 'maxSupplyVoltageV', 'stallTorqueNm',
+  const entry = object(value, ['id', 'kind', 'jointId', 'pwm', 'reversePwm', 'drive', 'railId', 'direction',
+    'referenceVoltageV', 'minSupplyVoltageV', 'maxSupplyVoltageV', 'stallTorqueNm', 'maxCommandSpeedRadS',
     'noLoadSpeedRadS', 'idleCurrentA', 'stallCurrentA', 'angleRangeRad', 'stiffnessNmPerRad',
-    'dampingNmsPerRad', 'speedGainNmsPerRad', 'deadbandUs', 'source'], path);
+    'dampingNmsPerRad', 'speedGainNmsPerRad', 'deadbandUs', 'controlModel', 'source'], path);
   const jointId = identifier(entry.jointId, `${path}.jointId`);
   const joint = joints.get(jointId);
-  const kind = choice(entry.kind, ['pwm-position', 'pwm-continuous', 'dual-pwm-dc'], `${path}.kind`);
+  const kind = choice(entry.kind, ['pwm-position', 'pwm-continuous', 'dual-pwm-dc', 'bus-velocity'], `${path}.kind`);
   const dc = kind === 'dual-pwm-dc';
+  const bus = kind === 'bus-velocity';
   if (joint?.kind !== 'revolute') invalid(`${path}.jointId`, 'requires a revolute joint');
+  if (joint.closure) invalid(`${path}.jointId`, 'bind the actuator to a primary joint in the loop');
   const idleCurrentA = number(entry.idleCurrentA, 0, 20, `${path}.idleCurrentA`);
   const referenceVoltageV = number(entry.referenceVoltageV, 1, 24, `${path}.referenceVoltageV`);
   const actuator = {
     id: identifier(entry.id, `${path}.id`), kind, jointId,
-    pwm: pwmSpec(entry.pwm, `${path}.pwm`, dc),
     direction: choice(entry.direction ?? 1, [1, -1], `${path}.direction`),
     referenceVoltageV,
     maxSupplyVoltageV: number(entry.maxSupplyVoltageV ?? Math.min(24, referenceVoltageV * 1.25),
       referenceVoltageV, 24, `${path}.maxSupplyVoltageV`),
     stallTorqueNm: number(entry.stallTorqueNm, 0.001, 2, `${path}.stallTorqueNm`),
-    noLoadSpeedRadS: number(entry.noLoadSpeedRadS, 0.1, 80, `${path}.noLoadSpeedRadS`),
+    noLoadSpeedRadS: number(entry.noLoadSpeedRadS, 0.1, bus ? 500 : 80, `${path}.noLoadSpeedRadS`),
     idleCurrentA,
     stallCurrentA: number(entry.stallCurrentA, idleCurrentA, 20, `${path}.stallCurrentA`),
     source: source(entry.source, `${path}.source`),
   };
+  if (entry.railId !== undefined) actuator.railId = identifier(entry.railId, `${path}.railId`);
+  if (entry.minSupplyVoltageV !== undefined) {
+    actuator.minSupplyVoltageV = number(entry.minSupplyVoltageV, 0, referenceVoltageV, `${path}.minSupplyVoltageV`);
+  }
+  if (entry.controlModel !== undefined) {
+    if (kind !== 'pwm-position') invalid(`${path}.controlModel`, 'requires a position actuator');
+    actuator.controlModel = choice(entry.controlModel, ['constraint'], `${path}.controlModel`);
+  }
+  if (bus) {
+    const inapplicable = ['pwm', 'reversePwm', 'angleRangeRad', 'stiffnessNmPerRad', 'dampingNmsPerRad', 'deadbandUs']
+      .find(key => entry[key] !== undefined);
+    if (inapplicable) invalid(`${path}.${inapplicable}`, 'does not apply to a bus velocity actuator');
+    if (joint.limitsRad) invalid(`${path}.jointId`, 'a velocity actuator needs a joint without angular limits');
+    const drive = object(entry.drive, ['instanceId'], `${path}.drive`);
+    actuator.drive = {instanceId: identifier(drive.instanceId, `${path}.drive.instanceId`)};
+    actuator.maxCommandSpeedRadS = number(entry.maxCommandSpeedRadS ?? Math.min(actuator.noLoadSpeedRadS, 100),
+      0.1, Math.min(actuator.noLoadSpeedRadS, 100), `${path}.maxCommandSpeedRadS`);
+    actuator.speedGainNmsPerRad = number(entry.speedGainNmsPerRad, 0.0001, 0.3, `${path}.speedGainNmsPerRad`);
+    return actuator;
+  }
+  if (entry.drive !== undefined || entry.maxCommandSpeedRadS !== undefined) {
+    invalid(path, 'bus drive fields require a bus velocity actuator');
+  }
+  actuator.pwm = pwmSpec(entry.pwm, `${path}.pwm`, dc);
   if (dc) {
     if (joint.limitsRad) invalid(`${path}.jointId`, 'a DC motor needs a joint without angular limits');
     const reverse = object(entry.reversePwm, ['instanceId', 'channel'], `${path}.reversePwm`);
@@ -260,7 +296,7 @@ function actuatorSpec(value, path, joints) {
       invalid(path, 'continuous actuator parameters do not apply to a position actuator');
     }
     actuator.angleRangeRad = ascending(entry.angleRangeRad, 3, ...joint.limitsRad, `${path}.angleRangeRad`);
-    actuator.stiffnessNmPerRad = number(entry.stiffnessNmPerRad, 0.0001, 3, `${path}.stiffnessNmPerRad`);
+    actuator.stiffnessNmPerRad = number(entry.stiffnessNmPerRad, 0.0001, 30, `${path}.stiffnessNmPerRad`);
     actuator.dampingNmsPerRad = number(entry.dampingNmsPerRad, 0, 0.3, `${path}.dampingNmsPerRad`);
   } else {
     if (joint.limitsRad) invalid(`${path}.jointId`, 'a continuous actuator needs a joint without angular limits');
@@ -312,6 +348,52 @@ function batterySpec(value, path) {
   };
 }
 
+function powerNetworkSpec(value) {
+  const path = 'plant.powerNetwork';
+  const entry = object(value, ['packs', 'rails'], path);
+  const packs = Array.from(array(entry.packs, 1, 8, `${path}.packs`), (value, i) => {
+    const packPath = `${path}.packs[${i}]`;
+    const {id, battery} = object(value, ['id', 'battery'], packPath);
+    const parameters = batterySpec(battery, `${packPath}.battery`);
+    if (parameters.internalResistanceOhm < 0.001) {
+      invalid(`${packPath}.battery.internalResistanceOhm`, 'OR-connected packs need at least 0.001 Ω');
+    }
+    return {id: identifier(id, `${packPath}.id`), battery: parameters};
+  });
+  uniqueMap(packs, pack => pack.id, `${path}.packs`);
+  const rails = Array.from(array(entry.rails, 1, 12, `${path}.rails`), (value, i) => {
+    const railPath = `${path}.rails[${i}]`;
+    const rail = object(value, ['id', 'inputRailId', 'voltageV', 'minimumInputVoltageV',
+      'efficiency', 'idleLoadA', 'currentLimitA', 'source'], railPath);
+    const voltageV = number(rail.voltageV, 0.1, 24, `${railPath}.voltageV`);
+    const currentLimitA = number(rail.currentLimitA, 0.01, 40, `${railPath}.currentLimitA`);
+    return {
+      id: identifier(rail.id, `${railPath}.id`), voltageV, currentLimitA,
+      ...(rail.inputRailId == null ? {} : {inputRailId: identifier(rail.inputRailId, `${railPath}.inputRailId`)}),
+      minimumInputVoltageV: number(rail.minimumInputVoltageV ?? voltageV, voltageV, 24, `${railPath}.minimumInputVoltageV`),
+      efficiency: number(rail.efficiency ?? 1, 0.1, 1, `${railPath}.efficiency`),
+      idleLoadA: number(rail.idleLoadA ?? 0, 0, currentLimitA, `${railPath}.idleLoadA`),
+      source: source(rail.source, `${railPath}.source`),
+    };
+  });
+  const byId = uniqueMap(rails, rail => rail.id, `${path}.rails`);
+  const maximumPackVoltageV = Math.max(...packs.map(pack => pack.battery.openCircuitVoltageCurve.at(-1)[1]));
+  for (const rail of rails) {
+    let input = rail.inputRailId;
+    const visited = new Set([rail.id]);
+    const available = input ? byId.get(input)?.voltageV : maximumPackVoltageV;
+    if (!available || available < rail.minimumInputVoltageV) {
+      invalid(`${path}.rails`, `insufficient or missing source for ${rail.id}`);
+    }
+    while (input) {
+      if (visited.has(input)) invalid(`${path}.rails`, `cyclic rail supply through ${input}`);
+      visited.add(input);
+      input = byId.get(input)?.inputRailId;
+    }
+  }
+  return {packs, rails};
+}
+
 function uniqueMap(values, key, path) {
   const result = new Map();
   for (const value of values) {
@@ -324,10 +406,10 @@ function uniqueMap(values, key, path) {
 
 export function validateProductPlantSpec(value) {
   const entry = object(value, ['type', 'version', 'name', 'stepSeconds', 'gravityMps2', 'bodies', 'joints',
-    'actuators', 'sensors', 'battery', 'mounts'], 'plant');
+    'actuators', 'sensors', 'battery', 'powerNetwork', 'mounts'], 'plant');
   choice(entry.type, [PRODUCT_PLANT_TYPE], 'plant.type');
   choice(entry.version, [PRODUCT_PLANT_VERSION], 'plant.version');
-  const bodies = Array.from(array(entry.bodies, 1, 24, 'plant.bodies'), (body, i) => bodySpec(body, `plant.bodies[${i}]`));
+  const bodies = Array.from(array(entry.bodies, 1, 40, 'plant.bodies'), (body, i) => bodySpec(body, `plant.bodies[${i}]`));
   const bodyById = uniqueMap(bodies, body => body.id, 'plant.bodies');
   const mounts = Array.from(array(entry.mounts ?? [], 0, 24, 'plant.mounts'), (mount, i) => mountSpec(mount, `plant.mounts[${i}]`, bodyById));
   uniqueMap(mounts, mount => mount.id, 'plant.mounts');
@@ -338,29 +420,50 @@ export function validateProductPlantSpec(value) {
     if (total > 25) invalid('plant.mounts', `total mass on body ${mount.bodyId} exceeds 25 kg`);
     carriedMass.set(mount.bodyId, total);
   }
-  const joints = Array.from(array(entry.joints ?? [], 0, 23, 'plant.joints'), (joint, i) => jointSpec(joint, `plant.joints[${i}]`, bodyById));
+  const joints = Array.from(array(entry.joints ?? [], 0, 44, 'plant.joints'), (joint, i) => jointSpec(joint, `plant.joints[${i}]`, bodyById));
   const jointById = uniqueMap(joints, joint => joint.id, 'plant.joints');
-  const jointByChild = uniqueMap(joints, joint => joint.childId, 'plant.joints');
-  for (const joint of joints) {
-    const visited = new Set([joint.childId]);
-    let next = joint.parentId;
+  const jointByChild = uniqueMap(joints.filter(joint => !joint.closure), joint => joint.childId, 'plant.joints');
+  function rootBody(id) {
+    const visited = new Set();
+    let next = id;
     while (jointByChild.has(next)) {
       if (visited.has(next)) invalid('plant.joints', `cyclic joint chain through ${next}`);
       visited.add(next);
       next = jointByChild.get(next).parentId;
     }
+    return next;
   }
-  const actuators = Array.from(array(entry.actuators ?? [], 0, 16, 'plant.actuators'), (actuator, i) => actuatorSpec(actuator, `plant.actuators[${i}]`, jointById));
+  for (const joint of joints) {
+    const parentRoot = rootBody(joint.parentId);
+    if (joint.closure && parentRoot !== rootBody(joint.childId)) {
+      invalid('plant.joints', `closure ${joint.id} must connect an existing joint chain`);
+    }
+  }
+  uniqueMap(joints, ({parentId, childId}) => [parentId, childId].sort().join(':'), 'plant.joints');
+  const actuators = Array.from(array(entry.actuators ?? [], 0, 24, 'plant.actuators'), (actuator, i) => actuatorSpec(actuator, `plant.actuators[${i}]`, jointById));
   uniqueMap(actuators, actuator => actuator.id, 'plant.actuators');
   uniqueMap(actuators, actuator => actuator.jointId, 'plant.actuators');
-  uniqueMap(actuators.flatMap(actuator => actuator.reversePwm ? [actuator.pwm, actuator.reversePwm] : [actuator.pwm]),
+  uniqueMap(actuators.filter(actuator => actuator.drive).map(actuator => actuator.drive), binding => binding.instanceId, 'plant.actuators');
+  uniqueMap(actuators.filter(actuator => actuator.pwm).flatMap(actuator =>
+    actuator.reversePwm ? [actuator.pwm, actuator.reversePwm] : [actuator.pwm]),
     pwmKey, 'plant.actuators');
   const sensors = Array.from(array(entry.sensors ?? [], 0, 16, 'plant.sensors'), (sensor, i) => sensorSpec(sensor, `plant.sensors[${i}]`, jointById));
   uniqueMap(sensors, sensor => sensor.instanceId, 'plant.sensors');
-  const battery = batterySpec(entry.battery, 'plant.battery');
+  if (entry.battery != null && entry.powerNetwork != null) invalid('plant', 'use a battery or a power network');
+  const powerNetwork = entry.powerNetwork == null ? null : powerNetworkSpec(entry.powerNetwork);
+  const battery = powerNetwork ? null : batterySpec(entry.battery, 'plant.battery');
+  const rails = new Map(powerNetwork?.rails.map(rail => [rail.id, rail]));
   for (const actuator of actuators) {
-    if (battery.openCircuitVoltageCurve.at(-1)[1] > actuator.maxSupplyVoltageV) {
-      invalid('plant.battery.openCircuitVoltageCurve', `supply exceeds the declared voltage range of ${actuator.id}`);
+    if (powerNetwork ? !rails.has(actuator.railId) : actuator.railId !== undefined) {
+      invalid('plant.actuators', `choose a configured supply rail for ${actuator.id}`);
+    }
+    const voltageV = powerNetwork ? rails.get(actuator.railId).voltageV : battery.openCircuitVoltageCurve.at(-1)[1];
+    const supplyPath = powerNetwork ? 'plant.powerNetwork.rails' : 'plant.battery.openCircuitVoltageCurve';
+    if (voltageV > actuator.maxSupplyVoltageV) {
+      invalid(supplyPath, `supply exceeds the declared voltage range of ${actuator.id}`);
+    }
+    if (voltageV < (actuator.minSupplyVoltageV ?? 0)) {
+      invalid(supplyPath, `supply is below the declared voltage range of ${actuator.id}`);
     }
   }
   return {
@@ -370,7 +473,7 @@ export function validateProductPlantSpec(value) {
     stepSeconds: number(entry.stepSeconds ?? DEFAULT_PLANT_STEP_S, 0.001, 0.01, 'plant.stepSeconds'),
     gravityMps2: tuple(entry.gravityMps2 ?? [0, -9.81, 0], 3, -30, 30, 'plant.gravityMps2'),
     bodies, joints, actuators, sensors, mounts,
-    battery,
+    battery, ...(powerNetwork ? {powerNetwork} : {}),
   };
 }
 
@@ -387,15 +490,31 @@ export function normalizePlantPwm(samples) {
       frequencyHz: number(sample.frequencyHz, 0, 10_000_000, `${path}.frequencyHz`),
       pulseWidthUs: number(sample.pulseWidthUs, 0, 1_000_000, `${path}.pulseWidthUs`),
       enabled: choice(sample.enabled, [true, false], `${path}.enabled`),
+      ...(sample.signalEnabled === undefined ? {} : {signalEnabled: choice(sample.signalEnabled, [true, false], `${path}.signalEnabled`)}),
       ...(sample.duty === undefined ? {} : {duty: number(sample.duty, 0, 1, `${path}.duty`)}),
       ...(sample.servoVoltageV === undefined ? {} : {servoVoltageV: number(sample.servoVoltageV, 0, 12, `${path}.servoVoltageV`)}),
     };
   });
   return uniqueMap(list, pwmKey, 'step.pwm');
 }
+export function normalizePlantDrive(samples) {
+  const list = Array.from(array(samples, 0, 24, 'step.drive'), (sample, i) => {
+    const path = `step.drive[${i}]`;
+    if (!sample || typeof sample !== 'object' || Array.isArray(sample)) invalid(path, 'expected a bus motor observation');
+    return {
+      instanceId: identifier(sample.instanceId, `${path}.instanceId`),
+      enabled: choice(sample.enabled, [true, false], `${path}.enabled`),
+      targetSpeedRadS: number(sample.targetSpeedRadS, -1e6, 1e6, `${path}.targetSpeedRadS`),
+      ...(sample.supplyVoltageV == null ? {} : {supplyVoltageV: number(sample.supplyVoltageV, 0, 24, `${path}.supplyVoltageV`)}),
+      ...(sample.currentLimitA == null ? {} : {currentLimitA: number(sample.currentLimitA, 0, 40, `${path}.currentLimitA`)}),
+    };
+  });
+  return uniqueMap(list, driver => driver.instanceId, 'step.drive');
+}
 
-export function applyPlantEnvironment(value, current, joints, allowPwm = false) {
-  const params = object(value, ['powerEnabled', 'externalJointTorqueNm', ...(allowPwm ? ['pwm'] : [])], 'environment');
+export function applyPlantEnvironment(value, current, joints, allowPwm = false, network) {
+  const params = object(value, ['powerEnabled', 'externalJointTorqueNm', ...(allowPwm ? ['pwm', 'drive'] : []),
+    ...(network ? ['packEnabled', 'railEnabled'] : [])], 'environment');
   const powerEnabled = params.powerEnabled === undefined
     ? current.powerEnabled : choice(params.powerEnabled, [true, false], 'environment.powerEnabled');
   let externalJointTorqueNm = current.externalJointTorqueNm;
@@ -406,5 +525,13 @@ export function applyPlantEnvironment(value, current, joints, allowPwm = false) 
       torque, -MAX_EXTERNAL_JOINT_TORQUE_NM, MAX_EXTERNAL_JOINT_TORQUE_NM, `environment.externalJointTorqueNm.${id}`,
     )]));
   }
-  return {powerEnabled, externalJointTorqueNm};
+  if (!network) return {powerEnabled, externalJointTorqueNm};
+  const switchState = (key, items) => {
+    const updates = object(params[key] ?? {}, items.map(item => item.id), `environment.${key}`);
+    return {...current[key], ...Object.fromEntries(Object.entries(updates).map(([id, enabled]) => [
+      id, choice(enabled, [true, false], `environment.${key}.${id}`),
+    ]))};
+  };
+  return {powerEnabled, externalJointTorqueNm, packEnabled: switchState('packEnabled', network.packs),
+    railEnabled: switchState('railEnabled', network.rails)};
 }
