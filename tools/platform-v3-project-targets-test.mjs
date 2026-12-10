@@ -125,3 +125,13 @@ test('mesh and parametric models share IDs while imported GLB originals must exi
   for(const change of [{resources:[]},{resources:[{...resource,mime:'image/svg+xml'}]},{resources:[{...resource,bytes:65*1024*1024}]}])assert.throws(()=>validateProject({...p,...change}),{code:'INVALID_RESOURCE'});
   assert.throws(()=>validateProject({...p,models:[mesh,{id:'mesh',name:'Parametric',productId:'board-a',parts:[{id:'box',shape:'box',sizeM:[.01,.01,.01]}]}]}),{code:'INVALID_PARAMETRIC_MODEL'});
 });
+
+test('source member ordering in an ordinary ZIP cannot create a false scope revision conflict',async()=>{
+  const store=createProjectStore({name:`target-order-${++sequence}`,indexedDB:null});
+  try {
+    const original=single();original.files={'z/last.h':'last','main/main.c':'primary source'};const p=apply(original,[add()]);await store.save(p);
+    const decoded=await readProjectZip(await createProjectZip(p));assert.notDeepEqual(Object.keys(decoded.project.files),Object.keys(p.files));
+    await store.importArchive(decoded.project,decoded.assets);assert.deepEqual((await store.load(p.projectId)).files,p.files);
+    assert.throws(()=>apply(p,[add('constructor')]),{code:'INVALID_PROJECT_TARGETS'});
+  } finally {store.close();}
+});

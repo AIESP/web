@@ -2,12 +2,14 @@ import {assertSafeJson,assertProjectContext,projectContext,projectError,validate
 
 export const PRIMARY_PROJECT_TARGET='primary';
 export const PROJECT_CONTROLLER_LIMITS=Object.freeze({targets:16,firmwareScopes:16,links:16});
-const clone=value=>structuredClone(value),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const clone=value=>structuredClone(value);
+const canonical=value=>Array.isArray(value)?value.map(canonical):value!==null&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const ID=/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 const fail=(code,message)=>{throw projectError(code,message);};
 const exact=(value,allowed,label)=>{if(!record(value)||Object.keys(value).some(key=>!allowed.includes(key)))fail('INVALID_PROJECT_TARGETS',`Invalid ${label} fields.`);};
-const identifier=(value,label)=>{if(typeof value!=='string'||!ID.test(value))fail('INVALID_PROJECT_TARGETS',`Use a stable ${label} ID.`);return value;};
+const identifier=(value,label)=>{if(typeof value!=='string'||!ID.test(value)||['constructor','prototype','__proto__'].includes(value.toLowerCase()))fail('INVALID_PROJECT_TARGETS',`Use a stable ${label} ID.`);return value;};
 const integer=(value,label)=>{if(!Number.isSafeInteger(value)||value<0)fail('INVALID_PROJECT_TARGETS',`Invalid ${label}.`);};
 const increment=value=>{integer(value,'version');if(value===Number.MAX_SAFE_INTEGER)fail('REVISION_LIMIT','The controller version limit was reached.');return value+1;};
 const time=value=>{const result=typeof value==='function'?value():value;const date=result instanceof Date?result:new Date(result??Date.now());if(!Number.isFinite(date.getTime()))fail('INVALID_PROJECT_TARGETS','Invalid controller timestamp.');return date.toISOString();};
