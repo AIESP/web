@@ -180,7 +180,7 @@ export async function runAccessoryTest({api, project, targetId, request, signal,
   });
   signal?.addEventListener('abort', cancel, {once:true});
   if (signal?.aborted) cancel();
-  let release, stopGps;
+  let release, stopWaitingForAcceptance;
   try {
     const state = await api.observe();
     assertCurrent();
@@ -221,24 +221,38 @@ export async function runAccessoryTest({api, project, targetId, request, signal,
     const wait = () => api.waitFor({...expectation, signal:controller.signal}).then(
       result => ({result}), error => ({error}));
     let pending;
-    if (input?.type === 'gps') {
-      // Capture firmware output starting with the first acknowledged logical UART1 input.
-      stopGps = api.subscribe(event => {
-        if (event.type !== 'input' || event.event.type !== 'serial' || event.event.port !== 'uart1') return;
-        stopGps();
+    const waitAfter = matches => {
+      stopWaitingForAcceptance = api.subscribe(event => {
+        if (!matches(event)) return;
+        stopWaitingForAcceptance();
         if (!controller.signal.aborted) pending = wait();
       });
+    };
+    if (input?.type === 'gps') {
+      // Start at the first acknowledged chunk of this logical UART1 injection.
+      waitAfter(event => event.type === 'input' && event.event.type === 'serial' &&
+        event.event.port === 'uart1' && event.event.data.startsWith('$GPRMC,'));
       const delivery = await api.injectGps({accessoryId:input.accessoryId});
       sourceInput = {type:input.type, accessoryId:input.accessoryId, delivery:delivery.delivery};
     } else if (input?.type === 'system-connection') {
+      // The Worker publishes the applied state before it can run the guest again.
+      const device = state.productSystem.devices.find(item => item.instanceId === input.instanceId);
+      if (device.connected !== input.connected) {
+        waitAfter(event => event.type === 'product-system' && event.system?.devices.some(item =>
+          item.instanceId === input.instanceId && item.connected === input.connected));
+      }
       const sample = await api.setProductDeviceState({instanceId:input.instanceId, patch:{connected:input.connected}});
       sourceInput = {...input, delivery:'worker', guestTime:sample.time};
     } else if (input) {
+      // The input event is emitted after the Worker acknowledges this queued command.
+      waitAfter(event => event.type === 'input' &&
+        Object.entries(input).every(([key, value]) => event.event[key] === value));
       const delivery = await api.input(input);
       if (input.type === 'accessory-button') release = {...input, pressed:false};
       sourceInput = {...input, delivery:delivery.delivery, guestTime:delivery.guestTime};
     }
     assertCurrent();
+    stopWaitingForAcceptance?.();
     const {result, error} = await (pending || wait());
     assertCurrent();
     if (error && error.code !== 'WAIT_TIMEOUT') throw error;
@@ -251,7 +265,7 @@ export async function runAccessoryTest({api, project, targetId, request, signal,
       cancel();
       unsubscribe();
       unsubscribeProject?.();
-      stopGps?.();
+      stopWaitingForAcceptance?.();
       signal?.removeEventListener('abort', cancel);
     }
   }

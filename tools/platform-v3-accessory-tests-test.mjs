@@ -19,8 +19,8 @@ const initial = {
   ],
   accessoryOutputs:[{accessoryId:'rgb', leds:[[0,0,0],[0,0,0],[0,0,0]]}],
   productSystem:{cycle:5, time:1, devices:[
-    {kind:'pca9685', instanceId:'pwm', address:0x40},
-    {kind:'as5600', instanceId:'angle', address:0x36},
+    {kind:'pca9685', instanceId:'pwm', address:0x40, connected:true},
+    {kind:'as5600', instanceId:'angle', address:0x36, connected:true},
   ], pwm:[waveform], plant:{step:1, actuators:[{id:'wheel', kind:'dual-pwm-dc', angleRad:0, speedRadS:2, signedDuty:-0.3}]}},
 };
 const caps = {gps:{available:true}, input:{serialPorts:['usb','uart0','uart1']}};
@@ -34,7 +34,7 @@ assert.deepEqual(accessoryTestStimuli(targets[1]), ['press','connection']);
 assert.deepEqual(accessoryTestStimuli({...targets[1], route:{...targets[1].route, effectiveConnected:false}}), ['connection']);
 assert.deepEqual(accessoryTestStimuli(targets[6]), ['system-connection']);
 
-function rig() {
+function rig({immediateReadback = false} = {}) {
   const state = structuredClone(initial);
   const events = [];
   const listeners = new Set();
@@ -55,7 +55,19 @@ function rig() {
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     async input(event) {
       events.push(event);
+      if (immediateReadback && event.pressed) {
+        assert.equal(pending, undefined, 'serial output before acceptance must be ignored');
+      }
+      emit({type:'input', event});
+      if (immediateReadback && event.pressed) pending?.resolve();
       return {delivery:'queued', guestTime:state.stats.time};
+    },
+    async setProductDeviceState({instanceId, patch}) {
+      assert.equal(pending, undefined);
+      Object.assign(state.productSystem.devices.find(item => item.instanceId === instanceId), patch);
+      emit({type:'product-system', system:state.productSystem});
+      if (immediateReadback) pending?.resolve();
+      return state.productSystem;
     },
     async waitFor(options) {
       assert.equal(options.fromNow, true);
@@ -72,7 +84,6 @@ function rig() {
   const call = (targetId, request, options={}) => runAccessoryTest({api, project, targetId, request, ...options});
   return {
     state, events, waiting, call, emit,
-    succeed:() => pending.resolve(),
     timeout:() => pending.reject(Object.assign(new Error('timeout'), {code:'WAIT_TIMEOUT'})),
     replace() { context.epoch++; for (const listener of projectListeners) listener(); },
     assertClean() { assert.equal(listeners.size, 0); assert.equal(projectListeners.size, 0); },
@@ -95,15 +106,20 @@ const press = {mode:'serial', port:'uart0', serialIncludes:'NEW PRESS', stimulus
   test.assertClean();
 }
 {
-  const test = rig();
-  const run = test.call('accessory:button', press);
-  await test.waiting;
-  test.succeed();
-  const receipt = await run;
+  const test = rig({immediateReadback:true});
+  const receipt = await test.call('accessory:button', press);
   assert.equal(receipt.outcome, 'passed');
   assert.equal(receipt.input.delivery, 'queued');
   assert.equal(receipt.observed.source, 'guest-serial');
   assert.deepEqual(test.events.map(event => event.wait ?? event.pressed), [true, 'NEW PRESS', false]);
+  test.assertClean();
+}
+{
+  const test = rig({immediateReadback:true});
+  const receipt = await test.call('system:angle', {mode:'serial', port:'uart0', serialIncludes:'READ NACK',
+    stimulus:{kind:'system-connection', connected:false}});
+  assert.equal(receipt.outcome, 'passed');
+  assert.equal(receipt.input.delivery, 'worker');
   test.assertClean();
 }
 {
