@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiesp.github.io/web/platform/schemas/project.schema.json",
+  "title": "AIESP project document v1",
+  "$comment": "Structural schema. validateProject also enforces byte budgets, relative file paths, private-value boundaries and resource URL rules. A project does not store CPU/RAM or private Flash/TF snapshots.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "projectId", "name", "revision", "epoch", "createdAt", "updatedAt", "scene", "files", "build", "system", "resources", "workspace", "checkpoints"],
+  "properties": {
+    "kind": {"const": "aiesp-project"},
+    "schemaVersion": {"const": 1},
+    "projectId": {"$ref": "#/$defs/id"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 160},
+    "revision": {"$ref": "#/$defs/counter"},
+    "epoch": {"$ref": "#/$defs/counter"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "updatedAt": {"type": "string", "format": "date-time"},
+    "scene": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["schemaVersion", "productId"], "properties": {"schemaVersion": {"const": "1"}, "productId": {"$ref": "#/$defs/id"}}}]},
+    "files": {"type": "object", "maxProperties": 256, "propertyNames": {"maxLength": 240}, "additionalProperties": {"type": "string"}},
+    "build": {"type": "object"},
+    "system": {"type": "object"},
+    "workspace": {"type": "object"},
+    "resources": {"type": "array", "maxItems": 2048, "items": {"type": "object", "required": ["id", "storage"], "properties": {"id": {"$ref": "#/$defs/id"}, "storage": {"enum": ["local", "remote"]}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "bytes": {"$ref": "#/$defs/counter"}, "url": {"type": "string", "maxLength": 4096}}}},
+    "checkpoints": {"type": "array", "maxItems": 32, "items": {"type": "object", "required": ["taskId", "projectId", "revision", "epoch"], "properties": {"taskId": {"$ref": "#/$defs/id"}, "projectId": {"$ref": "#/$defs/id"}, "revision": {"$ref": "#/$defs/counter"}, "epoch": {"$ref": "#/$defs/counter"}}}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"},
+    "counter": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+  }
+}
