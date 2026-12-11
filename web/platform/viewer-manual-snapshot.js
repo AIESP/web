@@ -1,6 +1,8 @@
 import * as THREE from './vendor/three.module.min.js';
 
 export const MANUAL_VISUAL_LIMITS=Object.freeze({triangles:2_000_000,nodes:20_000,jsonBytes:96*1024*1024,geometryBytes:48*1024*1024,texturePixels:2_000_000,textureEdge:2048,coverEdge:1920,coverBytes:12*1024*1024});
+export const MANUAL_COMPACT_VISUAL_LIMITS=Object.freeze({...MANUAL_VISUAL_LIMITS,nodes:4096,vertices:2_000_000,jsonBytes:72*1024*1024});
+const LITTLE_ENDIAN=new Uint8Array(new Uint16Array([1]).buffer)[0]===1;
 const ATTRIBUTES=['position','normal','uv','uv1','uv2','color','tangent'];
 const MAPS=['map','alphaMap','aoMap','bumpMap','normalMap','roughnessMap','metalnessMap','emissiveMap','lightMap','clearcoatMap','clearcoatNormalMap','clearcoatRoughnessMap','transmissionMap','thicknessMap','specularIntensityMap','specularColorMap','sheenColorMap','sheenRoughnessMap','iridescenceMap','iridescenceThicknessMap'];
 const MATERIALS={MeshStandardMaterial:THREE.MeshStandardMaterial,MeshPhysicalMaterial:THREE.MeshPhysicalMaterial,MeshBasicMaterial:THREE.MeshBasicMaterial,MeshPhongMaterial:THREE.MeshPhongMaterial,MeshLambertMaterial:THREE.MeshLambertMaterial};
@@ -13,18 +15,43 @@ const arrayValue=(attribute,index,component)=>attribute.getComponent?attribute.g
 
 class SnapshotLimit extends Error {}
 
+// Wire format: attributes {itemSize,type,count,normalized:false,arrayBase64},
+// index {type,count,arrayBase64}. Bytes are always little-endian. Only the
+// temporary export geometry is read; no decimal arrays are allocated first.
+function encodedAttribute(attribute,index=false) {
+  const array=attribute.array;
+  let bytes=new Uint8Array(array.buffer,array.byteOffset,array.byteLength);
+  if(!LITTLE_ENDIAN&&array.BYTES_PER_ELEMENT>1){
+    bytes=bytes.slice();
+    for(let offset=0;offset<bytes.length;offset+=array.BYTES_PER_ELEMENT)bytes.subarray(offset,offset+array.BYTES_PER_ELEMENT).reverse();
+  }
+  let arrayBase64;
+  if(typeof bytes.toBase64==='function')arrayBase64=bytes.toBase64();
+  else{
+    const chunks=[];
+    // A multiple of three keeps padding confined to the last base64 chunk.
+    for(let offset=0;offset<bytes.length;offset+=24576)chunks.push(btoa(String.fromCharCode(...bytes.subarray(offset,offset+24576))));
+    arrayBase64=chunks.join('');
+  }
+  return index?{type:array.constructor.name,count:attribute.count,arrayBase64}:
+    {itemSize:attribute.itemSize,type:array.constructor.name,count:attribute.count,normalized:false,arrayBase64};
+}
+
 /**
  * A read-only, renderer-independent assembly export for a standalone manual.
  * The caller renders the cover synchronously beforehand, with datum/helpers
  * hidden, and supplies the exact assembly root. No render/update/dispose calls
  * touch the original scene, matrices or GPU resources. Coordinates stay in mm.
  * Only caller-projected getLabel/getPartId text may identify exported objects.
+ * compact:true encodes geometry attributes as lossless base64 little-endian
+ * typed data. The standalone manual expands it immediately before ObjectLoader.
  */
-export function createManualVisualSnapshot({root,renderer,scene,camera,unit='mm',getLabel=()=>'',getPartId=()=>'',budget={}}={}) {
+export function createManualVisualSnapshot({root,renderer,scene,camera,unit='mm',getLabel=()=>'',getPartId=()=>'',budget={},compact=false}={}) {
   if(unit!=='mm')throw new TypeError('Manual visual snapshots use millimetres.');
-  const limits=Object.fromEntries(Object.entries(MANUAL_VISUAL_LIMITS).map(([key,value])=>[key,Number.isFinite(budget[key])&&budget[key]>0?Math.min(value,budget[key]):value]));
+  const defaults=compact?MANUAL_COMPACT_VISUAL_LIMITS:MANUAL_VISUAL_LIMITS;
+  const limits=Object.fromEntries(Object.entries(defaults).map(([key,value])=>[key,Number.isFinite(budget[key])&&budget[key]>0?Math.min(value,budget[key]):value]));
   const notes=new Set(),doc=renderer?.domElement?.ownerDocument??globalThis.document;
-  let imageDataUrl=null,exportedScene=null,nodeNumber=0,meshCount=0,triangles=0,nodeCount=0,geometryBytes=0,jsonEstimate=4096,texturePixels=0;
+  let imageDataUrl=null,exportedScene=null,nodeNumber=0,meshCount=0,triangles=0,nodeCount=0,vertices=0,geometryBytes=0,encodedGeometryBytes=0,jsonEstimate=4096,texturePixels=0;
   const materials=new WeakMap(),textures=new WeakMap(),geometryPlans=new WeakMap(),geometryCache=new WeakMap();
   const plans=new WeakMap();
   const note=message=>notes.add(message);
@@ -47,6 +74,7 @@ export function createManualVisualSnapshot({root,renderer,scene,camera,unit='mm'
     }
     if(!imageDataUrl)note('当前视角封面不可用。');
   }catch{note('当前视角封面无法读取，可能是画布安全限制。');}
+  if(compact)jsonEstimate+=imageDataUrl?.length??0;
 
   function visible(object) {return object.visible!==false&&!object.userData?.framingIgnore&&!object.userData?.pickIgnore&&!object.isCamera&&!object.isLight;}
   function meshPlan(object) {
@@ -85,16 +113,20 @@ export function createManualVisualSnapshot({root,renderer,scene,camera,unit='mm'
         const key=plan.baked?object:plan.key;
         if(!known.has(key)){
           known.add(key);
+          vertices+=plan.position.count;
+          if(compact&&vertices>limits.vertices)fallback('网格顶点超出导出预算，已仅保留封面。');
           for(const name of ATTRIBUTES){
             const attribute=plan.geometry.attributes[name];if(!attribute)continue;
             if(!Number.isSafeInteger(attribute.count)||attribute.count!==plan.position.count||!Number.isSafeInteger(attribute.itemSize)||attribute.itemSize<1||attribute.itemSize>4)fallback('网格属性无效，已仅保留封面。');
-            geometryBytes+=attribute.count*attribute.itemSize*4;jsonEstimate+=attribute.count*attribute.itemSize*25;
+            const bytes=attribute.count*attribute.itemSize*4;
+            geometryBytes+=bytes;jsonEstimate+=compact?Math.ceil(bytes/3)*4+256:attribute.count*attribute.itemSize*25;
           }
-          geometryBytes+=plan.count*4;jsonEstimate+=plan.count*12;
+          const indexBytes=plan.count*(compact&&Math.min(plan.position.count,plan.count)<=65535?2:4);
+          geometryBytes+=indexBytes;jsonEstimate+=compact?Math.ceil(indexBytes/3)*4+1024:plan.count*12;
           if(geometryBytes>limits.geometryBytes||jsonEstimate>limits.jsonBytes)fallback('三维数据超出导出预算，已仅保留封面。');
         }
         if(object.material?.clippingPlanes?.length)note('特殊材质裁切未包含在交互快照中，请以封面为准。');
-      }else if(object.geometry)note('部分非可见或不支持的网格未包含在交互快照中。');
+      }else if(object.geometry&&(!object.geometry.isBufferGeometry||!object.geometry.attributes.position))note('部分不支持的网格未包含在交互快照中。');
     }
     if((object.isLine||object.isPoints)&&object.geometry)note('交互快照仅包含实体网格；线条与点云请参见封面。');
     for(const child of object.children??[])preflight(child,depth+1);
@@ -180,6 +212,23 @@ export function createManualVisualSnapshot({root,renderer,scene,camera,unit='mm'
       geometry.setAttribute(name,new THREE.BufferAttribute(data,attribute.itemSize));
     }
     if(plan.baked){geometry.computeVertexNormals();note('变形部件已烘焙为当前姿态。');}
+    if(compact){
+      let json=null;
+      geometry.toJSON=()=>{
+        if(json)return json;
+        const attributes={};
+        for(const [name,attribute]of Object.entries(geometry.attributes)){
+          encodedGeometryBytes+=attribute.array.byteLength;
+          if(encodedGeometryBytes>limits.geometryBytes)fallback('三维二进制数据超出导出预算，已仅保留封面。');
+          attributes[name]=encodedAttribute(attribute);
+        }
+        encodedGeometryBytes+=geometry.index.array.byteLength;
+        if(encodedGeometryBytes>limits.geometryBytes)fallback('三维二进制数据超出导出预算，已仅保留封面。');
+        json={metadata:{version:4.7,type:'BufferGeometry',generator:'BufferGeometry.toJSON'},uuid:geometry.uuid,type:'BufferGeometry',
+          data:{attributes,index:encodedAttribute(geometry.index,true),groups:geometry.groups.map(group=>({...group}))}};
+        return json;
+      };
+    }
     cache.set(key,geometry);return geometry;
   }
   function label(source,isMesh) {
@@ -219,7 +268,8 @@ export function createManualVisualSnapshot({root,renderer,scene,camera,unit='mm'
     if(!meshCount)fallback('当前装配没有可导出的可见网格，已仅保留封面。');
     const copy=copyObject(root,true);exportedScene=copy.toJSON();
     // Preflight bounds allocations; verify the final encoded JSON as well.
-    if(new TextEncoder().encode(JSON.stringify(exportedScene)).byteLength>limits.jsonBytes)fallback('三维快照超出文件预算，已仅保留封面。');
+    const jsonBytes=new TextEncoder().encode(JSON.stringify(exportedScene)).byteLength;
+    if(jsonBytes+(compact?(imageDataUrl?.length??0):0)>limits.jsonBytes)fallback('三维快照超出文件预算，已仅保留封面。');
   }catch(error){exportedScene=null;note(error instanceof SnapshotLimit?error.message:'当前三维材质或网格无法安全导出，已仅保留封面。');}
   return {scene:exportedScene,imageDataUrl,unit,note:[...notes].join(' ')};
 }

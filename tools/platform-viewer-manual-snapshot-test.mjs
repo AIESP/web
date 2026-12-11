@@ -12,6 +12,16 @@ function fixture() {
   return {outer,root,part,dispose(){outer.traverse(object=>{object.geometry?.dispose();for(const material of [].concat(object.material??[]))material.dispose();});}};
 }
 const parse=result=>new THREE.ObjectLoader().parse(result.scene);
+function expandCompact(scene) {
+  const copy=structuredClone(scene),types={Float32Array:{constructor:Float32Array,read:'getFloat32',bytes:4},Uint16Array:{constructor:Uint16Array,read:'getUint16',bytes:2},Uint32Array:{constructor:Uint32Array,read:'getUint32',bytes:4}};
+  for(const geometry of copy.geometries??[])for(const attribute of [...Object.values(geometry.data.attributes),geometry.data.index]){
+    const bytes=Uint8Array.from(Buffer.from(attribute.arrayBase64,'base64')),type=types[attribute.type],lanes=attribute.itemSize??1;
+    assert.equal(bytes.length,attribute.count*lanes*type.bytes);const view=new DataView(bytes.buffer),array=new type.constructor(attribute.count*lanes);
+    for(let index=0;index<array.length;index++)array[index]=view[type.read](index*type.bytes,true);
+    delete attribute.arrayBase64;attribute.array=array;
+  }
+  return copy;
+}
 
 test('snapshot preserves actual hierarchy/world placement, emits canonical BufferGeometry and only explicit project labels',t=>{
   const {outer,root,part,dispose}=fixture();t.after(dispose);
@@ -124,4 +134,39 @@ test('failed screenshots leave a usable honest 3D snapshot rather than a fabrica
   const result=createManualVisualSnapshot({root,renderer:{domElement:{width:800,height:500,toDataURL(){throw new Error('Tainted');}}}});
   assert.ok(result.scene);assert.equal(result.imageDataUrl,null);assert.match(result.note,/封面无法读取/);
   assert.throws(()=>createManualVisualSnapshot({root,unit:'m'}),TypeError);
+});
+
+test('compact geometry preserves exact Float32 bytes, UVs, normals, indices and project part identity',t=>{
+  const {root,part,dispose}=fixture();t.after(dispose);
+  part.geometry.attributes.position.setXYZ(0,-0,1.23456789,1e-20);
+  const result=createManualVisualSnapshot({root,renderer:cover(),compact:true,getPartId:object=>object===part?'stackoma-v6/chassis':''});
+  assert.ok(result.scene);const encoded=result.scene.geometries[0].data;
+  for(const attribute of Object.values(encoded.attributes)){
+    assert.equal(attribute.type,'Float32Array');assert.equal(attribute.normalized,false);assert.equal(attribute.array,undefined);assert.ok(attribute.arrayBase64);
+  }
+  assert.equal(encoded.index.array,undefined);assert.equal(encoded.index.type,'Uint16Array');
+  const loaded=new THREE.ObjectLoader().parse(expandCompact(result.scene)),mesh=loaded.getObjectByName('stackoma-v6/chassis');assert.ok(mesh);
+  // Both ordinary and compact exports remap vertices identically; compare the
+  // raw Float32 bit patterns, including signed zero and subnormal values.
+  const ordinary=parse(createManualVisualSnapshot({root,renderer:cover(),getPartId:object=>object===part?'stackoma-v6/chassis':''})).getObjectByName('stackoma-v6/chassis');
+  for(const name of ['position','normal','uv'])assert.deepEqual(new Uint8Array(mesh.geometry.attributes[name].array.buffer),new Uint8Array(ordinary.geometry.attributes[name].array.buffer));
+  assert.deepEqual(mesh.geometry.index.array,ordinary.geometry.index.array);assert.deepEqual(mesh.matrix.elements,ordinary.matrix.elements);
+});
+
+test('compact payload succeeds within an actual byte budget that rejects inflated decimal-array estimates',t=>{
+  const geometry=new THREE.PlaneGeometry(100,100,20,20),material=new THREE.MeshStandardMaterial(),root=new THREE.Mesh(geometry,material);root.updateMatrixWorld(true);t.after(()=>{geometry.dispose();material.dispose();});
+  const budget={jsonBytes:70_000},ordinary=createManualVisualSnapshot({root,renderer:cover(),budget}),compact=createManualVisualSnapshot({root,renderer:cover(),budget,compact:true});
+  assert.equal(ordinary.scene,null);assert.match(ordinary.note,/预算/);assert.ok(compact.scene);assert.ok(Buffer.byteLength(JSON.stringify(compact))<70_000);
+  const loaded=new THREE.ObjectLoader().parse(expandCompact(compact.scene));assert.equal(loaded.geometry.index.count,geometry.index.count);assert.equal(loaded.geometry.attributes.position.count,geometry.attributes.position.count);
+});
+
+test('compact serialization skips decimal geometry arrays and retains early binary/triangle budget guards',t=>{
+  const {root,dispose}=fixture();t.after(dispose);const original=THREE.BufferGeometry.prototype.toJSON;
+  try{
+    THREE.BufferGeometry.prototype.toJSON=()=>{throw new Error('Decimal arrays must not be allocated for compact export');};
+    const result=createManualVisualSnapshot({root,renderer:cover(),compact:true});assert.ok(result.scene);assert.ok(result.scene.geometries[0].data.attributes.position.arrayBase64);
+    for(const budget of [{geometryBytes:100},{triangles:1},{vertices:1},{jsonBytes:100}]){
+      const limited=createManualVisualSnapshot({root,renderer:cover(),compact:true,budget});assert.equal(limited.scene,null);assert.match(limited.note,/预算/);assert.equal(limited.imageDataUrl,PNG);
+    }
+  }finally{THREE.BufferGeometry.prototype.toJSON=original;}
 });
