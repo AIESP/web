@@ -1,4 +1,5 @@
 import {IMPORTED_MESH_KIND} from './imported-mesh-schema.js';
+import {removeImportedMesh} from './imported-mesh.js';
 
 export const mechanicalSelectionKey = selection => selection
   ? JSON.stringify([selection.kind,selection.modelId,selection.nodeId ?? selection.partId ?? '']) : '';
@@ -111,5 +112,64 @@ export function findMechanicalSelection(project,selection,options) {
   if (!model || model.kind!==selection.kind) return null;
   const id=selection.nodeId ?? selection.partId;
   return id===undefined ? model : model.parts.find(part=>part.id===id) ?? null;
+}
+
+/** Explain the exact visual removal without cascading into bodies, wiring, firmware or electronic devices. */
+export function describeMechanicalRemoval(project,selection,{bindings=[]}={}) {
+  const descriptor=findMechanicalSelection(project,selection,{bindings});
+  if (!descriptor) return null;
+  const model=project.models.find(model=>model.id===selection.modelId),partId=selection.nodeId ?? selection.partId;
+  const affected=new Set(partId ? [partId] : (model.nodes ?? model.parts).map(part=>part.id));
+  if (partId) {
+    const placements=new Map((model.placements ?? []).map(placement=>[placement.nodeId,placement]));
+    let changed=true;
+    while (changed) {
+      changed=false;
+      for (const part of model.nodes ?? model.parts) {
+        const placement=placements.get(part.id);
+        if (placement?.mount) continue;
+        const parentId=placement?.parentId===null ? null : placement?.parentId ?? part.parentId;
+        if (affected.has(parentId) && !affected.has(part.id)) {affected.add(part.id);changed=true;}
+      }
+    }
+  }
+  const remainingParametricParts=selection.kind==='parametric' && partId
+    ? model.parts.filter(part=>!affected.has(part.id)) : [];
+  const removesModel=!partId || (selection.kind==='parametric' && !remainingParametricParts.length);
+  const removedResources=[],retainedResources=[];
+  const relevantIds=new Set([model.assetId,...(model.source?.original?.files ?? []).map(file=>file.assetId)].filter(Boolean));
+  let nextResources=project.resources ?? [];
+  if (selection.kind==='imported' && removesModel) {
+    const result=removeImportedMesh(project,model.id);
+    nextResources=result.operations.find(operation=>operation.field==='resources')?.value ?? nextResources;
+  }
+  const retainedIds=new Set(nextResources.map(resource=>resource.id));
+  for (const resource of project.resources ?? []) {
+    if (!relevantIds.has(resource.id)) continue;
+    (retainedIds.has(resource.id)?retainedResources:removedResources).push({id:resource.id,type:resource.type,bytes:resource.bytes ?? null});
+  }
+  const systems=mechanicalSystems(project),physical=new Map();
+  if (model.kind===IMPORTED_MESH_KIND) {
+    for (const id of affected) {
+      const info=modelPhysics(model,id,systems);if (info?.body) physical.set(JSON.stringify([info.controllerId,info.body.id]),info);
+    }
+    const root=modelPhysics(model,undefined,systems);if (root?.body) physical.set(JSON.stringify([root.controllerId,root.body.id]),root);
+  } else {
+    const info=modelPhysics(model,undefined,systems);if (info?.body) physical.set(JSON.stringify([info.controllerId,info.body.id]),info);
+  }
+  const electronicRefs=bindings.filter(binding=>binding.modelId===model.id && affected.has(binding.nodeId))
+    .map(binding=>({controllerId:binding.controllerId,productId:binding.productId,nodeId:binding.nodeId}));
+  const controllerIds=new Set([...physical.values()].map(info=>info.controllerId).concat(electronicRefs.map(binding=>binding.controllerId)));
+  const retainedLinks=(project.controllers?.links ?? []).filter(link=>controllerIds.has(link.a)||controllerIds.has(link.b))
+    .map(link=>({id:link.id,controllerId:null,a:link.a,b:link.b}));
+  for (const controllerId of controllerIds) {
+    const scene=controllerId==='primary'?project.scene:project.controllers?.targets.find(target=>target.id===controllerId)?.scene;
+    for (const link of scene?.assembly?.links ?? []) retainedLinks.push({id:link.id,controllerId,a:link.a,b:link.b});
+  }
+  return {selection:structuredClone(selection),name:descriptor.name,modelId:model.id,partId:partId ?? null,
+    sourcePart:selection.kind==='imported' && !!partId,removesModel,affectedPartIds:[...affected],
+    bodies:[...physical.values()].map(info=>({controllerId:info.controllerId,bodyId:info.body.id,
+      jointIds:info.joints.map(joint=>joint.id),mounts:info.mounts.map(mount=>({id:mount.id,target:mount.target}))})),
+    electronics:electronicRefs,retainedLinks,removedResources,retainedResources};
 }
 

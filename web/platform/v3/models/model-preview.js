@@ -1,9 +1,10 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import {upsertParametricModel,validateProjectModels} from './parametric-model.js';
-import {IMPORTED_MESH_KIND} from './imported-mesh-schema.js';
+import {IMPORTED_MESH_KIND,validateImportedMeshModel} from './imported-mesh-schema.js';
 import {createImportedMeshLayer} from './imported-mesh-preview.js';
 import {mountImportedMeshPanel} from './imported-mesh-panel.js';
 import {describeMechanicalModels,findMechanicalSelection,mechanicalSelectionKey,mechanicalSystems} from './mechanical-models.js';
+import {assertProjectContext} from '../project.js';
 
 const MM_PER_M = 1000;
 const toM = value=>value/MM_PER_M;
@@ -280,9 +281,10 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
       }
       return saveParametric(model,{expected});
     },
-    async removeSelection({expected=controller.getContext()}={}) {
-      if (!selected) return;
-      const selection=selected,project=controller.get();
+    async removeSelection({selection=selected,expected=controller.getContext()}={}) {
+      if (!selection) return;
+      assertProjectContext(controller.getContext(),expected);
+      const project=controller.get();
       const model=project.models.find(model=>model.id===selection.modelId);
       if (selection.kind==='imported') {
         if (selection.nodeId) await updateImported({id:model.id,nodeId:selection.nodeId,visible:false},{expected});
@@ -299,7 +301,68 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
         if (selection.partId && parts.length) saveParametric({...model,parts},{expected});
         else controller.apply([{type:'set',field:'models',value:project.models.filter(item=>item.id!==model.id)}],{expected});
       }
-      api.select(null);
+      if (mechanicalSelectionKey(selected)===mechanicalSelectionKey(selection)) api.select(null);
+    },
+    prepareDetachBodies(bodyIds,{project=controller.get(),controllerId}={}) {
+      if ((!Array.isArray(bodyIds) && !(bodyIds instanceof Set)) || bodyIds.size>512 || bodyIds.length>512) {
+        throw Object.assign(new Error('Supply a bounded list of simulation body IDs.'),{code:'INVALID_MODEL_BODY_IDS'});
+      }
+      const ids=new Set(bodyIds),source=controller.get(),detached=[];
+      const owners=new Map();
+      for (const entry of mechanicalSystems(source)) for (const body of entry.system.plant.bodies) {
+        const list=owners.get(body.id) ?? [];list.push(entry.controllerId);owners.set(body.id,list);
+      }
+      const referenced=new Set((project.models ?? []).flatMap(model=>[model.mount?.bodyId,
+        ...(model.placements ?? []).map(placement=>placement.mount?.bodyId)].filter(id=>id && ids.has(id))));
+      for (const id of referenced) {
+        const list=owners.get(id) ?? [];
+        if (list.length>1 || (controllerId && list.length && !list.includes(controllerId))) {
+          throw Object.assign(new Error('The body ID is ambiguous across controllers: '+id),{code:'MODEL_BODY_OWNER_AMBIGUOUS',detail:{bodyId:id,controllerIds:list}});
+        }
+      }
+      const live=selection=>{
+        const target=object(selection);
+        if (!target || !assemblyHost) throw Object.assign(new Error('Wait for the model to load before detaching its simulation bodies.'),{code:'MODEL_MESH_NOT_READY'});
+        target.updateWorldMatrix(true,false);return target;
+      };
+      const poseFromMatrix=matrix=>{
+        const position=new THREE.Vector3(),rotation=new THREE.Quaternion(),scale=new THREE.Vector3();matrix.decompose(position,rotation,scale);
+        const composed=new THREE.Matrix4().compose(position,rotation,scale);
+        if (matrix.elements.some((value,i)=>Math.abs(value-composed.elements[i])>1e-6*Math.max(1,Math.abs(value)))) {
+          throw Object.assign(new Error('This transformed hierarchy contains shear and cannot be detached without changing its geometry.'),{code:'MODEL_TRANSFORM_SHEAR'});
+        }
+        const euler=new THREE.Euler().setFromQuaternion(rotation,'XYZ');
+        return {positionM:position.toArray(),rotationRad:[euler.x,euler.y,euler.z],scale:scale.toArray()};
+      };
+      const models=(project.models ?? []).map(original=>{
+        const rootBound=ids.has(original.mount?.bodyId),nodeBound=(original.placements ?? []).some(placement=>ids.has(placement.mount?.bodyId));
+        if (!rootBound && !nodeBound) return structuredClone(original);
+        const model=structuredClone(original),kind=model.kind===IMPORTED_MESH_KIND?'imported':'parametric';
+        if (nodeBound && model.mount && !rootBound) throw Object.assign(new Error('Detach the whole model from its remaining root body before removing these child-body bindings.'),{code:'MODEL_BODY_PARENT_REMAINS_BOUND'});
+        if (rootBound) {
+          const selection={kind,modelId:model.id};live(selection);
+          const transform=api.getAssemblyTransform(selection),euler=new THREE.Euler().setFromQuaternion(new THREE.Quaternion(...transform.rotation),'XYZ');
+          if (kind==='imported') model.pose={positionM:transform.positionM,rotationRad:[euler.x,euler.y,euler.z],scale:transform.scale};
+          else {
+            model.positionM=transform.positionM;model.rotation=transform.rotation;model.scale=transform.scale;model.anchor='origin';
+            delete model.productId;delete model.jointId;
+          }
+          detached.push({modelId:model.id,bodyId:model.mount.bodyId});delete model.mount;
+        }
+        if (nodeBound) {
+          const root=live({kind:'imported',modelId:model.id});
+          const inverseSource=new THREE.Matrix4().multiplyMatrices(root.matrixWorld,new THREE.Matrix4().makeScale(MM_PER_M,MM_PER_M,MM_PER_M)).invert();
+          for (const placement of model.placements) {
+            if (!ids.has(placement.mount?.bodyId)) continue;
+            const target=live({kind:'imported',modelId:model.id,nodeId:placement.nodeId});
+            placement.pose=poseFromMatrix(new THREE.Matrix4().multiplyMatrices(inverseSource,target.matrixWorld));
+            detached.push({modelId:model.id,nodeId:placement.nodeId,bodyId:placement.mount.bodyId});delete placement.mount;placement.parentId=null;
+          }
+        }
+        return kind==='imported'?validateImportedMeshModel(model):model;
+      });
+      validateProjectModels(models.filter(model=>model.kind!==IMPORTED_MESH_KIND));
+      return {models,operations:detached.length?[{type:'set',field:'models',value:models}]:[],detached,context:controller.getContext()};
     },
     addPrimitive(shape='box') {
       const project=controller.get(),current=project.models?.find(model=>model.id===selected?.modelId && model.kind!==IMPORTED_MESH_KIND);

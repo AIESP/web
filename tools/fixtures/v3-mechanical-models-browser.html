@@ -30,7 +30,9 @@
   const draw=()=>renderer.render(scene,camera);
   function resize(){const node=document.querySelector('main');camera.aspect=node.clientWidth/node.clientHeight;camera.updateProjectionMatrix();renderer.setSize(node.clientWidth,node.clientHeight);draw();}
   new ResizeObserver(resize).observe(document.querySelector('main'));resize();
-  const bodyListeners=new Set(),allBodies=()=>mechanicalSystems(controller.get()).flatMap(({system})=>system.plant.bodies);
+  const bodyListeners=new Set(),bodyOverrides=new Map(),allBodies=()=>mechanicalSystems(controller.get()).flatMap(({system})=>system.plant.bodies.map(body=>({
+    ...body,positionM:body.positionM ?? [0,0,0],rotation:body.rotation ?? [0,0,0,1],...(bodyOverrides.get(body.id) ?? {}),
+  })));
   let editor;
   const sceneView={importedMeshPreview:true,setProjectModelLayer(layer){layer?.setHost({root:null,assemblyRoot:host,status:'ready'});},
     refreshProjectModels:draw,refreshOverlayLayout:draw,setModelEditor(value){editor=value;},setImportedMeshPreview(value){this.importedMeshPreview=value;}};
@@ -44,6 +46,9 @@
     },
   });
   window.mechanicalFixture={models,project:controller.get,errors,host,sceneView,draw,
+    applyModels(value){controller.apply([{type:'set',field:'models',value}]);},
+    duplicateBodyOwner(){controller.apply([{type:'set',field:'system',value:structuredClone(controller.get().controllers.targets.find(target=>target.id==='chassis').system)}]);},
+    moveBody(id,positionM,rotation=[0,0,0,1]){bodyOverrides.set(id,{positionM,rotation});for (const listener of bodyListeners)listener(allBodies());draw();},
     get ready(){return !!models.getMeshNode({modelId:'stackoma-v6',nodeId:'chassis'});},
     get selection(){return editor.getSelection();},
     transform:()=>editor.getTransform(),

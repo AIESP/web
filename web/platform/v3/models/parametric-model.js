@@ -81,7 +81,7 @@ export function validateParametricModel(value) {
   const scale=value.scale===undefined ? undefined : vector(value.scale,3,.001,1000,'Model scale');
   return {id:value.id,name:value.name.trim(),...(value.productId===undefined?{}:{productId:value.productId}),anchor,
     ...(value.jointId!==undefined ? {jointId:value.jointId} : {}),
-    positionM:vector(value.positionM ?? ZERO,3,-1,1,'Model position'),
+    positionM:vector(value.positionM ?? ZERO,3,value.productId===undefined?-100:-1,value.productId===undefined?100:1,'Model position'),
     ...(value.rotation===undefined?{}:{rotation:quaternion(value.rotation,'Model rotation')}),
     ...(scale ? {scale} : {}),...(value.mount?{mount:{bodyId:value.mount.bodyId}}:{}),parts};
 }

@@ -10,7 +10,7 @@ import {editImportedMesh} from '../web/platform/v3/models/imported-mesh.js';
 import {createMeshProjection} from '../web/platform/v3/models/imported-mesh-preview.js';
 import {createProjectModelLayer} from '../web/platform/v3/models/model-preview.js';
 import {validateParametricModel,upsertParametricModel} from '../web/platform/v3/models/parametric-model.js';
-import {describeMechanicalModels,flattenMechanicalParts,mechanicalSystems} from '../web/platform/v3/models/mechanical-models.js';
+import {describeMechanicalModels,describeMechanicalRemoval,flattenMechanicalParts,mechanicalSystems} from '../web/platform/v3/models/mechanical-models.js';
 
 const near=(actual,expected)=>actual.forEach((value,index)=>assert.ok(Math.abs(value-expected[index])<1e-6,actual+' != '+expected));
 const source={statistics:{triangles:1},meshes:new Map([[0,[{positions:new Float32Array([0,0,0,.1,0,0,0,.1,0])}]]]),instances:[
@@ -84,4 +84,35 @@ test('generic parametric mechanics have real editable part hierarchy and follow 
     assert.equal(layer.getObject({modelId:'bracket'}),object);host.updateMatrixWorld(true);near(lid.getWorldPosition(new THREE.Vector3()).toArray(),[300,230,0]);
     assert.throws(()=>validateParametricModel({...model,parts:model.parts.map(part=>part.id==='base'?{...part,parentId:'lid'}:part)}),{code:'INVALID_PARAMETRIC_MODEL'});
   } finally {layer.dispose();}
+});
+
+test('removal describes exact retained physical and electronic references and source resource changes without mutating the project',async()=>{
+  const bytes=await readFile(new URL('../web/platform/v3/examples/stackoma-v6/stackoma-v6.aiesp.zip',import.meta.url));
+  const {project}=await readProjectZip(new Blob([bytes])),before=structuredClone(project);
+  const root=describeMechanicalRemoval(project,{kind:'imported',modelId:'stackoma-v6'},{bindings:STACKOMA_PRODUCT_BINDINGS});
+  assert.equal(root.sourcePart,false);assert.equal(root.removesModel,true);assert.equal(root.electronics.length,2);
+  assert.ok(root.bodies.some(body=>body.bodyId==='chassis' && body.mounts.some(mount=>mount.target.kind==='controller')));
+  assert.ok(root.bodies.some(body=>body.bodyId==='wheel-rf' && body.jointIds.length));
+  assert.ok(root.retainedLinks.some(link=>link.a==='primary' && link.b==='chassis'));
+  assert.equal(root.removedResources.length,1);assert.equal(root.retainedResources.length,0);
+  const part=describeMechanicalRemoval(project,{kind:'imported',modelId:'stackoma-v6',nodeId:'chassis'},{bindings:STACKOMA_PRODUCT_BINDINGS});
+  assert.equal(part.sourcePart,true);assert.equal(part.removesModel,false);assert.ok(part.affectedPartIds.includes('core2-unit'));
+  assert.ok(!part.affectedPartIds.includes('wheel-rf'),'independent body slots must not be claimed as hidden children');
+  assert.equal(part.removedResources.length,0);assert.equal(part.retainedResources.length,1);
+  const shared={...project,models:[...project.models,{...project.models[0],id:'copy'}]};
+  assert.equal(describeMechanicalRemoval(shared,{kind:'imported',modelId:'stackoma-v6'}).retainedResources.length,1);
+  assert.deepEqual(project,before);
+});
+
+test('parametric parent removal explains descendants and generic static models can retain a travelled position',()=>{
+  const model=validateParametricModel({id:'frame',name:'Frame',positionM:[2.5,.2,0],parts:[
+    {id:'base',shape:'box',sizeM:[.1,.02,.1]},
+    {id:'cover',shape:'box',sizeM:[.1,.01,.1],parentId:'base'},
+    {id:'loose',shape:'sphere',sizeM:[.02,.02,.02]},
+  ]});
+  assert.deepEqual(model.positionM,[2.5,.2,0]);
+  const impact=describeMechanicalRemoval({models:[model],resources:[]},{kind:'parametric',modelId:'frame',partId:'base'});
+  assert.deepEqual(impact.affectedPartIds,['base','cover']);assert.equal(impact.removesModel,false);
+  assert.equal(describeMechanicalRemoval({models:[model],resources:[]},{kind:'parametric',modelId:'frame'}).removesModel,true);
+  assert.throws(()=>validateParametricModel({...model,productId:'board'}),{code:'INVALID_PARAMETRIC_MODEL'});
 });
