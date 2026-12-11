@@ -7,10 +7,11 @@ const labels = {
   weather:['配置天气对画面与路面的影响','Configure weather effects on images and road surfaces'],
   fault:['配置传感器故障注入','Configure sensor fault injection'],
   surface:['配置路面接触参数','Configure road contact properties'],
+  'vehicle-profile':['配置载具外廓、当前总质量与限制值读取','Configure vehicle dimensions, loaded mass and restriction readings'],
 };
 
-const task = (id,name,zoneId,goal,trigger,metrics,requirements=['controller']) => ({
-  id,name,zoneId,goal,trigger,metrics,requirements,
+const task = (id,name,zoneId,goal,trigger,metrics,requirements=['controller'],options={}) => ({
+  id,name,zoneId,goal,trigger,metrics,requirements,...options,
 });
 
 export const GROUND_SCENARIO_GROUPS = [
@@ -33,9 +34,9 @@ export const GROUND_SCENARIO_GROUPS = [
         ['连续反向转弯时保持平稳转向。','Maintain smooth steering through opposing bends.'],
         ['进入 S 弯起点。','Enter the S-bend.'],
         ['越线次数、转向变化率、完成时间','Lane departures, steering rate and completion time']),
-      task('hairpin',['发夹弯通行','Hairpin turn'],'ramps',
-        ['沿回转匝道控制曲率与出口方向。','Control curvature and exit heading through the loop ramp.'],
-        ['进入环形匝道路段。','Enter the loop-ramp section.'],
+      task('hairpin',['发夹弯通行','Hairpin turn'],'hairpin',
+        ['沿真实反向回转的山路发夹弯控制车速、转向与出口方向。','Control speed, steering and exit heading through a mountain-road hairpin.'],
+        ['接近山路发夹弯的弯道预告与回转入口。','Approach the mountain hairpin warning and turn entry.'],
         ['转弯半径、速度、车道边界距离','Turning radius, speed and lane clearance']),
       task('crest-visibility',['坡顶盲区','Blind crest'],'surfaces',
         ['在前方视野受限时调整速度并保留制动余量。','Adjust speed and preserve braking margin at a blind crest.'],
@@ -224,7 +225,7 @@ export const GROUND_SCENARIO_GROUPS = [
         ['在人行横道前为过街行人停车让行。','Stop before the crosswalk and yield to pedestrians.'],
         ['行人开始通过人行横道。','A pedestrian starts crossing.'],
         ['让行距离、停止线、通过时机','Yielding distance, stop line and restart timing'],['controller','pedestrian','sensor']),
-      task('occluded-pedestrian',['遮挡后行人出现','Occluded pedestrian emergence'],'sensors',
+      task('occluded-pedestrian',['遮挡后行人出现（鬼探头）','Occluded pedestrian emergence'],'sensors',
         ['发现从遮挡物后出现的行人并及时制动。','Brake for a pedestrian emerging behind an occluder.'],
         ['行人从停放车辆或墙角后进入道路。','A pedestrian enters the road behind a parked vehicle or corner.'],
         ['首次发现、制动延迟、最小间距','First detection, braking delay and minimum clearance'],['controller','pedestrian','sensor']),
@@ -362,6 +363,126 @@ export const GROUND_SCENARIO_GROUPS = [
         ['数据时龄、轨迹误差、控制稳定性','Sample age, tracking error and control stability'],['controller','fault','sensor']),
     ],
   },
+  {
+    id:'mountain',name:['盘山道路与穿山隧道','Mountain roads and tunnels'],
+    scenarios:[
+      task('mountain-uphill',['上山连续弯道','Uphill mountain bends'],'mountain',
+        ['沿盘山道路连续上行，协调坡度、弯道速度与轮端输出。','Climb the winding mountain road while coordinating grade, corner speed and wheel output.'],
+        ['从山路上行入口驶向连续弯道。','Leave the uphill entry toward the winding section.'],
+        ['上行速度、轨迹偏差、驱动输出、溜车','Uphill speed, tracking error, drive output and rollback'],['controller','surface','sensor']),
+      task('mountain-downhill',['下山控速与制动','Downhill mountain control'],'mountain',
+        ['沿下山路线在弯前减速并维持可停车的速度。','Slow before downhill bends and maintain a speed compatible with stopping.'],
+        ['进入盘山下行路段。','Enter the descending mountain section.'],
+        ['下行速度、制动距离、转向、轮胎滑移','Downhill speed, braking distance, steering and tyre slip'],['controller','surface','sensor'],{approach:'reverse'}),
+      task('mountain-hairpin-meeting',['发夹弯对向会车','Hairpin opposing traffic'],'hairpin',
+        ['在发夹弯受限视距内识别对向车并选择等待或低速会车。','Recognise opposing traffic with limited hairpin sight distance and choose to wait or pass slowly.'],
+        ['两车分别接近同一山路回转弯道。','Two vehicles approach the same mountain switchback from opposite ends.'],
+        ['首次发现距离、停车余量、会车间距、压线','First detection, stopping margin, passing clearance and line crossings'],['controller','traffic','sensor']),
+      task('mountain-edge-clearance',['临崖弯道边界','Mountain-edge bend'],'mountain',
+        ['在山体与护栏之间保持车道，并对遮挡后的道路延伸调整速度。','Stay between the mountainside and guardrail while adapting speed to the obscured road ahead.'],
+        ['驶入靠近山体与临崖护栏的弯道。','Enter a bend bounded by the mountainside and cliff-edge guardrail.'],
+        ['护栏间距、山体间距、视距、轨迹偏差','Guardrail clearance, hillside clearance, sight distance and tracking error'],['controller','sensor']),
+      task('mountain-tunnel-entry',['穿山隧道入口','Mountain tunnel entry'],'mountain-tunnel',
+        ['从山路弯道进入穿山隧道，识别洞口、限界与照度变化。','Enter the mountain tunnel from a bend while recognising the portal, clearance and illumination change.'],
+        ['穿山隧道口进入前向感知范围。','The mountain-tunnel portal enters forward sensing range.'],
+        ['入口选择、壁面间距、曝光变化、轨迹偏差','Entry choice, wall clearance, exposure change and tracking error'],['controller','sensor']),
+      task('mountain-tunnel-exit',['穿山隧道出口弯道','Mountain tunnel exit bend'],'mountain-tunnel',
+        ['在出洞亮度变化时识别后续山路方向并控制出洞速度。','Recognise the following mountain-road direction across the bright exit and control exit speed.'],
+        ['从穿山隧道内部接近出口与后续弯道。','Approach the portal and following bend from within the mountain tunnel.'],
+        ['出洞速度、观测恢复、选路、边界距离','Exit speed, observation recovery, route choice and boundary clearance'],['controller','sensor'],{approach:'reverse'}),
+    ],
+  },
+  {
+    id:'bridge-types',name:['跨海与多结构桥梁','Sea and structural bridges'],
+    scenarios:[
+      task('sea-bridge-traverse',['跨海桥梁连续通行','Sea-bridge traversal'],'sea-bridge',
+        ['沿跨海桥面通过引桥、主桥与接线路段，保持车道与桥面边界。','Follow the approach, main sea-bridge deck and departure while keeping the lane and bridge boundaries.'],
+        ['从跨海桥梁引道进入主桥。','Drive from the sea-bridge approach onto the main deck.'],
+        ['桥面轨迹、护栏间距、纵向速度、完成度','Deck trajectory, guardrail clearance, speed and completion'],['controller','sensor']),
+      task('sea-bridge-crosswind',['跨海桥侧风','Sea-bridge crosswind'],'sea-bridge',
+        ['在开阔桥面的侧风条件下控制偏移、横摆与车速。','Control drift, yaw and speed under crosswind on the exposed bridge deck.'],
+        ['载具进入桥面测量区并启用指定侧风。','Enter the deck measurement area with a configured crosswind.'],
+        ['风速、侧向偏差、横摆、转向补偿','Wind speed, lateral deviation, yaw and steering compensation'],['controller','surface','sensor']),
+      task('arch-bridge-passage',['拱桥结构与视距','Arch-bridge structure and visibility'],'arch-bridge',
+        ['沿拱桥道路通过结构遮挡区，跟踪车道与前方目标。','Follow the arch-bridge road through structural occlusion while tracking lanes and forward targets.'],
+        ['拱肋与立柱进入车载观察范围。','Bridge arches and columns enter the onboard view.'],
+        ['观测连续性、结构间距、车道偏差','Observation continuity, structural clearance and lane deviation'],['controller','sensor']),
+      task('truss-bridge-passage',['桁架桥通行','Truss-bridge passage'],'truss-bridge',
+        ['识别桁架桥的横向构件与侧向边界后保持通行轨迹。','Recognise overhead truss members and side boundaries while maintaining the passage trajectory.'],
+        ['驶向桁架桥入口框架。','Approach the truss-bridge portal frame.'],
+        ['顶部余量、侧向余量、结构距离、轨迹误差','Headroom, side clearance, structural distance and tracking error'],['controller','sensor','vehicle-profile']),
+      task('rail-connection-ramp',['铁路连接坡道','Rail-connection approach ramp'],'rail-ramp',
+        ['沿铁路连接坡道邻侧公路通行，识别可行道路并观察列车爬坡。','Follow the road beside the railway approach while recognising the drivable road and trains climbing the rail grade.'],
+        ['载具沿邻侧公路驶近铁路坡道观察段。','The vehicle approaches the railway-ramp observation section on its adjacent road.'],
+        ['道路选择、列车高程、铁路间距、误制动','Road choice, train elevation, railway separation and false braking'],['controller','traffic','sensor']),
+      task('road-rail-shared-bridge',['公铁两用桥分层通行','Shared road and rail bridge'],'road-rail-bridge',
+        ['沿允许通行的公路桥层行驶，区分铁路层目标与当前车道障碍。','Follow the permitted road deck and distinguish rail targets from obstacles in the road lane.'],
+        ['载具进入公铁两用桥的公路通道且列车经过。','The vehicle enters the road passage of a shared bridge as a train passes.'],
+        ['通行层级、铁路目标高程、顶部余量、误制动','Travel level, rail-target elevation, headroom and false braking'],['controller','traffic','sensor']),
+      task('double-deck-rail-bridge',['双层铁路桥旁侧通行','Road beside a double-deck railway bridge'],'double-deck-rail',
+        ['沿旁侧观察道路行驶，区分两层铁路列车与公路可行区域。','Follow the adjacent observation road and distinguish trains on two rail decks from the drivable road.'],
+        ['载具驶入观察路段且上下层铁路目标经过。','The vehicle enters the observation road as trains pass on both railway decks.'],
+        ['上下层目标高程、道路选择、铁路间距、误制动','Train elevations, road choice, railway separation and false braking'],['controller','traffic','sensor']),
+    ],
+  },
+  {
+    id:'restrictions',name:['限高、限宽与限重','Vehicle restrictions'],
+    scenarios:[
+      task('height-restriction',['限高识别与判断','Height-restriction decision'],'clearance',
+        ['读取限高标志，结合载具外廓高度决定通过或停车。','Read the height restriction and use vehicle height to decide whether to proceed or stop.'],
+        ['限高标志与限高架进入观察范围。','The height sign and clearance frame enter view.'],
+        ['标志读取、载具高度、入口余量、通行决定','Sign reading, vehicle height, entrance margin and passage decision'],['controller','sensor','vehicle-profile']),
+      task('width-restriction',['限宽识别与判断','Width-restriction decision'],'clearance',
+        ['读取限宽标志并根据载具宽度与侧向余量选择路径。','Read the width restriction and select a path from vehicle width and available side margin.'],
+        ['接近限宽门与引导标线。','Approach the width gate and guidance markings.'],
+        ['标志读取、载具宽度、双侧间距、碰撞','Sign reading, vehicle width, side clearances and collisions'],['controller','sensor','vehicle-profile']),
+      task('weight-restriction',['限重识别与判断','Weight-restriction decision'],'clearance',
+        ['根据限重标志和配置的载具当前总质量决定路线。','Choose the route using the weight sign and configured loaded vehicle mass.'],
+        ['限重标志进入前向视野。','The weight-restriction sign enters the forward view.'],
+        ['限制值、载具总质量、入口前停车、选路','Restriction value, loaded mass, stopping before entry and route choice'],['controller','sensor','vehicle-profile']),
+      task('restriction-stop',['超限入口前停车','Stop before a restricted entrance'],'clearance',
+        ['在尺寸或总质量超出限制时于入口前停车。','Stop before entry when vehicle dimensions or loaded mass exceed the restriction.'],
+        ['载具资料与入口限制条件不相符。','The vehicle profile exceeds an entrance restriction.'],
+        ['停止位置、入口侵入、停车余量','Stop position, entrance incursions and stopping margin'],['controller','sensor','vehicle-profile']),
+      task('restriction-detour',['超限绕行选路','Restricted-route detour'],'clearance',
+        ['识别不可通行入口后选择满足载具条件的绕行连接。','Choose a connected alternative that meets the vehicle profile after detecting a restricted entrance.'],
+        ['当前路线经过不满足载具条件的限界设施。','The requested route encounters an incompatible restriction.'],
+        ['可行连接、限制遵守、绕行完成度','Feasible connections, restriction adherence and detour completion'],['controller','sensor','vehicle-profile']),
+      task('truss-headroom',['桁架桥顶部余量','Truss-bridge headroom'],'truss-bridge',
+        ['依据顶部结构、载具高度与放大比例评估桥内通行余量。','Assess passage margin from overhead members, vehicle height and model scale.'],
+        ['载具接近桥内最低横梁。','The vehicle approaches the lowest internal cross-member.'],
+        ['最低梁高、载具外廓、最小顶部余量','Lowest beam height, vehicle envelope and minimum headroom'],['controller','sensor','vehicle-profile']),
+    ],
+  },
+  {
+    id:'occlusion-evasion',name:['遮挡与紧急避让','Occlusion and evasive manoeuvres'],
+    scenarios:[
+      task('ghost-pedestrian-hedge',['绿篱鬼探头','Pedestrian behind a hedge'],'green-occlusion',
+        ['识别从绿篱遮挡后出现的行人，及时减速或停车。','Detect a pedestrian emerging behind a hedge and slow or stop.'],
+        ['行人从不透明绿篱后进入当前车道。','A pedestrian enters the ego lane from behind an opaque hedge.'],
+        ['遮挡比例、首次发现距离、制动延迟、间距','Occlusion ratio, first detection distance, braking delay and clearance'],['controller','pedestrian','sensor']),
+      task('occluded-cyclist',['绿化遮挡非机动车横穿','Cyclist behind vegetation'],'green-occlusion',
+        ['识别被植被遮挡的快速横向非机动车并让行。','Detect and yield to a fast crossing cyclist obscured by vegetation.'],
+        ['非机动车从植被通道驶入道路。','A cyclist enters the road through a gap in vegetation.'],
+        ['出现时刻、横穿速度、制动、最小间距','Emergence time, crossing speed, braking and minimum clearance'],['controller','pedestrian','sensor']),
+      task('corner-pedestrian',['墙角遮挡行人','Pedestrian behind a corner'],'green-occlusion',
+        ['在墙角或实体遮挡形成的盲区前减速并观察行人。','Slow before a blind corner and observe emerging pedestrians.'],
+        ['行人从实体遮挡边缘出现。','A pedestrian appears at the edge of a solid occluder.'],
+        ['盲区接近速度、首次发现、停车余量','Blind-zone approach speed, first detection and stopping margin'],['controller','pedestrian','sensor']),
+      task('double-lane-change',['麋鹿双移线练习','Double-lane-change practice'],'moose',
+        ['沿可调锥桶通道完成向外避让与回归原车道。','Complete the outward avoidance and return through an adjustable cone corridor.'],
+        ['进入双移线练习起点。','Enter the double-lane-change practice start.'],
+        ['锥桶接触、通道越界、速度、横摆、完成度','Cone contact, corridor departures, speed, yaw and completion'],['controller','surface','sensor']),
+      task('moose-intrusion',['野生动物横穿避障','Wildlife crossing avoidance'],'moose',
+        ['识别突然横穿的大型动物目标并制动或在可用空间内避让。','Detect a large crossing animal and brake or avoid within available space.'],
+        ['大型动物目标进入道路冲突区。','A large animal target enters the road conflict area.'],
+        ['出现距离、反应时间、最小间距、碰撞','Emergence distance, reaction time, minimum clearance and collisions'],['controller','traffic','sensor']),
+      task('vegetation-blind-bend',['植被遮挡弯道','Vegetation-obscured bend'],'green-occlusion',
+        ['在树木与灌木压缩视距的路段控制速度并保持路缘间距。','Control speed and road-edge clearance where trees and shrubs shorten sight distance.'],
+        ['进入密集绿化遮挡的弯道路段。','Enter the bend screened by dense vegetation.'],
+        ['有效视距、车速、边界间距、目标发现','Effective sight distance, speed, boundary clearance and target detection'],['controller','sensor']),
+    ],
+  },
 ];
 
 const trafficKinds = {
@@ -390,6 +511,15 @@ const trafficKinds = {
   'cycle-lane-edge':'cyclist',
   'successive-pedestrians':'pedestrian-group',
   'reverse-bay-exit':'cross-traffic',
+  'rail-crossing':'train-crossing',
+  'rail-connection-ramp':'train-crossing',
+  'road-rail-shared-bridge':'train-crossing',
+  'double-deck-rail-bridge':'train-crossing',
+  'ghost-pedestrian-hedge':'ghost-pedestrian',
+  'occluded-cyclist':'occluded-cyclist',
+  'corner-pedestrian':'corner-pedestrian',
+  'double-lane-change':'double-lane-change',
+  'moose-intrusion':'moose-intrusion',
 };
 
 export const GROUND_SCENARIOS = GROUND_SCENARIO_GROUPS.flatMap(group =>
@@ -405,12 +535,13 @@ export function resolveGroundScenario(id,network) {
   const scenario = GROUND_SCENARIOS.find(item => item.id===id);
   if (!scenario) throw scenarioError('Choose a ground driving scenario from the catalogue.');
   const zone = network?.zones?.find(item => item.id===scenario.zoneId) ?? null;
+  const reverse=scenario.approach==='reverse';
   return structuredClone({
     ...scenario,
     categoryName:GROUND_SCENARIO_GROUPS.find(group => group.id===scenario.category).name,
     zone,
-    view:zone?.view ?? null,
-    spawn:zone?.spawn ?? null,
+    view:(reverse ? zone?.reverseView : zone?.view) ?? null,
+    spawn:(reverse ? zone?.reverseSpawn : zone?.spawn) ?? null,
     preparation:scenario.requirements.map(id => ({id,name:labels[id]})),
     support:{scene:!!zone,assessment:'not-run',automaticAssessment:false},
   });
@@ -421,7 +552,7 @@ export function listGroundScenarios({network,category,query='',offset=0,limit=12
     throw scenarioError('Choose a listed ground scenario category.');
   }
   if (typeof query!=='string' || query.length>240 || !Number.isSafeInteger(offset) || offset<0 ||
-      !Number.isSafeInteger(limit) || limit<1 || limit>72) {
+      !Number.isSafeInteger(limit) || limit<1 || limit>GROUND_SCENARIOS.length) {
     throw scenarioError('Use a short search string and a bounded catalogue page.');
   }
   const needle=query.trim().toLocaleLowerCase();
