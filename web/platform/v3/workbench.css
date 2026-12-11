@@ -252,3 +252,16 @@ body:has(.v3-space-button[data-workspace="simulate"][aria-pressed="true"]) .v3-d
 .v3-playground-feed-grid video{display:block;width:100%;border-radius:6px;background:#18312a}
 
 .v3-object-row{display:flex;align-items:center;min-width:0;border:1px solid var(--line);border-radius:7px;background:var(--panel,#fff)}.v3-object-row>.v3-object{flex:1;min-width:0;border:0;margin:0}.v3-object-row>.v3-object-actions-trigger{margin-right:4px}.v3-object-owner{margin:14px 0 5px;font-size:11px;font-weight:600;color:var(--muted)}
+
+@media(min-width:1024px) and (max-width:1439px){
+ body[data-workbench-version="3"] .workbench,body[data-workbench-version="3"] .workbench[data-resource-open],body[data-workbench-version="3"] .workbench[data-ai-open]{grid-template-columns:52px var(--v3-resource-width) minmax(0,1fr) 0}
+ body[data-workbench-version="3"] .workbench[data-resource-open="false"]{grid-template-columns:52px 0 minmax(0,1fr) 0}
+ .v3-resources{position:relative;top:auto;bottom:auto;left:auto;width:auto;z-index:12;box-shadow:none;transform:none;visibility:visible}
+ .workbench[data-resource-open="false"] .v3-resources{visibility:hidden}
+ .v3-resources>.v3-sidebar-sash{display:block}
+}
+.v3-scene-panel{position:relative}.v3-scene-empty{display:none}
+.v3-scene-panel[data-scene-configured="false"] .v3-scene-empty{display:flex;position:absolute;inset:18px;z-index:3;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:12px;background:var(--panel,#f5f7f3);border:1px dashed var(--line,#cad8d0);border-radius:10px}
+.v3-scene-empty strong{font-size:19px}.v3-scene-empty p{max-width:420px;line-height:1.8}.v3-scene-panel[data-scene-configured="false"]>.viewer-area{visibility:hidden}
+.v3-connections-panel{display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--panel,#fff)}.v3-connection-tabs{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}.v3-connection-tabs button[aria-pressed=true]{background:var(--green-soft,#e4f1e9);color:var(--green,#176c50);border-color:var(--green,#176c50)}.v3-whole-connections,.v3-wiring-draft{min-height:0;flex:1;overflow:auto}.v3-whole-connections[hidden],.v3-wiring-draft[hidden]{display:none}.v3-wiring-scope{margin:0;padding:9px 12px;background:var(--green-soft,#f0f7f2)}
+.v3-resource-view[data-resource-view=models]{display:flex;flex-direction:column;gap:10px}.v3-resource-view[data-resource-view=models][hidden]{display:none}.v3-resource-view[data-resource-view=models]>.v3-mechanics-entry{order:1;align-self:flex-start;margin:0}

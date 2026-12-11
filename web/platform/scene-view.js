@@ -111,7 +111,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 2, 3000); camera.layers.enable(1);
   const observerEnabled=()=>frontByDefault&&!previewOnly;
-  let observerContext=null,editorStage='device',observerControls=null,modelEditor=null,modelSelectionStop=null,selectedObject=null,objectRotationDrag=null,objectEditRevision=0;
+  let observerContext=null,editorStage='device',observerControls=null,modelEditor=null,modelSelectionStop=null,selectedObject=null,objectRotationDrag=null,objectEditRevision=0,objectEditMode='observe';
   const observer=createViewerObserverCamera({camera,onChange(){updateRotationGizmo();observerControls?.sync();draw();}});
   const orbitGroup = new THREE.Group(), flightGroup = new THREE.Group(), group = new THREE.Group();
   const displayAssembly = new THREE.Group(), importedMeshRoot = new THREE.Group(),vehicleRoot=new THREE.Group();
@@ -226,7 +226,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function updateAccessoryOutputs(values) {if(previewOnly)return;accessoryOutputs=values||[];for(const child of accessoryGroup?.children || []){const state=accessoryOutputs.find(item=>child.name===`accessory:${item.accessoryId}`);applyRgbLedValues(child.userData.rgbLedMeshes||[],state?.leds);}draw();}
   function updateLeds(values) {if(previewOnly)return;rgbValues = values || []; applyRgbLedValues(rgbLedMeshes, rgbValues); draw(); }
   const halo = createSurfaceHalo();
-  const deviceCanvasLabel=frontByDefault?'三维设备；拖动空白或按住Alt拖动旋转观察相机，右键或Shift拖动平移，滚轮缩放；点击对象选中，拖动对象移动，Alt显示选中对象的三轴旋转环；可调整观察视角FOV或自由飞行':'三维设备；拖动外壳移动对象，按住Alt显示三轴旋转环，悬停轴箭头显示角度尺，靠近刻度按5度吸附、Shift微调1度，离开刻度自由旋转；Alt加拖动自由旋转，Shift加拖动平移，滚轮缩放';
+  const deviceCanvasLabel=frontByDefault?'三维设备；拖动观察，右键或Shift拖动平移，滚轮缩放；点击选中部件，选择移动部件或旋转部件后再修改；可调整观察视角FOV或自由飞行':'三维设备；拖动外壳移动对象，按住Alt显示三轴旋转环，悬停轴箭头显示角度尺，靠近刻度按5度吸附、Shift微调1度，离开刻度自由旋转；Alt加拖动自由旋转，Shift加拖动平移，滚轮缩放';
   try {
     renderer = new THREE.WebGLRenderer({alpha: true, antialias: true, logarithmicDepthBuffer:true, powerPreference: 'low-power'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -306,7 +306,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     const object=observerEnabled()&&isSelectedObjectEditable()?selectedObjectRoot():null;
     const reference=object?visibleObserverBounds(object).getCenter(new THREE.Vector3()):rotationReference;
     const width=mount.clientWidth||500,height=mount.clientHeight||450,p=reference?.clone().project(camera);
-    rotationGizmo.update({visible:mode==='3d'&&!playgroundRoot.visible&&!!hostModelRoot&&mount.dataset.modelStatus==='ready'&&(!observerEnabled()||!!object),orientation:object?object.getWorldQuaternion(new THREE.Quaternion()).toArray():getOrientation(),cameraQuaternion:camera.quaternion.toArray(),width,height,center:p?{x:(p.x+1)*width/2,y:(1-p.y)*height/2}:{x:width/2,y:height/2}});
+    rotationGizmo.update({visible:mode==='3d'&&!playgroundRoot.visible&&!!hostModelRoot&&mount.dataset.modelStatus==='ready'&&(!observerEnabled()||!!object&&objectEditMode==='rotate'),pinned:observerEnabled()&&objectEditMode==='rotate',orientation:object?object.getWorldQuaternion(new THREE.Quaternion()).toArray():getOrientation(),cameraQuaternion:camera.quaternion.toArray(),width,height,center:p?{x:(p.x+1)*width/2,y:(1-p.y)*height/2}:{x:width/2,y:height/2}});
   }
   const stickers = createStickerController({draw,onChange:state=>mount.dispatchEvent?.(new CustomEvent('stickerschange',{detail:state}))});
   function updatePortLabels(){onSourcePortProjection?.(mode==='3d'?assemblyPreview.getSelectedSourceBounds(camera,[mount.clientWidth||500,mount.clientHeight||450]):null);assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450,getLabelObstacles());}
@@ -333,6 +333,13 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     return (visual?modelEditor?.getVisualObject?.(selectedObject):null)||modelEditor?.getObject(selectedObject)||null;
   }
   function isSelectedObjectEditable(){return !!selectedObject&&(selectedObject.kind==='assembly'||modelEditor?.isTransformEditable?.(selectedObject)!==false);}
+  function setObjectEditMode(value){
+    if(!['observe','move','rotate'].includes(value))throw new TypeError('Use observe, move or rotate.');
+    if(value!=='observe'&&(!observerEnabled()||!isSelectedObjectEditable()||!selectedObjectRoot()))return false;
+    rotationGizmo?.cancel();releaseInputs();objectEditMode=value;mount.dataset.objectEditMode=value;
+    if(observerEnabled()&&observer.getView().mode==='free')observer.setView({...observer.getView(),mode:'orbit'});
+    observerControls?.sync();draw();return value;
+  }
   function updateObjectSelection(){
     const object=selectedObjectRoot({visual:true});
     const bounds=object&&visibleObserverBounds(object);
@@ -346,6 +353,8 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     if(!fromEditor&&value?.kind==='assembly')modelEditor?.select(null);
     if(!fromEditor&&value?.kind!=='assembly')modelEditor?.select(value);
     selectedObject=value?structuredClone(value):null;
+    if(!isSelectedObjectEditable())objectEditMode='observe';
+    mount.dataset.objectEditMode=objectEditMode;observerControls?.sync();
     updateObjectSelection();
     const object=selectedObjectRoot({visual:true});
     if(focus&&object)fitObserverView({root:object});
@@ -359,11 +368,12 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function setEditorStage(value){
     if(!['device','models','scene'].includes(value))throw new TypeError('Unknown 3D editor stage.');
     if(editorStage===value)return;
-    releaseInputs();observerControls?.release();editorStage=value;observerContext=null;
+    setObjectEditMode('observe');releaseInputs();observerControls?.release();editorStage=value;observerContext=null;
     mount.dataset.editorStage=value;frameCamera();draw();
   }
   let selectedProjectController=null;
   function selectProjectController({controllerId,productId,focus=true}={}){
+    setObjectEditMode('observe');
     selectedProjectController={controllerId,productId};
     let target=null;
     importedMeshRoot.traverse(object=>{if(object.userData.projectController?.controllerId===controllerId)target??=object;});
@@ -555,6 +565,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
       canvas.addEventListener('keydown',cancel,true);
     });
   }
+  function cancelCameraPoint(){const active=!!pendingCameraPick;pendingCameraPick?.finish(null);return active;}
   function capturePlayground({cameraId,width,height,body,pose,fovDeg,cameraRole='sensor'}) {
     if (!playground || !renderer || disposed) throw Error('Select a playground and enable the WebGL view before capturing a camera.');
     const camera = new THREE.PerspectiveCamera(49,width/height,12,50_000);
@@ -1006,7 +1017,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     if (!intersection) { clearHover(); return; }
     halo.show(intersection.object, role.kind); mount.dataset.hover = role.kind;
     mount.style.cursor = {button: 'pointer', touch: 'crosshair', unsupported: 'not-allowed', orbit: 'grab', encoder:'grab',potentiometer:'grab'}[role.kind];
-    if(role.message)mount.title=role.message;else if(role.kind==='orbit')mount.title=observerEnabled()?'点击选中对象，拖动移动对象；Alt + 拖动旋转观察相机，选中对象的旋转环仅改变该对象；滚轮缩放':'拖动外壳移动对象；Alt + 拖动旋转，Shift + 拖动平移，滚轮缩放';else mount.removeAttribute('title');draw();
+    if(role.message)mount.title=role.message;else if(role.kind==='orbit')mount.title=observerEnabled()?(objectEditMode==='move'?'拖动选中部件移动；Alt + 拖动观察相机；Esc 返回观察':objectEditMode==='rotate'?'拖动三轴旋转环修改选中部件；Esc 返回观察':'拖动观察相机；点击选中部件，再选择移动部件或旋转部件；滚轮缩放'):'拖动外壳移动对象；Alt + 拖动旋转，Shift + 拖动平移，滚轮缩放';else mount.removeAttribute('title');draw();
   }
   const router = createScenePointerRouter({onInput, onUnsupported, onError: error => console.error('Scene input failed:', error), onOrbit(dx, dy) {
     cancelPortFocus();
@@ -1068,7 +1079,8 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     if(observerEnabled()&&!flat&&!stickers.placing){
       if(event.button===2||event.shiftKey)intent='pan';
       else if(event.altKey||!intersection)intent='orbit';
-      else if(editorStage==='models'||role.kind==='orbit')intent=grip(intersection)?'object':'orbit';
+      else if(objectEditMode==='move')intent=grip(intersection)?'object':'orbit';
+      else if(editorStage==='models'||role.kind==='orbit'||objectEditMode==='rotate')intent='orbit';
       if(!event.altKey&&!event.shiftKey&&event.button===0){const target=grip(intersection);selectObject(target?.selection|| (target?{kind:'assembly',nodeId:target.nodeId}:null));}
     }
     if(intent!=='input'&&(!stickers.placing||event.altKey||event.shiftKey)){const data=intent==='object'?dragData(intersection,event):null;if(intent==='object'&&(!data||pendingPoseCommits.has(data.nodeId)))return;router.releaseAll();touchContacts.clear();if(editGestures.down({pointerId:event.pointerId,x:event.clientX,y:event.clientY,kind:intent,data})){clearHover();event.preventDefault();event.currentTarget.focus?.({preventScroll:true});event.currentTarget.setPointerCapture(event.pointerId);mount.style.cursor=intent==='pan'?'move':'grabbing';}return;}
@@ -1077,7 +1089,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     const point=role.kind==='touch'?screenPoint(event,intersection):['encoder','potentiometer'].includes(role.kind)?encoderPoint(event,intersection.object):null;
     if(['encoder','potentiometer'].includes(role.kind))encoderMeshes.set(event.pointerId,intersection.object);
     if(flat&&point&&product?.display?.shape==='round'&&(point.u-.5)**2+(point.v-.5)**2>.25)return;
-    if(!flat&&role.kind==='button'&&role.dragToOrbit){const data=dragData(intersection,event);if(data)coverDrags.set(event.pointerId,{data,x:event.clientX,y:event.clientY});}
+    if(!observerEnabled()&&!flat&&role.kind==='button'&&role.dragToOrbit){const data=dragData(intersection,event);if(data)coverDrags.set(event.pointerId,{data,x:event.clientX,y:event.clientY});}
     clearHover();event.preventDefault();event.currentTarget.focus?.({preventScroll:true});const kind=router.down({pointerId:event.pointerId,x:event.clientX,y:event.clientY,surface:role,point});if(['ignored','unsupported'].includes(kind))touchContacts.delete(event.pointerId);if(!['ignored','unsupported'].includes(kind)){event.currentTarget.setPointerCapture(event.pointerId);mount.style.cursor='pointer';}
   }
   function move(event) {
@@ -1095,11 +1107,12 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     coverDrags.delete(event.pointerId);const orbit=router.kind(event.pointerId)==='orbit';router.up(event.pointerId,event.type!=='pointerup');encoderMeshes.delete(event.pointerId);touchContacts.delete(event.pointerId);if(orbit&&!observerEnabled()){clearOrientationTimers();publishOrientation(false);}if(!router.activeCount)clearHover();
   }
   function releaseInputs(){stickerPointer=null;editGestures.release();coverDrags.clear();pinch.reset();const hadMotion=orientationTimer!==null||orientationIdle!==null;clearOrientationTimers();router.releaseAll();encoderMeshes.clear();touchContacts.clear();if(hadMotion)publishOrientation(false);clearHover();}
-  function cancelSceneEdit(event){if(event.key==='Escape'&&editGestures.current){event.preventDefault();event.stopPropagation();releaseInputs();}}
+  function cancelSceneEdit(event){if(event.key==='Escape'&&(editGestures.current||observerEnabled()&&objectEditMode!=='observe')){event.preventDefault();event.stopPropagation();releaseInputs();setObjectEditMode('observe');}}
   for (const canvas of [display, renderer?.domElement].filter(Boolean)) {
     canvas.addEventListener('keydown',cancelSceneEdit);canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerleave', clearHover); canvas.addEventListener('blur', releaseInputs);
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('lostpointercapture', up);
   }
+  mount.addEventListener('keydown',cancelSceneEdit);
   window.addEventListener('blur', releaseInputs);
   if(renderer)rotationGizmo=createViewerRotationGizmo(mount,{canvas:renderer.domElement,onBegin(){
     defaultOrientationPending=false;cancelPortFocus();releaseInputs();
@@ -1136,8 +1149,9 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     orbitGroup.quaternion.fromArray(value);if(phase==='preview')orientationChanged();else{clearOrientationTimers();publishOrientation(false);}frameCamera();draw();
   }});
   if(renderer&&frontByDefault)observerControls=createViewerObserverControls({canvas:renderer.domElement,mount,cameraController:observer,
+    getEditMode:()=>objectEditMode,onEditModeChange:setObjectEditMode,canEdit:()=>isSelectedObjectEditable()&&!!selectedObjectRoot(),
     isEnabled:()=>observerEnabled()&&mode==='3d'&&!playgroundRoot.visible&&!objectRotationDrag&&!editGestures.current,
-    onFit:()=>fitObserverView(),onFront:()=>fitObserverView({front:true}),onModeChange:()=>releaseInputs(),onChange:()=>{frameCamera();draw();},onError:error=>onUnsupported(error.message)});
+    onFit:()=>fitObserverView(),onFront:()=>fitObserverView({front:true}),onModeChange:mode=>{if(mode==='free'){rotationGizmo?.cancel();objectEditMode='observe';mount.dataset.objectEditMode=objectEditMode;}releaseInputs();},onChange:()=>{frameCamera();draw();},onError:error=>onUnsupported(error.message)});
   function preventViewerContextMenu(event){if(observerEnabled()&&!playgroundRoot.visible&&mode==='3d')event.preventDefault();}
   renderer?.domElement.addEventListener('contextmenu',preventViewerContextMenu);
   function wheel(event) {
@@ -1179,7 +1193,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     const {calls,triangles,lines,points}=renderer.info.render;
     return {calls,triangles,lines,points,...renderer.info.memory,vehicleRepresentation:vehicleSceneLod.representation,observerClarity,deviceGround:deviceGround.getState(),optics:playground?.opticsStatus??null};
   }
-  return {getManualVisual,refreshOverlayLayout:draw,setEditorStage,setModelEditor,selectObject,getSelectedObject:()=>selectedObject?structuredClone(selectedObject):null,selectProjectController,getObserverView,setObserverView,fitObserverView,zoomObserverCamera:factor=>observerEnabled()&&!playgroundRoot.visible&&observer.dolly(factor),setObserverFov:value=>observerEnabled()&&!playgroundRoot.visible&&observer.setFov(value),getObjectTransform:()=>{const root=selectedObjectRoot();return root?{selection:structuredClone(selectedObject),position:root.position.toArray(),quaternion:root.quaternion.toArray(),scale:root.scale.toArray()}:null;},stickers,getRenderStats,getPageView,setPageView,setProduct, setPlayground, setPlaygroundView, capturePlayground, getPlaygroundPresentation, setPlaygroundPresentation, getPlaygroundViewPose, startPlaygroundFlight, stopPlaygroundFlight, chooseCameraPoint, movePlaygroundCamera, zoomPlaygroundCamera, setProjectModelLayer, setImportedMeshPreview, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses,setAssemblyRotations,getAssemblyRotations:()=>structuredClone(assemblyRotations), getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getDeviceGround:()=>deviceGround.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get importedMeshPreview() { return importedMeshPreview; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
-    dispose() { rotationGizmo?.cancel({hide:true});disposed = true;modelSelectionStop?.();observerControls?.dispose();observer.dispose();selectionOutline.geometry.dispose();selectionOutline.material.dispose();rotationGizmo?.dispose(); playgroundNavigator?.dispose();playgroundOrbit?.dispose();vehicleSceneLod.dispose();pendingCameraPick?.finish(null);if(renderer)releasePlaygroundTargets(renderer);stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel);renderer?.domElement.removeEventListener('contextmenu',preventViewerContextMenu); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();deviceGround.dispose(); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
+  return {getManualVisual,refreshOverlayLayout:draw,setObjectEditMode,getObjectEditMode:()=>objectEditMode,setEditorStage,setModelEditor,selectObject,getSelectedObject:()=>selectedObject?structuredClone(selectedObject):null,selectProjectController,getObserverView,setObserverView,fitObserverView,zoomObserverCamera:factor=>observerEnabled()&&!playgroundRoot.visible&&observer.dolly(factor),setObserverFov:value=>observerEnabled()&&!playgroundRoot.visible&&observer.setFov(value),getObjectTransform:()=>{const root=selectedObjectRoot();return root?{selection:structuredClone(selectedObject),position:root.position.toArray(),quaternion:root.quaternion.toArray(),scale:root.scale.toArray()}:null;},stickers,getRenderStats,getPageView,setPageView,setProduct, setPlayground, setPlaygroundView, capturePlayground, getPlaygroundPresentation, setPlaygroundPresentation, getPlaygroundViewPose, startPlaygroundFlight, stopPlaygroundFlight, chooseCameraPoint, cancelCameraPoint, movePlaygroundCamera, zoomPlaygroundCamera, setProjectModelLayer, setImportedMeshPreview, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses,setAssemblyRotations,getAssemblyRotations:()=>structuredClone(assemblyRotations), getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getDeviceGround:()=>deviceGround.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get importedMeshPreview() { return importedMeshPreview; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
+    dispose() { rotationGizmo?.cancel({hide:true});disposed = true;modelSelectionStop?.();observerControls?.dispose();observer.dispose();selectionOutline.geometry.dispose();selectionOutline.material.dispose();rotationGizmo?.dispose(); playgroundNavigator?.dispose();playgroundOrbit?.dispose();vehicleSceneLod.dispose();pendingCameraPick?.finish(null);if(renderer)releasePlaygroundTargets(renderer);stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel);mount.removeEventListener('keydown',cancelSceneEdit);renderer?.domElement.removeEventListener('contextmenu',preventViewerContextMenu); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();deviceGround.dispose(); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
   };
 }

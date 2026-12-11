@@ -115,3 +115,15 @@ test('front/fit callbacks are owned by the scene and asynchronous errors surface
   fire(find(f.mount,node=>node.tagName==='BUTTON'&&node.textContent==='适应'),'click');assert.equal(fit,1);
   fire(find(f.mount,node=>node.tagName==='BUTTON'&&node.textContent==='正面'),'click');await new Promise(resolve=>setImmediate(resolve));assert.equal(front,1);assert.equal(f.errors.length,1);assert.equal(f.errors[0].message,'front unavailable');
 });
+
+test('part editing requires an editable selection and observation exits editing without changing camera pose',t=>{
+  let mode='observe',selected=false;
+  const f=fixture(100,{getEditMode:()=>mode,onEditModeChange:value=>{mode=value;},canEdit:()=>selected});t.after(f.dispose);
+  const button=title=>find(f.mount,node=>node.tagName==='BUTTON'&&node.textContent===title);
+  assert.equal(button('移动部件').disabled,true);assert.equal(button('旋转部件').disabled,true);
+  selected=true;f.controls.sync();const before=f.cameraController.getView();
+  fire(button('旋转部件'),'click');assert.equal(mode,'rotate');assert.equal(button('旋转部件').getAttribute('aria-pressed'),'true');
+  fire(button('移动部件'),'click');assert.equal(mode,'move');
+  fire(button('观察'),'click');assert.equal(mode,'observe');assert.equal(button('观察').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(f.cameraController.getView(),before);
+});

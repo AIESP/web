@@ -8,7 +8,9 @@
 
 先用 `model_assembly_inspect` 获取刚体清单，再指定 bodyId 查询完整碰撞参数。`model_assembly_edit` 与人工界面共用真实物理系统校验，支持刚体和固定/转动关节的增改删。几何模型未绑定刚体时没有物理碰撞；碰撞代理、质量和材料估计必须如实说明。移除配件前用 `system_remove_device_plan` 核对影响，`system_remove_device` 解除对应外设、驱动、传感器和安装点，保留被动刚体、关节及电源。
 
-`workbench_observer_view` 调整设备或模型页的观察相机、缩放和 FOV，不改变设备、IMU 或传感器摄像头。需要交付项目说明时，可按用户要求调用 `project_export_manual` 下载离线 HTML；该文件是只读说明书，完整可执行项目使用 ZIP。
+`project_connections` 默认返回整机连接摘要。按需用 view=control、power 或 mechanical 查询已配置的控制总线、供电或安装传动关系，每项都附有配置路径；这些关系不代表固件已执行或实物接线已经测试。
+
+`workbench_observer_view` 调整设备或模型页的观察相机、缩放和 FOV，不改变设备、IMU 或传感器摄像头。默认 editMode=observe，拖动只调整观察相机。人工需要修改时，先用 `model_select` 选中可编辑部件，再启用 move 或 rotate；旋转环只修改该部件，Esc 返回观察。AI 直接修改部件仍使用模型编辑工具。需要交付项目说明时，可按用户要求调用 `project_export_manual` 下载离线 HTML；该文件是只读说明书，完整可执行项目使用 ZIP。
 
 帽子、外壳或支架等外观部件先查询 `model_context`，再调用 `model_save`。单位是米，Y 轴朝上。真实设备模型准备好后，可以选顶部或已公布的关节安装点。例：帽檐和帽冠可以由两个圆柱体组成，装在已核对的头部关节上。
 

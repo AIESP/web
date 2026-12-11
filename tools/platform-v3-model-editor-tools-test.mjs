@@ -71,3 +71,15 @@ test('AI mechanical editing changes the applied rigid body and blocks deletion o
   await assert.rejects(services.execute('model_assembly_edit',{operation:{type:'body.remove',id:'lever'}}),error=>error.code==='MECHANICAL_DEPENDENCY');
   assert.deepEqual(services.project.controller.get().system,system);
 });
+
+test('AI reads authored project topology with bounded summary and explicit relation categories',async t=>{
+  const {services}=await fixture(t);
+  await services.execute('system_mount_set',{base:'example',mounts:[]});
+  const summary=await services.execute('project_connections',{});
+  assert.equal(summary.summary.controllers,1);assert.ok(summary.summary.bodies>0);
+  assert.equal(summary.nodes,undefined);assert.equal(summary.edges,undefined);
+  const mechanics=await services.execute('project_connections',{view:'mechanical'});
+  assert.ok(mechanics.nodes.some(node=>node.kind==='body'));assert.ok(mechanics.edges.length>0);
+  assert.ok(mechanics.edges.every(edge=>edge.category==='mechanical'&&typeof edge.path==='string'));
+  await assert.rejects(services.execute('project_connections',{controllerId:'missing'}),error=>error.code==='PROJECT_TARGET_NOT_FOUND');
+});

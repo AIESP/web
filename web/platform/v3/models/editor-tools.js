@@ -130,11 +130,23 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     const spec=editMechanicalAssembly(target.system,input.operation,{modelBindings:modelBindings(controller.get())});
     return system.apply(spec,tx,id);
   },{mutates:true,advancesEpoch:true});
-  add('workbench_observer_view','Operate only the device/model observer camera. Opening a panel, orbit viewpoint, zoom and FOV do not move objects or affect guest IMU or sensor cameras. eyeM and targetM are world metres and must be supplied together.',object({
-    panel:choice('device','models'),eyeM:vector(3,-10000,10000),targetM:vector(3,-10000,10000),up:vector(3,-1,1),fovDeg:{type:'number',minimum:15,maximum:110},zoomFactor:{type:'number',minimum:.05,maximum:20},front:{type:'boolean'},fit:{type:'boolean'},
+  add('project_connections','Read the saved whole-project control buses, power rails and mechanical relationships. Start with summary; request control, power or mechanical for authored nodes/edges with exact configuration paths. This does not verify firmware execution or physical wiring.',object({view:choice('summary','control','power','mechanical'),controllerId:string()}),async input=>{
+    const {projectConnectionGraph}=await import('../system/project-diagram.js');
+    if(input.controllerId)controller.getTarget(input.controllerId);
+    const graph=projectConnectionGraph(controller.get(),{catalog,...(input.controllerId?{scopeControllerId:input.controllerId}:{})});
+    const result={projectId:graph.projectId,summary:graph.summary,groups:graph.groups,notes:graph.notes};
+    if(input.view&&input.view!=='summary'){
+      const edges=graph.edges.filter(edge=>edge.category===input.view),linked=new Set(edges.flatMap(edge=>[edge.from,edge.to]));
+      result.nodes=graph.nodes.filter(node=>node.category===input.view||linked.has(node.id));result.edges=edges;
+    }
+    return result;
+  });
+  add('workbench_observer_view','Operate the device/model observer camera or choose an explicit part editing mode (observe by default; move/rotate require an editable selection). Camera changes do not move objects or affect guest IMU or sensor cameras. eyeM and targetM are world metres and must be supplied together.',object({
+    panel:choice('device','models'),editMode:choice('observe','move','rotate'),eyeM:vector(3,-10000,10000),targetM:vector(3,-10000,10000),up:vector(3,-1,1),fovDeg:{type:'number',minimum:15,maximum:110},zoomFactor:{type:'number',minimum:.05,maximum:20},front:{type:'boolean'},fit:{type:'boolean'},
   }),input=>{
     if(Boolean(input.eyeM)!==Boolean(input.targetM))throw projectError('INVALID_ARGUMENTS','Supply both eyeM and targetM.');
     openPanel(input.panel||'device');const camera=getObserverCamera();if(!camera)throw projectError('VIEW_UNAVAILABLE','The 3D observer camera is unavailable.');
+    if(input.editMode!==undefined&&camera.setEditMode?.(input.editMode)===false)throw projectError('NO_SELECTION','Select an editable mechanical part before enabling move or rotate.');
     if(input.front||input.fit)camera.fit({front:input.front===true});
     if(input.zoomFactor!==undefined)camera.zoom(input.zoomFactor);
     const view=camera.get();if(!view)throw projectError('VIEW_UNAVAILABLE','Select the 3D device or model view.');
@@ -143,7 +155,7 @@ export function registerModelEditorTools({registry,controller,store,system,catal
       if(input.eyeM||input.up){delete next.quaternion;delete next.viewOffset;}
       camera.set(next);
     }
-    return commandOutcome('applied',{cameraRole:'observer',view:camera.get()});
+    return commandOutcome('applied',{cameraRole:'observer',view:camera.get(),editMode:camera.state?.().editMode||'observe'});
   },{capabilities:['workbench']});
   return ()=>{for(const stop of stops)stop();};
 }

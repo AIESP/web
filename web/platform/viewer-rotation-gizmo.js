@@ -45,7 +45,7 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
   }
   function render(){
     if(disposed)return;
-    shown=options.visible&&(!!drag||alt&&scope()&&!editable(doc.activeElement));root.hidden=!shown;root.setAttribute('aria-hidden',String(!shown));
+    shown=options.visible&&(!!drag||options.pinned||alt&&scope()&&!editable(doc.activeElement));root.hidden=!shown;root.setAttribute('aria-hidden',String(!shown));
     if(!shown){signature='';return;}
     const view=drag?.view||options,active=drag?.axis||hoverAxis,{radius,center}=geometry(view),degrees=drag?.degrees||0;
     const nextSignature=JSON.stringify([view.orientation,view.cameraQuaternion,center,view.width,view.height,active,degrees,drag?.startAngle,drag?.snapping,fine]);if(nextSignature===signature)return;signature=nextSignature;
@@ -129,7 +129,7 @@ export function createViewerRotationGizmo(mount,{canvas,onBegin=()=>{},onChange=
   // when the pointer never left the mount. A real move re-establishes scope.
   listen(mount,'pointerenter',enter);listen(mount,'pointermove',enter);listen(mount,'pointerleave',leave);listen(svg,'pointerdown',begin);listen(svg,'pointermove',move);listen(svg,'pointerup',end);listen(svg,'pointercancel',end);listen(svg,'lostpointercapture',lost);listen(svg,'pointerleave',()=>{if(!drag){hoverAxis=null;render();}});listen(root,'click',swallowed);listen(root,'dblclick',swallowed);listen(doc,'pointerdown',secondaryPointer,true);listen(doc,'keydown',key,true);listen(doc,'keyup',key,true);listen(doc,'focusin',focus);listen(win,'blur',blur);listen(doc,'visibilitychange',visibility);
   return {
-    update(next){if(disposed)return;if(!next?.visible){cancel({hide:true});options={...options,visible:false};render();return;}options={visible:true,orientation:[...next.orientation],cameraQuaternion:[...next.cameraQuaternion],center:{...next.center},width:next.width,height:next.height};render();},
+    update(next){if(disposed)return;if(!next?.visible){cancel({hide:true});options={...options,visible:false};render();return;}options={visible:true,pinned:next.pinned===true,orientation:[...next.orientation],cameraQuaternion:[...next.cameraQuaternion],center:{...next.center},width:next.width,height:next.height};render();},
     cancel,
     getState(){return {visible:shown,hoverAxis,axis:drag?.axis||hoverAxis,dragging:!!drag,pointerId:drag?.id??null,degrees:drag?.degrees??lastDegrees,snapping:!!drag?.snapping,snapDegrees:drag&&!drag.snapping?0:fine?1:5,rulerDistance:drag?.rulerDistance??null,center:{...options.center},radius:geometry(drag?.view||options).radius,handles:handlePositions.map(({axis,x,y})=>({axis,x,y})),hasRuler:shown&&!!(drag||hoverAxis)};},
     dispose(){if(disposed)return;cancel({hide:true});disposed=true;for(const remove of listeners)remove();root.remove();},

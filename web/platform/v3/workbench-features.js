@@ -63,6 +63,8 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   hostActions.append(connect);
   form.append(address.field,pairing.field,uploadPair,create('p',
     tr('导入本机宿主生成的 pairing.json，可连接模型和 ESP-IDF。','Import pairing.json from the local host to connect the model and ESP-IDF.'),'helper'),result,hostActions);
+  const hostGuide=create('a',tr('首次使用：安装、启动与配对指南','First use: installation, startup and pairing guide'),'helper');
+  hostGuide.href='https://github.com/AIESP/web/blob/main/docs/platform/aiesp-3.0-build-host.md';hostGuide.target='_blank';hostGuide.rel='noopener noreferrer';form.append(hostGuide);
   result.setAttribute('role','status');
   host.append(create('summary',tr('本机宿主','Local host')),form);
   workbench.mounts.modelSettings.prepend(host);
@@ -478,11 +480,11 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       void ensureSystemPanel().catch(onError);
     }));
     if (modelResource) {
-      const entry=button(tr('编辑机械结构','Edit mechanics'),async()=>{
+      const entry=button(tr('关节与驱动','Joints and drive'),async()=>{
         showPanel(workbench.mounts.mechanics?'mechanics':'environment');
         await ensureSystemPanel();
-      },'v3-button v3-primary');
-      modelResource.prepend(entry);
+      },'v3-button v3-quiet v3-mechanics-entry');
+      modelResource.append(entry);
     }
     const accessoryResource=workbench.mounts.resources.accessories;
     if (accessoryResource) {

@@ -13,7 +13,7 @@ const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
  * reject object/gizmo/device input ownership before free-flight captures it.
  * onChange(view,{reason,mode}) asks the owner to render; no firmware APIs exist.
  */
-export function createViewerObserverControls({canvas,mount,cameraController,isEnabled=()=>true,onChange=()=>{},onError=()=>{},
+export function createViewerObserverControls({canvas,mount,cameraController,isEnabled=()=>true,onChange=()=>{},onError=()=>{},getEditMode=null,onEditModeChange=()=>{},canEdit=()=>false,
   onModeChange=()=>{},onFit=()=>cameraController.fit(),onFront=null,tr=zh=>zh}={}) {
   if(!canvas?.ownerDocument||!mount?.append||!cameraController?.getView)throw new TypeError('Observer controls require a canvas, mount and camera controller.');
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -61,7 +61,9 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
     const node=element('button',title);node.type='button';node.title=aria;node.setAttribute('aria-label',aria);
     listen(node,'click',event=>{event.preventDefault();action();});group.append(node);return node;
   }
-  const orbitButton=button(tr('环绕','Orbit'),()=>setMode('orbit'));
+  const orbitButton=button(tr(getEditMode?'观察':'环绕',getEditMode?'Observe':'Orbit'),()=>{if(getEditMode)onEditModeChange('observe');setMode('orbit');});
+  const moveButton=getEditMode?button(tr('移动部件','Move part'),()=>{onEditModeChange('move');setMode('orbit');}):null;
+  const rotateButton=getEditMode?button(tr('旋转部件','Rotate part'),()=>{onEditModeChange('rotate');setMode('orbit');}):null;
   const freeButton=button(tr('自由飞行','Free flight'),()=>setMode('free'));
   const frontButton=button(tr('正面','Front'),()=>act('front',onFront));frontButton.hidden=!onFront;
   button(tr('适应','Fit'),()=>act('fit',onFit));
@@ -183,11 +185,15 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
     if(view.context!==lastContext){release();lastContext=view.context;}
     free=view.mode==='free';toolbar.hidden=!allowed;
     for(const control of [...commands.children,...pad.children,range,number])control.disabled=!allowed;
-    orbitButton.setAttribute('aria-pressed',String(!free));freeButton.setAttribute('aria-pressed',String(free));
+    const editMode=getEditMode?.()||'observe';
+    orbitButton.setAttribute('aria-pressed',String(!free&&editMode==='observe'));freeButton.setAttribute('aria-pressed',String(free));
+    for(const [control,mode]of [[moveButton,'move'],[rotateButton,'rotate']])if(control){control.disabled=!allowed||!canEdit();control.title=canEdit()?tr('仅修改选中的部件；按 Esc 返回观察。','Edits the selected part. Esc returns to observation.'):tr('先在模型或三维视图中选中可编辑的部件。','Select an editable part in the model list or 3D view first.');control.setAttribute('aria-pressed',String(!free&&editMode===mode));}
     pad.hidden=!free;paintFov();
     hint.textContent=free?tr('拖动转头 · WASD 移动 · Q/E 升降 · Shift 加速 · 滚轮前后 · Esc 返回环绕',
       'Drag to look · WASD move · Q/E rise/lower · Shift faster · Scroll to move · Esc orbit'):
-      tr('拖动环绕 · 右键或 Shift 拖动平移 · 滚轮缩放','Drag to orbit · Right/Shift drag to pan · Scroll to zoom');
+      editMode==='move'?tr('拖动选中的部件移动 · Alt 拖动观察 · Esc 返回观察','Drag the selected part to move · Alt drag to orbit · Esc observe'):
+      editMode==='rotate'?tr('拖动三轴旋转环 · Shift 精细吸附 · Esc 返回观察','Drag an axis ring · Shift for fine snapping · Esc observe'):
+      tr('拖动观察 · 点击选择部件 · 右键平移 · 滚轮缩放','Drag to observe · Click to select a part · Right drag to pan · Scroll to zoom');
     const active=free&&allowed?'free':'orbit';
     if(lastMode!==active){lastMode=active;try{onModeChange(active);}catch(error){report(error);}}
     if(active==='free')attach();else detach();

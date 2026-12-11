@@ -326,6 +326,10 @@ function onRuntimeEvent(event) {
     if (status === 'ready') text('load-status', event.state.firmware?.sramApp?'SRAM 应用已校验，可直接启动；重启将重新加载同一镜像。':event.state.firmware?.appDirect?'应用镜像已校验，将跳过 bootloader 直接启动。':'固件已加载并校验，可以启动。');
     else if (status === 'running') text('load-status', event.state.firmware?.sramApp?'SRAM 应用正在本地 WebAssembly 解释执行。':event.state.firmware?.appDirect?'应用直启运行中；未提供 bootloader 和分区表，存储初始化与重启可能失败。':'固件正在本地 WebAssembly 中执行。');
     else if (status === 'loading') text('load-status', '正在读取固件并初始化 WebAssembly…');
+    else if (status === 'paused') text('load-status', '固件已暂停，可以继续运行。');
+    else if (status === 'configured') text('load-status', event.state.scene?.firmware?'设备已配置；加载固件后可以启动。':'尚未加载固件；可导入、选择或编译固件。');
+    else if (status === 'error') text('load-status', event.state.error?.message||'固件未能运行，请查看错误详情。');
+    else if (status === 'disposed' || status === 'idle') text('load-status', '尚未加载固件。');
   } else if (event.type === 'leds') {
     sceneView?.updateLeds(event.leds);
   } else if (event.type === 'servos') {
