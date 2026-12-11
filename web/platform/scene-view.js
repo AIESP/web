@@ -372,14 +372,14 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     mount.dataset.editorStage=value;frameCamera();draw();
   }
   let selectedProjectController=null;
-  function selectProjectController({controllerId,productId,focus=true}={}){
-    setObjectEditMode('observe');
-    selectedProjectController={controllerId,productId};
+  function selectProjectController({controllerId,productId,focus=true,selectObject:select=true}={}){
+    if(select)setObjectEditMode('observe');
+    selectedProjectController={controllerId,productId,selectObject:select};
     let target=null;
     importedMeshRoot.traverse(object=>{if(object.userData.projectController?.controllerId===controllerId)target??=object;});
     const selection=target?.userData.modelSelection;
-    if(selection){selectObject(selection,{focus:false});if(focus)fitObserverView({root:displayRoot()});}
-    else if(controllerId==='primary'&&!importedMeshPreview)selectObject({kind:'assembly',nodeId:'device:host'},{focus});
+    if(select&&selection){selectObject(selection,{focus:false});if(focus)fitObserverView({root:displayRoot()});}
+    else if(select&&controllerId==='primary'&&!importedMeshPreview)selectObject({kind:'assembly',nodeId:'device:host'},{focus});
     return {controllerId,productId,found:!!target||controllerId==='primary'&&!importedMeshPreview,view:importedMeshPreview?'assembly':'controller'};
   }
   function frameCamera() {
