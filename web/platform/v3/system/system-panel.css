@@ -15,6 +15,7 @@
   font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
+  container-type: inline-size;
 }
 
 .product-system-panel [hidden] { display: none !important; }
@@ -144,7 +145,25 @@
 }
 .ps-range input[type="range"]:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 1px; }
 .ps-range input[type="range"]:disabled { cursor: default; }
-.ps-control + .ps-control { margin-top: 9px; border-top: 1px solid var(--ps-line); padding-top: 9px; }
+.ps-runtime { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
+.ps-control { min-width: 0; border: 1px solid var(--ps-line); border-radius: 7px; padding: 12px; background: #fbfdfb; }
+.ps-control-title { margin: 0 0 10px; font-size: 13px; font-weight: 650; }
+.ps-control > .ps-field { margin-bottom: 10px; }
+.ps-control > .ps-hint { line-height: 1.7; }
+.ps-power-control { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.ps-power-control > .ps-control-title, .ps-power-control > .ps-actions { margin: 0; }
+.ps-power-control > .ps-hint { flex: 1 1 140px; margin: 0; }
+.ps-power-control > .ps-details { flex: 1 1 100%; margin-top: 4px; }
+.ps-joint-state { display: grid; gap: 5px; margin: 10px 0 12px; padding: 9px 10px; border-radius: 5px; background: #edf4ef; }
+.ps-joint-state .ps-hint { margin: 0; }
+.ps-range-track { display: grid; grid-template-columns: minmax(0, 1fr) 82px; align-items: center; gap: 10px; }
+.ps-range .ps-range-number { min-width: 0; width: 100%; min-height: 34px; padding: 5px; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.ps-voltage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 4px 18px; }
+.v3-mechanics-panel > .product-system-panel { height: 100%; }
+.v3-mechanics-panel .ps-heading > h3 { display: none; }
+.v3-mechanics-panel .ps-heading { justify-content: flex-end; }
+@container (min-width: 640px) { .ps-runtime { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 430px) { .ps-meter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ps-actions > .ps-button { flex-grow: 1; } }
 .ps-joint-state, .ps-meter-grid { font-variant-numeric: tabular-nums; }
 .ps-pwm-list { margin: 8px 0; padding: 7px 7px 7px 23px; border-radius: 5px; background: #f5f8f5; font-size: 11px; }
 .ps-mount-legend li { overflow-wrap: anywhere; }

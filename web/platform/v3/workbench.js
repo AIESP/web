@@ -30,7 +30,7 @@ const AGENT_ERRORS = {
   MODEL_OUTPUT_TRUNCATED: ['模型回复达到输出上限，当前任务已停止。', 'The model reached its output limit and the task stopped.'],
   MODEL_RATE_LIMIT: ['模型服务正忙，请稍后再试。', 'The model service is busy. Try again shortly.'],
   STALE_CONTEXT: ['任务期间项目发生变化，请基于当前项目重新发起任务。', 'The project changed during this task. Submit a task for the current project.'],
-  TOKEN_BUDGET: ['任务已达到用量上限。可在任务页查看已执行的步骤。', 'The task reached its token limit. Check Tasks for the steps that ran.'],
+  TOKEN_BUDGET: ['任务已达到用量上限。可在聊天或日志中查看已执行的工具调用。', 'The task reached its token limit. Check the chat or Log for completed tool calls.'],
 };
 const WORKBENCH_AGENT_BUDGET = {maxTurns:12,maxTotalTokens:96_000,maxOutputTokens:4096};
 const ICONS={project:'M4 5h6l2 2h8v12H4z',controller:'M7 7h10v10H7z M4 9h3m-3 6h3m10-6h3m-3 6h3M9 4v3m6-3v3M9 17v3m6-3v3',accessories:'m12 3 8 5v9l-8 5-8-5V8z M4 8l8 5 8-5M12 13v9',models:'m12 3 9 5-9 5-9-5z M3 12l9 5 9-5M3 16l9 5 9-5',playground:'M3 18h18M4 15l5-7 4 5 3-8 5 10',firmware:'m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',ai:'M8 8h8l3 3v7H5v-7zM12 3v5M8 13h1m6 0h1M9 17h6',menu:'M4 6h16M4 12h16M4 18h16',close:'m6 6 12 12M18 6 6 18',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',save:'M5 3h12l4 4v14H3V3z M7 3v6h10V3M7 21v-8h10v8',plus:'M12 4v16M4 12h16',help:'M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3v1 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20'};
@@ -65,6 +65,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   let buildDiagnostics=[];
   const cleanups=[],resourceViews={},fileButtons=new Map(),samples=[],timelineRows=[],tasks=new Map();
   const responseText=new Map();
+  const responseElements=new Map();
+  let activeResponseId=null;
   let agentClock,agentStartedAt=0;
   let markdownRenderer,markdownLoad,markdownFrame,markdownReply;
   let projectSavePromise;
@@ -124,14 +126,13 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     }
     if(details.querySelector('#accessory-select')){
       const library=details.querySelector(':scope > .panel-section');
-      const heading=text('div','v3-accessory-heading'),title=text('h3','',aiText('配件库','Accessory library'));
-      title.id='v3-accessory-library-title';
+      const heading=text('div','v3-accessory-heading');
       library.classList.add('v3-accessory-library');
-      library.setAttribute('aria-labelledby',title.id);
+      library.setAttribute('aria-label',aiText('可添加的配件','Available accessories'));
       const search=library.querySelector('#search-accessories');
       search.classList.add('v3-accessory-search');
-      search.append(text('span','',aiText('搜索','Search')));
-      heading.append(title,search);
+      search.append(text('span','',aiText('搜索所有配件','Search accessories')));
+      heading.append(search);
       const badge=library.querySelector('#accessory-count'),clear=library.querySelector('#clear-accessories');
       badge.title=aiText('项目配件数量','Accessories in the project');
       clear.textContent=aiText('清空草稿','Clear draft');
@@ -152,6 +153,13 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     }
   }
   resourceViews.accessories.append(objectSection);
+  // A disclosure already names its contents. Keep descriptions and action labels,
+  // but remove the same heading inherited from the older standalone sections.
+  for(const details of document.querySelectorAll('details.connection-tools')){
+    const summary=details.querySelector(':scope > summary');
+    const heading=details.querySelector(':scope > .panel-section > .section-label > :is(h2,h3)');
+    if(summary&&heading&&summary.textContent.trim()===heading.textContent.trim())heading.remove();
+  }
   const modelInfo=text('div','v3-model-info'),modelName=text('h3'),modelNote=text('p','helper',aiText('外观、电子行为与机械描述分别管理。',"Manage appearance, electronics and mechanics separately.")),modelAppearance=button(aiText('外壳与贴纸',"Shell and stickers"),'v3-button');modelAppearance.addEventListener('click',()=>{void dockPanels.open('device');const details=document.getElementById('shell-settings');if(details)details.open=true;setOverlay(null);});modelInfo.append(modelName,modelNote,modelAppearance);resourceViews.models.prepend(modelInfo);
   const stageContent=text('div','v3-device-panel'),sceneContent=text('div','v3-device-panel v3-scene-panel');
   const stageToolbar=workspace.querySelector('.workspace-toolbar'),viewer=workspace.querySelector('.viewer-area')||stage,transport=workspace.querySelector('.transport');
@@ -190,7 +198,10 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   for(const definition of definitions)panelSelect.append(new Option(definition.title,definition.id));
   const ai=text('aside','v3-ai');ai.id='v3-ai';ai.setAttribute('aria-label',aiText('AI 智能体',"AI agent"));const aiHeading=text('div','v3-sidebar-heading'),aiTitle=text('h2','',aiText('AI 智能体',"AI agent")),closeAi=button('','v3-icon-button','close');closeAi.setAttribute('aria-label',aiText('关闭 AI 区域',"Close AI"));closeAi.addEventListener('click',()=>{if(band==='desktop'){aiPinned=false;paintLayout();}else setOverlay(null);});aiHeading.append(aiTitle,closeAi);
   const aiTabs=text('div','v3-ai-tabs');aiTabs.setAttribute('role','tablist');const aiViews={chat:text('div','v3-ai-chat'),tasks:text('div','v3-ai-task-list'),changes:text('div','v3-ai-changes')};
-  for(const [id,label]of Object.entries({chat:aiText('对话',"Chat"),tasks:aiText('任务',"Tasks"),changes:aiText('变更',"Changes")})){const tab=button(label,'v3-ai-tab');tab.dataset.aiTab=id;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(id==='chat'));tab.setAttribute('aria-controls',`v3-ai-${id}`);tab.addEventListener('click',()=>{activeAiTab=id;paintAiTab();});aiTabs.append(tab);aiViews[id].id=`v3-ai-${id}`;aiViews[id].hidden=id!=='chat';aiViews[id].setAttribute('role','tabpanel');}
+  for(const [id,label]of Object.entries({chat:aiText('聊天',"Chat"),tasks:aiText('日志',"Log"),changes:aiText('变更',"Changes")})){const tab=button(label,'v3-ai-tab');tab.id=`v3-ai-tab-${id}`;tab.dataset.aiTab=id;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(id==='chat'));tab.setAttribute('aria-controls',`v3-ai-${id}`);tab.addEventListener('click',()=>{activeAiTab=id;paintAiTab();});aiTabs.append(tab);aiViews[id].id=`v3-ai-${id}`;aiViews[id].hidden=id!=='chat';aiViews[id].setAttribute('role','tabpanel');aiViews[id].setAttribute('aria-labelledby',tab.id);}
+  aiViews.tasks.append(text('p','v3-log-scope',aiText('记录 AI 执行的工具调用；用户直接操作暂未纳入此日志。','Tool calls performed by AI. Direct user actions are not included in this log.')));
+  const toolsEmpty=text('p','v3-log-empty',aiText('还没有工具调用。AI 开始操作后，会在聊天中显示，并同步记录到这里。','No tool calls yet. AI operations appear in the chat and are recorded here.'));
+  aiViews.tasks.append(toolsEmpty);
   const providerButton=button(aiText('模型未连接 · 打开设置','Connect a model in Settings'),'v3-provider-button','settings'),aiBody=text('div','v3-ai-body'),aiWelcome=text('div','v3-ai-welcome');aiWelcome.append(icon('ai'),text('h3','',aiText('让 AI 参与设备开发',"Develop devices with AI")),text('p','',aiText('连接自己的模型服务后，使用项目工具编程、搭建和验证设备。',"Connect your model service to program, assemble and verify devices with project tools.")));aiViews.chat.append(aiWelcome);aiBody.append(...Object.values(aiViews));
   const aiContext=text('div','v3-ai-context',aiText('当前项目 · 当前设备',"Current project · Current device")),composer=text('form','v3-ai-composer'),prompt=text('textarea');
   prompt.placeholder=aiText('让 AI 编程、搭建或验证设备…','Ask AI to program, assemble or test a device…');
@@ -663,8 +674,17 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     block.append(text('strong','',title),text('pre','',body.length>6000 ? body.slice(0,6000)+'\n…' : body));
     return block;
   }
+  function sealAgentText(){
+    if(markdownReply?.element.isConnected){
+      if(markdownRenderer)markdownRenderer(markdownReply.element,markdownReply.text,{locale:document.documentElement.lang,streaming:false});
+      else markdownReply.element.textContent=markdownReply.text;
+    }
+    markdownReply=null;
+    agentOutput=null;
+    activeResponseId=null;
+  }
   function paintAgentText({streaming=true,output}={}){
-    const transcript=bounded(output ?? [...responseText.values()].join(''),32000);
+    const transcript=bounded(output ?? responseText.get(activeResponseId) ?? '',32000);
     if (!transcript) {
       agentOutput?.remove();
       agentOutput=null;
@@ -674,7 +694,9 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if (!agentOutput) {
       agentOutput=text('div','v3-message v3-message-assistant');
       aiViews.chat.append(agentOutput);
+      if(activeResponseId)responseElements.set(activeResponseId,agentOutput);
     }
+    if(!markdownRenderer)agentOutput.textContent=transcript;
     markdownReply={element:agentOutput,text:transcript,streaming};
     if (!markdownFrame) markdownFrame=win.requestAnimationFrame(()=>{
       markdownFrame=0;
@@ -704,44 +726,65 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     } else if (event.type==='text' && agentBusy) {
       setAiProgress('writing',aiText('正在回复…','Writing a response…'));
       const requestId=event.requestId || 'response';
+      if(activeResponseId!==requestId){
+        sealAgentText();
+        activeResponseId=requestId;
+        agentOutput=responseElements.get(requestId)||null;
+      }
       responseText.set(requestId,bounded((responseText.get(requestId) || '')+(event.delta??event.text??''),32000));
       paintAgentText();
     } else if (event.type==='text_reset' && agentBusy) {
-      responseText.delete(event.requestId || 'response');
-      paintAgentText();
+      const requestId=event.requestId || 'response';
+      responseText.delete(requestId);
+      responseElements.get(requestId)?.remove();
+      responseElements.delete(requestId);
+      if(activeResponseId===requestId){agentOutput=null;markdownReply=null;}
     } else if (event.type==='tool_start' && agentBusy) {
       const name=bounded(event.call?.name,100);
       const label=AGENT_TOOL_LABELS[name]?.[aiLanguage] || name;
       setAiProgress('tool',`${label}…`);
-      const row=text('details','v3-task-row');
-      const summary=text('summary','v3-task-summary');
-      const title=text('span','v3-task-label',label);
       const startedAt=Number.isFinite(event.at) ? event.at : Date.now();
-      const time=text('time','v3-task-time',taskTime.format(startedAt));
-      time.dateTime=new Date(startedAt).toISOString();
-      summary.append(title,time);
-      row.append(summary,toolDetails(aiText('工具参数','Tool arguments'),event.call?.arguments));
-      row.dataset.taskStatus='running';
-      row.dataset.toolName=name;
-      tasks.get(event.requestId)?.row.remove();
-      aiViews.tasks.append(row);
-      tasks.set(event.requestId,{row,time,startedAt});
+      sealAgentText();
+      const makeCall=inline=>{
+        const row=text('details','v3-task-row'+(inline?' v3-inline-tool':''));
+        const summary=text('summary','v3-task-summary');
+        const title=text('span','v3-task-label',label);
+        const source=text('span','v3-tool-source','AI');
+        const state=text('span','v3-tool-state',aiText('执行中','Running'));
+        const time=text('time','v3-task-time',taskTime.format(startedAt));
+        time.dateTime=new Date(startedAt).toISOString();
+        summary.append(source,title,state,time);
+        row.append(summary,toolDetails(aiText('工具参数','Tool arguments'),event.call?.arguments));
+        row.dataset.taskStatus='running';
+        row.dataset.toolName=name;
+        row.dataset.operationSource='ai';
+        return {row,time,state};
+      };
+      for(const call of tasks.get(event.requestId)?.calls||[])call.row.remove();
+      const inline=makeCall(true),log=makeCall(false);
+      aiViews.chat.append(inline.row);
+      aiViews.tasks.append(log.row);
+      toolsEmpty.hidden=true;
+      tasks.set(event.requestId,{calls:[inline,log],startedAt});
       if (tasks.size>60) {
         const [id,oldest]=tasks.entries().next().value;
-        oldest.row.remove();
+        for(const call of oldest.calls)call.row.remove();
         tasks.delete(id);
       }
     } else if (event.type==='tool_result') {
       const task=tasks.get(event.requestId);
       if (task) {
         const {result}=event;
-        task.row.dataset.taskStatus=result?.ok ? 'complete' : 'error';
-        task.row.dataset.stage=result?.stage || '';
         const end=Number.isFinite(event.at) ? event.at : Date.now();
         const elapsed=Math.max(0,end-task.startedAt);
-        task.time.textContent=taskTime.format(task.startedAt)+' · '+(elapsed>=1000 ? (elapsed/1000).toFixed(1)+' s' : elapsed+' ms');
-        task.row.append(toolDetails(result?.ok ? aiText('工具结果','Tool result') : aiText('错误详情','Error details'),
-          result?.ok ? {stage:result.stage,result:result.value} : result?.error));
+        for(const call of task.calls){
+          call.row.dataset.taskStatus=result?.ok ? 'complete' : 'error';
+          call.row.dataset.stage=result?.stage || '';
+          call.state.textContent=result?.ok ? aiText('完成','Done') : aiText('失败','Failed');
+          call.time.textContent=taskTime.format(task.startedAt)+' · '+(elapsed>=1000 ? (elapsed/1000).toFixed(1)+' s' : elapsed+' ms');
+          call.row.append(toolDetails(result?.ok ? aiText('工具结果','Tool result') : aiText('错误详情','Error details'),
+            result?.ok ? {stage:result.stage,result:result.value} : result?.error));
+        }
       }
     } else if (event.type==='usage') {
       const value=event.usage;
@@ -865,6 +908,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       aiViews.chat.append(text('div','v3-message v3-message-user',resume ? aiText('继续上一任务','Resume previous task') : value));
       agentOutput=null;
       responseText.clear();
+      responseElements.clear();
+      activeResponseId=null;
       activeAiTab='chat';
       paintAiTab();
       aiBody.scrollTop=aiBody.scrollHeight;
@@ -892,6 +937,12 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     } catch (error) {
       showAgentError(error.code,error.message);
     } finally {
+      for(const task of tasks.values())for(const call of task.calls){
+        if(call.row.dataset.taskStatus!=='running')continue;
+        call.row.dataset.taskStatus='unconfirmed';
+        call.state.textContent=aiText('结果未确认','Result unconfirmed');
+        call.row.append(text('p','v3-log-scope',aiText('任务已停止或暂停，未收到此调用的结果。请读取设备或项目状态确认。','The task stopped or paused without a result for this call. Read the device or project state to confirm its effect.')));
+      }
       agentBusy=false;
       agentOperation=null;
       complete();
@@ -1077,6 +1128,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   try{const saved=localStorage.getItem(layoutKey());if(saved&&saved.length<=192*1024)restoreLayout(JSON.parse(saved));}catch{}
   const controller={version:'3.0',originalNodes,mounts:{device:stageContent,scene:sceneContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
     setBuildDiagnostics(items){buildDiagnostics=items;advancedEditor?.setDiagnostics?.(items);},
+    openProjectFile:openFile,
     appendBuildLog(line){buildLog.textContent=(buildLog.textContent===aiText('编译环境未连接。源码编辑与导入已有固件仍可使用。',"Compiler not connected. You can still edit source and import existing firmware.")?'':buildLog.textContent+'\n')+bounded(line,4000);if(buildLog.textContent.length>65536)buildLog.textContent=buildLog.textContent.slice(-65536);},
     dispose(){if(disposed)return;disposed=true;win.clearTimeout(saveTimer);win.clearInterval(agentClock);if(markdownFrame)win.cancelAnimationFrame(markdownFrame);checkpointStore.close();void connectionStorePromise?.then(store=>store.close(),()=>{});win.clearTimeout(announce.timer);if(sensorFrame)win.cancelAnimationFrame(sensorFrame);projectStop?.();workspaceStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();legacyDialog.remove();notice.remove();css.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
   };

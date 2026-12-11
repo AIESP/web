@@ -8,7 +8,7 @@ const ROLLER_VOLTAGE_LIMIT_V = 16;
 
 const messages = {
   zh: {
-    title: '产品系统', unsupported: '当前可执行的 I²C 路由为 StopWatch Grove（SDA 10、SCL 11），逻辑 VCC 与执行器 V+ 分开。',
+    title: '产品系统', unsupported: '逻辑 VCC 与执行器 V+ 分开设置；可用接口以当前主控和系统配置为准。',
     configured: '系统已应用', noSystem: '未应用系统', editing: '草稿有改动', checking: '正在处理…',
     mechanical: '机电示例', electronic: '电子示例', check: '检查配置', apply: '应用系统', remove: '解除系统',
     applyHelp: '应用或解除系统会停止当前运行，请重新载入固件。草稿中的参数和模型来自估计时，应在校验和实测后再用于设备。',
@@ -21,6 +21,7 @@ const messages = {
     noBattery: '独立供电', battery: '电池模型', voltage: '负载电压', current: '负载电流', charge: '剩余电量', time: '客体时间',
     joint: '关节', noJoint: '无可选关节', encoder: '角度传感器样本', target: '目标', measured: '实际', speed: '角速度', torque: '驱动力矩',
     runtime: '运行与故障', waiting: '载入固件后显示运行数据，可在运行或暂停时调整环境。',
+    powerControls: '电池与电源', jointControls: '关节与负载', driverControls: '驱动与故障', precise: '精调',
     running: '运行观测', electronicsOnly: '此系统只启用电子外设，可查看固件产生的 PWM。',
     off: '断开', on: '接通', liveState: 'V+ 当前状态', noReading: '—',
     powerOn: '接通电池', powerOff: '切断电池', switched: '已更新电池开关。',
@@ -47,7 +48,7 @@ const messages = {
     actuatorDraft: '执行器已校验并写入草稿。点击「应用系统」后生效。',
   },
   en: {
-    title: 'Product system', unsupported: 'The executable I²C route is StopWatch Grove (SDA 10, SCL 11). Logic VCC and actuator V+ are separate.',
+    title: 'Product system', unsupported: 'Logic VCC and actuator V+ are separate. Available interfaces follow the selected controller and system configuration.',
     configured: 'System applied', noSystem: 'No system applied', editing: 'Draft edited', checking: 'Working…',
     mechanical: 'Mechanical example', electronic: 'Electronics example', check: 'Check configuration', apply: 'Apply system', remove: 'Remove system',
     applyHelp: 'Applying or removing a system stops execution. Reload firmware to run again. Verify estimated parameters against hardware before relying on them.',
@@ -60,6 +61,7 @@ const messages = {
     noBattery: 'Separate supply', battery: 'Battery model', voltage: 'Loaded voltage', current: 'Load current', charge: 'Remaining charge', time: 'Guest time',
     joint: 'Joint', noJoint: 'No available joints', encoder: 'Angle sensor sample', target: 'Target', measured: 'Actual', speed: 'Angular speed', torque: 'Drive torque',
     runtime: 'Runtime and faults', waiting: 'Load firmware to see readings. Adjust the environment while running or paused.',
+    powerControls: 'Battery and supply', jointControls: 'Joint and load', driverControls: 'Driver and faults', precise: 'Fine adjustment',
     running: 'Runtime readings', electronicsOnly: 'Electronics only. Firmware PWM is available.',
     off: 'Disconnected', on: 'Connected', liveState: 'Actuator supply state', noReading: '—',
     powerOn: 'Connect battery', powerOff: 'Cut battery', switched: 'Battery switch updated.',
@@ -246,13 +248,24 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   const range = (title, unit, min, max, step, digits, submit) => {
     const input = element('input');
     Object.assign(input, {type:'range', min, max, step, disabled:true});
-    const field = label(title, input);
-    field.classList.add('ps-range');
+    const precise = numberInput(min, max, step);
+    precise.required = true;
+    precise.disabled = true;
+    precise.className = 'ps-range-number';
+    precise.setAttribute('aria-label', `${title} · ${t.precise} (${unit})`);
+    const field = element('div', 'ps-field ps-range');
+    const caption = element('span', '', title);
+    caption.id = `${labelPrefix}-${++labelSequence}`;
+    input.setAttribute('aria-labelledby', caption.id);
+    field.append(caption, input);
     const output = element('output', 'ps-range-value');
     output.setAttribute('aria-hidden', 'true');
     const heading = element('span', 'ps-range-heading');
     heading.append(field.firstChild, output);
     field.prepend(heading);
+    const track = element('span', 'ps-range-track');
+    input.replaceWith(track);
+    track.append(input, precise);
     const bounds = element('span', 'ps-range-bounds');
     bounds.setAttribute('aria-hidden', 'true');
     const upper = element('span');
@@ -269,19 +282,41 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     input.addEventListener('input', () => {
       editing = true;
       version++;
+      precise.value = input.value;
       paint(input.valueAsNumber);
     });
     input.addEventListener('pointercancel', () => {
       editing = false;
       drawRuntime();
     });
-    input.addEventListener('change', () => {
+    const commit = () => {
       if (!editing || input.disabled || !key) return;
       const submitted = version;
       submit(key, input.valueAsNumber, () => {
         if (version === submitted) editing = false;
         drawRuntime();
       });
+    };
+    input.addEventListener('change', commit);
+    precise.addEventListener('input', () => {
+      editing = true;
+      version++;
+      if (precise.validity.valid && Number.isFinite(precise.valueAsNumber)) {
+        input.value = precise.value;
+        paint(input.valueAsNumber);
+      }
+    });
+    precise.addEventListener('change', () => {
+      if (precise.disabled || !precise.reportValidity() || !Number.isFinite(precise.valueAsNumber)) return;
+      input.value = precise.value;
+      commit();
+    });
+    precise.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      editing = false;
+      version++;
+      drawRuntime();
     });
     const set = (nextKey, value, limit = max) => {
       if (key !== nextKey) {
@@ -290,10 +325,13 @@ export function mountProductSystemPanel({container, api, project, execute, contr
         editing = false;
       }
       if (input.max !== String(limit)) input.max = limit;
+      if (precise.max !== String(limit)) precise.max = limit;
       if (upper.textContent !== String(limit)) upper.textContent = limit;
       input.disabled = !key;
+      precise.disabled = !key;
       if (!editing) {
         if (Number.isFinite(value) && input.valueAsNumber !== value) input.value = value;
+        precise.value = Number.isFinite(value) ? Number(value.toFixed(digits)).toString() : '';
         paint(value);
       }
     };
@@ -326,12 +364,13 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   editor.maxLength = 180_000;
   editor.wrap = 'off';
   editor.dataset.systemJson = '';
-  const connections = element('section', 'ps-connections');
+  const connections = details(t.topology);
+  connections.classList.add('ps-connections');
   const board = element('p', 'ps-bus');
   const deviceCards = element('div', 'ps-device-grid');
   const supplyLine = line('');
-  const connectionTitle = element('h4', '', t.topology);
-  connections.append(connectionTitle, board, deviceCards, supplyLine);
+  const connectionTitle = connections.querySelector('summary');
+  connections.append(board, deviceCards, supplyLine);
 
   const metrics = element('dl', 'ps-meter-grid');
   const meter = title => {
@@ -346,7 +385,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   runtime.open = true;
   const runtimeNote = line(t.waiting);
   const liveBody = element('div', 'ps-runtime');
-  const batteryControl = element('div', 'ps-control');
+  const batteryControl = element('div', 'ps-control ps-power-control');
   const supplyState = line('');
   const joints = select();
   const load = range(t.load, 'N·m', -MAX_EXTERNAL_JOINT_TORQUE_NM, MAX_EXTERNAL_JOINT_TORQUE_NM, .001, 3, changeLoad);
@@ -605,14 +644,16 @@ export function mountProductSystemPanel({container, api, project, execute, contr
 
   parameterBox.append(label(t.parameter, parameter), parameterFields, row(writeFields));
   configuration.append(parameterBox, label(t.json, editor), row(resetDraft));
-  batteryControl.append(supplyState, row(togglePower), powerControl);
-  jointBox.append(label(t.joint, joints), jointState, load.field, row(clearLoad));
-  faultBox.append(label(t.routedDevice, devices), liveDevice, row(toggleConnection, toggleOutput), vcc.field, vplus.field, managedSupply, pwms);
-  liveBody.append(batteryControl, jointBox, faultBox);
+  batteryControl.append(element('h4', 'ps-control-title', t.powerControls), supplyState, row(togglePower), powerControl);
+  jointBox.append(element('h4', 'ps-control-title', t.jointControls), label(t.joint, joints), jointState, load.field, row(clearLoad));
+  const voltageFields = element('div', 'ps-voltage-grid');
+  voltageFields.append(vcc.field, vplus.field);
+  faultBox.append(element('h4', 'ps-control-title', t.driverControls), label(t.routedDevice, devices), liveDevice, row(toggleConnection, toggleOutput), voltageFields, managedSupply, pwms);
+  liveBody.append(jointBox, faultBox, batteryControl);
   runtime.append(runtimeNote, liveBody);
   view.append(row(oblique, bird, recenter), viewport, mountLegend);
   shell.append(header, line(t.unsupported), row(mechanicalSample, electronicSample, validate, apply, remove),
-    status, line(t.applyHelp), connections, metrics, runtime, view, configuration);
+    status, line(t.applyHelp), metrics, runtime, connections, view, configuration);
   container.replaceChildren(shell);
 
   function readNumber(control) {
