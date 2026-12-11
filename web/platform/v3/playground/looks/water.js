@@ -1,5 +1,7 @@
 import {mergeGeometries} from '../vendor/BufferGeometryUtils.js';
 import {waterBedHeight} from '../water-course.js';
+import {waterPresentationStyle} from '../water-presentation.js';
+import {createMarineLife,seagrassGeometry} from './water-life.js';
 
 const asset = file => new URL('../assets/water/'+file,import.meta.url);
 
@@ -23,6 +25,7 @@ function coating(THREE) {
   const uniforms = {
     lagoonSpace:{value:new THREE.Matrix4()},lagoonEye:{value:new THREE.Vector3()},
     lagoonLevel:{value:.35},lagoonClarity:{value:4},lagoonTime:{value:0},
+    lagoonObserver:{value:0},lagoonExtinction:{value:1},
     lagoonSun:{value:new THREE.Vector3(-.46,.79,-.40).normalize()},lagoonSunPower:{value:1},lagoonSkyPower:{value:1},
     lagoonWind:{value:new THREE.Vector2(.28,-.96)},lagoonRipples:{value:.75},
   };
@@ -37,6 +40,7 @@ function coating(THREE) {
         material.onBeforeCompile = function (shader,renderer) {
           previous.call(this,shader,renderer);
           Object.assign(shader.uniforms,uniforms);
+          shader.uniforms.lagoonGrowth={value:material.userData.marineGrowth??0};
           shader.vertexShader = shader.vertexShader.replace(
             '#include <common>',
             '#include <common>\nuniform mat4 lagoonSpace;\nvarying vec3 lagoonPosition;',
@@ -46,10 +50,10 @@ function coating(THREE) {
           );
           shader.fragmentShader = shader.fragmentShader.replace('#include <common>',seaFragments).replace(
             '#include <opaque_fragment>',
-            'outgoingLight = lagoonLighting(outgoingLight);\n#include <opaque_fragment>',
+            'outgoingLight = lagoonLighting(mix(outgoingLight, max(outgoingLight, diffuseColor.rgb*.22), lagoonObserver));\n#include <opaque_fragment>',
           );
         };
-        material.customProgramCacheKey = ()=>'aiesp-lagoon-medium-v2';
+        material.customProgramCacheKey = ()=>'aiesp-lagoon-medium-v3';
         material.needsUpdate = true;
       }
     });
@@ -65,6 +69,9 @@ uniform float lagoonSunPower;
 uniform float lagoonSkyPower;
 uniform float lagoonLevel;
 uniform float lagoonClarity;
+uniform float lagoonObserver;
+uniform float lagoonExtinction;
+uniform float lagoonGrowth;
 uniform float lagoonTime;
 uniform vec2 lagoonWind;
 varying vec3 lagoonPosition;
@@ -73,11 +80,15 @@ vec3 lagoonLighting(vec3 source) {
   float depth = max(lagoonLevel-lagoonPosition.y, 0.0);
   float eyeDepth = max(lagoonLevel-lagoonEye.y, 0.0);
   if (max(depth,eyeDepth) < .001) return source;
+  float growthPattern = sin(lagoonPosition.x*1.91+sin(lagoonPosition.z*.43)*2.1)
+    * sin(lagoonPosition.z*1.37+lagoonPosition.y*.63);
+  float deposit = smoothstep(-.10,.65,growthPattern)*lagoonGrowth;
+  source *= mix(vec3(1.0),vec3(.69,.79,.51),deposit*.60);
   vec3 displacement = lagoonPosition-lagoonEye;
   float crossing = depth > 0.0 && eyeDepth > 0.0 ? 1.0
     : max(depth,eyeDepth)/max(abs(displacement.y), .001);
   float distanceM = length(displacement)*crossing;
-  float extinction = clamp(4.0/lagoonClarity,.08,7.0);
+  float extinction = lagoonExtinction;
   vec3 pathLight = exp(-vec3(.73,.24,.15)*distanceM*extinction);
   vec3 sunLight = exp(-vec3(.52,.13,.075)*depth*extinction);
   vec2 p = lagoonPosition.xz - lagoonSun.xz*depth*.43 + lagoonWind*lagoonTime*.06;
@@ -126,6 +137,7 @@ uniform float lagoonRipples;
 uniform float lagoonSunPower;
 uniform float lagoonSkyPower;
 uniform float lagoonClarity;
+uniform float lagoonObserver;
 uniform vec3 lagoonSun;
 uniform vec2 lagoonWind;
 varying vec3 waterWorld;
@@ -184,6 +196,7 @@ void main() {
     upper = mix(upper,horizonColor,1.0-exp(-travelM*1.22/lagoonClarity));
     alpha = totalReflection ? .97 : .73;
   }
+  alpha = mix(alpha,clamp(alpha*.18+fresnel*.20,.04,.46),lagoonObserver);
   float horizon = 1.0-smoothstep(430.0,590.0,length(p));
   gl_FragColor = vec4(upper,clamp(alpha+foam*.40,.0,.99)*horizon);
   #include <colorspace_fragment>
@@ -233,6 +246,23 @@ function fitRock(THREE,source,size,turn) {
     if (object.isMesh) {object.castShadow=true;object.receiveShadow=true;}
   });
   return shell;
+}
+
+function closedRockCore(THREE,size,material,seed) {
+  // A photographic cliff scan may be an open face. Give each authored solid
+  // rock its own closed core, contained in that same contact volume. These
+  // cores meet at the arch joints; nothing is placed in the empty cave bore.
+  const geometry=new THREE.BoxGeometry(...size,5,4,6),p=geometry.attributes.position;
+  const half=size.map(value=>value/2),round=Math.min(...size)*.10;
+  for(let index=0;index<p.count;index++) {
+    const at=[p.getX(index),p.getY(index),p.getZ(index)];
+    const inside=at.map((value,axis)=>Math.max(-half[axis]+round,Math.min(half[axis]-round,value)));
+    const delta=at.map((value,axis)=>value-inside[axis]),length=Math.hypot(...delta)||1;
+    const erosion=.015+.035*(.5+.5*Math.sin(at[0]*3.1+at[1]*2.2+seed)*Math.cos(at[2]*2.3-seed));
+    p.setXYZ(index,...inside.map((value,axis)=>(value+delta[axis]/length*round)*(1-erosion)));
+  }
+  geometry.computeVertexNormals();metricUV(THREE,geometry,1.6);
+  const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=mesh.receiveShadow=true;return mesh;
 }
 
 function metricUV(THREE,geometry,tileM) {
@@ -355,15 +385,15 @@ function markerTexture(THREE) {
   return texture;
 }
 
-function kelpInstances(THREE,root,leaves,material) {
-  const geometry=leafGeometry(THREE,1,1),instances=new THREE.InstancedMesh(geometry,material,leaves.length);
+function kelpInstances(THREE,root,leaves,material,grass=false) {
+  const geometry=grass?seagrassGeometry(THREE):leafGeometry(THREE,1,1),instances=new THREE.InstancedMesh(geometry,material,leaves.length);
   const matrix=new THREE.Matrix4(),size=new THREE.Vector3();
-  instances.name='moving-kelp-fronds';instances.castShadow=instances.receiveShadow=true;
+  instances.name=grass?'moving-seagrass-tufts':'moving-kelp-fronds';instances.castShadow=instances.receiveShadow=true;
   instances.frustumCulled=false;root.add(instances);
   for(let i=0;i<leaves.length;i++)instances.setColorAt(i,new THREE.Color('#ffffff').multiplyScalar(.72+(i%7)*.045));
   const update=()=>{
     for(const [i,{object,mesh}] of leaves.entries()) {
-      size.set(object.sizeM[0],object.sizeM[1],1);
+      size.set(object.sizeM[0],object.sizeM[1],grass?object.sizeM[2]:1);
       matrix.compose(mesh.position,mesh.quaternion,size);instances.setMatrixAt(i,matrix);
     }
     instances.instanceMatrix.needsUpdate=true;
@@ -396,11 +426,12 @@ function marineSnow(THREE,root) {
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute('drift',new THREE.Float32BufferAttribute(currents,1));
   const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
-    uniforms:{time:{value:0},flow:{value:.12},waterline:{value:.35}},
+    uniforms:{time:{value:0},flow:{value:.12},waterline:{value:.35},opacity:{value:1}},
     vertexShader:`
       uniform float time;
       uniform float flow;
       uniform float waterline;
+      uniform float opacity;
       attribute float drift;
       varying float a;
       void main() {
@@ -411,7 +442,7 @@ function marineSnow(THREE,root) {
         vec4 mv=modelViewMatrix*vec4(p,1.0);
         gl_Position=projectionMatrix*mv;
         gl_PointSize=clamp(1.15+290.0*drift/max(1.0,-mv.z),1.2,3.1);
-        a=step(p.y,waterline)*drift*exp(-max(0.0,-mv.z)*.00015)*.21;
+        a=step(p.y,waterline)*drift*exp(-max(0.0,-mv.z)*.00015)*.21*opacity;
       }`,
     fragmentShader:`
       varying float a;
@@ -459,11 +490,15 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
     albedo:new URL('../assets/ground/concrete-albedo.webp',import.meta.url),
     normal:new URL('../assets/ground/concrete-normal.webp',import.meta.url),
     arm:new URL('../assets/ground/concrete-arm.webp',import.meta.url)};
-  const [boulder,ledge,sky,light,bedMaterial,timberMaterial,concreteMaterial]=await Promise.all([
+  const [boulder,ledge,sky,light,bedMaterial,timberMaterial,concreteMaterial,rockMaterial]=await Promise.all([
     model(asset('reef-boulder.glb')),model(asset('reef-ledge.glb')),
     texture(asset('harbor-environment.webp')),texture(asset('harbor-light.hdr'),{srgb:false}),
     surfaceMaterial(THREE,texture,{...sediment,tileM:3}),surfaceMaterial(THREE,texture,timber),
     surfaceMaterial(THREE,texture,concrete),
+    surfaceMaterial(THREE,texture,{...sediment,color:'#a4aa91',tileM:1.6,roughness:.91,normalStrength:.95,
+      albedo:new URL('../assets/ground/gravel-albedo.webp',import.meta.url),
+      normal:new URL('../assets/ground/gravel-normal.webp',import.meta.url),
+      arm:new URL('../assets/ground/gravel-arm.webp',import.meta.url)}),
   ]);
   signal?.throwIfAborted();
   const medium=coating(THREE),paints=new Map(),leaves=[];
@@ -475,22 +510,33 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
   };
   const materials={rubber:paint('#2d3c37',{roughness:.96}),metal:paint('#71867d',{roughness:.42,metalness:.66}),
     cabin:paint('#cbd3c6'),window:paint('#294c51',{roughness:.14,metalness:.35}),deck:paint('#8c9b8e',{roughness:.8})};
+  bedMaterial.userData.marineGrowth=.50;concreteMaterial.userData.marineGrowth=.88;
+  const encrustedMetal=paint('#717965',{roughness:.79,metalness:.28});encrustedMetal.userData.marineGrowth=.88;
+  rockMaterial.userData.marineGrowth=.88;
   const targetTexture=markerTexture(THREE),targetMaterial=new THREE.MeshStandardMaterial({map:targetTexture,roughness:.8});
   for(const object of preset.objects) {
     const existing=meshes.get(object.id);if(!existing)continue;
     if(object.role==='seabed'){existing.visible=false;continue;}
+    if(object.fish){existing.material.dispose();existing.material=invisible;continue;}
+    if(object.vegetation==='eelgrass'&&object.role==='kelp-stem'){existing.material.dispose();existing.material=invisible;continue;}
     if(object.rock) {
-      const wide=object.role==='reef-cliff'||object.sizeM[2]>object.sizeM[0]*1.6;
+      const wide=object.habitat!=='reef-cavern'&&(object.role==='reef-cliff'||object.sizeM[2]>object.sizeM[0]*1.6);
       const scan=fitRock(THREE,wide?ledge:boulder,object.sizeM,object.positionM[2]*.17);
+      scan.traverse(node=>{for(const material of [].concat(node.material??[]))material.userData.marineGrowth=.62;});
       scan.name=object.id+'-scan';scan.position.copy(existing.position);scan.rotation.copy(existing.rotation);
+      if(object.habitat==='reef-cavern') {
+        const core=closedRockCore(THREE,object.sizeM,rockMaterial,object.positionM[2]*.37);
+        core.name=object.id+'-closed-core';core.position.copy(existing.position);core.rotation.copy(existing.rotation);root.add(core);
+      }
       existing.visible=false;root.add(scan);continue;
     }
     let material;
     if(object.optical)continue;
     if(['timber-deck','timber-pile','driftwood'].includes(object.role))material=timberMaterial;
-    else if(['reef-shelf','calibration-floor'].includes(object.role))material=bedMaterial;
+    else if(['reef-shelf','calibration-floor','reef-cave-floor'].includes(object.role))material=bedMaterial;
     else if(object.role==='inspection-target')material=targetMaterial;
-    else if(['quay','breakwater','channel-wall','bridge-deck','bridge-pile','bridge-pile-cap','tunnel-floor','tunnel-roof','tunnel-wall','tunnel-rib','current-channel-wall','pipeline-cradle'].includes(object.role))material=concreteMaterial;
+    else if(['quay','breakwater','channel-wall','bridge-deck','bridge-pile','bridge-pile-cap','tunnel-floor','tunnel-roof','tunnel-wall','tunnel-rib','current-channel-wall','pipeline-cradle','tower-concrete'].includes(object.role))material=concreteMaterial;
+    else if(['tower-steel','tower-pipe'].includes(object.role))material=encrustedMetal;
     else material=paint(object.color??'#7f9789',object.role==='kelp-frond'?{side:THREE.DoubleSide,roughness:.76}:{});
     if(existing.material!==material){existing.material.dispose();existing.material=material;}
     if(object.role!=='inspection-target')metricUV(THREE,existing.geometry,['timber-deck','timber-pile','driftwood'].includes(object.role)?1.2:2.7);
@@ -506,7 +552,9 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
     bed.name='continuous-harbor-seabed';bed.receiveShadow=true;bed.userData.noShadow=true;root.add(bed);
     pebbles(THREE,root,preset);
   }
-  const updateKelp=kelpInstances(THREE,root,leaves,paint('#4e7353',{side:THREE.DoubleSide,roughness:.76}));
+  const updateKelp=kelpInstances(THREE,root,leaves.filter(({object})=>object.vegetation!=='eelgrass'),paint('#4e7353',{side:THREE.DoubleSide,roughness:.76}));
+  const updateGrass=kelpInstances(THREE,root,leaves.filter(({object})=>object.vegetation==='eelgrass'),paint('#6d844c',{side:THREE.DoubleSide,roughness:.86}),true);
+  const life=createMarineLife({THREE,root,entries:preset.objects.map(object=>({object,mesh:meshes.get(object.id)}))});
   const baseline=root.getObjectByName('water-surface');if(baseline)baseline.visible=false;
   const bounds=preset.waterBounds??{minM:[-170,-70,-350],maxM:[170,2,70]};
   const waves=lagoonSurface(THREE,root,sky,medium.uniforms,bounds),particles=marineSnow(THREE,root);
@@ -517,14 +565,18 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
   batchStatic(THREE,root,preset);
   medium.visit(root);
   const waterHorizon=new THREE.Color('#22646a');
-  function update({parameters:current=parameters,timeS=0,cameraM,sunDirection,sunStrength=sunDirection===null?0:1}={}) {
+  function update({parameters:current=parameters,timeS=0,cameraM,sunDirection,sunStrength=sunDirection===null?0:1,cameraRole='sensor',observerClarity=true}={}) {
     const {lagoonSpace,lagoonEye,lagoonLevel,lagoonClarity,lagoonTime,lagoonWind,lagoonRipples,lagoonSun,lagoonSunPower,lagoonSkyPower}=medium.uniforms;
     root.updateWorldMatrix(true,false);lagoonSpace.value.copy(root.matrixWorld).invert();
     updateKelp();
+    updateGrass();life.update(timeS);
     const height=current.waterLevelM,wind=(current.windDirectionDeg||0)*Math.PI/180;
     lagoonWind.value.set(Math.sin(wind),-Math.cos(wind));
     lagoonRipples.value=.66+Math.min(2.1,(current.windSpeedMps||0)*.19);
     lagoonTime.value=timeS;lagoonLevel.value=height;lagoonClarity.value=current.visibilityM;
+    const presentation=waterPresentationStyle({cameraRole,observerClarity,...current});
+    medium.uniforms.lagoonObserver.value=presentation.enhanced?1:0;
+    medium.uniforms.lagoonExtinction.value=presentation.mediumExtinction;
     lagoonSunPower.value=sunStrength;lagoonSkyPower.value=Math.min(2,Math.sqrt((current.lightingLux??6500)/6500));
     if(Array.isArray(sunDirection))lagoonSun.value.fromArray(sunDirection).normalize();
     else if(sunDirection?.isVector3)lagoonSun.value.copy(sunDirection).normalize();
@@ -533,11 +585,13 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
     const {x,y,z}=lagoonEye.value;
     const submerged=y<height&&x>=bounds.minM[0]&&x<=bounds.maxM[0]&&z>=bounds.minM[2]&&z<=bounds.maxM[2];
     waves.position.y=height;horizon.visible=particles.visible=submerged;
-    horizon.material.color.copy(waterHorizon).multiplyScalar(.55*lagoonSkyPower.value+.45*sunStrength);
+    horizon.material.color.set(presentation.enhanced?presentation.background:waterHorizon)
+      .multiplyScalar(presentation.enhanced?1:.55*lagoonSkyPower.value+.45*sunStrength);
     horizon.position.copy(lagoonEye.value);particles.position.copy(lagoonEye.value);
     particles.material.uniforms.time.value=timeS;particles.material.uniforms.flow.value=current.currentMps;
     particles.material.uniforms.waterline.value=height-y;
+    particles.material.uniforms.opacity.value=presentation.particleOpacity;
   }
   update();
-  return {update,environment:{equirectangular:light},dispose(){targetTexture.dispose();}};
+  return {update,environment:{equirectangular:light},dispose(){targetTexture.dispose();life.dispose();}};
 }
