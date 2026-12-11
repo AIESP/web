@@ -1,4 +1,5 @@
 import {normalizePlayground,playgroundPreset,playgroundWind,waterSample} from './presets.js';
+import {normalizeVehicleScale,scaleVehiclePose,unscaleWorldCollider} from './vehicle-scale.js';
 
 // XYZ Euler rotations are shared with the Three.js presentation.
 export function playgroundRotation([x,y,z]=[0,0,0]) {
@@ -23,24 +24,32 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   let active = null;
   let colliders = [], rollers = [];
   let wind = [0,0,0];
+  let vehicleScale = 1;
+  let originalGroundEnabled = !!ground;
 
   function remove() {
     for (const collider of colliders) world.removeCollider(collider,true);
     for (const roller of rollers) world.removeRigidBody(roller.body);
     colliders = [];rollers = [];
     ground?.setEnabled(true);
+    originalGroundEnabled=!!ground;
     for (const {body} of actors) body.resetForces(false);
   }
 
   function configure(value) {
     const next = normalizePlayground(value);
-    if (next?.id!==active?.id) {
+    const nextScale = normalizeVehicleScale(next?.vehicleScale);
+    if (next?.id!==active?.id || nextScale!==vehicleScale) {
       remove();
       if (next) {
         try {
-          for (const item of playgroundPreset(next.id).objects) {
-            if (!item.solid) continue;
-            if (ground && ['test-pad','factory-yard'].includes(item.id)) continue;
+          const preset=playgroundPreset(next.id);
+          const connectedGround=next.id==='ground' && preset.topology==='connected-road-network';
+          originalGroundEnabled=!!ground && next.id!=='water' && !connectedGround && nextScale===1;
+          for (const worldItem of preset.objects) {
+            if (!worldItem.solid) continue;
+            const item=unscaleWorldCollider(worldItem,nextScale);
+            if (originalGroundEnabled && ['test-pad','factory-yard'].includes(item.id)) continue;
             const shape = item.shape==='box' ? rapier.ColliderDesc.cuboid(...item.sizeM.map(n=>n/2))
               : rapier.ColliderDesc.cylinder(item.heightM/2,item.radiusM);
             shape.setFriction(item.friction??.72).setRotation(playgroundRotation(item.rotationRad));
@@ -54,7 +63,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
               colliders.push(world.createCollider(shape.setTranslation(...item.positionM)));
             }
           }
-          if (next.id==='water') ground?.setEnabled(false);
+          ground?.setEnabled(originalGroundEnabled);
         } catch (error) {
           remove();active=null;
           throw error;
@@ -62,7 +71,8 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
       }
     }
     active = next;
-    wind = next ? playgroundWind(next.parameters) : [0,0,0];
+    vehicleScale = nextScale;
+    wind = next ? playgroundWind(next.parameters).map(value=>value/vehicleScale) : [0,0,0];
     for (const {body} of actors) body.resetForces(false);
     return snapshot();
   }
@@ -73,11 +83,11 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     for (const {body,halfY,volume,massKg} of actors) {
       body.resetForces(false);
       const {x,y,z}=body.translation(),velocity=body.linvel();
-      const depth = active.id==='water' ? waterSample(parameters,[x,y-halfY,z]).depthM : 0;
-      const immersion = Math.min(1,depth/(2*halfY));
+      const depth = active.id==='water' ? waterSample(parameters,[x*vehicleScale,(y-halfY)*vehicleScale,z*vehicleScale]).depthM : 0;
+      const immersion = Math.min(1,depth/(2*halfY*vehicleScale));
       const density = 1.225*288.15/(273.15+parameters.temperatureC);
       const drag = .5*(density*(1-immersion)+1000*immersion)*volume**(2/3);
-      const current = immersion ? parameters.currentMps*immersion : 0;
+      const current = immersion ? parameters.currentMps*immersion/vehicleScale : 0;
       const [wx,,wz]=wind;
       const drift = [wx*(1-immersion)-velocity.x,-velocity.y,wz*(1-immersion)-current-velocity.z];
       const limit = massKg*45;
@@ -92,8 +102,12 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     const {id,parameters}=active;
     const vehicle=actors.find(actor=>actor.id==='chassis') ?? actors[0];
     const position=vehicle?.body.translation();
-    const water=id==='water' && position ? waterSample(parameters,[position.x,position.y,position.z]) : null;
-    return {id,parameters,source:'rigid-body-course',solidObjects:colliders.length+rollers.length+(ground&&id!=='water'?1:0),
+    const water=id==='water' && position ? waterSample(parameters,[position.x*vehicleScale,position.y*vehicleScale,position.z*vehicleScale]) : null;
+    const rotation=vehicle?.body.rotation(),velocity=vehicle?.body.linvel();
+    const worldVehicle=position ? scaleVehiclePose({positionM:[position.x,position.y,position.z],
+      rotation:[rotation.x,rotation.y,rotation.z,rotation.w],linearVelocityMps:[velocity.x,velocity.y,velocity.z]},vehicleScale) : null;
+    return {id,parameters,vehicleScale,source:'rigid-body-course',solidObjects:colliders.length+rollers.length+(originalGroundEnabled?1:0),
+      ...(worldVehicle ? {worldVehicle} : {}),
       rollers:rollers.map(({id,body})=>({id,speedRadS:body.angvel().x})),water};
   }
 
