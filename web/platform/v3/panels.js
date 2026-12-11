@@ -102,7 +102,7 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
   }
   function layout(){if(disposed)return;const width=container.clientWidth,height=container.clientHeight;if(width>0&&height>0)dock.layout(width,height);placeHeaderActions();for(const sash of container.querySelectorAll('.dv-sash')){const horizontal=sash.parentElement?.parentElement?.classList.contains('dv-vertical');sash.dataset.v3Sash=horizontal?'rows':'columns';sash.title=horizontal?tr('拖动调整上下区域高度','Drag to resize upper and lower areas'):tr('拖动调整分组宽度','Drag to resize panel groups');sash.setAttribute('aria-label',sash.title);}resize();}
   const observer=new ResizeObserver(layout);observer.observe(container);
-  const subscriptions=[dock.onDidLayoutChange(()=>{if(!restoring&&!disposed){try{layouts[key()]=capture();}catch(error){onError(error);}schedule();}}),dock.onDidActivePanelChange(panel=>{onActive(panel?.id);schedule();})];
+  const subscriptions=[dock.onDidLayoutChange(()=>{if(!restoring&&!disposed){try{layouts[key()]=capture();}catch(error){onError(error);}schedule();}}),dock.onDidActivePanelChange(event=>{onActive(event?.panel?.id);schedule();})];
   restoreCurrent();
   return {
     dock,getState,

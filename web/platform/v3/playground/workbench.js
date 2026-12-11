@@ -124,6 +124,13 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
 
   const stageTools=create('div',null,'v3-playground-commands');
   const overview=button(tr('场地全景','Course overview'),()=>{sceneView.setPlaygroundView(null);display();});
+  const zoomIn=button('+',()=>sceneView.zoomPlaygroundCamera(.8),'v3-button v3-quiet');
+  const zoomOut=button('−',()=>sceneView.zoomPlaygroundCamera(1.25),'v3-button v3-quiet');
+  zoomIn.setAttribute('aria-label',tr('放大场景','Zoom in scene'));
+  zoomOut.setAttribute('aria-label',tr('缩小场景','Zoom out scene'));
+  zoomIn.title=tr('放大场景','Zoom in scene');zoomOut.title=tr('缩小场景','Zoom out scene');
+  const navigationHint=create('span',tr('拖动旋转 · 右键或 Shift 拖动平移 · 滚轮缩放',
+    'Drag to orbit · Right/Shift drag to pan · Scroll to zoom'),'v3-muted v3-scene-navigation-hint');
   const fly=button(tr('自由飞行','Free flight'),async()=>{
     await workbench.releaseViewInputs?.();
     sceneView.startPlaygroundFlight();
@@ -137,8 +144,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   flightControls.append(button(tr('退出自由飞行','Exit free flight'),()=>{
     sceneView.stopPlaygroundFlight();if(camera.value==='free')camera.value='overview';
   },'v3-button'));
-  flightControls.append(create('span',tr('拖动转头 · WASD 移动 · Q/E 升降 · Esc 退出','Drag to look · WASD move · Q/E rise/lower · Esc exit'),'v3-muted'));
-  stageTools.append(overview,fly,flightControls);
+  flightControls.append(create('span',tr('拖动转头 · WASD 移动 · Q/E 升降 · 滚轮前后 · Esc 退出','Drag to look · WASD move · Q/E rise/lower · Scroll to move · Esc exit'),'v3-muted'));
+  stageTools.append(overview,zoomIn,zoomOut,fly,navigationHint,flightControls);
   workbench.mounts.sceneActions?.append(stageTools);
 
   function closePreview() {

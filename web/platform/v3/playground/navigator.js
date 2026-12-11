@@ -142,6 +142,13 @@ export function createPlaygroundNavigator({canvas,onPose=()=>{},onExit=()=>{},ge
     swallow(event);
     if (drag?.id===event.pointerId) releaseDrag();
   }
+  function wheel(event) {
+    swallow(event);
+    if (!event.deltaY) return;
+    const unit=event.deltaMode===1?16:event.deltaMode===2?canvas.clientHeight:1;
+    const distance=Math.max(.1,Math.min(100,Math.abs(event.deltaY)*unit*.015))*getSpeedScale();
+    move(event.deltaY<0?1:-1,0,0,distance);
+  }
 
   function deactivate() {
     if (!listeners) return;
@@ -169,7 +176,8 @@ export function createPlaygroundNavigator({canvas,onPose=()=>{},onExit=()=>{},ge
     canvas.addEventListener('pointerdown',pointerdown,options);
     canvas.addEventListener('pointermove',pointermove,options);
     for (const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event,pointerup,options);
-    for (const event of ['click','dblclick','contextmenu','wheel']) canvas.addEventListener(event,swallow,options);
+    for (const event of ['click','dblclick','contextmenu']) canvas.addEventListener(event,swallow,options);
+    canvas.addEventListener('wheel',wheel,options);
     canvas.addEventListener('blur',clearInput,{signal:listeners.signal});
     win.addEventListener('blur',clearInput,{signal:listeners.signal});
     win.addEventListener('pagehide',deactivate,{signal:listeners.signal});

@@ -203,6 +203,7 @@ body:has(.v3-space-button[data-workspace="simulate"][aria-pressed="true"]) .v3-d
 .v3-scene-panel #scene-mount[data-playground-pick="active"],.v3-device-panel #scene-mount[data-playground-pick="active"] canvas{cursor:crosshair}
 .v3-playground-fly-pad{display:none;align-items:center;gap:4px;flex-wrap:wrap}
 .v3-scene-panel:has([data-playground-flight="active"]) .v3-playground-fly-pad{display:flex}
+.v3-scene-panel:has([data-playground-flight="active"]) .v3-scene-navigation-hint{display:none}
 .v3-scene-panel:has([data-playground-flight="active"]) #scene-mount canvas{touch-action:none;cursor:grab}
 .v3-playground-range{display:grid;gap:3px;min-width:0;margin-bottom:8px}
 .v3-playground-range-head{display:flex;justify-content:space-between;gap:6px;font-size:12px}

@@ -16,6 +16,7 @@ import {defaultViewerOrientation} from './viewer-orientation.js';
 import {frameAssembly, planVisiblePortCamera, updateAssemblyClipNear, VIEWER_FRAMING_NEAR} from './viewer-camera.js';
 import {releasePlaygroundTargets,renderPlaygroundPixels,setPlaygroundCamera} from './v3/playground/scene.js';
 import {createPlaygroundNavigator} from './v3/playground/navigator.js';
+import {createPlaygroundOrbit} from './v3/playground/orbit.js';
 import {waterSample} from './v3/playground/presets.js';
 import {createPinchGesture} from './viewer-gestures.js';
 import {planVisualAccessoryLayout} from './accessory-layout.js';
@@ -109,6 +110,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   let playground=null,playgroundOverview=false,playgroundFlight=false,playgroundNavigator=null,pendingCameraPick=null;
   let importedMeshPreview = false;
   let playgroundView=null;
+  let playgroundOrbit=null;
   let rotationGizmo=null,rotationReference=null;
   orbitGroup.name='viewer-orbit';flightGroup.name='flight-pose';group.name='device-assembly';
   scene.add(orbitGroup);orbitGroup.add(displayAssembly);displayAssembly.add(vehicleRoot);vehicleRoot.add(flightGroup,importedMeshRoot);flightGroup.add(group);
@@ -214,11 +216,12 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function updateAccessoryOutputs(values) {if(previewOnly)return;accessoryOutputs=values||[];for(const child of accessoryGroup?.children || []){const state=accessoryOutputs.find(item=>child.name===`accessory:${item.accessoryId}`);applyRgbLedValues(child.userData.rgbLedMeshes||[],state?.leds);}draw();}
   function updateLeds(values) {if(previewOnly)return;rgbValues = values || []; applyRgbLedValues(rgbLedMeshes, rgbValues); draw(); }
   const halo = createSurfaceHalo();
+  const deviceCanvasLabel='三维设备；拖动外壳移动对象，按住Alt显示三轴旋转环，悬停轴箭头显示角度尺，靠近刻度按5度吸附、Shift微调1度，离开刻度自由旋转；Alt加拖动自由旋转，Shift加拖动平移，滚轮缩放';
   try {
     renderer = new THREE.WebGLRenderer({alpha: true, antialias: true, logarithmicDepthBuffer:true, powerPreference: 'low-power'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.domElement.setAttribute('aria-label', '三维设备；拖动外壳移动对象，按住Alt显示三轴旋转环，悬停轴箭头显示角度尺，靠近刻度按5度吸附、Shift微调1度，离开刻度自由旋转；Alt加拖动自由旋转，Shift加拖动平移，滚轮缩放');
+    renderer.domElement.setAttribute('aria-label', deviceCanvasLabel);
     renderer.domElement.tabIndex = 0;
     mount.append(renderer.domElement);
   } catch { mode = '2d'; }
@@ -277,7 +280,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function updateRotationGizmo(){
     if(!rotationGizmo)return;
     const width=mount.clientWidth||500,height=mount.clientHeight||450,p=rotationReference?.clone().project(camera);
-    rotationGizmo.update({visible:mode==='3d'&&!!hostModelRoot&&mount.dataset.modelStatus==='ready',orientation:getOrientation(),cameraQuaternion:camera.quaternion.toArray(),width,height,center:p?{x:(p.x+1)*width/2,y:(1-p.y)*height/2}:{x:width/2,y:height/2}});
+    rotationGizmo.update({visible:mode==='3d'&&!playgroundRoot.visible&&!!hostModelRoot&&mount.dataset.modelStatus==='ready',orientation:getOrientation(),cameraQuaternion:camera.quaternion.toArray(),width,height,center:p?{x:(p.x+1)*width/2,y:(1-p.y)*height/2}:{x:width/2,y:height/2}});
   }
   const stickers = createStickerController({draw,onChange:state=>mount.dispatchEvent?.(new CustomEvent('stickerschange',{detail:state}))});
   function updatePortLabels(){onSourcePortProjection?.(mode==='3d'?assemblyPreview.getSelectedSourceBounds(camera,[mount.clientWidth||500,mount.clientHeight||450]):null);assemblyPreview.updateScreenLabels(camera,mount.clientHeight||450,getLabelObstacles());}
@@ -286,6 +289,10 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   }
   function frameCamera() {
     restoreFrame();
+    renderer?.domElement.setAttribute('aria-label',playgroundRoot.visible
+      ? playgroundFlight ? '三维场景；拖动转头，WASD移动，Q/E升降，滚轮前后移动，Esc退出自由飞行'
+        : '三维场景；拖动旋转，右键或Shift加拖动平移，滚轮缩放，触屏单指旋转、双指缩放和平移'
+      : deviceCanvasLabel);
     const focused = modelFocus.getObject();
     if (modelFocus.getSelectedId() && !focused) {modelFocus.reset(); onFocusChange(focusState());}
     group.updateWorldMatrix(true,true);if(navigationFrame)navigationFrame.matrix.copy(group.matrixWorld);
@@ -303,6 +310,18 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
       if (playgroundRoot.visible) {camera.far=Math.max(camera.far,25_000);camera.updateProjectionMatrix();}
       camera.position.add(viewPan);camera.updateMatrixWorld();updateAssemblyClipNear(camera,clipRoot);
     }
+    if (renderer && playgroundRoot.visible && !playgroundFlight && !pendingCameraPick && mode==='3d') {
+      playgroundOrbit??=createPlaygroundOrbit({camera,canvas:renderer.domElement,root:playgroundRoot,
+        onBegin:()=>{releaseInputs();renderer.domElement.focus({preventScroll:true});},
+        onChange:view=>{
+          playgroundView=view;
+          camera.near=Math.max(5,new THREE.Vector3(...view.eyeM).distanceTo(new THREE.Vector3(...view.targetM))*20);
+          camera.updateProjectionMatrix();
+          draw();
+        }});
+      playgroundOrbit.update({view:playgroundView??playground.preset.camera,enabled:true,
+        maxDistanceM:playground.preset.bounds?2000:150});
+    } else playgroundOrbit?.deactivate();
     updatePortLabels();
     const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
     rotationReference=viewerReferencePoint(framed);
@@ -362,6 +381,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function startPlaygroundFlight() {
     if (!renderer || !playgroundRoot.visible || mode!=='3d') return false;
     releaseInputs();
+    playgroundOrbit?.deactivate();
     pendingCameraPick?.finish(null);
     playgroundNavigator ??= createPlaygroundNavigator({
       canvas:renderer.domElement,
@@ -376,9 +396,32 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   }
   function stopPlaygroundFlight(redraw=true) {
     if (!playgroundFlight) return;
+    const pose=playgroundNavigator.getPose();
+    if (pose) {
+      const direction=new THREE.Vector3(0,0,-1).applyQuaternion(new THREE.Quaternion(...freePose(pose).rotation));
+      const distance=Math.abs(direction.y)>.001 && -pose.positionM[1]/direction.y>0
+        ? Math.max(.02,Math.min(playground?.preset.bounds?1000:100,-pose.positionM[1]/direction.y))
+        : 10*(playground?.preset.navigationScale??1);
+      playgroundView={eyeM:[...pose.positionM],
+        targetM:new THREE.Vector3(...pose.positionM).addScaledVector(direction,distance).toArray()};
+    }
     playgroundFlight=false;delete mount.dataset.playgroundFlight;
     playgroundNavigator?.deactivate();
     if (redraw) {frameCamera();draw();}
+  }
+  function zoomPlaygroundCamera(factor) {
+    if (!playgroundRoot.visible || mode!=='3d') return false;
+    if (playgroundFlight) {
+      const moved=playgroundNavigator.step(factor<1?'forward':'backward');
+      renderer.domElement.focus({preventScroll:true});
+      return moved;
+    }
+    return playgroundOrbit?.zoom(factor)??false;
+  }
+  function movePlaygroundCamera(action) {
+    const moved=playgroundNavigator?.step(action)??false;
+    if (moved) renderer.domElement.focus({preventScroll:true});
+    return moved;
   }
   function chooseCameraPoint() {
     if (!renderer || !playground || mode!=='3d') return Promise.resolve(null);
@@ -820,6 +863,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     halo.clear(); delete mount.dataset.hover; mount.style.cursor = ''; mount.removeAttribute('title'); display.style.outline = ''; draw();
   }
   function hover(event) {
+    if (playgroundRoot.visible) return;
     if (router.activeCount||editGestures.current) return;
     if (event.currentTarget === display) {
       const point = flatPoint(event), inside = point.u >= 0 && point.u <= 1 && point.v >= 0 && point.v <= 1 && (product?.display?.shape !== 'round' || (point.u - .5) ** 2 + (point.v - .5) ** 2 <= .25);
@@ -872,6 +916,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   let stickerPointer=null;
   const pinch=createPinchGesture({onStart(){cancelPortFocus();stickerPointer=null;editGestures.release();coverDrags.clear();router.releaseAll();encoderMeshes.clear();touchContacts.clear();clearHover();},onScale(factor){zoom=Math.max(.4,Math.min(3,zoom/factor));resize();}});
   function down(event) {
+    if (playgroundRoot.visible) return;
     if(event.button!==0)return;
     if(event.pointerType==='touch'&&mode==='3d'&&event.currentTarget!==display&&pinch.down(event.pointerId,event.clientX,event.clientY)){event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);return;}
     const flat=event.currentTarget===display,intersection=flat?{object:screen}:hit(event),role=surface(intersection,flat),intent=scenePointerIntent({flat,altKey:event.altKey,shiftKey:event.shiftKey,hit:!!intersection,role:role.kind});
@@ -885,12 +930,14 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     clearHover();event.preventDefault();event.currentTarget.focus?.({preventScroll:true});const kind=router.down({pointerId:event.pointerId,x:event.clientX,y:event.clientY,surface:role,point});if(['ignored','unsupported'].includes(kind))touchContacts.delete(event.pointerId);if(!['ignored','unsupported'].includes(kind)){event.currentTarget.setPointerCapture(event.pointerId);mount.style.cursor='pointer';}
   }
   function move(event) {
+    if (playgroundRoot.visible) return;
     if(event.pointerType==='touch'&&pinch.move(event.pointerId,event.clientX,event.clientY)){event.preventDefault();return;}
     if(editGestures.kind(event.pointerId)){editGestures.move({pointerId:event.pointerId,x:event.clientX,y:event.clientY});return;}
     const cover=coverDrags.get(event.pointerId);if(cover&&pendingPoseCommits.has(cover.data.nodeId)){coverDrags.delete(event.pointerId);router.up(event.pointerId,true);return;}if(cover&&Math.hypot(event.clientX-cover.x,event.clientY-cover.y)>6){coverDrags.delete(event.pointerId);router.up(event.pointerId,true);editGestures.down({pointerId:event.pointerId,x:cover.x,y:cover.y,kind:'object',data:cover.data});editGestures.move({pointerId:event.pointerId,x:event.clientX,y:event.clientY});return;}
     const kind=router.kind(event.pointerId);if(!kind){hover(event);return;}router.move({pointerId:event.pointerId,x:event.clientX,y:event.clientY,point:kind==='touch'?screenPoint(event):['encoder','potentiometer'].includes(kind)?encoderPoint(event,encoderMeshes.get(event.pointerId)):null});
   }
   function up(event) {
+    if (playgroundRoot.visible) return;
     if(event.pointerType==='touch'&&pinch.up(event.pointerId)){clearHover();return;}
     if(editGestures.up(event.pointerId,event.type!=='pointerup')){clearHover();return;}
     if(stickerPointer?.id===event.pointerId){const tap=event.type==='pointerup'&&Math.hypot(event.clientX-stickerPointer.x,event.clientY-stickerPointer.y)<6;stickerPointer=null;if(tap)stickers.placeAt(hit(event));}
@@ -904,9 +951,9 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   }
   window.addEventListener('blur', releaseInputs);
   if(renderer)rotationGizmo=createViewerRotationGizmo(mount,{canvas:renderer.domElement,onBegin(){defaultOrientationPending=false;cancelPortFocus();releaseInputs();},onChange(value,{phase}){if(disposed)return;orbitGroup.quaternion.fromArray(value);if(phase==='preview')orientationChanged();else{clearOrientationTimers();publishOrientation(false);}frameCamera();draw();}});
-  function wheel(event) { if (mode !== '3d') return; event.preventDefault(); rotationGizmo?.cancel();cancelPortFocus(); clearHover(); zoom = Math.max(.4, Math.min(3,zoom + event.deltaY * .001)); resize(); }
+  function wheel(event) { if (mode !== '3d'||playgroundRoot.visible) return; event.preventDefault(); rotationGizmo?.cancel();cancelPortFocus(); clearHover(); zoom = Math.max(.4, Math.min(3,zoom + event.deltaY * .001)); resize(); }
   mount.addEventListener('wheel', wheel, {passive: false});
-  return {refreshOverlayLayout:draw,stickers,getPageView,setPageView,setProduct, setPlayground, setPlaygroundView, capturePlayground, getPlaygroundViewPose, startPlaygroundFlight, stopPlaygroundFlight, chooseCameraPoint, movePlaygroundCamera:action=>playgroundNavigator?.step(action), setProjectModelLayer, setImportedMeshPreview, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses, getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get importedMeshPreview() { return importedMeshPreview; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
-    dispose() { rotationGizmo?.cancel({hide:true});disposed = true;rotationGizmo?.dispose(); playgroundNavigator?.dispose();pendingCameraPick?.finish(null);if(renderer)releasePlaygroundTargets(renderer);stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();flightGround.traverse(object=>{object.geometry?.dispose();for(const material of [].concat(object.material||[]))material.dispose();}); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
+  return {refreshOverlayLayout:draw,stickers,getPageView,setPageView,setProduct, setPlayground, setPlaygroundView, capturePlayground, getPlaygroundViewPose, startPlaygroundFlight, stopPlaygroundFlight, chooseCameraPoint, movePlaygroundCamera, zoomPlaygroundCamera, setProjectModelLayer, setImportedMeshPreview, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses, getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get importedMeshPreview() { return importedMeshPreview; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
+    dispose() { rotationGizmo?.cancel({hide:true});disposed = true;rotationGizmo?.dispose(); playgroundNavigator?.dispose();playgroundOrbit?.dispose();pendingCameraPick?.finish(null);if(renderer)releasePlaygroundTargets(renderer);stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();flightGround.traverse(object=>{object.geometry?.dispose();for(const material of [].concat(object.material||[]))material.dispose();}); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
   };
 }
