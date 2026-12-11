@@ -83,6 +83,27 @@ test('rail vehicle wheel centres follow the same gauge as the modelled track',()
   clear(model);
 });
 
+test('cable bridge towers and stays remain outside the carriageway',()=>{
+  const bridge=network.bridges.find(item=>item.type==='cable');
+  const road=network.roads.find(item=>item.id===bridge.roadId),{objects}=createGroundFurniture(network);
+  const fixtures=objects.filter(item=>item.bridgeId===bridge.id);
+  assert.equal(fixtures.filter(item=>item.structure==='tower').length,4);
+  assert.ok(fixtures.filter(item=>item.structure==='stay').length>=24);
+  const frame=sampleRoadAlignment(road,road.lengthM/2);
+  for(const fixture of fixtures.filter(item=>item.structure!=='tower-crossbeam')) {
+    const points=[vector(fixture.positionM)];
+    if(fixture.structure==='stay') {
+      const half=new THREE.Vector3(0,0,fixture.sizeM[2]/2)
+        .applyEuler(new THREE.Euler(...fixture.rotationRad));
+      points.push(vector(fixture.positionM).add(half),vector(fixture.positionM).sub(half));
+    }
+    for(const point of points) {
+      const lateral=Math.abs(point.sub(vector(frame.positionM)).dot(vector(frame.right)));
+      assert.ok(lateral>road.widthM/2+.4,fixture.id+' intrudes into the carriageway');
+    }
+  }
+});
+
 test('mountain geometry leaves a clear driving bore through the tunnel',()=>{
   const preset={...network,objects:[...network.objects,...createGroundFurniture(network).objects]};
   const root=new THREE.Group(),materials=Object.fromEntries(['asphalt','concrete','gravel','meadow']

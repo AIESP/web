@@ -211,7 +211,7 @@ function applyRoadSurfaces(THREE,meshes,preset,materials) {
       // Preserve the original elevation and rotation of marks on ramps.
       mesh.castShadow=false;mesh.receiveShadow=true;mesh.userData.noShadow=true;
     } else {
-      const metal=['guardrail','sign-post','street-lamp','traffic-signal','roller','rail','bridge-arch','bridge-truss'].includes(item.role);
+      const metal=['guardrail','sign-post','street-lamp','traffic-signal','roller','rail','bridge-arch','bridge-truss','bridge-cable'].includes(item.role);
       const key=item.color+':'+metal;
       if(!plain.has(key)) plain.set(key,new THREE.MeshStandardMaterial({color:item.color,
         roughness:metal?.55:.86,metalness:metal?.62:0}));

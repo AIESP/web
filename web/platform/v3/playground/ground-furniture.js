@@ -2,6 +2,7 @@
 // geometry list so cameras, collision and geometric LiDAR share their poses.
 import {createGroundLandscapeObjects,createGroundFoliageMaterial} from './ground-landscape.js';
 import {mergeGeometries} from './vendor/BufferGeometryUtils.js';
+import {roadSegmentFrame} from './road-geometry.js';
 const box = (id,sizeM,positionM,role,extra={}) =>
   ({id,shape:'box',sizeM,positionM,color:'#878d86',solid:true,role,...extra});
 const cylinder = (id,radiusM,heightM,positionM,role,extra={}) =>
@@ -48,6 +49,41 @@ function beside(frame,offset,y=0) {
 
 function nearestRoad(roads,positionM) {
   return roads.reduce((closest,road)=>groundRoadDistance([road],positionM)<groundRoadDistance([closest],positionM)?road:closest,roads[0]);
+}
+
+function cableBridgeObjects(network) {
+  const objects=[];
+  for(const bridge of network.bridges??[]) {
+    if(bridge.type!=='cable') continue;
+    const road=network.roads.find(road=>road.id===bridge.roadId),height=55;
+    const towerStations=[road.lengthM/3,road.lengthM*2/3],middle=road.lengthM/2;
+    for(const [index,at] of towerStations.entries()) {
+      const frame=groundRoadFrame(road,at),bottom=-12,top=frame.positionM[1]+height;
+      for(const side of [-1,1]) {
+        const point=beside(frame,side*(road.widthM/2+1.8));
+        objects.push(box('furniture-'+bridge.id+'-tower-'+index+'-'+side,[2.4,top-bottom,3.0],
+          [point[0],(top+bottom)/2,point[2]],'bridge-pier',
+          {rotationRad:[0,frame.yaw,0],bridgeId:bridge.id,structure:'tower'}));
+        const cableTop=[point[0],top-.6,point[2]];
+        for(const direction of [-1,1]) {
+          const limit=direction<0?(index===0?at-10:at-middle):(index===0?middle-at:road.lengthM-at-10);
+          for(let run=24;run<limit;run+=24) {
+            const anchor=groundRoadFrame(road,at+direction*run);
+            const end=beside(anchor,side*(road.widthM/2+.70),.2);
+            const positionM=cableTop.map((value,axis)=>(value+end[axis])/2);
+            const length=Math.hypot(...cableTop.map((value,axis)=>value-end[axis]));
+            objects.push(box('furniture-'+bridge.id+'-stay-'+index+'-'+side+'-'+direction+'-'+run,[.15,.15,length],
+              positionM,'bridge-cable',{color:'#c3cecc',bridgeId:bridge.id,structure:'stay',
+                rotationRad:roadSegmentFrame(cableTop,end).rotationRad}));
+          }
+        }
+      }
+      objects.push(box('furniture-'+bridge.id+'-tower-crossbeam-'+index,[road.widthM+6,1.7,2.8],
+        [frame.positionM[0],frame.positionM[1]+height-11,frame.positionM[2]],'bridge-pier',
+        {rotationRad:[0,frame.yaw,0],bridgeId:bridge.id,structure:'tower-crossbeam'}));
+    }
+  }
+  return objects;
 }
 
 export function createGroundFurniture(network) {
@@ -187,7 +223,7 @@ export function createGroundFurniture(network) {
   fixture('service',[0,.76,8.5],[1.84,1.52,4.5],'parked-car',{color:'#f1f1e8'});
   fixture('service',[5,1.1,8.5],[.65,2.2,.5],'charging-pedestal',{color:'#e2e9e3'});
   fixture('service',[-6,1.55,4.0],[2.0,3.1,2.5],'toll-booth',{color:'#d4d9d2'});
-  objects.push(...createGroundLandscapeObjects(network).objects);
+  objects.push(...cableBridgeObjects(network),...createGroundLandscapeObjects(network).objects);
   return {objects};
 }
 
