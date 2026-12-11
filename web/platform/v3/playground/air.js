@@ -59,6 +59,43 @@ function cylinderRange(origin,direction,half,maxDistance) {
   return hits.length?Math.min(...hits):null;
 }
 
+function separate(relative,velocity,normal,penetration) {
+  const inward=velocity.reduce((value,component,axis)=>value+component*normal[axis],0);
+  for(let axis=0;axis<3;axis++) {
+    relative[axis]+=normal[axis]*(penetration+.00001);
+    if(inward<0)velocity[axis]-=inward*normal[axis];
+  }
+}
+
+function boxContact(relative,velocity,half) {
+  const delta=relative.map((value,axis)=>value-Math.max(-half[axis],Math.min(half[axis],value)));
+  const distance=Math.hypot(...delta);
+  if(distance>=propellerRadiusM)return false;
+  if(distance>1e-10)separate(relative,velocity,delta.map(value=>value/distance),propellerRadiusM-distance);
+  else {
+    const depth=relative.map((value,axis)=>half[axis]+propellerRadiusM-Math.abs(value));
+    const axis=depth.indexOf(Math.min(...depth)),normal=[0,0,0];
+    normal[axis]=Math.sign(relative[axis])||-Math.sign(velocity[axis])||1;
+    separate(relative,velocity,normal,depth[axis]);
+  }
+  return true;
+}
+
+function cylinderContact(relative,velocity,half) {
+  const radial=Math.hypot(relative[0],relative[2]),ratio=radial>half[0]?half[0]/radial:1;
+  const delta=[relative[0]*(1-ratio),relative[1]-Math.max(-half[1],Math.min(half[1],relative[1])),relative[2]*(1-ratio)];
+  const distance=Math.hypot(...delta);
+  if(distance>=propellerRadiusM)return false;
+  if(distance>1e-10)separate(relative,velocity,delta.map(value=>value/distance),propellerRadiusM-distance);
+  else {
+    const cap=half[1]+propellerRadiusM-Math.abs(relative[1]),side=half[0]+propellerRadiusM-radial;
+    const normal=cap<side?[0,Math.sign(relative[1])||-Math.sign(velocity[1])||1,0]
+      :radial>1e-10?[relative[0]/radial,0,relative[2]/radial]:[1,0,0];
+    separate(relative,velocity,normal,Math.min(cap,side));
+  }
+  return true;
+}
+
 export function createAirPlayground(config,{preset=playgroundPreset('air')}={}) {
   const active=normalizePlayground(config);
   if(active?.id!=='air')return null;
@@ -83,30 +120,8 @@ export function createAirPlayground(config,{preset=playgroundPreset('air')}={}) 
       const delta=sub(point,item.center);
       if(delta.some((value,axis)=>Math.abs(value)>item.extent[axis]+propellerRadiusM))continue;
       const relative=local(item.orientation,delta),localRate=local(item.orientation,sub(rate,item.velocity));
-      if(item.shape==='box') {
-        const overlap=relative.map((value,axis)=>item.half[axis]+propellerRadiusM-Math.abs(value));
-        if(overlap.some(value=>value<=0))continue;
-        const axis=overlap.indexOf(Math.min(...overlap)),sign=Math.sign(relative[axis])||-Math.sign(localRate[axis])||1;
-        relative[axis]+=sign*(overlap[axis]+.00001);
-        if(localRate[axis]*sign<0)localRate[axis]=0;
-      } else {
-        const radial=Math.hypot(relative[0],relative[2]);
-        const sideOverlap=item.half[0]+propellerRadiusM-radial,
-          capOverlap=item.half[1]+propellerRadiusM-Math.abs(relative[1]);
-        if(sideOverlap<=0 || capOverlap<=0)continue;
-        if(capOverlap<sideOverlap) {
-          const sign=Math.sign(relative[1])||-Math.sign(localRate[1])||1;
-          relative[1]+=sign*(capOverlap+.00001);
-          if(localRate[1]*sign<0)localRate[1]=0;
-        } else {
-          const normal=radial>1e-10?[relative[0]/radial,0,relative[2]/radial]:[1,0,0];
-          const toward=localRate[0]*normal[0]+localRate[2]*normal[2];
-          for(const axis of [0,2]) {
-            relative[axis]+=normal[axis]*(sideOverlap+.00001);
-            if(toward<0)localRate[axis]-=toward*normal[axis];
-          }
-        }
-      }
+      const touching=item.shape==='box'?boxContact(relative,localRate,item.half):cylinderContact(relative,localRate,item.half);
+      if(!touching)continue;
       point=add(item.center,world(item.orientation,relative));
       rate=add(item.velocity,world(item.orientation,localRate));collided=true;
     }

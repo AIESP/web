@@ -386,7 +386,7 @@ function inspectionLabels({THREE,preset,meshes}) {
   }
 }
 
-function instanceAuthoredModel(THREE,root,source,objects,meshes,name) {
+function instanceAuthoredModel(THREE,root,source,objects,meshes,name,castShadow=false) {
   if(!objects.length)return;
   source.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
@@ -394,7 +394,7 @@ function instanceAuthoredModel(THREE,root,source,objects,meshes,name) {
   source.traverse(part=>{
     if(!part.isMesh)return;
     const batch=new THREE.InstancedMesh(part.geometry,part.material,objects.length);
-    batch.name=name+':'+part.name;batch.castShadow=false;batch.receiveShadow=true;batch.userData.noShadow=true;
+    batch.name=name+':'+part.name;batch.castShadow=castShadow;batch.receiveShadow=true;batch.userData.noShadow=!castShadow;
     for(const [index,item] of objects.entries()) {
       scaled.set(...item.sizeM).divide(size);
       pose.rotation.fromArray(item.rotationRad??[0,0,0]);pose.scale.copy(scaled);
@@ -535,7 +535,7 @@ export async function decorate(context) {
     installCampusPipework(pipes,root);
     campusDetails(context);
     inspectionLabels(context);
-    instanceAuthoredModel(THREE,root,shrub,preset.objects.filter(item=>item.vegetation),meshes,'Scanned-air-course-foliage');
+    instanceAuthoredModel(THREE,root,shrub,preset.objects.filter(item=>item.vegetation),meshes,'Scanned-air-course-foliage',true);
     instanceAuthoredModel(THREE,root,rock,preset.objects.filter(item=>item.role==='rock-face'),meshes,'Scanned-air-course-rock-faces');
     batchBoxFixtures(THREE,root);
     batchCampusGeometry(THREE,root);

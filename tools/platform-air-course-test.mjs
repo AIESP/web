@@ -92,6 +92,15 @@ test('cylindrical stack returns follow the round wall and finite rotated caps',(
   assert.equal(plant([cylinder]).contact(ned([.9,1,.9]),[0,0,0]),false);
 });
 
+test('a propeller envelope clears rounded box and cylinder corners outside its radius',()=>{
+  const cube=plant([{id:'cube',shape:'box',sizeM:[2,2,2],positionM:[0,1,0],solid:true}]);
+  assert.equal(cube.contact(ned([1.05,2.05,0]),[0,0,0]),false);
+  assert.equal(cube.contact(ned([1.03,2.03,0]),[0,0,0]),true);
+  const stack=plant([{id:'cylinder',shape:'cylinder',radiusM:1,heightM:2,positionM:[0,1,0],solid:true}]);
+  assert.equal(stack.contact(ned([1.05,2.05,0]),[0,0,0]),false);
+  assert.equal(stack.contact(ned([1.03,2.03,0]),[0,0,0]),true);
+});
+
 test('the same dynamic obstacle enters and clears a measured path at simulation time',()=>{
   const flight=createAirPlayground({id:'air'},{preset:course});
   close(sceneRange(flight,[14,7,66],[0,0,-1],6,0),3.4);
