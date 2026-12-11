@@ -1,5 +1,7 @@
 import {projectError} from '../../project.js';
 import {PROJECT_ZIP_LIMITS,readProjectZip} from '../../project-zip.js';
+import {hashProjectBytes} from '../../project-storage.js';
+import {STACKOMA_RECOVERY_ASSETS} from './recovery-assets.js';
 
 export const STACKOMA_EXAMPLE_ID = 'example-stackoma-v6-drive';
 const ARCHIVE = new URL('./stackoma-v6.aiesp.zip',import.meta.url);
@@ -22,21 +24,35 @@ async function readExample({validateScene,fetchImpl}) {
     await reader.cancel().catch(()=>{});
     reader.releaseLock();
   }
-  const {project,assets} = await readProjectZip(new Blob(chunks),{validateScene});
+  const archive = new Blob(chunks);
+  if (bytes!==STACKOMA_RECOVERY_ASSETS.archiveBytes || await hashProjectBytes(await archive.arrayBuffer())!==STACKOMA_RECOVERY_ASSETS.archiveSha256) {
+    throw projectError('INVALID_EXAMPLE','The built-in project package does not match its fixed recovery manifest.');
+  }
+  const {project,assets} = await readProjectZip(archive,{validateScene});
   if (project.projectId!==STACKOMA_EXAMPLE_ID) throw projectError('INVALID_EXAMPLE','The Stackoma V6 project package has the wrong identity.');
   return {project,assets};
 }
 
-export async function restoreStackomaV6Assets(project,{store,validateScene,fetchImpl=globalThis.fetch}) {
+export function canRestoreStackomaV6Asset(project,error) {
   if (project.projectId!==STACKOMA_EXAMPLE_ID) return false;
+  const pinned = STACKOMA_RECOVERY_ASSETS.assets.find(asset=>asset.sha256===error?.assetSha256);
+  if (!['STORAGE_CORRUPT','STORAGE_UNAVAILABLE'].includes(error?.code) || error.assetKind!=='source' || !pinned ||
+      error.assetBytes!==pinned.bytes || error.assetMime!==pinned.mime ||
+      !project.resources.some(resource=>resource.storage==='local'&&resource.sha256===pinned.sha256&&resource.bytes===pinned.bytes&&(resource.mime===undefined||resource.mime===pinned.mime))) return false;
+  return true;
+}
+
+export async function restoreStackomaV6Assets(project,{store,validateScene,fetchImpl=globalThis.fetch,error,expectedRevision=project.revision}) {
+  if (!canRestoreStackomaV6Asset(project,error)) return false;
   const {assets}=await readExample({validateScene,fetchImpl});
   const hashes=new Set(project.resources.filter(resource=>resource.storage==='local').map(resource=>resource.sha256));
-  const known=assets.filter(asset=>hashes.has(asset.sha256));
+  const known=assets.filter(asset=>hashes.has(asset.sha256)&&STACKOMA_RECOVERY_ASSETS.assets.some(pinned=>
+    pinned.sha256===asset.sha256&&pinned.bytes===asset.bytes&&pinned.mime===asset.mime));
   if (!known.length) return false;
   // Restore only verified files from the seed. Keep the saved project revision,
   // including any custom firmware, layout and playground settings.
-  await store.importArchive(project,known,{validateScene,expectedRevision:project.revision});
-  return true;
+  const receipt=await store.importArchive(project,known,{validateScene,expectedRevision});
+  return {...receipt,recoveredAssetCount:known.length};
 }
 
 export async function readStackomaV6ControllerDefinitions({validateScene,fetchImpl=globalThis.fetch}={}) {

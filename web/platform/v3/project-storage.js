@@ -128,7 +128,9 @@ function assetDefinition(input,{kind='source',mime='application/octet-stream',so
   if(blobStorage==='metadata'&&data.byteLength>MAX_INLINE_ASSET_BYTES)fail('ASSET_LIMIT','Explicit inline assets must not exceed 64 KiB.');
   const definition={kind,mime,source,pinned,bytes:data.byteLength};assertSafeJson(definition,{maxBytes:8192});return {data,definition,blobStorage};
 }
-const importedBlobStorage=({data,definition})=>data.byteLength<=MAX_INLINE_ASSET_BYTES&&definition.mime.split(';',1)[0].trim().toLowerCase()==='image/svg+xml'?'metadata':undefined;
+// Unique input bytes and their receipt commit in one IndexedDB transaction.
+// OPFS remains an optional store for rebuildable derived/cache assets.
+const importedBlobStorage=()=> 'metadata';
 
 export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBKeyRange=globalThis.IDBKeyRange,name='aiesp-projects-v1',blobs=null,quotaBytes=DEFAULT_QUOTA,withLock,now=()=>new Date().toISOString()}={}) {
   metadata??=indexedDB?createIndexedDbProjectMetadata({indexedDB,IDBKeyRange,name}):createMemoryProjectMetadata({name});
@@ -149,6 +151,34 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
     if(!Number.isSafeInteger(usedBytes)||usedBytes<0||control&&control.value.usedBytes!==usedBytes)fail('STORAGE_CORRUPT','The project storage inventory is inconsistent.');
     return {projects,assets,control,usedBytes};
   }
+  async function intactAsset(data,hash,value) {
+    return !!data&&data.byteLength===value.bytes&&await hashProjectBytes(data)===hash;
+  }
+  async function storedAssetBytes(hash,value) {
+    const reject=(code,message)=>{throw Object.assign(projectError(code,message),{assetSha256:hash,assetKind:value.kind,assetBytes:value.bytes,assetMime:value.mime});};
+    const inline=value.blobStorage==='metadata'||value.kind==='source'?(await metadata.read(`blob/${hash}`))?.value:null;
+    if(await intactAsset(inline,hash,value))return {data:inline,storage:'metadata'};
+    if(blobs&&(value.blobStorage==='external'||value.kind==='source')) {
+      const external=await blobs.get(hash);
+      if(await intactAsset(external,hash,value))return {data:external,storage:'external'};
+    }
+    if(value.blobStorage==='external'&&!blobs)reject('STORAGE_UNAVAILABLE','The original project asset file store is not connected. Reconnect it or reimport the original project ZIP. Existing project metadata was retained.');
+    reject('STORAGE_CORRUPT',value.kind==='source'
+      ? 'Original project asset bytes are missing or damaged. Existing project metadata was retained. Reimport the original project ZIP or source file to recover them.'
+      : 'Stored asset bytes do not match their receipt.');
+  }
+  async function unlinkRetiredFile(asset) {
+    const active=await metadata.read(assetKey(asset.sha256));
+    // A newer external import owns the filename. A metadata migration can retire
+    // the old file only while its exact replacement bytes are safely committed.
+    if(active) {
+      if(active.value.blobStorage!=='metadata')return;
+      const data=(await metadata.read(`blob/${asset.sha256}`))?.value;
+      if(!await intactAsset(data,asset.sha256,active.value))fail('STORAGE_CORRUPT','A source migration has no verified replacement; its original file was retained.');
+    }
+    if(!blobs)fail('STORAGE_UNAVAILABLE','The asset file store is not connected.');
+    await blobs.remove(asset.sha256);
+  }
   async function budgetBatch(changes,delta,{exclude=[],retired=[]}={}) {
     const {assets,control,usedBytes}=await inventory(),evicted=[],excluded=new Set(exclude);let total=usedBytes+delta;
     const candidates=assets.filter(row=>!excluded.has(row.value.sha256)&&row.value.kind!=='source'&&!row.value.pinned&&row.value.references.length===0).sort((left,right)=>left.value.lastUsedAt.localeCompare(right.value.lastUsedAt));
@@ -166,7 +196,7 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
     changes.push({key:'control/quota',expectedVersion:versionOf(control),value:{usedBytes:total}});
     await metadata.batch(changes);
     const warnings=[];
-    for(const asset of external)try{if(!blobs)throw projectError('STORAGE_UNAVAILABLE','The asset file store is not connected.');await blobs.remove(asset.sha256);const row=await metadata.read(`garbage/${asset.sha256}`);if(row)await metadata.batch([{key:row.key,expectedVersion:row.version,delete:true}]);}catch{warnings.push('An unlinked asset is pending file cleanup; its recovery receipt was retained.');}
+    for(const asset of external)try{await unlinkRetiredFile(asset);const row=await metadata.read(`garbage/${asset.sha256}`);if(row)await metadata.batch([{key:row.key,expectedVersion:row.version,delete:true}]);}catch{warnings.push('An unlinked asset is pending file cleanup; its recovery receipt was retained.');}
     return {evicted:evicted.map(asset=>asset.sha256),warnings,usedBytes:total};
   }
   async function load(id) {
@@ -205,26 +235,33 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
         if(JSON.stringify(canonical(content(project)))!==JSON.stringify(canonical(content(before))))fail('PROJECT_REVISION_REQUIRED','Source and executable configuration changes need a new project revision.');
       }
     }
-    const oldHashes=previous?localHashes(previous.value.project):new Set(),newHashes=localHashes(project),allHashes=new Set([...oldHashes,...newHashes,...staged.map(item=>item.sha256)]),changes=[],written=[];
+    const oldHashes=previous?localHashes(previous.value.project):new Set(),newHashes=localHashes(project),allHashes=new Set([...oldHashes,...newHashes,...staged.map(item=>item.sha256)]),changes=[],written=[],retired=[];
     let delta=projectBytes(project)-(previous?.value.bytes||0);
     try {
       for(const hash of allHashes) {
         const row=await metadata.read(assetKey(hash)),imported=staged.find(item=>item.sha256===hash);
         if(!row&&!imported)fail('MISSING_ASSET','A referenced local asset is missing. Import its original bytes before saving.');
-        let value=row?clone(row.value):{...imported.definition,sha256:hash,references:[],lastUsedAt:now(),blobStorage:imported.blobStorage||(blobs?'external':'metadata')};
+        let value=row?clone(row.value):{...imported.definition,sha256:hash,references:[],lastUsedAt:now(),blobStorage:imported.blobStorage||(imported.definition.kind==='source'?'metadata':blobs?'external':'metadata')};
         if(imported)value.kind='source';
         for(const resource of project.resources)if(resource.storage==='local'&&resource.sha256===hash&&resource.bytes!==undefined&&resource.bytes!==value.bytes)fail('ASSET_HASH_MISMATCH','A local resource size does not match its stored asset.');
         if(imported) {
           if(value.bytes!==imported.data.byteLength)fail('STORAGE_CORRUPT','The stored asset byte receipt is invalid.');
-          if(imported.blobStorage==='metadata')value.blobStorage='metadata';
+          if(imported.blobStorage==='metadata'||value.kind==='source')value.blobStorage='metadata';
           await stageAssetBytes(hash,imported.data,value.blobStorage,changes,written,row);
+        } else if(newHashes.has(hash)) {
+          const loaded=await storedAssetBytes(hash,value);
+          if(value.kind==='source') {
+            value.blobStorage='metadata';
+            if(loaded.storage!=='metadata')await stageAssetBytes(hash,loaded.data,'metadata',changes,written,row);
+          }
         }
+        if(row?.value.blobStorage==='external'&&value.blobStorage==='metadata')retired.push(row.value);
         if(!row)delta+=value.bytes;
         value.references=value.references.filter(id=>id!==project.projectId);if(newHashes.has(hash))value.references.push(project.projectId);
         changes.push({key:assetKey(hash),expectedVersion:versionOf(row),value});
       }
       changes.push({key,expectedVersion:versionOf(previous),value:{project:clone(project),bytes:projectBytes(project)}});
-      const result=await budgetBatch(changes,delta,{exclude:[...allHashes]});knownRevisions.set(project.projectId,project.revision);
+      const result=await budgetBatch(changes,delta,{exclude:[...allHashes],retired});knownRevisions.set(project.projectId,project.revision);
       return {project:clone(project),...backend(),...result};
     } catch(error) {
       // Only this failed, uncommitted import is removed; no previously referenced source is touched.
@@ -256,14 +293,16 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
           if(existing.value.bytes!==data.byteLength)fail('STORAGE_CORRUPT','The stored asset byte receipt is invalid.');
           // A source import upgrades a rebuildable cache so LRU cannot discard the user's unique input.
           const value={...existing.value,kind:definition.kind==='source'?'source':existing.value.kind,pinned:definition.pinned||existing.value.pinned,lastUsedAt:now()},changes=[],written=[];
-          if(blobStorage==='metadata')value.blobStorage='metadata';
+          if(blobStorage==='metadata'||value.kind==='source')value.blobStorage='metadata';
           try {
             const repaired=await stageAssetBytes(sha256,data,value.blobStorage,changes,written,existing);
-            changes.push({key,expectedVersion:existing.version,value});await metadata.batch(changes);
-            return {...clone(value),storage:'local',deduplicated:true,repaired};
+            changes.push({key,expectedVersion:existing.version,value});
+            const retired=existing.value.blobStorage==='external'&&value.blobStorage==='metadata'?[existing.value]:[];
+            const result=await budgetBatch(changes,0,{exclude:[sha256],retired});
+            return {...clone(value),storage:'local',deduplicated:true,repaired,...result};
           }catch(error){throw storageFailure(error);}
         }
-        const value={...definition,sha256,references:[],lastUsedAt:now(),blobStorage:blobStorage||(blobs?'external':'metadata')};
+        const value={...definition,sha256,references:[],lastUsedAt:now(),blobStorage:blobStorage||(definition.kind==='source'?'metadata':blobs?'external':'metadata')};
         const changes=[{key,expectedVersion:null,value}],written=[];
         try {
           await stageAssetBytes(sha256,data,value.blobStorage,changes,written,null);
@@ -274,11 +313,16 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
     async getAsset(hash) {
       alive();return locked(async()=>{
         const row=await metadata.read(assetKey(hash));if(!row)return null;
-        if(row.value.blobStorage==='external'&&!blobs)fail('STORAGE_UNAVAILABLE','The project asset file store is not connected.');
-        const data=row.value.blobStorage==='external'?await blobs.get(hash):(await metadata.read(`blob/${hash}`))?.value;
-        if(!data||data.byteLength!==row.value.bytes||await hashProjectBytes(data)!==hash)fail('STORAGE_CORRUPT','Stored asset bytes do not match their receipt.');
-        await metadata.batch([{key:row.key,expectedVersion:row.version,value:{...row.value,lastUsedAt:now()}}]);return bytes(data);
-      });
+        const {data,storage}=await storedAssetBytes(hash,row.value),value={...row.value,lastUsedAt:now()},changes=[],written=[];
+        if(value.kind==='source') {
+          value.blobStorage='metadata';
+          if(storage!=='metadata')await stageAssetBytes(hash,data,'metadata',changes,written,row);
+        }
+        changes.push({key:row.key,expectedVersion:row.version,value});
+        if(row.value.blobStorage==='external'&&value.blobStorage==='metadata')await budgetBatch(changes,0,{exclude:[hash],retired:[row.value]});
+        else await metadata.batch(changes);
+        return bytes(data);
+      }).catch(error=>{throw storageFailure(error);});
     },
     async removeAsset(hash,{allowSource=false,allowPinned=false}={}) {
       alive();return locked(async()=>{
@@ -291,7 +335,7 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
       });
     },
     async usage(){alive();return locked(async()=>{const state=await inventory(),garbage=await metadata.list('garbage/');return {...backend(),usedBytes:state.usedBytes,quotaBytes,projects:state.projects.length,assets:state.assets.length,sourceBytes:state.assets.filter(row=>row.value.kind==='source').reduce((sum,row)=>sum+row.value.bytes,0),rebuildableBytes:state.assets.filter(row=>row.value.kind!=='source'&&!row.value.pinned&&!row.value.references.length).reduce((sum,row)=>sum+row.value.bytes,0),pendingFileCleanupBytes:garbage.reduce((sum,row)=>sum+row.value.bytes,0)};});},
-    async collectGarbage(){alive();return locked(async()=>{let removed=0;const warnings=[];for(const row of await metadata.list('garbage/')){try{if(!await metadata.read(assetKey(row.value.sha256))){if(!blobs)fail('STORAGE_UNAVAILABLE','The asset file store is not connected.');await blobs.remove(row.value.sha256);}await metadata.batch([{key:row.key,expectedVersion:row.version,delete:true}]);removed++;}catch{warnings.push('An asset file is still pending cleanup; its recovery receipt remains.');}}return {removed,warnings};});},
+    async collectGarbage(){alive();return locked(async()=>{let removed=0;const warnings=[];for(const row of await metadata.list('garbage/')){try{await unlinkRetiredFile(row.value);await metadata.batch([{key:row.key,expectedVersion:row.version,delete:true}]);removed++;}catch{warnings.push('An asset file is still pending cleanup; its recovery receipt remains.');}}return {removed,warnings};});},
     async exportBundle(projectOrId,{includeAssets=true,forbiddenValues=[]}={}) {
       alive();const project=typeof projectOrId==='string'?await load(projectOrId):importProject(projectOrId,{forbiddenValues});if(!project)fail('PROJECT_NOT_FOUND','This project is not stored.');validateProject(project,{forbiddenValues});
       const assets=[];

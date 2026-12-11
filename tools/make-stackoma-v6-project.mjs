@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {basename,join,resolve} from 'node:path';
+import {basename,dirname,join,resolve} from 'node:path';
 import {createDefaultScene,validateScene} from '../web/platform/catalog.js';
 import {preserveFirmwareSource} from '../web/platform/v3/firmware/build-service.js';
 import {prepareImportedMesh} from '../web/platform/v3/models/imported-mesh.js';
@@ -97,6 +97,10 @@ with zipfile.ZipFile(sys.argv[1]) as source, zipfile.ZipFile(sys.argv[2], 'w') a
   assert.deepEqual(reopened.project,JSON.parse(JSON.stringify(project)));
   assert.equal(reopened.assets.length,assets.size);
   await writeFile(resolve(outputPath),zip);
+  const recovery={archiveBytes:zip.length,archiveSha256:await hashProjectBytes(zip),
+    assets:reopened.assets.map(({sha256,bytes,mime})=>({sha256,bytes,mime})).sort((a,b)=>a.sha256.localeCompare(b.sha256))};
+  await writeFile(join(dirname(resolve(outputPath)),'recovery-assets.js'),
+    '// Generated with the built-in project archive; only these exact bytes are eligible for recovery.\nexport const STACKOMA_RECOVERY_ASSETS = '+JSON.stringify(recovery,null,2)+';\n');
   console.log(JSON.stringify({projectId:project.projectId,controllers:project.controllers.targets.map(({id})=>id),
     cadSha256:cadSha,assetCount:assets.size,bytes:zip.length,sha256:await hashProjectBytes(zip)},null,2));
 } finally {

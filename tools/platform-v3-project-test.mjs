@@ -283,8 +283,8 @@ test('failed external cache unlink retains a recovery receipt and can be retried
 test('garbage collection cannot unlink an asset reimported after an interrupted delete',async()=>{
   const files=new Map();let failRemove=true;
   const blobs={async put(hash,data){files.set(hash,data.slice());},async get(hash){return files.get(hash)?.slice()||null;},async remove(hash){if(failRemove)throw Error('transient unlink failure');files.delete(hash);}};
-  const persistence=store({blobs}),input=new Uint8Array([9,9,9]),asset=await persistence.putAsset(input);await persistence.removeAsset(asset.sha256,{allowSource:true});
-  assert.equal((await persistence.usage()).pendingFileCleanupBytes,3);await persistence.putAsset(input);failRemove=false;await persistence.collectGarbage();
+  const persistence=store({blobs}),input=new Uint8Array([9,9,9]),asset=await persistence.putAsset(input,{kind:'cache'});await persistence.removeAsset(asset.sha256);
+  assert.equal((await persistence.usage()).pendingFileCleanupBytes,3);await persistence.putAsset(input,{kind:'cache'});failRemove=false;await persistence.collectGarbage();
   assert.deepEqual(await persistence.getAsset(asset.sha256),input);assert.ok(files.has(asset.sha256));assert.equal((await persistence.usage()).pendingFileCleanupBytes,0);
 });
 

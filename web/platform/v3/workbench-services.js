@@ -129,6 +129,39 @@ export async function createWorkbenchServices({
   const namespace = value => value.projectId===legacyProjectId ? null : hashProjectBytes(value.projectId);
   const systemOf = value => value.system?.type==='aiesp-system' ? value.system : null;
   const offline = value => value.workspace.guestNetwork==='offline' || value.projectId==='example-stackoma-v6';
+  const recoveringSources = new Map();
+  let sourceRecovery = null;
+  const recoverProjectSources = async (value,error) => {
+    if(!['STORAGE_CORRUPT','STORAGE_UNAVAILABLE'].includes(error?.code)||error.assetKind!=='source')return false;
+    const {canRestoreStackomaV6Asset,restoreStackomaV6Assets}=await import('./examples/stackoma-v6/starter.js');
+    if(!canRestoreStackomaV6Asset(value,error))return false;
+    let pending=recoveringSources.get(value.projectId);
+    if(!pending) {
+      pending=(async()=>{
+        // Recover the saved baseline only. A planned controller/mechanical edit
+        // must not be persisted while its runtime admission is still pending.
+        const saved=await store.load(value.projectId);
+        if(!saved||!canRestoreStackomaV6Asset(saved,error))return false;
+        try {if(await store.getAsset(error.assetSha256))return true;} catch(current) {if(!['STORAGE_CORRUPT','STORAGE_UNAVAILABLE'].includes(current.code))throw current;}
+        const receipt=await restoreStackomaV6Assets(saved,{store,validateScene:catalogValidator,fetchImpl:browserFetch,error,expectedRevision:saved.revision});
+        if(!receipt)return false;
+        const english=globalThis.document?.documentElement?.lang?.startsWith('en');
+        const message=english
+          ? 'Missing built-in source files were restored from the verified example package. Your project edits and device Flash/TF data were retained.'
+          : '缺失的内置源文件已从校验通过的示例包恢复。你的项目修改以及设备 Flash / TF 数据均已保留。';
+        sourceRecovery={type:'source-assets-recovered',projectId:saved.projectId,assetCount:receipt.recoveredAssetCount,message};
+        publish(sourceRecovery);
+        return true;
+      })();
+      recoveringSources.set(value.projectId,pending);
+      void pending.finally(()=>{if(recoveringSources.get(value.projectId)===pending)recoveringSources.delete(value.projectId);}).catch(()=>{});
+    }
+    return pending;
+  };
+  const withSourceRecovery = async (value,action) => {
+    try {return await action();}
+    catch(error) {if(!await recoverProjectSources(value,error))throw error;return action();}
+  };
   const setPrimaryNetwork = async isolated => {
     if (!api.readNetwork || !api.configureNetwork) return;
     if (isolated) {
@@ -146,7 +179,7 @@ export async function createWorkbenchServices({
     const {primaryId, links} = value.controllers;
     const targets = await Promise.all(value.controllers.targets.filter(({id})=>id!==primaryId).map(async ({id})=>{
       const target=resolveProjectTarget(value,id);
-      const source=await firmware.selectedLocalSource(target);
+      const source=await withSourceRecovery(value,()=>firmware.selectedLocalSource(target));
       const signature=targetSignature(value,target);
       return {id,scene:target.scene,system:systemOf(target),source,signature,
         namespace:await hashProjectBytes(projectTargetStorageIdentity(value,id)),offline:offline(value)};
@@ -170,7 +203,7 @@ export async function createWorkbenchServices({
     const desired=uiScene(value);
     if (!desired) throw projectError('NO_SCENE','Select a controller for this project.');
     const [localSource, preparedNamespace, targets]=await Promise.all([
-      firmware.selectedLocalSource(value),namespace(value),prepareTargets(value),
+      withSourceRecovery(value,()=>firmware.selectedLocalSource(value)),namespace(value),prepareTargets(value),
     ]);
     return {desired,localSource,namespace:preparedNamespace,system:systemOf(value),targets,offline:offline(value)};
   };
@@ -444,7 +477,7 @@ export async function createWorkbenchServices({
     };
     if (!same(workspace,controller.get().workspace)) controller.setPresentation(workspace);
     const value = controller.get();
-    const result = await store.save(value,{expectedRevision:revisionSaved});
+    const result = await withSourceRecovery(value,()=>store.save(value,{expectedRevision:revisionSaved}));
     if (controller.getContext().projectId===value.projectId) {
       revisionSaved = value.revision;
       memorySet(activeKey,value.projectId);
@@ -780,7 +813,7 @@ export async function createWorkbenchServices({
         // Admission (including quota/assets/layout) finishes before the old guest
         // or active project is touched. A rejected runtime may leave a valid draft.
         const activation=createProjectController(previous,{validateScene:catalogValidator}).activate(candidate).project;
-        const receipt=await store.save(activation,{expectedRevision:savedRevision});assertCurrent();
+        const receipt=await withSourceRecovery(candidate,()=>store.save(activation,{expectedRevision:savedRevision}));assertCurrent();
         let changed=false,applied=false;
         managed++;
         try {
@@ -842,13 +875,7 @@ export async function createWorkbenchServices({
     }
     let configured;
     if (loaded || fragment.has('project') || initial.projectId!==legacyProjectId || !same(coreScene(initial.scene),coreScene(state.scene))) {
-      try { configured=await applyScene(initial); }
-      catch (error) {
-        if (!loaded || !['STORAGE_CORRUPT','MISSING_ASSET'].includes(error.code)) throw error;
-        const {restoreStackomaV6Assets}=await import('./examples/stackoma-v6/starter.js');
-        if (!await restoreStackomaV6Assets(initial,{store,validateScene:catalogValidator,fetchImpl:browserFetch})) throw error;
-        configured=await applyScene(initial);
-      }
+      configured=await withSourceRecovery(initial,()=>applyScene(initial));
     }
     state=await api.observe(); capabilities=await api.capabilities();
     await reflectFirmware(configured?.localSource??await firmware.selectedLocalSource(controller.get()));
@@ -859,6 +886,7 @@ export async function createWorkbenchServices({
     project, registry, firmware, workspace:layout, system, timeline, runtimes, execute,
     setWorkbench(value) { workbench=value;if(controller.get().workspace.ui)workbench?.restoreLayout?.(controller.get().workspace.ui); },
     subscribe(listener) { listeners.add(listener); return ()=>listeners.delete(listener); },
+    get sourceRecovery() { return sourceRecovery ? {...sourceRecovery} : null; },
     dispose() { unsub(); unbindEditorTools();unbindTools(); registry.close(); timeline.dispose(); store.close(); listeners.clear(); return runtimes.dispose(); },
   };
 }
