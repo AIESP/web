@@ -9,8 +9,9 @@ import {hasStackomaV6Assembly} from './examples/stackoma-v6/products.js';
 import {projectModelProductBindings} from './model-electronics.js';
 import {mountPlayground} from './playground/workbench.js';
 import {mountTargetFirmware} from './firmware/target-panel.js';
-import {controllerIdentity,projectControllerBindings,stackomaControllerConflicts,projectPlantBodies} from './controller-identity.js';
+import {controllerIdentity,projectControllerBindings,stackomaControllerConflicts,projectPlantBodies,controllerMechanicalReferences,ownsControllerRoster} from './controller-identity.js';
 import {controllerDialog} from './controller-dialogs.js';
+import {mountObjectActions,confirmObjectAction} from './object-actions.js';
 
 export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProduct,getFirmwares=()=>[],onError}) {
   const {project,execute,firmware,timeline,runtimes,system} = services;
@@ -164,22 +165,64 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   selectedDetails.setAttribute('aria-label',tr('所选主控信息','Selected controller information'));
   const controllerActions=create('div',null,'v3-controller-project-actions');
   const addController=button(tr('添加主控','Add controller'),()=>workbench.openControllerCatalog({action:'add'}),'v3-button v3-primary');
-  const replaceController=button(tr('更换所选主控','Replace selected controller'),()=>workbench.openControllerCatalog({action:'replace',controllerId:firmwareController}),'v3-button v3-quiet');
-  const removeController=button(tr('移除所选主控','Remove selected controller'),async()=>{
-    const current=project.controller.get(),target=project.controller.getTarget(firmwareController),id=target.id;
-    const identity=controllerIdentity(target,getProduct);
-    if(projectControllerBindings(current,id).length){
-      await controllerDialog(doc,{title:tr('主控已安装在机械结构中','Controller mounted in the assembly'),
-        description:tr('请先在模型或机械结构中解除此主控的安装关联，再移除主控。','Detach this controller in Models or Mechanics before removing it.'),choices:[]});return;
+  const controllerMenus=[];
+  const disposeControllerMenus=()=>{for(const menu of controllerMenus)menu.dispose();controllerMenus.length=0;};
+  cleanups.push(disposeControllerMenus);
+  const controllerDependencies=(current,id)=>{
+    const bindings=projectControllerBindings(current,id);
+    const {plant,attached}=controllerMechanicalReferences(current,id);
+    const links=(current.controllers?.links ?? []).filter(link=>link.a===id||link.b===id);
+    const details=[];
+    if(bindings.length)details.push({label:tr('机械安装关联','Mechanical bindings'),items:bindings.map(binding=>binding.kind==='model'
+      ? `${tr('模型','Model')} ${current.models?.find(model=>model.id===binding.id)?.name || binding.id} · ${binding.id} / ${binding.nodeId}`
+      : `${tr('安装点','Mount')} ${binding.id} → ${tr('刚体','Body')} ${binding.bodyId}`)});
+    if(links.length)details.push({label:tr('将断开的通信连接','Communication links to disconnect'),items:links.map(link=>`${link.id} · ${link.a} ↔ ${link.b}`)});
+    if(attached.length)details.push({label:tr('将保留当前姿态的机械部件','Mechanical parts to keep at their current pose'),items:attached.map(binding=>`${binding.modelId}${binding.nodeId?' / '+binding.nodeId:''} → ${binding.bodyId}`)});
+    if(plant)details.push({label:tr('将停止的机电仿真','Physical simulation to stop'),items:[
+      `${(plant.bodies??[]).length} ${tr('个刚体','bodies')} · ${(plant.joints??[]).length} ${tr('个关节','joints')} · ${(plant.actuators??[]).length} ${tr('个驱动','actuators')}`,
+      tr('此主控负责的机械部件将保持当前姿态，不再接受这块主控驱动。','Mechanical parts owned by this controller retain their current pose and stop following this controller.'),
+    ]});
+    return {bindings,details,plant};
+  };
+  const bindingActions=(id,bindings)=>{
+    const actions=[];
+    if(bindings.some(binding=>binding.kind==='model'))actions.push({label:tr('前往模型','Open Models'),onSelect:()=>{
+      workbench.selectController(id,{focus:false});workbench.showResource('models');workbench.openPanel('models');workbench.showWorkspace();
+      const binding=bindings.find(binding=>binding.kind==='model');workbench.projectModels?.select?.({kind:'imported',modelId:binding.id});
+    }});
+    if(bindings.some(binding=>binding.kind==='mount'))actions.push({label:tr('前往机械结构','Open Mechanics'),onSelect:()=>{
+      workbench.selectController(id,{focus:false});workbench.openPanel(workbench.mounts.mechanics?'mechanics':'environment');workbench.showWorkspace();
+    }});
+    return actions;
+  };
+  const replaceProjectController=async id=>{
+    const current=project.controller.get(),identity=controllerIdentity(project.controller.getTarget(id),getProduct),{bindings,details}=controllerDependencies(current,id);
+    if(bindings.length){
+      await confirmObjectAction({document:doc,title:tr(`更换 ${identity.name}`,`Replace ${identity.name}`),
+        description:tr('此主控仍与以下机械结构关联。解除安装关联后，才能更换主控型号。','This controller is still mounted in the following mechanical assembly. Detach it before replacing its hardware.'),
+        details,confirmLabel:tr('更换主控','Replace controller'),cancelLabel:tr('返回','Back'),confirmDisabled:true,extraActions:bindingActions(id,bindings)});return;
     }
-    const confirmed=await controllerDialog(doc,{title:tr(`移除 ${identity.name}？`,`Remove ${identity.name}?`),
-      description:tr('此主控的运行实例和通信连接将停止。源码目录、已导入固件和保存的 Flash / TF 数据会保留。','Its runtime and communication links will stop. Source folders, imported firmware and saved Flash / TF data are retained.'),
-      choices:[{label:tr('移除主控','Remove controller'),value:true,primary:true}]});
+    workbench.openControllerCatalog({action:'replace',controllerId:id});
+  };
+  const removeProjectController=async id=>{
+    const current=project.controller.get(),target=project.controller.getTarget(id),expected=project.controller.getTargetContext(id);
+    const identity=controllerIdentity(target,getProduct);
+    const {bindings,details,plant}=controllerDependencies(current,id),detachBindings=bindings.length>0||!!plant;
+    details.push({label:tr('保留的固件目录','Firmware folder to keep'),items:[target.firmware.root||'./']});
+    const confirmed=await confirmObjectAction({document:doc,title:tr(`移除 ${identity.name}？`,`Remove ${identity.name}?`),
+      description:detachBindings
+        ? tr('将停止这块主控及其机电仿真，解除列出的安装关联。机械模型按当前姿态保留，源码、已导入固件和保存的 Flash / TF 数据会保留。','Stop this controller and its physical simulation, and detach the listed mounts. Keep mechanical geometry at its current pose, source folders, imported firmware and saved Flash / TF data.')
+        : tr('此主控的运行实例和通信连接将停止。源码目录、已导入固件和保存的 Flash / TF 数据会保留。','Its runtime and communication links will stop. Source folders, imported firmware and saved Flash / TF data are retained.'),
+      details,confirmLabel:detachBindings?tr('解除关联并移除','Detach and remove'):tr('移除主控','Remove controller'),cancelLabel:tr('取消','Cancel'),confirmDisabled:target.primary,extraActions:bindingActions(id,bindings)});
     if(!confirmed || !await workbench.confirmTargetChange(identity.name))return;
     if(project.controller.get().projectId!==current.projectId)return;
-    await workbench.flushSource?.();await project.removeTarget(id);workbench.selectController('primary',{focus:false});
-  },'v3-button v3-quiet');
-  controllerActions.append(addController,replaceController,removeController);
+    const latest=project.controller.getTargetContext(id);
+    if(JSON.stringify(latest)!==JSON.stringify(expected))throw new Error(tr('主控配置已变化，请重新打开移除确认。','The controller changed. Open its removal confirmation again.'));
+    const selected=firmwareController;
+    await workbench.flushSource?.();await project.removeTarget(id,{detachBindings});
+    workbench.selectController(selected===id?'primary':selected,{focus:false});
+  };
+  controllerActions.append(addController);
   const conflict=create('section',null,'v3-controller-warning');
   conflict.setAttribute('role','status');
   conflict.append(create('p',tr('当前主控型号与 Stackoma 装配绑定不一致。下方显示实际配置的型号。可恢复示例主控定义；自建模型和固件会保留。','The configured hardware differs from the Stackoma assembly bindings. Actual hardware is shown below. Restore example controller definitions while keeping custom models and firmware.')),
@@ -207,9 +250,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     const multiple=project.listTargets().length>1;
     for(const choose of targetList.querySelectorAll('[data-controller-id]'))choose.setAttribute('aria-pressed',String(choose.dataset.controllerId===firmwareController));
     scopeSelect.value=firmwareController;
-    removeController.hidden=!multiple||target.primary;
-    replaceController.hidden=!multiple;
-    selectedDetails.hidden=!multiple;
+    selectedDetails.hidden=!ownsControllerRoster(current);
     selectedDetails.replaceChildren(create('strong',identity.name));
     if(identity.alias)selectedDetails.append(create('p',`${tr('项目名称','Project alias')}：${identity.alias}`,'helper'));
     const product=identity.product;
@@ -237,16 +278,18 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   workbench.refreshControllerSelection=()=>paintControllerSelection({focus:false});
   function refreshFirmwareTargets() {
     const current=project.listTargets();
+    const roster=ownsControllerRoster(project.controller.get());
     scopeLabel.hidden=current.length<2;
-    targetList.hidden=current.length<2;
-    if (!current.some(target=>target.id===firmwareController)) firmwareController='primary';
+    targetList.hidden=!roster;
+    if (!current.some(target=>target.id===firmwareController)){firmwareController='primary';project.selectController('primary',{focus:false});}
     const legacy=targets.querySelector(':scope > .panel-section:not(.keyboard-section)');
-    legacy?.classList.toggle('v3-controller-catalog-hidden',current.length>1);
+    legacy?.classList.toggle('v3-controller-catalog-hidden',roster);
     const search=doc.getElementById('search-devices');
-    search?.closest('.v3-controller-search')?.classList.toggle('v3-controller-catalog-hidden',current.length>1);
-    if(search){const label=search.querySelector('span');if(label)label.textContent=current.length>1?tr('添加主控','Add controller'):tr('搜索所有设备','Search devices');search.setAttribute('aria-label',current.length>1?tr('添加主控','Add controller'):tr('搜索所有设备','Search devices'));}
+    search?.closest('.v3-controller-search')?.classList.toggle('v3-controller-catalog-hidden',roster);
+    if(search){const label=search.querySelector('span');if(label)label.textContent=roster?tr('添加主控','Add controller'):tr('搜索所有设备','Search devices');search.setAttribute('aria-label',roster?tr('添加主控','Add controller'):tr('搜索所有设备','Search devices'));}
     conflict.hidden=stackomaControllerConflicts(project.controller.get()).length===0;
     scopeSelect.replaceChildren(...current.map(target=>new Option(controllerIdentity(target,getProduct).name,target.id)));
+    disposeControllerMenus();
     targetList.replaceChildren(...current.map(target=>{
       const identity=controllerIdentity(target,getProduct);
       const row=create('li',null,'v3-controller-item');
@@ -262,7 +305,14 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
         create('small',shared?tr('共用源码','Shared source'):tr('独立固件','Separate firmware'),'v3-controller-firmware'));
       choose.append(create('span',identity.name,'v3-controller-name'),meta);
       if(identity.alias)choose.append(create('span',`${tr('项目名称','Alias')}：${identity.alias}`,'v3-controller-alias'));
-      row.append(choose);
+      const actions=create('div',null,'v3-controller-row-actions');
+      controllerMenus.push(mountObjectActions({container:actions,label:identity.name,locale:doc.documentElement.lang,onError,items:[
+        {id:'replace',label:tr('更换主控','Replace controller'),onSelect:()=>replaceProjectController(target.id)},
+        {id:'remove',label:tr('移除','Remove'),danger:true,disabled:target.primary,
+          reason:target.primary?tr('此主控是项目主实例，当前版本暂不支持移除。可在解除安装关联后更换型号。','This is the project primary instance. Removal is not supported yet. Detach its bindings to replace its hardware.'):undefined,
+          onSelect:()=>removeProjectController(target.id)},
+      ]}));
+      row.append(choose,actions);
       return row;
     }));
     applyControllerSelection(firmwareController);

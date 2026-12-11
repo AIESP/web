@@ -9,7 +9,7 @@ import {createFirmwareBuildService} from './firmware/build-service.js';
 import {DEFAULT_FIRMWARE_TEMPLATE} from './firmware/client.js';
 import {registerWorkbenchTools, summarizeRun} from './project-tools.js';
 import {registerModelEditorTools} from './models/editor-tools.js';
-import {projectControllerBindings,stackomaControllerConflicts} from './controller-identity.js';
+import {projectControllerBindings,stackomaControllerConflicts,controllerMechanicalReferences,ownsControllerRoster} from './controller-identity.js';
 import {buildProjectShare, readProjectShare} from './project-sharing.js';
 import {createRunTimeline} from './timeline.js';
 import {createControllerRuntimes} from './controller-runtimes.js';
@@ -219,6 +219,7 @@ export async function createWorkbenchServices({
     transaction?.assertCurrent();
     const validation=catalogValidator(next);if(!validation.valid)throw projectError('INVALID_SCENE','The selected device configuration is invalid.');
     const current=controller.get(),expected=controller.getContext(),operations=sceneOperations(next,current);
+    if(next.productId!==current.scene?.productId&&ownsControllerRoster(current))throw projectError('PROJECT_CONTROLLER_REQUIRED','Replace one explicit project controller with configureTarget instead of changing the assembled project primary scene.');
     const candidate=operations.length?applyProjectChanges(current,operations,{validateScene:catalogValidator}).project:current;
     let changed=false;managed++;
     try {
@@ -331,10 +332,46 @@ export async function createWorkbenchServices({
       } finally {managed--;}
     });
   };
-  const removeTarget = (id,transaction) => {
-    if(projectControllerBindings(controller.get(),id).length)throw projectError('CONTROLLER_BOUND','Detach this controller from its mechanical assembly before removing it.');
-    return changeTargets([{type:'remove',targetId:id}],transaction);
-  };
+  const removeTarget = (id,{detachBindings=false,expected=controller.getContext()}={},transaction) => exclusive(async()=>{
+    const assertCurrent=()=>{assertProjectContext(controller.getContext(),expected);transaction?.assertCurrent();};
+    assertCurrent();
+    if(id==='primary')throw projectError('PRIMARY_TARGET_REQUIRED','The project primary instance cannot be removed.');
+    if(typeof detachBindings!=='boolean')throw projectError('INVALID_ARGUMENTS','Choose explicitly whether to detach mechanical bindings.');
+    const current=controller.get();controller.getTarget(id);
+    const {plant,bodyIds,attached}=controllerMechanicalReferences(current,id);
+    const bindings=projectControllerBindings(current,id);
+    if((bindings.length||attached.length||plant)&&!detachBindings)throw projectError('CONTROLLER_BOUND','This controller owns mechanical bindings or a physical system. Explicitly detach these bindings when removing it.');
+    const otherBodies=new Set(listProjectTargets(current).filter(other=>other.id!==id).flatMap(other=>resolveProjectTarget(current,other.id).system?.plant?.bodies?.map(body=>body.id) ?? []));
+    if(attached.some(binding=>otherBodies.has(binding.bodyId)))throw projectError('AMBIGUOUS_BODY_BINDING','Mechanical body IDs overlap between controllers. Assign distinct body IDs before detaching this controller.');
+    await runtimes.removeTarget(id,{signal:transaction?.signal,
+      async prepare(){
+        try {
+          assertCurrent();
+          let preparedProject=current;
+          if(detachBindings&&attached.length){
+            const editor=workbench?.projectModels;
+            if(!editor?.prepareDetachBodies)throw projectError('MODEL_DETACH_UNAVAILABLE','Open Models before detaching this controller so current mechanical poses can be preserved.');
+            const prepared=await editor.prepareDetachBodies(bodyIds,{project:current,controllerId:id});
+            assertCurrent();
+            if(prepared.context)assertProjectContext(controller.getContext(),prepared.context);
+            if(!Array.isArray(prepared.models))throw projectError('INVALID_MODEL_DETACH','The model editor did not return prepared detached models.');
+            preparedProject={...current,models:prepared.models};
+          }
+          if(detachBindings){
+            const {detachModelProductBindings}=await import('./model-electronics.js');
+            assertCurrent();
+            const detached=detachModelProductBindings(preparedProject,id,{hideSource:true});
+            preparedProject={...preparedProject,models:detached.models};
+          }
+          const changes=[{type:'remove',targetId:id,...(detachBindings&&preparedProject.models!==undefined?{models:preparedProject.models}:{})}];
+          const planned=applyProjectTargetChanges(current,changes,{expected,validateScene:catalogValidator}).project;
+          assertCurrent();return {changes,now:planned.updatedAt};
+        } catch(error) {modelFailure(error);}
+      },
+      commit(prepared){assertCurrent();const commit=()=>controller.applyTargets(prepared.changes,{expected,now:prepared.now});if(transaction)transaction.commit(commit);else commit();},
+    });
+    return listProjectTargets(controller.get());
+  });
   const restoreExampleControllers = async () => {
     const before=controller.get(),expected=controller.getContext();
     if(!stackomaControllerConflicts(before).length)throw projectError('EXAMPLE_RESTORE_NOT_NEEDED','The built-in controller identities already match this assembly.');

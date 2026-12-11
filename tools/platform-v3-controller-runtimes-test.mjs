@@ -96,3 +96,39 @@ test('group start failure pauses the guest that started and disables the relay',
     assert.equal((await fleet.start()).status, 'running');
   } finally { await fleet.dispose(); }
 });
+
+test('atomic removal disposes only its guest and preserves unrelated radio identity, counters and disabled state',async t=>{
+  const primary=guest('head'),chassis=guest('chassis'),left=guest('left'),right=guest('right'),peers={chassis,left,right};
+  const fleet=createControllerRuntimes({primary,createRuntime:id=>peers[id]});t.after(()=>fleet.dispose());
+  await fleet.configure({id:'four',targets:Object.keys(peers).map(id=>({id,signature:id,scene:{productId:id,firmware:{url:id+'.bin'}}})),links:[
+    {id:'control',kind:'esp-now-logical',a:'primary',b:'chassis'},
+    {id:'other-link',kind:'esp-now-logical',a:'left',b:'right'},
+  ]});
+  await fleet.start();left.emitSerial('~AIESP_RADIO:aa\n');await tick();await fleet.setLinkEnabled({id:'other-link',enabled:false});
+  const before=await fleet.observe(),primaryBefore=await primary.observe(),leftBefore=await left.observe(),rightBefore=await right.observe();
+  const steps=[],state=await chassis.observe();state.storage={scope:'kept-flash',status:'saved'};state.sdCard={scope:'kept-tf',present:true,status:'clean'};
+  chassis.flushDeviceStorage=async()=>{steps.push('flash');};chassis.flushSdCard=async()=>{steps.push('tf');};
+  const prepared=await fleet.removeTarget('chassis',{prepare:async()=>{assert.equal((await chassis.observe()).status,'paused');steps.push('prepare');return {frozen:true};},commit:value=>{assert.equal(fleet.get('chassis'),chassis);steps.push('commit');assert.equal(value.frozen,true);}});
+  assert.equal(prepared.frozen,true);assert.deepEqual(steps,['flash','tf','prepare','commit']);
+  assert.throws(()=>fleet.get('chassis'),{code:'UNKNOWN_CONTROLLER'});assert.equal((await chassis.observe()).status,'disposed');
+  assert.equal(fleet.get('left'),left);assert.equal(fleet.get('right'),right);
+  assert.deepEqual(await primary.observe(),primaryBefore);assert.deepEqual(await left.observe(),leftBefore);assert.deepEqual(await right.observe(),rightBefore);
+  assert.deepEqual((await fleet.observe()).logicalLinks,[before.logicalLinks.find(link=>link.id==='other-link')]);
+});
+
+for(const failure of ['flush','prepare','commit','cancel'])test(`atomic removal ${failure} failure resumes the same guest and restores its existing logical link`,async t=>{
+  const primary=guest('head'),secondary=guest('core2'),fleet=createControllerRuntimes({primary,createRuntime:()=>secondary});t.after(()=>fleet.dispose());
+  await fleet.configure(project());await fleet.start();
+  const before=await fleet.observe(),primaryBefore=await primary.observe(),controller=new AbortController();let committed=false;
+  if(failure==='flush'){
+    (await secondary.observe()).storage={scope:'kept-flash',status:'saved'};
+    secondary.flushDeviceStorage=async()=>{throw new Error('flush failure');};
+  }
+  const operation=fleet.removeTarget('chassis',{signal:controller.signal,
+    prepare:async()=>{if(failure==='prepare')throw new Error('prepare failure');if(failure==='cancel')controller.abort();return {};},
+    commit:()=>{if(failure==='commit')throw new Error('commit failure');committed=true;},
+  });
+  await assert.rejects(operation,failure==='cancel'?{name:'AbortError'}:new RegExp(failure+' failure'));
+  assert.equal(committed,false);assert.equal(fleet.get('chassis'),secondary);assert.equal((await secondary.observe()).status,'running');
+  assert.deepEqual(await primary.observe(),primaryBefore);assert.deepEqual((await fleet.observe()).logicalLinks,before.logicalLinks);
+});

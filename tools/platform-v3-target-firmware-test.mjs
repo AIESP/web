@@ -172,23 +172,28 @@ test('a partial primary replacement failure restores the owning project without 
   assert.equal((await primary.observe()).scene.productId,'board-a');assert.deepEqual(await peer.observe(),secondary);
 });
 
-test('explicit Stackoma repair restores only controller definitions and retains edited models, firmware bytes and storage scopes',async t=>{
+async function stackomaFixture(t,{corrupt=true}={}){
   const catalog=Object.fromEntries(await Promise.all(['products','accessories','firmwares'].map(async name=>[
     name,JSON.parse(await readFile(new URL(`../web/platform/catalog/${name}.json`,import.meta.url),'utf8')).items,
   ])));
   const archive=await readFile(new URL('../web/platform/v3/examples/stackoma-v6/stackoma-v6.aiesp.zip',import.meta.url));
   const validate=scene=>validateScene(scene,catalog),seed=await readProjectZip(new Blob([archive]),{validateScene:validate});
-  const broken=applyProjectTargetChanges(seed.project,[{type:'configure',targetId:'primary',scene:createDefaultScene(catalog,'metalio-ink4-plus')}],{validateScene:validate}).project;
+  const broken=corrupt?applyProjectTargetChanges(seed.project,[{type:'configure',targetId:'primary',scene:createDefaultScene(catalog,'metalio-ink4-plus')}],{validateScene:validate}).project:clone(seed.project);
   broken.models[0].pose.positionM[0]+=.007;broken.files['firmware/primary/main/user-note.c']='// preserve user source\n';
   const store=createProjectStore({name:`target-repair-${++sequence}`,indexedDB:null});
   await store.importArchive(broken,seed.assets,{validateScene:validate,expectedRevision:null});
-  const primary=guest('metalio-ink4-plus',catalog),peers=[];
+  const primary=guest(broken.scene.productId,catalog),peers=[];
   const services=await createWorkbenchServices({api:primary,catalog,store,
     getScene:()=>broken.scene,storage:{getItem:key=>key.endsWith(':legacy')?null:broken.projectId,setItem(){}},
     pageUrl:'https://example.com/web/platform/?workbench=3',replacePageUrl:()=>{},
     browserFetch:async()=>new Response(archive),createTargetRuntime:()=>{const peer=guest('m5stack-k010-v11',catalog);peers.push(peer);return peer;}});
   t.after(()=>services.dispose());
-  const before=services.project.controller.get(),primaryNamespace=(await primary.observe()).namespace,peer=services.runtimes.get('chassis'),peerNamespace=(await peer.observe()).namespace;
+  return {services,primary,peer:services.runtimes.get('chassis'),peers,store,catalog};
+}
+
+test('explicit Stackoma repair restores only controller definitions and retains edited models, firmware bytes and storage scopes',async t=>{
+  const {services,primary,peer,peers,store}=await stackomaFixture(t);
+  const before=services.project.controller.get(),primaryNamespace=(await primary.observe()).namespace,peerNamespace=(await peer.observe()).namespace;
   await services.project.restoreExampleControllers();
   const after=services.project.controller.get();
   assert.equal(after.scene.productId,'m5stack-k151');assert.equal(services.project.controller.getTarget('chassis').scene.productId,'m5stack-k010-v11');
@@ -196,6 +201,57 @@ test('explicit Stackoma repair restores only controller definitions and retains 
   assert.equal((await primary.observe()).namespace,primaryNamespace);assert.equal((await services.runtimes.get('chassis').observe()).namespace,peerNamespace);
   assert.equal(services.runtimes.get('chassis'),peer);assert.equal(peers.length,1);
   for(const resource of before.resources){const value=await store.getAsset(resource.sha256);assert.equal(await hashProjectBytes(value),resource.sha256);}
+});
+
+function detachedModelPlan(services){return async(bodyIds,{project,controllerId})=>{
+  assert.equal(controllerId,'chassis');assert.ok(bodyIds.includes('chassis'));
+  const bodies=new Set(bodyIds),models=clone(project.models);
+  for(const model of models){
+    if(bodies.has(model.mount?.bodyId))delete model.mount;
+    for(const placement of model.placements ?? [])if(bodies.has(placement.mount?.bodyId)){
+      delete placement.mount;placement.pose={positionM:[.11,.22,.33],rotationRad:[0,0,0],scale:[1,1,1]};
+    }
+  }
+  return {models,context:services.project.controller.getContext()};
+};}
+
+test('explicit bound-controller removal merges prepared mechanical poses and CAD detach in one revision while retaining all firmware data',async t=>{
+  const {services,primary,peer,peers,store,catalog:stackomaCatalog}=await stackomaFixture(t,{corrupt:false});
+  services.setWorkbench({projectModels:{prepareDetachBodies:detachedModelPlan(services)}});
+  await services.execute('firmware_load',{controllerId:'primary',source:'project'});await services.execute('run_start');
+  const before=services.project.controller.get(),primaryBefore=await primary.observe();
+  await assert.rejects(services.execute('controller_remove',{id:'chassis'}),{code:'CONTROLLER_BOUND'});
+  await services.execute('controller_remove',{id:'chassis',detachBindings:true});
+  const after=services.project.controller.get(),model=after.models.find(model=>model.id==='stackoma-v6');
+  assert.equal(after.revision,before.revision+1);assert.deepEqual(after.controllers.targets.map(target=>target.id),['primary']);
+  assert.deepEqual(after.controllers.links,[]);assert.ok(after.controllers.firmwareScopes.some(scope=>scope.id==='chassis'));
+  assert.deepEqual(after.files,before.files);assert.deepEqual(after.resources,before.resources);assert.deepEqual(after.build,before.build);assert.deepEqual(after.scene,before.scene);
+  assert.deepEqual(model.productBindings.map(binding=>binding.controllerId),['primary']);
+  assert.equal(model.placements.find(placement=>placement.nodeId==='core2-unit').visible,false);
+  assert.ok(model.placements.filter(placement=>placement.pose).some(placement=>placement.pose.positionM[0]===.11));
+  assert.ok(model.placements.every(placement=>!placement.mount));assert.deepEqual(model.source,before.models[0].source);
+  assert.deepEqual(await primary.observe(),primaryBefore);assert.equal(peers.length,1);assert.ok(peer.calls.includes('dispose'));
+  await assert.rejects(services.execute('controller_select',{productId:'metalio-ink4-plus'}),{code:'PROJECT_CONTROLLER_REQUIRED'});
+  await assert.rejects(services.project.configureScene(createDefaultScene(stackomaCatalog,'metalio-ink4-plus')),{code:'PROJECT_CONTROLLER_REQUIRED'});
+  for(const resource of before.resources)assert.equal(await hashProjectBytes(await store.getAsset(resource.sha256)),resource.sha256);
+});
+
+for(const failure of ['prepare','stale','invalid-remaining-binding'])test(`bound-controller ${failure} rejection retains the project, live guests and original bindings`,async t=>{
+  const {services,primary,peer,peers}=await stackomaFixture(t,{corrupt:failure==='invalid-remaining-binding'});
+  await peer.start();
+  const expected=services.project.controller.get(),primaryBefore=await primary.observe();
+  let accepted=expected;
+  const prepared=detachedModelPlan(services);
+  services.setWorkbench({projectModels:{async prepareDetachBodies(...args){
+    if(failure==='prepare')throw Object.assign(new Error('Fixture model preparation failed'),{code:'MODEL_DETACH_FAILED'});
+    if(failure==='stale'){services.project.controller.apply([{type:'writeFile',path:'firmware/primary/main/late.c',content:'// concurrent edit\n'}]);accepted=services.project.controller.get();}
+    return prepared(...args);
+  }}});
+  await assert.rejects(services.execute('controller_remove',{id:'chassis',detachBindings:true}),{code:failure==='prepare'?'MODEL_DETACH_FAILED':failure==='stale'?'STALE_CONTEXT':'MODEL_BINDING_PRODUCT_MISMATCH'});
+  const after=services.project.controller.get();
+  assert.deepEqual(after.controllers,accepted.controllers);assert.deepEqual(after.models,expected.models);assert.deepEqual(after.resources,expected.resources);
+  assert.equal(services.runtimes.get('chassis'),peer);assert.equal((await peer.observe()).status,'running');assert.equal(peers.length,1);assert.deepEqual(await primary.observe(),primaryBefore);
+  if(failure==='stale')assert.equal(after.files['firmware/primary/main/late.c'],'// concurrent edit\n');else assert.deepEqual(after.files,expected.files);
 });
 
 test('human download preparation pins the selected target source and never leaks verification data into project state',async t=>{

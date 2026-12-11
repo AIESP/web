@@ -115,6 +115,54 @@ export function createControllerRuntimes({primary, createRuntime, onEvent=()=>{}
     suspendLinks() {
       return exclusive(()=>setRadiosOpen(false));
     },
+    removeTarget(id,{signal,prepare=async()=>null,commit=()=>{}}={}) {
+      return exclusive(async()=>{
+        if(id===primaryId)throw projectError('PRIMARY_TARGET_REQUIRED','The project primary instance cannot be removed.');
+        const entry=secondary.get(id);
+        if(!entry)throw projectError('UNKNOWN_CONTROLLER',`Controller ${id} is not open in this project.`);
+        const affected=[...radios].filter(([,radio])=>{const link=radio.observe();return link.a===id||link.b===id;});
+        const previousOpen=affected.map(([key,radio])=>[key,radio.observe().open]);
+        let paused=false,committed=false;
+        try {
+          signal?.throwIfAborted();
+          const initial=await entry.runtime.observe();
+          if(initial.status==='loading')throw projectError('CONTROLLER_BUSY','Finish or cancel this controller firmware download before removing it.');
+          signal?.throwIfAborted();
+          for(const [,radio]of affected)radio.setOpen(false);
+          await Promise.all(affected.map(([,radio])=>radio.idle()));
+          signal?.throwIfAborted();
+          if(initial.status==='running'){await entry.runtime.pause();paused=true;}
+          signal?.throwIfAborted();
+          const state=await entry.runtime.observe();
+          if(state.storage?.scope){
+            if(state.storage.status==='conflict')throw projectError('STORAGE_CONFLICT','Resolve this controller storage conflict before removing it.');
+            await entry.runtime.flushDeviceStorage?.();
+          }
+          if(state.sdCard?.scope&&state.sdCard.present){
+            if(state.sdCard.status==='conflict')throw projectError('SD_CONFLICT','Resolve this controller TF card conflict before removing it.');
+            await entry.runtime.flushSdCard?.();
+          }
+          signal?.throwIfAborted();
+          const prepared=await prepare(state);
+          signal?.throwIfAborted();
+          // No await separates the guarded project commit and map update.
+          // Unchanged guests and unrelated logical radios keep their objects.
+          commit(prepared);committed=true;
+          secondary.delete(id);
+          for(const [key,radio]of affected){radio.dispose();radios.delete(key);}
+          linkDefinitions=JSON.stringify(JSON.parse(linkDefinitions).filter(link=>link.a!==id&&link.b!==id));
+          await closeTarget(entry);
+          publish({type:'controllers-changed'});
+          return prepared;
+        } catch(error) {
+          if(!committed){
+            if(paused){try{await entry.runtime.start();}catch(restoreError){try{onError(restoreError);}catch{}}}
+            for(const [key,open]of previousOpen)radios.get(key)?.setOpen(open);
+          }
+          throw error;
+        }
+      });
+    },
     configure({id, primaryId:nextPrimaryId='primary', targets=[], links=[]}, {signal}={}) {
       return exclusive(async () => {
         const targetIds = new Set([nextPrimaryId,...targets.map(target => target.id)]);

@@ -1108,12 +1108,13 @@ function setupEvents() {
     const workbench=window.aiespWorkbench;
     const project=v3ProjectServices?.project;
     const multiple=(project?.listTargets().length ?? 1)>1;
-    if(multiple && operation?.action==='legacy') {renderProduct();toast('请在项目主控列表中选择设备，或使用“添加主控”“更换所选主控”。');return;}
+    const active=project?.controller.get(),roster=multiple||!!active?.controllers||(active?.models?.length ?? 0)>0;
+    if(roster && operation?.action==='legacy') {renderProduct();toast('请在项目主控列表中选择设备，或使用“添加主控”“更换主控”。');return;}
     if (id===scene.productId && (!workbench||keepFamily) && !operation) return;
     const currentId=scene.productId;
     const projectId=project?.controller.get().projectId;
     const selected=catalog.products.find(item=>item.id===id);
-    const intent=operation?.action ?? (multiple?'add':null);
+    const intent=operation?.action ?? (roster?'add':null);
     const targetId=operation?.controllerId ?? workbench?.selectedControllerId ?? 'primary';
     const plan=intent==='add' ? await (await import('./v3/controller-dialogs.js')).chooseControllerFirmware(document,selected?.name || id) :
       intent==='replace' ? 'replace' : workbench && selected?.runtime?.board ? await workbench.chooseControllerPlan(selected.name) : 'replace';

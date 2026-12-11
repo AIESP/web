@@ -6,6 +6,11 @@ async page => {
   await page.evaluate(()=>aiespWorkbench.showResource('controller'));
   check(!(await page.locator('#manufacturer-select').isVisible()),'Multi-controller projects hide catalog manufacturer browsing');
   check(!(await page.locator('#product-select').isVisible()),'Multi-controller projects hide catalog model replacement');
+  const primaryRow=page.locator('.v3-controller-item').filter({has:page.locator('[data-controller-id="primary"]')});
+  await primaryRow.getByRole('button',{name:/^更多操作：/}).click();
+  check(await page.getByRole('menuitem',{name:/^移除/}).isDisabled(),'Primary removal remains visible with a reason');
+  check((await page.getByRole('menu').innerText()).includes('项目主实例'),'Primary removal explains its limitation');
+  await page.keyboard.press('Escape');
   const before=await page.evaluate(async()=>({project:aiespWorkbench.getProject(),guests:await Promise.all(['primary','chassis'].map(controllerId=>aiespWorkbench.execute('run_read',{controllerId})))}));
   await page.locator('[data-controller-id="chassis"]').click();
   const selected=await page.evaluate(()=>({id:aiespWorkbench.selectedControllerId,project:aiespWorkbench.getProject(),title:document.getElementById('stage-title').textContent,
@@ -25,7 +30,9 @@ async page => {
   check(added.id!=='primary'&&added.id!=='chassis','New controller receives a third identity');
   check(added.project.scene.productId===before.project.scene.productId,'Adding INK4 never replaces StackChan');
   check(JSON.stringify(added.guests)===JSON.stringify(before.guests),'Original runtime states, firmware and clocks survive catalog addition');
-  await page.getByRole('button',{name:'移除所选主控',exact:true}).click();
+  const thirdRow=page.locator('.v3-controller-item').filter({has:page.locator(`[data-controller-id="${added.id}"]`)});
+  await thirdRow.getByRole('button',{name:/^更多操作：/}).click();
+  await page.getByRole('menuitem',{name:'移除',exact:true}).click();
   await page.locator('dialog[open]').getByRole('button',{name:'移除主控',exact:true}).click();
   await page.waitForFunction(()=>aiespWorkbench.getProject().controllers.targets.length===2);
   const after=await page.evaluate(async()=>({project:aiespWorkbench.getProject(),guests:await Promise.all(['primary','chassis'].map(controllerId=>aiespWorkbench.execute('run_read',{controllerId})))}));

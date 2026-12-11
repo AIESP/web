@@ -1,5 +1,8 @@
 .v3-controller-project{display:flex;flex-direction:column;gap:12px;margin-bottom:14px;min-width:0}
 .v3-controller-project .v3-controller-list{margin:0}
+.v3-controller-project .v3-controller-item{position:relative}
+.v3-controller-project .v3-controller-card{padding-right:46px}
+.v3-controller-row-actions{position:absolute;top:6px;right:6px}
 .v3-controller-project .v3-controller-alias{font-size:10px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
 .v3-controller-project-actions{display:flex;gap:6px;flex-wrap:wrap}
 .v3-controller-project-actions .v3-button{flex:1 1 auto;min-height:34px}

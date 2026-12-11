@@ -10,6 +10,7 @@ import {upsertParametricModel} from './models/parametric-model.js';
 import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,normalizePlayground,playgroundPreset} from './playground/presets.js';
 import {resolveCourseScenario} from './playground/scenario-catalog.js';
 import {normalizeLights} from './playground/lighting.js';
+import {ownsControllerRoster} from './controller-identity.js';
 
 const string = (maxLength=240) => ({type:'string',minLength:1,maxLength});
 const searchText = {type:'string',maxLength:240};
@@ -191,9 +192,9 @@ export function registerWorkbenchTools({
     add('controller_add','Add a controller to the same project. Explicitly choose shared source or a separate firmware folder.',fields({
       id:string(48),name:string(100),productId:string(128),firmware:option('shared','separate'),
     },['id','productId','firmware']),async (input,tx)=>commandOutcome('applied',await targets.add(input,tx)),{mutates:true});
-    add('controller_remove','Remove an additional controller and its links while keeping its project source files.',fields({
-      id:string(48),
-    },['id']),async ({id},tx)=>commandOutcome('applied',await targets.remove(id,tx)),{mutates:true,capabilities:['multicontroller']});
+    add('controller_remove','Remove an additional controller and its communication links while keeping source, imported firmware and saved Flash/TF. detachBindings=true explicitly detaches its electronic model placements, preserves mechanical geometry at its current pose, and stops the physical system owned by this controller. The primary instance cannot be removed.',fields({
+      id:string(48),detachBindings:{type:'boolean'},
+    },['id']),async ({id,detachBindings=false},tx)=>commandOutcome('applied',await targets.remove(id,{detachBindings},tx)),{mutates:true,capabilities:['multicontroller']});
     if(targets.configure)add('controller_replace','Explicitly replace the hardware of one project controller. Mechanical bindings must be detached first; project source and saved media are retained.',fields({
       controllerId:string(64),productId:string(128),
     },['controllerId','productId']),async({controllerId,productId},tx)=>{
@@ -234,7 +235,7 @@ export function registerWorkbenchTools({
       return transaction.commit(()=>targets.select(controllerId,{focus}));
     }
     if(!productId)throw projectError('INVALID_ARGUMENTS','Provide an existing controllerId.');
-    if((project().controllers?.targets.length ?? 1)>1)throw projectError('PROJECT_CONTROLLER_REQUIRED','This project has multiple controllers. Select an existing controllerId; add hardware with controller_add or explicitly replace it with controller_replace.');
+    if(ownsControllerRoster(project()))throw projectError('PROJECT_CONTROLLER_REQUIRED','Select an existing controllerId in this assembled project; add hardware with controller_add or explicitly replace it with controller_replace.');
     const controller = catalog.products.find(item=>item.id===productId);
     if (!controller) notFound('Choose an exact controller ID from catalog_search.');
     const next = createDefaultScene(catalog, productId);

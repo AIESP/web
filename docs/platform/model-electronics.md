@@ -49,3 +49,20 @@ projects with drifted controller hardware remain readable while the mapping is
 implicit, so the repair UI can offer a correction. Editing that mapping makes
 all remaining bindings explicit; a remaining mismatched controller must then be
 repaired or explicitly detached before committing.
+
+`controller_remove({id, detachBindings:true})` explicitly stops an additional
+controller, detaches its electronic placements, and freezes the mechanical
+parts owned by its physical system at their current poses. Its confirmation
+lists the affected CAD nodes, body mounts, communication links and physical
+system. The original model assets, source folders, imported firmware and saved
+Flash/TF namespaces remain. Unrelated guests and logical links keep their
+existing instances. The primary project instance cannot currently be removed.
+
+The browser project service exposes the same operation as
+`project.removeTarget(id, {detachBindings})`. It prepares mechanical poses with
+the mounted model editor, combines the resulting models with electronic
+detachment, and validates/commits models plus controller removal once. Model
+preparation or storage-flush failure leaves the project and bindings intact
+and resumes the same paused guest. A remaining mismatched legacy binding must
+be repaired first; it is never silently discarded. Raw model replacements are
+not accepted as arguments of the AI removal tool.

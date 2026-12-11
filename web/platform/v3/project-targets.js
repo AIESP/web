@@ -223,8 +223,9 @@ export function applyProjectTargetChanges(project,operations,{expected=projectCo
       if(operation.system!==undefined||operation.scene&&beforeScene?.productId!==operation.scene.productId){const system=clone(operation.system??{});if(targetId==='primary')draft.system=system;else target.system=system;}
       touch(target,at);
     } else if(operation.type==='remove') {
-      exact(operation,['type','targetId','removeFirmware'],'remove controller');if(targetId==='primary')fail('PRIMARY_TARGET_REQUIRED','The primary controller cannot be removed.');
+      exact(operation,['type','targetId','removeFirmware','models'],'remove controller');if(targetId==='primary')fail('PRIMARY_TARGET_REQUIRED','The primary controller cannot be removed.');
       const target=targetOf(draft,targetId),scope=scopeOf(draft,target.firmwareScopeId);
+      if(operation.models!==undefined){if(!Array.isArray(operation.models))fail('INVALID_CHANGESET','Prepared detached models must be an array.');draft.models=clone(operation.models);}
       collection.targets=collection.targets.filter(item=>item.id!==targetId);collection.links=collection.links.filter(link=>link.a!==targetId&&link.b!==targetId);
       collection.generation=increment(collection.generation);
       if(operation.removeFirmware===true){if(scope.id==='primary'||collection.targets.some(item=>item.firmwareScopeId===scope.id))fail('FIRMWARE_SCOPE_IN_USE','Other controllers still use this firmware scope.');collection.firmwareScopes=collection.firmwareScopes.filter(item=>item.id!==scope.id);for(const path of Object.keys(draft.files))if(path.startsWith(scope.root))delete draft.files[path];draft.resources=draft.resources.filter(item=>item.firmwareScopeId!==scope.id);}
@@ -259,6 +260,7 @@ export function applyProjectTargetChanges(project,operations,{expected=projectCo
   // One ordinary project revision and one validation/commit boundary. No other
   // controller source tree is copied, and failed operations mutate no input.
   const files=[];for(const path of new Set([...Object.keys(project.files),...Object.keys(draft.files)])){if(project.files[path]===draft.files[path])continue;files.push(Object.hasOwn(draft.files,path)?{type:'writeFile',path,content:draft.files[path],expectedContent:project.files[path]??null}:{type:'deleteFile',path,expectedContent:project.files[path]});}
-  const result=applyProjectChanges(project,[{type:'set',field:'controllers',value:collection},{type:'set',field:'scene',value:draft.scene},{type:'set',field:'system',value:draft.system},{type:'set',field:'build',value:draft.build},{type:'set',field:'resources',value:draft.resources},...files,...extra],{expected,now:at,validateScene});
+  const result=applyProjectChanges(project,[{type:'set',field:'controllers',value:collection},{type:'set',field:'scene',value:draft.scene},{type:'set',field:'system',value:draft.system},{type:'set',field:'build',value:draft.build},{type:'set',field:'resources',value:draft.resources},
+    ...(draft.models===undefined?[]:[{type:'set',field:'models',value:draft.models}]),...files,...extra],{expected,now:at,validateScene});
   return result;
 }
