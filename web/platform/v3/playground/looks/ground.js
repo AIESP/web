@@ -1,5 +1,7 @@
 import {decorateGroundFurniture,groundRoadDistance,groundRoadFrame} from '../ground-furniture.js';
 import {mergeGeometries} from '../vendor/BufferGeometryUtils.js';
+import {createRoadRibbon,sampleRoadAlignment,roadLengthM} from '../road-geometry.js';
+import {decorateGroundLandscape} from '../ground-landscape.js';
 
 const asset = name=>new URL('../assets/ground/'+name,import.meta.url);
 const maps = (name,tileM)=>({albedo:asset(name+'-albedo.webp'),normal:asset(name+'-normal.webp'),
@@ -47,6 +49,7 @@ function wornMarking(THREE,color) {
   }
   const map=new THREE.DataTexture(data,width,height,THREE.RGBAFormat);
   map.colorSpace=THREE.SRGBColorSpace;map.magFilter=THREE.LinearFilter;
+  map.wrapT=THREE.RepeatWrapping;
   map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.needsUpdate=true;
   return new THREE.MeshStandardMaterial({map,alphaTest:.4,roughness:.85,polygonOffset:true,
     polygonOffsetFactor:-1,polygonOffsetUnits:-1});
@@ -70,11 +73,117 @@ function createTerrain(THREE,root,preset,material) {
     const hills=Math.min(1,Math.max(0,distance-24)/70);
     positions.setY(index,-.24+hills*(Math.sin(x*.017+z*.013)*2.9+Math.cos(z*.023)*1.9));
   }
+  const sea=preset.landscapes?.sea;
+  if(sea) {
+    const prior=geometry.index.array,indices=[];
+    for(let index=0;index<prior.length;index+=3) {
+      const vertices=[prior[index],prior[index+1],prior[index+2]];
+      const x=vertices.reduce((sum,vertex)=>sum+positions.getX(vertex),0)/3;
+      const z=vertices.reduce((sum,vertex)=>sum+positions.getZ(vertex),0)/3;
+      if(x>sea.boundsM.minM[0]&&x<sea.boundsM.maxM[0]&&z>sea.boundsM.minM[2]&&z<sea.boundsM.maxM[2]) continue;
+      indices.push(...vertices);
+    }
+    geometry.setIndex(indices);
+  }
   geometry.computeVertexNormals();metricUV(THREE,geometry,surfaces.meadow.tileM);
   const terrain=new THREE.Mesh(geometry,material);
   terrain.name='Photographed-meadow-around-connected-roads';
   terrain.receiveShadow=true;terrain.userData.noShadow=true;
   root.add(terrain);return bounds;
+}
+
+function roadBuffer(THREE,data) {
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));
+  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(data.normals,3));
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(data.uvs,2));
+  geometry.setIndex(data.indices);
+  return geometry;
+}
+
+function profileGeometry(THREE,road,profile,startM=0,endM=roadLengthM(road)) {
+  const stations=[startM];
+  let length=0;
+  for(let index=1;index<road.pointsM.length;index++) {
+    length+=Math.hypot(...road.pointsM[index].map((value,axis)=>value-road.pointsM[index-1][axis]));
+    if(length>startM&&length<endM) stations.push(length);
+  }
+  stations.push(endM);
+  const positions=[],uvs=[],indices=[];
+  for(const [index,at] of stations.entries()) {
+    const frame=sampleRoadAlignment(road,at);
+    for(const [side,height] of profile) {
+      positions.push(...frame.positionM.map((value,axis)=>value+frame.right[axis]*side+frame.up[axis]*height));
+      uvs.push(at/2,height/2);
+    }
+    if(index) for(let cross=0;cross<profile.length-1;cross++) {
+      const a=(index-1)*profile.length+cross,b=index*profile.length+cross;
+      indices.push(a,b,a+1,a+1,b,b+1);
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setIndex(indices);
+  geometry.computeVertexNormals();return geometry;
+}
+
+function continuousRoads(THREE,root,preset,meshes,materials,paints) {
+  const roadById=new Map(preset.roads.map(road=>[road.id,road]));
+  const steel=new THREE.MeshStandardMaterial({color:'#a0aba8',metalness:.7,roughness:.43,side:THREE.DoubleSide});
+  const concrete=materials.concrete.clone();concrete.side=THREE.DoubleSide;
+  const add=(name,geometry,material,noShadow=true)=>{
+    const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.receiveShadow=true;mesh.castShadow=!noShadow;
+    mesh.userData={framingIgnore:true,pickIgnore:true,noShadow};root.add(mesh);return mesh;
+  };
+  for(const [index,road] of preset.roads.entries()) {
+    add('Continuous-road-ribbon:'+road.id,roadBuffer(THREE,createRoadRibbon(road,{heightM:.003+index*.000001})),materials.asphalt);
+    const half=road.widthM/2;
+    for(const side of [-1,1]) add('Continuous-road-edge:'+road.id+':'+side,
+      profileGeometry(THREE,road,[[side*half,.002],[side*half,-.3]]),concrete);
+    if(road.pointsM.some(point=>point[1]>1)) {
+      const bottom=createRoadRibbon(road,{heightM:-.3});
+      add('Continuous-deck-soffit:'+road.id,roadBuffer(THREE,bottom),concrete,false);
+    }
+    if(preset.objects.some(item=>item.role==='guardrail'&&item.roadId===road.id)) {
+      for(const side of [-1,1]) {
+        const offset=side*(half+.15);
+        const profile=[[offset,.29],[offset-side*.075,.44],[offset,.58],[offset-side*.075,.73],[offset,.97]];
+        add('Corrugated-continuous-guardrail:'+road.id+':'+side,profileGeometry(THREE,road,profile),steel,false);
+      }
+    }
+    if(road.role==='urban'&&road.lengthM>34) for(const side of [-1,1]) {
+      add('Continuous-sidewalk:'+road.id+':'+side,roadBuffer(THREE,createRoadRibbon(road,
+        {widthM:2.1,offsetM:side*(half+1.28),heightM:.16,startM:16,endM:road.lengthM-16})),materials.concrete);
+      add('Continuous-curb:'+road.id+':'+side,profileGeometry(THREE,road,
+        [[side*(half+.05),0],[side*(half+.05),.18],[side*(half+.23),.18],[side*(half+.23),0]],16,road.lengthM-16),concrete);
+    }
+  }
+  const groups=new Map();
+  for(const item of preset.objects) {
+    if(item.role==='road-surface'&&item.roadId&&item.id.startsWith(item.roadId+'-surface-')||
+        item.role==='guardrail'||item.id.startsWith('furniture-curb-')||item.id.startsWith('furniture-sidewalk-')) {
+      const mesh=meshes.get(item.id);if(mesh)mesh.visible=false;
+    }
+    if(item.role!=='paint'||!Number.isFinite(item.startM)||!roadById.has(item.roadId)) continue;
+    const key=[item.roadId,item.marking,item.color,item.offsetM,item.widthM].join(':');
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(item);meshes.get(item.id).visible=false;
+  }
+  for(const items of groups.values()) {
+    items.sort((a,b)=>a.startM-b.startM);
+    const ranges=[];
+    for(const item of items) {
+      const previous=ranges.at(-1);
+      if(previous&&item.startM<=previous.endM+.025) previous.endM=Math.max(previous.endM,item.endM);
+      else ranges.push({startM:item.startM,endM:item.endM});
+    }
+    const first=items[0],road=roadById.get(first.roadId);
+    for(const range of ranges) {
+      const data=createRoadRibbon(road,{...range,widthM:first.widthM,offsetM:first.offsetM,heightM:.011,tileM:2});
+      for(let index=0;index<data.uvs.length;index+=2) data.uvs[index]=(index/2)%2;
+      add('Continuous-painted-marking:'+first.id+':'+range.startM,roadBuffer(THREE,data),paints.get(first.color));
+    }
+  }
 }
 
 function applyRoadSurfaces(THREE,meshes,preset,materials) {
@@ -84,7 +193,8 @@ function applyRoadSurfaces(THREE,meshes,preset,materials) {
     if(!mesh) continue;
     let type;
     if(item.role==='road-surface'||item.id==='test-pad') type=item.surface==='gravel'?'gravel':'asphalt';
-    else if(['curb','tunnel-wall','tunnel-roof','bridge-pier','sidewalk','building','median'].includes(item.role)||
+    else if(item.role==='rail-ballast') type='gravel';
+    else if(['curb','tunnel-wall','tunnel-roof','bridge-pier','sidewalk','building','median','rail-support'].includes(item.role)||
       /^(bridge-pier-|grade-|roller-bed)/.test(item.id)) type='concrete';
     if(type) {
       mesh.material.dispose();mesh.material=materials[type];
@@ -99,7 +209,7 @@ function applyRoadSurfaces(THREE,meshes,preset,materials) {
       // Preserve the original elevation and rotation of marks on ramps.
       mesh.castShadow=false;mesh.receiveShadow=true;mesh.userData.noShadow=true;
     } else {
-      const metal=['guardrail','sign-post','street-lamp','traffic-signal','roller'].includes(item.role);
+      const metal=['guardrail','sign-post','street-lamp','traffic-signal','roller','rail','bridge-arch','bridge-truss'].includes(item.role);
       const key=item.color+':'+metal;
       if(!plain.has(key)) plain.set(key,new THREE.MeshStandardMaterial({color:item.color,
         roughness:metal?.55:.86,metalness:metal?.62:0}));
@@ -179,7 +289,7 @@ function addScannedWorkBarrier(THREE,root,source,preset,meshes) {
   }
 }
 
-function createWeather(THREE,root) {
+function createWeather(THREE,root,preset) {
   const random=randomGenerator(59013),count=380;
   const starts=Array.from({length:count},()=>[(random()-.5)*38,random()*17,(random()-.5)*38]);
   const rainGeometry=new THREE.BufferGeometry();
@@ -192,9 +302,17 @@ function createWeather(THREE,root) {
   const snowMaterial=new THREE.PointsMaterial({color:'#ecefe9',size:.055,transparent:true,opacity:.75,depthWrite:false});
   const snow=new THREE.Points(snowGeometry,snowMaterial);snow.name='Localized-snowflakes';snow.frustumCulled=false;
   rain.visible=snow.visible=false;root.add(rain,snow);
+  const tunnels=preset.roads.filter(road=>road.id==='tunnel-road'||road.id===preset.landscapes?.mountain?.tunnelRoadId);
   return ({parameters,timeS,cameraM=[0,1.6,0]})=>{
     const rainfall=parameters.rainIntensity??0,snowfall=parameters.snowIntensity??0;
-    rain.visible=rainfall>0;snow.visible=snowfall>0;
+    const sheltered=tunnels.some(road=>road.pointsM.slice(1).some((point,index)=>{
+      const a=road.pointsM[index],dx=point[0]-a[0],dz=point[2]-a[2];
+      const t=Math.max(0,Math.min(1,((cameraM[0]-a[0])*dx+(cameraM[2]-a[2])*dz)/(dx*dx+dz*dz)));
+      const height=a[1]+(point[1]-a[1])*t;
+      return cameraM[1]>height&&cameraM[1]<height+6&&
+        Math.hypot(cameraM[0]-a[0]-dx*t,cameraM[2]-a[2]-dz*t)<road.widthM/2;
+    }));
+    rain.visible=rainfall>0&&!sheltered;snow.visible=snowfall>0&&!sheltered;
     rainGeometry.setDrawRange(0,Math.floor(count*rainfall)*2);
     snowGeometry.setDrawRange(0,Math.floor(count*snowfall));
     rain.position.fromArray(cameraM);snow.position.fromArray(cameraM);
@@ -249,12 +367,13 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,in
   const materials={asphalt,concrete,gravel,meadow};
   const paints=applyRoadSurfaces(THREE,meshes,preset,materials);
   const bounds=createTerrain(THREE,scenery,preset,meadow);
+  continuousRoads(THREE,scenery,preset,meshes,materials,paints);
   const furniture=decorateGroundFurniture({THREE,root:scenery,meshes,preset});
-  instancePlants(THREE,scenery,shrub,vegetationPlacements(preset,bounds,48,915017),'Scanned-roadside-shrubs',1.3);
+  const landscape=decorateGroundLandscape({THREE,root:scenery,meshes,preset,materials,shrub});
   instancePlants(THREE,scenery,grass,vegetationPlacements(preset,bounds,240,501009),'Scanned-verge-grass',.35);
   addShoulderGrit(THREE,scenery,preset.roads??[],new THREE.MeshStandardMaterial({color:'#918c77',roughness:1}));
   addScannedWorkBarrier(THREE,scenery,barrier,preset,meshes);
-  const weather=createWeather(THREE,scenery),dryRoad=new THREE.Color('#ffffff'),wetRoad=new THREE.Color('#7c8585');
+  const weather=createWeather(THREE,scenery,preset),dryRoad=new THREE.Color('#ffffff'),wetRoad=new THREE.Color('#7c8585');
   scenery.traverse(node=>{if(node.isMesh){node.userData.framingIgnore=true;node.userData.pickIgnore=true;}});
   batchStaticGeometry(THREE,root);
   invalidate();
@@ -263,7 +382,7 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,in
       const wetness=frame.parameters.roadWetness??0;
       asphalt.color.copy(dryRoad).lerp(wetRoad,wetness);
       asphalt.roughness=1-wetness*.63;
-      furniture.update(frame);weather(frame);
+      furniture.update(frame);landscape.update(frame);weather(frame);
     },
     dispose(){furniture.dispose();for(const material of paints.values())material.map.dispose();}};
 }

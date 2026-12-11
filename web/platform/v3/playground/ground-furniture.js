@@ -1,5 +1,7 @@
 // Dimensions are in metres. These fixtures are included in the course's
 // geometry list so cameras, collision and geometric LiDAR share their poses.
+import {createGroundLandscapeObjects,createGroundFoliageMaterial} from './ground-landscape.js';
+import {mergeGeometries} from './vendor/BufferGeometryUtils.js';
 const box = (id,sizeM,positionM,role,extra={}) =>
   ({id,shape:'box',sizeM,positionM,color:'#878d86',solid:true,role,...extra});
 const cylinder = (id,radiusM,heightM,positionM,role,extra={}) =>
@@ -147,6 +149,28 @@ export function createGroundFurniture(network) {
     objects.push(box('furniture-tunnel-entry-sign',[3.7,1.1,.09],[340-halfWidth-3,3,-360],
       'traffic-sign',{sign:{kind:'highway',lines:['东环隧道','保持车距　开启车灯']},rotationRad:[0,Math.PI,0]}));
   }
+  const mountainTunnel=network.roads.find(road=>road.id===network.landscapes?.mountain?.tunnelRoadId);
+  if(mountainTunnel) {
+    for(let at=8,index=0;at<mountainTunnel.lengthM-6;at+=14,index++) {
+      const frame=groundRoadFrame(mountainTunnel,at);
+      for(const side of [-1,1]) objects.push(box('mountain-tunnel-lamp-'+index+'-'+side,[.20,.16,1.7],
+        beside(frame,side*(mountainTunnel.widthM/2-.15),4.55),'tunnel-lamp',
+        {solid:false,rotationRad:[0,frame.yaw,0]}));
+    }
+    const frame=groundRoadFrame(mountainTunnel,0),edge=mountainTunnel.widthM/2+2.5;
+    objects.push(box('mountain-tunnel-name',[3.8,1.1,.08],beside(frame,edge,3),
+      'traffic-sign',{rotationRad:[0,frame.yaw,0],sign:{kind:'highway',lines:['西岭隧道','保持车距　开启车灯']}}));
+  }
+  const clearance=zone('clearance');
+  if(clearance) {
+    const road=network.roads.find(road=>road.id===clearance.roadIds[0]);
+    const frame=groundRoadFrame(road,road.lengthM*.37),edge=road.widthM/2+1.0;
+    objects.push(cylinder('clearance-sign-post',.065,3.4,beside(frame,edge,1.7),'sign-post'));
+    objects.push(box('clearance-height-sign',[.9,.9,.055],beside(frame,edge,2.9),'traffic-sign',
+      {rotationRad:[0,frame.yaw,0],sign:{kind:'height',value:clearance.restrictions.heightM}}));
+    objects.push(box('clearance-width-sign',[.9,.9,.055],beside(frame,edge,1.9),'traffic-sign',
+      {rotationRad:[0,frame.yaw,0],sign:{kind:'width',value:clearance.restrictions.widthM}}));
+  }
   const rail=zone('rail-crossing');
   if(rail) {
     for(const side of [-1,1]) {
@@ -163,22 +187,31 @@ export function createGroundFurniture(network) {
   fixture('service',[0,.76,8.5],[1.84,1.52,4.5],'parked-car',{color:'#f1f1e8'});
   fixture('service',[5,1.1,8.5],[.65,2.2,.5],'charging-pedestal',{color:'#e2e9e3'});
   fixture('service',[-6,1.55,4.0],[2.0,3.1,2.5],'toll-booth',{color:'#d4d9d2'});
+  objects.push(...createGroundLandscapeObjects(network).objects);
   return {objects};
 }
 
 function signMap(THREE,specification) {
   const canvas=document.createElement('canvas');
-  canvas.width=specification.kind==='speed'||specification.kind==='warning'?512:1024;
+  canvas.width=['speed','height','width','warning'].includes(specification.kind)?512:1024;
   canvas.height=512;
   const context=canvas.getContext('2d');
   const {width,height}=canvas;
   context.clearRect(0,0,width,height);
   context.textAlign='center';context.textBaseline='middle';
-  if(specification.kind==='speed') {
+  if(['speed','height','width'].includes(specification.kind)) {
     context.fillStyle='#f6f5ed';context.beginPath();context.arc(256,256,248,0,2*Math.PI);context.fill();
     context.strokeStyle='#b61f23';context.lineWidth=45;context.beginPath();context.arc(256,256,218,0,2*Math.PI);context.stroke();
-    context.fillStyle='#17191a';context.font='bold 218px Arial, sans-serif';
-    context.fillText(String(specification.value),256,272);
+    context.fillStyle='#17191a';context.font='bold '+(specification.kind==='speed'?218:130)+'px Arial, sans-serif';
+    context.fillText(String(specification.value)+(specification.kind==='speed'?'':' m'),256,272);
+    if(specification.kind==='height') for(const side of [-1,1]) {
+      context.beginPath();context.moveTo(256,256+side*95);context.lineTo(224,256+side*155);
+      context.lineTo(288,256+side*155);context.closePath();context.fill();
+    }
+    if(specification.kind==='width') for(const side of [-1,1]) {
+      context.beginPath();context.moveTo(256+side*163,256);context.lineTo(256+side*210,224);
+      context.lineTo(256+side*210,288);context.closePath();context.fill();
+    }
   } else if(specification.kind==='warning') {
     context.beginPath();context.moveTo(256,14);context.lineTo(501,451);context.lineTo(11,451);context.closePath();
     context.fillStyle='#edc738';context.fill();context.strokeStyle='#181b1a';context.lineWidth=23;context.lineJoin='round';context.stroke();
@@ -308,7 +341,7 @@ function cyclistDetails(THREE,build,item) {
 
 function signBacking(THREE,group,build,{sizeM,sign}) {
   const [width,height,depth]=sizeM;
-  if(sign.kind==='speed') {
+  if(['speed','height','width'].includes(sign.kind)) {
     const back=build.part(group,'round-aluminium-sign','cylinder',[width/2,width/2,depth,36],
       [0,0,0],'#8b9494',{metalness:.72,roughness:.39,rotation:[Math.PI/2,0,0]});
     return back;
@@ -341,6 +374,111 @@ function personDetails(THREE,builder,item) {
   return group;
 }
 
+function hedgeDetails(THREE,build,item) {
+  const group=build.assembly(item),[width,height,depth]=item.sizeM,material=createGroundFoliageMaterial(THREE);
+  const core=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),material);
+  core.name='Opaque-clipped-hedge';group.add(core);
+  const columns=Math.max(2,Math.ceil(depth/.45)),count=columns*4;
+  const radius=Math.min(.12,width/6,height/6,depth/6),margin=radius*1.65;
+  const leaves=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),material,count);
+  const pose=new THREE.Object3D();
+  for(let index=0;index<count;index++) {
+    const row=index%4,column=Math.floor(index/4);
+    pose.position.set(row<2?(row?1:-1)*(width/2-margin):0,
+      row<2?Math.sin(column*2.1)*height*.28:height/2-margin,-depth/2+margin+column*(depth-2*margin)/(columns-1));
+    pose.scale.set(radius,radius*1.5,radius);pose.rotation.y=index*.9;pose.updateMatrix();leaves.setMatrixAt(index,pose.matrix);
+  }
+  leaves.computeBoundingSphere();leaves.name='Clipped-hedge-leaf-clusters';group.add(leaves);return group;
+}
+
+function mooseDetails(THREE,build,item) {
+  const group=build.assembly(item),{part}=build;
+  const ellipsoid=(name,size,position,color)=>{
+    const mesh=part(group,name,'sphere',[1,14,10],position,color);mesh.scale.fromArray(size);return mesh;
+  };
+  ellipsoid('Moose-torso',[.39,.46,.99],[0,-.03,.12],'#655746');
+  ellipsoid('Moose-shoulder',[.34,.49,.49],[0,.18,-.45],'#574a3b');
+  for(const side of [-1,1]) for(const front of [-1,1]) {
+    part(group,'Moose-leg','cylinder',[.058,.044,.86,9],[side*.25,-.64,front*.63],'#5c4e3f');
+    part(group,'Moose-hoof','cylinder',[.075,.085,.14,8],[side*.25,-1.055,front*.63],'#2c2c26');
+  }
+  part(group,'Moose-neck','cylinder',[.22,.26,.75,12],[0,.42,-.70],'#5a4d3d',{rotation:[-.44,0,0]});
+  ellipsoid('Moose-head',[.17,.27,.35],[0,.68,-.99],'#74614c');
+  ellipsoid('Moose-muzzle',[.20,.16,.21],[0,.54,-1.13],'#4c4539');
+  for(const side of [-1,1]) {
+    const ear=ellipsoid('Moose-ear',[.115,.055,.20],[side*.24,.89,-.90],'#655642');
+    ear.rotation.z=side*.28;
+    part(group,'Moose-antler-stem','cylinder',[.025,.034,.35,7],[side*.23,.96,-.91],'#b9ac8d',
+      {rotation:[.25,0,-side*.75]});
+    for(let index=0;index<3;index++) part(group,'Moose-antler-tine','cylinder',[.012,.021,.18,6],
+      [side*(.26+index*.055),1.015,-1.02+index*.09],'#c3b697',{rotation:[-.35,0,-side*.18]});
+  }
+  part(group,'Moose-tail','cylinder',[.045,.025,.25,8],[0,.04,1.08],'#625441',{rotation:[Math.PI/2,0,0]});
+  const bounds=new THREE.Box3().setFromObject(group),size=bounds.getSize(new THREE.Vector3());
+  const center=bounds.getCenter(new THREE.Vector3());
+  group.scale.set(item.sizeM[0]/size.x,item.sizeM[1]/size.y,item.sizeM[2]/size.z);
+  group.position.copy(center.multiply(group.scale).negate());return group;
+}
+
+function trainDetails(THREE,build,item) {
+  const group=build.assembly(item),{part}=build,[width,height,length]=item.sizeM;
+  const locomotive=item.kind==='train',paint=locomotive?'#d9ded7':'#d8ded8';
+  part(group,'Rail-vehicle-underframe','box',[width*.87,.42,length*.97],[0,-height*.37,0],'#394347',{metalness:.55});
+  part(group,'Rail-vehicle-body','box',[width*.97,height*.72,length*.96],[0,height*.02,0],paint,
+    {metalness:.35,roughness:.4});
+  part(group,'Rail-vehicle-roof','box',[width*.94,.16,length*.91],[0,height*.40,0],'#a6b2b0',{metalness:.5});
+  for(const side of [-1,1]) {
+    part(group,'Rail-vehicle-blue-band','box',[.035,height*.13,length*.94],
+      [side*width*.49,height*.035,0],'#27658c',{metalness:.25});
+    for(const z of [-length*.38,length*.38]) part(group,'Rail-vehicle-door','box',[.039,height*.56,1.05],
+      [side*width*.491,-height*.01,z],'#abb7b5',{metalness:.45});
+  }
+  const windows=locomotive?4:9,windowGeometry=new THREE.BoxGeometry(.045,height*.20,1.12);
+  const glazing=new THREE.InstancedMesh(windowGeometry,build.material('#243b43',.32,.17),windows*2);
+  const pose=new THREE.Object3D();let index=0;
+  for(const side of [-1,1]) for(let column=0;column<windows;column++) {
+    pose.position.set(side*width*.49,height*.16,-length*.29+column*length*.58/(windows-1));pose.updateMatrix();
+    glazing.setMatrixAt(index++,pose.matrix);
+  }
+  glazing.computeBoundingSphere();glazing.name='Rail-passenger-glazing';group.add(glazing);
+  const wheels=new THREE.InstancedMesh(new THREE.CylinderGeometry(.48,.48,.17,16),build.material('#313b3e',.65,.4),8);
+  index=0;
+  for(const side of [-1,1]) for(const bogie of [-1,1]) for(const axle of [-1,1]) {
+    pose.position.set(side*width*.30,-height/2+.48,bogie*length*.29+axle*.71);pose.rotation.z=Math.PI/2;pose.updateMatrix();
+    wheels.setMatrixAt(index++,pose.matrix);
+  }
+  wheels.computeBoundingSphere();wheels.name='Rail-bogie-wheelsets';group.add(wheels);
+  if(locomotive) {
+    part(group,'Locomotive-windscreen','box',[width*.79,height*.23,.045],[0,height*.15,-length*.482],
+      '#243b43',{metalness:.3,roughness:.15});
+    for(const side of [-1,1]) part(group,'Locomotive-headlight','box',[.32,.18,.055],
+      [side*width*.31,-height*.11,-length*.484],'#eadfb9');
+    part(group,'Pantograph-insulator','box',[1.1,.15,1.6],[0,height*.44,-length*.08],'#424e50',{metalness:.6});
+    for(const side of [-1,1]) part(group,'Pantograph-frame','cylinder',[.025,.025,.36,6],
+      [side*.25,height*.45,-length*.08],'#5c6767',{metalness:.7,rotation:[.60,0,side*.3]});
+  }
+  return group;
+}
+
+function batchActorParts(THREE,root) {
+  root.updateMatrixWorld(true);
+  const groups=new Map();
+  root.traverse(mesh=>{
+    if(!mesh.isMesh||mesh.isInstancedMesh||!mesh.material?.isMaterial) return;
+    if(!groups.has(mesh.material)) groups.set(mesh.material,[]);
+    groups.get(mesh.material).push(mesh);
+  });
+  for(const [material,meshes] of groups) {
+    if(meshes.length<3) continue;
+    const parts=meshes.map(mesh=>mesh.geometry.clone().applyMatrix4(mesh.matrixWorld));
+    const geometry=mergeGeometries(parts,false);for(const part of parts)part.dispose();
+    if(!geometry) continue;
+    for(const mesh of meshes)mesh.visible=false;
+    const mesh=new THREE.Mesh(geometry,material);mesh.name='Batched-actor-parts';mesh.castShadow=mesh.receiveShadow=true;
+    root.add(mesh);
+  }
+}
+
 export function createGroundActorModel({THREE,actor}) {
   const root=new THREE.Group(),build=builder(THREE,root);
   const item={...actor,positionM:[0,0,0],rotationRad:[0,0,0],color:actor.color??'#788e99'};
@@ -352,7 +490,14 @@ export function createGroundActorModel({THREE,actor}) {
     const model=personDetails(THREE,build,{...item,sizeM:[actor.sizeM[0],1.76,actor.sizeM[2]]});
     model.scale.setScalar(actor.sizeM[1]/1.76);
   } else if(actor.kind==='cyclist') cyclistDetails(THREE,build,item);
-  else if(actor.kind==='truck') {
+  else if(actor.kind==='moose') mooseDetails(THREE,build,item);
+  else if(actor.kind==='hedge') hedgeDetails(THREE,build,item);
+  else if(actor.kind==='train'||actor.kind==='train-carriage') trainDetails(THREE,build,item);
+  else if(actor.kind==='wall') {
+    const group=build.assembly(item),[width,height,depth]=actor.sizeM;
+    build.part(group,'Opaque-building-corner','box',actor.sizeM,[0,0,0],'#a6aa9c');
+    build.part(group,'Building-corner-coping','box',[width,height*.06,depth],[0,height*.47,0],'#7f887e');
+  } else if(actor.kind==='truck'||actor.kind==='van') {
     const group=build.assembly(item),[width,height,length]=actor.sizeM,{part}=build;
     part(group,'truck-box-body','box',[width,height*.78,length*.72],[0,height*.07,length*.12],item.color,
       {metalness:.1,roughness:.76});
@@ -365,6 +510,7 @@ export function createGroundActorModel({THREE,actor}) {
         [side*(width/2-.12),-height*.36,z],'#272b29',{rotation:[0,0,Math.PI/2]});
     }
   } else return null;
+  batchActorParts(THREE,root);
   return root;
 }
 
@@ -412,7 +558,7 @@ export function decorateGroundFurniture({THREE,root,meshes,preset}) {
       const lens=part(group,'LED-diffuser','box',[.71,.018,.27],[-1.6,height/2-.429,0],'#e5e5ce');
       lens.material.emissive.set('#ffe5ad');
       lights.push({lens});
-    } else if(item.role==='construction-cone') {
+    } else if(item.role==='construction-cone'||item.role==='practice-cone') {
       mesh.material.color.set('#dc692b');mesh.material.roughness=.88;
       const group=assembly(item);
       part(group,'cone-rubber-base','box',[.48,.055,.48],[0,-item.heightM/2+.025,0],'#363c39');
