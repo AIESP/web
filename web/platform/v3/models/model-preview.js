@@ -366,13 +366,22 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
     },
     addPrimitive(shape='box') {
       const project=controller.get(),current=project.models?.find(model=>model.id===selected?.modelId && model.kind!==IMPORTED_MESH_KIND);
-      const model=current ? structuredClone(current) : {id:'mechanical-'+Date.now().toString(36),name:locale.startsWith('en')?'Mechanical assembly':'机械装配',anchor:'origin',positionM:[0,0,0],parts:[]};
+      const en=locale.startsWith('en'),bounds=new THREE.Box3();
+      if (!current) for (const existing of project.models ?? []) {
+        const box=api.getBounds({kind:existing.kind===IMPORTED_MESH_KIND?'imported':'parametric',modelId:existing.id});
+        if (box) bounds.union(new THREE.Box3(new THREE.Vector3(...box.minM),new THREE.Vector3(...box.maxM)));
+      }
+      const positionM=bounds.isEmpty()?[.08,0,0]:[bounds.max.x+.06,bounds.min.y,(bounds.min.z+bounds.max.z)/2];
+      let name=en?'Mechanical assembly':'机械装配',index=1;
+      while ((project.models ?? []).some(model=>model.name===name)) name=(en?'Mechanical assembly ':'机械装配 ')+(++index);
+      const model=current ? structuredClone(current) : {id:'mechanical-'+Date.now().toString(36),name,anchor:'origin',positionM,parts:[]};
       let n=1;while (model.parts.some(part=>part.id==='part-'+n)) n++;
-      const part={id:'part-'+n,shape,sizeM:[.04,.02,.04],positionM:[0,.03,0],color:'#63877b',
+      const parent=current?.parts.find(part=>part.id===selected?.partId);
+      const part={id:'part-'+n,name:({box:en?'Box':'长方体',cylinder:en?'Cylinder':'圆柱体',sphere:en?'Sphere':'球体'}[shape] ?? shape)+' '+n,
+        shape,sizeM:[.04,.02,.04],positionM:parent?[parent.sizeM[0]/2+.03,0,0]:[current?(model.parts.length%6)*.06:0,.01,current?Math.floor(model.parts.length/6)*.06:0],color:'#63877b',
         ...(current && selected?.partId ? {parentId:selected.partId} : {})};
       model.parts.push(part);saveParametric(model);
-      api.select({kind:'parametric',modelId:model.id,partId:part.id});
-      showPreview?.('models');return part;
+      showPreview?.('models');api.select({kind:'parametric',modelId:model.id,partId:part.id});return part;
     },
     subscribeMeshNodes(listener){meshObservers.add(listener);listener();return ()=>meshObservers.delete(listener);},
     refresh(){panel?.refresh();},

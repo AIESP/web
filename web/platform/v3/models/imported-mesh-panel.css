@@ -1,9 +1,23 @@
 .v3-mesh-panel { min-width:0; }
+.v3-mesh-panel .v3-mesh-views { display:flex;position:sticky;top:0;z-index:3;gap:4px;padding:6px 0 10px;background:var(--panel,#fff);border-bottom:1px solid var(--line,#cadbd0);margin-bottom:10px; }
+.v3-mesh-panel .v3-mesh-views .v3-button { flex:1;min-height:32px;padding:5px 8px; }
+.v3-mesh-panel .v3-mesh-views [aria-selected=true] { color:var(--green-dark,#1e644a);background:var(--accent-light,#e5f1e9);border-color:#9fc2ae;font-weight:650; }
+.v3-mesh-panel .v3-mesh-search { margin-top:12px;min-height:34px;font:inherit; }
 .v3-mesh-panel [hidden] { display:none!important; }
 .v3-mesh-panel .v3-mesh-actions { display:flex;flex-wrap:wrap;gap:6px;align-items:center; }
 .v3-mesh-panel .v3-mesh-actions>select { flex:1 1 88px;width:auto; }
 .v3-mesh-panel .v3-mesh-actions>.v3-button { flex:0 0 auto;min-height:32px;padding:5px 9px; }
-.v3-mesh-panel .v3-mesh-placement { display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line,#cadbd0); }
+.v3-mesh-panel .v3-mesh-placement { display:grid;gap:10px;margin:0;padding:0;border:0; }
+.v3-mesh-panel .v3-mesh-selected-header { display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0; }
+.v3-mesh-panel .v3-mesh-selection-label { min-width:0; }
+.v3-mesh-panel .v3-mesh-selection-label .helper { margin:2px 0 0;font-family:ui-monospace,monospace;font-size:.7rem; }
+.v3-mesh-panel .v3-mesh-size { padding:7px 9px;margin:0;background:var(--hover,#f1f6f3);border-radius:6px;color:var(--muted,#53675e);font-size:.75rem;line-height:1.5;overflow-wrap:anywhere; }
+.v3-mesh-panel .v3-mesh-frame { margin:0;padding-left:8px;border-left:2px solid #9bbcab; }
+.v3-mesh-panel .v3-mesh-save { position:sticky;bottom:0;z-index:2;padding:10px 0;margin-top:2px;border-top:1px solid var(--line,#cadbd0);background:var(--panel,#fff); }
+.v3-mesh-panel .v3-mesh-save .v3-primary { background:var(--green,#27795e);color:#fff;border-color:var(--green,#27795e); }
+.v3-mesh-panel .v3-mesh-identifiers { border-top:1px solid var(--line,#cadbd0);padding-top:8px; }
+.v3-mesh-panel .v3-mesh-identifiers .v3-mesh-field { margin-top:8px; }
+.v3-mesh-panel .v3-mesh-assembly-link { padding:7px 9px;text-align:left;white-space:normal;font-size:.78rem; }
 .v3-mesh-panel .v3-mesh-field { display:grid;min-width:0;gap:4px;color:var(--muted,#53675e);font-size:.85rem; }
 .v3-mesh-panel :is(input,select) { min-width:0;width:100%;box-sizing:border-box;padding:6px;border:1px solid var(--line,#cadbd0);border-radius:6px;background:var(--panel,#fff);color:inherit; }
 .v3-mesh-panel input[type=checkbox] { width:16px;height:16px;accent-color:var(--accent,#27795e); }
@@ -16,7 +30,7 @@
 .v3-mesh-panel .helper { font-size:.78rem;line-height:1.5;overflow-wrap:anywhere; }
 .v3-mesh-panel .v3-mesh-import-settings .v3-mesh-field { margin-top:7px; }
 .v3-mesh-panel .v3-mesh-count { margin:14px 0 7px;color:var(--muted,#53675e);font-size:.8rem; }
-.v3-mesh-panel .v3-mesh-tree { max-height:320px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;border:1px solid var(--line,#cadbd0);border-radius:8px;padding:4px; }
+.v3-mesh-panel .v3-mesh-tree { max-height:max(220px,calc(100dvh - 320px));overflow:auto;overscroll-behavior:auto;scrollbar-gutter:stable;border:1px solid var(--line,#cadbd0);border-radius:8px;padding:4px; }
 .v3-mesh-panel .v3-mesh-tree-row { display:flex;align-items:center;gap:2px;min-width:0; }
 .v3-mesh-panel .v3-mesh-tree-row>.v3-mesh-tree-item { flex:1;min-width:0;width:auto; }
 .v3-mesh-panel .v3-mesh-tree-row>.v3-object-actions-trigger { flex:none; }
@@ -24,7 +38,9 @@
 .v3-mesh-panel .v3-mesh-tree-item:hover { background:var(--hover,#f0f5f2); }
 .v3-mesh-panel .v3-mesh-tree-item[aria-selected=true] { background:var(--accent-light,#e5f1e9);box-shadow:inset 3px 0 var(--accent,#27795e); }
 .v3-mesh-panel .v3-mesh-tree-assembly { font-weight:650;overflow-wrap:anywhere; }
-.v3-mesh-panel .v3-mesh-tree-label { min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.v3-mesh-panel .v3-mesh-tree-label { min-width:0;flex:1;overflow:hidden; }
+.v3-mesh-panel .v3-mesh-tree-name,.v3-mesh-panel .v3-mesh-tree-id { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.v3-mesh-panel .v3-mesh-tree-id { margin-top:1px;color:var(--muted,#6e8076);font:10px/1.4 ui-monospace,monospace; }
 .v3-mesh-panel .v3-mesh-tree-icon { flex:none;color:var(--muted,#61736b);font-size:.7rem; }
 .v3-mesh-panel .v3-mesh-tree-badge { flex:none;font-size:.65rem;color:var(--muted,#61736b); }
 .v3-mesh-panel .v3-mesh-tree-removed { opacity:.55;text-decoration:line-through; }
@@ -35,3 +51,5 @@
 .v3-mesh-panel .v3-mesh-primitive fieldset { grid-column:1/-1; }
 .v3-mesh-panel .v3-mesh-physics .v3-mesh-field { margin:8px 0; }
 .v3-mesh-panel .v3-mesh-physics input[type=checkbox] { margin-top:3px; }
+.v3-mesh-panel .v3-mesh-vector[data-axes="1"] { grid-template-columns:minmax(0,1fr); }
+.v3-mesh-panel .v3-mesh-vector[data-axes="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); }

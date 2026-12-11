@@ -2,6 +2,7 @@
 async page=>{
   const assert=(condition,message)=>{if (!condition) throw new Error(message);};
   await page.waitForFunction(()=>window.mechanicalFixture?.ready);
+  const browse=async()=>{const back=page.getByRole('tab',{name:'← 部件列表',exact:true});if(await back.count())await back.click();};
   const inspect=()=>page.evaluate(()=>({project:window.mechanicalFixture.project(),selection:window.mechanicalFixture.selection,errors:window.mechanicalFixture.errors}));
   assert(await page.getByRole('treeitem',{name:/stackchan-unit|core2-unit/}).count()===0,'Library electronics leaked into the mechanical tree');
   assert(await page.locator('.v3-mesh-count').textContent()==='27 个机械部件 · 1 个装配','Part count includes the duplicate source root');
@@ -10,9 +11,11 @@ async page=>{
   await page.getByRole('treeitem',{name:'Stackoma V6',exact:true}).click();
   assert(await page.evaluate(()=>!window.mechanicalFixture.models.isTransformEditable() && !!window.mechanicalFixture.models.getBounds()),'A multi-body assembly must provide full bounds and keep physical motion in its bodies');
   assert(await page.getByText('为几何建立仿真刚体',{exact:true}).isHidden(),'A multi-body assembly offers a duplicate whole-assembly collider');
-  await page.getByRole('treeitem',{name:'▣ chassis 刚体',exact:true}).click();
+  await browse();
+  await page.getByRole('treeitem',{name:/底盘 chassis/}).click();
+  await page.getByText('名称与几何层级',{exact:true}).click();
   await page.getByRole('textbox',{name:'名称',exact:true}).fill('Chassis inspection');
-  await page.getByRole('group',{name:'转角 · °',exact:true}).getByRole('spinbutton',{name:'Y',exact:true}).fill('15');
+  await page.getByRole('group',{name:'外观安装转角 · °',exact:true}).getByRole('spinbutton',{name:'Y',exact:true}).fill('15');
   await page.getByRole('button',{name:'保存修改',exact:true}).click();
   await page.waitForFunction(()=>window.mechanicalFixture.project().models[0].placements.some(placement=>placement.name==='Chassis inspection'));
   let value=await inspect();
@@ -22,11 +25,14 @@ async page=>{
   await page.getByRole('spinbutton',{name:'摩擦系数',exact:true}).fill('.55');
   await page.getByRole('button',{name:'应用物理参数',exact:true}).click();
   await page.waitForFunction(()=>window.mechanicalFixture.project().controllers.targets.find(target=>target.id==='chassis').system.plant.bodies.find(body=>body.id==='chassis').collision.friction===.55);
+  await browse();
   await page.getByRole('button',{name:'添加部件',exact:true}).click();
+  await page.getByText('名称与几何层级',{exact:true}).click();
   await page.getByRole('textbox',{name:'名称',exact:true}).fill('Bracket');
   await page.getByRole('group',{name:'尺寸 · mm',exact:true}).getByRole('spinbutton',{name:'Y',exact:true}).fill('10');
   await page.getByRole('button',{name:'保存修改',exact:true}).click();
   await page.waitForFunction(()=>window.mechanicalFixture.project().models.some(model=>model.parts?.some(part=>part.name==='Bracket' && part.sizeM[1]===.01)));
+  await browse();
   await page.getByRole('button',{name:'添加部件',exact:true}).click();
   value=await inspect();const modelId=value.selection.modelId;
   let primitive=value.project.models.find(model=>model.id===modelId);
@@ -46,12 +52,14 @@ async page=>{
   assert(plant.joints.some(joint=>joint.childId===primitive.mount.bodyId && joint.parentId==='chassis' && joint.kind==='fixed'),'Created body has no real fixed joint');
   const after=await page.evaluate(()=>window.mechanicalFixture.models.getBounds());
   for (const name of ['minM','maxM']) before[name].forEach((value,i)=>assert(Math.abs(value-after[name][i])<1e-7,'Creating a body moved its rendered geometry'));
-  await page.getByRole('treeitem',{name:'▣ hip-lower-rf 刚体',exact:true}).click();
+  await browse();
+  await page.getByRole('treeitem',{name:/hip-lower-rf/}).click();
   await page.getByRole('button',{name:'从装配移除',exact:true}).click();
   await page.getByRole('dialog').getByRole('button',{name:'从装配移除',exact:true}).click();
   await page.waitForFunction(()=>window.mechanicalFixture.project().models[0].placements.some(placement=>placement.nodeId==='hip-lower-rf' && placement.visible===false));
   await page.getByRole('checkbox',{name:'显示已移除的源部件',exact:true}).check();
-  await page.getByRole('treeitem',{name:'▣ hip-lower-rf 刚体',exact:true}).click();
+  await browse();
+  await page.getByRole('treeitem',{name:/hip-lower-rf/}).click();
   await page.getByRole('button',{name:'恢复部件',exact:true}).click();
   await page.waitForFunction(()=>window.mechanicalFixture.project().models[0].placements.some(placement=>placement.nodeId==='hip-lower-rf' && placement.visible===true));
   for (const width of [1280,768,390]) {

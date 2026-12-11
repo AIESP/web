@@ -35,7 +35,7 @@ async page=>{
     const paramBefore=f.models.getAssemblyTransform({kind:'parametric',modelId});
     const staticParam=f.models.prepareDetachBodies(['chassis'],{controllerId:'chassis'});
     const saved=staticParam.models.find(model=>model.id===modelId);
-    assert(saved.positionM[0]===2.5 && !saved.mount && !saved.productId,'Travelled generic geometry cannot retain its world position');
+    assert(Math.abs(saved.positionM[0]-paramBefore.positionM[0])<1e-6 && saved.positionM[0]>2.5 && !saved.mount && !saved.productId,'Travelled generic geometry cannot retain its world position');
     f.applyModels(staticParam.models);near(f.models.getAssemblyTransform({kind:'parametric',modelId}).positionM,paramBefore.positionM,'Parametric assembly');
     const newBound=structuredClone(f.project().models);newBound.find(model=>model.id===modelId).mount={bodyId:'chassis'};f.applyModels(newBound);f.duplicateBodyOwner();
     let code=null;try {f.models.prepareDetachBodies(['chassis'],{controllerId:'chassis'});} catch(error) {code=error.code;}
