@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createGroundTraffic,GROUND_TRAFFIC_KINDS} from '../web/platform/v3/playground/ground-traffic.js';
+import {createGroundTraffic,GROUND_TRAFFIC_KINDS,measureGroundOcclusion} from '../web/platform/v3/playground/ground-traffic.js';
+import {scanPlaygroundLidar} from '../web/platform/v3/playground/sensors.js';
 
 const zone = {id:'town',positionM:[-1.75,0,-40],headingDeg:0,
-  spawn:{positionM:[0,0,0],headingDeg:0}};
-const network = {zones:[zone],roads:[]};
+  spawn:{positionM:[0,0,0],headingDeg:0},roadIds:['town-road']};
+const network = {zones:[zone],roads:[{
+  id:'town-road',pointsM:[[-1.75,0,0],[-1.75,0,-100]],bidirectional:true,laneWidthM:3.5,speedKph:30,
+}],railways:[{
+  id:'test-rail',pointsM:[[-200,0,-40],[200,0,-40]],speedMps:14,zoneIds:['town'],
+}]};
 const traffic = (kind='pedestrian',extra={})=>createGroundTraffic({network,
   scenario:{id:kind,zoneId:'town',trafficKind:kind,...extra}});
 const approach = [0,0,-10];
@@ -109,6 +114,124 @@ test('occlusion and door templates provide the same solid geometry for all consu
   closeTo(door.openingDeg,70);
   assert.ok(door.positionM[0]<1.875);
   assert.equal(door.solid,true);
+});
+
+test('van, hedge and wall ghost targets are geometrically hidden, then emerge in the same LiDAR geometry',()=>{
+  const sensor = {id:'reference-lidar',type:'lidar',mount:{type:'world'},positionM:[0,0,0],rotationDeg:[0,0,0],
+    horizontalFovDeg:45,verticalFovDeg:20,samples:181,channels:16,maxRangeM:60};
+  for (const kind of ['occluded-pedestrian','ghost-pedestrian','occluded-cyclist','corner-pedestrian']) {
+    const controller = traffic(kind);
+    const before = controller.snapshot();
+    const targetId = before.visibility[0].targetId;
+    assert.equal(before.visibility[0].blockedCount,9,kind);
+    assert.equal(before.visibility[0].fullyOccluded,true,kind);
+    const pose = {positionM:before.visibility[0].eyeM,rotation:[0,0,0,1]};
+    const hidden = scanPlaygroundLidar({objects:before.actors},sensor,pose);
+    assert.equal(hidden.objectIds.includes(targetId),false,kind);
+    assert.ok(hidden.objectIds.some(id=>before.visibility[0].occluderIds.includes(id)),kind);
+    controller.update({timeS:0,vehiclePositionM:approach});
+    const waiting = controller.update({timeS:.6});
+    assert.deepEqual(waiting.actors[1].positionM,before.actors[1].positionM,kind);
+    const after = controller.update({timeS:2.6});
+    assert.equal(after.visibility[0].blockedCount,0,kind);
+    const visible = scanPlaygroundLidar({objects:after.actors},sensor,pose);
+    assert.equal(visible.objectIds.includes(targetId),true,kind);
+  }
+});
+
+test('visibility checks follow a rotated road and accept an explicitly positioned camera',()=>{
+  const controller = createGroundTraffic({network:{zones:[{...zone,headingDeg:90}],roads:[]},
+    scenario:{id:'rotated-ghost',zoneId:'town',trafficKind:'ghost-pedestrian'}});
+  const sample = controller.snapshot();
+  const target = sample.actors.find(value=>value.visibilityRole==='emerging-target');
+  const occluders = sample.actors.filter(value=>value.visibilityRole==='occluder');
+  assert.equal(measureGroundOcclusion({eyeM:sample.visibility[0].eyeM,target,occluders}).fullyOccluded,true);
+  const overhead = [...target.positionM];overhead[1]+=15;
+  assert.equal(measureGroundOcclusion({eyeM:overhead,target,occluders}).blockedCount,0);
+});
+
+test('scripted double lane change leaves the lane, holds the offset and returns smoothly',()=>{
+  const controller = traffic('double-lane-change');
+  controller.update({timeS:0,vehiclePositionM:approach});
+  const departure = controller.update({timeS:1.2}).actors[0];
+  assert.ok(departure.positionM[0]<0);
+  assert.ok(departure.velocityMps[0]<0);
+  closeTo(controller.update({timeS:2.1}).actors[0].positionM[0],-3.5);
+  const returning = controller.update({timeS:3.2}).actors[0];
+  assert.ok(returning.velocityMps[0]>0);
+  closeTo(controller.update({timeS:4.2}).actors[0].positionM[0],0);
+  assert.equal(returning.trajectory,'scripted-double-lane-change');
+});
+
+test('segmented trains follow the elevated rail path with fixed arc-distance spacing',()=>{
+  const tracks = {id:'graded-rail',zoneIds:['town'],speedMps:14,
+    pointsM:[[-200,0,-40],[0,4,-40],[200,8,-40]]};
+  const controller = createGroundTraffic({network:{...network,railways:[tracks]},
+    scenario:{id:'rail-connection-ramp',zoneId:'town',trafficKind:'train-crossing'}});
+  const before = controller.snapshot();
+  assert.equal(before.actors.length,4);
+  assert.ok(before.actors.every(value=>value.railwayId==='graded-rail'));
+  controller.update({timeS:0,vehiclePositionM:approach});
+  const after = controller.update({timeS:2});
+  for (let index=0;index<after.actors.length;index++) {
+    const unit = after.actors[index], initial = before.actors[index];
+    closeTo(unit.railDistanceM-initial.railDistanceM,28);
+    const dx = unit.positionM[0]+200;
+    closeTo(unit.positionM[1]-unit.sizeM[1]/2-.12,dx*.02);
+    const [pitch,yaw] = unit.rotationRad;
+    const facing = [-Math.sin(yaw),Math.sin(pitch)*Math.cos(yaw),-Math.cos(pitch)*Math.cos(yaw)];
+    for (let axis=0;axis<3;axis++) closeTo(facing[axis],unit.velocityMps[axis]/14,1e-7);
+    if (index) {
+      const prior = after.actors[index-1];
+      closeTo(prior.railDistanceM-unit.railDistanceM,(prior.sizeM[2]+unit.sizeM[2])/2+1.2);
+    }
+  }
+});
+
+test('both decks move independently without collapsing cars together at the rail endpoints',()=>{
+  const railways = [20,30].map(height=>({id:'deck-'+height,zoneIds:['town'],speedMps:14,
+    pointsM:[[-200,height,-40],[200,height,-40]]}));
+  const controller = createGroundTraffic({network:{...network,railways},
+    scenario:{id:'double-deck-rail-bridge',zoneId:'town',trafficKind:'train-crossing'}});
+  controller.update({timeS:0,vehiclePositionM:approach});
+  const during = controller.update({timeS:2});
+  assert.equal(during.actors.length,8);
+  assert.equal(new Set(during.actors.map(value=>value.id)).size,8);
+  closeTo(during.actors[4].positionM[1]-during.actors[0].positionM[1],10);
+  const complete = controller.update({timeS:100});
+  assert.equal(complete.state,'complete');
+  for (const railway of railways) {
+    const units = complete.actors.filter(value=>value.railwayId===railway.id);
+    assert.equal(new Set(units.map(value=>value.railDistanceM)).size,4);
+    assert.ok(units.every(value=>value.velocityMps.every(component=>component===0)));
+  }
+});
+
+test('train targets require an actual nonvertical railway path',()=>{
+  const create = railways=>createGroundTraffic({network:{...network,railways},
+    scenario:{id:'train',zoneId:'town',trafficKind:'train-crossing'}});
+  assert.throws(()=>create([]),{code:'INVALID_GROUND_TRAFFIC'});
+  assert.throws(()=>create([{id:'short',zoneIds:['town'],pointsM:[[0,0,0],[0,5,0]]}]),
+    {code:'INVALID_GROUND_TRAFFIC'});
+});
+
+test('opposing vehicles use the other lane and follow the actual curved, graded road',()=>{
+  const mountain = {id:'mountain',positionM:[-1.75,0,-50],headingDeg:0,roadIds:['hairpin']};
+  const road = {id:'hairpin',pointsM:[[-1.75,0,-100],[-1.75,0,-50],[-20,1,-30],[-40,1,-20]],
+    bidirectional:true,laneWidthM:3.5,speedKph:18};
+  const controller = createGroundTraffic({network:{zones:[mountain],roads:[road]},
+    scenario:{id:'mountain-hairpin-meeting',zoneId:'mountain',trafficKind:'oncoming-vehicle'}});
+  const before = controller.snapshot().actors[0];
+  closeTo(before.positionM[0],-3.5);
+  controller.update({timeS:0,vehiclePositionM:[0,0,-40]});
+  const first = controller.update({timeS:2}).actors[0];
+  assert.ok(first.velocityMps[2]>0);
+  const bend = controller.update({timeS:8}).actors[0];
+  assert.ok(bend.positionM[0]<-3.5);
+  assert.ok(bend.positionM[1]>.75);
+  assert.ok(bend.velocityMps[0]<0 && bend.velocityMps[2]>0);
+  assert.equal(bend.roadId,'hairpin');
+  closeTo(bend.roadDistanceM-first.roadDistanceM,30);
 });
 
 test('all supported target kinds produce bounded, finite box proxies on the pavement',()=>{

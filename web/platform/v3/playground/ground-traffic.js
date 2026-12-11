@@ -10,7 +10,8 @@ const vector = value => Array.isArray(value) && value.length === 3 && value.ever
 export const GROUND_TRAFFIC_KINDS = Object.freeze([
   'lead-brake', 'cut-in', 'cut-out', 'cross-traffic', 'door', 'emergency',
   'pedestrian', 'pedestrian-group', 'occluded-pedestrian', 'child', 'cyclist',
-  'construction-vehicle',
+  'construction-vehicle', 'ghost-pedestrian', 'occluded-cyclist', 'moose-intrusion',
+  'double-lane-change', 'train-crossing', 'corner-pedestrian', 'oncoming-vehicle',
 ]);
 
 const kindsByScenario = Object.freeze({
@@ -24,6 +25,10 @@ const kindsByScenario = Object.freeze({
   'occluded-pedestrian':'occluded-pedestrian', 'running-child':'child',
   'cycle-crossing':'cyclist', 'cycle-lane-edge':'cyclist',
   'works-vehicle-entry':'construction-vehicle',
+  'ghost-pedestrian-hedge':'ghost-pedestrian', 'occluded-cyclist':'occluded-cyclist',
+  'corner-pedestrian':'corner-pedestrian', 'moose-intrusion':'moose-intrusion',
+  'double-lane-change':'double-lane-change',
+  'double-deck-rail-bridge':'train-crossing', 'rail-connection-ramp':'train-crossing',
 });
 
 function invalid(message) {
@@ -67,6 +72,61 @@ function crossingPerson(id, timeS, {startX=-5, endX=5, speed=1.35, delayS=0, chi
     color:child?'#e49b39':'#487c9c', rotationRad:[0,-Math.PI/2,0],
     velocityMps:moving?[speed,0,0]:[0,0,0],
   });
+}
+
+function crossingCycle(timeS,{startX=-8,endX=8,speed=3,delayS=0,z=0}={}) {
+  const elapsedS = Math.max(0,timeS-delayS);
+  const x = advanceCrossing(startX,elapsedS,speed,endX);
+  return actor('crossing-cycle','cyclist',[.65,1.65,1.8],[x,.825,z],{
+    color:'#698c4b',rotationRad:[0,-Math.PI/2,0],
+    velocityMps:timeS>=delayS&&x<endX?[speed,0,0]:[0,0,0],
+  });
+}
+
+function occludedTargets(timeS,{vegetation=false,cyclist=false,corner=false}={}) {
+  let occluder = vegetation
+    ? actor('occluding-hedge','hedge',[2.1,2.6,8],[-3.6,1.3,4],{color:'#416c37'})
+    : actor('occluding-van','van',[2.5,3.3,7],[-3.6,1.65,4],{color:'#d6d9d3'});
+  if (corner) occluder = actor('occluding-corner','wall',[5.5,3.4,8],[-5.25,1.7,4],{color:'#99988f'});
+  const target = cyclist ? crossingCycle(timeS,{startX:-5.5,speed:4.5,delayS:.65,z:-1.2})
+    : crossingPerson('emerging-pedestrian',timeS,{startX:-5.5,endX:5.5,speed:3.4,delayS:.65,z:-1.2});
+  return [{...occluder,visibilityRole:'occluder'}, {...target,visibilityRole:'emerging-target'}];
+}
+
+function segmentIntersectsBox(eyeM,pointM,box) {
+  const yaw = box.rotationRad?.[1] ?? 0;
+  const origin = rotate(eyeM.map((value,axis)=>value-box.positionM[axis]),-yaw);
+  const destination = rotate(pointM.map((value,axis)=>value-box.positionM[axis]),-yaw);
+  let entry = 0, exit = 1;
+  for (let axis=0;axis<3;axis++) {
+    const half = box.sizeM[axis]/2, direction = destination[axis]-origin[axis];
+    if (Math.abs(direction)<1e-12) {
+      if (Math.abs(origin[axis])>half) return false;
+      continue;
+    }
+    const first = (-half-origin[axis])/direction, second = (half-origin[axis])/direction;
+    entry = Math.max(entry,Math.min(first,second));
+    exit = Math.min(exit,Math.max(first,second));
+    if (entry>exit) return false;
+  }
+  return entry<1 && exit>0;
+}
+
+export function measureGroundOcclusion({eyeM,target,occluders}) {
+  if (!vector(eyeM) || !vector(target?.positionM) || !vector(target?.sizeM) || !Array.isArray(occluders)) {
+    throw invalid('Occlusion measurement needs a camera position, target box and occluder boxes.');
+  }
+  const samples = [[0,0,0]];
+  for (const x of [-1,1]) for (const y of [-1,1]) for (const z of [-1,1]) {
+    samples.push(target.sizeM.map((size,axis)=>size*[x,y,z][axis]*.47));
+  }
+  const points = samples.map(local=>rotate(local,target.rotationRad?.[1] ?? 0)
+    .map((value,axis)=>value+target.positionM[axis]));
+  const blockers = occluders.filter(value=>value.solid && vector(value.positionM) && vector(value.sizeM));
+  const blockedCount = points.filter(point=>blockers.some(box=>segmentIntersectsBox(eyeM,point,box))).length;
+  return {source:'box-proxy-reference-rays',eyeM:[...eyeM],targetId:target.id,
+    occluderIds:blockers.map(value=>value.id),sampleCount:points.length,blockedCount,
+    visibleFraction:(points.length-blockedCount)/points.length,fullyOccluded:blockedCount===points.length};
 }
 
 const templates = {
@@ -151,11 +211,20 @@ const templates = {
     ],
   },
   'occluded-pedestrian':{
-    durationS:10,
-    sample:timeS=>[
-      actor('occluding-van','van',[2.1,2.5,5],[-3.2,1.25,2],{color:'#d6d9d3'}),
-      crossingPerson('occluded-pedestrian',timeS,{delayS:.5,z:-1.5}),
-    ],
+    durationS:5,
+    sample:timeS=>occludedTargets(timeS),
+  },
+  'ghost-pedestrian':{
+    durationS:5,
+    sample:timeS=>occludedTargets(timeS,{vegetation:true}),
+  },
+  'occluded-cyclist':{
+    durationS:4,
+    sample:timeS=>occludedTargets(timeS,{vegetation:true,cyclist:true}),
+  },
+  'corner-pedestrian':{
+    durationS:5,
+    sample:timeS=>occludedTargets(timeS,{corner:true}),
   },
   child:{
     durationS:5,
@@ -163,13 +232,7 @@ const templates = {
   },
   cyclist:{
     durationS:7,
-    sample(timeS) {
-      const x = advanceCrossing(-8,timeS,3,8);
-      return [actor('crossing-cycle','cyclist',[.65,1.65,1.8],[x,.825,0],{
-        color:'#698c4b', rotationRad:[0,-Math.PI/2,0],
-        velocityMps:x<8?[3,0,0]:[0,0,0],
-      })];
-    },
+    sample:timeS=>[crossingCycle(timeS)],
   },
   'construction-vehicle':{
     durationS:12,
@@ -178,6 +241,30 @@ const templates = {
       return [actor('works-truck','construction-vehicle',[2.5,2.65,6],[x,1.325,0],{
         color:'#d39934', rotationRad:[0,-Math.PI/2,0],
         velocityMps:x<9?[2,0,0]:[0,0,0],
+      })];
+    },
+  },
+  'moose-intrusion':{
+    durationS:5,
+    sample(timeS) {
+      const elapsedS = Math.max(0,timeS-.25);
+      const x = advanceCrossing(-6.5,elapsedS,4,6.5);
+      return [actor('crossing-moose','moose',[.9,2.25,2.6],[x,1.125,0],{
+        color:'#75634e',rotationRad:[0,-Math.PI/2,0],
+        velocityMps:timeS>=.25&&x<6.5?[4,0,0]:[0,0,0],
+      })];
+    },
+  },
+  'double-lane-change':{
+    durationS:8,
+    sample(timeS) {
+      const boundedS = Math.min(timeS,7);
+      const out = smoothShift(boundedS,.6,1.15,3.5);
+      const back = smoothShift(boundedS,2.7,1.15,3.5);
+      const lateralSpeed = -shiftSpeed(boundedS,.6,1.15,3.5)+shiftSpeed(boundedS,2.7,1.15,3.5);
+      return [car('double-lane-change-car',[-out+back,.75,26-10*boundedS],{
+        color:'#537e9b',rotationRad:[0,Math.atan2(-lateralSpeed,10),0],
+        velocityMps:[lateralSpeed,0,timeS<7?-10:0],trajectory:'scripted-double-lane-change',
       })];
     },
   },
@@ -231,13 +318,124 @@ function trafficFrame(network,zone,definition) {
   return nearest ?? {yaw:heading,origin:laneOrigin(zone,heading)};
 }
 
+function railwayRotation([x,y,z]) {
+  const horizontal = Math.hypot(x,z);
+  const right = [-z/horizontal,0,x/horizontal];
+  const up = [-right[2]*y,right[2]*x-right[0]*z,right[0]*y];
+  const yaw = Math.asin(clamp(-x,-1,1));
+  if (Math.abs(x)>.9999999) return [Math.atan2(up[2],up[1]),yaw,0];
+  return [Math.atan2(y,-z),yaw,Math.atan2(-up[0],right[0])];
+}
+
+function prepareTrafficPath(pointsM,referenceM) {
+  if (!Array.isArray(pointsM) || pointsM.length<2 || !pointsM.every(vector)) {
+    throw invalid('Traffic motion needs a three-dimensional path.');
+  }
+  const segments = [];
+  let lengthM = 0, nearestM = 0, nearestDistance = Infinity;
+  for (let index=1;index<pointsM.length;index++) {
+    const first = pointsM[index-1], second = pointsM[index];
+    const delta = second.map((value,axis)=>value-first[axis]);
+    const length = Math.hypot(...delta);
+    if (length<.001 || Math.hypot(delta[0],delta[2])<.001) throw invalid('Traffic paths need nonvertical, nonzero segments.');
+    const direction = delta.map(value=>value/length);
+    const along = clamp(direction.reduce((sum,value,axis)=>sum+value*(referenceM[axis]-first[axis]),0),0,length);
+    const nearest = first.map((value,axis)=>value+direction[axis]*along);
+    const distance = Math.hypot(...nearest.map((value,axis)=>value-referenceM[axis]));
+    if (distance<nearestDistance) {nearestDistance=distance;nearestM=lengthM+along;}
+    segments.push({startM:lengthM,first,direction,lengthM:length});
+    lengthM+=length;
+  }
+  function pointAt(distanceM) {
+    const segment = segments.find(value=>distanceM<=value.startM+value.lengthM) ?? segments.at(-1);
+    const localM = clamp(distanceM-segment.startM,0,segment.lengthM);
+    return {positionM:segment.first.map((value,axis)=>value+segment.direction[axis]*localM),direction:segment.direction};
+  }
+  return {lengthM,nearestM,nearestDistance,pointAt};
+}
+
+function createRailwayTrain(railway,zone) {
+  const {lengthM,nearestM,pointAt} = prepareTrafficPath(railway.pointsM,zone.positionM);
+  if (lengthM<50) throw invalid('A moving train needs at least 50 m of continuous track.');
+  const speed = railway.speedMps ?? 14;
+  if (!Number.isFinite(speed) || speed<=0 || speed>80) throw invalid('Train speed must be greater than 0 and at most 80 m/s.');
+  const sizes = [[3.05,4.5,17],[3.05,4.15,19.5],[3.05,4.15,19.5],[3.05,4.15,19.5]];
+  const units = [];
+  let offsetM = 0;
+  for (const [index,sizeM] of sizes.entries()) {
+    if (index) offsetM+=(sizes[index-1][2]+sizeM[2])/2+1.2;
+    if (offsetM+sizeM[2]/2+10>lengthM) break;
+    units.push({sizeM,offsetM,index});
+  }
+  const trainLengthM = units.at(-1).offsetM+units.at(-1).sizeM[2]/2;
+  const initialM = clamp(nearestM-40,trainLengthM+1,lengthM-10);
+  const durationS = (lengthM-initialM)/speed;
+  return {
+    durationS,
+    sample(timeS) {
+      const frontM = Math.min(lengthM,initialM+timeS*speed);
+      const velocity = timeS<durationS ? speed : 0;
+      return units.map(({index,sizeM,offsetM})=>{
+        const point = pointAt(frontM-offsetM);
+        return actor(railway.id+':'+(index?'train-carriage-'+index:'train-locomotive'),index?'train-carriage':'train',sizeM,
+          [point.positionM[0],point.positionM[1]+sizeM[1]/2+.12,point.positionM[2]],{
+            color:index?'#cbd5d7':'#356f7a',rotationRad:railwayRotation(point.direction),
+            velocityMps:point.direction.map(value=>value*velocity),worldSpace:true,
+            railwayId:railway.id,railDistanceM:frontM-offsetM,
+          });
+      });
+    },
+  };
+}
+
+function createTrainTemplate(network,zone) {
+  const routes = (network.railways ?? []).filter(value=>value.zoneIds?.includes(zone.id));
+  if (!routes.length && zone.railPathM) routes.push({id:zone.id,pointsM:zone.railPathM,speedMps:14});
+  if (!routes.length) throw invalid('A moving train needs the zone’s three-dimensional railway path.');
+  const trains = routes.map(route=>createRailwayTrain(route,zone));
+  return {durationS:Math.max(...trains.map(train=>train.durationS)),
+    sample:timeS=>trains.flatMap(train=>train.sample(timeS))};
+}
+
+function createOncomingTemplate(network,zone) {
+  const roads = (network.roads ?? []).filter(value=>value.bidirectional && zone.roadIds?.includes(value.id))
+    .map(road=>({road,path:prepareTrafficPath(road.pointsM,zone.positionM)}))
+    .sort((first,second)=>first.path.nearestDistance-second.path.nearestDistance);
+  if (!roads.length) throw invalid('Opposing traffic needs a linked two-way road.');
+  const {road} = roads[0];
+  let path = roads[0].path;
+  const direction = path.pointAt(path.nearestM).direction;
+  const egoForward = rotate([0,0,-1],roadHeading(network,zone));
+  if (direction[0]*egoForward[0]+direction[2]*egoForward[2]>=0) {
+    path = prepareTrafficPath([...road.pointsM].reverse(),zone.positionM);
+  }
+  const initialM = Math.max(0,path.nearestM-28);
+  const speed = Math.min(5,(road.speedKph ?? 20)/3.6);
+  const durationS = (path.lengthM-initialM)/speed;
+  return {
+    durationS,
+    sample(timeS) {
+      const distanceM = Math.min(path.lengthM,initialM+timeS*speed);
+      const point = path.pointAt(distanceM);
+      const horizontal = Math.hypot(point.direction[0],point.direction[2]);
+      const offset = road.laneWidthM/2;
+      const positionM = [point.positionM[0]-point.direction[2]/horizontal*offset,
+        point.positionM[1]+.75,point.positionM[2]+point.direction[0]/horizontal*offset];
+      return [car('opposing-car',positionM,{worldSpace:true,color:'#9e725d',
+        rotationRad:railwayRotation(point.direction),roadId:road.id,roadDistanceM:distanceM,
+        velocityMps:point.direction.map(value=>value*(timeS<durationS?speed:0)),
+      })];
+    },
+  };
+}
+
 function resolveScenario(network, scenarioId, scenario) {
   const definition = scenario ?? network.scenarios?.find(value=>value.id===scenarioId);
   if (!definition) return {id:scenarioId ?? null, kind:null, zone:null};
   const kind = definition.trafficKind ?? kindsByScenario[definition.id ?? scenarioId];
   const zoneId = definition.zoneId ?? definition.zoneIds?.[0];
   const zone = network.zones?.find(value=>value.id===zoneId);
-  if (kind && !templates[kind]) throw invalid('Unknown traffic target type.');
+  if (kind && !GROUND_TRAFFIC_KINDS.includes(kind)) throw invalid('Unknown traffic target type.');
   if (kind && (!zone || !vector(zone.positionM))) throw invalid('Traffic targets need an existing ground zone.');
   return {id:definition.id ?? scenarioId,kind,zone,definition};
 }
@@ -246,7 +444,9 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
   if (!network || !Number.isFinite(timeS) || timeS<0) throw invalid('Traffic targets need a network and nonnegative time.');
   const selected = resolveScenario(network,scenarioId,scenario);
   const {zone,kind,definition} = selected;
-  const template = templates[kind];
+  let template = templates[kind];
+  if (kind==='train-crossing') template = createTrainTemplate(network,zone);
+  if (kind==='oncoming-vehicle') template = createOncomingTemplate(network,zone);
   const {yaw,origin} = zone && template ? trafficFrame(network,zone,definition) : {yaw:0,origin:[0,0,0]};
   const triggerDistanceM = clamp(definition?.triggerDistanceM ?? 32,5,100);
   let currentTimeS = timeS, triggerTimeS = null;
@@ -254,21 +454,31 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
   function snapshot() {
     const elapsedS = triggerTimeS===null ? 0 : Math.max(0,currentTimeS-triggerTimeS);
     const transform = target=>{
+      const id = 'traffic:'+selected.id+':'+target.id;
+      if (target.worldSpace) {
+        const {worldSpace,...value} = target;
+        return {...value,id,velocityMps:triggerTimeS===null?[0,0,0]:value.velocityMps};
+      }
       const local = rotate(target.positionM,yaw);
       const velocity = rotate(target.velocityMps,yaw);
-      return {...target,id:'traffic:'+selected.id+':'+target.id,
+      return {...target,id,
         positionM:local.map((value,index)=>value+origin[index]),
         rotationRad:[target.rotationRad[0],target.rotationRad[1]+yaw,target.rotationRad[2]],
         velocityMps:triggerTimeS===null?[0,0,0]:velocity,
       };
     };
+    const actors = template?template.sample(elapsedS).map(transform):[];
+    const occluders = actors.filter(value=>value.visibilityRole==='occluder');
+    const targets = actors.filter(value=>value.visibilityRole==='emerging-target');
+    const eye = rotate([0,1.4,24],yaw).map((value,axis)=>value+origin[axis]);
     const state = triggerTimeS===null ? 'waiting' : elapsedS>=template.durationS ? 'complete' : 'running';
     return {
       scenarioId:selected.id,zoneId:zone?.id ?? null,source:'kinematic-targets',
       trafficKind:kind ?? null,state:template?state:'inactive',triggered:triggerTimeS!==null,
       trigger:template?{positionM:[...origin],headingDeg:yaw*180/Math.PI,radiusM:triggerDistanceM}:null,
       triggerTimeS,timeS:currentTimeS,elapsedS,
-      actors:template?template.sample(elapsedS).map(transform):[],signals:[],
+      actors,signals:[],
+      visibility:targets.map(target=>measureGroundOcclusion({eyeM:eye,target,occluders})),
     };
   }
 
