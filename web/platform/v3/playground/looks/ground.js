@@ -354,6 +354,19 @@ function batchStaticGeometry(THREE,root) {
   }
 }
 
+function releaseReplacedGeometries(root) {
+  const retained=new Set(),replaced=new Set();
+  root.traverse(mesh=>{
+    if(!mesh.geometry) return;
+    let visible=mesh.visible;
+    for(let parent=mesh.parent;parent&&parent!==root;parent=parent.parent) visible&&=parent.visible;
+    (visible?retained:replaced).add(mesh.geometry);
+  });
+  // Geometry instances may be shared with visible foliage or fixtures.
+  // Dispose only GPU buffers no longer referenced by a visible scene mesh.
+  for(const geometry of replaced) if(!retained.has(geometry)) geometry.dispose();
+}
+
 export async function decorate({THREE,root,meshes,preset,texture,model,signal,invalidate}) {
   const scenery=new THREE.Group();scenery.name='Chinese-road-campus-surroundings';root.add(scenery);
   const [asphalt,concrete,gravel,meadow,environment,barrier,grass,shrub]=await Promise.all([
@@ -376,6 +389,7 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,in
   const weather=createWeather(THREE,scenery,preset),dryRoad=new THREE.Color('#ffffff'),wetRoad=new THREE.Color('#7c8585');
   scenery.traverse(node=>{if(node.isMesh){node.userData.framingIgnore=true;node.userData.pickIgnore=true;}});
   batchStaticGeometry(THREE,root);
+  releaseReplacedGeometries(root);
   invalidate();
   return {environment:{equirectangular:environment,rotationDeg:0},
     update(frame){
