@@ -81,5 +81,5 @@ test('AI reads authored project topology with bounded summary and explicit relat
   const mechanics=await services.execute('project_connections',{view:'mechanical'});
   assert.ok(mechanics.nodes.some(node=>node.kind==='body'));assert.ok(mechanics.edges.length>0);
   assert.ok(mechanics.edges.every(edge=>edge.category==='mechanical'&&typeof edge.path==='string'));
-  await assert.rejects(services.execute('project_connections',{controllerId:'missing'}),error=>error.code==='PROJECT_TARGET_NOT_FOUND');
+  await assert.rejects(services.execute('project_connections',{scopeControllerId:'missing'}),error=>error.code==='PROJECT_TARGET_NOT_FOUND');
 });

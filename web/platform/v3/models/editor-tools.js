@@ -130,10 +130,10 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     const spec=editMechanicalAssembly(target.system,input.operation,{modelBindings:modelBindings(controller.get())});
     return system.apply(spec,tx,id);
   },{mutates:true,advancesEpoch:true});
-  add('project_connections','Read the saved whole-project control buses, power rails and mechanical relationships. Start with summary; request control, power or mechanical for authored nodes/edges with exact configuration paths. This does not verify firmware execution or physical wiring.',object({view:choice('summary','control','power','mechanical'),controllerId:string()}),async input=>{
+  add('project_connections','Read the saved whole-project control buses, power rails and mechanical relationships. Start with summary; omit scopeControllerId for the whole project, or supply an explicit controller instance. Request control, power or mechanical for authored nodes/edges with exact configuration paths. This does not verify firmware execution or physical wiring.',object({view:choice('summary','control','power','mechanical'),scopeControllerId:string()}),async input=>{
     const {projectConnectionGraph}=await import('../system/project-diagram.js');
-    if(input.controllerId)controller.getTarget(input.controllerId);
-    const graph=projectConnectionGraph(controller.get(),{catalog,...(input.controllerId?{scopeControllerId:input.controllerId}:{})});
+    if(input.scopeControllerId)controller.getTarget(input.scopeControllerId);
+    const graph=projectConnectionGraph(controller.get(),{catalog,...(input.scopeControllerId?{scopeControllerId:input.scopeControllerId}:{})});
     const result={projectId:graph.projectId,summary:graph.summary,groups:graph.groups,notes:graph.notes};
     if(input.view&&input.view!=='summary'){
       const edges=graph.edges.filter(edge=>edge.category===input.view),linked=new Set(edges.flatMap(edge=>[edge.from,edge.to]));
