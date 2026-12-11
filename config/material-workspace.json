@@ -3142,10 +3142,11 @@
     },
     {
       "path": "docs/platform/playgrounds.md",
-      "sha256": "919eb597536e934a9b8115eb40e56c8b0d610e5d0f213ba862898d87a39195ae",
-      "bytes": 2420,
+      "sha256": "5f71681a023992deb7da46e1f53e024a808a4dc5cda49dab70d47bfab6145870",
+      "bytes": 3879,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "919eb597536e934a9b8115eb40e56c8b0d610e5d0f213ba862898d87a39195ae"
     },
     {
       "path": "docs/platform/port-model-repair-round02-20261201.md",
@@ -30502,6 +30503,13 @@
       "mode": 420
     },
     {
+      "path": "tools/platform-playground-sensors-test.mjs",
+      "sha256": "a15f6a8cb2e266cf8e499387d6ac161807a2c108576af47855ef7a0154ddb701",
+      "bytes": 5467,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/platform-playground-test.mjs",
       "sha256": "c555d125f7babe40364aeaff23b0589c6d14f7744090d040ccf3ef6376accec5",
       "bytes": 3245,
@@ -42069,8 +42077,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "1770ac0a466e31254c94f3eab49bbbb18cb42ab5050976c661507c58d6eb52e4",
-      "bytes": 70593,
+      "sha256": "d9019da50f219be1c1600fe048af98a59a9b1d17687c63107f0680cc2d7a6960",
+      "bytes": 76396,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
@@ -42307,8 +42315,8 @@
     },
     {
       "path": "web/platform/v3/agent/session.js",
-      "sha256": "36e13ca1e10dc4b2fe4aff67cde1ef904d9f16317f941e17d46ffaaa33aa7dc7",
-      "bytes": 13183,
+      "sha256": "07190a6d036f572ed698b26beba17aeca2f25dea2217b493d8b71355776fe820",
+      "bytes": 13233,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "3432da0c931907ea6b2810af115ccde0763cc1011494f43782edee4fa70369ea"
@@ -42413,10 +42421,11 @@
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/drive-ui.js",
-      "sha256": "0b2dd54b63f43c8bc643d1b7e96fa177061e537f1d12ad625829838d33c52152",
-      "bytes": 6999,
+      "sha256": "6bb2b62a1d78f94b7971d335141a4de1a891216e53abcc387474d94b40c44700",
+      "bytes": 7034,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "0b2dd54b63f43c8bc643d1b7e96fa177061e537f1d12ad625829838d33c52152"
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/electronics.js",
@@ -42566,8 +42575,8 @@
     },
     {
       "path": "web/platform/v3/panels.js",
-      "sha256": "ff570388b7af230068740579c7d8254eaea1c2418aae44651502a5e49bcb1e1c",
-      "bytes": 10266,
+      "sha256": "1bb57eb0501edc860e064c7a8be3fdd4e04cf09ddddce9c56a038bbd1d3f9d23",
+      "bytes": 10506,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "f516181340265f702eb196c78d94df7a5ca9b9cf405652072d1b881567248998"
@@ -42580,6 +42589,447 @@
       "addedAfterImport": true
     },
     {
+      "path": "web/platform/v3/playground/assets/air/brick-albedo.webp",
+      "sha256": "968772ac5e9d23ff717349bb91f176b477db175453d49680a0b925808df3fbeb",
+      "bytes": 138704,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/brick-arm.webp",
+      "sha256": "8368566efb11c3ea815f55005070d081ea38de4fbd8e63987093acc18140630f",
+      "bytes": 123066,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/brick-normal.webp",
+      "sha256": "ae1322248cbdd4fe7c1f50b71e81e96814b03559b9f71f4176df5529dd494f6f",
+      "bytes": 305848,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/concrete-albedo.webp",
+      "sha256": "3180e5a7921bb7e6b3583d3a00864105543d20d4ee967d79706278561faa01d5",
+      "bytes": 102170,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/concrete-arm.webp",
+      "sha256": "3bc307cebdc389152d053cb18faa44291d479be878878483b539f03ed85d599e",
+      "bytes": 125398,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/concrete-normal.webp",
+      "sha256": "6f5ce554350fbd447e7d7667ef46c4b698418102836ee1c4da2f61abcbbe4f96",
+      "bytes": 173460,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/pipework.glb",
+      "sha256": "bb5941280c1d345fe2ecc0f5aa1540deccc0ba5d1b43adf40792494bc4fb4c8c",
+      "bytes": 1392960,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/provenance.json",
+      "sha256": "62d2ca17b295150febdab9f4fc5f3827eb1af9388d1fdf528b8de12fd79b65f9",
+      "bytes": 16225,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/roof-albedo.webp",
+      "sha256": "90972efb2b0ab851c437023a80dc3b95796e1aeec6c30153245456b8dcc45abf",
+      "bytes": 86900,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/roof-arm.webp",
+      "sha256": "b21901169de818edd54b4a8bf343e8ace89bbb30f9056e2813630c687e76ff84",
+      "bytes": 15542,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/roof-normal.webp",
+      "sha256": "004ea4a480e2db32cedd38fe24535358e423783d02d33fe94b54ef51129387d1",
+      "bytes": 18394,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/yard-albedo.webp",
+      "sha256": "4904071e8620ccaebf6521bbe8f361499a7a98be5dc6691fd4f1aa40a0346368",
+      "bytes": 123352,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/yard-arm.webp",
+      "sha256": "fed45c06cd2e2c31c143bc948248a124ed98475b07ac8595881ce067bf97fdd9",
+      "bytes": 105176,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/yard-normal.webp",
+      "sha256": "b9e3fab0a1ca9ea7f6f0d22a7868e55f14f17f2e3cff74ea1c686dd1ce74a0e9",
+      "bytes": 166444,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/air/yard-sky.webp",
+      "sha256": "959e871c86cf76c73d38a49f3f06b93d50f13c8bfe8c4aaf4c249c2a702ac60d",
+      "bytes": 257906,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/asphalt-albedo.webp",
+      "sha256": "97ac50715a40107c38d82be3113a65d4a6e039133ad1be29e4a4557179d84572",
+      "bytes": 1196188,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/asphalt-arm.webp",
+      "sha256": "3c2f090f9dcbf8a6ff2bd675f8ebd7000225d214ce564a772a862fe6a215c5dd",
+      "bytes": 3468,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/asphalt-normal.webp",
+      "sha256": "b9234afb546246d30c6c3c5410022e5edf3e75a8ade571a585354c732dddb5e4",
+      "bytes": 205446,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/concrete-albedo.webp",
+      "sha256": "e344a9aba26beae0e0d9244ebe39edacec850130612a659cec339d401a8cfea2",
+      "bytes": 386516,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/concrete-arm.webp",
+      "sha256": "b588fa66eff669c7a0cd9ee9fd5695d2797349d349d47f51f85b7e4c5ab16c7f",
+      "bytes": 46824,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/concrete-normal.webp",
+      "sha256": "a8de1a13a1dcf05c174f9ea4bbe3cc9da3fd92d67311b45ad27036d6ef00ff6c",
+      "bytes": 269310,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/concrete_road_barrier_02/concrete_road_barrier_02.bin",
+      "sha256": "254ee05467733e224e127dc76e019e5b5211c0da4248fa3fc75117ec005d7c90",
+      "bytes": 542900,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/concrete_road_barrier_02/concrete_road_barrier_02_1k.gltf",
+      "sha256": "52d13b5105ce861db5dd1413a1a924ad5594dee5a8eb37dbe1a9df441fcd7caf",
+      "bytes": 2910,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/concrete_road_barrier_02/textures/concrete_road_barrier_02_arm_1k.jpg",
+      "sha256": "8c271cabb4cb06ca5466681ff6e667499afa2234e7cafaf01770a2225b069106",
+      "bytes": 87998,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/concrete_road_barrier_02/textures/concrete_road_barrier_02_diff_1k.jpg",
+      "sha256": "2ff33b19d8f354d2e93502b40ea2540ed451c0a93bfb187802472c104132749d",
+      "bytes": 233564,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/concrete_road_barrier_02/textures/concrete_road_barrier_02_nor_gl_1k.jpg",
+      "sha256": "7c80374dca29a25722823d79b05c1b0202184540137ba87a6d526f896c621c21",
+      "bytes": 123041,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/farm-field.hdr",
+      "sha256": "a3e7b058b8dcfc9c28cc99bea27c17090312768a5ea5417b0b7df27037b1a3b9",
+      "bytes": 1341057,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/grass_bermuda_01/grass_bermuda_01.bin",
+      "sha256": "b98be48b43afb9d57f6c722d918a49996635064b829b16dc14ef4a48c0f04dae",
+      "bytes": 32260,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/grass_bermuda_01/grass_bermuda_01_1k.gltf",
+      "sha256": "a1e5bb7fcf33721dc4844d7acacab80759fccec659f1ea643f8701afc542e207",
+      "bytes": 32912,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/grass_bermuda_01/textures/grass_bermuda_01_arm_1k.jpg",
+      "sha256": "e73271d96c31f07b3546bfb7e6627811860055fb447b70d251e9f0d9663d7814",
+      "bytes": 72708,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/grass_bermuda_01/textures/grass_bermuda_01_diff_1k.jpg",
+      "sha256": "156a348bf59c6ac2a6bcb101fc0603b6ce9941181a27fc1d748910c37f6205db",
+      "bytes": 40125,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/grass_bermuda_01/textures/grass_bermuda_01_nor_gl_1k.jpg",
+      "sha256": "332761cea5174628863ba6da04c75c9b552287ab7a9bc65bd4d0656fb7d53e76",
+      "bytes": 111395,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/gravel-albedo.webp",
+      "sha256": "baadbc34164ee48194c75ee87f03e82ea1cd9fc01864b13c8033e8bf0ddcc3a0",
+      "bytes": 126564,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/gravel-arm.webp",
+      "sha256": "39f6ae942b99e896191c1075809c0a211dfcbeee5ebbd4eb6438db8363cf4dae",
+      "bytes": 5104,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/gravel-normal.webp",
+      "sha256": "13c47a86ec79a4ae0d905a61648bba8b5172817f41d93d7e47b7295b6dc1e5db",
+      "bytes": 128126,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/meadow-albedo.webp",
+      "sha256": "0cb43d6bfc3cb1633c28d2e9f98e48481d90db356be1e57ffe845ba8dfd6a771",
+      "bytes": 271486,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/meadow-arm.webp",
+      "sha256": "75d0206f765b6e678e340259b8d158188ca1f9fe2b7867a1ba3f724dc591666f",
+      "bytes": 44890,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/meadow-normal.webp",
+      "sha256": "4a52f72ae5e56e5263996cd56c216e66d37453c77ac90adfc8f8d7006e291814",
+      "bytes": 58474,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/provenance.json",
+      "sha256": "75926e942914efd89ae4c6c64429bee9ae691ab5114871cd88b633b08fd8287d",
+      "bytes": 23719,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/shrub_03/shrub_03.bin",
+      "sha256": "bf4df21e6d2a2bc5f00b4c9142f776171fe7da00cf960001825748067af542b6",
+      "bytes": 238684,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/shrub_03/shrub_03_1k.gltf",
+      "sha256": "b76d7c14bc027e834e82d3f984c32b5d060e62908aa90ff9420a637ca253a8ea",
+      "bytes": 7296,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/shrub_03/textures/shrub_03_arm_1k.jpg",
+      "sha256": "5fd970d2b307cadebafa3a72d2022174b5efb6b54f1d1195f9a16a108edb71a6",
+      "bytes": 65951,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/shrub_03/textures/shrub_03_diff_1k.jpg",
+      "sha256": "caaa2604e020a5078325f5133b24661df86abdcb4d31d7bfb359285e70fd23ff",
+      "bytes": 155330,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/ground/shrub_03/textures/shrub_03_nor_gl_1k.jpg",
+      "sha256": "ec49e53b62611a6b02fca9b1aae400ff98467e280fb8e7d2311d39142e3034fb",
+      "bytes": 87743,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/harbor-environment.webp",
+      "sha256": "19f633d50bf792071f315c6441ddb6d09c72cd73e695770535276d34846ded25",
+      "bytes": 245066,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/harbor-light.hdr",
+      "sha256": "6a0f8702de4f4156836cde30162b470e8dd9da014b0a32689f95ae863af653b2",
+      "bytes": 1514171,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/provenance.json",
+      "sha256": "a06089599d174217ebb705f6ea0aef6d44f0be7800ae0d63490e83d3c625b468",
+      "bytes": 13402,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/reef-boulder.glb",
+      "sha256": "65d8b76606cf1fba0cc251d57b1e5bdddb2a2e270c2388e9c55acdd924e38eee",
+      "bytes": 835104,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/reef-ledge.glb",
+      "sha256": "fa157dcf00b45dfa05154b0e4616acd73b1035a4c276faf4f1fce877004059b2",
+      "bytes": 1065964,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/reef-sediment-arm.webp",
+      "sha256": "392e8b2557cb37ae65bb00e512d7d71e1d753179ff70976ddf811d28faabc799",
+      "bytes": 102906,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/reef-sediment-color.webp",
+      "sha256": "8aefb2dbc28b9dd65c60d75880fe85faa4103d226e0b44dc04c1404ca3eeb953",
+      "bytes": 427218,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/reef-sediment-normal.webp",
+      "sha256": "5bd4d18828980eab34a92508b29a85ac73a4264833eb48f63ae9041be4e62d38",
+      "bytes": 271088,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/weathered-pier-arm.webp",
+      "sha256": "c1548ca348a944defc873e28548b8a12674ac9de0f4d4f411e75c123545d3552",
+      "bytes": 24492,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/weathered-pier-color.webp",
+      "sha256": "4616761b3da21e9e3a7fedfad5b34744076439387e761c3f02b1c951337f77ac",
+      "bytes": 98336,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/assets/water/weathered-pier-normal.webp",
+      "sha256": "52df29843261db95eb34e71c1a2da708fc72682b5a401cc3696644f5aea112a9",
+      "bytes": 41948,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/cameras.js",
+      "sha256": "4f3efb79628eb11c480b45b557e251a4e9325d6ccba59a6ee67279c99362a38e",
+      "bytes": 7265,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/environment-fields.js",
+      "sha256": "3e4d5b917d1afb63ec39d4ad8d159072841accdc72ab5b85fef8d2fbc5fc9f18",
+      "bytes": 12245,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/light-rig.js",
+      "sha256": "e68befc823e9827fa74281d722253a49f529f32932c7b67616ef636f1f3fc803",
+      "bytes": 2333,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/lighting.js",
+      "sha256": "9aac7a88c0505367f5f394bccfe44a47758030ef22c38fe638cc648ee34ff60f",
+      "bytes": 5024,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/looks/air.js",
+      "sha256": "49e1b880b85826a855af47dbac5069a190d16977fa006dab4a2de3c5611a2992",
+      "bytes": 16517,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/looks/ground.js",
+      "sha256": "7fc019f92d7a69da4f93cde4d03c886be695138ef83f6f61d9976a0760d05021",
+      "bytes": 15033,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/looks/water.js",
+      "sha256": "05ead4f8e39add340db29a0aaa9bf0c8c268da6ee5640649e35e2949864fd703",
+      "bytes": 23708,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/navigator.js",
+      "sha256": "55946afdfebc213c510bd56dec7aa998589a5548c342f1d38a074e34a9dd21d9",
+      "bytes": 7076,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "web/platform/v3/playground/physics.js",
       "sha256": "f7e0b69c4090137b9c87716bcb371575b8e1047fb487875304efa92e68f4f6a0",
       "bytes": 4556,
@@ -42588,25 +43038,77 @@
     },
     {
       "path": "web/platform/v3/playground/presets.js",
-      "sha256": "3b028d0832290648bbc0d9624d32adfaa8e3c84d8b1183e98b78d7f5243f740d",
-      "bytes": 9743,
+      "sha256": "53f3e161a8b5dbeb1cbac40e86dd34f5ede253fff54d7568692bcdb5ed21e423",
+      "bytes": 10121,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "3b028d0832290648bbc0d9624d32adfaa8e3c84d8b1183e98b78d7f5243f740d"
+    },
+    {
+      "path": "web/platform/v3/playground/render-assets.js",
+      "sha256": "e5b359c039cfe3bdc3c2f618515b9cab492372e3b2ed0c1c5f1a899a0a3812d2",
+      "bytes": 6101,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/rig-ui.js",
+      "sha256": "0dcf8e0e0dd59e241e8ff671f6e11e57bfcba18b11a16dc59057165697c9d07e",
+      "bytes": 15826,
       "mode": 420,
       "addedAfterImport": true
     },
     {
       "path": "web/platform/v3/playground/scene.js",
-      "sha256": "0054024ab0ef2ec94b11c830fda696ce6ca28ccbbe6d01e967b069b82e3e5be0",
-      "bytes": 5795,
+      "sha256": "63515f01a76cd2704add863f76af167ec7e7c54c844db597f289132a06dc40f8",
+      "bytes": 9219,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "8ef42140b3a23a8d1c4d1e67b7d77bd22f42767ef31a554bb8f7794ad2c5e032"
     },
     {
-      "path": "web/platform/v3/playground/workbench.js",
-      "sha256": "a8b8811567d73afb23b47ec1ff6fdbf10166e196418c366ddc75af7ea07f3545",
-      "bytes": 14492,
+      "path": "web/platform/v3/playground/sensors.js",
+      "sha256": "97fb9aeb664bd9bb77da92256352592dbb51cb294c0d0d26835d369d921b3f05",
+      "bytes": 9818,
       "mode": 420,
       "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/vendor/BufferGeometryUtils.js",
+      "sha256": "e6bb5add7dc86089ce1affbecc53b3d9514f2cb3ebf4c6d684efd2666a6844fa",
+      "bytes": 35569,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/vendor/GLTFLoader.js",
+      "sha256": "3e21e5f1e7cbe8630751a8c45a54d50cc3a5c940be85d376603bdc0d23b114a6",
+      "bytes": 114762,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/vendor/HDRLoader.js",
+      "sha256": "f4f6b5b434938e30bd9b09443d1da827f60f1dc15b1010e8e8170f2f17b92a1f",
+      "bytes": 12484,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "507d26e185c2c2c621f7a89a06241e5e7c78ca440c36905d85124e4933280bfc"
+    },
+    {
+      "path": "web/platform/v3/playground/vendor/README.md",
+      "sha256": "abc66f4f3cf1d26cc5d249e41edacab18c29fd4c6d92734ab6e31998a95a80d4",
+      "bytes": 347,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/workbench.js",
+      "sha256": "b200c73271f2fc1516bfce0e0704d6076ba1c02338a358c11c1a2eac9cef0ae4",
+      "bytes": 15435,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "a8b8811567d73afb23b47ec1ff6fdbf10166e196418c366ddc75af7ea07f3545"
     },
     {
       "path": "web/platform/v3/project-sharing.js",
@@ -42647,8 +43149,8 @@
     },
     {
       "path": "web/platform/v3/project-tools.js",
-      "sha256": "c7e069cd82bfdff653ee975594b02b9fe6836d60490efc3ac3ed61f855212e93",
-      "bytes": 36541,
+      "sha256": "adbb2852e3e58393bcf55d2f7bca3f9e467882bbed826eb6832d2992e799f69a",
+      "bytes": 37690,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "5374f53e0a1a8268604ad9fec9cc2f2b1e86794704a3c7dd3593875442365bd7"
@@ -42779,15 +43281,16 @@
     },
     {
       "path": "web/platform/v3/system/system-panel.css",
-      "sha256": "2f3a064853f768a6167eacd611ee286e9fd0c2cb2ad2ddf477b410d266c5a5bf",
-      "bytes": 5527,
+      "sha256": "005522c4b465bf835d9259de2bf7cc8c2671e8c7f86f344439d7c8e7603572dc",
+      "bytes": 6359,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "2f3a064853f768a6167eacd611ee286e9fd0c2cb2ad2ddf477b410d266c5a5bf"
     },
     {
       "path": "web/platform/v3/system/system-panel.js",
-      "sha256": "d73dd3573473f30351d95684d2be02d47d3f14a0fc5ee0ae381ac58646170916",
-      "bytes": 43103,
+      "sha256": "04e1d182c4ee010a89267a932ce3db547115ec25acee278863fcc06921956430",
+      "bytes": 46772,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "c430910f388517e12c158154dd28c95155a80dafd5cec981e660c11a1a39cbc8"
@@ -42860,8 +43363,8 @@
     },
     {
       "path": "web/platform/v3/workbench-features.js",
-      "sha256": "9302c1dafc6292e57985107c9284c989e54fd304c3389dcad9578df62e073eb1",
-      "bytes": 18218,
+      "sha256": "590aa3a590aa7c7f1d2fa3104a803322efb074390f0aae251599ff2d301c6d53",
+      "bytes": 18234,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "888fdbdc48ce7ac98c8c8beab5398b3f1ff33b27dd69a900a17bf2b9512b750d"
@@ -42876,16 +43379,16 @@
     },
     {
       "path": "web/platform/v3/workbench.css",
-      "sha256": "52aa905c963a54a70bceb57c34ab249bfffcb665c46cbb832527d3ba0742b3c2",
-      "bytes": 40711,
+      "sha256": "569340ad2c8919da121c67a231faf116e2a4036bfaaac909f68618b4c2ff58e9",
+      "bytes": 42742,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "9e3169836d74fd189510c3469a4a9d7a727baa90cf8d1433b76dfb3276765341"
     },
     {
       "path": "web/platform/v3/workbench.js",
-      "sha256": "2caa8f0e37a5516fec2119733895474f61a9a421dfbfa895dacbcce6b01bbeb9",
-      "bytes": 95984,
+      "sha256": "1d149ab1c8bc9fa08553b78b79e9187a15c78cafe5b4536308ce0fee21a1cac0",
+      "bytes": 97070,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "8ad5129a223598c01279d81bd832508052454f573dadc46c0484f6adff56e190"

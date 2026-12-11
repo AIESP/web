@@ -281,7 +281,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
           const current=project.controller.get(),target=project.controller.getTarget(id);
           return {...current,scene:target.scene,system:target.system};
         },subscribe(listener){return project.controller.subscribe(change=>listener({...change,project:this.get()}));}};
-        systemPanel=module.mountProductSystemPanel({container,api:runtimes.get(id),project:systemProject,execute,onError,locale:doc.documentElement.lang});
+        systemPanel=module.mountProductSystemPanel({container,api:runtimes.get(id),project:systemProject,controllerId:id,execute,onError,locale:doc.documentElement.lang});
         open.remove();
         return systemPanel;
       }).finally(()=>systemPending=null);

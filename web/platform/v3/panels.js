@@ -1,6 +1,6 @@
 // The layout owns DOM placement only. Devices, workers and subscriptions belong to the page.
 export const WORKBENCH_SPACES = Object.freeze(['program','build','simulate']);
-export const PANEL_TYPES = Object.freeze(['device','code','connections','serial','sensors','properties','mechanics','environment','network','timeline','build-output','tests']);
+export const PANEL_TYPES = Object.freeze(['device','scene','code','connections','serial','sensors','properties','mechanics','environment','network','timeline','build-output','tests']);
 const bands = new Set(['desktop','compact','tablet','mobile']);
 export function workbenchBand(width) {
   if(!Number.isFinite(width)||width<0)throw new TypeError('Supply a finite viewport width.');
@@ -8,7 +8,7 @@ export function workbenchBand(width) {
 }
 export function defaultPanelOrder(space,band) {
   if(!WORKBENCH_SPACES.includes(space)||!bands.has(band))throw new TypeError('Unknown workspace or responsive band.');
-  const orders={program:['code','device','build-output','serial','tests'],build:['device','connections','sensors','properties'],simulate:['device','sensors','environment','timeline','serial']};
+  const orders={program:['code','device','build-output','serial','tests'],build:['device','connections','sensors','properties'],simulate:['device','scene','sensors','environment','timeline','serial']};
   const order=[...orders[space]];if(band!=='mobile'&&space!=='program')order.splice(order.indexOf('sensors')+1,0,'mechanics');return order;
 }
 export function sanitizeDockLayout(value,allowed=PANEL_TYPES) {
@@ -33,7 +33,7 @@ export function sanitizeDockLayout(value,allowed=PANEL_TYPES) {
   return result;
 }
 
-export async function mountDockPanels({container,panels,headerActions,onChange=()=>{},onVisibility=()=>{},onError=()=>{},resize=()=>{},space='build',band='desktop'}={}) {
+export async function mountDockPanels({container,panels,headerActions,onChange=()=>{},onVisibility=()=>{},onActive=()=>{},onError=()=>{},resize=()=>{},space='build',band='desktop'}={}) {
   if(!container?.ownerDocument)throw new TypeError('A panel container is required.');
   await import('./vendor/dockview-core-8.11.1.min.js');
   const {createDockview,themeLight}=globalThis['dockview-core'];
@@ -83,7 +83,7 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
     }else{
       let bottom;
       for(const id of order.slice(1)){
-        if(id==='device'&&activeSpace==='program'){add(id,{referencePanel:first.id,direction:'within'},true);continue;}
+        if((id==='device'&&activeSpace==='program')||id==='scene'){add(id,{referencePanel:first.id,direction:'within'},true);continue;}
         const position=!bottom?{referencePanel:first.id,direction:'below'}:{referencePanel:bottom.id,direction:'within'};
         const panel=add(id,position,!!bottom);if(!bottom)bottom=panel;
       }
@@ -95,11 +95,14 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
     restoring=true;
     try{dock.updateOptions({disableDnd:activeBand==='mobile'});if(layouts[key()]){const saved=sanitizeDockLayout(layouts[key()],[...definitions.keys()]);for(const [id,panel]of Object.entries(saved.panels))panel.title=definitions.get(id)?.title||panel.title;dock.fromJSON(saved);}else defaults();}
     catch(error){delete layouts[key()];defaults();onError(error);}
-    finally{restoring=false;layout();schedule();}
+    finally{
+      if(activeSpace==='simulate'&&dock.getPanel('device')&&!dock.getPanel('scene'))add('scene',{referencePanel:'device',direction:'within'},true);
+      restoring=false;layout();schedule();
+    }
   }
   function layout(){if(disposed)return;const width=container.clientWidth,height=container.clientHeight;if(width>0&&height>0)dock.layout(width,height);placeHeaderActions();for(const sash of container.querySelectorAll('.dv-sash')){const horizontal=sash.parentElement?.parentElement?.classList.contains('dv-vertical');sash.dataset.v3Sash=horizontal?'rows':'columns';sash.title=horizontal?tr('拖动调整上下区域高度','Drag to resize upper and lower areas'):tr('拖动调整分组宽度','Drag to resize panel groups');sash.setAttribute('aria-label',sash.title);}resize();}
   const observer=new ResizeObserver(layout);observer.observe(container);
-  const subscriptions=[dock.onDidLayoutChange(()=>{if(!restoring&&!disposed){try{layouts[key()]=capture();}catch(error){onError(error);}schedule();}}),dock.onDidActivePanelChange(schedule)];
+  const subscriptions=[dock.onDidLayoutChange(()=>{if(!restoring&&!disposed){try{layouts[key()]=capture();}catch(error){onError(error);}schedule();}}),dock.onDidActivePanelChange(panel=>{onActive(panel?.id);schedule();})];
   restoreCurrent();
   return {
     dock,getState,

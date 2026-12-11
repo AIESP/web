@@ -197,3 +197,27 @@ body:has(.v3-space-button[data-workspace="simulate"][aria-pressed="true"]) .v3-d
 .v3-playground-settings>.v3-button{justify-self:start}
 .v3-playground-commands{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .v3-playground-camera :is(video,img){display:block;width:100%;border-radius:6px;background:#182421}
+.v3-scene-actions{flex:none;padding:0 10px;background:#f5f7f3}
+.v3-stage-actions:not(:empty){flex:none}
+.v3-scene-panel .stage-caption,.v3-scene-panel .stage-topline .stage-controls{display:none}
+.v3-scene-panel #scene-mount[data-playground-pick="active"],.v3-device-panel #scene-mount[data-playground-pick="active"] canvas{cursor:crosshair}
+.v3-playground-fly-pad{display:none;align-items:center;gap:4px;flex-wrap:wrap}
+.v3-scene-panel:has([data-playground-flight="active"]) .v3-playground-fly-pad{display:flex}
+.v3-scene-panel:has([data-playground-flight="active"]) #scene-mount canvas{touch-action:none;cursor:grab}
+.v3-playground-range{display:grid;gap:3px;min-width:0;margin-bottom:8px}
+.v3-playground-range-head{display:flex;justify-content:space-between;gap:6px;font-size:12px}
+.v3-playground-range-value{color:var(--green,#17694c);white-space:nowrap;font-variant-numeric:tabular-nums}
+.v3-playground-range input[type="range"]{width:100%;min-height:28px;margin:0;accent-color:#17694c}
+.v3-playground-lights,.v3-playground-rig{min-width:0;margin:8px 0}
+.v3-playground-light,.v3-playground-rig-fieldset{border:1px solid var(--line);border-radius:7px;padding:8px;margin:8px 0;min-width:0}
+.v3-playground-light-identity,.v3-playground-light-add{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.v3-playground-light-identity>*{min-width:0}
+.v3-playground-rig-vector{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
+.v3-playground-rig-vector>*{min-width:0}
+.v3-playground-rig-vector input{width:100%;padding-inline:5px}
+.v3-playground-rig-cloud{display:block;width:100%;height:auto;border-radius:6px}
+.v3-playground-feeds{padding:10px 12px}
+.v3-playground-feed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;margin-top:8px}
+.v3-playground-feed-grid figure{margin:0;min-width:0}
+.v3-playground-feed-grid figcaption{font-size:11px;color:#3c5449;margin-bottom:3px}
+.v3-playground-feed-grid video{display:block;width:100%;border-radius:6px;background:#18312a}

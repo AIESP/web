@@ -1,5 +1,7 @@
 // A playground has its own metre-based, Y-up coordinate system. Course
 // geometry is shared by the renderer and the supported physics adapters.
+import {normalizeLights} from './lighting.js';
+import {normalizeSensors} from './sensors.js';
 const deg = Math.PI / 180;
 const box = (id,sizeM,positionM,color,options={})=>({id,shape:'box',sizeM,positionM,color,solid:true,...options});
 const cylinder = (id,radiusM,heightM,positionM,color,options={})=>({
@@ -110,14 +112,14 @@ function waterCourse() {
   return course;
 }
 
-const common = {temperatureC:22,lightingLux:12_000,backlight:0.24,windSpeedMps:0,windDirectionDeg:0};
+const common = {temperatureC:22,lightingLux:12_000,windSpeedMps:0,windDirectionDeg:0};
 const presets = {
   ground:{id:'ground',name:['地面试车场','Ground proving ground'],features:[
     ['坡道 · S 弯 · 麋鹿换道 · 滚筒测试位 · 标线','Grades, S-curves, lane change, roller station and road markings'],
   ],objects:groundCourse(),defaults:{...common},sky:'#dce5e2',camera:{eyeM:[5.6,6.3,5],targetM:[0,0,-3.17]}},
   air:{id:'air',name:['空中试飞场','Drone flight course'],features:[
     ['竞速门 · 厂房烟囱 · 芦苇烟雾 · 透明与镜面障碍','Race gates, factory chimneys, reeds, smoke and optical obstacles'],
-  ],objects:airCourse(),defaults:{...common,windSpeedMps:.5,visibilityM:8},sky:'#c7d3cf',
+  ],objects:airCourse(),defaults:{...common,windSpeedMps:.5,visibilityM:18},sky:'#c7d3cf',
     camera:{eyeM:[5.6,4.5,4.8],targetM:[0,1.1,-3.35]}},
   water:{id:'water',name:['水面与水下试验场','Surface and underwater basin'],features:[
     ['浅礁 · 暗礁 · 深水区 · 航道浮标','Shallow reefs, submerged reefs, deep basin and buoys'],
@@ -128,8 +130,7 @@ const presets = {
 export const PLAYGROUND_IDS = Object.freeze(Object.keys(presets));
 export const PLAYGROUND_FIELDS = Object.freeze({
   temperatureC:{title:['温度 (°C)','Temperature (°C)'],min:-40,max:85},
-  lightingLux:{title:['光照 (lx)','Illuminance (lx)'],min:0,max:120_000},
-  backlight:{title:['逆光强度','Backlight'],min:0,max:1},
+  lightingLux:{title:['天空光照 (lx)','Sky illuminance (lx)'],min:0,max:120_000},
   windSpeedMps:{title:['风速 (m/s)','Wind speed (m/s)'],min:0,max:25},
   windDirectionDeg:{title:['风向 (°)','Wind direction (°)'],min:0,max:360},
   visibilityM:{title:['能见度 (m)','Visibility (m)'],min:.3,max:80},
@@ -145,17 +146,20 @@ const record = item=>item && typeof item==='object' && !Array.isArray(item);
 
 export function normalizePlayground(value) {
   if (value === undefined || value === null) return null;
-  if (!record(value) || Object.keys(value).some(key=>!['id','parameters'].includes(key))) throw invalid('Invalid playground configuration.');
+  if (!record(value) || Object.keys(value).some(key=>!['id','parameters','lights','sensors'].includes(key))) throw invalid('Invalid playground configuration.');
   const preset = playgroundPreset(value.id);
   if (!preset || (value.parameters !== undefined && !record(value.parameters))) throw invalid('Choose a built-in playground and valid parameters.');
   const parameters = {...preset.defaults};
   for (const [key,entry] of Object.entries(value.parameters ?? {})) {
+    if (key==='backlight' && Number.isFinite(entry) && entry>=0 && entry<=1) continue;
     if (!Object.hasOwn(parameters,key)) throw invalid('This playground does not expose '+key+'.');
     const {min,max} = PLAYGROUND_FIELDS[key];
     if (!Number.isFinite(entry) || entry < min || entry > max) throw invalid(key+' must be between '+min+' and '+max+'.');
     parameters[key] = entry;
   }
-  return {id:preset.id,parameters};
+  const sensors=normalizeSensors(value.sensors);
+  if (sensors.some(sensor=>[...PLAYGROUND_CAMERAS,'free'].includes(sensor.id))) throw invalid('Use a unique name for a custom sensor ID.');
+  return {id:preset.id,parameters,lights:normalizeLights(preset.id,value.lights),sensors};
 }
 
 export function playgroundWind({windSpeedMps,windDirectionDeg}) {

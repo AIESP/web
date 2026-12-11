@@ -360,8 +360,9 @@ export async function decorate(context) {
   };
   update({parameters,timeS:0});
   try {
-    const [equirectangular,pipes]=await Promise.all([
+    const [equirectangular,background,pipes]=await Promise.all([
       texture(asset('yard-sky.webp')),
+      texture(new URL('../assets/ground/farm-field.hdr',import.meta.url)),
       model(asset('pipework.glb')),
       ...materials,
     ]);
@@ -369,7 +370,7 @@ export async function decorate(context) {
     installPipework(pipes,root);
     batchBoxFixtures(THREE,root);
     invalidate?.();
-    return {environment:{equirectangular,rotationDeg:20},update,dispose:()=>map.dispose()};
+    return {environment:{equirectangular,background,rotationDeg:20},update,dispose:()=>map.dispose()};
   } catch (error) {
     map.dispose();
     throw error;

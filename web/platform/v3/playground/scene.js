@@ -1,13 +1,21 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import {playgroundPreset} from './presets.js';
+import {createPlaygroundAssets} from './render-assets.js';
+import {createPlaygroundLightRig} from './light-rig.js';
 
 const toMm = ([x,y,z])=>new THREE.Vector3(x*1000,y*1000,z*1000);
+const looks={
+  ground:()=>import('./looks/ground.js'),
+  air:()=>import('./looks/air.js'),
+  water:()=>import('./looks/water.js'),
+};
 
-export function createPlaygroundScene(config) {
+export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
   const preset = playgroundPreset(config.id);
   const group = new THREE.Group();
   group.name = 'playground:'+preset.id;
   const floating = [];
+  const meshes=new Map();
   for (const item of preset.objects) {
     let geometry, material;
     if (item.cone) geometry = new THREE.ConeGeometry(item.radiusM,item.heightM,14);
@@ -29,7 +37,10 @@ export function createPlaygroundScene(config) {
     mesh.rotation.fromArray(item.rotationRad ?? [0,0,0]);
     mesh.raycast = ()=>{};
     mesh.userData.pickIgnore = true;
+    mesh.receiveShadow=item.solid;
+    mesh.castShadow=item.solid && !item.optical && !['test-pad','factory-yard','basin-floor','harbor-floor'].includes(item.id);
     group.add(mesh);
+    meshes.set(item.id,mesh);
     if (item.floating) floating.push(mesh);
   }
   const atmosphere = new THREE.Color(preset.sky);
@@ -44,6 +55,7 @@ export function createPlaygroundScene(config) {
     water.rotation.x = -Math.PI/2;
     water.raycast = ()=>{};
     group.add(water);
+    meshes.set(water.name,water);
   }
   if (preset.id==='air') {
     smoke = new THREE.Group();
@@ -62,10 +74,15 @@ export function createPlaygroundScene(config) {
   // Everything in this group uses metres. The product viewer uses millimetres.
   group.traverse(item=>{if(item.isMesh)item.userData.framingIgnore=true;});
   group.scale.setScalar(1000);
-  let parameters;
+  const lights=createPlaygroundLightRig(group);
+  const controller=new AbortController();
+  const {signal}=controller;
+  const assets=createPlaygroundAssets(group,signal);
+  let parameters,decoration=null,assetStatus='loading',assetError=null,timeS=0;
   function update(next) {
-    parameters = next;
-    const {visibilityM,waterLevelM,windDirectionDeg,windSpeedMps} = next;
+    parameters = next.parameters;
+    lights.set(next.lights);
+    const {visibilityM,waterLevelM,windDirectionDeg,windSpeedMps} = parameters;
     fog.density = visibilityM ? 1/(visibilityM*2400) : 0;
     if (water) {
       water.position.y = waterLevelM;
@@ -77,27 +94,58 @@ export function createPlaygroundScene(config) {
       smoke.visible = visibilityM < 35;
     }
   }
-  update(config.parameters);
-  return {
+  update(config);
+  const layer={
     group,preset,atmosphere,fog,
     get parameters(){return parameters;},
+    get environment(){return decoration?.environment ?? null;},
+    get hasShadows(){return lights.hasShadows;},
+    get assetStatus(){return assetStatus;},
+    get assetError(){return assetError;},
+    setTime(value){timeS=value;},
+    frame(cameraM){
+      decoration?.update?.({parameters,timeS,cameraM,sunDirection:lights.sunDirection});
+    },
     update,
     dispose() {
+      controller.abort();
+      decoration?.dispose?.();
+      lights.dispose();
+      assets.dispose();
       group.removeFromParent();
-      const materials = new Set();
-      group.traverse(item=>{
-        item.geometry?.dispose();
-        if (item.material) materials.add(item.material);
-      });
-      for (const material of materials) material.dispose();
     },
   };
+  layer.ready=looks[preset.id]().then(async ({decorate})=>{
+    signal.throwIfAborted();
+    const result=await decorate({THREE,root:group,meshes,preset,...assets,signal,parameters,
+      invalidate:()=>{if (!signal.aborted) onChange(layer);}});
+    if (signal.aborted) {result?.dispose?.();assets.dispose();return false;}
+    decoration=result ?? null;
+    for (const panorama of [decoration?.environment?.equirectangular,decoration?.environment?.background]) {
+      if (panorama) panorama.mapping=THREE.EquirectangularReflectionMapping;
+    }
+    group.traverse(item=>{
+      if (!item.isMesh) return;
+      item.userData.framingIgnore=true;
+      item.raycast=()=>{};
+      if (!item.userData.unlit && !item.material?.transparent) {
+        item.receiveShadow=true;
+        item.castShadow=item.castShadow || !meshes.has(item.name) && !item.userData.noShadow;
+      }
+    });
+    assetStatus='ready';onChange(layer);return true;
+  }).catch(error=>{
+    if (!signal.aborted) {assetStatus='fallback';assetError=error.message;onChange(layer);}
+    return false;
+  });
+  return layer;
 }
 
 function viewPose(layer,id,body) {
   if (id==='overview') return layer.preset.camera;
   if (id==='course') {
-    const y = layer.preset.id==='water' ? -.52 : .72;
+    if (layer.preset.id==='water') return {eyeM:[.77,-.48,-2.24],targetM:[.29,-1.03,-5.38]};
+    const y = .72;
     return {eyeM:[.79,y,1.24],targetM:[0,layer.preset.id==='air'?.94:y*.65,-4.1]};
   }
   if (id==='vehicle' && body) {
@@ -110,7 +158,22 @@ function viewPose(layer,id,body) {
   return {eyeM:[0,.25,.25],targetM:[0,.23,-2]};
 }
 
-export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true}={}) {
+export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true,pose=null,fovDeg}={}) {
+  if (pose) {
+    const eye=toMm(pose.positionM), rotation=new THREE.Quaternion(...pose.rotation);
+    const parent=layer.group.parent;
+    if (parent) {
+      parent.updateWorldMatrix(true,false);
+      eye.applyMatrix4(parent.matrixWorld);
+      rotation.premultiply(parent.getWorldQuaternion(new THREE.Quaternion()));
+    }
+    camera.position.copy(eye);camera.quaternion.copy(rotation);
+    camera.up.set(0,1,0);
+    if (fovDeg!==undefined) camera.fov=fovDeg;
+    camera.near=5;camera.far=180_000;
+    camera.clearViewOffset();camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    return;
+  }
   const {eyeM,targetM} = viewPose(layer,id,body);
   const eye = toMm(eyeM), target = toMm(targetM);
   if (id==='overview' && camera.aspect<1.35) eye.sub(target).multiplyScalar(1.35/camera.aspect).add(target);
@@ -125,26 +188,42 @@ export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true}={}) 
   camera.position.copy(eye);
   camera.lookAt(target);
   camera.near = 12;
-  camera.far = 50_000;
+  camera.far = 180_000;
   camera.clearViewOffset();
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
 }
 
+const renderTargets=new WeakMap();
+export function releasePlaygroundTargets(renderer) {
+  for(const {target} of renderTargets.get(renderer)?.values() ?? []) target.dispose();
+  renderTargets.delete(renderer);
+}
 export function renderPlaygroundPixels(renderer,render,{width,height}) {
-  const target = new THREE.WebGLRenderTarget(width,height,{depthBuffer:true,stencilBuffer:false});
-  target.texture.colorSpace = THREE.SRGBColorSpace;
+  let targets=renderTargets.get(renderer);
+  if (!targets) {targets=new Map();renderTargets.set(renderer,targets);}
+  const key=width+'×'+height;
+  let buffers=targets.get(key);
+  if (!buffers) {
+    const target=new THREE.WebGLRenderTarget(width,height,{depthBuffer:true,stencilBuffer:false});
+    target.texture.colorSpace=THREE.SRGBColorSpace;
+    buffers={target,pixels:new Uint8Array(width*height*4),corrected:new Uint8ClampedArray(width*height*4)};
+  }
+  targets.delete(key);targets.set(key,buffers);
+  if(targets.size>3) {
+    const oldest=targets.keys().next().value;
+    targets.get(oldest).target.dispose();targets.delete(oldest);
+  }
+  const {target,pixels,corrected}=buffers;
   const previous = renderer.getRenderTarget();
-  const pixels = new Uint8Array(width*height*4);
   try {
     renderer.setRenderTarget(target);
     render();
     renderer.readRenderTargetPixels(target,0,0,width,height,pixels);
-    const corrected = new Uint8ClampedArray(pixels.length), stride = width*4;
+    const stride = width*4;
     for(let y=0;y<height;y++) corrected.set(pixels.subarray(y*stride,(y+1)*stride),(height-1-y)*stride);
     return corrected;
   } finally {
     renderer.setRenderTarget(previous);
-    target.dispose();
   }
 }

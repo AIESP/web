@@ -81,7 +81,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,crea
   },'v3-button v3-quiet'));
   bar.setAttribute('aria-label',tr('驾驶控制','Driving controls'));
   bar.append(actions,feedback);
-  workbench.mounts.device.append(bar);
+  (workbench.mounts.stageActions ?? workbench.mounts.device).append(bar);
 
   const radio = button(tr('断开控制链路','Disconnect control link'),async()=>{
     const {logicalLinks} = await runtimes.observe();

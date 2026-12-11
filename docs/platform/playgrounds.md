@@ -1,34 +1,48 @@
-# 场地与相机
+# 场地、测试与传感器
 
-在 3.0 左侧打开「场地」选择地面试车场、空中试飞场或水面与水下试验场。选择后进入「仿真」，可以切换场地全景、载具近景和场地相机。场地随项目包保存。「模型」保留设备和装配自身的配置。
+3.0 在左侧「场地」提供三套预设。「仿真」中的「设备」可查看整机和配件，点「场景」进入试验场及自由飞行视角。场地参数、光源和已配置的传感器会随项目包保存。
 
-| 场地 | 布置 | 仿真 |
+## 场地设计
+
+场地资产使用米制坐标，Y 轴向上、负 Z 向前。稳定对象 ID 关联可见网格、材质和碰撞代理。同一组坡道、门框或礁石可以搭配不同载具和固件。测试流程引用场地里的实体和传感器，验收时分别记录相机画面、几何接触与固件反馈。 [SDFormat 视觉与碰撞](https://sdformat.org/spec/1.12/collision/) · [CARLA 地图](https://carla.readthedocs.io/en/latest/core_map/) · [CARLA 传感器](https://carla.readthedocs.io/en/latest/ref_sensors/)
+
+| 场地 | 实景素材 | 仿真 |
 | --- | --- | --- |
-| 地面 | 多种坡度、S 弯、双移线、被动滚筒和道路标线 | 支持 Rapier 整机的项目接入场地碰撞与滚筒。双移线用于控制算法试验。 |
-| 空中 | 竞速门、厂房、烟囱、芦苇、烟雾与透明或镜面外观的障碍 | StampFly 和 StampFly v1.1 开启飞行仿真后，接入风、简化障碍碰撞和测距。带 Rapier 整机的项目可接入同一组场地障碍。 |
-| 水域 | 浅礁、暗礁、深水区和浮标 | Rapier 整机可接入近似浮力和阻力，按水深读取静水压力。 |
+| 地面试车场 | 实拍沥青与混凝土、实扫护栏、路肩植被、HDR 天空 | 直行、坡道、S 弯、双移线、被动滚筒与道路标线。支持 Rapier 整机物理。 |
+| 空中试飞场 | 残砖混凝土、锈蚀屋面、实扫管道、厂区环境照片 | 竞速门、厂房、烟羽、芦苇及透明与镜面外观障碍。StampFly 开启飞行仿真后使用风场、近似接触和测距。 |
+| 水面与水下试验场 | 实扫礁石、实拍海床与风化木材、港湾环境光 | 浅礁、暗礁、深水区和浮标。支持刚体近似浮力、阻力和静水压采样。 |
 
-三个场地使用米，Y 轴向上，前进方向为负 Z。温度影响空气密度，光照与逆光影响渲染。水下参数以淡水近似计算。镜面和烟雾是可视场景，障碍检测采用几何模型。
+素材按场地加载并在本地使用。每套素材目录有来源、授权和摘要。玻璃、烟雾、反光与水下衰减提供可见场景，测距仍按几何代理计算。 [Poly Haven CC0](https://polyhaven.com/license)
+
+## 环境和机位
+
+环境滑杆调整温度、天空光照、风、水位和能见度等场地可用参数。光源可添加太阳、点光源与聚光灯，按类型设置光强、颜色、朝向和位置。玻璃和水面反射跟随场景颜色与光源。水域静水压按淡水近似计算。
+
+「自由飞行」支持拖动转头、WASD 移动、Q/E 升降和 Esc 退出。用「相机与雷达」添加自定义机位，可以选择载具或部件，点选模型表面，再调姿态和视场角。场地固定相机也可从当前自由视角保存。载具机位跟随可用的仿真位姿。界面可并排查看至多三个相机视频。LiDAR 逐束返回对场地碰撞代理的最近距离、物体 ID 和世界坐标。
 
 ## 浏览器程序接口
 
-打开工作台的 3.0 模式后，程序可从同一页面调用 `window.aiespWorkbench`。
+打开工作台的 3.0 模式后，可调用同页面的 `window.aiespWorkbench`。
 
 ```js
 const workbench = window.aiespWorkbench;
 await workbench.execute('playground_configure', {
-  id: 'water',
-  parameters: { lightingLux: 4000, waterLevelM: 0.45, currentMps: 0.15 },
+  id: 'ground',
+  sensors: [
+    { id: 'front', type: 'camera', mount: { type: 'vehicle', controllerId: 'chassis' },
+      positionM: [0, 0.22, -0.14], rotationDeg: [0, 0, 0], fovDeg: 62 },
+    { id: 'lidar', type: 'lidar', mount: { type: 'world' }, positionM: [0, 0.15, 0],
+      horizontalFovDeg: 360, samples: 180, channels: 2, verticalFovDeg: 12 },
+  ],
 });
-
-const current = workbench.playground.observe([0, -1.25, -4]);
-const image = await workbench.playground.capture({cameraId: 'course', width: 640, height: 360});
-const video = workbench.playground.stream({cameraId: 'vehicle', fps: 10});
-document.querySelector('video').srcObject = video.mediaStream;
-// 测试结束时释放轨道
-video.close();
+const lab = workbench.playground;
+const cameras = await lab.captureRig({ cameraIds: ['front', 'overview'], width: 640, height: 360 });
+const lidar = lab.scanLidar('lidar');
+const stream = lab.stream({ cameraId: 'front', fps: 10 });
+document.querySelector('video').srcObject = stream.mediaStream;
+stream.close();
 ```
 
-相机 ID 为 `overview`、`vehicle` 和 `course`。照片返回 JPEG `Blob` 和采集时间。载具视角在取得物理位姿后会随设备移动。浏览器视频流可以作为 `MediaRecorder` 或 WebRTC 的输入。对已有图像输入模型的主控，可调用 `playground.injectCamera({controllerId, cameraId})` 送入一帧。
+`capture` 返回 JPEG `Blob`、相机 ID 和采样时间。`captureRig` 从同一仿真时刻取多个机位。`stream` 返回可供浏览器录像或 WebRTC 使用的 `MediaStream`。对支持图像注入的主控，可以用 `injectCamera({controllerId, cameraId})` 送入一帧。
 
-Web AI 可以调用 `playground_presets`、`playground_configure`、`playground_status`、`playground_capture` 和 `playground_camera_input`。`playground_capture` 会把相机图像交给已配置、支持图像输入的模型。AI 可按任务采样相邻帧，浏览器程序可直接读取连续视频流。
+Web AI 可以读取 `playground_status`，调用 `playground_configure` 编辑场地、光源与机位，调用 `playground_capture` 拍照，调用 `playground_lidar_scan` 读点云采样。照片交给当前配置的视觉模型，连续视频由浏览器程序获取。

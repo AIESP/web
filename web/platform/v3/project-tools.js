@@ -6,7 +6,7 @@ import {MAX_STEP_CYCLES} from '../../wasm/guest-clock.mjs';
 import {accessoryTestStimuli,accessoryTestTargets,runAccessoryTest} from './accessory-tests.js';
 import {instantiateActuatorPreset,listActuatorPresets} from './system/actuator-presets.js';
 import {upsertParametricModel} from './models/parametric-model.js';
-import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,PLAYGROUND_CAMERAS,normalizePlayground,playgroundPreset} from './playground/presets.js';
+import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,normalizePlayground,playgroundPreset} from './playground/presets.js';
 
 const string = (maxLength=240) => ({type:'string',minLength:1,maxLength});
 const searchText = {type:'string',maxLength:240};
@@ -69,6 +69,7 @@ function summarizeSystem(system) {
     devices:system.devices,
     pwm:(system.pwm ?? []).filter(channel => channel.signalEnabled || channel.enabled || channel.duty===1),
     battery:system.plant?.battery ?? null, joints:system.plant?.joints ?? [],
+    environment:system.plant?.environment ?? null,
     actuators:system.plant?.actuators ?? [], sensors:system.plant?.sensors ?? [],
     mounts:system.plant?.mounts ?? [], bodies:system.plant?.bodies ?? [],
     rails:system.plant?.power?.rails ?? [], packs:system.plant?.power?.packs ?? [], drives:system.drive ?? [],
@@ -319,10 +320,14 @@ export function registerWorkbenchTools({
   add('playground_configure','Select a project playground and adjust its environment. Use none to clear it.',fields({
     id:option('none',...PLAYGROUND_IDS),parameters:fields(Object.fromEntries(Object.entries(PLAYGROUND_FIELDS).map(([key,{min,max}])=>
       [key,{type:'number',minimum:min,maximum:max}]))),
-  },['id']),({id,parameters},transaction)=>{
+    lights:{type:'array',maxItems:8,items:jsonObject},sensors:{type:'array',maxItems:12,items:jsonObject},
+  },['id']),({id,parameters,lights,sensors},transaction)=>{
     const workspace=project().workspace;
     const prior=normalizePlayground(workspace.playground);
-    const config=normalizePlayground(id==='none'?null:{id,parameters:{...(prior?.id===id?prior.parameters:{}),...parameters}});
+    const same=prior?.id===id;
+    const config=normalizePlayground(id==='none'?null:{id,parameters:{...(same?prior.parameters:{}),...parameters},
+      lights:lights ?? (same?prior.lights:undefined),
+      sensors:sensors ?? (same?prior.sensors:prior?.sensors.filter(sensor=>sensor.mount.type==='vehicle'))});
     apply([{type:'set',field:'workspace',value:{...workspace,playground:config}}],transaction);
     return commandOutcome('applied',{playground:config});
   },{mutates:true,capabilities:['workbench']});
@@ -330,14 +335,26 @@ export function registerWorkbenchTools({
     positionM:vector(3,-100,100),
   }),({positionM})=>playground().observe(positionM),{capabilities:['workbench']});
   add('playground_capture','Take a rendered photograph from a project camera. The attached image is available to vision-capable models.',fields({
-    cameraId:option(...PLAYGROUND_CAMERAS),
+    cameraId:string(64),
   }),async ({cameraId})=>{
     const {blob,...photo}=await playground().capture({cameraId,width:480,height:270});
     return photo;
   },{capabilities:['workbench']});
   add('playground_camera_input','Supply one rendered playground picture to a supported guest camera board.',fields({
-    controllerId:string(64),cameraId:option(...PLAYGROUND_CAMERAS),
+    controllerId:string(64),cameraId:string(64),
   }),(args,transaction)=>transaction.commit(()=>playground().injectCamera(args)),{mutates:true,capabilities:['workbench']});
+  add('playground_lidar_scan','Read actual geometric returns from a configured playground LiDAR, with a bounded sample of world-space points.',fields({
+    sensorId:string(64),limit:integer(1,256),
+  },['sensorId']),({sensorId,limit=96})=>{
+    const {pointsM,rangesM,objectIds,...sample}=playground().scanLidar(sensorId);
+    const hits=[];
+    for(let i=0;i<rangesM.length;i++) {
+      if(rangesM[i]!==null)hits.push({beam:i,distanceM:rangesM[i],positionM:pointsM[i],objectId:objectIds[i]});
+    }
+    return {...sample,hitCount:hits.length,beamCount:rangesM.length,
+      nearestM:hits.length?Math.min(...hits.map(hit=>hit.distanceM)):null,
+      returns:hits.filter((_hit,index)=>index%Math.max(1,Math.ceil(hits.length/limit))===0).slice(0,limit)};
+  },{capabilities:['workbench']});
 
   add('accessory_test_targets','List connected accessories and actuator targets with testable metrics and available stimuli.',fields(),async()=>{
     const targets=accessoryTestTargets(await api.observe(),await api.capabilities());
@@ -459,7 +476,7 @@ export function registerWorkbenchTools({
   },['spec']),({spec,controllerId},transaction) => system.apply(spec,transaction,controllerId),{mutates:true,advancesEpoch:true});
   add('system_observe','Read actual PWM, drive state, simulated pose, powered rails and sensor feedback for one controller.',fields({controllerId:string(64)}),
     async ({controllerId}) => summarizeSystem(await systemRuntime(controllerId).readProductSystem()),{capabilities:['system']});
-  add('system_environment','Switch global battery power, configured battery packs or regulated rails, or set joint loads at the current guest boundary.',fields({
+  add('system_environment','Switch global battery power, configured battery packs or regulated rails, or set joint loads at the current guest boundary. externalJointTorqueNm replaces the complete load map.',fields({
     powerEnabled:{type:'boolean'},controllerId:string(64),externalJointTorqueNm:{type:'object',additionalProperties:{type:'number',minimum:-2,maximum:2},maxProperties:32},
     packEnabled:{type:'object',additionalProperties:{type:'boolean'},maxProperties:8},
     railEnabled:{type:'object',additionalProperties:{type:'boolean'},maxProperties:32},
@@ -472,7 +489,7 @@ export function registerWorkbenchTools({
     limit:integer(1,100),
   }),({limit=30}) => timeline.read(limit));
   add('workbench_open_panel','Open a workbench panel without changing guest execution.',fields({
-    panel:option('device','code','connections','serial','sensors','properties','environment','timeline','build-output','tests','mechanics','network'),
+    panel:option('device','scene','code','connections','serial','sensors','properties','environment','timeline','build-output','tests','mechanics','network'),
   },['panel']),({panel}) => commandOutcome('applied',{panel,opened:openPanel(panel)}),{capabilities:['workbench']});
   if (setWorkbenchSpace) add('workbench_space','Switch the visible workbench among programming, assembly, and simulation.',fields({
     space:option('program','build','simulate'),
