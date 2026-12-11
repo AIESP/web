@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
 import {createProject} from '../web/platform/v3/project.js';
 import {applyProjectTargetChanges} from '../web/platform/v3/project-targets.js';
+import {readProjectZip} from '../web/platform/v3/project-zip.js';
 import {createProjectManual,sanitizeManualVisual,bundleManualThree,decodeManualGeometryArray,PROJECT_MANUAL_LIMITS} from '../web/platform/v3/project-manual.js';
 
 const now='2026-12-12T00:00:00.000Z';
@@ -59,7 +61,45 @@ test('project labels, source text and model names cannot break out into HTML or 
 test('manual includes declared wiring and truthful applied/draft status without inventing pins',()=>{
   const p=project();p.scene.assembly={schemaVersion:'1',revision:2,appliedRevision:1,devices:[{id:'range1',catalogId:'sensor',parameters:{}}],links:[{id:'wire1',kind:'cable',a:{nodeId:'device:host',portId:'port-a'},b:{nodeId:'range1',portId:'in'}}],positions:{}};
   const manual=createProjectManual({project:p,catalog,generatedAt:now});
-  assert.equal(manual.summary.connections,1);assert.match(manual.html,/Distance sensor/);assert.match(manual.html,/device:host/);assert.match(manual.html,/port-a/);assert.match(manual.html,/连接草稿/);assert.match(manual.html,/不推测缺失的针序/);
+  assert.equal(manual.summary.connections,1);assert.equal(manual.summary.manualConnections,1);assert.equal(manual.summary.peripheralRoutes,0);assert.equal(manual.summary.logicalLinks,0);
+  assert.match(manual.html,/<div data-stat="manualConnections"><strong>1<\/strong><span>手动绘制连接<\/span>/);assert.match(manual.html,/Distance sensor/);assert.match(manual.html,/device:host/);assert.match(manual.html,/port-a/);assert.match(manual.html,/连接草稿/);assert.match(manual.html,/不推测缺失的针序/);
+});
+
+test('single and dual controller manuals do not infer routes or communication from the controller count',()=>{
+  const single=project();single.scene.accessories=[{id:'unrouted',catalogId:'sensor',parameters:{}}];
+  const dual=applyProjectTargetChanges(single,[{type:'add',target:{id:'wheels',name:'Wheel target',scene:scene('wheel-board')}}],{now}).project;
+  for(const [p,count]of [[single,1],[dual,2]]){
+    const manual=createProjectManual({project:p,catalog,generatedAt:now});
+    assert.equal(manual.summary.controllers,count);assert.equal(manual.summary.manualConnections,0);assert.equal(manual.summary.peripheralRoutes,0);assert.equal(manual.summary.logicalLinks,0);
+    for(const kind of ['manualConnections','peripheralRoutes','logicalLinks'])assert.match(manual.html,new RegExp('<div data-stat="'+kind+'"><strong>0</strong>'));
+    assert.match(manual.html,/尚未手动绘制电子连线/);assert.doesNotMatch(manual.html,/未保存电子连接图|<span>连接<\/span>/);
+  }
+});
+
+test('mechanical joints, power rails and mounts never count as electronic routes',()=>{
+  const p=project();p.system={plant:{bodies:[{id:'frame',kind:'fixed'},{id:'arm',kind:'dynamic'}],joints:[{id:'hinge',kind:'revolute',parentId:'frame',childId:'arm'}],mounts:[{id:'board',bodyId:'frame',target:{kind:'controller',id:'main-board'}}],powerNetwork:{rails:[{id:'motor-power',voltageV:12}]}}};
+  const manual=createProjectManual({project:p,catalog,generatedAt:now});
+  assert.equal(manual.summary.manualConnections,0);assert.equal(manual.summary.peripheralRoutes,0);assert.equal(manual.summary.logicalLinks,0);assert.match(manual.html,/hinge/);assert.match(manual.html,/motor-power/);
+});
+
+test('configured peripheral routes and explicit controller links are counted separately, including disconnected devices',()=>{
+  let p=project();p.system={electronics:{port:'port-a',devices:[{instanceId:'drive',kind:'pca9685',address:64,connected:false}],rs485:[]}};
+  p=applyProjectTargetChanges(p,[{type:'add',target:{id:'wheels',name:'Wheel target',scene:scene('wheel-board'),system:{electronics:{rs485:[{instanceId:'drive',kind:'roller485-lite',port:'port-b',address:2,supplyVoltageV:12}]}}}},{type:'setLinks',links:[{id:'control-link',kind:'esp-now-logical',a:'primary',b:'wheels'}]}],{now}).project;
+  const manual=createProjectManual({project:p,catalog,generatedAt:now});
+  assert.equal(manual.summary.manualConnections,0);assert.equal(manual.summary.peripheralRoutes,2);assert.equal(manual.summary.logicalLinks,1);
+  assert.match(manual.html,/<div data-stat="peripheralRoutes"><strong>2<\/strong><span>外设路由<\/span>/);assert.match(manual.html,/<div data-stat="logicalLinks"><strong>1<\/strong><span>主控逻辑链路<\/span>/);
+  assert.match(manual.html,/外设路由与供电/);assert.match(manual.html,/断开/);assert.match(manual.html,/port-a · 0x40/);assert.match(manual.html,/port-b · 0x2/);
+  const english=createProjectManual({project:p,catalog,generatedAt:now,locale:'en'});
+  assert.match(english.html,/<span>drawn connections<\/span>/);assert.match(english.html,/<span>peripheral routes<\/span>/);assert.match(english.html,/<span>controller links<\/span>/);
+});
+
+test('the actual Stackoma project reports five peripheral routes and one controller link despite zero drawn connections',async()=>{
+  const input=await readFile(new URL('../web/platform/v3/examples/stackoma-v6/stackoma-v6.aiesp.zip',import.meta.url));
+  const {project:p}=await readProjectZip(new Blob([input]));
+  const manual=createProjectManual({project:p,generatedAt:now});
+  assert.equal(manual.summary.controllers,2);assert.equal(manual.summary.manualConnections,0);assert.equal(manual.summary.peripheralRoutes,5);assert.equal(manual.summary.logicalLinks,1);
+  assert.match(manual.html,/<div data-stat="manualConnections"><strong>0<\/strong><span>手动绘制连接<\/span>/);assert.match(manual.html,/<div data-stat="peripheralRoutes"><strong>5<\/strong><span>外设路由<\/span>/);assert.match(manual.html,/<div data-stat="logicalLinks"><strong>1<\/strong><span>主控逻辑链路<\/span>/);
+  assert.match(manual.html,/外设路由与供电/);assert.match(manual.html,/esp-now-logical/);assert.doesNotMatch(manual.html,/未保存电子连接图/);
 });
 
 test('mechanics-only projects do not invent a controller and nested battery pack values are preserved',()=>{
