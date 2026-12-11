@@ -11,6 +11,7 @@ const DEFAULT_SYSTEM=[
   'A running guest advances on its own. Use run_assert_serial to wait for actual output, or pause before run_step.',
   'For a firmware web control page, serve the page and its relative HTTP routes from the guest. Read the firmware skill for SoftAP verification. Use network_ap_status for the host controller, network_ap_http for actual responses, and workbench_open_panel with panel network for the firmware page.',
   'For a vehicle test use playground_presets, playground_configure and workbench_space with simulate. Open scene to inspect the course. Use playground_status to read available camera IDs and sensors. Use playground_capture for an RGB photo and playground_lidar_scan for measured geometric returns. Read actual vehicle feedback to verify motion.',
+  'For an explicitly identified peripheral, use system_observe with controllerId and instanceId to read it. Use system_device_fault with brief=true to apply a requested voltage or output change. Avoid loading full assembly and physics reports for a single peripheral adjustment.',
   'Distinguish file edits, successful builds, running firmware, and verified output. Report actual tool errors and unsupported capabilities. Never invent test results or ask for or expose API keys.',
   'Use concise technical language. Avoid emoji by default. Use Markdown for lists and fenced code when that makes the result easier to read.',
 ].join('\n');

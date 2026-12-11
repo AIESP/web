@@ -42315,8 +42315,8 @@
     },
     {
       "path": "web/platform/v3/agent/session.js",
-      "sha256": "07190a6d036f572ed698b26beba17aeca2f25dea2217b493d8b71355776fe820",
-      "bytes": 13233,
+      "sha256": "a09b02cf63cb3489381c5fcbcd9d1637a3f46df23f949fcc45237602655f3a14",
+      "bytes": 13514,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "3432da0c931907ea6b2810af115ccde0763cc1011494f43782edee4fa70369ea"
@@ -43149,8 +43149,8 @@
     },
     {
       "path": "web/platform/v3/project-tools.js",
-      "sha256": "adbb2852e3e58393bcf55d2f7bca3f9e467882bbed826eb6832d2992e799f69a",
-      "bytes": 37690,
+      "sha256": "8138fef58e4ecdc30c77010bfde684c704caf75f4a7ced3010ea1beaac2f0fa2",
+      "bytes": 38331,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "5374f53e0a1a8268604ad9fec9cc2f2b1e86794704a3c7dd3593875442365bd7"

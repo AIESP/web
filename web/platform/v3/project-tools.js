@@ -76,6 +76,11 @@ function summarizeSystem(system) {
     coupling:system.coupling,
   };
 }
+function summarizeDevice(system,instanceId) {
+  const device=system.devices.find(item=>item.instanceId===instanceId || item.id===instanceId);
+  if (!device) notFound('This peripheral is absent from the selected controller.');
+  return {time:system.time,cycle:system.cycle,device};
+}
 function relevance(needle, values) {
   if (!needle) return 1;
   const words = needle.toLowerCase().trim().split(/\s+/u).filter(Boolean);
@@ -474,16 +479,23 @@ export function registerWorkbenchTools({
   add('system_apply','Apply a validated system including electronics and optional physics. Stops the previous device execution.',fields({
     spec:{type:['object','null'],maxProperties:16},controllerId:string(64),
   },['spec']),({spec,controllerId},transaction) => system.apply(spec,transaction,controllerId),{mutates:true,advancesEpoch:true});
-  add('system_observe','Read actual PWM, drive state, simulated pose, powered rails and sensor feedback for one controller.',fields({controllerId:string(64)}),
-    async ({controllerId}) => summarizeSystem(await systemRuntime(controllerId).readProductSystem()),{capabilities:['system']});
+  add('system_observe','Read actual state for one controller. Supply instanceId for a compact live reading of one peripheral, including voltage and output enable.',fields({
+    controllerId:string(64),instanceId:string(64),
+  }),async ({controllerId,instanceId})=>{
+    const result=await systemRuntime(controllerId).readProductSystem();
+    return instanceId ? summarizeDevice(result,instanceId) : summarizeSystem(result);
+  },{capabilities:['system']});
   add('system_environment','Switch global battery power, configured battery packs or regulated rails, or set joint loads at the current guest boundary. externalJointTorqueNm replaces the complete load map.',fields({
     powerEnabled:{type:'boolean'},controllerId:string(64),externalJointTorqueNm:{type:'object',additionalProperties:{type:'number',minimum:-2,maximum:2},maxProperties:32},
     packEnabled:{type:'object',additionalProperties:{type:'boolean'},maxProperties:8},
     railEnabled:{type:'object',additionalProperties:{type:'boolean'},maxProperties:32},
   }), ({controllerId,...patch},transaction) => sceneChange(transaction,()=>systemRuntime(controllerId).setProductEnvironment(patch)),{mutates:true,capabilities:['plant']});
-  add('system_device_fault','Change a routed instance connection, VCC, V+ or output enable where available.',fields({
-    instanceId:string(),controllerId:string(64),patch:fields({connected:{type:'boolean'},logicVoltageV:{type:'number'},servoVoltageV:{type:'number'},supplyVoltageV:{type:'number'},outputEnabled:{type:'boolean'}}),
-  },['instanceId','patch']), ({controllerId,...input},transaction) => sceneChange(transaction,()=>systemRuntime(controllerId).setProductDeviceState(input)),
+  add('system_device_fault','Change a routed instance connection, VCC, V+ or output enable. Use brief=true for a compact peripheral reading after the change.',fields({
+    instanceId:string(),controllerId:string(64),brief:{type:'boolean'},patch:fields({connected:{type:'boolean'},logicVoltageV:{type:'number'},servoVoltageV:{type:'number'},supplyVoltageV:{type:'number'},outputEnabled:{type:'boolean'}}),
+  },['instanceId','patch']), ({controllerId,brief=false,...input},transaction) => sceneChange(transaction,async ()=>{
+    const result=await systemRuntime(controllerId).setProductDeviceState(input);
+    return brief ? summarizeDevice(result,input.instanceId) : result;
+  }),
     {mutates:true,capabilities:['system']});
   add('timeline_events','Read recent timestamped measurements, device transitions and input events.',fields({
     limit:integer(1,100),
