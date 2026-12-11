@@ -21,6 +21,16 @@
 .v3-ground-course-preparation, .v3-ground-course-status { margin: 0; line-height: 1.55; }
 .v3-ground-course-status { display: block; min-height: 1.55em; }
 .v3-ground-course .v3-playground-commands { flex-wrap: wrap; }
+.v3-playground-scale-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.v3-playground-scale output { color: var(--accent, #217958); font-variant-numeric: tabular-nums; }
+.v3-playground-scale input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent, #217958); }
+.v3-playground-scale input[type="number"] { width: 100%; font-variant-numeric: tabular-nums; }
 @media (pointer: coarse) {
   .v3-ground-course select, .v3-ground-course button { min-height: 44px; }
+  .v3-playground-scale input { min-height: 44px; }
 }

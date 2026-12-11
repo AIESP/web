@@ -92,16 +92,16 @@ test('scaled road edges and slopes are queried at their corresponding native phy
   closeTo(slope.timeOfImpact*10,5-(1+.1/Math.cos(.1)));
 });
 
-test('changing scale rebuilds contact geometry while preserving the native vehicle state and controls',t=>{
+test('changing scale rebuilds contacts around the same world position and preserves native controls',t=>{
   const {world,chassis,physics}=fixture(t);
   chassis.setLinvel({x:.1,y:0,z:-.2},true);
   const first=physics.configure({id:'ground',vehicleScale:10});
   const position=chassis.translation(),velocity=chassis.linvel(),count=world.colliders.len();
   const changed=physics.configure({id:'ground',vehicleScale:5});
-  assert.deepEqual(chassis.translation(),position);
+  vectorArray(chassis.translation()).forEach((value,axis)=>closeTo(value,vectorArray(position)[axis]*2));
   assert.deepEqual(chassis.linvel(),velocity);
   assert.equal(world.colliders.len(),count);
-  closeTo(changed.worldVehicle.positionM[1],first.worldVehicle.positionM[1]/2);
+  closeTo(changed.worldVehicle.positionM[1],first.worldVehicle.positionM[1]);
   closeTo(changed.worldVehicle.linearVelocityMps[0],velocity.x*5);
   world.step();
   const wall=world.castRay(new rapier.Ray({x:0,y:.07,z:1.2},{x:1,y:0,z:0}),2,true);
@@ -168,7 +168,7 @@ test('weather and scale updates keep the selected vehicle pose, and another scen
   assert.deepEqual(chassis.translation(),position);
   assert.deepEqual(chassis.linvel(),velocity);
   physics.configure({id:'ground',vehicleScale:5,scenarioId:'straight-lane'});
-  assert.deepEqual(chassis.translation(),position);
+  vectorArray(chassis.translation()).forEach((value,axis)=>closeTo(value,vectorArray(position)[axis]*2));
   const receipt=physics.configure({id:'ground',vehicleScale:5,scenarioId:'tunnel-entry'});
   closeTo(receipt.worldVehicle.positionM[0],-10);
   closeTo(receipt.worldVehicle.positionM[1],9);

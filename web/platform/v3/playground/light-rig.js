@@ -8,7 +8,7 @@ const createLight=light=>{
   return new THREE.PointLight(light.color,light.intensity*1e6,light.rangeM*1000,2);
 };
 
-export function createPlaygroundLightRig(group) {
+export function createPlaygroundLightRig(group,{extentM=13,centerM=[0,0,-3.2]}={}) {
   const root=new THREE.Group();
   root.name='playground-light-rig';
   group.add(root);
@@ -31,16 +31,17 @@ export function createPlaygroundLightRig(group) {
         root.add(light);
         if (definition.type==='sun') {
           const direction=lightDirection(definition);
-          light.target.position.set(0,0,-3.2);
-          light.position.fromArray(direction).multiplyScalar(15).add(light.target.position);
+          light.target.position.fromArray(centerM);
+          light.position.fromArray(direction).multiplyScalar(Math.max(15,extentM*1.5)).add(light.target.position);
           root.add(light.target);
           if (!hasShadows) {
             hasShadows=true;sunDirection=direction;
             light.castShadow=true;
             const camera=light.shadow.camera;
-            Object.assign(camera,{near:20,far:40_000,left:-6500,right:6500,top:7000,bottom:-7000});
+            const span=Math.max(13,extentM)*550;
+            Object.assign(camera,{near:20,far:Math.max(40_000,extentM*4000),left:-span,right:span,top:span,bottom:-span});
             camera.updateProjectionMatrix();
-            light.shadow.mapSize.set(1024,1024);
+            light.shadow.mapSize.set(extentM>40?2048:1024,extentM>40?2048:1024);
             light.shadow.bias=-.00012;
             light.shadow.normalBias=.75;
           }

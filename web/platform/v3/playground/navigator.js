@@ -3,7 +3,7 @@ const LOOK_DEG_PER_PIXEL = .18;
 const MOVE_SPEED_MPS = 2.4;
 const FAST_SPEED_MPS = 7;
 const STEP_METRES = .4;
-const POSITION_LIMIT_M = 300;
+const POSITION_LIMIT_M = 2000;
 const RADIANS = Math.PI / 180;
 const MOVE_KEYS = new Set([
   'KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown',
@@ -19,7 +19,7 @@ const boundedPitch = value=>clamp(value,-89.5,89.5);
 const signedAngle = value=>((value%360+540)%360)-180;
 const isVector = value=>Array.isArray(value) && value.length===3 && value.every(Number.isFinite);
 
-export function createPlaygroundNavigator({canvas,onPose=()=>{},onExit=()=>{}}) {
+export function createPlaygroundNavigator({canvas,onPose=()=>{},onExit=()=>{},getSpeedScale=()=>1}) {
   const doc = canvas.ownerDocument;
   const win = doc.defaultView;
   let listeners=null, pose=null, drag=null, raf=null, lastTick=0, restoreStyle=null, disposed=false;
@@ -61,7 +61,7 @@ export function createPlaygroundNavigator({canvas,onPose=()=>{},onExit=()=>{}}) 
     const elapsed = clamp((time-lastTick)/1000,0,.075);
     lastTick = time;
     const [forward,right,up,pitch,yaw] = axes;
-    const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? FAST_SPEED_MPS : MOVE_SPEED_MPS;
+    const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? FAST_SPEED_MPS : MOVE_SPEED_MPS)*getSpeedScale();
     const changed = move(forward,right,up,speed*elapsed,pitch*LOOK_SPEED_DPS*elapsed,yaw*LOOK_SPEED_DPS*elapsed);
     if (listeners && (changed || elapsed===0) && raf===null) raf=win.requestAnimationFrame(tick);
   }
@@ -180,7 +180,7 @@ export function createPlaygroundNavigator({canvas,onPose=()=>{},onExit=()=>{}}) 
 
   return {
     activate,deactivate,getPose,
-    step(action) {return !!listeners && Object.hasOwn(STEPS,action) && move(...STEPS[action],STEP_METRES);},
+    step(action) {return !!listeners && Object.hasOwn(STEPS,action) && move(...STEPS[action],STEP_METRES*getSpeedScale());},
     dispose() {deactivate();disposed=true;},
   };
 }

@@ -2,6 +2,9 @@ import * as THREE from '../../vendor/three.module.min.js';
 import {playgroundPreset} from './presets.js';
 import {createPlaygroundAssets} from './render-assets.js';
 import {createPlaygroundLightRig} from './light-rig.js';
+import {createGroundTraffic} from './ground-traffic.js';
+import {resolveGroundScenario} from './ground-scenarios.js';
+import {createGroundTrafficView} from './traffic-view.js';
 
 const toMm = ([x,y,z])=>new THREE.Vector3(x*1000,y*1000,z*1000);
 const looks={
@@ -16,6 +19,8 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
   group.name = 'playground:'+preset.id;
   const floating = [];
   const meshes=new Map();
+  const trafficView=preset.id==='ground'?createGroundTrafficView(group):null;
+  let scenarioId=null,scenarioView=null;
   for (const item of preset.objects) {
     let geometry, material;
     if (item.cone) geometry = new THREE.ConeGeometry(item.radiusM,item.heightM,14);
@@ -38,7 +43,8 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
     mesh.raycast = ()=>{};
     mesh.userData.pickIgnore = true;
     mesh.receiveShadow=item.solid;
-    mesh.castShadow=item.solid && !item.optical && !['test-pad','factory-yard','basin-floor','harbor-floor'].includes(item.id);
+    mesh.castShadow=item.solid && !item.optical && item.role!=='road-surface' &&
+      !['test-pad','factory-yard','basin-floor','harbor-floor'].includes(item.id);
     group.add(mesh);
     meshes.set(item.id,mesh);
     if (item.floating) floating.push(mesh);
@@ -74,13 +80,24 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
   // Everything in this group uses metres. The product viewer uses millimetres.
   group.traverse(item=>{if(item.isMesh)item.userData.framingIgnore=true;});
   group.scale.setScalar(1000);
-  const lights=createPlaygroundLightRig(group);
+  const bounds=preset.bounds;
+  const extentM=bounds?Math.max(...bounds.maxM.map((value,axis)=>value-bounds.minM[axis])):13;
+  const centerM=bounds?bounds.maxM.map((value,axis)=>(value+bounds.minM[axis])/2):[0,0,-3.2];
+  const lights=createPlaygroundLightRig(group,{extentM,centerM});
   const controller=new AbortController();
   const {signal}=controller;
   const assets=createPlaygroundAssets(group,signal);
-  let parameters,decoration=null,assetStatus='loading',assetError=null,timeS=0;
+  let parameters,decoration=null,assetStatus='loading',assetError=null,timeS=0,vehicleScale=1;
   function update(next) {
     parameters = next.parameters;
+    vehicleScale=next.vehicleScale ?? 1;
+    if (preset.id==='ground' && scenarioId!==next.scenarioId) {
+      scenarioId=next.scenarioId;
+      const scenario=scenarioId ? resolveGroundScenario(scenarioId,preset) : null;
+      scenarioView=scenario?.view ?? null;
+      const traffic=scenario ? createGroundTraffic({network:preset,scenario,timeS}) : null;
+      trafficView.update(traffic?.snapshot()??null);
+    }
     lights.set(next.lights);
     const {visibilityM,waterLevelM,windDirectionDeg,windSpeedMps} = parameters;
     fog.density = visibilityM ? 1/(visibilityM*2400) : 0;
@@ -97,11 +114,16 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
   update(config);
   const layer={
     group,preset,atmosphere,fog,
+    get vehicleScale(){return vehicleScale;},
+    get scenarioView(){return scenarioView;},
     get parameters(){return parameters;},
     get environment(){return decoration?.environment ?? null;},
     get hasShadows(){return lights.hasShadows;},
     get assetStatus(){return assetStatus;},
     get assetError(){return assetError;},
+    get traffic(){return trafficView?.snapshot ?? null;},
+    get contactObjects(){return [...preset.objects,...(trafficView?.snapshot?.actors??[])];},
+    setTraffic(sample){trafficView?.update(sample??null);},
     setTime(value){timeS=value;},
     frame(cameraM){
       decoration?.update?.({parameters,timeS,cameraM,sunDirection:lights.sunDirection});
@@ -109,6 +131,7 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
     update,
     dispose() {
       controller.abort();
+      trafficView?.dispose();
       decoration?.dispose?.();
       lights.dispose();
       assets.dispose();
@@ -144,6 +167,8 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
 function viewPose(layer,id,body) {
   if (id==='overview') return layer.preset.camera;
   if (id==='course') {
+    if (layer.scenarioView) return layer.scenarioView;
+    if (layer.preset.courseCamera) return layer.preset.courseCamera;
     if (layer.preset.id==='water') return {eyeM:[.77,-.48,-2.24],targetM:[.29,-1.03,-5.38]};
     const y = .72;
     return {eyeM:[.79,y,1.24],targetM:[0,layer.preset.id==='air'?.94:y*.65,-4.1]};
@@ -151,14 +176,15 @@ function viewPose(layer,id,body) {
   if (id==='vehicle' && body) {
     const pose = new THREE.Quaternion(...body.rotation);
     const anchor = new THREE.Vector3(...body.positionM);
-    const offset = v=>new THREE.Vector3(...v).applyQuaternion(pose).add(anchor).toArray();
+    const offset = v=>new THREE.Vector3(...v).multiplyScalar(layer.vehicleScale).applyQuaternion(pose).add(anchor).toArray();
     const height = body.kind==='flight' ? .035 : .22;
     return {eyeM:offset([0,height,-.16]),targetM:offset([0,height,-1.25])};
   }
   return {eyeM:[0,.25,.25],targetM:[0,.23,-2]};
 }
 
-export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true,pose=null,fovDeg}={}) {
+export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true,pose=null,fovDeg,view=null}={}) {
+  const far=layer.preset.bounds ? 2_500_000 : 180_000;
   if (pose) {
     const eye=toMm(pose.positionM), rotation=new THREE.Quaternion(...pose.rotation);
     const parent=layer.group.parent;
@@ -170,11 +196,11 @@ export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true,pose=
     camera.position.copy(eye);camera.quaternion.copy(rotation);
     camera.up.set(0,1,0);
     if (fovDeg!==undefined) camera.fov=fovDeg;
-    camera.near=5;camera.far=180_000;
+    camera.near=5;camera.far=far;
     camera.clearViewOffset();camera.updateProjectionMatrix();camera.updateMatrixWorld();
     return;
   }
-  const {eyeM,targetM} = viewPose(layer,id,body);
+  const {eyeM,targetM} = view ?? viewPose(layer,id,body);
   const eye = toMm(eyeM), target = toMm(targetM);
   if (id==='overview' && camera.aspect<1.35) eye.sub(target).multiplyScalar(1.35/camera.aspect).add(target);
   camera.up.set(0,1,0);
@@ -187,8 +213,8 @@ export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true,pose=
   }
   camera.position.copy(eye);
   camera.lookAt(target);
-  camera.near = 12;
-  camera.far = 180_000;
+  camera.near = Math.max(12,eye.distanceTo(target)*.02);
+  camera.far = far;
   camera.clearViewOffset();
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();

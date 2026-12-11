@@ -2,6 +2,10 @@
 // geometry is shared by the renderer and the supported physics adapters.
 import {normalizeLights} from './lighting.js';
 import {normalizeSensors} from './sensors.js';
+import {normalizeVehicleScale} from './vehicle-scale.js';
+import {GROUND_SCENARIOS} from './ground-scenarios.js';
+import {createGroundNetwork} from './ground-network.js';
+import {createGroundFurniture} from './ground-furniture.js';
 const deg = Math.PI / 180;
 const box = (id,sizeM,positionM,color,options={})=>({id,shape:'box',sizeM,positionM,color,solid:true,...options});
 const cylinder = (id,radiusM,heightM,positionM,color,options={})=>({
@@ -9,48 +13,6 @@ const cylinder = (id,radiusM,heightM,positionM,color,options={})=>({
 });
 const rock = (id,sizeM,positionM,color)=>box(id,sizeM,positionM,color,{rotationRad:[.08,.3,-.11],rock:true});
 const paint = (id,sizeM,positionM,color,rotationRad)=>box(id,sizeM,positionM,color,{solid:false,rotationRad});
-
-function strip(id,a,b,width,color) {
-  const dx=b[0]-a[0], dz=b[1]-a[1];
-  return paint(id,[width,.002,Math.hypot(dx,dz)],[a[0]+dx/2,.003,a[1]+dz/2],color,[0,Math.atan2(dx,dz),0]);
-}
-
-function groundCourse() {
-  const course = [box('test-pad',[7,.16,11],[0,-.08,-3.4],'#3d474c',{friction:.9})];
-  const slalom = [[0,.6],[0,-.2],[.37,-.9],[.44,-1.6],[-.30,-2.26],[-.42,-2.85],[0,-3.5],[0,-4.5]];
-  for (let i=1;i<slalom.length;i++) {
-    course.push(strip('s-curve-'+i,slalom[i-1],slalom[i],.035,'#f1db81'));
-    const [x,z]=slalom[i];
-    course.push(cylinder('slalom-cone-'+i,.055,.10,[x+(i%2?.30:-.30),.05,z],'#ec6e30',{cone:true}));
-  }
-  for (const [index,slope] of [8,16,24].entries()) {
-    const angle=slope*deg, x=1.02+index*.83, length=1.35;
-    course.push(box('grade-'+slope,[.70,.10,length],[x,Math.sin(angle)*length/2-Math.cos(angle)*.05,-1.33],
-      ['#8fa7a4','#89a4a2','#709190'][index],{rotationRad:[angle,0,0],friction:.92}));
-    const y=length*Math.sin(angle);
-    course.push(box('grade-deck-'+slope,[.70,y,.51],[x,y/2,-2.195],'#6d8587'));
-  }
-  const testLane = [[-2.4,.55],[-2.4,-.9],[-1.55,-1.85],[-1.55,-3],[-2.4,-3.9],[-2.4,-5.75]];
-  for (const side of [-1,1]) {
-    const edge = testLane.map(([x,z])=>[x+side*.29,z]);
-    for(let i=1;i<edge.length;i++) course.push(strip('lane-change-'+side+'-'+i,edge[i-1],edge[i],.025,'#e9ece6'));
-    edge.forEach(([x,z],index)=>course.push(cylinder('lane-cone-'+side+'-'+index,.048,.10,[x,.05,z],
-      '#fa9c37',{cone:true})));
-  }
-  course.push(box('roller-bed',[1,.07,.73],[1.95,.035,-4.2],'#445c67'));
-  for (let i=0;i<4;i++) {
-    course.push(cylinder('roller-'+i,.07,.82,[1.95,.09,-4.46+i*.17],'#9ba8ab',
-      {rotationRad:[0,0,Math.PI/2],friction:.52,roller:true}));
-  }
-  for (const x of [-3.05,3.05]) course.push(strip('road-edge-'+x,[x,1.4],[x,-8.4],.034,'#a5b7b6'));
-  for(let i=0;i<13;i++) {
-    const z=1.1-i*.71;
-    course.push(strip('guide-line-'+i,[.67,z],[.67,z-.34],.025,'#d2e2db'));
-  }
-  for(let i=0;i<8;i++) course.push(paint('crosswalk-'+i,[.055,.002,.27],[-.42+i*.12,.004,-5.05],'#f0efe1'));
-  course.push(paint('starting-box',[.66,.002,.04],[0,.004,.42],'#f4f1db'));
-  return course;
-}
 
 function airCourse() {
   const course = [box('factory-yard',[8,.16,11],[0,-.08,-3.7],'#6e7774')];
@@ -113,10 +75,16 @@ function waterCourse() {
 }
 
 const common = {temperatureC:22,lightingLux:12_000,windSpeedMps:0,windDirectionDeg:0};
+const groundNetwork=createGroundNetwork();
+const groundFurniture=createGroundFurniture(groundNetwork);
 const presets = {
-  ground:{id:'ground',name:['地面试车场','Ground proving ground'],features:[
-    ['坡道 · S 弯 · 麋鹿换道 · 滚筒测试位 · 标线','Grades, S-curves, lane change, roller station and road markings'],
-  ],objects:groundCourse(),defaults:{...common},sky:'#dce5e2',camera:{eyeM:[5.6,6.3,5],targetM:[0,0,-3.17]}},
+  ground:{...groundNetwork,id:'ground',name:['中国道路综合试验场','Chinese-road proving ground'],
+    topology:'connected-road-network',navigationScale:10,
+    features:[['城市路口 · 施工改道 · 匝道立交 · 隧道 · 停车与机电测试',
+      'Urban junctions, roadworks, ramps, interchange, tunnel, parking and mechanical testing']],
+    objects:[...groundNetwork.objects,...groundFurniture.objects],
+    defaults:{...common,visibilityM:1200,rainIntensity:0,snowIntensity:0,roadWetness:0},
+    sky:'#dce5e2',courseCamera:{eyeM:[4,3.5,9],targetM:[0,1.3,-35]}},
   air:{id:'air',name:['空中试飞场','Drone flight course'],features:[
     ['竞速门 · 厂房烟囱 · 芦苇烟雾 · 透明与镜面障碍','Race gates, factory chimneys, reeds, smoke and optical obstacles'],
   ],objects:airCourse(),defaults:{...common,windSpeedMps:.5,visibilityM:18},sky:'#c7d3cf',
@@ -133,7 +101,10 @@ export const PLAYGROUND_FIELDS = Object.freeze({
   lightingLux:{title:['天空光照 (lx)','Sky illuminance (lx)'],min:0,max:120_000},
   windSpeedMps:{title:['风速 (m/s)','Wind speed (m/s)'],min:0,max:25},
   windDirectionDeg:{title:['风向 (°)','Wind direction (°)'],min:0,max:360},
-  visibilityM:{title:['能见度 (m)','Visibility (m)'],min:.3,max:80},
+  visibilityM:{title:['能见度 (m)','Visibility (m)'],min:.3,max:2000},
+  rainIntensity:{title:['雨强','Rain intensity'],min:0,max:1},
+  snowIntensity:{title:['降雪强度','Snow intensity'],min:0,max:1},
+  roadWetness:{title:['路面湿滑程度','Road wetness'],min:0,max:1},
   waterLevelM:{title:['水面高度 (m)','Water level (m)'],min:.05,max:1.25},
   waterPressureKpa:{title:['水面基准压力 (kPa)','Surface pressure (kPa)'],min:80,max:135},
   currentMps:{title:['水流速度 (m/s)','Current (m/s)'],min:0,max:3},
@@ -146,7 +117,7 @@ const record = item=>item && typeof item==='object' && !Array.isArray(item);
 
 export function normalizePlayground(value) {
   if (value === undefined || value === null) return null;
-  if (!record(value) || Object.keys(value).some(key=>!['id','parameters','lights','sensors'].includes(key))) throw invalid('Invalid playground configuration.');
+  if (!record(value) || Object.keys(value).some(key=>!['id','parameters','lights','sensors','vehicleScale','scenarioId'].includes(key))) throw invalid('Invalid playground configuration.');
   const preset = playgroundPreset(value.id);
   if (!preset || (value.parameters !== undefined && !record(value.parameters))) throw invalid('Choose a built-in playground and valid parameters.');
   const parameters = {...preset.defaults};
@@ -159,7 +130,11 @@ export function normalizePlayground(value) {
   }
   const sensors=normalizeSensors(value.sensors);
   if (sensors.some(sensor=>[...PLAYGROUND_CAMERAS,'free'].includes(sensor.id))) throw invalid('Use a unique name for a custom sensor ID.');
-  return {id:preset.id,parameters,lights:normalizeLights(preset.id,value.lights),sensors};
+  const scenarioId=value.scenarioId ?? null;
+  if (scenarioId!==null && (preset.id!=='ground' || typeof scenarioId!=='string' ||
+      !GROUND_SCENARIOS.some(item=>item.id===scenarioId))) throw invalid('Choose a ground driving scenario.');
+  return {id:preset.id,parameters,lights:normalizeLights(preset.id,value.lights),sensors,
+    vehicleScale:normalizeVehicleScale(value.vehicleScale),scenarioId};
 }
 
 export function playgroundWind({windSpeedMps,windDirectionDeg}) {

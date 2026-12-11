@@ -247,7 +247,7 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
   const selected = resolveScenario(network,scenarioId,scenario);
   const {zone,kind,definition} = selected;
   const template = templates[kind];
-  const {yaw,origin} = zone ? trafficFrame(network,zone,definition) : {yaw:0,origin:[0,0,0]};
+  const {yaw,origin} = zone && template ? trafficFrame(network,zone,definition) : {yaw:0,origin:[0,0,0]};
   const triggerDistanceM = clamp(definition?.triggerDistanceM ?? 32,5,100);
   let currentTimeS = timeS, triggerTimeS = null;
 

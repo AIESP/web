@@ -1,6 +1,7 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import {PLAYGROUND_CAMERAS} from './presets.js';
 import {resolveSensorPose,scanPlaygroundLidar} from './sensors.js';
+import {scaleVehicleSensor} from './vehicle-scale.js';
 
 const failure=(code,message)=>Object.assign(new Error(message),{code});
 const orientation = pose=>{
@@ -23,7 +24,7 @@ export function createPlaygroundCameras({document,sceneView,state,vehiclePose,ru
     if (!state.layer || disposed) throw failure('NO_PLAYGROUND','Choose a playground before using a camera.');
     const custom=state.config.sensors.find(sensor=>sensor.type==='camera'&&sensor.id===value.cameraId);
     if (custom) {
-      const pose=resolveSensorPose(custom,vehiclePose(custom.mount));
+      const pose=resolveSensorPose(scaleVehicleSensor(custom,state.config.vehicleScale),vehiclePose(custom.mount));
       if (!pose) throw failure('SENSOR_MOUNT_UNAVAILABLE','The camera mount is not available.');
       return {...value,pose,fovDeg:custom.fovDeg};
     }
@@ -126,10 +127,10 @@ export function createPlaygroundCameras({document,sceneView,state,vehiclePose,ru
   function scan(id) {
     const sensor=state.config?.sensors.find(item=>item.type==='lidar'&&item.id===id);
     if (!sensor || !state.layer) throw failure('LIDAR_UNAVAILABLE','Choose a LiDAR sensor in the active playground.');
-    const pose=resolveSensorPose(sensor,vehiclePose(sensor.mount));
+    const pose=resolveSensorPose(scaleVehicleSensor(sensor,state.config.vehicleScale),vehiclePose(sensor.mount));
     if (!pose) throw failure('SENSOR_MOUNT_UNAVAILABLE','The LiDAR mount is not available.');
     return {id,simTimeS:state.simTimeS,positionM:pose.positionM,rotation:pose.rotation,source:'scene-contact-proxies',
-      ...scanPlaygroundLidar(state.layer.preset,sensor,pose)};
+      ...scanPlaygroundLidar({objects:state.layer.contactObjects},sensor,pose)};
   }
   function reset() {
     for(const stream of streams) stream.close();

@@ -3,6 +3,9 @@ import {createPlaygroundScene} from './scene.js';
 import {createPlaygroundCameras} from './cameras.js';
 import {mountEnvironmentFields} from './environment-fields.js';
 import {mountSensorRig} from './rig-ui.js';
+import {scaleVehiclePose} from './vehicle-scale.js';
+import {mountGroundCourse} from './course-ui.js';
+import {GROUND_SCENARIO_GROUPS,listGroundScenarios,resolveGroundScenario} from './ground-scenarios.js';
 import {PLAYGROUND_CAMERAS,PLAYGROUND_IDS,normalizePlayground,playgroundPreset,playgroundWind,waterSample} from './presets.js';
 
 function defaultBody(specs) {
@@ -23,7 +26,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     return targets.map(({id,name})=>({id,name,bodies:(controller.getTarget(id).system?.plant?.bodies ?? [])
       .filter(body=>body.kind==='dynamic').map(body=>({id:body.id,name:body.id}))}));
   }
-  function vehiclePose(mount) {
+  function nativeVehiclePose(mount) {
     if (!mount || mount.type!=='vehicle') return null;
     const id=mount.controllerId ?? 'primary';
     let target;
@@ -34,6 +37,10 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const bodyId=mount.bodyId ?? defaultBody(specification)?.id;
     if (!bodyId) return published?.[0] ?? {positionM:[0,0,0],rotation:[0,0,0,1]};
     return published?.find(body=>body.id===bodyId) ?? specification.find(body=>body.id===bodyId) ?? null;
+  }
+  function vehiclePose(mount) {
+    const body=nativeVehiclePose(mount);
+    return body ? scaleVehiclePose(body,state.config?.vehicleScale ?? 1) : null;
   }
   function applySettings(changes) {
     if (!state.config) return Promise.resolve();
@@ -47,7 +54,41 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   for (const id of PLAYGROUND_IDS) presetSelect.append(new Option(tr(...playgroundPreset(id).name),id));
   const description=create('p',null,'v3-muted'),status=create('output',null,'v3-muted');
   status.setAttribute('role','status');
-  const fields=create('div',null,'v3-playground-settings'),rigMount=create('div');
+  const fields=create('div',null,'v3-playground-settings'),rigMount=create('div'),courseMount=create('div');
+  const course=mountGroundCourse({container:courseMount,create,button,tr,onError,network:playgroundPreset('ground'),
+    onView:async(view)=>showCourseView(view),
+    onSelect:async(item)=>{
+      await applySettings({scenarioId:item.id});
+      await showCourseView(item.view);
+    }});
+  async function showCourseView(view) {
+    if (!view) throw new Error(tr('此测试区域没有可用视角。','The test area has no available viewpoint.'));
+    await workbench.setSpace('simulate');
+    workbench.openPanel('scene');sceneView.setMode('3d');
+    sceneView.setPlaygroundView(view);
+    return view;
+  }
+  const scaleField=create('label',null,'v3-field v3-playground-scale');
+  const scaleRange=create('input'),scaleNumber=create('input'),scaleValue=create('output');
+  Object.assign(scaleRange,{type:'range',min:'1',max:'30',step:'.5'});
+  Object.assign(scaleNumber,{type:'number',min:'1',max:'30',step:'.5',inputMode:'decimal'});
+  scaleRange.setAttribute('aria-label',tr('载具放大比例','Vehicle magnification'));
+  scaleNumber.setAttribute('aria-label',tr('载具比例数值','Vehicle scale value'));
+  const scaleHeading=create('span',null,'v3-playground-scale-heading');
+  scaleHeading.append(create('span',tr('载具放大比例','Vehicle magnification')),scaleValue);
+  scaleField.append(scaleHeading,scaleRange,scaleNumber,
+    create('span',tr('同步模型、场地接触与车载机位。','Applies to model, road contacts and mounted sensors.'),'v3-muted'));
+  const paintScale=value=>{
+    scaleRange.value=scaleNumber.value=String(value);
+    scaleValue.value=value+'×';
+    scaleRange.setAttribute('aria-valuetext',value+'×');
+  };
+  scaleRange.addEventListener('input',()=>paintScale(scaleRange.valueAsNumber));
+  const changeScale=input=>void applySettings({vehicleScale:input.valueAsNumber}).catch(error=>{
+    paintScale(state.config?.vehicleScale ?? 1);onError(error);
+  });
+  scaleRange.addEventListener('change',()=>changeScale(scaleRange));
+  scaleNumber.addEventListener('change',()=>changeScale(scaleNumber));
   const environment=mountEnvironmentFields({container:fields,create,button,tr,onApply:applySettings});
   const rig=mountSensorRig({container:rigMount,create,button,tr,onApply:sensors=>applySettings({sensors}),
     onPick:pickVehiclePoint,onUseView:()=>sceneView.getPlaygroundViewPose(),onPreview:showFeeds,onScan:cameraService.scan});
@@ -79,10 +120,10 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const gallery=create('section',null,'v3-playground-feeds');
   gallery.hidden=true;
   workbench.mounts.sensors?.prepend(gallery);
-  container.append(presetLabel,description,fields,rigMount,status,cameraBox);
+  container.append(presetLabel,description,courseMount,scaleField,fields,rigMount,status,cameraBox);
 
   const stageTools=create('div',null,'v3-playground-commands');
-  const overview=button(tr('场地全景','Course overview'),()=>{sceneView.stopPlaygroundFlight();display();});
+  const overview=button(tr('场地全景','Course overview'),()=>{sceneView.setPlaygroundView(null);display();});
   const fly=button(tr('自由飞行','Free flight'),async()=>{
     await workbench.releaseViewInputs?.();
     sceneView.startPlaygroundFlight();
@@ -138,7 +179,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const hit=await sceneView.chooseCameraPoint();
     workbench.showResource('playground');
     if (!hit) return null;
-    const pose=vehiclePose({type:'vehicle',...mount});
+    const pose=nativeVehiclePose({type:'vehicle',...mount});
     if (!pose) return null;
     const local=new THREE.Vector3(...hit).sub(new THREE.Vector3(...pose.positionM))
       .applyQuaternion(new THREE.Quaternion(...pose.rotation).invert());
@@ -151,10 +192,12 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   function refreshEditor() {
     const {config,layer}=state;
     const show=!!config;
-    fields.hidden=rigMount.hidden=cameraBox.hidden=status.hidden=stageTools.hidden=!show;
+    fields.hidden=rigMount.hidden=cameraBox.hidden=status.hidden=stageTools.hidden=scaleField.hidden=!show;
+    paintScale(config?.vehicleScale ?? 1);
     presetSelect.value=config?.id ?? 'none';
     description.textContent=layer?layer.preset.features.map(item=>tr(...item)).join(' · '):'';
     environment.update(config);
+    course.update(config,playgroundPreset('ground'));
     rig.update(config,targetList());
     const selection=camera.value;
     const entries=[
@@ -177,7 +220,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     else status.textContent=tr('场地与相机已就绪。','Scene and cameras are ready.');
   }
   async function syncRuntimes() {
-    const id=++sequence,config=state.config,physics=config?{id:config.id,parameters:config.parameters}:null;
+    const id=++sequence,config=state.config,physics=config?{id:config.id,parameters:config.parameters,
+      vehicleScale:config.vehicleScale,scenarioId:config.scenarioId}:null;
     const results=await Promise.all(targetList().map(async ({id:controllerId})=>{
       try {return {controllerId,...await services.runtimes.get(controllerId).setPlayground(physics)};}
       catch(error){return {controllerId,error:error.message};}
@@ -188,7 +232,9 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const value=controller.get(),config=normalizePlayground(value.workspace.playground),key=JSON.stringify([value.projectId,config]);
     if (key===state.key) return;
     const reset=state.projectId!==value.projectId || state.config?.id!==config?.id;
-    const physicsChanged=reset || JSON.stringify(state.config?.parameters)!==JSON.stringify(config?.parameters);
+    const physicsChanged=reset || state.config?.vehicleScale!==config?.vehicleScale ||
+      state.config?.scenarioId!==config?.scenarioId ||
+      JSON.stringify(state.config?.parameters)!==JSON.stringify(config?.parameters);
     if (reset) {
       environment.update(null);rig.update(null,[]);
       closePreview();closeFeeds();cameraService.reset();bodiesByTarget.clear();
@@ -211,9 +257,12 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     if (index<0) state.receipts.push(receipt); else state.receipts[index]=receipt;
     if (id!==services.system.targetId()) return;
     const bodyId=defaultBody(controller.getTarget(id).system?.plant?.bodies ?? [])?.id;
-    state.body=bodies.find(body=>body.id===bodyId) ?? null;
+    const body=bodies.find(body=>body.id===bodyId);
+    state.body=body ? scaleVehiclePose(body,state.config.vehicleScale) : null;
     state.simTimeS=system.plant.simTimeS;
     state.layer.setTime(state.simTimeS);
+    state.layer.setTraffic(system.plant.playground.traffic);
+    sceneView.refreshOverlayLayout();
   }
   function ingestFlight(flight) {
     if (!state.layer || !flight?.enabled || state.config.id!=='air') return;
@@ -223,8 +272,9 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       0,1,0,0, 0,0,-1,0, -1,0,0,0, 0,0,0,1,
     ));
     const rotation=basis.clone().multiply(new THREE.Quaternion(...flight.quaternionXyzw)).multiply(basis.invert());
-    state.body={kind:'flight',positionM:[east,-down,-north],rotation:rotation.toArray()};
-    bodiesByTarget.set('primary',[state.body]);state.simTimeS=flight.guestTime;
+    const body={kind:'flight',positionM:[east,-down,-north],rotation:rotation.toArray()};
+    state.body=scaleVehiclePose(body,state.config.vehicleScale);
+    bodiesByTarget.set('primary',[body]);state.simTimeS=flight.guestTime;
     state.layer.setTime(state.simTimeS);
   }
   function observe(positionM) {
@@ -232,6 +282,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     if (!config) return {active:null,physics:[]};
     const position=positionM ?? body?.positionM,parameters=config.parameters;
     return {active:structuredClone(config),physics:structuredClone(receipts),simTimeS,assets:state.layer.assetStatus,
+      ...(config.id==='ground'?{course:{roads:state.layer.preset.roads.length,zones:state.layer.preset.zones.length,
+        scenarioId:config.scenarioId,traffic:state.layer.traffic}}:{}),
       ...(body?{vehicle:{positionM:[...body.positionM],rotation:[...body.rotation]}}:{}),
       cameras:[
         ...PLAYGROUND_CAMERAS.map(id=>({id,source:id==='vehicle'?(body?'vehicle-pose':'starting-point'):'fixed'})),
@@ -240,6 +292,24 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       environment:{...parameters,windMps:playgroundWind(parameters),
         ...(config.id==='water'&&position?{water:waterSample(parameters,position)}:{})},
     };
+  }
+  function inspectCourse({scenarioId,category,query,offset,limit}={}) {
+    const network=playgroundPreset('ground');
+    if (scenarioId) return resolveGroundScenario(scenarioId,network);
+    const page=listGroundScenarios({network,category,query,offset,limit});
+    return {...page,scenarios:page.scenarios.map(({id,name,category,zoneId,goal,trafficKind,support})=>
+      ({id,name,category,zoneId,goal,...(trafficKind?{trafficKind}:{}),support})),
+      groups:GROUND_SCENARIO_GROUPS.map(({id,name})=>({id,name})),
+      zones:(network.zones??[]).map(({id,name})=>({id,name})),
+      units:'metres',standards:network.standards};
+  }
+  async function viewCourse({scenarioId,zoneId}={}) {
+    if (state.config?.id!=='ground') throw new Error(tr('请先选择地面综合试验场。','Select the ground proving ground first.'));
+    const network=playgroundPreset('ground');
+    const item=scenarioId ? course.select(scenarioId) : network.zones.find(zone=>zone.id===zoneId);
+    if (!item) throw new Error(tr('找不到这个道路区域。','The requested road area is unavailable.'));
+    await showCourseView(item.view);
+    return {scenarioId:scenarioId ?? null,zoneId:zoneId ?? item.zoneId,view:item.view};
   }
   presetSelect.addEventListener('change',()=>{
     const id=presetSelect.value;
@@ -267,12 +337,12 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   });
   syncProject();
   return {
-    observe,capture:cameraService.capture,captureRig:cameraService.captureRig,stream:cameraService.stream,
+    observe,inspectCourse,viewCourse,capture:cameraService.capture,captureRig:cameraService.captureRig,stream:cameraService.stream,
     injectCamera:cameraService.injectCamera,scanLidar:cameraService.scan,image:cameraService.image,
     dispose(){
       disposed=true;sequence++;
       offProject();offStage();offRuntimes();offPrimary();
-      environment.dispose();rig.dispose();
+      environment.dispose();rig.dispose();course.dispose();
       closePreview();closeFeeds();cameraService.dispose();
       state.layer?.dispose();sceneView.setPlayground(null);
     },

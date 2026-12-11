@@ -8,6 +8,7 @@ const lightTitles = {sun:['太阳','Sun'],point:['点光源','Point light'],spot
 const parameterSteps = {
   temperatureC:.5,lightingLux:100,windSpeedMps:.1,windDirectionDeg:1,
   visibilityM:.1,waterLevelM:.01,waterPressureKpa:.005,currentMps:.01,
+  rainIntensity:.05,snowIntensity:.05,roadWetness:.05,
 };
 
 export function mountEnvironmentFields({container,create,button,tr,onApply}) {

@@ -111,7 +111,7 @@ function readBodies(bodies) {
     const linearVelocityMps = vectorArray(body.linvel());
     const angularVelocityRadS = vectorArray(body.angvel());
     if (![...positionM, ...orientation, ...linearVelocityMps, ...angularVelocityRadS].every(Number.isFinite) ||
-        Math.hypot(...positionM) > 100 || Math.hypot(...linearVelocityMps) > 50 ||
+        Math.hypot(...positionM) > 2000 || Math.hypot(...linearVelocityMps) > 50 ||
         Math.hypot(...angularVelocityRadS) > 150) {
       throw new RangeError(`Body ${id} outside the product plant's position or velocity limits`);
     }
@@ -396,8 +396,10 @@ export async function createProductPlant(value) {
       assertActive();
       if (!playground && !config) return snapshot();
       playground ??= createPlaygroundPhysics(rapier,world,bodies,spec);
-      playground.configure(config);
+      playground.configure(config,step*spec.stepSeconds);
       if (!config) playground=null;
+      bodyStates=readBodies(bodies);
+      jointStates=readJoints(spec.joints,joints,jointStates);
       return snapshot();
     },
     setEnvironment(input = {}) {
@@ -424,7 +426,7 @@ export async function createProductPlant(value) {
       try {
         applyTorques(bodies, spec.joints, joints, jointsById(),
           new Map(nextDrives.map(drive => [drive.jointId, drive])), actuatorSpecs, environment.externalJointTorqueNm);
-        playground?.step();
+        playground?.step((step+1)*spec.stepSeconds);
         world.step();
         const nextBodies = readBodies(bodies);
         const nextJoints = readJoints(spec.joints, joints, jointStates);

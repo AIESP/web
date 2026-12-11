@@ -1,7 +1,7 @@
 export const LIGHT_TYPES = Object.freeze(['sun','point','spot']);
 export const MAX_PLAYGROUND_LIGHTS = 8;
 export const LIGHT_INTENSITY_MAX = Object.freeze({sun:6,point:250,spot:250});
-export const LIGHT_POSITION_LIMIT_M = 40;
+export const LIGHT_POSITION_LIMIT_M = 2000;
 export const LIGHT_RANGE_M = Object.freeze([.1,80]);
 export const LIGHT_ANGLE_DEG = Object.freeze([5,85]);
 
@@ -19,7 +19,7 @@ const defaults = {
   ground:[
     {id:'sun',name:'Sun',type:'sun',color:'#fff5e2',intensity:2.2,azimuthDeg:230,elevationDeg:49},
     {id:'course-lamp',name:'Course lamp',type:'spot',enabled:false,color:'#fff0d3',intensity:16,
-      positionM:[2.9,2.2,-.4],azimuthDeg:290,elevationDeg:-53,rangeM:6,angleDeg:32},
+      positionM:[7,8,-12],azimuthDeg:290,elevationDeg:-53,rangeM:24,angleDeg:32},
   ],
   air:[
     {id:'sun',name:'Sun',type:'sun',color:'#ffeddd',intensity:1.85,azimuthDeg:213,elevationDeg:38},
