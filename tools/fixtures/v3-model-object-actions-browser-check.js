@@ -1,0 +1,47 @@
+// Run with Playwright CLI run-code against a fresh v3-mechanical-models-browser.html on a task-owned origin.
+async page=>{
+  const assert=(condition,message)=>{if (!condition) throw new Error(message);};
+  await page.waitForFunction(()=>window.mechanicalFixture?.ready);
+  assert(await page.locator('button button').count()===0,'Object menus must not nest buttons');
+  assert(await page.locator('.v3-mesh-tree-row').count()===await page.locator('.v3-mesh-tree-row>.v3-object-actions-trigger').count(),'Every object needs its own menu');
+  await page.getByRole('button',{name:'更多操作：hip-lower-rf',exact:true}).click();
+  await page.getByRole('menuitem',{name:'从装配移除',exact:true}).click();
+  let dialog=page.getByRole('dialog');
+  assert((await dialog.textContent()).includes('bodyId: hip-lower-rf'),'Removal confirmation omitted the actual body reference');
+  assert((await dialog.textContent()).includes('保留的模型与源文件资源'),'Source part confirmation omitted resource preservation');
+  await dialog.getByRole('button',{name:'取消',exact:true}).click();
+  assert(await page.evaluate(()=>window.mechanicalFixture.project().models[0].placements.find(placement=>placement.nodeId==='hip-lower-rf').visible!==false),'Cancelling changed the project');
+  await page.getByRole('button',{name:'更多操作：hip-lower-rf',exact:true}).click();
+  await page.getByRole('menuitem',{name:'从装配移除',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'从装配移除',exact:true}).click();
+  await page.waitForFunction(()=>window.mechanicalFixture.project().models[0].placements.some(placement=>placement.nodeId==='hip-lower-rf' && placement.visible===false));
+  await page.getByRole('checkbox',{name:'显示已移除的源部件',exact:true}).check();
+  await page.getByRole('button',{name:'更多操作：hip-lower-rf',exact:true}).click();
+  await page.getByRole('menuitem',{name:'恢复到装配',exact:true}).click();
+  await page.waitForFunction(()=>window.mechanicalFixture.project().models[0].placements.some(placement=>placement.nodeId==='hip-lower-rf' && placement.visible===true));
+  await page.getByRole('treeitem',{name:'▣ hip-lower-rf 刚体',exact:true}).click();
+  await page.getByRole('button',{name:'更多操作：Stackoma V6',exact:true}).click();
+  await page.getByRole('menuitem',{name:'重命名',exact:true}).click();
+  await page.getByRole('dialog').getByRole('textbox',{name:'名称',exact:true}).fill('   ');
+  await page.getByRole('dialog').getByRole('button',{name:'保存',exact:true}).click();
+  assert(await page.getByRole('dialog').getByRole('textbox',{name:'名称',exact:true}).evaluate(input=>input.validity.customError),'Blank names provide no validation feedback');
+  await page.getByRole('dialog').getByRole('textbox',{name:'名称',exact:true}).fill('Fixture assembly');
+  await page.getByRole('dialog').getByRole('button',{name:'保存',exact:true}).click();
+  await page.waitForFunction(()=>window.mechanicalFixture.project().models[0].name==='Fixture assembly');
+  assert(await page.evaluate(()=>window.mechanicalFixture.selection.nodeId==='hip-lower-rf'),'Renaming another row changed the inspected object');
+  await page.getByRole('button',{name:'更多操作：Fixture assembly',exact:true}).click();
+  await page.getByRole('menuitem',{name:'从装配移除',exact:true}).click();
+  dialog=page.getByRole('dialog');
+  assert((await dialog.textContent()).includes('将移出的项目资源引用'),'Assembly confirmation omitted resource removal');
+  assert((await dialog.textContent()).includes('nodeId: core2-unit'),'Assembly confirmation omitted the embedded controller reference');
+  assert(await dialog.evaluate(node=>node.scrollHeight<=node.clientHeight+2),'Removal dialog has an outer scrollbar');
+  await dialog.getByRole('button',{name:'取消',exact:true}).click();
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('button',{name:'更多操作：Fixture assembly',exact:true}).click();
+  const box=await page.getByRole('menu').boundingBox();assert(box.x>=7 && box.x+box.width<=383,'Object menu escaped the mobile viewport');
+  await page.keyboard.press('Escape');
+  assert(await page.getByRole('menu').count()===0,'Escape did not close the menu');
+  const result=await page.evaluate(()=>({controllers:window.mechanicalFixture.project().controllers.targets.length,models:window.mechanicalFixture.project().models.length,errors:window.mechanicalFixture.errors}));
+  assert(result.errors.length===0,'Browser errors: '+result.errors.join('; '));
+  return {checks:11,...result};
+}

@@ -31,7 +31,8 @@ async page=>{
   value=await inspect();const modelId=value.selection.modelId;
   let primitive=value.project.models.find(model=>model.id===modelId);
   assert(primitive.parts[1].parentId===primitive.parts[0].id,'Added child has no actual visual parent');
-  await page.getByRole('button',{name:'移除',exact:true}).click();
+  await page.getByRole('button',{name:'从装配移除',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'从装配移除',exact:true}).click();
   await page.waitForFunction(id=>window.mechanicalFixture.project().models.find(model=>model.id===id)?.parts.length===1,modelId);
   await page.getByRole('treeitem',{name:'机械装配',exact:true}).click();
   const before=await page.evaluate(()=>window.mechanicalFixture.models.getBounds());
@@ -46,7 +47,8 @@ async page=>{
   const after=await page.evaluate(()=>window.mechanicalFixture.models.getBounds());
   for (const name of ['minM','maxM']) before[name].forEach((value,i)=>assert(Math.abs(value-after[name][i])<1e-7,'Creating a body moved its rendered geometry'));
   await page.getByRole('treeitem',{name:'▣ hip-lower-rf 刚体',exact:true}).click();
-  await page.getByRole('button',{name:'移除源部件',exact:true}).click();
+  await page.getByRole('button',{name:'从装配移除',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'从装配移除',exact:true}).click();
   await page.waitForFunction(()=>window.mechanicalFixture.project().models[0].placements.some(placement=>placement.nodeId==='hip-lower-rf' && placement.visible===false));
   await page.getByRole('checkbox',{name:'显示已移除的源部件',exact:true}).check();
   await page.getByRole('treeitem',{name:'▣ hip-lower-rf 刚体',exact:true}).click();

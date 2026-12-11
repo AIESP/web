@@ -38,7 +38,7 @@ export function mountObjectActions({container,label,items,locale='zh-CN',disable
   function key(event) {
     if (!popup) return;
     if (event.key==='Escape') {event.preventDefault();event.stopPropagation();close({restoreFocus:true});return;}
-    if (event.key==='Tab') {close();return;}
+    if (event.key==='Tab') {close({restoreFocus:true});return;}
     if (!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
     const enabled=[...popup.querySelectorAll('[role=menuitem]:not(:disabled)')];if (!enabled.length) return;
     event.preventDefault();const index=enabled.indexOf(document.activeElement);
@@ -91,6 +91,7 @@ function objectDialog({document,title,description,details=[],confirmLabel,cancel
     const label=document.createElement('label');label.textContent=input.label ?? (en?'Name':'名称');
     textInput=document.createElement('input');textInput.type='text';textInput.value=input.value ?? '';textInput.maxLength=input.maxLength ?? 100;textInput.required=true;
     label.append(textInput);body.append(label);
+    textInput.addEventListener('input',()=>textInput.setCustomValidity(''));
   }
   const footer=document.createElement('div');footer.className='v3-object-action-footer';
   const cancel=document.createElement('button');cancel.type='button';cancel.textContent=cancelLabel ?? (en?'Cancel':'取消');
@@ -110,7 +111,11 @@ function objectDialog({document,title,description,details=[],confirmLabel,cancel
     }
     footer.append(cancel,confirm);cancel.addEventListener('click',()=>finish(false));
     dialog.addEventListener('cancel',event=>{event.preventDefault();finish(false);});dialog.addEventListener('close',()=>finish(false));
-    form.addEventListener('submit',event=>{event.preventDefault();if (!confirm.disabled && form.reportValidity() && (!textInput || textInput.value.trim())) finish(true);});
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      if (textInput && !textInput.value.trim()) textInput.setCustomValidity(en?'Enter a name.':'请输入名称。');
+      if (!confirm.disabled && form.reportValidity()) finish(true);
+    });
     dialog.showModal();if (textInput) {textInput.focus();textInput.select();} else cancel.focus();
   });
 }

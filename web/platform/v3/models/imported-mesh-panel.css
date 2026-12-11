@@ -17,6 +17,9 @@
 .v3-mesh-panel .v3-mesh-import-settings .v3-mesh-field { margin-top:7px; }
 .v3-mesh-panel .v3-mesh-count { margin:14px 0 7px;color:var(--muted,#53675e);font-size:.8rem; }
 .v3-mesh-panel .v3-mesh-tree { max-height:320px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;border:1px solid var(--line,#cadbd0);border-radius:8px;padding:4px; }
+.v3-mesh-panel .v3-mesh-tree-row { display:flex;align-items:center;gap:2px;min-width:0; }
+.v3-mesh-panel .v3-mesh-tree-row>.v3-mesh-tree-item { flex:1;min-width:0;width:auto; }
+.v3-mesh-panel .v3-mesh-tree-row>.v3-object-actions-trigger { flex:none; }
 .v3-mesh-panel .v3-mesh-tree-item { display:flex;align-items:center;gap:7px;width:100%;min-height:32px;padding:5px 6px 5px calc(7px + var(--part-depth,0)*12px);border:0;border-radius:5px;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit;font-size:.82rem; }
 .v3-mesh-panel .v3-mesh-tree-item:hover { background:var(--hover,#f0f5f2); }
 .v3-mesh-panel .v3-mesh-tree-item[aria-selected=true] { background:var(--accent-light,#e5f1e9);box-shadow:inset 3px 0 var(--accent,#27795e); }
