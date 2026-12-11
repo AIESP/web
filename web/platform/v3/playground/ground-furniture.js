@@ -345,6 +345,7 @@ export function createGroundActorModel({THREE,actor}) {
   const root=new THREE.Group(),build=builder(THREE,root);
   const item={...actor,positionM:[0,0,0],rotationRad:[0,0,0],color:actor.color??'#788e99'};
   root.name='traffic-model:'+actor.id;
+  root.userData.dynamicScene=true;
   if(actor.kind==='car') carDetails(THREE,build,item);
   else if(actor.kind==='pedestrian') personDetails(THREE,build,item);
   else if(actor.kind==='child') {

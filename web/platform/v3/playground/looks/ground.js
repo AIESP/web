@@ -215,6 +215,7 @@ function batchStaticGeometry(THREE,root) {
   const inverse=root.matrixWorld.clone().invert(),groups=new Map();
   root.traverse(mesh=>{
     if(!mesh.isMesh||mesh.isInstancedMesh||!mesh.visible||!mesh.material?.isMaterial||mesh.material.transparent) return;
+    for(let node=mesh;node&&node!==root;node=node.parent) if(node.userData.dynamicScene) return;
     const key=[mesh.material.uuid,mesh.castShadow,mesh.receiveShadow,!!mesh.userData.noShadow].join(':');
     if(!groups.has(key)) groups.set(key,[]);
     groups.get(key).push(mesh);
