@@ -117,5 +117,5 @@ test('ground objects have unique stable IDs and finite bounded contact descripti
     assert.ok((item.rotationRad ?? [0,0,0]).every(Number.isFinite),item.id);
     if (item.sizeM) assert.ok(item.sizeM.every(value=>Number.isFinite(value)&&value>0),item.id);
   }
-  assert.ok(network.objects.filter(item=>item.solid).length<900,'contact proxy budget');
+  assert.ok(network.objects.filter(item=>item.solid).length<12_000,'expanded campus contact proxy budget');
 });
