@@ -1,5 +1,7 @@
 import {PARAMETERS as P,ROUT_OHM} from './stampfly-parameters.js';
 import {createAirPlayground} from '../platform/v3/playground/air.js';
+import {playgroundPreset} from '../platform/v3/playground/presets.js';
+import {resolveCourseScenario} from '../platform/v3/playground/scenario-catalog.js';
 // A deliberately bounded ideal plant: guest PWM is its only actuator input.
 // FRD body -> NED world. Fixed integration steps are independent of wall time.
 export const FLIGHT_MODEL='stampfly-rigid-body-v1';
@@ -55,19 +57,33 @@ export function createFlightPlant({clockHz=240000000,epoch=0}={}){
     }
     if(contact){const friction=Math.exp(-20*P.friction*dt);velocity[0]*=friction;velocity[1]*=friction;omega[2]*=friction;}
     position[2]-=penetration;
-    if(playground?.contact(position,velocity))contact=true;
+    if(playground?.contact(position,velocity,(integratedCycle+stepCycles)/clockHz))contact=true;
     accel=velocity.map((v,i)=>(v-before[i])/dt);
     if(![...position,...velocity,...q,...omega,...speeds].every(Number.isFinite))throw new Error('Flight model diverged');
   }
   function distance(mount,beam){
     const floor=floorDistance(position,q,mount,beam);
     if(!playground)return floor;
-    const hit=playground.range(add(position,rotate(q,mount)),rotate(q,beam),P.maximumTofM);
+    const hit=playground.range(add(position,rotate(q,mount)),rotate(q,beam),P.maximumTofM,integratedCycle/clockHz);
     return hit===null?floor:hit<P.minimumTofM?null:Math.min(floor??Infinity,hit);
   }
   function sensors(){const body=rotate(inverse(q),[accel[0]/P.gravity,accel[1]/P.gravity,accel[2]/P.gravity-1]);const gyro=scale(omega,180/Math.PI);return {rawAccelG:[body[1],body[0],-body[2]],rawGyroDps:[gyro[1],gyro[0],-gyro[2]],bottomDistanceM:distance(P.bottomMountFRD,[0,0,1]),frontDistanceM:distance(P.frontMountFRD,[1,0,0])};}
   return {
-    setPlayground(config){playground=createAirPlayground(config);return playground?.reading??null;},
+    setPlayground(config){
+      const prior=playground?.reading;
+      playground=createAirPlayground(config);
+      const next=playground?.reading;
+      if(next?.scenarioId&&(prior?.id!==next.id||prior.scenarioId!==next.scenarioId)){
+        const {spawn}=resolveCourseScenario(next.scenarioId,playgroundPreset('air'));
+        const scale=next.vehicleScale??1;
+        position=[-spawn.positionM[2]/scale,spawn.positionM[0]/scale,-spawn.positionM[1]/scale];
+        const angle=-spawn.headingDeg*Math.PI/360;
+        q=[0,0,Math.sin(angle),Math.cos(angle)];velocity=[0,0,0];omega=[0,0,0];accel=[0,0,0];contact=false;
+      }else if(next&&prior&&next.vehicleScale!==prior.vehicleScale){
+        position=scale(position,(prior.vehicleScale??1)/(next.vehicleScale??1));
+      }
+      return next??null;
+    },
     advanceTo(nextCycle){if(!Number.isSafeInteger(nextCycle)||nextCycle<cycle)throw new Error('Flight clock cannot go backwards');cycle=nextCycle;while(integratedCycle+stepCycles<=cycle){step();integratedCycle+=stepCycles;}},
     setMotors(values){if(!Array.isArray(values)||values.length!==4||values.some(v=>!Number.isFinite(v.duty)||v.duty<0||v.duty>1||!Number.isFinite(v.frequencyHz)||v.frequencyHz<0||v.frequencyHz>clockHz||v.frequencyHz===0&&v.duty!==0))throw new Error('Invalid routed motor PWM');pwm=values.map(({duty,frequencyHz})=>({duty,frequencyHz}));},
     sensors,

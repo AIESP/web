@@ -3,7 +3,7 @@ const LOOK_DEG_PER_PIXEL = .18;
 const MOVE_SPEED_MPS = 2.4;
 const FAST_SPEED_MPS = 7;
 const STEP_METRES = .4;
-const POSITION_LIMIT_M = 2000;
+const POSITION_LIMIT_M = 5000;
 const RADIANS = Math.PI / 180;
 const MOVE_KEYS = new Set([
   'KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown',

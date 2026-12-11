@@ -1,4 +1,4 @@
-import {GROUND_SCENARIO_GROUPS,resolveGroundScenario} from './ground-scenarios.js';
+import {courseScenarioGroups,courseScenarios,resolveCourseScenario} from './scenario-catalog.js';
 
 export function mountGroundCourse({container,create,button,tr,onView,onSelect,onError=()=>{},network}) {
   const doc=container.ownerDocument;
@@ -11,6 +11,8 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
   const root=create('section',null,'v3-ground-course');
   const category=create('select');
   const scenario=create('select');
+  category.setAttribute('aria-label',tr('项目类别','Test category'));
+  scenario.setAttribute('aria-label',tr('测试项目','Vehicle test'));
   const goal=create('p',null,'v3-ground-course-goal');
   const details=create('dl',null,'v3-ground-course-details');
   const zoneValue=create('dd');
@@ -34,25 +36,24 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     node.append(create('span',title),input);
     return node;
   };
-  category.append(option('',tr('全部项目','All tests')),...GROUND_SCENARIO_GROUPS.map(group =>
-    option(group.id,tr(...group.name))));
-  details.append(create('dt',tr('道路区域','Road area')),zoneValue,
+  details.append(create('dt',tr('测试区域','Test area')),zoneValue,
     create('dt',tr('触发条件','Trigger')),triggerValue,
     create('dt',tr('观察指标','Measurements')),metricsValue);
   actions.append(locate,activate);
   status.setAttribute('role','status');
-  root.append(label(tr('项目类别','Test category'),category),label(tr('测试项目','Driving test'),scenario),
+  root.append(label(tr('项目类别','Test category'),category),label(tr('测试项目','Vehicle test'),scenario),
     goal,details,preparation,actions,status);
   root.hidden=true;
   container.append(root);
 
   function selection() {
-    return resolveGroundScenario(selectedId,currentNetwork);
+    return resolveCourseScenario(selectedId,currentNetwork);
   }
 
   function fillScenarios() {
-    const groups=GROUND_SCENARIO_GROUPS.filter(group => !category.value || group.id===category.value);
+    const groups=courseScenarioGroups(currentNetwork).filter(group => !category.value || group.id===category.value);
     const available=groups.flatMap(group => group.scenarios);
+    if (!available.length) return;
     if (!available.some(item => item.id===selectedId)) selectedId=available[0].id;
     scenario.replaceChildren(...groups.map(group => {
       const node=create('optgroup');
@@ -72,6 +73,8 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     metricsValue.textContent=tr(...item.metrics);
     preparation.textContent=tr('测试条件需配置','Required setup')+' · '+item.preparation
       .map(value => tr(...value.name)).join(tr('、',', '));
+    preparation.textContent+=' · '+tr('启用会恢复场地基线并应用本项环境，可继续调整。',
+      'Selecting restores baseline conditions and applies this test’s environment; you can adjust it afterwards.');
     const active=activeId===selectedId;
     locate.disabled=busy || !item.view;
     activate.disabled=busy || !item.zone || active;
@@ -83,7 +86,7 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
   }
 
   async function perform(kind) {
-    if (disposed || busy || current?.id!=='ground') return;
+    if (disposed || busy || !current) return;
     const item=selection();
     busy=true;
     renderSelection();
@@ -111,16 +114,23 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     selectedId=scenario.value;
     renderSelection();
   });
-  fillScenarios();
+  function fillCategories() {
+    category.replaceChildren(option('',tr('全部项目','All tests')),...courseScenarioGroups(currentNetwork)
+      .map(group=>option(group.id,tr(...group.name))));
+  }
+  fillCategories();fillScenarios();
   return {
     update(config,nextNetwork=currentNetwork) {
       if (disposed) return;
+      const changed=currentNetwork?.id!==nextNetwork?.id;
       current=config;
       currentNetwork=nextNetwork;
-      root.hidden=config?.id!=='ground';
+      root.hidden=!config||!courseScenarios(currentNetwork).length;
+      if (root.hidden) return;
+      if (changed) {selectedId='';activeId=null;fillCategories();}
       const nextId=config?.scenarioId;
       if (nextId && nextId!==activeId) {
-        const item=resolveGroundScenario(nextId,currentNetwork);
+        const item=resolveCourseScenario(nextId,currentNetwork);
         selectedId=nextId;
         category.value=item.category;
       }
@@ -128,7 +138,7 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
       fillScenarios();
     },
     select(id) {
-      const item=resolveGroundScenario(id,currentNetwork);
+      const item=resolveCourseScenario(id,currentNetwork);
       selectedId=id;
       category.value=item.category;
       fillScenarios();

@@ -57,6 +57,23 @@ fn context_budget_and_config_secrets_are_enforced(){
 }
 
 #[test]
+fn final_answer_at_token_limit_completes_but_another_tool_is_blocked(){
+    let config=json!({"taskId":"task-a","context":context(),"prompt":"Finish within the budget","maxTotalTokens":20,
+        "tools":[{"name":"read_file","inputSchema":{"type":"object"}}]});
+    let mut agent=Agent::from_config(&config.to_string()).unwrap();
+    send(&mut agent,json!({"type":"next","context":context()}));
+    let done=model(&mut agent,json!({"text":"The requested inspection is complete.","inputTokens":20,"outputTokens":1}));
+    assert_eq!(done["status"],"completed");
+    assert_eq!(done["effect"]["usage"]["totalTokens"],21);
+    let mut unfinished=Agent::from_config(&config.to_string()).unwrap();
+    send(&mut unfinished,json!({"type":"next","context":context()}));
+    let blocked=model(&mut unfinished,json!({"toolCalls":[{"id":"late","name":"read_file","arguments":{}}],"inputTokens":20,"outputTokens":1}));
+    assert_eq!(blocked["effect"]["type"],"error");
+    assert_eq!(blocked["effect"]["code"],"TOKEN_BUDGET");
+    assert_eq!(blocked["status"],"failed");
+}
+
+#[test]
 fn imported_checkpoint_cannot_remove_task_limits(){
     let mut agent=make();send(&mut agent,json!({"type":"next","context":context()}));
     let mut snapshot:Value=serde_json::from_str(&agent.snapshot().unwrap()).unwrap();

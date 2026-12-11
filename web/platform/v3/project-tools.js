@@ -8,6 +8,8 @@ import {instantiateActuatorPreset,listActuatorPresets} from './system/actuator-p
 import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './system/product-plant-spec.js';
 import {upsertParametricModel} from './models/parametric-model.js';
 import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,normalizePlayground,playgroundPreset} from './playground/presets.js';
+import {resolveCourseScenario} from './playground/scenario-catalog.js';
+import {normalizeLights} from './playground/lighting.js';
 
 const string = (maxLength=240) => ({type:'string',minLength:1,maxLength});
 const searchText = {type:'string',maxLength:240};
@@ -329,7 +331,7 @@ export function registerWorkbenchTools({
       const {name,features,defaults}=playgroundPreset(id);
       return {id,name,features,defaults};
     }),{capabilities:['workbench']});
-  add('playground_configure','Select a playground and adjust environment, sensors, a ground driving scenario or vehicle magnification. vehicleScale is a consistent geometric factor for the vehicle, mounts and road contacts. Use none to clear.',fields({
+  add('playground_configure','Select a land, air or water playground, a test scenario, environment, sensors or vehicle magnification. Selecting a new scenario applies its authored environmental conditions and starting pose. vehicleScale consistently scales the vehicle, mounts and contacts. Use none to clear.',fields({
     id:option('none',...PLAYGROUND_IDS),parameters:fields(Object.fromEntries(Object.entries(PLAYGROUND_FIELDS).map(([key,{min,max}])=>
       [key,{type:'number',minimum:min,maximum:max}]))),
     lights:{type:'array',maxItems:8,items:jsonObject},sensors:{type:'array',maxItems:12,items:jsonObject},
@@ -338,22 +340,36 @@ export function registerWorkbenchTools({
     const workspace=project().workspace;
     const prior=normalizePlayground(workspace.playground);
     const same=prior?.id===id;
-    const config=normalizePlayground(id==='none'?null:{id,parameters:{...(same?prior.parameters:{}),...parameters},
-      lights:lights ?? (same?prior.lights:undefined),
+    const selected=scenarioId&&(scenarioId!==prior?.scenarioId||!same)
+      ?resolveCourseScenario(scenarioId,playgroundPreset(id)):null;
+    const environment={...(selected?playgroundPreset(id).defaults:same?prior.parameters:{}),...selected?.environment,...parameters};
+    const selectedLights=selected&&lights===undefined ? normalizeLights(id,same?prior.lights:undefined)
+      .map(light=>light.type==='sun'?{...light,enabled:environment.lightingLux>=100}:light) : lights??(same?prior.lights:undefined);
+    const config=normalizePlayground(id==='none'?null:{id,parameters:environment,
+      lights:selectedLights,
       vehicleScale:vehicleScale ?? (same?prior.vehicleScale:id==='ground'?10:1),
       scenarioId:scenarioId===undefined ? (same?prior.scenarioId:null) : scenarioId,
       sensors:sensors ?? (same?prior.sensors:prior?.sensors.filter(sensor=>sensor.mount.type==='vehicle'))});
     apply([{type:'set',field:'workspace',value:{...workspace,playground:config}}],transaction);
     return commandOutcome('applied',{playground:config});
   },{mutates:true,capabilities:['workbench']});
-  add('playground_status','Read the active course, connected physics, camera sources and local environment.',fields({
-    positionM:vector(3,-2000,2000),
-  }),({positionM})=>playground().observe(positionM),{capabilities:['workbench']});
-  add('playground_course','Inspect the Chinese ground network and its driving cases. Search or paginate the catalogue, or read a single scenario with its road zone, requirements and viewpoint.',fields({
-    scenarioId:string(64),category:string(64),query:searchText,offset:integer(0,72),limit:integer(1,12),
+  add('playground_status','Read active course, physics, cameras and environment. Moving targets are bounded by limit; targetId selects one exact moving object. The browser API retains the full list.',fields({
+    positionM:vector(3,-5000,5000),targetId:string(64),limit:integer(1,24),
+  }),({positionM,targetId,limit=6})=>{
+    const state=playground().observe(positionM);
+    const compact=value=>{
+      if (!value?.movingTargets) return value;
+      const targets=value.movingTargets;
+      const selected=targetId?targets.filter(item=>item.id===targetId):targets.slice(0,limit);
+      return {...value,movingTargets:selected,movingTargetCount:targets.length,omittedMovingTargets:targets.length-selected.length};
+    };
+    return {...state,course:compact(state.course),physics:state.physics.map(compact)};
+  },{capabilities:['workbench']});
+  add('playground_course','Inspect land, air or water test areas. Search or paginate the catalogue, or read one scenario with its real geometry, setup, starting pose and viewpoint. Omitted playgroundId uses the active course.',fields({
+    playgroundId:option(...PLAYGROUND_IDS),scenarioId:string(64),category:string(64),query:searchText,offset:integer(0,2000),limit:integer(1,12),
   }),args=>playground().inspectCourse({...args,limit:args.limit??6}),{capabilities:['workbench']});
-  add('playground_view','Move the scene camera to an actual ground road zone or driving case. This changes the observer viewpoint.',fields({
-    scenarioId:string(64),zoneId:string(64),
+  add('playground_view','Move the scene camera to a test area or scenario in the active playground. Alternatively supply both eyeM and targetM to freely position the observer and adjust viewing distance.',fields({
+    scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),
   }),args=>playground().viewCourse(args),{capabilities:['workbench']});
   add('playground_capture','Photograph a scene camera. After playground_view, use cameraId free to capture that selected viewpoint. Omitted cameraId also uses the current view. The attached image is available to vision models.',fields({
     cameraId:string(64),

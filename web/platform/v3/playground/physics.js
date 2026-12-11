@@ -1,6 +1,7 @@
 import {normalizePlayground,playgroundPreset,playgroundWind,waterSample} from './presets.js';
-import {resolveGroundScenario} from './ground-scenarios.js';
+import {resolveCourseScenario} from './scenario-catalog.js';
 import {createGroundTraffic} from './ground-traffic.js';
+import {sampleCourseObject} from './object-motion.js';
 import {normalizeVehicleScale,scaleVehiclePose,unscalePosition,unscaleWorldCollider} from './vehicle-scale.js';
 import {add,sub,rotate,multiplyRotation,inverseRotation,vector,rotation,vectorArray,rotationArray}
   from '../system/product-plant-math.js';
@@ -36,6 +37,17 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   let spawn = null;
   let traffic=null,timeS=0;
   const trafficBodies=new Map(),surfaceFriction=new Map();
+  const movingBodies=new Map(),movingSources=new Map();
+
+  function updateMoving(immediate=false) {
+    for (const [id,body] of movingBodies) {
+      const item=unscaleWorldCollider(sampleCourseObject(movingSources.get(id),timeS,active.parameters),vehicleScale);
+      const pose=vector(item.positionM),orientation=playgroundRotation(item.rotationRad);
+      if (immediate) {body.setTranslation(pose,true);body.setRotation(orientation,true);}
+      body.setNextKinematicTranslation(pose);
+      body.setNextKinematicRotation(orientation);
+    }
+  }
 
   function updateTraffic() {
     const position=vehicle?.body.translation();
@@ -91,6 +103,8 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     surfaceFriction.clear();
     for (const body of trafficBodies.values()) world.removeRigidBody(body);
     trafficBodies.clear();
+    for (const body of movingBodies.values()) world.removeRigidBody(body);
+    movingBodies.clear();movingSources.clear();
     ground?.setEnabled(true);
     originalGroundEnabled=!!ground;
     for (const {body} of actors) body.resetForces(false);
@@ -100,14 +114,14 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     const next = normalizePlayground(value);
     timeS=guestTimeS;
     const nextScale = normalizeVehicleScale(next?.vehicleScale);
-    const place=next?.id==='ground' && next.scenarioId && (active?.id!=='ground' || active.scenarioId!==next.scenarioId);
-    const keepWorldAnchor=vehicle && next?.id==='ground' && active?.id==='ground' && nextScale!==vehicleScale && !place;
+    const place=next?.scenarioId && (active?.id!==next.id || active.scenarioId!==next.scenarioId);
+    const keepWorldAnchor=vehicle && next && active?.id===next.id && nextScale!==vehicleScale && !place;
     const anchorShift=keepWorldAnchor ? vectorArray(vehicle.body.translation()).map(value=>value*(vehicleScale/nextScale-1)) : null;
-    const scenario=place ? resolveGroundScenario(next.scenarioId,playgroundPreset('ground')) : null;
+    const scenario=place ? resolveCourseScenario(next.scenarioId,playgroundPreset(next.id)) : null;
     if (place && (!scenario.spawn || !Array.isArray(scenario.spawn.positionM) ||
       scenario.spawn.positionM.length!==3 || !scenario.spawn.positionM.every(Number.isFinite) ||
       !Number.isFinite(scenario.spawn.headingDeg))) {
-      throw Object.assign(new TypeError('This ground scenario needs a valid vehicle starting pose.'),{code:'INVALID_PLAYGROUND'});
+      throw Object.assign(new TypeError('This scenario needs a valid vehicle starting pose.'),{code:'INVALID_PLAYGROUND'});
     }
     if (next?.id!==active?.id || nextScale!==vehicleScale) {
       remove();
@@ -118,18 +132,25 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
           originalGroundEnabled=!!ground && next.id!=='water' && !connectedGround && nextScale===1;
           for (const worldItem of preset.objects) {
             if (!worldItem.solid) continue;
-            const item=unscaleWorldCollider(worldItem,nextScale);
+            const item=unscaleWorldCollider(sampleCourseObject(worldItem,timeS,next.parameters),nextScale);
             if (originalGroundEnabled && ['test-pad','factory-yard'].includes(item.id)) continue;
             const shape = item.shape==='box' ? rapier.ColliderDesc.cuboid(...item.sizeM.map(n=>n/2))
               : rapier.ColliderDesc.cylinder(item.heightM/2,item.radiusM);
-            shape.setFriction(item.friction??.72).setRotation(playgroundRotation(item.rotationRad));
-            if (item.roller) {
+            shape.setFriction(item.friction??.72);
+            if (item.motion||item.floating) {
+              const body=world.createRigidBody(rapier.RigidBodyDesc.kinematicPositionBased()
+                .setTranslation(...item.positionM).setRotation(playgroundRotation(item.rotationRad)));
+              world.createCollider(shape,body);
+              movingBodies.set(item.id,body);movingSources.set(item.id,worldItem);
+            } else if (item.roller) {
+              shape.setRotation(playgroundRotation(item.rotationRad));
               const desc=rapier.RigidBodyDesc.dynamic().setTranslation(...item.positionM).lockTranslations()
                 .enabledRotations(true,false,false).setAngularDamping(.12).setCanSleep(false);
               const body=world.createRigidBody(desc);
               rollers.push({id:item.id,body});
               world.createCollider(shape.setMass(.17),body);
             } else {
+              shape.setRotation(playgroundRotation(item.rotationRad));
               const collider=world.createCollider(shape.setTranslation(...item.positionM));
               colliders.push(collider);
               if (item.role==='road-surface') surfaceFriction.set(collider,item.friction??.72);
@@ -144,7 +165,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     }
     if (next?.id!==active?.id || next?.scenarioId!==active?.scenarioId) {
       traffic=next?.id==='ground' && next.scenarioId ? createGroundTraffic({
-        network:playgroundPreset('ground'),scenario:resolveGroundScenario(next.scenarioId,playgroundPreset('ground')),timeS,
+        network:playgroundPreset('ground'),scenario:resolveCourseScenario(next.scenarioId,playgroundPreset('ground')),timeS,
       }) : null;
     }
     active = next;
@@ -155,10 +176,11 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
       if (spawn) spawn={...spawn,vehicleScale:nextScale,
         chassisPositionM:vectorArray(vehicle.body.translation()).map(value=>value*nextScale)};
     }
-    else if (next?.id!=='ground' || !next.scenarioId) spawn=null;
+    else if (!next?.scenarioId) spawn=null;
     wind = next ? playgroundWind(next.parameters).map(value=>value/vehicleScale) : [0,0,0];
     const grip=(1-.65*(next?.parameters.roadWetness??0))*(1-.55*(next?.parameters.snowIntensity??0));
     for (const [collider,friction] of surfaceFriction) collider.setFriction(friction*grip);
+    if (active) updateMoving(true);
     updateTraffic();
     for (const {body} of actors) body.resetForces(false);
     return snapshot();
@@ -166,6 +188,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
 
   function step(guestTimeS=timeS+(spec.stepSeconds??.005)) {
     timeS=guestTimeS;
+    if (active) updateMoving();
     updateTraffic();
     if (!active || active.id==='ground' && !active.parameters.windSpeedMps) return;
     const parameters = active.parameters;
@@ -194,8 +217,12 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     const rotation=vehicle?.body.rotation(),velocity=vehicle?.body.linvel();
     const worldVehicle=position ? scaleVehiclePose({positionM:[position.x,position.y,position.z],
       rotation:[rotation.x,rotation.y,rotation.z,rotation.w],linearVelocityMps:[velocity.x,velocity.y,velocity.z]},vehicleScale) : null;
-    return {id,parameters,vehicleScale,source:'rigid-body-course',solidObjects:colliders.length+rollers.length+(originalGroundEnabled?1:0),
+    return {id,parameters,vehicleScale,source:'rigid-body-course',solidObjects:colliders.length+rollers.length+movingBodies.size+(originalGroundEnabled?1:0),
       ...(traffic?{traffic:traffic.snapshot()}:{}),
+      ...(movingSources.size?{movingTargets:[...movingSources.values()].map(item=>{
+        const {positionM,rotationRad,velocityMps}=sampleCourseObject(item,timeS,parameters);
+        return {id:item.id,positionM,rotationRad,velocityMps};
+      })}:{}),
       ...(spawn ? {spawn} : {}),
       ...(worldVehicle ? {worldVehicle} : {}),
       rollers:rollers.map(({id,body})=>({id,speedRadS:body.angvel().x})),water};

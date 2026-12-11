@@ -3,8 +3,10 @@ import {playgroundPreset} from './presets.js';
 import {createPlaygroundAssets} from './render-assets.js';
 import {createPlaygroundLightRig} from './light-rig.js';
 import {createGroundTraffic} from './ground-traffic.js';
-import {resolveGroundScenario} from './ground-scenarios.js';
+import {resolveCourseScenario} from './scenario-catalog.js';
 import {createGroundTrafficView} from './traffic-view.js';
+import {sampleCourseObject,sampleCourseObjects} from './object-motion.js';
+import {createCourseShadowMaterials} from './shadow-materials.js';
 
 const toMm = ([x,y,z])=>new THREE.Vector3(x*1000,y*1000,z*1000);
 const looks={
@@ -17,18 +19,26 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
   const preset = playgroundPreset(config.id);
   const group = new THREE.Group();
   group.name = 'playground:'+preset.id;
-  const floating = [];
+  const moving = [];
   const meshes=new Map();
+  const geometries=new Map();
+  const shadows=createCourseShadowMaterials();
   const trafficView=preset.id==='ground'?createGroundTrafficView(group):null;
   let scenarioId=null,scenarioView=null;
   for (const item of preset.objects) {
-    let geometry, material;
-    if (item.cone) geometry = new THREE.ConeGeometry(item.radiusM,item.heightM,14);
-    else if (item.rock) {
-      geometry = new THREE.DodecahedronGeometry(.56);
-      geometry.scale(...item.sizeM);
-    } else if (item.shape==='cylinder') geometry = new THREE.CylinderGeometry(item.radiusM,item.radiusM,item.heightM,24);
-    else geometry = new THREE.BoxGeometry(...item.sizeM);
+    let material;
+    const key=JSON.stringify([item.shape,item.cone,item.rock,item.sizeM,item.radiusM,item.heightM]);
+    let geometry=geometries.get(key);
+    if (!geometry) {
+      if (item.cone) geometry = new THREE.ConeGeometry(item.radiusM,item.heightM,14);
+      else if (item.rock) {
+        geometry = new THREE.DodecahedronGeometry(.56);
+        geometry.scale(...item.sizeM);
+      } else if (item.shape==='cylinder') geometry = new THREE.CylinderGeometry(item.radiusM,item.radiusM,item.heightM,24);
+      else geometry = new THREE.BoxGeometry(...item.sizeM);
+      geometry.userData.playgroundSharedGeometry=true;
+      geometries.set(key,geometry);
+    }
     if (item.optical==='glass') {
       material = new THREE.MeshPhysicalMaterial({color:item.color,roughness:.12,transparent:true,opacity:.24,depthWrite:false});
     } else {
@@ -42,12 +52,14 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
     mesh.rotation.fromArray(item.rotationRad ?? [0,0,0]);
     mesh.raycast = ()=>{};
     mesh.userData.pickIgnore = true;
+    mesh.userData.playgroundMoving=!!(item.motion||item.floating);
     mesh.receiveShadow=item.solid;
     mesh.castShadow=item.solid && !item.optical && item.role!=='road-surface' &&
       !['test-pad','factory-yard','basin-floor','harbor-floor'].includes(item.id);
+    shadows.apply(mesh);
     group.add(mesh);
     meshes.set(item.id,mesh);
-    if (item.floating) floating.push(mesh);
+    if (item.motion||item.floating) moving.push({item,mesh});
   }
   const atmosphere = new THREE.Color(preset.sky);
   const fog = new THREE.FogExp2(atmosphere,0);
@@ -88,23 +100,30 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
   const {signal}=controller;
   const assets=createPlaygroundAssets(group,signal);
   let parameters,decoration=null,assetStatus='loading',assetError=null,timeS=0,vehicleScale=1;
+  function updateObjectPoses() {
+    for (const {item,mesh} of moving) {
+      const pose=sampleCourseObject(item,timeS,parameters);
+      mesh.position.fromArray(pose.positionM);
+      mesh.rotation.fromArray(pose.rotationRad??[0,0,0]);
+    }
+  }
   function update(next) {
     parameters = next.parameters;
     vehicleScale=next.vehicleScale ?? 1;
-    if (preset.id==='ground' && scenarioId!==next.scenarioId) {
+    if (scenarioId!==next.scenarioId) {
       scenarioId=next.scenarioId;
-      const scenario=scenarioId ? resolveGroundScenario(scenarioId,preset) : null;
+      const scenario=scenarioId ? resolveCourseScenario(scenarioId,preset) : null;
       scenarioView=scenario?.view ?? null;
-      const traffic=scenario ? createGroundTraffic({network:preset,scenario,timeS}) : null;
-      trafficView.update(traffic?.snapshot()??null);
+      const traffic=preset.id==='ground'&&scenario ? createGroundTraffic({network:preset,scenario,timeS}) : null;
+      trafficView?.update(traffic?.snapshot()??null);
     }
     lights.set(next.lights);
     const {visibilityM,waterLevelM,windDirectionDeg,windSpeedMps} = parameters;
     fog.density = visibilityM ? 1/(visibilityM*2400) : 0;
     if (water) {
       water.position.y = waterLevelM;
-      for (const buoy of floating) buoy.position.y = waterLevelM+.022;
     }
+    updateObjectPoses();
     if (smoke) {
       smoke.rotation.y = -(windDirectionDeg+90)*Math.PI/180;
       smoke.scale.x = .65+Math.min(5,windSpeedMps)*.28;
@@ -122,9 +141,10 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
     get assetStatus(){return assetStatus;},
     get assetError(){return assetError;},
     get traffic(){return trafficView?.snapshot ?? null;},
-    get contactObjects(){return [...preset.objects,...(trafficView?.snapshot?.actors??[])];},
+    get movingTargets(){return moving.map(({item})=>sampleCourseObject(item,timeS,parameters));},
+    get contactObjects(){return [...sampleCourseObjects(preset.objects,timeS,parameters),...(trafficView?.snapshot?.actors??[])];},
     setTraffic(sample){trafficView?.update(sample??null);},
-    setTime(value){timeS=value;},
+    setTime(value){timeS=Number.isFinite(value)?value:0;updateObjectPoses();},
     frame(cameraM){
       decoration?.update?.({parameters,timeS,cameraM,sunDirection:lights.sunDirection});
     },
@@ -134,6 +154,7 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
       trafficView?.dispose();
       decoration?.dispose?.();
       lights.dispose();
+      shadows.dispose();
       assets.dispose();
       group.removeFromParent();
     },
@@ -151,6 +172,7 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
       if (!item.isMesh) return;
       item.userData.framingIgnore=true;
       item.raycast=()=>{};
+      shadows.apply(item);
       if (!item.userData.unlit && !item.material?.transparent) {
         item.receiveShadow=true;
         item.castShadow=item.castShadow || !meshes.has(item.name) && !item.userData.noShadow;
@@ -184,7 +206,8 @@ function viewPose(layer,id,body) {
 }
 
 export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true,pose=null,fovDeg,view=null}={}) {
-  const far=layer.preset.bounds ? 2_500_000 : 180_000;
+  const far=layer.preset.bounds ? Math.max(2_500_000,...layer.preset.bounds.maxM
+    .map((value,axis)=>(value-layer.preset.bounds.minM[axis])*3000)) : 180_000;
   if (pose) {
     const eye=toMm(pose.positionM), rotation=new THREE.Quaternion(...pose.rotation);
     const parent=layer.group.parent;
@@ -213,7 +236,7 @@ export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true,pose=
   }
   camera.position.copy(eye);
   camera.lookAt(target);
-  camera.near = Math.max(12,eye.distanceTo(target)*.02);
+  camera.near = 5;
   camera.far = far;
   camera.clearViewOffset();
   camera.updateProjectionMatrix();

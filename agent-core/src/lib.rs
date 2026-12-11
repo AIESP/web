@@ -226,9 +226,11 @@ impl Agent {
     fn advance(&mut self) -> Result<Value,String> {
         if self.status=="waiting_retry" {return Err("RETRY_REQUIRED".into());}
         if let Some(effect)=&self.pending {return Ok(effect.clone());}
-        if self.run.usage().total_tokens.unwrap_or(0)>=self.config.max_total_tokens {self.status="failed".into();return Ok(json!({"type":"error","code":"TOKEN_BUDGET","retryable":false}));}
         loop {
             let step=match self.run.next_step(){Ok(step)=>step,Err(_)=>{self.status="failed".into();return Ok(json!({"type":"error","code":"TURN_BUDGET_OR_RUN_ERROR","retryable":false}));}};
+            // Usage arrives after the in-flight reply. Keep a completed answer,
+            // but never begin another model request or tool after the limit.
+            if !matches!(&step,AgentRunStep::Done(_)) && self.run.usage().total_tokens.unwrap_or(0)>=self.config.max_total_tokens {self.status="failed".into();return Ok(json!({"type":"error","code":"TOKEN_BUDGET","retryable":false}));}
             match step {
                 AgentRunStep::CallModel {prompt,history,turn}=>{
                     let mut messages=vec![];

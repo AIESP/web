@@ -11,6 +11,7 @@ function sceneAsset(value,relative=base) {
 
 function setMetricUV(geometry,tileM) {
   if (!Number.isFinite(tileM) || tileM<=0) return;
+  if (geometry.userData.metricUVTileM===tileM) return;
   const positions=geometry.attributes.position, normals=geometry.attributes.normal, prior=geometry.attributes.uv;
   if (!positions || !normals || !prior) return;
   const uv=new Float32Array(positions.count*2);
@@ -31,6 +32,7 @@ function setMetricUV(geometry,tileM) {
     }
   }
   geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  geometry.userData.metricUVTileM=tileM;
 }
 
 function resources(root,collector) {
@@ -88,6 +90,10 @@ export function createPlaygroundAssets(root,signal) {
     ]);
     signal.throwIfAborted();
     collect(mesh);
+    if (mesh.geometry.userData.playgroundSharedGeometry &&
+      mesh.geometry.userData.metricUVTileM!==undefined && mesh.geometry.userData.metricUVTileM!==tileM) {
+      mesh.geometry=mesh.geometry.clone();
+    }
     setMetricUV(mesh.geometry,tileM);
     mesh.material=new THREE.MeshStandardMaterial({
       color,roughness,metalness,map:map||null,normalMap:normalMap||null,

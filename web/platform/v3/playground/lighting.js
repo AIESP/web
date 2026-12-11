@@ -1,3 +1,5 @@
+import {WATER_INSPECTION_LIGHTS} from './water-course.js';
+
 export const LIGHT_TYPES = Object.freeze(['sun','point','spot']);
 export const MAX_PLAYGROUND_LIGHTS = 8;
 export const LIGHT_INTENSITY_MAX = Object.freeze({sun:6,point:250,spot:250});
@@ -30,6 +32,7 @@ const defaults = {
     {id:'sun',name:'Sun',type:'sun',color:'#fff5e3',intensity:1.75,azimuthDeg:211,elevationDeg:46},
     {id:'pier-lamp',name:'Pier lamp',type:'point',color:'#ffe9be',intensity:10,
       positionM:[1.38,1,.56],rangeM:4},
+    ...WATER_INSPECTION_LIGHTS,
   ],
 };
 

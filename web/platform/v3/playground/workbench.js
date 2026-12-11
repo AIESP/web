@@ -5,7 +5,7 @@ import {mountEnvironmentFields} from './environment-fields.js';
 import {mountSensorRig} from './rig-ui.js';
 import {scaleVehiclePose} from './vehicle-scale.js';
 import {mountGroundCourse} from './course-ui.js';
-import {GROUND_SCENARIO_GROUPS,listGroundScenarios,resolveGroundScenario} from './ground-scenarios.js';
+import {courseScenarioGroups,listCourseScenarios,resolveCourseScenario} from './scenario-catalog.js';
 import {PLAYGROUND_CAMERAS,PLAYGROUND_IDS,normalizePlayground,playgroundPreset,playgroundWind,waterSample} from './presets.js';
 
 function defaultBody(specs) {
@@ -48,6 +48,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   }
 
   const presetSelect=create('select');
+  presetSelect.setAttribute('aria-label',tr('预设场地','Playground preset'));
   const presetLabel=create('label',null,'v3-field');
   presetLabel.append(create('span',tr('预设场地','Playground preset')),presetSelect);
   presetSelect.append(new Option(tr('无场地','No playground'),'none'));
@@ -93,6 +94,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const rig=mountSensorRig({container:rigMount,create,button,tr,onApply:sensors=>applySettings({sensors}),
     onPick:pickVehiclePoint,onUseView:()=>sceneView.getPlaygroundViewPose(),onPreview:showFeeds,onScan:cameraService.scan});
   const camera=create('select');
+  camera.setAttribute('aria-label',tr('相机','Camera'));
   const cameraLabel=create('label',null,'v3-field');
   cameraLabel.append(create('span',tr('相机','Camera')),camera);
   const image=create('img');
@@ -204,7 +206,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     presetSelect.value=config?.id ?? 'none';
     description.textContent=layer?layer.preset.features.map(item=>tr(...item)).join(' · '):'';
     environment.update(config);
-    course.update(config,playgroundPreset('ground'));
+    course.update(config,layer?.preset??playgroundPreset('ground'));
     rig.update(config,targetList());
     const selection=camera.value;
     const entries=[
@@ -289,8 +291,11 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     if (!config) return {active:null,physics:[]};
     const position=positionM ?? body?.positionM,parameters=config.parameters;
     return {active:structuredClone(config),physics:structuredClone(receipts),simTimeS,assets:state.layer.assetStatus,
-      ...(config.id==='ground'?{course:{roads:state.layer.preset.roads.length,zones:state.layer.preset.zones.length,
-        scenarioId:config.scenarioId,traffic:state.layer.traffic}}:{}),
+      course:{roads:state.layer.preset.roads?.length??0,zones:state.layer.preset.zones?.length??0,
+        scenarioId:config.scenarioId,traffic:state.layer.traffic,
+        movingTargets:state.layer.movingTargets.map(({id,positionM,rotationRad,velocityMps})=>
+          ({id,positionM,rotationRad,velocityMps}))},
+      render:sceneView.getRenderStats(),
       ...(body?{vehicle:{positionM:[...body.positionM],rotation:[...body.rotation]}}:{}),
       cameras:[
         ...PLAYGROUND_CAMERAS.map(id=>({id,source:id==='vehicle'?(body?'vehicle-pose':'starting-point'):'fixed'})),
@@ -300,19 +305,23 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
         ...(config.id==='water'&&position?{water:waterSample(parameters,position)}:{})},
     };
   }
-  function inspectCourse({scenarioId,category,query,offset,limit}={}) {
-    const network=playgroundPreset('ground');
-    if (scenarioId) return resolveGroundScenario(scenarioId,network);
-    const page=listGroundScenarios({network,category,query,offset,limit});
+  function inspectCourse({playgroundId,scenarioId,category,query,offset,limit}={}) {
+    const network=playgroundPreset(playgroundId??state.config?.id??'ground');
+    if (scenarioId) return resolveCourseScenario(scenarioId,network);
+    const page=listCourseScenarios({preset:network,category,query,offset,limit});
     return {...page,scenarios:page.scenarios.map(({id,name,category,zoneId,goal,trafficKind,support})=>
       ({id,name,category,zoneId,goal,...(trafficKind?{trafficKind}:{}),support})),
-      groups:GROUND_SCENARIO_GROUPS.map(({id,name})=>({id,name})),
+      playgroundId:network.id,groups:courseScenarioGroups(network).map(({id,name})=>({id,name})),
       zones:(network.zones??[]).map(({id,name})=>({id,name})),
       units:'metres',standards:network.standards};
   }
-  async function viewCourse({scenarioId,zoneId}={}) {
-    if (state.config?.id!=='ground') throw new Error(tr('请先选择地面综合试验场。','Select the ground proving ground first.'));
-    const network=playgroundPreset('ground');
+  async function viewCourse({scenarioId,zoneId,eyeM,targetM}={}) {
+    if (!state.config) throw new Error(tr('请先选择一个场地。','Select a playground first.'));
+    if (eyeM!==undefined||targetM!==undefined) {
+      const view=await showCourseView({eyeM,targetM});
+      return {scenarioId:null,zoneId:null,view};
+    }
+    const network=playgroundPreset(state.config.id);
     const item=scenarioId ? course.select(scenarioId) : network.zones.find(zone=>zone.id===zoneId);
     if (!item) throw new Error(tr('找不到这个道路区域。','The requested road area is unavailable.'));
     await showCourseView(item.view);

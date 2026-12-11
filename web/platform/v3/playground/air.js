@@ -146,5 +146,6 @@ export function createAirPlayground(config,{preset=playgroundPreset('air')}={}) 
   }
   return {windNed,airDensityRatio,contact,range,
     reading:{...active,source:'stampfly-bounded-obstacles',solidObjects:selected.length,
-      movingObjects:moving.length,collisionApproximation:'propeller-envelope sphere against rotated primitive proxies'}};
+      movingObjects:moving.length,rangeFrame:'native-device-metres',worldDistanceScale:active.vehicleScale,
+      collisionApproximation:'propeller-envelope sphere against rotated primitive proxies'}};
 }

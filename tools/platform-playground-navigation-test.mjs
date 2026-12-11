@@ -81,3 +81,13 @@ test('free flight consumes vertical scroll as movement and ignores horizontal-on
   scroll(-100);
   assert.deepEqual(navigator.getPose(),stopped);
 });
+
+test('a distant look target does not clip nearby tunnel walls from an interior observer',()=>{
+  const camera=new THREE.PerspectiveCamera(46,2.4,5,180_000);
+  const layer={group:new THREE.Group(),preset:{camera:{eyeM:[0,1.5,0],targetM:[0,1.5,-190]}}};
+  setPlaygroundCamera(camera,layer,'overview',null,{view:layer.preset.camera});
+  const frustum=new THREE.Frustum().setFromProjectionMatrix(
+    new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  assert.equal(frustum.containsPoint(new THREE.Vector3(2250,1500,-3000)),true);
+  assert.equal(camera.near,5);
+});

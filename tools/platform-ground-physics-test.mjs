@@ -27,7 +27,7 @@ test('each driving area places the assembled product on its road and immediately
     assert.equal(after.fault,null);
     assert.ok(after.bodies.every(body=>body.positionM.every(Number.isFinite)));
   }
-  assert.equal(covered.size,15);
+  assert.equal(covered.size,playgroundPreset('ground').zones.length);
 });
 
 test('traffic targets share reported positions with their kinematic collision bodies',t=>{

@@ -2,7 +2,7 @@ import {add,IDENTITY,inverseRotation,multiplyRotation,normalize,rotate,scale,sub
 
 export const PLAYGROUND_SENSOR_LIMITS = Object.freeze({
   maxSensors:12,maxBeams:4096,
-  positionM:Object.freeze([-1000,1000]),
+  positionM:Object.freeze([-5000,5000]),
   rotationDeg:Object.freeze([-360,360]),
   fovDeg:Object.freeze([5,160]),
   horizontalFovDeg:Object.freeze([1,360]),

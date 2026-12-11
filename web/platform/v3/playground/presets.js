@@ -3,96 +3,32 @@
 import {normalizeLights} from './lighting.js';
 import {normalizeSensors} from './sensors.js';
 import {normalizeVehicleScale} from './vehicle-scale.js';
-import {GROUND_SCENARIOS} from './ground-scenarios.js';
+import {courseScenarios} from './scenario-catalog.js';
 import {createGroundNetwork} from './ground-network.js';
 import {createGroundFurniture} from './ground-furniture.js';
+import {createAirCourse} from './air-course.js';
+import {AIR_SCENARIO_GROUPS} from './air-scenarios.js';
+import {createWaterCourse} from './water-course.js';
+import {WATER_SCENARIO_GROUPS} from './water-scenarios.js';
 const deg = Math.PI / 180;
-const box = (id,sizeM,positionM,color,options={})=>({id,shape:'box',sizeM,positionM,color,solid:true,...options});
-const cylinder = (id,radiusM,heightM,positionM,color,options={})=>({
-  id,shape:'cylinder',radiusM,heightM,positionM,color,solid:true,...options,
-});
-const rock = (id,sizeM,positionM,color)=>box(id,sizeM,positionM,color,{rotationRad:[.08,.3,-.11],rock:true});
-const paint = (id,sizeM,positionM,color,rotationRad)=>box(id,sizeM,positionM,color,{solid:false,rotationRad});
-
-function airCourse() {
-  const course = [box('factory-yard',[8,.16,11],[0,-.08,-3.7],'#6e7774')];
-  for (const [i,[x,y,z]] of [[0,.58,-1.2],[.53,.92,-2.73],[-.7,1.28,-4.25],[.26,1.48,-6.4]].entries()) {
-    const width=.9, height=.74, color=i%2?'#f2b554':'#21bca9';
-    for(const side of [-1,1]) {
-      course.push(box('race-gate-'+i+'-post-'+side,[.06,height,.065],[x+side*width/2,y,z],color));
-      course.push(box('race-gate-'+i+'-beam-'+side,[width+.06,.055,.065],[x,y+side*height/2,z],color));
-    }
-    course.push(paint('gate-mark-'+i,[.92,.002,.04],[x,.003,z],color));
-  }
-  for (const [i,x] of [-2.9,2.65].entries()) {
-    const h=2.60+i*.63;
-    course.push(box('factory-wing-'+i,[1.18,1.7,3.9],[x,.85,-4.28],'#83877b'));
-    course.push(box('factory-roof-'+i,[1.30,.11,4.0],[x,1.72,-4.28],'#676d64'));
-    course.push(cylinder('brick-chimney-'+i,.22,h,[x,h/2,-5.55+i*.58],'#8e6959'));
-    course.push(cylinder('chimney-cap-'+i,.26,.11,[x,h,-5.55+i*.58],'#b3aa96'));
-    for(let k=0;k<4;k++) {
-      const z=-2.71-k*.9;
-      course.push(paint('factory-window-'+i+'-'+k,[.012,.51,.40],[x+(i?-.596:.596),1.09,z],'#3d4c4d'));
-    }
-  }
-  for (let i=0;i<4;i++) {
-    const x=-.91+(i%2)*1.50, z=-5.05-Math.floor(i/2)*.75;
-    course.push(box('optical-panel-'+i,[.46,.85,.018],[x,1.25,z],
-      i%2?'#b6c9d9':'#a6dded',{optical:i%2?'mirror':'glass'}));
-    for (const side of [-1,1]) {
-      course.push(box('pane-frame-'+i+'-'+side,[.03,.90,.035],[x+side*.23,1.25,z],'#536971'));
-    }
-  }
-  for(let i=0;i<36;i++){
-    const x=-1.61+(i%9)*.067, z=-.50-Math.floor(i/9)*.14, height=.22+(i%7)*.043;
-    course.push(cylinder('reed-'+i,.009,height,[x,height/2,z],'#afa15f',{solid:false,rotationRad:[.07,0,-.12]}));
-  }
-  return course;
-}
-
-function waterCourse() {
-  const course = [
-    box('harbor-floor',[7,.18,3.7],[0,-.31,.35],'#6e9d90'),
-    box('basin-floor',[7,.18,7.1],[0,-2.14,-4.95],'#33565e'),
-    box('shore-bank',[7,.45,.65],[0,.12,2.03],'#728e7c'),
-    box('reef-shelf',[1.85,.26,2.8],[-2.10,-.46,-2.68],'#63877d'),
-    box('pier',[.38,.19,1.75],[1.38,.40,.57],'#887d6c'),
-    box('pier-support-1',[.14,.64,.14],[1.38,.07,.01],'#66766c'),
-    box('pier-support-2',[.14,.64,.14],[1.38,.07,1.18],'#66766c'),
-    rock('reef-crest',[.61,.42,.40],[-.89,-.10,-.44],'#8ba88e'),
-    rock('shallow-reef',[.55,.33,.51],[-1.17,-.13,.26],'#93b193'),
-    rock('submerged-reef',[.98,.98,1.08],[.85,-1.18,-3.31],'#526d67'),
-    rock('reef-cluster',[.64,.72,.58],[1.7,-1.05,-3.68],'#507775'),
-    rock('trench-wall',[1.3,1.21,2.66],[-2.22,-1.45,-5.24],'#40545b'),
-    rock('basin-rock',[.71,.58,1.66],[2.23,-1.78,-6.42],'#4f666a'),
-  ];
-  for(const [i,[x,z]] of [[-.59,-1.26],[.65,-1.26],[-.65,-2.69],[.41,-4.2],[-.26,-6.52]].entries()){
-    course.push(cylinder('course-buoy-'+i,.079,.19,[x,.36,z],i%2?'#fac766':'#eb8854',{solid:false,floating:true}));
-  }
-  for(let i=0;i<10;i++) course.push(cylinder('sea-grass-'+i,.024,.21+(i%4)*.034,[-2.8+i*.19,-.12,.52],'#466d61',
-    {solid:false,rotationRad:[.15,0,.12]}));
-  return course;
-}
-
 const common = {temperatureC:22,lightingLux:12_000,windSpeedMps:0,windDirectionDeg:0};
 const groundNetwork=createGroundNetwork();
 const groundFurniture=createGroundFurniture(groundNetwork);
+const airNetwork=createAirCourse();
+const waterNetwork=createWaterCourse();
 const presets = {
   ground:{...groundNetwork,id:'ground',name:['中国道路综合试验场','Chinese-road proving ground'],
     topology:'connected-road-network',navigationScale:10,
-    features:[['城市路口 · 施工改道 · 匝道立交 · 隧道 · 停车与机电测试',
-      'Urban junctions, roadworks, ramps, interchange, tunnel, parking and mechanical testing']],
+    features:[['城市路口 · 绿化遮挡 · 双移线 · 盘山发夹弯 · 穿山隧道 · 跨海桥梁 · 双层铁路 · 限高限宽',
+      'Urban junctions, planted occlusion, double lane changes, mountain hairpins, tunnels, sea bridges, double-deck rail and clearance gates']],
     objects:[...groundNetwork.objects,...groundFurniture.objects],
     defaults:{...common,visibilityM:1200,rainIntensity:0,snowIntensity:0,roadWetness:0},
     sky:'#dce5e2',courseCamera:{eyeM:[4,3.5,9],targetM:[0,1.3,-35]}},
-  air:{id:'air',name:['空中试飞场','Drone flight course'],features:[
-    ['竞速门 · 厂房烟囱 · 芦苇烟雾 · 透明与镜面障碍','Race gates, factory chimneys, reeds, smoke and optical obstacles'],
-  ],objects:airCourse(),defaults:{...common,windSpeedMps:.5,visibilityM:18},sky:'#c7d3cf',
-    camera:{eyeM:[5.6,4.5,4.8],targetM:[0,1.1,-3.35]}},
-  water:{id:'water',name:['水面与水下试验场','Surface and underwater basin'],features:[
-    ['浅礁 · 暗礁 · 深水区 · 航道浮标','Shallow reefs, submerged reefs, deep basin and buoys'],
-  ],objects:waterCourse(),defaults:{...common,temperatureC:19,lightingLux:6500,waterLevelM:.35,waterPressureKpa:101.325,
-    currentMps:.12,visibilityM:4},sky:'#b1d6d6',camera:{eyeM:[5.9,4.6,4.9],targetM:[0,-.48,-3.1]}},
+  air:{...airNetwork,id:'air',name:['空中综合试飞场','Drone flight campus'],scenarioGroups:AIR_SCENARIO_GROUPS,
+    defaults:{...common,windSpeedMps:.5,visibilityM:600},sky:'#c7d3cf'},
+  water:{...waterNetwork,id:'water',name:['水面与水下综合试验场','Surface and underwater campus'],scenarioGroups:WATER_SCENARIO_GROUPS,
+    defaults:{...common,temperatureC:19,lightingLux:6500,waterLevelM:.35,waterPressureKpa:101.325,
+      currentMps:.12,visibilityM:30},sky:'#b1d6d6'},
 };
 
 export const PLAYGROUND_IDS = Object.freeze(Object.keys(presets));
@@ -131,8 +67,8 @@ export function normalizePlayground(value) {
   const sensors=normalizeSensors(value.sensors);
   if (sensors.some(sensor=>[...PLAYGROUND_CAMERAS,'free'].includes(sensor.id))) throw invalid('Use a unique name for a custom sensor ID.');
   const scenarioId=value.scenarioId ?? null;
-  if (scenarioId!==null && (preset.id!=='ground' || typeof scenarioId!=='string' ||
-      !GROUND_SCENARIOS.some(item=>item.id===scenarioId))) throw invalid('Choose a ground driving scenario.');
+  if (scenarioId!==null && (typeof scenarioId!=='string' ||
+      !courseScenarios(preset).some(item=>item.id===scenarioId))) throw invalid('Choose a test from this playground’s catalogue.');
   return {id:preset.id,parameters,lights:normalizeLights(preset.id,value.lights),sensors,
     vehicleScale:normalizeVehicleScale(value.vehicleScale),scenarioId};
 }
@@ -145,7 +81,8 @@ export function playgroundWind({windSpeedMps,windDirectionDeg}) {
 
 export function waterSample(parameters,positionM) {
   const [x,y,z] = positionM;
-  const inside = Math.abs(x)<=3.5 && z>=-8.5 && z<=1.7;
+  const bounds=presets.water.waterBounds??{minM:[-3.5,-1000,-8.5],maxM:[3.5,2,1.7]};
+  const inside = x>=bounds.minM[0]&&x<=bounds.maxM[0]&&z>=bounds.minM[2]&&z<=bounds.maxM[2]&&y>=bounds.minM[1];
   const depthM = inside ? Math.max(0,parameters.waterLevelM-y) : 0;
   // Fresh water at nominal 1000 kg/m³. Surface pressure stays user-adjustable.
   return {depthM,pressureKpa:parameters.waterPressureKpa+9.81*depthM};
