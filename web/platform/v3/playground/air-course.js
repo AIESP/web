@@ -1,3 +1,4 @@
+import {createHollowChimney,createAbandonedBuilding,createMallInterior} from './air-interiors.js';
 // Metre-based Y-up geometry. Each flight opening is built from separate solid
 // members: cameras, geometric ranging and collision see the same clear space.
 const colors={concrete:'#969b90',steel:'#697773',brick:'#a48268',roof:'#677d7a',
@@ -23,7 +24,7 @@ function member(id,a,b,thicknessM=.18,color=colors.steel,extra={}) {
 }
 
 export function createAirCourse() {
-  const objects=[],zones=[],routes=[],openings=[];
+  const objects=[],zones=[],routes=[],openings=[],interiors=[];
   const push=(...items)=>objects.push(...items);
   const gate=(id,center,widthM,heightM,{thicknessM=.22,color=colors.yellow,...extra}={})=>{
     for(const side of [-1,1]) {
@@ -124,8 +125,27 @@ export function createAirCourse() {
       }
       for(let i=0;i<8;i++)for(const side of [-1,1])push(box('air-warehouse-rack-'+i+'-'+side,
         [7,3.5+(i%3)*1.5,2.7],[-57+side*17,1.75+(i%3)*.75,-45-i*5.8],colors.steel,{role:'cargo-rack'}));
+      // Open-frame shelving and a service mezzanine give the camera interior
+      // structure at human scales while retaining the 8 m central flight aisle.
+      for(let bay=0;bay<6;bay++)for(const side of [-1,1]) {
+        const cx=-57+side*8.5,cz=-47-bay*7;
+        for(const dx of [-2.4,2.4])for(const dz of [-1.2,1.2])push(box(
+          'air-warehouse-shelf-post-'+bay+'-'+side+'-'+dx+'-'+dz,[.10,5,.10],[cx+dx,2.5,cz+dz],
+          colors.steel,{role:'steel-member',interior:true}));
+        for(const y of [1.4,3.0,4.6])push(box('air-warehouse-shelf-'+bay+'-'+side+'-'+y,
+          [4.9,.10,2.5],[cx,y,cz],colors.steel,{role:'steel-member',interior:true}));
+      }
+      push(box('air-warehouse-service-mezzanine',[8,.22,15],[-76,6.5,-76],colors.concrete,
+        {role:'concrete',interior:true}));
+      for(const z of [-83,-76,-69])push(box('air-warehouse-mezzanine-leg-'+z,[.20,6.4,.20],[-72.5,3.2,z],
+        colors.steel,{role:'steel-member',interior:true}));
       route('warehouse-aisle','air-warehouse',[[-57,4,-27],[-57,4,-50],[-57,7,-72],[-57,4,-103]]);
+      route('warehouse-roof-exit','air-warehouse',[[-57,4,-27],[-57,5,-50.8],[-57,24,-50.8]]);
+      openings.push({id:'air-warehouse-broken-roof',centerM:[-57,20.3,-50.8],widthM:47,heightM:4.7,axis:'y'});
+      interiors.push({id:'air-warehouse',kind:'warehouse',boundsM:{minM:[-81,0,-91],maxM:[-33,20.4,-41]},
+        view:{eyeM:[-57,5,-48],targetM:[-57,8,-81]}});
     });
+  zones.find(item=>item.id==='air-warehouse').view={eyeM:[-57,5,-48],targetM:[-57,8,-81]};
 
   zone('air-window-corridor',['窗洞与折线走廊','Windows and offset corridor'],[-52,9,-139],
     {positionM:[-52,9,-103],headingDeg:0},()=>{
@@ -153,20 +173,20 @@ export function createAirCourse() {
       route('steel-aisle','air-steel-yard',[[67,8,-22],[67,10,-42],[67,18,-68],[67,8,-109]]);
     });
 
-  zone('air-chimneys',['烟囱绕飞与巡检','Chimney orbit and inspection'],[-118,23,-56],
-    {positionM:[-118,10,-15],headingDeg:0},()=>{
+  zone('air-chimneys',['贯通烟囱与筒腔穿越','Open chimney bores and inspection'],[-118,23,-56],
+    {positionM:[-128,2.9,-44],headingDeg:0},()=>{
       for(let i=0;i<3;i++) {
         const x=-128+i*13,z=-55-(i%2)*18,height=30+i*9;
-        push(cylinder('air-industrial-stack-'+i,3.2,height,[x,height/2,z],colors.brick,{role:'brick-stack'}),
-          cylinder('air-industrial-stack-cap-'+i,3.65,.8,[x,height,z],colors.concrete,{role:'concrete'}));
-        for(let level=6;level<height;level+=7)push(cylinder('air-stack-collar-'+i+'-'+level,3.4,.16,
-          [x,level,z],colors.steel,{role:'steel-member'}));
+        const structure=createHollowChimney({id:'air-industrial-stack-'+i,positionM:[x,0,z],heightM:height});
+        push(...structure.objects);openings.push(...structure.openings);interiors.push(structure.interior);
+        route(structure.route.id,'air-chimneys',structure.route.pointsM);
         gate('air-chimney-inspection-'+i,[x+6,Math.min(height-3,19+i*6),z+5],3,3,{color:'#63a7b8'});
       }
       route('chimney-orbit','air-chimneys',Array.from({length:25},(_,index)=>{
         const angle=index*Math.PI/12;return[-118+29*Math.cos(angle),20+index*.55,-58+30*Math.sin(angle)];
       }),true);
-    },[45,36,48]);
+    },[-10,-12,5]);
+  zones.find(item=>item.id==='air-chimneys').view={eyeM:[-128,8,-54.1],targetM:[-128,31,-55.2]};
 
   zone('air-glass-gallery',['透明玻璃与镜面廊道','Glass and mirror gallery'],[10,9,-142],
     {positionM:[10,8,-106],headingDeg:0},()=>{
@@ -234,18 +254,28 @@ export function createAirCourse() {
       route('bridge-and-culvert','air-bridge',[[42,5,-181],[42,5,-215],[43,4.2,-234],[43,4.2,-258]]);
     });
 
-  zone('air-rooftops',['楼间高差与屋顶转换','Rooftop transitions'],[138,25,-63],
-    {positionM:[138,8,-12],headingDeg:0},()=>{
+  zone('air-rooftops',['破旧楼房内部与屋顶','Abandoned buildings and rooftops'],[138,25,-63],
+    {positionM:[122,2.5,-14],headingDeg:0},()=>{
       for(let i=0;i<5;i++) {
         const x=122+(i%2)*29,z=-26-i*18,h=10+i*7;
-        push(box('air-rooftop-building-'+i,[20,h,16],[x,h/2,z],colors.concrete,{role:'building'}),
-          box('air-rooftop-parapet-'+i,[20.5,.5,16.5],[x,h+.25,z],colors.roof,{role:'roof'}));
+        const structure=createAbandonedBuilding({id:'air-rooftop-building-'+i,positionM:[x,0,z],heightM:h});
+        push(...structure.objects);openings.push(...structure.openings);interiors.push(structure.interior);
+        route(structure.route.id,'air-rooftops',structure.route.pointsM);
         for(const side of [-1,1])push(box('air-rooftop-ac-'+i+'-'+side,[3,1.6,1.8],[x+side*5,h+1.3,z],
           colors.steel,{role:'ventilation'}));
         gate('air-rooftop-gate-'+i,[x,h+4,z],3.5,3.5,{color:'#7dabb3'});
       }
       route('staircase-rooftops','air-rooftops',Array.from({length:5},(_,i)=>[122+(i%2)*29,14+i*7,-26-i*18]));
-    },[32,43,58]);
+    },[-16,-17,2]);
+  zones.find(item=>item.id==='air-rooftops').view={eyeM:[122,7.5,-59.6],targetM:[122,9,-68]};
+
+  zone('air-mall',['废弃商场与多层中庭','Abandoned mall and multilevel atrium'],[3,9,-58],
+    {positionM:[3,3,-23],headingDeg:0},()=>{
+      const structure=createMallInterior({id:'air-mall',positionM:[3,0,-58]});
+      push(...structure.objects);openings.push(...structure.openings);interiors.push(structure.interior);
+      for(const item of structure.routes)route(item.id,'air-mall',item.pointsM);
+    },[3,-4.5,11]);
+  zones.find(item=>item.id==='air-mall').view={eyeM:[6,4.5,-47],targetM:[0,9,-68]};
 
   zone('air-landing',['精准着陆与移动平台','Precision landing and moving platform'],[120,4,43],
     {positionM:[120,8,76],headingDeg:0},()=>{
@@ -302,12 +332,12 @@ export function createAirCourse() {
       route('smoke-corridor','air-smoke-valley',[[-7,7,-183],[-9,8,-198],[-5,10,-213],[-9,12,-228],[-5,14,-243],[-7,10,-256]]);
     });
 
-  return {objects,zones,routes,openings,
+  return {objects,zones,routes,openings,interiors,
     camera:{eyeM:[268,243,252],targetM:[0,10,-81]},
     courseCamera:{eyeM:[-16,14,12],targetM:[-57,8,-61]},
     bounds:{minM:[-180,-1,-260],maxM:[180,85,100]},
     start:{positionM:[0,.12,.8],headingDeg:0},navigationScale:5,
-    features:[['16 个实体分区 · 立体竞速 · 废厂房 · 林间与峡谷 · 玻璃线缆 · 移动障碍与着陆',
-      '16 physical zones: 3D racing, warehouses, forest and canyon, glass and cables, moving obstacles and landing']],
+    features:[['贯通烟囱 · 多层废楼 · 厂房内部 · 商场中庭 · 立体竞速 · 玻璃线缆 · 林间与峡谷',
+      'Open chimney bores, multilevel abandoned buildings, factory interiors, mall atrium, racing, optics, forest and canyon']],
   };
 }

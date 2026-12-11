@@ -11,7 +11,7 @@ const sceneRange=(plant,position,direction,distance,timeS)=>plant.range(ned(posi
 const plant=(objects,scale=1)=>createAirPlayground({id:'air',vehicleScale:scale},{preset:{objects}});
 
 test('the air campus has distinct physical zones, valid metric proxies and inspection targets',()=>{
-  assert.equal(course.zones.length,16);
+  assert.ok(course.zones.length>=17);
   assert.ok(course.objects.length>800);
   assert.ok(course.objects.filter(item=>item.motion).length>=10);
   const ids=new Set();
@@ -33,9 +33,9 @@ test('the air campus has distinct physical zones, valid metric proxies and inspe
 });
 
 test('every air task maps to built geometry and records observable measurements without claiming a pass',()=>{
-  assert.equal(AIR_SCENARIO_GROUPS.length,16);
-  assert.equal(AIR_SCENARIOS.length,64);
-  assert.equal(new Set(AIR_SCENARIOS.map(item=>item.id)).size,64);
+  assert.equal(AIR_SCENARIO_GROUPS.length,course.zones.length);
+  assert.ok(AIR_SCENARIOS.length>=68);
+  assert.equal(new Set(AIR_SCENARIOS.map(item=>item.id)).size,AIR_SCENARIOS.length);
   const zones=new Map(course.zones.map(zone=>[zone.id,zone]));
   for(const task of AIR_SCENARIOS) {
     assert.ok(zones.has(task.zoneId),task.id);
@@ -118,4 +118,42 @@ test('vehicle magnification scales native contacts, ranges and wind consistently
   const wind=createAirPlayground({id:'air',vehicleScale:10,parameters:{windSpeedMps:4}},{preset:{objects}});
   close(wind.windNed[0],.4);
   assert.equal(large.contact(ned([0,.2,-1]),[0,0,0]),true);
+});
+
+test('chimneys have side entries and uncapped bores with actual collidable curved walls',()=>{
+  const flight=createAirPlayground({id:'air'},{preset:course});
+  for(let i=0;i<3;i++) {
+    const [x,z,height]=[-128+i*13,-55-(i%2)*18,30+i*9];
+    assert.equal(sceneRange(flight,[x,2.9,z+8],[0,0,-1],8),null,'side entry '+i);
+    assert.equal(sceneRange(flight,[x,2.9,z],[0,1,0],height+1),null,'open bore and rim '+i);
+    const wall=sceneRange(flight,[x,10,z],[1,0,0],6);
+    assert.ok(wall>2.9&&wall<3.2,'inner round wall '+i);
+    assert.equal(flight.contact(ned([x+3.2,10,z]),[0,0,0]),true,'wall contact '+i);
+  }
+});
+
+test('building and mall interiors have accessible floor voids and solid slabs outside them',()=>{
+  const flight=createAirPlayground({id:'air'},{preset:course});
+  for(const interior of course.interiors.filter(item=>item.kind==='abandoned-building')) {
+    const x=(interior.boundsM.minM[0]+interior.boundsM.maxM[0])/2;
+    const z=(interior.boundsM.minM[2]+interior.boundsM.maxM[2])/2;
+    assert.equal(sceneRange(flight,[x,1,z],[0,1,0],interior.boundsM.maxM[1]-.5),null,interior.id+' floor voids');
+    close(sceneRange(flight,[x+7,4,z],[0,1,0],2),.86);
+    assert.equal(flight.contact(ned([x+7,5,z]),[0,0,0]),true,interior.id+' actual slab');
+  }
+  assert.equal(sceneRange(flight,[3,2,-58],[0,1,0],20),null,'mall centre to open skylight');
+  close(sceneRange(flight,[3,3,-66],[0,1,0],5),2.89);
+  assert.equal(flight.contact(ned([3,6,-66]),[0,0,0]),true,'mall bridge');
+  assert.equal(sceneRange(flight,[3,3,-23],[0,0,-1],70),null,'mall genuine ground passage');
+});
+
+test('new interior routes do not cross a thin beam between sampled contact positions',()=>{
+  const flight=createAirPlayground({id:'air'},{preset:{objects:course.objects.filter(item=>!item.motion)}});
+  const routes=course.routes.filter(item=>/through-bore|interior-ascent|air-mall|warehouse-roof-exit/.test(item.id));
+  assert.ok(routes.length>=12);
+  for(const route of routes)for(let i=1;i<route.pointsM.length;i++) {
+    const a=route.pointsM[i-1],delta=route.pointsM[i].map((value,axis)=>value-a[axis]);
+    const distance=Math.hypot(...delta),direction=delta.map(value=>value/distance);
+    assert.equal(sceneRange(flight,a,direction,distance),null,route.id+' segment '+i);
+  }
 });
