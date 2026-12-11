@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
-import {createWaterCourse,waterBedHeight} from '../web/platform/v3/playground/water-course.js';
+import {createWaterCourse,waterBedHeight,WATER_INSPECTION_LIGHTS} from '../web/platform/v3/playground/water-course.js';
+import {normalizeLights} from '../web/platform/v3/playground/lighting.js';
 import {WATER_SCENARIO_GROUPS,WATER_SCENARIOS} from '../web/platform/v3/playground/water-scenarios.js';
 import {decorate,waterSurfaceGeometry} from '../web/platform/v3/playground/looks/water.js';
 
@@ -59,6 +60,22 @@ test('region starting positions leave room for a small vehicle instead of spawni
   for(const zone of course.zones) {
     const blockers=course.objects.filter(item=>item.solid&&!item.motion&&pointInside(item,zone.spawn.positionM,.25));
     assert.deepEqual(blockers.map(item=>item.id),[],zone.id);
+  }
+});
+
+test('underwater default viewpoints are close enough for inspection and start outside fixed obstacles',()=>{
+  for(const zone of course.zones.filter(zone=>zone.positionM[1]<-3)) {
+    const distance=Math.hypot(...zone.view.eyeM.map((v,i)=>v-zone.view.targetM[i]));
+    assert.ok(distance>=6&&distance<=15,zone.id+' inspection range '+distance);
+    const blockers=course.objects.filter(item=>item.solid&&!item.motion&&pointInside(item,zone.view.eyeM,.12));
+    assert.deepEqual(blockers.map(item=>item.id),[],zone.id+' observer starts outside the fixture');
+  }
+  const lights=normalizeLights('water',WATER_INSPECTION_LIGHTS);
+  assert.equal(lights.length,4);
+  assert.ok(lights.every(light=>light.type==='point'&&light.intensity>0&&light.intensity<=250));
+  for(const zoneId of ['wreck-yard','submarine-tunnel','pipeline-inspection','deep-trench']) {
+    const {targetM}=course.zones.find(zone=>zone.id===zoneId).view;
+    assert.ok(lights.some(light=>Math.hypot(...targetM.map((v,i)=>v-light.positionM[i]))<light.rangeM),zoneId+' target is within an editable inspection light');
   }
 });
 

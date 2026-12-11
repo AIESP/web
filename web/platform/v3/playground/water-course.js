@@ -6,6 +6,20 @@ const box=(id,sizeM,positionM,role,extra={})=>({id,shape:'box',sizeM,positionM,c
 const cylinder=(id,radiusM,heightM,positionM,role,extra={})=>({id,shape:'cylinder',radiusM,heightM,positionM,color:steel,solid:true,role,...extra});
 const floorProfile=[[-350,-62],[-300,-50],[-260,-38],[-220,-28],[-180,-20],[-140,-13],[-100,-9],[-60,-6],[0,-4],[70,-3]];
 
+// Feed these ordinary light definitions into the editable project light list.
+// Keeping them out of the decorator lets humans and agents move, dim or turn
+// off inspection illumination through the same public lighting controls.
+export const WATER_INSPECTION_LIGHTS=Object.freeze([
+  {id:'wreck-inspection',name:'Wreck inspection',type:'point',color:'#f3f5e7',intensity:70,
+    positionM:[95,-16,-185],rangeM:18},
+  {id:'tunnel-inspection',name:'Tunnel inspection',type:'point',color:'#eef4df',intensity:70,
+    positionM:[-20,-22.5,-204],rangeM:20},
+  {id:'pipe-inspection',name:'Pipe inspection',type:'point',color:'#f3f4df',intensity:130,
+    positionM:[-90,-32,-258],rangeM:18},
+  {id:'trench-inspection',name:'Trench inspection',type:'point',color:'#eef2e9',intensity:140,
+    positionM:[71,-44,-304],rangeM:24},
+]);
+
 export function waterBedHeight(z) {
   const at=Math.max(-350,Math.min(70,z));
   const index=Math.min(floorProfile.length-2,Math.max(0,floorProfile.findIndex((point,i)=>i<floorProfile.length-1&&at<=floorProfile[i+1][0])));
@@ -223,6 +237,21 @@ export function createWaterCourse() {
     zone('optical-dock',['透明、反光与框架边缘','Glass, reflections and frame edges'],[100,-5,-90],{positionM:[98,-4,-67],headingDeg:0},[20,12,23]),
     zone('current-strait',['水流狭道与定点观测','Current channel and station keeping'],[0,-8,-125],{positionM:[0,-5,-102],headingDeg:0},[16,12,24]),
   ];
+  // Underwater inspection starts near the first useful opening or target.
+  // A distant whole-region view loses contrast through tens of metres of
+  // water. These 7–13 m views preserve the medium and leave free navigation
+  // available for wider surveys and closer examination.
+  const inspectionViews={
+    'kelp-forest':{eyeM:[-110,-10.5,-136],targetM:[-110,-11.5,-149]},
+    'underwater-canyon':{eyeM:[60,-19.5,-199],targetM:[60,-22,-211]},
+    'submarine-tunnel':{eyeM:[-20,-22.2,-197],targetM:[-20,-23.5,-209]},
+    'wreck-yard':{eyeM:[86,-17.2,-185],targetM:[99,-17.5,-185]},
+    'pipeline-inspection':{eyeM:[-90,-31.2,-254],targetM:[-87,-33.3,-260]},
+    'deep-trench':{eyeM:[65,-42,-290],targetM:[65,-46,-302]},
+    'optical-dock':{eyeM:[98,-4,-72],targetM:[98,-5,-83]},
+    'current-strait':{eyeM:[0,-7.8,-126],targetM:[0,-7.8,-138]},
+  };
+  for(const item of zones)if(inspectionViews[item.id])item.view=inspectionViews[item.id];
   // Each region explicitly names its nearby physical observations for API/UI
   // consumers. No score or control result is inferred from being in a region.
   for(const item of zones)item.objectIds=objects.filter(object=>Math.hypot(
@@ -230,7 +259,7 @@ export function createWaterCourse() {
   return {objects,zones,camera:{eyeM:[245,220,240],targetM:[0,-10,-125]},
     courseCamera:zones[0].view,bounds:{minM:[-178,-66,-356],maxM:[178,20,80]},
     waterBounds:{minM:[-170,-70,-350],maxM:[170,2,70]},
-    seabed:{profile:floorProfile.map(point=>[...point]),widthM:340},
+    seabed:{profile:floorProfile.map(point=>[...point]),widthM:340},inspectionLights:WATER_INSPECTION_LIGHTS,
     start:{positionM:[0,.35,12],headingDeg:0},navigationScale:5,
     features:[['港湾与窄航道 · 动态船舶 · 桥墩渔网 · 浅礁水草 · 沉船巡检 · 深沟涵洞',
       'Harbour and channels, moving vessels, piers and nets, reefs and kelp, wreck inspection, deep trench and tunnels']],
