@@ -142,7 +142,7 @@ export function createMechanicalBody({id,kind='dynamic',massKg,bounds,positionM,
 export function editMechanicalAssembly(input, operation, {modelBindings=[]} = {}) {
   const {system,plant} = existing(input);
   const bindings = bindingList(modelBindings);
-  const fields = OPERATION_FIELDS[operation?.type];
+  const fields = Object.hasOwn(OPERATION_FIELDS,operation?.type) ? OPERATION_FIELDS[operation.type] : null;
   if (!fields) fail('INVALID_MECHANICAL_EDIT','Choose body.upsert, body.patch, body.remove, joint.upsert or joint.remove.');
   object(operation,fields,'operation');
   const next = clone(plant);

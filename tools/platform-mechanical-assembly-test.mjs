@@ -108,6 +108,7 @@ test('invalid edits reject atomically: misplaced anchors, nonphysical mass, unkn
   assert.throws(() => editMechanicalAssembly(original,{type:'body.patch',id:'wheel',patch:{massKg:-1}}),/massKg/);
   assert.throws(() => editMechanicalAssembly(original,{type:'body.patch',id:'wheel',patch:{fakeCollision:true}}),/not supported/);
   assert.throws(() => editMechanicalAssembly(original,{type:'body.patch',id:'wheel',patch:{},worldAnchorM:[0,0,0]}),/not supported/);
+  assert.throws(() => editMechanicalAssembly(original,{type:'constructor'}),error => error.code === 'INVALID_MECHANICAL_EDIT');
   assert.throws(() => editMechanicalAssembly(original,{type:'joint.upsert',worldAnchorM:[0,0,0],
     joint:{id:'loop',kind:'fixed',parentId:'wheel',childId:'sled'}}),/cyclic joint chain/);
   assert.throws(() => createMechanicalPlant({name:'No supply',bodies:[body('part')]}),error => error.code === 'MECHANICAL_SUPPLY_REQUIRED');
