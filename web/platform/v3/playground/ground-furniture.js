@@ -444,7 +444,7 @@ function trainDetails(THREE,build,item) {
   const wheels=new THREE.InstancedMesh(new THREE.CylinderGeometry(.48,.48,.17,16),build.material('#313b3e',.65,.4),8);
   index=0;
   for(const side of [-1,1]) for(const bogie of [-1,1]) for(const axle of [-1,1]) {
-    pose.position.set(side*width*.30,-height/2+.48,bogie*length*.29+axle*.71);pose.rotation.z=Math.PI/2;pose.updateMatrix();
+    pose.position.set(side*1.435/2,-height/2+.48,bogie*length*.29+axle*.71);pose.rotation.z=Math.PI/2;pose.updateMatrix();
     wheels.setMatrixAt(index++,pose.matrix);
   }
   wheels.computeBoundingSphere();wheels.name='Rail-bogie-wheelsets';group.add(wheels);

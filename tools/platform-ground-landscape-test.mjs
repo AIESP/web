@@ -73,6 +73,16 @@ test('moose and railway models fit their declared collision dimensions',()=>{
   }
 });
 
+test('rail vehicle wheel centres follow the same gauge as the modelled track',()=>{
+  const model=createGroundActorModel({THREE,actor:{id:'train',kind:'train',sizeM:[3.05,4.5,17]}});
+  const wheels=model.getObjectByName('Rail-bogie-wheelsets'),matrix=new THREE.Matrix4();
+  for(let index=0;index<wheels.count;index++) {
+    wheels.getMatrixAt(index,matrix);
+    assert.ok(Math.abs(Math.abs(matrix.elements[12])-network.railways[0].gaugeM/2)<1e-6);
+  }
+  clear(model);
+});
+
 test('mountain geometry leaves a clear driving bore through the tunnel',()=>{
   const preset={...network,objects:[...network.objects,...createGroundFurniture(network).objects]};
   const root=new THREE.Group(),materials=Object.fromEntries(['asphalt','concrete','gravel','meadow']
