@@ -18,6 +18,10 @@ async page=>{
   await page.waitForFunction(()=>window.mechanicalFixture.project().models[0].placements.find(placement=>placement.nodeId==='wheel-rf').pose.positionM[0]===.005);
   assert(await page.getByRole('tab',{name:'编辑',exact:true}).getAttribute('aria-selected')==='true','Saving lost the selected editor');
   await page.getByText('碰撞与装配',{exact:true}).click();
+  await page.getByRole('combobox',{name:'外观随动刚体',exact:true}).selectOption('chassis');
+  assert(await page.locator('.v3-mesh-frame').textContent().then(text=>text.includes('底盘')&&text.includes('chassis')),'A pending body binding labels offsets using the old body');
+  assert(await page.getByRole('button',{name:'应用物理参数',exact:true}).isDisabled(),'A pending binding permits editing collision parameters on the wrong saved body');
+  await page.getByRole('button',{name:'撤销输入',exact:true}).click();
   assert(await page.getByRole('spinbutton',{name:'直径',exact:true}).isVisible() && await page.getByRole('spinbutton',{name:'高度',exact:true}).isVisible(),'Cylinder collision dimensions are unclear');
   await page.getByRole('combobox',{name:'碰撞代理',exact:true}).selectOption('sphere');
   assert(await page.getByRole('spinbutton',{name:'高度',exact:true}).count()===0,'Sphere collision offers an ignored height control');
@@ -51,5 +55,5 @@ async page=>{
     assert(await page.evaluate(()=>document.querySelector('aside').scrollWidth<=document.querySelector('aside').clientWidth+1),'Sidebar overflows at '+width+'px');
   }
   const errors=await page.evaluate(()=>window.mechanicalFixture.errors);assert(errors.length===0,'Browser errors: '+errors.join('; '));
-  return {checks:13,errors};
+  return {checks:14,errors};
 }

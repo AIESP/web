@@ -232,7 +232,19 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     inspectorActions?.refresh();
     const measured=measureMechanicalSelection(models,current);
     meshSize.textContent=measured?tr('网格包围尺寸：','Mesh bounds: ')+measured.sizeMm.map(value=>Number(value.toFixed(2))).join(' × ')+' mm':'';meshSize.hidden=!measured;
-    const frame=mechanicalPoseFrame(project,current),frameName=frame?mechanicalDisplayName(frame,locale):'';
+    const savedMount=(current.nodeId?placement?.mount:model.mount)?.bodyId ?? '';
+    const pendingMount=!!draftContext && !current.partId && mount.value!==savedMount;
+    let frame=mechanicalPoseFrame(project,current);
+    if (pendingMount) {
+      if (mount.value) frame={kind:'body',id:mount.value,name:mount.value};
+      else {
+        const unmounted={...model};
+        if (current.nodeId) unmounted.placements=model.placements.map(item=>item.nodeId===current.nodeId?{...item,mount:undefined}:item);
+        else delete unmounted.mount;
+        frame=mechanicalPoseFrame({models:[unmounted]},current);
+      }
+    }
+    const frameName=frame?mechanicalDisplayName(frame,locale):'';
     translation.group.querySelector('legend').textContent=frame?.kind==='body'?tr('外观安装偏移 · mm','Visual mounting offset · mm'):tr('相对位置 · mm','Relative position · mm');
     rotation.group.querySelector('legend').textContent=frame?.kind==='body'?tr('外观安装转角 · °','Visual mounting rotation · °'):tr('相对转角 · °','Relative rotation · °');
     poseDetails.querySelector('summary').textContent=tr('外观位置与缩放','Visual position and scale');
@@ -245,7 +257,7 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     frameHelp.hidden=!!selected.independentBodies;
     assemblyMount.hidden=!current.partId;
     const isImported=current.kind==='imported',isPart=!!partId,canMount=!current.partId;
-    mountField.firstElementChild.textContent=tr('外观随动刚体','Body followed by appearance');
+    const mountLabel=tr('外观随动刚体','Body followed by appearance');mountField.firstElementChild.textContent=mountLabel;mount.setAttribute('aria-label',mountLabel);
     parentField.hidden=!isPart;mountField.hidden=!canMount || !!selected.independentBodies;primitiveFields.hidden=isImported || !current.partId;
     poseDetails.hidden=!!selected.independentBodies;reset.hidden=!!selected.independentBodies;
     scale.group.hidden=!isImported && !!current.partId;
@@ -278,9 +290,10 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
         collisionSize.set((collision.shape==='box' ? collision.sizeM : collision.shape==='sphere' ? [collision.radiusM*2,collision.radiusM*2,collision.radiusM*2] : [collision.radiusM*2,collision.heightM,collision.radiusM*2]).map(value=>value*1000));
         mass.value=String(body.massKg ?? 0);friction.value=String(collision.friction ?? .7);contact.checked=body.contactEnabled!==false;
       }
-      mass.disabled=body.kind!=='dynamic';physicalSave.disabled=busy || !applySystem;
+      mass.disabled=body.kind!=='dynamic';physicalSave.disabled=busy || !applySystem || pendingMount;
       collisionDimensions();
       physicalStatus.textContent=applySystem ? tr('这些是刚体的真实碰撞参数，不是外观尺寸。应用时会暂停并重新配置对应控制系统。','These are real body collision parameters, not appearance dimensions. Applying them pauses and reconfigures the owning control system.') : tr('此预览未连接仿真系统，物理参数只读。','This preview has no simulation service; physics is read-only.');
+      if (pendingMount) physicalStatus.textContent=tr('请先保存或撤销随动目标的修改。这里仍显示上次保存的刚体碰撞参数。','Save or revert the body binding first. These collision parameters still belong to the saved body.');
       const ownSystem=systems.find(entry=>entry.controllerId===physical.controllerId)?.system;
       const inbound=ownSystem.plant.joints.filter(joint=>joint.childId===body.id && !joint.closure);
       options(jointSelect,[['',tr('新增连接','New connection')],...inbound.map(joint=>[joint.id,joint.id])],jointSelect.value || inbound[0]?.id || '');
@@ -294,17 +307,18 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
         jointAxis.value=axisChoice;
       }
       const driven=joint && ownSystem.plant.actuators.some(actuator=>actuator.jointId===joint.id);
-      jointKind.disabled=!!driven;jointSave.disabled=busy || !applySystem || body.kind!=='dynamic';
+      jointKind.disabled=!!driven;jointSave.disabled=busy || !applySystem || body.kind!=='dynamic' || pendingMount;
       jointInfo.textContent=driven ? tr('该关节已接执行器，保留旋转关节类型。保存将以当前子刚体初始原点对齐连接锚点。','This joint drives an actuator and retains its revolute type. Saving aligns both anchors at the child body’s initial origin.') : tr('这里修改真实物理连接；几何父部件只影响外观层级。保存将以子刚体初始原点对齐连接锚点。','This edits a real physical connection. Geometry parents affect visual hierarchy. Saving aligns both anchors at the child body’s initial origin.');
     } else {
       options(bodyOwner,systems.map(({controllerId})=>[controllerId,(project.controllers?.targets.find(target=>target.id===controllerId)?.name || controllerId)+' ('+controllerId+')']));
       const owner=systems.find(entry=>entry.controllerId===bodyOwner.value);
       options(bodyParent,[['',tr('自由刚体','Free body')],...(owner?.system.plant.bodies ?? []).map(body=>[body.id,mechanicalDisplayName({id:body.id},locale)+' · '+body.id])]);
-      createBody.disabled=busy || !applySystem || !owner || !!current.partId;
+      createBody.disabled=busy || !applySystem || !owner || !!current.partId || pendingMount;
       createBodyInfo.textContent=current.partId
         ? tr('参数部件共同组成一套模型。请在列表中选择装配名称，为整套模型绑定刚体。','Parametric parts share an assembly. Select its assembly name to bind a body.')
         : !owner ? tr('先在机械结构面板或通过 AI 建立带电源的控制系统。','Create a powered mechanical system from Mechanics or AI first.')
         : tr('将按可见几何的包围盒创建真实碰撞体，质量由你指定。新刚体随后可通过关节和执行器控制。','Creates a real box collider around the visible geometry, using the mass you specify. Joints and actuators can then control the new body.');
+      if (pendingMount) createBodyInfo.textContent=tr('请先保存或撤销随动目标的修改，再创建独立刚体。','Save or revert the body binding before creating an independent body.');
     }
     for (const control of form.elements) if (control!==parent) control.disabled=busy;
     for (const control of primitiveFields.querySelectorAll('input,select')) control.disabled=busy || primitiveFields.hidden;
@@ -313,7 +327,7 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
   }
   for (const control of [...translation.inputs,...rotation.inputs,...scale.inputs,...dimensions.inputs,name,parent,partShape,color]) control.addEventListener('input',draft);
   for (const control of [...collisionSize.inputs,mass,friction,collisionShape,contact]) control.addEventListener('input',draft);
-  mount.addEventListener('change',()=>{draft();fillPose(models.poseForMount(mount.value) ?? identityMeshPose());message=tr('安装点已变更，已换算局部位姿以保持当前位置。保存后生效。','Mount changed. Local transform was converted to retain the current position. Save to apply.');refresh();});
+  mount.addEventListener('change',()=>{draft();fillPose(models.poseForMount(mount.value) ?? identityMeshPose());message=tr('随动目标已变更，下面显示新目标的局部偏移。保存后生效。','Body binding changed. The values below are local to the new target. Save to apply.');refresh();});
   form.addEventListener('submit',event=>{
     event.preventDefault();if (!form.reportValidity()) return;
     const selected=selection(),model=selectedModel();if (!selected || !model) return;
