@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "sourceCommit": "a8a6ede4d57a52f47691b3c4c3f499ca63f97507",
+  "environment": {
+    "node": "22.23.1",
+    "rust": "1.100.1",
+    "chrome": "158.0.0.0",
+    "webgl": 2,
+    "pngAlphaChecks": {
+      "python": "3.9.6",
+      "Pillow": "11.3.0"
+    }
+  },
+  "checks": {
+    "nativeClippy": {
+      "command": "cargo +stable clippy --workspace --all-targets -- -D warnings",
+      "passed": true
+    },
+    "wasmClippy": {
+      "command": "cargo +stable clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+      "passed": true
+    },
+    "rust": {
+      "command": "cargo +stable test --release --workspace -- --include-ignored --skip external_",
+      "passed": 3653,
+      "failed": 0,
+      "groups": 272
+    },
+    "platform": {
+      "command": "node --test --test-concurrency=4 tools/platform-*-test.mjs",
+      "passed": 1404,
+      "skipped": 6,
+      "failedAfterTargetedRerun": 0,
+      "rerunFiles": [
+        "tools/platform-m5-k140-button-test.mjs",
+        "tools/platform-m5-native-cover-buttons-test.mjs",
+        "tools/platform-m5-s3-products-test.mjs",
+        "tools/platform-m5-u195-inside-boot-test.mjs"
+      ]
+    },
+    "browserFixtures": [
+      "tools/fixtures/v3-ui-details-browser-check.js",
+      "tools/fixtures/v3-scene-optics-browser-check.js",
+      "tools/fixtures/v3-target-firmware-browser-check.js"
+    ]
+  },
+  "ui": {
+    "viewportSizes": [
+      [
+        1440,
+        1000
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        568
+      ],
+      [
+        844,
+        390
+      ]
+    ],
+    "outerDialogOverflowPx": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "resultsAreOnlySearchScrollArea": true,
+    "settingsAreSingleContentScrollArea": true,
+    "controllerCards": {
+      "listStyle": "none",
+      "heightPx": 63,
+      "horizontalOverflowPx": 0
+    },
+    "mechanics": {
+      "columnsAtWideViewport": 2,
+      "controller": "chassis",
+      "device": "servo2",
+      "voltageChangedToV": 3.2,
+      "voltageRestoredToV": 3.3,
+      "readback": "system_observe"
+    },
+    "toolCalls": "inline in conversation; AI source, timestamps, elapsed time, expandable arguments and results",
+    "logScope": "AI tool calls; direct user actions are explicitly excluded",
+    "controlledUiEvents": "Separate deterministic transcript-order and interrupted-result checks; not a model test"
+  },
+  "firmware": {
+    "simultaneousGuests": [
+      "stackchan",
+      "core2-v11"
+    ],
+    "firmwareSha256": [
+      "089ed8b8c66752e8155e368d9393b79ddcd144257deebb36eb755c6cdbf8598d",
+      "01feb3c49e947e187a3a4eaca9989d08f901781d28091d4d6c213beff90ccef8"
+    ],
+    "independentUartMarkers": [
+      "HEAD BOOT",
+      "CHASSIS STATUS"
+    ],
+    "primaryTimeS": [
+      0.8,
+      0.82
+    ],
+    "pausedChassisTimeS": [
+      0.8,
+      0.8
+    ],
+    "publisherVerification": {
+      "liveChallengeImageLoaded": true,
+      "humanAndModelEntryFixturesPassed": true,
+      "verificationSubmissions": 0,
+      "cancelPreservedFirmware": true,
+      "protectedDownloadClaimed": false
+    }
+  },
+  "models": {
+    "liveProvider": "locally configured OpenAI-compatible service",
+    "taskStatus": [
+      "completed",
+      "completed"
+    ],
+    "controllerTaskTools": [
+      "controller_list",
+      "run_read",
+      "run_read"
+    ],
+    "visionTaskTools": [
+      "playground_capture",
+      "playground_capture"
+    ],
+    "visionImagesDelivered": 2,
+    "upstreamHttpStatus": 200,
+    "liveToolCallsDisplayedInline": true,
+    "visionConclusion": "Compared actual images and disclosed observer enhancement; no autonomous recognition or control acceptance claimed"
+  },
+  "scenes": {
+    "mirror": {
+      "bounces": 2,
+      "passes": 12,
+      "maxPasses": 12,
+      "offscreenCapturePassed": true
+    },
+    "interiorViews": [
+      "air-transparent-room",
+      "air-chimneys",
+      "air-mall"
+    ],
+    "observerZoomAndFreeFlightPassed": true,
+    "water": {
+      "visibilityM": 2,
+      "cameraPoseM": [
+        114,
+        -5.2,
+        -92
+      ],
+      "cameraFovDeg": 55,
+      "frameSize": [
+        640,
+        360
+      ],
+      "pixelHashAlgorithm": "FNV-1a over decoded JPEG RGBA bytes",
+      "sensorHashClarityOn": 556985696,
+      "sensorHashClarityOff": 556985696,
+      "physicalObserverHash": 556985696,
+      "clearObserverHash": 4017821536,
+      "sensorLuminanceStddev": 2.2521051025999843,
+      "clearObserverLuminanceStddev": 24.933575753864684,
+      "videoDecodedSize": [
+        160,
+        90
+      ],
+      "videoTracks": 1,
+      "waterParametersUnchanged": true
+    },
+    "naturalCave": {
+      "contactGridM": 0.5,
+      "surfaceTriangles": 356924,
+      "testedSurfaceVertices": 178438,
+      "maxSampledContactGapM": 0.07444,
+      "watertight": true,
+      "physicalSideExitClear": true,
+      "zoneObjectCount": 5613,
+      "returnedObjectIds": 12,
+      "omittedObjectIds": 5601,
+      "scenarioResponseBytes": 1582,
+      "individualProxyReadPassed": true
+    },
+    "webglErrors": [
+      0
+    ],
+    "browserRenderingErrors": []
+  },
+  "preparationFailures": [
+    {
+      "check": "workspace tests",
+      "cause": "Local worktree lacked fetched demo/evidence inputs.",
+      "correction": "Shared existing validated material files with local links; copied no large assets.",
+      "final": "passed"
+    },
+    {
+      "check": "platform tests",
+      "cause": "Four PNG alpha fixtures used a Python interpreter without Pillow.",
+      "correction": "Used an isolated test command wrapper for the existing Pillow interpreter and reran the four files.",
+      "final": "4 passed"
+    },
+    {
+      "check": "underwater clarity comparison",
+      "cause": "RGB-channel variance mixed the water tint with spatial image contrast.",
+      "correction": "Measured per-pixel luminance variance; sensor pixel equality was independently verified.",
+      "final": "passed"
+    }
+  ],
+  "limits": [
+    "玻璃使用实时屏幕空间透射与折射近似，平面反射最多两次。",
+    "礁洞的实体接触使用 0.50 米同源包络；水体采用实时光照与衰减近似。",
+    "画面、目录、预设路线和工具调用成功不代表自主识别或整机控制验收通过。"
+  ],
+  "privacy": {
+    "rawPrivateCapturesPublished": false,
+    "apiKeysOrPrivateProviderUrlsPublished": false
+  }
+}
