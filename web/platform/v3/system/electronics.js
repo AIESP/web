@@ -94,7 +94,8 @@ export function validateElectronics(config) {
   const devices = Array.from(config.devices, device => normalizeDevice(device, route));
   const rs485 = Array.from(config.rs485 || [], normalizeRoller);
   if (rs485.length && config.board !== 'core2-v11') throw new TypeError('This board has no implemented RS485 route');
-  if (!devices.length && !rs485.length) throw new RangeError('Configure at least one electronics device');
+  // A passive mechanical assembly has no optional electronic endpoints. Its
+  // fresh guest keeps the board's native devices; attach() skips empty buses.
   const all = [...devices, ...rs485];
   if (new Set(all.map(item => item.instanceId)).size !== all.length) throw new TypeError('Duplicate electronics instance ID');
   if (new Set(devices.map(item => item.address)).size !== devices.length) throw new TypeError('Duplicate I²C address');

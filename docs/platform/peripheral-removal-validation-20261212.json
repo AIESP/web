@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "result": "passed",
+  "backend": "Production runtime + module Worker + ESP32 ROM + original Stackoma firmware + Rapier WASM",
+  "inputs": {
+    "exampleZip": {
+      "sha256": "baa7db4a4f54b332ab2663bdaaa05dad4e004138e2dcc90e2558b3ffbbec33bc",
+      "bytes": 8542958
+    },
+    "/wasm/fw/esp32_rev300_rom.elf": {
+      "sha256": "920b70635440517866aab2230964a570d2cf2b676658d93c52fbac108c1cca31",
+      "bytes": 857500
+    },
+    "/wasm/esp32sim.wasm": {
+      "sha256": "61e9bc944d126f8a41c58318ba21050839c112a947e354e4eb9655fb65f9348a",
+      "bytes": 9402501
+    }
+  },
+  "sources": {
+    "web/platform/v3/system/electronics.js": "b2f5be15d6876b22616b9dba7f547dd6c862df7b403cdc480fb52d5fdc0778d0",
+    "web/platform/v3/system/peripheral-removal.js": "74098bb9f6096fb078b38c211f905b2f31a134739788ffd26e101e3ef37799e8",
+    "web/platform/v3/system/system-runner.js": "cb18d95e5e66c2ad7a91fddd83d57d0f758056667249623d3d0685ed391b1485",
+    "web/platform/runtime.js": "a31bb5734129a218b73b2de7da964d93ea46a2db721c9ef452d975e1761e8266",
+    "web/wasm/worker.js": "0b750856c61e51087873e28faa255f18782b44e45d5598ced69261d4d561c8f0",
+    "wasm/src/system_i2c.rs": "b729171884adfd4edcadbb06bf5ee9a58099549d6349977d9a77469efcea1aa4",
+    "wasm/src/roller485.rs": "0beb822aab042b4dee04f81a506ce071401fb48c121be3a5fe181eb19b8e3444",
+    "tools/passive-system-live-test.mjs": "b488735c7e90a851c27f2de668c52fe2639e51f4b7d99425b92cc499ab13b32c",
+    "tools/platform-peripheral-removal-test.mjs": "1d8d7f67a8b5b65870a1266310832edcd5533cd678cd963daf3a00c24c964504"
+  },
+  "cases": [
+    {
+      "name": "pca-to-empty",
+      "result": "passed",
+      "before": {
+        "worker": 1,
+        "pwm": 16,
+        "drive": 0,
+        "boot": "STACKOMA CHASSIS BOOT transport=simulated-peer link=ESP_OK pwm=1 imu=1 uart1=1 uart2=1"
+      },
+      "after": {
+        "worker": 2,
+        "pwm": 0,
+        "drive": 0,
+        "bodies": 28,
+        "joints": 30,
+        "couplingSteps": 12,
+        "boot": "STACKOMA CHASSIS BOOT transport=simulated-peer link=ESP_OK pwm=0 imu=1 uart1=1 uart2=1"
+      },
+      "firmware": [
+        {
+          "kind": "flash",
+          "sha256": "01feb3c49e947e187a3a4eaca9989d08f901781d28091d4d6c213beff90ccef8",
+          "bytes": 226592
+        },
+        {
+          "kind": "rom",
+          "sha256": "920b70635440517866aab2230964a570d2cf2b676658d93c52fbac108c1cca31",
+          "bytes": 857500
+        }
+      ]
+    },
+    {
+      "name": "rs485-to-empty",
+      "result": "passed",
+      "before": {
+        "worker": 3,
+        "pwm": 0,
+        "drive": 1,
+        "boot": "STACKOMA CHASSIS BOOT transport=simulated-peer link=ESP_OK pwm=0 imu=1 uart1=1 uart2=1"
+      },
+      "after": {
+        "worker": 4,
+        "pwm": 0,
+        "drive": 0,
+        "bodies": 28,
+        "joints": 30,
+        "couplingSteps": 12,
+        "boot": "STACKOMA CHASSIS BOOT transport=simulated-peer link=ESP_OK pwm=0 imu=1 uart1=1 uart2=1"
+      },
+      "firmware": [
+        {
+          "kind": "flash",
+          "sha256": "01feb3c49e947e187a3a4eaca9989d08f901781d28091d4d6c213beff90ccef8",
+          "bytes": 226592
+        },
+        {
+          "kind": "rom",
+          "sha256": "920b70635440517866aab2230964a570d2cf2b676658d93c52fbac108c1cca31",
+          "bytes": 857500
+        }
+      ]
+    }
+  ],
+  "workers": [
+    {
+      "created": 1,
+      "terminated": true
+    },
+    {
+      "created": 2,
+      "terminated": true
+    },
+    {
+      "created": 3,
+      "terminated": true
+    },
+    {
+      "created": 4,
+      "terminated": true
+    }
+  ],
+  "boundaries": [
+    "A reconfiguration stops the former guest and creates a fresh Worker. This does not hot-detach an endpoint from a running MCU.",
+    "Body, joint and supply specifications persist; guest RAM and live mechanical state restart through the existing configure lifecycle.",
+    "The empty extension skips the Rust attach ABI. It does not call a zero-length configure request or retain a dummy peripheral."
+  ],
+  "sourceBaseCommit": "3172f2df977baa1dfc2b6bec674d56502820ab04",
+  "command": "node tools/passive-system-live-test.mjs --root <code-checkout> --assets-root <assembled-checkout> --report <receipt.json>",
+  "negativeChecks": [
+    {
+      "check": "legacy-asset-without-optional-system-ABI",
+      "result": "rejected",
+      "wasm": {
+        "sha256": "b4fb26a5f0e8a96b0425978ac9fb069cecbb0ec610499172dae0fdf6a931ca63",
+        "bytes": 9357326
+      },
+      "exportsMatchingV3OrRoller": 0,
+      "error": {
+        "name": "Error",
+        "code": "SYSTEM_COMMAND_REJECTED",
+        "message": "The running WASM does not support the selected system electronics"
+      },
+      "effect": "Configuration was refused; no guest execution or successful peripheral removal was claimed."
+    },
+    {
+      "check": "undefined-cycle-budget-in-reproduction-harness",
+      "result": "rejected",
+      "error": {
+        "name": "Error",
+        "code": "INVALID_STEP",
+        "message": "Guest step must be 1 to 5000000 cycles."
+      },
+      "correction": "Import MAX_STEP_CYCLES from guest-clock.mjs and assert the budget before creating a guest.",
+      "effect": "No controlled guest step occurred in that run; the corrected full checks are recorded above."
+    }
+  ],
+  "regressionChecks": {
+    "command": "node --test tools/platform-peripheral-removal-test.mjs tools/platform-product-plant-test.mjs tools/platform-stackoma-v6-plant-test.mjs tools/platform-v3-model-mounts-test.mjs tools/platform-v3-stepping-test.mjs",
+    "passed": 25,
+    "failed": 0,
+    "assetRequirements": "The stepping test requires the verified optional-electronics WASM and local ROM assets; its isolated worktree first returned HTTP 404 until those existing assets were provided."
+  }
+}
