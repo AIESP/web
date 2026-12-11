@@ -202,6 +202,35 @@ function laneOrigin(zone, yaw) {
   return [spawn[0]+forward[0]*along, origin[1], spawn[2]+forward[2]*along];
 }
 
+function trafficFrame(network,zone,definition) {
+  const heading = Number.isFinite(definition?.headingDeg) ? radians(definition.headingDeg) : roadHeading(network,zone);
+  const forward = rotate([0,0,-1],heading);
+  let nearest = null;
+  for (const road of network.roads ?? []) {
+    if (!zone.roadIds?.includes(road.id)) continue;
+    for (let index=1;index<road.pointsM.length;index++) {
+      const first = road.pointsM[index-1], second = road.pointsM[index];
+      const delta = second.map((value,axis)=>value-first[axis]);
+      const lengthSquared = delta.reduce((total,value)=>total+value*value,0);
+      if (!lengthSquared) continue;
+      const along = clamp(delta.reduce((total,value,axis)=>total+value*(zone.positionM[axis]-first[axis]),0)/lengthSquared,0,1);
+      const centre = first.map((value,axis)=>value+delta[axis]*along);
+      const distance = Math.hypot(...centre.map((value,axis)=>value-zone.positionM[axis]));
+      if (nearest && distance>=nearest.distance) continue;
+      const direction = [...delta];
+      if (road.bidirectional && direction[0]*forward[0]+direction[2]*forward[2]<0) {
+        direction[0]*=-1;
+        direction[2]*=-1;
+      }
+      const yaw = Math.atan2(-direction[0],-direction[2]);
+      const offset = road.bidirectional ? road.laneWidthM/2 : 0;
+      const right = rotate([offset,0,0],yaw);
+      nearest = {distance,yaw,origin:centre.map((value,axis)=>value+right[axis])};
+    }
+  }
+  return nearest ?? {yaw:heading,origin:laneOrigin(zone,heading)};
+}
+
 function resolveScenario(network, scenarioId, scenario) {
   const definition = scenario ?? network.scenarios?.find(value=>value.id===scenarioId);
   if (!definition) return {id:scenarioId ?? null, kind:null, zone:null};
@@ -218,8 +247,7 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
   const selected = resolveScenario(network,scenarioId,scenario);
   const {zone,kind,definition} = selected;
   const template = templates[kind];
-  const yaw = Number.isFinite(definition?.headingDeg) ? radians(definition.headingDeg) : zone ? roadHeading(network,zone) : 0;
-  const origin = zone ? laneOrigin(zone,yaw) : [0,0,0];
+  const {yaw,origin} = zone ? trafficFrame(network,zone,definition) : {yaw:0,origin:[0,0,0]};
   const triggerDistanceM = clamp(definition?.triggerDistanceM ?? 32,5,100);
   let currentTimeS = timeS, triggerTimeS = null;
 
@@ -238,6 +266,7 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
     return {
       scenarioId:selected.id,zoneId:zone?.id ?? null,source:'kinematic-targets',
       trafficKind:kind ?? null,state:template?state:'inactive',triggered:triggerTimeS!==null,
+      trigger:template?{positionM:[...origin],headingDeg:yaw*180/Math.PI,radiusM:triggerDistanceM}:null,
       triggerTimeS,timeS:currentTimeS,elapsedS,
       actors:template?template.sample(elapsedS).map(transform):[],signals:[],
     };

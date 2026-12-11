@@ -66,6 +66,18 @@ test('heading and lane-centre transform agree with the connected road spawn',()=
   closeTo(sample.actors[0].velocityMps[2],6);
 });
 
+test('a zone beyond a road endpoint anchors the incident to the actual traffic lane',()=>{
+  const parking = {id:'parking',positionM:[140,0,110],headingDeg:180,
+    spawn:{positionM:[143.25,0,65],headingDeg:180},roadIds:['parking-access']};
+  const road = {id:'parking-access',pointsM:[[145,0,40],[145,0,95]],laneWidthM:3.5,bidirectional:true};
+  const controller = createGroundTraffic({network:{zones:[parking],roads:[road]},
+    scenario:{id:'parked-door',zoneId:'parking',trafficKind:'door'}});
+  const before = controller.snapshot();
+  closeTo(before.trigger.positionM[0],143.25);
+  closeTo(before.trigger.positionM[2],95);
+  assert.equal(controller.update({timeS:1,vehiclePositionM:parking.spawn.positionM}).triggered,true);
+});
+
 test('braking stops the lead car and lane-change velocity matches its trajectory',()=>{
   const braking = traffic('lead-brake');
   braking.update({timeS:0,vehiclePositionM:approach});
