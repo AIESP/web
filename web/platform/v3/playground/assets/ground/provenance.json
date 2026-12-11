@@ -1,0 +1,464 @@
+{
+  "assets": [
+    {
+      "id": "asphalt_track",
+      "source": "https://polyhaven.com/a/asphalt_track",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "nominalTileM": 2,
+      "files": [
+        {
+          "path": "asphalt-albedo.webp",
+          "bytes": 1196188,
+          "sha256": "97ac50715a40107c38d82be3113a65d4a6e039133ad1be29e4a4557179d84572",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_diff_2k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_diff_2k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:32:41.349651+00:00",
+            "bytes": 3779263,
+            "sha256": "742d1d79560bd661d5871afc857e981e25dcd563bfd24385cbd063ebcaeef06c"
+          },
+          "processing": "Poly Haven 2K JPEG transcoded to 2048×2048 WebP, quality 86."
+        },
+        {
+          "path": "asphalt-normal.webp",
+          "bytes": 205446,
+          "sha256": "b9234afb546246d30c6c3c5410022e5edf3e75a8ade571a585354c732dddb5e4",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:32:41.349651+00:00",
+            "bytes": 3694762,
+            "sha256": "d9c635867ed0e022580baac711e0dcff679f8301cd906dff162be1bfbad8cfcd"
+          },
+          "processing": "Poly Haven 2K JPEG transcoded to 1024×1024 WebP, quality 88."
+        },
+        {
+          "path": "asphalt-arm.webp",
+          "bytes": 3468,
+          "sha256": "3c2f090f9dcbf8a6ff2bd675f8ebd7000225d214ce564a772a862fe6a215c5dd",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_track/asphalt_track_arm_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_track/asphalt_track_arm_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 529896,
+            "sha256": "1ad38c055c97547802912facec609ee6deda2dc9bc2f048f36ea484e5f5ccb6e"
+          },
+          "processing": "Poly Haven 1K JPEG transcoded to 512×512 WebP, quality 86."
+        }
+      ]
+    },
+    {
+      "id": "rough_concrete",
+      "source": "https://polyhaven.com/a/rough_concrete",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "nominalTileM": 1.23,
+      "files": [
+        {
+          "path": "concrete-albedo.webp",
+          "bytes": 386516,
+          "sha256": "e344a9aba26beae0e0d9244ebe39edacec850130612a659cec339d401a8cfea2",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_concrete/rough_concrete_diff_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_concrete/rough_concrete_diff_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 1042065,
+            "sha256": "dd7fc03e152eb8c2fd511248aa2e9bf7428a645bd0e0b74ac1d887ad136cb0bc"
+          },
+          "processing": "Poly Haven 1K JPEG transcoded to 1024×1024 WebP, quality 87."
+        },
+        {
+          "path": "concrete-normal.webp",
+          "bytes": 269310,
+          "sha256": "a8de1a13a1dcf05c174f9ea4bbe3cc9da3fd92d67311b45ad27036d6ef00ff6c",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_concrete/rough_concrete_nor_gl_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_concrete/rough_concrete_nor_gl_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 1447537,
+            "sha256": "54c85854ad5cafb16840df91a605c857bdf3d07fa79f11921c8327fccf6423ae"
+          },
+          "processing": "Poly Haven 1K JPEG transcoded to 768×768 WebP, quality 86."
+        },
+        {
+          "path": "concrete-arm.webp",
+          "bytes": 46824,
+          "sha256": "b588fa66eff669c7a0cd9ee9fd5695d2797349d349d47f51f85b7e4c5ab16c7f",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_concrete/rough_concrete_arm_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_concrete/rough_concrete_arm_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 900369,
+            "sha256": "1b733bf12c056d680dbc82d53be03dd281ac88ad5555a4a05b5a33ecb579ae1d"
+          },
+          "processing": "Poly Haven 1K JPEG transcoded to 512×512 WebP, quality 85."
+        }
+      ]
+    },
+    {
+      "id": "aerial_grass_rock",
+      "source": "https://polyhaven.com/a/aerial_grass_rock",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "nominalTileM": 15,
+      "files": [
+        {
+          "path": "meadow-albedo.webp",
+          "bytes": 271486,
+          "sha256": "0cb43d6bfc3cb1633c28d2e9f98e48481d90db356be1e57ffe845ba8dfd6a771",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 666655,
+            "sha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d"
+          },
+          "processing": "Poly Haven 1K JPEG transcoded to 1024×1024 WebP, quality 87."
+        },
+        {
+          "path": "meadow-normal.webp",
+          "bytes": 58474,
+          "sha256": "4a52f72ae5e56e5263996cd56c216e66d37453c77ac90adfc8f8d7006e291814",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 904956,
+            "sha256": "1aa3e23bff453f152e089b9f83aa36b4901651e019f7e2ca01d5331a9bbbda78"
+          },
+          "processing": "Poly Haven 1K JPEG transcoded to 512×512 WebP, quality 82."
+        },
+        {
+          "path": "meadow-arm.webp",
+          "bytes": 44890,
+          "sha256": "75d0206f765b6e678e340259b8d158188ca1f9fe2b7867a1ba3f724dc591666f",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_arm_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_arm_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 216829,
+            "sha256": "95d8f5180bafaab3f76c394cee3dca9b4f8ca6531281c00c4a06e4485d0ab956"
+          },
+          "processing": "Poly Haven 1K JPEG transcoded to 512×512 WebP, quality 84."
+        }
+      ]
+    },
+    {
+      "id": "gravel_road",
+      "source": "https://polyhaven.com/a/gravel_road",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "nominalTileM": 2,
+      "files": [
+        {
+          "path": "gravel-albedo.webp",
+          "bytes": 126564,
+          "sha256": "baadbc34164ee48194c75ee87f03e82ea1cd9fc01864b13c8033e8bf0ddcc3a0",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_road/gravel_road_diff_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_road/gravel_road_diff_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 684038,
+            "sha256": "bccbb077a825bdd0eb6f607939578a6ee549822824278fb3a828f6eed3d05d45"
+          },
+          "processing": "Poly Haven 1K JPEG transcoded to 1024×1024 WebP, quality 87."
+        },
+        {
+          "path": "gravel-normal.webp",
+          "bytes": 128126,
+          "sha256": "13c47a86ec79a4ae0d905a61648bba8b5172817f41d93d7e47b7295b6dc1e5db",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_road/gravel_road_nor_gl_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_road/gravel_road_nor_gl_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 983723,
+            "sha256": "0920996cab9f2d62a2eb73a3589804527aa0273c4ca61b9f526ce4cba37edebc"
+          },
+          "processing": "Poly Haven 1K JPEG transcoded to 768×768 WebP, quality 86."
+        },
+        {
+          "path": "gravel-arm.webp",
+          "bytes": 5104,
+          "sha256": "39f6ae942b99e896191c1075809c0a211dfcbeee5ebbd4eb6438db8363cf4dae",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_road/gravel_road_arm_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_road/gravel_road_arm_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 358309,
+            "sha256": "1fa3f6f701df897975fcb2d8682acd8da949793d686b2be86320d7d3acd1858d"
+          },
+          "processing": "Poly Haven 1K JPEG transcoded to 512×512 WebP, quality 85."
+        }
+      ]
+    },
+    {
+      "id": "concrete_road_barrier_02",
+      "source": "https://polyhaven.com/a/concrete_road_barrier_02",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "files": [
+        {
+          "path": "concrete_road_barrier_02/concrete_road_barrier_02_1k.gltf",
+          "bytes": 2910,
+          "sha256": "52d13b5105ce861db5dd1413a1a924ad5594dee5a8eb37dbe1a9df441fcd7caf",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/concrete_road_barrier_02/concrete_road_barrier_02_1k.gltf",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/concrete_road_barrier_02/concrete_road_barrier_02_1k.gltf",
+            "mediaType": "model/gltf+json",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 2910,
+            "sha256": "52d13b5105ce861db5dd1413a1a924ad5594dee5a8eb37dbe1a9df441fcd7caf"
+          },
+          "processing": "Original glTF 2.0 JSON."
+        },
+        {
+          "path": "concrete_road_barrier_02/concrete_road_barrier_02.bin",
+          "bytes": 542900,
+          "sha256": "254ee05467733e224e127dc76e019e5b5211c0da4248fa3fc75117ec005d7c90",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/concrete_road_barrier_02/concrete_road_barrier_02.bin",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/concrete_road_barrier_02/concrete_road_barrier_02.bin",
+            "mediaType": "application/octet-stream",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 542900,
+            "sha256": "254ee05467733e224e127dc76e019e5b5211c0da4248fa3fc75117ec005d7c90"
+          },
+          "processing": "Original glTF geometry buffer."
+        },
+        {
+          "path": "concrete_road_barrier_02/textures/concrete_road_barrier_02_arm_1k.jpg",
+          "bytes": 87998,
+          "sha256": "8c271cabb4cb06ca5466681ff6e667499afa2234e7cafaf01770a2225b069106",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier_02/concrete_road_barrier_02_arm_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier_02/concrete_road_barrier_02_arm_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 717138,
+            "sha256": "6fb282f242ce86a3e44663678c2e0366c37de8244b08acc003d99771cb780e53"
+          },
+          "processing": "Resampled to 512 px maximum dimension and kept the original JPEG URI, JPEG quality 87."
+        },
+        {
+          "path": "concrete_road_barrier_02/textures/concrete_road_barrier_02_diff_1k.jpg",
+          "bytes": 233564,
+          "sha256": "2ff33b19d8f354d2e93502b40ea2540ed451c0a93bfb187802472c104132749d",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier_02/concrete_road_barrier_02_diff_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier_02/concrete_road_barrier_02_diff_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 741673,
+            "sha256": "9329260ebfc8632a5d47d9b344ab6f916e26604e73ebd2c495fee544df4bdefa"
+          },
+          "processing": "Resampled to 768 px maximum dimension and kept the original JPEG URI, JPEG quality 87."
+        },
+        {
+          "path": "concrete_road_barrier_02/textures/concrete_road_barrier_02_nor_gl_1k.jpg",
+          "bytes": 123041,
+          "sha256": "7c80374dca29a25722823d79b05c1b0202184540137ba87a6d526f896c621c21",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier_02/concrete_road_barrier_02_nor_gl_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier_02/concrete_road_barrier_02_nor_gl_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 923479,
+            "sha256": "42ec702843df209f0aef1d247c76dfb91385f0bf3b226b752d22a4c0e3780a31"
+          },
+          "processing": "Resampled to 512 px maximum dimension and kept the original JPEG URI, JPEG quality 87."
+        }
+      ]
+    },
+    {
+      "id": "grass_bermuda_01",
+      "source": "https://polyhaven.com/a/grass_bermuda_01",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "files": [
+        {
+          "path": "grass_bermuda_01/grass_bermuda_01_1k.gltf",
+          "bytes": 32912,
+          "sha256": "a1e5bb7fcf33721dc4844d7acacab80759fccec659f1ea643f8701afc542e207",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_bermuda_01/grass_bermuda_01_1k.gltf",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_bermuda_01/grass_bermuda_01_1k.gltf",
+            "mediaType": "application/octet-stream",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 32912,
+            "sha256": "a1e5bb7fcf33721dc4844d7acacab80759fccec659f1ea643f8701afc542e207"
+          },
+          "processing": "Original glTF 2.0 JSON."
+        },
+        {
+          "path": "grass_bermuda_01/grass_bermuda_01.bin",
+          "bytes": 32260,
+          "sha256": "b98be48b43afb9d57f6c722d918a49996635064b829b16dc14ef4a48c0f04dae",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/grass_bermuda_01/grass_bermuda_01.bin",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/grass_bermuda_01/grass_bermuda_01.bin",
+            "mediaType": "application/octet-stream",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 32260,
+            "sha256": "b98be48b43afb9d57f6c722d918a49996635064b829b16dc14ef4a48c0f04dae"
+          },
+          "processing": "Original glTF geometry buffer."
+        },
+        {
+          "path": "grass_bermuda_01/textures/grass_bermuda_01_arm_1k.jpg",
+          "bytes": 72708,
+          "sha256": "e73271d96c31f07b3546bfb7e6627811860055fb447b70d251e9f0d9663d7814",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_arm_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_arm_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 500088,
+            "sha256": "38190d342fe951c33ff8c37dd2e3de37aca4cc7633e91be8b0d1c1f71057a641"
+          },
+          "processing": "Resampled to 512 px maximum dimension and kept the original JPEG URI, JPEG quality 87."
+        },
+        {
+          "path": "grass_bermuda_01/textures/grass_bermuda_01_diff_1k.jpg",
+          "bytes": 40125,
+          "sha256": "156a348bf59c6ac2a6bcb101fc0603b6ce9941181a27fc1d748910c37f6205db",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_diff_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_diff_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 175425,
+            "sha256": "ef202eeb8f8fb3312446009acecc87e5679a7d612e4dee859d8a849e00af5fcb"
+          },
+          "processing": "Resampled to 512 px maximum dimension and kept the original JPEG URI, JPEG quality 87."
+        },
+        {
+          "path": "grass_bermuda_01/textures/grass_bermuda_01_nor_gl_1k.jpg",
+          "bytes": 111395,
+          "sha256": "332761cea5174628863ba6da04c75c9b552287ab7a9bc65bd4d0656fb7d53e76",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_nor_gl_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_nor_gl_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:26:27.109180+00:00",
+            "bytes": 709845,
+            "sha256": "4475b37d6e4d217ce03547216f62d1ef6e65cafda2355fd0cb2aeb6d919b9338"
+          },
+          "processing": "Resampled to 512 px maximum dimension and kept the original JPEG URI, JPEG quality 87."
+        }
+      ]
+    },
+    {
+      "id": "farm_field_puresky",
+      "source": "https://polyhaven.com/a/farm_field_puresky",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "files": [
+        {
+          "path": "farm-field.hdr",
+          "bytes": 1341057,
+          "sha256": "a3e7b058b8dcfc9c28cc99bea27c17090312768a5ea5417b0b7df27037b1a3b9",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/farm_field_puresky_1k.hdr",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/farm_field_puresky_1k.hdr",
+            "mediaType": "image/vnd.radiance",
+            "downloadedAt": "2026-12-11T03:27:18.035772+00:00",
+            "bytes": 1341057,
+            "sha256": "a3e7b058b8dcfc9c28cc99bea27c17090312768a5ea5417b0b7df27037b1a3b9"
+          },
+          "processing": "Original 1K equirectangular Radiance RGBE."
+        }
+      ]
+    },
+    {
+      "id": "shrub_03",
+      "source": "https://polyhaven.com/a/shrub_03",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "files": [
+        {
+          "path": "shrub_03/shrub_03_1k.gltf",
+          "bytes": 7296,
+          "sha256": "b76d7c14bc027e834e82d3f984c32b5d060e62908aa90ff9420a637ca253a8ea",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03_1k.gltf",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03_1k.gltf",
+            "mediaType": "model/gltf+json",
+            "downloadedAt": "2026-12-11T03:32:41.349651+00:00",
+            "bytes": 7296,
+            "sha256": "b76d7c14bc027e834e82d3f984c32b5d060e62908aa90ff9420a637ca253a8ea"
+          },
+          "processing": "Original glTF 2.0 JSON."
+        },
+        {
+          "path": "shrub_03/shrub_03.bin",
+          "bytes": 238684,
+          "sha256": "bf4df21e6d2a2bc5f00b4c9142f776171fe7da00cf960001825748067af542b6",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_03/shrub_03.bin",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_03/shrub_03.bin",
+            "mediaType": "application/octet-stream",
+            "downloadedAt": "2026-12-11T03:32:41.349651+00:00",
+            "bytes": 238684,
+            "sha256": "bf4df21e6d2a2bc5f00b4c9142f776171fe7da00cf960001825748067af542b6"
+          },
+          "processing": "Original glTF geometry buffer."
+        },
+        {
+          "path": "shrub_03/textures/shrub_03_arm_1k.jpg",
+          "bytes": 65951,
+          "sha256": "5fd970d2b307cadebafa3a72d2022174b5efb6b54f1d1195f9a16a108edb71a6",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_arm_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_arm_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:32:41.349651+00:00",
+            "bytes": 396238,
+            "sha256": "3e2b16812a623037138eedace958210c5f3443a827bbe69663045bba5612f815"
+          },
+          "processing": "Resampled to 512 px maximum dimension and kept the original JPEG URI, JPEG quality 87."
+        },
+        {
+          "path": "shrub_03/textures/shrub_03_diff_1k.jpg",
+          "bytes": 155330,
+          "sha256": "caaa2604e020a5078325f5133b24661df86abdcb4d31d7bfb359285e70fd23ff",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_diff_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_diff_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:32:41.349651+00:00",
+            "bytes": 481841,
+            "sha256": "3cadc7aba46d3aabbd7d6d2b1d04aa32e2a7da0bc87c2d38ef3cb1ee42cb03ec"
+          },
+          "processing": "Resampled to 768 px maximum dimension and kept the original JPEG URI, JPEG quality 87."
+        },
+        {
+          "path": "shrub_03/textures/shrub_03_nor_gl_1k.jpg",
+          "bytes": 87743,
+          "sha256": "ec49e53b62611a6b02fca9b1aae400ff98467e280fb8e7d2311d39142e3034fb",
+          "upstream": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_nor_gl_1k.jpg",
+            "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_nor_gl_1k.jpg",
+            "mediaType": "image/jpeg",
+            "downloadedAt": "2026-12-11T03:32:41.349651+00:00",
+            "bytes": 504734,
+            "sha256": "ff856bacfce859b8a7555dd9a3b92fbd36b2e775d486be71df485afb4235d6c9"
+          },
+          "processing": "Resampled to 512 px maximum dimension and kept the original JPEG URI, JPEG quality 87."
+        }
+      ]
+    }
+  ]
+}
