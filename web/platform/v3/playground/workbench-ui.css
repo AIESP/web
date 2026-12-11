@@ -1,0 +1,18 @@
+.v3-playground-empty-guide{margin:10px 0;padding:10px 12px;border:1px solid var(--line,#d8e1da);border-radius:7px;background:#f4f8f4;color:var(--muted,#627267);font-size:12px;line-height:1.7}
+.v3-playground-readiness{display:block;margin:8px 0;font-size:11px;line-height:1.55}
+.v3-playground-disclosure,.v3-resource-view[data-resource-view="playground"] .v3-playground-rig{display:block;min-width:0;margin:10px 0;padding:0;border:1px solid var(--line,#d8e1da);border-radius:7px;background:#fff}
+.v3-playground-disclosure>summary,.v3-resource-view[data-resource-view="playground"] .v3-playground-rig>summary{padding:10px;cursor:pointer;font-size:12px;font-weight:600;line-height:1.5}
+.v3-playground-disclosure>summary small{margin-inline-start:8px;color:var(--muted,#627267);font-size:10px;font-weight:400}
+.v3-playground-disclosure[open]>summary,.v3-resource-view[data-resource-view="playground"] .v3-playground-rig[open]>summary{border-bottom:1px solid var(--line,#d8e1da)}
+.v3-playground-disclosure>.v3-field,.v3-playground-disclosure>.v3-playground-settings,.v3-playground-disclosure>.v3-playground-preview-body,.v3-resource-view[data-resource-view="playground"] .v3-playground-rig>.v3-playground-rig-content{min-width:0;margin:0;padding:10px;border:0}
+.v3-playground-disclosure .v3-playground-preview-body{display:grid;gap:9px}
+.v3-playground-preview-body>.v3-field,.v3-playground-preview-body>.v3-playground-commands{margin:0}
+.v3-playground-source-help,.v3-playground-capture-info,.v3-playground-rig-guide,.v3-playground-rig-empty{margin:0 0 8px;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+.v3-playground-rig-guide{padding:8px;border-radius:5px;background:#f2f7f3;color:var(--muted,#627267)}
+.v3-playground-capture-info{display:block;font-variant-numeric:tabular-nums}
+.v3-playground-pick-hint{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:8px 10px;border-top:1px solid #bdd5c5;background:#edf7ef;color:#19583a;font-size:12px;line-height:1.5}
+.v3-playground-pick-hint .v3-button{flex:none;min-height:34px}
+.v3-playground-rig-previews{min-width:0;margin:10px 0;padding:8px;border:1px solid var(--line,#d8e1da);border-radius:5px}
+.v3-playground-rig-camera-choice{display:flex;align-items:center;gap:7px;min-height:30px;font-size:12px}
+.v3-playground-rig-camera-choice input{flex:none;width:16px;min-height:16px;margin:0}
+@media(max-width:767px),(pointer:coarse){.v3-playground-disclosure>summary,.v3-resource-view[data-resource-view="playground"] .v3-playground-rig>summary{min-height:44px;padding:11px 10px}.v3-playground-rig-camera-choice,.v3-playground-pick-hint .v3-button{min-height:44px}.v3-playground-rig-vector{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -9,6 +9,8 @@ export function mountSensorRig({container,create,button,tr,onApply,onPick,onUseV
   const controls=create('div',null,'v3-playground-commands');
   const form=create('form',null,'v3-playground-rig-form');
   const status=create('output',null,'v3-muted v3-playground-rig-status');
+  const empty=create('p',tr('添加相机或激光雷达。车载机位可在模型上选择任意安装点，场地机位可使用当前观察视角。',
+    'Add cameras or LiDAR. Pick any mounting point on the vehicle model, or use the current observer pose for a world-mounted sensor.'),'v3-muted v3-playground-rig-empty');
   const previews=create('fieldset',null,'v3-playground-rig-previews');
   const cameraChecks=create('div',null,'v3-playground-rig-camera-list');
   const radar=create('section',null,'v3-playground-rig-radar');
@@ -92,14 +94,22 @@ export function mountSensorRig({container,create,button,tr,onApply,onPick,onUseV
       const name=(type==='camera'?tr('相机','Camera'):tr('激光雷达','Lidar'))+' '+number;
       const spec={id,name,type,mount:{type:'world'},positionM:[0,1,1],rotationDeg:[0,0,0]};
       await apply([...sensors,spec],id,operation);
+      if(sameContext(operation)){
+        rig.open=true;
+        tell(tr('已添加场地机位。选择「随载具移动」可继续设置车载安装点，修改后请保存。',
+          'World-mounted sensor added. Choose Vehicle mount to configure an onboard mounting point, then save your changes.'));
+        form.querySelector('input')?.focus({preventScroll:true});
+        form.scrollIntoView({block:'nearest'});
+      }
     });
   }
-  const addCamera=button(tr('添加相机','Add camera'),()=>add('camera'));
-  const addLidar=button(tr('添加雷达','Add lidar'),()=>add('lidar'));
+  const addCamera=button(tr('添加摄像头','Add camera'),()=>add('camera'));
+  const addLidar=button(tr('添加激光雷达','Add lidar'),()=>add('lidar'));
   const preview=button(tr('并排预览','Preview cameras'),()=>perform(()=>onPreview([...previewIds])));
   controls.append(addCamera,addLidar);
   previews.append(create('legend',tr('多机位','Camera feeds')),cameraChecks,preview);
-  content.append(label(tr('传感器','Sensor'),sensorSelect),controls,form,previews,radar,status);
+  previews.append(create('p',tr('最多并排预览 3 路已保存的相机。','Preview up to three saved cameras side by side.'),'v3-muted v3-playground-rig-guide'));
+  content.append(empty,label(tr('传感器','Sensor'),sensorSelect),controls,form,previews,radar,status);
   rig.append(create('summary',tr('相机与激光雷达','Cameras and LiDAR')),content);
   container.append(rig);
 
@@ -156,6 +166,10 @@ export function mountSensorRig({container,create,button,tr,onApply,onPick,onUseV
     const rotation=vector(tr('朝向 (°)','Orientation (°)'),[
       tr('俯仰','Pitch'),tr('偏航','Yaw'),tr('横滚','Roll'),
     ],sensor.rotationDeg,limits.rotationDeg);
+    const mountGuide=create('p',null,'v3-playground-rig-guide');
+    mountGuide.id='playground-mount-guide-'+sensor.id;
+    position.group.setAttribute('aria-describedby',mountGuide.id);
+    rotation.group.setAttribute('aria-describedby',mountGuide.id);
     const camera=sensor.type==='camera';
     const setting=(key,title,step='any')=>numeric(title,sensor[key],...limits[key],step);
     const settings=camera ? {
@@ -178,7 +192,7 @@ export function mountSensorRig({container,create,button,tr,onApply,onPick,onUseV
       if (isPoint(point)) {
         position.write(point);
         tell(tr('已填入安装点，保存后生效。','Mounting point entered. Save to apply it.'));
-      } else tell('');
+      } else tell(tr('已取消选点，安装参数保持原值。','Point selection cancelled. Existing mounting parameters are preserved.'));
     }));
     const useView=button(tr('使用当前场地视角','Use current world view'),()=>perform(async operation=>{
       const pose=await onUseView();
@@ -187,7 +201,7 @@ export function mountSensorRig({container,create,button,tr,onApply,onPick,onUseV
         position.write(pose.positionM);
         rotation.write(pose.rotationDeg);
         tell(tr('已填入位姿，保存后生效。','Pose entered. Save to apply it.'));
-      }
+      }else tell(tr('请先打开场景并调整观察视角，再使用当前视角。','Open the scene and adjust the observer camera before using its pose.'));
     }));
     poseActions.append(pick,useView);
     const actions=create('div',null,'v3-playground-commands');
@@ -231,6 +245,12 @@ export function mountSensorRig({container,create,button,tr,onApply,onPick,onUseV
       const vehicle=mount.select.value==='vehicle';
       controllerSelect.field.hidden=bodySelect.field.hidden=pick.hidden=!vehicle;
       useView.hidden=vehicle;
+      position.group.querySelector('legend').textContent=vehicle?tr('安装点局部坐标 (m)','Local mount coordinates (m)'):tr('场地坐标 (m)','World coordinates (m)');
+      mountGuide.textContent=vehicle
+        ? tr('选主控和跟随部件，再在模型上点选安装点。坐标相对该部件：X 向右、Y 向上、−Z 向前；朝向随部件旋转。修改后保存。',
+          'Choose a controller and body, then pick a mounting point on its model. Coordinates are relative to that body: X right, Y up, −Z forward. Orientation follows the body. Save your changes.')
+        : tr('固定机位使用场地坐标。可先自由观察场景，再使用当前视角；车载机位请选择「随载具移动」。修改后保存。',
+          'World-mounted sensors use world coordinates. Explore the scene, then use the current view. Choose Vehicle mount for an onboard sensor. Save your changes.');
       controllerSelect.select.required=vehicle;
       controllerSelect.select.replaceChildren(...targets.map(target=>option(target.id,target.name||target.id)));
       if (controllerId&&!targets.some(target=>target.id===controllerId)) {
@@ -243,7 +263,7 @@ export function mountSensorRig({container,create,button,tr,onApply,onPick,onUseV
     controllerSelect.select.addEventListener('change',()=>updateBodies(''));
     bodySelect.select.addEventListener('change',updatePickAvailability);
     mount.select.addEventListener('change',()=>refreshMount(controllerSelect.select.value,bodySelect.select.value));
-    form.append(label(tr('名称','Name'),name),mount.field,controllerSelect.field,bodySelect.field,poseActions,
+    form.append(label(tr('名称','Name'),name),mount.field,controllerSelect.field,bodySelect.field,mountGuide,poseActions,
       position.group,rotation.group,...Object.values(settings).map(entry=>entry.field),actions);
     readForm=()=>{
       const location=mount.select.value==='world' ? {type:'world'} : {
@@ -279,6 +299,7 @@ export function mountSensorRig({container,create,button,tr,onApply,onPick,onUseV
     rig.hidden=nextId===null;
     if (nextId!==configId) {
       configId=nextId;
+      rig.open=nextId!==null&&!config?.sensors?.length;
       storedKey='';activeId='';expectedId=null;
       running=null;
       rig.removeAttribute('aria-busy');
@@ -288,6 +309,7 @@ export function mountSensorRig({container,create,button,tr,onApply,onPick,onUseV
     const targetsChanged=JSON.stringify(targets)!==JSON.stringify(nextTargets);
     targets=nextTargets;
     sensors=config?.sensors??[];
+    empty.hidden=sensors.length>0;
     const key=JSON.stringify(sensors);
     if (key!==storedKey) {
       storedKey=key;

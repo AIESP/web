@@ -1,6 +1,6 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import {createPlaygroundScene} from './scene.js';
-import {createPlaygroundCameras} from './cameras.js';
+import {createPlaygroundCameras,playgroundCameraRole} from './cameras.js';
 import {mountEnvironmentFields} from './environment-fields.js';
 import {mountSensorRig} from './rig-ui.js';
 import {scaleVehiclePose} from './vehicle-scale.js';
@@ -17,10 +17,14 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const {controller}=services.project;
   const container=workbench.mounts.resources.playground;
   const doc=container.ownerDocument, win=doc.defaultView;
-  const state={config:null,projectId:null,key:null,layer:null,body:null,simTimeS:null,receipts:[]};
+  const stylesheet=new URL('./workbench-ui.css',import.meta.url).href;
+  if(![...doc.querySelectorAll('link[rel="stylesheet"]')].some(link=>link.href===stylesheet)){
+    const link=doc.createElement('link');link.rel='stylesheet';link.href=stylesheet;doc.head.append(link);
+  }
+  const state={config:null,projectId:null,key:null,layer:null,body:null,vehicleControllerId:null,vehicleBodyId:null,simTimeS:null,receipts:[]};
   const bodiesByTarget=new Map();
   const cameraService=createPlaygroundCameras({document:doc,sceneView,state,vehiclePose,runtimes:services.runtimes,onError});
-  let sequence=0,disposed=false,previewStream=null,previewImage=null,feeds=[];
+  let sequence=0,disposed=false,previewStream=null,previewImage=null,previewEpoch=0,feeds=[];
 
   function targetList() {
     const value=controller.get(),targets=value.controllers?.targets ?? [{id:'primary',name:value.scene?.productId ?? 'ESP32'}];
@@ -55,8 +59,16 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   presetSelect.append(new Option(tr('无场地','No playground'),'none'));
   for (const id of PLAYGROUND_IDS) presetSelect.append(new Option(tr(...playgroundPreset(id).name),id));
   const description=create('p',null,'v3-muted'),status=create('output',null,'v3-muted');
+  const emptyGuide=create('p',tr('选择地面、空中或水域场地，再设置测试起点、机位和环境。设备装配在「模型」中编辑。',
+    'Choose a ground, air or water playground, then configure a test start, sensor mounts and conditions. Edit the device assembly in Models.'),'v3-playground-empty-guide');
   status.setAttribute('role','status');
+  status.classList.add('v3-playground-readiness');
+  status.setAttribute('aria-label',tr('场地接入状态','Playground readiness'));
   const fields=create('div',null,'v3-playground-settings'),rigMount=create('div'),courseMount=create('div');
+  const environmentBox=create('details',null,'v3-playground-disclosure v3-playground-environment');
+  const environmentSummary=create('summary'),environmentNote=create('small',null,'v3-muted');
+  environmentSummary.append(create('span',tr('环境与光照','Environment and lighting')),environmentNote);
+  environmentBox.append(environmentSummary,fields);
   const course=mountGroundCourse({container:courseMount,create,button,tr,onError,network:playgroundPreset('ground'),
     onView:async(view)=>showCourseView(view),
     onSelect:async(item)=>{
@@ -70,7 +82,10 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     sceneView.setPlaygroundView(view);
     return view;
   }
-  const scaleField=create('label',null,'v3-field v3-playground-scale');
+  const scaleBox=create('details',null,'v3-playground-disclosure v3-playground-scale-box');
+  const scaleSummary=create('summary'),scaleSummaryValue=create('small');
+  scaleSummary.append(create('span',tr('载具比例','Vehicle scale')),scaleSummaryValue);
+  const scaleField=create('div',null,'v3-field v3-playground-scale');
   const scaleRange=create('input'),scaleNumber=create('input'),scaleValue=create('output');
   Object.assign(scaleRange,{type:'range',min:'1',max:'30',step:'.5'});
   Object.assign(scaleNumber,{type:'number',min:'1',max:'30',step:'.5',inputMode:'decimal'});
@@ -80,9 +95,11 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   scaleHeading.append(create('span',tr('载具放大比例','Vehicle magnification')),scaleValue);
   scaleField.append(scaleHeading,scaleRange,scaleNumber,
     create('span',tr('同步模型、场地接触与车载机位。','Applies to model, road contacts and mounted sensors.'),'v3-muted'));
+  scaleBox.append(scaleSummary,scaleField);
   const paintScale=value=>{
     scaleRange.value=scaleNumber.value=String(value);
     scaleValue.value=value+'×';
+    scaleSummaryValue.textContent=value+'×';
     scaleRange.setAttribute('aria-valuetext',value+'×');
   };
   scaleRange.addEventListener('input',()=>paintScale(scaleRange.valueAsNumber));
@@ -95,18 +112,32 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const rig=mountSensorRig({container:rigMount,create,button,tr,onApply:sensors=>applySettings({sensors}),
     onPick:pickVehiclePoint,onUseView:()=>sceneView.getPlaygroundViewPose(),onPreview:showFeeds,onScan:cameraService.scan});
   const camera=create('select');
-  camera.setAttribute('aria-label',tr('相机','Camera'));
+  camera.setAttribute('aria-label',tr('照片与视频来源','Photo and video source'));
   const cameraLabel=create('label',null,'v3-field');
-  cameraLabel.append(create('span',tr('相机','Camera')),camera);
+  cameraLabel.append(create('span',tr('拍摄来源','Capture source')),camera);
+  const sourceHelp=create('p',null,'v3-playground-source-help v3-muted');
+  const captureInfo=create('output',null,'v3-playground-capture-info v3-muted');
+  captureInfo.hidden=true;
   const image=create('img');
   image.alt=tr('仿真相机照片','Simulation camera still');image.hidden=true;
   const video=create('video');
   video.autoplay=true;video.muted=true;video.playsInline=true;video.controls=true;video.hidden=true;
   const snapshot=button(tr('拍照','Take photo'),async()=>{
-    const shot=await cameraService.capture({cameraId:camera.value});
     closePreview();
-    previewImage=URL.createObjectURL(shot.blob);
-    image.src=previewImage;image.hidden=false;
+    const epoch=previewEpoch,key=state.key;
+    snapshot.disabled=true;
+    snapshot.textContent=tr('正在拍照…','Taking photo…');
+    try{
+      const shot=await cameraService.capture({cameraId:camera.value});
+      if(epoch!==previewEpoch||key!==state.key)return;
+      previewImage=URL.createObjectURL(shot.blob);
+      image.src=previewImage;image.hidden=false;
+      captureInfo.textContent=cameraName(shot.id)+' · '+(Number.isFinite(shot.simTimeS)
+        ? tr('仿真时刻 ','Simulation time ')+shot.simTimeS.toFixed(3)+' s'
+        : tr('仿真尚未开始','Simulation not started'));
+      captureInfo.hidden=false;
+    }catch(error){if(epoch===previewEpoch&&key===state.key)throw error;}
+    finally{snapshot.disabled=false;snapshot.textContent=tr('拍照','Take photo');}
   });
   const play=button(tr('预览视频','Preview video'),()=>{
     if (previewStream) {closePreview();return;}
@@ -116,14 +147,16 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     play.textContent=tr('关闭视频','Close video');
     void video.play().catch(onError);
   });
-  const cameraBox=create('section',null,'v3-playground-camera');
+  const cameraBox=create('details',null,'v3-playground-disclosure v3-playground-camera');
+  const cameraBody=create('div',null,'v3-playground-preview-body');
   const cameraActions=create('div',null,'v3-playground-commands');
   cameraActions.append(snapshot,play);
-  cameraBox.append(cameraLabel,cameraActions,video,image);
+  cameraBody.append(cameraLabel,sourceHelp,cameraActions,captureInfo,video,image);
+  cameraBox.append(create('summary',tr('照片与视频','Photos and video')),cameraBody);
   const gallery=create('section',null,'v3-playground-feeds');
   gallery.hidden=true;
   workbench.mounts.sensors?.prepend(gallery);
-  container.append(presetLabel,description,courseMount,scaleField,fields,rigMount,status,cameraBox);
+  container.append(presetLabel,emptyGuide,description,status,courseMount,scaleBox,rigMount,cameraBox,environmentBox);
 
   const stageTools=create('div',null,'v3-playground-commands');
   const overview=button(tr('场地全景','Course overview'),()=>{sceneView.setPlaygroundView(null);display();});
@@ -160,12 +193,30 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   workbench.mounts.sceneActions?.append(stageTools);
 
   function closePreview() {
+    previewEpoch++;
     previewStream?.close();previewStream=null;
     video.srcObject=null;video.hidden=true;
     play.textContent=tr('预览视频','Preview video');
     if (previewImage) URL.revokeObjectURL(previewImage);
     previewImage=null;image.removeAttribute('src');image.hidden=true;
+    captureInfo.hidden=true;
   }
+  function cameraName(id){
+    const custom=state.config?.sensors.find(sensor=>sensor.type==='camera'&&sensor.id===id);
+    if(custom)return custom.name+' · '+(custom.mount.type==='vehicle'?tr('车载机位','Vehicle mount'):tr('场地机位','World mount'));
+    return ({overview:tr('旁观：场地全景','Observer: overview'),course:tr('旁观：固定观察位','Observer: fixed course view'),
+      free:tr('旁观：当前视角','Observer: current view'),vehicle:tr('载具预设视角','Preset vehicle view')})[id]??id;
+  }
+  function updateCameraHelp(){
+    const sensor=state.config?.sensors.find(sensor=>sensor.type==='camera'&&sensor.id===camera.value);
+    sourceHelp.textContent=sensor ? sensor.mount.type==='vehicle'
+      ? tr('跟随所选载具部件，使用已保存的安装点与朝向。','Follows the selected vehicle body using its saved mounting point and orientation.')
+      : tr('固定在场地坐标中，不随载具移动。','Fixed in world coordinates; does not follow the vehicle.')
+      : playgroundCameraRole(camera.value)==='observer'
+        ? tr('旁观画面用于观察场景；自定义机载相机在「相机与激光雷达」中设置。','Observer footage is for inspecting the scene. Configure mounted cameras in Cameras and LiDAR.')
+        : tr('这是载具预设视角；需要指定安装点时，请添加自定义相机。','This is a preset vehicle view. Add a custom camera to choose a mounting point.');
+  }
+  camera.addEventListener('change',()=>{closePreview();updateCameraHelp();});
   function closeFeeds() {
     for(const feed of feeds)feed.close();
     feeds=[];gallery.replaceChildren();gallery.hidden=true;
@@ -179,7 +230,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
         feeds.push(feed);
         const tile=create('figure'),live=create('video');
         live.srcObject=feed.mediaStream;live.autoplay=true;live.muted=true;live.playsInline=true;
-        tile.append(create('figcaption',state.config.sensors.find(item=>item.id===cameraId)?.name ?? cameraId),live);
+        tile.append(create('figcaption',cameraName(cameraId)),live);
         grid.append(tile);
       }
     } catch(error) {closeFeeds();throw error;}
@@ -194,7 +245,14 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     workbench.openPanel('device');
     workbench.showWorkspace();
     sceneView.setMode('3d');
-    const hit=await sceneView.chooseCameraPoint();
+    const hint=create('div',null,'v3-playground-pick-hint');
+    hint.append(create('span',tr('在设备表面点击安装点 · 按 Esc 取消','Click a mounting point on the device · Esc to cancel')));
+    if(typeof sceneView.cancelCameraPoint==='function')hint.append(button(tr('取消选点','Cancel point selection'),()=>sceneView.cancelCameraPoint(),'v3-button v3-quiet'));
+    hint.setAttribute('role','status');
+    workbench.mounts.stageActions?.append(hint);
+    let hit;
+    try{hit=await sceneView.chooseCameraPoint();}
+    finally{hint.remove();}
     workbench.showResource('playground');
     if (!hit) return null;
     const pose=nativeVehiclePose({type:'vehicle',...mount});
@@ -210,23 +268,29 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   function refreshEditor() {
     const {config,layer}=state;
     const show=!!config;
-    fields.hidden=rigMount.hidden=cameraBox.hidden=status.hidden=stageTools.hidden=scaleField.hidden=!show;
+    fields.hidden=environmentBox.hidden=rigMount.hidden=cameraBox.hidden=status.hidden=stageTools.hidden=scaleBox.hidden=!show;
+    emptyGuide.hidden=show;
     clarityLabel.hidden=config?.id!=='water';
     clarity.checked=sceneView.getPlaygroundPresentation().observerClarity;
     paintScale(config?.vehicleScale ?? 1);
     presetSelect.value=config?.id ?? 'none';
     description.textContent=layer?layer.preset.features.map(item=>tr(...item)).join(' · '):'';
+    environmentNote.textContent=config?config.parameters.temperatureC+'°C · '+tr('风 ','Wind ')+config.parameters.windSpeedMps+' m/s':'';
     environment.update(config);
     course.update(config,layer?.preset??playgroundPreset('ground'));
-    rig.update(config,targetList());
+    const targets=targetList(),preferred=services.system.targetId();
+    const vehicleTarget=targets.find(target=>target.id===preferred&&target.bodies.length)??targets.find(target=>target.bodies.length);
+    state.vehicleControllerId=vehicleTarget?.id??null;
+    state.vehicleBodyId=vehicleTarget?.bodies.find(body=>body.id==='chassis')?.id??vehicleTarget?.bodies[0]?.id??null;
+    rig.update(config,targets);
     const selection=camera.value;
     const entries=[
-      ['overview',tr('场地全景','Overview')],['vehicle',tr('载具视角','Onboard')],
-      ['course',tr('赛道观察','Course view')],['free',tr('当前自由视角','Current scene view')],
-      ...(config?.sensors ?? []).filter(item=>item.type==='camera').map(item=>[item.id,item.name]),
+      ...['overview','vehicle','course','free'].map(id=>[id,cameraName(id)]),
+      ...(config?.sensors ?? []).filter(item=>item.type==='camera').map(item=>[item.id,cameraName(item.id)]),
     ];
     camera.replaceChildren(...entries.map(([id,label])=>new Option(label,id)));
     if (entries.some(([id])=>id===selection)) camera.value=selection;
+    updateCameraHelp();
   }
   function reportState() {
     if (!state.config || !state.layer) return;
@@ -243,7 +307,14 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const id=++sequence,config=state.config,physics=config?{id:config.id,parameters:config.parameters,
       vehicleScale:config.vehicleScale,scenarioId:config.scenarioId}:null;
     const results=await Promise.all(targetList().map(async ({id:controllerId})=>{
-      try {return {controllerId,...await services.runtimes.get(controllerId).setPlayground(physics)};}
+      try {
+        const runtime=services.runtimes.get(controllerId);
+        const receipt=await runtime.setPlayground(physics);
+        // Placement also changes the pose used by mounted cameras. Publish an
+        // actual sample while paused rather than waiting for the next guest tick.
+        if(config&&receipt.source==='rigid-body-course'&&typeof runtime.readProductSystem==='function')await runtime.readProductSystem();
+        return {controllerId,...receipt};
+      }
       catch(error){return {controllerId,error:error.message};}
     }));
     if (!disposed&&id===sequence) {state.receipts=results;reportState();}
@@ -270,14 +341,14 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   }
   function ingestSystem(system,id) {
     if (!state.layer || system?.plant?.playground?.id!==state.layer.preset.id) return;
+    if((system.plant.playground.scenarioId??system.plant.playground.spawn?.scenarioId??system.plant.playground.traffic?.scenarioId??null)!==(state.config.scenarioId??null))return;
     const bodies=system.plant.bodies;
     bodiesByTarget.set(id,bodies);
     const index=state.receipts.findIndex(value=>value.controllerId===id);
     const receipt={controllerId:id,...system.plant.playground};
     if (index<0) state.receipts.push(receipt); else state.receipts[index]=receipt;
-    if (id!==services.system.targetId()) return;
-    const bodyId=defaultBody(controller.getTarget(id).system?.plant?.bodies ?? [])?.id;
-    const body=bodies.find(body=>body.id===bodyId);
+    if (id!==state.vehicleControllerId) return;
+    const body=bodies.find(body=>body.id===state.vehicleBodyId);
     state.body=body ? scaleVehiclePose(body,state.config.vehicleScale) : null;
     state.simTimeS=system.plant.simTimeS;
     state.layer.setTime(state.simTimeS);

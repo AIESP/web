@@ -21,6 +21,11 @@
 .v3-ground-course-preparation, .v3-ground-course-status { margin: 0; line-height: 1.55; }
 .v3-ground-course-status { display: block; min-height: 1.55em; }
 .v3-ground-course .v3-playground-commands { flex-wrap: wrap; }
+.v3-ground-course-explanation { margin-top: 2px; }
+.v3-ground-course-explanation > summary { padding-block: 4px; cursor: pointer; color: var(--muted, #627267); font-size: 11px; }
+.v3-ground-course-explanation[open] > summary { margin-bottom: 7px; }
+.v3-ground-course-explanation .v3-ground-course-preparation { margin-top: 8px; }
+.v3-ground-course-status[data-scenario-state="configured"] { color: var(--green-dark, #17694c); }
 .v3-playground-scale-heading {
   display: flex;
   justify-content: space-between;
