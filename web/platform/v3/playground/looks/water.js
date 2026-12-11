@@ -313,6 +313,21 @@ function dressVessel(THREE,mesh,item,materials) {
   }
   part('mast',[.14,height*1.7,.14],[0,height*2.16,length*.11],materials.metal);
   part('roof',[width*.71,.11,length*.4],[0,height*1.72,length*.1],materials.deck);
+  const groups=new Map();
+  for(const child of mesh.children) {
+    if(!groups.has(child.material))groups.set(child.material,[]);
+    groups.get(child.material).push(child);
+  }
+  for(const [material,children] of groups) {
+    if(children.length<2)continue;
+    const pieces=children.map(child=>{child.updateMatrix();return child.geometry.clone().applyMatrix4(child.matrix);});
+    const geometry=mergeGeometries(pieces,false);pieces.forEach(piece=>piece.dispose());
+    if(!geometry)continue;
+    const detail=new THREE.Mesh(geometry,material);
+    detail.name=item.id+'-detail-batch';detail.castShadow=true;
+    for(const child of children){child.removeFromParent();child.geometry.dispose();}
+    mesh.add(detail);
+  }
 }
 
 function leafGeometry(THREE,width,height) {
@@ -338,6 +353,22 @@ function markerTexture(THREE) {
   const texture=new THREE.DataTexture(data,size,size);
   texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;
   return texture;
+}
+
+function kelpInstances(THREE,root,leaves,material) {
+  const geometry=leafGeometry(THREE,1,1),instances=new THREE.InstancedMesh(geometry,material,leaves.length);
+  const matrix=new THREE.Matrix4(),size=new THREE.Vector3();
+  instances.name='moving-kelp-fronds';instances.castShadow=instances.receiveShadow=true;
+  instances.frustumCulled=false;root.add(instances);
+  for(let i=0;i<leaves.length;i++)instances.setColorAt(i,new THREE.Color('#ffffff').multiplyScalar(.72+(i%7)*.045));
+  const update=()=>{
+    for(const [i,{object,mesh}] of leaves.entries()) {
+      size.set(object.sizeM[0],object.sizeM[1],1);
+      matrix.compose(mesh.position,mesh.quaternion,size);instances.setMatrixAt(i,matrix);
+    }
+    instances.instanceMatrix.needsUpdate=true;
+  };
+  update();return update;
 }
 
 function pebbles(THREE,root,preset) {
@@ -435,7 +466,8 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
     surfaceMaterial(THREE,texture,concrete),
   ]);
   signal?.throwIfAborted();
-  const medium=coating(THREE),paints=new Map();
+  const medium=coating(THREE),paints=new Map(),leaves=[];
+  const invisible=new THREE.MeshBasicMaterial({visible:false});
   const paint=(color,extra={})=>{
     const key=color+JSON.stringify(extra);
     if(!paints.has(key))paints.set(key,new THREE.MeshStandardMaterial({color,roughness:.7,...extra}));
@@ -465,7 +497,7 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
     if(object.role==='navigation-buoy')dressBuoy(THREE,existing,object,materials);
     if(object.vessel)dressVessel(THREE,existing,object,materials);
     if(object.role==='kelp-frond') {
-      existing.geometry.dispose();existing.geometry=leafGeometry(THREE,object.sizeM[0],object.sizeM[1]);
+      existing.material=invisible;leaves.push({object,mesh:existing});
     }
     existing.receiveShadow=true;
   }
@@ -474,6 +506,7 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
     bed.name='continuous-harbor-seabed';bed.receiveShadow=true;bed.userData.noShadow=true;root.add(bed);
     pebbles(THREE,root,preset);
   }
+  const updateKelp=kelpInstances(THREE,root,leaves,paint('#4e7353',{side:THREE.DoubleSide,roughness:.76}));
   const baseline=root.getObjectByName('water-surface');if(baseline)baseline.visible=false;
   const bounds=preset.waterBounds??{minM:[-170,-70,-350],maxM:[170,2,70]};
   const waves=lagoonSurface(THREE,root,sky,medium.uniforms,bounds),particles=marineSnow(THREE,root);
@@ -486,6 +519,7 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
   function update({parameters:current=parameters,timeS=0,cameraM,sunDirection,sunStrength=sunDirection===null?0:1}={}) {
     const {lagoonSpace,lagoonEye,lagoonLevel,lagoonClarity,lagoonTime,lagoonWind,lagoonRipples,lagoonSun,lagoonSunPower,lagoonSkyPower}=medium.uniforms;
     root.updateWorldMatrix(true,false);lagoonSpace.value.copy(root.matrixWorld).invert();
+    updateKelp();
     const height=current.waterLevelM,wind=(current.windDirectionDeg||0)*Math.PI/180;
     lagoonWind.value.set(Math.sin(wind),-Math.cos(wind));
     lagoonRipples.value=.66+Math.min(2.1,(current.windSpeedMps||0)*.19);

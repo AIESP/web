@@ -127,6 +127,7 @@ test('decorator asset stubs retain whole moving vessels, preserve sampled poses 
     const bounds=new THREE.Box3().setFromObject(mesh),half=item.sizeM.map(v=>v/2);
     assert.ok(bounds.min.toArray().every((value,i)=>value>=item.positionM[i]-half[i]-.0001),item.id+' lower envelope');
     assert.ok(bounds.max.toArray().every((value,i)=>value<=item.positionM[i]+half[i]+.0001),item.id+' upper envelope');
+    assert.ok(mesh.children.length<=6,item.id+' batches detail beneath its moving parent');
   }
   const buoy=meshes.get('course-buoy-0'),position=buoy.position.toArray();
   result.update({parameters:{waterLevelM:1.1,visibilityM:2,currentMps:.8,lightingLux:4000},timeS:12,cameraM:[65,-48,-310]});
@@ -134,4 +135,10 @@ test('decorator asset stubs retain whole moving vessels, preserve sampled poses 
   assert.equal(root.getObjectByName('harbor-underwater-horizon').visible,true);
   assert.equal(root.getObjectByName('harbor-suspended-matter').position.z,-310);
   assert.ok(root.children.some(item=>item.name.startsWith('Harbor-static-batch:')));
+  const frond=meshes.get('kelp-frond-0'),instances=root.getObjectByName('moving-kelp-fronds');
+  frond.position.x+=1.2;
+  result.update({parameters:{waterLevelM:.35,visibilityM:25,currentMps:.12,lightingLux:6500}});
+  const sample=new THREE.Matrix4();instances.getMatrixAt(0,sample);
+  assert.ok(Math.abs(sample.elements[12]-frond.position.x)<1e-5,'instanced fronds follow sampled proxy positions');
+  assert.equal(instances.count,84);
 });
