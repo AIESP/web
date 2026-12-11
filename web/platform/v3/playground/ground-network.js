@@ -387,9 +387,10 @@ export function createGroundNetwork() {
   const lowerRailFork=station(mainRail,1050).point;
   const lowerRail=makeRailway('double-rail-lower',['双层铁路桥下层','Double railway lower deck'],
     [lowerRailFork,[800,20,-1120],[900,20,-1120],[1270,20,-1120],[1370,20,-1120],
-      [1520,16,-1350],[1600,16,-1480],[1600,16,-1300],[1600,0,500]],['double-deck-rail']);
+      [1520,16,-1350],[1600,16,-1480],[1600,16,-1400],[1600,12,-1150],[1600,0,500]],['double-deck-rail']);
+  const upperRailStart=station(mainRail,500).point,upperRailFork=station(mainRail,600).point;
   const upperRail=makeRailway('double-rail-upper',['双层铁路桥上层','Double railway upper deck'],
-    [[0,10,-1040],[100,12,-1040],[100,12,-1700],[980,29,-1700],[980,29,-1290],[760,30,-1290],
+    [upperRailStart,upperRailFork,[upperRailFork[0],upperRailFork[1],-1700],[980,29,-1700],[980,29,-1290],[760,30,-1290],
       [760,30,-1120],[900,30,-1120],[1270,30,-1120],[1370,30,-1120],[1600,24,-1450],
       [1700,24,-1600],[1700,24,-1300],[1700,0,500]],['double-deck-rail']);
   mainRail.links=[lowerRail.id,upperRail.id];lowerRail.links=[mainRail.id];upperRail.links=[mainRail.id];

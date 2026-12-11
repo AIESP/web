@@ -87,6 +87,23 @@ test('railways have two genuinely separate bridge decks and long low-gradient ap
   }
 });
 
+test('rail flyovers clear roads and unrelated tracks while intentional forks meet at rail height',()=>{
+  const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+  for(const railway of network.railways) for(const route of [...network.roads,...network.railways]) {
+    if(route===railway) continue;
+    for(let i=1;i<railway.pointsM.length;i++) for(let j=1;j<route.pointsM.length;j++) {
+      const p=railway.pointsM[i-1],q=route.pointsM[j-1],pn=railway.pointsM[i],qn=route.pointsM[j];
+      const r=[pn[0]-p[0],pn[2]-p[2]],s=[qn[0]-q[0],qn[2]-q[2]],denominator=cross(r,s);
+      if(Math.abs(denominator)<1e-9) continue;
+      const delta=[q[0]-p[0],q[2]-p[2]],a=cross(delta,s)/denominator,b=cross(delta,r)/denominator;
+      if(a<0||a>1||b<0||b>1) continue;
+      const gap=Math.abs(p[1]+a*(pn[1]-p[1])-q[1]-b*(qn[1]-q[1]));
+      const joiningFork=railway.links.includes(route.id)&&gap<.05;
+      assert.ok(joiningFork||gap>=6.4,`${railway.id} crosses ${route.id} at ${gap} m separation`);
+    }
+  }
+});
+
 test('height, width and truss clearances match the actual solid geometry',()=>{
   const restriction=byId(network.restrictions,'clearance-gate');
   const beam=byId(network.objects,'clearance-gate-beam'),left=byId(network.objects,'clearance-gate-post--1');
