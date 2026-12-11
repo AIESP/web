@@ -1,6 +1,7 @@
 // Metre-based Y-up course. These are the same obstacle volumes used by the
 // renderer, contact adapters and geometric range sensors. A hollow structure
 // is assembled from its walls and ribs, never one closed collision box.
+import {createMarineHabitats} from './marine-habitats.js';
 const sea='#65877b',concrete='#8c9a91',rust='#796d5a',steel='#567071';
 const box=(id,sizeM,positionM,role,extra={})=>({id,shape:'box',sizeM,positionM,color:concrete,solid:true,role,...extra});
 const cylinder=(id,radiusM,heightM,positionM,role,extra={})=>({id,shape:'cylinder',radiusM,heightM,positionM,color:steel,solid:true,role,...extra});
@@ -130,13 +131,8 @@ export function createWaterCourse() {
     {kind:'linear',fromM:[-25,.38,-88],toM:[-25,.38,-45],speedMps:1.6,loop:'pingpong',phaseS:4,faceMotion:true},'#658378');
   // Broad shallow shelf: submerged reef crests are intentionally hard to see
   // from a low surface camera, while their collision and range volumes exist.
-  add(box('shallow-reef-shelf',[42,3.2,43],[-127,-2.45,-67],'reef-shelf',{color:'#87987a'}));
-  for(let i=0;i<22;i++) {
-    const x=-146+(i%6)*7.1,z=-85+Math.floor(i/6)*10;
-    const height=1.6+(i%5)*.42;
-    add(box('offshore-reef-'+i,[4.0+(i%3),height,4.8],[x,i%7===0?-.3:-1.10-height*.20,z],'reef',
-      {rock:true,color:sea,rotationRad:[.1,i*.8,-.08],exposure:i%7===0?'emergent':'submerged'}));
-  }
+  const habitats=createMarineHabitats({bedHeight:waterBedHeight});
+  add(...habitats.objects);
   // Kelp stems and fronds have separate proxies. A clear centre corridor lets
   // a submersible traverse without a decorative-only collision wall.
   for(let i=0;i<84;i++) {
@@ -236,6 +232,7 @@ export function createWaterCourse() {
     zone('deep-trench',['深潜、深沟与姿态门','Deep dive, trench and attitude gates'],[65,-49,-315],{positionM:[65,-39,-279],headingDeg:0},[18,17,25]),
     zone('optical-dock',['透明、反光与框架边缘','Glass, reflections and frame edges'],[100,-5,-90],{positionM:[98,-4,-67],headingDeg:0},[20,12,23]),
     zone('current-strait',['水流狭道与定点观测','Current channel and station keeping'],[0,-8,-125],{positionM:[0,-5,-102],headingDeg:0},[16,12,24]),
+    ...habitats.zones,
   ];
   // Underwater inspection starts near the first useful opening or target.
   // A distant whole-region view loses contrast through tens of metres of
@@ -256,12 +253,13 @@ export function createWaterCourse() {
   // consumers. No score or control result is inferred from being in a region.
   for(const item of zones)item.objectIds=objects.filter(object=>Math.hypot(
     object.positionM[0]-item.positionM[0],object.positionM[2]-item.positionM[2])<38&&!['seabed'].includes(object.role)).map(object=>object.id);
-  return {objects,zones,camera:{eyeM:[245,220,240],targetM:[0,-10,-125]},
+  return {objects,zones,routes:habitats.routes,openings:habitats.openings,
+    camera:{eyeM:[245,220,240],targetM:[0,-10,-125]},
     courseCamera:zones[0].view,bounds:{minM:[-178,-66,-356],maxM:[178,20,80]},
     waterBounds:{minM:[-170,-70,-350],maxM:[170,2,70]},
     seabed:{profile:floorProfile.map(point=>[...point]),widthM:340},inspectionLights:WATER_INSPECTION_LIGHTS,
     start:{positionM:[0,.35,12],headingDeg:0},navigationScale:5,
-    features:[['港湾与窄航道 · 动态船舶 · 桥墩渔网 · 浅礁水草 · 沉船巡检 · 深沟涵洞',
-      'Harbour and channels, moving vessels, piers and nets, reefs and kelp, wreck inspection, deep trench and tunnels']],
-    limitations:['Deterministic obstacle trajectories and geometric range returns; no COLREG certification, sonar, CFD or pressure-rated equipment model.']};
+    features:[['港湾航道 · 动态船舶鱼群 · 明礁暗礁浅滩 · 礁石洞 · 沉水塔 · 水草林 · 沉船深沟',
+      'Harbour channels, moving vessels and fish schools, shoals and reefs, reef cavern, submerged tower, vegetation, wreck and trench']],
+    limitations:['Deterministic obstacle and fish trajectories with solid kinematic envelopes and geometric range returns; no reactive animal behaviour, COLREG certification, sonar, CFD or pressure-rated equipment model.']};
 }
