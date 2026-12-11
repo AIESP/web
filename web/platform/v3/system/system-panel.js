@@ -1,5 +1,10 @@
 import {openActuatorBindingDialog} from './actuator-catalog-ui.js';
 import {listActuatorPresets} from './actuator-presets.js';
+import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './product-plant-spec.js';
+
+const LOGIC_VOLTAGE_LIMIT_V = 5.5;
+const SERVO_VOLTAGE_LIMIT_V = 12;
+const ROLLER_VOLTAGE_LIMIT_V = 16;
 
 const messages = {
   zh: {
@@ -20,10 +25,10 @@ const messages = {
     off: '断开', on: '接通', liveState: 'V+ 当前状态', noReading: '—',
     powerOn: '接通电池', powerOff: '切断电池', switched: '已更新电池开关。',
     undervoltage: '欠压锁断，请检查供电后重启。', depleted: '电量耗尽，请重启以恢复初始电量。',
-    load: '外部负载（N·m）', loadNow: '当前负载', setLoad: '施加负载', clearLoad: '清除负载', loadSet: '已更新关节负载。',
+    load: '外部负载', loadNow: '当前负载', clearLoad: '清除负载', loadSet: '已更新关节负载。',
     routedDevice: '外设实例', noDevice: '无可选外设', disconnect: '模拟断线', connect: '恢复连接', stateChanged: '已更新外设状态。',
-    turnOffOutput: '关闭 PWM 输出', turnOnOutput: '启用 PWM 输出', setVcc: '设置 VCC（V）', setVPlus: '设置 V+（V）',
-    setVoltage: '设置', enable: '驱动有效', signalOnly: '有信号 · 无负载供电',
+    turnOffOutput: '关闭 PWM 输出', turnOnOutput: '启用 PWM 输出', setVcc: '设置 VCC', setVPlus: '设置 V+',
+    managedSupply: 'V+ 由电池或电源轨供电，可在供电区调整。', enable: '驱动有效', signalOnly: '有信号 · 无负载供电',
     staticHigh: '持续高电平', dcStates: {
       forward: '正向输入', reverse: '反向输入', coast: '滑行', 'invalid-frequency': '频率超出范围',
       'conflicting-direction': '双向输入冲突',
@@ -59,10 +64,10 @@ const messages = {
     off: 'Disconnected', on: 'Connected', liveState: 'Actuator supply state', noReading: '—',
     powerOn: 'Connect battery', powerOff: 'Cut battery', switched: 'Battery switch updated.',
     undervoltage: 'Undervoltage cutoff latched. Check power and restart.', depleted: 'Capacity depleted. Restart to restore initial charge.',
-    load: 'External load (N·m)', loadNow: 'Current load', setLoad: 'Apply load', clearLoad: 'Clear load', loadSet: 'Joint load updated.',
+    load: 'External load', loadNow: 'Current load', clearLoad: 'Clear load', loadSet: 'Joint load updated.',
     routedDevice: 'Device instance', noDevice: 'No available devices', disconnect: 'Disconnect device', connect: 'Reconnect device', stateChanged: 'Device state updated.',
-    turnOffOutput: 'Disable PWM output', turnOnOutput: 'Enable PWM output', setVcc: 'Set VCC (V)', setVPlus: 'Set V+ (V)',
-    setVoltage: 'Set', enable: 'Drive enabled', signalOnly: 'Signal present · load supply disconnected',
+    turnOffOutput: 'Disable PWM output', turnOnOutput: 'Enable PWM output', setVcc: 'Set VCC', setVPlus: 'Set V+',
+    managedSupply: 'Adjust this battery or rail supply in the power section.', enable: 'Drive enabled', signalOnly: 'Signal present · load supply disconnected',
     staticHigh: 'Constant high', dcStates: {
       forward: 'Forward input', reverse: 'Reverse input', coast: 'Coasting', 'invalid-frequency': 'PWM frequency out of range',
       'conflicting-direction': 'Conflicting direction inputs',
@@ -192,7 +197,7 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels}) {
   };
 }
 
-export function mountProductSystemPanel({container, api, project, execute, onError = () => {}, locale = 'zh-CN'}) {
+export function mountProductSystemPanel({container, api, project, execute, controllerId, onError = () => {}, locale = 'zh-CN'}) {
   if (!container || typeof api?.subscribe !== 'function' || typeof project?.get !== 'function' || typeof execute !== 'function') {
     throw new TypeError('The product system panel needs a project, runtime and command dispatcher.');
   }
@@ -236,6 +241,63 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     const el = element('input');
     Object.assign(el, {type: 'number', min, max, step, inputMode: 'decimal'});
     return el;
+  };
+  const target = data => controllerId === undefined ? data : {...data, controllerId};
+  const range = (title, unit, min, max, step, digits, submit) => {
+    const input = element('input');
+    Object.assign(input, {type:'range', min, max, step, disabled:true});
+    const field = label(title, input);
+    field.classList.add('ps-range');
+    const output = element('output', 'ps-range-value');
+    output.setAttribute('aria-hidden', 'true');
+    const heading = element('span', 'ps-range-heading');
+    heading.append(field.firstChild, output);
+    field.prepend(heading);
+    const bounds = element('span', 'ps-range-bounds');
+    bounds.setAttribute('aria-hidden', 'true');
+    const upper = element('span');
+    bounds.append(element('span', '', String(min)), upper);
+    field.append(bounds);
+    let key = null;
+    let version = 0;
+    let editing = false;
+    const paint = value => {
+      const text = numeric(value, digits, ' '+unit);
+      if (output.value !== text) output.value = text;
+      if (input.getAttribute('aria-valuetext') !== text) input.setAttribute('aria-valuetext', text);
+    };
+    input.addEventListener('input', () => {
+      editing = true;
+      version++;
+      paint(input.valueAsNumber);
+    });
+    input.addEventListener('pointercancel', () => {
+      editing = false;
+      drawRuntime();
+    });
+    input.addEventListener('change', () => {
+      if (!editing || input.disabled || !key) return;
+      const submitted = version;
+      submit(key, input.valueAsNumber, () => {
+        if (version === submitted) editing = false;
+        drawRuntime();
+      });
+    });
+    const set = (nextKey, value, limit = max) => {
+      if (key !== nextKey) {
+        key = nextKey;
+        version++;
+        editing = false;
+      }
+      if (input.max !== String(limit)) input.max = limit;
+      if (upper.textContent !== String(limit)) upper.textContent = limit;
+      input.disabled = !key;
+      if (!editing) {
+        if (Number.isFinite(value) && input.valueAsNumber !== value) input.value = value;
+        paint(value);
+      }
+    };
+    return {field, set, reset() { version++; editing = false; }};
   };
   const select = () => element('select');
   const styleUrl = new URL('./system-panel.css', import.meta.url).href;
@@ -287,7 +349,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
   const batteryControl = element('div', 'ps-control');
   const supplyState = line('');
   const joints = select();
-  const load = numberInput(-2, 2, 0.001);
+  const load = range(t.load, 'N·m', -MAX_EXTERNAL_JOINT_TORQUE_NM, MAX_EXTERNAL_JOINT_TORQUE_NM, .001, 3, changeLoad);
   const jointState = element('div', 'ps-joint-state');
   const jointBox = element('div', 'ps-control');
   const jointReadings = line('');
@@ -297,8 +359,14 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
   const faultBox = element('div', 'ps-control');
   const devices = select();
   const liveDevice = line('');
-  const vcc = numberInput(0, 5.5, 0.1);
-  const vplus = numberInput(0, 12, 0.1);
+  const vcc = range(t.setVcc, 'V', 0, LOGIC_VOLTAGE_LIMIT_V, .05, 2,
+    (id, value, settled) => queueDeviceVoltage(id, 'logicVoltageV', value, settled));
+  const vplus = range(t.setVPlus, 'V', 0, SERVO_VOLTAGE_LIMIT_V, .1, 2, (id, value, settled) => {
+    const device = runtimeDevices().find(item => item.instanceId === id);
+    if (device) queueDeviceVoltage(id, device.kind === 'roller485-lite' ? 'supplyVoltageV' : 'servoVoltageV', value, settled);
+    else settled();
+  });
+  const managedSupply = line(t.managedSupply);
   const pwms = element('ul', 'ps-pwm-list');
   const view = details(t.view);
   const viewport = element('div', 'ps-viewport');
@@ -321,7 +389,6 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
   let dirty = false;
   let system = null;
   let frame = 0;
-  let editedLoad = false;
   let cameraMode = 'orbit';
   let viewEpoch = 0;
   let viewImport;
@@ -333,6 +400,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
   let lastPwmText = '';
   let actuatorDialog;
   const drafts = new Map();
+  const rangeCommands = new Map();
 
   function announce(text, error = false) {
     status.textContent = text;
@@ -389,7 +457,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
       eventSerial++;
       busy = false;
       system = null;
-      editedLoad = false;
+      rangeCommands.clear();
       projectId = identity;
       appliedSpec = spec;
       appliedText = text;
@@ -409,7 +477,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     } else replaceDraft(spec, false);
   }
 
-  async function perform(name, args, after, message) {
+  async function perform(name, args, after, message, settled) {
     if (busy || disposed) return;
     const owner = scope;
     try {
@@ -417,7 +485,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
       announce(t.checking);
       syncControls();
       const data = typeof args === 'function' ? args() : args;
-      const result = await execute(name, data);
+      const result = await execute(name, name==='system_example' ? data : target(data));
       if (disposed || scope !== owner) return;
       after?.(result, data);
       announce(message);
@@ -428,7 +496,9 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     } finally {
       if (!disposed && scope === owner) {
         busy = false;
+        settled?.();
         syncControls();
+        runNextRangeCommand();
       }
     }
   }
@@ -457,7 +527,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
         async validate(next, signal) {
           requireCurrentDraft();
           const context = project.getContext?.();
-          const result = await execute('system_validate', {spec: next}, {context, signal});
+          const result = await execute('system_validate', target({spec: next}), {context, signal});
           signal.throwIfAborted();
           requireCurrentDraft();
           replaceDraft(systemFrom(result) ?? next);
@@ -521,14 +591,12 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     switchChannel.disabled=busy || !item;
     switchChannel.textContent=item?.closed ? t.powerOff : t.powerOn;
   }
-  const setLoad = button(t.setLoad, () => changeLoad(false));
-  const clearLoad = button(t.clearLoad, () => changeLoad(true));
+  const clearLoad = button(t.clearLoad, () => {
+    load.reset();
+    changeLoad(joints.value, 0);
+  });
   const toggleConnection = button(t.disconnect, () => deviceChange({connected: !selectedDevice()?.connected}));
   const toggleOutput = button(t.turnOffOutput, () => deviceChange({outputEnabled: !selectedDevice()?.outputEnabled}));
-  const writeVcc = button(t.setVoltage, () => deviceChange(() => ({logicVoltageV: readNumber(vcc)})));
-  const writeVPlus = button(t.setVoltage, () => deviceChange(() => ({servoVoltageV: readNumber(vplus)})));
-  const vccControl = row(label(t.setVcc, vcc), writeVcc);
-  const vplusControl = row(label(t.setVPlus, vplus), writeVPlus);
   const oblique = button(t.orbit, () => setView('orbit'));
   const bird = button(t.top, () => setView('top'));
   const recenter = button(t.resetView, () => viewer?.recenter());
@@ -538,8 +606,8 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
   parameterBox.append(label(t.parameter, parameter), parameterFields, row(writeFields));
   configuration.append(parameterBox, label(t.json, editor), row(resetDraft));
   batteryControl.append(supplyState, row(togglePower), powerControl);
-  jointBox.append(label(t.joint, joints), jointState, row(label(t.load, load), setLoad, clearLoad));
-  faultBox.append(label(t.routedDevice, devices), liveDevice, row(toggleConnection, toggleOutput), vccControl, vplusControl, pwms);
+  jointBox.append(label(t.joint, joints), jointState, load.field, row(clearLoad));
+  faultBox.append(label(t.routedDevice, devices), liveDevice, row(toggleConnection, toggleOutput), vcc.field, vplus.field, managedSupply, pwms);
   liveBody.append(batteryControl, jointBox, faultBox);
   runtime.append(runtimeNote, liveBody);
   view.append(row(oblique, bird, recenter), viewport, mountLegend);
@@ -559,8 +627,8 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
       result.push({key: `device:${device.instanceId}`, label: `${device.kind} · ${device.instanceId}`, value: device,
         fields: [
           ...(device.kind === 'pca9685' ? [['address', t.address, 'hex']] : []),
-          ['logicVoltageV', t.logicRail, 0, 5.5, 0.1, 3.3],
-          ...(device.kind === 'pca9685' ? [['servoVoltageV', t.supplyRail, 0, 12, 0.1, 5]] : []),
+          ['logicVoltageV', t.logicRail, 0, LOGIC_VOLTAGE_LIMIT_V, 0.1, 3.3],
+          ...(device.kind === 'pca9685' ? [['servoVoltageV', t.supplyRail, 0, SERVO_VOLTAGE_LIMIT_V, 0.1, 5]] : []),
         ]});
     }
     if (spec?.plant?.battery) {
@@ -645,14 +713,21 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     supplyLine.textContent = !spec ? '' : drivers.size ? `${t.battery} / ${t.supplyRail} → ${[...drivers].join(', ')}` : `${t.supplyRail} · ${t.noBattery}`;
   }
 
-  const selectedDevice = () => list(system?.devices).find(device => device.instanceId === devices.value);
+  const runtimeDevices = () => [...list(system?.devices), ...list(system?.drive)];
+  const selectedDevice = () => runtimeDevices().find(device => device.instanceId === devices.value);
   const selectedJoint = () => list(system?.plant?.joints).find(joint => joint.kind === 'revolute' && joint.id === joints.value);
+  function supplyIsManaged(device) {
+    if (!device || !system?.plant) return false;
+    const actuators = list(appliedSpec?.plant?.actuators ?? system.plant.actuators);
+    return actuators.some(item => device.kind === 'pca9685' && item.pwm?.instanceId === device.instanceId ||
+      device.kind === 'roller485-lite' && !!item.railId && item.drive?.instanceId === device.instanceId);
+  }
+
   function syncControls() {
     const active = !!system;
     const plant = system?.plant;
     const joint = selectedJoint();
     const device = selectedDevice();
-    const ownsVPlus = !!plant && list(plant.actuators).some(item => item.pwm?.instanceId === device?.instanceId);
     for (const control of [mechanicalSample, electronicSample]) control.disabled = busy;
     for (const control of [validate, apply]) control.disabled = busy || !editor.value.trim();
     remove.hidden = !appliedSpec;
@@ -661,23 +736,15 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     writeFields.disabled = busy;
     editor.readOnly = busy;
     togglePower.disabled = busy || !plant || !!plant.battery?.cutoff;
-    setLoad.disabled = clearLoad.disabled = load.disabled = busy || !joint;
-    toggleConnection.disabled = writeVcc.disabled = busy || !device;
+    clearLoad.disabled = busy || !joint;
+    toggleConnection.disabled = busy || !device;
     toggleOutput.hidden = device?.kind !== 'pca9685';
     toggleOutput.disabled = busy;
-    vplusControl.hidden = device?.kind !== 'pca9685' || ownsVPlus;
-    writeVPlus.disabled = busy || vplusControl.hidden;
     batteryControl.hidden = !plant;
     jointBox.hidden = !joint;
     liveBody.hidden = !active;
     badge.textContent = dirty ? t.editing : appliedSpec ? t.configured : t.noSystem;
     badge.dataset.applied = String(!!appliedSpec && !dirty);
-  }
-
-  function reflectDeviceInputs() {
-    const device = selectedDevice();
-    vcc.value = device ? String(device.logicVoltageV) : '';
-    vplus.value = device?.kind === 'pca9685' ? String(device.servoVoltageV) : '';
   }
 
   function drawRuntime() {
@@ -691,17 +758,13 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     supplyState.textContent = !supply ? '' : t[supply.cutoff] ?? `${t.liveState} · ${supply.enabled ? t.on : t.off}`;
     togglePower.textContent = plant?.environment?.powerEnabled ? t.powerOff : t.powerOn;
     updatePowerControl();
-    const beforeDevice = devices.value;
-    const beforeJoint = joints.value;
-    setOptions(devices, list(system?.devices).map(device => [device.instanceId, `${device.kind} · ${device.instanceId}`]), t.noDevice);
+    setOptions(devices, runtimeDevices().map(device => [device.instanceId, `${device.kind} · ${device.instanceId}`]), t.noDevice);
     setOptions(joints, list(plant?.joints).filter(joint => joint.kind === 'revolute').map(joint => [joint.id, joint.id]), t.noJoint);
-    if (beforeDevice !== devices.value) reflectDeviceInputs();
-    if (beforeJoint !== joints.value) editedLoad = false;
     const joint = selectedJoint();
     const motor = list(plant?.actuators).find(item => item.jointId === joint?.id);
     const sensor = list(plant?.sensors).find(item => item.jointId === joint?.id && item.valid);
     const value = plant?.environment?.externalJointTorqueNm?.[joints.value] ?? 0;
-    if (!editedLoad) load.value = String(value);
+    load.set(joint?.id ?? null, joint ? value : null);
     const target = Number.isFinite(motor?.targetAngleRad) ? numeric(degrees(motor.targetAngleRad), 1, '°') : numeric(motor?.targetSpeedRadS, 2, ' rad/s');
     const driver = motor?.kind === 'dual-pwm-dc'
       ? ` · ${t.dcStates[motor.driverState] ?? t.noReading} ${numeric(motor.signedDuty * 100, 1, '%')}` : '';
@@ -709,8 +772,22 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     sensorReadings.textContent = `${t.encoder}${sensor ? ` (${sensor.instanceId})` : ''} ${numeric(degrees(sensor?.angleRad), 1, '°')}`;
     feedbackLoad.textContent = `${t.loadNow} ${numeric(value, 3, ' N·m')}`;
     const device = selectedDevice();
-    liveDevice.textContent = !device ? '' : `${device.connected ? t.on : t.off} · ${t.logicRail} ${numeric(device.logicVoltageV, 2, ' V')}` +
-      (device.kind === 'pca9685' ? ` · ${t.supplyRail} ${numeric(device.servoVoltageV, 2, ' V')}` : '');
+    const roller = device?.kind === 'roller485-lite';
+    const vccValue = device?.logicVoltageV;
+    const vplusValue = roller ? device.supplyVoltageV : device?.servoVoltageV;
+    const hasVcc = Number.isFinite(vccValue);
+    const hasVPlus = Number.isFinite(vplusValue);
+    const managed = supplyIsManaged(device);
+    vcc.field.hidden = !hasVcc;
+    vplus.field.hidden = !hasVPlus || managed;
+    managedSupply.hidden = !hasVPlus || !managed;
+    vcc.set(hasVcc ? device.instanceId : null, vccValue);
+    vplus.set(hasVPlus && !managed ? device.instanceId : null, vplusValue, roller ? ROLLER_VOLTAGE_LIMIT_V : SERVO_VOLTAGE_LIMIT_V);
+    liveDevice.textContent = !device ? '' : [
+      device.connected ? t.on : t.off,
+      ...(hasVcc ? [`${t.logicRail} ${numeric(vccValue, 2, ' V')}`] : []),
+      ...(hasVPlus ? [`${t.supplyRail} ${numeric(vplusValue, 2, ' V')}`] : []),
+    ].join(' · ');
     toggleConnection.textContent = device?.connected ? t.disconnect : t.connect;
     toggleOutput.textContent = device?.outputEnabled ? t.turnOffOutput : t.turnOnOutput;
     const outputs = list(system?.pwm).filter(pwm =>
@@ -742,12 +819,30 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     if (!frame) frame = win.requestAnimationFrame(() => { frame = 0; if (!disposed) drawRuntime(); });
   }
 
-  function changeLoad(clear) {
-    const jointId = joints.value;
-    return perform('system_environment', () => {
-      if (!system?.plant || !selectedJoint()) throw new Error(t.waiting);
-      return {externalJointTorqueNm: {...system.plant.environment.externalJointTorqueNm, [jointId]: clear ? 0 : readNumber(load)}};
-    }, value => { editedLoad = false; readResult(value); }, t.loadSet);
+  function queueRangeCommand(key, name, args, message, settled) {
+    rangeCommands.set(key, {name, args, message, settled});
+    runNextRangeCommand();
+  }
+
+  function runNextRangeCommand() {
+    if (busy || disposed || !rangeCommands.size) return;
+    const [key, {name, args, message, settled}] = rangeCommands.entries().next().value;
+    rangeCommands.delete(key);
+    void perform(name, args, readResult, message, settled);
+  }
+
+  function changeLoad(jointId, value, settled) {
+    queueRangeCommand(`load:${jointId}`, 'system_environment', () => {
+      if (!list(system?.plant?.joints).some(joint => joint.kind === 'revolute' && joint.id === jointId)) {
+        throw new Error(t.waiting);
+      }
+      return {externalJointTorqueNm: {...system.plant.environment.externalJointTorqueNm, [jointId]: value}};
+    }, t.loadSet, settled ?? drawRuntime);
+  }
+
+  function queueDeviceVoltage(instanceId, field, value, settled) {
+    queueRangeCommand(`voltage:${instanceId}:${field}`, 'system_device_fault',
+      {instanceId, patch:{[field]:value}}, t.stateChanged, settled);
   }
 
   function deviceChange(patch) {
@@ -840,9 +935,8 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
     drawView();
   });
   parameter.addEventListener('change', drawFields);
-  joints.addEventListener('change', () => { editedLoad = false; drawRuntime(); });
-  load.addEventListener('input', () => { editedLoad = true; });
-  devices.addEventListener('change', () => { reflectDeviceInputs(); drawRuntime(); });
+  joints.addEventListener('change', drawRuntime);
+  devices.addEventListener('change', drawRuntime);
   view.addEventListener('toggle', () => {
     if (view.open) { viewFailed = false; drawView(); }
     else releaseView();
@@ -858,6 +952,7 @@ export function mountProductSystemPanel({container, api, project, execute, onErr
       if (frame) win.cancelAnimationFrame(frame);
       releaseView();
       drafts.clear();
+      rangeCommands.clear();
       shell.remove();
     },
   };
