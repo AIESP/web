@@ -397,7 +397,7 @@ export async function createWorkbenchServices({
   const getControllerContext = (id,options={}) => {
     const current=controller.get();
     const selected=id ?? (listProjectTargets(current).some(target=>target.id===selectedControllerId)?selectedControllerId:'primary');
-    return describeControllerContext(current,controller.getTarget(selected),id=>catalog.products.find(product=>product.id===id),options);
+    return describeControllerContext(current,controller.getTarget(selected),id=>catalog.products.find(product=>product.id===id),{locale:globalThis.document?.documentElement?.lang??'zh-CN',...options});
   };
   const selectController = (id,{focus=true,active=true}={}) => {
     const target=controller.getTarget(id);

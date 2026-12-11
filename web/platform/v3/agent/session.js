@@ -107,7 +107,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
       }else if(effect.type==='tool'){
         task.phase='tool';setState({phase:'tool'});
         const call=scopeControllerCall(effect.call,task.controllerContext,registry.list());
-        emit({type:'tool_start',requestId:effect.requestId,call,context:effect.context,controllerContext:task.controllerContext,at:Date.now()});
+        emit({type:'tool_start',requestId:effect.requestId,call:copy(call),context:copy(effect.context),controllerContext:copy(task.controllerContext),at:Date.now()});
         // A pause requested before acceptance need not start a new side effect.
         if(task.pauseRequested)continue;
         await dispatch({type:'tool_started',context:copy(getContext()),requestId:effect.requestId});

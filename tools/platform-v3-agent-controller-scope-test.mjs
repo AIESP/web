@@ -23,7 +23,10 @@ test('actual agent WASM captures target once per message, keeps explicit targets
     if(effect.turn===1){viewed=viewed==='chassis'?'primary':'chassis';return {text:'',toolCalls:calls()};}
     return {text:'Completed target-scoped tools.',toolCalls:[]};
   }};
-  const session=await createAgentSession({registry:f.registry,getContext:context,getControllerContext:()=>target(viewed),provider,wasmBytes,onEvent:event=>events.push(event)});t.after(()=>session.dispose());
+  const session=await createAgentSession({registry:f.registry,getContext:context,getControllerContext:()=>target(viewed),provider,wasmBytes,onEvent:event=>{
+    events.push(structuredClone(event));
+    if(event.type==='tool_start'){event.controllerContext.id='primary';event.call.arguments.controllerId='primary';}
+  }});t.after(()=>session.dispose());
   assert.equal((await session.run('Inspect and build the viewed controller.')).status,'completed');
   assert.deepEqual(f.executions.map(call=>call.args),[{controllerId:'chassis'},{controllerId:'chassis'},{controllerId:'primary'},{}]);
   assert.equal(session.state.controllerContext.id,'chassis');

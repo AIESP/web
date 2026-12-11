@@ -163,7 +163,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   targetList.setAttribute('aria-label',tr('项目主控','Project controllers'));
   const selectedDetails=create('section',null,'v3-controller-details');
   const keyboardSection=targets.querySelector('.keyboard-section'),keyboardCaption=create('p',null,'helper v3-keyboard-target');
-  keyboardCaption.dataset.controllerId='primary';keyboardSection?.querySelector('.section-label')?.after(keyboardCaption);
+  keyboardCaption.dataset.keyboardController='primary';keyboardSection?.querySelector('.section-label')?.after(keyboardCaption);
   cleanups.push(()=>keyboardCaption.remove());
   selectedDetails.setAttribute('aria-label',tr('所选主控信息','Selected controller information'));
   const controllerActions=create('div',null,'v3-controller-project-actions');
