@@ -323,7 +323,8 @@ test('human recovery retries the same target once, while model loads stay nonint
 
 test('remote firmware rejects ambiguous, credentialed and invalid hash sources before changing a controller',async t=>{
   const {services,peer}=await fixture(t),before=peer.calls.length;
-  for(const remoteSource of [{url:'javascript:alert(1)'},{url:'https://user:secret@example.com/a.bin'},{url:'https://example.com/a.bin',manifestUrl:'https://example.com/a.json'},{url:'https://example.com/a.bin',sha256:'invalid'}]){
+  const credentialsUrl=new URL('https://example.com/a.bin');credentialsUrl.username='test-user';credentialsUrl.password='test-password';
+  for(const remoteSource of [{url:'javascript:alert(1)'},{url:credentialsUrl.href},{url:'https://example.com/a.bin',manifestUrl:'https://example.com/a.json'},{url:'https://example.com/a.bin',sha256:'invalid'}]){
     await assert.rejects(services.execute('firmware_load',{source:'remote',controllerId:'chassis',remoteSource}),error=>['INVALID_FIRMWARE_SOURCE','INVALID_ARGUMENTS'].includes(error.code));
   }
   assert.equal(peer.calls.length,before);

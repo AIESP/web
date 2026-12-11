@@ -126,7 +126,7 @@ async page => {
     assert(local.every(value=>Math.abs(value)<1),'Picking uses the selected body’s local frame after scenario placement');
     await page.getByRole('button',{name:'保存传感器',exact:true}).click();
     await page.waitForFunction(name=>aiespWorkbench.playground.observe().active.sensors.some(sensor=>sensor.name===name&&sensor.mount.bodyId==='chassis'),name);
-    return {local,surface,sensor:(await observe()).active.sensors.find(sensor=>sensor.name===name)};
+    return {localPoint:local,surface,sensor:(await observe()).active.sensors.find(sensor=>sensor.name===name)};
   };
   const camera=await addMounted('camera','前向相机');
   const lidar=await addMounted('lidar','顶部雷达');
@@ -186,6 +186,6 @@ async page => {
   await page.getByRole('button',{name:'暂停仿真',exact:true}).click();
   const final=await observe();
   return {passed:true,scenarioId:final.active.scenarioId,simTimeS:final.simTimeS,vehicle:final.vehicle,
-    camera:{mount:camera.sensor.mount,local:camera.local,surface:camera.surface,frame},lidar:{mount:lidar.sensor.mount,local:lidar.local,surface:lidar.surface,hits,rays:scan.pointsM.length},caption,
+    camera:{mount:camera.sensor.mount,local:camera.localPoint,surface:camera.surface,frame},lidar:{mount:lidar.sensor.mount,local:lidar.localPoint,surface:lidar.surface,hits,rays:scan.pointsM.length},caption,
     scope:'Ordinary UI placement, mounts, photos, LiDAR and environment readback with actual guest clock; no autonomous behavior or pass/fail assessment inferred.'};
 }
