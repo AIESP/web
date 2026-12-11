@@ -1,0 +1,25 @@
+.v3-object-actions-trigger{display:grid;place-items:center;flex:none;width:30px;min-height:30px;padding:0;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:21px;line-height:1;cursor:pointer}
+.v3-object-actions-trigger:hover,.v3-object-actions-trigger[aria-expanded=true]{background:var(--hover,#eaf1ed)}
+.v3-object-actions-trigger:focus-visible{outline:2px solid var(--green,#27795e);outline-offset:1px}
+.v3-object-actions-menu{position:fixed;z-index:1600;min-width:180px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:5px;background:var(--panel,#fff);color:var(--ink,#263c34);border:1px solid var(--line,#cadbd0);border-radius:8px;box-shadow:0 6px 24px #142d2329}
+.v3-object-action{display:grid;gap:3px;width:100%;padding:8px 10px;border:0;border-radius:5px;background:transparent;color:inherit;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+.v3-object-action:hover,.v3-object-action:focus-visible{background:var(--hover,#eef5f0);outline:0}
+.v3-object-action small{max-width:280px;color:var(--muted,#687b70);font-size:11px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+.v3-object-action:disabled{cursor:default;opacity:.65}
+.v3-object-action.is-danger{color:#a73e35}
+.v3-object-action-dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;overflow:hidden;box-sizing:border-box;border:1px solid var(--line,#cadbd0);border-radius:12px;background:var(--panel,#fff);color:var(--ink,#263c34);box-shadow:0 16px 70px #142d234d;font:13px/1.6 system-ui,sans-serif}
+.v3-object-action-dialog::backdrop{background:#13261e66}
+.v3-object-action-dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 34px);margin:0;min-height:0}
+.v3-object-action-dialog h2{flex:none;margin:0;padding:18px 20px 12px;font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+.v3-object-action-body{min-height:0;padding:0 20px 14px;overflow:auto;overscroll-behavior:contain}
+.v3-object-action-body p{margin:0 0 12px;overflow-wrap:anywhere}
+.v3-object-action-body h3{margin:14px 0 5px;font-size:13px}
+.v3-object-action-body ul{margin:5px 0;padding-left:20px;color:var(--muted,#536a5e)}
+.v3-object-action-body li{overflow-wrap:anywhere}
+.v3-object-action-body label{display:grid;gap:7px}
+.v3-object-action-body input{min-width:0;width:100%;padding:9px;border:1px solid var(--line,#cadbd0);border-radius:7px;background:var(--panel,#fff);color:inherit;box-sizing:border-box;font:inherit}
+.v3-object-action-footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:none;padding:12px 20px;border-top:1px solid var(--line,#cadbd0)}
+.v3-object-action-footer button{min-height:34px;padding:6px 13px;border:1px solid var(--line,#cadbd0);border-radius:6px;background:var(--panel,#fff);color:inherit;font:inherit;cursor:pointer}
+.v3-object-action-footer button.is-danger{background:#a94337;border-color:#a94337;color:#fff}
+.v3-object-action-footer button:disabled{opacity:.5;cursor:default}
+@media(max-width:640px){.v3-object-actions-trigger{width:36px;min-height:36px}.v3-object-action{min-height:40px}.v3-object-action-footer button{min-height:40px}.v3-object-action-body input{font-size:16px}}
