@@ -1,0 +1,26 @@
+.v3-ground-course {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px 0;
+  border-block: 1px solid var(--line, #d8e1da);
+}
+.v3-ground-course .v3-field { margin: 0; }
+.v3-ground-course select { width: 100%; min-width: 0; }
+.v3-ground-course-goal { margin: 0; line-height: 1.6; }
+.v3-ground-course-details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 9px;
+  margin: 0;
+  line-height: 1.55;
+}
+.v3-ground-course-details dt { color: var(--muted, #627267); }
+.v3-ground-course-details dd { margin: 0; overflow-wrap: anywhere; }
+.v3-ground-course-preparation, .v3-ground-course-status { margin: 0; line-height: 1.55; }
+.v3-ground-course-status { display: block; min-height: 1.55em; }
+.v3-ground-course .v3-playground-commands { flex-wrap: wrap; }
+@media (pointer: coarse) {
+  .v3-ground-course select, .v3-ground-course button { min-height: 44px; }
+}
