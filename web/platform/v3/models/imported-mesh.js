@@ -1,9 +1,10 @@
 import {decodeGlbMesh, glbNodeRecords} from './glb-mesh.js';
 import {
-  IMPORTED_MESH_KIND, MAX_GLB_BYTES, MODEL_MESH_MIME, MODEL_MESH_RESOURCE_TYPE,
+  IMPORTED_MESH_KIND, MAX_GLB_BYTES, MODEL_MESH_MIME, MODEL_MESH_RESOURCE_TYPE, MODEL_MESH_SOURCE_RESOURCE_TYPE,
   identityMeshPose, meshError, validateImportedMeshModel,
 } from './imported-mesh-schema.js';
 import {MAX_PROJECT_MODELS} from './parametric-model.js';
+import {normalizeImportedMesh} from './mesh-import-formats.js';
 
 export function listImportedMeshes(project) {
   return (project.models ?? []).filter(model => model.kind === IMPORTED_MESH_KIND);
@@ -42,41 +43,49 @@ function newMeshId(project, name) {
   return id;
 }
 
-/** Prepare a project change using only a user-selected GLB blob. */
-export async function prepareImportedMesh({file, project, store, id, name, assemblyId, preparation, signal}) {
-  if (!(file instanceof Blob) || file.size < 28) throw meshError('INVALID_GLB', 'Choose a local glTF 2.0 binary (.glb) file.');
-  if (file.size > MAX_GLB_BYTES) throw meshError('GLB_LIMIT', 'GLB files must be 64 MiB or smaller.');
+/** Validate and normalize local mesh files before preparing one atomic project change. */
+export async function prepareImportedMesh({file, files, unit, upAxis, project, store, id, name, assemblyId, preparation, signal}) {
   const models = project.models ?? [];
   if (models.length >= MAX_PROJECT_MODELS) throw meshError('GLB_LIMIT','Remove a project model before importing another.');
-  const sourceName = displayName(file.name ?? 'mesh.glb') || 'mesh.glb';
-  const label = displayName(name ?? sourceName.replace(/\.glb$/iu,'')) || 'Mesh';
+  const normalized = await normalizeImportedMesh({file,files,unit,upAxis,signal});
+  const {bytes,decoded,originals} = normalized;
+  const sourceName = displayName(file.name ?? normalized.mainPath) || 'mesh.glb';
+  const label = displayName(name ?? sourceName.replace(/\.(?:glb|gltf|stl|obj)$/iu,'')) || 'Mesh';
   const modelId = id ?? newMeshId(project, label);
   if (models.some(model => model.id === modelId)) throw meshError('MODEL_ID_COLLISION','This model ID is already in use.');
   signal?.throwIfAborted();
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  signal?.throwIfAborted();
-  const decoded = decodeGlbMesh(bytes);
+  const original = originals.length ? {format:normalized.format,unit:normalized.unit,axis:normalized.upAxis,
+    files:originals.map((entry,index) => ({path:entry.path,assetId:'pending-source-'+index}))} : undefined;
+  const converted = originals.length ? 'Imported locally from ' + normalized.format + ' (' + normalized.unit + ', ' + normalized.upAxis + '); normalized to metres/Y-up. Original inputs retained.' : undefined;
   const model = validateImportedMeshModel({
     kind:IMPORTED_MESH_KIND, id:modelId, name:label, assemblyId, assetId:'pending-mesh', pose:identityMeshPose(),
     nodes:glbNodeRecords(decoded), placements:[], source:{
-      format:'glb2', name:sourceName, axis:'y-up', unit:'m', preparation,
+      format:'glb2', name:sourceName, axis:'y-up', unit:'m',
+      preparation:preparation === undefined ? converted : preparation,
+      ...(original ? {original} : {}),
     },
   });
-  const digest = await store.putAsset(bytes,{kind:'source',mime:MODEL_MESH_MIME});
-  signal?.throwIfAborted();
-  const resource = {
-    id:'mesh-' + digest.sha256, type:MODEL_MESH_RESOURCE_TYPE, storage:'local',
-    sha256:digest.sha256, bytes:bytes.byteLength, mime:MODEL_MESH_MIME,
-  };
-  model.assetId = resource.id;
-  const existing = project.resources.find(entry => entry.id === resource.id);
-  if (existing && (existing.storage !== resource.storage || existing.sha256 !== resource.sha256 ||
-      existing.type !== resource.type || existing.mime !== resource.mime || existing.bytes !== resource.bytes)) {
-    throw meshError('MODEL_ID_COLLISION', 'The mesh asset ID is already used by a different resource.');
+  const resources = [...project.resources];
+  async function asset(data,mime,type,prefix) {
+    const digest = await store.putAsset(data,{kind:'source',mime});
+    signal?.throwIfAborted();
+    const resource = {id:prefix + digest.sha256,type,storage:'local',sha256:digest.sha256,bytes:data.byteLength,mime};
+    const existing = resources.find(entry => entry.id === resource.id);
+    if (existing && (existing.storage !== resource.storage || existing.sha256 !== resource.sha256 ||
+        existing.type !== resource.type || existing.mime !== resource.mime || existing.bytes !== resource.bytes)) {
+      throw meshError('MODEL_ID_COLLISION', 'The mesh asset ID is already used by a different resource.');
+    }
+    if (!existing) resources.push(resource);
+    return resource.id;
+  }
+  model.assetId = await asset(bytes,MODEL_MESH_MIME,MODEL_MESH_RESOURCE_TYPE,'mesh-');
+  for (let index=0; index<originals.length; index++) {
+    const entry = originals[index];
+    model.source.original.files[index].assetId = await asset(entry.bytes,entry.mime,MODEL_MESH_SOURCE_RESOURCE_TYPE,'mesh-source-');
   }
   return {model, statistics:decoded.statistics, operations:[
     {type:'set',field:'models',value:[...models,model]},
-    ...(existing ? [] : [{type:'set',field:'resources',value:[...project.resources,resource]}]),
+    ...(resources.length === project.resources.length ? [] : [{type:'set',field:'resources',value:resources}]),
   ]};
 }
 
@@ -108,10 +117,13 @@ export function editImportedMesh(project, {id, nodeId, pose, mount}) {
 export function removeImportedMesh(project, id) {
   const model = meshById(project, id);
   const models = (project.models ?? []).filter(entry => entry.id !== model.id);
-  const removeResource = !models.some(entry => entry.kind === IMPORTED_MESH_KIND && entry.assetId === model.assetId);
+  const own = new Set([model.assetId,...(model.source.original?.files ?? []).map(file => file.assetId)]);
+  const retained = new Set(models.filter(entry => entry.kind === IMPORTED_MESH_KIND).flatMap(entry =>
+    [entry.assetId,...(entry.source.original?.files ?? []).map(file => file.assetId)]));
+  const resources = project.resources.filter(entry => !own.has(entry.id) || retained.has(entry.id));
   return {operations:[
     {type:'set',field:'models',value:models},
-    ...(removeResource ? [{type:'set',field:'resources',value:project.resources.filter(entry => entry.id !== model.assetId)}] : []),
+    ...(resources.length === project.resources.length ? [] : [{type:'set',field:'resources',value:resources}]),
   ]};
 }
 

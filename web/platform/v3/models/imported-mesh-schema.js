@@ -1,6 +1,8 @@
 export const IMPORTED_MESH_KIND = 'imported-mesh';
 export const MODEL_MESH_MIME = 'model/gltf-binary';
 export const MODEL_MESH_RESOURCE_TYPE = 'model-mesh';
+export const MODEL_MESH_SOURCE_RESOURCE_TYPE = 'model-source';
+export const MAX_MESH_SOURCE_FILES = 64;
 export const MAX_GLB_BYTES = 64 * 1024 * 1024;
 export const MAX_GLB_NODES = 512;
 export const MAX_GLB_DEPTH = 32;
@@ -95,6 +97,30 @@ function declaredNodes(value) {
   return {nodes, byId};
 }
 
+function originalSource(value) {
+  fields(value,['format','unit','axis','files'],'Original mesh source');
+  if (!['glb2','gltf2','stl','obj'].includes(value.format) || !['m','mm','cm','in','ft'].includes(value.unit) ||
+      !['x-up','y-up','z-up'].includes(value.axis) ||
+      (['glb2','gltf2'].includes(value.format) && (value.unit !== 'm' || value.axis !== 'y-up'))) {
+    invalid('Original mesh sources must declare their supported format, source unit and up axis.');
+  }
+  if (!Array.isArray(value.files) || !value.files.length || value.files.length > MAX_MESH_SOURCE_FILES) {
+    invalid('Original mesh sources require up to 64 local input file references.');
+  }
+  const paths = new Set();
+  return {format:value.format,unit:value.unit,axis:value.axis,files:value.files.map(file => {
+    fields(file,['path','assetId'],'Original mesh file');
+    const path = file.path;
+    if (typeof path !== 'string' || !path || path.length > 240 || path !== path.trim() ||
+        /[\\:\x00-\x1f\x7f?#]/u.test(path) || path.startsWith('/') ||
+        path.split('/').some(part => !part || ['.','..','__proto__','prototype','constructor'].includes(part)) || paths.has(path)) {
+      invalid('Original mesh file paths must be unique safe relative paths.');
+    }
+    paths.add(path);
+    return {path,assetId:identifier(file.assetId,'Original mesh asset',RESOURCE_ID)};
+  })};
+}
+
 export function validateImportedMeshModel(value) {
   fields(value, ['kind','id','name','assemblyId','assetId','pose','nodes','placements','mount','source'], 'Imported mesh');
   if (value.kind !== IMPORTED_MESH_KIND) invalid('Expected an imported mesh.');
@@ -114,7 +140,7 @@ export function validateImportedMeshModel(value) {
       ...(item.mount === undefined ? {} : {mount:mount(item.mount)}),
     };
   });
-  fields(value.source, ['format','name','axis','unit','preparation'], 'Mesh source');
+  fields(value.source, ['format','name','axis','unit','preparation','original'], 'Mesh source');
   if (value.source.format !== 'glb2' || value.source.axis !== 'y-up' || value.source.unit !== 'm') {
     invalid('Mesh sources use glTF 2.0 GLB coordinates in metres, with Y up.');
   }
@@ -131,6 +157,7 @@ export function validateImportedMeshModel(value) {
     source:{
       format:'glb2', name:labelText(value.source.name, 'Mesh source name', 160), axis:'y-up', unit:'m',
       ...(value.source.preparation === undefined ? {} : {preparation:labelText(value.source.preparation, 'Mesh coordinate preparation', 600)}),
+      ...(value.source.original === undefined ? {} : {original:originalSource(value.source.original)}),
     },
   };
 }

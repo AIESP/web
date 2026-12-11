@@ -1,5 +1,5 @@
 import {validateProjectModels} from './models/parametric-model.js';
-import {validateImportedMeshModel,IMPORTED_MESH_KIND,MODEL_MESH_MIME,MODEL_MESH_RESOURCE_TYPE,MAX_GLB_BYTES} from './models/imported-mesh-schema.js';
+import {validateImportedMeshModel,IMPORTED_MESH_KIND,MODEL_MESH_MIME,MODEL_MESH_RESOURCE_TYPE,MODEL_MESH_SOURCE_RESOURCE_TYPE,MAX_GLB_BYTES} from './models/imported-mesh-schema.js';
 import {validateProjectControllers,reconcileProjectControllers,advanceProjectTargetGeneration,beginProjectTargetEpoch,applyProjectTargetChanges,resolveProjectTarget,projectTargetContext} from './project-targets.js';
 import {normalizePlayground} from './playground/presets.js';
 
@@ -127,6 +127,13 @@ export function validateProject(project,{validateScene,forbiddenValues=[]}={}) {
   for(const model of project.models??[])if(model.kind===IMPORTED_MESH_KIND) {
     const resource=project.resources.find(item=>item.id===model.assetId);
     if(!resource||resource.type!==MODEL_MESH_RESOURCE_TYPE||resource.storage!=='local'||resource.mime!==MODEL_MESH_MIME||!Number.isSafeInteger(resource.bytes)||resource.bytes<28||resource.bytes>MAX_GLB_BYTES)fail('INVALID_RESOURCE','An imported mesh must reference a bounded local GLB original asset.');
+    let originalBytes=0;const originals=new Set();
+    for(const file of model.source.original?.files??[]) {
+      const input=project.resources.find(item=>item.id===file.assetId);
+      if(!input||input.type!==MODEL_MESH_SOURCE_RESOURCE_TYPE||input.storage!=='local'||!['model/gltf-binary','model/gltf+json','model/stl','text/plain','application/octet-stream'].includes(input.mime)||!Number.isSafeInteger(input.bytes)||input.bytes<1||input.bytes>MAX_GLB_BYTES)fail('INVALID_RESOURCE','Original mesh inputs must reference bounded local source resources.');
+      if(!originals.has(input.sha256)){originals.add(input.sha256);originalBytes+=input.bytes;}
+    }
+    if(originalBytes>MAX_GLB_BYTES)fail('INVALID_RESOURCE','Original mesh inputs exceed the 64 MiB source budget.');
   }
   if(!Array.isArray(project.checkpoints)||project.checkpoints.length>PROJECT_LIMITS.checkpoints)fail('PROJECT_LIMIT','Invalid or excessive task checkpoints.');
   const checkpointIds=new Set();
