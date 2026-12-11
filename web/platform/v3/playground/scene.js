@@ -113,6 +113,7 @@ function viewPose(layer,id,body) {
 export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true}={}) {
   const {eyeM,targetM} = viewPose(layer,id,body);
   const eye = toMm(eyeM), target = toMm(targetM);
+  if (id==='overview' && camera.aspect<1.35) eye.sub(target).multiplyScalar(1.35/camera.aspect).add(target);
   camera.up.set(0,1,0);
   const parent = layer.group.parent;
   if (followOrbit && parent) {

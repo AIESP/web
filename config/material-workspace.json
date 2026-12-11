@@ -41893,8 +41893,8 @@
     },
     {
       "path": "web/platform/network-ui.css",
-      "sha256": "a88843dc2307eaf1bd6a97c1a99ee8f666fed4038535271c04b0cf7e6eb33e91",
-      "bytes": 2919,
+      "sha256": "d2dddc1df11eb062a057d5dda163628ba2efcb9ca8183b42fbdf731cad1dc588",
+      "bytes": 2997,
       "mode": 420,
       "originalSha256": "c1581a578395b0e6a4d1dc55213303834b7e7746711645810119d2717f603bbc"
     },
@@ -42595,10 +42595,11 @@
     },
     {
       "path": "web/platform/v3/playground/scene.js",
-      "sha256": "8ef42140b3a23a8d1c4d1e67b7d77bd22f42767ef31a554bb8f7794ad2c5e032",
-      "bytes": 5686,
+      "sha256": "0054024ab0ef2ec94b11c830fda696ce6ca28ccbbe6d01e967b069b82e3e5be0",
+      "bytes": 5795,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "8ef42140b3a23a8d1c4d1e67b7d77bd22f42767ef31a554bb8f7794ad2c5e032"
     },
     {
       "path": "web/platform/v3/playground/workbench.js",
