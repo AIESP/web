@@ -78,7 +78,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   let agentOperation,resumeRecord;
   const checkpointStore=createTaskCheckpointStore({getContext:currentContext});
   const taskTime=new Intl.DateTimeFormat(aiLanguage?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-  let connectionStorePromise,projectDiagram;
+  let connectionStorePromise,projectDiagram,serviceEventsStop,pendingSourceRecovery;
   const report=error=>{onError(error);announce(error?.message||String(error),true);};
   const header=text('header','v3-header');header.id='v3-header';
   const brand=text('a','v3-brand');brand.href='./';brand.setAttribute('aria-label',aiText('AIESP 工作台',"AIESP Workbench"));brand.append(text('span','v3-brand-mark','E·'),text('strong','','AIESP'));
@@ -458,6 +458,12 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     aiContext.textContent=task?aiText(`本次任务：${label(task)}`,`Task target: ${label(task)}`):aiText(`查看主控：${label(target)||latestState.product?.name||'未选择设备'}`,`Viewing: ${label(target)||latestState.product?.name||'No controller'}`);
     if(task&&target?.id!==task.id)aiContext.textContent+=aiText(`；当前查看 ${label(target)}`,`; viewing ${label(target)}`);
   }
+  function showSourceRecovery(){
+    const recovered=pendingSourceRecovery,current=serviceSet.project?.controller?.get?.();
+    if(!recovered||recovered.projectId!==current?.projectId||!Number.isSafeInteger(recovered.assetCount)||recovered.assetCount<1)return;
+    pendingSourceRecovery=null;
+    announce(aiText(`已从内置项目包恢复 ${recovered.assetCount} 个源资源，项目中的修改已保留。`,`Recovered ${recovered.assetCount} source assets from the built-in archive. Your project edits were preserved.`));
+  }
   function paintRuntime(){clock.textContent=formatSimulationTime(latestState.stats?.time);const names={idle:aiText('未启动',"Not started"),configured:aiText('配置就绪',"Configured"),loading:aiText('正在加载',"Loading"),ready:aiText('固件就绪',"Firmware ready"),running:aiText('仿真运行中',"Running"),paused:aiText('仿真已暂停',"Paused"),error:aiText('运行失败',"Runtime error"),disposed:aiText('运行已结束',"Stopped")};runtimeFooter.textContent=names[latestState.status]||latestState.status;runtimeFooter.dataset.status=latestState.status;modelName.textContent=aiText('外观与贴纸','Appearance and stickers');paintControllerContext();}
   function queueSensors(){if(sensorFrame||disposed)return;sensorFrame=win.requestAnimationFrame(()=>{sensorFrame=0;paintSensors();});}
   function paintSensors(){if(!sensors.isConnected||!sensors.getClientRects().length)return;const values=telemetryValues(latestState,document.documentElement.lang),primary=values[0];if(activeSignal!==primary?.id){samples.length=0;activeSignal=primary?.id;}sensorValue.textContent=primary?`${primary.value.toFixed(primary.unit==='g'?3:1)}${primary.unit}`:'—';sensorName.textContent=primary?.name||aiText('设备信号',"Device signal");sensorSource.textContent=primary?.source||aiText('此设备尚无可显示的信号',"No signals available for this device");sensorRows.replaceChildren(...values.slice(0,8).map(value=>{const row=text('div','v3-sensor-row');row.append(text('span','',value.name),text('strong','',`${value.value.toFixed(value.unit==='g'?3:1)} ${value.unit}`));return row;}));if(primary){samples.push(primary.value);if(samples.length>160)samples.shift();const low=Math.min(...samples),high=Math.max(...samples),range=high-low||1;chartLine.setAttribute('points',samples.map((value,i)=>`${samples.length===1?0:i/(samples.length-1)*470+5},${110-(value-low)/range*100}`).join(' '));}else{samples.length=0;chartLine.setAttribute('points','');}}
@@ -555,7 +561,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     finally { projectSavePromise=null;saving=false; }
   }
 
-  function paintProject(){const service=serviceSet.project,value=service?.controller?.get?.();sceneContent.dataset.sceneConfigured=String(!!value?.workspace?.playground);projectButton.querySelector('span').textContent=value?.name||aiText('未命名项目',"Untitled project");saveState.textContent=saveFooter.textContent=value?projectStatus:aiText('场景自动保存',"Scene autosave");projectSummary.textContent=value?aiText(`${Object.keys(value.files).length} 个源文件 · 修订 ${value.revision}`,`${Object.keys(value.files).length} source files · revision ${value.revision}`):aiText('项目服务未连接；现有设备与场景仍可使用。',"Project service unavailable. The current device and scene are still usable.");for(const entry of Object.values(projectEntries))entry.disabled=!value;newFile.disabled=!value;saveCode.disabled=!value||!selectedFile;renderFiles();toolsFooter.textContent=serviceSet.registry?aiText('项目工具已连接',"Project tools connected"):aiText('项目工具未连接',"Project tools unavailable");}
+  function paintProject(){const service=serviceSet.project,value=service?.controller?.get?.();sceneContent.dataset.sceneConfigured=String(!!value?.workspace?.playground);projectButton.querySelector('span').textContent=value?.name||aiText('未命名项目',"Untitled project");saveState.textContent=saveFooter.textContent=value?projectStatus:aiText('场景自动保存',"Scene autosave");projectSummary.textContent=value?aiText(`${Object.keys(value.files).length} 个源文件 · 修订 ${value.revision}`,`${Object.keys(value.files).length} source files · revision ${value.revision}`):aiText('项目服务未连接；现有设备与场景仍可使用。',"Project service unavailable. The current device and scene are still usable.");for(const entry of Object.values(projectEntries))entry.disabled=!value;newFile.disabled=!value;saveCode.disabled=!value||!selectedFile;renderFiles();toolsFooter.textContent=serviceSet.registry?aiText('项目工具已连接',"Project tools connected"):aiText('项目工具未连接',"Project tools unavailable");showSourceRecovery();}
   function renderFiles(){
     const value=serviceSet.project?.controller?.get?.(),files=value?.files ?? {};
     const folders=new Map();
@@ -1187,7 +1193,9 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     }).finally(()=>{editorLoading=null;});return editorLoading;
   }
   async function connectServices(next){
-    win.clearTimeout(saveTimer);projectStop?.();workspaceStop?.();serviceSet={...serviceSet,...next};
+    win.clearTimeout(saveTimer);projectStop?.();workspaceStop?.();serviceEventsStop?.();serviceSet={...serviceSet,...next};
+    serviceEventsStop=serviceSet.subscribe?.(event=>{if(event.type==='source-assets-recovered'){pendingSourceRecovery=event;showSourceRecovery();}});
+    pendingSourceRecovery=next.sourceRecovery??pendingSourceRecovery;
     if(next.actions)actions={...actions,...next.actions};
     if (next.agentSession) connectAgentSession(next.agentSession,next.agentModel);
     const project=serviceSet.project;
@@ -1227,7 +1235,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     setBuildDiagnostics(items){buildDiagnostics=items;advancedEditor?.setDiagnostics?.(items);},
     openProjectFile:openFile,
     appendBuildLog(line){buildLog.textContent=(buildLog.textContent===aiText('编译环境未连接。源码编辑与导入已有固件仍可使用。',"Compiler not connected. You can still edit source and import existing firmware.")?'':buildLog.textContent+'\n')+bounded(line,4000);if(buildLog.textContent.length>65536)buildLog.textContent=buildLog.textContent.slice(-65536);},
-    dispose(){if(disposed)return;disposed=true;win.clearTimeout(saveTimer);win.clearInterval(agentClock);if(markdownFrame)win.cancelAnimationFrame(markdownFrame);checkpointStore.close();projectDiagram?.dispose();void connectionStorePromise?.then(store=>store.close(),()=>{});win.clearTimeout(announce.timer);if(sensorFrame)win.cancelAnimationFrame(sensorFrame);projectStop?.();workspaceStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();legacyDialog.remove();notice.remove();css.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
+    dispose(){if(disposed)return;disposed=true;win.clearTimeout(saveTimer);win.clearInterval(agentClock);if(markdownFrame)win.cancelAnimationFrame(markdownFrame);checkpointStore.close();projectDiagram?.dispose();void connectionStorePromise?.then(store=>store.close(),()=>{});win.clearTimeout(announce.timer);if(sensorFrame)win.cancelAnimationFrame(sensorFrame);projectStop?.();workspaceStop?.();serviceEventsStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();legacyDialog.remove();notice.remove();css.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
   };
   showResource(resource);overlay=null;paintRuntime();queueSensors();renderObjects();paintLayout();paintProject();await connectServices(services);win.requestAnimationFrame(()=>dockPanels.layout());return controller;
 }
