@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "license": "CC0-1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "assetId": "coral_mud_01",
+      "source": "https://polyhaven.com/a/coral_mud_01",
+      "inputs": [
+        {
+          "assetPath": "Diffuse.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coral_mud_01/coral_mud_01_diff_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coral_mud_01/coral_mud_01_diff_1k.jpg",
+          "sourceBytes": 827516,
+          "sourceSha256": "42fdaea6fd0263678f70332add3c109fdd54e4c32b61fc98cc054d4f1a9dead1",
+          "sourcePublishedMd5": "36bd5977851de97b3c78e38fcba23d1b",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        },
+        {
+          "assetPath": "nor_gl.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coral_mud_01/coral_mud_01_nor_gl_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coral_mud_01/coral_mud_01_nor_gl_1k.jpg",
+          "sourceBytes": 1177136,
+          "sourceSha256": "d19d8ac5cab1b4c524e51ea91dbeb12dc3d986772b5d280d434096228e5dda38",
+          "sourcePublishedMd5": "47d2e67363d6d90b2a9fc7f10dd0fbc0",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        },
+        {
+          "assetPath": "arm.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coral_mud_01/coral_mud_01_arm_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coral_mud_01/coral_mud_01_arm_1k.jpg",
+          "sourceBytes": 336138,
+          "sourceSha256": "54037c562ab1fb106deef7742c3d5437474e4a28566c482015d0d80a6c2cb7ce",
+          "sourcePublishedMd5": "85eaa8b4f83ff8ab2b1056630ad70142",
+          "retrievedAt": "2026-12-11T03:26:26+00:00"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "reef-sediment-color.webp",
+          "bytes": 427218,
+          "sha256": "8aefb2dbc28b9dd65c60d75880fe85faa4103d226e0b44dc04c1404ca3eeb953",
+          "processing": "WebP width 1024, quality 86; Diffuse map"
+        },
+        {
+          "path": "reef-sediment-normal.webp",
+          "bytes": 271088,
+          "sha256": "5bd4d18828980eab34a92508b29a85ac73a4264833eb48f63ae9041be4e62d38",
+          "processing": "WebP width 768, quality 90; nor_gl map"
+        },
+        {
+          "path": "reef-sediment-arm.webp",
+          "bytes": 102906,
+          "sha256": "392e8b2557cb37ae65bb00e512d7d71e1d753179ff70976ddf811d28faabc799",
+          "processing": "WebP width 512, quality 87; arm map"
+        }
+      ]
+    },
+    {
+      "assetId": "rock_07",
+      "source": "https://polyhaven.com/a/rock_07",
+      "inputs": [
+        {
+          "assetPath": "rock_07.gltf",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_07/rock_07_1k.gltf",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_07/rock_07_1k.gltf",
+          "sourceBytes": 2979,
+          "sourceSha256": "efcc2dcaa133ff8ad5c865dc2135772e8f5dbc83fa38db2ee2cf25382436b6e6",
+          "sourcePublishedMd5": "2bdb563c126a9d284e60e94951759e2f",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        },
+        {
+          "assetPath": "rock_07.bin",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_07/rock_07.bin",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_07/rock_07.bin",
+          "sourceBytes": 468936,
+          "sourceSha256": "e4a532a6d6cf4a08c288f501b790f32cba0528136a29959ce774c3cd39369e7e",
+          "sourcePublishedMd5": "817b2cfd1626cb06f18a825f87f58ec3",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        },
+        {
+          "assetPath": "textures/rock_07_arm_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_arm_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_arm_1k.jpg",
+          "sourceBytes": 309735,
+          "sourceSha256": "1ed76e9a8542c76bdc6b7b018720ae1f52cd75d9f5ae719f613de3f5032cf4da",
+          "sourcePublishedMd5": "530bfd2a510fe6f778bb1198a2395574",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        },
+        {
+          "assetPath": "textures/rock_07_diff_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_diff_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_diff_1k.jpg",
+          "sourceBytes": 635452,
+          "sourceSha256": "8ff1965aa1664cc4abcc0131c44ee2b97ab14d6e131d7a51429ff261eeb101c8",
+          "sourcePublishedMd5": "b68ac1824bb3bd3867641b830ad02099",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        },
+        {
+          "assetPath": "textures/rock_07_nor_gl_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_nor_gl_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_nor_gl_1k.jpg",
+          "sourceBytes": 766986,
+          "sourceSha256": "57cb2210951aeb376164fce5f7c65f03e5599def04873b56cad0f173c275d78d",
+          "sourcePublishedMd5": "d3a2a0df0db0177c4df8ef644b003652",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "reef-boulder.glb",
+          "bytes": 835104,
+          "sha256": "65d8b76606cf1fba0cc251d57b1e5bdddb2a2e270c2388e9c55acdd924e38eee",
+          "processing": "Original scan mesh packed as GLB 2.0 with embedded JPEG color 1024, OpenGL normal 768 and ARM 512 maps; moderate AO from ARM red channel. No mesh decimation."
+        }
+      ]
+    },
+    {
+      "assetId": "rock_face_01",
+      "source": "https://polyhaven.com/a/rock_face_01",
+      "inputs": [
+        {
+          "assetPath": "rock_face_01.gltf",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_face_01/rock_face_01_1k.gltf",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_face_01/rock_face_01_1k.gltf",
+          "sourceBytes": 2793,
+          "sourceSha256": "96c332c01d173a2431115f3bac29be101fba341e5500e2a08e384f4edd17299e",
+          "sourcePublishedMd5": "b4855bc7e841a17a94332561a9b301c0",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        },
+        {
+          "assetPath": "textures/rock_face_01_arm_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_01/rock_face_01_arm_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_01/rock_face_01_arm_1k.jpg",
+          "sourceBytes": 693610,
+          "sourceSha256": "59128c79d207a50a69a38002986135ade3b19642d26158cec141eca41578c9ca",
+          "sourcePublishedMd5": "5799e7f5546350576b87bf67c34fb49f",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        },
+        {
+          "assetPath": "textures/rock_face_01_nor_gl_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_01/rock_face_01_nor_gl_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_01/rock_face_01_nor_gl_1k.jpg",
+          "sourceBytes": 1023400,
+          "sourceSha256": "9a9d85b9a01f4e24fc9ceec8baf96c019f552bca69591ff544c7a725e28b1d97",
+          "sourcePublishedMd5": "46e01f5c3b8ac4463aeef2b4c61d1cd4",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        },
+        {
+          "assetPath": "textures/rock_face_01_diff_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_01/rock_face_01_diff_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_01/rock_face_01_diff_1k.jpg",
+          "sourceBytes": 853749,
+          "sourceSha256": "41bd26ed2db1332b1ebb4b1326fd8af4d21f0f0eb57b8ea385033115c722cfdb",
+          "sourcePublishedMd5": "98ee9f024a6383d7e6cab44ed41e1f15",
+          "retrievedAt": "2026-12-11T03:26:28+00:00"
+        },
+        {
+          "assetPath": "rock_face_01.bin",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_face_01/rock_face_01.bin",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_face_01/rock_face_01.bin",
+          "sourceBytes": 476436,
+          "sourceSha256": "873eac0319333e92bc96ddeedf8ebf69dc3c68ff1dfe32d8c14ddc165cdb20ac",
+          "sourcePublishedMd5": "06caed23e725af568b64f8cbee210c1c",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "reef-ledge.glb",
+          "bytes": 1065964,
+          "sha256": "fa157dcf00b45dfa05154b0e4616acd73b1035a4c276faf4f1fce877004059b2",
+          "processing": "Original scan mesh packed as GLB 2.0 with embedded JPEG color 1024, OpenGL normal 768 and ARM 512 maps; moderate AO from ARM red channel. No mesh decimation."
+        }
+      ]
+    },
+    {
+      "assetId": "small_harbor_01",
+      "source": "https://polyhaven.com/a/small_harbor_01",
+      "inputs": [
+        {
+          "assetPath": "panorama.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/small_harbor_01.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/small_harbor_01.jpg",
+          "sourceBytes": 4201399,
+          "sourceSha256": "5a8faf4e0e0c40ad0466ce5e0f44279ef99a65108e0f0edd54d5cf89149e9db6",
+          "sourcePublishedMd5": "d9c2bf3855240838ac689ee327a218a0",
+          "retrievedAt": "2026-12-11T03:26:29+00:00"
+        },
+        {
+          "assetPath": "1k.hdr",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/small_harbor_01_1k.hdr",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/small_harbor_01_1k.hdr",
+          "sourceBytes": 1514171,
+          "sourceSha256": "6a0f8702de4f4156836cde30162b470e8dd9da014b0a32689f95ae863af653b2",
+          "sourcePublishedMd5": "ebcdb95771e65829f16a3f870b66d3d8",
+          "retrievedAt": "2026-12-11T03:28:24+00:00"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "harbor-environment.webp",
+          "bytes": 245066,
+          "sha256": "19f633d50bf792071f315c6441ddb6d09c72cd73e695770535276d34846ded25",
+          "processing": "Tonemapped equirectangular harbor panorama encoded as WebP at width 2048."
+        },
+        {
+          "path": "harbor-light.hdr",
+          "bytes": 1514171,
+          "sha256": "6a0f8702de4f4156836cde30162b470e8dd9da014b0a32689f95ae863af653b2",
+          "processing": "Unmodified 1K Radiance RGBE environment lighting and panorama."
+        }
+      ]
+    },
+    {
+      "assetId": "wood_planks_grey",
+      "source": "https://polyhaven.com/a/wood_planks_grey",
+      "inputs": [
+        {
+          "assetPath": "Diffuse.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks_grey/wood_planks_grey_diff_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks_grey/wood_planks_grey_diff_1k.jpg",
+          "sourceBytes": 228279,
+          "sourceSha256": "d758be23e8fe7bfbd73bc4ab257cfd59406e1835f6557c12a67cd4fdb15de0d8",
+          "sourcePublishedMd5": "f2b4a70fed329c13850917c5f2d1498c",
+          "retrievedAt": "2026-12-11T03:26:26+00:00"
+        },
+        {
+          "assetPath": "nor_gl.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks_grey/wood_planks_grey_nor_gl_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks_grey/wood_planks_grey_nor_gl_1k.jpg",
+          "sourceBytes": 157419,
+          "sourceSha256": "5e570e57d688b016b217b9e8e0592f9a8b3364406e22bf6cd775da990452bdb6",
+          "sourcePublishedMd5": "fe633ea606ac22b732d4204a7fa52b03",
+          "retrievedAt": "2026-12-11T03:26:26+00:00"
+        },
+        {
+          "assetPath": "arm.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks_grey/wood_planks_grey_arm_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks_grey/wood_planks_grey_arm_1k.jpg",
+          "sourceBytes": 155198,
+          "sourceSha256": "0464853147811dd6dcf9f286ca3753fb63fa654d081ae708070fbf0fd4614d97",
+          "sourcePublishedMd5": "2da2c5b43105bd0b1bcc8712e8164406",
+          "retrievedAt": "2026-12-11T03:26:27+00:00"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "weathered-pier-color.webp",
+          "bytes": 98336,
+          "sha256": "4616761b3da21e9e3a7fedfad5b34744076439387e761c3f02b1c951337f77ac",
+          "processing": "WebP width 768, quality 87; Diffuse map"
+        },
+        {
+          "path": "weathered-pier-normal.webp",
+          "bytes": 41948,
+          "sha256": "52df29843261db95eb34e71c1a2da708fc72682b5a401cc3696644f5aea112a9",
+          "processing": "WebP width 512, quality 92; nor_gl map"
+        },
+        {
+          "path": "weathered-pier-arm.webp",
+          "bytes": 24492,
+          "sha256": "c1548ca348a944defc873e28548b8a12674ac9de0f4d4f411e75c123545d3552",
+          "processing": "WebP width 512, quality 87; arm map"
+        }
+      ]
+    }
+  ]
+}
