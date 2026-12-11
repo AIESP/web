@@ -1,3 +1,6 @@
+import {mergeGeometries} from '../vendor/BufferGeometryUtils.js';
+import {waterBedHeight} from '../water-course.js';
+
 const asset = file => new URL('../assets/water/'+file,import.meta.url);
 
 const sediment = {
@@ -8,10 +11,6 @@ const timber = {
   albedo:asset('weathered-pier-color.webp'),normal:asset('weathered-pier-normal.webp'),
   arm:asset('weathered-pier-arm.webp'),tileM:.46,color:'#c0b19c',roughness:.86,normalStrength:.56,
 };
-
-const maxWaterX = 3.5;
-const nearWaterZ = 1.7;
-const farWaterZ = -8.5;
 
 function seededRandom(seed) {
   return () => {
@@ -30,7 +29,7 @@ function coating(THREE) {
   const applied = new Set();
   function visit(node) {
     node.traverse(object=>{
-      if (!object.isMesh || object.isInstancedMesh) return;
+      if (!object.isMesh) return;
       for (const material of [object.material].flat()) {
         if (!material?.isMeshStandardMaterial || applied.has(material)) continue;
         applied.add(material);
@@ -43,7 +42,7 @@ function coating(THREE) {
             '#include <common>\nuniform mat4 lagoonSpace;\nvarying vec3 lagoonPosition;',
           ).replace(
             '#include <project_vertex>',
-            '#include <project_vertex>\nlagoonPosition = (lagoonSpace * modelMatrix * vec4(transformed, 1.0)).xyz;',
+            '#include <project_vertex>\nvec4 lagoonLocal = vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nlagoonLocal = instanceMatrix * lagoonLocal;\n#endif\nlagoonPosition = (lagoonSpace * modelMatrix * lagoonLocal).xyz;',
           );
           shader.fragmentShader = shader.fragmentShader.replace('#include <common>',seaFragments).replace(
             '#include <opaque_fragment>',
@@ -108,8 +107,8 @@ varying vec3 waterAxisZ;
 void main() {
   vec3 surface = position;
   vec2 p = surface.xz;
-  float nearBasin = 1.0-smoothstep(3.7,6.4,max(abs(p.x),abs(p.y+3.4)*.69));
-  surface.y += .012*lagoonRipples*sin(dot(p,lagoonWind)*6.2-lagoonTime*2.55)*nearBasin;
+  surface.y += .018*lagoonRipples*sin(dot(p,lagoonWind)*6.2-lagoonTime*2.55);
+  surface.y += .07*lagoonRipples*sin(dot(p,lagoonWind)*.36-lagoonTime*1.05);
   vec4 world = modelMatrix * vec4(surface,1.0);
   waterWorld = world.xyz;
   waterPosition = p;
@@ -161,7 +160,7 @@ void main() {
   float fine = (r3.x+r3.y)*.67;
   float facing = clamp(abs(dot(eye,n)),0.0,1.0);
   float fresnel = .0204+.9796*pow(1.0-facing,5.0);
-  float channelDepth = max(smoothstep(.90,2.75,-p.y),smoothstep(3.55,6.4,abs(p.x)));
+  float channelDepth = smoothstep(25.0,260.0,-p.y);
   vec3 reflected = reflect(-eye,n);
   reflected.y = max(.012,reflected.y);
   float sparkle = pow(max(dot(normalize(reflected),lagoonSun),0.0),126.0);
@@ -171,7 +170,7 @@ void main() {
   upper += vec3(.93,.77,.50)*sparkle*.42*lagoonSunPower;
   upper *= .44*lagoonSkyPower+.56*min(lagoonSunPower,1.6);
   float alpha = max(.16,fresnel+(1.0-fresnel)*haze);
-  float shoreBand = smoothstep(1.42,1.68,p.y)*clamp(1.0-abs(p.x)*.18,0.0,1.0);
+  float shoreBand = smoothstep(49.0,66.0,p.y);
   float foam = shoreBand*smoothstep(.90,1.0,sin(p.x*32.0+p.y*35.0+lagoonTime*.9)*.72+fine*.28)*.42*lagoonRipples;
   upper = mix(upper,vec3(.72,.77,.70),clamp(foam,0.0,.35));
   if (eye.y < 0.0) {
@@ -185,20 +184,15 @@ void main() {
     upper = mix(upper,horizonColor,1.0-exp(-travelM*1.22/lagoonClarity));
     alpha = totalReflection ? .97 : .73;
   }
-  float horizon = 1.0-smoothstep(27.0,47.0,length(p));
+  float horizon = 1.0-smoothstep(430.0,590.0,length(p));
   gl_FragColor = vec4(upper,clamp(alpha+foam*.40,.0,.99)*horizon);
   #include <colorspace_fragment>
 }
 `;
 
-function waveGrid(THREE) {
-  const x = [-52,-34,-22,-16,-12,-9,-7,-5.7,-4.7,-4.0];
-  const z = [-54,-36,-24,-17,-13,-11,-9.9,-9.0];
-  const east = x.slice().reverse().map(value=>-value);
-  for(let i=0;i<=84;i++)x.push(-maxWaterX+maxWaterX*2*i/84);
-  for(let i=0;i<=128;i++)z.push(farWaterZ+(nearWaterZ-farWaterZ)*i/128);
-  x.push(...east);
-  z.push(2.2,3.4,4.6,6.2,8.8,13,20,33,52);
+export function waterSurfaceGeometry(THREE,bounds={minM:[-170,-70,-350],maxM:[170,2,70]}) {
+  const x=Array.from({length:85},(_,i)=>bounds.minM[0]-55+(bounds.maxM[0]-bounds.minM[0]+110)*i/84);
+  const z=Array.from({length:109},(_,i)=>bounds.minM[2]-55+(bounds.maxM[2]-bounds.minM[2]+110)*i/108);
   const points=[],indices=[];
   for(const depth of z) for(const across of x) points.push(across,0,depth);
   for(let row=0;row<z.length-1;row++){
@@ -213,8 +207,8 @@ function waveGrid(THREE) {
   return geometry;
 }
 
-function lagoonSurface(THREE,root,sky,uniforms) {
-  const geometry = waveGrid(THREE);
+function lagoonSurface(THREE,root,sky,uniforms,bounds) {
+  const geometry = waterSurfaceGeometry(THREE,bounds);
   const material = new THREE.ShaderMaterial({
     uniforms:{...uniforms,harborSky:{value:sky}},vertexShader:waterVertex,fragmentShader:waterFragment,
     side:THREE.DoubleSide,transparent:true,depthWrite:false,
@@ -241,174 +235,137 @@ function fitRock(THREE,source,size,turn) {
   return shell;
 }
 
-function shapeSeafloor(THREE,mesh,item) {
-  const {sizeM:[width,depth,length],positionM:[x,,z]} = item;
-  const geometry = new THREE.BoxGeometry(width,depth,length,40,1,42);
-  const positions = geometry.attributes.position;
-  for (let i=0;i<positions.count;i++){
-    const at = positions.getY(i);
-    if (at < depth*.49) continue;
-    const px = positions.getX(i) + x, pz = positions.getZ(i) + z;
-    const ripple = Math.sin(px*9.45+pz*5.2+.85*Math.cos(pz*2.7))*.5+.5;
-    const hill = Math.sin(px*3.17-pz*2.72)*.5+.5;
-    positions.setY(i,at-.011*ripple-.008*hill);
+function metricUV(THREE,geometry,tileM) {
+  const p=geometry.attributes.position,n=geometry.attributes.normal,uv=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++) {
+    const [x,y,z]=[p.getX(i),p.getY(i),p.getZ(i)],a=[Math.abs(n.getX(i)),Math.abs(n.getY(i)),Math.abs(n.getZ(i))];
+    const top=a[1]>=a[0]&&a[1]>=a[2];
+    uv[i*2]=(top?x:a[0]>=a[2]?-z:x)/tileM;
+    uv[i*2+1]=(top?-z:y)/tileM;
   }
-  geometry.computeVertexNormals();
-  mesh.geometry.dispose();
-  mesh.geometry = geometry;
-  mesh.receiveShadow = true;
+  geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));
 }
 
-function makeTerrain(THREE,tag,grid,point) {
-  const [columns,rows]=grid,vertices=[],indices=[];
-  for(let row=0;row<=rows;row++){
-    for(let col=0;col<=columns;col++)vertices.push(...point(col/columns,row/rows));
+async function surfaceMaterial(THREE,texture,spec) {
+  const [map,normalMap,channels]=await Promise.all([texture(spec.albedo),texture(spec.normal,{srgb:false}),texture(spec.arm,{srgb:false})]);
+  return new THREE.MeshStandardMaterial({color:spec.color,roughness:spec.roughness,map,normalMap,roughnessMap:channels,
+    aoMap:channels,metalnessMap:channels,normalScale:new THREE.Vector2(spec.normalStrength,spec.normalStrength)});
+}
+
+function continuousBed(THREE,preset) {
+  const vertices=[],uv=[],indices=[],columns=34,rows=84;
+  const {minM,maxM}=preset.waterBounds;
+  for(let row=0;row<=rows;row++)for(let column=0;column<=columns;column++) {
+    const x=minM[0]+(maxM[0]-minM[0])*column/columns,z=minM[2]+(maxM[2]-minM[2])*row/rows;
+    vertices.push(x,waterBedHeight(z)-.003,z);uv.push(x/3,-z/3);
   }
-  for(let row=0;row<rows;row++){
-    for(let col=0;col<columns;col++){
-      const here=row*(columns+1)+col,foot=here+columns+1;
-      indices.push(here,foot,here+1,here+1,foot,foot+1);
-    }
+  for(let row=0;row<rows;row++)for(let column=0;column<columns;column++) {
+    const a=row*(columns+1)+column,b=a+columns+1;
+    indices.push(a,b,a+1,a+1,b,b+1);
   }
-  const geometry = new THREE.BufferGeometry();
+  const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
-  geometry.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(vertices.length/3*2),2));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:'#acb8a3',roughness:.87}));
-  mesh.name=tag;
-  mesh.receiveShadow=true;
-  mesh.userData.noShadow=true;
-  return mesh;
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  return geometry;
 }
 
-function shoreTerrain(THREE) {
-  const embankments=[];
-  for(const side of [-1,1]) {
-    embankments.push(makeTerrain(THREE,'sloping-shore '+side,[36,104],(fraction,row)=>{
-      const across=side===1?fraction:1-fraction;
-      const z=-9.1+11.1*row;
-      const width=.99+.39*Math.sin(z*.91)+.13*Math.sin(z*2.7);
-      const x=side*(maxWaterX+across*width),low=z>-1.51?-.236:-2.07;
-      const rise=1-Math.pow(1-across,3);
-      const summit=.23+Math.sin(z*1.31)*.17+Math.cos(z*2.49)*.097;
-      const texture=Math.sin(x*9.7+z*5.2)*.054*Math.sin(across*Math.PI);
-      return [x,low+(summit-low)*rise+texture,z];
-    }));
-  }
-  embankments.push(makeTerrain(THREE,'shingle-approach',[60,54],(col,row)=>{
-    const x=-5.3+10.6*col,z=1.73+5*row;
-    const swell=.28+Math.sin(x*.86+z*.49)*.14+Math.sin(x*3.17+z*2.89)*.055;
-    return [x,.29+swell*Math.sin(row*Math.PI/2),z];
-  }));
-  embankments.push(makeTerrain(THREE,'open-lagoon-sediment',[97,85],(col,row)=>{
-    const x=-19+38*col,z=-27+28*row;
-    const distance=Math.max(Math.abs(x)-3.5,-8.5-z,0);
-    const y=-2.22-.055*distance + Math.min(1,distance)*.15*Math.sin(x*.92+z*.48);
-    return [x,y,z];
-  }));
-  return embankments;
+function dressBuoy(THREE,mesh,item,materials) {
+  const r=item.radiusM,h=item.heightM;
+  const profile=[[0,-.5],[.55,-.47],[.93,-.31],[1,-.05],[.83,.18],[.37,.30],[.28,.5],[0,.5]]
+    .map(([x,y])=>new THREE.Vector2(x*r,y*h));
+  mesh.geometry.dispose();mesh.geometry=new THREE.LatheGeometry(profile,24);
+  mesh.material.roughness=.46;
+  const bumper=new THREE.Mesh(new THREE.TorusGeometry(r*.95,r*.08,7,24),materials.rubber);
+  bumper.rotation.x=Math.PI/2;bumper.position.y=-h*.15;mesh.add(bumper);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.18,r*.24,h*.08,12),materials.metal);
+  cap.position.y=h*.48;mesh.add(cap);
 }
 
-function makePierDetails(THREE,root,mesh,posts) {
-  const dark = new THREE.MeshStandardMaterial({color:'#353c3b',roughness:.76});
-  const zinc = new THREE.MeshStandardMaterial({color:'#646763',roughness:.48,metalness:.8});
-  const deckHeight = mesh.position.y+.095;
-  const centerX = mesh.position.x, centerZ = mesh.position.z;
-  for (let i=0;i<13;i++) {
-    const slit = new THREE.Mesh(new THREE.BoxGeometry(.377,.0012,.0022),dark);
-    slit.position.set(centerX,deckHeight+.0004,centerZ-.835+(i+.5)*.129);
-    root.add(slit);
+function dressVessel(THREE,mesh,item,materials) {
+  const [width,height,length]=item.vessel.sizeM,centreY=item.vessel.centreY;
+  const outline=new THREE.Shape();
+  outline.moveTo(0,-length/2);
+  outline.quadraticCurveTo(-width*.5,-length*.39,-width*.5,-length*.18);
+  outline.lineTo(-width*.5,length*.40);
+  outline.quadraticCurveTo(-width*.48,length*.5,-width*.28,length*.5);
+  outline.lineTo(width*.28,length*.5);
+  outline.quadraticCurveTo(width*.48,length*.5,width*.5,length*.4);
+  outline.lineTo(width*.5,-length*.18);
+  outline.quadraticCurveTo(width*.5,-length*.39,0,-length*.5);
+  const hull=new THREE.ExtrudeGeometry(outline,{depth:height*.9,bevelEnabled:true,bevelSegments:2,
+    steps:1,curveSegments:14,bevelSize:width*.035,bevelThickness:height*.045});
+  hull.scale(.91,.97,1);hull.rotateX(Math.PI/2);hull.translate(0,height*.45-centreY,0);
+  mesh.geometry.dispose();mesh.geometry=hull;
+  const part=(name,size,position,material)=>{
+    const detail=new THREE.Mesh(new THREE.BoxGeometry(...size),material);
+    detail.name=item.id+'-'+name;detail.position.set(position[0],position[1]-centreY,position[2]);
+    detail.castShadow=true;mesh.add(detail);return detail;
+  };
+  part('deck',[width*.9,.12,length*.81],[0,height*.54,length*.035],materials.deck);
+  part('cabin',[width*.63,height*1.35,length*.34],[0,height*1.02,length*.1],materials.cabin);
+  part('windshield',[width*.57,height*.45,.035],[0,height*1.15,-length*.074],materials.window);
+  for(const side of [-1,1])for(let i=0;i<3;i++) {
+    part('side-window-'+side+'-'+i,[.03,height*.39,length*.075],
+      [side*width*.319,height*1.17,length*(-.015+i*.105)],materials.window);
+    part('guardrail-'+side+'-'+i,[.065,height*.43,.065],
+      [side*width*.44,height*.82,length*(-.32+i*.30)],materials.metal);
   }
-  const pegGeometry = new THREE.CylinderGeometry(.0038,.0038,.0019,9);
-  const eyeGeometry = new THREE.TorusGeometry(.028,.0044,7,16);
-  for (const post of posts) {
-    for (const side of [-1,1]){
-      const hardware = new THREE.Mesh(pegGeometry,zinc);
-      hardware.position.set(centerX+side*.114,deckHeight+.0015,post.position.z);
-      root.add(hardware);
-    }
-    const eye = new THREE.Mesh(eyeGeometry,zinc);
-    eye.rotation.y = Math.PI/2;
-    eye.position.set(centerX-.19,deckHeight-.056,post.position.z);
-    root.add(eye);
-  }
+  part('mast',[.14,height*1.7,.14],[0,height*2.16,length*.11],materials.metal);
+  part('roof',[width*.71,.11,length*.4],[0,height*1.72,length*.1],materials.deck);
 }
 
-function dressBuoy(THREE,mesh,index) {
-  const profile = [[0,-.079],[.028,-.074],[.062,-.055],[.075,-.021],[.077,.006],[.069,.038],
-    [.051,.055],[.033,.062],[.030,.077],[.019,.083],[0,.086]].map(([r,y])=>new THREE.Vector2(r,y));
-  mesh.geometry.dispose();
-  mesh.geometry = new THREE.LatheGeometry(profile,28);
-  mesh.material.roughness = .43;
-  if (index%2) mesh.material.color.setHex(0xe4a229);
-  else mesh.material.color.setHex(0xd66b46);
-  mesh.castShadow = true;
-  const bumper = new THREE.Mesh(new THREE.TorusGeometry(.071,.0055,6,24),
-    new THREE.MeshStandardMaterial({color:'#343734',roughness:.89}));
-  bumper.position.y = -.025;
-  bumper.rotation.x = Math.PI/2;
-  mesh.add(bumper);
-  const brass = new THREE.MeshStandardMaterial({color:'#817964',roughness:.49,metalness:.72});
-  const eye = new THREE.Mesh(new THREE.TorusGeometry(.012,.0028,6,13),brass);
-  eye.position.y = .084;
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(.010,.013,.011,12),brass);
-  cap.position.y = .075;
-  mesh.add(eye,cap);
-}
-
-function makeGrass(THREE,object,index) {
-  const random = seededRandom(3000+index*383);
-  const position = [], colors = [];
-  const low = new THREE.Color('#1c4231'), high = new THREE.Color('#79934d');
-  const mid = new THREE.Color();
-  for (let blade=0;blade<21;blade++){
-    const theta = random()*Math.PI*2,sine = Math.sin(theta), cosine = Math.cos(theta);
-    const length = .13+.22*random(), width = .002+.0037*random(), offset = random()*.057;
-    let before;
-    for (let segment=0;segment<=12;segment++){
-      const t = segment/12, spread = offset+t*t*length*.74;
-      const lane = width*(1.0-.95*Math.pow(t,2));
-      const twist = t*Math.PI*1.24+theta;
-      const curve = .15*length*t*Math.sin(3.7*t+blade);
-      const center = [cosine*spread+sine*curve,length*Math.sin(t*1.46),sine*spread-cosine*curve];
-      const ends = [[center[0]-Math.sin(twist)*lane,center[1],center[2]+Math.cos(twist)*lane],
-        [center[0]+Math.sin(twist)*lane,center[1],center[2]-Math.cos(twist)*lane]];
-      if (before) {
-        const top = mid.copy(low).lerp(high,t);
-        for (const [edge,point] of [before[0],before[1],ends[0],before[1],ends[1],ends[0]].entries()) {
-          const gradient=edge%2===0?.78:1.14;
-          position.push(...point);colors.push(top.r*gradient,top.g*gradient,top.b*gradient);
-        }
-      }
-      before = ends;
-    }
+function leafGeometry(THREE,width,height) {
+  const position=[],indices=[];
+  for(let row=0;row<=14;row++) {
+    const t=row/14,centre=Math.sin(t*Math.PI)*width*.12,w=width*.32*Math.sin(t*Math.PI);
+    position.push(centre-w,(t-.5)*height,.025*Math.sin(t*Math.PI*2),centre+w,(t-.5)*height,.025*Math.sin(t*Math.PI*2));
+    if(row<14){const a=row*2;indices.push(a,a+2,a+1,a+1,a+2,a+3);}
   }
-  const geometry = new THREE.BufferGeometry();
+  const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(position,3));
-  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-  geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({
-    vertexColors:true,side:THREE.DoubleSide,roughness:.66,
-  }));
-  mesh.name = object.id+'-blades';
-  mesh.position.fromArray(object.positionM);
-  mesh.position.y = -.22;
-  return mesh;
+  geometry.setIndex(indices);geometry.computeVertexNormals();metricUV(THREE,geometry,1);
+  return geometry;
+}
+
+function markerTexture(THREE) {
+  const size=64,data=new Uint8Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++) {
+    const border=x<5||x>=size-5||y<5||y>=size-5;
+    const dark=border||((x<32)===(y<32));
+    const i=(y*size+x)*4;data.set(dark?[28,39,34,255]:[228,229,200,255],i);
+  }
+  const texture=new THREE.DataTexture(data,size,size);
+  texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;
+  return texture;
+}
+
+function pebbles(THREE,root,preset) {
+  const random=seededRandom(52117),geometry=new THREE.IcosahedronGeometry(1,0);
+  const material=new THREE.MeshStandardMaterial({color:'#829684',roughness:1});
+  const stones=new THREE.InstancedMesh(geometry,material,3200),matrix=new THREE.Matrix4(),position=new THREE.Vector3();
+  const quaternion=new THREE.Quaternion(),size=new THREE.Vector3();
+  for(let i=0;i<stones.count;i++) {
+    const x=-165+random()*330,z=-345+random()*410,scale=.035+random()*.095;
+    position.set(x,waterBedHeight(z)+scale*.22,z);size.set(scale*1.4,scale*.45,scale);
+    quaternion.setFromEuler(new THREE.Euler(random(),random()*Math.PI*2,random()));
+    matrix.compose(position,quaternion,size);stones.setMatrixAt(i,matrix);
+  }
+  stones.name='harbor-sediment-stones';stones.userData.noShadow=true;
+  stones.receiveShadow=true;stones.instanceMatrix.needsUpdate=true;root.add(stones);
 }
 
 function marineSnow(THREE,root) {
-  const random = seededRandom(96093);
-  const positions = [], currents = [];
-  for(let i=0;i<360;i++){
-    positions.push((random()-.5)*6.65,-1.94+random()*2.34,-8.15+random()*9.65);
+  const random=seededRandom(96093),positions=[],currents=[];
+  for(let i=0;i<620;i++) {
+    positions.push((random()-.5)*40,(random()-.5)*28,(random()-.5)*40);
     currents.push(random()*.72+.12);
   }
-  const geometry = new THREE.BufferGeometry();
+  const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute('drift',new THREE.Float32BufferAttribute(currents,1));
-  const material = new THREE.ShaderMaterial({
-    transparent:true,depthWrite:false,uniforms:{time:{value:0},flow:{value:.12},waterline:{value:.35}},
+  const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+    uniforms:{time:{value:0},flow:{value:.12},waterline:{value:.35}},
     vertexShader:`
       uniform float time;
       uniform float flow;
@@ -417,142 +374,135 @@ function marineSnow(THREE,root) {
       varying float a;
       void main() {
         vec3 p=position;
-        p.x += sin(time*.24+p.z*3.5)*.055*drift;
-        p.z = mod(p.z+8.4-time*flow*drift,9.9)-8.4;
-        p.y += cos(time*.37+p.x*3.0)*.046*drift;
-        vec4 mv = modelViewMatrix*vec4(p,1);
-        gl_Position = projectionMatrix*mv;
-        gl_PointSize = clamp(1.15+290.0*drift/max(1.0,-mv.z),1.2,3.4);
-        a = step(p.y,waterline)*drift*exp(-max(0.0,-mv.z)*.00023)*.27;
+        p.x += sin(time*.24+p.z*.5)*.15*drift;
+        p.z = mod(p.z+20.0-time*flow*drift,40.0)-20.0;
+        p.y += cos(time*.37+p.x*.7)*.13*drift;
+        vec4 mv=modelViewMatrix*vec4(p,1.0);
+        gl_Position=projectionMatrix*mv;
+        gl_PointSize=clamp(1.15+290.0*drift/max(1.0,-mv.z),1.2,3.1);
+        a=step(p.y,waterline)*drift*exp(-max(0.0,-mv.z)*.00015)*.21;
       }`,
     fragmentShader:`
       varying float a;
       void main() {
-        float profile = 1.0-smoothstep(.05,.5,length(gl_PointCoord-.5));
-        gl_FragColor = vec4(.70,.83,.78,a*profile);
-      }`,
-  });
-  const particles = new THREE.Points(geometry,material);
-  particles.name = 'lagoon-suspended-matter';
-  particles.visible = false;
-  particles.renderOrder = 3;
-  root.add(particles);
-  return particles;
+        float profile=1.0-smoothstep(.05,.5,length(gl_PointCoord-.5));
+        gl_FragColor=vec4(.70,.83,.78,a*profile);
+      }`});
+  const particles=new THREE.Points(geometry,material);
+  particles.name='harbor-suspended-matter';particles.renderOrder=3;particles.visible=false;
+  particles.frustumCulled=false;root.add(particles);return particles;
 }
 
-function shoreline(THREE,root,boulder,ledge) {
-  const random = seededRandom(52351);
-  for (const side of [-1,1]) {
-    for(let i=0;i<7;i++){
-      const breadth = .61+.61*random(), length = .80+.64*random(), height = .46+.42*random();
-      const shoreRock = fitRock(THREE,i%3===1?ledge:boulder,[breadth,height,length],random()*Math.PI*2);
-      shoreRock.position.set(side*(3.5 + breadth*.24+random()*.14),-.13+random()*.18,-8.06+i*1.34);
-      root.add(shoreRock);
+function batchStatic(THREE,root,preset) {
+  const moving=new Set(preset.objects.filter(item=>item.motion||item.floating).map(item=>item.id)),groups=new Map();
+  root.updateWorldMatrix(true,true);
+  const inverse=root.matrixWorld.clone().invert();
+  root.traverse(mesh=>{
+    if(!mesh.isMesh||mesh.isInstancedMesh||!mesh.visible||!mesh.material?.isMaterial||
+      !mesh.material.visible||mesh.material.transparent) return;
+    for(let node=mesh;node&&node!==root;node=node.parent) {
+      if(moving.has(node.name)||node.userData.playgroundMoving||node.userData.dynamicScene) return;
     }
+    const key=[mesh.material.uuid,Object.keys(mesh.geometry.attributes).sort().join(','),mesh.castShadow,mesh.receiveShadow].join(':');
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(mesh);
+  });
+  for(const meshes of groups.values()) {
+    if(meshes.length<3)continue;
+    const pieces=meshes.map(mesh=>{
+      const geometry=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone();
+      return geometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld));
+    });
+    const geometry=mergeGeometries(pieces,false);
+    pieces.forEach(piece=>piece.dispose());
+    if(!geometry)continue;
+    const first=meshes[0],batch=new THREE.Mesh(geometry,first.material);
+    batch.name='Harbor-static-batch:'+first.name;batch.castShadow=first.castShadow;batch.receiveShadow=first.receiveShadow;
+    batch.userData={framingIgnore:true,pickIgnore:true};geometry.computeBoundingSphere();
+    meshes.forEach(mesh=>{mesh.visible=false;});root.add(batch);
   }
-  const embankment = fitRock(THREE,ledge,[8,.79,1.29],.40);
-  embankment.position.set(0,.04,2.3);
-  root.add(embankment);
 }
 
-export async function decorate({THREE,root,meshes,preset,surface,texture,model,signal,parameters}) {
-  const [boulder,ledge,sky,light] = await Promise.all([
+export async function decorate({THREE,root,meshes,preset,texture,model,signal,parameters}) {
+  const concrete={...sediment,color:'#a4afa0',tileM:2.7,
+    albedo:new URL('../assets/ground/concrete-albedo.webp',import.meta.url),
+    normal:new URL('../assets/ground/concrete-normal.webp',import.meta.url),
+    arm:new URL('../assets/ground/concrete-arm.webp',import.meta.url)};
+  const [boulder,ledge,sky,light,bedMaterial,timberMaterial,concreteMaterial]=await Promise.all([
     model(asset('reef-boulder.glb')),model(asset('reef-ledge.glb')),
     texture(asset('harbor-environment.webp')),texture(asset('harbor-light.hdr'),{srgb:false}),
+    surfaceMaterial(THREE,texture,{...sediment,tileM:3}),surfaceMaterial(THREE,texture,timber),
+    surfaceMaterial(THREE,texture,concrete),
   ]);
   signal?.throwIfAborted();
-  const medium = coating(THREE);
-  const surfaces = [];
-  const grass = [], buoys = [];
-  for (const object of preset.objects){
-    const existing = meshes.get(object.id);
-    if (!existing) continue;
-    existing.receiveShadow = true;
-    if (object.rock) {
-      const wide = object.id==='trench-wall'||object.id==='basin-rock';
-      const scan = fitRock(THREE,wide?ledge:boulder,object.sizeM,wide?.24:object.positionM[2]*1.8);
-      scan.name = object.id+'-scan';
-      scan.position.copy(existing.position);
-      scan.rotation.copy(existing.rotation);
-      existing.visible = false;
-      root.add(scan);
-    } else if (object.floating) {
-      dressBuoy(THREE,existing,buoys.length);
-      buoys.push(existing);
-    } else if (object.id.startsWith('sea-grass-')) {
-      const blades = makeGrass(THREE,object,grass.length);
-      existing.visible = false;
-      root.add(blades);
-      grass.push(blades);
-    } else if (object.id.startsWith('pier')) {
-      surfaces.push(surface(existing,timber));
-      existing.castShadow = true;
-    } else {
-      if (object.id.endsWith('-floor')||object.id==='reef-shelf') shapeSeafloor(THREE,existing,object);
-      surfaces.push(surface(existing,sediment));
+  const medium=coating(THREE),paints=new Map();
+  const paint=(color,extra={})=>{
+    const key=color+JSON.stringify(extra);
+    if(!paints.has(key))paints.set(key,new THREE.MeshStandardMaterial({color,roughness:.7,...extra}));
+    return paints.get(key);
+  };
+  const materials={rubber:paint('#2d3c37',{roughness:.96}),metal:paint('#71867d',{roughness:.42,metalness:.66}),
+    cabin:paint('#cbd3c6'),window:paint('#294c51',{roughness:.14,metalness:.35}),deck:paint('#8c9b8e',{roughness:.8})};
+  const targetTexture=markerTexture(THREE),targetMaterial=new THREE.MeshStandardMaterial({map:targetTexture,roughness:.8});
+  for(const object of preset.objects) {
+    const existing=meshes.get(object.id);if(!existing)continue;
+    if(object.role==='seabed'){existing.visible=false;continue;}
+    if(object.rock) {
+      const wide=object.role==='reef-cliff'||object.sizeM[2]>object.sizeM[0]*1.6;
+      const scan=fitRock(THREE,wide?ledge:boulder,object.sizeM,object.positionM[2]*.17);
+      scan.name=object.id+'-scan';scan.position.copy(existing.position);scan.rotation.copy(existing.rotation);
+      existing.visible=false;root.add(scan);continue;
     }
+    let material;
+    if(object.optical)continue;
+    if(['timber-deck','timber-pile','driftwood'].includes(object.role))material=timberMaterial;
+    else if(['reef-shelf','calibration-floor'].includes(object.role))material=bedMaterial;
+    else if(object.role==='inspection-target')material=targetMaterial;
+    else if(['quay','breakwater','channel-wall','bridge-deck','bridge-pile','bridge-pile-cap','tunnel-floor','tunnel-roof','tunnel-wall','tunnel-rib','current-channel-wall','pipeline-cradle'].includes(object.role))material=concreteMaterial;
+    else material=paint(object.color??'#7f9789',object.role==='kelp-frond'?{side:THREE.DoubleSide,roughness:.76}:{});
+    if(existing.material!==material){existing.material.dispose();existing.material=material;}
+    if(object.role!=='inspection-target')metricUV(THREE,existing.geometry,['timber-deck','timber-pile','driftwood'].includes(object.role)?1.2:2.7);
+    if(object.role==='navigation-buoy')dressBuoy(THREE,existing,object,materials);
+    if(object.vessel)dressVessel(THREE,existing,object,materials);
+    if(object.role==='kelp-frond') {
+      existing.geometry.dispose();existing.geometry=leafGeometry(THREE,object.sizeM[0],object.sizeM[1]);
+    }
+    existing.receiveShadow=true;
   }
-  const dock = meshes.get('pier');
-  if(dock)makePierDetails(THREE,root,dock,['pier-support-1','pier-support-2'].map(id=>meshes.get(id)).filter(Boolean));
-  shoreline(THREE,root,boulder,ledge);
-  for (const shore of shoreTerrain(THREE)){
-    root.add(shore);
-    surfaces.push(surface(shore,sediment));
+  if(preset.seabed) {
+    const bed=new THREE.Mesh(continuousBed(THREE,preset),bedMaterial);
+    bed.name='continuous-harbor-seabed';bed.receiveShadow=true;bed.userData.noShadow=true;root.add(bed);
+    pebbles(THREE,root,preset);
   }
-  const baseline = root.getObjectByName('water-surface');
-  if (baseline) baseline.visible = false;
-  const waves = lagoonSurface(THREE,root,sky,medium.uniforms);
-  const particles = marineSnow(THREE,root);
-  const horizon = new THREE.Mesh(new THREE.SphereGeometry(23,32,16),new THREE.MeshBasicMaterial({
-    color:'#22646a',side:THREE.BackSide,depthWrite:false,fog:false,
-  }));
-  horizon.name = 'lagoon-underwater-horizon';
-  horizon.renderOrder = -1;
-  horizon.visible = false;
-  root.add(horizon);
-  await Promise.all(surfaces);
-  signal?.throwIfAborted();
+  const baseline=root.getObjectByName('water-surface');if(baseline)baseline.visible=false;
+  const bounds=preset.waterBounds??{minM:[-170,-70,-350],maxM:[170,2,70]};
+  const waves=lagoonSurface(THREE,root,sky,medium.uniforms,bounds),particles=marineSnow(THREE,root);
+  const horizon=new THREE.Mesh(new THREE.SphereGeometry(430,32,16),new THREE.MeshBasicMaterial({
+    color:'#22646a',side:THREE.BackSide,depthWrite:false,fog:false}));
+  horizon.name='harbor-underwater-horizon';horizon.renderOrder=-1;horizon.visible=false;horizon.frustumCulled=false;root.add(horizon);
+  batchStatic(THREE,root,preset);
   medium.visit(root);
-
-  const waterHorizon = new THREE.Color('#22646a');
-  function update({parameters:current=parameters,timeS=0,cameraM,sunDirection,sunStrength=sunDirection===null?0:1}={}){
-    const {lagoonSpace,lagoonEye,lagoonLevel,lagoonClarity,lagoonTime,lagoonWind,lagoonRipples,
-      lagoonSun,lagoonSunPower,lagoonSkyPower} = medium.uniforms;
-    root.updateWorldMatrix(true,false);
-    lagoonSpace.value.copy(root.matrixWorld).invert();
-    const height = current.waterLevelM;
-    const wind = (current.windDirectionDeg||0)*Math.PI/180;
-    const ripples = .66+Math.min(2.1,(current.windSpeedMps||0)*.19);
+  const waterHorizon=new THREE.Color('#22646a');
+  function update({parameters:current=parameters,timeS=0,cameraM,sunDirection,sunStrength=sunDirection===null?0:1}={}) {
+    const {lagoonSpace,lagoonEye,lagoonLevel,lagoonClarity,lagoonTime,lagoonWind,lagoonRipples,lagoonSun,lagoonSunPower,lagoonSkyPower}=medium.uniforms;
+    root.updateWorldMatrix(true,false);lagoonSpace.value.copy(root.matrixWorld).invert();
+    const height=current.waterLevelM,wind=(current.windDirectionDeg||0)*Math.PI/180;
     lagoonWind.value.set(Math.sin(wind),-Math.cos(wind));
-    lagoonRipples.value = ripples;
-    lagoonTime.value = timeS;
-    lagoonLevel.value = height;
-    lagoonClarity.value = current.visibilityM;
-    lagoonSunPower.value = sunStrength;
-    lagoonSkyPower.value = Math.min(2,Math.sqrt((current.lightingLux??6500)/6500));
-    if (Array.isArray(sunDirection)) lagoonSun.value.fromArray(sunDirection).normalize();
-    else if (sunDirection?.isVector3) lagoonSun.value.copy(sunDirection).normalize();
-    if (Array.isArray(cameraM)) lagoonEye.value.fromArray(cameraM);
-    else if (cameraM?.isVector3) lagoonEye.value.copy(cameraM);
-    const {x,y,z} = lagoonEye.value;
-    const submerged = y<height && Math.abs(x)<maxWaterX && z>farWaterZ && z<nearWaterZ;
-    waves.position.y = height;
-    horizon.visible = submerged;
+    lagoonRipples.value=.66+Math.min(2.1,(current.windSpeedMps||0)*.19);
+    lagoonTime.value=timeS;lagoonLevel.value=height;lagoonClarity.value=current.visibilityM;
+    lagoonSunPower.value=sunStrength;lagoonSkyPower.value=Math.min(2,Math.sqrt((current.lightingLux??6500)/6500));
+    if(Array.isArray(sunDirection))lagoonSun.value.fromArray(sunDirection).normalize();
+    else if(sunDirection?.isVector3)lagoonSun.value.copy(sunDirection).normalize();
+    if(Array.isArray(cameraM))lagoonEye.value.fromArray(cameraM);
+    else if(cameraM?.isVector3)lagoonEye.value.copy(cameraM);
+    const {x,y,z}=lagoonEye.value;
+    const submerged=y<height&&x>=bounds.minM[0]&&x<=bounds.maxM[0]&&z>=bounds.minM[2]&&z<=bounds.maxM[2];
+    waves.position.y=height;horizon.visible=particles.visible=submerged;
     horizon.material.color.copy(waterHorizon).multiplyScalar(.55*lagoonSkyPower.value+.45*sunStrength);
-    horizon.position.copy(lagoonEye.value);
-    particles.visible = submerged;
-    particles.material.uniforms.time.value = timeS;
-    particles.material.uniforms.flow.value = current.currentMps;
-    particles.material.uniforms.waterline.value = height;
-    for (const [i,buoy] of buoys.entries()){
-      buoy.position.y = height+.022+Math.sin(timeS*2.64+i*2.09)*.0072*ripples;
-      buoy.rotation.z = Math.sin(timeS*2.27+i*1.11)*.052*ripples;
-    }
-    for (const [i,blade] of grass.entries()) {
-      blade.rotation.x = Math.sin(timeS*1.74+i*.88)*(.054+current.currentMps*.11);
-      blade.rotation.z = -.095+Math.sin(timeS*1.2+i*1.37)*.057;
-    }
+    horizon.position.copy(lagoonEye.value);particles.position.copy(lagoonEye.value);
+    particles.material.uniforms.time.value=timeS;particles.material.uniforms.flow.value=current.currentMps;
+    particles.material.uniforms.waterline.value=height-y;
   }
   update();
-  return {update,environment:{equirectangular:light}};
+  return {update,environment:{equirectangular:light},dispose(){targetTexture.dispose();}};
 }

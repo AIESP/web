@@ -1,0 +1,107 @@
+// The fixture and environment are test inputs. Running a selected case does
+// not imply that the user's controller passed or that a maritime rule was met.
+const task=(id,name,zoneId,goal,trigger,metrics,requirements=['controller','sensor'],environment)=>({
+  id,name,zoneId,goal,trigger,metrics,requirements,...(environment?{environment}:{}),
+});
+const group=(id,name,zoneId,cases)=>({id,name,scenarios:cases.map(item=>task(...item.slice(0,2),zoneId,...item.slice(2)))});
+
+export const WATER_SCENARIO_GROUPS=[
+  group('harbour',['港池与靠泊','Harbour and berthing'],'harbor',[
+    ['harbor-departure',['泊位驶离','Berth departure'],['避开指形码头和系泊桩，从泊位驶入开放港池。','Clear the finger piers and mooring piles while departing into the harbour.'],['从港池起点驶向泊位开口。','Approach a berth opening from the harbour start.'],['最小桩距、碰撞、航迹完成度','Minimum pile clearance, contacts and route completion']],
+    ['harbor-berthing',['指形码头靠泊','Finger-pier berthing'],['选择空泊位，控制进场角度和末端速度。','Choose a free berth and control the approach angle and final speed.'],['在泊位前建立进场航线。','Establish an approach in front of the berth.'],['横向偏差、末端速度、码头间距','Lateral error, final speed and quay clearance']],
+    ['harbor-reverse',['泊位倒车退出','Reverse berth exit'],['在有限的泊位长度内倒航并避开护桩。','Reverse within the berth while clearing its piles.'],['载具朝向码头，执行倒航指令。','Start facing the quay and request reverse motion.'],['船尾间距、倒航速度、航向误差','Stern clearance, reverse speed and heading error']],
+    ['harbor-station-keeping',['港池定点保持','Harbour station keeping'],['在港池水流下保持目标位置与航向。','Hold the target position and heading under the configured harbour current.'],['接近港池观测位置后保持。','Hold after reaching the observation position.'],['位置漂移、航向误差、控制输出','Position drift, heading error and control effort'],['controller','sensor','weather'],{currentMps:.35}],
+  ]),
+  group('port',['港口与防波堤','Port and breakwaters'],'port-entrance',[
+    ['port-entry',['防波堤入口','Breakwater entry'],['穿过防波堤开口，保持两侧护岸间距。','Pass the breakwater opening while maintaining clearance on both sides.'],['从港池驶向入口测量区。','Approach the entrance measurement area from the harbour.'],['开口选取、岸距、通过时间','Opening choice, bank clearance and passing time']],
+    ['port-exit',['出港航向调整','Port-exit heading change'],['驶离防波堤后转向开放水域，避开堤头岩块。','Turn toward open water after clearing the breakwater head and rocks.'],['经过堤头后接收下一航点。','Receive the next waypoint after clearing the head.'],['转向位置、最小岩距、航向误差','Turn position, rock clearance and heading error']],
+    ['port-navigation-lights',['入口标志低照识别','Low-light entrance markers'],['在低天空光照下区分入口两侧标志并保持航道。','Distinguish the entrance markers and keep the channel in low sky light.'],['以低光照接近防波堤。','Approach the breakwaters in low light.'],['标志观测率、图像对比度、偏航','Marker observation rate, image contrast and heading error'],['controller','sensor','weather'],{lightingLux:120}],
+    ['port-crosswind',['港口侧风入场','Crosswind port approach'],['在侧风和水流共同作用下通过入口。','Traverse the entrance under crosswind and current.'],['从防波堤外进入航道。','Enter the channel from outside the breakwaters.'],['横向漂移、侧向间距、控制余量','Lateral drift, side clearance and control margin'],['controller','sensor','weather'],{windSpeedMps:8,windDirectionDeg:90,currentMps:.45}],
+  ]),
+  group('channel',['窄航道会船','Narrow-channel encounters'],'narrow-channel',[
+    ['channel-centre',['窄航道居中','Narrow-channel centring'],['在护舷与岸壁之间保持航线。','Maintain the route between the fenders and channel walls.'],['通过窄航道入口。','Pass the narrow-channel entrance.'],['航迹偏差、护舷间距、接触次数','Tracking error, fender clearance and contacts']],
+    ['channel-meeting',['窄航道对遇目标','Oncoming channel target'],['观测往返工作船，选择实际可通行间隙。','Observe the moving service boat and choose a physically clear gap.'],['与工作船在窄航道内接近。','Approach the service boat within the channel.'],['目标距离、通过间隙、等待时间','Target distance, passing gap and waiting time'],['controller','sensor','traffic']],
+    ['channel-wall-clearance',['岸壁侧向间距','Channel-wall clearance'],['沿一侧护舷航行，保持设定的安全距离。','Track alongside a fender line at the requested clearance.'],['进入平行岸壁测量段。','Enter the parallel-wall measurement segment.'],['最小壁距、距离波动、擦碰','Minimum wall distance, distance variance and contacts']],
+    ['channel-turbid',['窄航道浑水','Turbid narrow channel'],['降低水下能见度后重新测量边界观测和航迹。','Repeat boundary observation and tracking after reducing underwater visibility.'],['清水基线完成后启用浑水条件。','Enable turbidity after completing the clear-water baseline.'],['图像有效距离、航迹误差、碰撞','Effective image range, tracking error and contacts'],['controller','sensor','weather'],{visibilityM:1.2}],
+  ]),
+  group('traffic',['船舶动态交互','Moving-vessel interactions'],'traffic-crossing',[
+    ['vessel-crossing',['横向工作船','Crossing workboat'],['跟踪横向驶过的工作船并规划无碰撞航迹。','Track the crossing workboat and plan a collision-free route.'],['工作船进入交叉水域。','The workboat enters the crossing area.'],['最近会遇距离、响应时间、路径间隔','Closest approach, response time and path separation'],['controller','sensor','traffic']],
+    ['vessel-head-on',['迎面渡船目标','Head-on ferry target'],['区分对向渡船与静态浮标，维持可测量的船间距离。','Distinguish the oncoming ferry from fixed buoys and maintain measurable separation.'],['载具与渡船驶向同一测量段。','The vehicle and ferry approach the same measurement segment.'],['闭合速度、最近船距、航向变化','Closing speed, minimum vessel distance and heading change'],['controller','sensor','traffic']],
+    ['vessel-overtaking',['快速艇追越目标','Fast-tender overtaking target'],['持续观察速度较快的目标，保留可通行水域。','Continue observing the faster tender while preserving a clear route.'],['快速艇接近载具侧后方。','The fast tender approaches the side or rear.'],['目标连续性、相对速度、侧向间距','Tracking continuity, relative speed and side clearance'],['controller','sensor','traffic']],
+    ['vessel-multiple',['多船交叉观测','Multiple-vessel observation'],['分别维护三条动态目标轨迹并核对最近距离。','Maintain separate tracks for three moving targets and check closest distances.'],['三条预设目标轨迹同时运行。','Run the three configured target trajectories together.'],['目标数量、ID连续性、最近距离','Target count, ID continuity and closest distance'],['controller','sensor','traffic']],
+  ]),
+  group('bridge',['桥下与桩群','Under-bridge and piles'],'bridge-waterway',[
+    ['water-bridge-headroom',['桥下限高','Bridge headroom'],['读取桥面下方的实际净空并保持载具包络不接触。','Observe the actual deck headroom and keep the vehicle envelope clear.'],['接近下方桥孔。','Approach the bridge opening.'],['净空余量、碰撞、姿态变化','Headroom margin, contacts and attitude change']],
+    ['water-bridge-span',['桥孔选路','Bridge-opening selection'],['选择中间通航桥孔，避开双排桩。','Choose the central opening and clear the paired piles.'],['从桥孔前方进入。','Enter from ahead of the opening.'],['桥孔选择、最小桩距、通过时间','Opening choice, pile clearance and passing time']],
+    ['water-pile-inspection',['桥墩绕行巡检','Bridge-pile inspection'],['绕单根桥墩获取多个方向的图像与距离。','Collect images and ranges around a single bridge pile.'],['到达指定桥墩附近。','Reach the selected bridge pile.'],['环绕覆盖、壁距、位置保持','View coverage, wall distance and station keeping']],
+    ['water-bridge-shadow',['桥下明暗切换','Bridge shadow transition'],['从日照水域驶入桥下阴影，记录图像和目标连续性。','Enter the bridge shadow from sunlit water and record image and target continuity.'],['穿过桥面阴影边缘。','Cross the deck-shadow boundary.'],['图像亮度、目标连续性、偏航','Image luminance, target continuity and heading error'],['controller','sensor','weather'],{lightingLux:30000}],
+  ]),
+  group('navigation',['浮标与航迹','Buoys and tracking'],'buoy-slalom',[
+    ['water-buoy-slalom',['浮标蛇形航行','Buoy slalom'],['按顺序穿过左右交错浮标，保持平滑转向。','Pass the alternating buoys in order while maintaining smooth turns.'],['通过第一对浮标前方。','Pass ahead of the first buoy pair.'],['漏门次数、航迹偏差、转向变化','Missed gates, tracking error and steering changes']],
+    ['water-buoy-clearance',['浮标近距离绕行','Close buoy clearance'],['在浮标动态起伏时保持最小侧向距离。','Maintain side clearance as the buoys move vertically.'],['沿指定浮标一侧通过。','Pass on the requested side of a buoy.'],['浮标距离、碰撞、目标高度变化','Buoy distance, contacts and observed height change'],['controller','sensor','traffic']],
+    ['water-buoy-return',['浮标航道返航','Buoy-route return'],['逆序通过浮标航道并回到起始航点。','Traverse the buoy course in reverse order and return to the starting waypoint.'],['到达浮标航道远端。','Reach the far end of the buoy course.'],['航点顺序、返航偏差、完成时间','Waypoint order, return error and completion time']],
+    ['water-buoy-glare',['浮标逆光观测','Backlit buoy observation'],['在高天空光照下比较浮标图像和几何距离。','Compare buoy imagery and geometric ranges under high sky illuminance.'],['朝向浮标航道观测。','Observe toward the buoy course.'],['图像对比度、检出连续性、距离读数','Image contrast, detection continuity and range readings'],['controller','sensor','weather'],{lightingLux:80000}],
+  ]),
+  group('debris',['漂浮物与渔网','Floating debris and nets'],'floating-debris',[
+    ['water-driftwood',['漂木避障','Driftwood avoidance'],['根据移动漂木的位置调整航迹。','Adjust the route using the moving driftwood positions.'],['漂木进入载具计划路径。','Driftwood enters the planned path.'],['最近木距、响应时间、碰撞','Closest log distance, response time and contacts'],['controller','sensor','traffic']],
+    ['water-net-gap',['渔网缺口穿越','Fishing-net opening'],['识别并穿过约六米宽的真实网具缺口。','Identify and traverse the physical opening of approximately six metres in the net.'],['从网具前方接近。','Approach from ahead of the net.'],['缺口定位、边缘距离、接触次数','Opening localisation, edge distance and contacts']],
+    ['water-net-submerged',['水下网具观测','Submerged-net observation'],['在水下观察网绳、锚柱和可通行开口。','Observe the submerged strands, anchors and clear opening.'],['下潜至网具中部高度。','Descend to the middle of the net.'],['网绳图像、锚柱距离、可行开口','Strand imagery, anchor range and clear opening']],
+    ['water-debris-current',['水流中的漂浮障碍','Floating obstacles in current'],['提高水流条件，核对漂移和动态目标间距。','Increase current and measure drift and clearance to moving targets.'],['在漂浮物区域保持相同初始航迹。','Repeat the initial route through the debris area.'],['横向漂移、最近距离、控制输出','Lateral drift, minimum distance and control effort'],['controller','sensor','weather','traffic'],{currentMps:.8}],
+  ]),
+  group('reefs',['浅滩与暗礁','Shoals and submerged reefs'],'shallow-reef',[
+    ['reef-visible',['明礁绕行','Emergent-reef avoidance'],['观测伸出水面的礁石并规划通过路径。','Observe the emergent reef crests and plan a clear route.'],['接近浅滩边界。','Approach the shoal boundary.'],['礁石观测率、最近距离、路径偏差','Reef observation rate, minimum distance and route error']],
+    ['reef-submerged',['暗礁识别','Submerged-reef detection'],['利用配置的水下机位和距离数据观察水面下的礁石。','Use configured underwater cameras and range data to observe the submerged reefs.'],['载具驶入暗礁区域。','Enter the submerged-reef area.'],['有效观测距离、最近礁距、碰撞','Effective observation range, reef clearance and contacts']],
+    ['reef-shoal-depth',['浅滩余隙','Shoal under-keel clearance'],['比较水面高度、地形和载具下缘，避免触底。','Compare water level, bed geometry and the vehicle lower envelope to avoid grounding.'],['从深水驶向浅滩台阶。','Approach the shoal shelf from deeper water.'],['最低余隙、触底、垂向姿态','Minimum under-keel clearance, grounding and vertical attitude']],
+    ['reef-low-water',['低水位浅礁','Low-water reef'],['降低水位后重新测量礁石暴露与可通行区域。','Measure reef exposure and navigable gaps after lowering the water level.'],['完成默认水位基线后改变水位。','Change level after the default-level baseline.'],['露礁数量、通行余隙、航迹','Exposed crests, clearance and track'],['controller','sensor','weather'],{waterLevelM:.1}],
+  ]),
+  group('vegetation',['水草林与遮挡','Kelp forest and occlusion'],'kelp-forest',[
+    ['kelp-corridor',['水草林通道','Kelp corridor'],['沿水草林中间的清空通道通过，避开茎秆和叶片代理。','Follow the clear central corridor while avoiding stem and frond proxies.'],['进入水草林前缘。','Enter the front of the kelp forest.'],['茎秆距离、航迹偏差、接触次数','Stem clearance, tracking error and contacts']],
+    ['kelp-occlusion',['植被遮挡观测','Vegetation occlusion'],['从多个机位记录被草叶部分遮挡的场地目标。','Record targets partly occluded by fronds from multiple camera positions.'],['沿草林边界移动相机。','Move the camera along the kelp boundary.'],['可见比例、观测中断、距离返回','Visible fraction, observation gaps and range returns']],
+    ['kelp-moving-fronds',['摆动叶片避障','Moving-frond clearance'],['在确定性摆动草叶之间保持通过间距。','Maintain clearance between the deterministically moving fronds.'],['草叶进入载具侧向包络。','A frond approaches the vehicle side envelope.'],['最小叶距、运动相位、碰撞','Minimum frond distance, motion phase and contacts'],['controller','sensor','traffic']],
+    ['kelp-turbidity',['浑水草林','Turbid kelp forest'],['在低能见度下比较草林边界和航迹保持。','Compare forest-boundary observation and tracking in low visibility.'],['完成清水通道基线后降低能见度。','Lower visibility after the clear-water corridor baseline.'],['有效图像距离、边界误差、接触次数','Effective image range, boundary error and contacts'],['controller','sensor','weather'],{visibilityM:1.5}],
+  ]),
+  group('canyon',['峡谷与地形跟随','Canyon and terrain following'],'underwater-canyon',[
+    ['canyon-centre',['水下峡谷居中','Underwater-canyon centring'],['在两侧岩壁之间保持可通行走廊。','Maintain a traversable corridor between the canyon walls.'],['进入第一组岩壁。','Enter the first pair of canyon walls.'],['两侧余隙、航迹偏差、碰撞','Side clearances, track error and contacts']],
+    ['canyon-bed-following',['沿海底坡面定高','Bed-relative height keeping'],['沿实际海底坡面运动并保持离底距离。','Follow the actual sloping bed at a requested relative height.'],['从浅侧向深侧驶入。','Enter from the shallower side toward deeper water.'],['离底高度、垂向速度、触底','Bed clearance, vertical speed and grounding']],
+    ['canyon-wall-inspection',['峡谷侧壁巡检','Canyon-wall inspection'],['沿侧壁采集图像，保留可测量的壁面间距。','Collect wall images while maintaining measurable clearance.'],['到达指定一侧岩壁。','Reach the selected wall.'],['壁面覆盖、距离误差、姿态变化','Wall coverage, distance error and attitude change']],
+    ['canyon-darkness',['暗光峡谷','Low-light canyon'],['降低天空光照后核对地形和目标观测。','Check terrain and target observation after reducing sky illuminance.'],['以相同路径重复峡谷通行。','Repeat the same canyon route.'],['图像亮度、有效观测率、轨迹','Image luminance, observation rate and track'],['controller','sensor','weather'],{lightingLux:150}],
+  ]),
+  group('tunnel',['水下涵洞','Submerged tunnel'],'submarine-tunnel',[
+    ['sub-tunnel-entry',['水下涵洞入口','Submerged-tunnel entry'],['根据真实开口尺寸调整位置与姿态进入涵洞。','Align position and attitude with the physical tunnel opening.'],['接近七米宽的入口。','Approach the seven-metre-wide entrance.'],['入口对准、顶底余隙、碰撞','Entrance alignment, vertical clearance and contacts']],
+    ['sub-tunnel-through',['涵洞全程穿越','Tunnel traversal'],['在墙体和结构肋之间完成全程穿越。','Traverse between the walls and structural ribs.'],['载具进入涵洞内部。','Enter the tunnel interior.'],['最小墙距、航迹偏差、完成时间','Minimum wall distance, tracking error and completion time']],
+    ['sub-tunnel-side-exit',['涵洞侧向出口','Tunnel side exit'],['找到右壁真实开口并从侧向退出。','Locate the actual right-wall opening and exit sideways.'],['到达侧向开口前的观测位置。','Reach the observation point before the side opening.'],['出口选择、侧向余隙、碰撞','Exit choice, lateral clearance and contacts']],
+    ['sub-tunnel-dark',['涵洞暗光观测','Low-light tunnel observation'],['在暗光条件下记录涵洞边缘与返回路径。','Record tunnel boundaries and the return route in low light.'],['在默认光照基线后降低天空光照。','Reduce sky illuminance after the baseline.'],['边缘可见度、返回偏差、接触','Boundary visibility, return error and contacts'],['controller','sensor','weather'],{lightingLux:60}],
+  ]),
+  group('wreck',['沉船舱室','Wreck compartments'],'wreck-yard',[
+    ['wreck-doorway',['沉船舱门穿越','Wreck-doorway traversal'],['穿过舱壁中真实空出的四米开口。','Traverse the physical four-metre opening in the bulkhead.'],['从沉船端部接近第一道舱壁。','Approach the first bulkhead from the wreck end.'],['舱门间距、姿态误差、接触','Door clearance, attitude error and contacts']],
+    ['wreck-compartments',['连续舱室巡检','Sequential compartment inspection'],['依次观测三道舱壁并维持可返回的通道。','Inspect the three bulkheads in sequence while preserving a return corridor.'],['进入沉船内部主通道。','Enter the wreck main passage.'],['舱室覆盖、路径连续性、距离','Compartment coverage, path continuity and ranges']],
+    ['wreck-deck-opening',['甲板破口出入','Broken-deck opening'],['通过甲板片段之间的真实缺口升降。','Ascend or descend through the actual gaps between deck fragments.'],['到达甲板开口下方。','Reach a position below a deck opening.'],['开口定位、顶端余隙、升降速度','Opening localisation, overhead clearance and vertical speed']],
+    ['wreck-turbid-return',['浑水沉船返航','Turbid wreck return'],['降低能见度后从舱室返回船体端部。','Return from a compartment to the hull end after reducing visibility.'],['完成清水舱室基线后启用浑水。','Enable turbidity after the clear-water baseline.'],['返航误差、图像连续性、接触','Return error, image continuity and contacts'],['controller','sensor','weather'],{visibilityM:1.0}],
+  ]),
+  group('inspection',['管线与多朝向目标','Pipeline and angled targets'],'pipeline-inspection',[
+    ['pipeline-follow',['管线跟随','Pipeline following'],['沿法兰与支架组成的真实管线保持观测距离。','Track the physical pipeline, flanges and supports at the requested distance.'],['接近第一段管线。','Approach the first pipeline section.'],['管距误差、跟随长度、姿态','Pipe-distance error, tracked length and attitude']],
+    ['pipeline-five-angles',['五朝向巡检面','Five inspection orientations'],['依次采集 -90、-45、0、45、90 度目标板的真实图像。','Capture real images of the -90, -45, 0, 45 and 90 degree target plates.'],['到达第一块目标板附近。','Reach the first target plate.'],['目标覆盖、相机朝向、图像细节','Target coverage, camera orientation and image detail']],
+    ['pipeline-valve',['阀门近距离观测','Valve close inspection'],['接近阀门并保持机位稳定，避免触碰管线。','Approach the valve and hold a stable viewpoint without touching the pipe.'],['阀轮进入相机画面。','The valve wheel enters the camera frame.'],['阀轮可见度、位置抖动、最近距离','Valve visibility, position jitter and closest distance']],
+    ['pipeline-cross-current',['横流管线巡检','Cross-current pipe inspection'],['提高水流后重复同一管线观测路径。','Repeat the same pipe-inspection path under stronger current.'],['完成静水巡检基线后调整水流。','Adjust current after the calm-water baseline.'],['位置漂移、观测覆盖、控制输出','Position drift, image coverage and control effort'],['controller','sensor','weather'],{currentMps:1.1}],
+  ]),
+  group('depth',['深潜与姿态','Deep dive and attitude'],'deep-trench',[
+    ['deep-descent',['深沟分段下潜','Staged trench descent'],['沿下降的姿态门进入约五十米深的测试区域。','Follow the descending gates into the approximately fifty-metre-deep test area.'],['通过深沟第一道姿态门。','Pass the first trench attitude gate.'],['深度误差、垂向速度、触底','Depth error, vertical speed and grounding']],
+    ['deep-clearance',['深沟离底保持','Deep-trench bed clearance'],['在不接触沟底和两侧岩壁的前提下保持位置。','Hold position while clearing the trench bed and side walls.'],['到达深沟观测位置。','Reach the trench observation point.'],['离底余隙、侧壁距离、位置漂移','Bed clearance, wall distance and position drift']],
+    ['deep-pressure-reading',['深度与压力读数','Depth and pressure reading'],['沿不同深度记录平台水深与静水压力近似值。','Record platform depth and the hydrostatic pressure approximation at several depths.'],['载具依次通过不同高度的门。','Pass gates at different heights.'],['位置、水深、压力读数一致性','Position, depth and pressure-reading consistency'],['controller','sensor']],
+    ['deep-ascent',['受控上浮返航','Controlled ascent return'],['按相反顺序经过姿态门并控制上浮速度。','Return through the gates in reverse order at the requested ascent speed.'],['深沟观测完成后开始返航。','Return after completing the trench observation.'],['上浮速度、门序、姿态误差','Ascent speed, gate order and attitude error']],
+  ]),
+  group('optics',['透明与反光边界','Transparent and reflective boundaries'],'optical-dock',[
+    ['water-glass-panel',['水下透明板','Submerged glass panel'],['比较透明板框架图像与几何障碍范围。','Compare the transparent-panel frame image with its geometric obstacle envelope.'],['接近第一块透明板。','Approach the first transparent panel.'],['边缘可见度、图像差异、距离返回','Edge visibility, image differences and range returns']],
+    ['water-mirror-panel',['水下镜面板','Submerged mirror panel'],['观测反光面与真实框架，保持实体间距。','Observe the reflective surface and physical frame while maintaining clearance.'],['镜面板进入相机画面。','The mirror panel enters the camera frame.'],['反射图像、框架距离、最近间距','Reflected image, frame range and closest clearance']],
+    ['water-panel-detour',['光学障碍绕行','Optical-obstacle detour'],['从板间实际缺口绕过透明和反光障碍。','Detour through the physical gaps between glass and reflective panels.'],['到达两排光学障碍前方。','Reach the front of the two panel rows.'],['路径选择、侧向余隙、碰撞','Route choice, side clearance and contacts']],
+    ['water-optical-lowlight',['暗光光学边界','Low-light optical boundaries'],['降低天空光照后重复板间通行和观测。','Repeat panel-gap traversal and observation under lower sky illuminance.'],['完成正常光照基线后调整光照。','Change light after the baseline.'],['边缘对比、有效图像、接触次数','Edge contrast, valid images and contacts'],['controller','sensor','weather'],{lightingLux:160}],
+  ]),
+  group('current',['水流与观测保持','Current and observation hold'],'current-strait',[
+    ['current-through',['顺流狭道通行','With-current channel passage'],['穿过水下狭道，区分流动漂移与目标运动。','Traverse the submerged channel and distinguish drift from target motion.'],['沿水流方向进入狭道。','Enter the channel along the configured current.'],['速度误差、壁距、控制输出','Speed error, wall clearance and control effort'],['controller','sensor','weather'],{currentMps:.7}],
+    ['current-against',['逆流狭道通行','Against-current channel passage'],['逆向通过相同狭道并保持目标速度。','Traverse the same channel against the current at the requested speed.'],['从狭道远端开始返回。','Return from the far end of the channel.'],['速度、控制余量、侧向偏差','Speed, control margin and lateral error'],['controller','sensor','weather'],{currentMps:1.2}],
+    ['current-hold-target',['水流中目标悬停','Target hold in current'],['面向真实目标板保持位置和机位。','Hold position and viewpoint facing the physical target plate.'],['目标板在画面中达到要求尺寸。','The target plate reaches the requested image size.'],['位置漂移、图像抖动、控制输出','Position drift, image jitter and control effort'],['controller','sensor','weather'],{currentMps:.6}],
+    ['current-clear-turbid',['清水浑水对照','Clear-versus-turbid comparison'],['保持相同水流和目标，降低能见度后比较图像与位置保持。','Keep the current and target fixed, then compare imagery and position holding at lower visibility.'],['清水基线完成后启用浑水条件。','Enable turbidity after the clear-water baseline.'],['图像清晰度、保持误差、有效观测率','Image clarity, hold error and observation rate'],['controller','sensor','weather'],{currentMps:.6,visibilityM:.8}],
+  ]),
+];
+
+export const WATER_SCENARIOS=Object.freeze(WATER_SCENARIO_GROUPS.flatMap(group=>group.scenarios.map(item=>({...item,category:group.id}))));
