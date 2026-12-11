@@ -72,7 +72,9 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     return {target,plan:planPeripheralRemoval(target.system,instanceId,{board:product.runtime.board,productId:product.id,accessoryIds:target.scene.accessories.map(accessory=>accessory.id)})};
   };
   add('system_remove_device_plan','Preview which routed peripheral, drive/sensor bindings and electronic mounts would be removed. Physical bodies, joints and power remain, with the affected joints passive.',object({controllerId:string(),instanceId:string()},['instanceId']),({controllerId,instanceId})=>{
-    const {target,plan}=removal(controllerId,instanceId);return {controllerId:target.id,...plan};
+    const {target,plan}=removal(controllerId,instanceId),ids=items=>items.map(item=>item.id||item.instanceId);
+    return {controllerId:target.id,removed:{devices:ids(plan.removed.devices),routes:plan.removed.routes,actuators:ids(plan.removed.actuators),sensors:ids(plan.removed.sensors),mounts:ids(plan.removed.mounts)},
+      retained:{devices:ids(plan.preserved.devices),bodies:plan.preserved.bodies.length,joints:plan.preserved.joints.length,power:true},passiveJointIds:plan.preserved.passiveJointIds,requiresReload:true};
   });
   add('system_remove_device','Remove a configured peripheral and its dependent driver/sensor bindings after reviewing system_remove_device_plan. Preserve physical bodies, joints, power, other peripherals and media. This reconfigures only the selected controller and requires firmware reload.',object({controllerId:string(),instanceId:string()},['instanceId']),({controllerId,instanceId},tx)=>{
     const {target,plan}=removal(controllerId,instanceId);return system.apply(plan.spec,tx,target.id);
@@ -115,9 +117,13 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     if(model.parts.length===1){apply([{type:'set',field:'models',value:current.models.filter(entry=>entry.id!==model.id)}],tx);return commandOutcome('applied',{...input,removedModel:true});}
     const saved=upsertParametricModel(current,{...model,parts:model.parts.filter(part=>part.id!==input.partId)});apply([{type:'set',field:'models',value:saved.models}],tx);return commandOutcome('applied',input);
   },{mutates:true});
-  add('model_assembly_inspect','Inspect actual rigid bodies, joints, electronic mounts and model bindings for one controller. Mesh appearance is separate from primitive physical collision proxies.',object({controllerId:string(),bodyId:string()}),({controllerId,bodyId})=>{
+  add('model_assembly_inspect','Inspect actual rigid bodies, joints, electronic mounts and model bindings for one controller. Omit bodyId for a compact inventory; supply a bodyId for its full geometry and dependencies. Mesh appearance is separate from primitive physical collision proxies.',object({controllerId:string(),bodyId:string()}),({controllerId,bodyId})=>{
     const id=controllerId||system.targetId?.(),target=controller.getTarget?.(id)||controller.get();
-    return {controllerId:id,...inspectMechanicalAssembly(target.system,{bodyId,modelBindings:modelBindings(controller.get())})};
+    const result=inspectMechanicalAssembly(target.system,{bodyId,modelBindings:modelBindings(controller.get())});
+    if(bodyId)return {controllerId:id,...result};
+    return {controllerId:id,name:result.name,collisionModel:result.collisionModel,limits:result.limits,
+      bodies:result.bodies.map(({id,kind,massKg,contactEnabled,collision})=>({id,kind,massKg,contactEnabled,shape:collision.shape})),
+      joints:result.joints.map(({id,kind,parentId,childId})=>({id,kind,parentId,childId})),mounts:result.mounts.map(({id,bodyId,target})=>({id,bodyId,target}))};
   });
   add('model_assembly_edit','Edit the actual mechanical system of one controller and validate before applying. Supported operations: body.upsert {body}, body.patch {id,patch}, body.remove {id}, joint.upsert {joint,worldAnchorM?}, joint.remove {id}. Removal rejects referenced models, mounts, actuators or sensors. Applying stops this controller and requires reloading its firmware.',object({controllerId:string(),operation:{type:'object',maxProperties:8}},['operation']),(input,tx)=>{
     const id=input.controllerId||system.targetId?.(),target=controller.getTarget?.(id)||controller.get();

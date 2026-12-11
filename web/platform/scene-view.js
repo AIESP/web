@@ -1162,7 +1162,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
         const id=object.userData.projectController?.controllerId;
         return id&&Object.hasOwn(controllers,id)?`controller/${id}`:null;
       };
-      const snapshot=createManualVisualSnapshot({root,renderer,scene,camera:eye,unit:'mm',getPartId:partId,
+      const snapshot=createManualVisualSnapshot({root,renderer,scene,camera:eye,unit:'mm',compact:true,getPartId:partId,
         getLabel:object=>{const id=partId(object);return id?.startsWith('controller/')?controllers[id.slice(11)]:parts[id];}});
       // Playground magnification is a presentation choice, not a CAD dimension.
       if(snapshot.scene?.object?.matrix&&vehicleRoot.scale.x!==1&&root===vehicleRoot){

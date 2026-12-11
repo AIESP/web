@@ -1,4 +1,14 @@
-# 参数化产品与机械场景 v1
+# 机械模型与装配 v2
+
+模型区管理机械部件，与主控和电子配件分开。`model_save` 可以省略 productId，创建独立的机械装配；part.parentId 描述部件层级，rotation 是 xyzw 四元数。用 `model_part_set` 增改单个部件，`model_part_remove` 移除部件；父节点被引用时先调整子节点。不要用整机旋转来冒充单个部件的修改。
+
+导入模型使用 `model_mesh_sources`、`model_mesh_import`，仅读取项目中已有的本地资源。支持 GLB、glTF 与本地依赖、STL 和 OBJ/MTL；STL/OBJ 必须指定单位和向上轴。SketchUp 请先导出支持的网格格式；原生 SKP/STEP、贴图、动画和压缩扩展尚不支持。用 `model_mesh_inspect` 小页查询具体节点，用 `model_mesh_edit` 修改局部 pose、名称或父节点。`visible:false` 从装配移除源部件，保留原文件以便恢复。
+
+`model_product_bindings` 查询机械节点与实际主控的标准产品模型关联。用 `model_product_binding_set` 显式设置或解除关联；不要按用户导入文件的节点名称猜测电子产品。电子外观绑定与真实刚体安装分开管理。
+
+先用 `model_assembly_inspect` 获取刚体清单，再指定 bodyId 查询完整碰撞参数。`model_assembly_edit` 与人工界面共用真实物理系统校验，支持刚体和固定/转动关节的增改删。几何模型未绑定刚体时没有物理碰撞；碰撞代理、质量和材料估计必须如实说明。移除配件前用 `system_remove_device_plan` 核对影响，`system_remove_device` 解除对应外设、驱动、传感器和安装点，保留被动刚体、关节及电源。
+
+`workbench_observer_view` 调整设备或模型页的观察相机、缩放和 FOV，不改变设备、IMU 或传感器摄像头。需要交付项目说明时，可按用户要求调用 `project_export_manual` 下载离线 HTML；该文件是只读说明书，完整可执行项目使用 ZIP。
 
 帽子、外壳或支架等外观部件先查询 `model_context`，再调用 `model_save`。单位是米，Y 轴朝上。真实设备模型准备好后，可以选顶部或已公布的关节安装点。例：帽檐和帽冠可以由两个圆柱体组成，装在已核对的头部关节上。
 

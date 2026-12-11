@@ -43,6 +43,13 @@ const meshPose=fields({positionM:vector(3,-100,100),rotationRad:vector(3,-2*Math
   ['positionM','rotationRad','scale']);
 
 function notFound(message) { throw projectError('NOT_FOUND',message); }
+function compactModelPresentation(value){
+  if(!value)return null;
+  const {productId,status,catalogDimensionsMm,anchors,models,importedMeshes,selection}=value;
+  return {productId,status,catalogDimensionsMm,anchors,models,importedMeshes,selection,
+    mechanicalModels:value.mechanicalModels?.map(model=>({id:model.id,name:model.name,kind:model.kind,parts:model.parts.length,
+      bodyIds:[...new Set(model.parts.flatMap(part=>part.physics?[part.physics.body.id]:[]))],electronics:model.electronics}))};
+}
 function serialSummary(serialByPort={}) {
   return Object.fromEntries(Object.entries(serialByPort).map(([port,text]) => [port,text.slice(-2500)]));
 }
@@ -446,7 +453,7 @@ export function registerWorkbenchTools({
   });
   add('model_context','Read the selected controller’s model dimensions and anchors. List the project’s parametric models and imported meshes.',fields(),()=>{
     const value=project();
-    return {productId:value.scene?.productId,presentation:getModelPresentation(),models:(value.models||[]).map(model=>{
+    return {productId:value.scene?.productId,presentation:compactModelPresentation(getModelPresentation()),models:(value.models||[]).map(model=>{
       const {id,name,productId,anchor,jointId}=model;
       return model.kind==='imported-mesh' ? {id,name,kind:model.kind,nodes:model.nodes.length,assemblyId:model.assemblyId} :
         {id,name,productId,anchor,jointId:jointId??null};
@@ -462,7 +469,7 @@ export function registerWorkbenchTools({
     catch (error) { throw projectError('INVALID_MODEL',error.message); }
     apply([{type:'set',field:'models',value:saved.models}],tx);
     openPanel('models');
-    return commandOutcome('applied',{model:saved.model,render:getModelPresentation()});
+    return commandOutcome('applied',{model:saved.model,render:compactModelPresentation(getModelPresentation())});
   },{mutates:true});
   if (meshTools) {
     add('model_mesh_inspect','Inspect named parts and source or edited transforms of a project GLB mesh. Use a small page before editing a part.',fields({

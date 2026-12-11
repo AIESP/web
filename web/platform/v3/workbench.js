@@ -465,7 +465,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       if(targets.length>1)objectList.append(text('h4','v3-object-owner',product?.name||target.name));
       for(const accessory of [...accessories,...peripherals]){
         const row=text('div','v3-object-row'),entry=button(accessory.name,'v3-object','accessories');
-        row.dataset.objectId=accessory.instanceId||accessory.id;row.dataset.controllerId=target.id;
+        row.dataset.objectId=accessory.instanceId||accessory.id;row.dataset.ownerController=target.id;
         entry.addEventListener('click',()=>{service.selectController?.(target.id,{focus:false});dockPanels.open(accessory.kind==='system'?'mechanics':target.id==='primary'?'properties':'connections');setOverlay(null);serviceSet.workspace?.setSelection?.({objectId:accessory.instanceId||accessory.id});});
         row.append(entry);objectList.append(row);
         objectMenus.push(mountObjectActions({container:row,label:accessory.name,locale:document.documentElement.lang,onError:report,
