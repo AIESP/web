@@ -78,7 +78,7 @@ let imuLink, imuSceneSession = 0;
 let visualVariantMenu, lastRuntimeState, viewerLayout, c5WifiCompatUi;
 let localFiles = [], localSource = null, localSelectionToken = 0;
 let assemblyWorkbench,pageAutosave,pendingViewerRestore,localFileReference=null;
-let v3ProjectServices=null,v3LocalSave=Promise.resolve();
+let v3ProjectServices=null,v3LocalSave=Promise.resolve(),requestControllerCatalog;
 const pageFiles=createPageFileStore();
 const gpsLookups = new Map(), gpsMessages = new Map();
 const heldKeys = new Map();
@@ -505,6 +505,7 @@ function renderProduct() {
     void knowledgePanel?.show(selected);
   }
   renderControls(); renderEmpty();
+  window.aiespWorkbench?.refreshControllerSelection?.();
 }
 function setFirmwareTab(tab) {
   firmwareTab = tab;
@@ -845,6 +846,7 @@ function renderAccessories() {
   text('accessory-count', String(visualDevices.length));
   if ($('clear-accessories')) $('clear-accessories').disabled=!visualDevices.length;
   sceneView?.setAssemblyPoses?.(draftGraph?.positions3d||{});
+  sceneView?.setAssemblyRotations?.(draftGraph?.rotations3d||{});
   sceneView?.setAssemblyPresentation?.(assemblyPresentation);
   sceneView?.setAccessories(visualDevices.map(item => { const value = definition(item.catalogId),applied=scene.accessories.find(d=>d.id===item.id),wiring=applied?.wiring||{mode:'visual'},assemblyConnection=draftGraph?.links.find(link=>link.kind==='cable'&&link.a&&link.b?.nodeId===item.id)||null;return value && {...value, instanceId: item.id, modelPorts:assemblyPresentation?.ports.find(node=>node.id===item.id)?.ports||[], wiring,assemblyManaged:!!assemblyWorkbench,assemblyConnection,physicalButtonSupported:!!(applied&&(unitButtonRoute(product(),applied,value,scene,catalog)||unitDualButtonRoute(product(),applied,value,scene,catalog))), physicalSupported:!!(applied&&physicalAccessoryRoute(product(),applied,value,scene,catalog)), connected:accessoryInputState.find(state=>state.accessoryId===item.id)?.connected ?? true,effectiveConnected:accessoryInputState.find(state=>state.accessoryId===item.id)?.effectiveConnected ?? true}; }).filter(Boolean));
   if (embedded && !$('accessory-list')) {
@@ -1102,26 +1104,49 @@ function setupEvents() {
   bind('browse-spark','click',()=>{ $('firmware-kind').value='lilygo-spark'; setFirmwareTab('remote'); $('firmware-kind').focus(); });
   bind('firmware-kind','change',()=>{updateRemoteMode();renderTransport();});
   for (const id of ['firmware-url', 'firmware-sha']) bind(id, 'input', renderTransport);
-  const chooseProduct = async (id, keepFamily = false) => {
+  const chooseProduct = async (id, keepFamily = false,operation=null) => {
     const workbench=window.aiespWorkbench;
-    if (id===scene.productId && (!workbench||keepFamily)) return;
+    const project=v3ProjectServices?.project;
+    const multiple=(project?.listTargets().length ?? 1)>1;
+    if(multiple && operation?.action==='legacy') {renderProduct();toast('请在项目主控列表中选择设备，或使用“添加主控”“更换所选主控”。');return;}
+    if (id===scene.productId && (!workbench||keepFamily) && !operation) return;
     const currentId=scene.productId;
+    const projectId=project?.controller.get().projectId;
     const selected=catalog.products.find(item=>item.id===id);
-    const plan=workbench && selected?.runtime?.board ? await workbench.chooseControllerPlan(selected.name) : 'replace';
-    if (!plan || plan==='replace' && id===currentId) { renderProduct();return; }
+    const intent=operation?.action ?? (multiple?'add':null);
+    const targetId=operation?.controllerId ?? workbench?.selectedControllerId ?? 'primary';
+    const plan=intent==='add' ? await (await import('./v3/controller-dialogs.js')).chooseControllerFirmware(document,selected?.name || id) :
+      intent==='replace' ? 'replace' : workbench && selected?.runtime?.board ? await workbench.chooseControllerPlan(selected.name) : 'replace';
+    if (!plan || plan==='replace' && id===(intent==='replace'?project.controller.getTarget(targetId).scene.productId:currentId)) { renderProduct();return; }
+    if(intent==='replace' || multiple&&plan==='replace') {
+      const target=project.controller.getTarget(targetId);
+      const {controllerIdentity,projectControllerBindings}=await import('./v3/controller-identity.js');
+      const {controllerDialog}=await import('./v3/controller-dialogs.js');
+      const identity=controllerIdentity(target,id=>catalog.products.find(product=>product.id===id));
+      if(projectControllerBindings(project.controller.get(),targetId).some(binding=>binding.productId!==id)) {
+        await controllerDialog(document,{title:'主控已安装在机械结构中',description:'请先在模型或机械结构中解除安装关联，再更换主控。更换主控不会自动重接现有机械结构。',choices:[]});renderProduct();return;
+      }
+      const confirmed=await controllerDialog(document,{title:`将 ${identity.name} 更换为 ${selected?.name || id}？`,description:'只更换这个主控的硬件配置，源码目录和已导入固件会保留。该实例会停止，需要重新装载兼容固件；保存的 Flash / TF 数据不会清除。',choices:[{label:'更换主控',value:true,primary:true}]});
+      if(!confirmed){renderProduct();return;}
+      if(!await workbench.confirmTargetChange(selected?.name) || project.controller.get().projectId!==projectId)return;
+      await workbench.flushSource();
+      await project.configureTarget(targetId,{scene:defaultFirmware(createDefaultScene(catalog,id)),system:{},name:selected.name,
+        expected:project.controller.getTargetContext(targetId)});
+      workbench.selectController(targetId,{focus:true});renderProduct();return;
+    }
     const confirm=workbench?.confirmTargetChange;
-    if (confirm && !await confirm(selected?.name) || scene.productId!==currentId) {
+    if (confirm && !await confirm(selected?.name) || scene.productId!==currentId || project&&project.controller.get().projectId!==projectId) {
       renderProduct();
       return;
     }
     if (plan!=='replace') {
       await workbench.flushSource();
-      const project=v3ProjectServices.project;
       const used=new Set(project.controller.get().controllers?.firmwareScopes.map(scope=>scope.id) ?? ['primary']);
       const base=id.slice(0,32);
       let targetId=base, count=2;
       while(used.has(targetId))targetId=`${base}-${count++}`;
       await project.addTarget({id:targetId,name:selected.name,productId:id,firmware:plan});
+      workbench.selectController(targetId,{focus:true});
       renderProduct();
       return;
     }
@@ -1132,14 +1157,18 @@ function setupEvents() {
     try { await configure(next,{reflectSource:true}); }
     finally { productChoiceTarget=''; }
   };
-  mountDeviceSearch({button:$('search-devices'),products:catalog.products,onSelect:id=>action(()=>chooseProduct(id)),onError:report});
+  let requestedControllerOperation=null,currentControllerOperation=null;
+  const searchButton=$('search-devices');
+  searchButton?.addEventListener('click',()=>{currentControllerOperation=requestedControllerOperation;requestedControllerOperation=null;});
+  requestControllerCatalog=(operation={action:'add'})=>{requestedControllerOperation=operation;searchButton?.click();};
+  mountDeviceSearch({button:searchButton,products:catalog.products,onSelect:id=>{const operation=currentControllerOperation;currentControllerOperation=null;return action(()=>chooseProduct(id,false,operation));},onError:report});
   mountAccessorySearch({button:$('search-accessories'),getItems:allDefinitions,onSelect:id=>{const item=definition(id);if(!item)return;renderAccessoryChoices(accessorySearchPreference(product(),item));$('add-accessory').focus();},onError:report});
-  bind('manufacturer-select', 'change', () => action(async () => { const choices = renderProductChoices($('manufacturer-select').value); if (choices.length) await chooseProduct(choices[0].id, true); }));
+  bind('manufacturer-select', 'change', () => action(async () => { const choices = renderProductChoices($('manufacturer-select').value); if (choices.length) await chooseProduct(choices[0].id, true,{action:'legacy'}); }));
   bind('product-family-select', 'change', () => action(async () => {
     const choices = renderProductChoices($('manufacturer-select').value, {familyId:$('product-family-select').value,selectedId:scene.productId});
-    if (choices.length && !choices.some(item=>item.id===scene.productId)) await chooseProduct(choices[0].id);
+    if (choices.length && !choices.some(item=>item.id===scene.productId)) await chooseProduct(choices[0].id,false,{action:'legacy'});
   }));
-  bind('product-select', 'change', () => action(() => chooseProduct($('product-select').value, true)));
+  bind('product-select', 'change', () => action(() => chooseProduct($('product-select').value, true,{action:'legacy'})));
   document.querySelectorAll('[data-firmware-tab]').forEach(button => button.addEventListener('click', () => setFirmwareTab(button.dataset.firmwareTab)));
   bind('firmware-select', 'change', () => action(async () => { preserveUnspecifiedFirmware = false; const selected = scopedFirmwares().find(item => item.id === $('firmware-select').value); const next = clone(scene); next.firmware = selected?.source ? clone(selected.source) : null; await configure(next); $('firmware-select').value = selected?.id || ''; renderFirmwareNote(selected); }));
   bind('firmware-file', 'change', () => { void selectLocalFiles($('firmware-file').files); });
@@ -1315,7 +1344,7 @@ async function init() {
   }
   const hintLayout=mountViewerHintLayout({mount:$('scene-mount'),element:$('screen-empty'),obstacles:()=>[document.querySelector('#device-stage .stage-topline'),document.querySelector('#device-stage .stage-caption')],onChange:()=>sceneView?.refreshOverlayLayout()});
   window.addEventListener('pagehide',event=>{if(!event.persisted)hintLayout.dispose();});
-  sceneView = createSceneView($('scene-mount'), {frontByDefault:!embedded&&new URLSearchParams(location.search).get('workbench')==='3',onSourcePortProjection:projection=>hintLayout.update(projection),getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能移动对象。');return assemblyWorkbench.edit({type:'position3d',id:nodeId,position:positionMm});}});
+  sceneView = createSceneView($('scene-mount'), {frontByDefault:!embedded&&new URLSearchParams(location.search).get('workbench')==='3',onSourcePortProjection:projection=>hintLayout.update(projection),getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,rotation,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能变更对象。');return assemblyWorkbench.edit(rotation?{type:'rotation3d',id:nodeId,rotation}:{type:'position3d',id:nodeId,position:positionMm});}});
   let copyNetworkPassword;
   runtime = createPlatformRuntime({catalog, onEvent: onRuntimeEvent,bindNetworkPasswordCopy:copy=>{copyNetworkPassword=copy;}});
   imuLink = createSceneImuLink({getContext:imuLinkContext, send:sample => runtime.setImu(sample), onError:report});
@@ -1452,6 +1481,7 @@ async function init() {
       },
       services:{...services,firmware:{...services.firmware,mountFirmwareEditor:async options=>(await import('./v3/firmware/editor.js')).mountFirmwareEditor(options)},...oldOverrides},onError:report});
     services.setWorkbench(workbench);
+    workbench.openControllerCatalog=requestControllerCatalog;
     usePulseBrand(document.querySelector('.v3-header'));
     const unmountFeatures=mountWorkbenchFeatures({workbench,services,api,sceneView,
       getProduct:id=>catalog.products.find(product=>product.id===id),getFirmwares:()=>catalog.firmwares,onError:report});

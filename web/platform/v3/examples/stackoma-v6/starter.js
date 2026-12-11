@@ -39,6 +39,13 @@ export async function restoreStackomaV6Assets(project,{store,validateScene,fetch
   return true;
 }
 
+export async function readStackomaV6ControllerDefinitions({validateScene,fetchImpl=globalThis.fetch}={}) {
+  const {project}=await readExample({validateScene,fetchImpl});
+  return project.controllers.targets.map(target=>({id:target.id,name:target.name,
+    scene:structuredClone(target.id==='primary'?project.scene:target.scene),
+    system:structuredClone(target.id==='primary'?project.system:target.system)}));
+}
+
 export async function openStackomaV6Example({store,validateScene,fetchImpl=globalThis.fetch}) {
   const previous = await store.load(STACKOMA_EXAMPLE_ID);
   if (previous) return previous;

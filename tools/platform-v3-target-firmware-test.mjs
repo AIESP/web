@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDefaultScene} from '../web/platform/catalog.js';
+import {readFile} from 'node:fs/promises';
+import {createDefaultScene,validateScene} from '../web/platform/catalog.js';
 import {createWorkbenchServices} from '../web/platform/v3/workbench-services.js';
 import {createProjectStore,hashProjectBytes} from '../web/platform/v3/project-storage.js';
+import {controllerIdentity,projectPlantBodies} from '../web/platform/v3/controller-identity.js';
+import {readProjectZip} from '../web/platform/v3/project-zip.js';
+import {applyProjectTargetChanges} from '../web/platform/v3/project-targets.js';
 
 const clone=value=>structuredClone(value);
 const catalog={products:[
@@ -10,8 +14,8 @@ const catalog={products:[
   {id:'board-b',name:'Controller B',manufacturer:'Tests',chip:'esp32',controls:[],interfaces:[],runtime:{board:'core2',status:'partial',flashMb:16}},
 ],accessories:[],firmwares:[]};
 let sequence=0;
-function guest(id){
-  let state={scene:createDefaultScene(catalog,id),status:'configured',stats:{time:0},serialByPort:{uart0:'',uart1:'',usb:''},firmware:null};
+function guest(id,testCatalog=catalog){
+  let state={scene:createDefaultScene(testCatalog,id),status:'configured',stats:{time:0},serialByPort:{uart0:'',uart1:'',usb:''},firmware:null};
   const listeners=new Set(),calls=[];
   function publish(){for(const listener of listeners)listener({type:'state',state:clone(state)});return clone(state);}
   return {calls,failLoad:null,
@@ -74,6 +78,124 @@ test('target run, pause and reset never change the other clock, worker, firmware
   assert.equal(peers.length,2);assert.equal(services.runtimes.get('chassis'),peer);
   await services.execute('run_start');assert.equal((await primary.observe()).status,'running');assert.equal((await peer.observe()).status,'running');
   await assert.rejects(services.execute('run_start',{controllerId:'missing'}),{code:'UNKNOWN_CONTROLLER'});
+});
+
+test('selecting a project controller aligns system tools without replacing a worker, source, media or configuration',async t=>{
+  const {services,primary,peer,peers}=await fixture(t);
+  await services.project.importTargetFirmware('primary',binary('a.bin',[1,2,3]));
+  await services.project.importTargetFirmware('chassis',binary('b.bin',[9,8,7]));
+  await services.execute('firmware_load',{source:'project',controllerId:'primary'});
+  await services.execute('firmware_load',{source:'project',controllerId:'chassis'});
+  await services.execute('run_start');
+  const project=services.project.controller.get(),before=[await primary.observe(),await peer.observe()],calls=[primary.calls.length,peer.calls.length];
+  const selected=await services.execute('controller_select',{controllerId:'chassis'});
+  assert.deepEqual(selected,{controllerId:'chassis',productId:'board-b',name:'Controller B'});
+  assert.equal(services.system.targetId(),'chassis');
+  await services.execute('controller_select',{controllerId:'primary',focus:false});
+  assert.equal(services.system.targetId(),'primary');
+  await assert.rejects(services.execute('controller_select',{productId:'board-b'}),{code:'PROJECT_CONTROLLER_REQUIRED'});
+  await assert.rejects(services.execute('controller_select',{controllerId:'missing'}),{code:'PROJECT_TARGET_NOT_FOUND'});
+  assert.deepEqual(services.project.controller.get(),project);assert.deepEqual([await primary.observe(),await peer.observe()],before);
+  assert.deepEqual([primary.calls.length,peer.calls.length],calls);assert.equal(peers.length,1);assert.equal(services.runtimes.get('chassis'),peer);
+});
+
+test('actual hardware labels expose a stale project alias instead of disguising an unrelated controller',async t=>{
+  const {services}=await fixture(t);
+  services.project.controller.applyTargets([{type:'configure',targetId:'primary',name:'The previous controller'}]);
+  const target=services.project.controller.getTarget('primary'),identity=controllerIdentity(target,id=>catalog.products.find(product=>product.id===id));
+  assert.equal(identity.name,'Controller A');assert.equal(identity.alias,'The previous controller');assert.equal(identity.productId,'board-a');
+  assert.equal((await services.execute('controller_list')).find(target=>target.id==='primary').productName,'Controller A');
+});
+
+test('unstarted assemblies have complete initial body poses and live poses from each controller supersede only that body',()=>{
+  const project={system:{},controllers:{targets:[{id:'primary'},{id:'chassis',system:{plant:{bodies:[{id:'base',positionM:[0,1,0]},{id:'wheel'}]}}}]}};
+  const before=projectPlantBodies(project);
+  assert.deepEqual(before.map(body=>body.rotation),[[0,0,0,1],[0,0,0,1]]);
+  assert.deepEqual(before[1].positionM,[0,0,0]);assert.ok(before.every(body=>body.source==='configuration'&&body.controllerId==='chassis'));
+  const live=projectPlantBodies(project,new Map([['chassis',{plant:{bodies:[{id:'base',positionM:[0,2,0],rotation:[0,0,1,0]}]}}]]));
+  assert.deepEqual(live[0].positionM,[0,2,0]);assert.equal(live[0].source,'runtime');assert.equal(live[1].source,'configuration');
+  assert.deepEqual(project.controllers.targets[1].system.plant.bodies[0],{id:'base',positionM:[0,1,0]});
+});
+
+test('explicit primary replacement retains both firmware folders, binary assets and the untouched running secondary',async t=>{
+  const {services,primary,peer,peers}=await fixture(t);
+  await services.project.importTargetFirmware('primary',binary('a.bin',[1,2,3]));
+  await services.project.importTargetFirmware('chassis',binary('b.bin',[9,8,7]));
+  await services.execute('firmware_load',{source:'project',controllerId:'chassis'});await services.execute('run_start',{controllerId:'chassis'});
+  const before=services.project.controller.get(),secondary=await peer.observe(),namespace=(await primary.observe()).namespace;
+  const replaced=await services.project.configureTarget('primary',{scene:createDefaultScene(catalog,'board-b'),name:'Controller B'});
+  assert.equal(replaced.scene.productId,'board-b');assert.equal((await primary.observe()).scene.productId,'board-b');
+  assert.equal((await primary.observe()).namespace,namespace ?? null);
+  assert.deepEqual(await peer.observe(),secondary);assert.equal(services.runtimes.get('chassis'),peer);assert.equal(peers.length,1);
+  const after=services.project.controller.get();
+  assert.deepEqual(after.files,before.files);assert.deepEqual(after.resources,before.resources);assert.deepEqual(after.build,before.build);
+  assert.equal(after.controllers.targets.find(target=>target.id==='primary').name,'Controller B');
+});
+
+test('explicit secondary replacement keeps its storage namespace and never configures the primary',async t=>{
+  const {services,primary,peer,peers}=await fixture(t);
+  const namespace=(await peer.observe()).namespace,primaryState=await primary.observe(),before=services.project.controller.get();
+  await services.execute('controller_replace',{controllerId:'chassis',productId:'board-a'});
+  const replacement=services.runtimes.get('chassis');
+  assert.notEqual(replacement,peer);assert.equal(peers.length,2);assert.equal((await replacement.observe()).namespace,namespace);
+  assert.deepEqual(await primary.observe(),primaryState);assert.equal((await replacement.observe()).scene.productId,'board-a');
+  assert.deepEqual(services.project.controller.get().files,before.files);assert.ok(peer.calls.includes('dispose'));
+});
+
+test('stale target edits and mechanical bindings reject replacement before configuring any guest',async t=>{
+  const {services,primary,peer}=await fixture(t);
+  const expected=services.project.controller.getTargetContext('primary'),calls=[primary.calls.length,peer.calls.length];
+  services.project.controller.applyTargets([{type:'configure',targetId:'primary',name:'New alias'}]);
+  await assert.rejects(services.project.configureTarget('primary',{scene:createDefaultScene(catalog,'board-b'),expected}),{code:'STALE_TARGET_CONTEXT'});
+  services.project.controller.applyTargets([{type:'configure',targetId:'primary',system:{plant:{mounts:[{id:'carrier',bodyId:'body',target:{kind:'controller',id:'board-a'}}]}}}]);
+  await assert.rejects(services.execute('controller_replace',{controllerId:'primary',productId:'board-b'}),{code:'CONTROLLER_BOUND'});
+  services.project.controller.applyTargets([{type:'configure',targetId:'chassis',system:{plant:{mounts:[{id:'carrier',bodyId:'body',target:{kind:'controller',id:'board-b'}}]}}}]);
+  await assert.rejects(services.execute('controller_remove',{id:'chassis'}),{code:'CONTROLLER_BOUND'});
+  assert.deepEqual([primary.calls.length,peer.calls.length],calls);
+});
+
+test('a partial primary replacement failure restores the owning project without losing source or secondary execution',async t=>{
+  const {services,primary,peer}=await fixture(t);
+  await services.project.importTargetFirmware('chassis',binary('b.bin',[9,8,7]));
+  await services.execute('firmware_load',{source:'project',controllerId:'chassis'});
+  await services.execute('run_start',{controllerId:'chassis'});
+  const before=services.project.controller.get(),secondary=await peer.observe(),configure=primary.configureProject;
+  let rejected=false;
+  primary.configureProject=async function(...args){
+    const state=await configure.apply(this,args);
+    if(!rejected && args[0].productId==='board-b'){rejected=true;throw Object.assign(new Error('Fixture partial rejection'),{code:'FIXTURE_REJECTION'});}
+    return state;
+  };
+  await assert.rejects(services.project.configureTarget('primary',{scene:createDefaultScene(catalog,'board-b')}),{code:'FIXTURE_REJECTION'});
+  const after=services.project.controller.get();
+  assert.deepEqual(after.scene,before.scene);assert.deepEqual(after.files,before.files);assert.deepEqual(after.resources,before.resources);
+  assert.equal((await primary.observe()).scene.productId,'board-a');assert.deepEqual(await peer.observe(),secondary);
+});
+
+test('explicit Stackoma repair restores only controller definitions and retains edited models, firmware bytes and storage scopes',async t=>{
+  const catalog=Object.fromEntries(await Promise.all(['products','accessories','firmwares'].map(async name=>[
+    name,JSON.parse(await readFile(new URL(`../web/platform/catalog/${name}.json`,import.meta.url),'utf8')).items,
+  ])));
+  const archive=await readFile(new URL('../web/platform/v3/examples/stackoma-v6/stackoma-v6.aiesp.zip',import.meta.url));
+  const validate=scene=>validateScene(scene,catalog),seed=await readProjectZip(new Blob([archive]),{validateScene:validate});
+  const broken=applyProjectTargetChanges(seed.project,[{type:'configure',targetId:'primary',scene:createDefaultScene(catalog,'metalio-ink4-plus')}],{validateScene:validate}).project;
+  broken.models[0].pose.positionM[0]+=.007;broken.files['firmware/primary/main/user-note.c']='// preserve user source\n';
+  const store=createProjectStore({name:`target-repair-${++sequence}`,indexedDB:null});
+  await store.importArchive(broken,seed.assets,{validateScene:validate,expectedRevision:null});
+  const primary=guest('metalio-ink4-plus',catalog),peers=[];
+  const services=await createWorkbenchServices({api:primary,catalog,store,
+    getScene:()=>broken.scene,storage:{getItem:key=>key.endsWith(':legacy')?null:broken.projectId,setItem(){}},
+    pageUrl:'https://example.com/web/platform/?workbench=3',replacePageUrl:()=>{},
+    browserFetch:async()=>new Response(archive),createTargetRuntime:()=>{const peer=guest('m5stack-k010-v11',catalog);peers.push(peer);return peer;}});
+  t.after(()=>services.dispose());
+  const before=services.project.controller.get(),primaryNamespace=(await primary.observe()).namespace,peer=services.runtimes.get('chassis'),peerNamespace=(await peer.observe()).namespace;
+  await services.project.restoreExampleControllers();
+  const after=services.project.controller.get();
+  assert.equal(after.scene.productId,'m5stack-k151');assert.equal(services.project.controller.getTarget('chassis').scene.productId,'m5stack-k010-v11');
+  assert.deepEqual(after.models,before.models);assert.deepEqual(after.files,before.files);assert.deepEqual(after.resources,before.resources);assert.deepEqual(after.build,before.build);
+  assert.equal((await primary.observe()).namespace,primaryNamespace);assert.equal((await services.runtimes.get('chassis').observe()).namespace,peerNamespace);
+  assert.equal(services.runtimes.get('chassis'),peer);assert.equal(peers.length,1);
+  for(const resource of before.resources){const value=await store.getAsset(resource.sha256);assert.equal(await hashProjectBytes(value),resource.sha256);}
 });
 
 test('human download preparation pins the selected target source and never leaks verification data into project state',async t=>{

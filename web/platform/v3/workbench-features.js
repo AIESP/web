@@ -8,6 +8,8 @@ import {mountStackomaDrives} from './examples/stackoma-v6/drive-ui.js';
 import {hasStackomaV6Assembly,STACKOMA_PRODUCT_BINDINGS} from './examples/stackoma-v6/products.js';
 import {mountPlayground} from './playground/workbench.js';
 import {mountTargetFirmware} from './firmware/target-panel.js';
+import {controllerIdentity,projectControllerBindings,stackomaControllerConflicts,projectPlantBodies} from './controller-identity.js';
+import {controllerDialog} from './controller-dialogs.js';
 
 export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProduct,getFirmwares=()=>[],onError}) {
   const {project,execute,firmware,timeline,runtimes,system} = services;
@@ -15,7 +17,8 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   const english=doc.documentElement.lang.toLowerCase().startsWith('en');
   const tr=(zh,en)=>english ? en : zh;
   const cleanups = [];
-  let firmwareController='primary';
+  let firmwareController='primary',systemPanel,systemPending,systemPanelTarget,disposed=false;
+  let refreshSystemSelection=()=>{};
   const firmwareArgs=()=>project.controller.get().controllers ? {controllerId:firmwareController} : {};
   if (workbench.mounts.tests) cleanups.push(mountAccessoryTests({
     container:workbench.mounts.tests,api,project:project.controller,onError,
@@ -111,7 +114,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   const setBuildStatus=(id,message)=>{buildState(id).status=message;if(id===firmwareController)status.textContent=message;};
   function paintBuild() {
     const target=project.controller.getTarget(firmwareController),saved=buildState(firmwareController);
-    targetCaption.textContent=project.listTargets().length>1?target.name:'';
+    targetCaption.textContent=project.listTargets().length>1?controllerIdentity(target,getProduct).name:'';
     status.textContent=saved.status||(firmware.attached()?tr('ESP-IDF 宿主已连接','ESP-IDF host connected'):tr('编译宿主未连接','Compiler host not connected'));
     workbench.mounts.buildLog.textContent=saved.log;
     workbench.setBuildDiagnostics?.(saved.diagnostics.map(item=>({...item,path:item.path?.startsWith(target.firmware.root)?item.path:target.firmware.root+(item.path??'')})));
@@ -151,33 +154,104 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   }),targetCaption,build,stop,load,status);
   workbench.mounts.buildOutput.prepend(controls);
   const targets=workbench.mounts.resources.controller;
+  const pane=create('section',null,'v3-controller-project');
+  const controllerStyle=create('link');controllerStyle.rel='stylesheet';controllerStyle.href=new URL('./controller-pane.css',import.meta.url).href;doc.head.append(controllerStyle);
+  cleanups.push(()=>controllerStyle.remove(),()=>pane.remove());
   const targetList=create('ul',null,'v3-controller-list');
   targetList.setAttribute('aria-label',tr('项目主控','Project controllers'));
+  const selectedDetails=create('section',null,'v3-controller-details');
+  selectedDetails.setAttribute('aria-label',tr('所选主控信息','Selected controller information'));
+  const controllerActions=create('div',null,'v3-controller-project-actions');
+  const addController=button(tr('添加主控','Add controller'),()=>workbench.openControllerCatalog({action:'add'}),'v3-button v3-primary');
+  const replaceController=button(tr('更换所选主控','Replace selected controller'),()=>workbench.openControllerCatalog({action:'replace',controllerId:firmwareController}),'v3-button v3-quiet');
+  const removeController=button(tr('移除所选主控','Remove selected controller'),async()=>{
+    const current=project.controller.get(),target=project.controller.getTarget(firmwareController),id=target.id;
+    const identity=controllerIdentity(target,getProduct);
+    if(projectControllerBindings(current,id).length){
+      await controllerDialog(doc,{title:tr('主控已安装在机械结构中','Controller mounted in the assembly'),
+        description:tr('请先在模型或机械结构中解除此主控的安装关联，再移除主控。','Detach this controller in Models or Mechanics before removing it.'),choices:[]});return;
+    }
+    const confirmed=await controllerDialog(doc,{title:tr(`移除 ${identity.name}？`,`Remove ${identity.name}?`),
+      description:tr('此主控的运行实例和通信连接将停止。源码目录、已导入固件和保存的 Flash / TF 数据会保留。','Its runtime and communication links will stop. Source folders, imported firmware and saved Flash / TF data are retained.'),
+      choices:[{label:tr('移除主控','Remove controller'),value:true,primary:true}]});
+    if(!confirmed || !await workbench.confirmTargetChange(identity.name))return;
+    if(project.controller.get().projectId!==current.projectId)return;
+    await workbench.flushSource?.();await project.removeTarget(id);workbench.selectController('primary',{focus:false});
+  },'v3-button v3-quiet');
+  controllerActions.append(addController,replaceController,removeController);
+  const conflict=create('section',null,'v3-controller-warning');
+  conflict.setAttribute('role','status');
+  conflict.append(create('p',tr('当前主控型号与 Stackoma 装配绑定不一致。下方显示实际配置的型号。可恢复示例主控定义；自建模型和固件会保留。','The configured hardware differs from the Stackoma assembly bindings. Actual hardware is shown below. Restore example controller definitions while keeping custom models and firmware.')),
+    button(tr('恢复示例主控定义','Restore example controller definitions'),async()=>{
+      const current=project.controller.get();
+      const confirmed=await controllerDialog(doc,{title:tr('恢复 Stackoma 主控定义？','Restore Stackoma controller definitions?'),
+        description:tr('恢复 StackChan 与 Core2 的型号、接线和机电配置。保留当前模型、源码、已导入固件及 Flash / TF 数据；当前运行会停止，固件需重新装载。','Restore the StackChan and Core2 hardware, wiring and system configuration. Keep current models, source, imported firmware and Flash / TF data. Execution stops; reload firmware explicitly.'),
+        choices:[{label:tr('恢复主控定义','Restore controllers'),value:true,primary:true}]});
+      if(!confirmed || !await workbench.confirmTargetChange('Stackoma V6') || current.projectId!==project.controller.get().projectId)return;
+      await workbench.flushSource?.();await project.restoreExampleControllers();workbench.selectController('primary',{focus:true});
+    },'v3-button'));
+  pane.append(targetList,selectedDetails,controllerActions,conflict);
+  const viewContext=create('p',null,'v3-controller-context');
+  (workbench.mounts.stageActions ?? workbench.mounts.device).prepend(viewContext);
+  cleanups.push(()=>viewContext.remove());
   const scopeLabel=create('label',null,'v3-field');
   const scopeSelect=create('select');
   scopeLabel.append(create('span',tr('固件目标','Firmware target')),scopeSelect);
   scopeSelect.setAttribute('aria-label',tr('固件目标','Firmware target'));
   workbench.mounts.resources.firmware.prepend(scopeLabel);
-  targets.prepend(targetList);
+  targets.prepend(pane);
   let targetFirmware;
-  function selectFirmwareController(id) {
-    firmwareController=id;
-    scopeSelect.value=id;
-    for(const choose of targetList.querySelectorAll('[data-controller-id]'))choose.setAttribute('aria-pressed',String(choose.dataset.controllerId===id));
+  function paintControllerSelection({focus=false}={}) {
+    const target=project.controller.getTarget(firmwareController),identity=controllerIdentity(target,getProduct),current=project.controller.get();
+    const multiple=project.listTargets().length>1;
+    for(const choose of targetList.querySelectorAll('[data-controller-id]'))choose.setAttribute('aria-pressed',String(choose.dataset.controllerId===firmwareController));
+    scopeSelect.value=firmwareController;
+    removeController.hidden=!multiple||target.primary;
+    replaceController.hidden=!multiple;
+    selectedDetails.hidden=!multiple;
+    selectedDetails.replaceChildren(create('strong',identity.name));
+    if(identity.alias)selectedDetails.append(create('p',`${tr('项目名称','Project alias')}：${identity.alias}`,'helper'));
+    const product=identity.product;
+    if(product) {
+      selectedDetails.append(create('p',[product.manufacturer,product.sku,product.chip?.toUpperCase(),product.runtime?.board].filter(Boolean).join(' · '),'helper'));
+      const source=product.sources?.[0];
+      if(source){const link=create('a',tr('产品资料 ↗','Product reference ↗'),'text-link');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';selectedDetails.append(link);}
+      const adaptation=create('a',tr('查看设备适配完成度 ↗','Device adaptation status ↗'),'text-link');adaptation.href=`./adaptation.html?id=${encodeURIComponent(product.id)}`;adaptation.target='_blank';adaptation.rel='noopener noreferrer';selectedDetails.append(adaptation);
+    }
+    const wholeDevice=(current.models?.length ?? 0)>0;
+    viewContext.hidden=!multiple&&!wholeDevice;
+    viewContext.replaceChildren(create('span',wholeDevice?tr('整机视图','Whole-device view'):tr('设备视图','Device view')),
+      create('strong',`${tr('所选主控','Selected controller')}：${identity.name}`));
+    const title=doc.getElementById('stage-title');if(title)title.textContent=wholeDevice?`${current.name} · ${tr('整机','Assembly')}`:controllerIdentity(project.controller.getTarget('primary'),getProduct).name;
+    sceneView?.selectProjectController?.({controllerId:target.id,productId:identity.productId,focus});
     load.textContent=runtimes.multiple ? tr('装载此固件','Load this firmware') : tr('装载并运行','Load and run');
-    paintBuild();targetFirmware?.refresh();
+    paintBuild();targetFirmware?.refresh();refreshSystemSelection();
   }
+  function applyControllerSelection(id,options={}) {
+    firmwareController=id;
+    paintControllerSelection(options);
+  }
+  workbench.selectController=(id,options={})=>project.selectController(id,options);
+  Object.defineProperty(workbench,'selectedControllerId',{configurable:true,get:()=>firmwareController});
+  workbench.refreshControllerSelection=()=>paintControllerSelection({focus:false});
   function refreshFirmwareTargets() {
     const current=project.listTargets();
     scopeLabel.hidden=current.length<2;
     targetList.hidden=current.length<2;
     if (!current.some(target=>target.id===firmwareController)) firmwareController='primary';
-    scopeSelect.replaceChildren(...current.map(target=>new Option(target.name,target.id)));
+    const legacy=targets.querySelector(':scope > .panel-section:not(.keyboard-section)');
+    legacy?.classList.toggle('v3-controller-catalog-hidden',current.length>1);
+    const search=doc.getElementById('search-devices');
+    search?.closest('.v3-controller-search')?.classList.toggle('v3-controller-catalog-hidden',current.length>1);
+    if(search){const label=search.querySelector('span');if(label)label.textContent=current.length>1?tr('添加主控','Add controller'):tr('搜索所有设备','Search devices');search.setAttribute('aria-label',current.length>1?tr('添加主控','Add controller'):tr('搜索所有设备','Search devices'));}
+    conflict.hidden=stackomaControllerConflicts(project.controller.get()).length===0;
+    scopeSelect.replaceChildren(...current.map(target=>new Option(controllerIdentity(target,getProduct).name,target.id)));
     targetList.replaceChildren(...current.map(target=>{
+      const identity=controllerIdentity(target,getProduct);
       const row=create('li',null,'v3-controller-item');
       const choose=button('',()=>{
-        selectFirmwareController(target.id);
-        workbench.showResource('firmware');
+        workbench.selectController(target.id,{focus:true});
+        workbench.openPanel('device');
       },'v3-controller-card');
       choose.dataset.controllerId=target.id;
       choose.setAttribute('aria-pressed',String(target.id===firmwareController));
@@ -185,13 +259,17 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       const meta=create('span',null,'v3-controller-meta');
       meta.append(create('small',target.primary?tr('主控','Primary controller'):tr('另一个主控','Additional controller'),'v3-controller-role'),
         create('small',shared?tr('共用源码','Shared source'):tr('独立固件','Separate firmware'),'v3-controller-firmware'));
-      choose.append(create('span',target.name,'v3-controller-name'),meta);row.append(choose);
+      choose.append(create('span',identity.name,'v3-controller-name'),meta);
+      if(identity.alias)choose.append(create('span',`${tr('项目名称','Alias')}：${identity.alias}`,'v3-controller-alias'));
+      row.append(choose);
       return row;
     }));
-    selectFirmwareController(firmwareController);
+    applyControllerSelection(firmwareController);
   }
-  scopeSelect.addEventListener('change',()=>selectFirmwareController(scopeSelect.value));
+  scopeSelect.addEventListener('change',()=>workbench.selectController(scopeSelect.value,{focus:false}));
+  cleanups.push(services.subscribe(event=>{if(event.type==='controller-selected')applyControllerSelection(event.controllerId,{focus:event.focus});}));
   cleanups.push(project.controller.subscribe(refreshFirmwareTargets));
+  project.selectController(firmwareController,{focus:false});
   refreshFirmwareTargets();
   targetFirmware=mountTargetFirmware({container:workbench.mounts.resources.firmware,project,firmware,runtimes,api,execute,getProduct,getFirmwares,
     workbench,selected:()=>firmwareController,onError,onBuild:()=>build.click()});
@@ -231,25 +309,40 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     cleanups.push(mountStackomaDrives({workbench,project:project.controller,runtimes,api,execute,create,button,tr}));
   }
 
-  let systemPanel,systemPending,disposed=false;
   const systemMount=workbench.mounts.mechanics || workbench.mounts.environment;
   const modelResource=workbench.mounts.resources.models;
   const showPanel=id=>{workbench.openPanel(id); workbench.showWorkspace();};
   if (sceneView && modelResource) {
     const subscribeBodies=listener=>{
-      const emit=state=>listener(state?.plant?.bodies ?? []);
-      const refresh=()=>void runtimes.get(system.targetId()).observe().then(state=>emit(state.productSystem)).catch(onError);
-      const offPrimary=api.subscribe(event=>{if (system.targetId()==='primary'&&event.type==='product-system') emit(event.system);});
+      const states=new Map();let active=true,refreshId=0,specSignature='';
+      const emit=()=>listener(projectPlantBodies(project.controller.get(),states));
+      const refresh=()=>{
+        const id=++refreshId,current=project.listTargets();
+        specSignature=JSON.stringify(current.map(target=>[target.id,project.controller.getTarget(target.id).system]));
+        states.clear();emit();
+        void Promise.all(current.map(async target=>{
+          try{return [target.id,(await runtimes.get(target.id).observe()).productSystem];}catch{return [target.id,null];}
+        })).then(values=>{if(!active||id!==refreshId)return;states.clear();for(const [id,state]of values)states.set(id,state);emit();}).catch(onError);
+      };
+      const offPrimary=api.subscribe(event=>{if(event.type==='product-system'){states.set('primary',event.system);emit();}});
       const offSecondary=services.subscribe(event=>{
-        if (event.type==='controller-system'&&event.controllerId===system.targetId()) emit(event.system);
+        if (event.type==='controller-system'){states.set(event.controllerId,event.system);emit();}
         if (event.type==='controllers-changed'||event.type==='project-open') refresh();
       });
+      const offProject=project.controller.subscribe(()=>{
+        const next=JSON.stringify(project.listTargets().map(target=>[target.id,project.controller.getTarget(target.id).system]));
+        if(next!==specSignature)refresh();
+      });
       refresh();
-      return ()=>{offPrimary();offSecondary();};
+      return ()=>{active=false;refreshId++;offPrimary();offSecondary();offProject();};
     };
     const models=mountProjectModels({container:modelResource,controller:project.controller,sceneView,store:project.store,
-      showPreview:()=>showPanel('device'),locale:doc.documentElement.lang,onError,subscribeBodies,
+      showPreview:kind=>showPanel(kind==='models'?'models':'device'),locale:doc.documentElement.lang,onError,subscribeBodies,
+      getBindings:()=>hasStackomaV6Assembly(project.controller.get()) ? STACKOMA_PRODUCT_BINDINGS : [],
+      applySystem:(spec,{controllerId,expected})=>project.configureTarget(controllerId,{system:spec,expected}),
       importMesh:project.importMesh,editMesh:project.editMesh,removeMesh:project.removeMesh});
+    sceneView.setModelEditor?.(models);
+    workbench.projectModels=models;
     const liveDisplays=mountModelProducts({models,runtimes,getProduct,onError,
       getBindings:()=>hasStackomaV6Assembly(project.controller.get()) ? STACKOMA_PRODUCT_BINDINGS : [],
       subscribe:services.subscribe,redraw:()=>sceneView.refreshOverlayLayout()});
@@ -284,15 +377,17 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       }
     };
     cleanups.push(models.subscribeMeshNodes(previewExample));
-    cleanups.push(()=>liveDisplays.dispose(),()=>models.dispose(),()=>stickers.dispose());
+    cleanups.push(()=>liveDisplays.dispose(),()=>{sceneView.setModelEditor?.(null);models.dispose();},()=>stickers.dispose());
   }
   if (systemMount) {
     const container=create('div',null,'v3-product-system-mount');
+    const targetRow=create('div',null,'v3-system-target');
     const ensureSystemPanel=()=>{
-      if (systemPanel) return Promise.resolve(systemPanel);
+      if (systemPanel && systemPanelTarget===firmwareController) return Promise.resolve(systemPanel);
       systemPending??=import('./system/system-panel.js').then(module=>{
         if (disposed) return null;
-        const id=system.targetId();
+        if(systemPanel)systemPanel.dispose();
+        const id=firmwareController;systemPanelTarget=id;
         const systemProject={get(){
           const current=project.controller.get(),target=project.controller.getTarget(id);
           return {...current,scene:target.scene,system:target.system};
@@ -304,9 +399,21 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       return systemPending;
     };
     const open=button(tr('打开结构、供电与驱动配置','Open mechanics, power and actuator settings'),ensureSystemPanel);
-    systemMount.prepend(open,container);
+    systemMount.prepend(targetRow,open,container);
+    refreshSystemSelection=()=>{
+      const target=project.controller.getTarget(firmwareController),identity=controllerIdentity(target,getProduct);
+      targetRow.replaceChildren(create('strong',`${tr('所选主控','Selected controller')}：${identity.name}`));
+      if(target.system?.type!=='aiesp-system') {
+        targetRow.append(create('p',tr('此主控尚未配置机电系统。','This controller has no configured electromechanical system.'),'helper'));
+        for(const other of project.listTargets())if(other.id!==target.id && project.controller.getTarget(other.id).system?.type==='aiesp-system') {
+          targetRow.append(button(tr(`查看 ${controllerIdentity(other,getProduct).name} 的机电系统`,`Inspect ${controllerIdentity(other,getProduct).name} system`),()=>workbench.selectController(other.id,{focus:false}),'v3-button v3-quiet'));
+        }
+      }
+      if(systemPanel && systemPanelTarget!==firmwareController){systemPanel.dispose();systemPanel=null;void ensureSystemPanel().catch(onError);}
+    };
+    refreshSystemSelection();
     cleanups.push(services.subscribe(event=>{
-      if (event.type!=='project-open' && event.type!=='controllers-changed' || !systemPanel) return;
+      if (event.type!=='project-open' && event.type!=='controllers-changed' && event.type!=='controller-configured' || !systemPanel) return;
       systemPanel.dispose();
       systemPanel=null;
       void ensureSystemPanel().catch(onError);

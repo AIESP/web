@@ -8,6 +8,7 @@ import {createWorkspaceController} from './workspace.js';
 import {createFirmwareBuildService} from './firmware/build-service.js';
 import {DEFAULT_FIRMWARE_TEMPLATE} from './firmware/client.js';
 import {registerWorkbenchTools, summarizeRun} from './project-tools.js';
+import {projectControllerBindings,stackomaControllerConflicts} from './controller-identity.js';
 import {buildProjectShare, readProjectShare} from './project-sharing.js';
 import {createRunTimeline} from './timeline.js';
 import {createControllerRuntimes} from './controller-runtimes.js';
@@ -115,7 +116,7 @@ export async function createWorkbenchServices({
     width:viewportWidth(), onChange:event => publish({type:'workspace',state:event.state}),
   });
   let revisionSaved = loaded?.revision ?? null;
-  let managed = 0, workbench = null, queue = Promise.resolve();
+  let managed = 0, workbench = null, queue = Promise.resolve(),selectedControllerId=null;
   let state = await api.observe(), capabilities = await api.capabilities();
   let previousNetworkEnabled;
 
@@ -270,6 +271,97 @@ export async function createWorkbenchServices({
     if (separate && controller.getTarget('primary').firmware.root==='') changes.unshift({type:'setFirmwareRoot',root:'firmware/primary/',targetId:'primary'});
     return changeTargets(changes,transaction);
   };
+  const configureTarget = (id,input={},transaction) => {
+    const {scene:nextScene,system:nextSystem,name,expected=controller.getTargetContext(id)}=structuredClone(input);
+    return exclusive(async()=>{
+      const assertCurrent=()=>{
+        const current=controller.get();
+        if(expected.targetId)assertProjectTargetContext(current,expected);else assertProjectContext(controller.getContext(),expected);
+        transaction?.assertCurrent();
+      };
+      assertCurrent();
+      const current=controller.get(),target=controller.getTarget(id),scene=nextScene ?? target.scene;
+      if(scene.productId!==target.scene.productId && projectControllerBindings(current,id).some(binding=>binding.productId!==scene.productId)) {
+        throw projectError('CONTROLLER_BOUND','This controller is mounted in the mechanical assembly. Detach or update its bindings before replacing it.');
+      }
+      let system=nextSystem;
+      if (system?.type==='aiesp-system') {
+        const {validateSystemSpec}=await import('./system/system-spec.js');
+        const board=catalog.products.find(item=>item.id===scene.productId)?.runtime?.board;
+        try { system=validateSystemSpec(system,board,{productId:scene.productId,accessoryIds:(scene.accessories??[]).map(item=>item.id)}); }
+        catch(cause) { throw projectError('INVALID_SYSTEM_SPEC',cause.message); }
+      } else if (system!==undefined && (!system || Object.keys(system).length)) {
+        throw projectError('INVALID_SYSTEM_SPEC','Use a validated system description or an empty object.');
+      }
+      const changes=[{type:'configure',targetId:id,...(nextScene===undefined?{}:{scene}),
+        ...(system===undefined?{}:{system}),...(name===undefined?{}:{name})}];
+      const planned=applyProjectTargetChanges(current,changes,{validateScene:catalogValidator}).project;
+      const plannedTarget=resolveProjectTarget(planned,id);
+      const runtimeChanged=targetSignature(current,target)!==targetSignature(planned,plannedTarget);
+      const preparedTargets=runtimeChanged ? await prepareTargets(planned) : null;
+      const prepared=id==='primary'&&runtimeChanged ? await prepareScene(planned) : null;
+      let primaryChanged=false;
+      managed++;
+      try {
+        assertCurrent();
+        let result=state,nextCapabilities=capabilities;
+        if(prepared) {
+          result=await applyPreparedScene(prepared,transaction?.signal,assertCurrent,()=>{primaryChanged=true;});
+          if(!same(coreScene(result.scene),coreScene(prepared.desired)))throw projectError('PROJECT_CONFIGURATION_CHANGED','The configured controller changed during this update.');
+          nextCapabilities=await api.capabilities();
+        }
+        if(preparedTargets)await runtimes.configure(preparedTargets,{signal:transaction?.signal});
+        assertCurrent();
+        const commit=()=>{
+          controller.applyTargets(changes,{expected:controller.getContext(),expectedTarget:expected.targetId?expected:undefined});
+          if(runtimeChanged)controller.beginTargetEpoch(id);
+        };
+        if(transaction)transaction.commit(commit);else commit();
+        if(prepared){state=result;capabilities=nextCapabilities;await reflectFirmware(prepared.localSource);}
+        publish({type:'controller-configured',controllerId:id});
+        return controller.getTarget(id);
+      } catch(error) {
+        if(primaryChanged)await restoreAfterConfiguration(projectContext(current));
+        else if(runtimeChanged) {
+          try { await runtimes.configure(await prepareTargets(controller.get())); }
+          catch(restoreError) { reports(onError,restoreError); }
+        }
+        throw error;
+      } finally {managed--;}
+    });
+  };
+  const removeTarget = (id,transaction) => {
+    if(projectControllerBindings(controller.get(),id).length)throw projectError('CONTROLLER_BOUND','Detach this controller from its mechanical assembly before removing it.');
+    return changeTargets([{type:'remove',targetId:id}],transaction);
+  };
+  const restoreExampleControllers = async () => {
+    const before=controller.get(),expected=controller.getContext();
+    if(!stackomaControllerConflicts(before).length)throw projectError('EXAMPLE_RESTORE_NOT_NEEDED','The built-in controller identities already match this assembly.');
+    const {readStackomaV6ControllerDefinitions}=await import('./examples/stackoma-v6/starter.js');
+    const definitions=await readStackomaV6ControllerDefinitions({validateScene:catalogValidator,fetchImpl:browserFetch});
+    assertProjectContext(controller.getContext(),expected);
+    // Restore only controller definitions. User model assets, source scopes,
+    // binary resources and persistent Flash/TF are never replaced or cleared.
+    for(const definition of definitions) {
+      if(!listProjectTargets(controller.get()).some(target=>target.id===definition.id)) {
+        const retained=controller.get().controllers?.firmwareScopes.find(scope=>scope.id===definition.id);
+        if(retained)await changeTargets([{type:'add',target:{...definition,firmwareScopeId:retained.id}}]);
+        else await addTarget({id:definition.id,name:definition.name,productId:definition.scene.productId,firmware:'separate'});
+      }
+      const current=controller.getTarget(definition.id);
+      if(current.scene.productId===definition.scene.productId && (!definition.system?.type || current.system?.type==='aiesp-system'))continue;
+      const scene={...definition.scene,firmware:current.scene.firmware,view:current.scene.view};
+      await configureTarget(definition.id,{scene,system:definition.system ?? {},name:definition.name,
+        expected:controller.getTargetContext(definition.id)});
+    }
+    return listProjectTargets(controller.get());
+  };
+  const selectController = (id,{focus=true}={}) => {
+    const target=controller.getTarget(id);
+    selectedControllerId=id;
+    publish({type:'controller-selected',controllerId:id,focus});
+    return {controllerId:id,productId:target.scene.productId,name:catalog.products.find(item=>item.id===target.scene.productId)?.name ?? target.scene.productId};
+  };
   const modelFailure=error=>{throw typeof error.code==='string'&&/^[A-Z_]+$/.test(error.code) ? projectError(error.code,error.message) : error;};
   const editMesh = async (command,input,transaction) => {
     try {
@@ -405,8 +497,9 @@ export async function createWorkbenchServices({
     } finally { managed--; }
   });
   const system = {
-    targetId:()=>systemOf(controller.get()) ? 'primary' :
-      controller.get().controllers?.targets.find(target=>!!systemOf(target))?.id ?? 'primary',
+    targetId:()=>selectedControllerId && listProjectTargets(controller.get()).some(target=>target.id===selectedControllerId) ? selectedControllerId :
+      systemOf(controller.get()) ? 'primary' : controller.get().controllers?.targets.find(target=>!!systemOf(target))?.id ?? 'primary',
+    selectTarget:selectController,
     describe() {
       const value=controller.getTarget(this.targetId());
       return {controllerId:value.id,configured:!!systemOf(value),active:value.primary ? !!state.productSystem : null,
@@ -503,7 +596,8 @@ export async function createWorkbenchServices({
       matchedFacts:matched.length,omittedFacts:matched.length-facts.length,limitations,updatedAt:value.updatedAt};
   }
   const unbindTools = registerWorkbenchTools({registry,controller,api,catalog,runtimeAction,firmware,system,timeline,runtimes,
-    targets:{list:()=>listProjectTargets(controller.get()),add:addTarget,remove:(id,transaction)=>changeTargets([{type:'remove',targetId:id}],transaction)},
+    targets:{list:()=>listProjectTargets(controller.get()),add:addTarget,remove:removeTarget,configure:configureTarget,
+      select:(id,options)=>workbench?.selectController ? workbench.selectController(id,options) : selectController(id,options)},
     meshTools,
     applyAssembly:applyAssemblyGraph ? transaction=>applyAssemblyGraph(next=>exclusive(()=>configureSceneNow(next,transaction))) : undefined,
     getSelection:()=>layout.get().selection,
@@ -528,7 +622,11 @@ export async function createWorkbenchServices({
     controller,store,createProject:fresh,importProject,exportProject,openExample,
     listTargets:()=>listProjectTargets(controller.get()),
     addTarget,
-    removeTarget:id=>changeTargets([{type:'remove',targetId:id}]),
+    configureTarget,
+    restoreExampleControllers,
+    selectController,
+    selectedControllerId:()=>selectedControllerId,
+    removeTarget,
     async importTargetFirmware(id,input) {
       const expected=controller.getTargetContext(id),target=controller.getTarget(id);
       const source=typeof input?.arrayBuffer==='function'?{file:input,bootMode:'rom'}:input;
@@ -552,12 +650,12 @@ export async function createWorkbenchServices({
       publish({type:'controller-firmware-loaded',controllerId});
       return runtimes.get(controllerId).observe();
     },
-    async importMesh(file) {
-      const expected=controller.getContext();
+    async importMesh(file,options={}) {
+      const {expected=controller.getContext(),...input}=options;
       try {
         const {prepareImportedMesh}=await import('./models/imported-mesh.js');
         assertProjectContext(controller.getContext(),expected);
-        const prepared=await prepareImportedMesh({file,project:controller.get(),store});
+        const prepared=await prepareImportedMesh({...input,file,project:controller.get(),store});
         assertProjectContext(controller.getContext(),expected);
         controller.apply(prepared.operations,{expected});
         return prepared.model;

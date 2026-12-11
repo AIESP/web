@@ -182,13 +182,25 @@ export function registerWorkbenchTools({
     return commandOutcome('accepted',await downloadProject(tx.assertCurrent));
   },{capabilities:['workbench']});
   if (targets) {
-    add('controller_list','List live project controller IDs, identified products and their source scopes.',fields(),()=>targets.list());
+    add('controller_list','List project controller IDs, the actual configured hardware and source scopes. A saved name is a project alias.',fields(),()=>targets.list().map(target=>({
+      ...target,productName:catalog.products.find(item=>item.id===target.productId)?.name ?? target.productId,
+    })));
     add('controller_add','Add a controller to the same project. Explicitly choose shared source or a separate firmware folder.',fields({
       id:string(48),name:string(100),productId:string(128),firmware:option('shared','separate'),
     },['id','productId','firmware']),async (input,tx)=>commandOutcome('applied',await targets.add(input,tx)),{mutates:true});
     add('controller_remove','Remove an additional controller and its links while keeping its project source files.',fields({
       id:string(48),
     },['id']),async ({id},tx)=>commandOutcome('applied',await targets.remove(id,tx)),{mutates:true,capabilities:['multicontroller']});
+    if(targets.configure)add('controller_replace','Explicitly replace the hardware of one project controller. Mechanical bindings must be detached first; project source and saved media are retained.',fields({
+      controllerId:string(64),productId:string(128),
+    },['controllerId','productId']),async({controllerId,productId},tx)=>{
+      const product=catalog.products.find(item=>item.id===productId);
+      if(!product?.runtime?.board)notFound('Choose a controller with an implemented runtime from catalog_search.');
+      const next=createDefaultScene(catalog,productId),entry=firmwaresForProduct(catalog.firmwares,product)[0];
+      if(entry?.source)next.firmware=structuredClone(entry.source);
+      const target=await targets.configure(controllerId,{scene:next,system:{},name:product.name},tx);
+      return commandOutcome('applied',{controllerId:target.id,productId:target.scene.productId});
+    },{mutates:true,advancesEpoch:true});
   }
 
   add('catalog_search','Search the installed controller, accessory, model or firmware catalog. Returned support fields are scoped to each entry.',fields({
@@ -210,9 +222,16 @@ export function registerWorkbenchTools({
   add('skill_read','Read a versioned workflow for firmware, assembly, product modeling or verification.',fields({
     id:option('firmware','assembly','modeling','verification'),
   },['id']),({id},transaction) => getSkill(id,transaction.signal));
-  add('controller_select','Select an exact catalog controller. This stops and replaces the current configured device.',fields({
-    productId:string(),
-  },['productId']),({productId},transaction) => {
+  add('controller_select','Select an existing project controller by controllerId for viewing, firmware and system tools, preserving all guests. productId is the legacy single-controller replacement only; use controller_add or controller_replace in multi-controller projects.',fields({
+    productId:string(),controllerId:string(64),focus:{type:'boolean'},
+  }),({productId,controllerId,focus=true},transaction) => {
+    if(controllerId!==undefined){
+      if(productId!==undefined)throw projectError('INVALID_ARGUMENTS','Select an existing controllerId, or explicitly replace its hardware with controller_replace.');
+      if(!targets?.select)throw projectError('PROJECT_CONTROLLER_REQUIRED','This workbench cannot select a project controller.');
+      return transaction.commit(()=>targets.select(controllerId,{focus}));
+    }
+    if(!productId)throw projectError('INVALID_ARGUMENTS','Provide an existing controllerId.');
+    if((project().controllers?.targets.length ?? 1)>1)throw projectError('PROJECT_CONTROLLER_REQUIRED','This project has multiple controllers. Select an existing controllerId; add hardware with controller_add or explicitly replace it with controller_replace.');
     const controller = catalog.products.find(item=>item.id===productId);
     if (!controller) notFound('Choose an exact controller ID from catalog_search.');
     const next = createDefaultScene(catalog, productId);

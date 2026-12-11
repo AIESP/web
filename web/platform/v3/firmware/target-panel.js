@@ -80,7 +80,7 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
     const changed=activeId!==id;
     if(changed){saveDraft();activeId=id;generation++;serial.textContent='';feedback.textContent='';}
     const target=project.controller.getTarget(id),entries=choices();
-    identity.textContent=target.name;
+    identity.textContent=getProduct(target.scene.productId)?.name ?? target.scene.productId;
     scope.textContent=`${tr('源码目录','Source folder')}: ${target.firmware.root||'./'} · ${Object.keys(target.files).length} ${tr('个文件','files')}`;
     const selectedImport=target.build.imported,selectedBuild=target.build.lastBuild;
     artifact.textContent=selectedBuild?`${tr('构建','Build')} · ${selectedBuild.receipt?.target??target.scene.productId} · ${selectedBuild.sourceFingerprint?.slice(0,12)??'—'}`:
