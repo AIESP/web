@@ -36,6 +36,7 @@ export function mountModelProducts({models,runtimes,getBindings,getProduct,redra
   }
 
   function connect(binding,node,runtime,product) {
+    node.userData.projectController={controllerId:binding.controllerId,productId:binding.productId};
     const {width,height} = product.display;
     const texture = new THREE.DataTexture(new Uint8Array(width*height*4),width,height,THREE.RGBAFormat);
     texture.flipY = true;
@@ -55,6 +56,7 @@ export function mountModelProducts({models,runtimes,getBindings,getProduct,redra
     model.group.rotation.fromArray(binding.rotationRad);
     model.group.scale.setScalar(.001);
     model.group.visible = false;
+    model.group.userData.projectController={controllerId:binding.controllerId,productId:binding.productId};
     node.add(model.group);
     const entry = {binding,node,runtime,model,texture,originals,
       ready:false,matches:false,disposed:false,epoch:0,servos:[],frame:null,off:null};

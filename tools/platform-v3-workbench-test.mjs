@@ -11,7 +11,7 @@ test('responsive boundaries choose independent layout bands',()=>{
 });
 test('workspace presets identify actual panel types and keep programming in a primary editor',()=>{
   assert.equal(defaultPanelOrder('program','desktop')[0],'code');
-  assert.deepEqual(defaultPanelOrder('build','mobile'),['device','connections','sensors','properties']);
+  assert.deepEqual(defaultPanelOrder('build','mobile'),['device','models','connections','sensors','properties']);
   for(const space of ['program','build','simulate'])for(const band of ['desktop','compact','tablet','mobile']){const ids=defaultPanelOrder(space,band);assert.equal(new Set(ids).size,ids.length);assert.ok(ids.includes('device'));}
   assert.throws(()=>defaultPanelOrder('unknown','desktop'));
 });

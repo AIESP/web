@@ -10,4 +10,7 @@
 .viewer-observer-fov input[type=range]{width:clamp(70px,10vw,130px);height:22px;min-height:0;margin:0;padding:0;accent-color:var(--green,#21805d);cursor:ew-resize}
 .viewer-observer-fov input[type=number]{width:54px;height:30px;min-height:30px;margin:0;padding:3px 5px;border:1px solid var(--line,#cbd8cf);border-radius:5px;background:var(--white,#fff);color:inherit;font:inherit;font-variant-numeric:tabular-nums}
 .viewer-observer-hint{color:var(--muted,#63776b);font-size:11px;min-width:0;overflow-wrap:anywhere}
+.scene-mount>.viewer-observer-controls{position:absolute;left:10px;right:10px;bottom:8px;z-index:4;padding:6px 8px;border:1px solid var(--line,#cbd8cf);border-radius:7px;background:color-mix(in srgb,var(--white,#fff) 92%,transparent);box-shadow:0 2px 8px #1327190b}
+.scene-mount>.viewer-observer-controls .viewer-observer-hint{flex:1 1 200px}
+.scene-mount:has(>.viewer-observer-controls:not([hidden]))~.stage-caption{display:none}
 @media(max-width:720px){.viewer-observer-fov{flex:1 1 210px}.viewer-observer-fov input[type=range]{flex:1;min-width:70px;width:90px}.viewer-observer-hint{flex-basis:100%}}

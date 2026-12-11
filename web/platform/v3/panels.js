@@ -1,6 +1,6 @@
 // The layout owns DOM placement only. Devices, workers and subscriptions belong to the page.
 export const WORKBENCH_SPACES = Object.freeze(['program','build','simulate']);
-export const PANEL_TYPES = Object.freeze(['device','scene','code','connections','serial','sensors','properties','mechanics','environment','network','timeline','build-output','tests']);
+export const PANEL_TYPES = Object.freeze(['device','scene','models','code','connections','serial','sensors','properties','mechanics','environment','network','timeline','build-output','tests']);
 const bands = new Set(['desktop','compact','tablet','mobile']);
 export function workbenchBand(width) {
   if(!Number.isFinite(width)||width<0)throw new TypeError('Supply a finite viewport width.');
@@ -8,7 +8,7 @@ export function workbenchBand(width) {
 }
 export function defaultPanelOrder(space,band) {
   if(!WORKBENCH_SPACES.includes(space)||!bands.has(band))throw new TypeError('Unknown workspace or responsive band.');
-  const orders={program:['code','device','build-output','serial','tests'],build:['device','connections','sensors','properties'],simulate:['device','scene','sensors','environment','timeline','serial']};
+  const orders={program:['code','device','build-output','serial','tests'],build:['device','models','connections','sensors','properties'],simulate:['device','scene','sensors','environment','timeline','serial']};
   const order=[...orders[space]];if(band!=='mobile'&&space!=='program')order.splice(order.indexOf('sensors')+1,0,'mechanics');return order;
 }
 export function sanitizeDockLayout(value,allowed=PANEL_TYPES) {
@@ -83,7 +83,7 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
     }else{
       let bottom;
       for(const id of order.slice(1)){
-        if((id==='device'&&activeSpace==='program')||id==='scene'){add(id,{referencePanel:first.id,direction:'within'},true);continue;}
+        if((id==='device'&&activeSpace==='program')||id==='scene'||id==='models'){add(id,{referencePanel:first.id,direction:'within'},true);continue;}
         const position=!bottom?{referencePanel:first.id,direction:'below'}:{referencePanel:bottom.id,direction:'within'};
         const panel=add(id,position,!!bottom);if(!bottom)bottom=panel;
       }

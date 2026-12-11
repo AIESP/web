@@ -20,7 +20,7 @@ const jsonObject = {type:'object',maxProperties:64};
 const textFile = {type:'string',maxLength:160_000};
 const vector=(length,low,high)=>({type:'array',items:{type:'number',minimum:low,maximum:high},minItems:length,maxItems:length});
 const modelPart=fields({
-  id:string(64),shape:option('box','sphere','cylinder'),sizeM:vector(3,.0005,1),
+  id:string(64),name:string(100),parentId:string(64),shape:option('box','sphere','cylinder'),sizeM:vector(3,.0005,1),
   positionM:vector(3,-1,1),rotation:vector(4,-1,1),color:{type:'string',pattern:'^#[a-fA-F0-9]{6}$'},
 },['id','shape','sizeM']);
 const mountShape = extra => fields({
@@ -100,7 +100,7 @@ function relevance(needle, values) {
 export function registerWorkbenchTools({
   registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes, targets, meshTools,
   openPanel,getSelection,getKnowledge,getSkill,getModelPresentation=()=>null,getStickerService=()=>null,getPlayground=()=>null,
-  setWorkbenchSpace,viewDevice,saveLocalProject,downloadProject,applyAssembly,
+  setWorkbenchSpace,viewDevice,saveLocalProject,downloadProject,downloadManual,applyAssembly,
 }) {
   const tools = [];
   const add = (name, description, inputSchema, handler, options={}) => {
@@ -181,6 +181,9 @@ export function registerWorkbenchTools({
     tx.assertCurrent();
     return commandOutcome('accepted',await downloadProject(tx.assertCurrent));
   },{capabilities:['workbench']});
+  if (downloadManual) add('project_export_manual','Download an offline HTML manual for the current project, with its actual models, component list, wiring, power and controller source files. It is a read-only project snapshot, separate from the executable project ZIP.',fields(),async(_args,tx)=>{
+    tx.assertCurrent();return commandOutcome('accepted',await downloadManual(tx.assertCurrent));
+  },{capabilities:['workbench']});
   if (targets) {
     add('controller_list','List project controller IDs, the actual configured hardware and source scopes. A saved name is a project alias.',fields(),()=>targets.list().map(target=>({
       ...target,productName:catalog.products.find(item=>item.id===target.productId)?.name ?? target.productId,
@@ -247,11 +250,11 @@ export function registerWorkbenchTools({
     catalogId:string(),target:fields({nodeId:string(),portId:string()},['nodeId','portId']),
   },['catalogId']),({catalogId,target},transaction) =>
     sceneChange(transaction,()=>api.assemblyAdd(catalogId,target ? {target} : {})),{mutates:true,capabilities:['assembly']});
-  add('assembly_edit','Edit an existing connection draft with the typed connect, unplug, remove or parameters command.',fields({
+  add('assembly_edit','Edit a connection draft or one object’s visual transform. position3d uses millimetres; rotation3d uses an xyzw quaternion and changes only the named object, independently of camera navigation and guest IMU.',fields({
     command:jsonObject,
   },['command']),({command},transaction) => {
-    if (!['connect','unplug','delete-link','remove','parameters'].includes(command.type)) {
-      throw projectError('INVALID_ARGUMENTS','Supported connection edits are connect, unplug, delete-link, remove and parameters.');
+    if (!['connect','unplug','delete-link','remove','parameters','position3d','rotation3d'].includes(command.type)) {
+      throw projectError('INVALID_ARGUMENTS','Supported edits are connect, unplug, delete-link, remove, parameters, position3d and rotation3d.');
     }
     return sceneChange(transaction,()=>api.assemblyEdit(command));
   },{mutates:true,capabilities:['assembly']});
@@ -448,24 +451,25 @@ export function registerWorkbenchTools({
         {id,name,productId,anchor,jointId:jointId??null};
     })};
   });
-  add('model_save','Create or replace a parametric 3D model in the current project and show it on the selected product. X is right, Y up, Z forward. Dimensions and positions are in meters, relative to the anchor. For a hat use top and an available head joint, and combine a brim and crown. Use model_context for measured dimensions.',fields({
+  add('model_save','Create or replace a parametric mechanical assembly. Omit productId for an independent model in the assembly frame, or use the displayed product and an anchor for an attached part. Parts can name parentId within the model. Dimensions/positions use metres, rotation uses xyzw quaternions; a body mount follows real physics, while unbound geometry has no collision until a body is explicitly created.',fields({
     id:string(64),name:string(100),productId:string(128),anchor:option('top','origin'),
-    jointId:string(64),positionM:vector(3,-1,1),
+    jointId:string(64),positionM:vector(3,-1,1),rotation:vector(4,-1,1),scale:vector(3,.001,1000),mount:fields({bodyId:string(64)},['bodyId']),
     parts:{type:'array',items:modelPart,minItems:1,maxItems:24},
-  },['id','name','productId','parts']),(model,tx)=>{
+  },['id','name','parts']),(model,tx)=>{
     let saved;
     try { saved=upsertParametricModel(project(),model); }
     catch (error) { throw projectError('INVALID_MODEL',error.message); }
     apply([{type:'set',field:'models',value:saved.models}],tx);
-    openPanel('device');
+    openPanel('models');
     return commandOutcome('applied',{model:saved.model,render:getModelPresentation()});
   },{mutates:true});
   if (meshTools) {
     add('model_mesh_inspect','Inspect named parts and source or edited transforms of a project GLB mesh. Use a small page before editing a part.',fields({
       id:string(64),offset:integer(0,512),limit:integer(1,50),
     },['id']),(input,tx)=>meshTools.inspect(input,tx));
-    add('model_mesh_edit','Move a project GLB model or a named part. Supply a pose in metres and radians. A body mount uses a body-local pose.',fields({
+    add('model_mesh_edit','Edit a model or source part, using local metres/radians and explicit body mounts. Rename or reparent named parts; visible=false removes a source part from the assembly while retaining its original bytes for restoration. These edits do not automatically change physical collision geometry.',fields({
       id:string(64),nodeId:string(64),pose:meshPose,mount:{...fields({bodyId:string(64)},['bodyId']),type:['object','null']},
+      name:{type:['string','null'],minLength:1,maxLength:160},visible:{type:'boolean'},parentId:{type:['string','null'],minLength:1,maxLength:64},
     },['id']),async (input,tx)=>{
       const result=await meshTools.edit(input,tx);
       return commandOutcome('applied',{id:result.id,nodeId:input.nodeId??null,edited:true});
@@ -562,7 +566,7 @@ export function registerWorkbenchTools({
     limit:integer(1,100),
   }),({limit=30}) => timeline.read(limit));
   add('workbench_open_panel','Open a workbench panel without changing guest execution.',fields({
-    panel:option('device','scene','code','connections','serial','sensors','properties','environment','timeline','build-output','tests','mechanics','network'),
+    panel:option('device','scene','models','code','connections','serial','sensors','properties','environment','timeline','build-output','tests','mechanics','network'),
   },['panel']),({panel}) => commandOutcome('applied',{panel,opened:openPanel(panel)}),{capabilities:['workbench']});
   if (setWorkbenchSpace) add('workbench_space','Switch the visible workbench among programming, assembly, and simulation.',fields({
     space:option('program','build','simulate'),

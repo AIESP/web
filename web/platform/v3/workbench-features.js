@@ -5,7 +5,8 @@ import {createProjectStickerService} from './project-stickers.js';
 import {mountActuatorCatalog} from './system/actuator-catalog-ui.js';
 import {mountModelProducts} from './model-products.js';
 import {mountStackomaDrives} from './examples/stackoma-v6/drive-ui.js';
-import {hasStackomaV6Assembly,STACKOMA_PRODUCT_BINDINGS} from './examples/stackoma-v6/products.js';
+import {hasStackomaV6Assembly} from './examples/stackoma-v6/products.js';
+import {projectModelProductBindings} from './model-electronics.js';
 import {mountPlayground} from './playground/workbench.js';
 import {mountTargetFirmware} from './firmware/target-panel.js';
 import {controllerIdentity,projectControllerBindings,stackomaControllerConflicts,projectPlantBodies} from './controller-identity.js';
@@ -338,13 +339,13 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     };
     const models=mountProjectModels({container:modelResource,controller:project.controller,sceneView,store:project.store,
       showPreview:kind=>showPanel(kind==='models'?'models':'device'),locale:doc.documentElement.lang,onError,subscribeBodies,
-      getBindings:()=>hasStackomaV6Assembly(project.controller.get()) ? STACKOMA_PRODUCT_BINDINGS : [],
+      getBindings:()=>projectModelProductBindings(project.controller.get()),
       applySystem:(spec,{controllerId,expected})=>project.configureTarget(controllerId,{system:spec,expected}),
       importMesh:project.importMesh,editMesh:project.editMesh,removeMesh:project.removeMesh});
     sceneView.setModelEditor?.(models);
     workbench.projectModels=models;
     const liveDisplays=mountModelProducts({models,runtimes,getProduct,onError,
-      getBindings:()=>hasStackomaV6Assembly(project.controller.get()) ? STACKOMA_PRODUCT_BINDINGS : [],
+      getBindings:()=>projectModelProductBindings(project.controller.get()),
       subscribe:services.subscribe,redraw:()=>sceneView.refreshOverlayLayout()});
     workbench.observeModelDisplays=liveDisplays.observe;
     workbench.modelPresentation=models.getPresentation;

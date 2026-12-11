@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createDefaultScene} from '../web/platform/catalog.js';
+import {createProjectStore} from '../web/platform/v3/project-storage.js';
+import {createWorkbenchServices} from '../web/platform/v3/workbench-services.js';
+
+const catalog={products:[{id:'test-s3',name:'Test controller',controls:[],interfaces:[],runtime:{board:'stopwatch',status:'partial'}}],accessories:[],firmwares:[]};
+let sequence=0;
+async function fixture(t){
+  const state={scene:createDefaultScene(catalog,'test-s3'),product:catalog.products[0],stats:{},status:'configured'};
+  const api={observe:async()=>structuredClone(state),subscribe:()=>()=>{},capabilities:async()=>({productSystem:{configurable:true}}),
+    configureProject:async(scene,_namespace,{system}={})=>{state.scene=scene;state.productSystem=system;return state;},
+    configureSystem:async spec=>{state.productSystem=spec;return state;}};
+  const store=createProjectStore({name:`model-editor-tools-${++sequence}`});
+  const services=await createWorkbenchServices({api,catalog,store,getScene:()=>state.scene,pageUrl:'https://example.com/platform/?workbench=3',storage:null});
+  t.after(()=>services.dispose());return {services,store};
+}
+const cube={id:'base',shape:'box',sizeM:[.1,.02,.1]};
+const triangle='solid bracket\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\nvertex 0 10 0\nendloop\nendfacet\nendsolid bracket';
+
+test('AI builds an independent mechanical assembly and edits individual parts without replacing its siblings',async t=>{
+  const {services}=await fixture(t),controller=services.project.controller;
+  await services.execute('model_save',{id:'bracket',name:'Bracket',parts:[cube]});
+  await services.execute('model_part_set',{modelId:'bracket',part:{id:'post',parentId:'base',name:'Post',shape:'cylinder',sizeM:[.01,.1,.01],positionM:[0,.05,0]}});
+  const before=controller.get().models[0];assert.equal(before.productId,undefined);assert.equal(before.parts.length,2);
+  await assert.rejects(services.execute('model_part_remove',{modelId:'bracket',partId:'base'}),error=>error.code==='MECHANICAL_DEPENDENCY');
+  assert.deepEqual(controller.get().models[0],before);
+  await services.execute('model_part_remove',{modelId:'bracket',partId:'post'});
+  assert.deepEqual(controller.get().models[0].parts[0],before.parts[0]);
+  await services.execute('model_part_remove',{modelId:'bracket',partId:'base'});assert.equal(controller.get().models.length,0);
+});
+
+test('human STL options and AI local resource import share exact validated source bytes and editable node removal',async t=>{
+  const {services}=await fixture(t),controller=services.project.controller;
+  const first=await services.project.importMesh(new File([triangle],'bracket.stl'),{unit:'mm',upAxis:'z-up'});
+  assert.equal(first.source.original.format,'stl');
+  const context=controller.getContext(),firstNode=first.nodes.find(node=>node.mesh).id;
+  await services.project.editMesh({id:first.id,nodeId:firstNode,name:'Human edit'},{expected:context});
+  assert.equal(controller.get().models[0].placements[0].name,'Human edit');
+  const humanSnapshot=controller.get();
+  await assert.rejects(services.project.editMesh({id:first.id,nodeId:firstNode,visible:false},{expected:context}),error=>error.code==='STALE_CONTEXT');
+  assert.deepEqual(controller.get(),humanSnapshot);
+  const sources=await services.execute('model_mesh_sources'),source=sources.find(source=>source.type==='model-source');
+  assert.equal(source.path,'bracket.stl');
+  await services.execute('model_mesh_import',{sourceResourceId:source.id,unit:'mm',upAxis:'z-up',id:'second',name:'Second'});
+  const second=controller.get().models.find(model=>model.id==='second');
+  assert.equal(second.assetId,first.assetId);assert.deepEqual(second.source.original,first.source.original);
+  const nodeId=second.nodes.find(node=>node.mesh).id;
+  await services.execute('model_mesh_edit',{id:'second',nodeId,name:'Bracket plate',visible:false});
+  const edited=controller.get().models.find(model=>model.id==='second');
+  assert.equal(edited.placements.find(part=>part.nodeId===nodeId).visible,false);
+  await services.execute('model_mesh_edit',{id:'second',nodeId,visible:true});
+  assert.equal(controller.get().models.find(model=>model.id==='second').placements[0].visible,true);
+  const snapshot=structuredClone(controller.get());
+  await assert.rejects(services.execute('model_mesh_import',{sourceResourceId:source.id,path:'../bracket.stl',unit:'mm',upAxis:'z-up'}),error=>error.code==='MODEL_IMPORT_PATH');
+  assert.deepEqual(controller.get(),snapshot);
+  await services.project.removeMesh('second',{expected:controller.getContext()});
+  assert.ok(controller.get().resources.some(resource=>resource.id===first.assetId));
+});
+
+test('AI mechanical editing changes the applied rigid body and blocks deletion of a model-bound body',async t=>{
+  const {services}=await fixture(t);
+  await services.execute('system_mount_set',{base:'example',mounts:[]});
+  await services.execute('model_save',{id:'cover',name:'Cover',mount:{bodyId:'lever'},parts:[cube]});
+  await services.execute('model_assembly_edit',{operation:{type:'body.patch',id:'lever',patch:{collision:{friction:.91},massKg:.08}}});
+  const system=services.project.controller.get().system;
+  assert.equal(system.plant.bodies.find(body=>body.id==='lever').collision.friction,.91);
+  assert.equal(system.plant.bodies.find(body=>body.id==='lever').massKg,.08);
+  const inspect=await services.execute('model_assembly_inspect',{bodyId:'lever'});
+  assert.ok(inspect);
+  await assert.rejects(services.execute('model_assembly_edit',{operation:{type:'body.remove',id:'lever'}}),error=>error.code==='MECHANICAL_DEPENDENCY');
+  assert.deepEqual(services.project.controller.get().system,system);
+});

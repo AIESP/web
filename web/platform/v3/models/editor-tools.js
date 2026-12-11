@@ -1,0 +1,143 @@
+import {commandOutcome} from '../commands.js';
+import {projectError} from '../project.js';
+import {hashProjectBytes} from '../project-storage.js';
+import {prepareImportedMesh} from './imported-mesh.js';
+import {meshSourcePath,MESH_IMPORT_LIMITS} from './mesh-import-utils.js';
+import {upsertParametricModel} from './parametric-model.js';
+import {editMechanicalAssembly,inspectMechanicalAssembly} from './mechanical-assembly.js';
+import {projectModelProductBindings,upsertModelProductBinding} from '../model-electronics.js';
+import {planPeripheralRemoval} from '../system/peripheral-removal.js';
+import {planAccessoryRemoval} from '../accessory-removal.js';
+
+const string=(maxLength=64)=>({type:'string',minLength:1,maxLength});
+const object=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
+const choice=(...values)=>({type:'string',enum:values});
+const vector=(length,min,max)=>({type:'array',items:{type:'number',minimum:min,maximum:max},minItems:length,maxItems:length});
+const notFound=message=>{throw projectError('NOT_FOUND',message);};
+
+export function meshProjectSources(project){
+  const paths=new Map();
+  for(const model of project.models||[]){
+    if(model.kind!=='imported-mesh')continue;
+    paths.set(model.assetId,model.source.name.replace(/\.[^.]+$/u,'.glb'));
+    for(const file of model.source.original?.files||[])paths.set(file.assetId,file.path);
+  }
+  return project.resources.filter(resource=>resource.storage==='local'&&['model-mesh','model-source'].includes(resource.type))
+    .map(({id,type,bytes,mime})=>({id,type,bytes,mime,path:paths.get(id)||null}));
+}
+
+/** Reuse project-owned local bytes, never fetch a URL or read a host path. */
+export async function prepareMeshResourceImport({input,project,store,signal}){
+  const descriptors=input.files||[];
+  if(!Array.isArray(descriptors)||descriptors.length>MESH_IMPORT_LIMITS.files)throw projectError('MODEL_IMPORT_LIMIT','Select at most 64 local source files.');
+  const sources=new Map(meshProjectSources(project).map(source=>[source.id,source]));
+  const mainSource=sources.get(input.sourceResourceId);
+  if(!mainSource)notFound('Choose a project model source resource from model_mesh_sources.');
+  const mainPath=meshSourcePath(input.path||descriptors.find(file=>file.resourceId===mainSource.id)?.path||mainSource.path||'model.glb');
+  const rows=[{resourceId:mainSource.id,path:mainPath},...descriptors.filter(file=>file.resourceId!==mainSource.id)];
+  if(rows.length>MESH_IMPORT_LIMITS.files)throw projectError('MODEL_IMPORT_LIMIT','Model sources exceed 64 files.');
+  const seen=new Set();let total=0;const selected=[];
+  for(const row of rows){
+    const path=meshSourcePath(row.path),source=sources.get(row.resourceId);
+    if(!source||seen.has(path))throw projectError('MODEL_IMPORT_PATH','Every source needs a unique relative path and a local model resource.');
+    seen.add(path);total+=source.bytes;
+    if(!Number.isSafeInteger(source.bytes)||source.bytes<1||total>MESH_IMPORT_LIMITS.sourceBytes)throw projectError('MODEL_IMPORT_LIMIT','Combined model inputs exceed 64 MiB.');
+    const resource=project.resources.find(resource=>resource.id===row.resourceId);
+    signal?.throwIfAborted();const bytes=await store.getAsset(resource.sha256);signal?.throwIfAborted();
+    if(!bytes||bytes.byteLength!==resource.bytes||await hashProjectBytes(bytes)!==resource.sha256)throw projectError('MISSING_ASSET','The local source bytes do not match the saved resource.');
+    selected.push({path,file:new File([bytes],path.split('/').at(-1),{type:source.mime||'application/octet-stream'})});
+  }
+  return prepareImportedMesh({...input,file:selected[0].file,files:selected,project,store,signal});
+}
+
+function modelBindings(project){
+  return (project.models||[]).flatMap(model=>[
+    ...(model.mount?[{modelId:model.id,bodyId:model.mount.bodyId}]:[]),
+    ...(model.placements||[]).filter(part=>part.mount).map(part=>({modelId:model.id,nodeId:part.nodeId,bodyId:part.mount.bodyId})),
+  ]);
+}
+
+export function registerModelEditorTools({registry,controller,store,system,catalog,configureTarget,getTargetScene,openPanel,getModelEditor=()=>null,getObserverCamera=()=>null}){
+  const stops=[];
+  const add=(name,description,inputSchema,handler,{mutates=false,advancesEpoch=false,capabilities=[]}={})=>stops.push(registry.register({name,description,inputSchema,mutates,advancesEpoch,capabilities},async(...args)=>{
+    try{return await handler(...args);}
+    catch(error){
+      if(typeof error?.code==='string'&&/^(?:MODEL_(?:IMPORT|MESH|ASSEMBLY|NODE|BODY|BINDING)|MECHANICAL_|INVALID_(?:MECHANICAL|PARAMETRIC|IMPORTED|GLB|GLTF|STL|OBJ)|GLB_)/u.test(error.code))throw projectError(error.code,error.message);
+      throw error;
+    }
+  }));
+  const apply=(operations,tx)=>tx.commit(()=>controller.apply(operations,{expected:controller.getContext()}));
+  const removal=(controllerId,instanceId)=>{
+    const target=controller.getTarget(controllerId||system.targetId?.()||'primary'),product=catalog.products.find(product=>product.id===target.scene.productId);
+    return {target,plan:planPeripheralRemoval(target.system,instanceId,{board:product.runtime.board,productId:product.id,accessoryIds:target.scene.accessories.map(accessory=>accessory.id)})};
+  };
+  add('system_remove_device_plan','Preview which routed peripheral, drive/sensor bindings and electronic mounts would be removed. Physical bodies, joints and power remain, with the affected joints passive.',object({controllerId:string(),instanceId:string()},['instanceId']),({controllerId,instanceId})=>{
+    const {target,plan}=removal(controllerId,instanceId);return {controllerId:target.id,...plan};
+  });
+  add('system_remove_device','Remove a configured peripheral and its dependent driver/sensor bindings after reviewing system_remove_device_plan. Preserve physical bodies, joints, power, other peripherals and media. This reconfigures only the selected controller and requires firmware reload.',object({controllerId:string(),instanceId:string()},['instanceId']),({controllerId,instanceId},tx)=>{
+    const {target,plan}=removal(controllerId,instanceId);return system.apply(plan.spec,tx,target.id);
+  },{mutates:true,advancesEpoch:true});
+  if(configureTarget)add('accessory_remove','Remove one catalog accessory and disconnect its assembly cables and payload mounts from a specific project controller. Preserve mechanical bodies, models and saved media. Applying stops only this controller and requires firmware reload.',object({controllerId:string(),id:string(128)},['id']),async({controllerId,id},tx)=>{
+    const target=controller.getTarget(controllerId||system.targetId?.()||'primary'),scene=getTargetScene?.(target.id)||target.scene;
+    const plan=planAccessoryRemoval({scene,system:target.system,catalog,accessoryId:id});
+    return configureTarget(target.id,{scene:plan.scene,system:plan.system},tx);
+  },{mutates:true,advancesEpoch:true});
+  add('model_product_bindings','List standard electronic product models mounted in imported mechanical assemblies. Controller IDs identify real project instances; the mechanical source files remain separate.',object({}),()=>projectModelProductBindings(controller.get()));
+  add('model_product_binding_set','Mount a project controller’s standard product model onto an imported mechanical node, or pass binding=null and controllerId to detach it. Position uses local metres and rotationRad local radians. This changes visual assembly only; use mechanical system mounts for physical mass and collision.',object({
+    modelId:string(),controllerId:string(),binding:{...object({controllerId:string(),productId:string(128),nodeId:string(),replaceNodes:{type:'array',maxItems:64,items:string()},positionM:vector(3,-100,100),rotationRad:vector(3,-2*Math.PI,2*Math.PI)},['controllerId','productId','nodeId']),type:['object','null']},
+  },['modelId','binding']),(input,tx)=>{
+    const next=upsertModelProductBinding(controller.get(),input);apply(next.operations,tx);return commandOutcome('applied',{modelId:input.modelId,bindings:next.bindings});
+  },{mutates:true});
+  add('model_mesh_sources','List local model files already stored in this project, including original CAD export paths. No host filesystem or remote download is available.',object({}),()=>meshProjectSources(controller.get()));
+  add('model_mesh_import','Import existing local project model source resources as a new editable model. Use safe relative paths for glTF buffers or OBJ/MTL companions. STL/OBJ require explicit unit and upAxis. Native SKP/STEP and textured or animated meshes are unsupported.',object({
+    sourceResourceId:string(160),path:string(240),files:{type:'array',maxItems:64,items:object({resourceId:string(160),path:string(240)},['resourceId','path'])},
+    id:string(),name:string(160),assemblyId:string(),unit:choice('m','mm','cm','in','ft'),upAxis:choice('x-up','y-up','z-up'),
+  },['sourceResourceId']),async(input,tx)=>{
+    const prepared=await prepareMeshResourceImport({input,project:controller.get(),store,signal:tx.signal});tx.assertCurrent();apply(prepared.operations,tx);openPanel('models');
+    return commandOutcome('applied',{id:prepared.model.id,statistics:prepared.statistics,source:prepared.model.source});
+  },{mutates:true});
+  add('model_select','Select one mechanical model or part in the model editor. Imported selection uses modelId and optional nodeId; parametric selection uses modelId and optional partId. This changes editor selection only.',object({
+    kind:choice('imported','parametric'),modelId:string(),nodeId:string(),partId:string(),
+  },['kind','modelId']),input=>{
+    const editor=getModelEditor();if(!editor)throw projectError('VIEW_UNAVAILABLE','Open the model editor first.');
+    const root=editor.getObject(input);if(!root)notFound('Select an existing loaded model or part.');
+    openPanel('models');editor.select(input);return commandOutcome('applied',{selection:editor.getSelection(),pose:editor.getTransform(input)});
+  },{capabilities:['workbench']});
+  const part=object({id:string(),name:string(100),parentId:string(),shape:choice('box','sphere','cylinder'),sizeM:vector(3,.0005,1),positionM:vector(3,-1,1),rotation:vector(4,-1,1),color:{type:'string',pattern:'^#[a-fA-F0-9]{6}$'}},['id','shape','sizeM']);
+  add('model_part_set','Add or replace one parametric mechanical part while preserving all other model parts. Dimensions and local position are metres; rotation is an xyzw quaternion. parentId names another part in the same model.',object({modelId:string(),part},['modelId','part']),(input,tx)=>{
+    const current=controller.get(),model=current.models.find(model=>model.id===input.modelId&&model.kind!=='imported-mesh');if(!model)notFound('Choose an existing parametric model.');
+    const parts=model.parts.some(part=>part.id===input.part.id)?model.parts.map(part=>part.id===input.part.id?input.part:part):[...model.parts,input.part];
+    const saved=upsertParametricModel(current,{...model,parts});apply([{type:'set',field:'models',value:saved.models}],tx);openPanel('models');return commandOutcome('applied',{modelId:model.id,part:input.part});
+  },{mutates:true});
+  add('model_part_remove','Remove one parametric mechanical part. Reassign its children before removal. Imported source parts use model_mesh_edit visible=false and remain recoverable.',object({modelId:string(),partId:string()},['modelId','partId']),(input,tx)=>{
+    const current=controller.get(),model=current.models.find(model=>model.id===input.modelId&&model.kind!=='imported-mesh');if(!model||!model.parts.some(part=>part.id===input.partId))notFound('Choose an existing parametric part.');
+    if(model.parts.some(part=>part.parentId===input.partId))throw projectError('MECHANICAL_DEPENDENCY','Reassign child parts before removing their parent.');
+    if(model.parts.length===1){apply([{type:'set',field:'models',value:current.models.filter(entry=>entry.id!==model.id)}],tx);return commandOutcome('applied',{...input,removedModel:true});}
+    const saved=upsertParametricModel(current,{...model,parts:model.parts.filter(part=>part.id!==input.partId)});apply([{type:'set',field:'models',value:saved.models}],tx);return commandOutcome('applied',input);
+  },{mutates:true});
+  add('model_assembly_inspect','Inspect actual rigid bodies, joints, electronic mounts and model bindings for one controller. Mesh appearance is separate from primitive physical collision proxies.',object({controllerId:string(),bodyId:string()}),({controllerId,bodyId})=>{
+    const id=controllerId||system.targetId?.(),target=controller.getTarget?.(id)||controller.get();
+    return {controllerId:id,...inspectMechanicalAssembly(target.system,{bodyId,modelBindings:modelBindings(controller.get())})};
+  });
+  add('model_assembly_edit','Edit the actual mechanical system of one controller and validate before applying. Supported operations: body.upsert {body}, body.patch {id,patch}, body.remove {id}, joint.upsert {joint,worldAnchorM?}, joint.remove {id}. Removal rejects referenced models, mounts, actuators or sensors. Applying stops this controller and requires reloading its firmware.',object({controllerId:string(),operation:{type:'object',maxProperties:8}},['operation']),(input,tx)=>{
+    const id=input.controllerId||system.targetId?.(),target=controller.getTarget?.(id)||controller.get();
+    const spec=editMechanicalAssembly(target.system,input.operation,{modelBindings:modelBindings(controller.get())});
+    return system.apply(spec,tx,id);
+  },{mutates:true,advancesEpoch:true});
+  add('workbench_observer_view','Operate only the device/model observer camera. Opening a panel, orbit viewpoint, zoom and FOV do not move objects or affect guest IMU or sensor cameras. eyeM and targetM are world metres and must be supplied together.',object({
+    panel:choice('device','models'),eyeM:vector(3,-10000,10000),targetM:vector(3,-10000,10000),up:vector(3,-1,1),fovDeg:{type:'number',minimum:15,maximum:110},zoomFactor:{type:'number',minimum:.05,maximum:20},front:{type:'boolean'},fit:{type:'boolean'},
+  }),input=>{
+    if(Boolean(input.eyeM)!==Boolean(input.targetM))throw projectError('INVALID_ARGUMENTS','Supply both eyeM and targetM.');
+    openPanel(input.panel||'device');const camera=getObserverCamera();if(!camera)throw projectError('VIEW_UNAVAILABLE','The 3D observer camera is unavailable.');
+    if(input.front||input.fit)camera.fit({front:input.front===true});
+    if(input.zoomFactor!==undefined)camera.zoom(input.zoomFactor);
+    const view=camera.get();if(!view)throw projectError('VIEW_UNAVAILABLE','Select the 3D device or model view.');
+    if(input.eyeM||input.up||input.fovDeg!==undefined){
+      const next={...view,...(input.eyeM?{eyeMm:input.eyeM.map(value=>value*1000),targetMm:input.targetM.map(value=>value*1000)}:{}),...(input.up?{up:input.up}:{}),...(input.fovDeg!==undefined?{fov:input.fovDeg}:{}),mode:'orbit'};
+      if(input.eyeM||input.up){delete next.quaternion;delete next.viewOffset;}
+      camera.set(next);
+    }
+    return commandOutcome('applied',{cameraRole:'observer',view:camera.get()});
+  },{capabilities:['workbench']});
+  return ()=>{for(const stop of stops)stop();};
+}

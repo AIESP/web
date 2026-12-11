@@ -8,6 +8,7 @@ import {createWorkspaceController} from './workspace.js';
 import {createFirmwareBuildService} from './firmware/build-service.js';
 import {DEFAULT_FIRMWARE_TEMPLATE} from './firmware/client.js';
 import {registerWorkbenchTools, summarizeRun} from './project-tools.js';
+import {registerModelEditorTools} from './models/editor-tools.js';
 import {projectControllerBindings,stackomaControllerConflicts} from './controller-identity.js';
 import {buildProjectShare, readProjectShare} from './project-sharing.js';
 import {createRunTimeline} from './timeline.js';
@@ -606,12 +607,17 @@ export async function createWorkbenchServices({
     viewDevice:options=>workbench.viewDevice(options),
     saveLocalProject:()=>workbench.saveProject(),
     downloadProject:checkCurrent=>workbench.downloadProject({zipOnly:true,checkCurrent}),
+    downloadManual:checkCurrent=>workbench.downloadManual({checkCurrent,flushSource:false}),
     getModelPresentation:()=>workbench?.modelPresentation?.() ?? null,
     getStickerService:()=>workbench?.projectStickers ?? null,
     getPlayground:()=>workbench?.playground ?? null,
     getKnowledge,getSkill:(id,signal)=>fetchStoredText(new URL(`./skills/${id}.md`,import.meta.url),signal),
   });
   const noArgs={type:'object',properties:{},additionalProperties:false};
+  const unbindEditorTools=registerModelEditorTools({registry,controller,store,system,catalog,configureTarget,
+    getTargetScene:id=>id==='primary'?getScene():controller.getTarget(id).scene,
+    openPanel:id=>!!workbench?.openPanel(id),getModelEditor:()=>workbench?.projectModels??null,
+    getObserverCamera:()=>workbench?.observerCamera??null});
   for (const [name,description,handler,advancesEpoch] of [
     ['timeline_record','Start recording from the loaded firmware paused at a fixed RTC epoch.',(_,tx)=>runtimeAction(tx,()=>timeline.start(tx.context),{advancesEpoch:true}),true],
     ['timeline_stop','Stop recording controlled inputs and steps.',(_args,tx)=>tx.commit(()=>timeline.stop()),false],
@@ -661,8 +667,14 @@ export async function createWorkbenchServices({
         return prepared.model;
       } catch(error) { modelFailure(error); }
     },
-    editMesh:meshTools.edit,
-    removeMesh:meshTools.remove,
+    editMesh(input,{expected=controller.getContext()}={}) {
+      return editMesh('edit',input,{assertCurrent:()=>assertProjectContext(controller.getContext(),expected),
+        commit:effect=>{assertProjectContext(controller.getContext(),expected);return effect();}});
+    },
+    removeMesh(id,{expected=controller.getContext()}={}) {
+      return editMesh('remove',{id},{assertCurrent:()=>assertProjectContext(controller.getContext(),expected),
+        commit:effect=>{assertProjectContext(controller.getContext(),expected);return effect();}});
+    },
     get savedRevision() { return revisionSaved; },
     saveProject,
     async configureScene(next) {
@@ -804,6 +816,6 @@ export async function createWorkbenchServices({
     project, registry, firmware, workspace:layout, system, timeline, runtimes, execute,
     setWorkbench(value) { workbench=value;if(controller.get().workspace.ui)workbench?.restoreLayout?.(controller.get().workspace.ui); },
     subscribe(listener) { listeners.add(listener); return ()=>listeners.delete(listener); },
-    dispose() { unsub(); unbindTools(); registry.close(); timeline.dispose(); store.close(); listeners.clear(); return runtimes.dispose(); },
+    dispose() { unsub(); unbindEditorTools();unbindTools(); registry.close(); timeline.dispose(); store.close(); listeners.clear(); return runtimes.dispose(); },
   };
 }
