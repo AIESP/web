@@ -1,6 +1,6 @@
 // The layout owns DOM placement only. Devices, workers and subscriptions belong to the page.
 export const WORKBENCH_SPACES = Object.freeze(['program','build','simulate']);
-export const PANEL_TYPES = Object.freeze(['device','code','connections','serial','sensors','properties','mechanics','environment','timeline','build-output','tests']);
+export const PANEL_TYPES = Object.freeze(['device','code','connections','serial','sensors','properties','mechanics','environment','network','timeline','build-output','tests']);
 const bands = new Set(['desktop','compact','tablet','mobile']);
 export function workbenchBand(width) {
   if(!Number.isFinite(width)||width<0)throw new TypeError('Supply a finite viewport width.');

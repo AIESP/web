@@ -5,7 +5,7 @@ const failure=(code,retryable=false)=>Object.assign(new Error(code),{code,retrya
 export const PROVIDER_PROTOCOLS=Object.freeze(['openai','openai-compatible','anthropic']);
 
 export function createProvider({protocol='openai-compatible',baseURL,model,apiKey='',fetchImpl=globalThis.fetch,
-  stream=true,allowBrowserDirect=false,firstResponseTimeoutMs=DEFAULT_TIMEOUT_MS,idleTimeoutMs=DEFAULT_TIMEOUT_MS}={}){
+  stream=true,allowBrowserDirect=false,getImage,firstResponseTimeoutMs=DEFAULT_TIMEOUT_MS,idleTimeoutMs=DEFAULT_TIMEOUT_MS}={}){
   if(!PROVIDER_PROTOCOLS.includes(protocol)||typeof model!=='string'||!model.trim()||typeof apiKey!=='string'||apiKey.length>8192||typeof fetchImpl!=='function')throw failure('INVALID_PROVIDER');
   if(![firstResponseTimeoutMs,idleTimeoutMs].every(value=>Number.isSafeInteger(value)&&value>0&&value<=0x7fff_ffff))throw failure('INVALID_MODEL_TIMEOUT');
   let url;
@@ -15,7 +15,7 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
   const endpoint=url.href.replace(/\/$/,'')+(protocol==='anthropic'?'/messages':'/chat/completions');
   const redact=value=>redactValue(value,apiKey);
   return Object.freeze({
-    describe:()=>({protocol,model,stream,tools:true,images:false}),
+    describe:()=>({protocol,model,stream,tools:true,images:typeof getImage==='function'}),
     redact,
     async complete(effect,{signal,onText=()=>{},onActivity=()=>{}}={}){
       if(signal?.aborted)throw failure('CANCELLED');
@@ -25,7 +25,8 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         if(allowBrowserDirect)headers['anthropic-dangerous-direct-browser-access']='true';
         if(apiKey)headers['x-api-key']=apiKey;
       }else if(apiKey)headers.Authorization=`Bearer ${apiKey}`;
-      const body=protocol==='anthropic'?anthropicRequest(effect,model,stream):openaiRequest(effect,model,stream);
+      const images=playgroundImages(effect.messages,getImage);
+      const body=protocol==='anthropic'?anthropicRequest(effect,model,stream,images):openaiRequest(effect,model,stream,images);
       const request=createModelRequest(signal,firstResponseTimeoutMs,idleTimeoutMs);
       let phase;
       const activity=next=>{
@@ -130,22 +131,55 @@ function redactValue(value,secret){
   return value;
 }
 
-function openaiRequest(effect,model,stream){
+function playgroundImages(messages,getImage) {
+  const images=new Map();
+  if (typeof getImage!=='function') return images;
+  const results=messages.filter(message=>message.role==='tool'&&message.name==='playground_capture'&&!message.isError).slice(-2);
+  for (const message of results) {
+    try {
+      const {value}=JSON.parse(message.content);
+      if (!/^playground-[a-f0-9-]{36}$/.test(value?.frameId ?? '')) continue;
+      const url=getImage(value.frameId);
+      if (typeof url==='string' && url.length<=256*1024 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url)) {
+        images.set(message.toolCallId,{id:value.frameId,url});
+      }
+    } catch { /* No cached visual attachment for this receipt. */ }
+  }
+  return images;
+}
+
+function openaiRequest(effect,model,stream,images){
   const messages=effect.messages.map(message=>{
     if(message.role==='tool')return {role:'tool',tool_call_id:message.toolCallId,content:message.content};
     if(message.role==='assistant'&&message.toolCalls?.length)return {role:'assistant',content:message.content||null,tool_calls:message.toolCalls.map(call=>({id:call.id,type:'function',function:{name:call.name,arguments:typeof call.arguments==='string'?call.arguments:JSON.stringify(call.arguments)}}))};
     return {role:message.role,content:message.content};
   });
+  // Keep all replies to the preceding tool calls together on compatible APIs.
+  for (let end=messages.length-1;end>=0;end--) {
+    if (messages[end].role!=='tool' || messages[end+1]?.role==='tool') continue;
+    const content=[];
+    for (let at=end;at>=0 && messages[at].role==='tool';at--) {
+      const image=images.get(messages[at].tool_call_id);
+      if (image) content.unshift({type:'text',text:'Simulation camera photo '+image.id+'.'},
+        {type:'image_url',image_url:{url:image.url}});
+    }
+    if (content.length) messages.splice(end+1,0,{role:'user',content});
+  }
   const request={model,messages,stream,max_tokens:effect.maxOutputTokens};
   if(effect.tools.length)request.tools=effect.tools.map(tool=>({type:'function',function:{name:tool.name,description:tool.description,parameters:tool.inputSchema}}));
   if(stream)request.stream_options={include_usage:true};
   return request;
 }
 
-function anthropicRequest(effect,model,stream){
+function anthropicRequest(effect,model,stream,images){
   const system=effect.messages.filter(message=>message.role==='system').map(message=>message.content).join('\n');
   const messages=effect.messages.filter(message=>message.role!=='system').map(message=>{
-    if(message.role==='tool')return {role:'user',content:[{type:'tool_result',tool_use_id:message.toolCallId,content:message.content,is_error:!!message.isError}]};
+    if(message.role==='tool'){
+      const image=images.get(message.toolCallId);
+      const content=image?[{type:'text',text:message.content},
+        {type:'image',source:{type:'base64',media_type:'image/jpeg',data:image.url.split(',')[1]}}]:message.content;
+      return {role:'user',content:[{type:'tool_result',tool_use_id:message.toolCallId,content,is_error:!!message.isError}]};
+    }
     if(message.role==='assistant')return {role:'assistant',content:[...(message.content?[{type:'text',text:message.content}]:[]),...(message.toolCalls||[]).map(call=>({type:'tool_use',id:call.id,name:call.name,input:call.arguments}))]};
     return {role:'user',content:message.content};
   });

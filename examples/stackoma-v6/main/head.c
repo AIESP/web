@@ -9,12 +9,14 @@
 #include "link.h"
 #include "stackoma-profile.h"
 
-enum { INTENT_US = 50000, STATUS_FRESH_US = 350000, DEMO_US = 2400000, ARM_TIMEOUT_US = 5000000 };
+enum { INTENT_US = 50000, STATUS_FRESH_US = 350000, DEMO_US = 2400000,
+       FORWARD_US = 10000000, ARM_TIMEOUT_US = 5000000 };
 typedef enum { HEAD_IDLE, HEAD_ARM, HEAD_DRIVE, HEAD_STOP } head_stage_t;
 
 static stackoma_status_t status;
 static uint32_t session, sequence, first_request;
-static int64_t last_status_us, stage_until_us, next_send_us;
+static int64_t last_status_us, stage_until_us, next_send_us, drive_duration_us;
+static uint8_t drive_posture;
 static head_stage_t stage;
 
 static void begin(head_stage_t next, int64_t until) {
@@ -30,16 +32,23 @@ static void command(const char *value) {
         begin(HEAD_STOP, now + ARM_TIMEOUT_US);
         puts("STACKOMA HEAD STOP requested");
 #ifdef CONFIG_STACKOMA_SIMULATOR
-    } else if (strcmp(value, "DEMO") == 0 && stage == HEAD_IDLE) {
+    } else if (strcmp(value, "FORWARD") == 0 || strcmp(value, "DEMO") == 0) {
+        if (stage != HEAD_IDLE) {
+            puts("STACKOMA HEAD busy; stop first");
+            return;
+        }
+        const bool demo = strcmp(value, "DEMO") == 0;
+        drive_duration_us = demo ? DEMO_US : FORWARD_US;
+        drive_posture = demo ? 1 : 0;
         begin(HEAD_ARM, now + ARM_TIMEOUT_US);
-        puts("STACKOMA HEAD DEMO requested");
+        puts(demo ? "STACKOMA HEAD DEMO requested" : "STACKOMA HEAD FORWARD requested");
     } else if (strcmp(value, "CUT") == 0) {
         begin(HEAD_IDLE, 0);
         puts("STACKOMA HEAD CUT lease refresh stopped");
 #endif
     } else if (strcmp(value, "HELP") == 0) {
 #ifdef CONFIG_STACKOMA_SIMULATOR
-        puts("STACKOMA HEAD commands: STACKOMA DEMO | STACKOMA STOP | STACKOMA CUT | STACKOMA HELP");
+        puts("STACKOMA HEAD commands: STACKOMA FORWARD | STACKOMA DEMO | STACKOMA STOP | STACKOMA CUT | STACKOMA HELP");
 #else
         puts("STACKOMA HEAD commands: STACKOMA STOP | STACKOMA HELP");
 #endif
@@ -70,12 +79,12 @@ static void receive(const stackoma_packet_t *packet, int64_t now) {
     }
     const bool confirmed = first_request && status.session == session && status.sequence >= first_request;
     if (stage == HEAD_ARM && confirmed && status.state == STACKOMA_ARMED_IDLE) {
-        begin(HEAD_DRIVE, now + DEMO_US);
+        begin(HEAD_DRIVE, now + drive_duration_us);
         puts("STACKOMA HEAD ARM confirmed");
     } else if (stage == HEAD_DRIVE && (status.session != session || status.state == STACKOMA_LOCKED ||
                                      status.state == STACKOMA_DISARMED)) {
         begin(HEAD_IDLE, 0);
-        puts("STACKOMA HEAD DEMO interrupted; rearm required");
+        puts("STACKOMA HEAD drive interrupted; rearm required");
     } else if (stage == HEAD_STOP && confirmed && status.state == STACKOMA_DISARMED && at_rest(&status)) {
         begin(HEAD_IDLE, 0);
         puts("STACKOMA HEAD STOP confirmed by wheel feedback");
@@ -105,7 +114,7 @@ static void send_intent(int64_t now, bool live) {
     const stackoma_intent_t intent = {
         .session = session, .sequence = ++sequence, .challenge = status.challenge, .lease_ms = STACKOMA_MAX_LEASE_MS,
         .flags = stage == HEAD_ARM ? STACKOMA_ARM : (stage == HEAD_STOP ? STACKOMA_STOP : 0),
-        .vx_mm_s = stage == HEAD_DRIVE ? 100 : 0, .posture = stage == HEAD_DRIVE ? 1 : 0,
+        .vx_mm_s = stage == HEAD_DRIVE ? 100 : 0, .posture = stage == HEAD_DRIVE ? drive_posture : 0,
     };
     uint8_t bytes[STACKOMA_INTENT_BYTES];
     stackoma_encode_intent(&intent, bytes);
@@ -124,6 +133,9 @@ void app_main(void) {
     const char *transport = "esp-now";
 #endif
     printf("STACKOMA HEAD BOOT transport=%s link=%s lcd=%u\n", transport, esp_err_to_name(radio), display);
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    puts("STACKOMA HEAD MANUAL FORWARD available");
+#endif
 
     for (;;) {
         stackoma_link_pump(command);

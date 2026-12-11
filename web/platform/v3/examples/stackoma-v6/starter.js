@@ -1,12 +1,10 @@
 import {projectError} from '../../project.js';
 import {PROJECT_ZIP_LIMITS,readProjectZip} from '../../project-zip.js';
 
-const PROJECT_ID = 'example-stackoma-v6';
+export const STACKOMA_EXAMPLE_ID = 'example-stackoma-v6-drive';
 const ARCHIVE = new URL('./stackoma-v6.aiesp.zip',import.meta.url);
 
-export async function openStackomaV6Example({store,validateScene,fetchImpl=globalThis.fetch}) {
-  const previous = await store.load(PROJECT_ID);
-  if (previous) return previous;
+async function readExample({validateScene,fetchImpl}) {
   const response = await fetchImpl(ARCHIVE,{credentials:'same-origin',redirect:'error'});
   if (!response.ok || !response.body) throw projectError('EXAMPLE_UNAVAILABLE','Could not download the Stackoma V6 project.');
   const reader = response.body.getReader();
@@ -25,12 +23,31 @@ export async function openStackomaV6Example({store,validateScene,fetchImpl=globa
     reader.releaseLock();
   }
   const {project,assets} = await readProjectZip(new Blob(chunks),{validateScene});
-  if (project.projectId!==PROJECT_ID) throw projectError('INVALID_EXAMPLE','The Stackoma V6 project package has the wrong identity.');
+  if (project.projectId!==STACKOMA_EXAMPLE_ID) throw projectError('INVALID_EXAMPLE','The Stackoma V6 project package has the wrong identity.');
+  return {project,assets};
+}
+
+export async function restoreStackomaV6Assets(project,{store,validateScene,fetchImpl=globalThis.fetch}) {
+  if (project.projectId!==STACKOMA_EXAMPLE_ID) return false;
+  const {assets}=await readExample({validateScene,fetchImpl});
+  const hashes=new Set(project.resources.filter(resource=>resource.storage==='local').map(resource=>resource.sha256));
+  const known=assets.filter(asset=>hashes.has(asset.sha256));
+  if (!known.length) return false;
+  // Restore only verified files from the seed. Keep the saved project revision,
+  // including any custom firmware, layout and playground settings.
+  await store.importArchive(project,known,{validateScene,expectedRevision:project.revision});
+  return true;
+}
+
+export async function openStackomaV6Example({store,validateScene,fetchImpl=globalThis.fetch}) {
+  const previous = await store.load(STACKOMA_EXAMPLE_ID);
+  if (previous) return previous;
+  const {project,assets}=await readExample({validateScene,fetchImpl});
   try {
     return (await store.importArchive(project,assets,{validateScene,expectedRevision:null})).project;
   } catch(error) {
     if (error.code!=='PROJECT_CONFLICT') throw error;
-    const concurrent=await store.load(PROJECT_ID);
+    const concurrent=await store.load(STACKOMA_EXAMPLE_ID);
     if (!concurrent) throw error;
     return concurrent;
   }

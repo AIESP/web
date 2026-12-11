@@ -505,6 +505,7 @@ export async function createWorkbenchServices({
     downloadProject:checkCurrent=>workbench.downloadProject({zipOnly:true,checkCurrent}),
     getModelPresentation:()=>workbench?.modelPresentation?.() ?? null,
     getStickerService:()=>workbench?.projectStickers ?? null,
+    getPlayground:()=>workbench?.playground ?? null,
     getKnowledge,getSkill:(id,signal)=>fetchStoredText(new URL(`./skills/${id}.md`,import.meta.url),signal),
   });
   const noArgs={type:'object',properties:{},additionalProperties:false};
@@ -662,7 +663,15 @@ export async function createWorkbenchServices({
       if (recorded!==initial) { controller.activate(recorded); initial=recorded; }
     }
     let configured;
-    if (loaded || fragment.has('project') || initial.projectId!==legacyProjectId || !same(coreScene(initial.scene),coreScene(state.scene))) configured=await applyScene(initial);
+    if (loaded || fragment.has('project') || initial.projectId!==legacyProjectId || !same(coreScene(initial.scene),coreScene(state.scene))) {
+      try { configured=await applyScene(initial); }
+      catch (error) {
+        if (!loaded || !['STORAGE_CORRUPT','MISSING_ASSET'].includes(error.code)) throw error;
+        const {restoreStackomaV6Assets}=await import('./examples/stackoma-v6/starter.js');
+        if (!await restoreStackomaV6Assets(initial,{store,validateScene:catalogValidator,fetchImpl:browserFetch})) throw error;
+        configured=await applyScene(initial);
+      }
+    }
     state=await api.observe(); capabilities=await api.capabilities();
     await reflectFirmware(configured?.localSource??await firmware.selectedLocalSource(controller.get()));
     await saveProjectNow();

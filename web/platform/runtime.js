@@ -1,5 +1,6 @@
 import {m5WiredProtocol} from './m5-wired-boards.js';
 import {hasFlight,FLIGHT_MODEL,parseFlightSnapshot} from './flight-state.js';
+import {normalizePlayground} from './v3/playground/presets.js';
 import {parseHardwareDiagnostics} from './hardware-diagnostics.js';
 import {C5_WIFI_DRIVER_COMPAT_PROFILE,c5WifiDriverCompatIssue} from './c5-wifi-driver-compat.js';
 import {validServoSnapshot} from './servo-state.js';
@@ -242,6 +243,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
   let sdCard=emptySd(),sdSession=null,sdPrepared=null,leds=[],servos=[],servoSupply=null,motors=[],motorOutput=null,hardwareDiagnostics=null,driverCompatibility=null;
   let flight=null,flightEpoch=0;
   let productSystemSpec = null, productSystem = null;
+  let playgroundConfig = null;
   let bleNearby=[];
   let powerEnvironment=null,thermalEnvironment=null;
   const resetEnvironmentInputs = () => {
@@ -829,6 +831,10 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       });
       active();
     }
+    if (playgroundConfig) {
+      await applyPlayground(playgroundConfig);
+      active();
+    }
     if(bundle.cfg.c5WifiDriverCompat){
       const requestId=++inputSequence,reply=await ask(`c5-driver-compat:${requestId}`,{op:'c5-driver-compat',requestId,profile:bundle.cfg.c5WifiDriverCompat});
       requireValue(reply.ok,'C5_DRIVER_COMPAT_REJECTED',reply.error||'The offline driver profile rejected this firmware.');
@@ -1049,6 +1055,16 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     requireValue(updateProductSystem(reply.productSystem), 'INVALID_SYSTEM_RECEIPT', 'The Worker did not return a current product sample.');
     return clone(productSystem);
   };
+  const applyPlayground = async config => {
+    const supported = !!productSystemSpec?.plant || (flightEnabled() && (!config || config.id==='air'));
+    if (!worker || (!productSystemSpec?.plant && !flightEnabled())) {
+      return {id:config?.id ?? null,source:supported?'waiting-for-firmware':'preview'};
+    }
+    const requestId=++inputSequence;
+    const reply=await ask(`product-system:${requestId}`,{op:'system-playground',requestId,config});
+    requireValue(reply.ok,'PLAYGROUND_REJECTED',reply.error||'The emulator rejected the selected playground.');
+    return reply.playground ?? {id:config?.id ?? null,source:'preview'};
+  };
   const configureScene = (nextScene, namespace, selectedSystem) => {
     progressGeneration++; imuGeneration++;
     return exclusive(async () => {
@@ -1083,6 +1099,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       scene = clone(nextScene);
       product = nextProduct;
       productSystemSpec = system || null;
+      playgroundConfig = null;
       await prepareSd();
       emit({type:'leds',leds:[]}); emit({type:'servos',servos:[],supply:null});
       resetEnvironmentInputs(); resetAccessoryInputs(); imu = defaultImu(); imuPreviousAt = null;
@@ -1262,6 +1279,15 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     },
     readProductSystem() { return exclusive(() => systemRequest('observe')); },
     setProductEnvironment(patch) { return exclusive(() => systemRequest('environment', {patch})); },
+    setPlayground(value) {
+      return exclusive(async ()=>{
+        alive();
+        const config=normalizePlayground(value);
+        const result=await applyPlayground(config);
+        playgroundConfig=config;
+        return result;
+      });
+    },
     setProductDeviceState({instanceId, patch}) { return exclusive(() => systemRequest('device', {instanceId,patch})); },
     configureFlight(options) { return exclusive(async () => {
       requireValue(!productSystemSpec, 'CONFLICTING_SYSTEM', 'Remove the product system before configuring flight.');

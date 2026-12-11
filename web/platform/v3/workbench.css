@@ -188,3 +188,12 @@ body[data-workbench-version="3"] .v3-workspace.viewer-immersive.viewer-chrome-hi
   .v3-accessory-library #add-accessory { font-size: 13px; }
 }
 .v3-device-panel:has(#scene-mount[data-imported-mesh-preview]) #screen-empty{display:none}
+.v3-drive-bar{display:none;position:relative;z-index:4;flex:0 0 auto;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--line);background:#f5f7f3}
+body:has(.v3-space-button[data-workspace="simulate"][aria-pressed="true"]) .v3-drive-bar{display:flex}
+.v3-drive-actions{display:flex;gap:6px;flex-wrap:wrap}
+.v3-drive-bar output{font-size:11px;line-height:1.4}
+.v3-panel-content[data-v3-panel="network"]>.network-panel{min-height:100%}
+.v3-playground-settings,.v3-playground-camera{display:grid;gap:9px;padding:12px 0;border-top:1px solid var(--line)}
+.v3-playground-settings>.v3-button{justify-self:start}
+.v3-playground-commands{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.v3-playground-camera :is(video,img){display:block;width:100%;border-radius:6px;background:#182421}

@@ -32,6 +32,7 @@ export function installAutomation(runtime, { target = globalThis.window, assembl
     async configureProject(scene, namespace, options) { await recorder.beforeLifecycle('configure'); return runtime.configureProject(scene, namespace, options); },
     async configureSystem(system) { await recorder.beforeLifecycle('configure'); return runtime.configureSystem(system); },
     async setProductEnvironment(patch) { await recorder.beforeLifecycle('system-environment'); return runtime.setProductEnvironment(patch); },
+    async setPlayground(config) { return runtime.setPlayground(config); },
     async setProductDeviceState(options) { await recorder.beforeLifecycle('system-device'); return runtime.setProductDeviceState(options); },
     async loadFirmware(source) { await recorder.beforeLifecycle('load-firmware'); return runtime.loadFirmware(source); },
     async pause() { await recorder.beforeLifecycle('pause'); return runtime.pause(); },

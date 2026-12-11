@@ -39,7 +39,8 @@ The hardware-transport builds use the same commands with fresh output directorie
 
 The simulator profile uses a project-declared logical peer link for application packets. Both guests use UART0 with an ASCII `~AIESP_RADIO:` prefix, 1–56 hexadecimal bytes and a newline. Each complete redirected line fits in the 128-byte guest UART RX input. The link models delivery of the application payload. RF conditions, ESP-NOW hardware behavior and USB transport still require separate validation. The name `STACKOMA ` is reserved for local console commands, separate from routed packets.
 
-- Send `STACKOMA DEMO` with a newline to the **head** UART0. It requests a fresh neutral arm and waits for live chassis feedback. Then it requests 100 mm/s forward and the demo arm pose, with a fresh intent every 50 ms. After 2.4 seconds it requests stop.
+- In the workbench's Simulation view, use **Forward** and **Stop** below the assembly. Forward requests a neutral arm and 100 mm/s forward travel for up to 10 seconds of guest time. The **Short demo** uses the demo arm pose and stops after 2.4 seconds.
+- The equivalent head UART0 commands are `STACKOMA FORWARD` and `STACKOMA DEMO`, each terminated by a newline. Both wait for live chassis feedback before driving and refresh the intent every 50 ms.
 - Send `STACKOMA STOP` to stop the demonstration. Confirmation requires a disarmed report and fresh readings showing the four wheels at rest.
 - Send `STACKOMA CUT` during active movement to stop sending fresh intent in the simulator profile. The chassis lease expires after 250 ms of guest time and the chassis requests zero speed and drive disable. Restarting the link requires another explicit arm.
 

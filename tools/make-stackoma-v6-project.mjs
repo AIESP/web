@@ -12,11 +12,13 @@ import {hashProjectBytes} from '../web/platform/v3/project-storage.js';
 import {createProjectZip,readProjectZip} from '../web/platform/v3/project-zip.js';
 import {createStackomaV6System} from '../web/platform/v3/examples/stackoma-v6/electronics.js';
 import {createStackomaV6ModelMounts,createStackomaV6PlantSpec} from '../web/platform/v3/examples/stackoma-v6/plant.js';
+import {STACKOMA_EXAMPLE_ID} from '../web/platform/v3/examples/stackoma-v6/starter.js';
+import {STACKOMA_V6_ASSEMBLY_SHA} from '../web/platform/v3/examples/stackoma-v6/products.js';
 
 const [cadPath,headPath,chassisPath,outputPath] = process.argv.slice(2);
 if (!outputPath) throw new Error('Usage: node tools/make-stackoma-v6-project.mjs <assembly.glb> <head build> <chassis build> <output.aiesp.zip>');
-const stamp = '2026-12-10T16:00:00.000Z';
-const cadSha = '8ec97084052fc0bfcbba7882491f955c7a622db581d50a1b9a340a3dea5387bd';
+const stamp = '2026-12-11T00:00:00.000Z';
+const cadSha = STACKOMA_V6_ASSEMBLY_SHA;
 const catalog = Object.fromEntries(await Promise.all(['products','accessories','firmwares'].map(async name=>[
   name,JSON.parse(await readFile(new URL(`../web/platform/catalog/${name}.json`,import.meta.url),'utf8')).items,
 ])));
@@ -61,7 +63,7 @@ const [head,chassis,headFiles,chassisFiles,cad]=await Promise.all([
   sourceFiles('head'),sourceFiles('chassis'),readFile(cadPath),
 ]);
 assert.equal(await hashProjectBytes(cad),cadSha,'Use the canonical released Stackoma V6 CAD export.');
-let project=createProject({projectId:'example-stackoma-v6',name:'Stackoma V6',now:stamp,
+let project=createProject({projectId:STACKOMA_EXAMPLE_ID,name:'Stackoma V6',now:stamp,
   scene:createDefaultScene(catalog,'m5stack-k151'),files:headFiles,workspace:{guestNetwork:'offline'}});
 project=applyProjectTargetChanges(project,[
   {type:'configure',targetId:'primary',name:'StackChan · K151'},

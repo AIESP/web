@@ -6,6 +6,7 @@ import {MAX_STEP_CYCLES} from '../../wasm/guest-clock.mjs';
 import {accessoryTestStimuli,accessoryTestTargets,runAccessoryTest} from './accessory-tests.js';
 import {instantiateActuatorPreset,listActuatorPresets} from './system/actuator-presets.js';
 import {upsertParametricModel} from './models/parametric-model.js';
+import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,PLAYGROUND_CAMERAS,normalizePlayground,playgroundPreset} from './playground/presets.js';
 
 const string = (maxLength=240) => ({type:'string',minLength:1,maxLength});
 const searchText = {type:'string',maxLength:240};
@@ -83,7 +84,7 @@ function relevance(needle, values) {
 
 export function registerWorkbenchTools({
   registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes, targets, meshTools,
-  openPanel,getSelection,getKnowledge,getSkill,getModelPresentation=()=>null,getStickerService=()=>null,
+  openPanel,getSelection,getKnowledge,getSkill,getModelPresentation=()=>null,getStickerService=()=>null,getPlayground=()=>null,
   setWorkbenchSpace,viewDevice,saveLocalProject,downloadProject,applyAssembly,
 }) {
   const tools = [];
@@ -100,6 +101,11 @@ export function registerWorkbenchTools({
   const describeFiles = files => files.map(({path,addedLines,removedLines,startLine}) =>
     ({path,addedLines,removedLines,startLine}));
   const sceneChange = (transaction,action,options) => runtimeAction(transaction,action,options);
+  const playground = ()=>{
+    const value=getPlayground();
+    if (!value) throw projectError('PLAYGROUND_UNAVAILABLE','The workbench playground is unavailable.');
+    return value;
+  };
 
   add('project_context','Inspect the current project, selected object and executable firmware/board.',fields(),async () => {
     const value = project();
@@ -279,6 +285,59 @@ export function registerWorkbenchTools({
       throw error;
     }
   });
+  if (api.readNetwork && api.requestNetworkHttp) {
+    add('network_ap_status','Read the selected guest controller’s SoftAP association, address and declared services.',fields({
+      controllerId:string(64),
+    }),async ({controllerId})=>{
+      const state = await targetRuntime(controllerId).readNetwork();
+      return {supported:state.softApSupported,browserSoftAp:state.browserSoftAp,
+        autoProvision:state.autoProvision,interface:state.interfaces?.[1] ?? null,
+        services:state.services.filter(service=>service.interface===1)};
+    });
+    add('network_ap_http','Send an origin-relative HTTP request to the selected simulated controller’s SoftAP. Inspect the actual firmware response.',fields({
+      controllerId:string(64),guestPort:integer(1,65535),path:string(1024),
+      method:option('GET','POST','PUT','PATCH','DELETE','HEAD'),
+      contentType:string(120),body:{type:'string',maxLength:8192},timeoutMs:integer(100,30_000),
+    },['path']),async ({controllerId,contentType,timeoutMs=15_000,...request},transaction)=>{
+      const runtime = targetRuntime(controllerId);
+      const state = await runtime.readNetwork();
+      if (!state.browserSoftAp || !state.interfaces?.[1]?.leaseReady) {
+        throw projectError('SOFTAP_NOT_READY','Wait for a browser-local SoftAP DHCP lease on this controller.');
+      }
+      const response = await transaction.commit(()=>runtime.requestNetworkHttp({
+        interface:1,...request,...(contentType?{headers:{'Content-Type':contentType}}:{}),timeoutMs,signal:transaction.signal,
+      }));
+      return {status:response.status,contentType:response.headers?.['content-type'] ?? null,
+        body:response.body.slice(0,8192),truncated:response.body.length>8192};
+    },{mutates:true});
+  }
+  add('playground_presets','List built-in land, air and water courses and their environment controls.',fields(),()=>
+    PLAYGROUND_IDS.map(id=>{
+      const {name,features,defaults}=playgroundPreset(id);
+      return {id,name,features,defaults};
+    }),{capabilities:['workbench']});
+  add('playground_configure','Select a project playground and adjust its environment. Use none to clear it.',fields({
+    id:option('none',...PLAYGROUND_IDS),parameters:fields(Object.fromEntries(Object.entries(PLAYGROUND_FIELDS).map(([key,{min,max}])=>
+      [key,{type:'number',minimum:min,maximum:max}]))),
+  },['id']),({id,parameters},transaction)=>{
+    const workspace=project().workspace;
+    const prior=normalizePlayground(workspace.playground);
+    const config=normalizePlayground(id==='none'?null:{id,parameters:{...(prior?.id===id?prior.parameters:{}),...parameters}});
+    apply([{type:'set',field:'workspace',value:{...workspace,playground:config}}],transaction);
+    return commandOutcome('applied',{playground:config});
+  },{mutates:true,capabilities:['workbench']});
+  add('playground_status','Read the active course, connected physics, camera sources and local environment.',fields({
+    positionM:vector(3,-100,100),
+  }),({positionM})=>playground().observe(positionM),{capabilities:['workbench']});
+  add('playground_capture','Take a rendered photograph from a project camera. The attached image is available to vision-capable models.',fields({
+    cameraId:option(...PLAYGROUND_CAMERAS),
+  }),async ({cameraId})=>{
+    const {blob,...photo}=await playground().capture({cameraId,width:480,height:270});
+    return photo;
+  },{capabilities:['workbench']});
+  add('playground_camera_input','Supply one rendered playground picture to a supported guest camera board.',fields({
+    controllerId:string(64),cameraId:option(...PLAYGROUND_CAMERAS),
+  }),(args,transaction)=>transaction.commit(()=>playground().injectCamera(args)),{mutates:true,capabilities:['workbench']});
 
   add('accessory_test_targets','List connected accessories and actuator targets with testable metrics and available stimuli.',fields(),async()=>{
     const targets=accessoryTestTargets(await api.observe(),await api.capabilities());
@@ -413,7 +472,7 @@ export function registerWorkbenchTools({
     limit:integer(1,100),
   }),({limit=30}) => timeline.read(limit));
   add('workbench_open_panel','Open a workbench panel without changing guest execution.',fields({
-    panel:option('device','code','connections','serial','sensors','properties','environment','timeline','build-output','tests','mechanics'),
+    panel:option('device','code','connections','serial','sensors','properties','environment','timeline','build-output','tests','mechanics','network'),
   },['panel']),({panel}) => commandOutcome('applied',{panel,opened:openPanel(panel)}),{capabilities:['workbench']});
   if (setWorkbenchSpace) add('workbench_space','Switch the visible workbench among programming, assembly, and simulation.',fields({
     space:option('program','build','simulate'),

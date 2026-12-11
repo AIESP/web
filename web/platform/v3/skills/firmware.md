@@ -5,3 +5,5 @@
 在 `main/` 下编写 C/C++ 源文件。先读现有源码，再用 `project_write_file` 或 `project_apply_files` 修改。连接本机 ESP-IDF 宿主后，用 `firmware_build` 获取编译器和带 SHA-256 的烧录清单。遇到错误时按源码位置修正并重试。
 
 验证新固件时，依次使用 `firmware_load`（`source: "build"`）、`run_start` 或 `run_step`，再核对串口或设备反馈。启动日志使用 `run_assert_serial` 检查 UART0，传入 `fromNow: false` 以包含本次运行开始后的输出。分别报告源码改动、构建回执和运行结果，并注明验证对应的构建摘要。编译宿主未连接时，可以保存源码并说明编译状态。
+
+固件网页由支持虚拟热点的主控启动 SoftAP 和 HTTP 服务，同源提供页面与业务接口。页面用 `fetch('/api/status')` 之类的相对路径。先用 `network_ap_status` 确认该主控取得虚拟客户端租约，再用 `network_ap_http` 验证页面和应用接口。用 `workbench_open_panel` 打开 `network` 面板查看固件网页。手动测试时关闭自动配网，保持固件在 AP 服务模式。控制请求成功后再读取实际执行反馈，例如舵机通道和轮速。

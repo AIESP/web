@@ -1437,7 +1437,7 @@ async function init() {
       }
       return services.execute('run_start');
     };
-    const workbench=await mountV3Workbench({api,sceneView,getScene,getCatalog:()=>({...catalog,accessories:allDefinitions()}),
+    const workbench=await mountV3Workbench({api,sceneView,networkMount,getScene,getCatalog:()=>({...catalog,accessories:allDefinitions()}),
       actions:{configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
         start:doRun,
         pause:async()=>{await releaseViewInputs();return services.execute('run_pause');},
@@ -1447,7 +1447,8 @@ async function init() {
       services:{...services,firmware:{...services.firmware,mountFirmwareEditor:async options=>(await import('./v3/firmware/editor.js')).mountFirmwareEditor(options)},...oldOverrides},onError:report});
     services.setWorkbench(workbench);
     usePulseBrand(document.querySelector('.v3-header'));
-    const unmountFeatures=mountWorkbenchFeatures({workbench,services,api,sceneView,onError:report});
+    const unmountFeatures=mountWorkbenchFeatures({workbench,services,api,sceneView,
+      getProduct:id=>catalog.products.find(product=>product.id===id),onError:report});
     workbench.execute=services.execute;
     workbench.getProject=services.project.controller.get;
     pageRecoveryReady=false;

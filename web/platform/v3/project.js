@@ -1,6 +1,7 @@
 import {validateProjectModels} from './models/parametric-model.js';
 import {validateImportedMeshModel,IMPORTED_MESH_KIND,MODEL_MESH_MIME,MODEL_MESH_RESOURCE_TYPE,MAX_GLB_BYTES} from './models/imported-mesh-schema.js';
 import {validateProjectControllers,reconcileProjectControllers,advanceProjectTargetGeneration,beginProjectTargetEpoch,applyProjectTargetChanges,resolveProjectTarget,projectTargetContext} from './project-targets.js';
+import {normalizePlayground} from './playground/presets.js';
 
 // Portable project documents contain configuration/source, never a running CPU or BYOK credentials.
 export const PROJECT_VERSION = 1;
@@ -99,6 +100,8 @@ export function validateProject(project,{validateScene,forbiddenValues=[]}={}) {
     if(typeof content!=='string'||encoder.encode(content).byteLength>PROJECT_LIMITS.fileBytes)fail('PROJECT_LIMIT','A source file is invalid or exceeds its byte budget.');
   }
   for(const key of ['build','system','workspace'])if(!record(project[key]))fail('INVALID_PROJECT',`Invalid ${key} description.`);
+  try { normalizePlayground(project.workspace.playground); }
+  catch (error) { fail('INVALID_PLAYGROUND',error.message); }
   if(Object.hasOwn(project,'models')) {
     try {
       if(!Array.isArray(project.models)||project.models.length>24)fail('INVALID_PARAMETRIC_MODEL','A project can have up to 24 models.');

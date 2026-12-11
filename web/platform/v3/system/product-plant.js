@@ -4,6 +4,7 @@ import {
 } from './product-plant-math.js';
 import {applyPlantEnvironment, normalizePlantDrive, normalizePlantPwm, pwmKey, validateProductPlantSpec} from './product-plant-spec.js';
 import {createProductPowerNetwork, openCircuitVoltage} from './product-plant-power.js';
+import {createPlaygroundPhysics} from '../playground/physics.js';
 
 export {PRODUCT_PLANT_TYPE, PRODUCT_PLANT_VERSION, validateProductPlantSpec} from './product-plant-spec.js';
 
@@ -298,6 +299,7 @@ export async function createProductPlant(value) {
   }
 
   let disposed = false;
+  let playground = null;
   let fault;
   let step = 0;
   let pwm = new Map();
@@ -382,6 +384,7 @@ export async function createProductPlant(value) {
         soc:remainingAh / spec.battery.capacityAh, capacityAh:spec.battery.capacityAh},
       ...(driveFeedback.length ? {driveFeedback} : {}),
       ...(network ? {power:provision.power} : {}),
+      ...(playground ? {playground:playground.snapshot()} : {}),
       fault: fault?.message ?? null,
     });
   }
@@ -389,6 +392,14 @@ export async function createProductPlant(value) {
   return {
     stepSeconds: spec.stepSeconds,
     snapshot,
+    setPlayground(config) {
+      assertActive();
+      if (!playground && !config) return snapshot();
+      playground ??= createPlaygroundPhysics(rapier,world,bodies,spec);
+      playground.configure(config);
+      if (!config) playground=null;
+      return snapshot();
+    },
     setEnvironment(input = {}) {
       assertActive();
       environment = applyPlantEnvironment(input, environment, jointSpecs, false, spec.powerNetwork);
@@ -413,6 +424,7 @@ export async function createProductPlant(value) {
       try {
         applyTorques(bodies, spec.joints, joints, jointsById(),
           new Map(nextDrives.map(drive => [drive.jointId, drive])), actuatorSpecs, environment.externalJointTorqueNm);
+        playground?.step();
         world.step();
         const nextBodies = readBodies(bodies);
         const nextJoints = readJoints(spec.joints, joints, jointStates);

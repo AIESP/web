@@ -12,6 +12,7 @@ export function createFlightRunner({wasm,emu,clockHz,epoch=0,publish=()=>{}}){
   try{samplePwm();inject();}catch(e){wasm.esp32sim_free(p,64);throw e;}
   function publishNow(force=false){const time=performance.now();if(force||time-lastPublished>=20){lastPublished=time;publish(plant.snapshot());}}
   return {
+    setPlayground(config){const result=plant.setPlayground(config);inject();publishNow(true);return result;},
     run(_emu,budget,wall){if(disposed)throw new Error('Flight runner disposed');let at=wasm.esp32sim_cycles(emu);const target=at+budget;let rc=0;
       while(at<target){const previous=at;rc=wasm.esp32sim_run(emu,Math.max(1,Math.min(target-at,next-at)),wall);at=wasm.esp32sim_cycles(emu);
         if(at<previous)throw new Error('Flight guest clock moved backwards');

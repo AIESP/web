@@ -108,6 +108,12 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
     run,
     observe,
     publish:publishLatest,
+    setPlayground(config) {
+      if (!plant) throw new Error('There is no product physics plant in this controller.');
+      plantState=plant.setPlayground(config);
+      publishLatest();
+      return observe();
+    },
     setEnvironment(patch) {
       if (!plant) throw new Error('Enable product physics before applying load or battery changes.');
       plantState = plant.setEnvironment(patch);

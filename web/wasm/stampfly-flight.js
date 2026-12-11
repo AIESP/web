@@ -1,4 +1,5 @@
 import {PARAMETERS as P,ROUT_OHM} from './stampfly-parameters.js';
+import {createAirPlayground} from '../platform/v3/playground/air.js';
 // A deliberately bounded ideal plant: guest PWM is its only actuator input.
 // FRD body -> NED world. Fixed integration steps are independent of wall time.
 export const FLIGHT_MODEL='stampfly-rigid-body-v1';
@@ -19,6 +20,7 @@ export function createFlightPlant({clockHz=240000000,epoch=0}={}){
   if(!Number.isSafeInteger(clockHz)||clockHz<=0||clockHz*P.stepSeconds%1!==0)throw new Error('Unsupported flight clock');
   const stepCycles=clockHz*P.stepSeconds;
   let cycle=0,integratedCycle=0,position=[0,0,0],velocity=[0,0,0],q=[0,0,0,1],omega=[0,0,0],accel=[0,0,0],contact=true;
+  let playground=null;
   const speeds=[0,0,0,0],thrusts=[0,0,0,0];let pwm=Array.from({length:4},()=>({duty:0,frequencyHz:0}));
   const mounts=[[P.arm,-P.arm,P.floorDownM],[P.arm,P.arm,P.floorDownM],[-P.arm,-P.arm,P.floorDownM],[-P.arm,P.arm,P.floorDownM]];
   function step(){
@@ -36,7 +38,8 @@ export function createFlightPlant({clockHz=240000000,epoch=0}={}){
     const wnorm=Math.hypot(...omega),angle=wnorm*dt/2,s=wnorm>0?Math.sin(angle)/wnorm:dt/2;
     q=multiply(q,[...scale(omega,s),Math.cos(angle)]);q=scale(q,1/Math.hypot(...q));
     const before=velocity.slice(),force=rotate(q,[0,0,-(fl+fr+rl+rr)]);
-    velocity=velocity.map((v,i)=>v+dt*(force[i]/P.mass+(i===2?P.gravity:0)-P.linearDrag*v/P.mass));
+    const relative=playground?velocity.map((v,i)=>(v-playground.windNed[i])*playground.airDensityRatio):velocity;
+    velocity=velocity.map((v,i)=>v+dt*(force[i]/P.mass+(i===2?P.gravity:0)-P.linearDrag*relative[i]/P.mass));
     position=add(position,scale(velocity,dt));
     // Inelastic planar contact at four assumed feet. Sequential impulses oppose
     // penetration; approximate viscous ground friction dissipates motion. No target/pose controller.
@@ -52,14 +55,22 @@ export function createFlightPlant({clockHz=240000000,epoch=0}={}){
     }
     if(contact){const friction=Math.exp(-20*P.friction*dt);velocity[0]*=friction;velocity[1]*=friction;omega[2]*=friction;}
     position[2]-=penetration;
+    if(playground?.contact(position,velocity))contact=true;
     accel=velocity.map((v,i)=>(v-before[i])/dt);
     if(![...position,...velocity,...q,...omega,...speeds].every(Number.isFinite))throw new Error('Flight model diverged');
   }
-  function sensors(){const body=rotate(inverse(q),[accel[0]/P.gravity,accel[1]/P.gravity,accel[2]/P.gravity-1]);const gyro=scale(omega,180/Math.PI);return {rawAccelG:[body[1],body[0],-body[2]],rawGyroDps:[gyro[1],gyro[0],-gyro[2]],bottomDistanceM:floorDistance(position,q,P.bottomMountFRD,[0,0,1]),frontDistanceM:floorDistance(position,q,P.frontMountFRD,[1,0,0])};}
+  function distance(mount,beam){
+    const floor=floorDistance(position,q,mount,beam);
+    if(!playground)return floor;
+    const hit=playground.range(add(position,rotate(q,mount)),rotate(q,beam),P.maximumTofM);
+    return hit===null?floor:hit<P.minimumTofM?null:Math.min(floor??Infinity,hit);
+  }
+  function sensors(){const body=rotate(inverse(q),[accel[0]/P.gravity,accel[1]/P.gravity,accel[2]/P.gravity-1]);const gyro=scale(omega,180/Math.PI);return {rawAccelG:[body[1],body[0],-body[2]],rawGyroDps:[gyro[1],gyro[0],-gyro[2]],bottomDistanceM:distance(P.bottomMountFRD,[0,0,1]),frontDistanceM:distance(P.frontMountFRD,[1,0,0])};}
   return {
+    setPlayground(config){playground=createAirPlayground(config);return playground?.reading??null;},
     advanceTo(nextCycle){if(!Number.isSafeInteger(nextCycle)||nextCycle<cycle)throw new Error('Flight clock cannot go backwards');cycle=nextCycle;while(integratedCycle+stepCycles<=cycle){step();integratedCycle+=stepCycles;}},
     setMotors(values){if(!Array.isArray(values)||values.length!==4||values.some(v=>!Number.isFinite(v.duty)||v.duty<0||v.duty>1||!Number.isFinite(v.frequencyHz)||v.frequencyHz<0||v.frequencyHz>clockHz||v.frequencyHz===0&&v.duty!==0))throw new Error('Invalid routed motor PWM');pwm=values.map(({duty,frequencyHz})=>({duty,frequencyHz}));},
     sensors,
-    snapshot(){return {enabled:true,model:FLIGHT_MODEL,calibrated:false,source:'guest-pwm-rigid-body',epoch,cycle,guestTime:cycle/clockHz,worldFrame:'NED',bodyFrame:'FRD',positionM:position.slice(),velocityMps:velocity.slice(),quaternionXyzw:q.slice(),angularVelocityDpsFRD:scale(omega,180/Math.PI),heightM:-position[2]||0,contact,motors:pwm.map((p,i)=>({id:IDS[i],gpio:PINS[i],...p,omegaRadS:speeds[i],thrustN:thrusts[i]})),sensors:sensors()};},
+    snapshot(){return {enabled:true,model:FLIGHT_MODEL,calibrated:false,source:'guest-pwm-rigid-body',epoch,cycle,guestTime:cycle/clockHz,worldFrame:'NED',bodyFrame:'FRD',positionM:position.slice(),velocityMps:velocity.slice(),quaternionXyzw:q.slice(),angularVelocityDpsFRD:scale(omega,180/Math.PI),heightM:-position[2]||0,contact,motors:pwm.map((p,i)=>({id:IDS[i],gpio:PINS[i],...p,omegaRadS:speeds[i],thrustN:thrusts[i]})),sensors:sensors(),...(playground?{playground:playground.reading}:{})};},
   };
 }

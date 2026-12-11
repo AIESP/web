@@ -314,6 +314,15 @@ onmessage = async (ev) => {
         if (systemSetup === token) systemSetup = null;
       }
     }
+    else if (m.op === 'system-playground') {
+      try {
+        const playground = systemRunner ? systemRunner.setPlayground(m.config).plant.playground
+          : flight ? flight.setPlayground(m.config) : null;
+        postMessage({systemReply:m.requestId,ok:true,playground:playground ?? null});
+      } catch (error) {
+        postMessage({systemReply:m.requestId,ok:false,error:error.message});
+      }
+    }
     else if (m.op === 'system-environment' || m.op === 'system-device' || m.op === 'system-observe') {
       try {
         if (!systemRunner) throw new Error('The product system is not loaded.');
