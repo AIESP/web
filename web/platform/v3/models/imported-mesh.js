@@ -89,15 +89,17 @@ export async function prepareImportedMesh({file, files, unit, upAxis, project, s
   ]};
 }
 
-export function editImportedMesh(project, {id, nodeId, pose, mount}) {
+export function editImportedMesh(project, {id, nodeId, pose, mount, name, visible, parentId}) {
   const current = meshById(project, id);
-  if (pose === undefined && mount === undefined) {
-    throw meshError('INVALID_IMPORTED_MESH','Supply a pose or mount to update.');
+  if ([pose,mount,name,visible,parentId].every(value=>value===undefined)) {
+    throw meshError('INVALID_IMPORTED_MESH','Supply a pose, mount, name, visibility or parent to update.');
   }
   if (nodeId === undefined) {
+    if (visible!==undefined || parentId!==undefined) throw meshError('INVALID_IMPORTED_MESH','Visibility and parent edits require a named part.');
     if (pose !== undefined) current.pose = pose ?? identityMeshPose();
     if (mount === null) delete current.mount;
     else if (mount !== undefined) current.mount = mount;
+    if (name !== undefined) current.name = name;
   } else {
     if (!current.nodes.some(node => node.id === nodeId)) {
       throw meshError('MODEL_NODE_NOT_FOUND','This imported mesh has no node with that ID.');
@@ -107,8 +109,13 @@ export function editImportedMesh(project, {id, nodeId, pose, mount}) {
     else if (pose !== undefined) next.pose = pose;
     if (mount === null) delete next.mount;
     else if (mount !== undefined) next.mount = mount;
+    for (const [key,value] of Object.entries({name,visible,parentId})) {
+      if (value===undefined) continue;
+      if (key==='name' && value===null) delete next.name;
+      else next[key]=value;
+    }
     const remaining = current.placements.filter(entry => entry.nodeId !== nodeId);
-    current.placements = next.pose || next.mount ? [...remaining,next] : remaining;
+    current.placements = Object.keys(next).length>1 ? [...remaining,next] : remaining;
   }
   const model = validateImportedMeshModel(current);
   return {model,operations:[modelOperation(project,model)]};

@@ -1,249 +1,274 @@
-import {editImportedMesh, listImportedMeshes, prepareImportedMesh, removeImportedMesh} from './imported-mesh.js';
+import {prepareImportedMesh} from './imported-mesh.js';
 import {identityMeshPose} from './imported-mesh-schema.js';
+import {describeMechanicalModels,flattenMechanicalParts,mechanicalSelectionKey,mechanicalSystems} from './mechanical-models.js';
 
-const styleDocuments = new WeakSet();
-
+const styleDocuments=new WeakSet();
 function installStyle(document) {
   if (styleDocuments.has(document)) return;
-  const style = document.createElement('link');
-  style.rel = 'stylesheet';
-  style.href = new URL('./imported-mesh-panel.css',import.meta.url).href;
-  document.head.append(style);
-  styleDocuments.add(document);
+  const style=document.createElement('link');style.rel='stylesheet';
+  style.href=new URL('./imported-mesh-panel.css',import.meta.url).href;document.head.append(style);styleDocuments.add(document);
 }
 
-export function mountImportedMeshPanel({
-  container, controller, store, layer, sceneView, showPreview, onError=()=>{},
-  importMesh, editMesh, removeMesh, locale='zh-CN',
-}) {
-  const document = container.ownerDocument;
-  const en = /^en\b/i.test(locale);
-  const tr = (zh,english) => en ? english : zh;
-  const el = (tag,text='',className='') => {
-    const node = document.createElement(tag);
-    if (text) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-  };
-  const button = (zh,english) => {
-    const node = el('button',tr(zh,english),'v3-button');
-    node.type = 'button';
-    return node;
-  };
-  function field(label, control) {
-    const element = el('label','','v3-mesh-field');
-    control.setAttribute('aria-label',label);
-    element.append(el('span',label),control);
-    return element;
+/** One mechanical-parts sidebar; the complete assembly is rendered in the independent Models workspace. */
+export function mountImportedMeshPanel({container,controller,store,layer,models,showPreview,onError=()=>{},
+  importMesh,getBindings=()=>[],applySystem,locale='zh-CN'}) {
+  const document=container.ownerDocument,en=/^en\b/i.test(locale),tr=(zh,english)=>en?english:zh;
+  const el=(tag,text='',className='')=>{const node=document.createElement(tag);node.textContent=text;node.className=className;return node;};
+  const button=(zh,english)=>{const node=el('button',tr(zh,english),'v3-button');node.type='button';return node;};
+  function field(label,control) {const labelNode=el('label','','v3-mesh-field');control.setAttribute('aria-label',label);labelNode.append(el('span',label),control);return labelNode;}
+  const number=(step='any')=>{const input=el('input');input.type='number';input.step=step;return input;};
+  function vector(label,step='any') {
+    const group=el('fieldset','','v3-mesh-vector');group.append(el('legend',label));
+    const inputs=['X','Y','Z'].map(axis=>{const input=number(step);input.required=true;group.append(field(axis,input));return input;});
+    return {group,inputs,read:()=>inputs.map(input=>input.valueAsNumber),set:values=>inputs.forEach((input,i)=>{input.value=String(Math.round(values[i]*1e6)/1e6);})};
   }
-  function triplet(label) {
-    const group = el('fieldset','','v3-mesh-vector');
-    group.append(el('legend',label));
-    const inputs = ['X','Y','Z'].map(axis=>{
-      const input = el('input');
-      input.type = 'number';
-      input.step = 'any';
-      input.required = true;
-      group.append(field(axis,input));
-      return input;
-    });
-    return {group,inputs};
+  function options(select,entries,value=select.value) {
+    const signature=JSON.stringify(entries);
+    if (signature!==select.dataset.options) {select.replaceChildren(...entries.map(([id,label])=>{const option=el('option',label);option.value=id;return option;}));select.dataset.options=signature;}
+    select.value=entries.some(([id])=>id===value)?value:(entries[0]?.[0] ?? '');
   }
-
   installStyle(document);
-  const section = el('section','','v3-model-info v3-mesh-panel');
-  section.dataset.importedMeshes = '';
-  const openFile = button('导入 GLB','Import GLB');
-  const preview = button('查看装配','View assembly');
-  const returnToDevice = button('返回设备','Return to device');
-  returnToDevice.hidden = true;
-  const choose = el('input');
-  choose.type = 'file';
-  choose.accept = '.glb,model/gltf-binary';
-  choose.hidden = true;
-  const actions = el('div','','v3-mesh-actions');
-  actions.append(openFile,preview,returnToDevice);
-  const status = el('p','','helper');
-  status.setAttribute('role','status');
-  const form = el('form','','v3-mesh-placement');
-  const modelSelect = el('select');
-  const nodeSelect = el('select');
-  const mountSelect = el('select');
-  const translation = triplet(tr('位置 (m)','Position (m)'));
-  const rotation = triplet(tr('转角 (rad)','Rotation (rad)'));
-  const scale = triplet(tr('缩放','Scale'));
-  const apply = button('保存位姿','Save pose');
-  apply.type = 'submit';
-  const reset = button('恢复原位','Reset pose');
-  const remove = button('从项目移除','Remove from project');
-  const commands = el('div','','v3-mesh-actions');
-  commands.append(apply,reset,remove);
-  form.append(field(tr('已导入模型','Imported model'),modelSelect),field(tr('部件','Part'),nodeSelect),
-    field(tr('挂载到','Mount to'),mountSelect),translation.group,rotation.group,scale.group,commands);
-  section.append(el('h3',tr('导入模型','Imported models')),actions,choose,status,form);
-  container.append(section);
-  let disposed = false;
-  let busy = false;
-  let draftContext = null;
-  let initialKey = '';
-  let message = '';
-
-  function selectOptions(select, entries, preferred=select.value) {
-    const signature = JSON.stringify(entries);
-    if (select.dataset.options !== signature) {
-      select.replaceChildren(...entries.map(([id,name])=>{
-        const option = el('option',name);
-        option.value = id;
-        return option;
-      }));
-      select.dataset.options = signature;
+  const section=el('section','','v3-model-info v3-mesh-panel');section.dataset.importedMeshes='';section.dataset.mechanicalModels='';
+  const actions=el('div','','v3-mesh-actions'),shape=el('select');
+  options(shape,[['box',tr('长方体','Box')],['cylinder',tr('圆柱体','Cylinder')],['sphere',tr('球体','Sphere')]]);
+  shape.setAttribute('aria-label',tr('新增部件形状','New part shape'));
+  const add=button('添加部件','Add part'),openFile=button('导入','Import'),preview=button('查看模型','View models');
+  actions.append(shape,add,openFile,preview);
+  const importSettings=el('details','','v3-mesh-import-settings'),importSummary=el('summary',tr('导入格式与坐标','Import formats and coordinates'));
+  const unit=el('select'),upAxis=el('select');
+  options(unit,[['mm','mm'],['cm','cm'],['m','m'],['in','inch'],['ft','foot']],'mm');
+  options(upAxis,[['z-up',tr('Z 轴向上','Z up')],['y-up',tr('Y 轴向上','Y up')],['x-up',tr('X 轴向上','X up')]],'z-up');
+  const importHelp=el('p',tr('支持 GLB/glTF、STL、OBJ。可同时选择 .bin / .mtl 资源。GLB/glTF 自动使用米和 Y 向上；STL/OBJ 使用下方设置。SketchUp 等软件请先导出这些格式。','Supports GLB/glTF, STL and OBJ. Select .bin / .mtl resources together. GLB/glTF use metres and Y up; STL/OBJ use the settings below. Export these formats from SketchUp or other CAD software.'),'helper');
+  importSettings.append(importSummary,importHelp,field(tr('STL/OBJ 源单位','STL/OBJ source units'),unit),field(tr('STL/OBJ 向上轴','STL/OBJ up axis'),upAxis));
+  const choose=el('input');choose.type='file';choose.multiple=true;choose.accept='.glb,.gltf,.stl,.obj,.bin,.mtl,model/gltf-binary,model/gltf+json';choose.hidden=true;
+  const status=el('p','','helper v3-mesh-status');status.setAttribute('role','status');
+  const count=el('p','','v3-mesh-count'),tree=el('div','','v3-mesh-tree');tree.setAttribute('role','tree');tree.setAttribute('aria-label',tr('机械部件','Mechanical parts'));
+  const form=el('form','','v3-mesh-placement');form.hidden=true;
+  const selectedName=el('strong','','v3-mesh-selected-name'),partMeta=el('p','','helper');
+  const name=el('input');name.type='text';name.required=true;name.maxLength=100;
+  const parent=el('select'),mount=el('select'),partShape=el('select'),color=el('input');color.type='color';
+  options(partShape,[['box',tr('长方体','Box')],['cylinder',tr('圆柱体','Cylinder')],['sphere',tr('球体','Sphere')]]);
+  const parentField=field(tr('几何父部件','Geometry parent'),parent),mountField=field(tr('安装刚体','Mount body'),mount);
+  const translation=vector(tr('位置 · mm','Position · mm'),'.1'),rotation=vector(tr('转角 · °','Rotation · °'),'1'),scale=vector(tr('缩放 · 倍','Scale · factor'),'.01'),dimensions=vector(tr('尺寸 · mm','Dimensions · mm'),'.1');
+  const primitiveFields=el('div','','v3-mesh-primitive');primitiveFields.append(field(tr('形状','Shape'),partShape),field(tr('颜色','Color'),color),dimensions.group);
+  const poseDetails=el('details','','v3-mesh-pose');poseDetails.open=true;poseDetails.append(el('summary',tr('位置与尺寸','Transform')),translation.group,rotation.group,scale.group,primitiveFields);
+  const apply=button('保存修改','Save changes');apply.type='submit';
+  const reset=button('恢复位姿','Reset pose'),remove=button('移除','Remove'),restore=button('恢复部件','Restore part');
+  const commands=el('div','','v3-mesh-actions');commands.append(apply,reset,remove,restore);
+  const relation=el('p','','helper v3-mesh-relation');
+  form.append(selectedName,partMeta,field(tr('名称','Name'),name),parentField,mountField,poseDetails,relation,commands);
+  const physics=el('details','','v3-mesh-physics');physics.hidden=true;
+  const physicsSummary=el('summary',tr('碰撞与装配','Collision and assembly')),physicsText=el('p','','helper');
+  const collisionShape=el('select');options(collisionShape,[['box',tr('包围盒','Box')],['sphere',tr('球形','Sphere')],['cylinder',tr('圆柱','Cylinder')]]);
+  const collisionSize=vector(tr('碰撞尺寸 · mm','Collision dimensions · mm'),'.1');
+  const mass=number('.01'),friction=number('.05'),contact=el('input');contact.type='checkbox';mass.min='.002';mass.max='25';friction.min='0';friction.max='2';
+  const physicalSave=button('应用物理参数','Apply physics'),physicalStatus=el('p','','helper');
+  physics.append(physicsSummary,physicsText,field(tr('碰撞代理','Collision proxy'),collisionShape),collisionSize.group,
+    field(tr('质量 · kg','Mass · kg'),mass),field(tr('摩擦系数','Friction'),friction),field(tr('参与接触碰撞','Enable contact collision'),contact),physicalSave,physicalStatus);
+  const jointDetails=el('details','','v3-mesh-physics');jointDetails.hidden=true;
+  const jointSelect=el('select'),jointParent=el('select'),jointKind=el('select'),jointAxis=el('select');
+  options(jointKind,[['fixed',tr('固定连接','Fixed')],['revolute',tr('旋转关节','Revolute')]]);
+  options(jointAxis,[['x','X'],['y','Y'],['z','Z']],'y');
+  const jointSave=button('保存连接','Save connection'),jointInfo=el('p','','helper');
+  jointDetails.append(el('summary',tr('刚体结构关联','Body connections')),field(tr('连接关节','Joint'),jointSelect),field(tr('父刚体','Parent body'),jointParent),
+    field(tr('连接方式','Connection'),jointKind),field(tr('转轴 · 父刚体局部坐标','Axis · parent local frame'),jointAxis),jointSave,jointInfo);
+  const createBodyDetails=el('details','','v3-mesh-physics');createBodyDetails.hidden=true;
+  const bodyOwner=el('select'),bodyParent=el('select'),bodyKind=el('select'),bodyMass=number('.01'),bodyJoint=el('select');
+  options(bodyKind,[['dynamic',tr('动态刚体','Dynamic')],['fixed',tr('固定刚体','Fixed')]]);
+  options(bodyJoint,[['fixed',tr('固定连接','Fixed')],['revolute',tr('Y 轴旋转关节','Y-axis revolute')]]);
+  bodyMass.value='.1';bodyMass.min='.002';bodyMass.max='25';
+  const createBody=button('创建刚体并装配','Create body and attach'),createBodyInfo=el('p','','helper');
+  createBodyDetails.append(el('summary',tr('为几何建立仿真刚体','Create a simulation body')),field(tr('控制系统','Control system'),bodyOwner),
+    field(tr('刚体类型','Body type'),bodyKind),field(tr('质量 · kg','Mass · kg'),bodyMass),field(tr('连接父刚体','Connect to parent body'),bodyParent),field(tr('连接方式','Connection'),bodyJoint),createBody,createBodyInfo);
+  const showRemoved=el('input');showRemoved.type='checkbox';
+  const removedField=field(tr('显示已移除的源部件','Show removed source parts'),showRemoved);removedField.classList.add('v3-mesh-toggle');
+  section.append(actions,importSettings,choose,status,count,tree,removedField,form,physics,jointDetails,createBodyDetails);container.append(section);
+  let disposed=false,busy=false,draftContext=null,initialKey='',message='',treeKey='';
+  function selection() {return models.getSelection();}
+  function selectedModel() {return controller.get().models?.find(model=>model.id===selection()?.modelId);}
+  function readPose() {return {positionM:translation.read().map(value=>value/1000),rotationRad:rotation.read().map(value=>value*Math.PI/180),scale:scale.read()};}
+  function fillPose(pose) {translation.set(pose.positionM.map(value=>value*1000));rotation.set(pose.rotationRad.map(value=>value*180/Math.PI));scale.set(pose.scale);}
+  function draft() {draftContext ??= controller.getContext();}
+  function report(error) {message=error.message;onError(error);refresh();}
+  async function run(action) {if (busy) return;busy=true;message='';refresh();try {await action();draftContext=null;refresh({force:true});} catch(error) {report(error);} finally {busy=false;refresh();}}
+  function selectPart(value) {message='';draftContext=null;models.select(value);showPreview?.('models');refresh({force:true});}
+  function renderTree(descriptions) {
+    const signature=JSON.stringify([descriptions.map(model=>[model.id,model.name,model.parts.map(part=>[part.id,part.name,part.parentId,part.visible,part.physics?.body?.id])]),selection(),showRemoved.checked]);
+    if (signature===treeKey) return;treeKey=signature;tree.replaceChildren();
+    for (const model of descriptions) {
+      const group=el('div','','v3-mesh-tree-group');group.setAttribute('role','group');
+      const header=el('button',model.name,'v3-mesh-tree-item v3-mesh-tree-assembly');header.type='button';header.dataset.modelId=model.id;
+      header.setAttribute('role','treeitem');header.setAttribute('aria-level','1');header.setAttribute('aria-selected',String(mechanicalSelectionKey(selection())===mechanicalSelectionKey(model.selection)));
+      header.addEventListener('click',()=>selectPart(model.selection));group.append(header);
+      const sourceRoot=model.parts.some(part=>part.mesh===false && !part.sourceParentId && !part.physics);
+      for (const part of flattenMechanicalParts(model.parts)) {
+        if (part.mesh===false && !part.sourceParentId && !part.physics) continue;
+        if (!part.visible && !showRemoved.checked) continue;
+        const item=el('button','','v3-mesh-tree-item');item.type='button';item.dataset.modelId=model.id;item.dataset.modelPartId=part.id;
+        const depth=part.depth+(sourceRoot?0:1);
+        item.style.setProperty('--part-depth',String(Math.min(depth,8)));item.setAttribute('role','treeitem');item.setAttribute('aria-level',String(depth+1));
+        item.setAttribute('aria-selected',String(mechanicalSelectionKey(selection())===mechanicalSelectionKey(part.selection)));
+        item.classList.toggle('v3-mesh-tree-removed',!part.visible);item.append(el('span',part.mesh===false?'◇':'▣','v3-mesh-tree-icon'),el('span',part.name,'v3-mesh-tree-label'));
+        if (part.physics?.body) item.append(el('span',tr('刚体','Body'),'v3-mesh-tree-badge'));
+        item.title=part.id+(part.physics?.body ? ' · '+part.physics.body.id : '');item.addEventListener('click',()=>selectPart(part.selection));group.append(item);
+      }
+      tree.append(group);
     }
-    if (entries.some(([id])=>id===preferred)) select.value = preferred;
+    if (!descriptions.length) tree.append(el('p',tr('添加机械部件，或导入已有装配。主控和电子配件在各自的菜单中管理。','Add mechanical parts or import an assembly. Manage controllers and electronic accessories in their own menus.'),'helper'));
   }
-
-  function selection() {
-    const model = listImportedMeshes(controller.get()).find(model=>model.id===modelSelect.value);
-    const nodeId = nodeSelect.value || undefined;
-    return {model,nodeId,placement:nodeId ? model?.placements.find(entry=>entry.nodeId===nodeId) : model};
-  }
-
-  function fillPose(pose) {
-    for (const [field,values] of [[translation,pose.positionM],[rotation,pose.rotationRad],[scale,pose.scale]]) {
-      field.inputs.forEach((input,index)=>{input.value = String(values[index]);});
-    }
-  }
-
-  function presetPose(model,nodeId,mount=false) {
-    return !mount && nodeId ? layer.sourcePose(model.id,nodeId) ?? identityMeshPose() : identityMeshPose();
-  }
-
   function refresh({force=false}={}) {
     if (disposed) return;
-    const project = controller.get();
-    const models = listImportedMeshes(project);
-    selectOptions(modelSelect,models.map(model=>[model.id,model.name]));
-    const {model} = selection();
-    selectOptions(nodeSelect,[['',tr('整个模型','Whole model')],...(model?.nodes ?? []).map(node=>[node.id,node.name])]);
-    const {nodeId,placement} = selection();
-    const info = layer.presentation().find(entry=>entry.id===model?.id);
-    const configuredBodies = new Set([
-      ...layer.bodyIds(),...(project.system?.plant?.bodies ?? []).map(body=>body.id),
-      ...(placement?.mount ? [placement.mount.bodyId] : []),
-    ]);
-    selectOptions(mountSelect,[['',tr('不挂载','Unmounted')],...[...configuredBodies].map(id=>[id,id])]);
-    const key = JSON.stringify([model?.id,nodeId,placement,info?.status]);
-    if (force || (!draftContext && key !== initialKey)) {
-      mountSelect.value = placement?.mount?.bodyId ?? '';
-      if (model) fillPose(placement?.pose ?? presetPose(model,nodeId,!!placement?.mount));
-      draftContext = null;
-      initialKey = key;
+    const project=controller.get(),descriptions=describeMechanicalModels(project,{bindings:getBindings()}),current=selection(),selected=models.describeSelection(),model=selectedModel();
+    const partId=current?.nodeId ?? current?.partId,part=partId ? (model?.nodes ?? model?.parts ?? []).find(part=>part.id===partId) : null;
+    const placement=current?.kind==='imported' ? model?.placements.find(entry=>entry.nodeId===current.nodeId) : null;
+    const systems=mechanicalSystems(project),bodies=systems.flatMap(({controllerId,system})=>system.plant.bodies.filter(body=>body.id!=='ground').map(body=>({controllerId,body})));
+    renderTree(descriptions);
+    const partCount=descriptions.reduce((n,model)=>n+model.parts.filter(part=>part.visible && part.mesh!==false).length,0);
+    count.textContent=tr(`${partCount} 个机械部件 · ${descriptions.length} 个装配`,`${partCount} mechanical parts · ${descriptions.length} assemblies`);
+    const info=layer.presentation().find(entry=>entry.id===model?.id);
+    status.textContent=message || (info?.error ?? (info?.status==='loading' ? tr('正在读取模型…','Reading model…') : ''));
+    status.hidden=!status.textContent;
+    form.hidden=!selected;physics.hidden=!selected?.physics?.body;
+    jointDetails.hidden=!selected?.physics?.body;createBodyDetails.hidden=!selected || !!selected.physics?.body;
+    preview.disabled=!descriptions.length;add.disabled=busy;openFile.disabled=busy;
+    if (!selected || !model) return;
+    const key=JSON.stringify([current,model,info?.status]);
+    selectedName.textContent=selected.name;
+    partMeta.textContent=partId ?? model.id;
+    partMeta.hidden=partMeta.textContent===selected.name;
+    const isImported=current.kind==='imported',isPart=!!partId,canMount=!current.partId;
+    parentField.hidden=!isPart;mountField.hidden=!canMount;primitiveFields.hidden=isImported || !current.partId;
+    scale.group.hidden=!isImported && !!current.partId;
+    const possibleParents=(isImported ? descriptions.find(item=>item.id===model.id)?.parts ?? [] : model.parts).filter(candidate=>candidate.id!==partId);
+    options(parent,[['',tr('装配原点','Assembly origin')],...possibleParents.map(candidate=>[candidate.id,candidate.name ?? candidate.id])]);
+    options(mount,[['',tr('未绑定 · 仅几何','Unbound · geometry only')],...bodies.map(({controllerId,body})=>[body.id,controllerId+' / '+body.id])]);
+    if (force || (!draftContext && key!==initialKey)) {
+      name.value=selected.name;parent.value=isImported ? (placement?.parentId===null ? '' : placement?.parentId ?? part?.parentId ?? '') : part?.parentId ?? '';
+      mount.value=(isPart ? placement?.mount : model.mount)?.bodyId ?? '';
+      fillPose(models.getTransform(current) ?? identityMeshPose());
+      if (current.partId && part) {dimensions.set(part.sizeM.map(value=>value*1000));partShape.value=part.shape;color.value=part.color;}
+      initialKey=key;draftContext=null;
     }
-    const placed = layer.presentation().some(entry=>entry.placed);
-    openFile.disabled = busy;
-    form.hidden = !model;
-    preview.disabled = !placed;
-    returnToDevice.hidden = !sceneView.importedMeshPreview;
-    for (const control of form.elements) control.disabled = busy;
-    const waitingForBody = placement?.mount && !layer.bodyIds().includes(placement.mount.bodyId);
-    status.textContent = message || (info?.error ?? (waitingForBody
-      ? tr('等待挂载刚体的位姿。','Waiting for the mounted body pose.')
-      : info?.status==='ready'
-      ? tr(info.statistics.nodeCount+' 个命名部件',info.statistics.nodeCount+' named parts')
-      : info?.status==='loading' ? tr('正在读取模型…','Reading mesh…')
-      : !model ? tr('选择本地 GLB 文件添加到项目。','Choose a local GLB file to add to the project.') : ''));
-  }
-
-  function useDraft() { draftContext ??= controller.getContext(); }
-  function report(error) { message = error.message;onError(error);refresh(); }
-  const onSelect = () => {message='';draftContext=null;refresh({force:true});};
-
-  choose.addEventListener('change',async()=>{
-    const file = choose.files[0];
-    choose.value = '';
-    if (!file || busy) return;
-    const expected = controller.getContext();
-    const project = controller.get();
-    message = tr('正在导入模型…','Importing mesh…');
-    busy = true;
-    refresh();
-    try {
-      const result = importMesh
-        ? await importMesh(file,{expected})
-        : await prepareImportedMesh({file,project,store});
-      if (disposed) return;
-      if (result.operations) controller.apply(result.operations,{expected});
-      modelSelect.value = result.model.id;
-      nodeSelect.value = '';
-      draftContext = null;
-      message = '';
-      refresh({force:true});
-    } catch (error) {
-      if (!disposed) report(error);
-    } finally {
-      busy = false;
-      refresh();
+    parent.disabled=busy || !!(isImported && placement?.mount);
+    restore.hidden=selected.visible!==false;remove.hidden=selected.visible===false;
+    remove.textContent=isImported && isPart ? tr('移除源部件','Remove source part') : tr('移除','Remove');
+    remove.title=isImported && isPart ? tr('可从“显示已移除的源部件”中恢复；不会删除刚体或关节。','Restore using “Show removed source parts”. Simulation bodies and joints are preserved.') : '';
+    const physical=selected.physics;
+    relation.textContent=physical?.body
+      ? tr(`随刚体 ${physical.body.id} 运动；${physical.joints.length} 个真实关节、${physical.mounts.length} 个电子安装点。`, `Follows body ${physical.body.id}; ${physical.joints.length} real joints and ${physical.mounts.length} electronic mounts.`)
+      : physical?.bodyId ? tr('等待挂载刚体 '+physical.bodyId+' 的位姿。','Waiting for mounted body '+physical.bodyId+'.')
+      : tr('当前为几何部件，尚未绑定仿真刚体。','This is geometry only, with no simulation body bound.');
+    if (physical?.body) {
+      const body=physical.body,collision=body.collision;
+      physicsText.textContent=tr(`使用 ${physical.controllerId} / ${body.id} 的真实碰撞代理。修改将作用于这个刚体及其所有挂载部件。`,`Uses the real collision proxy of ${physical.controllerId} / ${body.id}. Changes affect this body and all mounted parts.`);
+      if (force || !draftContext) {
+        collisionShape.value=collision.shape;
+        collisionSize.set((collision.shape==='box' ? collision.sizeM : collision.shape==='sphere' ? [collision.radiusM*2,collision.radiusM*2,collision.radiusM*2] : [collision.radiusM*2,collision.heightM,collision.radiusM*2]).map(value=>value*1000));
+        mass.value=String(body.massKg ?? 0);friction.value=String(collision.friction ?? .7);contact.checked=body.contactEnabled!==false;
+      }
+      mass.disabled=body.kind!=='dynamic';physicalSave.disabled=busy || !applySystem;
+      physicalStatus.textContent=applySystem ? tr('碰撞代理为简化形状；外观网格不代表精确碰撞。','Collision uses a simplified shape; the appearance mesh does not imply exact collision.') : tr('此预览未连接仿真系统，物理参数只读。','This preview has no simulation service; physics is read-only.');
+      const ownSystem=systems.find(entry=>entry.controllerId===physical.controllerId)?.system;
+      const inbound=ownSystem.plant.joints.filter(joint=>joint.childId===body.id && !joint.closure);
+      options(jointSelect,[['',tr('新增连接','New connection')],...inbound.map(joint=>[joint.id,joint.id])],jointSelect.value || inbound[0]?.id || '');
+      options(jointParent,ownSystem.plant.bodies.filter(candidate=>candidate.id!==body.id).map(candidate=>[candidate.id,candidate.id]));
+      const joint=inbound.find(joint=>joint.id===jointSelect.value);
+      if (force || !draftContext) {
+        if (joint) {jointParent.value=joint.parentId;jointKind.value=joint.kind;jointAxis.value=['x','y','z'][joint.axis?.findIndex(value=>Math.abs(value)>.9) ?? 1] ?? 'y';}
+      }
+      const driven=joint && ownSystem.plant.actuators.some(actuator=>actuator.jointId===joint.id);
+      jointKind.disabled=!!driven;jointSave.disabled=busy || !applySystem || body.kind!=='dynamic';
+      jointInfo.textContent=driven ? tr('该关节已接执行器，保留旋转关节类型。保存将以当前子刚体初始原点对齐连接锚点。','This joint drives an actuator and retains its revolute type. Saving aligns both anchors at the child body’s initial origin.') : tr('这里修改真实物理连接；几何父部件只影响外观层级。保存将以子刚体初始原点对齐连接锚点。','This edits a real physical connection. Geometry parents affect visual hierarchy. Saving aligns both anchors at the child body’s initial origin.');
+    } else {
+      options(bodyOwner,systems.map(({controllerId})=>[controllerId,controllerId]));
+      const owner=systems.find(entry=>entry.controllerId===bodyOwner.value);
+      options(bodyParent,[['',tr('自由刚体','Free body')],...(owner?.system.plant.bodies ?? []).map(body=>[body.id,body.id])]);
+      createBody.disabled=busy || !applySystem || !owner || !!current.partId;
+      createBodyInfo.textContent=current.partId
+        ? tr('参数部件共同组成一套模型。请在列表中选择装配名称，为整套模型绑定刚体。','Parametric parts share an assembly. Select its assembly name to bind a body.')
+        : !owner ? tr('先在机械结构面板或通过 AI 建立带电源的控制系统。','Create a powered mechanical system from Mechanics or AI first.')
+        : tr('将按可见几何的包围盒创建真实碰撞体，质量由你指定。新刚体随后可通过关节和执行器控制。','Creates a real box collider around the visible geometry, using the mass you specify. Joints and actuators can then control the new body.');
     }
-  });
-
-  async function edit(update) {
-    const expected = draftContext ?? controller.getContext();
-    try {
-      const result = editMesh
-        ? await editMesh(update,{expected})
-        : editImportedMesh(controller.get(),update);
-      if (result.operations) controller.apply(result.operations,{expected});
-      message = tr('已更新模型位姿。','Model pose saved.');
-      draftContext = null;
-      refresh({force:true});
-    } catch (error) { report(error); }
+    for (const control of form.elements) if (control!==parent) control.disabled=busy;
+    for (const control of primitiveFields.querySelectorAll('input,select')) control.disabled=busy || primitiveFields.hidden;
+    for (const control of scale.inputs) control.disabled=busy || scale.group.hidden;
   }
-
+  for (const control of [...translation.inputs,...rotation.inputs,...scale.inputs,...dimensions.inputs,name,parent,partShape,color]) control.addEventListener('input',draft);
+  for (const control of [...collisionSize.inputs,mass,friction,collisionShape,contact]) control.addEventListener('input',draft);
+  mount.addEventListener('change',()=>{draft();fillPose(models.poseForMount(mount.value) ?? identityMeshPose());message=tr('安装点已变更，已换算局部位姿以保持当前位置。保存后生效。','Mount changed. Local transform was converted to retain the current position. Save to apply.');refresh();});
   form.addEventListener('submit',event=>{
-    event.preventDefault();
-    const {model,nodeId} = selection();
-    if (!model || !form.reportValidity()) return;
-    const values = group => group.inputs.map(input=>input.valueAsNumber);
-    void edit({id:model.id,nodeId,pose:{positionM:values(translation),rotationRad:values(rotation),scale:values(scale)},
-      mount:mountSelect.value ? {bodyId:mountSelect.value} : null});
+    event.preventDefault();if (!form.reportValidity()) return;
+    const selected=selection(),model=selectedModel();if (!selected || !model) return;
+    const update={name:name.value,pose:readPose()};
+    if (selected.partId || (selected.nodeId && !mount.value && !model.placements.find(placement=>placement.nodeId===selected.nodeId)?.mount)) update.parentId=parent.value || null;
+    if (!selected.partId) update.mount=mount.value?{bodyId:mount.value}:null;
+    if (selected.partId) Object.assign(update,{shape:partShape.value,color:color.value,sizeM:dimensions.read().map(value=>value/1000)});
+    void run(async()=>{await models.editSelection(update,{selection:selected,expected:draftContext ?? controller.getContext()});message=tr('已保存部件。','Part saved.');});
   });
-  for (const {inputs} of [translation,rotation,scale]) {
-    for (const input of inputs) input.addEventListener('input',useDraft);
-  }
-  mountSelect.addEventListener('change',()=>{
-    const {model,nodeId} = selection();
-    if (!model) return;
-    useDraft();
-    fillPose(presetPose(model,nodeId,!!mountSelect.value));
-  });
-  modelSelect.addEventListener('change',()=>{nodeSelect.value='';onSelect();});
-  nodeSelect.addEventListener('change',onSelect);
-  reset.addEventListener('click',()=>{
-    const {model,nodeId} = selection();
-    if (model) void edit({id:model.id,nodeId,pose:null,mount:null});
-  });
-  remove.addEventListener('click',async()=>{
-    const {model} = selection();
-    if (!model) return;
-    const expected = controller.getContext();
-    try {
-      const result = removeMesh ? await removeMesh(model.id,{expected}) : removeImportedMesh(controller.get(),model.id);
-      if (result.operations) controller.apply(result.operations,{expected});
-      message = '';
-      draftContext = null;
-      refresh({force:true});
-    } catch (error) { report(error); }
-  });
+  reset.addEventListener('click',()=>void run(async()=>{
+    const current=selection(),model=selectedModel();if (!model) return;
+    const pose=current.kind==='imported'&&current.nodeId ? layer.sourcePose(model.id,current.nodeId) ?? identityMeshPose() : identityMeshPose();
+    await models.editSelection({pose},{expected:draftContext ?? controller.getContext()});message=tr('已恢复位姿。','Pose reset.');
+  }));
+  remove.addEventListener('click',()=>void run(async()=>{await models.removeSelection();message=tr('已移除。导入模型的源部件可在列表中恢复；仿真刚体和关节保留。','Removed. Imported source parts can be restored in the list; simulation bodies and joints are preserved.');}));
+  restore.addEventListener('click',()=>void run(()=>models.editSelection({visible:true})));
+  showRemoved.addEventListener('change',()=>refresh());
+  add.addEventListener('click',()=>{try {models.addPrimitive(shape.value);message='';refresh({force:true});} catch(error) {report(error);}});
   openFile.addEventListener('click',()=>choose.click());
-  preview.addEventListener('click',()=>{
-    sceneView.setImportedMeshPreview(true);
-    showPreview?.('imported');
-    refresh();
+  preview.addEventListener('click',()=>showPreview?.('models'));
+  choose.addEventListener('change',()=>{
+    const files=[...choose.files],file=files.find(file=>/\.(?:glb|gltf|stl|obj)$/i.test(file.name));choose.value='';
+    if (!file || busy) return;
+    const expected=controller.getContext(),project=controller.get(),conversion=/\.(?:stl|obj)$/i.test(file.name) ? {unit:unit.value,upAxis:upAxis.value} : {};
+    void run(async()=>{
+      message=tr('正在导入模型…','Importing model…');refresh();
+      const result=importMesh ? await importMesh(file,{expected,files,...conversion}) : await prepareImportedMesh({file,project,store,files,...conversion});
+      if (disposed) return;if (result.operations) controller.apply(result.operations,{expected});
+      const model=result.model ?? result;selectPart({kind:'imported',modelId:model.id});message=tr('已导入模型。','Model imported.');
+    });
   });
-  returnToDevice.addEventListener('click',()=>{
-    sceneView.setImportedMeshPreview(false);
-    showPreview?.('device');
-    refresh();
-  });
+  physicalSave.addEventListener('click',()=>void run(async()=>{
+    const selected=models.describeSelection(),physical=selected?.physics;if (!physical?.body || !applySystem) return;
+    const {editMechanicalAssembly}=await import('./mechanical-assembly.js');
+    const body=physical.body,shape=collisionShape.value,size=collisionSize.read().map(value=>value/1000);
+    const collision={shape,positionM:body.collision.positionM,rotation:body.collision.rotation,
+      friction:friction.valueAsNumber,restitution:body.collision.restitution,
+      ...(shape==='box' ? {sizeM:size} : shape==='sphere' ? {radiusM:size[0]/2} : {radiusM:size[0]/2,heightM:size[1]})};
+    const system=mechanicalSystems(controller.get()).find(entry=>entry.controllerId===physical.controllerId).system;
+    const spec=editMechanicalAssembly(system,{type:'body.patch',id:body.id,patch:{collision,contactEnabled:contact.checked,...(body.kind==='dynamic'?{massKg:mass.valueAsNumber}:{})}});
+    await applySystem(spec,{controllerId:physical.controllerId,expected:draftContext ?? controller.getContext()});message=tr('已应用真实刚体的物理参数。','Simulation body physics applied.');
+  }));
+  bodyOwner.addEventListener('change',()=>refresh());
+  bodyKind.addEventListener('change',()=>{bodyMass.disabled=bodyKind.value==='fixed';bodyParent.disabled=bodyKind.value==='fixed';bodyJoint.disabled=bodyKind.value==='fixed';});
+  jointSelect.addEventListener('change',()=>refresh({force:true}));
+  for (const control of [jointParent,jointKind,jointAxis]) control.addEventListener('change',draft);
+  jointSave.addEventListener('click',()=>void run(async()=>{
+    const physical=models.describeSelection()?.physics;if (!physical?.body || !applySystem) return;
+    const {editMechanicalAssembly}=await import('./mechanical-assembly.js');
+    const system=mechanicalSystems(controller.get()).find(entry=>entry.controllerId===physical.controllerId).system;
+    const current=system.plant.joints.find(joint=>joint.id===jointSelect.value);
+    let id=current?.id ?? ('join-'+physical.body.id).slice(0,60),n=1;
+    if (!current) while (system.plant.joints.some(joint=>joint.id===id)) id=('join-'+physical.body.id).slice(0,58)+'-'+(++n);
+    const kind=jointKind.value,axis={x:[1,0,0],y:[0,1,0],z:[0,0,1]}[jointAxis.value];
+    const joint={...(current?.kind===kind ? current : {}),id,kind,parentId:jointParent.value,childId:physical.body.id,...(kind==='revolute'?{axis}:{})};
+    const spec=editMechanicalAssembly(system,{type:'joint.upsert',joint,worldAnchorM:physical.body.positionM});
+    await applySystem(spec,{controllerId:physical.controllerId,expected:draftContext ?? controller.getContext()});message=tr('已更新真实关节连接。','Physical joint connection updated.');
+  }));
+  createBody.addEventListener('click',()=>void run(async()=>{
+    const current=selection(),bounds=models.getBounds(current),entry=mechanicalSystems(controller.get()).find(entry=>entry.controllerId===bodyOwner.value);
+    if (!current || current.partId || !bounds || !entry || !applySystem) return;
+    const {createMechanicalBody,editMechanicalAssembly}=await import('./mechanical-assembly.js');
+    let id=('model-'+(current.nodeId ?? current.modelId)).replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,58),n=1;
+    const stem=id;while (entry.system.plant.bodies.some(body=>body.id===id)) id=stem+'-'+(++n);
+    const body=createMechanicalBody({id,kind:bodyKind.value,...(bodyKind.value==='dynamic'?{massKg:bodyMass.valueAsNumber}:{}),bounds,shape:'box'});
+    let spec=editMechanicalAssembly(entry.system,{type:'body.upsert',body});
+    if (body.kind==='dynamic' && bodyParent.value) spec=editMechanicalAssembly(spec,{type:'joint.upsert',
+      joint:{id:('join-'+id).slice(0,64),kind:bodyJoint.value,parentId:bodyParent.value,childId:id,...(bodyJoint.value==='revolute'?{axis:[0,1,0]}:{})},worldAnchorM:body.positionM});
+    const pose=models.poseForMount(id,current,body);
+    await applySystem(spec,{controllerId:entry.controllerId,expected:controller.getContext()});
+    await models.editSelection({mount:{bodyId:id},pose},{selection:current,expected:controller.getContext()});
+    message=tr('已创建带包围盒碰撞的刚体，并保持部件原有位置。','Created a body with a box collider and retained the part position.');
+  }));
   refresh();
   return {refresh,dispose(){disposed=true;section.remove();}};
 }

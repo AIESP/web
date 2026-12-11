@@ -101,7 +101,6 @@ export function createMeshProjection(source) {
     for (const primitive of primitives.get(instance.meshIndex) ?? []) {
       const mesh = new THREE.Mesh(primitive.geometry,primitive.material);
       mesh.userData.projectModel = true;
-      mesh.raycast = () => {};
       object.add(mesh);
     }
     nodes.set(instance.id,{instance,object});
@@ -118,11 +117,19 @@ export function createMeshProjection(source) {
     updateBodies,
     place(model, poses) {
       root.name = 'imported-mesh:' + model.id;
+      root.userData.modelSelection={kind:'imported',modelId:model.id};
+      modelRoot.userData.modelSelection={kind:'imported',modelId:model.id};
       mounted = model.mount ?? null;
       assignPose(modelRoot,model.pose,MM_PER_M);
       const placements = new Map(model.placements.map(entry => [entry.nodeId,entry]));
       for (const [id,{instance,object}] of nodes) {
         const placement = placements.get(id);
+        object.userData.modelSelection={kind:'imported',modelId:model.id,nodeId:id};
+        object.userData.modelPartName=placement?.name ?? instance.name;
+        object.visible=placement?.visible!==false;
+        for (const mesh of object.children) {
+          if (mesh.isMesh) mesh.userData.modelSelection=object.userData.modelSelection;
+        }
         let slot = slots.get(id);
         if (placement?.mount) {
           if (!slot) {
@@ -135,7 +142,8 @@ export function createMeshProjection(source) {
           if (object.parent !== slot.scaled) slot.scaled.add(object);
           assignPose(object,placement.pose ?? identityMeshPose());
         } else {
-          const parent = nodes.get(instance.parentId)?.object ?? scaledSource;
+          const parentId=placement?.parentId===null ? null : placement?.parentId ?? instance.parentId;
+          const parent = nodes.get(parentId)?.object ?? scaledSource;
           if (object.parent !== parent) parent.add(object);
           if (slot) {
             slot.object.removeFromParent();
@@ -151,7 +159,15 @@ export function createMeshProjection(source) {
       const instance = nodes.get(nodeId)?.instance;
       return instance ? sourcePose(instance.transform) : null;
     },
-    meshNode(nodeId) { return root.parent ? nodes.get(nodeId)?.object ?? null : null; },
+    meshNode(nodeId) { return root.parent ? (nodeId===undefined ? modelRoot : nodes.get(nodeId)?.object) ?? null : null; },
+    editablePose(nodeId) {
+      const object=nodeId===undefined ? modelRoot : nodes.get(nodeId)?.object;
+      if (!object || !root.parent) return null;
+      object.updateMatrix();
+      const pose=sourcePose({matrix:object.matrix.toArray()});
+      if (nodeId===undefined) pose.positionM=pose.positionM.map(value=>value/MM_PER_M);
+      return pose;
+    },
     observedPose(nodeId) {
       const object = nodeId === undefined ? modelRoot : nodes.get(nodeId)?.object;
       if (!object || !root.parent) return null;
@@ -273,6 +289,7 @@ export function createImportedMeshLayer({store,onChange=()=>{},onMotion=()=>{}} 
     bodyIds() { return [...poses.keys()]; },
     sourcePose(id, nodeId) { return entries.get(id)?.projection?.sourcePose(nodeId) ?? null; },
     getMeshNode({modelId,nodeId}) { return entries.get(modelId)?.projection?.meshNode(nodeId) ?? null; },
+    editablePose(id,nodeId) { return entries.get(id)?.projection?.editablePose(nodeId) ?? null; },
     observedPose(id, nodeId) { return entries.get(id)?.projection?.observedPose(nodeId) ?? null; },
     presentation() {
       return [...entries.values()].map(({model,status,error,projection}) => ({

@@ -129,17 +129,34 @@ export function validateImportedMeshModel(value) {
   if (!Array.isArray(placements) || placements.length > nodes.length) invalid('Invalid imported mesh node placements.');
   const placed = new Set();
   const normalizedPlacements = Array.from(placements, item => {
-    fields(item, ['nodeId','pose','mount'], 'Imported node placement');
-    if (!byId.has(item.nodeId) || placed.has(item.nodeId) || (!Object.hasOwn(item,'pose') && !Object.hasOwn(item,'mount'))) {
-      invalid('Each node placement must address a distinct imported node and supply a pose or mount.');
+    fields(item, ['nodeId','pose','mount','name','visible','parentId'], 'Imported node placement');
+    if (!byId.has(item.nodeId) || placed.has(item.nodeId) ||
+        !['pose','mount','name','visible','parentId'].some(key=>Object.hasOwn(item,key))) {
+      invalid('Each node placement must address a distinct imported node and supply an edit.');
     }
     placed.add(item.nodeId);
+    if (item.visible!==undefined && typeof item.visible!=='boolean') invalid('Node visibility must be a boolean.');
+    if (item.parentId!==undefined && item.parentId!==null && !byId.has(item.parentId)) invalid('Node parent must exist.');
     return {
       nodeId:item.nodeId,
       ...(item.pose === undefined ? {} : {pose:validateMeshPose(item.pose)}),
       ...(item.mount === undefined ? {} : {mount:mount(item.mount)}),
+      ...(item.name === undefined ? {} : {name:labelText(item.name,'Part name',160)}),
+      ...(item.visible === undefined ? {} : {visible:item.visible}),
+      ...(item.parentId === undefined ? {} : {parentId:item.parentId}),
     };
   });
+  const edits = new Map(normalizedPlacements.map(item=>[item.nodeId,item]));
+  for (const node of nodes) {
+    const visited = new Set([node.id]);
+    let parent = edits.get(node.id)?.parentId ?? (edits.get(node.id)?.parentId===null ? undefined : node.parentId);
+    while (parent!==undefined) {
+      if (visited.has(parent) || visited.size>=MAX_GLB_DEPTH) invalid('Edited node hierarchy is cyclic or too deep.');
+      visited.add(parent);
+      const override = edits.get(parent);
+      parent = override?.parentId ?? (override?.parentId===null ? undefined : byId.get(parent).parentId);
+    }
+  }
   fields(value.source, ['format','name','axis','unit','preparation','original'], 'Mesh source');
   if (value.source.format !== 'glb2' || value.source.axis !== 'y-up' || value.source.unit !== 'm') {
     invalid('Mesh sources use glTF 2.0 GLB coordinates in metres, with Y up.');

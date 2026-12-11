@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>AIESP mechanical parts fixture</title>
+<link rel="icon" href="data:,">
+<style>
+  body{margin:0;display:grid;grid-template-columns:320px minmax(0,1fr);height:100vh;font:14px/1.4 system-ui,sans-serif;color:#263c34;background:#f4f7f4}
+  aside{padding:16px;overflow:auto;background:#fff;border-right:1px solid #cadbd0;box-sizing:border-box}main{min-width:0;position:relative;overflow:hidden}h1{margin:0 0 14px;font-size:20px}.v3-button{background:#fff;border:1px solid #cadbd0;border-radius:6px;cursor:pointer;color:inherit}.v3-button:disabled{opacity:.5;cursor:default}
+  #ready{position:absolute;left:18px;top:16px;padding:6px;background:#fff8;pointer-events:none}
+  @media(max-width:650px){body{grid-template-columns:270px minmax(0,1fr)}}
+</style>
+<aside><h1>模型</h1><div id="models"></div></aside><main id="viewport"><output id="ready">正在读取装配…</output></main>
+<script type="module">
+  import * as THREE from '../../web/platform/vendor/three.module.min.js';
+  import {readProjectZip} from '../../web/platform/v3/project-zip.js';
+  import {createProjectController} from '../../web/platform/v3/project.js';
+  import {createProjectStore} from '../../web/platform/v3/project-storage.js';
+  import {mountProjectModels} from '../../web/platform/v3/models/model-preview.js';
+  import {mechanicalSystems} from '../../web/platform/v3/models/mechanical-models.js';
+  import {STACKOMA_PRODUCT_BINDINGS} from '../../web/platform/v3/examples/stackoma-v6/products.js';
+  const errors=[];window.addEventListener('error',event=>errors.push(event.message));
+  const archive=await readProjectZip(await (await fetch('../../web/platform/v3/examples/stackoma-v6/stackoma-v6.aiesp.zip')).blob());
+  const store=createProjectStore({name:'mechanical-model-fixture-'+Date.now()});await store.importArchive(archive.project,archive.assets);
+  const controller=createProjectController(archive.project),scene=new THREE.Scene(),host=new THREE.Group();scene.add(host);
+  scene.background=new THREE.Color('#eef3ef');scene.add(new THREE.HemisphereLight(0xffffff,0x59685d,3));
+  const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(200,500,400);scene.add(light);
+  const grid=new THREE.GridHelper(1600,40,0x78998b,0xc6d5cc);scene.add(grid);
+  const camera=new THREE.PerspectiveCamera(40,1,1,10000);camera.position.set(650,460,700);camera.lookAt(0,120,0);
+  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(1);document.querySelector('main').append(renderer.domElement);
+  const draw=()=>renderer.render(scene,camera);
+  function resize(){const node=document.querySelector('main');camera.aspect=node.clientWidth/node.clientHeight;camera.updateProjectionMatrix();renderer.setSize(node.clientWidth,node.clientHeight);draw();}
+  new ResizeObserver(resize).observe(document.querySelector('main'));resize();
+  const bodyListeners=new Set(),allBodies=()=>mechanicalSystems(controller.get()).flatMap(({system})=>system.plant.bodies);
+  let editor;
+  const sceneView={importedMeshPreview:true,setProjectModelLayer(layer){layer?.setHost({root:null,assemblyRoot:host,status:'ready'});},
+    refreshProjectModels:draw,refreshOverlayLayout:draw,setModelEditor(value){editor=value;},setImportedMeshPreview(value){this.importedMeshPreview=value;}};
+  const models=mountProjectModels({container:document.querySelector('#models'),controller,sceneView,store,getBindings:()=>STACKOMA_PRODUCT_BINDINGS,
+    showPreview(kind){document.querySelector('#ready').textContent=kind==='models'?'独立模型视图':'设备视图';},onError:error=>errors.push(error.code+': '+error.message),
+    subscribeBodies(listener){bodyListeners.add(listener);listener(allBodies());return()=>bodyListeners.delete(listener);},
+    async applySystem(system,{controllerId,expected}){
+      if (controllerId==='primary') controller.apply([{type:'set',field:'system',value:system}],{expected});
+      else controller.applyTargets([{type:'configure',targetId:controllerId,system}],{expected});
+      for(const listener of bodyListeners)listener(allBodies());
+    },
+  });
+  window.mechanicalFixture={models,project:controller.get,errors,host,sceneView,draw,
+    get ready(){return !!models.getMeshNode({modelId:'stackoma-v6',nodeId:'chassis'});},
+    get selection(){return editor.getSelection();},
+    transform:()=>editor.getTransform(),
+    async rotateSelected(){const pose=editor.getTransform();await editor.applyTransform({...pose,rotationRad:[.2,.3,.4]},{selection:editor.getSelection()});draw();},
+  };
+  models.subscribeMeshNodes(()=>{document.querySelector('#ready').textContent=window.mechanicalFixture.ready?'装配已读取':'正在读取装配…';draw();});
+  window.addEventListener('pagehide',()=>{models.dispose();store.close();renderer.dispose();},{once:true});
+</script>
+</html>
