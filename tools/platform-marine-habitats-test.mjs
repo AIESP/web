@@ -28,8 +28,8 @@ test('reef cavern and tower routes contain a continuous physical corridor for a 
   }
   const cave=course.routes.find(item=>item.id==='reef-cavern-through');
   assert.ok(cave.pointsM[0][1]-cave.pointsM.at(-1)[1]>6,'cave follows the descending bed rather than being a flat box');
-  assert.ok(course.objects.some(item=>item.role==='reef-cave-arch'&&Math.abs(item.rotationRad[2])>.5),
-    'the physical roof is an arch assembled from angled rocks');
+  assert.ok(course.objects.some(item=>item.habitat==='reef-cavern'&&item.naturalSurface&&item.collisionModel==='sampled-geology-envelope'),
+    'continuous reef geology supplies the physical rock envelopes');
 });
 
 test('cave roof and tower walls are solid while their declared door and floor opening are empty',()=>{

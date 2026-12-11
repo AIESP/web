@@ -2,6 +2,7 @@ import {mergeGeometries} from '../vendor/BufferGeometryUtils.js';
 import {waterBedHeight} from '../water-course.js';
 import {waterPresentationStyle} from '../water-presentation.js';
 import {createMarineLife,seagrassGeometry} from './water-life.js';
+import {createNaturalReefCaveView} from './natural-reef-cave.js';
 
 const asset = file => new URL('../assets/water/'+file,import.meta.url);
 
@@ -37,6 +38,7 @@ function coating(THREE) {
         if (!material?.isMeshStandardMaterial || applied.has(material)) continue;
         applied.add(material);
         const previous = material.onBeforeCompile;
+        const originalProgramKey=material.customProgramCacheKey();
         material.onBeforeCompile = function (shader,renderer) {
           previous.call(this,shader,renderer);
           Object.assign(shader.uniforms,uniforms);
@@ -53,7 +55,7 @@ function coating(THREE) {
             'outgoingLight = lagoonLighting(mix(outgoingLight, max(outgoingLight, diffuseColor.rgb*.22), lagoonObserver));\n#include <opaque_fragment>',
           );
         };
-        material.customProgramCacheKey = ()=>'aiesp-lagoon-medium-v3';
+        material.customProgramCacheKey = ()=>originalProgramKey+'|aiesp-lagoon-medium-v3';
         material.needsUpdate = true;
       }
     });
@@ -246,23 +248,6 @@ function fitRock(THREE,source,size,turn) {
     if (object.isMesh) {object.castShadow=true;object.receiveShadow=true;}
   });
   return shell;
-}
-
-function closedRockCore(THREE,size,material,seed) {
-  // A photographic cliff scan may be an open face. Give each authored solid
-  // rock its own closed core, contained in that same contact volume. These
-  // cores meet at the arch joints; nothing is placed in the empty cave bore.
-  const geometry=new THREE.BoxGeometry(...size,5,4,6),p=geometry.attributes.position;
-  const half=size.map(value=>value/2),round=Math.min(...size)*.10;
-  for(let index=0;index<p.count;index++) {
-    const at=[p.getX(index),p.getY(index),p.getZ(index)];
-    const inside=at.map((value,axis)=>Math.max(-half[axis]+round,Math.min(half[axis]-round,value)));
-    const delta=at.map((value,axis)=>value-inside[axis]),length=Math.hypot(...delta)||1;
-    const erosion=.015+.035*(.5+.5*Math.sin(at[0]*3.1+at[1]*2.2+seed)*Math.cos(at[2]*2.3-seed));
-    p.setXYZ(index,...inside.map((value,axis)=>(value+delta[axis]/length*round)*(1-erosion)));
-  }
-  geometry.computeVertexNormals();metricUV(THREE,geometry,1.6);
-  const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=mesh.receiveShadow=true;return mesh;
 }
 
 function metricUV(THREE,geometry,tileM) {
@@ -516,7 +501,7 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
   const targetTexture=markerTexture(THREE),targetMaterial=new THREE.MeshStandardMaterial({map:targetTexture,roughness:.8});
   for(const object of preset.objects) {
     const existing=meshes.get(object.id);if(!existing)continue;
-    if(object.role==='seabed'){existing.visible=false;continue;}
+    if(object.role==='seabed'||object.naturalSurface){existing.visible=false;continue;}
     if(object.fish){existing.material.dispose();existing.material=invisible;continue;}
     if(object.vegetation==='eelgrass'&&object.role==='kelp-stem'){existing.material.dispose();existing.material=invisible;continue;}
     if(object.rock) {
@@ -524,10 +509,6 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
       const scan=fitRock(THREE,wide?ledge:boulder,object.sizeM,object.positionM[2]*.17);
       scan.traverse(node=>{for(const material of [].concat(node.material??[]))material.userData.marineGrowth=.62;});
       scan.name=object.id+'-scan';scan.position.copy(existing.position);scan.rotation.copy(existing.rotation);
-      if(object.habitat==='reef-cavern') {
-        const core=closedRockCore(THREE,object.sizeM,rockMaterial,object.positionM[2]*.37);
-        core.name=object.id+'-closed-core';core.position.copy(existing.position);core.rotation.copy(existing.rotation);root.add(core);
-      }
       existing.visible=false;root.add(scan);continue;
     }
     let material;
@@ -547,6 +528,7 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
     }
     existing.receiveShadow=true;
   }
+  if(preset.objects.some(object=>object.naturalSurface))createNaturalReefCaveView({THREE,root,bedHeight:waterBedHeight,material:rockMaterial});
   if(preset.seabed) {
     const bed=new THREE.Mesh(continuousBed(THREE,preset),bedMaterial);
     bed.name='continuous-harbor-seabed';bed.receiveShadow=true;bed.userData.noShadow=true;root.add(bed);

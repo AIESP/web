@@ -1,3 +1,5 @@
+import {createNaturalReefCave,naturalReefCaveContacts} from './natural-reef-cave.js';
+
 // Habitat geometry uses the same metre-based primitive volumes as contacts
 // and geometric sensors. The renderer may dress these volumes, not close the
 // empty spaces between them. In particular a cave is not one solid boulder.
@@ -35,39 +37,11 @@ export function createMarineHabitats({bedHeight}) {
       rotationRad:[.05*(rng()-.5),rng()*TAU,.06*(rng()-.5)]}));
   }
 
-  // A slightly meandering natural rock passage follows the sloping bed. Its
-  // roof is an arch of separate stones; the two portals and the starboard
-  // escape opening contain no hidden collision cap.
-  const caveX=z=>115+1.4*Math.sin((z+112)/46*Math.PI);
-  const caveY=z=>bedHeight(z)+3.5;
-  const segmentLength=4.6;
-  for(let i=0;i<10;i++) {
-    const z=-114.3-i*segmentLength,x=caveX(z),base=bedHeight(z);
-    const pitch=-Math.atan2(bedHeight(z+2.3)-bedHeight(z-2.3),segmentLength);
-    add(box('reef-cave-floor-'+i,[10.6,.7,segmentLength+.08],[x,base-.05,z],'reef-cave-floor',{
-      rotationRad:[pitch,0,0],color:'#a39e83'}));
-    for(const side of [-1,1]) {
-      if(side===1&&(i===4||i===5))continue;
-      add(box('reef-cave-wall-'+side+'-'+i,[3.2,4.3,segmentLength+.55],
-        [x+side*5.5,base+1.2,z],'reef-cliff',{rock:true,habitat:'reef-cavern',
-          rotationRad:[pitch,0,0],color:i%2?'#747d6c':'#7f8674'}));
-    }
-    for(let j=0;j<=10;j++) {
-      if((i===4||i===5)&&j<2)continue;
-      const angle=j*Math.PI/10,radius=5.1+(i%3)*.12;
-      add(box('reef-cave-arch-'+i+'-'+j,[1.91,1.7+(j%3)*.12,segmentLength+.5],
-        [x+Math.cos(angle)*radius,base+2.8+Math.sin(angle)*radius,z],'reef-cave-arch',{
-          rock:true,habitat:'reef-cavern',rotationRad:[pitch,0,angle-Math.PI/2],
-          color:i%2?'#8b8d78':'#788471'}));
-    }
-    // Broken rock shoulders ground the outer arch rather than leaving a neat
-    // concrete-looking tube standing on a featureless plane.
-    for(const side of [-1,1]) {
-      if(side===1&&(i===4||i===5))continue;
-      add(box('reef-cave-talus-'+side+'-'+i,[3.8,2.8,5.1],[x+side*8,base+.8,z],
-        'reef',{rock:true,habitat:'reef-cavern',rotationRad:[.04,side*.23,.02],color:'#7d8674'}));
-    }
-  }
+  // One weathered reef mound with a continuous eroded bore and side branch.
+  // Its sub-metre contact envelopes and the visible skin sample the same field.
+  const cave=createNaturalReefCave(bedHeight);
+  const caveX=z=>cave.section(z).x,caveY=z=>bedHeight(z)+3.5;
+  add(...naturalReefCaveContacts(cave));
   const cavePoints=Array.from({length:25},(_,i)=>{
     const z=-108-i*2.2;return[caveX(z),caveY(z),z];
   });
