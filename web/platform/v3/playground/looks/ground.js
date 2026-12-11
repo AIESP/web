@@ -63,28 +63,30 @@ function boundsOf(preset) {
 }
 
 function createTerrain(THREE,root,preset,material) {
-  const bounds=boundsOf(preset),width=bounds.maxX-bounds.minX,depth=bounds.maxZ-bounds.minZ;
-  const geometry=new THREE.PlaneGeometry(width,depth,72,72).rotateX(-Math.PI/2);
-  geometry.translate((bounds.minX+bounds.maxX)/2,0,(bounds.minZ+bounds.maxZ)/2);
-  const positions=geometry.attributes.position;
-  for(let index=0;index<positions.count;index++) {
-    const x=positions.getX(index),z=positions.getZ(index);
+  const bounds=boundsOf(preset);
+  const sea=preset.landscapes?.sea;
+  const bank=sea?{minX:sea.boundsM.minM[0]-18,maxX:sea.boundsM.maxM[0]+18,
+    minZ:sea.boundsM.minM[2]-18,maxZ:sea.boundsM.maxM[2]+18}:null;
+  const axis=(min,max,extras)=>[...new Set([...Array.from({length:73},(_,index)=>min+(max-min)*index/72),
+    ...extras.filter(value=>value>min&&value<max)])].sort((a,b)=>a-b);
+  const xs=axis(bounds.minX,bounds.maxX,bank?[bank.minX,bank.maxX]:[]);
+  const zs=axis(bounds.minZ,bounds.maxZ,bank?[bank.minZ,bank.maxZ]:[]);
+  const vertices=[],indices=[];
+  for(const z of zs) for(const x of xs) {
     const distance=groundRoadDistance(preset.roads??[],[x,0,z]);
     const hills=Math.min(1,Math.max(0,distance-24)/70);
-    positions.setY(index,-.24+hills*(Math.sin(x*.017+z*.013)*2.9+Math.cos(z*.023)*1.9));
+    const onBank=bank&&((Math.abs(x-bank.minX)<.001||Math.abs(x-bank.maxX)<.001)&&z>=bank.minZ&&z<=bank.maxZ||
+      (Math.abs(z-bank.minZ)<.001||Math.abs(z-bank.maxZ)<.001)&&x>=bank.minX&&x<=bank.maxX);
+    vertices.push(x,onBank?-.24:-.24+hills*(Math.sin(x*.017+z*.013)*2.9+Math.cos(z*.023)*1.9),z);
   }
-  const sea=preset.landscapes?.sea;
-  if(sea) {
-    const prior=geometry.index.array,indices=[];
-    for(let index=0;index<prior.length;index+=3) {
-      const vertices=[prior[index],prior[index+1],prior[index+2]];
-      const x=vertices.reduce((sum,vertex)=>sum+positions.getX(vertex),0)/3;
-      const z=vertices.reduce((sum,vertex)=>sum+positions.getZ(vertex),0)/3;
-      if(x>sea.boundsM.minM[0]&&x<sea.boundsM.maxM[0]&&z>sea.boundsM.minM[2]&&z<sea.boundsM.maxM[2]) continue;
-      indices.push(...vertices);
-    }
-    geometry.setIndex(indices);
+  for(let row=0;row<zs.length-1;row++) for(let column=0;column<xs.length-1;column++) {
+    const x=(xs[column]+xs[column+1])/2,z=(zs[row]+zs[row+1])/2;
+    if(bank&&x>bank.minX&&x<bank.maxX&&z>bank.minZ&&z<bank.maxZ) continue;
+    const a=row*xs.length+column,b=a+1,c=a+xs.length,d=c+1;
+    indices.push(a,c,b,b,c,d);
   }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);
   geometry.computeVertexNormals();metricUV(THREE,geometry,surfaces.meadow.tileM);
   const terrain=new THREE.Mesh(geometry,material);
   terrain.name='Photographed-meadow-around-connected-roads';

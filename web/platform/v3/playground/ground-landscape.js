@@ -216,6 +216,16 @@ function coastalBanks(THREE,root,preset,material) {
     }
     uvs.push(0,0,0,4,length/3,0,length/3,4);indices.push(at,at+1,at+2,at+2,at+1,at+3);
   }
+  for(let index=0;index<corners.length;index++) {
+    const point=corners[index],previous=corners[(index+3)%4],next=corners[(index+1)%4];
+    const incoming=new THREE.Vector3(point[2]-previous[2],0,previous[0]-point[0]).normalize().multiplyScalar(18);
+    const outgoing=new THREE.Vector3(next[2]-point[2],0,point[0]-next[0]).normalize().multiplyScalar(18);
+    const at=positions.length/3;
+    positions.push(point[0]+incoming.x+outgoing.x,-.24,point[2]+incoming.z+outgoing.z,
+      point[0]+outgoing.x,-.24,point[2]+outgoing.z,point[0],sea.surfaceY-1,point[2],
+      point[0]+incoming.x,-.24,point[2]+incoming.z);
+    uvs.push(0,0,6,0,6,4,0,4);indices.push(at,at+1,at+2,at,at+2,at+3);
+  }
   const bankMaterial=material.clone();bankMaterial.color.set('#a1a38c');bankMaterial.side=THREE.DoubleSide;
   const mesh=new THREE.Mesh(bufferGeometry(THREE,{positions,uvs,indices}),bankMaterial);
   mesh.name='Sloped-coastal-banks';mesh.receiveShadow=true;mesh.userData.noShadow=true;root.add(mesh);
