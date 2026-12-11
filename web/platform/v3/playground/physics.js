@@ -1,5 +1,8 @@
 import {normalizePlayground,playgroundPreset,playgroundWind,waterSample} from './presets.js';
-import {normalizeVehicleScale,scaleVehiclePose,unscaleWorldCollider} from './vehicle-scale.js';
+import {resolveGroundScenario} from './ground-scenarios.js';
+import {normalizeVehicleScale,scaleVehiclePose,unscalePosition,unscaleWorldCollider} from './vehicle-scale.js';
+import {add,sub,rotate,multiplyRotation,inverseRotation,vector,rotation,vectorArray,rotationArray}
+  from '../system/product-plant-math.js';
 
 // XYZ Euler rotations are shared with the Three.js presentation.
 export function playgroundRotation([x,y,z]=[0,0,0]) {
@@ -21,11 +24,37 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     const shape=dimensions(body.collision);
     return {...shape,body:bodies.get(body.id),id:body.id,massKg:body.massKg};
   });
+  const vehicle=actors.find(actor=>actor.id==='chassis') ?? actors[0];
+  const authoredAnchor=spec.bodies.find(body=>body.id===vehicle?.id)?.positionM;
+  const deviceBodies=[...bodies].filter(([id])=>id!=='ground').map(([,body])=>body);
   let active = null;
   let colliders = [], rollers = [];
   let wind = [0,0,0];
   let vehicleScale = 1;
   let originalGroundEnabled = !!ground;
+  let spawn = null;
+
+  function placeVehicle(scenario,scale) {
+    if (!vehicle) return;
+    const {positionM,headingDeg}=scenario.spawn;
+    const angle=headingDeg*Math.PI/360;
+    const targetRotation=[0,Math.sin(angle),0,Math.cos(angle)];
+    const currentAnchor=vectorArray(vehicle.body.translation());
+    const deltaRotation=multiplyRotation(targetRotation,inverseRotation(rotationArray(vehicle.body.rotation())));
+    const targetAnchor=add(unscalePosition(positionM,scale),rotate(targetRotation,authoredAnchor));
+    for (const body of deviceBodies) {
+      const position=add(targetAnchor,rotate(deltaRotation,sub(vectorArray(body.translation()),currentAnchor)));
+      const orientation=multiplyRotation(deltaRotation,rotationArray(body.rotation()));
+      body.setTranslation(vector(position),true);
+      body.setRotation(rotation(orientation),true);
+      body.setLinvel({x:0,y:0,z:0},true);
+      body.setAngvel({x:0,y:0,z:0},true);
+      body.resetForces(false);
+      body.resetTorques(false);
+    }
+    spawn={scenarioId:scenario.id,zoneId:scenario.zoneId,positionM:[...positionM],headingDeg,vehicleScale:scale,
+      chassisPositionM:targetAnchor.map(value=>value*scale),rotation:targetRotation,bodyCount:deviceBodies.length};
+  }
 
   function remove() {
     for (const collider of colliders) world.removeCollider(collider,true);
@@ -39,6 +68,13 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   function configure(value) {
     const next = normalizePlayground(value);
     const nextScale = normalizeVehicleScale(next?.vehicleScale);
+    const place=next?.id==='ground' && next.scenarioId && (active?.id!=='ground' || active.scenarioId!==next.scenarioId);
+    const scenario=place ? resolveGroundScenario(next.scenarioId,playgroundPreset('ground')) : null;
+    if (place && (!scenario.spawn || !Array.isArray(scenario.spawn.positionM) ||
+      scenario.spawn.positionM.length!==3 || !scenario.spawn.positionM.every(Number.isFinite) ||
+      !Number.isFinite(scenario.spawn.headingDeg))) {
+      throw Object.assign(new TypeError('This ground scenario needs a valid vehicle starting pose.'),{code:'INVALID_PLAYGROUND'});
+    }
     if (next?.id!==active?.id || nextScale!==vehicleScale) {
       remove();
       if (next) {
@@ -72,6 +108,8 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     }
     active = next;
     vehicleScale = nextScale;
+    if (place) placeVehicle(scenario,nextScale);
+    else if (next?.id!=='ground' || !next.scenarioId) spawn=null;
     wind = next ? playgroundWind(next.parameters).map(value=>value/vehicleScale) : [0,0,0];
     for (const {body} of actors) body.resetForces(false);
     return snapshot();
@@ -100,13 +138,13 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   function snapshot() {
     if (!active) return null;
     const {id,parameters}=active;
-    const vehicle=actors.find(actor=>actor.id==='chassis') ?? actors[0];
     const position=vehicle?.body.translation();
     const water=id==='water' && position ? waterSample(parameters,[position.x*vehicleScale,position.y*vehicleScale,position.z*vehicleScale]) : null;
     const rotation=vehicle?.body.rotation(),velocity=vehicle?.body.linvel();
     const worldVehicle=position ? scaleVehiclePose({positionM:[position.x,position.y,position.z],
       rotation:[rotation.x,rotation.y,rotation.z,rotation.w],linearVelocityMps:[velocity.x,velocity.y,velocity.z]},vehicleScale) : null;
     return {id,parameters,vehicleScale,source:'rigid-body-course',solidObjects:colliders.length+rollers.length+(originalGroundEnabled?1:0),
+      ...(spawn ? {spawn} : {}),
       ...(worldVehicle ? {worldVehicle} : {}),
       rollers:rollers.map(({id,body})=>({id,speedRadS:body.angvel().x})),water};
   }
