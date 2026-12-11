@@ -7,6 +7,7 @@ import {resolveCourseScenario} from './scenario-catalog.js';
 import {createGroundTrafficView} from './traffic-view.js';
 import {sampleCourseObject,sampleCourseObjects} from './object-motion.js';
 import {createCourseShadowMaterials} from './shadow-materials.js';
+import {createPlanarOptics} from './planar-optics.js';
 
 const toMm = ([x,y,z])=>new THREE.Vector3(x*1000,y*1000,z*1000);
 const looks={
@@ -53,6 +54,7 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
     mesh.raycast = ()=>{};
     mesh.userData.pickIgnore = true;
     mesh.userData.playgroundMoving=!!(item.motion||item.floating);
+    mesh.userData.playgroundOptical=!!item.optical;
     mesh.receiveShadow=item.solid;
     mesh.castShadow=item.solid && !item.optical && item.role!=='road-surface' &&
       !['test-pad','factory-yard','basin-floor','harbor-floor'].includes(item.id);
@@ -99,7 +101,7 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
   const controller=new AbortController();
   const {signal}=controller;
   const assets=createPlaygroundAssets(group,signal);
-  let parameters,decoration=null,assetStatus='loading',assetError=null,timeS=0,vehicleScale=1;
+  let parameters,decoration=null,optics=null,assetStatus='loading',assetError=null,timeS=0,vehicleScale=1;
   function updateObjectPoses() {
     for (const {item,mesh} of moving) {
       const pose=sampleCourseObject(item,timeS,parameters);
@@ -137,6 +139,7 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
     get scenarioView(){return scenarioView;},
     get parameters(){return parameters;},
     get environment(){return decoration?.environment ?? null;},
+    get opticsStatus(){return optics?.status??null;},
     get hasShadows(){return lights.hasShadows;},
     get assetStatus(){return assetStatus;},
     get assetError(){return assetError;},
@@ -145,12 +148,14 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
     get contactObjects(){return [...sampleCourseObjects(preset.objects,timeS,parameters),...(trafficView?.snapshot?.actors??[])];},
     setTraffic(sample){trafficView?.update(sample??null);},
     setTime(value){timeS=Number.isFinite(value)?value:0;updateObjectPoses();},
-    frame(cameraM){
-      decoration?.update?.({parameters,timeS,cameraM,sunDirection:lights.sunDirection});
+    frame(cameraM,{cameraRole='sensor',observerClarity=true}={}){
+      decoration?.update?.({parameters,timeS,cameraM,sunDirection:lights.sunDirection,cameraRole,observerClarity});
     },
+    renderOptics(options){return optics?optics.render(options):options.draw();},
     update,
     dispose() {
       controller.abort();
+      optics?.dispose();
       trafficView?.dispose();
       decoration?.dispose?.();
       lights.dispose();
@@ -178,6 +183,7 @@ export function createPlaygroundScene(config,{onChange=()=>{}}={}) {
         item.castShadow=item.castShadow || !meshes.has(item.name) && !item.userData.noShadow;
       }
     });
+    if(preset.id==='air')optics=createPlanarOptics({root:group,meshes,objects:preset.objects});
     assetStatus='ready';onChange(layer);return true;
   }).catch(error=>{
     if (!signal.aborted) {assetStatus='fallback';assetError=error.message;onChange(layer);}

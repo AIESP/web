@@ -266,7 +266,7 @@ function smokeTexture(THREE) {
   return texture;
 }
 
-function chimneyPlumes({THREE,root,meshes}) {
+function chimneyPlumes({THREE,root,meshes,preset}) {
   const previous=root.getObjectByName('chimney-smoke');
   if (previous) {
     const material=previous.children[0]?.material;
@@ -276,7 +276,12 @@ function chimneyPlumes({THREE,root,meshes}) {
   }
   const map=smokeTexture(THREE),puffs=[];
   const random=randomSequence(1942);
-  const sources=[...meshes].filter(([id])=>/^chimney-cap-\d$|^air-industrial-stack-cap-|^air-exhaust-duct-/.test(id));
+  const sources=[...meshes].filter(([id])=>/^chimney-cap-\d$|^air-exhaust-duct-/.test(id));
+  for(const interior of preset.interiors??[]) {
+    if(interior.kind!=='chimney-bore')continue;
+    const {minM,maxM}=interior.boundsM;
+    sources.push([interior.id,{position:new THREE.Vector3((minM[0]+maxM[0])/2,maxM[1],(minM[2]+maxM[2])/2)}]);
+  }
   for (const [chimney,[id,mesh]] of sources.entries()) {
     const base=mesh.position.clone();
     const scale=id.startsWith('chimney-cap-')?1:id.startsWith('air-exhaust')?4:8;
@@ -345,15 +350,15 @@ async function campusSurfaces({THREE,texture,preset,meshes}) {
     if(item.role==='brick-wall'||item.role==='brick-stack')kind='brick';
     else if(item.role==='roof')kind='roof';
     else if(item.role==='yard-surface')kind='yard';
-    else if(['concrete','bridge-deck','building','wall'].includes(item.role))kind='concrete';
+    else if(['concrete','bridge-deck','building','wall','concrete-slab','concrete-wall','floor','stair'].includes(item.role))kind='concrete';
     mesh.material.dispose();
     if(kind) {
       metricUV(THREE,mesh.geometry,specifications[kind].tileM);mesh.material=materials[kind];
     } else {
       const key=(item.optical??item.role??'plain')+':'+item.color;
       if(!plain.has(key))plain.set(key,item.optical==='glass'
-        ? new THREE.MeshPhysicalMaterial({color:'#d1e3df',roughness:.09,metalness:.04,transparent:true,
-          opacity:.23,clearcoat:1,depthWrite:false,side:THREE.DoubleSide})
+        ? new THREE.MeshPhysicalMaterial({color:'#eefaf6',roughness:.025,metalness:0,transmission:.96,
+          ior:1.5,thickness:.012,attenuationDistance:12,attenuationColor:'#e2f1e8',side:THREE.DoubleSide})
         : new THREE.MeshStandardMaterial({color:item.color,roughness:item.optical==='mirror'?.075:.63,
           metalness:item.optical==='mirror'?1:['steel-member','cable','mesh-wire','ventilation'].includes(item.role)?.64:0}));
       mesh.material=plain.get(key);
@@ -409,23 +414,12 @@ function instanceAuthoredModel(THREE,root,source,objects,meshes,name,castShadow=
 
 function campusDetails({THREE,root,preset}) {
   const steel=new THREE.MeshStandardMaterial({color:'#6b7773',roughness:.71,metalness:.51});
-  const dark=new THREE.MeshStandardMaterial({color:'#293c3a',roughness:.42,metalness:.18});
   const add=(id,size,material,position)=>fixture(THREE,root,id,new THREE.BoxGeometry(...size),material,position);
   if(!preset.objects.some(item=>item.id==='air-warehouse-floor'))return;
-  for(const side of [-1,1])for(let i=0;i<8;i++) {
-    const x=-57+side*24.29,z=-45-i*5.7;
-    add('campus-warehouse-window-'+side+'-'+i,[.055,3.2,3.6],dark,[x,14,z]);
-    for(const edge of [-1,1]) {
-      add('campus-window-sill-'+side+'-'+i+'-'+edge,[.09,.10,3.85],steel,[x+side*.02,14+edge*1.65,z]);
-      add('campus-window-mullion-'+side+'-'+i+'-'+edge,[.09,3.4,.10],steel,[x+side*.02,14,z+edge*1.85]);
-    }
-  }
+  // Windows, doors and their frames belong to the shared course geometry.
+  // Opaque decorative window sheets would close the real flight openings.
   for(let i=0;i<5;i++) {
     const x=122+(i%2)*29,z=-26-i*18,h=10+i*7;
-    for(let floor=3;floor<h-1;floor+=3.3)for(let col=0;col<5;col++) {
-      for(const side of [-1,1])add('campus-building-window-'+i+'-'+floor+'-'+col+'-'+side,[2.5,1.8,.045],
-        dark,[x-7.5+col*3.75,floor,z+side*8.03]);
-    }
     for(const side of [-1,1])add('campus-rooftop-drain-'+i+'-'+side,[.12,h,.14],steel,[x+side*9.9,h/2,z+8.12]);
   }
 }
@@ -446,7 +440,7 @@ function batchCampusGeometry(THREE,root) {
   root.updateWorldMatrix(true,true);
   const inverse=root.matrixWorld.clone().invert(),groups=new Map();
   root.traverse(mesh=>{
-    if(!mesh.isMesh || mesh.isInstancedMesh || !mesh.visible || !mesh.material?.isMaterial || mesh.material.transparent)return;
+    if(!mesh.isMesh || mesh.isInstancedMesh || !mesh.visible || mesh.userData.playgroundOptical || !mesh.material?.isMaterial || mesh.material.transparent)return;
     for(let node=mesh;node&&node!==root;node=node.parent)
       if(node.userData.playgroundMoving || node.userData.dynamicScene)return;
     const key=[mesh.material.uuid,mesh.castShadow,mesh.receiveShadow,!!mesh.userData.noShadow].join(':');

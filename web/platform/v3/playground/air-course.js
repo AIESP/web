@@ -1,3 +1,4 @@
+import {createAirOpticalCourse} from './air-optical-course.js';
 import {createHollowChimney,createAbandonedBuilding,createMallInterior} from './air-interiors.js';
 // Metre-based Y-up geometry. Each flight opening is built from separate solid
 // members: cameras, geometric ranging and collision see the same clear space.
@@ -188,20 +189,6 @@ export function createAirCourse() {
     },[-10,-12,5]);
   zones.find(item=>item.id==='air-chimneys').view={eyeM:[-128,8,-54.1],targetM:[-128,31,-55.2]};
 
-  zone('air-glass-gallery',['透明玻璃与镜面廊道','Glass and mirror gallery'],[10,9,-142],
-    {positionM:[10,8,-106],headingDeg:0},()=>{
-      for(let i=0;i<6;i++) {
-        const x=10+(i%2?5:-5),z=-118-i*10;
-        push(box('air-glass-panel-'+i,[7,12,.035],[x,8,z],colors.glass,
-          {optical:i%3===2?'mirror':'glass',role:'optical-panel'}));
-        for(const side of [-1,1])push(box('air-glass-frame-'+i+'-'+side,[.12,12.2,.13],[x+side*3.55,8,z],
-          colors.steel,{role:'steel-member'}));
-        push(box('air-glass-sill-'+i,[7.2,.14,.18],[x,1.95,z],colors.steel,{role:'steel-member'}));
-      }
-      gate('air-glass-safe-exit',[10,8,-180],5,5);
-      route('glass-slalom','air-glass-gallery',[[10,8,-106],[17,8,-118],[3,8,-128],[17,8,-138],[3,8,-148],[17,8,-158],[3,8,-168],[10,8,-180]]);
-    });
-
   zone('air-mesh-corridor',['网格与小目标识别','Mesh and thin obstacles'],[100,9,-148],
     {positionM:[100,8,-112],headingDeg:0},()=>{
       for(let wall=0;wall<4;wall++) {
@@ -331,6 +318,14 @@ export function createAirCourse() {
         {role:'ventilation'}));
       route('smoke-corridor','air-smoke-valley',[[-7,7,-183],[-9,8,-198],[-5,10,-213],[-9,12,-228],[-5,14,-243],[-7,10,-256]]);
     });
+
+  const opticalCourse=createAirOpticalCourse();
+  for(const zone of opticalCourse.zones) {
+    const members=new Set(zone.objectIds);
+    for(const item of opticalCourse.objects)if(members.has(item.id))item.zoneId=zone.id;
+  }
+  push(...opticalCourse.objects);zones.push(...opticalCourse.zones);
+  routes.push(...opticalCourse.routes);openings.push(...opticalCourse.openings);
 
   return {objects,zones,routes,openings,interiors,
     camera:{eyeM:[268,243,252],targetM:[0,10,-81]},

@@ -4,6 +4,7 @@ import {resolveSensorPose,scanPlaygroundLidar} from './sensors.js';
 import {scaleVehicleSensor} from './vehicle-scale.js';
 
 const failure=(code,message)=>Object.assign(new Error(message),{code});
+export const playgroundCameraRole=id=>['overview','course','free'].includes(id)?'observer':'sensor';
 const orientation = pose=>{
   const [pitch,yaw,roll]=pose.rotationDeg.map(THREE.MathUtils.degToRad);
   return new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch,yaw,roll,'YXZ')).toArray();
@@ -18,7 +19,7 @@ export function createPlaygroundCameras({document,sceneView,state,vehiclePose,ru
         ![width,height].every(n=>Number.isSafeInteger(n)&&n>=32&&n<=1280) || width*height>921_600) {
       throw failure('INVALID_CAMERA','Select a configured camera and a bounded frame size.');
     }
-    return {cameraId,width,height};
+    return {cameraId,width,height,cameraRole:playgroundCameraRole(cameraId)};
   }
   function view(value) {
     if (!state.layer || disposed) throw failure('NO_PLAYGROUND','Choose a playground before using a camera.');
@@ -47,6 +48,8 @@ export function createPlaygroundCameras({document,sceneView,state,vehiclePose,ru
     const pixels=sceneView.capturePlayground(capture);
     context.putImageData(new ImageData(pixels,options.width,options.height),0,0);
     return {id:options.cameraId,simTimeS:state.simTimeS,wallTimeMs:Date.now(),
+      cameraRole:capture.cameraRole,observerClarity:capture.cameraRole==='observer' &&
+        state.config.id==='water' && sceneView.getPlaygroundPresentation?.().observerClarity!==false,
       positionM:capture.pose?.positionM ?? null,rotation:capture.pose?.rotation ?? null,
       fovDeg:capture.fovDeg ?? 49};
   }
@@ -115,7 +118,7 @@ export function createPlaygroundCameras({document,sceneView,state,vehiclePose,ru
     if (!caps.camera?.hostPicture) throw failure('CAMERA_UNSUPPORTED','This controller does not accept camera pictures.');
     await ready();
     const width=320,height=240;
-    const rgba=sceneView.capturePlayground(view(settings({cameraId,width,height})));
+    const rgba=sceneView.capturePlayground({...view(settings({cameraId,width,height})),cameraRole:'sensor'});
     const header=new TextEncoder().encode('P6\n'+width+' '+height+'\n255\n');
     const picture=new Uint8Array(header.length+width*height*3);
     picture.set(header);

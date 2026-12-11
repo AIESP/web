@@ -94,7 +94,7 @@ export function createAirOpticalCourse() {
       spawn:{positionM:at(center,[0,3,depth/2+5]),headingDeg:0},
       objectIds:objects.slice(first).map(item=>item.id),
       inspectionTargets:[{id:id+'-red-crate',positionM:at(center,[-9.6,.8,-5.8]),label:'WORKBENCH'}],
-      view:{eyeM:at(center,[1,4,depth/2+1.5]),targetM:at(center,[-2,4,-9])},
+      view:{eyeM:at(center,[1,4,10]),targetM:at(center,[-2,4,-9])},
       opticalRoom:{kind,widthM:width,depthM:depth,heightM:height,routeId},
     });
   }

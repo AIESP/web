@@ -368,10 +368,10 @@ export function registerWorkbenchTools({
   add('playground_course','Inspect land, air or water test areas. Search or paginate the catalogue, or read one scenario with its real geometry, setup, starting pose and viewpoint. Omitted playgroundId uses the active course.',fields({
     playgroundId:option(...PLAYGROUND_IDS),scenarioId:string(64),category:string(64),query:searchText,offset:integer(0,2000),limit:integer(1,12),
   }),args=>playground().inspectCourse({...args,limit:args.limit??6}),{capabilities:['workbench']});
-  add('playground_view','Move the scene camera to a test area or scenario in the active playground. Alternatively supply both eyeM and targetM to freely position the observer and adjust viewing distance.',fields({
-    scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),
+  add('playground_view','Move the observer to a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
+    scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),observerClarity:{type:'boolean'},
   }),args=>playground().viewCourse(args),{capabilities:['workbench']});
-  add('playground_capture','Photograph a scene camera. After playground_view, use cameraId free to capture that selected viewpoint. Omitted cameraId also uses the current view. The attached image is available to vision models.',fields({
+  add('playground_capture','Photograph a scene camera. free/overview/course are observer images, which may use clear underwater presentation; metadata states cameraRole and observerClarity. vehicle and configured camera sensor IDs retain physical water visibility. After playground_view, free captures that view. The attached image is available to vision models.',fields({
     cameraId:string(64),
   }),async ({cameraId='free'})=>{
     const {blob,...photo}=await playground().capture({cameraId,width:480,height:270});

@@ -1,3 +1,4 @@
+import {AIR_OPTICAL_SCENARIO_GROUPS} from './air-optical-scenarios.js';
 // These are observable tasks, not generated pass marks. A controller must fly
 // the real geometry; selecting a task never means the flight has passed.
 const groups=[
@@ -174,7 +175,7 @@ const groups=[
   ]],
 ];
 
-export const AIR_SCENARIO_GROUPS=groups.map(([zoneId,name,rows])=>({id:zoneId,name,
+export const AIR_SCENARIO_GROUPS=[...groups.map(([zoneId,name,rows])=>({id:zoneId,name,
   scenarios:rows.map(([suffix,zh,en,goalZh,goalEn,metricsZh,metricsEn,environment])=>({
     id:zoneId+'-'+suffix,name:[zh,en],zoneId,goal:[goalZh,goalEn],
     trigger:['到达'+zh+'测量起点，并沿分区参考路线前进。',
@@ -182,7 +183,7 @@ export const AIR_SCENARIO_GROUPS=groups.map(([zoneId,name,rows])=>({id:zoneId,na
     metrics:[metricsZh,metricsEn],requirements:['controller','sensor',...(environment?['weather']:[])],
     ...(environment?{environment}:{}),
   })),
-}));
+})),...AIR_OPTICAL_SCENARIO_GROUPS];
 
 export const AIR_SCENARIOS=AIR_SCENARIO_GROUPS.flatMap(group=>
   group.scenarios.map(scenario=>({category:group.id,...scenario})));

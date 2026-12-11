@@ -138,6 +138,14 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     sceneView.startPlaygroundFlight();
     camera.value='free';
   });
+  const clarityLabel=create('label',null,'v3-playground-observer-clarity');
+  const clarity=create('input');clarity.type='checkbox';clarity.checked=true;
+  clarity.setAttribute('aria-label',tr('水下清晰旁观','Clear underwater observer'));
+  clarityLabel.title=tr('只改善旁观画面，载具摄像头仍按水体能见度成像。','Only enhances observer views. Mounted cameras retain the water visibility.');
+  clarityLabel.style.cssText='display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px';
+  clarity.style.cssText='width:16px;min-height:16px;margin:0;accent-color:var(--green)';
+  clarityLabel.append(clarity,create('span',tr('清晰旁观','Clear observer')));
+  clarity.addEventListener('change',()=>sceneView.setPlaygroundPresentation({observerClarity:clarity.checked}));
   const flightControls=create('div',null,'v3-playground-fly-pad');
   const flightDirections=[
     ['forward','前','Forward'],['backward','后','Backward'],['left','左','Left'],['right','右','Right'],['up','上升','Ascend'],['down','下降','Descend'],
@@ -147,7 +155,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     sceneView.stopPlaygroundFlight();if(camera.value==='free')camera.value='overview';
   },'v3-button'));
   flightControls.append(create('span',tr('拖动转头 · WASD 移动 · Q/E 升降 · 滚轮前后 · Esc 退出','Drag to look · WASD move · Q/E rise/lower · Scroll to move · Esc exit'),'v3-muted'));
-  stageTools.append(overview,zoomIn,zoomOut,fly,navigationHint,flightControls);
+  stageTools.append(overview,zoomIn,zoomOut,fly,clarityLabel,navigationHint,flightControls);
   workbench.mounts.sceneActions?.append(stageTools);
 
   function closePreview() {
@@ -202,6 +210,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const {config,layer}=state;
     const show=!!config;
     fields.hidden=rigMount.hidden=cameraBox.hidden=status.hidden=stageTools.hidden=scaleField.hidden=!show;
+    clarityLabel.hidden=config?.id!=='water';
+    clarity.checked=sceneView.getPlaygroundPresentation().observerClarity;
     paintScale(config?.vehicleScale ?? 1);
     presetSelect.value=config?.id ?? 'none';
     description.textContent=layer?layer.preset.features.map(item=>tr(...item)).join(' · '):'';
@@ -291,6 +301,9 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     if (!config) return {active:null,physics:[]};
     const position=positionM ?? body?.positionM,parameters=config.parameters;
     return {active:structuredClone(config),physics:structuredClone(receipts),simTimeS,assets:state.layer.assetStatus,
+      presentation:{...sceneView.getPlaygroundPresentation(),cameraRole:'observer',
+        enhanced:config.id==='water'&&sceneView.getPlaygroundPresentation().observerClarity,
+        mountedCameras:'physical-visibility'},
       course:{roads:state.layer.preset.roads?.length??0,zones:state.layer.preset.zones?.length??0,
         scenarioId:config.scenarioId,traffic:state.layer.traffic,
         movingTargets:state.layer.movingTargets.map(({id,positionM,rotationRad,velocityMps})=>
@@ -315,8 +328,13 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       zones:(network.zones??[]).map(({id,name})=>({id,name})),
       units:'metres',standards:network.standards};
   }
-  async function viewCourse({scenarioId,zoneId,eyeM,targetM}={}) {
+  async function viewCourse({scenarioId,zoneId,eyeM,targetM,observerClarity}={}) {
     if (!state.config) throw new Error(tr('请先选择一个场地。','Select a playground first.'));
+    if(observerClarity!==undefined){
+      sceneView.setPlaygroundPresentation({observerClarity});clarity.checked=observerClarity;
+      if(!scenarioId&&!zoneId&&eyeM===undefined&&targetM===undefined)
+        return {presentation:sceneView.getPlaygroundPresentation()};
+    }
     if (eyeM!==undefined||targetM!==undefined) {
       const view=await showCourseView({eyeM,targetM});
       return {scenarioId:null,zoneId:null,view};
