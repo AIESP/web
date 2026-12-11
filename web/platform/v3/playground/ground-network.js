@@ -394,6 +394,11 @@ export function createGroundNetwork() {
       [760,30,-1120],[900,30,-1120],[1270,30,-1120],[1370,30,-1120],[1600,24,-1450],
       [1700,24,-1600],[1700,24,-1300],[1700,0,500]],['double-deck-rail']);
   mainRail.links=[lowerRail.id,upperRail.id];lowerRail.links=[mainRail.id];upperRail.links=[mainRail.id];
+  // This short test spur crosses the existing East Ring gate at its actual
+  // ground-level station. Its rail heads are flush with the road pavement.
+  const crossingRail=makeRailway('campus-level-crossing-rail',['东环平交道口铁路','East Ring level-crossing railway'],
+    [[220,0,5],[500,0,5]],['rail-crossing']);
+  crossingRail.crossings=[{roadId:'ring-east-south',positionM:[340,0,5],kind:'level-crossing'}];
 
   const archBridge={id:'valley-arch',roadId:archRoad.id,type:'arch',startM:archWest,endM:archEast,deckHeightsM:[44],clearanceM:35};
   const seaBridge={id:'sea-cable',roadId:seaRoad.id,type:'cable',startM:seaSouthWest,endM:seaSouthEast,deckHeightsM:[10],clearanceM:17.7};

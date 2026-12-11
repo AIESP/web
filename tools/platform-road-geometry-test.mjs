@@ -65,6 +65,7 @@ test('mountain, bridge and restricted routes use distinct actual pavement and al
 });
 
 test('railways have two genuinely separate bridge decks and long low-gradient approaches',()=>{
+  assert.equal(network.railways.length,4);
   assert.ok(network.railways.every(route=>grade(route)<=.02+1e-8));
   assert.ok(network.railways.every(route=>!network.roads.some(road=>road.id===route.id)));
   const lower=byId(network.railways,'double-rail-lower'),upper=byId(network.railways,'double-rail-upper');
@@ -87,7 +88,7 @@ test('railways have two genuinely separate bridge decks and long low-gradient ap
   }
 });
 
-test('rail flyovers clear roads and unrelated tracks while intentional forks meet at rail height',()=>{
+test('rail flyovers clear roads and tracks while registered level crossings and forks meet at rail height',()=>{
   const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
   for(const railway of network.railways) for(const route of [...network.roads,...network.railways]) {
     if(route===railway) continue;
@@ -99,9 +100,33 @@ test('rail flyovers clear roads and unrelated tracks while intentional forks mee
       if(a<0||a>1||b<0||b>1) continue;
       const gap=Math.abs(p[1]+a*(pn[1]-p[1])-q[1]-b*(qn[1]-q[1]));
       const joiningFork=railway.links.includes(route.id)&&gap<.05;
-      assert.ok(joiningFork||gap>=6.4,`${railway.id} crosses ${route.id} at ${gap} m separation`);
+      const point=[p[0]+a*r[0],p[1]+a*(pn[1]-p[1]),p[2]+a*r[1]];
+      const registeredCrossing=gap<.05&&railway.crossings?.some(crossing=>crossing.roadId===route.id&&
+        vector(point).distanceTo(vector(crossing.positionM))<1e-6);
+      assert.ok(joiningFork||registeredCrossing||gap>=6.4,`${railway.id} crosses ${route.id} at ${gap} m separation`);
     }
   }
+});
+
+test('the existing East Ring level crossing has its own actual track, gauge and train approach room',()=>{
+  const zone=byId(network.zones,'rail-crossing');
+  const railway=network.railways.find(route=>route.zoneIds.includes(zone.id));
+  assert.equal(railway.id,'campus-level-crossing-rail');
+  assert.equal(railway.lengthM,280);
+  const middle=sampleRoadAlignment(railway,120);
+  assert.deepEqual(middle.positionM,zone.positionM);
+  assert.deepEqual(railway.crossings,[{roadId:'ring-east-south',positionM:zone.positionM,kind:'level-crossing'}]);
+  const left=sampleRoadAlignment(railway,120,-railway.gaugeM/2),right=sampleRoadAlignment(railway,120,railway.gaugeM/2);
+  close(vector(left.positionM).distanceTo(vector(right.positionM)),1.435);
+  const rails=network.objects.filter(item=>item.railwayId===railway.id&&item.role==='rail');
+  assert.equal(rails.length,(railway.pointsM.length-1)*2);
+  for(const rail of rails) {
+    close(rail.positionM[1]+rail.sizeM[1]/2,0);
+    assert.ok(rail.solid);
+  }
+  assert.ok(network.objects.some(item=>item.railwayId===railway.id&&item.role==='rail-sleeper'));
+  const approach=sampleRoadAlignment(railway,80),tail=sampleRoadAlignment(railway,20);
+  assert.ok(approach.positionM[0]<340&&tail.positionM[0]<approach.positionM[0]);
 });
 
 test('height, width and truss clearances match the actual solid geometry',()=>{
