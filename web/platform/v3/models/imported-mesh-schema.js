@@ -3,6 +3,7 @@ export const MODEL_MESH_MIME = 'model/gltf-binary';
 export const MODEL_MESH_RESOURCE_TYPE = 'model-mesh';
 export const MODEL_MESH_SOURCE_RESOURCE_TYPE = 'model-source';
 export const MAX_MESH_SOURCE_FILES = 64;
+export const MAX_MODEL_PRODUCT_BINDINGS = 64;
 export const MAX_GLB_BYTES = 64 * 1024 * 1024;
 export const MAX_GLB_NODES = 512;
 export const MAX_GLB_DEPTH = 32;
@@ -121,8 +122,40 @@ function originalSource(value) {
   })};
 }
 
+/** Product replacements are explicit editable data, never inferred from part names. */
+export function validateModelProductBindings(value, nodes) {
+  if (!Array.isArray(value) || value.length > MAX_MODEL_PRODUCT_BINDINGS) {
+    invalid('A model can contain up to 64 electronic product bindings.');
+  }
+  const available = new Set(nodes.map(node => node.id)), controllers = new Set(), owners = new Map();
+  return Array.from(value, item => {
+    fields(item,['controllerId','productId','nodeId','replaceNodes','positionM','rotationRad'],'Model product binding');
+    const controllerId = identifier(item.controllerId,'Product binding controller');
+    const productId = identifier(item.productId,'Product binding product',RESOURCE_ID);
+    const nodeId = identifier(item.nodeId,'Product binding node');
+    const replaceNodes = item.replaceNodes ?? [];
+    if (controllers.has(controllerId) || !available.has(nodeId) || !Array.isArray(replaceNodes) || replaceNodes.length > nodes.length) {
+      invalid('Product bindings require unique controllers and existing bounded source nodes.');
+    }
+    controllers.add(controllerId);
+    const replacements = new Set();
+    for (const node of replaceNodes) {
+      identifier(node,'Replacement source node');
+      if (!available.has(node) || replacements.has(node)) invalid('Replacement source nodes must exist and be unique.');
+      replacements.add(node);
+    }
+    for (const node of new Set([nodeId,...replaceNodes])) {
+      if (owners.has(node)) invalid('A source node cannot belong to more than one electronic product binding.');
+      owners.set(node,controllerId);
+    }
+    return {controllerId,productId,nodeId,replaceNodes:[...replaceNodes],
+      positionM:vector(item.positionM ?? [0,0,0],-100,100,'Product binding position'),
+      rotationRad:vector(item.rotationRad ?? [0,0,0],-2*Math.PI,2*Math.PI,'Product binding rotation')};
+  });
+}
+
 export function validateImportedMeshModel(value) {
-  fields(value, ['kind','id','name','assemblyId','assetId','pose','nodes','placements','mount','source'], 'Imported mesh');
+  fields(value, ['kind','id','name','assemblyId','assetId','pose','nodes','placements','mount','source','productBindings'], 'Imported mesh');
   if (value.kind !== IMPORTED_MESH_KIND) invalid('Expected an imported mesh.');
   const {nodes, byId} = declaredNodes(value.nodes);
   const placements = value.placements ?? [];
@@ -169,6 +202,7 @@ export function validateImportedMeshModel(value) {
     assetId:identifier(value.assetId, 'Mesh asset', RESOURCE_ID),
     pose:validateMeshPose(value.pose ?? identityMeshPose()),
     nodes,
+    ...(value.productBindings === undefined ? {} : {productBindings:validateModelProductBindings(value.productBindings,nodes)}),
     placements:normalizedPlacements,
     ...(value.mount === undefined ? {} : {mount:mount(value.mount)}),
     source:{

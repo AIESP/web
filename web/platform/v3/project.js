@@ -2,6 +2,7 @@ import {validateProjectModels} from './models/parametric-model.js';
 import {validateImportedMeshModel,IMPORTED_MESH_KIND,MODEL_MESH_MIME,MODEL_MESH_RESOURCE_TYPE,MODEL_MESH_SOURCE_RESOURCE_TYPE,MAX_GLB_BYTES} from './models/imported-mesh-schema.js';
 import {validateProjectControllers,reconcileProjectControllers,advanceProjectTargetGeneration,beginProjectTargetEpoch,applyProjectTargetChanges,resolveProjectTarget,projectTargetContext} from './project-targets.js';
 import {normalizePlayground} from './playground/presets.js';
+import {validateModelProductBindingReferences} from './model-electronics.js';
 
 // Portable project documents contain configuration/source, never a running CPU or BYOK credentials.
 export const PROJECT_VERSION = 1;
@@ -144,6 +145,8 @@ export function validateProject(project,{validateScene,forbiddenValues=[]}={}) {
     assertSafeJson(checkpoint,{maxBytes:256*1024});
   }
   validateProjectControllers(project,{validateScene});
+  try { validateModelProductBindingReferences(project); }
+  catch(error) { fail(error.code || 'INVALID_IMPORTED_MESH',error.message); }
   for(const value of forbiddenValues)if(typeof value==='string'&&value.length>=8&&JSON.stringify(project).includes(value))fail('FORBIDDEN_DATA','The project contains a configured private value.');
   return project;
 }
