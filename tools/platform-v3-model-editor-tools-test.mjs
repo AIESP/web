@@ -23,6 +23,8 @@ test('AI builds an independent mechanical assembly and edits individual parts wi
   await services.execute('model_save',{id:'bracket',name:'Bracket',parts:[cube]});
   await services.execute('model_part_set',{modelId:'bracket',part:{id:'post',parentId:'base',name:'Post',shape:'cylinder',sizeM:[.01,.1,.01],positionM:[0,.05,0]}});
   const before=controller.get().models[0];assert.equal(before.productId,undefined);assert.equal(before.parts.length,2);
+  assert.deepEqual(await services.execute('model_part_read',{modelId:'bracket'}),before);
+  assert.deepEqual((await services.execute('model_part_read',{modelId:'bracket',partId:'post'})).part,before.parts[1]);
   await assert.rejects(services.execute('model_part_remove',{modelId:'bracket',partId:'base'}),error=>error.code==='MECHANICAL_DEPENDENCY');
   assert.deepEqual(controller.get().models[0],before);
   await services.execute('model_part_remove',{modelId:'bracket',partId:'post'});

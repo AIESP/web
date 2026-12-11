@@ -2,6 +2,8 @@
 
 模型区管理机械部件，与主控和电子配件分开。`model_save` 可以省略 productId，创建独立的机械装配；part.parentId 描述部件层级，rotation 是 xyzw 四元数。用 `model_part_set` 增改单个部件，`model_part_remove` 移除部件；父节点被引用时先调整子节点。不要用整机旋转来冒充单个部件的修改。
 
+纯外观新增先读取一次 `model_context`，其中 `presentation.assemblyBoundsM` 或 `displayedHostPresentation.assemblyBoundsM` 是整机在装配坐标中的实际包围范围，单位米，+X 为右侧。用它确定新部件的位置，无需读取完整固件或物理采样。修改已有参数化部件时，用 `model_part_read` 获取原有尺寸、位置、颜色和层级，再只修改所需字段。
+
 导入模型使用 `model_mesh_sources`、`model_mesh_import`，仅读取项目中已有的本地资源。支持 GLB、glTF 与本地依赖、STL 和 OBJ/MTL；STL/OBJ 必须指定单位和向上轴。SketchUp 请先导出支持的网格格式；原生 SKP/STEP、贴图、动画和压缩扩展尚不支持。用 `model_mesh_inspect` 小页查询具体节点，用 `model_mesh_edit` 修改局部 pose、名称或父节点。`visible:false` 从装配移除源部件，保留原文件以便恢复。
 
 `model_product_bindings` 查询机械节点与实际主控的标准产品模型关联。用 `model_product_binding_set` 显式设置或解除关联；不要按用户导入文件的节点名称猜测电子产品。电子外观绑定与真实刚体安装分开管理。

@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-12",
+  "project": "Stackoma V6",
+  "scope": "Ordinary UI journeys, actual browser rendering and guest readbacks; source-only AI checks do not establish a compiled firmware result.",
+  "verified": {
+    "recoveredOriginalFailedProjects": {
+      "sourceAssets": 8,
+      "sourceBytes": 14932110,
+      "sourceFilesComparedBySha256": 18,
+      "customBracketMm": [60, 4, 20],
+      "customBracketPositionMm": [0, 150, 0],
+      "reloadPreservedEdits": true,
+      "repeatedRecoveryNotice": false
+    },
+    "actualBodyCreation": {
+      "controllerId": "chassis",
+      "bodiesBefore": 28,
+      "bodiesAfter": 29,
+      "jointsBefore": 30,
+      "jointsAfter": 31,
+      "fixedParent": "chassis",
+      "worldBoundsDifferenceM": "less than 7e-10",
+      "primaryConfigurationPreserved": true,
+      "saveAndReload": true
+    },
+    "connections": {"controllers": 2, "peripherals": 5, "packs": 2, "rails": 9, "actuators": 18, "mounts": 6},
+    "observer": {"contextChecks": 8, "fovDeg": 43, "orbitPreserved": true, "geometryPreserved": true, "imuPreserved": true},
+    "playgroundJourney": {
+      "scenarioId": "grade-control",
+      "guestTimeS": 0.05,
+      "cameraMountController": "chassis",
+      "cameraMountBody": "chassis",
+      "cameraBytes": 8311,
+      "cameraRole": "sensor",
+      "lidarHits": 28,
+      "lidarRays": 180,
+      "captureAndScanPositionsVerified": true,
+      "environmentReadback": true,
+      "oldCaptureDiscardedAfterSourceChange": true
+    },
+    "realModelService": {
+      "credentialsAndEndpointOmitted": true,
+      "capturedControllerSurvivesViewingAnother": true,
+      "createBracket": {"status": "completed", "sizeMm": [40, 20, 3], "inputTokens": 33068, "outputTokens": 2600, "modelTurns": 5, "providerTools": 15, "registeredTools": 88, "schemaBytes": 9051, "fullSchemaBytes": 47856},
+      "editBracket": {"status": "completed", "sizeMm": [40, 20, 5], "color": "#0074d9", "inputTokens": 107444, "outputTokens": 1208, "modelTurns": 10},
+      "writeSource": {"status": "completed", "path": "firmware/chassis/main/ux_hello.c", "inputTokens": 34052, "outputTokens": 1271, "modelTurns": 6, "compiled": false, "executed": false}
+    }
+  },
+  "retainedNegativeResults": [
+    "Original profiles retained metadata receipts but had no OPFS source files; clean roundtrips also passed. The action that removed the files remains unknown.",
+    "Sending every tool schema exhausted a simple model-edit task before its final response. Tool discovery reduced schemas, but duplicated full physical telemetry in project_context still exhausted another run. Project overview now returns bounded status and counts; run_read retains detailed telemetry.",
+    "An edit completed after ten model turns and remains more expensive than the creation case. Provider behavior and task-specific query count still require tuning.",
+    "Fixed-ratio sensor-pick test coordinates missed the vehicle after prior camera changes. The fixture now projects actual visible mesh surfaces and still performs real mouse clicks.",
+    "Switching the shared scene camera previously overwrote device FOV and orbit. Observer ownership is now suspended before the shared camera changes."
+  ],
+  "reproduction": [
+    "tools/fixtures/v3-project-roundtrip-ui-check.js",
+    "tools/fixtures/v3-source-durability-browser-check.js",
+    "tools/fixtures/v3-editor-modes-browser-check.js",
+    "tools/fixtures/v3-observer-context-browser-check.js",
+    "tools/fixtures/playground-workflow-browser-check.js"
+  ],
+  "limitations": [
+    "Configured topology is not verification of physical wiring.",
+    "Camera and LiDAR returns plus guest execution do not establish an autonomous-driving pass.",
+    "Unique user-authored source loss cannot be reconstructed from a digest; missing unknown source files retain their metadata and require the original ZIP or input."
+  ]
+}

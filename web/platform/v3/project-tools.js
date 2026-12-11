@@ -46,8 +46,8 @@ const meshPose=fields({positionM:vector(3,-100,100),rotationRad:vector(3,-2*Math
 function notFound(message) { throw projectError('NOT_FOUND',message); }
 function compactModelPresentation(value){
   if(!value)return null;
-  const {productId,status,catalogDimensionsMm,anchors,models,importedMeshes,selection}=value;
-  return {productId,status,catalogDimensionsMm,anchors,models,importedMeshes,selection,
+  const {productId,status,catalogDimensionsMm,anchors,models,importedMeshes,selection,assemblyBoundsM}=value;
+  return {productId,status,catalogDimensionsMm,anchors,models,importedMeshes,selection,assemblyBoundsM,
     mechanicalModels:value.mechanicalModels?.map(model=>({id:model.id,name:model.name,kind:model.kind,parts:model.parts.length,
       bodyIds:[...new Set(model.parts.flatMap(part=>part.physics?[part.physics.body.id]:[]))],electronics:model.electronics}))};
 }
@@ -73,6 +73,14 @@ export function summarizeRun(state) {
     system:summarizeSystem(state.productSystem),
     ...(state.targets ? {targets:state.targets, logicalLinks:state.logicalLinks} : {}),
   };
+}
+function compactRunContext(state){
+  const {system,motors,servos,imu,...summary}=summarizeRun(state);
+  return {...summary,
+    system:system?{cycle:system.cycle,clockHz:system.clockHz,time:system.time,
+      devices:(system.devices??[]).map(({instanceId,kind,id})=>({instanceId,kind,id})),
+      counts:Object.fromEntries(['joints','actuators','sensors','mounts','bodies','rails','packs','drives'].map(key=>[key,system[key]?.length??0])),
+      detailsTool:'run_read'}:null};
 }
 function summarizeSystem(system) {
   if (!system) return null;
@@ -142,14 +150,14 @@ export function registerWorkbenchTools({
     const guests = runtimes?.multiple ? await runtimes.observe() : {};
     const controllers=await Promise.all((targets?.list() ?? [{id:'primary'}]).map(async target=>{
       const context=inspectedController(target.id),state=await targetRuntime(target.id).observe();
-      return {...target,...context,firmwareBuild:firmware.describe(firmwareTarget(target.id)),run:summarizeRun(state)};
+      return {...target,...context,firmwareBuild:firmware.describe(firmwareTarget(target.id)),run:compactRunContext(state)};
     }));
     const state=await targetRuntime(selected.id).observe();
     return {
       name:value.name, ...controller.getContext(), selection:getSelection(),
       selectedTargetId:selected.id,selectedController:selected,
       files:Object.keys(value.files).sort(),selectedFiles:Object.keys(target.files??value.files).map(path=>selected.firmwareRoot+path).sort(),firmwareBuild:firmware.describe(firmwareTarget(selected.id)),
-      system:{...system.describe(selected.id),active:!!state.productSystem},run:summarizeRun(state),...guests,controllers,
+      system:{...system.describe(selected.id),active:!!state.productSystem},run:compactRunContext(state),...guests,controllers,
     };
   });
   add('project_list_files','Search project filenames and text using a short string.',fields({

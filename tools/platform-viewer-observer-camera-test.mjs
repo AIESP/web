@@ -126,6 +126,18 @@ test('FOV/resize update projection while preserving chosen eye, target and all m
   closeVector(observer.getView().eyeMm,view.eyeMm);closeVector(observer.getView().targetMm,view.targetMm);assert.deepEqual(root.matrixWorld.toArray(),matrix);close(camera.aspect,350/900);
 });
 
+test('suspending ownership preserves device FOV and orbit while another scene borrows the same camera',t=>{
+  const f=fixture();t.after(f.dispose);f.observer.orbit({dx:55,dy:22});f.observer.setFov(43);
+  const before=f.observer.getView(),matrix=f.body.matrixWorld.toArray();
+  f.observer.suspend();f.camera.fov=72;f.camera.position.set(5000,2000,-3000);f.camera.lookAt(0,0,0);
+  assert.deepEqual(f.observer.getSavedViews().device,before);
+  f.observer.setContext('models',{root:f.root,fit:false});f.observer.suspend();
+  f.camera.fov=32;f.camera.position.set(0,0,200);f.camera.lookAt(0,0,0);
+  f.observer.setContext('device',{root:f.root});
+  assert.equal(f.observer.getView().fov,43);closeVector(f.observer.getView().eyeMm,before.eyeMm);
+  closeVector(f.observer.getView().quaternion,before.quaternion);assert.deepEqual(f.body.matrixWorld.toArray(),matrix);
+});
+
 test('adopting an authored presentation preserves the actual camera quaternion and asymmetric projection offset',t=>{
   const {root,camera,observer,dispose}=fixture();t.after(dispose);
   camera.position.set(110,85,210);camera.up.set(0,1,0);camera.lookAt(5,8,0);camera.setViewOffset(800,500,7,-4,800,500);camera.updateMatrixWorld();

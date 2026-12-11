@@ -84,6 +84,12 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     const plan=planAccessoryRemoval({scene,system:target.system,catalog,accessoryId:id});
     return configureTarget(target.id,{scene:plan.scene,system:plan.system},tx);
   },{mutates:true,advancesEpoch:true});
+  add('model_part_read','Read one existing parametric mechanical model and its exact editable part dimensions, poses, color and hierarchy. Pass partId for only one part. Values are metres and xyzw quaternions. Imported CAD uses model_mesh_inspect.',object({modelId:string(),partId:string()},['modelId']),({modelId,partId})=>{
+    const model=controller.get().models?.find(model=>model.id===modelId&&model.kind!=='imported-mesh');
+    if(!model)notFound('Choose an existing parametric model from model_context.');
+    if(partId){const part=model.parts.find(part=>part.id===partId);if(!part)notFound('This model has no matching part.');return {modelId,part:structuredClone(part),frame:{positionM:model.positionM,rotation:model.rotation,mount:model.mount??null,anchor:model.anchor}};}
+    return structuredClone(model);
+  });
   add('model_product_bindings','List standard electronic product models mounted in imported mechanical assemblies. Controller IDs identify real project instances; the mechanical source files remain separate.',object({}),()=>projectModelProductBindings(controller.get()));
   add('model_product_binding_set','Mount a project controller’s standard product model onto an imported mechanical node, or pass binding=null and controllerId to detach it. Position uses local metres and rotationRad local radians. This changes visual assembly only; use mechanical system mounts for physical mass and collision.',object({
     modelId:string(),controllerId:string(),binding:{...object({controllerId:string(),productId:string(128),nodeId:string(),replaceNodes:{type:'array',maxItems:64,items:string()},positionM:vector(3,-100,100),rotationRad:vector(3,-2*Math.PI,2*Math.PI)},['controllerId','productId','nodeId']),type:['object','null']},

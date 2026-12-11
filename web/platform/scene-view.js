@@ -112,6 +112,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   const camera = new THREE.PerspectiveCamera(32, 1, 2, 3000); camera.layers.enable(1);
   const observerEnabled=()=>frontByDefault&&!previewOnly;
   let observerContext=null,editorStage='device',observerControls=null,modelEditor=null,modelSelectionStop=null,selectedObject=null,objectRotationDrag=null,objectEditRevision=0,objectEditMode='observe';
+  const observerAnchors=new Map();
   const observer=createViewerObserverCamera({camera,onChange(){updateRotationGizmo();observerControls?.sync();draw();}});
   const orbitGroup = new THREE.Group(), flightGroup = new THREE.Group(), group = new THREE.Group();
   const displayAssembly = new THREE.Group(), importedMeshRoot = new THREE.Group(),vehicleRoot=new THREE.Group();
@@ -368,7 +369,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function setEditorStage(value){
     if(!['device','models','scene'].includes(value))throw new TypeError('Unknown 3D editor stage.');
     if(editorStage===value)return;
-    setObjectEditMode('observe');releaseInputs();observerControls?.release();editorStage=value;observerContext=null;
+    setObjectEditMode('observe');releaseInputs();observerControls?.release();observer.suspend();editorStage=value;observerContext=null;
     mount.dataset.editorStage=value;frameCamera();draw();
   }
   let selectedProjectController=null;
@@ -405,7 +406,14 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
         frameAssembly(camera,framed,{clipRoot,zoom:1,fill:mount.closest?.('.viewer-immersive')?.92:.86});
         observer.setContext(id,{root:null,bounds,fit:false});observerContext=id;
       }
-      if(observerContext===id){observer.updateBounds({root:null,bounds});observer.resize(mount.clientWidth||500,mount.clientHeight||450);}
+      if(observerContext===id){
+        const center=bounds.getCenter(new THREE.Vector3()),previous=observerAnchors.get(id),view=observer.getView();
+        if(previous&&view.mode==='orbit'&&objectEditMode==='observe'){
+          const delta=center.clone().sub(previous);
+          if(delta.lengthSq()>1e-10)observer.setView({...view,eyeMm:new THREE.Vector3(...view.eyeMm).add(delta).toArray(),targetMm:new THREE.Vector3(...view.targetMm).add(delta).toArray()});
+        }
+        observerAnchors.set(id,center);observer.updateBounds({root:null,bounds});observer.resize(mount.clientWidth||500,mount.clientHeight||450);
+      }
     } else {
       camera.fov=32;
       camera.up.set(0,1,0);
@@ -441,6 +449,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(mount);
   playgroundRoot.visible=false;
   function setPlayground(layer,{visible=true,overview=true}={}) {
+    if(layer&&visible&&!playgroundRoot.visible){observer.suspend();observerContext=null;}
     if (layer!==playground) {
       stopPlaygroundFlight(false);
       pendingCameraPick?.finish(null);
@@ -586,7 +595,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function setImportedMeshPreview(active, {front=true}={}) {
     if (active && (!renderer || previewOnly || !projectModelLayer)) return false;
     const changed=importedMeshPreview!==Boolean(active);importedMeshPreview=Boolean(active);
-    if(changed)observerContext=null;
+    if(changed){observer.suspend();observerContext=null;}
     mount.toggleAttribute('data-imported-mesh-preview',importedMeshPreview);
     flightGroup.visible=!importedMeshPreview;
     clearNavigationFrame();
@@ -916,7 +925,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     if(!value||typeof value.observerClarity!=='boolean')throw Error('Observer clarity must be boolean.');
     observerClarity=value.observerClarity;draw();return getPlaygroundPresentation();
   }
-  function getPageView(){return {orientation:getOrientation(),zoom,pan:viewPan.toArray(),focus:modelFocus.getSelectedId()||'',inspection:inspection?.progress??0,frame:structuredClone(pendingFrameRecipe||navigationRecipe),observerClarity,...(observerEnabled()?{observerViews:observer.getSavedViews(),observerView:observer.getView()}: {})};}
+  function getPageView(){return {orientation:getOrientation(),zoom,pan:viewPan.toArray(),focus:modelFocus.getSelectedId()||'',inspection:inspection?.progress??0,frame:structuredClone(pendingFrameRecipe||navigationRecipe),observerClarity,...(observerEnabled()?{observerViews:observer.getSavedViews(),...(!playgroundRoot.visible?{observerView:observer.getView()}:{})}: {})};}
   function setPageView(value){
     if(!value||!Number.isFinite(value.zoom)||value.zoom<.4||value.zoom>3||!Array.isArray(value.pan)||value.pan.length!==3||value.pan.some(n=>!Number.isFinite(n)||Math.abs(n)>100000)||!Number.isFinite(value.inspection)||value.inspection<0||value.inspection>1||typeof value.focus!=='string'||value.focus.length>160)throw Error('Invalid saved viewer state.');
     const orientation=normalizeOrientation(value.orientation);let recipe=null;

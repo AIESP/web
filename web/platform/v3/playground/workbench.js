@@ -245,6 +245,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     workbench.openPanel('device');
     workbench.showWorkspace();
     sceneView.setMode('3d');
+    sceneView.fitObserverView?.();
     const hint=create('div',null,'v3-playground-pick-hint');
     hint.append(create('span',tr('在设备表面点击安装点 · 按 Esc 取消','Click a mounting point on the device · Esc to cancel')));
     if(typeof sceneView.cancelCameraPoint==='function')hint.append(button(tr('取消选点','Cancel point selection'),()=>sceneView.cancelCameraPoint(),'v3-button v3-quiet'));

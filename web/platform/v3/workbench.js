@@ -78,7 +78,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   let agentOperation,resumeRecord;
   const checkpointStore=createTaskCheckpointStore({getContext:currentContext});
   const taskTime=new Intl.DateTimeFormat(aiLanguage?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-  let connectionStorePromise,projectDiagram,serviceEventsStop,pendingSourceRecovery;
+  let connectionStorePromise,projectDiagram,serviceEventsStop,pendingSourceRecovery,agentDiscovery;
   const report=error=>{onError(error);announce(error?.message||String(error),true);};
   const header=text('header','v3-header');header.id='v3-header';
   const brand=text('a','v3-brand');brand.href='./';brand.setAttribute('aria-label',aiText('AIESP 工作台',"AIESP Workbench"));brand.append(text('span','v3-brand-mark','E·'),text('strong','','AIESP'));
@@ -814,6 +814,9 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     }
   }
   function onAgentEvent(event){
+    if(event.type==='tool_discovery'){
+      agentDiscovery={turn:event.turn,providerTools:event.providerTools,registeredTools:event.registeredTools,schemaBytes:event.schemaBytes,fullSchemaBytes:event.fullSchemaBytes};return;
+    }
     if (event.type==='state' && agentBusy) {
       if (event.state.phase==='model' && event.state.status==='running') setAiProgress('waiting',aiText('正在等待模型响应…','Waiting for the model…'));
     } else if (event.type==='model_activity' && agentBusy) {
@@ -985,6 +988,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const session=agentSession;
     agentBusy=true;
     let complete;
+    agentDiscovery=null;
     const operation={cancelled:false,canPause:false,controllerContext:serviceSet.project?.getControllerContext?.(),done:new Promise(resolve=>complete=resolve)};
     agentOperation=operation;
     paintControllerContext();
@@ -1116,7 +1120,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const provider=module.createProvider({protocol,baseURL,model,apiKey,stream:true,allowBrowserDirect:true,
       getImage:id=>controller.playground?.image(id),
       ...(module.fetchImpl?{fetchImpl:module.fetchImpl}:{})});
-    const session=await module.createAgentSession({registry:serviceSet.registry,getContext:currentContext,getControllerContext:()=>serviceSet.project?.getControllerContext?.(),provider,onEvent:onAgentEvent});
+    const session=await module.createAgentSession({toolDiscovery:true,registry:serviceSet.registry,getContext:currentContext,getControllerContext:()=>serviceSet.project?.getControllerContext?.(),provider,onEvent:onAgentEvent});
     connectAgentSession(session,model);
   }
   async function restoreModelConnection(connectLocal) {
@@ -1231,7 +1235,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
 
   try{const saved=localStorage.getItem(layoutKey());if(saved&&saved.length<=192*1024)restoreLayout(JSON.parse(saved));}catch{}
-  const controller={version:'3.0',observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,mounts:{device:stageContent,scene:sceneContent,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
+  const controller={version:'3.0',getAgentState:()=>({...agentSession?.state,toolDiscovery:agentDiscovery?structuredClone(agentDiscovery):null}),observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,mounts:{device:stageContent,scene:sceneContent,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
     setBuildDiagnostics(items){buildDiagnostics=items;advancedEditor?.setDiagnostics?.(items);},
     openProjectFile:openFile,
     appendBuildLog(line){buildLog.textContent=(buildLog.textContent===aiText('编译环境未连接。源码编辑与导入已有固件仍可使用。',"Compiler not connected. You can still edit source and import existing firmware.")?'':buildLog.textContent+'\n')+bounded(line,4000);if(buildLog.textContent.length>65536)buildLog.textContent=buildLog.textContent.slice(-65536);},

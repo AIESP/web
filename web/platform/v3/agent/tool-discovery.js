@@ -8,7 +8,7 @@ const topics=[
   {terms:/sticker|decal|贴纸|贴花|svg/i,names:['sticker_surfaces','sticker_place_svg','sticker_status','sticker_remove','model_context']},
   {terms:/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|build|烧录/i,names:['firmware_build','firmware_load','run_read','run_assert_serial','run_start','controller_list']},
   {terms:/gltf|glb|stl|obj\b|sketchup|导入模型|import.*(mesh|model)/i,names:['model_context','model_mesh_import','model_mesh_inspect','model_mesh_edit','model_select','model_mesh_sources']},
-  {terms:/model|mechanic|bracket|\bpart\b|\bhat\b|\bcase\b|模型|机械|支架|部件|帽子|外壳|3d/i,names:['model_context','model_save','model_select','model_part_set','model_mesh_inspect','model_assembly_inspect']},
+  {terms:/model|mechanic|bracket|\bpart\b|\bhat\b|\bcase\b|模型|机械|支架|部件|帽子|外壳|3d/i,names:['model_context','model_save','model_select','model_part_read','model_part_set','model_mesh_inspect']},
   {terms:/camera|photo|lidar|image|摄像|相机|照片|雷达/i,names:['playground_status','playground_capture','playground_lidar_scan','playground_camera_input','playground_view','playground_configure']},
   {terms:/playground|scenario|course|environment|场地|场景|环境|无人机|水下|小车|道路/i,names:['playground_presets','playground_configure','playground_status','playground_course','playground_view','playground_capture']},
   {terms:/motor|servo|voltage|battery|joint|torque|电机|舵机|电压|电池|关节|力矩/i,names:['system_observe','system_mount_targets','system_device_fault','system_environment','actuator_presets','actuator_create']},

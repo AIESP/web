@@ -144,6 +144,18 @@ test('unstarted assemblies have complete initial body poses and live poses from 
   assert.deepEqual(project.controllers.targets[1].system.plant.bodies[0],{id:'base',positionM:[0,1,0]});
 });
 
+test('project context stays compact for complex mechanics while run_read retains actual detailed telemetry',async t=>{
+  const {services,peer}=await fixture(t),observe=peer.observe;
+  const bodies=Array.from({length:64},(_,index)=>({id:'body-'+index,positionM:[index,0,0],detail:'sample'.repeat(100)}));
+  peer.observe=async()=>({...await observe(),productSystem:{cycle:12,time:.1,devices:[{instanceId:'servo',kind:'pwm'}],plant:{bodies,joints:[],actuators:[],mounts:[],sensors:[],environment:{externalJointTorqueNm:{}}}}});
+  const context=await services.execute('project_context',{controllerId:'chassis'});
+  assert.equal(context.run.system.counts.bodies,64);assert.equal(context.controllers[1].run.system.counts.bodies,64);
+  assert.equal(context.run.system.bodies,undefined);assert.equal(context.run.system.detailsTool,'run_read');
+  assert.ok(JSON.stringify(context).length<6000,'Discovery must not repeat every rigid-body sample in project overview');
+  const detailed=await services.execute('run_read',{controllerId:'chassis'});
+  assert.deepEqual(detailed.system.bodies,bodies);
+});
+
 test('explicit primary replacement retains both firmware folders, binary assets and the untouched running secondary',async t=>{
   const {services,primary,peer,peers}=await fixture(t);
   await services.project.importTargetFirmware('primary',binary('a.bin',[1,2,3]));

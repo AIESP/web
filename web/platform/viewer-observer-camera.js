@@ -261,6 +261,7 @@ export function createViewerObserverCamera({camera,onChange=()=>{},rotateSpeed=.
   const initialEye=eye(),direction=camera.getWorldDirection(new THREE.Vector3());
   target.copy(initialEye).addScaledVector(direction,Math.max(1,initialEye.length()));
   return {setContext,fit,adopt,updateBounds,updateClip,orbit,pan,dolly,look,move,setFov,resize,getView,setView,
+    suspend(){if(disposed)return false;remember();context=null;return true;},
     getBounds:()=>bounds.clone(),
     getSavedViews(){remember();return Object.fromEntries([...views].map(([id,view])=>[id,structuredClone(view)]));},
     setSavedViews(value){

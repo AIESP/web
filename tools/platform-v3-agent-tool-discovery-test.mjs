@@ -22,7 +22,7 @@ function fixture({collisions=false}={}){
     return {args:clone(args),verified:true};
   });
   for(const name of baseNames)register(name);
-  for(const name of ['model_context','model_select','model_part_set','model_mesh_inspect','model_assembly_inspect','firmware_build','firmware_load','run_assert_serial','controller_list','run_read','run_start','controller_select','spectral_calibrate','concealed_sensor_read'])register(name);
+  for(const name of ['model_context','model_select','model_part_read','model_part_set','model_mesh_inspect','model_assembly_inspect','firmware_build','firmware_load','run_assert_serial','controller_list','run_read','run_start','controller_select','spectral_calibrate','concealed_sensor_read'])register(name);
   register('model_save',{type:'object',properties:{controllerId:{type:'string'},widthMm:{type:'number'},lengthMm:{type:'number'},heightMm:{type:'number'}},additionalProperties:false},true,'Create or update a mechanical part model with measured dimensions.');
   register('project_connections',{type:'object',properties:{scopeControllerId:{type:'string'}},additionalProperties:false});
   for(let index=0;index<50;index++)register(`unusual_capability_${index}`,{

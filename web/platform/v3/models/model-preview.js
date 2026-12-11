@@ -192,7 +192,7 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
     return result.model;
   }
   const api={
-    getPresentation:options=>({...layer.getPresentation(options),importedMeshes:meshLayer.presentation(),
+    getPresentation:options=>({...layer.getPresentation(options),importedMeshes:meshLayer.presentation(),assemblyBoundsM:api.getAssemblyBounds(),
       mechanicalModels:describeMechanicalModels(controller.get(),{bindings:getBindings()}),selection:api.getSelection()}),
     getMeshNode:meshLayer.getMeshNode,
     importedPose:(id,nodeId)=>meshLayer.observedPose(id,nodeId),
@@ -220,6 +220,14 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
         bounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld)));
       });
       return bounds.isEmpty()?null:{minM:bounds.min.toArray().map(toM),maxM:bounds.max.toArray().map(toM)};
+    },
+    getAssemblyBounds(){
+      const bounds=new THREE.Box3();
+      for(const model of controller.get().models??[]){
+        const box=api.getBounds({kind:model.kind===IMPORTED_MESH_KIND?'imported':'parametric',modelId:model.id});
+        if(box)bounds.union(new THREE.Box3(new THREE.Vector3(...box.minM),new THREE.Vector3(...box.maxM)));
+      }
+      return bounds.isEmpty()?null:{minM:bounds.min.toArray(),maxM:bounds.max.toArray(),sizeM:bounds.getSize(new THREE.Vector3()).toArray(),frame:'assembly',rightAxis:'+X'};
     },
     poseForMount(bodyId,selection=selected,initialBody=null) {
       const transform=api.getAssemblyTransform(selection),body=initialBody ?? bodyPoses.get(bodyId);
