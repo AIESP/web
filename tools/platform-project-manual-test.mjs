@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
 import {createProject} from '../web/platform/v3/project.js';
 import {applyProjectTargetChanges} from '../web/platform/v3/project-targets.js';
-import {createProjectManual,sanitizeManualVisual,bundleManualThree} from '../web/platform/v3/project-manual.js';
+import {createProjectManual,sanitizeManualVisual,bundleManualThree,decodeManualGeometryArray,PROJECT_MANUAL_LIMITS} from '../web/platform/v3/project-manual.js';
 
 const now='2026-12-12T00:00:00.000Z';
 const scene=productId=>({schemaVersion:'1',productId,firmware:null,accessories:[],keyMapping:{},view:{mode:'studio',deviceView:'3d'}});
@@ -14,6 +14,19 @@ function visual(){
   const front=new THREE.Mesh(new THREE.BufferGeometry().copy(new THREE.BoxGeometry(80,40,25)),new THREE.MeshStandardMaterial({color:0x16b887}));front.name='front-part';front.position.set(-50,20,0);front.userData={apiKey:'private-visual-value'};
   const wheel=new THREE.Mesh(new THREE.BufferGeometry().copy(new THREE.CylinderGeometry(15,15,10,24)),new THREE.MeshStandardMaterial({color:0x354d41}));wheel.name='wheel-part';wheel.position.set(40,15,0);wheel.rotation.z=Math.PI/2;
   root.add(front,wheel);root.updateMatrixWorld(true);return {scene:root.toJSON(),unit:'mm',note:'Actual project geometry snapshot.'};
+}
+function compactArray(array,type,itemSize=1){
+  const bytesPerElement=type==='Uint16Array'?2:4,bytes=new Uint8Array(array.length*bytesPerElement),view=new DataView(bytes.buffer);
+  for(let i=0;i<array.length;i++){if(type==='Float32Array')view.setFloat32(i*4,array[i],true);else if(type==='Uint16Array')view.setUint16(i*2,array[i],true);else view.setUint32(i*4,array[i],true);}
+  return {type,count:array.length/itemSize,...(type==='Float32Array'?{itemSize,normalized:false}:{}),arrayBase64:Buffer.from(bytes).toString('base64')};
+}
+function compactVisual(){
+  const result=visual();
+  for(const geometry of result.scene.geometries){
+    for(const [name,attribute]of Object.entries(geometry.data.attributes))geometry.data.attributes[name]=compactArray(attribute.array,'Float32Array',attribute.itemSize);
+    if(geometry.data.index)geometry.data.index=compactArray(geometry.data.index.array,geometry.data.index.type);
+  }
+  return result;
 }
 
 test('manual exports the selected project as a portable read-only HTML snapshot',async()=>{
@@ -93,4 +106,38 @@ test('only the selected project document is exported, with no workspace checkpoi
   const p=project();p.workspace={layout:{documentName:'private-layout-marker'}};p.checkpoints=[{taskId:'old-call',projectId:p.projectId,revision:0,epoch:0,state:{reply:'private-agent-log-marker'}}];
   const manual=createProjectManual({project:p,catalog,generatedAt:now});assert.doesNotMatch(manual.html,/private-layout-marker|private-agent-log-marker|old-call/);
   const invalid=structuredClone(p);invalid.workspace.apiKey='must-not-export';assert.throws(()=>createProjectManual({project:invalid,catalog}),{code:'FORBIDDEN_DATA'});
+});
+
+test('compact attributes preserve exact little-endian Float32 values and typed index widths',()=>{
+  const values=[1.5,-0,Math.fround(.1),Math.fround(3e38)],entry=compactArray(values,'Float32Array',2),decoded=decodeManualGeometryArray(entry);
+  assert.ok(decoded instanceof Float32Array);assert.deepEqual([...decoded],values);assert.equal(Object.is(decoded[1],-0),true);
+  const u16=decodeManualGeometryArray(compactArray([0,65535],'Uint16Array'),{index:true}),u32=decodeManualGeometryArray(compactArray([1,1000000],'Uint32Array'),{index:true});
+  assert.ok(u16 instanceof Uint16Array);assert.ok(u32 instanceof Uint32Array);assert.deepEqual([...u16],[0,65535]);assert.deepEqual([...u32],[1,1000000]);
+});
+
+test('compact geometry is validated without JSON number inflation and ObjectLoader restores its exact mesh',()=>{
+  const input=compactVisual(),safe=sanitizeManualVisual(input),expanded=structuredClone(safe.scene);
+  assert.equal(safe.meshCount,2);assert.ok(safe.geometryBytes>0);assert.ok(safe.triangleCount>0);assert.doesNotMatch(JSON.stringify(safe.scene),/"array":/u);
+  for(const geometry of expanded.geometries){
+    for(const attribute of Object.values(geometry.data.attributes)){attribute.array=decodeManualGeometryArray(attribute);delete attribute.arrayBase64;delete attribute.count;}
+    if(geometry.data.index){geometry.data.index.array=decodeManualGeometryArray(geometry.data.index,{index:true});delete geometry.data.index.arrayBase64;delete geometry.data.index.count;}
+  }
+  const actual=new THREE.ObjectLoader().parse(expanded),original=new THREE.ObjectLoader().parse(visual().scene);
+  assert.deepEqual([...actual.children[1].geometry.attributes.position.array],[...original.children[1].geometry.attributes.position.array]);
+  assert.deepEqual([...actual.children[1].geometry.index.array],[...original.children[1].geometry.index.array]);
+  assert.deepEqual(actual.children[1].position.toArray(),original.children[1].position.toArray());
+  const manual=createProjectManual({project:project(),catalog,visual:input,threeModuleSource:'export const x=1;',generatedAt:now});assert.equal(manual.summary.interactive3d,true);assert.ok(manual.html.includes('arrayBase64'));
+});
+
+test('compact arrays reject malformed encoding, forged counts, unknown types, mixed payloads and nonfinite values',()=>{
+  const valid=compactArray([1,2,3],'Float32Array',3);
+  for(const entry of [{...valid,array:[1,2,3]},{...valid,count:2},{...valid,count:.5},{...valid,type:'Float64Array'},{...valid,normalized:true},{...valid,arrayBase64:'!'.repeat(valid.arrayBase64.length)},{...valid,arrayBase64:valid.arrayBase64+'='},compactArray([Infinity],'Float32Array'),compactArray([NaN],'Float32Array')])assert.throws(()=>decodeManualGeometryArray(entry),{code:'MANUAL_VISUAL_INVALID'});
+  assert.throws(()=>decodeManualGeometryArray({...valid,count:PROJECT_MANUAL_LIMITS.geometryBytes}),{code:'MANUAL_VISUAL_LIMIT'});
+  const badIndex=compactVisual();badIndex.scene.geometries[0].data.index=compactArray([0,1,9999],'Uint32Array');assert.throws(()=>sanitizeManualVisual(badIndex),{code:'MANUAL_VISUAL_INVALID'});
+});
+
+test('normal numeric arrays and compact buffers can coexist with the same aggregate budgets',()=>{
+  const mixed=compactVisual(),normal=visual();mixed.scene.geometries[0]=normal.scene.geometries[0];mixed.scene.object.children[0].geometry=normal.scene.object.children[0].geometry;
+  const safe=sanitizeManualVisual(mixed);assert.ok(safe.scene.geometries[0].data.attributes.position.array);assert.ok(safe.scene.geometries[1].data.attributes.position.arrayBase64);assert.equal(safe.meshCount,2);
+  const mismatch=compactVisual();mismatch.scene.geometries[0].data.attributes.normal=compactArray([0,1,0],'Float32Array',3);assert.throws(()=>sanitizeManualVisual(mismatch),{code:'MANUAL_VISUAL_INVALID'});
 });

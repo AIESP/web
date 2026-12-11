@@ -1,9 +1,9 @@
 // Embedded through Function#toString. Keep this runtime self-contained; no imports or project APIs.
-export function projectManualRuntime(){
+export function projectManualRuntime(decodeArray){
   'use strict';
   const dataElement=document.getElementById('manual-data');
   let data;
-  try{data=JSON.parse(dataElement.textContent);}catch{return;}
+  try{data=JSON.parse(dataElement.textContent);dataElement.textContent='';}catch{return;}
   const tr=(zh,en)=>data.english?en:zh;
   const byId=id=>document.getElementById(id);
   const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,7 +54,17 @@ export function projectManualRuntime(){
     const materials=new Map(),explodeParts=[];
     try{
       const THREE=await import(data.threeModule);
+      data.threeModule=null;
+      let decodedBytes=0;
+      for(const geometry of data.visual.scene.geometries||[]){
+        for(const attribute of Object.values(geometry.data?.attributes||{}))if(Object.hasOwn(attribute,'arrayBase64')){
+          attribute.array=decodeArray(attribute,{maxBytes:48*1024*1024-decodedBytes});decodedBytes+=attribute.array.byteLength;delete attribute.arrayBase64;delete attribute.count;
+        }
+        const index=geometry.data?.index;
+        if(index&&Object.hasOwn(index,'arrayBase64')){index.array=decodeArray(index,{index:true,maxBytes:48*1024*1024-decodedBytes});decodedBytes+=index.array.byteLength;delete index.arrayBase64;delete index.count;}
+      }
       model=await new THREE.ObjectLoader().parseAsync(data.visual.scene);
+      data.visual.scene=null;
       renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
       const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label',tr('三维项目模型；拖动环绕，右键平移，滚轮缩放，Home恢复正面','3D project model; drag to orbit, right-drag to pan, scroll to zoom, Home to front'));

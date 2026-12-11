@@ -3,7 +3,7 @@ import {listProjectTargets,resolveProjectTarget} from './project-targets.js';
 import {projectManualStyle} from './project-manual-style.js';
 import {projectManualRuntime} from './project-manual-runtime.js';
 
-export const PROJECT_MANUAL_LIMITS=Object.freeze({htmlBytes:96*1024*1024,visualBytes:72*1024*1024,vertices:2_000_000,meshes:4096,images:64,imageBytes:8*1024*1024,sourceBytes:5*1024*1024});
+export const PROJECT_MANUAL_LIMITS=Object.freeze({htmlBytes:96*1024*1024,visualBytes:72*1024*1024,geometryBytes:48*1024*1024,vertices:2_000_000,triangles:2_000_000,meshes:4096,images:64,imageBytes:8*1024*1024,sourceBytes:5*1024*1024});
 const encoder=new TextEncoder();
 const threeLicense=`The MIT License
 
@@ -66,6 +66,33 @@ export function bundleManualThree(threeModuleSource,threeCoreSource=''){
   return 'data:application/javascript;base64,'+base64(source);
 }
 
+// Also embedded by Function#toString. Decode exact little-endian typed values,
+// without creating a large intermediate array of JavaScript numbers.
+export function decodeManualGeometryArray(entry,{index=false,maxBytes=48*1024*1024}={}){
+  const fail=(message,code='MANUAL_VISUAL_INVALID')=>{const error=new TypeError(message);error.code=code;throw error;};
+  if(!entry||typeof entry!=='object'||Array.isArray(entry)||Object.hasOwn(entry,'array')||typeof entry.arrayBase64!=='string')fail('A compact model array requires one base64 payload.');
+  const itemSize=index?1:entry.itemSize;
+  if(!Number.isSafeInteger(itemSize)||itemSize<1||itemSize>4||index&&entry.itemSize!==undefined&&entry.itemSize!==1||!Number.isSafeInteger(entry.count)||entry.count<0)fail('A compact model array has an invalid count or item size.');
+  const Type=index?(entry.type==='Uint16Array'?Uint16Array:entry.type==='Uint32Array'?Uint32Array:null):entry.type==='Float32Array'?Float32Array:null;
+  if(!Type||!index&&entry.normalized!==undefined&&entry.normalized!==false)fail('A compact model array uses an unsupported component type.');
+  const length=entry.count*itemSize,byteLength=length*Type.BYTES_PER_ELEMENT;
+  if(!Number.isSafeInteger(byteLength)||byteLength>maxBytes)fail('Compact model geometry exceeds its decoded byte budget.','MANUAL_VISUAL_LIMIT');
+  const encoded=entry.arrayBase64;
+  if(encoded.length!==Math.ceil(byteLength/3)*4||encoded.length%4||!/^[A-Za-z0-9+/]*={0,2}$/u.test(encoded))fail('A compact model array has malformed base64 or an incorrect byte count.');
+  let raw;try{raw=atob(encoded);}catch{fail('A compact model array has malformed base64.');}
+  if(raw.length!==byteLength)fail('A compact model array does not match its declared count.');
+  const bytes=new Uint8Array(byteLength);for(let i=0;i<byteLength;i++)bytes[i]=raw.charCodeAt(i);
+  let values;
+  const littleEndian=new Uint16Array(new Uint8Array([1,0]).buffer)[0]===1;
+  if(littleEndian)values=new Type(bytes.buffer);
+  else{
+    values=new Type(length);const view=new DataView(bytes.buffer),step=Type.BYTES_PER_ELEMENT;
+    for(let i=0;i<length;i++)values[i]=!index?view.getFloat32(i*step,true):step===2?view.getUint16(i*step,true):view.getUint32(i*step,true);
+  }
+  if(!index)for(const value of values)if(!Number.isFinite(value))fail('Compact model geometry contains a nonfinite value.');
+  return values;
+}
+
 /** Whitelist an actual THREE snapshot. All network images, userData and runtime objects are excluded. */
 export function sanitizeManualVisual(visual){
   if(!visual)return {scene:null,imageDataUrl:null,unit:'mm',note:'',omittedImages:0};
@@ -77,7 +104,7 @@ export function sanitizeManualVisual(visual){
   let encoded;
   try{encoded=JSON.stringify(visual.scene);}catch{throw projectError('MANUAL_VISUAL_INVALID','The model snapshot must contain JSON data only.');}
   if(encoder.encode(encoded).byteLength>PROJECT_MANUAL_LIMITS.visualBytes)throw projectError('MANUAL_VISUAL_LIMIT','The model snapshot exceeds the manual size budget.');
-  const source=JSON.parse(encoded);
+  const source=JSON.parse(encoded);encoded=null;
   if(!record(source.object))throw projectError('MANUAL_VISUAL_INVALID','The model snapshot needs an Object3D root.');
   let objects=0,meshCount=0;
   const geometryIds=new Set(),materialIds=new Set();
@@ -96,20 +123,47 @@ export function sanitizeManualVisual(visual){
   }
   const root=object(source.object);
   if(!root)return {scene:null,imageDataUrl,unit,note,omittedImages:0};
-  const geometries=[];let vertexCount=0;
+  const geometries=[];let vertexCount=0,triangleCount=0,geometryBytes=0;
   for(const item of list(source.geometries)){
     if(!geometryIds.has(item.uuid))continue;
     if(!record(item)||item.type!=='BufferGeometry'||!record(item.data?.attributes?.position))throw projectError('MANUAL_VISUAL_INVALID','Export the actual mesh as a BufferGeometry snapshot.');
     const geometry={uuid:bounded(item.uuid,80),type:'BufferGeometry',data:{attributes:{}}};
+    let positions=0;
+    const attributeCounts=[];
     for(const [name,attribute]of Object.entries(item.data.attributes)){
       if(!['position','normal','uv','uv1','color'].includes(name))continue;
-      if(!record(attribute)||!Array.isArray(attribute.array)||!Number.isInteger(attribute.itemSize)||attribute.itemSize<1||attribute.itemSize>4||attribute.array.length%attribute.itemSize||!attribute.array.every(Number.isFinite))throw projectError('MANUAL_VISUAL_INVALID','A model attribute is malformed.');
-      if(name==='position'){if(attribute.itemSize!==3)throw projectError('MANUAL_VISUAL_INVALID','Positions require three axes.');vertexCount+=attribute.array.length/3;}
+      if(!record(attribute)||!Number.isInteger(attribute.itemSize)||attribute.itemSize<1||attribute.itemSize>4)throw projectError('MANUAL_VISUAL_INVALID','A model attribute is malformed.');
+      let count;
+      if(Object.hasOwn(attribute,'arrayBase64')){
+        const values=decodeManualGeometryArray(attribute,{maxBytes:PROJECT_MANUAL_LIMITS.geometryBytes-geometryBytes});
+        count=attribute.count;geometryBytes+=values.byteLength;
+        geometry.data.attributes[name]={itemSize:attribute.itemSize,type:'Float32Array',count,normalized:false,arrayBase64:attribute.arrayBase64};
+      }else{
+        if(!Array.isArray(attribute.array)||attribute.array.length%attribute.itemSize||!attribute.array.every(Number.isFinite))throw projectError('MANUAL_VISUAL_INVALID','A model attribute is malformed.');
+        count=attribute.array.length/attribute.itemSize;geometryBytes+=attribute.array.length*4;
+        geometry.data.attributes[name]={itemSize:attribute.itemSize,type:'Float32Array',array:attribute.array,normalized:attribute.normalized===true};
+      }
+      attributeCounts.push(count);
+      if(name==='position'){if(attribute.itemSize!==3)throw projectError('MANUAL_VISUAL_INVALID','Positions require three axes.');positions=count;vertexCount+=count;}
       if(vertexCount>PROJECT_MANUAL_LIMITS.vertices)throw projectError('MANUAL_VISUAL_LIMIT','Simplify the visual snapshot before exporting this manual.');
-      geometry.data.attributes[name]={itemSize:attribute.itemSize,type:'Float32Array',array:attribute.array,normalized:attribute.normalized===true};
+      if(geometryBytes>PROJECT_MANUAL_LIMITS.geometryBytes)throw projectError('MANUAL_VISUAL_LIMIT','The model exceeds its decoded geometry budget.');
     }
+    if(attributeCounts.some(count=>count!==positions))throw projectError('MANUAL_VISUAL_INVALID','Model attributes must share the same vertex count.');
     const index=item.data.index;
-    if(index){const positions=geometry.data.attributes.position.array.length/3;if(!Array.isArray(index.array)||!index.array.every(value=>Number.isInteger(value)&&value>=0&&value<positions))throw projectError('MANUAL_VISUAL_INVALID','A model index is invalid.');geometry.data.index={type:positions>65535?'Uint32Array':'Uint16Array',array:index.array};}
+    let elements=positions;
+    if(index){
+      if(Object.hasOwn(index,'arrayBase64')){
+        const values=decodeManualGeometryArray(index,{index:true,maxBytes:PROJECT_MANUAL_LIMITS.geometryBytes-geometryBytes});
+        if(!values.every(value=>value<positions))throw projectError('MANUAL_VISUAL_INVALID','A model index is invalid.');
+        geometryBytes+=values.byteLength;elements=index.count;
+        geometry.data.index={type:index.type,count:index.count,arrayBase64:index.arrayBase64};
+      }else{
+        if(!Array.isArray(index.array)||!index.array.every(value=>Number.isInteger(value)&&value>=0&&value<positions))throw projectError('MANUAL_VISUAL_INVALID','A model index is invalid.');
+        const type=positions>65535?'Uint32Array':'Uint16Array';geometryBytes+=index.array.length*(type==='Uint16Array'?2:4);elements=index.array.length;geometry.data.index={type,array:index.array};
+      }
+    }
+    triangleCount+=Math.floor(elements/3);
+    if(geometryBytes>PROJECT_MANUAL_LIMITS.geometryBytes||triangleCount>PROJECT_MANUAL_LIMITS.triangles)throw projectError('MANUAL_VISUAL_LIMIT','The model exceeds its decoded geometry or triangle budget.');
     if(Array.isArray(item.data.groups))geometry.data.groups=item.data.groups.filter(group=>Number.isSafeInteger(group.start)&&group.start>=0&&Number.isSafeInteger(group.count)&&group.count>=0&&Number.isSafeInteger(group.materialIndex)&&group.materialIndex>=0).slice(0,768);
     geometries.push(geometry);
   }
@@ -144,7 +198,7 @@ export function sanitizeManualVisual(visual){
     textures.push(texture);
   }
   const keptTextures=new Set(textures.map(item=>item.uuid));for(const material of materials)for(const key of textureFields)if(material[key]&&!keptTextures.has(material[key]))delete material[key];
-  return {scene:{metadata:{version:4.6,type:'Object',generator:'AIESP project manual'},geometries,materials,textures,images,object:root},imageDataUrl,unit,note,omittedImages,meshCount,vertexCount};
+  return {scene:{metadata:{version:4.6,type:'Object',generator:'AIESP project manual'},geometries,materials,textures,images,object:root},imageDataUrl,unit,note,omittedImages,meshCount,vertexCount,triangleCount,geometryBytes};
 }
 
 function collectManual(project,catalog,tr){
@@ -221,7 +275,7 @@ export function createProjectManual({project,catalog={},visual=null,threeModuleS
   const guideContent='<ol class="guide-list"><li><h3>'+h(tr('核对设备与连接','Check devices & connections'))+'</h3><p>'+h(tr('确认部件型号、主控固件目标、端口和独立的逻辑/执行器供电与本说明一致。','Check component identities, firmware targets, ports, and separate logic/actuator supplies against this manual.'))+'</p></li><li><h3>'+h(tr('在 AIESP 中加载项目和固件','Load the project & firmware in AIESP'))+'</h3><p>'+h(tr('本 HTML 是只读说明书。可执行固件和完整项目资源请使用项目 ZIP；在工作台明确加载每块主控的固件后再启动。','This HTML is a read-only manual. Use the project ZIP for executable firmware and full project resources; explicitly load each controller’s firmware before starting.'))+'</p></li><li><h3>'+h(tr('检查真实运行反馈','Check actual execution feedback'))+'</h3><p>'+h(tr('通过串口输出、实际屏幕与传感器回读验证操作结果。模型可见、连接已配置或三维动画不构成固件功能已通过测试的证明。','Verify behavior through serial output, actual framebuffer pixels and sensor readback. Visible geometry, configured connections and 3D animation do not prove firmware acceptance.'))+'</p></li></ol>'+(controls.length?'<h3>'+h(tr('已声明的设备输入','Declared device inputs'))+'</h3>'+table([tr('设备','Device'),tr('控件','Control'),tr('输入 ID','Input ID'),tr('类型','Kind')],controls):'')+(docBlocks?'<h3>'+h(tr('项目自带文档','Project documents'))+'</h3>'+docBlocks:empty(tr('项目未提供额外装配步骤。请按已确认的项目文档装配，勿将模型展开顺序当作安装步骤。','No additional assembly steps are authored. Follow confirmed project instructions rather than the visual explosion order.')));
   const title=value.name+' · '+tr('项目说明书','Project manual');
   const runtimeData={visual:snapshot,threeModule:has3d?threeModule:null,english};
-  const html='<!doctype html><html lang="'+(english?'en':'zh-CN')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' data:; style-src \'unsafe-inline\'; img-src data: blob:; connect-src \'none\'; font-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><title>'+h(title)+'</title><style>'+projectManualStyle+'</style></head><body><header class="manual-header"><a class="brand" href="#overview" aria-label="AIESP"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="mark-frame" d="M6 12V8a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v4M6 24v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3v-4"/><path class="mark-wave" d="M3 20h10l5-9 6 14 4-7h5"/></svg><strong>AIESP</strong><span>'+h(tr('项目说明书','Project manual'))+'</span></a><div class="header-tools"><button type="button" id="theme-button" aria-label="'+h(tr('切换明暗主题','Toggle color theme'))+'">'+h(tr('明暗','Theme'))+'</button><button type="button" id="print-button">'+h(tr('打印 / PDF','Print / PDF'))+'</button></div></header><div class="manual-layout"><aside class="manual-nav"><p class="nav-project">'+h(value.name)+'</p><nav aria-label="'+h(tr('说明书目录','Manual contents'))+'">'+nav.map(([id,label],index)=>'<a href="#'+id+'"><span>'+String(index+1).padStart(2,'0')+'</span>'+h(label)+'</a>').join('')+'</nav><label class="search-label">'+h(tr('查找部件或文件','Find a part or file'))+'<input id="manual-search" type="search" placeholder="'+h(tr('型号、名称、文件…','Model, name, file…'))+'"></label><p id="search-status" role="status"></p><small>'+h(tr('离线单文件 · 只读快照','Offline single file · Read-only snapshot'))+'</small></aside><main><section class="manual-hero" id="overview"><div class="hero-copy"><p class="eyebrow">'+h(tr('从整机到每个部件','FROM ASSEMBLY TO EVERY PART'))+'</p><h1>'+h(value.name)+'</h1><p class="hero-subtitle">'+h(tr('模型、连接、供电与固件，整理在同一份项目说明中。','Models, connections, power and firmware in one project reference.'))+'</p><p class="revision">r'+h(value.revision)+' · '+h(new Date(generatedAt).toISOString())+'</p></div><div class="model-cover"><div id="model-viewport" role="img" aria-label="'+h(tr('当前项目三维模型，可拖动观察','Current project model; drag to inspect'))+'">'+(snapshot.imageDataUrl?'<img id="model-fallback" src="'+snapshot.imageDataUrl+'" alt="'+h(tr('导出时的项目模型画面','Project model at export'))+'">':'<div id="model-fallback" class="visual-empty">'+h(has3d?tr('正在准备三维模型…','Preparing 3D model…'):tr('此项目未提供可嵌入的三维快照。','No embeddable 3D snapshot was supplied.'))+'</div>')+'</div><div class="model-toolbar" '+(has3d?'':'hidden')+'><button type="button" id="model-reset">'+h(tr('正面','Front'))+'</button><button type="button" id="model-fit">'+h(tr('适应','Fit'))+'</button><button type="button" id="model-zoom-in" aria-label="'+h(tr('放大模型','Zoom in model'))+'">+</button><button type="button" id="model-zoom-out" aria-label="'+h(tr('缩小模型','Zoom out model'))+'">−</button><label>'+h(tr('展开','Explode'))+'<input id="model-explode" type="range" min="0" max="100" value="0"><output id="explode-value">0%</output></label><label>'+h(tr('透视','See through'))+'<input id="model-transparent" type="checkbox"></label></div><p id="model-status" class="model-status" role="status">'+h(has3d?tr('拖动环绕 · 右键/Shift 平移 · 滚轮缩放 · 点击选择部件','Drag to orbit · Right/Shift drag to pan · Scroll to zoom · Click to select'):tr('模型图为导出时的只读快照。','Read-only model image captured at export.'))+'</p></div><div class="project-stats">'+[[value.controllers.length,tr('主控','controllers')],[value.bom.filter(item=>item.type!==tr('主控','Controller')&&item.type!==tr('机械模型','Mechanical model')).length,tr('电子配件','accessories')],[countParts,tr('模型节点','model nodes')],[value.connections.length,tr('连接','connections')]].map(([count,label])=>'<div><strong>'+count+'</strong><span>'+h(label)+'</span></div>').join('')+'</div><p class="visual-note">'+h(snapshot.note)+(snapshot.omittedImages?' '+h(tr('部分不支持的贴图未嵌入，颜色与几何保留。','Some unsupported textures were omitted; colors and geometry are retained.')):'')+'</p></section>'+section('model',tr('看清装配结构','Understand the assembly'),'01 / MODEL',modelContent)+section('components',tr('项目部件清单','Project components'),'02 / COMPONENTS',table([tr('部件','Component'),tr('类型','Kind'),tr('型号','Model'),tr('归属','Owner'),tr('数量','Qty'),tr('资料','References')],componentRows))+section('wiring',tr('接线与电源','Connections & power'),'03 / WIRING',wiringContent)+section('firmware',tr('每块主控的固件','Firmware for each controller'),'04 / FIRMWARE','<div class="controller-grid">'+firmwareCards+'</div><h3>'+h(tr('项目源码','Project source'))+'</h3>'+sourceFiles)+section('guide',tr('装配与使用说明','Assembly & operation'),'05 / GUIDE',guideContent)+'<footer class="manual-footer"><strong>AIESP</strong><p>'+h(tr('本说明书记录导出时的项目配置和模型，不包含模型服务连接信息、运行中的 CPU、Flash 或存储卡内容。','This manual records the exported project configuration and model, without model-service connections, running CPU state, Flash or storage-card contents.'))+'</p><p>'+h(tr('项目最后更新：','Project last updated: '))+h(value.updatedAt)+'</p>'+(has3d?'<details><summary>Three.js · MIT</summary><pre>'+h(threeLicense)+'</pre></details>':'')+'</footer></main></div><script id="manual-data" type="application/json">'+serialized(runtimeData)+'</script><script>('+projectManualRuntime.toString()+')();</script></body></html>';
+  const html='<!doctype html><html lang="'+(english?'en':'zh-CN')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' data:; style-src \'unsafe-inline\'; img-src data: blob:; connect-src \'none\'; font-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><title>'+h(title)+'</title><style>'+projectManualStyle+'</style></head><body><header class="manual-header"><a class="brand" href="#overview" aria-label="AIESP"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="mark-frame" d="M6 12V8a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v4M6 24v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3v-4"/><path class="mark-wave" d="M3 20h10l5-9 6 14 4-7h5"/></svg><strong>AIESP</strong><span>'+h(tr('项目说明书','Project manual'))+'</span></a><div class="header-tools"><button type="button" id="theme-button" aria-label="'+h(tr('切换明暗主题','Toggle color theme'))+'">'+h(tr('明暗','Theme'))+'</button><button type="button" id="print-button">'+h(tr('打印 / PDF','Print / PDF'))+'</button></div></header><div class="manual-layout"><aside class="manual-nav"><p class="nav-project">'+h(value.name)+'</p><nav aria-label="'+h(tr('说明书目录','Manual contents'))+'">'+nav.map(([id,label],index)=>'<a href="#'+id+'"><span>'+String(index+1).padStart(2,'0')+'</span>'+h(label)+'</a>').join('')+'</nav><label class="search-label">'+h(tr('查找部件或文件','Find a part or file'))+'<input id="manual-search" type="search" placeholder="'+h(tr('型号、名称、文件…','Model, name, file…'))+'"></label><p id="search-status" role="status"></p><small>'+h(tr('离线单文件 · 只读快照','Offline single file · Read-only snapshot'))+'</small></aside><main><section class="manual-hero" id="overview"><div class="hero-copy"><p class="eyebrow">'+h(tr('从整机到每个部件','FROM ASSEMBLY TO EVERY PART'))+'</p><h1>'+h(value.name)+'</h1><p class="hero-subtitle">'+h(tr('模型、连接、供电与固件，整理在同一份项目说明中。','Models, connections, power and firmware in one project reference.'))+'</p><p class="revision">r'+h(value.revision)+' · '+h(new Date(generatedAt).toISOString())+'</p></div><div class="model-cover"><div id="model-viewport" role="img" aria-label="'+h(tr('当前项目三维模型，可拖动观察','Current project model; drag to inspect'))+'">'+(snapshot.imageDataUrl?'<img id="model-fallback" src="'+snapshot.imageDataUrl+'" alt="'+h(tr('导出时的项目模型画面','Project model at export'))+'">':'<div id="model-fallback" class="visual-empty">'+h(has3d?tr('正在准备三维模型…','Preparing 3D model…'):tr('此项目未提供可嵌入的三维快照。','No embeddable 3D snapshot was supplied.'))+'</div>')+'</div><div class="model-toolbar" '+(has3d?'':'hidden')+'><button type="button" id="model-reset">'+h(tr('正面','Front'))+'</button><button type="button" id="model-fit">'+h(tr('适应','Fit'))+'</button><button type="button" id="model-zoom-in" aria-label="'+h(tr('放大模型','Zoom in model'))+'">+</button><button type="button" id="model-zoom-out" aria-label="'+h(tr('缩小模型','Zoom out model'))+'">−</button><label>'+h(tr('展开','Explode'))+'<input id="model-explode" type="range" min="0" max="100" value="0"><output id="explode-value">0%</output></label><label>'+h(tr('透视','See through'))+'<input id="model-transparent" type="checkbox"></label></div><p id="model-status" class="model-status" role="status">'+h(has3d?tr('拖动环绕 · 右键/Shift 平移 · 滚轮缩放 · 点击选择部件','Drag to orbit · Right/Shift drag to pan · Scroll to zoom · Click to select'):tr('模型图为导出时的只读快照。','Read-only model image captured at export.'))+'</p></div><div class="project-stats">'+[[value.controllers.length,tr('主控','controllers')],[value.bom.filter(item=>item.type!==tr('主控','Controller')&&item.type!==tr('机械模型','Mechanical model')).length,tr('电子配件','accessories')],[countParts,tr('模型节点','model nodes')],[value.connections.length,tr('连接','connections')]].map(([count,label])=>'<div><strong>'+count+'</strong><span>'+h(label)+'</span></div>').join('')+'</div><p class="visual-note">'+h(snapshot.note)+(snapshot.omittedImages?' '+h(tr('部分不支持的贴图未嵌入，颜色与几何保留。','Some unsupported textures were omitted; colors and geometry are retained.')):'')+'</p></section>'+section('model',tr('看清装配结构','Understand the assembly'),'01 / MODEL',modelContent)+section('components',tr('项目部件清单','Project components'),'02 / COMPONENTS',table([tr('部件','Component'),tr('类型','Kind'),tr('型号','Model'),tr('归属','Owner'),tr('数量','Qty'),tr('资料','References')],componentRows))+section('wiring',tr('接线与电源','Connections & power'),'03 / WIRING',wiringContent)+section('firmware',tr('每块主控的固件','Firmware for each controller'),'04 / FIRMWARE','<div class="controller-grid">'+firmwareCards+'</div><h3>'+h(tr('项目源码','Project source'))+'</h3>'+sourceFiles)+section('guide',tr('装配与使用说明','Assembly & operation'),'05 / GUIDE',guideContent)+'<footer class="manual-footer"><strong>AIESP</strong><p>'+h(tr('本说明书记录导出时的项目配置和模型，不包含模型服务连接信息、运行中的 CPU、Flash 或存储卡内容。','This manual records the exported project configuration and model, without model-service connections, running CPU state, Flash or storage-card contents.'))+'</p><p>'+h(tr('项目最后更新：','Project last updated: '))+h(value.updatedAt)+'</p>'+(has3d?'<details><summary>Three.js · MIT</summary><pre>'+h(threeLicense)+'</pre></details>':'')+'</footer></main></div><script id="manual-data" type="application/json">'+serialized(runtimeData)+'</script><script>('+projectManualRuntime.toString()+')('+decodeManualGeometryArray.toString()+');</script></body></html>';
   if(encoder.encode(html).byteLength>PROJECT_MANUAL_LIMITS.htmlBytes)throw projectError('MANUAL_SIZE_LIMIT','The standalone manual exceeds 96 MiB. Reduce visual geometry or texture size.');
   const summary={controllers:value.controllers.length,components:value.bom.length,mechanicalParts:countParts,connections:value.connections.length,sourceFiles:Object.keys(value.files).length,interactive3d:has3d,omittedImages:snapshot.omittedImages,visualFallback:snapshot.fallbackCode??null};
   return {html,blob:new Blob([html],{type:'text/html;charset=utf-8'}),filename:filename(value.name),summary};
