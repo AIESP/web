@@ -44,10 +44,13 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
   const restored=saved?validateSaved(saved,entries):null,searchName=restored?.searchName??uniqueSearchName(entries),searchTool=discoveryToolDefinition(searchName);
   const enabled=new Set(restored?.enabledNames??baseNames.filter(name=>known.has(name)));
   if(!restored){
-    const explicit=new Set((String(prompt).match(/[A-Za-z][A-Za-z0-9_.-]{0,95}/g)??[]).map(value=>value.toLowerCase()));
+    const text=String(prompt),explicit=new Set((text.match(/[A-Za-z][A-Za-z0-9_.-]{0,95}/g)??[]).map(value=>value.toLowerCase()));
     for(const tool of entries)if(explicit.has(tool.name.toLowerCase()))enabled.add(tool.name);
+    // The requested object normally precedes preservation constraints. Seed by
+    // first mention, so a later "keep firmware" cannot crowd out a new part.
+    const matched=topics.map((topic,index)=>({topic,index,position:text.search(topic.terms)})).filter(item=>item.position>=0).sort((a,b)=>a.position-b.position||a.index-b.index);
     let added=0;
-    for(const topic of topics)if(topic.terms.test(String(prompt)))for(const name of topic.names)if(known.has(name)&&!enabled.has(name)&&added<6){enabled.add(name);added++;}
+    for(const {topic} of matched)for(const name of topic.names)if(known.has(name)&&!enabled.has(name)&&added<6){enabled.add(name);added++;}
   }
   const include=name=>{if(known.has(name))enabled.add(name);};
   const tools=()=>[...entries.filter(tool=>enabled.has(tool.name)),searchTool].map(clone);

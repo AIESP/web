@@ -22,7 +22,7 @@ function fixture({collisions=false}={}){
     return {args:clone(args),verified:true};
   });
   for(const name of baseNames)register(name);
-  for(const name of ['model_context','model_select','model_part_set','model_mesh_inspect','model_assembly_inspect','firmware_build','run_read','run_start','controller_select','spectral_calibrate','concealed_sensor_read'])register(name);
+  for(const name of ['model_context','model_select','model_part_set','model_mesh_inspect','model_assembly_inspect','firmware_build','firmware_load','run_assert_serial','controller_list','run_read','run_start','controller_select','spectral_calibrate','concealed_sensor_read'])register(name);
   register('model_save',{type:'object',properties:{controllerId:{type:'string'},widthMm:{type:'number'},lengthMm:{type:'number'},heightMm:{type:'number'}},additionalProperties:false},true,'Create or update a mechanical part model with measured dimensions.');
   register('project_connections',{type:'object',properties:{scopeControllerId:{type:'string'}},additionalProperties:false});
   for(let index=0;index<50;index++)register(`unusual_capability_${index}`,{
@@ -101,6 +101,19 @@ test('an explicit tool ID in the user message is offered before the first provid
     assert(request.tools.some(tool=>tool.name==='concealed_sensor_read'));
     assert(!request.tools.some(tool=>tool.name==='unusual_capability_49'));
   }finally{session.dispose();f.registry.close();}
+});
+
+test('first task topic gets at most six hint tools before later preservation constraints',()=>{
+  const f=fixture();try{
+    const initial=new Set(createToolDiscovery(f.definitions()).snapshot().enabledNames);
+    for(const prompt of ['新增绿色支架，尺寸 40×20×3 mm，保留现有模型、固件和电子连接。','Create a green bracket, preserving existing models, firmware and electronic connections.']){
+      const discovery=createToolDiscovery(f.definitions(),{prompt}),names=discovery.snapshot().enabledNames,hints=names.filter(name=>!initial.has(name));
+      assert(names.includes('model_context'));assert(names.includes('model_save'));assert.equal(hints.length,6);
+      assert.equal(names.includes('firmware_build'),false);
+    }
+    const firmwareFirst=createToolDiscovery(f.definitions(),{prompt:'编写固件，保留现有模型和电子连接。'}).snapshot().enabledNames;
+    assert(firmwareFirst.includes('firmware_build'));assert.equal(firmwareFirst.includes('model_save'),false);
+  }finally{f.registry.close();}
 });
 
 test('hidden native tools remain callable with captured target defaults, explicit IDs and whole-project controls intact',async()=>{
