@@ -93,6 +93,7 @@ export async function restoreFirmwareSource(store,project,selection) {
 
 export function createFirmwareBuildService({controller,store,api,catalog,configureProject,emit=()=>{},
   getTarget=controller.getTarget,getTargetContext=controller.getTargetContext,runtimeFor,configureTarget,applyTargetBuild,firmwareResourceId,
+  prepareDownloadSource,recoverDownloadSource,
 }) {
   let client = null;
   let profiles = [];
@@ -141,7 +142,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
   const configure = configureProject || (async (scene,project) => api.configureProject
     ? api.configureProject(scene,await hashProjectBytes(project.projectId),{system:project.system?.type==='aiesp-system'?project.system:null})
     : api.configure(scene));
-  const resolveSource = async (project,{source='project',firmwareId,verifyBuild=true}={}) => {
+  const resolveSource = async (project,{source='project',firmwareId,remoteSource,verifyBuild=true}={}) => {
     const selection = project.build.selection;
     if (source==='project') source=selection?.type==='build'?'build':selection?.type==='import'?'import':selection?.type==='scene'?'scene':project.scene?.firmware?'scene':project.build.imported?'import':'build';
     if (source==='build') {
@@ -159,6 +160,20 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
       const item=firmwaresForProduct(catalog.firmwares,productFor(project)).find(item=>item.id===firmwareId);
       if (!item||['unavailable','unverified'].includes(item.status)||!item.source) throw projectError('UNKNOWN_FIRMWARE','Select a compatible, runnable catalog firmware.');
       return {source:item.source,selection:{type:'scene',firmwareId}};
+    }
+    if (source==='remote') {
+      if (!remoteSource || Object.keys(remoteSource).some(key=>!['url','manifestUrl','sha256','bootMode'].includes(key)) ||
+          Number(typeof remoteSource.url==='string')+Number(typeof remoteSource.manifestUrl==='string')!==1 ||
+          remoteSource.sha256!==undefined&&!/^[a-f0-9]{64}$/i.test(remoteSource.sha256) ||
+          remoteSource.bootMode!==undefined&&!['rom','app-direct'].includes(remoteSource.bootMode)) {
+        throw projectError('INVALID_FIRMWARE_SOURCE','Use one remote BIN or manifest URL with an optional SHA-256.');
+      }
+      let url;
+      try { url=new URL(remoteSource.url ?? remoteSource.manifestUrl); } catch { /* Report a bounded source error below. */ }
+      if (!url || !['https:','http:'].includes(url.protocol) || url.username || url.password) {
+        throw projectError('INVALID_FIRMWARE_SOURCE','Use an HTTP or HTTPS firmware URL without credentials.');
+      }
+      return {source:{...remoteSource},selection:{type:'scene'}};
     }
     if (!project.scene?.firmware) throw projectError('NO_FIRMWARE_SOURCE','Select a project firmware source or build its source files.');
     return {source:project.scene.firmware,selection:{type:'scene'}};
@@ -253,36 +268,61 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
         ...result.receipt, sourceFiles:Object.keys(source.files).length,...(scoped ? {controllerId,firmwareScopeId:scope.scopeId} : {}),
       });
     },
-    async load({source,firmwareId,controllerId},signal) {
-      const scoped = routeEnabled(controllerId);
-      if (scoped && (typeof runtimeFor!=='function' || typeof configureTarget!=='function')) throw targetUnavailable();
-      const project = targetView(controllerId);
-      const context = scoped ? contextFor(controllerId) : projectContext(project);
-      const assertCurrent = () => {
-        signal?.throwIfAborted();
-        assertRouteCurrent(controllerId,context);
-      };
-      pendingSelections.delete(controllerId);
-      assertCurrent();
-      const resolved=await resolveSource(project,{source,firmwareId}),selected=resolved.source;
-      assertCurrent();
-      const targetApi = scoped ? await runtimeFor(controllerId) : api;
-      if (!targetApi) throw targetUnavailable();
-      assertCurrent();
-      const local = !!(selected.file || selected.files);
-      const candidate = {...project.scene,firmware:local ? null : selected};
-      if (scoped) await configureTarget(candidate,project,signal);
-      else await configure(candidate,project,signal);
-      assertCurrent();
-      const cancel = () => { void targetApi.cancelPendingLoad().catch(()=>{}); };
-      signal?.addEventListener('abort',cancel,{once:true});
+    async load({source,firmwareId,remoteSource,controllerId,prepareSource=prepareDownloadSource,recoverSource=recoverDownloadSource},signal) {
       try {
-        const result = await targetApi.loadFirmware(selected);
+        const scoped = routeEnabled(controllerId);
+        if (scoped && (typeof runtimeFor!=='function' || typeof configureTarget!=='function')) throw targetUnavailable();
+        const project = targetView(controllerId);
+        const context = scoped ? contextFor(controllerId) : projectContext(project);
+        const assertCurrent = () => {
+          signal?.throwIfAborted();
+          assertRouteCurrent(controllerId,context);
+        };
+        pendingSelections.delete(controllerId);
         assertCurrent();
-        pendingSelections.set(controllerId,{context,selection:resolved.selection});
-        return result;
-      } finally {
-        signal?.removeEventListener('abort',cancel);
+        const resolved=await resolveSource(project,{source,firmwareId,remoteSource});
+        // Browser hosts can offer the publisher's human verification/recovery UI
+        // for both human and model loads. Unassisted APIs get structured errors.
+        const selected=prepareSource ? await prepareSource(resolved.source,{signal,controllerId}) : resolved.source;
+        assertCurrent();
+        const targetApi = scoped ? await runtimeFor(controllerId) : api;
+        if (!targetApi) throw targetUnavailable();
+        assertCurrent();
+        const local = !!(selected.file || selected.files);
+        const candidate = {...project.scene,firmware:local ? null : selected};
+        if (scoped) await configureTarget(candidate,project,signal);
+        else await configure(candidate,project,signal);
+        assertCurrent();
+        const cancel = () => { void targetApi.cancelPendingLoad().catch(()=>{}); };
+        signal?.addEventListener('abort',cancel,{once:true});
+        try {
+          let result;
+          const recovered=new Set();
+          for (;;) {
+            try { result=await targetApi.loadFirmware(selected);break; }
+            catch(error) {
+              assertCurrent();
+              const key=JSON.stringify(error.details?.manifestRecovery?.artifact ?? {code:error.code,url:error.details?.url});
+              if (!recoverSource || recovered.has(key) || recovered.size>=32 || !await recoverSource(error,selected,{signal,controllerId})) throw error;
+              recovered.add(key);assertCurrent();
+            }
+          }
+          assertCurrent();
+          pendingSelections.set(controllerId,{context,selection:resolved.selection});
+          return result;
+        } finally {
+          signal?.removeEventListener('abort',cancel);
+        }
+      } catch(error) {
+        const messages={
+          FIRMWARE_AUTH_REQUIRED:'Firmware download requires publisher verification. Open this controller’s Firmware panel and choose Load to complete verification, then retry.',
+          FETCH_ABORTED:'Firmware download or verification was cancelled. The firmware was not loaded; retry from this controller’s Firmware panel.',
+          RECOVERY_CANCELLED:'Firmware download recovery was cancelled. Retry from this controller’s Firmware panel.',
+        };
+        if (Object.hasOwn(messages,error.code)) throw projectError(error.code,messages[error.code]);
+        if (typeof error.code==='string'&&error.code.startsWith('CAPTCHA_')) throw projectError(error.code,
+          'Publisher verification could not finish. Open this controller’s Firmware panel to retry verification or use the publisher’s download page and import the exact firmware.');
+        throw error;
       }
     },
     takeSelection(context,{controllerId}={}) {

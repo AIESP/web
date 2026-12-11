@@ -41,7 +41,7 @@ export async function createWorkbenchServices({
   api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,createTargetRuntime,defaultExample=false,
   pageUrl=globalThis.location?.href,viewportWidth=()=>globalThis.innerWidth || 1440,
   storage=globalThis.localStorage,store=createBrowserStore(),
-  browserFetch=globalThis.fetch,onError=()=>{},onProjectFirmware=()=>{},
+  browserFetch=globalThis.fetch,onError=()=>{},onProjectFirmware=()=>{},prepareFirmwareSource,recoverFirmwareSource,
   replacePageUrl=url=>globalThis.history?.replaceState(null,'',url),
 }) {
   if (!pageUrl) throw projectError('NO_PAGE_URL','The project workbench requires a page URL.');
@@ -84,6 +84,7 @@ export async function createWorkbenchServices({
   const publish = event => { for (const listener of listeners) reports(listener,event); };
   const runtimes = createControllerRuntimes({primary:api,createRuntime:createTargetRuntime,onEvent:publish,onError});
   const firmware = createFirmwareBuildService({controller,store,api,catalog,emit:publish,
+    prepareDownloadSource:prepareFirmwareSource,recoverDownloadSource:recoverFirmwareSource,
     configureProject:async (next,value,signal)=>{
       signal?.throwIfAborted();assertProjectContext(controller.getContext(),projectContext(value));
       return api.configureProject(next,await namespace(value),{system:systemOf(value)});
@@ -98,6 +99,9 @@ export async function createWorkbenchServices({
       const scope=identity===null ? null : await hashProjectBytes(identity);
       signal?.throwIfAborted();
       assertProjectTargetContext(controller.get(),expected);
+      await runtimes.suspendLinks();
+      signal?.throwIfAborted();assertProjectTargetContext(controller.get(),expected);
+      runtimes.rememberTargetConfiguration(target.id);
       return runtimes.get(target.id).configureProject(scene,scope,{system:systemOf(target)});
     },
     applyTargetBuild(id,build,resources,transaction) {
@@ -133,14 +137,15 @@ export async function createWorkbenchServices({
       previousNetworkEnabled=undefined;
     }
   };
+  const targetSignature = (value,target) => JSON.stringify([coreScene(target.scene),target.system,offline(value),target.build.selection,
+    target.build.imported?.fingerprint,target.build.lastBuild?.fingerprint]);
   const prepareTargets = async value => {
     if (!value.controllers) return {id:value.projectId};
     const {primaryId, links} = value.controllers;
     const targets = await Promise.all(value.controllers.targets.filter(({id})=>id!==primaryId).map(async ({id})=>{
       const target=resolveProjectTarget(value,id);
       const source=await firmware.selectedLocalSource(target);
-      const signature=JSON.stringify([coreScene(target.scene),target.system,offline(value),target.build.selection,
-        target.build.imported?.fingerprint,target.build.lastBuild?.fingerprint]);
+      const signature=targetSignature(value,target);
       return {id,scene:target.scene,system:systemOf(target),source,signature,
         namespace:await hashProjectBytes(projectTargetStorageIdentity(value,id)),offline:offline(value)};
     }));
@@ -390,6 +395,10 @@ export async function createWorkbenchServices({
           }
         }
       });
+      if (firmwareControllerId && firmwareControllerId!=='primary') {
+        const value=controller.get();
+        runtimes.rememberTargetConfiguration(firmwareControllerId,targetSignature(value,controller.getTarget(firmwareControllerId)));
+      }
       if (result?.status) return commandOutcome('executed',summarizeRun(result));
       if (result?.accepted) return commandOutcome('accepted',result);
       return commandOutcome('executed',result);
@@ -520,12 +529,28 @@ export async function createWorkbenchServices({
     listTargets:()=>listProjectTargets(controller.get()),
     addTarget,
     removeTarget:id=>changeTargets([{type:'remove',targetId:id}]),
-    async importTargetFirmware(id,file) {
-      const expected=controller.getContext(),target=controller.getTarget(id);
-      const prepared=await firmware.recordImport(target,{file,bootMode:'rom'});
-      assertProjectContext(controller.getContext(),expected);
-      return changeTargets([{type:'configure',targetId:id,scene:prepared.scene},
-        {type:'setFirmware',targetId:id,build:prepared.build,resources:prepared.resources}]);
+    async importTargetFirmware(id,input) {
+      const expected=controller.getTargetContext(id),target=controller.getTarget(id);
+      const source=typeof input?.arrayBuffer==='function'?{file:input,bootMode:'rom'}:input;
+      const prepared=await firmware.recordImport(target,source);
+      return exclusive(()=>{
+        assertProjectTargetContext(controller.get(),expected);
+        // Selecting a binary stages project data only. The running guest keeps
+        // its worker, clock and media until the user explicitly loads it.
+        return controller.applyTargets([{type:'configure',targetId:id,scene:prepared.scene},
+          {type:'setFirmware',targetId:id,build:prepared.build,resources:prepared.resources}],{expectedTarget:expected});
+      });
+    },
+    async loadTargetFirmware(input,{signal,prepareSource,recoverSource}={}) {
+      const controllerId=input.controllerId ?? 'primary',context=controller.getContext(),targetContext=controller.getTargetContext(controllerId);
+      const assertCurrent=()=>{signal?.throwIfAborted();assertProjectContext(controller.getContext(),context);assertProjectTargetContext(controller.get(),targetContext);};
+      const transaction={context,signal,assertCurrent,commit(action){assertCurrent();return action();}};
+      // The same target loader and runtime transaction as firmware_load, with
+      // optional human verification hooks kept out of model tool arguments.
+      await runtimeAction(transaction,()=>firmware.load({...input,controllerId,prepareSource,recoverSource},signal),
+        {advancesEpoch:true,firmwareControllerId:controllerId});
+      publish({type:'controller-firmware-loaded',controllerId});
+      return runtimes.get(controllerId).observe();
     },
     async importMesh(file) {
       const expected=controller.getContext();

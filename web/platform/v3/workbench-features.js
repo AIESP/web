@@ -7,8 +7,9 @@ import {mountModelProducts} from './model-products.js';
 import {mountStackomaDrives} from './examples/stackoma-v6/drive-ui.js';
 import {hasStackomaV6Assembly,STACKOMA_PRODUCT_BINDINGS} from './examples/stackoma-v6/products.js';
 import {mountPlayground} from './playground/workbench.js';
+import {mountTargetFirmware} from './firmware/target-panel.js';
 
-export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProduct,onError}) {
+export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProduct,getFirmwares=()=>[],onError}) {
   const {project,execute,firmware,timeline,runtimes,system} = services;
   const doc = workbench.mounts.buildOutput.ownerDocument;
   const english=doc.documentElement.lang.toLowerCase().startsWith('en');
@@ -104,20 +105,35 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   cleanups.push(()=>workbench.mounts.settings.removeEventListener('close',clearPairing));
   void workbench.restoreModelConnection(connectLocal);
   const controls=create('div',null,'v3-code-toolbar');
+  const targetCaption=create('output',null,'v3-muted');
+  const buildStates=new Map();
+  const buildState=id=>{if(!buildStates.has(id))buildStates.set(id,{log:'',diagnostics:[],status:''});return buildStates.get(id);};
+  const setBuildStatus=(id,message)=>{buildState(id).status=message;if(id===firmwareController)status.textContent=message;};
+  function paintBuild() {
+    const target=project.controller.getTarget(firmwareController),saved=buildState(firmwareController);
+    targetCaption.textContent=project.listTargets().length>1?target.name:'';
+    status.textContent=saved.status||(firmware.attached()?tr('ESP-IDF 宿主已连接','ESP-IDF host connected'):tr('编译宿主未连接','Compiler host not connected'));
+    workbench.mounts.buildLog.textContent=saved.log;
+    workbench.setBuildDiagnostics?.(saved.diagnostics.map(item=>({...item,path:item.path?.startsWith(target.firmware.root)?item.path:target.firmware.root+(item.path??'')})));
+    build.disabled=busy||!firmware.supportsProduct(getProduct(target.scene.productId),{controllerId:project.controller.get().controllers?firmwareController:undefined});
+  }
   let activeBuild = null;
   let busy = false;
   const build=button(tr('构建',"Build"),async()=>{
     if (busy) return;
     await workbench.flushSource?.();
+    const id=firmwareController;
     const pending=new AbortController();
     activeBuild=pending;busy=true; stop.disabled=false; build.disabled=true;
-    workbench.mounts.buildLog.textContent='';
+    buildState(id).log='';paintBuild();
     try {
-      const receipt=await execute('firmware_build',firmwareArgs(), {signal:pending.signal});
-      status.textContent=`${tr('构建完成','Build complete')} · ${receipt.target} · ${receipt.sourceSha256.slice(0,12)}`;
+      const receipt=await execute('firmware_build',project.controller.get().controllers?{controllerId:id}:{}, {signal:pending.signal});
+      setBuildStatus(id,`${tr('构建完成','Build complete')} · ${receipt.target} · ${receipt.sourceSha256.slice(0,12)}`);
+    } catch(error) {
+      setBuildStatus(id,`${tr('构建失败','Build failed')} · ${error.message}`);throw error;
     } finally {
       if (activeBuild===pending) activeBuild=null;
-      busy=false;stop.disabled=true;build.disabled=!firmware.attached();
+      busy=false;stop.disabled=true;paintBuild();
     }
   },'v3-button v3-primary');
   build.disabled=!firmware.attached();
@@ -132,34 +148,24 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     host.open=true;
     workbench.openSettings('model');
     address.input.focus();
-  }),build,stop,load,status);
+  }),targetCaption,build,stop,load,status);
   workbench.mounts.buildOutput.prepend(controls);
   const targets=workbench.mounts.resources.controller;
-  const targetList=create('ul',null,'v3-object-list');
+  const targetList=create('ul',null,'v3-controller-list');
+  targetList.setAttribute('aria-label',tr('项目主控','Project controllers'));
   const scopeLabel=create('label',null,'v3-field');
   const scopeSelect=create('select');
   scopeLabel.append(create('span',tr('固件目标','Firmware target')),scopeSelect);
   scopeSelect.setAttribute('aria-label',tr('固件目标','Firmware target'));
-  const scopedImport=create('input');
-  scopedImport.type='file';
-  scopedImport.accept='.bin,application/octet-stream';
-  scopedImport.hidden=true;
-  const importBin=button(tr('导入该主控的固件','Import firmware for this controller'),()=>scopedImport.click());
-  importBin.hidden=true;
-  scopedImport.addEventListener('change',async()=>{
-    const file=scopedImport.files?.[0], id=firmwareController;
-    scopedImport.value='';
-    if (!file) return;
-    try { await project.importTargetFirmware(id,file); }
-    catch(error) { onError(error); }
-  });
-  workbench.mounts.resources.firmware.prepend(scopeLabel,importBin,scopedImport);
+  workbench.mounts.resources.firmware.prepend(scopeLabel);
   targets.prepend(targetList);
+  let targetFirmware;
   function selectFirmwareController(id) {
     firmwareController=id;
     scopeSelect.value=id;
-    importBin.hidden=id==='primary';
+    for(const choose of targetList.querySelectorAll('[data-controller-id]'))choose.setAttribute('aria-pressed',String(choose.dataset.controllerId===id));
     load.textContent=runtimes.multiple ? tr('装载此固件','Load this firmware') : tr('装载并运行','Load and run');
+    paintBuild();targetFirmware?.refresh();
   }
   function refreshFirmwareTargets() {
     const current=project.listTargets();
@@ -168,13 +174,18 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     if (!current.some(target=>target.id===firmwareController)) firmwareController='primary';
     scopeSelect.replaceChildren(...current.map(target=>new Option(target.name,target.id)));
     targetList.replaceChildren(...current.map(target=>{
-      const row=create('li');
-      const choose=button(target.name,()=>{
+      const row=create('li',null,'v3-controller-item');
+      const choose=button('',()=>{
         selectFirmwareController(target.id);
         workbench.showResource('firmware');
-      },'v3-button v3-quiet');
+      },'v3-controller-card');
+      choose.dataset.controllerId=target.id;
+      choose.setAttribute('aria-pressed',String(target.id===firmwareController));
       const shared=current.filter(other=>other.firmwareScopeId===target.firmwareScopeId).length>1;
-      row.append(choose,create('small',shared ? tr('共用源码','Shared source') : tr('独立固件','Separate firmware')));
+      const meta=create('span',null,'v3-controller-meta');
+      meta.append(create('small',target.primary?tr('主控','Primary controller'):tr('另一个主控','Additional controller'),'v3-controller-role'),
+        create('small',shared?tr('共用源码','Shared source'):tr('独立固件','Separate firmware'),'v3-controller-firmware'));
+      choose.append(create('span',target.name,'v3-controller-name'),meta);row.append(choose);
       return row;
     }));
     selectFirmwareController(firmwareController);
@@ -182,17 +193,22 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   scopeSelect.addEventListener('change',()=>selectFirmwareController(scopeSelect.value));
   cleanups.push(project.controller.subscribe(refreshFirmwareTargets));
   refreshFirmwareTargets();
+  targetFirmware=mountTargetFirmware({container:workbench.mounts.resources.firmware,project,firmware,runtimes,api,execute,getProduct,getFirmwares,
+    workbench,selected:()=>firmwareController,onError,onBuild:()=>build.click()});
+  cleanups.push(()=>{activeBuild?.abort();targetFirmware.dispose();});
   cleanups.push(services.subscribe(event=>{
-    if (event.type==='build-log') workbench.appendBuildLog(event.line.text ?? event.line.message ?? String(event.line));
-    else if (event.type==='build-diagnostics') workbench.setBuildDiagnostics?.(event.diagnostics);
-    else if (event.type==='build-progress') status.textContent={queued:tr('构建排队中',"Build queued"),running:tr('正在本机编译',"Compiling locally"),cancelling:tr('正在停止构建',"Stopping build"),cancelled:tr('构建已停止',"Build stopped"),failed:tr('构建失败',"Build failed"),succeeded:tr('编译完成',"Build complete")}[event.value.phase] || event.value.phase;
+    const id=event.controllerId??'primary';
+    if (event.type==='build-log') {
+      const state=buildState(id),line=event.line.text??event.line.message??String(event.line);
+      state.log=(state.log+(state.log?'\n':'')+line).slice(-65536);
+      if(id===firmwareController)workbench.mounts.buildLog.textContent=state.log;
+    } else if (event.type==='build-diagnostics') {buildState(id).diagnostics=event.diagnostics;if(id===firmwareController)paintBuild();}
+    else if (event.type==='build-progress') setBuildStatus(id,{queued:tr('构建排队中',"Build queued"),running:tr('正在本机编译',"Compiling locally"),cancelling:tr('正在停止构建',"Stopping build"),cancelled:tr('构建已停止',"Build stopped"),failed:tr('构建失败',"Build failed"),succeeded:tr('编译完成',"Build complete")}[event.value.phase] || event.value.phase);
     else if (event.type==='build-connection') {
-      build.disabled=!event.connected||busy;
-      status.textContent=event.connected ? tr('ESP-IDF 宿主已连接',"ESP-IDF host connected") : tr('编译宿主未连接',"Compiler host not connected");
+      paintBuild();targetFirmware.refresh();
     } else if (event.type==='project-open') {
       activeBuild?.abort();
-      workbench.mounts.buildLog.textContent='';
-      workbench.setBuildDiagnostics?.([]);
+      buildStates.clear();refreshFirmwareTargets();
     }
   }));
 

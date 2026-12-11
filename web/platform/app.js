@@ -1417,6 +1417,12 @@ async function init() {
     };
     const releaseViewInputs=async()=>{sceneView.releaseInputs();await releaseHumanInputs();};
     const services=await createWorkbenchServices({api,catalog,getScene,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
+      prepareFirmwareSource:(source,options)=>prepareBurnerSource(source,options),
+      recoverFirmwareSource:async(error,source)=>{
+        if(!firmwareRecoverySource(error,source))return false;
+        if(await recoverFirmwareDownload({error,source}))return true;
+        throw Object.assign(new Error('已取消下载恢复。'),{code:'RECOVERY_CANCELLED'});
+      },
       createTargetRuntime:()=>installAutomation(createPlatformRuntime({catalog}),{target:Object.create(null)}),
       defaultExample:!savedPage&&!restored&&!recordingDocument&&new URLSearchParams(location.search).get('example')!=='none',
       applyAssemblyGraph:apply=>assemblyWorkbench.apply({onApply:next=>configure(next,{configureProject:apply})}),
@@ -1448,7 +1454,7 @@ async function init() {
     services.setWorkbench(workbench);
     usePulseBrand(document.querySelector('.v3-header'));
     const unmountFeatures=mountWorkbenchFeatures({workbench,services,api,sceneView,
-      getProduct:id=>catalog.products.find(product=>product.id===id),onError:report});
+      getProduct:id=>catalog.products.find(product=>product.id===id),getFirmwares:()=>catalog.firmwares,onError:report});
     workbench.execute=services.execute;
     workbench.getProject=services.project.controller.get;
     pageRecoveryReady=false;

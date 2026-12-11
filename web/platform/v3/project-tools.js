@@ -243,20 +243,22 @@ export function registerWorkbenchTools({
   add('firmware_build','Compile the C/C++ source scope for one controller with the connected ESP-IDF host. Returns the device and actual artifacts.',fields({controllerId:string(64)}),
     ({controllerId},transaction) => firmware.build(transaction,{controllerId:firmwareTarget(controllerId)}),{mutates:true,capabilities:['builder']});
   add('firmware_load','Load the most recent verified build, the active project firmware source, or a compatible catalog firmware. No execution occurs until start or step.',fields({
-    source:option('build','project','catalog'),firmwareId:string(),controllerId:string(64),
-  },['source']),({source,firmwareId,controllerId},transaction) => {
+    source:option('build','project','catalog','remote'),firmwareId:string(),controllerId:string(64),
+    remoteSource:fields({url:string(2048),manifestUrl:string(2048),sha256:{type:'string',pattern:'^[a-fA-F0-9]{64}$'},bootMode:option('rom','app-direct')}),
+  },['source']),({source,firmwareId,remoteSource,controllerId},transaction) => {
     const id=firmwareTarget(controllerId);
-    return sceneChange(transaction,() => firmware.load({source,firmwareId,controllerId:id},transaction.signal),{advancesEpoch:true,firmwareControllerId:id});
+    return sceneChange(transaction,() => firmware.load({source,firmwareId,remoteSource,controllerId:id},transaction.signal),{advancesEpoch:true,firmwareControllerId:id});
   },
     {mutates:true,advancesEpoch:true});
-  add('run_start','Start or resume the loaded firmware on every controller in the project.',fields(),(_args,transaction) =>
-    sceneChange(transaction,() => runtimes ? runtimes.start() : api.start()),{mutates:true});
-  add('run_pause','Pause the project controllers and preserve their device storage.',fields(),(_args,transaction) =>
-    sceneChange(transaction,() => runtimes ? runtimes.pause() : api.pause()),{mutates:true});
+  add('run_start','Start or resume loaded firmware. Omit controllerId to run every project controller.',fields({controllerId:string(64)}),({controllerId},transaction) =>
+    sceneChange(transaction,() => runtimes ? controllerId===undefined?runtimes.start():runtimes.startTarget(controllerId) : api.start()),{mutates:true});
+  add('run_pause','Pause firmware and preserve device storage. Omit controllerId to pause all project controllers.',fields({controllerId:string(64)}),({controllerId},transaction) =>
+    sceneChange(transaction,() => runtimes ? controllerId===undefined?runtimes.pause():runtimes.pauseTarget(controllerId) : api.pause()),{mutates:true});
   add('run_restart','Reload and restart the project controllers. Use paused=true with a fixed rtcEpochMs for controlled steps.',fields({
-    paused:{type:'boolean'},rtcEpochMs:integer(0,8_640_000_000_000_000),
-  }),({paused=false,rtcEpochMs},transaction) => sceneChange(transaction,
-    () => runtimes ? runtimes.restart({paused,rtcEpochMs}) : paused ? api.resetPaused({rtcEpochMs}) : api.reset(),{advancesEpoch:true,resetControllers:true}),{mutates:true,advancesEpoch:true});
+    paused:{type:'boolean'},rtcEpochMs:integer(0,8_640_000_000_000_000),controllerId:string(64),
+  }),({paused=false,rtcEpochMs,controllerId},transaction) => sceneChange(transaction,
+    () => runtimes ? controllerId===undefined?runtimes.restart({paused,rtcEpochMs}):runtimes.restartTarget(controllerId,{paused,rtcEpochMs}) : paused ? api.resetPaused({rtcEpochMs}) : api.reset(),
+    {advancesEpoch:true,...(controllerId===undefined?{resetControllers:true}:{firmwareControllerId:controllerId})}),{mutates:true,advancesEpoch:true});
   add('run_step','Advance each loaded paused guest by a bounded cycle budget. Each controller reports its own clock.',fields({
     cycles:integer(1,MAX_STEP_CYCLES),
   },['cycles']),({cycles},transaction) => sceneChange(transaction,() => (runtimes ?? api).step({cycles,signal:transaction.signal})),{mutates:true});

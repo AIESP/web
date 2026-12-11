@@ -1,0 +1,17 @@
+.v3-target-firmware {min-width:0;display:flex;flex-direction:column;gap:10px}
+.v3-target-firmware-heading {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px}
+.v3-target-firmware-heading strong {min-width:0;overflow-wrap:anywhere;font-size:12px}
+.v3-target-runtime-status {font-size:10px;border-radius:12px;padding:3px 7px;background:var(--surface,#f2f5f2);white-space:nowrap}
+.v3-target-runtime-status[data-status="running"] {color:#146943;background:#e2f4e9}
+.v3-target-firmware .v3-field {margin-bottom:10px}
+.v3-target-firmware input,.v3-target-firmware select {width:100%;max-width:100%;min-width:0}
+.v3-target-firmware .helper {margin:0;overflow-wrap:anywhere}
+.v3-target-source-scope,.v3-target-artifact {font-variant-numeric:tabular-nums}
+.v3-target-firmware-actions,.v3-target-runtime-actions {display:flex;flex-wrap:wrap;gap:6px}
+.v3-target-firmware-actions .v3-button,.v3-target-runtime-actions .v3-button {flex:1 1 calc(50% - 6px);min-width:0;min-height:34px;padding:7px;font-size:11px}
+.v3-target-feedback {font-size:11px;color:#2e6d45;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.v3-target-feedback[data-error="true"] {color:#ac4133}
+.v3-target-serial {border-top:1px solid var(--line,#dce3dd);padding-top:10px;min-width:0}
+.v3-target-serial summary {font-weight:600;font-size:12px;margin-bottom:10px;cursor:pointer}
+.v3-target-serial-output {max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;min-height:80px;margin:0;background:var(--surface,#f4f6f4);border:1px solid var(--line,#dce3dd);border-radius:6px;padding:9px;font:10px/1.6 ui-monospace,SFMono-Regular,monospace}
+@media(max-width:767px){.v3-target-firmware-actions .v3-button,.v3-target-runtime-actions .v3-button {min-height:44px;font-size:13px}.v3-target-runtime-status {font-size:12px}.v3-target-serial-output {font-size:12px}}

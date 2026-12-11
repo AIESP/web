@@ -85,12 +85,35 @@ export function createControllerRuntimes({primary, createRuntime, onEvent=()=>{}
     return {...guests[0].state, targets:guests.map(({id, state}) => summarizeTarget(id, state)), logicalLinks:linkStates()};
   }
 
+  function targetRuntime(id) {
+    const runtime=id===primaryId ? primary : secondary.get(id)?.runtime;
+    if (!runtime) throw projectError('UNKNOWN_CONTROLLER',`Controller ${id} is not open in this project.`);
+    return runtime;
+  }
+
+  function targetAction(id,action,{loaded=false}={}) {
+    return exclusive(async()=>{
+      const runtime=targetRuntime(id),before=await runtime.observe();
+      if (loaded) assertLoaded([{id,state:before}]);
+      await setRadiosOpen(false);
+      try { return await action(runtime,before); }
+      finally { await setRadiosOpen((await observeGuests()).every(({state})=>state.status==='running')); }
+    });
+  }
+
   return {
     get multiple() { return secondary.size > 0; },
     get(id=primaryId) {
-      const runtime = id === primaryId ? primary : secondary.get(id)?.runtime;
-      if (!runtime) throw projectError('UNKNOWN_CONTROLLER', `Controller ${id} is not open in this project.`);
-      return runtime;
+      return targetRuntime(id);
+    },
+    rememberTargetConfiguration(id,signature=null) {
+      if (id===primaryId) return;
+      const entry=secondary.get(id);
+      if (!entry) throw projectError('UNKNOWN_CONTROLLER',`Controller ${id} is not open in this project.`);
+      entry.signature=signature;
+    },
+    suspendLinks() {
+      return exclusive(()=>setRadiosOpen(false));
     },
     configure({id, primaryId:nextPrimaryId='primary', targets=[], links=[]}, {signal}={}) {
       return exclusive(async () => {
@@ -165,6 +188,7 @@ export function createControllerRuntimes({primary, createRuntime, onEvent=()=>{}
         for (const [targetId, entry] of secondary) {
           entry.unsubscribe ??= entry.runtime.subscribe(event => {
             if (event.type === 'state') publish({type:'controller-state', controllerId:targetId, state:summarizeTarget(targetId, event.state)});
+            if (event.type === 'serial') publish({type:'controller-serial', controllerId:targetId, source:event.source, data:event.data});
             if (event.type === 'product-system') publish({type:'controller-system', controllerId:targetId, system:event.system});
           });
         }
@@ -179,6 +203,15 @@ export function createControllerRuntimes({primary, createRuntime, onEvent=()=>{}
     },
     async snapshots() {
       return (await observeGuests()).map(({id,state})=>({id,state}));
+    },
+    startTarget(id) {
+      return targetAction(id,runtime=>runtime.start(),{loaded:true});
+    },
+    pauseTarget(id) {
+      return targetAction(id,(runtime,state)=>PAUSABLE.has(state.status)?runtime.pause():state);
+    },
+    restartTarget(id,{paused=false,rtcEpochMs}={}) {
+      return targetAction(id,runtime=>paused?runtime.resetPaused({rtcEpochMs}):runtime.reset(),{loaded:true});
     },
     start() {
       return exclusive(async () => {
