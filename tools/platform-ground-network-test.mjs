@@ -74,6 +74,26 @@ test('ramps retain bounded grades, high and low roads remain separated, and tunn
   assert.ok(walls.every(item=>Math.abs(item.positionM[0]-340)-item.sizeM[0]/2>=road('tunnel-road').widthM/2));
 });
 
+test('unconnected roads that cross in plan have sufficient vertical clearance',()=>{
+  const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+  for (let first=0;first<network.roads.length;first++) for (let second=first+1;second<network.roads.length;second++) {
+    const a=network.roads[first],b=network.roads[second];
+    if (a.links.includes(b.id)) continue;
+    for (let i=1;i<a.pointsM.length;i++) for (let j=1;j<b.pointsM.length;j++) {
+      const p=a.pointsM[i-1],q=b.pointsM[j-1];
+      const r=[a.pointsM[i][0]-p[0],a.pointsM[i][2]-p[2]];
+      const s=[b.pointsM[j][0]-q[0],b.pointsM[j][2]-q[2]];
+      const denominator=cross(r,s);
+      if (Math.abs(denominator)<1e-9) continue;
+      const delta=[q[0]-p[0],q[2]-p[2]],t=cross(delta,s)/denominator,u=cross(delta,r)/denominator;
+      if (t<0||t>1||u<0||u>1) continue;
+      const heightA=p[1]+t*(a.pointsM[i][1]-p[1]);
+      const heightB=q[1]+u*(b.pointsM[j][1]-q[1]);
+      assert.ok(Math.abs(heightA-heightB)>=6.4,`${a.id} intersects ${b.id} without a junction or clearance`);
+    }
+  }
+});
+
 test('Chinese lane dimensions and marking conventions are carried by the geometry',()=>{
   assert.equal(network.standards.trafficSide,'right');
   assert.equal(road('urban-start').laneWidthM,3.5);

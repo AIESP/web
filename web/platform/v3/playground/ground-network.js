@@ -142,9 +142,9 @@ function median(objects,road) {
   }
 }
 
-function guardrails(objects,road,{both=true}={}) {
-  const sides=both?[-1,1]:[1];
-  const clearance=road.role==='ramp'?30:0;
+function guardrails(objects,road) {
+  const sides=road.guardrailSides ?? [-1,1];
+  const clearance=road.role==='ramp'?30:18;
   for (const side of sides) {
     for (let at=clearance;at<road.lengthM-clearance;at+=18) {
       const a=station(road,at,side*(road.widthM/2+.15));
@@ -267,12 +267,13 @@ export function createGroundNetwork() {
   makeRoad('west-north',['西北环路','Northwest loop'],[K,[-280,0,-560],F],{...four,rounding:40});
   const surfaceLoop=makeRoad('surface-loop',['坡道与低附着测试道','Grade and low-friction loop'],
     [W1,[-250,0,-80],[-285,0,-135],[-285,3,-220],[-250,0,-300],W2],{laneWidthM:3.25,rounding:22,role:'test'});
-  makeRoad('interchange-west-ramp',['立交西上坡','West interchange rising ramp'],[K,L],{...motorway,elevated:true,guarded:true});
+  makeRoad('interchange-west-ramp',['立交西上坡','West interchange rising ramp'],[K,L],
+    {...motorway,elevated:true,guarded:true,guardrailSides:[-1]});
   const bridge=makeRoad('interchange-deck',['立交上层桥面','Upper interchange deck'],[L,M],{...motorway,elevated:true,guarded:true,solidLaneLines:true});
   makeRoad('interchange-east-ramp',['立交东下坡','East interchange descending ramp'],[M,[170,7.5,-410],H],
     {...motorway,elevated:true,guarded:true,rounding:14});
   const entryRamp=makeRoad('entry-ramp',['城市汇入匝道','Urban motorway entry ramp'],
-    [Y,[215,1.4,-305],[255,3,-365],[205,7.5,-440],[175,7.5,-427],[140,7.5,-416.625]],
+    [K,[-240,40*7.5/255,-380],[-150,130*7.5/255,-395],[-25,7.5,-403.375]],
     {lanes:1,laneWidthM:3.75,bidirectional:false,speedKph:30,role:'ramp',guarded:true,rounding:20});
   makeRoad('loop-ramp',['立交环形匝道','Loop interchange ramp'],
     [[140,7.5,-403.375],[185,9.5,-375],[275,9.5,-375],[305,9.5,-445],
@@ -301,7 +302,7 @@ export function createGroundNetwork() {
   // Ramp noses meet the appropriate running lane, away from the opposing
   // centreline. These lane-offset joins are explicit to retain direction.
   const connections=[
-    {from:'entry-ramp',to:'interchange-deck',positionM:[140,7.5,-416.625],toDirection:'reverse',kind:'merge'},
+    {from:'entry-ramp',to:'interchange-deck',positionM:[-25,7.5,-403.375],toDirection:'forward',kind:'merge'},
     {from:'interchange-deck',to:'loop-ramp',positionM:[140,7.5,-403.375],toDirection:'forward',kind:'exit'},
   ];
   for (const {from,to} of connections) {
@@ -363,7 +364,7 @@ export function createGroundNetwork() {
     zone('town',['城市路口与路权','Urban junctions'],C,['urban-main','urban-north','city-middle'],{positionM:[0,0,-160],headingDeg:0}),
     zone('s-bends',['连续 S 弯与盲弯','S-bends and blind curves'],station(sBends,sBends.lengthM*.5).point,['s-bends-road'],laneSpawn(sBends,12)),
     zone('construction',['临时施工与改道','Temporary roadworks'],[0,0,-130],['urban-main'],{positionM:[0,0,-100],headingDeg:0}),
-    zone('ramps',['上下匝道与交织','Ramps and weaving'],[225,3,-355],['entry-ramp','loop-ramp','exit-ramp'],laneSpawn(entryRamp,10),[60,45,60]),
+    zone('ramps',['上下匝道与交织','Ramps and weaving'],[-150,130*7.5/255,-395],['entry-ramp','loop-ramp','exit-ramp'],laneSpawn(entryRamp,10),[100,65,90]),
     zone('interchange',['多层立交选路','Multi-level interchange'],[70,7.5,-410],['interchange-deck','interchange-west-ramp','interchange-east-ramp'],
       laneSpawn(bridge,12),[95,70,105]),
     zone('tunnel',['隧道明暗与定位','Tunnel sensing'],[340,0,-285],['tunnel-approach','tunnel-road','tunnel-exit'],
