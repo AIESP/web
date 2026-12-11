@@ -129,7 +129,7 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     status.textContent=message || (info?.error ?? (info?.status==='loading' ? tr('正在读取模型…','Reading model…') : ''));
     status.hidden=!status.textContent;
     form.hidden=!selected;physics.hidden=!selected?.physics?.body;
-    jointDetails.hidden=!selected?.physics?.body;createBodyDetails.hidden=!selected || !!selected.physics?.body;
+    jointDetails.hidden=!selected?.physics?.body;createBodyDetails.hidden=!selected || !!selected.physics?.body || !!selected.independentBodies;
     preview.disabled=!descriptions.length;add.disabled=busy;openFile.disabled=busy;
     if (!selected || !model) return;
     const key=JSON.stringify([current,model,info?.status]);
@@ -137,7 +137,8 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     partMeta.textContent=partId ?? model.id;
     partMeta.hidden=partMeta.textContent===selected.name;
     const isImported=current.kind==='imported',isPart=!!partId,canMount=!current.partId;
-    parentField.hidden=!isPart;mountField.hidden=!canMount;primitiveFields.hidden=isImported || !current.partId;
+    parentField.hidden=!isPart;mountField.hidden=!canMount || !!selected.independentBodies;primitiveFields.hidden=isImported || !current.partId;
+    poseDetails.hidden=!!selected.independentBodies;reset.hidden=!!selected.independentBodies;
     scale.group.hidden=!isImported && !!current.partId;
     const possibleParents=(isImported ? descriptions.find(item=>item.id===model.id)?.parts ?? [] : model.parts).filter(candidate=>candidate.id!==partId);
     options(parent,[['',tr('装配原点','Assembly origin')],...possibleParents.map(candidate=>[candidate.id,candidate.name ?? candidate.id])]);
@@ -154,7 +155,9 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     remove.textContent=isImported && isPart ? tr('移除源部件','Remove source part') : tr('移除','Remove');
     remove.title=isImported && isPart ? tr('可从“显示已移除的源部件”中恢复；不会删除刚体或关节。','Restore using “Show removed source parts”. Simulation bodies and joints are preserved.') : '';
     const physical=selected.physics;
-    relation.textContent=physical?.body
+    relation.textContent=selected.independentBodies
+      ? tr('本装配的部件随各自的仿真刚体运动。请选择具体部件编辑；整机运动由刚体连接和执行器控制。','Parts in this assembly follow separate simulation bodies. Select a part to edit it; body connections and actuators control whole-device motion.')
+      : physical?.body
       ? tr(`随刚体 ${physical.body.id} 运动；${physical.joints.length} 个真实关节、${physical.mounts.length} 个电子安装点。`, `Follows body ${physical.body.id}; ${physical.joints.length} real joints and ${physical.mounts.length} electronic mounts.`)
       : physical?.bodyId ? tr('等待挂载刚体 '+physical.bodyId+' 的位姿。','Waiting for mounted body '+physical.bodyId+'.')
       : tr('当前为几何部件，尚未绑定仿真刚体。','This is geometry only, with no simulation body bound.');
@@ -192,6 +195,7 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     for (const control of form.elements) if (control!==parent) control.disabled=busy;
     for (const control of primitiveFields.querySelectorAll('input,select')) control.disabled=busy || primitiveFields.hidden;
     for (const control of scale.inputs) control.disabled=busy || scale.group.hidden;
+    if (selected.independentBodies) for (const control of [...translation.inputs,...rotation.inputs,...scale.inputs,mount]) control.disabled=true;
   }
   for (const control of [...translation.inputs,...rotation.inputs,...scale.inputs,...dimensions.inputs,name,parent,partShape,color]) control.addEventListener('input',draft);
   for (const control of [...collisionSize.inputs,mass,friction,collisionShape,contact]) control.addEventListener('input',draft);
@@ -199,9 +203,9 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
   form.addEventListener('submit',event=>{
     event.preventDefault();if (!form.reportValidity()) return;
     const selected=selection(),model=selectedModel();if (!selected || !model) return;
-    const update={name:name.value,pose:readPose()};
+    const descriptor=models.describeSelection(),update={name:name.value,...(descriptor?.independentBodies?{}:{pose:readPose()})};
     if (selected.partId || (selected.nodeId && !mount.value && !model.placements.find(placement=>placement.nodeId===selected.nodeId)?.mount)) update.parentId=parent.value || null;
-    if (!selected.partId) update.mount=mount.value?{bodyId:mount.value}:null;
+    if (!selected.partId && !descriptor?.independentBodies) update.mount=mount.value?{bodyId:mount.value}:null;
     if (selected.partId) Object.assign(update,{shape:partShape.value,color:color.value,sizeM:dimensions.read().map(value=>value/1000)});
     void run(async()=>{await models.editSelection(update,{selection:selected,expected:draftContext ?? controller.getContext()});message=tr('已保存部件。','Part saved.');});
   });

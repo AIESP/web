@@ -7,6 +7,9 @@ async page=>{
   assert(await page.locator('.v3-mesh-count').textContent()==='27 个机械部件 · 1 个装配','Part count includes the duplicate source root');
   const visibleBeforeStart=await page.evaluate(()=>{const o=window.mechanicalFixture.models.getMeshNode({modelId:'stackoma-v6',nodeId:'chassis'});return o.parent.parent.visible;});
   assert(visibleBeforeStart,'Mechanical parts are hidden before firmware starts');
+  await page.getByRole('treeitem',{name:'Stackoma V6',exact:true}).click();
+  assert(await page.evaluate(()=>!window.mechanicalFixture.models.isTransformEditable() && !!window.mechanicalFixture.models.getBounds()),'A multi-body assembly must provide full bounds and keep physical motion in its bodies');
+  assert(await page.getByText('为几何建立仿真刚体',{exact:true}).isHidden(),'A multi-body assembly offers a duplicate whole-assembly collider');
   await page.getByRole('treeitem',{name:'▣ chassis 刚体',exact:true}).click();
   await page.getByRole('textbox',{name:'名称',exact:true}).fill('Chassis inspection');
   await page.getByRole('group',{name:'转角 · °',exact:true}).getByRole('spinbutton',{name:'Y',exact:true}).fill('15');
@@ -54,5 +57,5 @@ async page=>{
     assert(await page.evaluate(()=>document.querySelector('aside').scrollWidth<=document.querySelector('aside').clientWidth+1),'Sidebar overflows horizontally at '+width);
   }
   value=await inspect();assert(value.errors.length===0,'Browser errors: '+value.errors.join('; '));
-  return {checks:12,mechanicalParts:27,controllers:value.project.controllers.targets.length,boundPrimitive:primitive.id,errors:value.errors};
+  return {checks:13,mechanicalParts:27,controllers:value.project.controllers.targets.length,boundPrimitive:primitive.id,errors:value.errors};
 }

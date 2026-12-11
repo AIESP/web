@@ -196,6 +196,11 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
     getMeshNode:meshLayer.getMeshNode,
     importedPose:(id,nodeId)=>meshLayer.observedPose(id,nodeId),
     getObject:object,
+    getVisualObject(selection=selected) {
+      const target=object(selection);
+      return selection?.kind==='imported' && !selection.nodeId ? target?.parent?.parent ?? target : target;
+    },
+    isTransformEditable(selection=selected) {return !findMechanicalSelection(controller.get(),selection,options())?.independentBodies;},
     getAssemblyTransform(selection=selected) {
       const target=object(selection);if (!target || !assemblyHost) return null;
       assemblyHost.updateWorldMatrix(true,false);target.updateWorldMatrix(true,false);
@@ -205,7 +210,7 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
       return {positionM:position.toArray().map(toM),rotation:rotation.toArray(),scale:scale.toArray()};
     },
     getBounds(selection=selected) {
-      const target=object(selection);if (!target || !assemblyHost) return null;
+      const target=api.getVisualObject(selection);if (!target || !assemblyHost) return null;
       assemblyHost.updateWorldMatrix(true,false);target.updateWorldMatrix(true,true);
       const inverse=assemblyHost.matrixWorld.clone().invert(),bounds=new THREE.Box3();
       target.traverseVisible(mesh=>{
@@ -238,6 +243,9 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
     getContext:()=>controller.getContext(),
     async applyTransform(pose,{selection=selected,expected=controller.getContext()}={}) {
       if (!selection) return null;
+      if (!api.isTransformEditable(selection)) throw Object.assign(new Error(locale.startsWith('en')
+        ? 'This assembly follows independent simulation bodies. Select a part or edit the body connections.'
+        : '这套装配由多个独立仿真刚体控制。请选择具体部件，或修改刚体连接。'),{code:'MODEL_ASSEMBLY_HAS_BODY_MOUNTS'});
       pose={...api.editablePose(selection),...pose};
       if (selection.kind==='imported') return updateImported({id:selection.modelId,nodeId:selection.nodeId,pose},{expected});
       const current=controller.get().models?.find(model=>model.id===selection.modelId);

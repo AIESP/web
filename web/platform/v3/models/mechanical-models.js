@@ -85,7 +85,8 @@ export function describeMechanicalModels(project,{bindings=[]}={}) {
         selection:{kind:'imported',modelId:model.id,nodeId:node.id}};
     });
     return {id:model.id,name:model.name,kind:'imported',selection:{kind:'imported',modelId:model.id},
-      source:model.source,parts,electronics:bindings.filter(binding=>binding.modelId===model.id)
+      source:model.source,parts,independentBodies:model.placements.some(placement=>placement.mount),
+      electronics:bindings.filter(binding=>binding.modelId===model.id)
         .map(binding=>({nodeId:binding.nodeId,controllerId:binding.controllerId,productId:binding.productId})),
       physics:modelPhysics(model,undefined,systems)};
   });

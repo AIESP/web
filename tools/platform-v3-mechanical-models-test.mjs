@@ -27,6 +27,7 @@ test('mechanical view excludes library electronics but preserves all project rec
   const {project}=await readProjectZip(new Blob([bytes]));
   const before=structuredClone(project),models=describeMechanicalModels(project,{bindings:STACKOMA_PRODUCT_BINDINGS});
   const assembly=models.find(model=>model.id==='stackoma-v6'),ids=assembly.parts.map(part=>part.id);
+  assert.equal(assembly.independentBodies,true);
   assert.ok(ids.includes('chassis'));assert.ok(ids.includes('wheel-rf'));
   for (const id of ['stackchan-unit','stackchan-head','stackchan-display','core2-unit','core2-display']) assert.ok(!ids.includes(id));
   const wheel=assembly.parts.find(part=>part.id==='wheel-rf');
