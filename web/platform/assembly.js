@@ -1,6 +1,7 @@
 import {reservedPins,withPinReservations} from './external-pins.js';
 import {analyzeConnectionTopology} from './connection-topology.js';
 import {connectorFamily,connectorForms,isMechanicalConnector,additionalAssemblyPorts,manufacturerAssemblyRestriction,draftPortDirection,unknownRoleConnector} from './assembly-connectors.js';
+import {normalizeAssemblyRotation,isAssemblyRotation} from './assembly-transform.js';
 // A portable editing graph. It never creates a guest peripheral or assumes that
 // equal connector housings imply equal pins, supply direction or mechanical fit.
 export const HOST_NODE = 'device:host';
@@ -18,7 +19,7 @@ export {labelFor as assemblyKindLabel};
 
 export function validateAssemblyShape(value,definitionIds) {
   const errors=[],issue=message=>errors.push({code:'ASSEMBLY',path:'/assembly',message});
-  if(!object(value)||Object.keys(value).some(k=>!['schemaVersion','revision','appliedRevision','devices','links','positions','positions3d'].includes(k)))return [{code:'ASSEMBLY',path:'/assembly',message:'Invalid assembly object.'}];
+  if(!object(value)||Object.keys(value).some(k=>!['schemaVersion','revision','appliedRevision','devices','links','positions','positions3d','rotations3d'].includes(k)))return [{code:'ASSEMBLY',path:'/assembly',message:'Invalid assembly object.'}];
   if(value.schemaVersion!=='1'||!Number.isSafeInteger(value.revision)||value.revision<0)issue('Assembly version/revision is invalid.');
   if(value.appliedRevision!==undefined&&(!Number.isSafeInteger(value.appliedRevision)||value.appliedRevision<0||value.appliedRevision>value.revision))issue('Applied revision is invalid.');
   if(!Array.isArray(value.devices)||value.devices.length>ASSEMBLY_LIMITS.devices)issue('At most 32 assembly devices are allowed.');
@@ -48,6 +49,10 @@ export function validateAssemblyShape(value,definitionIds) {
   if(value.positions3d!==undefined){
     if(!object(value.positions3d)||Object.keys(value.positions3d).length>33)issue('Invalid 3D layout positions.');
     else for(const [nodeId,point] of Object.entries(value.positions3d))if(!ids.has(nodeId)||!Array.isArray(point)||point.length!==3||point.some(n=>!Number.isFinite(n)||Math.abs(n)>10000))issue('Invalid 3D layout coordinate.');
+  }
+  if(value.rotations3d!==undefined){
+    if(!object(value.rotations3d)||Object.keys(value.rotations3d).length>33)issue('Invalid 3D layout rotations.');
+    else for(const [nodeId,rotation] of Object.entries(value.rotations3d))if(!ids.has(nodeId)||!isAssemblyRotation(rotation))issue('Invalid 3D layout quaternion; use a unit xyzw rotation for an existing node.');
   }
   if(!errors.length&&directedCycle(value))issue('Assembly links cannot contain a directed cycle.');
   return errors;
@@ -178,7 +183,7 @@ export function editAssembly(graph,command,ctx) {
     if(!next.devices.some(d=>d.id===command.id))fail('ASSEMBLY_DEVICE','找不到配件。');
     next.devices=next.devices.filter(d=>d.id!==command.id);
     for(const link of [...next.links])for(const side of ['a','b'])if(link[side]?.nodeId===command.id)detach(link,side);
-    if(next.positions)delete next.positions[command.id];if(next.positions3d)delete next.positions3d[command.id];
+    if(next.positions)delete next.positions[command.id];if(next.positions3d)delete next.positions3d[command.id];if(next.rotations3d)delete next.rotations3d[command.id];
   }else if(kind==='parameters'){
     const device=next.devices.find(d=>d.id===command.id);if(!device||!object(command.parameters))fail('ASSEMBLY_DEVICE','找不到配件或参数格式无效。');device.parameters=copy(command.parameters);
   }else if(kind==='binding'){
@@ -188,11 +193,15 @@ export function editAssembly(graph,command,ctx) {
     if(!ctx.nodes.has(command.id))fail('ASSEMBLY_DEVICE','找不到设备。');next.positions||={};next.positions[command.id]=copy(command.position);
   }else if(kind==='position3d'){
     if(!ctx.nodes.has(command.id))fail('ASSEMBLY_DEVICE','找不到设备。');next.positions3d||={};next.positions3d[command.id]=copy(command.position);
+  }else if(kind==='rotation3d'){
+    if(!ctx.nodes.has(command.id))fail('ASSEMBLY_DEVICE','找不到设备。');
+    let rotation;try{rotation=normalizeAssemblyRotation(command.rotation);}catch(error){fail('ASSEMBLY_INVALID',error.message);}
+    next.rotations3d||={};next.rotations3d[command.id]=rotation;
   }else if(kind==='arrange'){
     if(!Object.keys(next.positions||{}).length)return next;next.positions={};
-  }else if(kind==='clear'){next.devices=[];next.links=[];next.positions={};delete next.positions3d;}
+  }else if(kind==='clear'){next.devices=[];next.links=[];next.positions={};delete next.positions3d;delete next.rotations3d;}
   else fail('ASSEMBLY_COMMAND','未知拼搭命令。');
-  next.revision++;if(['position','position3d','arrange'].includes(kind)&&graph.appliedRevision===graph.revision)next.appliedRevision=next.revision;
+  next.revision++;if(['position','position3d','rotation3d','arrange'].includes(kind)&&graph.appliedRevision===graph.revision)next.appliedRevision=next.revision;
   const errors=validateAssemblyShape(next,ctx.definitions&&new Set(ctx.definitions.keys()));
   if(errors.length)fail('ASSEMBLY_INVALID',errors.map(e=>e.message).join(' '));
   if(directedCycle(next))fail('ASSEMBLY_CYCLE','连接会形成闭环；串接与装配不能循环。');

@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
+export {normalizeAssemblyRotations} from './assembly-transform.js';
 
 export function normalizeAssemblyPoses(value={}){
   if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length>33)throw Error('Assembly poses require at most 33 node positions');
