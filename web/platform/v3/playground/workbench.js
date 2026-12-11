@@ -6,6 +6,7 @@ import {mountSensorRig} from './rig-ui.js';
 import {scaleVehiclePose} from './vehicle-scale.js';
 import {mountGroundCourse} from './course-ui.js';
 import {courseScenarioGroups,listCourseScenarios,resolveCourseScenario} from './scenario-catalog.js';
+import {sampleCourseObject} from './object-motion.js';
 import {PLAYGROUND_CAMERAS,PLAYGROUND_IDS,normalizePlayground,playgroundPreset,playgroundWind,waterSample} from './presets.js';
 
 function defaultBody(specs) {
@@ -318,9 +319,22 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
         ...(config.id==='water'&&position?{water:waterSample(parameters,position)}:{})},
     };
   }
-  function inspectCourse({playgroundId,scenarioId,category,query,offset,limit}={}) {
+  function inspectCourse({playgroundId,scenarioId,objectId,category,query,offset,limit}={}) {
     const network=playgroundPreset(playgroundId??state.config?.id??'ground');
-    if (scenarioId) return resolveCourseScenario(scenarioId,network);
+    if(objectId){
+      const item=network?.objects.find(item=>item.id===objectId);
+      if(!item)throw new Error(tr('找不到这个场地对象。','The scene object is unavailable.'));
+      const active=network.id===state.config?.id;
+      return {playgroundId:network.id,units:'metres',source:'scene-contact-proxy',
+        object:structuredClone(sampleCourseObject(item,active?state.simTimeS??0:0,active?state.config.parameters:network.defaults))};
+    }
+    if (scenarioId) {
+      const item=resolveCourseScenario(scenarioId,network),zone=item.zone;
+      if(!zone)return item;
+      const count=zone.objectIds?.length??0,cap=Math.min(24,Number.isSafeInteger(limit)&&limit>0?limit:12);
+      return {...item,zone:{...zone,objectIds:(zone.objectIds??[]).slice(0,cap),
+        objectCount:count,omittedObjects:Math.max(0,count-cap)}};
+    }
     const page=listCourseScenarios({preset:network,category,query,offset,limit});
     return {...page,scenarios:page.scenarios.map(({id,name,category,zoneId,goal,trafficKind,support})=>
       ({id,name,category,zoneId,goal,...(trafficKind?{trafficKind}:{}),support})),
