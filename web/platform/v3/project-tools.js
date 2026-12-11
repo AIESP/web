@@ -5,6 +5,7 @@ import {firmwaresForProduct} from '../firmware-target.js';
 import {MAX_STEP_CYCLES} from '../../wasm/guest-clock.mjs';
 import {accessoryTestStimuli,accessoryTestTargets,runAccessoryTest} from './accessory-tests.js';
 import {instantiateActuatorPreset,listActuatorPresets} from './system/actuator-presets.js';
+import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './system/product-plant-spec.js';
 import {upsertParametricModel} from './models/parametric-model.js';
 import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,normalizePlayground,playgroundPreset} from './playground/presets.js';
 
@@ -77,9 +78,15 @@ function summarizeSystem(system) {
   };
 }
 function summarizeDevice(system,instanceId) {
-  const device=system.devices.find(item=>item.instanceId===instanceId || item.id===instanceId);
+  const device=system?.devices.find(item=>item.instanceId===instanceId || item.id===instanceId);
   if (!device) notFound('This peripheral is absent from the selected controller.');
   return {time:system.time,cycle:system.cycle,device};
+}
+function summarizeJoint(system,jointId) {
+  const joint=system?.plant?.joints.find(item=>item.id===jointId);
+  if (!joint) notFound('This joint is absent from the selected controller.');
+  return {time:system.time,cycle:system.cycle,joint,
+    externalTorqueNm:system.plant.environment.externalJointTorqueNm[jointId] ?? 0};
 }
 function relevance(needle, values) {
   if (!needle) return 1;
@@ -479,18 +486,26 @@ export function registerWorkbenchTools({
   add('system_apply','Apply a validated system including electronics and optional physics. Stops the previous device execution.',fields({
     spec:{type:['object','null'],maxProperties:16},controllerId:string(64),
   },['spec']),({spec,controllerId},transaction) => system.apply(spec,transaction,controllerId),{mutates:true,advancesEpoch:true});
-  add('system_observe','Read actual state for one controller. Supply instanceId for a compact live reading of one peripheral, including voltage and output enable.',fields({
-    controllerId:string(64),instanceId:string(64),
-  }),async ({controllerId,instanceId})=>{
+  add('system_observe','Read controller state. Supply instanceId for one peripheral’s voltage and output state, or jointId for one joint’s motion and external load.',fields({
+    controllerId:string(64),instanceId:string(64),jointId:string(64),
+  }),async ({controllerId,instanceId,jointId})=>{
+    if (instanceId && jointId) throw projectError('INVALID_ARGUMENTS','Select one peripheral or joint per reading.');
     const result=await systemRuntime(controllerId).readProductSystem();
-    return instanceId ? summarizeDevice(result,instanceId) : summarizeSystem(result);
+    if (instanceId) return summarizeDevice(result,instanceId);
+    if (jointId) return summarizeJoint(result,jointId);
+    return summarizeSystem(result);
   },{capabilities:['system']});
-  add('system_environment','Switch global battery power, configured battery packs or regulated rails, or set joint loads at the current guest boundary. externalJointTorqueNm replaces the complete load map.',fields({
-    powerEnabled:{type:'boolean'},controllerId:string(64),externalJointTorqueNm:{type:'object',additionalProperties:{type:'number',minimum:-2,maximum:2},maxProperties:32},
+  const torqueNm={type:'number',minimum:-MAX_EXTERNAL_JOINT_TORQUE_NM,maximum:MAX_EXTERNAL_JOINT_TORQUE_NM};
+  add('system_environment','Switch global power, battery packs or regulated rails. Use jointLoad to update and read back one joint’s external load, with 0 clearing it. externalJointTorqueNm replaces the complete load map.',fields({
+    powerEnabled:{type:'boolean'},controllerId:string(64),externalJointTorqueNm:{type:'object',additionalProperties:torqueNm,maxProperties:32},
+    jointLoad:fields({jointId:string(64),torqueNm},['jointId','torqueNm']),
     packEnabled:{type:'object',additionalProperties:{type:'boolean'},maxProperties:8},
     railEnabled:{type:'object',additionalProperties:{type:'boolean'},maxProperties:32},
-  }), ({controllerId,...patch},transaction) => sceneChange(transaction,()=>systemRuntime(controllerId).setProductEnvironment(patch)),{mutates:true,capabilities:['plant']});
-  add('system_device_fault','Change a routed instance connection, VCC, V+ or output enable. Use brief=true for a compact peripheral reading after the change.',fields({
+  }), ({controllerId,...patch},transaction) => sceneChange(transaction,async()=>{
+    const result=await systemRuntime(controllerId).setProductEnvironment(patch);
+    return patch.jointLoad && Object.keys(patch).length===1 ? summarizeJoint(result,patch.jointLoad.jointId) : result;
+  }),{mutates:true,capabilities:['plant']});
+  add('system_device_fault','Change a routed peripheral connection, voltage or output enable. VCC uses logicVoltageV. V+ uses servoVoltageV for a PCA9685 or supplyVoltageV for a Roller485 Lite. Read the device kind first if unknown. Use brief=true for a compact reading after the change.',fields({
     instanceId:string(),controllerId:string(64),brief:{type:'boolean'},patch:fields({connected:{type:'boolean'},logicVoltageV:{type:'number'},servoVoltageV:{type:'number'},supplyVoltageV:{type:'number'},outputEnabled:{type:'boolean'}}),
   },['instanceId','patch']), ({controllerId,brief=false,...input},transaction) => sceneChange(transaction,async ()=>{
     const result=await systemRuntime(controllerId).setProductDeviceState(input);

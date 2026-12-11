@@ -832,12 +832,8 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   }
 
   function changeLoad(jointId, value, settled) {
-    queueRangeCommand(`load:${jointId}`, 'system_environment', () => {
-      if (!list(system?.plant?.joints).some(joint => joint.kind === 'revolute' && joint.id === jointId)) {
-        throw new Error(t.waiting);
-      }
-      return {externalJointTorqueNm: {...system.plant.environment.externalJointTorqueNm, [jointId]: value}};
-    }, t.loadSet, settled ?? drawRuntime);
+    queueRangeCommand(`load:${jointId}`, 'system_environment',
+      {jointLoad:{jointId,torqueNm:value}}, t.loadSet, settled ?? drawRuntime);
   }
 
   function queueDeviceVoltage(instanceId, field, value, settled) {

@@ -520,7 +520,7 @@ export function normalizePlantDrive(samples) {
 }
 
 export function applyPlantEnvironment(value, current, joints, allowPwm = false, network) {
-  const params = object(value, ['powerEnabled', 'externalJointTorqueNm', ...(allowPwm ? ['pwm', 'drive'] : []),
+  const params = object(value, ['powerEnabled', 'externalJointTorqueNm', 'jointLoad', ...(allowPwm ? ['pwm', 'drive'] : []),
     ...(network ? ['packEnabled', 'railEnabled'] : [])], 'environment');
   const powerEnabled = params.powerEnabled === undefined
     ? current.powerEnabled : choice(params.powerEnabled, [true, false], 'environment.powerEnabled');
@@ -531,6 +531,14 @@ export function applyPlantEnvironment(value, current, joints, allowPwm = false, 
     externalJointTorqueNm = Object.fromEntries(Object.entries(next).map(([id, torque]) => [id, number(
       torque, -MAX_EXTERNAL_JOINT_TORQUE_NM, MAX_EXTERNAL_JOINT_TORQUE_NM, `environment.externalJointTorqueNm.${id}`,
     )]));
+  }
+  if (params.jointLoad !== undefined) {
+    const path = 'environment.jointLoad';
+    const load = object(params.jointLoad, ['jointId', 'torqueNm'], path);
+    const jointId = identifier(load.jointId, `${path}.jointId`);
+    if (joints.get(jointId)?.kind !== 'revolute') invalid(`${path}.jointId`, 'expected a revolute joint');
+    const torqueNm = number(load.torqueNm, -MAX_EXTERNAL_JOINT_TORQUE_NM, MAX_EXTERNAL_JOINT_TORQUE_NM, `${path}.torqueNm`);
+    externalJointTorqueNm = {...externalJointTorqueNm, [jointId]: torqueNm};
   }
   if (!network) return {powerEnabled, externalJointTorqueNm};
   const switchState = (key, items) => {

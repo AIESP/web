@@ -67,6 +67,19 @@ test('external joint loads increase model current and lower the actual hinge ang
   assert.equal(servo(withLoad).targetAngleRad, servo(unloaded).targetAngleRad);
 });
 
+test('single joint load changes preserve the other loads and reject malformed patches', async t => {
+  const plant = await createProductPlant(example());
+  t.after(() => plant.dispose());
+  plant.setEnvironment({externalJointTorqueNm: {tilt: -0.05, axle: -0.012}});
+  const changed = plant.setEnvironment({jointLoad: {jointId: 'tilt', torqueNm: 0.1}});
+  assert.deepEqual(changed.environment.externalJointTorqueNm, {tilt: 0.1, axle: -0.012});
+  assert.throws(() => plant.setEnvironment({jointLoad: {jointId: 'unknown', torqueNm: 0}}), /jointLoad.jointId/);
+  assert.throws(() => plant.setEnvironment({jointLoad: {jointId: 'tilt', torqueNm: 2.5}}), /jointLoad.torqueNm/);
+  assert.deepEqual(plant.setEnvironment({jointLoad: {jointId: 'tilt', torqueNm: 0}}).environment.externalJointTorqueNm,
+    {tilt: 0, axle: -0.012});
+  assert.deepEqual(plant.setEnvironment({externalJointTorqueNm: {}}).environment.externalJointTorqueNm, {});
+});
+
 test('supply switch preserves time and pose, then removes torque and reaches the gravity-loaded stop', async t => {
   const plant = await createProductPlant(example());
   t.after(() => plant.dispose());

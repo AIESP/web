@@ -43,7 +43,9 @@ try {
 }
 ```
 
-`step()` 固定推进一步。省略 `pwm` 会保持上次采样，提供空数组会清除。缺少、禁用或超出声明信号范围的 PWM 不产生驱动力。`setEnvironment({powerEnabled, externalJointTorqueNm})` 可单独更新环境，不推进时间，`step()` 也接受相同的可选环境字段。负载为以关节 ID 索引的力矩表，绝对值最多 2 N·m。提供新表会替换此前的整张表。暂停由 Worker 停止推进，重启从描述重新创建世界并释放旧世界。部件超出数值运行范围会停止推进，`snapshot().fault` 记录原因。
+`step()` 固定推进一步。省略 `pwm` 会保持上次采样，提供空数组会清除。缺少、禁用或超出声明信号范围的 PWM 不产生驱动力。`setEnvironment()` 在当前时刻更新电源或负载，`step()` 也接受相同的可选环境字段。负载的绝对值最多 2 N·m。`externalJointTorqueNm` 替换以关节 ID 索引的整张力矩表。`jointLoad: {jointId, torqueNm}` 更新单个转动关节，传入 0 即可卸载。暂停由 Worker 停止推进，重启从描述重新创建世界并释放旧世界。部件超出数值运行范围会停止推进，`snapshot().fault` 记录原因。
+
+「仿真 → 机械结构」中的负载和外设供电滑杆在松手时提交。Web AI 用 `system_environment` 的 `jointLoad` 调整单个关节，用 `system_device_fault` 的 `patch` 调整 VCC 或 V+。调用 `system_observe` 时可指定 `controllerId` 和 `jointId` 或 `instanceId`，读取对应关节或外设的当前状态。
 
 每次求解以该间隔开始时的关节角、角速度、负载和 PWM 求力矩。力矩受堵转力矩、速度和供电限制，成对施加到关节两侧。静态负载与各执行器的估计电流共同求解 `V = OCV − I × R`，并按 `I × dt / 3600` 更新安时。耗尽发生在区间内时，按可供电时间比例取平均力矩。断电轨在边界返回 `enabled: false`、`voltageV: 0` 与 `currentA: 0`。欠压与耗尽保持断开，重建仿真状态可重新使用初始电量。`actuators.sampleStep` 对应最近完成的步，保留该步的指令、施加的平均力矩和电流。`battery` 对应当前边界的供电状态，正常推进时电压和电流是该步的等效供电值，SOC 是该步之后的余量。
 
