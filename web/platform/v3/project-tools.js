@@ -10,7 +10,8 @@ import {upsertParametricModel} from './models/parametric-model.js';
 import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,normalizePlayground,playgroundPreset} from './playground/presets.js';
 import {resolveCourseScenario} from './playground/scenario-catalog.js';
 import {normalizeLights} from './playground/lighting.js';
-import {ownsControllerRoster} from './controller-identity.js';
+import {ownsControllerRoster,describeControllerContext} from './controller-identity.js';
+import {projectModelProductBindings} from './model-electronics.js';
 
 const string = (maxLength=240) => ({type:'string',minLength:1,maxLength});
 const searchText = {type:'string',maxLength:240};
@@ -107,7 +108,7 @@ function relevance(needle, values) {
 
 export function registerWorkbenchTools({
   registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes, targets, meshTools,
-  openPanel,getSelection,getKnowledge,getSkill,getModelPresentation=()=>null,getStickerService=()=>null,getPlayground=()=>null,
+  openPanel,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,getStickerService=()=>null,getPlayground=()=>null,
   setWorkbenchSpace,viewDevice,saveLocalProject,downloadProject,downloadManual,applyAssembly,
 }) {
   const tools = [];
@@ -119,6 +120,11 @@ export function registerWorkbenchTools({
   const targetRuntime = targetId => runtimes?.get(targetId) ?? api;
   const systemRuntime = targetId => targetRuntime(targetId ?? system.targetId?.());
   const firmwareTarget = targetId => targetId ?? (project().controllers ? 'primary' : undefined);
+  const inspectedController=id=>{
+    if(getControllerContext)return getControllerContext(id);
+    const value=project(),target=controller.getTarget?.(id??'primary') ?? {...value,id:'primary',primary:true,firmware:{root:'',scopeId:'primary'}};
+    return describeControllerContext(value,target,id=>catalog.products.find(product=>product.id===id));
+  };
   const apply = (operations, transaction) => transaction.commit(() =>
     controller.apply(operations,{expected:controller.getContext()}));
   const describeFiles = files => files.map(({path,addedLines,removedLines,startLine}) =>
@@ -130,14 +136,20 @@ export function registerWorkbenchTools({
     return value;
   };
 
-  add('project_context','Inspect the current project, selected object and executable firmware/board.',fields(),async () => {
+  add('project_context','Inspect the selected project controller, its source root, actual firmware/run state, and every project controller. Omit controllerId to inspect the current viewer selection.',fields({controllerId:string(64)}),async ({controllerId}) => {
     const value = project();
+    const selected=inspectedController(controllerId),target=controller.getTarget?.(selected.id) ?? value;
     const guests = runtimes?.multiple ? await runtimes.observe() : {};
+    const controllers=await Promise.all((targets?.list() ?? [{id:'primary'}]).map(async target=>{
+      const context=inspectedController(target.id),state=await targetRuntime(target.id).observe();
+      return {...target,...context,firmwareBuild:firmware.describe(firmwareTarget(target.id)),run:summarizeRun(state)};
+    }));
+    const state=await targetRuntime(selected.id).observe();
     return {
       name:value.name, ...controller.getContext(), selection:getSelection(),
-      files:Object.keys(value.files).sort(), firmwareBuild:firmware.describe(firmwareTarget()),
-      system:system.describe(), run:summarizeRun(await api.observe()), ...guests,
-      ...(targets&&runtimes?.multiple?{controllers:targets.list()}:{}),
+      selectedTargetId:selected.id,selectedController:selected,
+      files:Object.keys(value.files).sort(),selectedFiles:Object.keys(target.files??value.files).map(path=>selected.firmwareRoot+path).sort(),firmwareBuild:firmware.describe(firmwareTarget(selected.id)),
+      system:{...system.describe(selected.id),active:!!state.productSystem},run:summarizeRun(state),...guests,controllers,
     };
   });
   add('project_list_files','Search project filenames and text using a short string.',fields({
@@ -228,8 +240,8 @@ export function registerWorkbenchTools({
       }));
   });
   add('knowledge_read','Read a bounded excerpt of catalog-backed hardware facts and source links. Search for the specific peripheral, pin, or fact ID you need. Omit id for the current controller.',fields({
-    id:string(), query:searchText,limit:integer(1,16),
-  }),({id,query='',limit=6},transaction) => getKnowledge(id||project().scene?.productId,{query,limit,signal:transaction.signal}));
+    id:string(),controllerId:string(64),query:searchText,limit:integer(1,16),
+  }),({id,controllerId,query='',limit=6},transaction) => getKnowledge(id||inspectedController(controllerId).productId,{query,limit,signal:transaction.signal}));
   add('skill_read','Read a versioned workflow for firmware, assembly, product modeling or verification.',fields({
     id:option('firmware','assembly','modeling','verification'),
   },['id']),({id},transaction) => getSkill(id,transaction.signal));
@@ -451,9 +463,15 @@ export function registerWorkbenchTools({
     try { return instantiateActuatorPreset(presetId,options); }
     catch (error) { throw projectError('INVALID_ACTUATOR',error.message); }
   });
-  add('model_context','Read the selected controller’s model dimensions and anchors. List the project’s parametric models and imported meshes.',fields(),()=>{
-    const value=project();
-    return {productId:value.scene?.productId,presentation:compactModelPresentation(getModelPresentation()),models:(value.models||[]).map(model=>{
+  add('model_context','Read selected controller catalog dimensions and explicit assembly bindings. Measured anchors are available only for the displayed primary host and are never relabelled as another controller. List project mechanical models.',fields({controllerId:string(64)}),({controllerId})=>{
+    const value=project(),selected=inspectedController(controllerId),product=catalog.products.find(product=>product.id===selected.productId);
+    const host=compactModelPresentation(getModelPresentation()),matches=selected.id==='primary'&&host?.productId===selected.productId;
+    const size=product?.dimensions;
+    const selectedCatalogDimensionsMm=size?.unit==='mm'&&[size.width,size.height,size.depth].every(Number.isFinite)?[size.width,size.height,size.depth]:null;
+    return {productId:selected.productId,controllerId:selected.id,selectedController:selected,selectedCatalogDimensionsMm,
+      presentation:matches?host:null,presentationControllerId:'primary',
+      ...(!matches?{displayedHostPresentation:host,presentationUnavailableReason:'SELECTED_CONTROLLER_IS_NOT_DISPLAYED_HOST'}:{}),
+      bindings:projectModelProductBindings(value).filter(binding=>binding.controllerId===selected.id),models:(value.models||[]).map(model=>{
       const {id,name,productId,anchor,jointId}=model;
       return model.kind==='imported-mesh' ? {id,name,kind:model.kind,nodes:model.nodes.length,assemblyId:model.assemblyId} :
         {id,name,productId,anchor,jointId:jointId??null};

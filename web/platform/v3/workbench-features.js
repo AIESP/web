@@ -73,7 +73,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       const [{createProvider},{createAgentSession}]=await Promise.all([import('./agent/provider.js'),import('./agent/session.js')]);
       const provider=createProvider({...createLocalModelProviderOptions({baseUrl,token,...health.llm}),apiKey:token,
         getImage:id=>workbench.playground?.image(id)});
-      const agentSession=await createAgentSession({registry:services.registry,getContext:project.controller.getContext,
+      const agentSession=await createAgentSession({registry:services.registry,getContext:project.controller.getContext,getControllerContext:()=>workbench.getControllerContext(),
         provider,onEvent:workbench.onAgentEvent});
       workbench.setAgentSession(agentSession,health.llm.model);
       result.textContent=tr('模型与宿主已配置。','Model and host configured.');
@@ -162,6 +162,9 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   const targetList=create('ul',null,'v3-controller-list');
   targetList.setAttribute('aria-label',tr('项目主控','Project controllers'));
   const selectedDetails=create('section',null,'v3-controller-details');
+  const keyboardSection=targets.querySelector('.keyboard-section'),keyboardCaption=create('p',null,'helper v3-keyboard-target');
+  keyboardCaption.dataset.controllerId='primary';keyboardSection?.querySelector('.section-label')?.after(keyboardCaption);
+  cleanups.push(()=>keyboardCaption.remove());
   selectedDetails.setAttribute('aria-label',tr('所选主控信息','Selected controller information'));
   const controllerActions=create('div',null,'v3-controller-project-actions');
   const addController=button(tr('添加主控','Add controller'),()=>workbench.openControllerCatalog({action:'add'}),'v3-button v3-primary');
@@ -245,7 +248,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   workbench.mounts.resources.firmware.prepend(scopeLabel);
   targets.prepend(pane);
   let targetFirmware;
-  function paintControllerSelection({focus=false}={}) {
+  function paintControllerSelection({focus=false,updateView=false,selectObject=false}={}) {
     const target=project.controller.getTarget(firmwareController),identity=controllerIdentity(target,getProduct),current=project.controller.get();
     const multiple=project.listTargets().length>1;
     for(const choose of targetList.querySelectorAll('[data-controller-id]'))choose.setAttribute('aria-pressed',String(choose.dataset.controllerId===firmwareController));
@@ -265,7 +268,10 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     viewContext.replaceChildren(create('span',wholeDevice?tr('整机视图','Whole-device view'):tr('设备视图','Device view')),
       create('strong',`${tr('所选主控','Selected controller')}：${identity.name}`));
     const title=doc.getElementById('stage-title');if(title)title.textContent=wholeDevice?`${current.name} · ${tr('整机','Assembly')}`:controllerIdentity(project.controller.getTarget('primary'),getProduct).name;
-    sceneView?.selectProjectController?.({controllerId:target.id,productId:identity.productId,focus});
+    const primary=workbench.getControllerContext('primary');
+    keyboardCaption.textContent=`${tr('键盘控制','Keyboard controls')}：${primary.name} · ${primary.roleLabel}${target.id!=='primary'?`。${tr('当前查看','Viewing')}：${identity.name}`:''}`;
+    if(updateView)sceneView?.selectProjectController?.({controllerId:target.id,productId:identity.productId,focus,selectObject});
+    workbench.refreshControllerContext?.();
     load.textContent=runtimes.multiple ? tr('装载此固件','Load this firmware') : tr('装载并运行','Load and run');
     paintBuild();targetFirmware?.refresh();refreshSystemSelection();
   }
@@ -274,6 +280,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     paintControllerSelection(options);
   }
   workbench.selectController=(id,options={})=>project.selectController(id,options);
+  workbench.getControllerContext=(id)=>project.getControllerContext(id,{locale:doc.documentElement.lang});
   Object.defineProperty(workbench,'selectedControllerId',{configurable:true,get:()=>firmwareController});
   workbench.refreshControllerSelection=()=>paintControllerSelection({focus:false});
   function refreshFirmwareTargets() {
@@ -281,7 +288,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     const roster=ownsControllerRoster(project.controller.get());
     scopeLabel.hidden=current.length<2;
     targetList.hidden=!roster;
-    if (!current.some(target=>target.id===firmwareController)){firmwareController='primary';project.selectController('primary',{focus:false});}
+    if (!current.some(target=>target.id===firmwareController)){firmwareController='primary';project.selectController('primary',{focus:false,active:false});}
     const legacy=targets.querySelector(':scope > .panel-section:not(.keyboard-section)');
     legacy?.classList.toggle('v3-controller-catalog-hidden',roster);
     const search=doc.getElementById('search-devices');
@@ -292,6 +299,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     disposeControllerMenus();
     targetList.replaceChildren(...current.map(target=>{
       const identity=controllerIdentity(target,getProduct);
+      const context=workbench.getControllerContext(target.id);
       const row=create('li',null,'v3-controller-item');
       const choose=button('',()=>{
         workbench.selectController(target.id,{focus:true});
@@ -301,7 +309,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       choose.setAttribute('aria-pressed',String(target.id===firmwareController));
       const shared=current.filter(other=>other.firmwareScopeId===target.firmwareScopeId).length>1;
       const meta=create('span',null,'v3-controller-meta');
-      meta.append(create('small',target.primary?tr('主控','Primary controller'):tr('另一个主控','Additional controller'),'v3-controller-role'),
+      meta.append(create('small',context.roleLabel,'v3-controller-role'),
         create('small',shared?tr('共用源码','Shared source'):tr('独立固件','Separate firmware'),'v3-controller-firmware'));
       choose.append(create('span',identity.name,'v3-controller-name'),meta);
       if(identity.alias)choose.append(create('span',`${tr('项目名称','Alias')}：${identity.alias}`,'v3-controller-alias'));
@@ -318,9 +326,9 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     applyControllerSelection(firmwareController);
   }
   scopeSelect.addEventListener('change',()=>workbench.selectController(scopeSelect.value,{focus:false}));
-  cleanups.push(services.subscribe(event=>{if(event.type==='controller-selected')applyControllerSelection(event.controllerId,{focus:event.focus});}));
+  cleanups.push(services.subscribe(event=>{if(event.type==='controller-selected')applyControllerSelection(event.controllerId,{focus:event.focus,updateView:true,selectObject:event.active!==false});}));
   cleanups.push(project.controller.subscribe(refreshFirmwareTargets));
-  project.selectController(firmwareController,{focus:false});
+  project.selectController(firmwareController,{focus:false,active:false});
   refreshFirmwareTargets();
   targetFirmware=mountTargetFirmware({container:workbench.mounts.resources.firmware,project,firmware,runtimes,api,execute,getProduct,getFirmwares,
     workbench,selected:()=>firmwareController,onError,onBuild:()=>build.click()});

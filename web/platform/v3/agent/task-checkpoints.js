@@ -2,6 +2,7 @@
 // Call save() only with the already provider-redacted result of session.suspend().
 import {assertSafeJson,projectContext,assertProjectContext} from '../project.js';
 import {createIndexedDbProjectMetadata,createMemoryProjectMetadata} from '../project-storage.js';
+import {normalizeControllerContext} from './controller-scope.js';
 
 export const TASK_CHECKPOINT_KIND='aiesp-agent-pause';
 export const TASK_CHECKPOINT_LIMITS=Object.freeze({bytes:512*1024,projects:16,hardBytes:2*1024*1024,hardProjects:32});
@@ -49,6 +50,7 @@ export function validateSettledTaskCheckpoint(input,{context,maxBytes=TASK_CHECK
   if(checkpoint.status!=='paused'||checkpoint.toolInFlight!==false)fail('CHECKPOINT_NOT_SETTLED','Persist only an agent task that has safely paused after its tool receipt.');
   const bound=projectContext(checkpoint.config.context);
   if(Object.keys(checkpoint.config.context).length!==3||typeof checkpoint.config.taskId!=='string'||!checkpoint.config.taskId||checkpoint.config.taskId.length>128||!Number.isSafeInteger(checkpoint.failures)||checkpoint.failures<0||!Array.isArray(checkpoint.toolReceipts))fail('INVALID_TASK_CHECKPOINT','The task identity or context is invalid.');
+  if(Object.hasOwn(checkpoint.config,'controllerContext'))checkpoint.config.controllerContext=normalizeControllerContext(checkpoint.config.controllerContext);
   if(checkpoint.pending!==null){
     if(!object(checkpoint.pending)||!['model','tool'].includes(checkpoint.pending.type)||typeof checkpoint.pending.requestId!=='string'||checkpoint.pending.requestId.length>512||!checkpoint.pending.requestId.startsWith(checkpoint.config.taskId+':')||!same(projectContext(checkpoint.pending.context),bound))fail('INVALID_TASK_CHECKPOINT','The pending task effect does not match its project context.');
   }

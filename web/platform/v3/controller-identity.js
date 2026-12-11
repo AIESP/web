@@ -1,4 +1,4 @@
-import {hasStackomaV6Assembly} from './examples/stackoma-v6/products.js';
+import {hasStackomaV6Assembly,STACKOMA_PRODUCT_BINDINGS} from './examples/stackoma-v6/products.js';
 import {projectModelProductBindings} from './model-electronics.js';
 
 export const ownsControllerRoster=project=>!!project.controllers || (project.models?.length ?? 0)>0;
@@ -10,6 +10,20 @@ export function controllerIdentity(target,getProduct) {
   const name=product?.name ?? target.productId ?? target.scene?.productId ?? target.id;
   return {id:target.id,productId:product?.id ?? target.productId ?? target.scene?.productId ?? null,
     name,alias:target.name && target.name!==name && target.name!=='Primary' ? target.name : null,product};
+}
+
+export function describeControllerContext(project,target,getProduct,{locale='zh-CN'}={}) {
+  const identity=controllerIdentity(target,getProduct),en=/^en\b/i.test(locale);
+  const custom=project.workspace?.controllerRoles?.[target.id];
+  const binding=hasStackomaV6Assembly(project)&&projectModelProductBindings(project).find(binding=>binding.controllerId===target.id&&binding.productId===identity.productId);
+  const known=binding&&STACKOMA_PRODUCT_BINDINGS.find(source=>source.controllerId===binding.controllerId&&source.productId===binding.productId&&source.modelId===binding.modelId&&source.nodeId===binding.nodeId);
+  let role=target.primary?'primary':'additional',roleSource='project-instance';
+  if(known){role=known.controllerId==='primary'?'head':'chassis';roleSource='stackoma-v6-profile';}
+  let roleLabel=({head:en?'Head controller':'头部主控',chassis:en?'Chassis controller':'底盘主控',primary:en?'Project primary instance':'项目主实例',additional:en?'Additional controller':'附加主控'})[role];
+  if(typeof custom==='string'&&custom.trim()&&custom.length<=100){role='custom';roleLabel=custom.trim();roleSource='project-metadata';}
+  return {id:target.id,name:identity.name,alias:identity.alias,primary:!!target.primary,role,roleLabel,roleSource,
+    productId:identity.productId,firmwareRoot:target.firmware?.root??'',firmwareScopeId:target.firmware?.scopeId??target.firmwareScopeId??'primary',
+    systemConfigured:target.system?.type==='aiesp-system'};
 }
 
 export function projectControllerBindings(project,controllerId) {

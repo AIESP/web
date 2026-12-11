@@ -16,6 +16,7 @@
 .v3-controller-context{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;font-size:11px;line-height:1.6;color:var(--muted)}
 .v3-controller-context strong{font-weight:600;color:var(--ink)}
 .v3-controller-catalog-hidden{display:none!important}
+.v3-keyboard-target{font-size:11px;line-height:1.65;overflow-wrap:anywhere}
 .v3-system-target{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:12px}
 .v3-system-target .helper{margin:0;flex-basis:100%}
 @media(prefers-color-scheme:dark){html[data-theme="dark"] .v3-controller-warning{background:#332b1b;color:#edcc88;border-color:#695837}}

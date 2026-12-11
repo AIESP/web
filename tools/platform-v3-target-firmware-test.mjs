@@ -107,6 +107,33 @@ test('actual hardware labels expose a stale project alias instead of disguising 
   assert.equal((await services.execute('controller_list')).find(target=>target.id==='primary').productName,'Controller A');
 });
 
+test('selected controller context, knowledge and model metadata agree while legacy run_read still reads the primary',async t=>{
+  const scopedCatalog={...catalog,products:catalog.products.map((product,index)=>({...product,
+    dimensions:index?{unit:'mm',width:54,height:54,depth:16}:{unit:'mm',width:70,height:100,depth:40},knowledgeUrl:`./knowledge/${product.id}.json`}))};
+  const fetched=[];
+  const {services}=await fixture(t,{catalog:scopedCatalog,browserFetch:async url=>{fetched.push(String(url));return new Response(JSON.stringify({summary:'Scoped facts',facts:[],sources:[]}));}});
+  services.setWorkbench({modelPresentation:()=>({productId:'board-a',status:'ready',catalogDimensionsMm:[70,100,40],anchors:[{id:'primary-top'}]})});
+  await services.project.importTargetFirmware('primary',binary('head.bin',[1,2,3]));
+  await services.project.importTargetFirmware('chassis',binary('chassis.bin',[9,8,7]));
+  await services.execute('firmware_load',{controllerId:'primary',source:'project'});await services.execute('firmware_load',{controllerId:'chassis',source:'project'});
+  services.project.selectController('chassis',{focus:false});
+  const selected=services.project.getControllerContext();
+  assert.equal(selected.id,'chassis');assert.equal(selected.productId,'board-b');assert.equal(selected.firmwareRoot,'firmware/chassis/');
+  assert.equal(selected.role,'additional');assert.equal(selected.roleSource,'project-instance');
+  const context=await services.execute('project_context');
+  assert.equal(context.selectedTargetId,'chassis');assert.equal(context.run.productId,'board-b');assert.equal(context.system.controllerId,'chassis');
+  assert.ok(context.selectedFiles.length>0&&context.selectedFiles.every(path=>path.startsWith('firmware/chassis/')));
+  assert.deepEqual(context.controllers.map(target=>[target.id,target.productId,target.run.productId]),[['primary','board-a','board-a'],['chassis','board-b','board-b']]);
+  assert.notEqual(context.controllers[0].run.firmware.artifacts[0].sha256,context.controllers[1].run.firmware.artifacts[0].sha256);
+  assert.equal((await services.execute('run_read')).productId,'board-a');
+  assert.equal((await services.execute('knowledge_read')).id,'board-b');assert.ok(fetched.at(-1).endsWith('/board-b.json'));
+  assert.equal((await services.execute('knowledge_read',{id:'board-a'})).id,'board-a');
+  const model=await services.execute('model_context');
+  assert.equal(model.productId,'board-b');assert.deepEqual(model.selectedCatalogDimensionsMm,[54,54,16]);assert.equal(model.presentation,null);
+  assert.equal(model.displayedHostPresentation.productId,'board-a');assert.equal(model.presentationControllerId,'primary');
+  assert.deepEqual((await services.execute('model_context',{controllerId:'primary'})).presentation.anchors,[{id:'primary-top'}]);
+});
+
 test('unstarted assemblies have complete initial body poses and live poses from each controller supersede only that body',()=>{
   const project={system:{},controllers:{targets:[{id:'primary'},{id:'chassis',system:{plant:{bodies:[{id:'base',positionM:[0,1,0]},{id:'wheel'}]}}}]}};
   const before=projectPlantBodies(project);
@@ -197,6 +224,8 @@ test('explicit Stackoma repair restores only controller definitions and retains 
   await services.project.restoreExampleControllers();
   const after=services.project.controller.get();
   assert.equal(after.scene.productId,'m5stack-k151');assert.equal(services.project.controller.getTarget('chassis').scene.productId,'m5stack-k010-v11');
+  assert.equal(services.project.getControllerContext('primary').role,'head');assert.equal(services.project.getControllerContext('chassis').role,'chassis');
+  assert.equal(services.project.getControllerContext('chassis').roleSource,'stackoma-v6-profile');
   assert.deepEqual(after.models,before.models);assert.deepEqual(after.files,before.files);assert.deepEqual(after.resources,before.resources);assert.deepEqual(after.build,before.build);
   assert.equal((await primary.observe()).namespace,primaryNamespace);assert.equal((await services.runtimes.get('chassis').observe()).namespace,peerNamespace);
   assert.equal(services.runtimes.get('chassis'),peer);assert.equal(peers.length,1);

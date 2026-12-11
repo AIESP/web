@@ -9,7 +9,7 @@ import {createFirmwareBuildService} from './firmware/build-service.js';
 import {DEFAULT_FIRMWARE_TEMPLATE} from './firmware/client.js';
 import {registerWorkbenchTools, summarizeRun} from './project-tools.js';
 import {registerModelEditorTools} from './models/editor-tools.js';
-import {projectControllerBindings,stackomaControllerConflicts,controllerMechanicalReferences,ownsControllerRoster} from './controller-identity.js';
+import {projectControllerBindings,stackomaControllerConflicts,controllerMechanicalReferences,ownsControllerRoster,describeControllerContext} from './controller-identity.js';
 import {buildProjectShare, readProjectShare} from './project-sharing.js';
 import {createRunTimeline} from './timeline.js';
 import {createControllerRuntimes} from './controller-runtimes.js';
@@ -394,10 +394,15 @@ export async function createWorkbenchServices({
     }
     return listProjectTargets(controller.get());
   };
-  const selectController = (id,{focus=true}={}) => {
+  const getControllerContext = (id,options={}) => {
+    const current=controller.get();
+    const selected=id ?? (listProjectTargets(current).some(target=>target.id===selectedControllerId)?selectedControllerId:'primary');
+    return describeControllerContext(current,controller.getTarget(selected),id=>catalog.products.find(product=>product.id===id),options);
+  };
+  const selectController = (id,{focus=true,active=true}={}) => {
     const target=controller.getTarget(id);
     selectedControllerId=id;
-    publish({type:'controller-selected',controllerId:id,focus});
+    publish({type:'controller-selected',controllerId:id,focus,active});
     return {controllerId:id,productId:target.scene.productId,name:catalog.products.find(item=>item.id===target.scene.productId)?.name ?? target.scene.productId};
   };
   const modelFailure=error=>{throw typeof error.code==='string'&&/^[A-Z_]+$/.test(error.code) ? projectError(error.code,error.message) : error;};
@@ -538,8 +543,8 @@ export async function createWorkbenchServices({
     targetId:()=>selectedControllerId && listProjectTargets(controller.get()).some(target=>target.id===selectedControllerId) ? selectedControllerId :
       systemOf(controller.get()) ? 'primary' : controller.get().controllers?.targets.find(target=>!!systemOf(target))?.id ?? 'primary',
     selectTarget:selectController,
-    describe() {
-      const value=controller.getTarget(this.targetId());
+    describe(controllerId=this.targetId()) {
+      const value=controller.getTarget(controllerId);
       return {controllerId:value.id,configured:!!systemOf(value),active:value.primary ? !!state.productSystem : null,
         available:value.primary ? !!capabilities.productSystem?.configurable : !!systemOf(value)};
     },
@@ -638,7 +643,7 @@ export async function createWorkbenchServices({
       select:(id,options)=>workbench?.selectController ? workbench.selectController(id,options) : selectController(id,options)},
     meshTools,
     applyAssembly:applyAssemblyGraph ? transaction=>applyAssemblyGraph(next=>exclusive(()=>configureSceneNow(next,transaction))) : undefined,
-    getSelection:()=>layout.get().selection,
+    getSelection:()=>layout.get().selection,getControllerContext,
     openPanel:id=>!!workbench?.openPanel(id),
     setWorkbenchSpace:async space=>{await workbench.setSpace(space);return {space:workbench.space};},
     viewDevice:options=>workbench.viewDevice(options),
@@ -668,6 +673,7 @@ export async function createWorkbenchServices({
     configureTarget,
     restoreExampleControllers,
     selectController,
+    getControllerContext,
     selectedControllerId:()=>selectedControllerId,
     removeTarget,
     async importTargetFirmware(id,input) {
