@@ -1102,7 +1102,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function up(event) {
     if (playgroundRoot.visible) return;
     if(event.pointerType==='touch'&&pinch.up(event.pointerId)){clearHover();return;}
-    if(editGestures.up(event.pointerId,event.type!=='pointerup')){clearHover();return;}
+    if(editGestures.up(event.pointerId,event.type!=='pointerup')){clearHover();observerControls?.sync();draw();return;}
     if(stickerPointer?.id===event.pointerId){const tap=event.type==='pointerup'&&Math.hypot(event.clientX-stickerPointer.x,event.clientY-stickerPointer.y)<6;stickerPointer=null;if(tap)stickers.placeAt(hit(event));}
     coverDrags.delete(event.pointerId);const orbit=router.kind(event.pointerId)==='orbit';router.up(event.pointerId,event.type!=='pointerup');encoderMeshes.delete(event.pointerId);touchContacts.delete(event.pointerId);if(orbit&&!observerEnabled()){clearOrientationTimers();publishOrientation(false);}if(!router.activeCount)clearHover();
   }
@@ -1150,7 +1150,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   }});
   if(renderer&&frontByDefault)observerControls=createViewerObserverControls({canvas:renderer.domElement,mount,cameraController:observer,
     getEditMode:()=>objectEditMode,onEditModeChange:setObjectEditMode,canEdit:()=>isSelectedObjectEditable()&&!!selectedObjectRoot(),
-    isEnabled:()=>observerEnabled()&&mode==='3d'&&!playgroundRoot.visible&&!objectRotationDrag&&!editGestures.current,
+    isEnabled:event=>observerEnabled()&&mode==='3d'&&!playgroundRoot.visible&&(!event||!objectRotationDrag&&!editGestures.current),
     onFit:()=>fitObserverView(),onFront:()=>fitObserverView({front:true}),onModeChange:mode=>{if(mode==='free'){rotationGizmo?.cancel();objectEditMode='observe';mount.dataset.objectEditMode=objectEditMode;}releaseInputs();},onChange:()=>{frameCamera();draw();},onError:error=>onUnsupported(error.message)});
   function preventViewerContextMenu(event){if(observerEnabled()&&!playgroundRoot.visible&&mode==='3d')event.preventDefault();}
   renderer?.domElement.addEventListener('contextmenu',preventViewerContextMenu);

@@ -26,6 +26,8 @@ async page=>{
   check(JSON.stringify(after.camera.eyeMm)!==JSON.stringify(before.camera.eyeMm),'Dragging a visible part in observation mode moves the camera');
   check(JSON.stringify(after.poses)===JSON.stringify(before.poses),'Observation does not move mechanical parts');
   check(JSON.stringify(after.orientation)===JSON.stringify(before.orientation),'Observation does not alter IMU orientation');
+  check(await page.getByRole('group',{name:'观察相机控制',exact:true}).isVisible(),'Observer controls remain visible after releasing a drag');
+  const back=page.getByRole('tab',{name:'← 部件列表',exact:true});if(await back.isVisible())await back.click();
   await page.getByRole('treeitem').filter({hasText:'arm-gripper-r'}).click();
   await page.getByRole('button',{name:'旋转部件',exact:true}).click();
   const handle=page.getByRole('button',{name:'绕 Y 轴拖动旋转；Shift 精细吸附'});
@@ -38,5 +40,5 @@ async page=>{
   await handle.press('Escape');
   check((await snapshot()).mode==='observe','Escape leaves editing mode');
   await page.evaluate(async pose=>aiespWorkbench.projectModels.applyTransform(pose,{selection:{kind:'imported',modelId:'stackoma-v6',nodeId:'arm-gripper-r'}}),before.poses[2]);
-  return {passed:true,checks:7,observationPreservesAssembly:true,explicitRotation:true,escapeReturnsToObserve:true};
+  return {passed:true,checks:8,observationPreservesAssembly:true,explicitRotation:true,escapeReturnsToObserve:true};
 }
