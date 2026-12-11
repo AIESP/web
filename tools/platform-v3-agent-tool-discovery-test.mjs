@@ -1,0 +1,180 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createAgentSession} from '../web/platform/v3/agent/session.js';
+import {createToolDiscovery} from '../web/platform/v3/agent/tool-discovery.js';
+import {createCommandRegistry} from '../web/platform/v3/commands.js';
+import {createMemoryProjectMetadata} from '../web/platform/v3/project-storage.js';
+import {createTaskCheckpointStore,validateSettledTaskCheckpoint} from '../web/platform/v3/agent/task-checkpoints.js';
+
+const wasmBytes=await readFile(new URL('../web/platform/v3/agent/wasm/aiesp_agent_wasm_bg.wasm',import.meta.url));
+const clone=value=>structuredClone(value);
+const bytes=value=>new TextEncoder().encode(JSON.stringify(value)).byteLength;
+const target=id=>({id,name:id,productId:id==='chassis'?'core2':'stackchan',firmwareRoot:`firmware/${id}/`,firmwareScopeId:id});
+const baseNames=['project_context','skill_read','project_list_files','project_read_file','project_write_file','project_apply_files','workbench_open_panel','workbench_space'];
+function fixture({collisions=false}={}){
+  let current={projectId:'discovery-fixture',revision:0,epoch:1};
+  const getContext=()=>clone(current),executions=[],registry=createCommandRegistry({getContext});
+  const basic={type:'object',properties:{controllerId:{type:'string'}},additionalProperties:false};
+  const register=(name,inputSchema=basic,mutates=false,description=`Use ${name} for the current project.`)=>registry.register({name,inputSchema,mutates,description},(args,tx)=>{
+    executions.push({name,args:clone(args)});
+    if(mutates)tx.commit(()=>{current={...current,revision:current.revision+1};});
+    return {args:clone(args),verified:true};
+  });
+  for(const name of baseNames)register(name);
+  for(const name of ['model_context','model_select','model_part_set','model_mesh_inspect','model_assembly_inspect','firmware_build','run_read','run_start','controller_select','spectral_calibrate','concealed_sensor_read'])register(name);
+  register('model_save',{type:'object',properties:{controllerId:{type:'string'},widthMm:{type:'number'},lengthMm:{type:'number'},heightMm:{type:'number'}},additionalProperties:false},true,'Create or update a mechanical part model with measured dimensions.');
+  register('project_connections',{type:'object',properties:{scopeControllerId:{type:'string'}},additionalProperties:false});
+  for(let index=0;index<50;index++)register(`unusual_capability_${index}`,{
+    type:'object',properties:{mode:{type:'string',enum:Array.from({length:18},(_,value)=>`independent-feature-${index}-mode-${value}-precision-setting`)},parameter:{type:'number',minimum:0,maximum:100},controllerId:{type:'string'}},additionalProperties:false,
+  },false,`Specialized capability ${index} for an independent workbench function, including its supported modes and device measurements.`);
+  if(collisions){register('tool_search');register('aiesp_tool_search');}
+  const definitions=()=>registry.list().map(({name,description,inputSchema,mutates})=>({name,description,inputSchema,mutates}));
+  return {getContext,registry,executions,definitions};
+}
+const answer={text:'Completed with actual tool receipts.',toolCalls:[]};
+const call=(name,args={},id=name)=>({id,name,arguments:args});
+
+test('all-tools is the default API contract and discovery can be enabled per message',async()=>{
+  const f=fixture(),requests=[];
+  const session=await createAgentSession({...f,wasmBytes,provider:{complete:async request=>{requests.push(clone(request));return answer;}}});
+  try{
+    assert.equal((await session.run('Inspect the project.')).status,'completed');
+    assert.deepEqual(requests[0].tools,f.definitions());
+    assert.equal((await session.checkpoint()).config.toolDiscovery,undefined);
+    assert.equal((await session.run('Inspect the project.',{toolDiscovery:true})).status,'completed');
+    assert(requests[1].tools.some(tool=>tool.name==='tool_search'));
+    assert(requests[1].tools.length<requests[0].tools.length/3);
+    assert((await session.checkpoint()).config.toolDiscovery.enabledNames.includes('project_context'));
+  }finally{session.dispose();f.registry.close();}
+});
+
+test('real Rust core keeps every original tool while provider schemas shrink and opaque exact names expose unchanged schemas',async()=>{
+  const f=fixture(),requests=[],events=[];
+  const session=await createAgentSession({...f,wasmBytes,toolDiscovery:true,onEvent:event=>events.push(clone(event)),provider:{complete:async request=>{
+    requests.push(clone(request));
+    if(request.turn===1){
+      assert(!request.tools.some(tool=>tool.name==='spectral_calibrate'));
+      return {text:'',toolCalls:[call('tool_search',{names:['spectral_calibrate','not_registered']})]};
+    }
+    if(request.turn===2){
+      assert.deepEqual(request.tools.find(tool=>tool.name==='spectral_calibrate'),f.definitions().find(tool=>tool.name==='spectral_calibrate'));
+      return {text:'',toolCalls:[call('spectral_calibrate')]};
+    }
+    return answer;
+  }}});
+  try{
+    const result=await session.run('Inspect the current project.');assert.equal(result.status,'completed');
+    const checkpoint=await session.checkpoint();
+    assert.equal(checkpoint.config.tools.length,f.definitions().length+1);
+    assert.deepEqual(checkpoint.config.tools.map(tool=>tool.name),[...f.definitions().map(tool=>tool.name),'tool_search']);
+    assert(bytes(requests[0].tools)<bytes(checkpoint.config.tools)/5);
+    const receipt=events.find(event=>event.type==='tool_result'&&event.result.name==='tool_search').result.value;
+    assert.deepEqual(receipt.exposed,['spectral_calibrate']);assert.deepEqual(receipt.notFound,['not_registered']);
+    assert.equal(JSON.stringify(receipt).includes('inputSchema'),false);
+    assert(receipt.matches.every(tool=>tool.description.length<=180));
+    assert.equal(f.executions[0].name,'spectral_calibrate');
+    assert(events.some(event=>event.type==='tool_discovery'&&event.registeredTools===f.definitions().length));
+  }finally{session.dispose();f.registry.close();}
+});
+
+test('directory pagination covers all capabilities without loading their schemas; descriptions and queries also discover tools',()=>{
+  const f=fixture();try{
+    const discovery=createToolDiscovery(f.definitions(),{prompt:'Inspect the project.'}),initial=discovery.stats().providerTools,found=[];
+    let offset=0;
+    do{
+      const page=discovery.search({query:'*',offset,limit:7});found.push(...page.matches.map(tool=>tool.name));
+      assert.deepEqual(page.exposed,[]);assert.equal(discovery.stats().providerTools,initial);offset=page.nextOffset;
+    }while(offset!==null);
+    assert.deepEqual(found,f.definitions().map(tool=>tool.name));
+    assert(discovery.search({query:'spectral_calibrate'}).exposed.includes('spectral_calibrate'));
+    assert(discovery.search({query:'measured dimensions'}).exposed.includes('model_save'));
+    for(const bad of [{limit:13},{offset:-1},{names:Array(17).fill('model_save')},{query:'x'.repeat(241)},{all:true}])assert.throws(()=>discovery.search(bad),{code:'INVALID_TOOL_DISCOVERY'});
+  }finally{f.registry.close();}
+});
+
+test('an explicit tool ID in the user message is offered before the first provider call',async()=>{
+  const f=fixture();let request;
+  const session=await createAgentSession({...f,wasmBytes,toolDiscovery:true,provider:{complete:async value=>{request=value;return answer;}}});
+  try{
+    assert.equal((await session.run('Use concealed_sensor_read for this device.')).status,'completed');
+    assert(request.tools.some(tool=>tool.name==='concealed_sensor_read'));
+    assert(!request.tools.some(tool=>tool.name==='unusual_capability_49'));
+  }finally{session.dispose();f.registry.close();}
+});
+
+test('hidden native tools remain callable with captured target defaults, explicit IDs and whole-project controls intact',async()=>{
+  const f=fixture();let viewed='chassis';
+  const session=await createAgentSession({...f,wasmBytes,toolDiscovery:true,getControllerContext:()=>target(viewed),provider:{complete:async request=>{
+    if(request.turn===1){
+      assert(!request.tools.some(tool=>tool.name==='concealed_sensor_read'));viewed='primary';
+      return {text:'',toolCalls:[call('concealed_sensor_read'),call('firmware_build',{controllerId:'primary'}),call('run_start'),call('project_connections')]};
+    }
+    assert(request.tools.some(tool=>tool.name==='concealed_sensor_read'));return answer;
+  }}});
+  try{
+    assert.equal((await session.run('Inspect this device.')).status,'completed');
+    assert.deepEqual(f.executions.map(entry=>entry.args),[{controllerId:'chassis'},{controllerId:'primary'},{},{}]);
+    assert.equal(session.state.controllerContext.id,'chassis');
+  }finally{session.dispose();f.registry.close();}
+});
+
+test('durable pause restores discovered schemas and controller snapshot through strict Rust restore without requiring opt-in again',async()=>{
+  const f=fixture();let entered,viewed='chassis';const waiting=new Promise(resolve=>entered=resolve);
+  const first=await createAgentSession({...f,wasmBytes,toolDiscovery:true,getControllerContext:()=>target(viewed),provider:{complete:(request,{signal})=>{
+    if(request.turn===1)return Promise.resolve({text:'',toolCalls:[call('tool_search',{names:['spectral_calibrate']})]});
+    assert(request.tools.some(tool=>tool.name==='spectral_calibrate'));
+    return new Promise((_resolve,reject)=>{entered();signal.addEventListener('abort',()=>reject(new DOMException('Paused','AbortError')),{once:true});});
+  }}});
+  let saved;
+  try{const running=first.run('Inspect the project.');await waiting;saved=validateSettledTaskCheckpoint(await first.suspend(),{context:f.getContext()});assert.equal((await running).status,'paused');}
+  finally{first.dispose();}
+  const store=createTaskCheckpointStore({getContext:f.getContext,metadata:createMemoryProjectMetadata({name:'discovery-checkpoint-fixture',records:new Map()})});
+  try{await store.save(saved);saved=(await store.take()).checkpoint;}finally{store.close();}
+  assert(saved.config.toolDiscovery.enabledNames.includes('spectral_calibrate'));assert.equal(saved.config.controllerContext.id,'chassis');viewed='primary';
+  const resumed=await createAgentSession({...f,wasmBytes,getControllerContext:()=>target(viewed),provider:{complete:async request=>{
+    assert(request.tools.some(tool=>tool.name==='spectral_calibrate'));assert(!request.tools.some(tool=>tool.name==='concealed_sensor_read'));
+    return request.turn===2?{text:'',toolCalls:[call('spectral_calibrate')]}:answer;
+  }}});
+  try{assert.equal((await resumed.resume(JSON.parse(JSON.stringify(saved)))).status,'completed');assert.equal(f.executions[0].args.controllerId,'chassis');}
+  finally{resumed.dispose();f.registry.close();}
+});
+
+test('a synthetic discovery tool never shadows a native tool with the same name',async()=>{
+  const f=fixture({collisions:true});let name;
+  const session=await createAgentSession({...f,wasmBytes,toolDiscovery:true,provider:{complete:async request=>{
+    if(request.turn===1){name=request.tools.find(tool=>tool.name==='aiesp_tool_search_2')?.name;assert(name);return {text:'',toolCalls:[call('tool_search'),call(name,{names:['unusual_capability_49']})]};}
+    assert(request.tools.some(tool=>tool.name==='unusual_capability_49'));return answer;
+  }}});
+  try{assert.equal((await session.run('Inspect the project.')).status,'completed');assert.deepEqual(f.executions.map(entry=>entry.name),['tool_search']);assert.equal((await session.checkpoint()).config.toolDiscovery.searchName,name);}
+  finally{session.dispose();f.registry.close();}
+});
+
+test('invalid discovery metadata cannot hijack a native tool during checkpoint restore',async()=>{
+  const f=fixture();let saved;
+  const first=await createAgentSession({...f,wasmBytes,toolDiscovery:true,provider:{complete:async()=>answer}});
+  try{await first.run('Inspect the project.');saved=await first.checkpoint();}finally{first.dispose();}
+  saved.config.toolDiscovery.searchName='model_save';
+  const resumed=await createAgentSession({...f,wasmBytes,provider:{complete:async()=>{throw new Error('Invalid state must not reach the provider.');}}});
+  try{assert.equal((await resumed.resume(saved)).error.code,'INVALID_TOOL_DISCOVERY');assert.equal(f.executions.length,0);}
+  finally{resumed.dispose();f.registry.close();}
+});
+
+test('schema-sized simulated provider usage completes a five-turn part task under the same budget that rejects all-tools',async()=>{
+  const run=async toolDiscovery=>{
+    const f=fixture(),requestSizes=[];
+    const actions=[call('project_context'),call('model_save',{widthMm:40,lengthMm:20,heightMm:3}),call('model_select'),call('workbench_space')];
+    const session=await createAgentSession({...f,wasmBytes,toolDiscovery,provider:{complete:async request=>{
+      // This is a deterministic accounting fixture, not a claim about any model's tokenizer.
+      const inputTokens=Math.ceil(bytes({tools:request.tools,messages:request.messages})/4);requestSizes.push(inputTokens);
+      return {...(actions[request.turn-1]?{text:'',toolCalls:[actions[request.turn-1]]}:answer),inputTokens,outputTokens:30};
+    }}});
+    try{return {result:await session.run('Create and show a 40x20x3mm bracket model.',{maxTotalTokens:20000}),requestSizes,executions:clone(f.executions)};}
+    finally{session.dispose();f.registry.close();}
+  };
+  const full=await run(false),discovered=await run(true);
+  assert.equal(full.result.error.code,'TOKEN_BUDGET');assert.equal(discovered.result.status,'completed');assert.equal(discovered.requestSizes.length,5);
+  assert(discovered.result.output.includes('actual tool receipts'));
+  assert.deepEqual(discovered.executions.find(entry=>entry.name==='model_save').args,{widthMm:40,lengthMm:20,heightMm:3});
+  assert(discovered.requestSizes[0]<full.requestSizes[0]/3);
+});

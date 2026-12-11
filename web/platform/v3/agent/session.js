@@ -1,5 +1,6 @@
 import {createCoreClient} from './core-client.js';
 import {normalizeControllerContext,scopeControllerCall,controllerScopeInstructions} from './controller-scope.js';
+import {createToolDiscovery} from './tool-discovery.js';
 const errorFor=code=>Object.assign(new Error(code),{code});
 const errorCode=(error,fallback='AGENT_FAILED')=>{const value=typeof error==='string'?error:error?.code;return typeof value==='string'&&/^[A-Z][A-Z0-9_]{1,95}$/.test(value)?value:fallback;};
 const copy=value=>structuredClone(value);
@@ -19,8 +20,8 @@ const DEFAULT_SYSTEM=[
   'Use concise technical language. Avoid emoji by default. Use Markdown for lists and fenced code when that makes the result easier to read.',
 ].join('\n');
 
-export async function createAgentSession({registry,getContext,getControllerContext,provider,onEvent=()=>{},wasmBytes,worker}={}){
-  if(typeof registry?.list!=='function'||typeof registry?.execute!=='function'||typeof getContext!=='function'||typeof provider?.complete!=='function')throw errorFor('INVALID_AGENT_HOST');
+export async function createAgentSession({registry,getContext,getControllerContext,provider,toolDiscovery=false,onEvent=()=>{},wasmBytes,worker}={}){
+  if(typeof registry?.list!=='function'||typeof registry?.execute!=='function'||typeof getContext!=='function'||typeof provider?.complete!=='function'||typeof toolDiscovery!=='boolean')throw errorFor('INVALID_AGENT_HOST');
   const core=await createCoreClient({wasmBytes,worker});
   let state={status:'idle',phase:'idle',output:'',usage:null,context:copy(getContext()),controllerContext:null};
   let disposed=false;let active=null;let lastCheckpoint=null;let taskCounter=0;let started=false;
@@ -30,6 +31,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
   async function snapshot(){
     const saved=await core.snapshot();
     if(active?.controllerContextProvided)saved.config.controllerContext=copy(active.controllerContext);
+    if(active?.discovery)saved.config.toolDiscovery=active.discovery.snapshot();
     lastCheckpoint=redact(saved);return lastCheckpoint;
   }
   async function dispatch(event){
@@ -79,7 +81,9 @@ export async function createAgentSession({registry,getContext,getControllerConte
         setState({phase:'model'});emit({type:'usage',usage:model.usage,turn:model.turn});
         try{
           modelActivity({phase:'waiting'});
-          const response=await provider.complete(model,{
+          const request=task.discovery?task.discovery.providerRequest(model):model;
+          if(task.discovery)emit({type:'tool_discovery',turn:model.turn,searchName:task.discovery.searchName,...task.discovery.stats(),at:Date.now()});
+          const response=await provider.complete(request,{
             signal:operation.signal,
             onActivity:modelActivity,
             onText(text){
@@ -107,6 +111,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
       }else if(effect.type==='tool'){
         task.phase='tool';setState({phase:'tool'});
         const call=scopeControllerCall(effect.call,task.controllerContext,registry.list());
+        task.discovery?.include(call.name);
         emit({type:'tool_start',requestId:effect.requestId,call:copy(call),context:copy(effect.context),controllerContext:copy(task.controllerContext),at:Date.now()});
         // A pause requested before acceptance need not start a new side effect.
         if(task.pauseRequested)continue;
@@ -115,7 +120,14 @@ export async function createAgentSession({registry,getContext,getControllerConte
         const abort=()=>operation.abort();task.cancelController.signal.addEventListener('abort',abort,{once:true});
         if(task.cancelController.signal.aborted)operation.abort();
         let result;
-        try{result=await registry.execute(call.name,call.arguments,{context:effect.context,signal:operation.signal,requestId:effect.requestId});}
+        try{
+          if(task.discovery&&call.name===task.discovery.searchName){
+            const current=copy(getContext());
+            if(['projectId','revision','epoch'].some(key=>current[key]!==effect.context[key]))throw errorFor('STALE_CONTEXT');
+            try{result={name:call.name,requestId:effect.requestId,ok:true,stage:'executed',context:current,value:task.discovery.search(call.arguments)};}
+            catch(error){result={name:call.name,requestId:effect.requestId,ok:false,stage:'rejected',context:current,error:{code:errorCode(error,'INVALID_ARGUMENTS'),message:String(error.message).slice(0,300)}};}
+          } else result=await registry.execute(call.name,call.arguments,{context:effect.context,signal:operation.signal,requestId:effect.requestId});
+        }
         catch{result={ok:false,context:effect.context,error:{code:'TOOL_FAILED'},stage:'accepted'};}
         finally{task.cancelController.signal.removeEventListener('abort',abort);task.operation=null;}
         result=redact(result);emit({type:'tool_result',requestId:effect.requestId,result,at:Date.now()});
@@ -128,7 +140,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
   }
   async function taskFrom(first){
     if(disposed)throw errorFor('AGENT_DISPOSED');if(active)throw errorFor('AGENT_BUSY');
-    const task={cancelController:new AbortController(),operation:null,phase:'starting',pauseRequested:false,interruptedModel:false,controllerContext:null,controllerContextProvided:false};
+    const task={cancelController:new AbortController(),operation:null,phase:'starting',pauseRequested:false,interruptedModel:false,controllerContext:null,controllerContextProvided:false,discovery:null};
     task.done=new Promise(resolve=>task.settle=resolve);active=task;
     let outcome;
     try{outcome=await drive(await first(task),task);return outcome;}
@@ -161,8 +173,13 @@ export async function createAgentSession({registry,getContext,getControllerConte
         const context=copy(getContext());
         task.controllerContextProvided=Object.hasOwn(options,'controllerContext')||typeof getControllerContext==='function';
         task.controllerContext=normalizeControllerContext(Object.hasOwn(options,'controllerContext')?options.controllerContext:getControllerContext?.());
+        const discover=options.toolDiscovery??toolDiscovery;
+        if(typeof discover!=='boolean')throw errorFor('INVALID_TOOL_DISCOVERY');
+        const definitions=registry.list().map(({name,description,inputSchema,mutates})=>({name,description:description||'',inputSchema,mutates:!!mutates}));
+        task.discovery=discover?createToolDiscovery(definitions,{prompt:String(prompt)}):null;
+        const discoveryInstructions=task.discovery?`\nOnly relevant tool schemas are shown on each model turn. All registered capabilities remain available through ${task.discovery.searchName}: use exact names or a short task query to expose their original schemas. Query "*" pages through the complete directory without loading every schema. An unlisted tool is not an unsupported capability. Prefer narrow context reads and fetch only tools needed for the current step.`:'';
         const taskId=`agent-${globalThis.crypto?.randomUUID?.()||`${Date.now().toString(36)}-${++taskCounter}`}`;
-        const config={taskId,context,prompt:String(prompt),system:(options.system||DEFAULT_SYSTEM)+controllerScopeInstructions(task.controllerContext),tools:registry.list().map(({name,description,inputSchema,mutates})=>({name,description:description||'',inputSchema,mutates:!!mutates})),maxTurns:options.maxTurns??12,maxContextBytes:options.maxContextBytes??131072,maxTotalTokens:options.maxTotalTokens??32768,maxOutputTokens:options.maxOutputTokens??4096};
+        const config={taskId,context,prompt:String(prompt),system:(options.system||DEFAULT_SYSTEM)+controllerScopeInstructions(task.controllerContext)+discoveryInstructions,tools:task.discovery?task.discovery.fullTools():definitions,maxTurns:options.maxTurns??12,maxContextBytes:options.maxContextBytes??131072,maxTotalTokens:options.maxTotalTokens??32768,maxOutputTokens:options.maxOutputTokens??4096};
         await core.start(redact(config));started=true;setState({status:'running',phase:'starting',output:'',usage:null,context,controllerContext:copy(task.controllerContext)});return dispatch({type:'next',context});
       });
     },
@@ -179,6 +196,13 @@ export async function createAgentSession({registry,getContext,getControllerConte
       task.controllerContextProvided=!!captured||typeof getControllerContext==='function';
       task.controllerContext=normalizeControllerContext(captured?coreSaved.config.controllerContext:getControllerContext?{id:'primary'}:null);
       if(coreSaved.config)delete coreSaved.config.controllerContext;
+      if(coreSaved.config&&Object.hasOwn(coreSaved.config,'toolDiscovery')){
+        const savedDiscovery=coreSaved.config.toolDiscovery;
+        const definitions=coreSaved.config.tools;
+        if(!Array.isArray(definitions)||definitions.filter(tool=>tool.name===savedDiscovery?.searchName).length!==1||registry.list().some(tool=>tool.name===savedDiscovery?.searchName))throw errorFor('INVALID_TOOL_DISCOVERY');
+        task.discovery=createToolDiscovery(definitions.filter(tool=>tool.name!==savedDiscovery.searchName),{saved:savedDiscovery});
+        delete coreSaved.config.toolDiscovery;
+      }
       await core.restore(redact(coreSaved),copy(getContext()));started=true;
       setState({status:'running',phase:'starting',output:'',context:copy(getContext()),controllerContext:copy(task.controllerContext)});
       return dispatch({type:'resume',context:copy(getContext())});

@@ -1,0 +1,82 @@
+const clone=value=>structuredClone(value);
+const invalid=message=>{throw Object.assign(new Error(message),{code:'INVALID_TOOL_DISCOVERY'});};
+const namesPattern=/^[A-Za-z][A-Za-z0-9_.-]{0,95}$/;
+const baseNames=['project_context','skill_read','project_list_files','project_read_file','project_write_file','project_apply_files','workbench_open_panel','workbench_space'];
+// Hints choose a small starting set only. Search and exact names always cover
+// the complete registry, including tools outside these task families.
+const topics=[
+  {terms:/sticker|decal|贴纸|贴花|svg/i,names:['sticker_surfaces','sticker_place_svg','sticker_status','sticker_remove','model_context']},
+  {terms:/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|build|烧录/i,names:['firmware_build','firmware_load','run_read','run_assert_serial','run_start','controller_list']},
+  {terms:/gltf|glb|stl|obj\b|sketchup|导入模型|import.*(mesh|model)/i,names:['model_context','model_mesh_import','model_mesh_inspect','model_mesh_edit','model_select','model_mesh_sources']},
+  {terms:/model|mechanic|bracket|\bpart\b|\bhat\b|\bcase\b|模型|机械|支架|部件|帽子|外壳|3d/i,names:['model_context','model_save','model_select','model_part_set','model_mesh_inspect','model_assembly_inspect']},
+  {terms:/camera|photo|lidar|image|摄像|相机|照片|雷达/i,names:['playground_status','playground_capture','playground_lidar_scan','playground_camera_input','playground_view','playground_configure']},
+  {terms:/playground|scenario|course|environment|场地|场景|环境|无人机|水下|小车|道路/i,names:['playground_presets','playground_configure','playground_status','playground_course','playground_view','playground_capture']},
+  {terms:/motor|servo|voltage|battery|joint|torque|电机|舵机|电压|电池|关节|力矩/i,names:['system_observe','system_mount_targets','system_device_fault','system_environment','actuator_presets','actuator_create']},
+  {terms:/network|wifi|softap|http|网络|联网|网页|ap\b/i,names:['network_ap_status','network_ap_http','run_read','run_send_serial','controller_list','firmware_load']},
+  {terms:/connect|wiring|topology|diagram|assembly|连接|接线|供电|拓扑|装配/i,names:['project_connections','assembly_inspect','assembly_add','assembly_edit','system_mount_targets','model_product_bindings']},
+  {terms:/export|download|zip|manual|save project|导出|下载|项目包|说明书|保存项目/i,names:['project_save','project_download_zip','project_export_manual','project_connections','project_rename']},
+];
+
+export function discoveryToolDefinition(name='tool_search') {
+  return {name,mutates:false,description:'Find any registered workbench capability. Use names for exact tool IDs or query for a task/concept. Matches expose their full original schemas on the next turn. Empty query or "*" pages through the entire directory without exposing every listed schema. Results contain short descriptions, not duplicated schemas.',
+    inputSchema:{type:'object',properties:{query:{type:'string',maxLength:240},names:{type:'array',maxItems:16,items:{type:'string',minLength:1,maxLength:96}},offset:{type:'integer',minimum:0,maximum:2048},limit:{type:'integer',minimum:1,maximum:12}},additionalProperties:false}};
+}
+
+function uniqueSearchName(definitions) {
+  const taken=new Set(definitions.map(tool=>tool.name));
+  if(!taken.has('tool_search'))return 'tool_search';
+  let name='aiesp_tool_search',index=2;
+  while(taken.has(name))name='aiesp_tool_search_'+index++;
+  return name;
+}
+
+function validateSaved(saved,definitions) {
+  if(!saved||typeof saved!=='object'||Array.isArray(saved)||Object.keys(saved).some(key=>!['version','searchName','enabledNames'].includes(key))||saved.version!==1||
+    !namesPattern.test(saved.searchName??'')||!Array.isArray(saved.enabledNames)||saved.enabledNames.length>512||new Set(saved.enabledNames).size!==saved.enabledNames.length)invalid('The saved tool discovery state is invalid.');
+  const known=new Set(definitions.map(tool=>tool.name));
+  if(known.has(saved.searchName)||saved.enabledNames.some(name=>typeof name!=='string'||!known.has(name)))invalid('The saved tool directory differs from this task.');
+  return saved;
+}
+
+export function createToolDiscovery(definitions,{prompt='',saved}={}) {
+  const entries=definitions.map(clone),known=new Map(entries.map(tool=>[tool.name,tool]));
+  if(known.size!==entries.length||entries.some(tool=>!namesPattern.test(tool.name)))invalid('Tool discovery needs unique registered tool names.');
+  const restored=saved?validateSaved(saved,entries):null,searchName=restored?.searchName??uniqueSearchName(entries),searchTool=discoveryToolDefinition(searchName);
+  const enabled=new Set(restored?.enabledNames??baseNames.filter(name=>known.has(name)));
+  if(!restored){
+    const explicit=new Set((String(prompt).match(/[A-Za-z][A-Za-z0-9_.-]{0,95}/g)??[]).map(value=>value.toLowerCase()));
+    for(const tool of entries)if(explicit.has(tool.name.toLowerCase()))enabled.add(tool.name);
+    let added=0;
+    for(const topic of topics)if(topic.terms.test(String(prompt)))for(const name of topic.names)if(known.has(name)&&!enabled.has(name)&&added<6){enabled.add(name);added++;}
+  }
+  const include=name=>{if(known.has(name))enabled.add(name);};
+  const tools=()=>[...entries.filter(tool=>enabled.has(tool.name)),searchTool].map(clone);
+  const snapshot=()=>({version:1,searchName,enabledNames:entries.filter(tool=>enabled.has(tool.name)).map(tool=>tool.name)});
+  const providerRequest=request=>({...request,tools:tools()});
+  function search(input={}) {
+    if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(key=>!['query','names','offset','limit'].includes(key)))invalid('Use query, exact names, offset and limit to find tools.');
+    const {query='',names=[],offset=0,limit=6}=input;
+    if(typeof query!=='string'||query.length>240||!Array.isArray(names)||names.length>16||names.some(name=>typeof name!=='string'||!namesPattern.test(name))||
+      !Number.isInteger(offset)||offset<0||offset>2048||!Number.isInteger(limit)||limit<1||limit>12)invalid('Tool discovery arguments exceed their bounds.');
+    const text=query.trim().toLowerCase(),directory=!names.length&&(!text||text==='*'),terms=text.split(/[\s_\-]+/u).filter(Boolean);
+    let matches;
+    if(names.length)matches=[...new Set(names)].filter(name=>known.has(name)).map(name=>known.get(name));
+    else if(directory)matches=entries;
+    else {
+      const hinted=new Set(topics.filter(topic=>topic.terms.test(query)).flatMap(topic=>topic.names));
+      matches=entries.map((tool,index)=>{
+        const name=tool.name.toLowerCase(),description=tool.description?.toLowerCase()??'';
+        const score=(name===text?1000:0)+terms.reduce((sum,term)=>sum+(name.includes(term)?8:description.includes(term)?2:0),0)+(hinted.has(tool.name)?4:0);
+        return {tool,index,score};
+      }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).map(item=>item.tool);
+    }
+    const page=names.length?matches:matches.slice(offset,offset+limit);
+    if(!directory)for(const tool of page)include(tool.name);
+    return {total:matches.length,available:entries.length,offset:names.length?0:offset,nextOffset:!names.length&&offset+page.length<matches.length?offset+page.length:null,
+      matches:page.map(tool=>({name:tool.name,description:(tool.description??'').slice(0,180),mutates:!!tool.mutates})),
+      exposed:directory?[]:page.map(tool=>tool.name),notFound:names.filter(name=>!known.has(name)),
+      instruction:directory?`Call ${searchName} with names from this page to expose their full schemas.`:page.length?'Matched tools have their original schemas on the next model turn.':`Try exact names, an English task term, or query "*" to page through every registered capability.`};
+  }
+  return {searchName,searchTool,include,search,snapshot,providerRequest,fullTools:()=>[...entries,searchTool].map(clone),
+    stats(){const visible=tools();return {providerTools:visible.length,registeredTools:entries.length,schemaBytes:new TextEncoder().encode(JSON.stringify(visible)).byteLength,fullSchemaBytes:new TextEncoder().encode(JSON.stringify([...entries,searchTool])).byteLength};}};
+}
