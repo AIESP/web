@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "license": "CC0-1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "pages": {
+    "broken_brick_wall": "https://polyhaven.com/a/broken_brick_wall",
+    "hangar_concrete_floor": "https://polyhaven.com/a/hangar_concrete_floor",
+    "rusty_corrugated_iron": "https://polyhaven.com/a/rusty_corrugated_iron",
+    "sparse_grass": "https://polyhaven.com/a/sparse_grass",
+    "modular_industrial_pipes_01": "https://polyhaven.com/a/modular_industrial_pipes_01",
+    "factory_yard": "https://polyhaven.com/a/factory_yard"
+  },
+  "files": [
+    {
+      "path": "brick-albedo.webp",
+      "bytes": 138704,
+      "sha256": "968772ac5e9d23ff717349bb91f176b477db175453d49680a0b925808df3fbeb",
+      "asset": "broken_brick_wall",
+      "transform": "1024 × 1024 WebP, quality 84",
+      "sources": [
+        {
+          "path": "brick-albedo.webp",
+          "bytes": 740797,
+          "sha256": "9d011dfc8364e9925a3bab418b53f35755badebd289149a7b2b3dae9c2e02fea",
+          "asset": "broken_brick_wall",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/broken_brick_wall/broken_brick_wall_diff_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/broken_brick_wall/broken_brick_wall_diff_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:28+00:00"
+        }
+      ]
+    },
+    {
+      "path": "brick-arm.webp",
+      "bytes": 123066,
+      "sha256": "8368566efb11c3ea815f55005070d081ea38de4fbd8e63987093acc18140630f",
+      "asset": "broken_brick_wall",
+      "transform": "768 × 768 WebP, quality 94",
+      "sources": [
+        {
+          "path": "brick-arm.webp",
+          "bytes": 671362,
+          "sha256": "1e9a3371477fd830d335f1a1ac2fd9d0a4c943b7370bb47ac0ff945114afa18d",
+          "asset": "broken_brick_wall",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/broken_brick_wall/broken_brick_wall_arm_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/broken_brick_wall/broken_brick_wall_arm_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:28+00:00"
+        }
+      ]
+    },
+    {
+      "path": "brick-normal.webp",
+      "bytes": 305848,
+      "sha256": "ae1322248cbdd4fe7c1f50b71e81e96814b03559b9f71f4176df5529dd494f6f",
+      "asset": "broken_brick_wall",
+      "transform": "768 × 768 WebP, quality 94",
+      "sources": [
+        {
+          "path": "brick-normal.webp",
+          "bytes": 1199972,
+          "sha256": "46c78b105db0ef8b01c3f5386b261cccd397155a4886178b38a34ed22c80d9f3",
+          "asset": "broken_brick_wall",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/broken_brick_wall/broken_brick_wall_nor_gl_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/broken_brick_wall/broken_brick_wall_nor_gl_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:28+00:00"
+        }
+      ]
+    },
+    {
+      "path": "concrete-albedo.webp",
+      "bytes": 102170,
+      "sha256": "3180e5a7921bb7e6b3583d3a00864105543d20d4ee967d79706278561faa01d5",
+      "asset": "hangar_concrete_floor",
+      "transform": "1024 × 1024 WebP, quality 84",
+      "sources": [
+        {
+          "path": "concrete-albedo.webp",
+          "bytes": 614854,
+          "sha256": "8c365cc65bc3026045c4e3ecba9642cbe0bee1cf705edafe4a8fed5b78c08a4d",
+          "asset": "hangar_concrete_floor",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hangar_concrete_floor/hangar_concrete_floor_diff_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hangar_concrete_floor/hangar_concrete_floor_diff_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:28+00:00"
+        }
+      ]
+    },
+    {
+      "path": "concrete-arm.webp",
+      "bytes": 125398,
+      "sha256": "3bc307cebdc389152d053cb18faa44291d479be878878483b539f03ed85d599e",
+      "asset": "hangar_concrete_floor",
+      "transform": "768 × 768 WebP, quality 94",
+      "sources": [
+        {
+          "path": "concrete-arm.webp",
+          "bytes": 686273,
+          "sha256": "1ab24eea5a341ee35e19e766600b75bf06ddd03f2dc4d76633795c5a6b10a660",
+          "asset": "hangar_concrete_floor",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hangar_concrete_floor/hangar_concrete_floor_arm_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hangar_concrete_floor/hangar_concrete_floor_arm_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:28+00:00"
+        }
+      ]
+    },
+    {
+      "path": "concrete-normal.webp",
+      "bytes": 173460,
+      "sha256": "6f5ce554350fbd447e7d7667ef46c4b698418102836ee1c4da2f61abcbbe4f96",
+      "asset": "hangar_concrete_floor",
+      "transform": "768 × 768 WebP, quality 94",
+      "sources": [
+        {
+          "path": "concrete-normal.webp",
+          "bytes": 792876,
+          "sha256": "b1fc3146e62c5d5cd7859eb0d8174480e1ea87c80c92ba4364229547d1f8dda7",
+          "asset": "hangar_concrete_floor",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hangar_concrete_floor/hangar_concrete_floor_nor_gl_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hangar_concrete_floor/hangar_concrete_floor_nor_gl_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:28+00:00"
+        }
+      ]
+    },
+    {
+      "path": "pipework.glb",
+      "bytes": 1392960,
+      "sha256": "bb5941280c1d345fe2ecc0f5aa1540deccc0ba5d1b43adf40792494bc4fb4c8c",
+      "asset": "modular_industrial_pipes_01",
+      "transform": "Upstream glTF meshes and transforms preserved. Downsampled maps to 640 × 640 JPEG at 86 quality and embedded into a self-contained GLB.",
+      "sources": [
+        null,
+        {
+          "path": "modular_industrial_pipes_01.bin",
+          "bytes": 515160,
+          "sha256": "2e11e1a7dabd56b1e158364f48b0b388bf316fcab61a01274740db75dbafa448",
+          "asset": "modular_industrial_pipes_01",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_industrial_pipes_01/modular_industrial_pipes_01.bin",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_industrial_pipes_01/modular_industrial_pipes_01.bin",
+          "mediaType": "application/octet-stream",
+          "fetchedAt": "2026-12-11T03:26:29+00:00"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group01_nor_gl_1k.jpg",
+          "bytes": 674568,
+          "sha256": "ed4728fde567efe420e3a6e1bdc4238b26c2782218737c7e2de88eeca1e91fb2",
+          "asset": "modular_industrial_pipes_01",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_nor_gl_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_nor_gl_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:30+00:00"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group01_diff_1k.jpg",
+          "bytes": 553576,
+          "sha256": "c0233f66b18e3374dfbbb8c8078a41f6571a0809d3eb14dd9d3c332265cfde7b",
+          "asset": "modular_industrial_pipes_01",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_diff_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_diff_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:29+00:00"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group01_arm_1k.jpg",
+          "bytes": 860825,
+          "sha256": "7fff7d4604491eeb7531ad5f7520517015c72ec7316d1e865d62f23f976dfed6",
+          "asset": "modular_industrial_pipes_01",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_arm_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_arm_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:30+00:00"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group02_nor_gl_1k.jpg",
+          "bytes": 725187,
+          "sha256": "84a43ca11a4f1ac84f7fc8336a4e9b7b333d30c13e540f3ff42e662dc6f91b53",
+          "asset": "modular_industrial_pipes_01",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_nor_gl_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_nor_gl_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:30+00:00"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group02_diff_1k.jpg",
+          "bytes": 580676,
+          "sha256": "ef8a75c402a8871903dcaa147b023d57c640d0de4c7a8acdfdee822861656a92",
+          "asset": "modular_industrial_pipes_01",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_diff_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_diff_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:30+00:00"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group02_arm_1k.jpg",
+          "bytes": 898932,
+          "sha256": "4c65dcb651a3d345517fa93ad7c6e48f2388f4e8bb347446f70317c16049867b",
+          "asset": "modular_industrial_pipes_01",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_arm_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_arm_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:29+00:00"
+        }
+      ]
+    },
+    {
+      "path": "roof-albedo.webp",
+      "bytes": 86900,
+      "sha256": "90972efb2b0ab851c437023a80dc3b95796e1aeec6c30153245456b8dcc45abf",
+      "asset": "rusty_corrugated_iron",
+      "transform": "1024 × 1024 WebP, quality 84",
+      "sources": [
+        {
+          "path": "roof-albedo.webp",
+          "bytes": 619706,
+          "sha256": "2525deb17323eefe39e8a90c6384033e31832b6aa9736bea27f81f4148508087",
+          "asset": "rusty_corrugated_iron",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_diff_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_diff_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:28+00:00"
+        }
+      ]
+    },
+    {
+      "path": "roof-arm.webp",
+      "bytes": 15542,
+      "sha256": "b21901169de818edd54b4a8bf343e8ace89bbb30f9056e2813630c687e76ff84",
+      "asset": "rusty_corrugated_iron",
+      "transform": "512 × 512 WebP, quality 94",
+      "sources": [
+        {
+          "path": "roof-arm.webp",
+          "bytes": 427876,
+          "sha256": "ae6da49b59bfe3e3eba5dd4c738a5f82e190c562e582f6680e89e0b1dc9c4674",
+          "asset": "rusty_corrugated_iron",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_arm_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_arm_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:29+00:00"
+        }
+      ]
+    },
+    {
+      "path": "roof-normal.webp",
+      "bytes": 18394,
+      "sha256": "004ea4a480e2db32cedd38fe24535358e423783d02d33fe94b54ef51129387d1",
+      "asset": "rusty_corrugated_iron",
+      "transform": "512 × 512 WebP, quality 94",
+      "sources": [
+        {
+          "path": "roof-normal.webp",
+          "bytes": 631058,
+          "sha256": "09f015ab44ff5e5a2f8e3f4718f2848df9eaa1ce42f184d361a5b902f200a216",
+          "asset": "rusty_corrugated_iron",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_nor_gl_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_nor_gl_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:29+00:00"
+        }
+      ]
+    },
+    {
+      "path": "yard-albedo.webp",
+      "bytes": 123352,
+      "sha256": "4904071e8620ccaebf6521bbe8f361499a7a98be5dc6691fd4f1aa40a0346368",
+      "asset": "sparse_grass",
+      "transform": "768 × 768 WebP, quality 84",
+      "sources": [
+        {
+          "path": "yard-albedo.webp",
+          "bytes": 955945,
+          "sha256": "ae94f2b34597b9108eefd88217f55eccaec6d6b382e858a478ee92df90e66617",
+          "asset": "sparse_grass",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_diff_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_diff_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:29+00:00"
+        }
+      ]
+    },
+    {
+      "path": "yard-arm.webp",
+      "bytes": 105176,
+      "sha256": "fed45c06cd2e2c31c143bc948248a124ed98475b07ac8595881ce067bf97fdd9",
+      "asset": "sparse_grass",
+      "transform": "512 × 512 WebP, quality 94",
+      "sources": [
+        {
+          "path": "yard-arm.webp",
+          "bytes": 978007,
+          "sha256": "209f6793060a176272ace42cabab21fdf21fe963f79267988320614b374414a8",
+          "asset": "sparse_grass",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_arm_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_arm_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:29+00:00"
+        }
+      ]
+    },
+    {
+      "path": "yard-normal.webp",
+      "bytes": 166444,
+      "sha256": "b9e3fab0a1ca9ea7f6f0d22a7868e55f14f17f2e3cff74ea1c686dd1ce74a0e9",
+      "asset": "sparse_grass",
+      "transform": "512 × 512 WebP, quality 94",
+      "sources": [
+        {
+          "path": "yard-normal.webp",
+          "bytes": 1440314,
+          "sha256": "1c840a24807346ddaaf94a5057aee4078fcec3a4cd84bfe45da7d3b480ef460b",
+          "asset": "sparse_grass",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_nor_gl_1k.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_nor_gl_1k.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:29+00:00"
+        }
+      ]
+    },
+    {
+      "path": "yard-sky.webp",
+      "bytes": 257906,
+      "sha256": "959e871c86cf76c73d38a49f3f06b93d50f13c8bfe8c4aaf4c249c2a702ac60d",
+      "asset": "factory_yard",
+      "transform": "2048 × 1024 WebP, quality 86",
+      "sources": [
+        {
+          "path": "yard-sky.webp",
+          "bytes": 4221821,
+          "sha256": "990c8944d4ecf0c4749312bd0b6f493d22cae74ef1b8b66a7df71dbdc0cff303",
+          "asset": "factory_yard",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/factory_yard.jpg",
+          "finalUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/factory_yard.jpg",
+          "mediaType": "image/jpeg",
+          "fetchedAt": "2026-12-11T03:26:30+00:00"
+        }
+      ]
+    }
+  ]
+}
