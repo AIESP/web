@@ -449,7 +449,7 @@ function batchStatic(THREE,root,preset) {
     if(!geometry)continue;
     const first=meshes[0],batch=new THREE.Mesh(geometry,first.material);
     batch.name='Harbor-static-batch:'+first.name;batch.castShadow=first.castShadow;batch.receiveShadow=first.receiveShadow;
-    batch.userData={framingIgnore:true,pickIgnore:true};geometry.computeBoundingSphere();
+    batch.userData={framingIgnore:true,pickIgnore:true,noShadow:!first.castShadow};geometry.computeBoundingSphere();
     meshes.forEach(mesh=>{mesh.visible=false;});root.add(batch);
   }
 }
@@ -512,7 +512,8 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
   const waves=lagoonSurface(THREE,root,sky,medium.uniforms,bounds),particles=marineSnow(THREE,root);
   const horizon=new THREE.Mesh(new THREE.SphereGeometry(430,32,16),new THREE.MeshBasicMaterial({
     color:'#22646a',side:THREE.BackSide,depthWrite:false,fog:false}));
-  horizon.name='harbor-underwater-horizon';horizon.renderOrder=-1;horizon.visible=false;horizon.frustumCulled=false;root.add(horizon);
+  horizon.name='harbor-underwater-horizon';horizon.renderOrder=-1;horizon.visible=false;horizon.frustumCulled=false;
+  horizon.userData.unlit=horizon.userData.noShadow=true;root.add(horizon);
   batchStatic(THREE,root,preset);
   medium.visit(root);
   const waterHorizon=new THREE.Color('#22646a');
