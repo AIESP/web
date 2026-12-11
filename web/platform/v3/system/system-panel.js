@@ -1,6 +1,7 @@
 import {openActuatorBindingDialog} from './actuator-catalog-ui.js';
 import {listActuatorPresets} from './actuator-presets.js';
 import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './product-plant-spec.js';
+import {mountProjectConnectionDiagram} from './project-diagram.js';
 
 const LOGIC_VOLTAGE_LIMIT_V = 5.5;
 const SERVO_VOLTAGE_LIMIT_V = 12;
@@ -199,7 +200,7 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels}) {
   };
 }
 
-export function mountProductSystemPanel({container, api, project, execute, controllerId, onError = () => {}, locale = 'zh-CN'}) {
+export function mountProductSystemPanel({container, api, project, execute, controllerId, getCatalog=()=>({}), onError = () => {}, locale = 'zh-CN'}) {
   if (!container || typeof api?.subscribe !== 'function' || typeof project?.get !== 'function' || typeof execute !== 'function') {
     throw new TypeError('The product system panel needs a project, runtime and command dispatcher.');
   }
@@ -366,11 +367,10 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   editor.dataset.systemJson = '';
   const connections = details(t.topology);
   connections.classList.add('ps-connections');
-  const board = element('p', 'ps-bus');
-  const deviceCards = element('div', 'ps-device-grid');
-  const supplyLine = line('');
+  const connectionMount = element('div', 'ps-project-connections');
+  let connectionDiagram;
   const connectionTitle = connections.querySelector('summary');
-  connections.append(board, deviceCards, supplyLine);
+  connections.append(connectionMount);
 
   const metrics = element('dl', 'ps-meter-grid');
   const meter = title => {
@@ -722,36 +722,19 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   }
 
   function drawConnections() {
-    const spec = draftSpec ?? appliedSpec;
-    connectionTitle.textContent = dirty ? t.draftTopology : t.topology;
-    board.textContent = spec?.electronics?.board === 'stopwatch' && spec.electronics.port === 'grove'
-      ? `StopWatch · Grove   /   ${t.i2cRoute}` : spec ? `${spec.electronics?.board ?? '—'} / ${spec.electronics?.port ?? '—'}` : t.noTopology;
-    deviceCards.replaceChildren();
-    const drivers = new Set(list(spec?.plant?.actuators).map(actuator => actuator.pwm?.instanceId));
-    for (const device of list(spec?.electronics?.devices).slice(0, 8)) {
-      const card = button('', () => {
-        configuration.open = true;
-        parameter.value = `device:${device.instanceId}`;
-        drawFields();
-        parameter.focus();
-      });
-      card.className = 'ps-device';
-      card.append(element('strong', '', `${device.kind ?? '—'} · ${device.instanceId ?? '—'}`),
-        element('span', 'ps-mono', `${hexAddress(device.address ?? (device.kind === 'pca9685' ? 0x40 : 0x36))} · ${t.logicRail} ${numeric(device.logicVoltageV ?? 3.3, 1, ' V')}`));
-      if (device.kind === 'pca9685') {
-        const bound = list(spec?.plant?.actuators).filter(actuator => actuator.pwm?.instanceId === device.instanceId);
-        for (const actuator of bound) {
-          const channels = actuator.reversePwm
-            ? `CH${actuator.pwm.channel} (+) / CH${actuator.reversePwm.channel} (−)` : `CH${actuator.pwm.channel}`;
-          card.append(element('span', '', `${channels} → ${actuator.jointId}`));
+    connectionTitle.textContent = dirty && draftSpec ? t.draftTopology : t.topology;
+    if(!connectionDiagram)connectionDiagram=mountProjectConnectionDiagram({container:connectionMount,getProject:()=>project.get(),getCatalog,
+      scopeControllerId:controllerId??'primary',compact:true,locale,
+      getSystemOverride:()=>({system:draftSpec??appliedSpec,source:dirty&&draftSpec?'draft':'saved'}),
+      onSelect:selection=>{
+        const choice=selection.kind==='device'?`device:${selection.instanceId}`:selection.kind==='joint'?`joint:${selection.id}`:selection.kind==='power-pack'?'battery':null;
+        if(choice&&choices.some(item=>item.key===choice)){
+          configuration.open=true;parameter.value=choice;drawFields();parameter.focus();
+        }else if(selection.kind==='device'){
+          runtime.open=true;if([...devices.options].some(item=>item.value===selection.instanceId)){devices.value=selection.instanceId;drawRuntime();}
         }
-      } else {
-        const sensor = list(spec?.plant?.sensors).find(sensor => sensor.instanceId === device.instanceId);
-        if (sensor) card.append(element('span', '', `${t.joint} ${sensor.jointId} → AS5600`));
-      }
-      deviceCards.append(card);
-    }
-    supplyLine.textContent = !spec ? '' : drivers.size ? `${t.battery} / ${t.supplyRail} → ${[...drivers].join(', ')}` : `${t.supplyRail} · ${t.noBattery}`;
+      }});
+    else connectionDiagram.refresh();
   }
 
   const runtimeDevices = () => [...list(system?.devices), ...list(system?.drive)];
@@ -990,6 +973,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       releaseView();
       drafts.clear();
       rangeCommands.clear();
+      connectionDiagram?.dispose();
       shell.remove();
     },
   };

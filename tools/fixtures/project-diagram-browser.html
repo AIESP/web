@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>整机连接关系验证</title>
+<style>html,body{margin:0;height:100%;background:#f3f6f3;color:#23392d;font:13px system-ui}body{display:flex;flex-direction:column}header{padding:12px 18px;border-bottom:1px solid #d9e3dc;background:white;display:flex;gap:20px;align-items:center}header h1{font-size:15px;margin:0}header p{font-size:11px;color:#68796e;margin:0}#diagram{flex:1;min-height:0;min-width:0;background:white}#selected{padding:8px 18px;margin:0;border-top:1px solid #d9e3dc;min-height:30px;font-size:11px;overflow-wrap:anywhere}</style></head>
+<body><header><h1>整机连接</h1><p>默认项目保存的连接配置 · 不代表固件已执行</p></header><main id="diagram"></main><output id="selected"></output>
+<script type="module">
+import {readProjectZip} from '../../web/platform/v3/project-zip.js';
+import {mountProjectConnectionDiagram} from '../../web/platform/v3/system/project-diagram.js';
+const root=new URL('../../web/platform/',import.meta.url),listeners=new Set();
+const [archive,products,accessories]=await Promise.all([
+  fetch(new URL('v3/examples/stackoma-v6/stackoma-v6.aiesp.zip',root)).then(response=>response.blob()),
+  fetch(new URL('catalog/products.json',root)).then(response=>response.json()),
+  fetch(new URL('catalog/accessories.json',root)).then(response=>response.json()),
+]);
+let {project}=await readProjectZip(archive);
+window.diagramSelections=[];
+window.diagram=mountProjectConnectionDiagram({container:document.getElementById('diagram'),getProject:()=>project,
+ getCatalog:()=>({products:products.items,accessories:accessories.items}),subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);},
+ onSelect(selection){window.diagramSelections.push(selection);document.getElementById('selected').textContent=`${selection.controllerId??'project'} · ${selection.kind} · ${selection.id} · ${selection.path}`;},
+});
+window.getDiagramProject=()=>structuredClone(project);
+window.setDiagramProject=value=>{project=structuredClone(value);for(const listener of listeners)listener();};
+window.mountNestedDiagramCheck=async()=>{
+ diagram.dispose();
+ const {mountProductSystemPanel}=await import('../../web/platform/v3/system/system-panel.js');
+ const target=project.controllers.targets.find(target=>target.id==='chassis');
+ window.nestedPanel=mountProductSystemPanel({container:document.getElementById('diagram'),controllerId:'chassis',
+  getCatalog:()=>({products:products.items,accessories:accessories.items}),
+  project:{get:()=>({...project,scene:target.scene,system:target.system}),subscribe:()=>()=>{}},
+  api:{subscribe:()=>()=>{},observe:async()=>({status:'configured',productSystem:null})},
+  execute:async()=>{throw Error('This read-only fixture cannot run firmware.');},
+ });
+};
+window.addEventListener('pagehide',()=>diagram.dispose(),{once:true});
+</script></body></html>
