@@ -24112,10 +24112,11 @@
     },
     {
       "path": "tools/fixtures/v3-mechanical-trace-browser-check.js",
-      "sha256": "963a4fead0721eaf311aa313c6467c8a10a7d68e472f84618d3059a40b2f49ee",
-      "bytes": 3510,
+      "sha256": "42231a1524ce0f13e61496d703f6eade1af97dac195d3e8e0cdc660ae506aa2b",
+      "bytes": 4403,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "963a4fead0721eaf311aa313c6467c8a10a7d68e472f84618d3059a40b2f49ee"
     },
     {
       "path": "tools/fixtures/v3-mechanical-usability-browser-check.js",
@@ -44517,16 +44518,16 @@
     },
     {
       "path": "web/platform/v3/system/system-panel.css",
-      "sha256": "e10a83218206c8796352b71a8001339fab7af3ae8ef94f6437567cd4fa5f8519",
-      "bytes": 10259,
+      "sha256": "b30b48922404888cc8e93cbadecee66c97cc83f03c35d3c3e5ad74773c04121c",
+      "bytes": 10474,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "2f3a064853f768a6167eacd611ee286e9fd0c2cb2ad2ddf477b410d266c5a5bf"
     },
     {
       "path": "web/platform/v3/system/system-panel.js",
-      "sha256": "62fe63cee70aa2ea8e0e274fd1b4a4fcf36a25cc7705e723a418751995859043",
-      "bytes": 65431,
+      "sha256": "46702785724594d6773819054961e8de1b563faf0b6f2827792459677764120d",
+      "bytes": 66676,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "c430910f388517e12c158154dd28c95155a80dafd5cec981e660c11a1a39cbc8"

@@ -8,6 +8,20 @@ async page=>{
     await page.locator('.v3-mesh-routes').waitFor();
   };
   await page.waitForFunction(()=>!!window.aiespWorkbench?.getProject()?.models?.length);
+  // On a cold load the first animation frame precedes the panel stylesheet.
+  // Let the actual stylesheet through after that frame and check clipping,
+  // not just whether text exists somewhere in the scrollable container.
+  await page.route(/\/system-panel\.css(?:\?.*)?$/,async route=>{
+    await page.waitForTimeout(320);
+    await route.continue();
+  });
+  const visibleSupply=()=>page.waitForFunction(()=>{
+    const line=document.querySelector('.ps-route-summary .ps-hint');
+    if(!line||!line.textContent)return false;
+    const pane=line.closest('.product-system-panel'),bounds=pane.getBoundingClientRect(),box=line.getBoundingClientRect();
+    return getComputedStyle(pane).overflowY==='auto'&&box.top>=bounds.top&&box.bottom<=bounds.bottom&&
+      line.contains(document.elementFromPoint(box.left+5,box.top+box.height/2));
+  });
   await page.getByRole('button',{name:'模型',exact:true}).click();
   await select('右前轮');
   const routes=page.locator('.v3-mesh-routes'),summary=page.locator('.ps-route-summary');
@@ -15,6 +29,7 @@ async page=>{
   check((await wheel.innerText()).includes('RS485')&&(await routes.innerText()).includes('底盘主控'),'Wheel owner and drive bus');
   await wheel.click();
   await summary.waitFor();
+  await visibleSupply();
   check(await current()==='chassis'&&(await summary.innerText()).includes('roller-rf-12v (12 V)'),'Right-front wheel drives the inspector, not the primary head');
   const controllerId='chassis',instanceId='wheel-rf';
   const trace=await call('system_trace',{controllerId,instanceId});
@@ -31,6 +46,7 @@ async page=>{
   await card.click();
   const active=summary.locator('button[aria-pressed=true]');
   await active.filter({hasText:jointId}).waitFor();
+  await visibleSupply();
   check((await summary.innerText()).includes('6 V'),'Steering channel has its own power source');
   const focused=await call('system_trace',{controllerId,instanceId:'servo2',jointId:'hip-lf',focus:true});
   check(focused.focused,'Focus from an AI tool');

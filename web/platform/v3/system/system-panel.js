@@ -461,9 +461,9 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   };
   const select = () => element('select');
   const styleUrl = new URL('./system-panel.css', import.meta.url).href;
-  if (![...doc.styleSheets].some(sheet => sheet.href === styleUrl) &&
-      ![...doc.head.querySelectorAll('link[rel="stylesheet"]')].some(link => link.href === styleUrl)) {
-    const stylesheet = element('link');
+  let stylesheet=[...doc.head.querySelectorAll('link[rel="stylesheet"]')].find(link=>link.href===styleUrl);
+  if (!stylesheet && ![...doc.styleSheets].some(sheet => sheet.href === styleUrl)) {
+    stylesheet = element('link');
     stylesheet.rel = 'stylesheet';
     stylesheet.href = styleUrl;
     doc.head.append(stylesheet);
@@ -563,6 +563,9 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   const draftKey=()=>JSON.stringify([projectId,controllerId]);
   let inspectedId=null,requestedJoint=null;
   const routeSummary=element('div','ps-route-summary');
+  routeSummary.tabIndex=-1;
+  routeSummary.setAttribute('role','group');
+  routeSummary.setAttribute('aria-label',tr('驱动与供电','Drive and power'));
   const routeLabel=element('strong','ps-route-title');
   const linkedParts=element('div','ps-route-links'),modelParts=element('div','ps-route-links');
   const powerPath=line('');
@@ -570,7 +573,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   const testRoute=button(tr('测试此外设','Test peripheral'),()=>onTest?.(devices.value));
   const signalRoute=button(tr('查看信号','View signals'),()=>onSignal?.(devices.value));
   const routeActions=element('div','ps-actions');routeActions.append(signalRoute,testRoute);
-  routeSummary.append(routeLabel,routeActions,powerPath,linkedParts,modelParts,noRuntime);
+  routeSummary.append(routeLabel,routeActions,powerPath,modelParts,linkedParts,noRuntime);
   let traceKey='',currentTrace;
   function rememberDraft(){
     if(projectId===undefined||!dirty)return;
@@ -973,19 +976,47 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       device.kind === 'roller485-lite' && !!item.railId && item.drive?.instanceId === device.instanceId);
   }
 
+  let cancelReveal;
+  function revealRoute(instanceId){
+    cancelReveal?.();
+    let frameId,observer;
+    function stop(){
+      if(frameId)win.cancelAnimationFrame(frameId);
+      observer?.disconnect();
+      stylesheet?.removeEventListener('load',schedule);
+      stylesheet?.removeEventListener('error',stop);
+      cancelReveal=null;
+    }
+    function reveal(){
+      frameId=0;
+      if(disposed||inspectedId!==instanceId||routeSummary.hidden)return stop();
+      // A newly opened dock can still be hidden when its first frame runs.
+      if(!shell.clientHeight&&win.ResizeObserver){
+        observer??=new win.ResizeObserver(()=>{if(shell.clientHeight)schedule();});
+        observer.observe(shell);
+        return;
+      }
+      stop();
+      // Only scroll this pane. scrollIntoView can displace the outer dock.
+      shell.scrollTop+=routeSummary.getBoundingClientRect().top-shell.getBoundingClientRect().top-6;
+      routeSummary.focus({preventScroll:true});
+    }
+    function schedule(){if(!frameId)frameId=win.requestAnimationFrame(reveal);}
+    cancelReveal=stop;
+    // Before the lazy stylesheet loads the pane has overflow: visible. A
+    // scrollTop write then has no effect, even if the node already has a box.
+    if(stylesheet&&!stylesheet.sheet){
+      stylesheet.addEventListener('load',schedule,{once:true});
+      stylesheet.addEventListener('error',stop,{once:true});
+    }else schedule();
+  }
   function inspectPeripheral(instanceId,jointId){
     const trace=tracePeripheral(appliedSpec,instanceId);
     if(disposed||!trace||(jointId&&!trace.links.some(link=>link.jointId===jointId)))return false;
     requestedJoint=jointId??null;
     inspectedId=instanceId;runtime.open=true;drawRuntime();
     onPeripheral(instanceId);
-    win.requestAnimationFrame(()=>{
-      if(disposed||inspectedId!==instanceId)return;
-      // scrollIntoView can move Dockview's clipped outer mount along with
-      // this pane. Keep the other editors and their tab strips stationary.
-      shell.scrollTop+=routeSummary.getBoundingClientRect().top-shell.getBoundingClientRect().top-6;
-      if(devices.value===instanceId)devices.focus({preventScroll:true});
-    });
+    revealRoute(instanceId);
     return true;
   }
   function drawTrace(id){
@@ -1008,8 +1039,9 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     const key=JSON.stringify([id,jointId,present,!!joints.value]);
     if(traceKey===key)return;
     traceKey=key;
-    routeLabel.textContent=trace.kind+' · '+id+' · '+peripheralRoute(trace);
     const linked=trace.links.find(item=>item.jointId===jointId);
+    const channels=linked?.channels.map(c=>'CH'+c).join('/');
+    routeLabel.textContent=[trace.kind,id,peripheralRoute(trace),channels].filter(Boolean).join(' · ');
     const rails=linked?.rails??[];
     const power=rails.map(rail=>rail.id+(Number.isFinite(rail.voltageV)?` (${rail.voltageV} V)`:'')).join(' → ');
     const mount=trace.mounts.map(item=>item.bodyId).join(', ');
@@ -1027,11 +1059,11 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     for(const item of trace.links){
       const label=[...item.channels.map(channel=>'CH'+channel),item.jointId].join(' · ');
       const action=button(label,()=>{
-        if(![...joints.options].some(option=>option.value===item.jointId))return;
-        requestedJoint=null;joints.value=item.jointId;drawRuntime();
+        // Selecting a saved connection does not require a running guest.
+        inspectedId=id;requestedJoint=item.jointId;drawRuntime();
       });
       action.setAttribute('aria-pressed',String(item.jointId===jointId));
-      action.disabled=!present||![...joints.options].some(option=>option.value===item.jointId);
+      action.disabled=!item.jointId;
       action.title=item.id+' · '+item.kind;
       linkedParts.append(action);
     }
@@ -1297,6 +1329,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       if (disposed) return;
       disposed = true;
       actuatorDialog?.close();
+      cancelReveal?.();
       stopRuntime?.();
       stopProject?.();
       if (frame) win.cancelAnimationFrame(frame);
