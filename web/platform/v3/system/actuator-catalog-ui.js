@@ -114,7 +114,7 @@ export function mountActuatorCatalog({container, locale = 'zh-CN', configure}) {
   return {element: catalog, dispose: () => catalog.remove()};
 }
 
-export function openActuatorBindingDialog({doc, locale, spec, preset, validate, onClose}) {
+export function openActuatorBindingDialog({doc, locale, spec, preset, starter = false, validate, onClose}) {
   const t = language(locale);
   const dc = preset.kind === 'dual-pwm-dc';
   const position = preset.kind === 'pwm-position';
@@ -151,8 +151,15 @@ export function openActuatorBindingDialog({doc, locale, spec, preset, validate, 
   save.type = 'submit';
   const actions = element('div', 'ac-actions');
   actions.append(cancel, save);
-  form.append(element('h3', '', preset.name), element('p', 'ac-hint', dc ? t.dcDriver : t.rcDriver),
-    fields, replace, status, actions);
+  form.append(element('h3', '', preset.name));
+  if (starter) {
+    const {board,port} = spec.electronics;
+    const route = `${board === 'core2-v11' ? 'Core2 v1.1' : 'StopWatch'} · ${port.toUpperCase()} → PCA9685 0x${drivers[0].address.toString(16)} · ${drivers[0].servoVoltageV} V`;
+    form.append(element('strong', 'ac-route', route), element('p','ac-hint', /^zh/i.test(locale)
+      ? `将创建${position ? '支架和摆臂' : '滑台和车轮'}，用 AS5600 读取角度。保存草稿后，点击「应用系统」生效。`
+      : `Adds ${position ? 'a stand and lever' : 'a sled and wheel'} with AS5600 angle feedback. Save the draft, then select Apply system.`));
+  }
+  form.append(element('p', 'ac-hint', dc ? t.dcDriver : t.rcDriver), fields, replace, status, actions);
   dialog.append(form);
 
   const driveAtJoint = id => drives.find(drive => drive.jointId === id);

@@ -3,7 +3,18 @@ import {ENVIRONMENT_FIELDS, validEnvironment} from '../environment-input.js';
 
 const running = state => state.status === 'running';
 const booted = state => running(state) || state.status === 'paused';
-const sameSession = (left, right) => left?.projectId === right?.projectId && left?.epoch === right?.epoch;
+const sameSession = (left, right) => ['projectId','generation','targetId','epoch'].every(key=>left?.[key]===right?.[key]);
+
+export function accessoryTestProject(controller,id) {
+  if(!controller?.getTargetContext)return controller;
+  return {
+    getContext(){
+      try{return controller.getTargetContext(id);}
+      catch{return null;}
+    },
+    subscribe:listener=>controller.subscribe(listener),
+  };
+}
 const fail = (code, message) => Object.assign(new Error(message), {code});
 const limits = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 const number = (id, unit) => ({id, unit});
@@ -16,6 +27,8 @@ const SERVO = [number('positionDegrees', '°'), number('targetDegrees', '°'), n
 const MOTOR = [number('duty', '0–1'), number('frequencyHz', 'Hz')];
 const ACTUATOR = [number('angleRad', 'rad'), number('speedRadS', 'rad/s'),
   number('appliedTorqueNm', 'N·m'), number('currentA', 'A'), number('powered', ''), number('signedDuty', '−1–1')];
+const DRIVE = [number('supplyVoltageV','V'),number('connected',''),number('powered',''),number('enabled',''),
+  number('acceptedCommands',''),number('targetSpeedRadS','rad/s'),number('speedRadS','rad/s'),number('currentA','A')];
 const GPS_CATALOG_IDS = new Set(['m5stack-gps-u032','m5stack-gps-u032-v11']);
 
 export function accessoryTestTargets(state, capabilities) {
@@ -40,6 +53,10 @@ export function accessoryTestTargets(state, capabilities) {
   for (const device of state.productSystem?.devices || []) {
     const {kind, instanceId, address} = device;
     targets.push({id:'system:' + instanceId, instanceId, kind, address, metrics:kind === 'pca9685' ? PWM : []});
+  }
+  for (const drive of state.productSystem?.drive || []) {
+    const {kind,instanceId,port,address}=drive;
+    if(kind==='roller485-lite')targets.push({id:'system:'+instanceId,instanceId,kind,port,address,metrics:DRIVE});
   }
   for (const axis of capabilities?.servos?.axes || []) {
     targets.push({id:'servo:' + axis, instanceId:axis, kind:'servo', metrics:SERVO});
@@ -128,6 +145,13 @@ function outputSample(state, target, {metric, channel}, seenRgb) {
       cycle:system?.cycle, guestTime:system?.time, signalEnabled:item?.signalEnabled,
       servoVoltageV:item?.servoVoltageV};
   }
+  if (kind === 'roller485-lite') {
+    const system=state.productSystem,drive=system?.drive?.find(item=>item.instanceId===instanceId);
+    const feedback=['speedRadS','currentA'].includes(metric);
+    const value=feedback?drive?.feedback?.[metric]:drive?.[metric];
+    return {source:feedback?'drive-feedback':'drive-state',cycle:system?.cycle,guestTime:system?.time,
+      value:system?.cycle>0&&(!feedback||drive?.connected&&drive?.powered&&!system.plant?.fault)?value:undefined};
+  }
   if (kind === 'actuator') {
     const system = state.productSystem;
     const item = system?.plant?.actuators.find(item => item.id === instanceId);
@@ -159,7 +183,7 @@ function firmwareIdentity(state) {
     ({kind, sha256, bytes, ...(at === undefined ? {} : {at})}));
 }
 
-export async function runAccessoryTest({api, project, targetId, request, signal, seenRgb = new Set()}) {
+export async function runAccessoryTest({api, project, targetId, request, signal, assertContext, seenRgb = new Set()}) {
   const context = project?.getContext();
   const controller = new AbortController();
   let replaced = false;
@@ -170,6 +194,7 @@ export async function runAccessoryTest({api, project, targetId, request, signal,
       throw fail('TEST_SESSION_CHANGED', 'The loaded firmware or project changed during the test.');
     }
     if (controller.signal.aborted) throw fail('ABORTED', 'The accessory test was cancelled.');
+    assertContext?.();
   };
   const unsubscribe = api.subscribe(event => {
     if (event.type === 'state' && !booted(event.state)) replace();
@@ -190,10 +215,10 @@ export async function runAccessoryTest({api, project, targetId, request, signal,
     if (!target || target.kind === 'visual') throw fail('TEST_UNSUPPORTED', 'Choose a routed or executable test target.');
     const artifacts = firmwareIdentity(state);
     if (!booted(state) || !artifacts.length) throw fail('TEST_NOT_RUNNING', 'Load and start the firmware before testing.');
-    const base = {version:1, ...context, target:target.id, productId:state.scene?.productId, artifacts};
+    const base = {version:1, ...context,...(context?.targetId?{controllerId:context.targetId}:{}), target:target.id, productId:state.scene?.productId, artifacts};
     if (request.mode === 'range') {
       const expectation = outputRange(target, request);
-      const current = target.kind === 'pca9685' || target.kind === 'actuator'
+      const current = ['pca9685','actuator','roller485-lite'].includes(target.kind)
         ? {...state, productSystem:await api.readProductSystem()} : state;
       assertCurrent();
       const observed = outputSample(current, target, expectation, seenRgb);

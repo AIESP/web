@@ -3,11 +3,15 @@ import {createPlaygroundScene} from './scene.js';
 import {createPlaygroundCameras,playgroundCameraRole} from './cameras.js';
 import {mountEnvironmentFields} from './environment-fields.js';
 import {mountSensorRig} from './rig-ui.js';
-import {scaleVehiclePose} from './vehicle-scale.js';
+import {scaleVehiclePose,vehicleObserverView,vehicleStartView} from './vehicle-scale.js';
+import {projectError} from '../project.js';
+import {createCourseTrials,trialControllerEvidence,trialSample} from './trial.js';
+import {mountTrialPanel} from './trial-panel.js';
 import {mountGroundCourse} from './course-ui.js';
 import {courseScenarioGroups,listCourseScenarios,resolveCourseScenario} from './scenario-catalog.js';
 import {sampleCourseObject} from './object-motion.js';
 import {PLAYGROUND_CAMERAS,PLAYGROUND_IDS,normalizePlayground,playgroundPreset,playgroundWind,waterSample} from './presets.js';
+import {mountCoursePicker} from './course-picker.js';
 
 function defaultBody(specs) {
   return specs.find(body=>body.id==='chassis'&&body.kind==='dynamic') ?? specs.find(body=>body.kind==='dynamic');
@@ -23,6 +27,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   }
   const state={config:null,projectId:null,key:null,layer:null,body:null,vehicleControllerId:null,vehicleBodyId:null,simTimeS:null,receipts:[]};
   const bodiesByTarget=new Map();
+  const trials=createCourseTrials();
+  let trialPanel,trialVersion=0,trialContext=null,tracked=null;
   const cameraService=createPlaygroundCameras({document:doc,sceneView,state,vehiclePose,runtimes:services.runtimes,onError});
   let sequence=0,disposed=false,previewStream=null,previewImage=null,previewEpoch=0,feeds=[];
 
@@ -64,18 +70,91 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   status.setAttribute('role','status');
   status.classList.add('v3-playground-readiness');
   status.setAttribute('aria-label',tr('场地接入状态','Playground readiness'));
+  const updatePicker=mountCoursePicker({root:workbench.mounts.sceneEmpty,create,tr,activate:chooseVenue});
   const fields=create('div',null,'v3-playground-settings'),rigMount=create('div'),courseMount=create('div');
   const environmentBox=create('details',null,'v3-playground-disclosure v3-playground-environment');
   const environmentSummary=create('summary'),environmentNote=create('small',null,'v3-muted');
   environmentSummary.append(create('span',tr('环境与光照','Environment and lighting')),environmentNote);
   environmentBox.append(environmentSummary,fields);
+  const openTrials=()=>{workbench.openPanel('course-trials');workbench.showWorkspace();trialPanel?.render();};
   const course=mountGroundCourse({container:courseMount,create,button,tr,onError,network:playgroundPreset('ground'),
     onView:async(view)=>showCourseView(view),
+    onReset:resetFromUi,
+    onTrials:openTrials,
     onSelect:async(item)=>{
       await applySettings({scenarioId:item.id});
       await showCourseView(item.view);
     }});
+  function publishTrial(){
+    course.runtime(state.phase,trials.ready,trials.recording);
+    trialPanel?.schedule();
+  }
+  function interruptTrial(reason){
+    trialVersion++;
+    trials.invalidate(reason);
+    publishTrial();
+  }
+  async function resetFromUi(){
+    if(trials.recording)throw Error(tr('请先结束当前记录。','Finish recording first.'));
+    if(state.phase==='running')await services.execute('run_pause');
+    return services.execute('playground_reset_start');
+  }
+  let repositioning=false;
+  async function resetStart(assertCurrent){
+    if(trials.recording)throw projectError('TRIAL_IN_PROGRESS',tr('请先结束当前记录。','Finish recording first.'));
+    if(repositioning)throw projectError('TRIAL_BUSY',tr('载具正在回到起点。','Returning to start.'));
+    repositioning=true;
+    try{return await reposition(assertCurrent);}
+    finally{repositioning=false;}
+  }
+  async function reposition(assertCurrent){
+    const {config,vehicleControllerId:id}=state;
+    if(!config?.scenarioId||!id||!trials.ready)throw projectError('TRIAL_NOT_READY',tr('请先设置起点并装载载具固件。','Set a start and load vehicle firmware.'));
+    const runtime=services.runtimes.get(id),version=trialVersion;
+    const check=()=>{
+      assertCurrent?.();
+      if(version!==trialVersion||runtime!==services.runtimes.get(id))throw projectError('TRIAL_CHANGED',tr('载具或场地已变化。','Vehicle or course changed.'));
+    };
+    const receipt=await services.runtimes.resetPlaygroundStart(id,{id:config.id,scenarioId:config.scenarioId},check);
+    check();
+    interruptTrial('reposition');
+    if(receipt.source==='rigid-body-course')ingestSystem(await runtime.readProductSystem(),id);
+    else ingestFlight((await runtime.observe()).flight);
+    if(!trials.ready)throw projectError('TRIAL_NOT_READY',tr('未收到新的载具位置。','The vehicle did not report a new pose.'));
+    return {controllerId:id,playgroundId:config.id,scenarioId:config.scenarioId,
+      source:receipt.source,vehicleScale:config.vehicleScale,simTimeS:state.simTimeS,coursePositionM:state.body.positionM};
+  }
+  async function startTrial(rule,assertCurrent){
+    const id=state.vehicleControllerId,info=trialContext,version=trialVersion;
+    if(!id||!info||!trials.ready)throw projectError('TRIAL_NOT_READY',tr('等待载具物理读数。','Waiting for vehicle physics.'));
+    if(repositioning)throw projectError('TRIAL_BUSY',tr('载具正在回到起点。','Returning to start.'));
+    const snapshots=await services.runtimes.snapshots();
+    const guest=snapshots.find(entry=>entry.id===id)?.state;
+    assertCurrent?.();
+    if(repositioning||version!==trialVersion||!['ready','running','paused'].includes(guest?.status)){
+      throw projectError('TRIAL_CHANGED',tr('请重新确认载具与场地。','Check the vehicle and course again.'));
+    }
+    // A second controller can change vehicle behaviour without changing
+    // the chassis image. Include evidence for each guest, never its raw state.
+    const controllers=snapshots.map(({id,state})=>trialControllerEvidence(id,state));
+    const firmware=controllers.find(entry=>entry.id===id).firmware;
+    const result=trials.start(rule,{...info,firmware,controllers});
+    publishTrial();return result;
+  }
+  function finishTrial(){
+    const result=trials.finish();
+    publishTrial();return result;
+  }
+  function readTrial({id,offset,limit}={}){
+    return id!==undefined?trials.read(id,{offset,limit}):{...trials.status(),vehicle:trialContext,status:state.phase};
+  }
+  if(workbench.mounts.trials){
+    trialPanel=mountTrialPanel({container:workbench.mounts.trials,create,button,tr,trials,
+      context:()=>trialContext&&{...trialContext,...trialContext.conditions,status:state.phase},
+      execute:services.execute,reset:resetFromUi,openCourse:()=>{workbench.openPanel('scene');workbench.showWorkspace();}});
+  }
   async function showCourseView(view) {
+    stopTracking();
     if (!view) throw new Error(tr('此测试区域没有可用视角。','The test area has no available viewpoint.'));
     await workbench.setSpace('simulate');
     workbench.openPanel('scene');sceneView.setMode('3d');
@@ -159,7 +238,55 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   container.append(presetLabel,emptyGuide,description,status,courseMount,scaleBox,rigMount,cameraBox,environmentBox);
 
   const stageTools=create('div',null,'v3-playground-commands');
-  const overview=button(tr('场地全景','Course overview'),()=>{sceneView.setPlaygroundView(null);display();});
+  function stopTracking(){
+    tracked=null;
+    follow.setAttribute('aria-pressed','false');
+  }
+  function updateTrackedVehicle(){
+    const point=state.body?.positionM;
+    locate.disabled=follow.disabled=!point||!trials.ready;
+    if(!tracked||!point)return;
+    if(!sceneView.translatePlaygroundView(tracked,point))stopTracking();
+    else tracked=[...point];
+  }
+  function framing(){
+    if(state.vehicleBodyId==='flight')return {spanM:.13,centerYM:0};
+    const bodies=controller.getTarget(state.vehicleControllerId).system?.plant?.bodies??[];
+    const origin=bodies.find(b=>b.id===state.vehicleBodyId);
+    if(!origin)return {};
+    const box=new THREE.Box3();
+    for(const body of bodies){
+      if(body.kind!=='dynamic'||!body.collision)continue;
+      const shape=body.collision,d=2*(shape.radiusM??.01);
+      const size=shape.sizeM??[d,shape.heightM??d,d];
+      const center=new THREE.Vector3(...body.positionM);
+      const rotation=new THREE.Quaternion(...(body.rotation??[0,0,0,1]));
+      center.add(new THREE.Vector3(...(shape.positionM??[0,0,0])).applyQuaternion(rotation));
+      rotation.multiply(new THREE.Quaternion(...(shape.rotation??[0,0,0,1])));
+      const transform=new THREE.Matrix4().makeRotationFromQuaternion(rotation).setPosition(center);
+      box.union(new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(),new THREE.Vector3(...size)).applyMatrix4(transform));
+    }
+    if(box.isEmpty())return {};
+    return {spanM:Math.max(...box.getSize(new THREE.Vector3()).toArray()),centerYM:box.getCenter(new THREE.Vector3()).y-origin.positionM[1]};
+  }
+  async function frameVehicle(continuous){
+    if(!state.body||!trials.ready)throw projectError('TRIAL_NOT_READY',tr('先装载载具并等待物理读数。','Load a vehicle and wait for a physics sample.'));
+    const version=trialVersion;
+    await workbench.setSpace('simulate');
+    workbench.openPanel('scene');sceneView.setMode('3d');
+    if(version!==trialVersion||!state.body)throw projectError('TRIAL_CHANGED',tr('载具或场地已变化。','Vehicle or course changed.'));
+    const view=vehicleObserverView(state.body,state.config.vehicleScale,framing());
+    sceneView.setPlaygroundView(view);
+    tracked=continuous?[...state.body.positionM]:null;
+    follow.setAttribute('aria-pressed',String(continuous));
+    return {view,controllerId:state.vehicleControllerId,bodyId:state.vehicleBodyId,following:continuous};
+  }
+  const locate=button(tr('定位载具','Locate vehicle'),()=>frameVehicle(false));
+  const follow=button(tr('跟随载具','Follow vehicle'),()=>tracked?stopTracking():frameVehicle(true));
+  locate.disabled=follow.disabled=true;
+  follow.setAttribute('aria-pressed','false');
+  follow.title=tr('跟随载具平移，保留当前旋转和缩放。','Track vehicle translation while keeping orbit and zoom.');
+  const overview=button(tr('场地全景','Course overview'),()=>{stopTracking();sceneView.setPlaygroundView(null);display();});
   const zoomIn=button('+',()=>sceneView.zoomPlaygroundCamera(.8),'v3-button v3-quiet');
   const zoomOut=button('−',()=>sceneView.zoomPlaygroundCamera(1.25),'v3-button v3-quiet');
   zoomIn.setAttribute('aria-label',tr('放大场景','Zoom in scene'));
@@ -169,7 +296,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     'Drag to orbit · Right/Shift drag to pan · Scroll to zoom'),'v3-muted v3-scene-navigation-hint');
   const fly=button(tr('自由飞行','Free flight'),async()=>{
     await workbench.releaseViewInputs?.();
-    sceneView.startPlaygroundFlight();
+    stopTracking();sceneView.startPlaygroundFlight();
     camera.value='free';
   });
   const clarityLabel=create('label',null,'v3-playground-observer-clarity');
@@ -189,7 +316,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     sceneView.stopPlaygroundFlight();if(camera.value==='free')camera.value='overview';
   },'v3-button'));
   flightControls.append(create('span',tr('拖动转头 · WASD 移动 · Q/E 升降 · 滚轮前后 · Esc 退出','Drag to look · WASD move · Q/E rise/lower · Scroll to move · Esc exit'),'v3-muted'));
-  stageTools.append(overview,zoomIn,zoomOut,fly,clarityLabel,navigationHint,flightControls);
+  const mobileTrials=button(tr('场地测试','Course tests'),openTrials,'v3-button v3-mobile-trials');
+  stageTools.append(overview,locate,follow,zoomIn,zoomOut,fly,clarityLabel,mobileTrials,navigationHint,flightControls);
   workbench.mounts.sceneActions?.append(stageTools);
 
   function closePreview() {
@@ -281,8 +409,27 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     course.update(config,layer?.preset??playgroundPreset('ground'));
     const targets=targetList(),preferred=services.system.targetId();
     const vehicleTarget=targets.find(target=>target.id===preferred&&target.bodies.length)??targets.find(target=>target.bodies.length);
-    state.vehicleControllerId=vehicleTarget?.id??null;
-    state.vehicleBodyId=vehicleTarget?.bodies.find(body=>body.id==='chassis')?.id??vehicleTarget?.bodies[0]?.id??null;
+    const flight=config?.id==='air'&&controller.getTarget('primary').scene.flight?.enabled;
+    const nextId=flight?'primary':vehicleTarget?.id??null;
+    const nextBody=flight?'flight':vehicleTarget?.bodies.find(body=>body.id==='chassis')?.id??vehicleTarget?.bodies[0]?.id??null;
+    if(nextId!==state.vehicleControllerId||nextBody!==state.vehicleBodyId){
+      stopTracking();interruptTrial('runtime');state.body=null;state.simTimeS=null;state.phase=null;
+    }
+    state.vehicleControllerId=nextId;
+    state.vehicleBodyId=nextBody;
+    const identity=nextId?services.project.getControllerContext?.(nextId):null;
+    if(!config){
+      const primary=controller.getTarget('primary');
+      const enabled=primary.scene.flight?.enabled;
+      const owner=enabled?services.project.getControllerContext?.('primary'):identity;
+      updatePicker?.({name:owner?.name??nextId,flight:primary.scene.flight,
+        plant:vehicleTarget&&controller.getTarget(vehicleTarget.id).system?.plant});
+    }
+    trialContext=config?{controllerId:nextId,bodyId:nextBody,name:identity?.name??nextId,productId:identity?.productId,
+      source:flight?'guest-pwm-rigid-body':'rigid-body-course',vehicleScale:config.vehicleScale,
+      scenarioName:config.scenarioId?tr(...resolveCourseScenario(config.scenarioId,layer.preset).name):null,
+      conditions:{id:config.id,scenarioId:config.scenarioId,parameters:config.parameters,lights:config.lights}}:null;
+    publishTrial();
     rig.update(config,targets);
     const selection=camera.value;
     const entries=[
@@ -313,20 +460,41 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
         const receipt=await runtime.setPlayground(physics);
         // Placement also changes the pose used by mounted cameras. Publish an
         // actual sample while paused rather than waiting for the next guest tick.
-        if(config&&receipt.source==='rigid-body-course'&&typeof runtime.readProductSystem==='function')await runtime.readProductSystem();
+        if(config&&receipt.source==='rigid-body-course'&&typeof runtime.readProductSystem==='function'){
+          const snapshot=await runtime.readProductSystem();
+          if(id===sequence&&!disposed)ingestSystem(snapshot,controllerId);
+        }
+        if(config&&controllerId===state.vehicleControllerId){
+          const observed=await runtime.observe();
+          if(id===sequence&&!disposed){
+            state.phase=observed.status;
+            if(observed.flight)ingestFlight(observed.flight);
+            publishTrial();
+          }
+        }
         return {controllerId,...receipt};
       }
       catch(error){return {controllerId,error:error.message};}
     }));
     if (!disposed&&id===sequence) {state.receipts=results;reportState();}
   }
-  function syncProject() {
-    const value=controller.get(),config=normalizePlayground(value.workspace.playground),key=JSON.stringify([value.projectId,config]);
+  function syncProject(change) {
+    const value=change?.project??controller.get(),config=normalizePlayground(value.workspace.playground);
+    // Applying the first mechanism to an existing blank project can change the
+    // vehicle even if neither the project ID nor the active course changed.
+    const key=JSON.stringify([value.projectId,config,value.scene.productId,!!value.scene.flight?.enabled,value.system]);
     if (key===state.key) return;
     const reset=state.projectId!==value.projectId || state.config?.id!==config?.id;
     const physicsChanged=reset || state.config?.vehicleScale!==config?.vehicleScale ||
       state.config?.scenarioId!==config?.scenarioId ||
       JSON.stringify(state.config?.parameters)!==JSON.stringify(config?.parameters);
+    if(reset||state.config?.vehicleScale!==config?.vehicleScale||state.config?.scenarioId!==config?.scenarioId){
+      stopTracking();locate.disabled=follow.disabled=true;
+    }
+    if(value.projectId!==state.projectId)trials.clear();
+    if(physicsChanged||JSON.stringify(state.config?.lights)!==JSON.stringify(config?.lights)){
+      interruptTrial('conditions');
+    }
     if (reset) {
       environment.update(null);rig.update(null,[]);
       closePreview();closeFeeds();cameraService.reset();bodiesByTarget.clear();
@@ -338,11 +506,12 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     } else if (config) state.layer.update(config);
     state.key=key;state.config=config;state.projectId=value.projectId;
     refreshEditor();display();reportState();
-    if (physicsChanged) void syncRuntimes();
+    if (physicsChanged||config&&!trials.ready) void syncRuntimes();
   }
   function ingestSystem(system,id) {
     if (!state.layer || system?.plant?.playground?.id!==state.layer.preset.id) return;
     if((system.plant.playground.scenarioId??system.plant.playground.spawn?.scenarioId??system.plant.playground.traffic?.scenarioId??null)!==(state.config.scenarioId??null))return;
+    if(system.plant.playground.vehicleScale!==state.config.vehicleScale)return;
     const bodies=system.plant.bodies;
     bodiesByTarget.set(id,bodies);
     const index=state.receipts.findIndex(value=>value.controllerId===id);
@@ -352,21 +521,30 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const body=bodies.find(body=>body.id===state.vehicleBodyId);
     state.body=body ? scaleVehiclePose(body,state.config.vehicleScale) : null;
     state.simTimeS=system.plant.simTimeS;
+    if(system.plant.fault)interruptTrial('plant-fault');
+    else trials.ingest(trialSample({timeS:state.simTimeS,body,voltageV:system.plant.battery?.voltageV}));
+    publishTrial();
+    updateTrackedVehicle();
     state.layer.setTime(state.simTimeS);
     state.layer.setTraffic(system.plant.playground.traffic);
     sceneView.refreshOverlayLayout();
   }
   function ingestFlight(flight) {
-    if (!state.layer || !flight?.enabled || state.config.id!=='air') return;
+    if (!state.layer || !flight?.enabled || state.config.id!=='air'||state.vehicleBodyId!=='flight') return;
+    if(flight.playground?.id!=='air'||(flight.playground.scenarioId??null)!==(state.config.scenarioId??null)||
+      flight.playground.vehicleScale!==state.config.vehicleScale)return;
     const [north,east,down]=flight.positionM;
     // FRD unit axes to the canonical Y-up camera basis.
     const basis=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(
       0,1,0,0, 0,0,-1,0, -1,0,0,0, 0,0,0,1,
     ));
     const rotation=basis.clone().multiply(new THREE.Quaternion(...flight.quaternionXyzw)).multiply(basis.invert());
-    const body={kind:'flight',positionM:[east,-down,-north],rotation:rotation.toArray()};
+    const [vn,ve,vd]=flight.velocityMps;
+    const body={kind:'flight',positionM:[east,-down,-north],rotation:rotation.toArray(),linearVelocityMps:[ve,-vd,-vn]};
+    trials.ingest(trialSample({timeS:flight.guestTime,body}));publishTrial();
     state.body=scaleVehiclePose(body,state.config.vehicleScale);
     bodiesByTarget.set('primary',[body]);state.simTimeS=flight.guestTime;
+    updateTrackedVehicle();
     state.layer.setTime(state.simTimeS);
   }
   function observe(positionM) {
@@ -374,7 +552,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     if (!config) return {active:null,physics:[]};
     const position=positionM ?? body?.positionM,parameters=config.parameters;
     return {active:structuredClone(config),physics:structuredClone(receipts),simTimeS,assets:state.layer.assetStatus,
-      presentation:{...sceneView.getPlaygroundPresentation(),cameraRole:'observer',
+      measurement:{controllerId:state.vehicleControllerId,bodyId:state.vehicleBodyId,ready:trials.ready,recording:trials.recording},
+      presentation:{...sceneView.getPlaygroundPresentation(),cameraRole:'observer',followingVehicle:!!tracked,
         enhanced:config.id==='water'&&sceneView.getPlaygroundPresentation().observerClarity,
         mountedCameras:'physical-visibility'},
       course:{roads:state.layer.preset.roads?.length??0,zones:state.layer.preset.zones?.length??0,
@@ -414,13 +593,20 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       zones:(network.zones??[]).map(({id,name})=>({id,name})),
       units:'metres',standards:network.standards};
   }
-  async function viewCourse({scenarioId,zoneId,eyeM,targetM,observerClarity}={}) {
-    if (!state.config) throw new Error(tr('请先选择一个场地。','Select a playground first.'));
+  async function viewCourse({mode,scenarioId,zoneId,eyeM,targetM,observerClarity}={}) {
+    if(mode&&(scenarioId||zoneId||eyeM||targetM))throw projectError('INVALID_VIEW','Choose one observer mode, test area or coordinate pair.');
+    if (!state.config) throw projectError('NO_PLAYGROUND',tr('请先选择一个场地。','Select a playground first.'));
     if(observerClarity!==undefined){
       sceneView.setPlaygroundPresentation({observerClarity});clarity.checked=observerClarity;
-      if(!scenarioId&&!zoneId&&eyeM===undefined&&targetM===undefined)
+      if(!mode&&!scenarioId&&!zoneId&&eyeM===undefined&&targetM===undefined)
         return {presentation:sceneView.getPlaygroundPresentation()};
     }
+    if(mode==='overview'){
+      await workbench.setSpace('simulate');workbench.openPanel('scene');sceneView.setMode('3d');
+      stopTracking();sceneView.setPlaygroundView(null);display();
+      return {view:null,following:false};
+    }
+    if(mode==='vehicle'||mode==='follow')return frameVehicle(mode==='follow');
     if (eyeM!==undefined||targetM!==undefined) {
       const view=await showCourseView({eyeM,targetM});
       return {scenarioId:null,zoneId:null,view};
@@ -431,38 +617,69 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     await showCourseView(item.view);
     return {scenarioId:scenarioId ?? null,zoneId:zoneId ?? item.zoneId,view:item.view};
   }
+  async function chooseVenue(id,scenarioId) {
+    const context=controller.getContext();
+    await services.execute('playground_configure',scenarioId?{id,scenarioId}:{id},{context});
+    if(disposed || id==='none' || state.config?.id!==id || state.projectId!==context.projectId)return;
+    await workbench.setSpace('simulate');
+    if(disposed || state.config?.id!==id || state.projectId!==context.projectId)return;
+    if(scenarioId && workbench.band!=='mobile' && state.vehicleControllerId)workbench.openPanel('course-trials');
+    workbench.openPanel('scene');workbench.showWorkspace();
+    sceneView.setMode('3d');
+    if(scenarioId){
+      const item=course.select(scenarioId);
+      const originM=controller.getTarget(state.vehicleControllerId??'primary').system?.plant?.bodies
+        .find(body=>body.id===state.vehicleBodyId)?.positionM;
+      const mount=workbench.mounts.scene;
+      const aspect=mount.clientWidth/Math.max(1,mount.clientHeight);
+      const view=item.spawn && state.vehicleControllerId ? vehicleStartView(item.spawn,state.config.vehicleScale,
+        {...framing(),aspect,originM}) : item.view;
+      sceneView.setPlaygroundView(view);
+    } else sceneView.setPlaygroundView(null);
+    trialPanel?.render();
+  }
   presetSelect.addEventListener('change',()=>{
-    const id=presetSelect.value;
-    void services.execute('playground_configure',{id}).then(async()=>{
-      if (id!=='none') {
-        await workbench.setSpace('simulate');
-        workbench.openPanel('scene');
-        sceneView.setMode('3d');
-      }
-    }).catch(error=>{presetSelect.value=state.config?.id ?? 'none';onError(error);});
+    void chooseVenue(presetSelect.value).catch(error=>{presetSelect.value=state.config?.id ?? 'none';onError(error);});
   });
+  function guestPhase(id,guest){
+    if(!state.config)return;
+    const phase=guest.status;
+    const changed=['configured','loading','error','idle','disposed'].includes(phase);
+    if(state.vehicleControllerId!==id&&trials.recording){
+      trials.observeCompanion(id,guest);
+      publishTrial();
+    }
+    if(state.vehicleControllerId===id){
+      if(changed){
+        interruptTrial('runtime');state.body=null;state.simTimeS=null;bodiesByTarget.delete(id);updateTrackedVehicle();
+      }
+      state.phase=phase;publishTrial();
+    }
+    if(['configured','ready'].includes(phase))void syncRuntimes();
+  }
   const offProject=controller.subscribe(syncProject);
   const offStage=workbench.subscribeStage(display);
   const offRuntimes=services.subscribe(event=>{
     if (event.type==='workspace') display();
     else if (event.type==='controllers-changed' || event.type==='project-open') {
+      interruptTrial('runtime');
       bodiesByTarget.clear();state.body=null;state.simTimeS=null;refreshEditor();void syncRuntimes();
-    } else if (state.config && event.type==='controller-state' && ['configured','ready'].includes(event.state.status)) void syncRuntimes();
+    } else if (event.type==='controller-state')guestPhase(event.controllerId,event.state);
     else if (event.type==='controller-system') ingestSystem(event.system,event.controllerId);
   });
   const offPrimary=api.subscribe(event=>{
     if (event.type==='flight') ingestFlight(event.flight);
     else if (event.type==='product-system') ingestSystem(event.system,'primary');
-    else if (event.type==='state' && state.config && ['configured','ready'].includes(event.state.status)) void syncRuntimes();
+    else if (event.type==='state')guestPhase('primary',event.state);
   });
   syncProject();
   return {
-    observe,inspectCourse,viewCourse,capture:cameraService.capture,captureRig:cameraService.captureRig,stream:cameraService.stream,
+    observe,inspectCourse,viewCourse,resetStart,startTrial,finishTrial,readTrial,capture:cameraService.capture,captureRig:cameraService.captureRig,stream:cameraService.stream,
     injectCamera:cameraService.injectCamera,scanLidar:cameraService.scan,image:cameraService.image,
     dispose(){
       disposed=true;sequence++;
       offProject();offStage();offRuntimes();offPrimary();
-      environment.dispose();rig.dispose();course.dispose();
+      environment.dispose();rig.dispose();course.dispose();trialPanel?.dispose();trials.clear();
       closePreview();closeFeeds();cameraService.dispose();
       state.layer?.dispose();sceneView.setPlayground(null);
     },

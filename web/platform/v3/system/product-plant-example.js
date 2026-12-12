@@ -2,7 +2,9 @@ import {PRODUCT_PLANT_TYPE, PRODUCT_PLANT_VERSION} from './product-plant-spec.js
 
 export function createProductPlantExampleSpec() {
   const ground = {shape: 'box', sizeM: [6, 0.08, 2], friction: 1};
-  const stand = {shape: 'box', sizeM: [0.12, 0.12, 0.12]};
+  // Place the arm and wheel just outside their supports. The physics engine
+  // ignores parent-child contacts at a hinge, so clearance must be explicit.
+  const stand = {shape: 'box', sizeM: [0.12, 0.15, 0.12]};
   const lever = {shape: 'box', sizeM: [0.13, 0.025, 0.035], positionM: [0.05, 0, 0]};
   const sled = {shape: 'box', sizeM: [0.115, 0.032, 0.047]};
   const tire = {shape: 'cylinder', heightM: 0.032, radiusM: 0.035,
@@ -15,21 +17,21 @@ export function createProductPlantExampleSpec() {
     bodies: [
       {id: 'ground', kind: 'fixed', positionM: [0, -0.04, 0], collision: ground,
         appearance: {shape: 'box', sizeM: ground.sizeM, color: '#d7e2df'}},
-      {id: 'stand', kind: 'fixed', positionM: [0.22, 0.06, -0.18], collision: stand,
+      {id: 'stand', kind: 'fixed', positionM: [0.22, 0.075, -0.26], collision: stand,
         appearance: {...stand, color: '#314940'}},
       {id: 'lever', kind: 'dynamic', positionM: [0.22, 0.13, -0.18], massKg: 0.065, collision: lever,
         appearance: {...lever, color: '#16855b'}},
       // A guided sled isolates wheel traction from steering and toppling.
-      {id: 'sled', kind: 'dynamic', positionM: [-0.2, 0.066, 0], massKg: 0.17, collision: sled,
+      {id: 'sled', kind: 'dynamic', positionM: [-0.2, 0.046, -0.041], massKg: 0.17, collision: sled,
         translationAxes: [true, true, false], rotationAxes: [false, false, false],
         appearance: {...sled, color: '#40a183'}},
       {id: 'wheel', kind: 'dynamic', positionM: [-0.2, 0.035, 0], massKg: 0.06,
         collision: {...tire, friction: 1}, appearance: {...tire, color: '#263631'}},
     ],
     joints: [
-      {id: 'tilt', kind: 'revolute', parentId: 'stand', childId: 'lever', parentAnchorM: [0, 0.07, 0],
+      {id: 'tilt', kind: 'revolute', parentId: 'stand', childId: 'lever', parentAnchorM: [0, 0.055, 0.08],
         axis: [0, 0, 1], limitsRad: [-1.4, 1.4], dampingNmsPerRad: 0.002, frictionNm: 0.001},
-      {id: 'axle', kind: 'revolute', parentId: 'sled', childId: 'wheel', parentAnchorM: [0, -0.031, 0],
+      {id: 'axle', kind: 'revolute', parentId: 'sled', childId: 'wheel', parentAnchorM: [0, -0.011, 0.041],
         axis: [0, 0, 1], dampingNmsPerRad: 0.0004, frictionNm: 0.0006},
     ],
     actuators: [

@@ -236,6 +236,10 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
       }
     }
     const oldHashes=previous?localHashes(previous.value.project):new Set(),newHashes=localHashes(project),allHashes=new Set([...oldHashes,...newHashes,...staged.map(item=>item.sha256)]),changes=[],written=[],retired=[];
+    // A linked firmware build can be the only currently selected boot image.
+    // Commit its bytes in the same IndexedDB transaction as the project, even
+    // if unreferenced build outputs were first staged in the external cache.
+    const builds=new Set(project.resources.filter(item=>item.type==='firmware-file'&&item.group==='build'&&item.storage==='local').map(item=>item.sha256));
     let delta=projectBytes(project)-(previous?.value.bytes||0);
     try {
       for(const hash of allHashes) {
@@ -250,7 +254,7 @@ export function createProjectStore({metadata,indexedDB=globalThis.indexedDB,IDBK
           await stageAssetBytes(hash,imported.data,value.blobStorage,changes,written,row);
         } else if(newHashes.has(hash)) {
           const loaded=await storedAssetBytes(hash,value);
-          if(value.kind==='source') {
+          if(value.kind==='source'||builds.has(hash)&&value.kind==='derived') {
             value.blobStorage='metadata';
             if(loaded.storage!=='metadata')await stageAssetBytes(hash,loaded.data,'metadata',changes,written,row);
           }

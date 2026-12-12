@@ -1,3 +1,4 @@
+import {tracePeripheral,relatedJoint,jointPeripheral,peripheralRoute} from './peripheral-context.js';
 import {openActuatorBindingDialog} from './actuator-catalog-ui.js';
 import {listActuatorPresets} from './actuator-presets.js';
 import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './product-plant-spec.js';
@@ -98,7 +99,7 @@ const hexAddress = value => Number.isInteger(value) ? `0x${value.toString(16).pa
 const degrees = radians => Number.isFinite(radians) ? radians * 180 / Math.PI : null;
 const numeric = (value, digits, unit = '') => Number.isFinite(value) ? `${value.toFixed(digits)}${unit}` : '—';
 
-function makeViewer({THREE, createProductSceneBinding, viewport, labels}) {
+function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick, onOrbit}) {
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xfffffb, 0x83978c, 2.15));
   const key = new THREE.DirectionalLight(0xfff8e9, 2);
@@ -106,6 +107,17 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels}) {
   scene.add(key);
   const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'low-power'});
   renderer.setClearColor('#edf3ef');
+  const canvas=renderer.domElement;
+  canvas.style.touchAction='none';
+  const ground=new THREE.GridHelper(2,80,0x94aaa2,0xc4d3ce);
+  ground.position.y=.0005;
+  scene.add(ground);
+  const pivot=new THREE.Group();
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.052,8,52),new THREE.MeshBasicMaterial({color:0xd97821,depthTest:false}));
+  const spoke=new THREE.Mesh(new THREE.BoxGeometry(.92,.06,.06),ring.material);
+  spoke.position.x=.48;
+  for(const object of [ring,spoke]){object.renderOrder=4;pivot.add(object);}
+  const picker=new THREE.Raycaster();
   renderer.setPixelRatio(Math.min(viewport.ownerDocument.defaultView.devicePixelRatio || 1, 2));
   renderer.domElement.setAttribute('aria-label', labels.view);
   viewport.prepend(renderer.domElement);
@@ -116,7 +128,10 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels}) {
   let cameraDistance = 0.5;
   let canvasWidth = 0;
   let canvasHeight = 0;
-  let side = 'orbit';
+  let side='orbit',azimuth=.58,elevation=.37,zoom=1,drag=null,focused=null;
+  const pan=new THREE.Vector3(),lastPivot=new THREE.Vector3(),shift=new THREE.Vector3();
+  let follow=false;
+  const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
   let binding;
   let configuration;
   let sourceText;
@@ -129,12 +144,12 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels}) {
     for (const x of [bounds.min.x, bounds.max.x]) {
       for (const y of [bounds.min.y, bounds.max.y]) {
         for (const z of [bounds.min.z, bounds.max.z]) {
-          corner.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+          corner.set(x, y, z).add(pan).applyMatrix4(camera.matrixWorldInverse);
           span = Math.max(span, Math.abs(corner.x) / aspect, Math.abs(corner.y));
         }
       }
     }
-    span *= 1.18;
+    span *= 1.23/zoom;
     camera.left = -span * aspect;
     camera.right = span * aspect;
     camera.top = span;
@@ -150,31 +165,119 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels}) {
 
   function positionCamera() {
     camera.up.set(0, side === 'top' ? 0 : 1, side === 'top' ? -1 : 0);
-    const eye = side === 'top' ? [0, 2, 0] : [1.6, 1.15, 1.5];
-    camera.position.set(...eye).multiplyScalar(cameraDistance).add(center);
-    camera.lookAt(center);
+    const eye=side==='top'?[0,1,0]:[Math.sin(azimuth)*Math.cos(elevation),Math.sin(elevation),Math.cos(azimuth)*Math.cos(elevation)];
+    const target=center.clone().add(pan);
+    camera.position.set(...eye).multiplyScalar(cameraDistance).add(target);
+    camera.lookAt(target);
     camera.updateMatrixWorld();
     render();
   }
 
   function recenter() {
     if (!binding) return;
+    zoom=1;pan.set(0,0,0);
     bounds.makeEmpty();
     binding.group.updateMatrixWorld(true);
+    const tracked=follow && pivot.parent && configuration.joints.find(joint=>joint.id===focused);
+    const joints=tracked?[tracked]:configuration.joints;
+    // Include supports connected to moving parts, but not a large, unrelated floor.
+    const connected=new Set(joints.flatMap(joint=>[joint.parentId,joint.childId]));
     for (const body of configuration.bodies) {
-      if (body.kind === 'dynamic') bounds.expandByObject(binding.group.getObjectByName(body.id));
+      if (connected.has(body.id) || (!tracked && body.kind==='dynamic')) bounds.expandByObject(binding.group.getObjectByName(body.id));
+    }
+    if (tracked) pivot.getWorldPosition(lastPivot);
+    // Allow a servo arm to sweep through its range without a moving zoom level.
+    const joint=joints.length===1 && joints[0];
+    if (joint?.limitsRad && joint.kind==='revolute') {
+      const child=binding.group.getObjectByName(joint.childId);
+      const axis=new THREE.Vector3(...joint.axis).applyQuaternion(binding.group.getObjectByName(joint.parentId).quaternion).normalize();
+      const anchor=child.localToWorld(new THREE.Vector3(...(joint.childAnchorM??[0,0,0])));
+      const box=new THREE.Box3().setFromObject(child,true);
+      const extent=new THREE.Vector3(...axis.toArray().map(v=>Math.sqrt(Math.max(0,1-v*v))));
+      for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y]) for (const z of [box.min.z,box.max.z]) {
+        const point=corner.set(x,y,z);
+        const pole=anchor.clone().addScaledVector(axis,point.clone().sub(anchor).dot(axis));
+        const radius=pole.distanceTo(point);
+        bounds.expandByPoint(pole.clone().addScaledVector(extent,radius));
+        bounds.expandByPoint(pole.addScaledVector(extent,-radius));
+      }
     }
     if (bounds.isEmpty()) bounds.setFromObject(binding.group);
     bounds.getCenter(center);
-    cameraDistance = Math.max(0.5, bounds.getBoundingSphere(new THREE.Sphere()).radius * 1.4);
+    cameraDistance=Math.max(.5,bounds.getBoundingSphere(new THREE.Sphere()).radius*2.8);
+    camera.far=Math.max(120,cameraDistance*4);
+    ground.position.x=center.x;ground.position.z=center.z;
     positionCamera();
   }
 
+  function selectJoint(id){
+    if(!binding||focused===id)return;
+    pivot.removeFromParent();focused=id;
+    const joint=configuration.joints.find(item=>item.id===id);
+    if(!joint?.axis)return;
+    const child=binding.group.getObjectByName(joint.childId);
+    const parent=binding.group.getObjectByName(joint.parentId);
+    if(!child||!parent)return;
+    // Position in the child's frame so both the pivot and the spoke move
+    // with the actual physics body, including a non-centred link.
+    const worldAxis=new THREE.Vector3(...joint.axis).applyQuaternion(parent.quaternion);
+    const local=worldAxis.applyQuaternion(child.quaternion.clone().invert()).normalize();
+    pivot.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),local);
+    pivot.position.fromArray(joint.childAnchorM??[0,0,0]);
+    const size=child.children[0]?.geometry?.parameters;
+    const radius=size?.radius??Math.min(size?.width??.035,size?.height??.035)*.78;
+    pivot.scale.setScalar(clamp(radius*.85,.006,.04));
+    child.add(pivot);
+    if(follow)recenter();else render();
+  }
+  function resizeZoom(ratio){
+    zoom=clamp(zoom*ratio,.25,14);render();
+  }
+  canvas.addEventListener('wheel',event=>{
+    event.preventDefault();resizeZoom(Math.exp(-clamp(event.deltaY,-180,180)*.002));
+  },{passive:false});
+  canvas.addEventListener('pointerdown',event=>{
+    if(event.button!==0||!binding)return;
+    canvas.setPointerCapture(event.pointerId);
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,pan:event.shiftKey,moved:false};
+  });
+  canvas.addEventListener('pointermove',event=>{
+    if(!drag||event.pointerId!==drag.id)return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<3)return;
+    drag.x=event.clientX;drag.y=event.clientY;drag.moved=true;
+    if(drag.pan){
+      const metres=(camera.top-camera.bottom)/Math.max(1,canvas.clientHeight);
+      pan.add(new THREE.Vector3(-dx*metres,dy*metres,0).applyQuaternion(camera.quaternion));
+    }else{
+      if(side==='top'){elevation=Math.PI/2-.02;azimuth=0;}
+      if(side!=='orbit')onOrbit?.();
+      side='orbit';azimuth-=dx*.008;elevation=clamp(elevation+dy*.008,-1.54,1.54);
+    }
+    positionCamera();
+  });
+  canvas.addEventListener('pointerup',event=>{
+    if(event.pointerId!==drag?.id)return;
+    const click=!drag.moved;drag=null;
+    if(!click||!binding)return;
+    const r=canvas.getBoundingClientRect();
+    picker.setFromCamera({x:2*(event.clientX-r.left)/r.width-1,y:1-2*(event.clientY-r.top)/r.height},camera);
+    for(const {object} of picker.intersectObject(binding.group,true)){
+      let body=object;
+      while(body?.parent&&body.parent!==binding.group)body=body.parent;
+      const candidates=configuration.joints.filter(entry=>entry.kind==='revolute');
+      const joint=candidates.find(item=>item.childId===body.name)??candidates.find(item=>item.parentId===body.name);
+      if(joint){onPick?.(joint.id);break;}
+    }
+  });
+  canvas.addEventListener('lostpointercapture',()=>{drag=null;});
+  canvas.addEventListener('dblclick',recenter);
   const observer = new ResizeObserver(render);
   observer.observe(viewport);
   return {
     update(spec, text, snapshot) {
       if (text !== sourceText) {
+        pivot.removeFromParent();focused=null;
         binding?.dispose();
         binding = null;
         sourceText = null;
@@ -187,12 +290,29 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels}) {
         return;
       }
       if (snapshot) binding.update(snapshot);
+      if (snapshot && follow && pivot.parent) {
+        pivot.getWorldPosition(shift).sub(lastPivot);
+        if (shift.lengthSq()>1e-16) {
+          center.add(shift);bounds.translate(shift);lastPivot.add(shift);
+          positionCamera();
+          return;
+        }
+      }
       render();
     },
-    setView(next) { side = next; positionCamera(); },
+    setView(next) {
+      side=next;pan.set(0,0,0);
+      azimuth=next==='front'?0:.58;elevation=next==='front'?0:.37;
+      positionCamera();
+    },
+    followJoint(enabled){if(follow!==enabled){follow=enabled;recenter();}},
+    zoom:resizeZoom,selectJoint,
     recenter,
     dispose() {
       observer.disconnect();
+      pivot.removeFromParent();
+      ground.geometry.dispose();ground.material.dispose();
+      ring.geometry.dispose();spoke.geometry.dispose();ring.material.dispose();
       binding?.dispose();
       renderer.dispose();
       renderer.domElement.remove();
@@ -200,13 +320,14 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels}) {
   };
 }
 
-export function mountProductSystemPanel({container, api, project, execute, controllerId, getCatalog=()=>({}), onError = () => {}, locale = 'zh-CN'}) {
+export function mountProductSystemPanel({container, api, project, execute, controllerId, draftStore, motion, showPanel, onJointSignal, onJointPick, attachCommands, partsForBody, locatePart, onPeripheral=()=>{}, onTest, onSignal, getCatalog=()=>({}), onError = () => {}, locale = 'zh-CN'}) {
   if (!container || typeof api?.subscribe !== 'function' || typeof project?.get !== 'function' || typeof execute !== 'function') {
     throw new TypeError('The product system panel needs a project, runtime and command dispatcher.');
   }
   const doc = container.ownerDocument;
   const win = doc.defaultView;
   const t = locale?.startsWith('en') ? messages.en : messages.zh;
+  const tr=(zh,en)=>t===messages.zh?zh:en;
   const labelPrefix = `ps-${win.crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
   let labelSequence = 0;
   const element = (name, cls, content) => {
@@ -438,7 +559,24 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   let pendingFields = [];
   let lastPwmText = '';
   let actuatorDialog;
-  const drafts = new Map();
+  const drafts = draftStore??new Map();
+  const draftKey=()=>JSON.stringify([projectId,controllerId]);
+  let inspectedId=null,requestedJoint=null;
+  const routeSummary=element('div','ps-route-summary');
+  const routeLabel=element('strong','ps-route-title');
+  const linkedParts=element('div','ps-route-links'),modelParts=element('div','ps-route-links');
+  const powerPath=line('');
+  const noRuntime=line('');
+  const testRoute=button(tr('测试此外设','Test peripheral'),()=>onTest?.(devices.value));
+  const signalRoute=button(tr('查看信号','View signals'),()=>onSignal?.(devices.value));
+  const routeActions=element('div','ps-actions');routeActions.append(signalRoute,testRoute);
+  routeSummary.append(routeLabel,routeActions,powerPath,linkedParts,modelParts,noRuntime);
+  let traceKey='',currentTrace;
+  function rememberDraft(){
+    if(projectId===undefined||!dirty)return;
+    if(drafts.size>=16)drafts.delete(drafts.keys().next().value);
+    drafts.set(draftKey(),{text:editor.value,spec:draftSpec,baseline:appliedText});
+  }
   const rangeCommands = new Map();
 
   function announce(text, error = false) {
@@ -488,10 +626,9 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     const text = serialize(spec);
     if (identity !== projectId) {
       actuatorDialog?.close();
-      if (projectId !== undefined && dirty) {
-        if (drafts.size >= 6) drafts.delete(drafts.keys().next().value);
-        drafts.set(projectId, {text: editor.value, spec: draftSpec});
-      }
+      rememberDraft();
+      inspectedId=requestedJoint=null;
+      suggestedJoint=false;
       scope++;
       eventSerial++;
       busy = false;
@@ -500,11 +637,11 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       projectId = identity;
       appliedSpec = spec;
       appliedText = text;
-      const saved = drafts.get(identity);
-      drafts.delete(identity);
-      replaceDraft(saved?.spec ?? spec, !!saved);
-      if (saved) editor.value = saved.text;
-      announce('');
+      const saved = drafts.get(draftKey());
+      drafts.delete(draftKey());
+      replaceDraft(saved ? saved.spec : spec, !!saved);
+      if (saved){editor.value=saved.text;syncControls();}
+      announce(saved&&saved.baseline!==text?t.changedElsewhere:'');
       return;
     }
     if (appliedText === text) return;
@@ -524,7 +661,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       announce(t.checking);
       syncControls();
       const data = typeof args === 'function' ? args() : args;
-      const result = await execute(name, name==='system_example' ? data : target(data));
+      const result = await execute(name, target(data));
       if (disposed || scope !== owner) return;
       after?.(result, data);
       announce(message);
@@ -542,7 +679,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     }
   }
 
-  function configureActuator(presetId) {
+  async function configureActuator(presetId) {
     if (disposed || busy) return false;
     if (actuatorDialog) return true;
     const source = editor.value;
@@ -551,14 +688,23 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     try {
       const preset = listActuatorPresets({locale}).find(item => item.id === presetId);
       if (!preset) throw new Error(t.actuatorPreset);
-      const spec = source.trim() ? parseDraft() : null;
-      if (!spec?.plant) throw new Error(t.actuatorPlant);
       const requireCurrentDraft = () => {
         if (disposed || scope !== owner || editor.value !== source || appliedText !== baseline) throw new Error(t.actuatorMoved);
       };
+      let spec = source.trim() ? parseDraft() : null;
+      const starter = !spec && !appliedSpec && !dirty;
+      if (starter) {
+        const example = await execute('system_example', target({mechanics:true,actuatorPreset:presetId}));
+        if (disposed || scope !== owner || actuatorDialog) return false;
+        requireCurrentDraft();
+        spec = systemFrom(example);
+        // Only the proposal is unbound. Cancel leaves both the draft and the project untouched.
+        if (spec?.plant) spec = {...spec,plant:{...spec.plant,actuators:[]}};
+      }
+      if (!spec?.plant) throw new Error(t.actuatorPlant);
       let saved = false;
       actuatorDialog = openActuatorBindingDialog({
-        doc, locale, spec, preset,
+        doc, locale, spec, preset, starter,
         onClose() {
           actuatorDialog = undefined;
           if (saved && !disposed) apply.focus();
@@ -576,7 +722,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       });
       return true;
     } catch (error) {
-      announce(error.message, true);
+      if (!disposed && scope === owner) announce(error.message, true);
       return false;
     }
   }
@@ -639,6 +785,86 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   const oblique = button(t.orbit, () => setView('orbit'));
   const bird = button(t.top, () => setView('top'));
   const recenter = button(t.resetView, () => viewer?.recenter());
+  const front=button(tr('正面','Front'),()=>setView('front'));
+  const enlarge=button('+',()=>viewer?.zoom(1.3)),shrink=button('−',()=>viewer?.zoom(1/1.3));
+  enlarge.setAttribute('aria-label',tr('放大机构','Zoom in on mechanism'));
+  shrink.setAttribute('aria-label',tr('缩小机构','Zoom out from mechanism'));
+  const track=button(tr('跟随关节','Follow joint'),()=>{
+    const enabled=track.getAttribute('aria-pressed')!=='true';
+    track.setAttribute('aria-pressed',String(enabled));
+    viewer?.followJoint(enabled);
+  });
+  track.setAttribute('aria-pressed','false');
+  const viewControls=row(front,oblique,bird,shrink,enlarge,track,recenter);
+  const motionBox=element('div','product-system-panel ps-motion');
+  const motionJoint=select(),relation=element('strong'),motionValues=element('output');
+  const motionHint=element('div','ps-motion-hint',tr('点选部件 · 拖动旋转 · Shift 平移 · 滚轮缩放','Pick a part · Drag to orbit · Shift to pan · Scroll to zoom'));
+  motionJoint.setAttribute('aria-label',tr('运动关节','Moving joint'));
+  const openMechanics=button(tr('驱动与供电','Drive and power'),()=>showPanel?.('mechanics'));
+  const showCurve=button(tr('关节曲线','Joint graph'),()=>onJointSignal?.(motionJoint.value));
+  const motionInfo=element('div','ps-motion-info');
+  const commandBar=attachCommands?.(motionBox);
+  motionInfo.append(motionJoint,relation,openMechanics,showCurve);
+  const motionReadings=element('div','ps-motion-readings');
+  motionReadings.append(motionValues,motionHint);
+  let detached=false,suggestedJoint=false;
+  function selectMotionJoint(id){
+    motionJoint.value=id;
+    viewer?.selectJoint(id);
+    if([...joints.options].some(option=>option.value===id)){
+      joints.value=id;joints.dispatchEvent(new win.Event('change'));
+    }else{
+      requestedJoint=id;
+      inspectedId=jointPeripheral(appliedSpec,id,devices.value);
+      drawView();
+    }
+    onJointPick?.(id);
+  }
+  motionJoint.addEventListener('change',()=>selectMotionJoint(motionJoint.value));
+  function layoutView(){
+    const visible=!!(motion&&motion.clientWidth&&motion.clientHeight);
+    if(disposed||detached===visible)return;
+    detached=visible;view.hidden=visible;
+    if(visible){
+      motionBox.replaceChildren(motionInfo,viewControls,viewport,motionReadings);
+      if(commandBar)motionBox.append(commandBar.element);
+      motion.replaceChildren(motionBox);
+      viewFailed=false;drawView();
+    }else{
+      view.insertBefore(viewControls,mountLegend);view.insertBefore(viewport,mountLegend);
+      if(!view.open)releaseView();
+    }
+  }
+  const motionObserver=motion&&new win.ResizeObserver(layoutView);
+  if(motionObserver)motionObserver.observe(motion);
+  function updateMotion(spec,live){
+    const movable=list(spec?.joints).filter(joint=>joint.kind==='revolute');
+    setOptions(motionJoint,movable.map(joint=>[joint.id,joint.id]),tr('无转动关节','No revolute joint'));
+    const chosen=requestedJoint??selectedJoint()?.id;
+    if(chosen&&movable.some(joint=>joint.id===chosen))motionJoint.value=chosen;
+    const joint=movable.find(item=>item.id===motionJoint.value);
+    showCurve.disabled=!onJointSignal||!joint||!appliedSpec?.plant?.joints.some(item=>item.id===joint.id);
+    if(!suggestedJoint&&!showCurve.disabled){
+      suggestedJoint=true;
+      onJointPick?.(joint.id,{initial:true});
+    }
+    showCurve.title=live?'':tr('启动固件后开始采样','Sampling starts when firmware runs');
+    motionJoint.disabled=!movable.length;
+    relation.textContent=joint?joint.parentId+' → '+joint.childId:tr('请先配置机械结构','Configure a mechanism first');
+    const actual=live?.joints.find(item=>item.id===joint?.id);
+    const actuator=live?.actuators.find(item=>item.jointId===joint?.id);
+    const encoder=live?.sensors.find(item=>item.jointId===joint?.id&&item.valid);
+    const readings=actual?[
+      t.measured+' '+numeric(degrees(actual.angleRad),1,'°'),
+      Number.isFinite(actuator?.targetAngleRad)?t.target+' '+numeric(degrees(actuator.targetAngleRad),1,'°'):null,
+      t.speed+' '+numeric(actual.speedRadS,2,' rad/s'),
+      Number.isFinite(actuator?.targetSpeedRadS)?tr('目标角速度','Target speed')+' '+numeric(actuator.targetSpeedRadS,2,' rad/s'):null,
+      encoder?encoder.instanceId+' '+numeric(degrees(encoder.angleRad),1,'°'):null,
+    ]:[spec?tr('启动固件后可查看实时角度和速度。','Run the firmware for live angles and speeds.'):t.noView];
+    motionValues.textContent=readings.filter(Boolean).join('   ·   ');
+    motionValues.dataset.jointId=joint?.id??'';
+    return joint?.id;
+  }
   oblique.setAttribute('aria-pressed', 'true');
   bird.setAttribute('aria-pressed', 'false');
 
@@ -650,8 +876,8 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   voltageFields.append(vcc.field, vplus.field);
   faultBox.append(element('h4', 'ps-control-title', t.driverControls), label(t.routedDevice, devices), liveDevice, row(toggleConnection, toggleOutput), voltageFields, managedSupply, pwms);
   liveBody.append(jointBox, faultBox, batteryControl);
-  runtime.append(runtimeNote, liveBody);
-  view.append(row(oblique, bird, recenter), viewport, mountLegend);
+  runtime.append(runtimeNote, routeSummary, liveBody);
+  view.append(viewControls, viewport, mountLegend);
   shell.append(header, line(t.unsupported), row(mechanicalSample, electronicSample, validate, apply, remove),
     status, line(t.applyHelp), metrics, runtime, connections, view, configuration);
   container.replaceChildren(shell);
@@ -731,7 +957,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
         if(choice&&choices.some(item=>item.key===choice)){
           configuration.open=true;parameter.value=choice;drawFields();parameter.focus();
         }else if(selection.kind==='device'){
-          runtime.open=true;if([...devices.options].some(item=>item.value===selection.instanceId)){devices.value=selection.instanceId;drawRuntime();}
+          inspectPeripheral(selection.instanceId);
         }
       }});
     else connectionDiagram.refresh();
@@ -747,6 +973,70 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       device.kind === 'roller485-lite' && !!item.railId && item.drive?.instanceId === device.instanceId);
   }
 
+  function inspectPeripheral(instanceId,jointId){
+    const trace=tracePeripheral(appliedSpec,instanceId);
+    if(disposed||!trace||(jointId&&!trace.links.some(link=>link.jointId===jointId)))return false;
+    requestedJoint=jointId??null;
+    inspectedId=instanceId;runtime.open=true;drawRuntime();
+    onPeripheral(instanceId);
+    win.requestAnimationFrame(()=>{
+      if(disposed||inspectedId!==instanceId)return;
+      // scrollIntoView can move Dockview's clipped outer mount along with
+      // this pane. Keep the other editors and their tab strips stationary.
+      shell.scrollTop+=routeSummary.getBoundingClientRect().top-shell.getBoundingClientRect().top-6;
+      if(devices.value===instanceId)devices.focus({preventScroll:true});
+    });
+    return true;
+  }
+  function drawTrace(id){
+    if(!id||!appliedSpec){
+      routeSummary.hidden=true;
+      return;
+    }
+    if(currentTrace?.spec!==appliedSpec||currentTrace.id!==id){
+      currentTrace={spec:appliedSpec,id,value:tracePeripheral(appliedSpec,id)};
+      traceKey='';
+    }
+    const trace=currentTrace.value;
+    routeSummary.hidden=!trace;
+    if(!trace)return;
+    const present=!!selectedDevice();
+    noRuntime.textContent=present?'':tr('仅显示已保存的连接。运行时尚未报告此外设，控制已停用。','Saved wiring only. Controls are unavailable until this peripheral reports.');
+    testRoute.hidden=!onTest||!present;
+    signalRoute.hidden=!onSignal||!present;
+    const jointId=relatedJoint(trace,requestedJoint??joints.value);
+    const key=JSON.stringify([id,jointId,present,!!joints.value]);
+    if(traceKey===key)return;
+    traceKey=key;
+    routeLabel.textContent=trace.kind+' · '+id+' · '+peripheralRoute(trace);
+    const linked=trace.links.find(item=>item.jointId===jointId);
+    const rails=linked?.rails??[];
+    const power=rails.map(rail=>rail.id+(Number.isFinite(rail.voltageV)?` (${rail.voltageV} V)`:'')).join(' → ');
+    const mount=trace.mounts.map(item=>item.bodyId).join(', ');
+    const relation=linked?[linked.parentId,linked.jointId,linked.childId].filter(Boolean).join(' → '):'';
+    powerPath.textContent=[power?tr('供电 ','Supply ')+power:'',mount?tr('安装于 ','Mounted on ')+mount:'',relation].filter(Boolean).join(' · ');
+    modelParts.replaceChildren();
+    const bodyId=linked?.childId??trace.mounts[0]?.bodyId;
+    if(bodyId&&partsForBody&&locatePart)for(const part of partsForBody(bodyId)){
+      const locate=button(tr('定位部件 · ','Locate part · ')+part.label,()=>locatePart(part.selection));
+      locate.title=part.selection.modelId+' / '+part.id;
+      modelParts.append(locate);
+    }
+    modelParts.hidden=!modelParts.childElementCount;
+    linkedParts.replaceChildren();
+    for(const item of trace.links){
+      const label=[...item.channels.map(channel=>'CH'+channel),item.jointId].join(' · ');
+      const action=button(label,()=>{
+        if(![...joints.options].some(option=>option.value===item.jointId))return;
+        requestedJoint=null;joints.value=item.jointId;drawRuntime();
+      });
+      action.setAttribute('aria-pressed',String(item.jointId===jointId));
+      action.disabled=!present||![...joints.options].some(option=>option.value===item.jointId);
+      action.title=item.id+' · '+item.kind;
+      linkedParts.append(action);
+    }
+  }
+
   function syncControls() {
     const active = !!system;
     const plant = system?.plant;
@@ -760,12 +1050,14 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     writeFields.disabled = busy;
     editor.readOnly = busy;
     togglePower.disabled = busy || !plant || !!plant.battery?.cutoff;
-    clearLoad.disabled = busy || !joint;
     toggleConnection.disabled = busy || !device;
     toggleOutput.hidden = device?.kind !== 'pca9685';
     toggleOutput.disabled = busy;
     batteryControl.hidden = !plant;
-    jointBox.hidden = !joint;
+    jointBox.hidden = !joint&&!joints.value&&!joints.options[0]?.value;
+    clearLoad.disabled = busy || !joint;
+    load.field.hidden = !joint;
+    jointState.hidden = !joint;
     liveBody.hidden = !active;
     badge.textContent = dirty ? t.editing : appliedSpec ? t.configured : t.noSystem;
     badge.dataset.applied = String(!!appliedSpec && !dirty);
@@ -784,6 +1076,20 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     updatePowerControl();
     setOptions(devices, runtimeDevices().map(device => [device.instanceId, `${device.kind} · ${device.instanceId}`]), t.noDevice);
     setOptions(joints, list(plant?.joints).filter(joint => joint.kind === 'revolute').map(joint => [joint.id, joint.id]), t.noJoint);
+    if(inspectedId){
+      devices.value=inspectedId;
+      const trace=tracePeripheral(appliedSpec,inspectedId);
+      const jointId=relatedJoint(trace,requestedJoint??joints.value);
+      if(!devices.value||!jointId)joints.selectedIndex=-1;
+      else{
+        if(joints.value!==jointId)joints.value=jointId;
+        if(joints.value===jointId)requestedJoint=null;
+      }
+    }
+    if(!inspectedId&&requestedJoint&&[...joints.options].some(option=>option.value===requestedJoint)){
+      joints.value=requestedJoint;requestedJoint=null;
+    }
+    drawTrace(inspectedId||devices.value);
     const joint = selectedJoint();
     const motor = list(plant?.actuators).find(item => item.jointId === joint?.id);
     const sensor = list(plant?.sensors).find(item => item.jointId === joint?.id && item.valid);
@@ -870,10 +1176,14 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       readResult, t.stateChanged);
   }
 
-  function setView(next) {
+  function reflectView(next) {
     cameraMode = next;
+    front.setAttribute('aria-pressed',String(next==='front'));
     oblique.setAttribute('aria-pressed', String(next === 'orbit'));
     bird.setAttribute('aria-pressed', String(next === 'top'));
+  }
+  function setView(next) {
+    reflectView(next);
     viewer?.setView(next);
   }
 
@@ -885,9 +1195,10 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   }
 
   function drawView() {
-    if (!view.open || disposed) return;
+    if ((!view.open&&!detached) || disposed) return;
     const active = !!system?.plant && !!appliedSpec?.plant;
     const spec = active ? appliedSpec.plant : (draftSpec ?? appliedSpec)?.plant;
+    const chosen=detached?updateMotion(spec,active?system.plant:null):joints.value;
     if (displayedMountSpec !== spec) {
       displayedMountSpec = spec;
       const mounts = list(spec?.mounts).filter(mount => mount.target?.id && mount.bodyId);
@@ -913,6 +1224,9 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     if (viewer) {
       try {
         viewer.update(spec, `${projectId}:${active ? 'live' : 'draft'}:${serialize(spec)}`, active ? system.plant : null);
+        viewer.selectJoint(chosen);
+        track.disabled=!chosen;
+        viewer.followJoint(!!chosen && track.getAttribute('aria-pressed')==='true');
         viewState.textContent = active ? t.liveView : t.preview;
       } catch (error) {
         viewState.textContent = error.message;
@@ -924,8 +1238,8 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     viewState.textContent = t.checking;
     viewImport = Promise.all([import('../../vendor/three.module.min.js'), import('./product-plant-view.js')])
       .then(([THREE, {createProductSceneBinding}]) => {
-        if (viewEpoch !== nonce || disposed || !view.open) return;
-        viewer = makeViewer({THREE, createProductSceneBinding, viewport, labels: t});
+        if (viewEpoch !== nonce || disposed || !(view.open||detached)) return;
+        viewer = makeViewer({THREE, createProductSceneBinding, viewport, labels:t, onPick:selectMotionJoint,onOrbit:()=>reflectView('orbit')});
         viewer.setView(cameraMode);
         drawView();
       }).catch(() => {
@@ -937,7 +1251,12 @@ export function mountProductSystemPanel({container, api, project, execute, contr
 
   loadProject(project.get());
   drawRuntime();
-  const stopProject = project.subscribe?.(change => loadProject(change?.project ?? project.get()));
+  const stopProject = project.subscribe?.(change => {
+    const next=change?.project??project.get();
+    traceKey='';
+    loadProject(next);
+    drawTrace(inspectedId||devices.value);
+  });
   const stopRuntime = api.subscribe(event => {
     if (disposed || event.type !== 'product-system') return;
     eventSerial++;
@@ -955,14 +1274,25 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     drawView();
   });
   parameter.addEventListener('change', drawFields);
-  joints.addEventListener('change', drawRuntime);
-  devices.addEventListener('change', drawRuntime);
+  joints.addEventListener('change',()=>{
+    requestedJoint=null;
+    inspectedId=jointPeripheral(appliedSpec,joints.value,devices.value);
+    if(inspectedId)onPeripheral(inspectedId);
+    else devices.selectedIndex=-1;
+    drawRuntime();
+  });
+  devices.addEventListener('change',()=>{
+    requestedJoint=null;
+    inspectedId=devices.value;onPeripheral(inspectedId);drawRuntime();
+  });
   view.addEventListener('toggle', () => {
-    if (view.open) { viewFailed = false; drawView(); }
+    if (view.open||detached) { viewFailed = false; drawView(); }
     else releaseView();
   });
   return {
-    configureActuator,
+    configureActuator,inspectPeripheral,
+    motionJointId:()=>motionJoint.value || requestedJoint || selectedJoint()?.id ||
+      appliedSpec?.plant?.joints.find(entry=>entry.kind==='revolute')?.id,
     dispose() {
       if (disposed) return;
       disposed = true;
@@ -970,8 +1300,10 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       stopRuntime?.();
       stopProject?.();
       if (frame) win.cancelAnimationFrame(frame);
+      motionObserver?.disconnect();
+      commandBar?.dispose();motionBox.remove();
       releaseView();
-      drafts.clear();
+      if(draftStore)rememberDraft();else drafts.clear();
       rangeCommands.clear();
       connectionDiagram?.dispose();
       shell.remove();

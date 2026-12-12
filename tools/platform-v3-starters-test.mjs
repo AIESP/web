@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFile} from 'node:fs/promises';
+import {createProject,createProjectController} from '../web/platform/v3/project.js';
+import {applyProjectTargetChanges,resolveProjectTarget} from '../web/platform/v3/project-targets.js';
+import {createProjectStore} from '../web/platform/v3/project-storage.js';
+import {createProjectZip,readProjectZip} from '../web/platform/v3/project-zip.js';
+import {createDefaultScene,validateScene} from '../web/platform/catalog.js';
+import {createProjectFromStarter} from '../web/platform/v3/project-starters.js';
+import {inspectFirmwareBuild} from '../web/platform/v3/firmware/build-service.js';
+import {normalizeSerialCommands,readSerialCommands,updateSerialCommands} from '../web/platform/v3/serial-commands.js';
+
+const catalog=Object.fromEntries(await Promise.all(['products','accessories','firmwares'].map(async name=>[
+  name,JSON.parse(await readFile(new URL(`../web/platform/catalog/${name}.json`,import.meta.url),'utf8')).items,
+])));
+const create=({name='Source',productId='m5stack-k151'}={})=>createProject({name,
+  scene:createDefaultScene(catalog,productId),files:{'main/main.c':'int sample;'}});
+const fixture=(initial=create())=>({
+  controller:createProjectController(initial),fresh:create,catalog,store:createProjectStore({name:crypto.randomUUID()}),
+  fetchImpl:async url=>new Response(await readFile(url)),validateScene:scene=>validateScene(scene,catalog),
+});
+const servo={starter:'servo-bench',name:'My bench'};
+
+test('new standalone project uses the chosen board but never a different catalog image behind the editor',async()=>{
+  const deps=fixture(),previous=deps.controller.get();
+  const result=await createProjectFromStarter({starter:'blank',name:' Drive ',productId:'m5stack-k010-v11'},deps);
+  assert.equal(result.project.scene.productId,'m5stack-k010-v11');
+  assert.equal(result.project.name,'Drive');
+  assert.equal(result.project.scene.firmware,null);
+  assert.deepEqual(deps.controller.get(),previous);
+  assert.equal(result.project.controllers,undefined);
+  for(const bad of [{starter:'blank',name:'a',productId:'missing'},{starter:'copy',name:' '},{starter:'copy',name:'X',productId:'m5stack-k151'},{starter:'unknown',name:'x'}]){
+    await assert.rejects(createProjectFromStarter(bad,deps));
+  }
+  assert.equal((await deps.store.list()).length,1);
+});
+
+test('a pristine Stackoma can be forked and edited without changing the example or the source project',async()=>{
+  const deps=fixture();
+  const fresh=await createProjectFromStarter({starter:'stackoma-v6',name:'Private copy'},deps);
+  const source=fresh.project;
+  assert.notEqual(source.projectId,'example-stackoma-v6-drive');
+  assert.equal(source.controllers.targets.length,2);
+  assert.ok(source.models.some(model=>model.id==='stackoma-v6'));
+  assert.equal(resolveProjectTarget(source,'chassis').scene.productId,'m5stack-k010-v11');
+  deps.controller.activate(source);
+  const path='firmware/chassis/main/chassis.c';
+  deps.controller.apply([{type:'writeFile',path,content:'// custom',expectedContent:source.files[path]}]);
+  const fork=await createProjectFromStarter({starter:'copy',name:'Fork'},deps);
+  assert.notEqual(fork.project.projectId,source.projectId);
+  assert.equal(fork.project.files[path],'// custom');
+  assert.deepEqual(fork.project.resources,source.resources);
+  assert.deepEqual(fork.project.system,source.system);
+  assert.equal((await deps.store.load(source.projectId)).files[path],source.files[path]);
+  const original=await createProjectFromStarter({starter:'stackoma-v6',name:'Original'},deps);
+  assert.equal(original.project.files[path],source.files[path]);
+});
+
+test('servo bench bundles a real controller build, all four images, editable matching source, I²C devices and serial commands',async()=>{
+  const deps=fixture(),{project}=await createProjectFromStarter(servo,deps);
+  assert.notEqual(project.projectId,'example-servo-bench');
+  const expected=await readFile(new URL('../web/platform/v3/examples/servo-bench/main.c',import.meta.url),'utf8');
+  assert.equal(project.files['main/main.c'],expected);
+  const product=catalog.products.find(item=>item.id===project.scene.productId);
+  assert.equal(product.id,'m5stack-stopwatch');
+  const status=await inspectFirmwareBuild(project,product);
+  assert.equal(status.buildState,'current');
+  assert.equal(status.selected,'build');
+  assert.equal(status.builtTickHz,1000);
+  assert.equal(project.build.lastBuild.paths.length,4);
+  assert.equal(project.system.electronics.devices.length,2);
+  assert.equal(project.system.plant.joints.length,2);
+  const zip=await createProjectZip(project,{getAsset:deps.store.getAsset});
+  const {project:copy,assets}=await readProjectZip(zip);
+  assert.equal(assets.length,4);
+  const commands=readSerialCommands(copy.workspace,resolveProjectTarget(copy,'primary'));
+  assert.deepEqual(commands.map(item=>item.data),['L','C','R','W','S','I']);
+});
+
+test('invalid or stale starter data never creates a local entry',async()=>{
+  const deps=fixture();
+  await assert.rejects(createProjectFromStarter(servo,{...deps,fetchImpl:async()=>new Response('unexpected')}),{code:'INVALID_EXAMPLE'});
+  let calls=0;
+  await assert.rejects(createProjectFromStarter(servo,{...deps,checkCurrent(){
+    if(++calls>1)throw Error('project changed');
+  }}),/project changed/);
+  assert.equal((await deps.store.list()).length,0);
+});
+
+test('serial buttons respect exact line endings and byte budget, are scoped to the configured product, and retire on removal',()=>{
+  const command={port:'uart0',data:'LEFT\r\n',label:'Left'};
+  const entries=normalizeSerialCommands([command]);
+  assert.deepEqual(entries,[command]);
+  assert.ok(entries[0]!==command);
+  for(const bad of [[],[null],[{...command,port:'uart2'}],[{...command,data:'a\nb'}],[{...command,data:'界'.repeat(43)}],
+    [{...command,data:'\u0000'}],[{...command,label:' '}],Array(9).fill(command)]){
+    if(bad.length)assert.throws(()=>normalizeSerialCommands(bad),{code:'INVALID_SERIAL_COMMANDS'});
+    else assert.deepEqual(normalizeSerialCommands(bad),[]);
+  }
+  const board=create().scene;
+  const pair=applyProjectTargetChanges(create(),[{type:'add',target:{id:'second',name:'Second',scene:board},firmware:{files:{}}}]).project;
+  const target=resolveProjectTarget(pair,'second');
+  pair.workspace=updateSerialCommands(pair.workspace,target,entries);
+  assert.deepEqual(readSerialCommands(pair.workspace,target),entries);
+  assert.deepEqual(readSerialCommands(pair.workspace,resolveProjectTarget(pair,'primary')),[]);
+  assert.deepEqual(readSerialCommands(pair.workspace,{...target,scene:{productId:'other'}}),[]);
+  assert.deepEqual(readSerialCommands({serialCommands:[{controllerId:'second',productId:board.productId,items:[null]}]},target),[]);
+  const removed=applyProjectTargetChanges(pair,[{type:'remove',targetId:'second'}]).project;
+  assert.deepEqual(removed.workspace.serialCommands,[]);
+});

@@ -127,11 +127,16 @@ function crossing(objects,id,centre,headingRad,widthM=14) {
     {solid:false,rotationRad:[0,headingRad,0],role:'paint',marking:'stop-line'}));
 }
 
-function junctionCrossings(objects,id,centre,widthM=14) {
-  for (let side=0;side<4;side++) {
-    const heading=side*Math.PI/2;
-    const offset=[Math.sin(heading)*12,0,Math.cos(heading)*12];
-    crossing(objects,`${id}-${side}`,add(centre,offset),heading,widthM);
+// Place each crossing on an actual approach, including narrower side roads.
+// A dead or missing branch cannot contribute floating paint over the terrain.
+function junctionCrossings(objects,id,centre,approaches,crosswalks) {
+  for (const road of approaches) {
+    const start=distance(road.pointsM[0],centre)<.01;
+    if (!start && distance(road.pointsM.at(-1),centre)>.01) continue;
+    const point=station(road,start?12:road.lengthM-12).point;
+    const heading=Math.atan2(point[0]-centre[0],point[2]-centre[2]);
+    crosswalks.push(point);
+    crossing(objects,`${id}-${road.id}`,point,heading,road.lanes*road.laneWidthM);
   }
 }
 
@@ -297,7 +302,11 @@ export function createGroundNetwork() {
   objects.push(cylinder('roundabout-island',16.5,.25,[145,.125,-80],'#6b8064',{role:'landscape'}));
   makeRoad('west-approach',['西侧城市道路','West urban approach'],[B,W1]);
   const sBends=makeRoad('s-bends-road',['连续 S 弯','Continuous S-bend road'],[W1,[-150,0,-110],[-110,0,-155],[-190,0,-225],W2],{rounding:28});
-  makeRoad('west-return',['西侧返回道路','West return road'],[W2,D]);
+  const W3=[-85,0,-300];
+  makeRoad('west-return',['西侧返回道路','West return road'],[W2,W3]);
+  makeRoad('west-return-east',['西侧返回道路东段','West return east section'],[W3,D]);
+  makeRoad('city-west',['信号灯路口西出口','West junction exit'],[C,[-85,0,-190],W3],{rounding:24});
+  makeRoad('city-middle-east',['无信号路口东出口','East junction exit'],[X,I]);
   makeRoad('west-interchange',['西侧立交连接道','West interchange connector'],[W2,[-280,0,-300],K],{rounding:35});
   makeRoad('west-north',['西北环路','Northwest loop'],[K,[-280,0,-560],F],{...four,rounding:40});
   const surfaceLoop=makeRoad('surface-loop',['坡道与低附着测试道','Grade and low-friction loop'],
@@ -472,13 +481,12 @@ export function createGroundNetwork() {
   const junctions=[A,B,C,D,E,F,G,H,I,Q,J,S,P,X,Y,RE,RN,RW,RS];
   for(const road of roads) junctions.push(road.pointsM[0],road.pointsM.at(-1));
   const crosswalks=[[-1.75,0,-48],[340,0,-132]];
-  for (const point of [C,X]) for (let side=0;side<4;side++) {
-    const heading=side*Math.PI/2;
-    crosswalks.push(add(point,[Math.sin(heading)*12,0,Math.cos(heading)*12]));
-  }
+  const signalRoads=['urban-main','urban-north','city-middle','city-west'];
+  const localRoads=['town-north','town-avenue','city-middle-east','city-middle'];
+  const byId=id=>roads.find(road=>road.id===id);
+  junctionCrossings(objects,'town-signal',C,signalRoads.map(byId),crosswalks);
+  junctionCrossings(objects,'town-unsignal',X,localRoads.map(byId),crosswalks);
   for (const road of roads) roadMarkings(objects,road,junctions,crosswalks);
-  junctionCrossings(objects,'town-signal',C);
-  junctionCrossings(objects,'town-unsignal',X,7);
   crossing(objects,'town-pedestrian',[-1.75,0,-48],0);
   crossing(objects,'east-pedestrian',[340,0,-132],Math.PI);
   for (let index=0;index<10;index++) {
@@ -521,7 +529,10 @@ export function createGroundNetwork() {
   }
 
   const zones=[
-    zone('town',['城市路口与路权','Urban junctions'],C,['urban-main','urban-north','city-middle'],{positionM:[0,0,-160],headingDeg:0}),
+    {...zone('town',['城市路口与路权','Urban junctions'],C,signalRoads,{positionM:[0,0,-160],headingDeg:0}),
+      junction:{signals:true,through:signalRoads.slice(0,2),cross:signalRoads.slice(2)}},
+    {...zone('local-junction',['无信号交叉口','Unsignalised crossing'],X,localRoads,{positionM:[146.75,0,-160],headingDeg:0}),
+      junction:{signals:false,through:localRoads.slice(0,2),cross:localRoads.slice(2)}},
     zone('s-bends',['连续 S 弯与盲弯','S-bends and blind curves'],station(sBends,sBends.lengthM*.5).point,['s-bends-road'],laneSpawn(sBends,12)),
     zone('construction',['临时施工与改道','Temporary roadworks'],[0,0,-130],['urban-main'],{positionM:[0,0,-100],headingDeg:0}),
     zone('ramps',['上下匝道与交织','Ramps and weaving'],[-150,130*7.5/255,-395],['entry-ramp','loop-ramp','exit-ramp'],laneSpawn(entryRamp,10),[100,65,90]),

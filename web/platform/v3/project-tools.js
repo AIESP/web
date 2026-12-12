@@ -3,10 +3,16 @@ import {diffProjectFiles, projectError, safeProjectPath} from './project.js';
 import {createDefaultScene} from '../catalog.js';
 import {firmwaresForProduct} from '../firmware-target.js';
 import {MAX_STEP_CYCLES} from '../../wasm/guest-clock.mjs';
-import {accessoryTestStimuli,accessoryTestTargets,runAccessoryTest} from './accessory-tests.js';
+import {mechanicalPartsByBody} from './models/mechanical-models.js';
+import {tracePeripheral} from './system/peripheral-context.js';
+import {accessoryTestProject,accessoryTestStimuli,accessoryTestTargets,runAccessoryTest} from './accessory-tests.js';
 import {instantiateActuatorPreset,listActuatorPresets} from './system/actuator-presets.js';
 import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './system/product-plant-spec.js';
 import {upsertParametricModel} from './models/parametric-model.js';
+import {telemetryValues} from './signals.js';
+import {readSerialCommands,updateSerialCommands,MAX_SERIAL_COMMANDS} from './serial-commands.js';
+import {PROJECT_STARTERS} from './project-starters.js';
+import {TRIAL_METRICS} from './playground/trial.js';
 import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,normalizePlayground,playgroundPreset} from './playground/presets.js';
 import {resolveCourseScenario} from './playground/scenario-catalog.js';
 import {normalizeLights} from './playground/lighting.js';
@@ -116,8 +122,8 @@ function relevance(needle, values) {
 
 export function registerWorkbenchTools({
   registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes, targets, meshTools,
-  openPanel,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,getStickerService=()=>null,getPlayground=()=>null,
-  setWorkbenchSpace,viewDevice,saveLocalProject,downloadProject,downloadManual,applyAssembly,
+  openPanel,inspectObject,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,getStickerService=()=>null,getPlayground=()=>null,
+  setWorkbenchSpace,viewDevice,createStarter,saveLocalProject,downloadProject,downloadManual,applyAssembly,
 }) {
   const tools = [];
   const add = (name, description, inputSchema, handler, options={}) => {
@@ -198,6 +204,12 @@ export function registerWorkbenchTools({
     apply([{type:'rename',name}],tx);
     return commandOutcome('applied',{name:project().name});
   },{mutates:true});
+  if (createStarter) add('project_create','Save a separate local project without switching away. Choose copy for the current project, stackoma-v6 or servo-bench for a fresh prebuilt example, or blank with a productId for uncompiled source. Copies omit Flash/TF and task history. Open the new entry from the project menu.',fields({
+    name:string(240),starter:option(...PROJECT_STARTERS),productId:string(128),
+  },['name','starter']),async(args,tx)=>{
+    const {project:value,persistent}=await createStarter(args,tx);
+    return commandOutcome('applied',{projectId:value.projectId,name:value.name,persistent:persistent!==false,opened:false});
+  },{mutates:true,capabilities:['workbench']});
   if (saveLocalProject) add('project_save','Save the current project and report whether browser persistence succeeded.',fields(),async(_args,tx)=>{
     tx.assertCurrent();
     const receipt=await saveLocalProject();
@@ -290,10 +302,12 @@ export function registerWorkbenchTools({
     fields(),(_args,transaction) => applyAssembly ? applyAssembly(transaction) : sceneChange(transaction,()=>api.assemblyApply(),{advancesEpoch:true}),
     {mutates:true,advancesEpoch:true,capabilities:['assembly']});
 
+  if(firmware.inspect)add('firmware_status','Inspect a controller’s source root, source hash, selected project firmware, verified build freshness and compiler availability. This does not indicate what is running. Use run_read for the guest.',fields({controllerId:string(64)}),
+    ({controllerId})=>firmware.inspect(firmwareTarget(controllerId)));
   add('firmware_build','Compile the C/C++ source scope for one controller with the connected ESP-IDF host. Returns the device and actual artifacts.',fields({controllerId:string(64)}),
     ({controllerId},transaction) => firmware.build(transaction,{controllerId:firmwareTarget(controllerId)}),{mutates:true,capabilities:['builder']});
-  add('firmware_load','Load the most recent verified build, the active project firmware source, or a compatible catalog firmware. No execution occurs until start or step.',fields({
-    source:option('build','project','catalog','remote'),firmwareId:string(),controllerId:string(64),
+  add('firmware_load','Load the most recent verified build, the active project firmware source, a retained import or a compatible catalog image. No execution occurs until start or step.',fields({
+    source:option('build','project','import','catalog','remote'),firmwareId:string(),controllerId:string(64),
     remoteSource:fields({url:string(2048),manifestUrl:string(2048),sha256:{type:'string',pattern:'^[a-fA-F0-9]{64}$'},bootMode:option('rom','app-direct')}),
   },['source']),({source,firmwareId,remoteSource,controllerId},transaction) => {
     const id=firmwareTarget(controllerId);
@@ -312,12 +326,30 @@ export function registerWorkbenchTools({
   add('run_step','Advance each loaded paused guest by a bounded cycle budget. Each controller reports its own clock.',fields({
     cycles:integer(1,MAX_STEP_CYCLES),
   },['cycles']),({cycles},transaction) => sceneChange(transaction,() => (runtimes ?? api).step({cycles,signal:transaction.signal})),{mutates:true});
+  add('run_signals','Read timestamped telemetry for one controller. Filter by instanceId or signal id. Feedback, targets and estimates have separate signal ids and units. These are samples, not assertions.',fields({
+    controllerId:string(64),instanceId:string(128),id:string(160),offset:integer(0,4096),limit:integer(1,100),
+  }),async({controllerId='primary',instanceId,id,offset=0,limit=24})=>{
+    const state=await targetRuntime(controllerId).observe();
+    const values=telemetryValues(state,'en').filter(row=>(!instanceId||instanceId===row.instanceId)&&(!id||row.id===id));
+    return {controllerId,productId:state.scene?.productId??null,status:state.status,total:values.length,offset,signals:values.slice(offset,offset+limit)};
+  });
   add('run_read','Observe guest serial output, exact firmware, clock and signals. Omit controllerId to read the primary controller.',fields({controllerId:string(64)}),async ({controllerId}) => summarizeRun(await targetRuntime(controllerId).observe()));
   if (runtimes) {
     add('run_controllers','Read all controller identities, firmware digests, separate clocks and logical link counters.',fields(),()=>runtimes.observe());
     add('run_radio_link','Connect or disconnect a configured logical ESP-NOW link to test loss of communication.',fields({id:string(64),enabled:{type:'boolean'}},['id','enabled']),
       (input,transaction)=>sceneChange(transaction,()=>runtimes.setLinkEnabled(input)),{mutates:true,capabilities:['multicontroller']});
   }
+  add('serial_commands_read','Read the reusable serial buttons saved for a controller. To transmit explicitly use run_send_serial with the exact port, data and controllerId and check guest output.',fields({controllerId:string(64)}),
+    ({controllerId='primary'})=>({controllerId,items:readSerialCommands(project().workspace,controller.getTarget(controllerId))}));
+  add('serial_commands_set','Replace the serial buttons for one controller in this project. This does not send data or start firmware. Commands are included in project exports. Omit secrets. Each data field is one line up to 128 bytes, including any desired line ending.',fields({
+    controllerId:string(64),items:{type:'array',maxItems:MAX_SERIAL_COMMANDS,items:fields({
+      label:string(24),labelEn:string(24),port:option('uart0','uart1','usb'),data:string(128),
+    },['label','port','data'])},
+  },['items']),({controllerId='primary',items},tx)=>{
+    const value=updateSerialCommands(project().workspace,controller.getTarget(controllerId),items);
+    apply([{type:'set',field:'workspace',value}],tx);
+    return commandOutcome('applied',{controllerId,count:items.length});
+  },{mutates:true});
   add('run_send_serial','Send exact text to one running guest. Include a newline only if its firmware expects one. Check guest output to verify consumption.',fields({
     port:option('uart0','uart1','usb'),data:string(4096),controllerId:string(64),
   },['port','data']),({port,data,controllerId},transaction) => sceneChange(transaction,()=>targetRuntime(controllerId).input({type:'serial',port,data})),{mutates:true});
@@ -405,6 +437,16 @@ export function registerWorkbenchTools({
     apply([{type:'set',field:'workspace',value:{...workspace,playground:config}}],transaction);
     return commandOutcome('applied',{playground:config});
   },{mutates:true,capabilities:['workbench']});
+  add('playground_reset_start','Place the paused or ready course vehicle back at the selected scenario start. Preserve current environment, firmware, batteries and guest time. Interrupt an unfinished trial. Pause running firmware first.',fields(),
+    (_,transaction)=>transaction.commit(()=>playground().resetStart(transaction.assertCurrent)),{mutates:true,capabilities:['workbench']});
+  add('playground_trial_start','Measure the simulated vehicle in native device metres, using simulated seconds. On ground use horizontalDisplacementM (default) to exclude suspension travel. Other courses default to distanceM (3D path). forwardDisplacementM measures signed travel along the initial heading. Bounds are inclusive. Omit bounds to record without grading. Optional durationS finishes on the first sample at or after that simulated time. Does not run or pause firmware.',fields({
+    metric:option(...Object.keys(TRIAL_METRICS)),min:{type:'number'},max:{type:'number'},durationS:{type:'number',minimum:0.05,maximum:86400},
+  }),(rule,transaction)=>transaction.commit(()=>playground().startTrial(rule,transaction.assertCurrent)),{mutates:true,capabilities:['workbench']});
+  add('playground_trial_finish','Finish the active measurement. Finishing a timed trial early marks it interrupted. A pass requires valid timed samples and at least one requested bound. Project firmware continues unchanged.',fields(),
+    (_,transaction)=>transaction.commit(()=>playground().finishTrial()),{mutates:true,capabilities:['workbench']});
+  add('playground_trial_read','Read the current vehicle sample and recent trial summaries. Supply an id to read a retained trace in pages. Distances are native device metres. Multiply by vehicleScale for course distances.',fields({
+    id:integer(1,Number.MAX_SAFE_INTEGER),offset:integer(0,2048),limit:integer(1,100),
+  }),args=>playground().readTrial(args),{capabilities:['workbench']});
   add('playground_status','Read active course, physics, cameras and environment. Moving targets are bounded by limit; targetId selects one exact moving object. The browser API retains the full list.',fields({
     positionM:vector(3,-5000,5000),targetId:string(64),limit:integer(1,24),
   }),({positionM,targetId,limit=6})=>{
@@ -420,8 +462,8 @@ export function registerWorkbenchTools({
   add('playground_course','Inspect land, air or water test areas. Search or paginate, read a scenario with a bounded object-ID sample and total count, or use objectId to inspect one actual contact proxy and its sampled pose. Omitted playgroundId uses the active course.',fields({
     playgroundId:option(...PLAYGROUND_IDS),scenarioId:string(64),objectId:string(128),category:string(64),query:searchText,offset:integer(0,2000),limit:integer(1,12),
   }),args=>playground().inspectCourse({...args,limit:args.limit??6}),{capabilities:['workbench']});
-  add('playground_view','Move the observer to a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
-    scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),observerClarity:{type:'boolean'},
+  add('playground_view','Choose mode vehicle (locate), follow (track) or overview. Alternatively select a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
+    mode:option('vehicle','follow','overview'),scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),observerClarity:{type:'boolean'},
   }),args=>playground().viewCourse(args),{capabilities:['workbench']});
   add('playground_capture','Photograph a scene camera. free/overview/course are observer images, which may use clear underwater presentation; metadata states cameraRole and observerClarity. vehicle and configured camera sensor IDs retain physical water visibility. After playground_view, free captures that view. The attached image is available to vision models.',fields({
     cameraId:string(64),
@@ -445,18 +487,21 @@ export function registerWorkbenchTools({
       returns:hits.filter((_hit,index)=>index%Math.max(1,Math.ceil(hits.length/limit))===0).slice(0,limit)};
   },{capabilities:['workbench']});
 
-  add('accessory_test_targets','List connected accessories and actuator targets with testable metrics and available stimuli.',fields(),async()=>{
-    const targets=accessoryTestTargets(await api.observe(),await api.capabilities());
-    return targets.map(target=>({...target,stimuli:accessoryTestStimuli(target)}));
+  add('accessory_test_targets','List a controller’s connected accessories, bus drives and actuators with testable metrics and stimuli.',fields({controllerId:string(64)}),async({controllerId})=>{
+    const id=controllerId??inspectedController().id,guest=targetRuntime(id);
+    const targets=accessoryTestTargets(await guest.observe(),await guest.capabilities());
+    return targets.map(target=>({...target,controllerId:id,stimuli:accessoryTestStimuli(target)}));
   });
   add('accessory_test','Test a connected accessory with a measured output range or fresh guest UART after an optional stimulus. Use accessory_test_targets first.',fields({
-    targetId:string(),mode:option('range','serial','buffer'),metric:string(80),
+    controllerId:string(64),targetId:string(),mode:option('range','serial','buffer'),metric:string(80),
     min:{type:'number'},max:{type:'number'},channel:integer(0,15),
     port:option('uart0','uart1','usb'),serialIncludes:string(256),timeoutMs:integer(100,120_000),
     stimulus:jsonObject,
-  },['targetId','mode']),async({targetId,...request},tx)=>{
+  },['targetId','mode']),async({targetId,controllerId,...request},tx)=>{
     try {
-      const receipt=await runAccessoryTest({api,project:controller,targetId,request,signal:tx.signal});
+      const id=controllerId??inspectedController().id;
+      const receipt=await tx.commit(()=>runAccessoryTest({api:targetRuntime(id),project:accessoryTestProject(controller,id),
+        targetId,request,signal:tx.signal,assertContext:tx.assertCurrent}));
       return commandOutcome(receipt.outcome==='passed' ? 'asserted' : 'executed',receipt);
     } catch (error) {
       if (typeof error.code==='string' && /^[A-Z_]+$/.test(error.code)) throw projectError(error.code,error.message);
@@ -558,18 +603,40 @@ export function registerWorkbenchTools({
       mounts:value.system?.plant?.mounts ?? [],
     };
   });
-  add('system_mount_set','Replace all mechanical mounts and apply the result. Project base preserves the applied bodies, joints and electronics. Use example base only to apply the standard StopWatch bench. Mount poses are body-local in meters and xyzw rotation. Applies the system and requires loading firmware again.',fields({
+  add('system_mount_set','Replace all mechanical mounts and apply the result. Project base preserves the applied bodies, joints and electronics. Use example base only to apply the selected controller’s example bench. Mount poses are body-local in meters and xyzw rotation. Applies the system and requires loading firmware again.',fields({
     base:option('project','example'),mounts:{type:'array',maxItems:24,items:modelMount},controllerId:string(64),
   },['mounts']),(input,transaction) => system.setMounts(input,transaction),{mutates:true,advancesEpoch:true});
-  add('system_example','Inspect an editable system specification for a joint and driven wheel with PCA9685 and independent AS5600.',fields({
-    mechanics:{type:'boolean'},
-  }),({mechanics=true}) => system.example(mechanics));
+  add('system_example','Create an editable PCA9685 + AS5600 example for the target controller. Pass an actuatorPreset from actuator_presets for a single servo arm or wheel. Does not modify the project.',fields({
+    mechanics:{type:'boolean'}, controllerId:string(64), actuatorPreset:string(64),
+  }),({mechanics=true,controllerId,actuatorPreset}) => system.example(mechanics,controllerId,actuatorPreset));
+  if (system?.controlExample) {
+    add('system_control_example','Preview ESP-IDF main.c and serial buttons for the applied single PCA9685 actuator. Read the actual pin, channel, direction and AS5600 mapping.',fields({
+      controllerId:string(64),
+    }),({controllerId})=>system.controlExample(controllerId));
+    add('system_control_install','Initialize the untouched single-controller blank project with the control example and UART buttons. Preview with system_control_example first. Does not build or run.',fields({
+      controllerId:string(64),
+    },['controllerId']),({controllerId},tx)=>system.controlExample(controllerId,tx),{mutates:true});
+  }
   add('system_validate','Check controller routing, electronics, geometry, joints and sensor bindings in a versioned system spec.',fields({
     spec:jsonObject,controllerId:string(64),
   },['spec']),({spec,controllerId}) => system.validate(spec,controllerId));
   add('system_apply','Apply a validated system including electronics and optional physics. Stops the previous device execution.',fields({
     spec:{type:['object','null'],maxProperties:16},controllerId:string(64),
   },['spec']),({spec,controllerId},transaction) => system.apply(spec,transaction,controllerId),{mutates:true,advancesEpoch:true});
+  add('system_trace','Trace a saved peripheral from controller bus and address to drive channels, joints, bodies, mounts, model part selections and supply rails. Optionally select a linked jointId. Set focus=true to inspect it in the workbench. Use system_observe to verify runtime readings.',fields({
+    controllerId:string(64),instanceId:string(64),jointId:string(64),focus:{type:'boolean'},
+  },['instanceId']),async ({controllerId,instanceId,jointId,focus=false})=>{
+    const id=controllerId??inspectedController().id,target=controller.getTarget?.(id)??project();
+    const trace=tracePeripheral(target.system,instanceId);
+    if(!trace)throw projectError('UNKNOWN_PERIPHERAL','No matching peripheral on this controller.');
+    if(jointId&&!trace.links.some(link=>link.jointId===jointId))throw projectError('UNKNOWN_JOINT','That joint does not belong to this peripheral.');
+    const value=project();
+    const index=mechanicalPartsByBody(value,id,{bindings:projectModelProductBindings(value)});
+    const bodies=new Set([...trace.links.map(link=>link.childId),...trace.mounts.map(m=>m.bodyId)]);
+    const modelParts=Object.fromEntries([...index].filter(([bodyId])=>bodies.has(bodyId)));
+    const focused=focus&&!!await inspectObject?.({controllerId:id,instanceId,...(jointId?{jointId}:{})});
+    return {controllerId:id,source:'applied-configuration',...trace,modelParts,focused};
+  });
   add('system_observe','Read controller state. Supply instanceId for one peripheral’s voltage and output state, or jointId for one joint’s motion and external load.',fields({
     controllerId:string(64),instanceId:string(64),jointId:string(64),
   }),async ({controllerId,instanceId,jointId})=>{
@@ -600,7 +667,7 @@ export function registerWorkbenchTools({
     limit:integer(1,100),
   }),({limit=30}) => timeline.read(limit));
   add('workbench_open_panel','Open a workbench panel without changing guest execution.',fields({
-    panel:option('device','scene','models','code','connections','serial','sensors','properties','environment','timeline','build-output','tests','mechanics','network'),
+    panel:option('device','scene','models','code','connections','serial','sensors','properties','environment','timeline','build-output','tests','mechanics','network','course-trials','motion'),
   },['panel']),({panel}) => commandOutcome('applied',{panel,opened:openPanel(panel)}),{capabilities:['workbench']});
   if (setWorkbenchSpace) add('workbench_space','Switch the visible workbench among programming, assembly, and simulation.',fields({
     space:option('program','build','simulate'),

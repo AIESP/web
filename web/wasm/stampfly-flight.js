@@ -69,11 +69,11 @@ export function createFlightPlant({clockHz=240000000,epoch=0}={}){
   }
   function sensors(){const body=rotate(inverse(q),[accel[0]/P.gravity,accel[1]/P.gravity,accel[2]/P.gravity-1]);const gyro=scale(omega,180/Math.PI);return {rawAccelG:[body[1],body[0],-body[2]],rawGyroDps:[gyro[1],gyro[0],-gyro[2]],bottomDistanceM:distance(P.bottomMountFRD,[0,0,1]),frontDistanceM:distance(P.frontMountFRD,[1,0,0])};}
   return {
-    setPlayground(config){
+    setPlayground(config,{reposition=false}={}){
       const prior=playground?.reading;
       playground=createAirPlayground(config);
       const next=playground?.reading;
-      if(next?.scenarioId&&(prior?.id!==next.id||prior.scenarioId!==next.scenarioId)){
+      if(next?.scenarioId&&(reposition||prior?.id!==next.id||prior.scenarioId!==next.scenarioId)){
         const {spawn}=resolveCourseScenario(next.scenarioId,playgroundPreset('air'));
         const scale=next.vehicleScale??1;
         position=[-spawn.positionM[2]/scale,spawn.positionM[0]/scale,-spawn.positionM[1]/scale];

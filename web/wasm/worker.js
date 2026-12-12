@@ -316,9 +316,11 @@ onmessage = async (ev) => {
     }
     else if (m.op === 'system-playground') {
       try {
-        const playground = systemRunner ? systemRunner.setPlayground(m.config).plant.playground
-          : flight ? flight.setPlayground(m.config) : null;
-        postMessage({systemReply:m.requestId,ok:true,playground:playground ?? null});
+        const options={reposition:m.reposition===true};
+        const playground = systemRunner ? systemRunner.setPlayground(m.config,options).plant.playground
+          : flight ? flight.setPlayground(m.config,options) : null;
+        postMessage({systemReply:m.requestId,ok:true,playground:playground ?? null,
+          ...(flight?{flight:flight.snapshot()}:{})});
       } catch (error) {
         postMessage({systemReply:m.requestId,ok:false,error:error.message});
       }

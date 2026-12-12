@@ -191,6 +191,7 @@ void app_main(void) {
   await service.build({assertCurrent,commit:operation=>{assertCurrent();return operation();}});
   const build = controller.get().build;
   const manifest = build.lastBuild.receipt;
+  assert.equal(manifest.freertosTickHz,1000);
   assert.deepEqual(manifest.device,expected.device);
   assert.equal(manifest.target,'esp32');
   assert.deepEqual(manifest.artifacts.map(file=>file.offset),[null,0x1000,0x8000,0x10000]);
@@ -241,6 +242,7 @@ try {
   }};
   const client = createFirmwareClient(pairedOptions);
   receipt.host = await client.health();
+  assert.equal(receipt.host.freertosTickHz,1000);
   assert.equal(receipt.host.isolation, 'macos-seatbelt');
   const accepted = await request('/v1/builds', {method:'OPTIONS', headers: {
     Origin: origin, 'Access-Control-Request-Method': 'POST',
@@ -345,6 +347,7 @@ try {
   const proof = JSON.stringify({build:build.receipt, logs, failureLogs, deniedLogs});
   assert.ok(!proof.includes(pairing.token) && !proof.includes(sentinel));
   assert.equal(build.receipt.target, 'esp32s3');
+  assert.equal(build.receipt.freertosTickHz,1000);
   if (args.dual) assert.deepEqual(build.receipt.device,s3Target.device);
   assert.deepEqual(build.receipt.artifacts.map(file => file.offset), [null, 0, 0x8000, 0x10000]);
   const {buildId, ...artifactProof} = build.receipt;

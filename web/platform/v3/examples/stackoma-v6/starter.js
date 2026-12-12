@@ -6,7 +6,7 @@ import {STACKOMA_RECOVERY_ASSETS} from './recovery-assets.js';
 export const STACKOMA_EXAMPLE_ID = 'example-stackoma-v6-drive';
 const ARCHIVE = new URL('./stackoma-v6.aiesp.zip',import.meta.url);
 
-async function readExample({validateScene,fetchImpl}) {
+export async function readStackomaV6Template({validateScene,fetchImpl}) {
   const response = await fetchImpl(ARCHIVE,{credentials:'same-origin',redirect:'error'});
   if (!response.ok || !response.body) throw projectError('EXAMPLE_UNAVAILABLE','Could not download the Stackoma V6 project.');
   const reader = response.body.getReader();
@@ -44,7 +44,7 @@ export function canRestoreStackomaV6Asset(project,error) {
 
 export async function restoreStackomaV6Assets(project,{store,validateScene,fetchImpl=globalThis.fetch,error,expectedRevision=project.revision}) {
   if (!canRestoreStackomaV6Asset(project,error)) return false;
-  const {assets}=await readExample({validateScene,fetchImpl});
+  const {assets}=await readStackomaV6Template({validateScene,fetchImpl});
   const hashes=new Set(project.resources.filter(resource=>resource.storage==='local').map(resource=>resource.sha256));
   const known=assets.filter(asset=>hashes.has(asset.sha256)&&STACKOMA_RECOVERY_ASSETS.assets.some(pinned=>
     pinned.sha256===asset.sha256&&pinned.bytes===asset.bytes&&pinned.mime===asset.mime));
@@ -56,7 +56,7 @@ export async function restoreStackomaV6Assets(project,{store,validateScene,fetch
 }
 
 export async function readStackomaV6ControllerDefinitions({validateScene,fetchImpl=globalThis.fetch}={}) {
-  const {project}=await readExample({validateScene,fetchImpl});
+  const {project}=await readStackomaV6Template({validateScene,fetchImpl});
   return project.controllers.targets.map(target=>({id:target.id,name:target.name,
     scene:structuredClone(target.id==='primary'?project.scene:target.scene),
     system:structuredClone(target.id==='primary'?project.system:target.system)}));
@@ -65,7 +65,7 @@ export async function readStackomaV6ControllerDefinitions({validateScene,fetchIm
 export async function openStackomaV6Example({store,validateScene,fetchImpl=globalThis.fetch}) {
   const previous = await store.load(STACKOMA_EXAMPLE_ID);
   if (previous) return previous;
-  const {project,assets}=await readExample({validateScene,fetchImpl});
+  const {project,assets}=await readStackomaV6Template({validateScene,fetchImpl});
   try {
     return (await store.importArchive(project,assets,{validateScene,expectedRevision:null})).project;
   } catch(error) {

@@ -93,6 +93,24 @@ export function describeMechanicalModels(project,{bindings=[]}={}) {
   });
 }
 
+/** Index explicit attachments once per model edit. A whole assembly is
+ * listed once even if hundreds of its faces inherit the same mount. */
+export function mechanicalPartsByBody(project,controllerId,options) {
+  const result=new Map();
+  if(!project?.models?.length)return result;
+  for(const model of describeMechanicalModels(project,options)){
+    for(const item of [model,...model.parts]){
+      const {physics,selection}=item;
+      if(physics?.controllerId!==controllerId||!physics?.body||!physics.ownMount)continue;
+      if(selection.partId||item.visible===false)continue;
+      const id=physics.body.id;
+      if(!result.has(id))result.set(id,[]);
+      result.get(id).push({id:item.id,name:item.name??item.id,selection});
+    }
+  }
+  return result;
+}
+
 /** Flatten a tree defensively, including disconnected nodes exactly once. */
 export function flattenMechanicalParts(parts) {
   const byId = new Map(parts.map(part=>[part.id,part])), seen = new Set(), result = [];

@@ -8,7 +8,7 @@
 
 ```bash
 cargo run --locked --manifest-path aiesp-tool-host/Cargo.toml -- \
-  --origin http://127.0.0.1:8088 --port 17839
+  --origin http://127.0.0.1:8088 --port 17839 --target esp32s3 --target esp32
 ```
 
 缺省启用 ESP32-S3。启动时加 `--target esp32s3 --target esp32` 可在同一宿主启用两种构建目标。单独使用 `--target esp32` 只启用 ESP32。每次启动仍共享同一个配对令牌和一条构建队列。
@@ -18,6 +18,12 @@ cargo run --locked --manifest-path aiesp-tool-host/Cargo.toml -- \
 自定义安装可用 `--idf-path`、`--tools-path`、`--python-env`。未指定路径时，宿主读取 `IDF_PATH`、`IDF_TOOLS_PATH`、`IDF_PYTHON_ENV_PATH`。默认尝试工具缓存中的 `frameworks/esp-idf-v5.5.3` 与 `python_env/idf5.5_py3.11_env`。编译产物暂存于独立目录，可用 `--work-root` 指定父目录。
 
 输入为 `main/` 下的相对路径与文本，只接受 `.c`、`.cpp`、`.h`、`.hpp`。宿主生成固定的 CMake 项目和 sdkconfig，支持 SDK 的 `driver/i2c.h` 旧接口并使用 UART0 作为固件控制台。编译进程禁用网络，仅可读取允许的工具和当前项目目录，写入限定在本次任务目录。每次仅运行一个构建，取消会终止其进程组。任务完成后移除构建目录，最近八项结果可在十五分钟内下载。
+
+## 确认源码和节拍
+
+Stackoma V6 的头部使用 ESP32-S3，底盘使用 ESP32。启动时同时启用两种目标，可以在同一工作台分别构建。构建输出会注明当前主控、芯片、源码和上次构建是否一致。在编译诊断中点击文件位置可回到对应行。
+
+宿主为两种目标设置 `CONFIG_FREERTOS_HZ=1000`，从最终生成的配置再次检查。底盘有 4 ms 的通信等待，在 100 Hz 下转换为整数节拍会得到 0。旧宿主可能没有报告节拍。更新网页不会替换本机进程，请用同一版本的仓库重新构建并启动宿主，重新配对后重新编译两份源码。核实每个主控的 `firmware_status` 返回 `builtTickHz: 1000`，运行后再检查四轮协议回读。
 
 ## 应用接口与验证
 

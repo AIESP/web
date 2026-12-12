@@ -7,6 +7,10 @@ const I2C_ROUTES = {
   stopwatch:{port:'grove', pwmAddress:0x40, reserved:new Set([0x44, 0x70, 0x76])},
   'core2-v11':{port:'mbus', pwmAddress:0x42, reserved:new Set([0x40, 0x51, 0x68, 0x70])},
 };
+export function benchBus(board) {
+  const route=Object.hasOwn(I2C_ROUTES,board) && I2C_ROUTES[board];
+  return route ? {board,port:route.port,pwmAddress:route.pwmAddress} : null;
+}
 const RS485_PORTS = {
   'port-a':[32,33],
   'mbus-uart':[14,13],

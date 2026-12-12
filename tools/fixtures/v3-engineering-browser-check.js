@@ -1,0 +1,65 @@
+// Use a new local browser context with the bundled Stackoma example.
+async page=>{
+  const check=(value,message)=>{if(!value)throw Error(message);};
+  await page.waitForFunction(()=>!!window.aiespWorkbench?.getControllerContext);
+  const call=(name,args={})=>page.evaluate(({name,args})=>aiespWorkbench.execute(name,args),{name,args});
+  const selected=()=>page.evaluate(()=>({id:aiespWorkbench.getControllerContext().id,path:aiespWorkbench.sourceSelection.path}));
+  const click=name=>page.getByRole('button',{name,exact:true}).click();
+  await click('编程');
+  await page.locator('.cm-content').first().waitFor();
+  check((await selected()).path==='firmware/primary/main/head.c','Head entry point');
+  const search=page.getByRole('searchbox',{name:'搜索文件名或源码'});
+  await search.fill('app_main');
+  await page.locator('.v3-source-match').filter({hasText:'chassis/main/chassis.c'}).first().click();
+  const editor=await selected();
+  check(editor.id==='chassis'&&editor.path==='firmware/chassis/main/chassis.c','Search must retarget both file and controller');
+  check((await page.locator('.v3-build-controller').innerText()).includes('Core2'),'Wrong build target');
+  check((await page.locator('.v3-ai-context').innerText()).includes('Core2'),'Wrong AI scope');
+  check(await page.getByRole('button',{name:'装载构建产物'}).isDisabled(),'Missing build must not load');
+  const source=await call('firmware_status',{controllerId:'chassis'});
+  check(source.buildState==='missing'&&source.selected==='import','Imported image is not a verified build');
+  await search.fill('');
+  await click('新建文件');
+  const path=page.getByRole('dialog').getByRole('textbox');
+  check((await path.getAttribute('aria-label')??await page.locator('dialog[open] label').first().innerText()).includes('chassis/'),'Show owning scope before creating a file');
+  await path.fill('main/probe.h');await click('确定');
+  await page.locator('[data-source-file="firmware/chassis/main/probe.h"]').waitFor();
+  const scope=await call('project_context',{controllerId:'chassis'});
+  check(scope.selectedFiles.includes('firmware/chassis/main/probe.h')&&!scope.files.includes('main/probe.h'),'File stayed inside controller root');
+  await click('搭建');await click('配件');
+  check((await page.locator('#v3-project-accessory-count').innerText())==='5','All system peripherals must count');
+  await page.locator('[data-object-id="wheel-rf"] .v3-object').click();
+  const route=page.locator('.ps-route-summary');
+  await route.waitFor();
+  check((await route.innerText()).includes('roller-rf-12v'),'Missing rail path');
+  const pair=()=>page.locator('.ps-runtime select').evaluateAll(items=>items.slice(0,2).map(i=>i.value));
+  await page.waitForFunction(()=>document.querySelector('.ps-runtime select')?.value==='axle-rf');
+  check((await pair()).join()==='axle-rf,wheel-rf','Wrong peripheral would receive fault');
+  const trace=await call('system_trace',{controllerId:'chassis',instanceId:'wheel-lr',focus:true});
+  check(trace.focused&&trace.links[0].childId==='wheel-lr'&&trace.links[0].rails.length===2,'Agent trace loses the mechanical or electrical path');
+  check((await pair()).join()==='axle-lr,wheel-lr','Agent selection drifted');
+  await click('测试此外设');
+  const form=page.locator('form[data-accessory-tests]');
+  await form.waitFor();
+  check(await form.getAttribute('data-controller-id')==='chassis'&&await form.getByLabel('测试对象').inputValue()==='system:wheel-lr','Test routed to wrong guest');
+  const targets=await call('accessory_test_targets',{controllerId:'chassis'});
+  check(targets.filter(t=>t.kind==='roller485-lite').length===4,'Missing RS485 drivers');
+  check(!(await call('accessory_test_targets',{controllerId:'primary'})).some(t=>t.kind==='roller485-lite'),'Head must not inherit chassis tests');
+  const request={controllerId:'chassis',targetId:'system:wheel-lr',mode:'range',metric:'supplyVoltageV',min:11.5,max:12.5};
+  try{
+    await call('firmware_load',{controllerId:'primary',source:'project'});
+    await call('run_start');
+    await call('run_assert_serial',{controllerId:'chassis',includes:'STACKOMA CHASSIS STATUS',port:'uart0',timeoutMs:20000});
+    await call('run_pause');
+    const pass=await call('accessory_test',request);
+    const fail=await call('accessory_test',{...request,max:11.8});
+    check(pass.outcome==='passed'&&pass.observed.value===12&&pass.controllerId==='chassis'&&fail.outcome==='failed','Range assertion or controller receipt failed');
+    await form.getByLabel('最小值（含）').fill('11.5');
+    await form.getByLabel('最大值（含）').fill('12.5');
+    await click('执行测试');
+    await form.locator('[data-outcome="passed"]').waitFor();
+    const receipt=await form.locator('pre').innerText();
+    check(receipt.includes('Core2')&&receipt.includes('wheel-lr')&&receipt.includes('12 V'),'Receipt lacks origin or measurement');
+    return {editor,projectFiles:scope.files.length,trace,range:[pass.outcome,fail.outcome],receipt};
+  }finally{await call('run_pause').catch(()=>{});}
+}

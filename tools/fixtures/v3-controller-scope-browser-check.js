@@ -18,7 +18,7 @@ async page=>{
   await page.getByRole('button',{name:'添加部件',exact:true}).click();
   const selection=await page.evaluate(()=>aiespWorkbench.projectModels.getSelection());
   check(selection?.kind==='parametric'&&!!selection.partId,'Adding a part selects that mechanical part');
-  await page.getByRole('group',{name:'位置 · mm',exact:true}).getByRole('spinbutton',{name:'X',exact:true}).fill('7');
+  await page.getByRole('group',{name:'相对位置 · mm',exact:true}).getByRole('spinbutton',{name:'X',exact:true}).fill('7');
   await page.getByRole('button',{name:'保存修改',exact:true}).click();
   await page.waitForFunction(selected=>{
     const w=aiespWorkbench,part=w.getProject().models.find(model=>model.id===selected.modelId)?.parts.find(part=>part.id===selected.partId);

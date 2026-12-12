@@ -1,10 +1,53 @@
 import {hasStackomaV6Assembly} from './products.js';
 
-export function mountStackomaDrives({workbench,project,runtimes,api,execute,create,button,tr}) {
+export function chassisMotion(plant){
+  const chassis=plant?.bodies?.find(body=>body.id==='chassis');
+  const position=chassis?.positionM,velocity=chassis?.linearVelocityMps;
+  if(plant?.fault||!Number.isFinite(plant?.simTimeS)||!Array.isArray(position)||position.length!==3||!position.every(Number.isFinite))return null;
+  return {position,time:plant.simTimeS,speed:Array.isArray(velocity)&&velocity.length===3&&velocity.every(Number.isFinite)
+    ?Math.hypot(velocity[0],velocity[2]):null};
+}
+
+export function headDriveFault(line,tr){
+  const status=/STACKOMA HEAD STATUS state=3 reason=(\d+)/.exec(line);
+  if(!status)return null;
+  const reason={
+    2:tr('控制指令超时','Command expired'),
+    3:tr('控制会话已变化','Control session changed'),
+    4:tr('外设应答不完整，请检查四轮、IMU 和 PWM','Check wheel, IMU and PWM responses'),
+    5:tr('固件禁止驱动','Firmware drive lock'),
+  }[status[1]]??tr('底盘拒绝驱动','Drive rejected');
+  return tr('底盘已停止驱动 · ','Drive disabled · ')+reason;
+}
+
+export function mountStackomaDrives({workbench,project,runtimes,api,execute,subscribe,create,button,tr}) {
   const bar = create('section',null,'v3-drive-bar');
   const hint = tr('前进最多 10 秒，可随时停车。','Forward runs for up to 10 s. Stop at any time.');
   const feedback = create('output',hint,'v3-muted');
   feedback.setAttribute('role','status');
+  const motion=create('span',null,'v3-drive-motion');
+  motion.title=tr('按设备原尺寸计算，从底盘接受行驶指令起测量水平位移。','Native-size horizontal displacement since chassis acknowledgement.');
+  let latest=null,origin=null,failure=null;
+  function clearMotion(){
+    origin=latest=null;motion.textContent='';motion.hidden=true;
+  }
+  function printMotion(completed=false){
+    if(!origin||!latest)return;
+    const dx=latest.position[0]-origin.position[0],dz=latest.position[2]-origin.position[2];
+    const distance=(Math.hypot(dx,dz)*1000).toFixed(1);
+    const speed=latest.speed===null?'':(latest.speed*1000).toFixed(1)+' mm/s';
+    const interval=(latest.time-origin.time).toFixed(2)+' s';
+    motion.hidden=false;
+    motion.textContent=[tr('指令期间水平位移 ','Command ΔXZ ')+distance+' mm',completed?interval:speed].filter(Boolean).join(' · ');
+  }
+  function measure(plant){
+    latest=chassisMotion(plant);
+    if(!latest){clearMotion();return;}
+    if(!driving)return;
+    if(!origin||latest.time<origin.time)origin=latest;
+    printMotion();
+  }
+  clearMotion();
   const head = ()=>runtimes.get('primary');
   const send = (command,signal)=>execute('run_send_serial',
     {controllerId:'primary',port:'uart0',data:'STACKOMA '+command+'\n'},{signal});
@@ -37,6 +80,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,crea
     port:'uart0',serialIncludes,timeoutMs:20_000,signal,...options,
   });
   const begin = command=>operate(command,async signal=>{
+    failure=null;origin=null;motion.hidden=true;
     report(tr('正在等待两块主控就绪…','Waiting for both controllers…'));
     const {targets,logicalLinks} = await runtimes.observe();
     if (!logicalLinks.some(link=>link.id==='control-radio' && link.enabled)) {
@@ -53,7 +97,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,crea
       throw new Error(tr('当前固件没有独立前进指令。可从顶部项目菜单打开新版 Stackoma V6 示例。',
         'This firmware has no manual forward command. Open the current Stackoma V6 example from the project menu.'));
     }
-    report(tr('正在等待底盘确认行驶…','Waiting for the chassis to confirm motion…'));
+    report(tr('等待底盘接收行驶指令…','Waiting for drive acknowledgement…'));
     await Promise.all([wait('STACKOMA HEAD STATUS state=2 ',signal,{fromNow:true}),send(command,signal)]);
   });
   const forward = button(tr('前进','Forward'),()=>begin('FORWARD'),'v3-button v3-primary');
@@ -80,7 +124,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,crea
     workbench.openPanel('network',{split:workbench.band==='desktop'});
   },'v3-button v3-quiet'));
   bar.setAttribute('aria-label',tr('驾驶控制','Driving controls'));
-  bar.append(actions,feedback);
+  bar.append(actions,feedback,motion);
   (workbench.mounts.stageActions ?? workbench.mounts.device).append(bar);
 
   const radio = button(tr('断开控制链路','Disconnect control link'),async()=>{
@@ -100,7 +144,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,crea
     const next = valid ? value.projectId : null;
     if (next === visibleProject) return;
     cancel();
-    driving = false;serialTail = '';visibleProject = next;
+    driving = false;serialTail = '';visibleProject = next;failure=null;clearMotion();
     radio.textContent = tr('断开控制链路','Disconnect control link');
     updateButtons();
     report(hint);
@@ -108,26 +152,46 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,crea
   const offSerial = api.subscribe(event=>{
     if (!inCurrentExample()) return;
     if (event.type==='state' && ['configured','loading','disposed','error'].includes(event.state.status)) {
-      serialTail = '';driving = false;updateButtons();
+      serialTail = '';driving = false;failure=null;clearMotion();updateButtons();
     }
     if (event.type!=='serial' || event.source!=='uart0') return;
     const lines = (serialTail+event.data).split('\n');
     serialTail = lines.pop().slice(-256);
     for (const line of lines) {
-      if (line.includes('STACKOMA HEAD STATUS state=2 ')) {
-        driving = true;
-        report(tr('底盘已确认行驶。','Chassis confirmed motion.'));
+      const fault=headDriveFault(line,tr);
+      if(fault){
+        printMotion(true);driving=false;failure=fault;report(fault);
+        if(pending?.command!=='STOP')cancel();
+      }else if (line.includes('STACKOMA HEAD STATUS state=2 ')) {
+        if(!driving)origin=latest;
+        driving = true;failure=null;
+        report(tr('底盘已接收行驶指令','Drive command accepted'));
       } else if (line.includes('STACKOMA HEAD STOP confirmed by wheel feedback')) {
+        if(driving)printMotion(true);
         driving = false;
-        report(tr('已停车，四轮反馈均不超过 1 RPM。','Stopped. All four wheels report at most 1 RPM.'));
+        failure=null;
+        report(tr('已停车 · 四轮反馈 ≤ 1 RPM','Stopped · All wheels ≤ 1 RPM'));
       } else if (/STACKOMA HEAD (?:drive interrupted|DEMO interrupted|link expired|command timed out)/.test(line)) {
+        if(driving)printMotion(true);
         driving = false;
-        report(tr('行驶已中断，可点停车确认或检查链路。','Drive interrupted. Confirm with Stop or check the link.'));
+        report(failure??tr('行驶已中断，请检查链路或点击停车。','Drive interrupted. Check the link or click Stop.'));
+        if(pending?.command!=='STOP')cancel();
       }
     }
     updateButtons();
   });
+  const offMotion=subscribe(event=>{
+    if(visibleProject===null)return;
+    if(event.type==='controller-system'&&event.controllerId==='chassis')measure(event.system?.plant);
+    if(event.type==='controller-state'&&event.controllerId==='chassis'&&['loading','error','disposed','configured'].includes(event.state.status)){
+      clearMotion();driving=false;updateButtons();
+    }
+    if(event.type==='command'&&event.commandEvent==='completed'&&['playground_reset_start','playground_configure'].includes(event.name)){
+      clearMotion();
+      if(!driving)report(hint);
+    }
+  });
   const offProject = project.subscribe(refresh);
   refresh();
-  return ()=>{cancel();offSerial();offProject();bar.remove();radio.remove();};
+  return ()=>{cancel();offSerial();offMotion();offProject();bar.remove();radio.remove();};
 }

@@ -18,7 +18,7 @@ const kindsByScenario = Object.freeze({
   'lead-braking':'lead-brake', 'vehicle-cut-in':'cut-in', 'lane-change':'cut-in',
   'same-direction-merge':'cut-in', 'on-ramp':'cut-in', 'weaving-section':'cut-in',
   'revealed-obstacle':'cut-out', 'red-light-crossing':'cross-traffic',
-  'unsignalised-junction':'cross-traffic', 'unprotected-left':'cross-traffic',
+  'unsignalised-junction':'cross-traffic', 'unprotected-left':'oncoming-vehicle',
   'parked-door':'door', 'emergency-yield':'emergency',
   'pedestrian-crosswalk':'pedestrian', 'right-turn-crossing':'pedestrian',
   'successive-pedestrians':'pedestrian-group', 'worker-guidance':'pedestrian',
@@ -294,7 +294,7 @@ function trafficFrame(network,zone,definition) {
   const forward = rotate([0,0,-1],heading);
   let nearest = null;
   for (const road of network.roads ?? []) {
-    if (!zone.roadIds?.includes(road.id)) continue;
+    if (!(zone.junction?.through??zone.roadIds)?.includes(road.id)) continue;
     for (let index=1;index<road.pointsM.length;index++) {
       const first = road.pointsM[index-1], second = road.pointsM[index];
       const delta = second.map((value,axis)=>value-first[axis]);
@@ -402,11 +402,18 @@ function createOncomingTemplate(network,zone) {
     .map(road=>({road,path:prepareTrafficPath(road.pointsM,zone.positionM)}))
     .sort((first,second)=>first.path.nearestDistance-second.path.nearestDistance);
   if (!roads.length) throw invalid('Opposing traffic needs a linked two-way road.');
-  const {road} = roads[0];
-  let path = roads[0].path;
+  let {road,path}=roads[0];
+  // Split urban streets meet exactly at the conflict point. The opposing car
+  // needs the incoming AND outgoing segments, in reverse travel order.
+  const [near,far]=(zone.junction?.through??[]).map(id=>roads.find(item=>item.road.id===id)?.road);
+  const connected=near && far && near.links.includes(far.id);
+  if(connected){
+    road=near;
+    path=prepareTrafficPath([...far.pointsM].reverse().concat([...near.pointsM].reverse().slice(1)),zone.positionM);
+  }
   const direction = path.pointAt(path.nearestM).direction;
   const egoForward = rotate([0,0,-1],roadHeading(network,zone));
-  if (direction[0]*egoForward[0]+direction[2]*egoForward[2]>=0) {
+  if (!connected && direction[0]*egoForward[0]+direction[2]*egoForward[2]>=0) {
     path = prepareTrafficPath([...road.pointsM].reverse(),zone.positionM);
   }
   const initialM = Math.max(0,path.nearestM-28);
@@ -418,11 +425,13 @@ function createOncomingTemplate(network,zone) {
       const distanceM = Math.min(path.lengthM,initialM+timeS*speed);
       const point = path.pointAt(distanceM);
       const horizontal = Math.hypot(point.direction[0],point.direction[2]);
-      const offset = road.laneWidthM/2;
+      const section=connected && distanceM<path.nearestM ? far : road;
+      const localM=connected && section===near ? distanceM-path.nearestM : distanceM;
+      const offset = section.laneWidthM/2;
       const positionM = [point.positionM[0]-point.direction[2]/horizontal*offset,
         point.positionM[1]+.75,point.positionM[2]+point.direction[0]/horizontal*offset];
       return [car('opposing-car',positionM,{worldSpace:true,color:'#9e725d',
-        rotationRad:railwayRotation(point.direction),roadId:road.id,roadDistanceM:distanceM,
+        rotationRad:railwayRotation(point.direction),roadId:section.id,roadDistanceM:localM,
         velocityMps:point.direction.map(value=>value*(timeS<durationS?speed:0)),
       })];
     },
@@ -448,6 +457,11 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
   if (kind==='train-crossing') template = createTrainTemplate(network,zone);
   if (kind==='oncoming-vehicle') template = createOncomingTemplate(network,zone);
   const {yaw,origin} = zone && template ? trafficFrame(network,zone,definition) : {yaw:0,origin:[0,0,0]};
+  if(kind==='cross-traffic' && zone.junction){
+    const cross=network.roads.find(item=>item.id===zone.junction.cross[0]);
+    // Eastbound crossing traffic follows the right-hand lane, off the centre line.
+    if(cross?.bidirectional)origin[2]+=cross.laneWidthM/2;
+  }
   const triggerDistanceM = clamp(definition?.triggerDistanceM ?? 32,5,100);
   let currentTimeS = timeS, triggerTimeS = null;
 

@@ -1,3 +1,4 @@
+import {bodyPeripheralLinks} from '../system/peripheral-context.js';
 import {commandOutcome} from '../commands.js';
 import {projectError} from '../project.js';
 import {hashProjectBytes} from '../project-storage.js';
@@ -126,7 +127,7 @@ export function registerModelEditorTools({registry,controller,store,system,catal
   add('model_assembly_inspect','Inspect actual rigid bodies, joints, electronic mounts and model bindings for one controller. Omit bodyId for a compact inventory; supply a bodyId for its full geometry and dependencies. Mesh appearance is separate from primitive physical collision proxies.',object({controllerId:string(),bodyId:string()}),({controllerId,bodyId})=>{
     const id=controllerId||system.targetId?.(),target=controller.getTarget?.(id)||controller.get();
     const result=inspectMechanicalAssembly(target.system,{bodyId,modelBindings:modelBindings(controller.get())});
-    if(bodyId)return {controllerId:id,...result};
+    if(bodyId)return {controllerId:id,...result,peripherals:bodyPeripheralLinks(target.system,bodyId)};
     return {controllerId:id,name:result.name,collisionModel:result.collisionModel,limits:result.limits,
       bodies:result.bodies.map(({id,kind,massKg,contactEnabled,collision})=>({id,kind,massKg,contactEnabled,shape:collision.shape})),
       joints:result.joints.map(({id,kind,parentId,childId})=>({id,kind,parentId,childId})),mounts:result.mounts.map(({id,bodyId,target})=>({id,bodyId,target}))};

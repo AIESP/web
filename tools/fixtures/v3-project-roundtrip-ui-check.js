@@ -16,19 +16,18 @@ async page => {
   await page.getByRole('combobox',{name:'新增部件形状',exact:true}).selectOption({label:'长方体'});
   const before=await page.getByRole('tree',{name:'机械部件',exact:true}).getByRole('treeitem').count();
   await page.getByRole('button',{name:'添加部件',exact:true}).click();
-  // Explicitly select the new row so this persistence check also works before
-  // the separate creation-focus usability correction has been applied.
-  const added=page.getByRole('tree',{name:'机械部件',exact:true}).getByRole('treeitem').filter({hasText:/part-1/}).last();
-  await added.click();
+  const tree=page.getByRole('tree',{name:'机械部件',exact:true});
+  await page.getByText('名称与几何层级',{exact:true}).click();
   await page.getByRole('textbox',{name:'名称',exact:true}).fill(partName);
   const dimensions=page.getByText('尺寸 · mm',{exact:true}).locator('..');
   await dimensions.getByRole('spinbutton',{name:'X',exact:true}).fill('60');
   await dimensions.getByRole('spinbutton',{name:'Y',exact:true}).fill('4');
   await dimensions.getByRole('spinbutton',{name:'Z',exact:true}).fill('20');
-  const position=page.getByText('位置 · mm',{exact:true}).locator('..');
+  const position=page.getByText('相对位置 · mm',{exact:true}).locator('..');
   await position.getByRole('spinbutton',{name:'Y',exact:true}).fill('150');
   await page.getByRole('button',{name:'保存修改',exact:true}).click();
-  await page.getByRole('tree',{name:'机械部件',exact:true}).getByRole('treeitem').filter({hasText:partName}).waitFor();
+  await page.getByRole('tab',{name:/部件列表/}).click();
+  await tree.getByRole('treeitem',{selected:true}).filter({hasText:partName}).waitFor();
   await projectMenu('Stackoma V6','保存项目');
   // Compact headers hide this presentation label; its text still records the
   // completion state without requiring the wider review viewport.
@@ -54,13 +53,13 @@ async page => {
   ]);
   check(restored,'Saved Stackoma must reopen without STORAGE_CORRUPT; original state retained for diagnosis.');
   await page.getByRole('button',{name:'模型',exact:true}).click();
-  const tree=page.getByRole('tree',{name:'机械部件',exact:true});
   const restoredPart=tree.getByRole('treeitem').filter({hasText:partName});
   await restoredPart.waitFor();
+  check(await tree.getByRole('treeitem').count()>before,'Saved mechanical part is present after reopening.');
   await restoredPart.click();
+  await page.getByText('名称与几何层级',{exact:true}).click();
   check(await page.getByRole('textbox',{name:'名称',exact:true}).inputValue()===partName,'Restored model name is preserved.');
   check(await page.getByText('尺寸 · mm',{exact:true}).locator('..').getByRole('spinbutton',{name:'X',exact:true}).inputValue()==='60','Restored part width is preserved.');
-  check(await page.getByText('位置 · mm',{exact:true}).locator('..').getByRole('spinbutton',{name:'Y',exact:true}).inputValue()==='150','Restored part pose is preserved.');
-  check(await tree.getByRole('treeitem').count()>before,'Saved mechanical part is present after reopening.');
+  check(await page.getByText('相对位置 · mm',{exact:true}).locator('..').getByRole('spinbutton',{name:'Y',exact:true}).inputValue()==='150','Restored part pose is preserved.');
   return {passed:true,roundtrip:'Stackoma → new project → Stackoma',modelName:true,modelDimensions:true,modelPose:true,internalProjectApiUsed:false};
 }

@@ -14,6 +14,8 @@ const ACCESSORIES = {
   'passive-hub-u006':'Unit Hub U006',
 };
 const metrics = {
+  connected:['接通（0 / 1）','Connected (0 / 1)'],supplyVoltageV:['供电电压','Supply voltage'],
+  acceptedCommands:['已接收指令数','Accepted commands'],targetSpeedRadS:['目标角速度','Target angular speed'],
   frequencyHz:['频率', 'Frequency'], pulseWidthUs:['脉宽', 'Pulse width'], duty:['占空比', 'Duty'],
   signalEnabled:['波形存在（0 / 1）', 'Signal present (0 / 1)'], enabled:['输出有效（0 / 1）', 'Output enabled (0 / 1)'],
   positionDegrees:['轴角度', 'Axis position'], targetDegrees:['目标角度', 'Target position'],
@@ -23,13 +25,14 @@ const metrics = {
   appliedTorqueNm:['施加扭矩', 'Applied torque'], currentA:['电流', 'Current'], signedDuty:['带方向的占空比', 'Signed duty'],
 };
 const sources = {
+  'drive-state':['RS485 驱动器状态','RS485 drive state'], 'drive-feedback':['RS485 驱动器反馈','RS485 drive feedback'],
   'guest-serial':['固件新串口输出', 'New firmware serial output'], 'serial-buffer':['现有串口日志', 'Existing serial log'],
   'guest-i2c-pwm':['PCA9685 模拟引脚', 'PCA9685 simulated pins'], 'guest-gpio':['客体 GPIO', 'Guest GPIO'],
   'guest-rmt':['客体 RMT', 'Guest RMT'], 'guest-motor-pwm':['客体电机 PWM', 'Guest motor PWM'],
   'servo-model-feedback':['舵机模型反馈', 'Servo model feedback'], 'product-physics':['物理模型', 'Physics model'],
 };
 
-export function mountAccessoryTests({container, api, project, onError = console.error}) {
+export function mountAccessoryTests({container, api, project, controllerId, controllerName, onError = console.error}) {
   const doc = container.ownerDocument;
   const en = doc.documentElement.lang.startsWith('en');
   const t = (zh, english) => en ? english : zh;
@@ -66,6 +69,8 @@ export function mountAccessoryTests({container, api, project, onError = console.
 
   const form = make('form');
   form.dataset.accessoryTests = '';
+  if(controllerId)form.dataset.controllerId=controllerId;
+  if(controllerName)form.append(make('strong',controllerName,'v3-test-owner'));
   const choice = select(), mode = select();
   const details = make('p', null, 'helper');
   const serial = make('input'), port = select(), stimulus = select();
@@ -109,7 +114,7 @@ export function mountAccessoryTests({container, api, project, onError = console.
   function name(target) {
     const {kind, instanceId, label, route} = target;
     if (kind === 'device') return t('当前固件', 'Current firmware');
-    const deviceName = {pca9685:'PCA9685', as5600:'AS5600', servo:'StackChan',
+    const deviceName = {'roller485-lite':'Roller485 Lite',pca9685:'PCA9685', as5600:'AS5600', servo:'StackChan',
       motor:'StampFly', actuator:t('物理执行器', 'Actuator')}[kind];
     return (ACCESSORIES[route?.model] || deviceName || label) + ' · ' + instanceId +
       (kind === 'visual' ? t('（无可执行连接）', ' (No executable connection)') : '');
@@ -120,6 +125,7 @@ export function mountAccessoryTests({container, api, project, onError = console.
       case 'device': return '';
       case 'visual': return t('当前没有生效的电气或逻辑路由。', 'This accessory has no active electrical or logical route.');
       case 'gps': return t('逻辑 UART1 · 注入当前 NMEA 定位数据', 'Logical UART1 · Inject current NMEA fix');
+      case 'roller485-lite': return ['RS485',target.port,target.address].join(' · ')+t(' · 驱动指令与反馈分开测量',' · Commands and feedback are measured separately');
       case 'pca9685': case 'as5600':
         return 'I²C · 0x' + target.address.toString(16) + (target.kind === 'as5600'
           ? t(' · 用固件新串口输出验证编码器读取', ' · Use new serial output to verify the firmware read')
@@ -274,7 +280,7 @@ export function mountAccessoryTests({container, api, project, onError = console.
     } else if (event.type === 'accessory-outputs') {
       for (const output of event.accessoryOutputs) if (output.leds) seenRgb.add(output.accessoryId);
     } else if (event.type === 'product-system') {
-      const ids = JSON.stringify([event.system?.devices.map(({instanceId}) => instanceId),
+      const ids = JSON.stringify([event.system?.devices?.map(({instanceId}) => instanceId),event.system?.drive?.map(({instanceId}) => instanceId),
         event.system?.plant?.actuators.map(({id}) => id)]);
       if (ids !== systemSignature) { systemSignature = ids; update(); }
     }
@@ -308,7 +314,10 @@ export function mountAccessoryTests({container, api, project, onError = console.
       const source = t(...sources[observed.source]);
       const reading = method === 'range' ? (observed.value ?? '—') + ' ' + expectation.unit :
         expectation.port.toUpperCase() + ' · ' + expectation.serialIncludes;
-      result.textContent = outcomeText + ' · ' + source + '\n' + reading.trim();
+      const expected=method==='range'?` ∈ [${expectation.min}, ${expectation.max}]`:'';
+      result.textContent = [controllerName,name(selected()),outcomeText+' · '+source,
+        reading.trim()+(outcome==='passed'?expected:expected.replace('∈',t(' 期望',' expected'))),
+        Number.isFinite(observed.guestTime)?observed.guestTime.toFixed(3)+' s':''].filter(Boolean).join('\n');
       result.hidden = copy.hidden = false;
       status.textContent = '';
     } catch (error) {
@@ -329,10 +338,19 @@ export function mountAccessoryTests({container, api, project, onError = console.
     }
   });
   update();
-  return () => {
+  const dispose=() => {
     disposed = true;
     active?.abort();
     unsub();
     container.replaceChildren(...previous);
   };
+  dispose.selectTarget=async id=>{
+    if(active||disposed)return false;
+    await refresh();
+    if(disposed||!targets.some(item=>item.id===id))return false;
+    choice.value=id;
+    clearReceipt();renderTarget();choice.focus();
+    return true;
+  };
+  return dispose;
 }

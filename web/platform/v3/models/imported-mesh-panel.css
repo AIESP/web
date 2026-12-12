@@ -1,4 +1,9 @@
 .v3-mesh-panel { min-width:0; }
+.v3-mesh-routes, .v3-mesh-routes details[open] { display:grid;min-width:0;gap:5px;overflow-wrap:anywhere; }
+.v3-mesh-routes strong,.v3-mesh-routes summary { font-size:12px;cursor:default; }
+.v3-mesh-routes summary { cursor:pointer; }
+.v3-mesh-routes .v3-button { display:grid;min-width:0;max-width:100%;gap:2px;padding:6px 8px;white-space:normal;text-align:start;justify-content:stretch; }
+.v3-mesh-routes small { font-size:11px;color:var(--muted); }
 .v3-mesh-panel .v3-mesh-views { display:flex;position:sticky;top:0;z-index:3;gap:4px;padding:6px 0 10px;background:var(--panel,#fff);border-bottom:1px solid var(--line,#cadbd0);margin-bottom:10px; }
 .v3-mesh-panel .v3-mesh-views .v3-button { flex:1;min-height:32px;padding:5px 8px; }
 .v3-mesh-panel .v3-mesh-views [aria-selected=true] { color:var(--green-dark,#1e644a);background:var(--accent-light,#e5f1e9);border-color:#9fc2ae;font-weight:650; }

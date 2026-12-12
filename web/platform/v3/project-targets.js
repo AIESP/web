@@ -223,6 +223,10 @@ export function applyProjectTargetChanges(project,operations,{expected=projectCo
       if(operation.system!==undefined||operation.scene&&beforeScene?.productId!==operation.scene.productId){const system=clone(operation.system??{});if(targetId==='primary')draft.system=system;else target.system=system;}
       touch(target,at);
     } else if(operation.type==='remove') {
+      if(Array.isArray(draft.workspace?.serialCommands)){
+        draft.workspace.serialCommands=draft.workspace.serialCommands.filter(row=>row?.controllerId!==targetId);
+        extra.push({type:'set',field:'workspace',value:clone(draft.workspace)});
+      }
       exact(operation,['type','targetId','removeFirmware','models'],'remove controller');if(targetId==='primary')fail('PRIMARY_TARGET_REQUIRED','The primary controller cannot be removed.');
       const target=targetOf(draft,targetId),scope=scopeOf(draft,target.firmwareScopeId);
       if(operation.models!==undefined){if(!Array.isArray(operation.models))fail('INVALID_CHANGESET','Prepared detached models must be an array.');draft.models=clone(operation.models);}

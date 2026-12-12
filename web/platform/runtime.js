@@ -1055,13 +1055,13 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     requireValue(updateProductSystem(reply.productSystem), 'INVALID_SYSTEM_RECEIPT', 'The Worker did not return a current product sample.');
     return clone(productSystem);
   };
-  const applyPlayground = async config => {
+  const applyPlayground = async (config,reposition=false) => {
     const supported = !!productSystemSpec?.plant || (flightEnabled() && (!config || config.id==='air'));
     if (!worker || (!productSystemSpec?.plant && !flightEnabled())) {
       return {id:config?.id ?? null,source:supported?'waiting-for-firmware':'preview'};
     }
     const requestId=++inputSequence;
-    const reply=await ask(`product-system:${requestId}`,{op:'system-playground',requestId,config});
+    const reply=await ask(`product-system:${requestId}`,{op:'system-playground',requestId,config,...(reposition?{reposition:true}:{})});
     requireValue(reply.ok,'PLAYGROUND_REJECTED',reply.error||'The emulator rejected the selected playground.');
     return reply.playground ?? {id:config?.id ?? null,source:'preview'};
   };
@@ -1279,6 +1279,19 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     },
     readProductSystem() { return exclusive(() => systemRequest('observe')); },
     setProductEnvironment(patch) { return exclusive(() => systemRequest('environment', {patch})); },
+    resetPlaygroundStart({id,scenarioId}={}) {
+      return exclusive(async()=>{
+        alive();
+        requireValue(!!scenarioId&&playgroundConfig?.id===id&&playgroundConfig.scenarioId===scenarioId,
+          'PLAYGROUND_START_CHANGED','The active scenario changed. Set the vehicle start again.');
+        requireValue(!!worker&&['paused','ready'].includes(status),
+          'PLAYGROUND_PAUSE_REQUIRED','Load or pause the vehicle before resetting the start.');
+        const result=await applyPlayground(playgroundConfig,true);
+        requireValue(!!result?.spawn||result?.source==='stampfly-bounded-obstacles',
+          'PLAYGROUND_NO_VEHICLE','The simulation has no vehicle to reposition.');
+        return result;
+      });
+    },
     setPlayground(value) {
       return exclusive(async ()=>{
         alive();

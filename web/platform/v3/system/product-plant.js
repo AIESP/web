@@ -392,14 +392,22 @@ export async function createProductPlant(value) {
   return {
     stepSeconds: spec.stepSeconds,
     snapshot,
-    setPlayground(config) {
+    setPlayground(config,options) {
       assertActive();
       if (!playground && !config) return snapshot();
       playground ??= createPlaygroundPhysics(rapier,world,bodies,spec);
-      playground.configure(config,step*spec.stepSeconds);
+      const placement=playground.configure(config,step*spec.stepSeconds,options);
       if (!config) playground=null;
       bodyStates=readBodies(bodies);
       jointStates=readJoints(spec.joints,joints,jointStates);
+      if (placement?.repositioned) {
+        // A teleport clears velocities. Never include the previous run in
+        // a wheel's encoder window, even at the same simulation tick.
+        for (const joint of jointStates) {
+          const window=measurementWindows.get(joint.id);
+          if (window) window.samples=[{step,angleRad:joint.angleRad}];
+        }
+      }
       return snapshot();
     },
     setEnvironment(input = {}) {

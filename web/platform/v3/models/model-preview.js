@@ -159,7 +159,7 @@ export function createProjectModelLayer({onChange=()=>{}}={}) {
   };
 }
 
-export function mountProjectModels({container,controller,sceneView,store,showPreview,locale='zh-CN',
+export function mountProjectModels({container,controller,sceneView,store,showPreview,inspectPeripheral,controllerLabel,locale='zh-CN',
   importMesh,editMesh,removeMesh,subscribeBodies,onError=()=>{},getBindings=()=>[],applySystem,
 }) {
   let panel,selected=null,disposed=false,assemblyHost=null,bodyPoses=new Map(),observedBodies=new Map(),bodyProjectId=null;
@@ -400,7 +400,7 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
   };
   sceneView.setProjectModelLayer({setHost(value){assemblyHost=value?.assemblyRoot ?? null;layer.setHost(value);meshLayer.setHost(assemblyHost);}});
   panel=mountImportedMeshPanel({container,controller,store,layer:meshLayer,models:api,sceneView,showPreview,locale,
-    importMesh,editMesh,removeMesh,onError,getBindings,applySystem});
+    importMesh,editMesh,removeMesh,onError,getBindings,applySystem,inspectPeripheral,controllerLabel});
   function sync(project) {
     if (disposed) return;
     if (bodyProjectId!==project.projectId) {observedBodies.clear();bodyProjectId=project.projectId;}

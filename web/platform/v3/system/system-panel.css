@@ -198,3 +198,29 @@
   .ps-field input, .ps-field select, .ps-field textarea { font-size: 16px; }
   .ps-range input[type="range"] { min-height: 44px; }
 }
+.ps-route-summary { display:flex; align-items:center; flex-wrap:wrap; gap:5px 10px; padding:9px 11px; margin:6px 0 12px; border:1px solid #c9ded2; border-radius:7px; background:#f5faf6; }
+.ps-route-title { margin-right:auto; font-size:12px; color:var(--ps-accent); overflow-wrap:anywhere; }
+.ps-route-links,.ps-route-summary .ps-hint { flex:1 0 100%; margin:0; line-height:1.5; overflow-wrap:anywhere; }
+.ps-route-links { display:flex; flex-wrap:wrap; gap:5px; }
+.ps-route-links:empty { display:none; }
+.ps-route-links .ps-button { font:11px ui-monospace,monospace; min-height:28px; padding:4px 7px; }
+.ps-route-links .ps-button[aria-pressed=true] { color:white; background:var(--ps-accent); }
+
+.v3-motion-panel{height:100%;min-height:0;container-type:inline-size;overflow:auto}
+.v3-motion-panel .product-system-panel.ps-motion{height:100%;min-height:250px;display:flex;flex-direction:column;gap:8px;margin:0;padding:10px 12px;background:var(--panel,#fff);border:0}
+.v3-motion-panel .ps-motion .ps-viewport{flex:1;min-height:128px;height:auto;cursor:grab;border:1px solid var(--ps-line)}
+.v3-motion-panel .ps-motion canvas:active{cursor:grabbing}
+.v3-motion-panel :is(.ps-motion-info,.ps-motion-readings){display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;line-height:1.5;font-size:12px}
+.v3-motion-panel .ps-motion-info strong{margin-right:auto;overflow-wrap:anywhere}
+.v3-motion-panel .ps-motion-info select{max-width:35%;min-width:min(125px,100%)}
+.v3-motion-panel .ps-motion .ps-actions{margin:0;gap:5px}
+.v3-motion-panel .ps-motion :is(.ps-button,select){min-height:29px;width:auto;padding:4px 9px;font-size:12px}
+.v3-motion-panel .ps-motion select{padding-right:26px}
+.ps-motion-readings output{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ps-ink)}
+.ps-motion-hint{color:var(--ps-muted);margin-left:auto;font-size:11px}
+@container(max-width:470px){
+  .v3-motion-panel .ps-motion-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .v3-motion-panel .ps-motion-info select{min-width:0;max-width:100%;width:100%}
+  .v3-motion-panel .ps-motion :is(.ps-button,select,.v3-command-bar button){min-height:34px}
+}
+@container(max-width:590px){.ps-motion-hint{display:none}.v3-motion-panel .ps-motion .ps-button{padding:4px 6px}}

@@ -1,6 +1,6 @@
 import {courseScenarioGroups,courseScenarios,resolveCourseScenario} from './scenario-catalog.js';
 
-export function mountGroundCourse({container,create,button,tr,onView,onSelect,onError=()=>{},network}) {
+export function mountGroundCourse({container,create,button,tr,onView,onSelect,onReset,onTrials,onError=()=>{},network}) {
   const doc=container.ownerDocument;
   const stylesheet=new URL('./course-ui.css',import.meta.url).href;
   if (![...doc.querySelectorAll('link[rel="stylesheet"]')].some(link => link.href===stylesheet)) {
@@ -27,6 +27,9 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
   const activate=button(tr('设置起点与环境','Set start and conditions'),() => perform('select'),'v3-button');
   locate.title=tr('只移动旁观相机，不改变载具位置与环境。','Moves the observer camera; vehicle position and conditions stay as configured.');
   activate.title=tr('将支持场地物理的载具放到测试起点，并恢复本项测试的环境基线。','Places supported vehicles at the test start and applies the test baseline conditions.');
+  const trials=button(tr('场地测试','Course tests'),()=>onTrials?.(),'v3-button v3-quiet');
+  trials.hidden=!onTrials;
+  let phase='',ready=false,recording=false;
   let current=null,selectedId='straight-lane',activeId=null,busy=false,disposed=false;
   let currentNetwork=network;
 
@@ -43,7 +46,7 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
   details.append(create('dt',tr('测试区域','Test area')),zoneValue,
     create('dt',tr('触发条件','Trigger')),triggerValue,
     create('dt',tr('观察指标','Measurements')),metricsValue);
-  actions.append(locate,activate);
+  actions.append(locate,activate,trials);
   explanation.append(details,preparation);
   status.setAttribute('role','status');
   root.append(label(tr('项目类别','Test category'),category),label(tr('测试项目','Vehicle test'),scenario),
@@ -78,18 +81,25 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     metricsValue.textContent=tr(...item.metrics);
     preparation.textContent=tr('测试条件需配置','Required setup')+' · '+item.preparation
       .map(value => tr(...value.name)).join(tr('、',', '));
-    preparation.textContent+=' · '+tr('设置起点会恢复场地基线并应用本项环境；之后仍可调整。场景不会自动评定测试是否通过。',
-      'Setting the start restores baseline conditions and applies this test’s environment. You can adjust it afterwards. This scene does not automatically assess pass or fail.');
+    preparation.textContent+=' · '+tr('首次设置起点会应用本项环境。回到起点会保留环境和固件，只重置位置、速度及道路交通。测试按你填写的范围判定。',
+      'The first placement applies the scenario conditions. Returning resets pose, speed and road traffic while keeping firmware and environment. Only user-defined limits are graded.');
     const active=activeId===selectedId;
     locate.disabled=busy || !item.view;
-    activate.disabled=busy || !item.zone || active;
+    activate.disabled=busy || !item.zone || active&&(!onReset||!ready||recording);
+    trials.disabled=busy||!active;
     category.disabled=scenario.disabled=busy;
-    activate.textContent=active ? tr('起点已设置','Start configured') : tr('设置起点与环境','Set start and conditions');
+    activate.textContent=active ? phase==='running'?tr('暂停并回到起点','Pause and return'):tr('回到起点','Return to start') : tr('设置起点与环境','Set start and conditions');
+    activate.title=active?tr('保留固件、仿真时间、电量与环境，恢复载具起点。','Keep firmware, time, battery and conditions while repositioning the vehicle.')
+      :tr('设置起点并恢复本项环境基线','Set the start and restore scenario conditions');
     status.dataset.scenarioState=active?'configured':'preview';
     status.textContent=busy
       ? tr('正在更新场景…','Updating the scene…')
       : item.zone ? active
-        ? tr('起点与环境已配置。点击上方「启动」，在传感器或机械结构中查看运行数据。','Start and conditions configured. Use Start above, then inspect Sensors or Mechanics for runtime readings.')
+        ? recording?tr('正在记录。请在场地测试中结束记录后再回到起点。','Finish recording in Course tests before returning.')
+          :!ready?tr('已保存起点，等待支持该场地的载具提供物理读数。','Start saved. Waiting for compatible vehicle physics.')
+          :phase==='running'?tr('仿真运行中，可以开始记录数据。','Simulation running. Ready to record.')
+          :phase==='paused'?tr('已暂停。继续运行或回到起点复测。','Paused. Resume or return to the start for a new trial.')
+          :tr('起点已就绪。可先开始记录，再启动仿真。','Start ready. Record, then run the simulation.')
         : tr('尚未设置此起点。只查看区域不会移动车辆；设置起点后再运行。','This start is not configured. Viewing the area does not move the vehicle; set the start before running.')
       : tr('此场地缺少对应的道路区域。','The required road area is missing from this course.');
   }
@@ -101,6 +111,7 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     renderSelection();
     try {
       if (kind==='view') await onView(item.view,item);
+      else if(item.id===activeId&&onReset)await onReset();
       else await onSelect(item);
     } catch (error) {
       if (disposed) return;
@@ -112,7 +123,8 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
       if (!disposed) {
         category.disabled=scenario.disabled=false;
         locate.disabled=!item.view;
-        activate.disabled=!item.zone || activeId===selectedId;
+        activate.disabled=!item.zone || activeId===selectedId&&(!onReset||!ready||recording);
+        trials.disabled=activeId!==selectedId;
       }
     }
     if (!disposed) renderSelection();
@@ -129,6 +141,11 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
   }
   fillCategories();fillScenarios();
   return {
+    runtime(nextPhase,nextReady,nextRecording){
+      if(phase===nextPhase&&ready===nextReady&&recording===nextRecording)return;
+      phase=nextPhase;ready=nextReady;recording=nextRecording;
+      if(!disposed&&!root.hidden&&!busy)renderSelection();
+    },
     update(config,nextNetwork=currentNetwork) {
       if (disposed) return;
       const changed=currentNetwork?.id!==nextNetwork?.id;

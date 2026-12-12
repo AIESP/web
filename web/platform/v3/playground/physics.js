@@ -1,5 +1,6 @@
 import {normalizePlayground,playgroundPreset,playgroundWind,waterSample} from './presets.js';
 import {resolveCourseScenario} from './scenario-catalog.js';
+import {createRoadContacts,SOLID_CONTACTS} from './road-contact.js';
 import {createGroundTraffic} from './ground-traffic.js';
 import {sampleCourseObject} from './object-motion.js';
 import {normalizeVehicleScale,scaleVehiclePose,unscalePosition,unscaleWorldCollider} from './vehicle-scale.js';
@@ -37,6 +38,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   let spawn = null;
   let traffic=null,timeS=0;
   const trafficBodies=new Map(),surfaceFriction=new Map();
+  let contacts=null;
   const movingBodies=new Map(),movingSources=new Map();
 
   function updateMoving(immediate=false) {
@@ -62,7 +64,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
       if (!body) {
         body=world.createRigidBody(rapier.RigidBodyDesc.kinematicPositionBased()
           .setTranslation(...item.positionM).setRotation(rotation));
-        world.createCollider(rapier.ColliderDesc.cuboid(...item.sizeM.map(value=>value/2)).setFriction(.7),body);
+        world.createCollider(rapier.ColliderDesc.cuboid(...item.sizeM.map(value=>value/2)).setFriction(.7).setCollisionGroups(SOLID_CONTACTS),body);
         trafficBodies.set(actor.id,body);
       }
       body.setNextKinematicTranslation(vector(item.positionM));
@@ -97,6 +99,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   }
 
   function remove() {
+    contacts?.dispose();contacts=null;
     for (const collider of colliders) world.removeCollider(collider,true);
     for (const roller of rollers) world.removeRigidBody(roller.body);
     colliders = [];rollers = [];
@@ -110,11 +113,11 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     for (const {body} of actors) body.resetForces(false);
   }
 
-  function configure(value,guestTimeS=timeS) {
+  function configure(value,guestTimeS=timeS,{reposition=false}={}) {
     const next = normalizePlayground(value);
     timeS=guestTimeS;
     const nextScale = normalizeVehicleScale(next?.vehicleScale);
-    const place=next?.scenarioId && (active?.id!==next.id || active.scenarioId!==next.scenarioId);
+    const place=next?.scenarioId && (reposition || active?.id!==next.id || active.scenarioId!==next.scenarioId);
     const keepWorldAnchor=vehicle && next && active?.id===next.id && nextScale!==vehicleScale && !place;
     const anchorShift=keepWorldAnchor ? vectorArray(vehicle.body.translation()).map(value=>value*(vehicleScale/nextScale-1)) : null;
     const scenario=place ? resolveCourseScenario(next.scenarioId,playgroundPreset(next.id)) : null;
@@ -157,13 +160,17 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
             }
           }
           ground?.setEnabled(originalGroundEnabled);
+          if(connectedGround)contacts=createRoadContacts(rapier,world,spec,bodies,surfaceFriction.keys());
         } catch (error) {
           remove();active=null;
           throw error;
         }
       }
     }
-    if (next?.id!==active?.id || next?.scenarioId!==active?.scenarioId) {
+    if (reposition || next?.id!==active?.id || next?.scenarioId!==active?.scenarioId) {
+      // Do not sweep old kinematic actors back across the track on the next step.
+      for (const body of trafficBodies.values()) world.removeRigidBody(body);
+      trafficBodies.clear();
       traffic=next?.id==='ground' && next.scenarioId ? createGroundTraffic({
         network:playgroundPreset('ground'),scenario:resolveCourseScenario(next.scenarioId,playgroundPreset('ground')),timeS,
       }) : null;
@@ -183,13 +190,15 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     if (active) updateMoving(true);
     updateTraffic();
     for (const {body} of actors) body.resetForces(false);
-    return snapshot();
+    const result=snapshot();
+    return place && vehicle ? {...result,repositioned:true} : result;
   }
 
   function step(guestTimeS=timeS+(spec.stepSeconds??.005)) {
     timeS=guestTimeS;
     if (active) updateMoving();
     updateTraffic();
+    contacts?.step();
     if (!active || active.id==='ground' && !active.parameters.windSpeedMps) return;
     const parameters = active.parameters;
     for (const {body,halfY,volume,massKg} of actors) {
@@ -219,6 +228,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
       rotation:[rotation.x,rotation.y,rotation.z,rotation.w],linearVelocityMps:[velocity.x,velocity.y,velocity.z]},vehicleScale) : null;
     return {id,parameters,vehicleScale,source:'rigid-body-course',solidObjects:colliders.length+rollers.length+movingBodies.size+(originalGroundEnabled?1:0),
       ...(traffic?{traffic:traffic.snapshot()}:{}),
+      ...(contacts?{planarWheelContacts:contacts.active()}:{}),
       ...(movingSources.size?{movingTargets:[...movingSources.values()].map(item=>{
         const {positionM,rotationRad,velocityMps}=sampleCourseObject(item,timeS,parameters);
         return {id:item.id,positionM,rotationRad,velocityMps};

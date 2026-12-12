@@ -5,7 +5,7 @@ import {
 } from '../web/platform/v3/playground/ground-scenarios.js';
 
 const zoneIds=[
-  'town','s-bends','construction','ramps','interchange','tunnel','bridge','parking',
+  'town','local-junction','s-bends','construction','ramps','interchange','tunnel','bridge','parking',
   'service','surfaces','sensors','dynamics','roundabout','narrow-road','rail-crossing',
   'mountain','hairpin','mountain-tunnel','sea-bridge','arch-bridge','truss-bridge',
   'rail-ramp','road-rail-bridge','double-deck-rail','clearance','moose','green-occlusion',

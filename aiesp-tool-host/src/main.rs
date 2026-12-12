@@ -231,6 +231,7 @@ async fn health(State(host): State<Shared>) -> Json<Value> {
     Json(json!({
         "version": 1, "available": true, "scope": "local", "buildAvailable": builds,
         "isolation": builds.then_some("macos-seatbelt"), "profile": primary.map(BuildChip::id), "profiles": profiles,
+        "freertosTickHz": builds.then_some(build::FREERTOS_TICK_HZ),
         "target": primary, "sdkVersion": builds.then_some(SDK_VERSION),
         "compilerVersion": builds.then_some(COMPILER_VERSION), "flashBytes": builds.then_some(FLASH_BYTES),
         "llm": host.relay.as_ref().map_or_else(|| json!({"available":false}), Relay::description),

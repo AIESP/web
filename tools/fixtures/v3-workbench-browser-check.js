@@ -2,7 +2,7 @@
 // This verifies the UI and real project-store adapters, not LLM or firmware execution.
 async page => {
   const assert=(condition,message)=>{if(!condition)throw new Error(message);},results=[];
-  const root=new URL(page.url());root.searchParams.set('workbench','3');
+  const root=new URL(page.url());root.searchParams.set('workbench','3');root.searchParams.set('example','none');
   await page.setViewportSize({width:1440,height:900});await page.goto(root.href);
   await page.waitForFunction(()=>Boolean(window.aiespWorkbench));
   await page.evaluate(()=>{
@@ -39,9 +39,9 @@ async page => {
     aiespWorkbench.showResource('project');
   });
   await page.locator('[data-source-file="main/main.cpp"]').click();
-  const source=page.getByRole('textbox',{name:'固件源码',exact:true});await source.fill('int value = 2;\n');
+  const source=page.getByRole('textbox',{name:'固件源码',exact:true});await source.fill('int value = 2;');await source.press('End');await source.press('Enter');
   await page.locator('[data-source-file="main/main.cpp"]').click();
-  assert(await source.inputValue()==='int value = 2;\n','Clicking the same file preserves an unsaved draft');
+  assert(await source.evaluate(node=>(node.value??node.innerText).trimEnd())==='int value = 2;','Clicking the same file preserves an unsaved draft');
   await page.getByRole('button',{name:'保存源码',exact:true}).click();
   await page.waitForFunction(()=>__v3Check.project.get().files['main/main.cpp']==='int value = 2;\n');
   await page.locator('#v3-project-menu-button').click();await page.keyboard.press('ArrowDown');
@@ -56,9 +56,13 @@ async page => {
   await page.evaluate(()=>aiespWorkbench.showResource('controller'));
   const originalProduct=await page.evaluate(async()=>(await espTester.observe()).scene.productId);
   if(await page.locator('#product-family-select').isVisible())await page.locator('#product-family-select').selectOption('');
-  await page.locator('#product-select').selectOption('m5stack-k130');
+  const replaceController=async id=>{
+    await page.locator('#product-select').selectOption(id);
+    await page.getByRole('dialog').getByRole('button',{name:'更换主控',exact:true}).click();
+  };
+  await replaceController('m5stack-k130');
   await page.waitForFunction(async()=> (await espTester.observe()).scene.productId==='m5stack-k130');
-  await page.locator('#product-select').selectOption(originalProduct);await page.waitForFunction(async id=>(await espTester.observe()).scene.productId===id,originalProduct);
+  await replaceController(originalProduct);await page.waitForFunction(async id=>(await espTester.observe()).scene.productId===id,originalProduct);
   assert(await page.evaluate(()=>__v3Check.api===espTester),'Device changes still use the one runtime');
   results.push('Legacy controller selection and scene reflection still work after DOM relocation');
 

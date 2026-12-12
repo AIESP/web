@@ -2,6 +2,7 @@
 // controller identity, reloads, then verifies the explicit recovery UI.
 async page => {
   const check=(value,message)=>{if(!value)throw Error(message);};
+  await page.waitForFunction(()=>!!window.aiespWorkbench?.getProject);
   const before=await page.evaluate(async()=>{
     const w=aiespWorkbench;
     await w.execute('run_pause');await w.saveProject();

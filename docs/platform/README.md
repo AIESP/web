@@ -14,6 +14,8 @@ The product is the unit of configuration: chip, memory, display, controls, conne
 
 ## Try it
 
+[Engineering walkthrough (中文)](engineering-workflows-20261212.md) covers editing the two Stackoma controllers, tracing a wheel to its power supply, constructing a servo rig and measuring motion in a test environment.
+
 [Agent guide and both skills](https://aiesp.github.io/web/platform/agents.html) · [Markdown guide](https://aiesp.github.io/web/platform/agents.md) · [llms.txt](https://aiesp.github.io/web/llms.txt)
 
 The discovery guide links the runtime and product-onboarding skills, their references, the maintainer and upstream. Keep `web/platform/agents.html` and `agents.md` in sync when changing their content; `web/llms.txt` stays a short index. Pages publishes both complete skill directories from `skills/`, so edit those sources rather than copying skill text into the guide. The llms.txt file covers this project subpath; it is a documentation discovery proposal, not a ranking guarantee or a crawler access policy. A robots.txt inside this repository subpath would not govern the GitHub Pages origin.

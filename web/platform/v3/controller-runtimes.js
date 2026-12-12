@@ -255,6 +255,19 @@ export function createControllerRuntimes({primary, createRuntime, onEvent=()=>{}
     startTarget(id) {
       return targetAction(id,runtime=>runtime.start(),{loaded:true});
     },
+    resetPlaygroundStart(id,expected,assertCurrent) {
+      // A primary pause event may arrive before the other guest has stopped.
+      // Serialize with the whole group and recheck the scenario at execution.
+      return exclusive(async()=>{
+        const runtime=targetRuntime(id);
+        const state=await runtime.observe();
+        assertCurrent?.();
+        if(!['ready','paused'].includes(state.status)){
+          throw projectError('PLAYGROUND_PAUSE_REQUIRED','Load or pause the vehicle before resetting the start.');
+        }
+        return runtime.resetPlaygroundStart(expected);
+      });
+    },
     pauseTarget(id) {
       return targetAction(id,(runtime,state)=>PAUSABLE.has(state.status)?runtime.pause():state);
     },

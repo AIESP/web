@@ -52,6 +52,10 @@ async function sha256(bytes) {
   return asHex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
 }
 
+export function isFirmwareSourcePath(path) {
+  return typeof path === 'string' && path.length <= 200 && PATH.test(path) && path.split('/').length <= 8;
+}
+
 function normalizeFiles(files) {
   ensure(files && typeof files === 'object', 'INVALID_SOURCE', 'Provide project firmware source files.');
   const entries = Array.isArray(files)
@@ -61,8 +65,7 @@ function normalizeFiles(files) {
   const seen = new Set();
   ensure(entries.length > 0 && entries.length <= 96, 'INVALID_SOURCE', 'Provide 1 to 96 files in main/.');
   for (const [path, contents] of entries) {
-    ensure(typeof path === 'string' && path.length <= 200 && PATH.test(path) &&
-      path.split('/').length <= 8 && typeof contents === 'string' &&
+    ensure(isFirmwareSourcePath(path) && typeof contents === 'string' &&
       !contents.includes('\0') && !seen.has(path.toLowerCase()), 'INVALID_SOURCE',
     'Use unique text C/C++ source or header paths inside main/.');
     seen.add(path.toLowerCase());
@@ -164,6 +167,7 @@ function artifactReceipt(receipt, id, expected) {
   const profile = profileByName(receipt?.profile);
   ensure(receipt?.buildId === id && profile && validBoundTarget(receipt,profile) &&
     receipt.target === profile.target && receipt.sdkVersion === 'v5.5.3' && receipt.compilerVersion === 'esp-14.2.0_20251107' &&
+    (receipt.freertosTickHz===undefined||Number.isSafeInteger(receipt.freertosTickHz)&&receipt.freertosTickHz>=1&&receipt.freertosTickHz<=1000) &&
     receipt.flashBytes === profile.flashBytes && SHA256.test(receipt.sourceSha256) &&
     Array.isArray(receipt.artifacts) && receipt.artifacts.length === 4,
   'INVALID_BUILD_REPLY', 'The build host returned an invalid flash receipt.');

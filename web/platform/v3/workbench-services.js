@@ -5,7 +5,11 @@ import {commandOutcome, createCommandRegistry} from './commands.js';
 import {assertProjectContext,projectContext,applyProjectChanges,createProject, createProjectController, importProject, exportProject, projectError} from './project.js';
 import {createOpfsProjectBlobs, createProjectStore, hashProjectBytes} from './project-storage.js';
 import {createWorkspaceController} from './workspace.js';
+import {createProjectFromStarter} from './project-starters.js';
+import {recoverMissingBuilds} from './firmware/build-recovery.js';
 import {createFirmwareBuildService} from './firmware/build-service.js';
+import {updateSerialCommands} from './serial-commands.js';
+import {actuatorControlExample} from './system/actuator-firmware.js';
 import {DEFAULT_FIRMWARE_TEMPLATE} from './firmware/client.js';
 import {registerWorkbenchTools, summarizeRun} from './project-tools.js';
 import {registerModelEditorTools} from './models/editor-tools.js';
@@ -81,6 +85,7 @@ export async function createWorkbenchServices({
       legacyProjectId=initial.projectId;
     }
   }
+  if(loaded)initial=await recoverMissingBuilds(initial,store,catalogValidator);
   const controller = createProjectController(initial,{validateScene:catalogValidator});
   const listeners = new Set();
   const publish = event => { for (const listener of listeners) reports(listener,event); };
@@ -581,7 +586,38 @@ export async function createWorkbenchServices({
       return {controllerId:value.id,configured:!!systemOf(value),active:value.primary ? !!state.productSystem : null,
         available:value.primary ? !!capabilities.productSystem?.configurable : !!systemOf(value)};
     },
-    example:async mechanics=>(await import('./system/system-spec.js')).createBenchSystemSpec({mechanics}),
+    async example(mechanics,controllerId=this.targetId(),actuatorPreset) {
+      const {scene}=controller.getTarget(controllerId);
+      const board=catalog.products.find(item=>item.id===scene?.productId)?.runtime?.board;
+      const {benchBus}=await import('./system/electronics.js');
+      if (!benchBus(board)) throw projectError('UNSUPPORTED_SYSTEM_BOARD',
+        globalThis.document?.documentElement?.lang?.startsWith('en')
+          ? 'This controller has no simulated PCA9685 bus. Select Core2 v1.1 or StopWatch, or create a Servo and wheel project.'
+          : '当前主控还不支持 PCA9685 总线仿真。请切换到 Core2 v1.1 或 StopWatch，也可以新建「舵机与车轮」项目。');
+      const {createBenchSystemSpec}=await import('./system/system-spec.js');
+      try {return createBenchSystemSpec({board,mechanics,actuatorPreset});}
+      catch (cause) {throw projectError('INVALID_SYSTEM_SPEC',cause.message);}
+    },
+    async controlExample(controllerId=this.targetId(),transaction) {
+      const target=controller.getTarget(controllerId);
+      const spec=await this.validate(systemOf(target),controllerId);
+      const example=actuatorControlExample(spec);
+      const current=controller.get(), path='main/main.c', expectedContent=DEFAULT_FIRMWARE_TEMPLATE[path];
+      const canInstall=controllerId==='primary' && !current.controllers && !current.scene.firmware &&
+        !Object.keys(current.build??{}).length && Object.keys(current.files).length===1 &&
+        current.files[path]===expectedContent && !workbench?.sourceSelection?.dirty &&
+        current.workspace.serialCommands===undefined;
+      if (!transaction) return {...example,controllerId,canInstall};
+      transaction.assertCurrent();
+      if (!canInstall) throw projectError('SOURCE_NOT_BLANK','Only a blank, unmodified single-controller template can be initialized.');
+      const workspace=updateSerialCommands(current.workspace,target,example.commands);
+      const changes=transaction.commit(()=>controller.apply([
+        {type:'writeFile',path,expectedContent,content:example.source},
+        {type:'set',field:'workspace',value:workspace},
+      ],{expected:controller.getContext()}));
+      return commandOutcome('applied',{controllerId,path,commands:example.commands.length,
+        files:changes.files.map(({path,addedLines,removedLines,startLine})=>({path,addedLines,removedLines,startLine}))});
+    },
     async validate(spec,controllerId=this.targetId()) {
       const {validateSystemSpec} = await import('./system/system-spec.js');
       const {scene}=controller.getTarget(controllerId);
@@ -610,7 +646,7 @@ export async function createWorkbenchServices({
       },{advancesEpoch:true,operations:[{type:'set',field:'system',value:selected||{}}]});
     },
     async setMounts({base='project',mounts,controllerId=this.targetId()},transaction) {
-      const systemSpec=base==='example' ? await this.example(true) : systemOf(controller.getTarget(controllerId));
+      const systemSpec=base==='example' ? await this.example(true,controllerId) : systemOf(controller.getTarget(controllerId));
       if (!systemSpec?.plant) {
         throw projectError('NO_MECHANICAL_SYSTEM','Apply a mechanical system first or explicitly choose the example base.');
       }
@@ -671,16 +707,20 @@ export async function createWorkbenchServices({
     return {id,summary:value.summary?.slice(0,500),revision:value.hardwareRevision,facts,sources,
       matchedFacts:matched.length,omittedFacts:matched.length-facts.length,limitations,updatedAt:value.updatedAt};
   }
+  const createStarter=(args,tx)=>createProjectFromStarter(args,{
+    controller,fresh,catalog,store,validateScene:catalogValidator,fetchImpl:browserFetch,
+    ...(tx?{checkCurrent:()=>tx.assertCurrent(),commit:operation=>tx.commit(operation)}:{}),
+  });
   const unbindTools = registerWorkbenchTools({registry,controller,api,catalog,runtimeAction,firmware,system,timeline,runtimes,
     targets:{list:()=>listProjectTargets(controller.get()),add:addTarget,remove:removeTarget,configure:configureTarget,
       select:(id,options)=>workbench?.selectController ? workbench.selectController(id,options) : selectController(id,options)},
     meshTools,
     applyAssembly:applyAssemblyGraph ? transaction=>applyAssemblyGraph(next=>exclusive(()=>configureSceneNow(next,transaction))) : undefined,
     getSelection:()=>layout.get().selection,getControllerContext,
-    openPanel:id=>!!workbench?.openPanel(id),
+    openPanel:id=>!!workbench?.openPanel(id),inspectObject:selection=>workbench?.inspectObject?.(selection),
     setWorkbenchSpace:async space=>{await workbench.setSpace(space);return {space:workbench.space};},
     viewDevice:options=>workbench.viewDevice(options),
-    saveLocalProject:()=>workbench.saveProject(),
+    createStarter,saveLocalProject:()=>workbench.saveProject(),
     downloadProject:checkCurrent=>workbench.downloadProject({zipOnly:true,checkCurrent}),
     downloadManual:checkCurrent=>workbench.downloadManual({checkCurrent,flushSource:false}),
     getModelPresentation:()=>workbench?.modelPresentation?.() ?? null,
@@ -700,7 +740,7 @@ export async function createWorkbenchServices({
   ]) registry.register({name,description,inputSchema:noArgs,mutates:true,advancesEpoch},handler);
 
   const project = {
-    controller,store,createProject:fresh,importProject,exportProject,openExample,
+    controller,store,createProject:fresh,createStarter,importProject,exportProject,openExample,
     listTargets:()=>listProjectTargets(controller.get()),
     addTarget,
     configureTarget,
@@ -806,6 +846,8 @@ export async function createWorkbenchServices({
           // runtime reset or speculative stored epoch ahead of the live guest.
           consumeSharedLocation();publish({type:'project-open',projectId:candidate.projectId,reason});return previousReceipt;
         }
+        if(savedRevision!==null)candidate=await recoverMissingBuilds(candidate,store,catalogValidator);
+        assertCurrent();
         const candidateLayout=createWorkspaceController(undefined,{width:viewportWidth()}).restore(candidate.workspace.layout,{width:viewportWidth()});
         const prepared=await prepareScene(candidate);assertCurrent();
         candidate={...candidate,workspace:{...candidate.workspace,layout:candidateLayout,...(prepared.desired.view?{sceneView:prepared.desired.view}:{})}};
@@ -869,7 +911,7 @@ export async function createWorkbenchServices({
 
   managed++;
   try {
-    if (initial!==loaded && initial.projectId===legacyProjectId && legacyFirmware && !fragment.has('scene') && !fragment.has('project')) {
+    if (!loaded && initial.projectId===legacyProjectId && legacyFirmware && !fragment.has('scene') && !fragment.has('project')) {
       const recorded = await firmware.recordImport(initial,legacyFirmware);
       if (recorded!==initial) { controller.activate(recorded); initial=recorded; }
     }

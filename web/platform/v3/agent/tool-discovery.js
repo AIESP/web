@@ -6,14 +6,18 @@ const baseNames=['project_context','skill_read','project_list_files','project_re
 // the complete registry, including tools outside these task families.
 const topics=[
   {terms:/sticker|decal|贴纸|贴花|svg/i,names:['sticker_surfaces','sticker_place_svg','sticker_status','sticker_remove','model_context']},
-  {terms:/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|build|烧录/i,names:['firmware_build','firmware_load','run_read','run_assert_serial','run_start','controller_list']},
+  {terms:/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|build|烧录/i,names:['firmware_build','firmware_status','firmware_load','run_read','run_assert_serial','run_start','controller_list']},
   {terms:/gltf|glb|stl|obj\b|sketchup|导入模型|import.*(mesh|model)/i,names:['model_context','model_mesh_import','model_mesh_inspect','model_mesh_edit','model_select','model_mesh_sources']},
   {terms:/model|mechanic|bracket|\bpart\b|\bhat\b|\bcase\b|模型|机械|支架|部件|帽子|外壳|3d/i,names:['model_context','model_save','model_select','model_part_read','model_part_set','model_mesh_inspect']},
   {terms:/camera|photo|lidar|image|摄像|相机|照片|雷达/i,names:['playground_status','playground_capture','playground_lidar_scan','playground_camera_input','playground_view','playground_configure']},
+  {terms:/serial commands?|serial buttons?|serial shortcuts?|快捷指令|串口指令|常用指令|串口按钮/i,names:['serial_commands_read','serial_commands_set','run_send_serial','run_assert_serial']},
+  {terms:/sensor|signal|telemetry|serial|current|rpm|传感器|信号|转速|遥测|电压|电流|波形|扭矩|力矩|串口/i,names:['run_signals','run_read','run_send_serial','run_assert_serial','system_trace','controller_list']},
+  {terms:/trial|retest|repeat|threshold|displacement|measure|测试|复测|起点|判定|路程|位移|车速|测速|测量/i,names:['playground_trial_read','playground_trial_start','playground_trial_finish','playground_reset_start','playground_status','playground_configure','run_pause','run_start']},
   {terms:/playground|scenario|course|environment|场地|场景|环境|无人机|水下|小车|道路/i,names:['playground_presets','playground_configure','playground_status','playground_course','playground_view','playground_capture']},
-  {terms:/motor|servo|voltage|battery|joint|torque|电机|舵机|电压|电池|关节|力矩/i,names:['system_observe','system_mount_targets','system_device_fault','system_environment','actuator_presets','actuator_create']},
+  {terms:/motor|servo|voltage|battery|joint|torque|电机|舵机|电压|电池|关节|力矩/i,names:['system_observe','system_trace','accessory_test_targets','accessory_test','system_mount_targets','system_device_fault','system_environment','actuator_presets','actuator_create','system_example','system_validate','system_apply','system_control_example','system_control_install']},
   {terms:/network|wifi|softap|http|网络|联网|网页|ap\b/i,names:['network_ap_status','network_ap_http','run_read','run_send_serial','controller_list','firmware_load']},
   {terms:/connect|wiring|topology|diagram|assembly|连接|接线|供电|拓扑|装配/i,names:['project_connections','assembly_inspect','assembly_add','assembly_edit','system_mount_targets','model_product_bindings']},
+  {terms:/new project|duplicate|save as|template|servo bench|新建项目|复制项目|副本|另存为|舵机实验|项目模板/i,names:['project_create','project_save','project_context']},
   {terms:/export|download|zip|manual|save project|导出|下载|项目包|说明书|保存项目/i,names:['project_save','project_download_zip','project_export_manual','project_connections','project_rename']},
 ];
 

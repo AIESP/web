@@ -1,3 +1,4 @@
+import {firmwareEntry} from './source-navigation.js';
 import {firmwaresForProduct} from '../../firmware-target.js';
 import {firmwareSourceMatches} from '../../catalog.js';
 import {prepareBurnerSource} from '../../m5burner-download-ui.js';
@@ -21,7 +22,7 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
   const identity=make('strong'),runtimeStatus=make('output',null,'v3-target-runtime-status');runtimeStatus.setAttribute('role','status');
   heading.append(identity,runtimeStatus);
   const scope=make('p',null,'helper v3-target-source-scope'),artifact=make('p',null,'helper v3-target-artifact');
-  const mode=select([['project',tr('项目中的固件','Project firmware')],['catalog',tr('固件库','Firmware library')],['remote',tr('远程地址','Remote URL')],['local',tr('本地文件','Local files')]]);
+  const mode=select([['project',tr('项目中的固件','Project firmware')],['import',tr('项目保留的导入固件','Saved import')],['build',tr('最近构建产物','Latest build')],['catalog',tr('固件库','Firmware library')],['remote',tr('远程地址','Remote URL')],['local',tr('本地文件','Local files')]]);
   const catalog=select([]),catalogField=field(tr('适用于此主控的固件','Firmware for this controller'),catalog);
   const catalogNote=make('p',null,'helper');catalogField.append(catalogNote);
   const remote=make('div'),kind=select([['merged',tr('BIN 镜像','BIN image')],['manifest',tr('固件清单','Firmware manifest')]]);
@@ -36,9 +37,12 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
   const sourceNote=make('p',null,'helper'),feedback=make('output',null,'v3-target-feedback');feedback.setAttribute('role','status');
   const load=button(tr('装载此主控','Load this controller'),loadSelected,'v3-button v3-primary');
   const cancel=button(tr('取消下载','Cancel download'),()=>pending?.abort());cancel.hidden=true;
-  const edit=button(tr('编辑源码','Edit source'),()=>{
-    const target=project.controller.getTarget(selected()),path=Object.keys(target.files).find(path=>/\.(c|cpp)$/i.test(path))??Object.keys(target.files)[0];
-    if(path){workbench.openProjectFile?.(target.firmware.root+path);workbench.showResource('project');}
+  const edit=button(tr('编辑源码','Edit source'),async()=>{
+    const path=firmwareEntry(project.controller.getTarget(selected()));
+    if(!path)return;
+    await workbench.setSpace('program');
+    workbench.showResource('project',{reveal:false});
+    await workbench.openProjectFile?.(path);
   });
   const build=button(tr('编译此主控','Build this controller'),onBuild);
   const actions=make('div',null,'v3-target-firmware-actions');actions.append(load,cancel,edit,build);
@@ -64,6 +68,9 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
   function choices(){const target=project.controller.getTarget(selected());return firmwaresForProduct(getFirmwares(),getProduct(target.scene.productId));}
   function paintMode(){catalogField.hidden=mode.value!=='catalog';remote.hidden=mode.value!=='remote';local.hidden=mode.value!=='local';sourceNote.hidden=mode.value!=='project';saveDraft();}
   function sourceDescription(target){
+    if(target.build.unavailableBuild&&target.build.selection?.type==='build')return target.build.imported
+      ?tr('已选的构建文件缺失，请重新构建，或从上方选择「项目保留的导入固件」。','This build is missing. Rebuild or select Saved import.')
+      :tr('已选的构建文件缺失，请重新构建或导入固件。','This build is missing. Rebuild or import firmware.');
     if(target.build.selection?.type==='build')return tr('已选择此主控的构建产物；装载前会检查源码与产物是否一致。','This controller’s build is selected; source freshness is checked before loading.');
     if(target.build.selection?.type==='import')return tr('已选择此主控导入的本地固件。','This controller’s imported binary is selected.');
     if(target.scene.firmware)return tr('使用此主控项目中保存的远程固件。','Use the remote firmware saved for this controller.');
@@ -83,6 +90,8 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
     identity.textContent=getProduct(target.scene.productId)?.name ?? target.scene.productId;
     scope.textContent=`${tr('源码目录','Source folder')}: ${target.firmware.root||'./'} · ${Object.keys(target.files).length} ${tr('个文件','files')}`;
     const selectedImport=target.build.imported,selectedBuild=target.build.lastBuild;
+    mode.querySelector('[value="import"]').disabled=!selectedImport;
+    mode.querySelector('[value="build"]').disabled=!selectedBuild;
     artifact.textContent=selectedBuild?`${tr('构建','Build')} · ${selectedBuild.receipt?.target??target.scene.productId} · ${selectedBuild.sourceFingerprint?.slice(0,12)??'—'}`:
       selectedImport?`${tr('本地固件','Local firmware')} · ${selectedImport.fingerprint?.slice(0,12)??'—'}`:tr('尚无本地构建产物','No local build artifact');
     sourceNote.textContent=sourceDescription(target);
@@ -97,7 +106,10 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
       kind.value=draft?.kind??(target.scene.firmware?.manifestUrl?'manifest':'merged');boot.value=draft?.boot??'rom';
       remoteBoot.value=draft?.remoteBoot??target.scene.firmware?.bootMode??'auto';
     } else if(previous)catalog.value=previous;
-    build.disabled=!firmware.attached()||!firmware.supportsProduct(getProduct(target.scene.productId),{controllerId:id});
+    if(mode.selectedOptions[0]?.disabled)mode.value='project';
+    build.disabled=firmware.attached()&&!firmware.supportsProduct(getProduct(target.scene.productId),{controllerId:id});
+    build.textContent=firmware.attached()?tr('编译此主控','Build this controller'):tr('连接编译宿主','Connect compiler');
+    build.title=build.disabled?tr('宿主缺少此主控的编译配置','Host lacks a profile for this controller'):'';
     edit.disabled=!Object.keys(target.files).length;
     paintMode();paintCatalog();void refreshRuntime();
   }

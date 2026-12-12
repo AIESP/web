@@ -215,13 +215,20 @@ export function projectConnectionGraph(project={}, {catalog={},locale='zh-CN',sc
   return {schemaVersion:1,projectId:project.projectId??null,projectName:project.name??'',nodes,edges,groups,summary,notes};
 }
 
-function diagramLayout(graph,view) {
+function diagramLayout(graph,view,docked) {
   const nodes=graph.nodes.filter(node=>view==='power'?node.category==='power':node.category==='control');
   const visible=new Set(nodes.map(node=>node.id)),edges=graph.edges.filter(edge=>edge.category===view&&visible.has(edge.from)&&visible.has(edge.to));
-  const placed=new Map(),groups=[];let y=18,maxX=850;
-  const width=230,height=86,gap=18;
-  for(const group of graph.groups){
-    const own=nodes.filter(node=>node.controllerId===group.id);if(!own.length)continue;
+  const placed=new Map(),groups=[];
+  const controlDock=docked&&view==='control';
+  const width=docked?208:230,height=docked?59:86,gap=docked?9:18;
+  let y=docked?8:18,maxX=docked?728:850,controllerY=y;
+  // Give each branch a full row. Controllers with no peripherals only need
+  // space in the first column, even when another controller has many leaves.
+  const order=graph.groups.map(group=>({group,own:nodes.filter(node=>node.controllerId===group.id)}));
+  if(controlDock)order.sort((a,b)=>b.own.length-a.own.length);
+  for(const {group,own} of order){
+    if(!own.length)continue;
+    if(controlDock&&own.length>1)y=Math.max(y,controllerY);
     const top=y;
     if(view==='control'){
       const pending=own.filter(node=>!['controller','bus'].includes(node.kind)),leaves=[];
@@ -233,11 +240,18 @@ function diagramLayout(graph,view) {
       }
       for(const leaf of pending)if(!leaves.includes(leaf))leaves.push(leaf);
       const rowCount=Math.max(1,leaves.length),span=rowCount*(height+gap)+20;
-      leaves.forEach((node,index)=>placed.set(node.id,{x:590,y:top+18+index*(height+gap),width,height}));
+      leaves.forEach((node,index)=>placed.set(node.id,{x:controlDock?524:590,y:top+(controlDock?0:18)+index*(height+gap),width,height}));
       for(const bus of own.filter(node=>node.kind==='bus')){
         const children=edges.filter(edge=>edge.from===bus.id).map(edge=>placed.get(edge.to)).filter(Boolean);
         const center=children.length?children.reduce((sum,node)=>sum+node.y+height/2,0)/children.length:top+18+height/2;
-        placed.set(bus.id,{x:302,y:center-height/2,width:220,height});
+        // Align the bus with its first child so that a shallow dock shows a complete route.
+        placed.set(bus.id,controlDock?{x:268,y:children[0]?.y??top,width:196,height}:{x:302,y:center-height/2,width:220,height});
+      }
+      if(controlDock){
+        const row=own.length===1?controllerY:top;
+        for(const controller of own.filter(node=>node.kind==='controller'))placed.set(controller.id,{x:12,y:row,width,height});
+        controllerY=row+height+30;y=Math.max(y,controllerY,top+leaves.length*(height+gap)+gap);
+        continue;
       }
       for(const controller of own.filter(node=>node.kind==='controller'))placed.set(controller.id,{x:22,y:top+span/2-height/2,width,height});
       y+=span+24;
@@ -257,14 +271,14 @@ function diagramLayout(graph,view) {
       }
       y+=rows*(height+gap)+58;
     }
-    groups.push({id:group.id,x:10,y:top,width:Math.max(830,maxX-5),height:y-top-12});
+    groups.push({id:group.id,x:10,y:top,width:Math.max(docked?710:830,maxX-5),height:y-top-12});
   }
   return {nodes,edges,placed,groups,width:maxX+22,height:Math.max(145,y)};
 }
 
 /** A whole-project read-only view. Editing remains in the existing controller/system tools. */
-export function mountProjectConnectionDiagram({container,getProject,getCatalog=()=>({}),subscribe,onSelect=()=>{},locale='zh-CN',
-  scopeControllerId,getSystemOverride,compact=false}={}) {
+export function mountProjectConnectionDiagram({container,getProject,getCatalog=()=>({}),subscribe,onSelect=()=>{},onInspect,locale='zh-CN',
+  scopeControllerId,getSystemOverride,compact=false,summaryHost}={}) {
   if(!container||typeof getProject!=='function')throw new TypeError('The connection diagram needs a container and project reader.');
   const doc=container.ownerDocument,win=doc.defaultView,tr=words(locale);
   const make=(tag,cls,content)=>{const el=doc.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=content;return el;};
@@ -289,14 +303,62 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
   const world=make('div','pd-world'),canvas=make('div','pd-canvas');world.append(canvas);viewport.append(world);
   const inspector=make('section','pd-inspector');inspector.hidden=true;inspector.setAttribute('aria-label',tr('连接详情','Connection details'));
   const note=make('p','pd-footer-note',tr('配置关系 ≠ 固件执行验证；点击对象或连线查看字段与来源。','Configured topology ≠ verified firmware execution. Select a node or edge for fields and provenance.'));
-  shell.append(counts,state,toolbar,viewport,inspector,note);container.append(shell);
+  const docked=Boolean(summaryHost)&&!compact;
+  if(docked){
+    shell.classList.add('pd-docked');
+    summaryHost.append(counts);
+    shell.append(state,toolbar,viewport,inspector,note);
+  }else shell.append(counts,state,toolbar,viewport,inspector,note);
+  container.append(shell);
   let graph,allGraph,view='control',filter=scopeControllerId,selected=null,layout=null,zoom=1,disposed=false,frame=0,lastSignature='';
   const selectionFor=item=>({kind:item.kind,controllerId:item.controllerId,id:item.entityId??item.id,instanceId:item.instanceId,nodeId:graph.nodes.includes(item)?item.id:undefined,
     edgeId:graph.edges.includes(item)?item.id:undefined,path:item.path,source:item.source??item.provenance?.source??'saved'});
   const labelFor=id=>graph.nodes.find(node=>node.id===id)?.label??id;
+  const nodeKinds={
+    actuator:tr('执行器','Actuator'),joint:tr('关节','Joint'),body:tr('刚体','Body'),
+    mount:tr('安装点','Mount'),sensor:tr('反馈','Sensor'),unresolved:tr('缺失','Missing')
+  };
+  const caption=item=>docked&&nodeKinds[item.kind]?`${nodeKinds[item.kind]} · ${item.label}`:item.label;
+  // Only follow an explicit signal path. More than one actuator may share a
+  // joint, so keep separate, named actions for each driver.
+  function driveRoutes(item){
+    const from=(to,kind)=>graph.edges.filter(edge=>edge.to===to&&edge.kind===kind).map(edge=>graph.nodes.find(node=>node.id===edge.from));
+    const drivers=item.kind==='joint'?from(item.id,'actuator-joint'):item.kind==='actuator'?[item]:[];
+    const routes=[];
+    const add=(node,jointId)=>{
+      if(node?.kind!=='device'||node.source==='draft'||routes.some(route=>route.nodeId===node.id&&route.jointId===jointId))return;
+      routes.push({...selectionFor(node),jointId});
+    };
+    if(item.kind==='device')add(item);
+    for(const actuator of drivers)for(const node of from(actuator.id,'actuator-control'))add(node,actuator.jointId);
+    if(item.kind==='sensor'){
+      const joint=from(item.id,'sensor-joint').find(node=>node?.kind==='joint');
+      for(const edge of graph.edges)if(edge.from===item.id&&edge.kind==='sensor-device')add(graph.nodes.find(node=>node.id===edge.to),joint?.entityId);
+    }
+    return routes;
+  }
+  let returnFocus=null,autoFit=docked;
+  function closeInspector(){
+    inspector.hidden=true;selected=null;markSelection();
+    if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+    returnFocus=null;
+  }
+  shell.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!inspector.hidden){event.preventDefault();event.stopPropagation();closeInspector();}
+  });
   function choose(item,{notify=true}={}){
+    if(canvas.contains(doc.activeElement))returnFocus=doc.activeElement;
+    else if(!inspector.contains(doc.activeElement))returnFocus=null;
+    const anchor=layout?.placed.get(item.id);
+    if(docked){
+      const active=doc.activeElement?.getBoundingClientRect();
+      const x=anchor?(anchor.x+anchor.width/2)*zoom-viewport.scrollLeft:
+        active?active.left+active.width/2-viewport.getBoundingClientRect().left:0;
+      inspector.classList.toggle('pd-left',x>viewport.clientWidth/2);
+    }
     selected=item.id;inspector.hidden=false;inspector.replaceChildren();
-    const heading=make('div','pd-inspector-heading');heading.append(make('strong','',item.label??item.entityId??item.id),button('×',()=>{inspector.hidden=true;selected=null;markSelection();}));
+    const heading=make('div','pd-inspector-heading');heading.append(make('strong','',caption(item)??item.entityId??item.id),button('×',closeInspector));
+    heading.lastElementChild.setAttribute('aria-label',tr('关闭连接详情','Close connection details'));
     const facts=make('dl','pd-facts');
     const add=(label,value)=>{facts.append(make('dt','',label),make('dd','',value));};
     if(item.controllerId)add(tr('主控实例','Controller'),graph.groups.find(group=>group.id===item.controllerId)?.name??item.controllerId);
@@ -316,15 +378,36 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
       for(const edge of related){const other=edge.from===item.id?edge.to:edge.from;links.append(button(`${edge.label} · ${labelFor(other)}`,()=>choose(edge),'pd-related-link'));}
       inspector.append(heading,facts,links);
     }else inspector.append(heading,facts);
+    if(onInspect){
+      const routes=driveRoutes(item);
+      for(const route of routes){
+        const suffix=routes.length>1?` · ${route.instanceId}`:'';
+        heading.after(button(tr('查看驱动与供电','Inspect drive and power')+suffix,()=>onInspect(route)));
+      }
+    }
+    if(docked&&item.from){
+      const ends=[item.from,item.to].map(id=>graph.nodes.find(node=>node.id===id)).filter(Boolean);
+      if(ends.length===2)heading.after(relationRow('',[ends[0],'→',ends[1]]));
+    }
+    inspector.scrollTop=0;
+    if(docked&&notify)heading.lastElementChild.focus({preventScroll:true});
     markSelection();if(notify)onSelect(selectionFor(item));
   }
   function markSelection(){for(const node of canvas.querySelectorAll('[data-node-id],[data-edge-id]'))node.setAttribute('aria-pressed',String((node.dataset.nodeId??node.dataset.edgeId)===selected));}
   function applyZoom(){
     if(!layout)return;canvas.style.transform=`scale(${zoom})`;world.style.width=`${layout.width*zoom}px`;world.style.height=`${layout.height*zoom}px`;zoomValue.textContent=`${Math.round(zoom*100)}%`;
   }
-  function setZoom(value){zoom=Math.round(Math.min(1.8,Math.max(.5,value))*100)/100;applyZoom();}
-  function fitWidth(){if(layout&&viewport.clientWidth>0)setZoom(Math.min(1,(viewport.clientWidth-12)/layout.width));}
-  function setView(value){view=value;selected=null;inspector.hidden=true;draw();}
+  function setZoom(value){autoFit=false;zoom=Math.round(Math.min(1.8,Math.max(.5,value))*100)/100;applyZoom();}
+  function fitWidth(){if(layout&&viewport.clientWidth>0){setZoom(Math.min(1,(viewport.clientWidth-4)/layout.width));viewport.scrollLeft=0;}}
+  function resize(){if(layout&&autoFit&&viewport.clientWidth>0){zoom=Math.max(.78,Math.min(1,(viewport.clientWidth-4)/layout.width));applyZoom();}}
+  const scales=new Map();
+  function setView(value){
+    if(docked){
+      scales.set(view,{zoom,autoFit});
+      ({zoom,autoFit}=scales.get(value)??{zoom:1,autoFit:true});
+    }
+    view=value;selected=null;inspector.hidden=true;draw();viewport.scrollTop=viewport.scrollLeft=0;
+  }
   function nodeCard(node,box){
     const card=button('',()=>choose(node),'pd-node');card.dataset.nodeId=node.id;card.dataset.kind=node.kind;
     if(typeof node.connected==='boolean')card.dataset.connected=String(node.connected);
@@ -339,7 +422,7 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
     canvas.append(card);
   }
   function diagram(){
-    layout=diagramLayout(graph,view);canvas.style.width=`${layout.width}px`;canvas.style.height=`${layout.height}px`;
+    layout=diagramLayout(graph,view,docked);canvas.style.width=`${layout.width}px`;canvas.style.height=`${layout.height}px`;
     const lines=svg('svg',{width:layout.width,height:layout.height,'aria-label':tr('连接线','Connection edges'),role:'group'});lines.classList.add('pd-lines');
     for(const group of layout.groups){
       const outline=make('div','pd-controller-group');outline.style.cssText=`left:${group.x}px;top:${group.y}px;width:${group.width}px;height:${group.height}px`;canvas.append(outline);
@@ -349,10 +432,12 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
       }
     }
     for(const edge of layout.edges){
-      const a=layout.placed.get(edge.from),b=layout.placed.get(edge.to);if(!a||!b)continue;
+      let a=layout.placed.get(edge.from),b=layout.placed.get(edge.to);if(!a||!b)continue;
+      if(edge.kind==='logical-link'&&a.y>b.y)[a,b]=[b,a];
       const vertical=Math.abs(a.x-b.x)<5;
       const sx=vertical?a.x+a.width/2:a.x+a.width,sy=vertical?a.y+a.height:a.y+a.height/2,tx=vertical?b.x+b.width/2:b.x,ty=vertical?b.y:b.y+b.height/2;
-      const bend=Math.max(30,Math.abs(tx-sx)*.5),d=vertical?`M${sx},${sy} C${sx-55},${sy+20} ${tx-55},${ty-20} ${tx},${ty}`:`M${sx},${sy} C${sx+bend},${sy} ${tx-bend},${ty} ${tx},${ty}`;
+      const bend=Math.max(20,Math.abs(tx-sx)*.5),d=vertical&&docked&&edge.kind==='logical-link'?
+        (ty-sy<70?`M${sx},${sy} V${ty}`:`M${a.x},${sy-a.height/2} H5 V${ty+b.height/2} H${b.x}`):vertical?`M${sx},${sy} C${sx-55},${sy+20} ${tx-55},${ty-20} ${tx},${ty}`:`M${sx},${sy} C${sx+bend},${sy} ${tx-bend},${ty} ${tx},${ty}`;
       const path=svg('path',{d,tabindex:0,role:'button','aria-label':`${edge.label} · ${labelFor(edge.from)} → ${labelFor(edge.to)}`});
       path.dataset.edgeId=edge.id;path.dataset.kind=edge.kind;path.classList.add('pd-edge');if(edge.modelRule)path.classList.add('pd-model-edge');
       if(typeof edge.connected==='boolean')path.dataset.connected=String(edge.connected);
@@ -360,17 +445,21 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
       lines.append(path);
       if(edge.kind==='logical-link'){
         const label=make('span','pd-edge-label',edge.label==='esp-now-logical'?tr('ESP-NOW 逻辑链路','ESP-NOW logical link'):edge.label);
-        label.style.cssText=`left:${Math.max(12,sx-130)}px;top:${(sy+ty)/2-12}px`;
+        label.style.cssText=`left:${Math.max(12,sx-130)}px;top:${docked?sy+3:(sy+ty)/2-12}px`;
         label.title=tr('虚拟逻辑链路；未模拟物理射频','Virtual logical link; physical RF is not simulated');canvas.append(label);
       }
     }
     canvas.append(lines);for(const node of layout.nodes){const box=layout.placed.get(node.id);if(box)nodeCard(node,box);}
     if(!layout.nodes.length)canvas.append(make('p','pd-empty',view==='power'?tr('此范围没有保存电池或电源轨配置。','This scope has no configured battery or supply rail.'):tr('此范围没有保存连接配置。','This scope has no saved connections.')));
-    applyZoom();
+    if(autoFit)resize();else applyZoom();
   }
   function relationRow(label,items){
-    const row=make('div','pd-relation-row');row.append(make('span','pd-relation-label',label));
-    for(const item of items){if(typeof item==='string')row.append(make('span','pd-relation-arrow',item));else row.append(button(item.label,()=>choose(item),'pd-relation-node'));}
+    const row=make('div','pd-relation-row');if(label)row.append(make('span','pd-relation-label',label));
+    for(const item of items){
+      if(typeof item==='string'){row.append(make('span','pd-relation-arrow',item));continue;}
+      const entry=button(caption(item),()=>choose(item),'pd-relation-node');
+      entry.dataset.nodeId=item.id;entry.dataset.kind=item.kind;row.append(entry);
+    }
     return row;
   }
   function mechanical(){
@@ -384,13 +473,19 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
         const incoming=graph.edges.filter(edge=>edge.to===node.id&&edge.category==='mechanical'),outgoing=graph.edges.filter(edge=>edge.from===node.id&&edge.category==='mechanical');
         const from=incoming.map(edge=>nodes.get(edge.from)).filter(Boolean),to=outgoing.map(edge=>nodes.get(edge.to)).filter(Boolean);
         const relationships=[...from.flatMap(item=>[item,'→']),node,...to.flatMap(item=>['→',item])];
+        if(docked&&kind==='actuator'){
+          const child=graph.edges.find(edge=>edge.kind==='joint-child'&&edge.from===to[0]?.id);
+          if(child&&nodes.has(child.to))relationships.push('→',nodes.get(child.to));
+        }
         const controls=incoming.map(edge=>edge.label).join(' · ');
         section.append(relationRow(controls||graph.groups.find(group=>group.id===node.controllerId)?.name||'',relationships));
       }
       body.append(section);
     }
     const physical=graph.nodes.filter(node=>['joint','body'].includes(node.kind));
-    if(physical.length){const details=make('details','pd-physical');details.append(make('summary','',tr(`全部刚体与关节 · ${physical.length}`,`All bodies and joints · ${physical.length}`)));for(const node of physical)details.append(button(node.label,()=>choose(node),'pd-relation-node'));body.append(details);}
+    if(physical.length){const details=make('details','pd-physical');details.append(make('summary','',tr(`全部刚体与关节 · ${physical.length}`,`All bodies and joints · ${physical.length}`)));for(const node of physical){
+      const entry=button(caption(node),()=>choose(node),'pd-relation-node');entry.dataset.nodeId=node.id;details.append(entry);
+    }body.append(details);}
     if(!body.children.length)body.append(make('p','pd-empty',tr('此范围未保存机械安装、执行器或传感器绑定。','No mechanical mounts, actuator or sensor bindings are saved in this scope.')));
     canvas.append(body);
   }
@@ -408,10 +503,14 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
     const signature=JSON.stringify(graph);if(signature===lastSignature)return;lastSignature=signature;
     scope.replaceChildren(new win.Option(tr('整个项目','Whole project'),''),...allGraph.groups.map(group=>new win.Option(group.name,group.id)));scope.value=filter??'';
     counts.replaceChildren();for(const [count,label]of [[graph.summary.controllers,tr('主控','controllers')],[graph.summary.routedDevices,tr('系统外设','system peripherals')],
-      [graph.summary.accessories,tr('目录配件','catalog accessories')],[graph.summary.packs,tr('电池','packs')],[graph.summary.rails,tr('电源轨','rails')]])counts.append(make('span','pd-count',`${count} ${label}`));
+      [graph.summary.accessories,tr('目录配件','catalog accessories')],[graph.summary.packs,tr('电池','packs')],[graph.summary.rails,tr('电源轨','rails')]])if(!docked||count)counts.append(make('span','pd-count',`${count} ${label}`));
     state.textContent=graph.groups.some(group=>group.source==='draft')?tr('显示未应用的系统草稿','Showing an unapplied system draft'):
       graph.edges.some(edge=>edge.draft)?tr('包含尚未应用的接线草稿','Includes an unapplied wiring draft'):tr('已保存配置 · 可切换主控范围查看','Saved configuration · choose a controller scope to inspect');
-    selected=null;inspector.hidden=true;draw();
+    if(docked){
+      state.hidden=!graph.groups.some(group=>group.source==='draft')&&!graph.edges.some(edge=>edge.draft);
+      counts.title=state.textContent;viewport.title=note.textContent;
+    }
+    selected=null;inspector.hidden=true;draw();viewport.scrollTop=viewport.scrollLeft=0;
   }
   function focus(selection){
     const item=graph.nodes.find(node=>node.id===selection?.nodeId||node.kind===selection?.kind&&node.controllerId===selection?.controllerId&&[node.entityId,node.instanceId].includes(selection?.instanceId??selection?.id))??graph.edges.find(edge=>edge.id===selection?.edgeId);
@@ -419,7 +518,14 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
     if(item.category!==view)setView(item.category==='mechanical'?'mechanical':item.category);
     choose(item,{notify:false});
     if(frame)win.cancelAnimationFrame(frame);frame=win.requestAnimationFrame(()=>{
-      frame=0;[...canvas.querySelectorAll('[data-node-id]')].find(node=>node.dataset.nodeId===item.id)?.scrollIntoView({block:'nearest',inline:'nearest'});
+      frame=0;
+      const node=[...canvas.querySelectorAll('[data-node-id],[data-edge-id]')].find(el=>(el.dataset.nodeId??el.dataset.edgeId)===item.id);
+      if(!node)return;
+      const details=node.closest('details');if(details)details.open=true;
+      const box=node.getBoundingClientRect(),bounds=viewport.getBoundingClientRect();
+      viewport.scrollTop+=box.top+box.height/2-bounds.top-viewport.clientHeight/2;
+      viewport.scrollLeft+=box.left+box.width/2-bounds.left-viewport.clientWidth/2;
+      if(docked)inspector.classList.toggle('pd-left',node.getBoundingClientRect().left+box.width/2>bounds.left+viewport.clientWidth/2);
     });return true;
   }
   scope.addEventListener('change',()=>{filter=scope.value||undefined;lastSignature='';refresh();});
@@ -428,6 +534,8 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
     const index=views.findIndex(([id])=>id===view),next=event.key==='Home'?0:event.key==='End'?views.length-1:(index+(event.key==='ArrowRight'?1:-1)+views.length)%views.length;
     setView(views[next][0]);viewButtons.get(view).focus();
   });
+  const observer=docked&&win.ResizeObserver?new win.ResizeObserver(resize):null;
+  observer?.observe(viewport);
   const stop=subscribe?.(()=>refresh());refresh();
-  return {refresh,getGraph:()=>graph,focus,dispose(){if(disposed)return;disposed=true;if(frame)win.cancelAnimationFrame(frame);stop?.();shell.remove();}};
+  return {refresh,getGraph:()=>graph,focus,dispose(){if(disposed)return;disposed=true;if(frame)win.cancelAnimationFrame(frame);observer?.disconnect();stop?.();counts.remove();shell.remove();}};
 }

@@ -1,4 +1,5 @@
 import {prepareImportedMesh} from './imported-mesh.js';
+import {bodyPeripheralLinks,peripheralRoute} from '../system/peripheral-context.js';
 import {identityMeshPose} from './imported-mesh-schema.js';
 import {describeMechanicalModels,describeMechanicalRemoval,findMechanicalSelection,flattenMechanicalParts,mechanicalSelectionKey,mechanicalSystems} from './mechanical-models.js';
 import {confirmObjectAction,mountObjectActions,renameObject} from '../object-actions.js';
@@ -14,7 +15,7 @@ function installStyle(document) {
 
 /** One mechanical-parts sidebar; the complete assembly is rendered in the independent Models workspace. */
 export function mountImportedMeshPanel({container,controller,store,layer,models,showPreview,onError=()=>{},
-  importMesh,getBindings=()=>[],applySystem,locale='zh-CN'}) {
+  importMesh,inspectPeripheral,controllerLabel,getBindings=()=>[],applySystem,locale='zh-CN'}) {
   const document=container.ownerDocument,en=/^en\b/i.test(locale),tr=(zh,english)=>en?english:zh;
   const el=(tag,text='',className='')=>{const node=document.createElement(tag);node.textContent=text;node.className=className;return node;};
   const button=(zh,english)=>{const node=el('button',tr(zh,english),'v3-button');node.type='button';return node;};
@@ -64,7 +65,7 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
   const parentField=field(tr('几何父部件','Geometry parent'),parent),mountField=field(tr('安装刚体','Mount body'),mount);
   const translation=vector(tr('位置 · mm','Position · mm'),'.1'),rotation=vector(tr('转角 · °','Rotation · °'),'1'),scale=vector(tr('缩放 · 倍','Scale · factor'),'.01'),dimensions=vector(tr('尺寸 · mm','Dimensions · mm'),'.1');
   const primitiveFields=el('div','','v3-mesh-primitive');primitiveFields.append(field(tr('形状','Shape'),partShape),field(tr('颜色','Color'),color),dimensions.group);
-  const poseDetails=el('details','','v3-mesh-pose');poseDetails.open=true;poseDetails.append(el('summary',tr('位置与尺寸','Transform')),translation.group,rotation.group,scale.group,primitiveFields);
+  const poseDetails=el('details','','v3-mesh-pose');poseDetails.open=true;poseDetails.append(el('summary',tr('位置与尺寸','Transform')),translation.group,rotation.group,scale.group);
   const apply=button('保存修改','Save changes');apply.type='submit';
   const reset=button('恢复位姿','Reset pose'),remove=button('移除','Remove'),restore=button('恢复部件','Restore part');
   const commands=el('div','','v3-mesh-actions');commands.append(apply,reset,remove,restore);
@@ -72,7 +73,37 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
   const relation=el('p','','helper v3-mesh-relation');
   const identifiers=el('details','','v3-mesh-identifiers');identifiers.append(el('summary',tr('名称与几何层级','Name and geometry hierarchy')),field(tr('名称','Name'),name),parentField);
   const assemblyMount=button('设置所属装配的安装与碰撞','Set assembly mounting and collision');assemblyMount.classList.add('v3-mesh-assembly-link');
-  form.append(selectedHeader,meshSize,mountField,frameHelp,primitiveFields,poseDetails,identifiers,relation,assemblyMount,commands);
+  const routes=el('div','','v3-mesh-routes');routes.hidden=true;
+  form.append(selectedHeader,meshSize,routes,mountField,frameHelp,primitiveFields,poseDetails,identifiers,relation,assemblyMount,commands);
+  function showRoutes(physics,systems) {
+    const controllerId=physics?.controllerId;
+    const system=systems.find(item=>item.controllerId===controllerId)?.system;
+    const links=inspectPeripheral?bodyPeripheralLinks(system,physics?.body?.id):[];
+    const owner=links.length?controllerLabel?.(controllerId)??controllerId:'';
+    const key=JSON.stringify([controllerId,owner,links]);
+    if(routes.dataset.links===key)return;
+    routes.dataset.links=key;
+    routes.replaceChildren();
+    routes.hidden=!links.length;
+    if(!links.length)return;
+    const list=links.length>2?el('details'):routes;
+    const title=tr('驱动与反馈','Actuation and feedback')+' · '+owner;
+    if(list===routes)list.append(el('strong',title));
+    else{list.append(el('summary',title+' ('+links.length+')'));routes.append(list);}
+    for(const link of links){
+      const {instanceId,jointId,role,channels,type}=link;
+      const label=role==='mount'?tr('安装','Mount'):type==='sensor'?tr('反馈','Sensor'):
+        role==='child'?tr('驱动','Drive'):tr('带动','Drives');
+      const action=button('','');
+      action.dataset.instanceId=instanceId;
+      if(jointId)action.dataset.jointId=jointId;
+      const caption=[label,jointId, ...channels.map(channel=>'CH'+channel)].filter(Boolean).join(' · ');
+      action.append(el('span',caption),el('small',instanceId+' · '+peripheralRoute(link)));
+      action.title=tr('查看驱动与供电','Inspect wiring and power');
+      action.addEventListener('click',()=>void inspectPeripheral({controllerId,instanceId,jointId}).catch(onError));
+      list.append(action);
+    }
+  }
   const physics=el('details','','v3-mesh-physics');physics.hidden=true;
   const physicsSummary=el('summary',tr('碰撞与装配','Collision and assembly')),physicsText=el('p','','helper');
   const collisionShape=el('select');options(collisionShape,[['box',tr('包围盒','Box')],['sphere',tr('球形','Sphere')],['cylinder',tr('圆柱','Cylinder')]]);
@@ -225,6 +256,7 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     if (!selected || !model) {inspectorActions?.dispose();inspectorActions=null;inspectorActionKey='';return;}
     const key=JSON.stringify([current,model,info?.status]);
     selectedName.textContent=mechanicalDisplayName(selected,locale);
+    showRoutes(selected.physics,systems);
     partMeta.textContent='ID: '+(partId ?? model.id);
     partMeta.hidden=selectedName.textContent===(partId ?? model.id);
     const actionKey=JSON.stringify([currentKey,selected.name,selected.visible]);

@@ -108,9 +108,10 @@ export async function createSystemRunner({wasm, emu, clockHz, board, spec, mount
     run,
     observe,
     publish:publishLatest,
-    setPlayground(config) {
+    setPlayground(config,options) {
       if (!plant) throw new Error('There is no product physics plant in this controller.');
-      plantState=plant.setPlayground(config);
+      plantState=plant.setPlayground(config,options);
+      if(options?.reposition)writeFeedback();
       publishLatest();
       return observe();
     },

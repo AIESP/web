@@ -4,8 +4,16 @@ Unique project inputs (`kind: source`) use IndexedDB for both the original bytes
 and their content receipt. They commit in the same transaction. This includes
 large imported mechanical meshes, firmware binaries and retained CAD inputs;
 the per-asset limit remains 64 MiB and the logical project-store budget remains
-256 MiB by default. Rebuildable `derived` and `cache` assets can continue to use
-OPFS. The change does not copy source data into project JSON or public shares.
+256 MiB by default. Locally built firmware referenced by the project also
+commits with its metadata in IndexedDB. Other rebuildable `derived` and
+`cache` assets can use OPFS. This keeps the data out of public shares.
+
+When a legacy local build has a missing or damaged image, opening the project
+can retire the affected derived image set. The project retains its source
+files and a record of the unavailable build. Imported firmware, original
+models and other controllers' intact builds stay in place. The user can
+rebuild that target or explicitly select an import. Missing original files
+and temporary storage access failures do not qualify for this recovery.
 
 Legacy external source receipts are supported. A read or project save verifies
 the source size and SHA-256, writes its bytes and updated receipt together in

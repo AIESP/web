@@ -4,7 +4,8 @@
 async page=>{
   const assert=(value,message)=>{if(!value)throw Error(message);},checks=[];
   await page.setViewportSize({width:1280,height:900});
-  await page.waitForFunction(()=>!!window.diagram);
+  // The element id "diagram" is also a named window property while the ZIP loads.
+  await page.waitForFunction(()=>typeof window.diagram?.getGraph==='function'&&typeof window.getDiagramProject==='function');
   const baseline=await page.evaluate(()=>JSON.stringify(getDiagramProject()));
   assert(await page.locator('[data-kind="device"]').count()===5,'All five configured system peripherals must be visible.');
   assert(await page.locator('[data-kind="controller"]').count()===2,'Both project controllers must be visible.');

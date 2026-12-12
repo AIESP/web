@@ -83,7 +83,29 @@ const pageFiles=createPageFileStore();
 const gpsLookups = new Map(), gpsMessages = new Map();
 const heldKeys = new Map();
 const consoleBuffers = {usb: '', uart0: '', uart1: ''};
-const unreadSerialPorts = new Set();
+const primaryUnread = new Set();
+// V3 can pin the console to a secondary guest without moving the legacy UI
+// nodes. Primary events and saved page state always stay in their own buffer.
+let consoleView=null;
+const visibleBuffers=()=>consoleView?.buffers??consoleBuffers;
+function visibleSerial(port){
+  const data=visibleBuffers()[port]??'';
+  return consoleView?.filter?consoleView.filter(data):data;
+}
+function refreshConsolePorts(){
+  const select=$('serial-port');
+  if(!select)return;
+  const board=consoleView?.board??product()?.runtime?.board;
+  const restricted=consoleView?.board?(isC5Board(board)||isSramOnlyBoard(board)):sramOption();
+  for(const option of select.options)option.disabled=restricted&&option.value!=='uart0'||isS31Board(board)&&option.value==='uart1';
+  if(select.selectedOptions[0]?.disabled)select.value='uart0';
+  renderSerialActivity();
+}
+function setConsoleView(view){
+  consoleView=view;
+  refreshConsolePorts();
+  appendConsole();
+}
 const statuses = {idle: '未启动', configured: '配置就绪', loading: '加载中', ready: '固件就绪', running: '运行中', paused: '已暂停', error: '运行失败', disposed: '已结束'};
 const errorMessages = {
   MODEL_UNAVAILABLE: '此产品的板级模型尚未实现，可配置和预览外观。',
@@ -130,6 +152,7 @@ function toast(message, isError = false) {
 }
 function renderSerialActivity() {
   const select=$('serial-port'),button=$('serial-port-activity');if(!select||!button)return;
+  const unreadSerialPorts=consoleView?.unread??primaryUnread;
   unreadSerialPorts.delete(select.value);
   for(const option of select.options){if(option.disabled)unreadSerialPorts.delete(option.value);option.textContent=option.value.toUpperCase()+(unreadSerialPorts.has(option.value)?' •':'');}
   const target=[...unreadSerialPorts][0];button.hidden=!target;
@@ -143,7 +166,7 @@ function appendConsole() {
     consoleRenderPending = false;
     const output = $('serial-output'); if (!output) return;
     const atBottom = output.scrollTop + output.clientHeight >= output.scrollHeight - 30;
-    output.textContent = consoleBuffers[$('serial-port')?.value || 'uart0'] || '';
+    output.textContent = visibleSerial($('serial-port')?.value || 'uart0');
     if (atBottom) output.scrollTop = output.scrollHeight;
   });
 }
@@ -350,7 +373,7 @@ function onRuntimeEvent(event) {
     if (Object.hasOwn(consoleBuffers, event.source)) {
       consoleBuffers[event.source] = (consoleBuffers[event.source] + event.data).slice(-65536);
       if (event.source === ($('serial-port')?.value || 'uart0')) appendConsole();
-      else if(event.data&&!unreadSerialPorts.has(event.source)){unreadSerialPorts.add(event.source);renderSerialActivity();}
+      else if(event.data&&!primaryUnread.has(event.source)){primaryUnread.add(event.source);if(!consoleView?.buffers)renderSerialActivity();}
     } else log(event.data);
   }
   else if (event.type === 'error') { text('load-status', errorMessages[event.error.code] || event.error.message); if(!busy)report(event.error); }
@@ -468,7 +491,7 @@ function renderProduct() {
   const selected = product(); if (!selected) return;
   const kind=$('firmware-kind');
   if(kind){const option=kind.querySelector('[value="sram-app"]');if(sramOption()){if(!option)kind.append(new Option('SRAM 应用直启','sram-app'));}else{if(kind.value==='sram-app')kind.value='merged';option?.remove();}}
-  if($('serial-port')){for(const option of $('serial-port').options)option.disabled=sramOption()&&option.value!=='uart0'||isS31Board(product()?.runtime?.board)&&option.value==='uart1';if($('serial-port').selectedOptions[0]?.disabled)$('serial-port').value='uart0';}renderSerialActivity();
+  refreshConsolePorts();
   if($('firmware-file')){$('firmware-file').multiple=!sramProduct();$('firmware-file').accept=sramProduct()?'.bin,application/octet-stream':'.bin,.json,application/octet-stream';}
   if($('firmware-folder'))$('firmware-folder').closest('label').hidden=sramProduct();
   const localTitle=document.querySelector('#firmware-local .upload-area strong');if(localTitle)localTitle.textContent=sramProduct()?'选择 SRAM 应用镜像':'选择镜像或构建文件';
@@ -1199,17 +1222,26 @@ function setupEvents() {
   });
   bind('fullscreen', 'click', () => action(() => viewerLayout?.toggle()));
   bind('capture-frame', 'click', () => action(async () => { const frame = await runtime.capture({format: 'png'}); const link = element('a'); link.href = frame.dataUrl; link.download = `${scene.productId}-frame-${frame.frameNumber}.png`; link.click(); }));
-  bind('clear-console', 'click', () => { for (const port of Object.keys(consoleBuffers)) consoleBuffers[port] = ''; unreadSerialPorts.clear();renderSerialActivity();text('serial-output', ''); });
+  bind('clear-console', 'click', () => { const buffers=visibleBuffers();for(const port of Object.keys(buffers))buffers[port]='';(consoleView?.unread??primaryUnread).clear();renderSerialActivity();text('serial-output',''); });
   for(const button of document.querySelectorAll('[data-copy-log]'))button.addEventListener('click',async()=>{
     const port=$('serial-port')?.value||'uart0',limit=button.dataset.copyLog;
-    const result=prepareConsoleCopy(consoleBuffers[port]||'',limit==='all'?'all':Number(limit));
+    const result=prepareConsoleCopy(visibleSerial(port),limit==='all'?'all':Number(limit));
     if(!result.count){toast('当前串口暂无可复制的日志。');return;}
     try { await copy(result.text,`已复制 ${result.count} 条日志（${port.toUpperCase()}）。`,'浏览器不允许复制，请选中串口日志后手动复制。'); }
     catch { toast('浏览器不允许复制，请选中串口日志后手动复制。',true); }
   });
-  bind('serial-port', 'change', () => { text('serial-output', consoleBuffers[$('serial-port').value] || ''); $('serial-output').scrollTop = $('serial-output').scrollHeight;renderSerialActivity(); });
+  bind('serial-port', 'change', () => { text('serial-output', visibleSerial($('serial-port').value)); $('serial-output').scrollTop = $('serial-output').scrollHeight;renderSerialActivity(); });
   bind('serial-port-activity','click',()=>{const select=$('serial-port'),target=$('serial-port-activity').dataset.port;if(![...select.options].some(option=>option.value===target&&!option.disabled))return;select.value=target;select.dispatchEvent(new Event('change'));select.focus();});
-  bind('serial-form', 'submit', event => { event.preventDefault(); action(async () => { const input = $('serial-input'); if (!input.value) return; await runtime.input({type: 'serial', port: $('serial-port').value, data: input.value + '\n'}); input.value = ''; }); });
+  bind('serial-form','submit',event=>{
+    event.preventDefault();
+    const view=consoleView,input=$('serial-input'),message=input.value,port=$('serial-port').value;
+    if(!message)return;
+    action(async()=>{
+      if(view?.send)await view.send(port,message);
+      else await runtime.input({type:'serial',port,data:message+'\n'});
+      if(consoleView===view&&input.value===message&&$('serial-port').value===port)input.value='';
+    });
+  });
   bind('add-accessory', 'click', () => action(() => addAccessory($('accessory-select').value)));
   bind('accessory-brand','change',()=>renderAccessoryChoices({group:ALL_ACCESSORY_INTERFACES}));
   bind('accessory-interface','change',()=>renderAccessoryChoices());
@@ -1478,7 +1510,7 @@ async function init() {
       return services.execute('run_start');
     };
     const workbench=await mountV3Workbench({api,sceneView,networkMount,getScene,getCatalog:()=>({...catalog,accessories:allDefinitions()}),
-      actions:{configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
+      actions:{consoleView:{set:setConsoleView,render:()=>{renderSerialActivity();appendConsole();}},configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
         start:doRun,
         pause:async()=>{await releaseViewInputs();return services.execute('run_pause');},
         restart:async()=>{await releaseViewInputs();return services.execute('run_restart');},

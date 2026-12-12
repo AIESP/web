@@ -24,6 +24,8 @@ const MAX_BUILD_DISK: u64 = 512 * 1024 * 1024;
 const BUILD_TIMEOUT: Duration = Duration::from_secs(180);
 pub const RESULT_TTL: Duration = Duration::from_secs(15 * 60);
 
+// Keep millisecond UART and control-loop deadlines representable on both chips.
+pub const FREERTOS_TICK_HZ: u16 = 1000;
 const SDKCONFIG: &str = r#"CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
 CONFIG_FREERTOS_UNICORE=y
@@ -197,6 +199,7 @@ struct BuildReceipt {
     sdk_version: &'static str,
     compiler_version: &'static str,
     source_sha256: String,
+    freertos_tick_hz: u16,
     flash_bytes: usize,
     artifacts: Vec<ArtifactMeta>,
 }
@@ -346,7 +349,7 @@ impl Job {
             "idf_component_register(SRCS {} INCLUDE_DIRS \".\" PRIV_REQUIRES driver esp_driver_gpio esp_driver_i2c esp_driver_ledc esp_driver_uart esp_driver_spi esp_adc esp_timer)\n",
             files.join(" ")
         );
-        let sdkconfig = format!("CONFIG_IDF_TARGET=\"{}\"\n{SDKCONFIG}", self.target.target());
+        let sdkconfig = format!("CONFIG_IDF_TARGET=\"{}\"\nCONFIG_FREERTOS_HZ={FREERTOS_TICK_HZ}\n{SDKCONFIG}", self.target.target());
         for (name, content) in [("CMakeLists.txt", CMAKE), ("sdkconfig.defaults", &sdkconfig), ("main/CMakeLists.txt", &component)] {
             fs::write(path.join(name), content).map_err(|_| scratch_error.clone())?;
         }
@@ -502,6 +505,11 @@ fn collect_artifacts(project: &Path, request: &BuildRequest, target: BuildChip) 
     if !root.starts_with(project) {
         return Err(ARTIFACT_ERROR);
     }
+    let config = load_artifact(&root, "config/sdkconfig.json", 512 * 1024)?;
+    let sdk: serde_json::Value = serde_json::from_slice(&config).map_err(|_| ARTIFACT_ERROR)?;
+    if sdk["FREERTOS_HZ"].as_u64() != Some(u64::from(FREERTOS_TICK_HZ)) {
+        return Err(BuildError::new("BUILD_TIMING_MISMATCH", "The ESP-IDF tick rate differs from the build profile."));
+    }
     let json = load_artifact(&root, "flasher_args.json", 32 * 1024)?;
     let layout: Layout = serde_json::from_slice(&json).map_err(|_| ARTIFACT_ERROR)?;
     if layout.extra_esptool_args.chip != target || layout.flash_files.len() != 3
@@ -551,6 +559,7 @@ fn collect_artifacts(project: &Path, request: &BuildRequest, target: BuildChip) 
     let source = serde_json::to_vec(&request.files).expect("serializable input map");
     Ok(Output { files, receipt: BuildReceipt {
         build_id: request.id.clone(), profile: target.id(), target, device: request.device.clone(), sdk_version: SDK_VERSION,
+        freertos_tick_hz: FREERTOS_TICK_HZ,
         compiler_version: COMPILER_VERSION, source_sha256: sha256(&source), flash_bytes: FLASH_BYTES, artifacts,
     } })
 }

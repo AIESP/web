@@ -2,7 +2,7 @@
 // geometry list so cameras, collision and geometric LiDAR share their poses.
 import {createGroundLandscapeObjects,createGroundFoliageMaterial} from './ground-landscape.js';
 import {mergeGeometries} from './vendor/BufferGeometryUtils.js';
-import {roadSegmentFrame} from './road-geometry.js';
+import {roadSegmentFrame,sampleRoadAlignment} from './road-geometry.js';
 const box = (id,sizeM,positionM,role,extra={}) =>
   ({id,shape:'box',sizeM,positionM,color:'#878d86',solid:true,role,...extra});
 const cylinder = (id,radiusM,heightM,positionM,role,extra={}) =>
@@ -86,6 +86,38 @@ function cableBridgeObjects(network) {
   return objects;
 }
 
+// Fit the contact boxes to the same offset curves as the rendered sidewalks.
+// Split curved spans at their midpoint until each edge misses the guide curve
+// by at most 4 cm. A long straight does not need extra collision bodies.
+function roadsideContacts(road,objects,length) {
+  const half=road.widthM/2;
+  let index=0;
+  for (const side of [-1,1]) {
+    const point=(at,offset)=>sampleRoadAlignment(road,at,side*(half+offset)).positionM;
+    const addSegment=(start,end)=>{
+      const middle=(start+end)/2;
+      const a=point(start,.14),b=point(end,.14),c=point(middle,.14);
+      if(end-start>.5 && Math.hypot(c[0]-(a[0]+b[0])/2,c[2]-(a[2]+b[2])/2)>.04){
+        addSegment(start,middle);
+        addSegment(middle,end);
+        return;
+      }
+      if(c[1]>.1)return;
+      const piece=(role,width,height,first,last)=>{
+        const centre=first.map((value,i)=>(value+last[i])/2);
+        const frame=roadSegmentFrame(first,last);
+        centre[1]+=height/2;
+        objects.push(box('furniture-'+role+'-'+road.id+'-'+index+'-'+side,
+          [width,height,frame.lengthM+.03],centre,role,{rotationRad:frame.rotationRad}));
+      };
+      piece('curb',.18,.18,a,b);
+      piece('sidewalk',2.1,.16,point(start,1.28),point(end,1.28));
+      index++;
+    };
+    for(let at=16;at<length-16-.001;at+=12)addSegment(at,Math.min(at+12,length-16));
+  }
+}
+
 export function createGroundFurniture(network) {
   const objects=[];
   const roads=network.roads.filter(road=>road.pointsM.length>1);
@@ -112,18 +144,7 @@ export function createGroundFurniture(network) {
         beside(lamp,side*(width/2+1.4),3.6),'street-lamp',
         {rotationRad:[0,lamp.yaw+(side<0?Math.PI:0),0],fixtureHeightM:7.2}));
     }
-    if(road.role==='urban') {
-      for(let distance=16,index=0;distance<length-16;distance+=12,index++) {
-        const section=Math.min(12,length-16-distance),middle=groundRoadFrame(road,distance+section/2);
-        if(middle.positionM[1]>.1||section<1) continue;
-        for(const side of [-1,1]) {
-          objects.push(box('furniture-curb-'+road.id+'-'+index+'-'+side,[.18,.18,section+.03],
-            beside(middle,side*(width/2+.14),.09),'curb',{rotationRad:[0,middle.yaw,0]}));
-          objects.push(box('furniture-sidewalk-'+road.id+'-'+index+'-'+side,[2.1,.16,section+.03],
-            beside(middle,side*(width/2+1.28),.08),'sidewalk',{rotationRad:[0,middle.yaw,0]}));
-        }
-      }
-    }
+    if(road.role==='urban' && length>34)roadsideContacts(road,objects,length);
   }
   const zone = id=>network.zones.find(item=>item.id===id);
   const fixture = (id,offset,size,role,extra={})=>{

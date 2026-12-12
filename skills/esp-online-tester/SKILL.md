@@ -13,7 +13,13 @@ Read [the API reference](references/api.md) for commands and [configuration and 
 
 ## Choose the agent workflow
 
-The implemented entry points are `window.espTester` and the origin-bound iframe RPC, not a dedicated MCP server. Read [agent workflows and audio/network boundaries](references/agent-workflows.md) for unattended tests, failure diagnosis, SoftAP provisioning and streaming integration.
+For a project in `?workbench=3`, wait for `window.aiespWorkbench` and call `await window.aiespWorkbench.execute(name, args)` in the page. Use `controller_list` to identify the actual devices and their source scopes. Include the intended `controllerId` explicitly. Check `firmware_status` before loading, and keep a local build separate from an imported image. Use `system_trace` for the bus, power, joint and part bindings, and `run_signals` to check physical movement in addition to the guest's serial reply.
+
+For a blank simulated Core2 v1.1 or StopWatch, select a generic drive with `actuator_presets`, then preview `system_example` with `actuatorPreset` and validate it with `system_validate`. Applying a system stops the affected execution. Inspect `system_control_example` for the actual PWM channels before changing source. `system_control_install` initializes an untouched blank source template and serial buttons. Use `serial_commands_read` and send a selected button's exact data via `run_send_serial` only when exercising the running firmware.
+
+For a course, read `playground_status` and `playground_trial_read` before choosing a rule. `playground_trial_start` measures simulated time and device-scale metres. Vehicle commands and sampling are separate. Check the final status, measured values and actual elapsed time. After a manual run use `playground_trial_finish`. A timed trial finishes on a physics sample. `playground_reset_start` preserves the program and remaining battery charge.
+
+Single-device automation uses `window.espTester` or origin-bound iframe RPC. Read [agent workflows and audio/network boundaries](references/agent-workflows.md) for unattended tests, failure diagnosis, SoftAP provisioning and streaming integration.
 
 | Task | Implemented entry points |
 | --- | --- |

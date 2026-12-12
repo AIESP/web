@@ -31,6 +31,26 @@ export function validateBuildDevice(product,receipt) {
   }
 }
 
+// An imported binary or a catalog image has no verified correspondence to the
+// editable files. Check the exact source scope used by build() and load().
+export async function inspectFirmwareBuild(target,product) {
+  const {files,build,scene}=target;
+  const artifact=build.lastBuild;
+  const sourceFingerprint=await digestFiles(files);
+  const selected=build.selection?.type??(scene.firmware?'scene':build.imported?'import':artifact?'build':null);
+  let state=build.unavailableBuild?'unavailable':'missing';
+  if(artifact){
+    state=sourceFingerprint===artifact.sourceFingerprint?'current':'stale';
+    try{validateBuildDevice(product,artifact.receipt);}
+    catch(error){if(error.code!=='BUILD_TARGET_MISMATCH')throw error;state='mismatch';}
+  }
+  return {controllerId:target.id??'primary',productId:scene.productId,root:target.firmware?.root??'',
+    files:Object.keys(files).length,sourceFingerprint,selected,buildState:state,
+    hasImport:!!build.imported,
+    builtTickHz:Number.isSafeInteger(artifact?.receipt?.freertosTickHz)?artifact.receipt.freertosTickHz:null,
+    builtFingerprint:artifact?.sourceFingerprint??null,profile:firmwareBuildTarget(product)?.profile??null};
+}
+
 function fileWithPath(bytes,path) {
   safeProjectPath(path);
   const file = new File([bytes],path.split('/').at(-1));
@@ -96,7 +116,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
   prepareDownloadSource,recoverDownloadSource,
 }) {
   let client = null;
-  let profiles = [];
+  let profiles = [],hostTickHz=null;
   let deviceBinding = false;
   let receipt = null;
   let projectId = null;
@@ -146,6 +166,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
     const selection = project.build.selection;
     if (source==='project') source=selection?.type==='build'?'build':selection?.type==='import'?'import':selection?.type==='scene'?'scene':project.scene?.firmware?'scene':project.build.imported?'import':'build';
     if (source==='build') {
+      if(!project.build.lastBuild&&project.build.unavailableBuild)throw projectError('BUILD_UNAVAILABLE','The saved build is unavailable. Rebuild or explicitly select an imported firmware.');
       if (!project.build.lastBuild) throw projectError('NO_BUILD','Build the project firmware first.');
       const {receipt} = project.build.lastBuild;
       if (project.primary===false && !receipt?.device) {
@@ -184,12 +205,20 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
       return {connected:!!client, profile:target?.profile ?? null, profiles:[...profiles], device:target?.device ?? null,
         artifact:derived.lastBuild ?? null, localFirmware:!!derived.imported,selection:derived.selection??null};
     },
+    async inspect(controllerId){
+      const project=targetView(controllerId),context=contextFor(controllerId),product=productFor(project);
+      const info=await inspectFirmwareBuild(project,product);
+      assertRouteCurrent(controllerId,context);
+      return {...info,hostTickHz,connected:!!client,canBuild:supportsProduct(product,{controllerId})};
+    },
     attached:() => !!client,
+    tickHz:()=>hostTickHz,
     supportsProduct,
     async connect(options) {
       const candidate = createFirmwareClient(options);
       const health = await candidate.health();
       client = health.buildAvailable===false ? null : candidate;
+      hostTickHz=client&&Number.isSafeInteger(health.freertosTickHz)&&health.freertosTickHz>0&&health.freertosTickHz<=1000?health.freertosTickHz:null;
       deviceBinding = !!client && Array.isArray(health.profiles);
       profiles = !client ? [] : deviceBinding ? health.profiles.map(profile=>profile.profile) : [health.profile];
       notify(emit,{type:'build-connection',connected:!!client,profile:health.profile,profiles:[...profiles]});
@@ -198,6 +227,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
     disconnect() {
       client = null;
       profiles = [];
+      hostTickHz=null;
       deviceBinding = false;
       notify(emit,{type:'build-connection',connected:false});
     },
@@ -247,6 +277,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
       const current = targetView(controllerId);
       const lastBuild = {...selection,sourceFingerprint,receipt:result.receipt};
       const nextBuild = {...current.build,lastBuild};
+      delete nextBuild.unavailableBuild;
       const nextResources = [...current.resources.filter(item => item.type!=='firmware-file' || item.group!=='build'), ...resources];
       if (scoped) {
         await applyTargetBuild(controllerId,nextBuild,nextResources,{
@@ -342,7 +373,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
         const resolved=await resolveSource(project,{verifyBuild:false});
         return resolved.source.file||resolved.source.files?resolved.source:null;
       } catch (error) {
-        if (error.code==='BUILD_TARGET_MISMATCH') return null;
+        if (error.code==='BUILD_TARGET_MISMATCH'||error.code==='BUILD_UNAVAILABLE') return null;
         throw error;
       }
     },

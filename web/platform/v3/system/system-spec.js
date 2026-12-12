@@ -1,4 +1,5 @@
-import {validateElectronics} from './electronics.js';
+import {listActuatorPresets, instantiateActuatorPreset} from './actuator-presets.js';
+import {benchBus, validateElectronics} from './electronics.js';
 import {validateProductPlantSpec} from './product-plant-spec.js';
 import {createProductPlantExampleSpec} from './product-plant-example.js';
 
@@ -45,19 +46,46 @@ export function validateSystemSpec(spec, board, {productId, accessoryIds = []} =
   return {type:'aiesp-system', version:1, electronics, plant};
 }
 
-export function createBenchSystemSpec({mechanics = true} = {}) {
+function singleDriveBench(plant, presetId) {
+  const preset = listActuatorPresets().find(item => item.id === presetId);
+  if (!preset) throw new TypeError('Unknown actuator preset.');
+  const position = preset.kind === 'pwm-position';
+  const joint = plant.joints.find(item => item.id === (position ? 'tilt' : 'axle'));
+  const voltage = preset.physical.referenceVoltageV;
+  plant.name = position ? 'Servo arm' : 'Driven wheel';
+  plant.joints = [joint];
+  plant.bodies = plant.bodies.filter(({id}) => ['ground',joint.parentId,joint.childId].includes(id));
+  plant.sensors[0].jointId = joint.id;
+  plant.actuators = [instantiateActuatorPreset(presetId, {
+    id:'drive-' + joint.id, jointId:joint.id, pwmInstanceId:'pwm', channel:0,
+    reverseChannel:preset.kind === 'dual-pwm-dc' ? 1 : undefined, limitsRad:joint.limitsRad,
+  })];
+  // Example supply only. Keep the curve within the selected motor and PCA limits.
+  const cutoff = voltage * 0.72;
+  Object.assign(plant.battery, {
+    nominalVoltageV:voltage, cutoffVoltageV:cutoff,
+    openCircuitVoltageCurve:[[0,cutoff],[0.4,voltage*0.92],[1,voltage]],
+  });
+}
+
+export function createBenchSystemSpec({mechanics = true, board = 'stopwatch', actuatorPreset} = {}) {
+  const route = benchBus(board);
+  if (!route) throw new TypeError('Select a StopWatch or Core2 v1.1 controller for the bench.');
+  if (actuatorPreset !== undefined && !mechanics) throw new TypeError('An actuator requires mechanics.');
+  const plant = mechanics ? createProductPlantExampleSpec() : null;
+  if (actuatorPreset !== undefined) singleDriveBench(plant, actuatorPreset);
   return {
     type:'aiesp-system',
     version:1,
     electronics:{
       version:1,
-      board:'stopwatch',
-      port:'grove',
+      board,
+      port:route.port,
       devices:[
-        {instanceId:'pwm',kind:'pca9685',address:0x40,connected:true,logicVoltageV:3.3,servoVoltageV:5,outputEnabled:true},
+        {instanceId:'pwm',kind:'pca9685',address:route.pwmAddress,connected:true,logicVoltageV:3.3,servoVoltageV:plant?.battery.nominalVoltageV ?? 5,outputEnabled:true},
         {instanceId:'angle',kind:'as5600',address:0x36,connected:true,logicVoltageV:3.3},
       ],
     },
-    plant:mechanics ? createProductPlantExampleSpec() : null,
+    plant,
   };
 }

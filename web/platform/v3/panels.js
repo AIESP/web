@@ -1,6 +1,6 @@
 // The layout owns DOM placement only. Devices, workers and subscriptions belong to the page.
 export const WORKBENCH_SPACES = Object.freeze(['program','build','simulate']);
-export const PANEL_TYPES = Object.freeze(['device','scene','models','code','connections','serial','sensors','properties','mechanics','environment','network','timeline','build-output','tests']);
+export const PANEL_TYPES = Object.freeze(['device','scene','models','code','connections','serial','sensors','properties','mechanics','environment','network','timeline','build-output','tests','course-trials','motion']);
 const bands = new Set(['desktop','compact','tablet','mobile']);
 export function workbenchBand(width) {
   if(!Number.isFinite(width)||width<0)throw new TypeError('Supply a finite viewport width.');
@@ -8,7 +8,7 @@ export function workbenchBand(width) {
 }
 export function defaultPanelOrder(space,band) {
   if(!WORKBENCH_SPACES.includes(space)||!bands.has(band))throw new TypeError('Unknown workspace or responsive band.');
-  const orders={program:['code','device','build-output','serial','tests'],build:['device','models','connections','sensors','properties'],simulate:['device','scene','sensors','environment','timeline','serial']};
+  const orders={program:['code','device','build-output','serial','tests'],build:['device','models','connections','sensors','properties'],simulate:['device','scene','sensors','course-trials','environment','timeline','serial']};
   const order=[...orders[space]];if(band!=='mobile'&&space!=='program')order.splice(order.indexOf('sensors')+1,0,'mechanics');return order;
 }
 export function sanitizeDockLayout(value,allowed=PANEL_TYPES) {
@@ -54,7 +54,15 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
   const activateHeaderGroup=()=>headerGroup?.activePanel?.api.setActive();
   headerActions?.addEventListener('focusin',activateHeaderGroup);
   const headerPointer=event=>{activateHeaderGroup();event.stopPropagation();};headerActions?.addEventListener('pointerdown',headerPointer);
-  const schedule=()=>{if(scheduled||disposed)return;scheduled=win.requestAnimationFrame(()=>{scheduled=0;if(disposed)return;placeHeaderActions();resize();if(!restoring)onChange(getState());});};
+  // A layout restore can leave the lower group's tools focused. Dockview
+  // also fires transient active-panel events while removing old groups.
+  // Reconcile the shared renderer with the *visible* tabs after each change.
+  function syncVisiblePanels(){
+    if(restoring||disposed||!dock)return;
+    const visible=dock.groups.map(group=>group.activePanel?.id).filter(Boolean);
+    onActive(dock.activePanel?.id,visible);
+  }
+  const schedule=()=>{if(scheduled||disposed)return;scheduled=win.requestAnimationFrame(()=>{scheduled=0;if(disposed)return;placeHeaderActions();syncVisiblePanels();resize();if(!restoring)onChange(getState());});};
   dock=createDockview(container,{
     theme:{...themeLight,gap:8},disableFloatingGroups:true,disableDnd:band==='mobile',singleTabMode:'default',
     createRightHeaderActionComponent(group){
@@ -97,18 +105,20 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
     catch(error){delete layouts[key()];defaults();onError(error);}
     finally{
       if(activeSpace==='simulate'&&dock.getPanel('device')&&!dock.getPanel('scene'))add('scene',{referencePanel:'device',direction:'within'},true);
-      restoring=false;layout();schedule();
+      restoring=false;layout();syncVisiblePanels();schedule();
     }
   }
   function layout(){if(disposed)return;const width=container.clientWidth,height=container.clientHeight;if(width>0&&height>0)dock.layout(width,height);placeHeaderActions();for(const sash of container.querySelectorAll('.dv-sash')){const horizontal=sash.parentElement?.parentElement?.classList.contains('dv-vertical');sash.dataset.v3Sash=horizontal?'rows':'columns';sash.title=horizontal?tr('拖动调整上下区域高度','Drag to resize upper and lower areas'):tr('拖动调整分组宽度','Drag to resize panel groups');sash.setAttribute('aria-label',sash.title);}resize();}
   const observer=new ResizeObserver(layout);observer.observe(container);
-  const subscriptions=[dock.onDidLayoutChange(()=>{if(!restoring&&!disposed){try{layouts[key()]=capture();}catch(error){onError(error);}schedule();}}),dock.onDidActivePanelChange(event=>{onActive(event?.panel?.id);schedule();})];
+  const subscriptions=[dock.onDidLayoutChange(()=>{if(!restoring&&!disposed){try{layouts[key()]=capture();}catch(error){onError(error);}schedule();}}),dock.onDidActivePanelChange(()=>{syncVisiblePanels();schedule();})];
   restoreCurrent();
   return {
     dock,getState,
     setSpace(next){if(!WORKBENCH_SPACES.includes(next))throw new TypeError('Unknown workspace.');if(next===activeSpace)return;layouts[key()]=capture();activeSpace=next;restoreCurrent();},
     setBand(next){if(!bands.has(next))throw new TypeError('Unknown responsive band.');if(next===activeBand)return;layouts[key()]=capture();activeBand=next;restoreCurrent();},
-    open(id,{split=false}={}){const existing=dock.getPanel(id);if(existing){existing.api.setActive();return existing;}const reference=dock.activePanel||dock.panels[0];const panel=add(id,reference?{referencePanel:reference.id,direction:split&&activeBand!=='mobile'?'right':'within'}:undefined);schedule();return panel;},
+    open(id,{split=false}={}){const existing=dock.getPanel(id);if(existing){existing.api.setActive();return existing;}const reference=(!split&&id==='motion'&&dock.getPanel('device'))||
+        (!split&&['course-trials','sensors','mechanics','serial'].includes(id)&&(dock.getPanel('sensors')||dock.getPanel('build-output')))||
+        dock.activePanel||dock.panels[0];const panel=add(id,reference?{referencePanel:reference.id,direction:split&&activeBand!=='mobile'?'right':'within'}:undefined);schedule();return panel;},
     close(id){dock.getPanel(id)?.api.close();schedule();},
     maximize(id){const panel=dock.getPanel(id)||dock.activePanel;if(!panel)return;if(panel.group.api.isMaximized())panel.group.api.exitMaximized();else panel.group.api.maximize();schedule();},
     reset(){delete layouts[key()];restoreCurrent();},

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
+import {createGroundTraffic} from '../web/platform/v3/playground/ground-traffic.js';
+import {resolveGroundScenario} from '../web/platform/v3/playground/ground-scenarios.js';
+import {createGroundFurniture} from '../web/platform/v3/playground/ground-furniture.js';
+import {sampleRoadAlignment} from '../web/platform/v3/playground/road-geometry.js';
 import {createGroundNetwork} from '../web/platform/v3/playground/ground-network.js';
 
 const network=createGroundNetwork();
@@ -118,4 +122,71 @@ test('ground objects have unique stable IDs and finite bounded contact descripti
     if (item.sizeM) assert.ok(item.sizeM.every(value=>Number.isFinite(value)&&value>0),item.id);
   }
   assert.ok(network.objects.filter(item=>item.solid).length<12_000,'expanded campus contact proxy budget');
+});
+
+test('every painted urban crossing spans a real, connected approach with its own width',()=>{
+  const crossings=network.objects.filter(item=>['zebra','stop-line'].includes(item.marking));
+  for(const item of crossings){
+    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(...item.rotationRad));
+    for(const side of [-1,1])for(const end of [-1,1]){
+      const corner=new THREE.Vector3(side*item.sizeM[0]/2,0,end*item.sizeM[2]/2)
+        .applyQuaternion(q).add(vector(item.positionM));
+      assert.ok(touchesPavement(corner.toArray()),item.id);
+    }
+  }
+  for(const zone of network.zones.filter(zone=>zone.junction)){
+    assert.equal(zone.roadIds.length,4);
+    for(const id of zone.roadIds) {
+      assert.ok(zone.roadIds.every(other=>other===id||road(id).links.includes(other)),id);
+    }
+  }
+});
+
+test('the turn across opposing traffic uses the through lane and the non-signal test has a separate crossing',()=>{
+  const left=resolveGroundScenario('unprotected-left',network);
+  const local=resolveGroundScenario('unsignalised-junction',network);
+  const lights=resolveGroundScenario('signalised-junction',network);
+  assert.equal(lights.zone.junction.signals,true);
+  assert.equal(local.zone.junction.signals,false);
+  assert.notEqual(lights.zoneId,local.zoneId);
+  for(const scenario of [left,local,resolveGroundScenario('red-light-crossing',network)]){
+    const traffic=createGroundTraffic({network,scenario});
+    const samples=[];
+    for(let timeS=0;timeS<=8;timeS+=.25){
+      const actor=traffic.update({timeS,vehiclePositionM:scenario.spawn.positionM}).actors[0];
+      const [x,,z]=actor.positionM;
+      assert.ok(touchesPavement([x,0,z]),scenario.id);
+      samples.push(actor);
+    }
+    if(scenario===left){
+      assert.equal(samples[0].roadId,'urban-north');
+      assert.equal(samples.at(-1).roadId,'urban-main');
+      assert.ok(samples.every(item=>item.positionM[0]<scenario.zone.positionM[0]));
+      assert.ok(samples[0].positionM[2]<scenario.zone.positionM[2]&&samples.at(-1).positionM[2]>scenario.zone.positionM[2]);
+    }else{
+      assert.ok(samples.every(item=>item.positionM[2]>scenario.zone.positionM[2]));
+      assert.ok(samples[0].positionM[0]<scenario.zone.positionM[0]&&samples.at(-1).positionM[0]>scenario.zone.positionM[0]);
+    }
+  }
+});
+
+test('the collision proxies leave room for a wheeled body through both lanes of the new streets',()=>{
+  const {objects}=createGroundFurniture(network);
+  const streets=['city-west','city-middle-east','west-return-east','city-middle'];
+  const obstacles=objects.filter(item=>item.solid && item.positionM[1]-(item.sizeM?.[1]??item.heightM??0)/2<2.5)
+    .map(item=>({item,inverse:new THREE.Quaternion().setFromEuler(new THREE.Euler(...(item.rotationRad??[0,0,0]))).invert()}));
+  for(const id of streets){
+    const street=road(id);
+    for(let at=1;at<street.lengthM-1;at++)for(const side of [-1,1]){
+      const [x,,z]=sampleRoadAlignment(street,at,side*street.laneWidthM/2).point;
+      for(const {item,inverse} of obstacles){
+        const dx=x-item.positionM[0],dz=z-item.positionM[2];
+        if(Math.abs(dx)>30||Math.abs(dz)>30)continue;
+        const local=new THREE.Vector3(dx,0,dz).applyQuaternion(inverse);
+        const distance=item.shape==='box'?Math.hypot(Math.max(0,Math.abs(local.x)-item.sizeM[0]/2),
+          Math.max(0,Math.abs(local.z)-item.sizeM[2]/2)):Math.hypot(local.x,local.z)-item.radiusM;
+        assert.ok(distance>=1.1,`${id} at ${at} m hits ${item.id}`);
+      }
+    }
+  }
 });

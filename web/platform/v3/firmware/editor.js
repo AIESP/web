@@ -123,6 +123,7 @@ export function mountFirmwareEditor({
   let diffView = null;
   let diffHost = null;
   let view;
+  const buffers = new Map();
 
   function editorsExtensions(path, editable, label) {
     return [
@@ -186,13 +187,22 @@ export function mountFirmwareEditor({
 
   function setSource(path, content, locked) {
     if (disposed) return;
-    if (activePath === path && readOnly === locked && nativeText(view.state) === content) return;
     closeDiff({focus:false});
+    if (activePath === path && readOnly === locked && nativeText(view.state) === content) return;
+    if (path && activePath && activePath!==path && !readOnly) {
+      buffers.set(activePath,{state:view.state,top:view.scrollDOM.scrollTop,left:view.scrollDOM.scrollLeft});
+      if (buffers.size>8) buffers.delete(buffers.keys().next().value);
+    }
+    const previous=buffers.get(path);
+    buffers.delete(path);
+    const reuse=previous && !locked && nativeText(previous.state)===content;
     sourceSession++;
     activePath = path;
     readOnly = locked;
     clearStatus();
-    view.setState(makeSourceState(path, content, !locked));
+    view.setState(reuse?previous.state:makeSourceState(path, content, !locked));
+    view.scrollDOM.scrollTop=reuse?previous.top:0;
+    view.scrollDOM.scrollLeft=reuse?previous.left:0;
     paintDiagnostics();
   }
 
@@ -228,7 +238,7 @@ export function mountFirmwareEditor({
       }
       setSource(path, content, readOnly);
     },
-    clearFile() { setSource(null, '', true); },
+    clearFile() { buffers.clear();setSource(null, '', true); },
     getValue() { return nativeText(view.state); },
     focus() { if (!disposed) (diffView ?? view).focus(); },
     flush,
