@@ -138,7 +138,7 @@
   --dv-inactivegroup-visiblepanel-tab-background-color:var(--panel); --dv-inactivegroup-visiblepanel-tab-color:var(--ink);
   --dv-activegroup-hiddenpanel-tab-background-color:var(--well); --dv-activegroup-hiddenpanel-tab-color:var(--muted);
   --dv-inactivegroup-hiddenpanel-tab-background-color:var(--well); --dv-inactivegroup-hiddenpanel-tab-color:var(--muted);
-  --dv-tab-font-size:11px; --dv-tabs-and-actions-container-height:34px; --dv-active-sash-color:var(--green);
+  --dv-active-sash-color:var(--green);
   --dv-drag-over-background-color:#4bb68b44; --dv-drag-over-border:1px solid var(--active-border);
   --dv-group-view-background-color:var(--panel); --dv-separator-border:var(--line); --dv-color:var(--ink);
 }

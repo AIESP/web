@@ -19,8 +19,20 @@ async page=>{
   const select=value=>page.locator('.v3-theme-choices label:has(input[value="'+value+'"])').click();
   const close=()=>page.keyboard.press('Escape');
   await ready(page);
+  const geometry=()=>page.evaluate(async()=>{
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    return ['.dv-tab','.dv-default-tab-content','.device-stage'].map(selector=>{
+      const node=document.querySelector(selector);
+      const {x,y,width,height}=node.getBoundingClientRect();
+      return [x,y,width,height,getComputedStyle(node).fontSize];
+    });
+  });
+  await page.emulateMedia({colorScheme:'light'});
+  await theme(page,'light','system');
+  const light=await geometry();
   await page.emulateMedia({colorScheme:'dark'});
   await theme(page,'dark','system');
+  check(JSON.stringify(await geometry())===JSON.stringify(light),'Theme moved the device viewport or resized panel tabs');
   await settings();
   const desktop=page.viewportSize();
   for(const size of [{width:320,height:568},{width:390,height:844},{width:844,height:390},desktop]){
