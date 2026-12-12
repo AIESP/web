@@ -36,8 +36,9 @@ export function sanitizeDockLayout(value,allowed=PANEL_TYPES) {
 export async function mountDockPanels({container,panels,headerActions,onChange=()=>{},onVisibility=()=>{},onActive=()=>{},onError=()=>{},resize=()=>{},space='build',band='desktop'}={}) {
   if(!container?.ownerDocument)throw new TypeError('A panel container is required.');
   await import('./vendor/dockview-core-8.11.1.min.js');
-  const {createDockview,themeLight}=globalThis['dockview-core'];
+  const {createDockview,themeLight,themeDark}=globalThis['dockview-core'];
   const doc=container.ownerDocument,win=doc.defaultView,definitions=new Map(panels.map(panel=>[panel.id,panel]));
+  const dockTheme=()=>({...(doc.documentElement.dataset.theme==='dark'?themeDark:themeLight),gap:8});
   const english=doc.documentElement.lang.toLowerCase().startsWith('en'),tr=(zh,en)=>english?en:zh;
   const parking=doc.createElement('div');parking.className='v3-panel-parking';parking.hidden=true;container.after(parking);
   for(const panel of panels)parking.append(panel.element);
@@ -64,7 +65,7 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
   }
   const schedule=()=>{if(scheduled||disposed)return;scheduled=win.requestAnimationFrame(()=>{scheduled=0;if(disposed)return;placeHeaderActions();syncVisiblePanels();resize();if(!restoring)onChange(getState());});};
   dock=createDockview(container,{
-    theme:{...themeLight,gap:8},disableFloatingGroups:true,disableDnd:band==='mobile',singleTabMode:'default',
+    theme:dockTheme(),disableFloatingGroups:true,disableDnd:band==='mobile',singleTabMode:'default',
     createRightHeaderActionComponent(group){
       const element=doc.createElement('div');element.className='v3-dock-header-actions';headerHolders.set(group.id,element);
       return {element,init(){placeHeaderActions();},dispose(){if(headerActions?.parentElement===element)parking.append(headerActions);headerHolders.delete(group.id);schedule();}};
@@ -114,6 +115,7 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
   restoreCurrent();
   return {
     dock,getState,
+    syncTheme(){dock.updateOptions({theme:dockTheme()});},
     setSpace(next){if(!WORKBENCH_SPACES.includes(next))throw new TypeError('Unknown workspace.');if(next===activeSpace)return;layouts[key()]=capture();activeSpace=next;restoreCurrent();},
     setBand(next){if(!bands.has(next))throw new TypeError('Unknown responsive band.');if(next===activeBand)return;layouts[key()]=capture();activeBand=next;restoreCurrent();},
     open(id,{split=false}={}){const existing=dock.getPanel(id);if(existing){existing.api.setActive();return existing;}const reference=(!split&&id==='motion'&&dock.getPanel('device'))||

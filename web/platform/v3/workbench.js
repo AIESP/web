@@ -2,6 +2,7 @@ import {openWorkflowGuide} from './workflow-guide.js';
 import {chooseProjectStarter} from './project-starter-dialog.js';
 import {sourceBinding,firmwareEntry,newSourcePath,defaultSourcePath,findProjectSource} from './firmware/source-navigation.js';
 import {mountDockPanels,workbenchBand,WORKBENCH_SPACES} from './panels.js';
+import {mountThemeSetting} from './theme.js';
 import {createTaskCheckpointStore} from './agent/task-checkpoints.js';
 import {mountObjectActions,confirmObjectAction} from './object-actions.js';
 import {tracePeripheral,peripheralRoute} from './system/peripheral-context.js';
@@ -78,6 +79,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   const report=error=>{onError(error);announce(error?.message||String(error),true);};
   const header=text('header','v3-header');header.id='v3-header';
   const brand=text('a','v3-brand');brand.href='./';brand.setAttribute('aria-label',aiText('AIESP 工作台',"AIESP Workbench"));brand.append(text('span','v3-brand-mark'),text('strong','','AIESP'));
+  const pulse=document.getElementById('v3-pulse')?.cloneNode(true);
+  if(pulse){pulse.removeAttribute('id');brand.firstChild.append(pulse);}
   const projectArea=text('div','v3-project-area'),projectButton=button(aiText('未命名项目',"Untitled project"),'v3-project-button','project'),saveState=text('span','v3-save-state',aiText('场景自动保存',"Scene autosave"));projectButton.id='v3-project-menu-button';projectButton.setAttribute('aria-haspopup','menu');projectButton.setAttribute('aria-expanded','false');
   const projectMenu=text('div','v3-menu');projectMenu.id='v3-project-menu';projectMenu.hidden=true;projectMenu.setAttribute('role','menu');projectButton.setAttribute('aria-controls',projectMenu.id);projectArea.append(projectButton,saveState,projectMenu);
   const spaces=text('nav','v3-spaces');spaces.setAttribute('aria-label',aiText('工作空间','Workspaces'));
@@ -341,6 +344,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   const generalList=text('div','v3-settings-list');
   const languageMount=legacyActions?.querySelector('[data-language-mount]');
   if(languageMount){const row=text('div','v3-setting-row'),label=text('label','v3-setting-label',aiText('语言','Language'));label.htmlFor='language-select';row.append(label,languageMount);generalList.append(row);}
+  const themeRow=text('div','v3-setting-row v3-theme-row');
+  generalList.append(themeRow);
   const sceneConfig=legacyActions?.querySelector('.header-config');
   if(sceneConfig){const row=text('div','v3-setting-row'),label=text('span','v3-setting-label',aiText('场景配置','Scene configuration')),toggle=sceneConfig.querySelector('[data-menu-toggle]');if(toggle?.firstChild?.nodeType===3)toggle.firstChild.nodeValue=aiText('导入 / 导出 ','Import / export ');row.append(label,sceneConfig);generalList.append(row);}
   if(legacyActions)for(const child of [...legacyActions.children])if(!headerLinks.includes(child)&&child!==languageMount&&child!==sceneConfig)generalList.append(child);
@@ -484,6 +489,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   const keydown=event=>{if(event.key==='Escape'){closeMenus();if(overlay)setOverlay(null);}};const dismiss=event=>{if(!projectArea.contains(event.target)&&!globalActions.contains(event.target))closeMenus();};document.addEventListener('keydown',keydown);document.addEventListener('pointerdown',dismiss);cleanups.push(()=>document.removeEventListener('keydown',keydown),()=>document.removeEventListener('pointerdown',dismiss));
   const dockPanels=await mountDockPanels({container:dockMount,panels:definitions,headerActions:panelHeader,space,band,resize:()=>sceneView.resize(),onError:report,onChange:()=>{persistLayout();},onActive:reconcileStage,onVisibility:(id,visible)=>{if(!visible&&id==='device')sceneView.releaseInputs();}});
   addPanel.addEventListener('click',()=>dockPanels.open(panelSelect.value));splitPanel.addEventListener('click',()=>dockPanels.open(panelSelect.value,{split:true}));maximize.addEventListener('click',()=>dockPanels.maximize());resetPanels.addEventListener('click',()=>dockPanels.reset());
+  cleanups.push(mountThemeSetting({row:themeRow,tr:aiText,text,onThemeChange:dockPanels.syncTheme}));
   for(const [node,name]of [[start,'start'],[pause,'pause'],[restart,'restart'],[share,'share']]){
     const run=event=>{
       if(typeof actions[name]!=='function')return;

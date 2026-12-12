@@ -1,9 +1,9 @@
 import {
-  EditorState, EditorView, bracketMatching, cpp, defaultHighlightStyle, defaultKeymap,
+  EditorState, EditorView, bracketMatching, cpp, HighlightStyle, tags, defaultKeymap,
   highlightActiveLine, highlightActiveLineGutter, history, historyKeymap, indentOnInput,
   json, keymap, lineNumbers, lintGutter, lintKeymap, openLintPanel, openSearchPanel,
   placeholder, search, searchKeymap, setDiagnostics, syntaxHighlighting, unifiedMergeView,
-} from './vendor/codemirror6.js';
+} from './vendor/codemirror6.js?v=2';
 
 const english = {
   source: 'Firmware source', empty: 'Open a source file from this project.',
@@ -24,25 +24,43 @@ const chinesePhrases = {
 const severityNames = new Set(['error', 'warning', 'info', 'hint']);
 const maxDiagnostics = 1_000;
 
+// Keep the same editor, history and selection while the interface changes theme.
+// The chat code blocks use the same token colors.
+const syntax = HighlightStyle.define([
+  {tag:tags.meta,color:'var(--syntax-property,#404740)'},
+  {tag:tags.keyword,color:'var(--syntax-keyword,#708)'},
+  {tag:[tags.atom,tags.bool,tags.url,tags.labelName],color:'var(--syntax-literal,#219)'},
+  {tag:[tags.literal,tags.inserted],color:'var(--syntax-number,#164)'},
+  {tag:[tags.string,tags.deleted],color:'var(--syntax-string,#a11)'},
+  {tag:[tags.regexp,tags.escape,tags.special(tags.string)],color:'var(--syntax-literal,#a04000)'},
+  {tag:tags.definition(tags.variableName),color:'var(--syntax-function,#00f)'},
+  {tag:tags.local(tags.variableName),color:'var(--syntax-property,#30a)'},
+  {tag:[tags.typeName,tags.namespace,tags.className],color:'var(--syntax-type,#17654b)'},
+  {tag:[tags.special(tags.variableName),tags.macroName],color:'var(--syntax-property,#256)'},
+  {tag:tags.definition(tags.propertyName),color:'var(--syntax-property,#00c)'},
+  {tag:tags.comment,color:'var(--syntax-comment,#86501e)'},
+  {tag:tags.invalid,color:'var(--syntax-error,#b72727)'},
+]);
+
 const theme = EditorView.theme({
   '&': {
-    backgroundColor: '#fcfdfc',
-    color: '#1b2924',
+    backgroundColor: 'var(--editor-bg,#fcfdfc)',
+    color: 'var(--editor-ink,#1b2924)',
     height: '100%',
     minHeight: '8rem',
     textAlign: 'left',
   },
-  '&.cm-focused': {outline: '1px solid #326a53', outlineOffset: '-1px'},
+  '&.cm-focused': {outline: '1px solid var(--editor-focus,#326a53)', outlineOffset: '-1px'},
   '.cm-scroller': {
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
     fontSize: '13px',
     lineHeight: '1.6',
     overscrollBehavior: 'contain',
   },
-  '.cm-content': {padding: '0.55rem 0', caretColor: '#204b35'},
-  '.cm-gutters': {color: '#52675c', backgroundColor: '#f3f7f4', borderRightColor: '#d8e5dc'},
-  '.cm-activeLineGutter, .cm-activeLine': {backgroundColor: '#eaf4ec'},
-  '.cm-panel.cm-search': {backgroundColor: '#f3f7f4', whiteSpace: 'normal'},
+  '.cm-content': {padding: '0.55rem 0', caretColor: 'var(--editor-focus,#204b35)'},
+  '.cm-gutters': {color: 'var(--editor-muted,#52675c)', backgroundColor: 'var(--editor-bar,#f3f7f4)', borderRightColor: 'var(--line,#d8e5dc)'},
+  '.cm-activeLineGutter, .cm-activeLine': {backgroundColor: 'var(--editor-active,#eaf4ec)'},
+  '.cm-panel.cm-search': {backgroundColor: 'var(--editor-bar,#f3f7f4)', whiteSpace: 'normal'},
   '.cm-panel.cm-search input[type=text]': {maxWidth: 'min(13rem, 100%)'},
   '.cm-panel.cm-search button': {minHeight: '32px'},
 });
@@ -132,7 +150,7 @@ export function mountFirmwareEditor({
         'aria-label':label, 'aria-readonly':String(!editable), spellcheck:'false',
         autocorrect:'off', autocapitalize:'off', tabindex:'0',
       }),
-      language(path), lineNumbers(), syntaxHighlighting(defaultHighlightStyle),
+      language(path), lineNumbers(), syntaxHighlighting(syntax),
       search(), keymap.of([...searchKeymap, ...lintKeymap, ...defaultKeymap]),
     ];
   }

@@ -133,7 +133,7 @@ function appendSyntax(code, source, parser) {
 function highlightCode(code, source, language, context) {
   const grammar = cppAliases.has(language) ? 'cpp' : language === 'json' ? 'json' : null;
   if (!grammar || source.length > MAX_HIGHLIGHT_CHARS) return;
-  grammarsLoading ??= import('../firmware/vendor/codemirror6.js').then(({cpp,json}) => ({
+  grammarsLoading ??= import('../firmware/vendor/codemirror6.js?v=2').then(({cpp,json}) => ({
     cpp: cpp().language.parser, json: json().language.parser,
   }));
   void grammarsLoading.then(grammars => {

@@ -1,0 +1,252 @@
+.v3-brand-mark > svg { width:94%; height:auto }
+.v3-settings-tabs [role=tab]:focus-visible { outline-offset:-3px; border-radius:5px }
+.v3-theme-choices {
+  display:flex; gap:3px; padding:3px; min-width:0; border:1px solid var(--line);
+  background:var(--well,#f4f7f5); border-radius:9px;
+}
+.v3-theme-choices label {
+  position:relative; display:flex; align-items:center; justify-content:center; gap:6px;
+  flex:1 0 auto; cursor:pointer; min-height:32px; padding:5px 12px; border-radius:6px;
+  font-size:12px; font-weight:500; white-space:nowrap; color:var(--secondary,#58685f);
+}
+.v3-theme-choices label:hover { background:var(--hover,#edf1ee) }
+.v3-theme-choices input { position:absolute; width:1px; height:1px; min-height:0; padding:0; margin:0; opacity:0 }
+.v3-theme-choices svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round }
+.v3-theme-choices label:has(:checked) {
+  color:var(--green-dark); background:var(--raised,#fff); font-weight:600;
+  box-shadow:0 1px 4px #1228191c,0 0 0 1px var(--active-border,#b2d2c0);
+}
+.v3-theme-choices label:has(:focus-visible) { outline:2px solid var(--green); outline-offset:1px }
+@media(max-width:550px) {
+  .v3-setting-row.v3-theme-row { flex-direction:column; align-items:stretch; gap:7px }
+  .v3-theme-choices label { padding:6px 4px; min-height:40px; gap:4px }
+}
+@media(max-width:360px) {
+  .v3-theme-choices label { flex-direction:column; padding-inline:2px }
+}
+@media(forced-colors:active) {
+  .v3-theme-choices label:has(:checked) { outline:2px solid Highlight }
+}
+
+/* Only the workbench chrome is themed. Don't tint canvases, device displays,
+   photos, material swatches, camera streams or exported project content. */
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --canvas:#101618;
+  --well:#131a1d;
+  --panel:#192124;
+  --raised:#222e31;
+  --hover:#2a393b;
+  --line:#334246;
+  --control-line:#44575a;
+  --ink:#e8efec;
+  --secondary:#c2d0cc;
+  --muted:#a1b3af;
+  --green:#65dcb4;
+  --green-dark:#91e8c8;
+  --green-soft:#1c3c34;
+  --accent-light:var(--green-soft);
+  --accent:var(--green);
+  --active-border:#438970;
+  --action:#147355;
+  --action-hover:#18805f;
+  --orange:#f9bf78;
+  --warn-bg:#392e20;
+  --warn-line:#715632;
+  --error:#ffab9f;
+  --error-bg:#412928;
+  --error-line:#85514b;
+  --info:#94caff;
+  --info-bg:#1c3043;
+  --info-line:#3f6585;
+  --float:#1c272af7;
+  --elevation:0 12px 36px #0005;
+  --ruler-ink:#d2e3de;
+  --ruler-bg:#192426ed;
+  --ruler-line:var(--control-line);
+  --ruler-shadow:#101515;
+  --editor-bg:#11191c;
+  --editor-ink:#dfebed;
+  --editor-focus:var(--green);
+  --editor-muted:#9aadaa;
+  --editor-bar:#182225;
+  --editor-active:#203135;
+  --syntax-keyword:#d2adff;
+  --syntax-property:#9dd2f8;
+  --syntax-function:#80d9ff;
+  --syntax-literal:#ffc37e;
+  --syntax-number:#ffb995;
+  --syntax-string:#96e2b3;
+  --syntax-type:#7be1d9;
+  --syntax-comment:#99b4a9;
+  --syntax-error:var(--error);
+  color:var(--ink);
+  background:var(--canvas);
+  accent-color:var(--green);
+}
+:root[data-theme=dark] ::selection { background:#275d50; color:#fff }
+:root[data-theme=dark] :focus-visible { outline-color:var(--green) }
+:root[data-theme=dark] :is(input,select,textarea)::placeholder { color:#96a8a4; opacity:1 }
+:root[data-theme=dark] :is(input:not([type=radio],[type=checkbox],[type=range],[type=color]),select,textarea) {
+  color:var(--ink); background-color:var(--well); border-color:var(--control-line);
+}
+:root[data-theme=dark] :is(option,optgroup) { color:var(--ink); background:var(--panel) }
+:root[data-theme=dark] :is(dialog,.v3-dialog,.header-menu,.v3-menu,.hint-popover,.device-button-options,.shell-settings-body,.v3-object-actions-menu) {
+  color:var(--ink); border-color:var(--line); background:var(--panel); box-shadow:var(--elevation);
+}
+:root[data-theme=dark] dialog::backdrop { background:#02090bb3 }
+:root[data-theme=dark] :is(.v3-dialog .v3-dialog-heading,.v3-settings-list,.v3-settings-tabs,.v3-ai-tab) { background:var(--panel) }
+:root[data-theme=dark] :is(.button,.icon-button,.v3-button,.v3-icon-button,.v3-ai-toggle,.device-button,.shell-settings>summary,.device-button-menu>summary,.segmented button),
+:root[data-theme=dark] .v3-global-actions>#share-scene {
+  background:var(--raised); border-color:var(--control-line); color:var(--ink);
+}
+:root[data-theme=dark] :is(.button,.icon-button,.v3-button,.v3-icon-button,.v3-quiet,.header-control,.v3-menu-item,.device-button,.segmented button):hover:not(:disabled),
+:root[data-theme=dark] :is(.header-menu [role=menuitem],.v3-menu-item,.device-search-result):is(:hover,:focus-visible),
+:root[data-theme=dark] .header-control[aria-expanded=true] { color:var(--ink); background:var(--hover); border-color:var(--active-border) }
+:root[data-theme=dark] :is(.button.primary,.v3-primary,.v3-space-button[aria-pressed=true],.v3-playground-commands button[aria-pressed=true],.v3-mesh-save .v3-primary,.pd-docked .pd-inspector>.pd-button,.ps-button.ps-primary,.ac-primary) {
+  background:var(--action); border-color:var(--active-border); color:#fff;
+}
+:root[data-theme=dark] :is(.button.primary,.v3-primary,.ps-button.ps-primary,.ac-primary):hover:not(:disabled) { color:#fff; background:var(--action-hover) }
+:root[data-theme=dark] :is(.helper,.hint,.v3-muted,.product-path,.device-search-result small,.product-info p,.eyebrow,.api-details,.fact-basis,.v3-statusbar,.v3-ai-tab,.v3-activity,.v3-mobile-entry) { color:var(--muted) }
+:root[data-theme=dark] :is(.text-link,.v3-ai-tab[aria-selected=true],.v3-statusbar [data-status=running],.v3-playground-range-value) { color:var(--green) }
+:root[data-theme=dark] :is(.notice,.storage-confirm,.v3-controller-warning,.v3-build-unavailable button,.firmware-run-boundary.unavailable) { color:var(--orange); border-color:var(--warn-line); background:var(--warn-bg) }
+:root[data-theme=dark] :is(.notice.supported,.v3-notice,.toast,.v3-task-row[data-task-status=complete]) { color:var(--green-dark); border-color:var(--active-border); background:var(--green-soft) }
+:root[data-theme=dark] :is(.v3-notice.is-error,.toast.error,.v3-build-diagnostic[data-severity=error],.browser-audio-status[data-error=true]) { color:var(--error); border-color:var(--error-line); background:var(--error-bg) }
+:root[data-theme=dark] :is(.v3-task-row[data-task-status=error],.v3-task-row[data-task-status=error] .v3-tool-state,.v3-ai-progress[data-ai-status=failed],.v3-statusbar [data-status=error],.v3-provider-status,.v3-commands-dialog output,.v3-object-action.is-danger,.error) { color:var(--error) }
+
+/* Header, navigation and work areas */
+:root[data-theme=dark] body[data-workbench-version="3"],:root[data-theme=dark] .workbench>.workspace { background:var(--canvas) }
+:root[data-theme=dark] :is(.v3-header,.v3-resources,.v3-sidebar-heading,.v3-mobile-nav,.v3-ai,.v3-statusbar,.v3-panel-content,.panel,.v3-panel-content>.console-panel,.v3-panel-content .assembly-workbench,.v3-code-panel) { background:var(--panel) }
+:root[data-theme=dark] .v3-header :is(.v3-menu,.v3-more-menu .v3-icon-button,.header-repositories .header-control,.header-skills .header-control) { color:var(--ink) }
+:root[data-theme=dark] :is(.v3-activity-rail,.v3-spaces,.segmented,.v3-more-menu>.header-dropdown>.header-menu) { background:var(--well); border-color:var(--line) }
+:root[data-theme=dark] :is(.v3-space-button,.v3-space-button+button) { background:var(--well); border-color:var(--line); color:var(--secondary) }
+:root[data-theme=dark] :is(.v3-space-button,.v3-activity):hover:not([aria-pressed=true]) { background:var(--hover); color:var(--ink) }
+:root[data-theme=dark] :is(.v3-clock,.v3-project-button,.v3-object-caption small,.v3-ai-welcome,.v3-playground-feed-grid figcaption) { color:var(--secondary) }
+:root[data-theme=dark] :is(.v3-controller-card,.v3-accessory-objects .v3-object,.v3-quiet,.v3-provider-button,.v3-message-user,.v3-project-choice,.accessory-card,.product-symbol,.upload-area,.session-tools,.count,.v3-inline-tool) { background:var(--raised); border-color:var(--line) }
+:root[data-theme=dark] :is(.v3-file-entry:hover,.v3-object:hover,.v3-controller-card:hover,.v3-accessory-objects .v3-object:hover,.v3-sensor-row:hover) { background:var(--hover); border-color:var(--active-border); color:var(--ink) }
+:root[data-theme=dark] :is(.v3-activity[aria-pressed=true],.v3-mobile-entry[aria-current=page],.v3-controller-card[aria-pressed=true],.v3-file-entry[aria-pressed=true],.v3-accessory-objects .v3-object[aria-pressed=true],.v3-sensor-row[aria-pressed=true],.segmented button.active,.v3-starter-options label:has(:checked),.device-button.pressed) {
+  color:var(--green-dark); background:var(--green-soft); border-color:var(--active-border);
+}
+:root[data-theme=dark] :is(.v3-controller-card[aria-pressed=true],.v3-accessory-objects .v3-object[aria-pressed=true]) { box-shadow:inset 3px 0 var(--green) }
+:root[data-theme=dark] .v3-controller-firmware { background:#0003; color:var(--secondary) }
+:root[data-theme=dark] :is(.v3-mesh-tree-badge,.v3-object-count,.v3-target-runtime-status[data-status=running]) { background:var(--green-soft); color:var(--green-dark) }
+:root[data-theme=dark] .v3-project-progress { background:var(--float); color:var(--green) }
+:root[data-theme=dark] .v3-dock-mount .dockview-theme-dark {
+  --dv-background-color:var(--canvas); --dv-paneview-header-border-color:var(--line);
+  --dv-tabs-and-actions-container-background-color:var(--well); --dv-tab-divider-color:var(--line);
+  --dv-activegroup-visiblepanel-tab-background-color:var(--panel); --dv-activegroup-visiblepanel-tab-color:var(--green);
+  --dv-inactivegroup-visiblepanel-tab-background-color:var(--panel); --dv-inactivegroup-visiblepanel-tab-color:var(--ink);
+  --dv-activegroup-hiddenpanel-tab-background-color:var(--well); --dv-activegroup-hiddenpanel-tab-color:var(--muted);
+  --dv-inactivegroup-hiddenpanel-tab-background-color:var(--well); --dv-inactivegroup-hiddenpanel-tab-color:var(--muted);
+  --dv-tab-font-size:11px; --dv-tabs-and-actions-container-height:34px; --dv-active-sash-color:var(--green);
+  --dv-drag-over-background-color:#4bb68b44; --dv-drag-over-border:1px solid var(--active-border);
+  --dv-group-view-background-color:var(--panel); --dv-separator-border:var(--line); --dv-color:var(--ink);
+}
+:root[data-theme=dark] .v3-dock-mount :is(.dv-groupview,.v3-dock-header-actions .v3-dock-toolbar) { border-color:var(--line) }
+:root[data-theme=dark] .v3-dock-mount .v3-dock-header-actions button:hover { background:var(--hover); border-color:var(--control-line) }
+:root[data-theme=dark] .v3-dock-mount .dv-split-view-container.dv-vertical>.dv-sash-container>.dv-sash:not(.dv-disabled) { background:linear-gradient(transparent 1px,var(--line) 1px 7px,transparent 7px) }
+:root[data-theme=dark] .v3-dock-mount .dv-split-view-container.dv-vertical>.dv-sash-container>.dv-sash:not(.dv-disabled):hover { background:var(--active-border) }
+
+/* Device workspace and camera controls */
+:root[data-theme=dark] :is(.v3-device-panel,.v3-device-panel .transport,.v3-drive-bar,.v3-scene-actions,.workspace.viewer-immersive,.workspace.viewer-immersive .workspace-toolbar) { background:var(--panel); border-color:var(--line) }
+:root[data-theme=dark] .device-stage {
+  background:radial-gradient(ellipse at 50% 45%,#303f43 0%,#202b30 60%,#182125);
+  border-color:var(--line);
+}
+:root[data-theme=dark] .stage-grid { background-image:radial-gradient(#70858a .7px,transparent .7px) }
+:root[data-theme=dark] :is(.inspection-control,.viewer-observer-controls button,.audio-toggle,.key-binding button,.browser-audio-controls .browser-audio-mode,.viewer-chrome-toggle) {
+  background:var(--raised); border-color:var(--control-line); color:var(--secondary);
+}
+:root[data-theme=dark] :is(.scene-mount>.viewer-observer-controls,.runtime-badge,.browser-audio-status,.workspace.viewer-immersive>.transport) { color:var(--secondary); background:var(--float); border-color:var(--control-line); text-shadow:none }
+:root[data-theme=dark] :is(.runtime-badge.running,.viewer-observer-controls button[aria-pressed=true],.audio-toggle[data-state=on],.key-binding button.recording) { background:var(--green-soft); color:var(--green-dark); border-color:var(--active-border) }
+:root[data-theme=dark] :is(.audio-toggle[data-state=error],.runtime-badge.error) { color:var(--error); background:var(--error-bg) }
+:root[data-theme=dark] .viewer-observer-controls button:hover { color:var(--green-dark); border-color:var(--green) }
+:root[data-theme=dark] :is(.stage-hint,.stage-footer,.stage-footer a,.keyboard-hint) { color:var(--muted) }
+:root[data-theme=dark] :is(.v3-playground-empty-guide,.v3-playground-disclosure,.v3-resource-view[data-resource-view=playground] .v3-playground-rig,.v3-playground-rig-guide,.v3-trial-readings>div) { background:var(--raised); border-color:var(--line) }
+:root[data-theme=dark] .v3-playground-pick-hint { background:var(--green-soft); color:var(--green-dark); border-color:var(--active-border) }
+:root[data-theme=dark] .v3-playground-range input[type=range] { accent-color:var(--green) }
+:root[data-theme=dark] :is(.v3-trial-message,.v3-trial-result [data-outcome]) { color:var(--error) }
+:root[data-theme=dark] .v3-trial-result [data-outcome=passed] { color:var(--green) }
+:root[data-theme=dark] .v3-trial-chart svg { background:repeating-linear-gradient(0deg,var(--line),var(--line) 1px,transparent 1px,transparent 16px) }
+:root[data-theme=dark] .v3-scope-graph svg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px) }
+:root[data-theme=dark] :is(.v3-scope-graph svg polyline:first-child,.v3-scope-values span:first-of-type,.v3-build-freshness:is([data-state=stale],[data-state=dirty],[data-state=mismatch])) { color:var(--orange) }
+
+/* Source, diagnostics and agent messages */
+:root[data-theme=dark] :is(.v3-build-output pre,.v3-test-result,.v3-ai-welcome h3,.v3-chat-markdown :is(h1,h2,h3,h4,h5,h6)) { color:var(--ink) }
+:root[data-theme=dark] :is(.v3-source-editor,.v3-target-serial-output,.v3-task-detail pre,.api-details pre,.error-diagnostics pre) { background:var(--editor-bg); color:var(--editor-ink); border-color:var(--line) }
+:root[data-theme=dark] :is(.v3-target-runtime-status,.cm-panels,.cm-tooltip,.cm-tooltip-autocomplete,.cm-panel.cm-search,.cm-panel.cm-lint) { background:var(--editor-bar); color:var(--ink); border-color:var(--line) }
+:root[data-theme=dark] .cm-editor .cm-button { background:var(--raised); border-color:var(--control-line); color:var(--ink) }
+:root[data-theme=dark] .cm-editor :is(.cm-button:hover,.cm-panel.cm-search button:hover,.cm-selectionMatch,.cm-matchingBracket,.cm-lintRange-active,.cm-changedLine) { background:var(--green-soft); color:var(--green-dark) }
+:root[data-theme=dark] .cm-editor .cm-searchMatch { background:#d3a64d66; outline:1px solid #b48934 }
+:root[data-theme=dark] .cm-editor .cm-searchMatch-selected { background:#836328; outline:1px solid var(--orange) }
+:root[data-theme=dark] .cm-editor .cm-deletedChunk { background:var(--error-bg) }
+:root[data-theme=dark] .cm-editor .cm-placeholder { color:var(--muted) }
+:root[data-theme=dark] .v3-ai-welcome>svg { color:var(--green) }
+:root[data-theme=dark] .v3-ai-composer { border-color:var(--control-line); background:var(--well) }
+:root[data-theme=dark] .v3-ai-composer:focus-within { border-color:var(--green) }
+:root[data-theme=dark] .v3-ai-context { background:var(--raised); color:var(--secondary) }
+:root[data-theme=dark] .v3-tool-source { color:var(--green); border-color:var(--active-border) }
+:root[data-theme=dark] .v3-chat-markdown :is(hr,blockquote,.v3-chat-code-block,.v3-chat-code-toolbar,.v3-chat-table-scroll,th,td) { border-color:var(--line) }
+:root[data-theme=dark] .v3-chat-markdown :is(blockquote,.v3-chat-code-toolbar,th) { background:var(--raised); color:var(--secondary) }
+:root[data-theme=dark] .v3-chat-markdown :is(a,.v3-chat-code-copy) { color:var(--green) }
+:root[data-theme=dark] .v3-chat-markdown :is(.v3-chat-code-copy:hover,:not(pre)>code) { background:var(--green-soft); color:var(--green-dark) }
+:root[data-theme=dark] .v3-chat-markdown :is(.v3-chat-code-block,.v3-chat-code-block pre) { background:var(--editor-bg); color:var(--editor-ink) }
+:root[data-theme=dark] .v3-chat-markdown .v3-chat-token-comment { color:var(--syntax-comment) }
+:root[data-theme=dark] .v3-chat-markdown .v3-chat-token-keyword { color:var(--syntax-keyword) }
+:root[data-theme=dark] .v3-chat-markdown .v3-chat-token-literal { color:var(--syntax-literal) }
+:root[data-theme=dark] .v3-chat-markdown .v3-chat-token-number { color:var(--syntax-number) }
+:root[data-theme=dark] .v3-chat-markdown .v3-chat-token-property { color:var(--syntax-property) }
+:root[data-theme=dark] .v3-chat-markdown .v3-chat-token-string { color:var(--syntax-string) }
+:root[data-theme=dark] .v3-chat-markdown .v3-chat-token-type { color:var(--syntax-type) }
+
+/* Wiring, parts and electromechanical instruments */
+:root[data-theme=dark] .project-diagram {
+  --pd-line:var(--line); --pd-ink:var(--ink); --pd-muted:var(--muted); --pd-green:var(--green);
+}
+:root[data-theme=dark] .product-system-panel {
+  --ps-line:var(--line); --ps-ink:var(--ink); --ps-muted:var(--muted); --ps-accent:var(--green);
+}
+:root[data-theme=dark] :is(.actuator-catalog,.actuator-binding) {
+  --ac-line:var(--line); --ac-ink:var(--ink); --ac-muted:var(--muted); --ac-green:var(--green);
+}
+:root[data-theme=dark] :is(.pd-tabs,.pd-viewport,.ps-viewport,.ps-bus,.ps-meter-grid>div,.ps-pwm-list,.ps-control,.assembly-viewport,.assembly-picker) { background:var(--well); border-color:var(--line) }
+:root[data-theme=dark] :is(.pd-button,.pd-tab[aria-selected=true],.pd-count,.pd-node,.pd-relation-node,.pd-related-link,.ps-badge,.ps-button,.ps-device,.ps-view-state,.ps-route-summary,.ac-card,.ac-button,.assembly-node,.assembly-port,.assembly-status-bar,.assembly-runtime-details[open]) { background:var(--raised); border-color:var(--control-line) }
+:root[data-theme=dark] :is(.pd-group-caption,.pd-node-consumers,.pd-node-fact,.assembly-stats,.assembly-hint) { color:var(--muted) }
+:root[data-theme=dark] :is(.pd-inspector,.assembly-workbench,.assembly-dialog,.actuator-binding) { background:var(--panel); border-color:var(--control-line); color:var(--ink) }
+:root[data-theme=dark] .pd-controller-group { background:#27393252; border-color:var(--line) }
+:root[data-theme=dark] :is(.pd-node[data-kind=controller],.pd-docked .pd-relation-node[data-kind=body],.ps-badge[data-applied=true],.ps-status,.ps-joint-state,.ac-status,.assembly-node.is-host,.assembly-port.is-selected) { background:var(--green-soft); color:var(--green-dark); border-color:var(--active-border) }
+:root[data-theme=dark] :is(.pd-node[data-kind=bus],.pd-edge-label,.pd-docked .pd-relation-node[data-kind=joint],.assembly-port.is-in) { background:var(--info-bg); color:var(--info); border-color:var(--info-line) }
+:root[data-theme=dark] :is(.pd-node[data-kind=power-pack],.pd-node[data-kind=power-rail],.pd-node[data-kind=unresolved],.pd-node[data-kind=unplugged],.assembly-occupied,.ac-status[data-pending=true]) { background:var(--warn-bg); color:var(--orange); border-color:var(--warn-line) }
+:root[data-theme=dark] .pd-node { border-inline-start-color:var(--muted) }
+:root[data-theme=dark] .pd-node[data-kind=controller] { border-inline-start-color:var(--green) }
+:root[data-theme=dark] .pd-node[data-kind=bus] { border-inline-start-color:var(--info) }
+:root[data-theme=dark] .pd-node:is([data-kind=power-pack],[data-kind=power-rail]) { border-inline-start-color:var(--orange) }
+:root[data-theme=dark] :is(.pd-node,.pd-relation-node,.pd-button,.pd-tab,.ps-device,.ps-button:not(.ps-primary),.ac-button:not(.ac-primary),.assembly-port):is(:hover,:focus-visible,[aria-pressed=true]) { border-color:var(--green); background:var(--hover); color:var(--green) }
+:root[data-theme=dark] .pd-edge[data-kind=logical-link] { stroke:var(--info) }
+:root[data-theme=dark] .pd-edge:is(:hover,:focus,[aria-pressed=true]) { stroke:var(--green) }
+:root[data-theme=dark] .ps-status.ps-error { color:var(--error); background:var(--error-bg) }
+
+:root[data-theme=dark] .connection-tools { background:var(--panel) }
+:root[data-theme=dark] .connection-tools>summary { color:var(--secondary) }
+:root[data-theme=dark] .connection-tools[open]>summary { color:var(--green); background:var(--raised) }
+:root[data-theme=dark] .count { color:var(--secondary) }
+
+/* The shared inspector, firmware dialogs and serial console move into v3 panels. */
+:root[data-theme=dark] :is(.network-panel,.flash-device,.flash-station-actions,.flash-mode-option,.local-accessory button,.hint-trigger,.shell-settings-body,.v3-serial-command-bar,.assembly-browser-choice) {
+  background:var(--panel); border-color:var(--line); color:var(--secondary); box-shadow:none;
+}
+:root[data-theme=dark] :is(.flash-entry,.flash-station-identity,.flash-device-log pre,.flash-station .flash-acknowledgement,.fact-basis,.hint-trigger:hover,.hint-trigger[aria-expanded=true],.local-accessory button:hover,.assembly-browser-choice:hover,.assembly-browser-item.is-active .assembly-browser-choice) {
+  background:var(--raised); border-color:var(--line); color:var(--secondary);
+}
+:root[data-theme=dark] :is(.v3-target-feedback,.assembly-runtime-details>summary,.session-details>summary,.knowledge-details>summary,.watchlist-details>summary,.api-details summary,.cache-clear,.gps-feedback,.hint-trigger svg,.hint-popover>strong) { color:var(--green) }
+:root[data-theme=dark] :is(.serial-form .serial-port-activity,.flash-station-status,.flash-mode-option:has(input:checked),.flash-entry.is-flashing,.flash-device[data-status=done],.hint-trigger[data-hint=verified] svg) { background:var(--green-soft); color:var(--green-dark); border-color:var(--active-border) }
+:root[data-theme=dark] #imu-scene-link[aria-pressed=true] { background:var(--green-soft); color:var(--green-dark); border-color:var(--active-border) }
+:root[data-theme=dark] :is(.assembly-node-role,.assembly-node.is-host .assembly-node-role,.assembly-port-type,.assembly-node-footer,.assembly-diagnostics,.assembly-port-context,.assembly-browser-filters label,.assembly-browser-port,.assembly-browser-count,.assembly-browser-choice span,.assembly-existing) { color:var(--secondary) }
+:root[data-theme=dark] :is(.screen-empty strong,.serial-output,.serial-form select,.session-status,.flash-log,.device-keyboard summary,.accessory-card label,.accessory-card summary,.shell-settings-body label,.shell-settings-body output,.upload-area>span,.knowledge-group h3,.knowledge-facts dd,.gps-controls h4,.download-progress-value,.hint-popover) { color:var(--secondary) }
+:root[data-theme=dark] :is(.screen-empty span,.device-button kbd,.stage-caption,.stage-caption .small-label,.empty-list,.panel-footer,.knowledge-summary,.knowledge-facts dt,.fact-notes,.knowledge-source small,.knowledge-source code,.watch-compatibility,.watch-version,.watch-asset,.firmware-update-identity,.download-progress,.gps-provenance,.flash-receipt,.flash-station .flash-source,.flash-device-log,.flash-device-badge,.flash-counts,.flash-station .flash-risk,.flash-empty) { color:var(--muted) }
+:root[data-theme=dark] :is(.v3-target-feedback[data-error=true],.form-error,.network-error,.gps-feedback.error,.flash-device[data-status=error] .flash-device-badge) { color:var(--error) }
+:root[data-theme=dark] :is(.flash-station-error,.flash-device[data-status=error]) { color:var(--error); background:var(--error-bg); border-color:var(--error-line) }
+:root[data-theme=dark] :is(.storage-warning,.assembly-port.is-unknown,.hint-trigger[data-hint=timing] svg,.hint-trigger[data-hint=hardware] svg) { color:var(--orange) }
+:root[data-theme=dark] .audio-toggle[data-state=starting] { color:var(--orange); background:var(--warn-bg) }
+:root[data-theme=dark] .burner-captcha-instruction { color:var(--info); background:var(--info-bg); border-color:var(--info-line) }
+:root[data-theme=dark] .burner-captcha-instruction p { color:var(--secondary) }

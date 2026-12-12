@@ -15,11 +15,16 @@ function stylesheet(url) {
 // Fetch the shell alongside the shared runtime. Neither the legacy studio nor
 // the embed requests the v3 graph. Wait for layout styles before measuring it.
 async function loadWorkbench() {
-  document.querySelector('#v3-startup [role=status]').textContent=root.lang==='en'?'Loading workbench…':'正在加载工作台…';
   const [{mountV3Workbench},{createWorkbenchServices},{mountWorkbenchFeatures},{usePulseBrand}]=await Promise.all([
     import('./v3/workbench.js'),import('./v3/workbench-services.js'),import('./v3/workbench-features.js'),import('./v3/branding/pulse-brand.js'),
+    // The document starts in the source language. Use the same saved, URL
+    // and browser language priority as the workbench from the very first hint.
+    import('./i18n.js').then(({t})=>{
+      document.querySelector('#v3-startup [role=status]').textContent=t('正在加载工作台…');
+    }),
     stylesheet(new URL('./v3/workbench.css',import.meta.url)),
     stylesheet(new URL('./v3/controller-pane.css',import.meta.url)),
+    stylesheet(new URL('./v3/theme.css',import.meta.url)),
   ]);
   return {mountV3Workbench,createWorkbenchServices,mountWorkbenchFeatures,usePulseBrand};
 }

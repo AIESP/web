@@ -5,11 +5,14 @@ async page=>{
   const ready=()=>page.waitForFunction(()=>!!window.aiespWorkbench?.getProject());
   await ready();
   await page.addInitScript(()=>{
-    const state=window.startupFrames={loading:0,legacy:0,partial:0,ready:0};
+    const state=window.startupFrames={loading:0,legacy:0,partial:0,ready:0,firstHint:''};
     const visible=node=>node?.getBoundingClientRect().height>0&&getComputedStyle(node).visibility==='visible';
     function sample(){
       if(visible(document.querySelector('.topbar')))state.legacy++;
-      if(visible(document.querySelector('#v3-startup')))state.loading++;
+      if(visible(document.querySelector('#v3-startup'))){
+        state.loading++;
+        state.firstHint ||= document.querySelector('#v3-startup [role=status]')?.textContent.trim();
+      }
       const header=document.querySelector('.v3-header');
       if(visible(header)){
         if(window.aiespWorkbench&&getComputedStyle(header).display==='grid'&&
@@ -33,7 +36,8 @@ async page=>{
   });
   try {
     await Promise.all([page.waitForRequest(css),page.reload({waitUntil:'commit'})]);
-    await page.waitForFunction(()=>document.querySelector('.topbar')&&window.startupFrames.loading>=2);
+    await page.waitForFunction(()=>document.querySelector('.topbar')&&window.startupFrames.loading>=2&&window.startupFrames.firstHint);
+    check(await page.evaluate(()=>window.startupFrames.firstHint===(document.documentElement.lang==='en'?'Loading workbench…':'正在加载工作台…')),'First hint used the wrong language');
     check(!await page.locator('.topbar').isVisible(),'Legacy header is visible during startup');
     check(!await page.locator('.workbench').isVisible(),'Legacy workspace is visible during startup');
     check(!await page.evaluate(()=>!!window.aiespWorkbench),'Unstyled workbench exposed');

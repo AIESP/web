@@ -13,6 +13,12 @@
     if (new URLSearchParams(location.search).get('workbench') === '3') {
       const root = document.documentElement;
       root.dataset.v3Startup = 'loading';
+      // Apply the user's choice before any stylesheet or workbench module arrives.
+      let theme;
+      try { theme = localStorage.getItem('aiesp.v3.theme'); } catch {}
+      root.dataset.theme = theme === 'light' || theme === 'dark' ? theme :
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      if (root.dataset.theme === 'dark') document.querySelector('meta[name=theme-color]').content = '#181f22';
       // A stalled network may never dispatch a load error. Let the user retry,
       // without ever switching to an incomplete workbench on a timer.
       setTimeout(() => {
@@ -25,24 +31,28 @@
   </script>
   <style>
     #v3-startup { display:none }
-    html[data-v3-startup] { overflow:hidden; background:#f3f5f3 }
+    html[data-v3-startup] { overflow:hidden; background:var(--boot-bg,#f3f5f3) }
+    html[data-theme=light] { color-scheme:only light }
+    html[data-theme=dark] {
+      color-scheme:dark; --boot-bg:#111719; --boot-ink:#f3f7f6; --boot-muted:#b6c6c0;
+      --boot-track:#32433e; --boot-accent:#60dbaf; --boot-button:#1b2e29;
+    }
     /* Keep the original nodes measurable for the viewer and Dockview. Native dialogs
        must remain operable during recovery and shared-project validation. */
     html[data-v3-startup] body > :not(#v3-startup,dialog) { visibility:hidden!important }
     html[data-v3-startup] dialog[open] { visibility:visible }
     html[data-v3-startup] #v3-startup {
-      position:fixed; inset:0; z-index:2147483647; background:#f3f5f3; color:#17251f;
+      position:fixed; inset:0; z-index:2147483647; background:var(--boot-bg,#f3f5f3); color:var(--boot-ink,#17251f);
       display:grid; place-content:center; justify-items:center; gap:18px; padding:16px;
       font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; text-align:center;
     }
     #v3-startup strong { display:flex; gap:10px; align-items:center; font-size:26px; letter-spacing:-.02em }
-    #v3-startup strong::before { content:""; width:42px; height:32px; background:center / contain no-repeat url("./v3/branding/pulse-03-mark-source.png"); mix-blend-mode:multiply }
-    #v3-startup [role=progressbar] { width:160px; height:3px; overflow:hidden; border-radius:2px; background:#d4e2da }
-    #v3-startup [role=progressbar]::before { display:block; content:""; height:100%; width:40%; border-radius:inherit; background:#26765c; animation:v3-loading 1.1s ease-in-out infinite alternate }
+    #v3-startup [role=progressbar] { width:160px; height:3px; overflow:hidden; border-radius:2px; background:var(--boot-track,#d4e2da) }
+    #v3-startup [role=progressbar]::before { display:block; content:""; height:100%; width:40%; border-radius:inherit; background:var(--boot-accent,#26765c); animation:v3-loading 1.1s ease-in-out infinite alternate }
     @keyframes v3-loading { to { transform:translateX(150%) } }
     @media (prefers-reduced-motion:reduce) { #v3-startup [role=progressbar]::before { animation:none; width:100% } }
-    #v3-startup [role=status] { min-height:1.5em; color:#50645a }
-    #v3-startup button { border:1px solid #a9c7b9; border-radius:7px; background:#fff; color:#195d48; padding:7px 16px; font:inherit; cursor:pointer }
+    #v3-startup [role=status] { min-height:1.5em; color:var(--boot-muted,#50645a) }
+    #v3-startup button { border:1px solid var(--boot-track,#a9c7b9); border-radius:7px; background:var(--boot-button,#fff); color:var(--boot-accent,#195d48); padding:7px 16px; font:inherit; cursor:pointer }
     #v3-startup :is(button,[data-failed]), html[data-v3-startup=failed] #v3-startup :is([role=progressbar],[role=status]) { display:none }
     html[data-v3-startup=slow] #v3-startup button, html[data-v3-startup=failed] #v3-startup :is(button,[data-failed]) { display:block }
   </style>
@@ -58,7 +68,14 @@
 </head>
 <body data-mode="studio" data-workbench-version="2">
   <div id="v3-startup">
-    <strong>AIESP</strong>
+    <strong>
+      <svg aria-hidden="true" id="v3-pulse" width="42" height="32" viewBox="0 0 446 340" fill="none">
+        <path d="M32 149V68Q32 28 72 28H330Q370 28 370 68V103 M32 235V272Q32 311 72 311H330Q370 311 370 272V237" stroke="currentColor" stroke-width="50"/>
+        <path d="M0 193H111L169 105H197L242 231H258L292 170H406" stroke="#00ca9d" stroke-width="42" stroke-linejoin="round"/>
+        <circle cx="406" cy="170" r="40" fill="#00ca9d"/>
+      </svg>
+      AIESP
+    </strong>
     <div role="progressbar" aria-label="AIESP"></div>
     <div role="status"></div>
     <div data-failed role="alert">工作台加载失败，请检查网络后重试。</div>
