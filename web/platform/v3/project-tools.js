@@ -500,7 +500,7 @@ export function registerWorkbenchTools({
       pause:()=>sceneChange(tx,()=>runtimes.pause()),
     }));
   },{mutates:true,advancesEpoch:true,capabilities:['workbench','multicontroller']});
-  add('playground_lap_status','Read guided lap readiness, selected firmware, live progress or the last result. No driving. canStart means an attempt is possible. Only passed verifies a lap.',fields(),()=>{
+  add('playground_lap_status','Read guided lap readiness, selected firmware, live progress or the last result. No driving. canStart means an attempt is possible. Only passed verifies a lap.',fields({scenarioId:option('circle-lap')}),()=>{
     const status=lapDriver().status();
     if(!status.available)return status;
     if(!status.active&&timeline?.read?.().recording){status.canStart=false;status.block='timeline-recording';}

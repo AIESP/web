@@ -1,6 +1,6 @@
 import {createCoreClient} from './core-client.js';
 import {normalizeControllerContext,scopeControllerCall,controllerScopeInstructions} from './controller-scope.js';
-import {createToolDiscovery} from './tool-discovery.js';
+import {createToolDiscovery,mentionsLap} from './tool-discovery.js';
 const errorFor=code=>Object.assign(new Error(code),{code});
 const errorCode=(error,fallback='AGENT_FAILED')=>{const value=typeof error==='string'?error:error?.code;return typeof value==='string'&&/^[A-Z][A-Z0-9_]{1,95}$/.test(value)?value:fallback;};
 const copy=value=>structuredClone(value);
@@ -205,8 +205,11 @@ export async function createAgentSession({registry,getContext,getControllerConte
         const definitions=registry.list().map(({name,description,inputSchema,mutates})=>({name,description:description||'',inputSchema,mutates:!!mutates}));
         task.discovery=discover?createToolDiscovery(definitions,{prompt:String(prompt)}):null;
         const discoveryInstructions=task.discovery?`\nOnly relevant tool schemas are shown on each model turn. All registered capabilities remain available through ${task.discovery.searchName}: use exact names or a short task query to expose their original schemas. Query "*" pages through the complete directory without loading every schema. An unlisted tool is not an unsupported capability. Prefer narrow context reads and fetch only tools needed for the current step.`:'';
+        const readiness=task.discovery&&mentionsLap(prompt)&&definitions.some(tool=>tool.name==='playground_lap_status')&&
+          /准备好|能不能|能否|条件|怎么|如何|可[以否]|先别|别开车|能跑吗|\b(?:ready|readiness|can|how|requirements?)\b/i.test(prompt)
+          ?'\nFor a one-lap readiness question, your first action must be playground_lap_status with {"scenarioId":"circle-lap"}. Answer only from canStart, block and nextStep; do not infer missing firmware from controller runtime status or an empty build history. If block is old-firmware, the steering protocol is missing, and the user should keep this project and open the separate new example. Never drive on a readiness question.':'';
         const taskId=`agent-${globalThis.crypto?.randomUUID?.()||`${Date.now().toString(36)}-${++taskCounter}`}`;
-        const config={taskId,context,prompt:String(prompt),system:(options.system||DEFAULT_SYSTEM)+controllerScopeInstructions(task.controllerContext)+discoveryInstructions,tools:task.discovery?task.discovery.fullTools():definitions,maxTurns:options.maxTurns??12,maxContextBytes:options.maxContextBytes??131072,maxTotalTokens:options.maxTotalTokens??32768,maxOutputTokens:options.maxOutputTokens??4096};
+        const config={taskId,context,prompt:String(prompt),system:(options.system||DEFAULT_SYSTEM)+controllerScopeInstructions(task.controllerContext)+discoveryInstructions+readiness,tools:task.discovery?task.discovery.fullTools():definitions,maxTurns:options.maxTurns??12,maxContextBytes:options.maxContextBytes??131072,maxTotalTokens:options.maxTotalTokens??32768,maxOutputTokens:options.maxOutputTokens??4096};
         await core.start(redact(config));started=true;setState({status:'running',phase:'starting',output:'',usage:null,context,controllerContext:copy(task.controllerContext)});return dispatch({type:'next',context});
       });
     },

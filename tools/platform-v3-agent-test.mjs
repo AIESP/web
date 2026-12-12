@@ -422,6 +422,60 @@ test('thinking opt-out adapts to compatible endpoints, defaults omit parameters'
   assert.throws(()=>thinkingParameters({choice:'arbitrary'}),{code:'INVALID_THINKING_MODE'});
 });
 
+test('Gemma 4 lap checks send tool calls without replaying the progress text and keep the transcript intact',async()=>{
+  for(const [model,name,omit] of [
+    ['gemma-4-E4B-it-MLX-4bit','playground_lap_status',true],
+    ['gemma-4-E4B-it-MLX-4bit','project_read',false],
+    ['another-model','playground_lap_status',false],
+  ]){
+    let body;
+    const provider=createProvider({baseURL:'https://example.invalid/v1',model,fetchImpl:async(_url,opts)=>{
+      body=JSON.parse(opts.body);
+      return jsonResponse({choices:[{message:{content:'OK'}}]});
+    }});
+    const messages=[{role:'user',content:'能不能跑一圈？先别开车。'},
+      {role:'assistant',content:'Checking.',toolCalls:[{name,id:'check',arguments:{}}]},
+      {role:'tool',name,toolCallId:'check',content:JSON.stringify({value:{stage:'idle',canStart:false,block:'old-firmware'}})}];
+    const original=structuredClone(messages);
+    await provider.complete({...request,messages});
+    assert.deepEqual(messages,original);
+    assert.equal(body.messages[1].content,omit?null:'Checking.');
+    assert.equal(body.messages[1].tool_calls[0].function.name,name);
+    assert.equal(body.messages[2].tool_call_id,'check');
+    assert.equal(body.messages[2].content.includes('尚未发车'),name==='playground_lap_status');
+    assert.equal(body.messages[2].content.includes('无需编译'),name==='playground_lap_status');
+  }
+});
+
+test('a confirmed lap keeps its measurement and closing instruction together without fabricating a user turn',async()=>{
+  for(const protocol of ['openai-compatible','anthropic']){
+    let body;
+    const provider=createProvider({protocol,baseURL:'https://example.invalid/v1',model:'fixture',fetchImpl:async(_url,opts)=>{
+      body=JSON.parse(opts.body);
+      return jsonResponse(protocol==='anthropic'?{content:[{type:'text',text:'OK'}]}:{choices:[{message:{content:'OK'}}]});
+    }});
+    const complete={stage:'passed',passed:true,stopped:true,wheelStopConfirmed:true,lapTimeS:41.28,lapDistanceM:35.17,fromStartM:.32,speedMps:.023};
+    for(const [name,value,hint] of [
+      ['playground_lap_run',complete,true],
+      ['playground_lap_run',{...complete,passed:false},false],
+      ['playground_lap_run',{...complete,wheelStopConfirmed:false},false],
+      ['playground_lap_run',null,false],
+      ['playground_lap_status',complete,false],
+    ]){
+      const content=value?JSON.stringify({value}):'incomplete';
+      const messages=[...request.messages,{role:'assistant',content:'Starting.',toolCalls:[{name,id:'lap',arguments:{}}]},
+        {role:'tool',name,content,toolCallId:'lap'}];
+      await provider.complete({...request,messages});
+      assert.equal(messages.at(-1).content,content);
+      assert.equal(body.messages.length,3);
+      const result=body.messages.at(-1).content;
+      const text=protocol==='anthropic'?result[0].content:result;
+      if(hint){assert(text.startsWith(content));assert.match(text,/Do not start another run/);assert.match(text,/Mean course speed 0.852 m\/s/);}
+      else assert.equal(text,content);
+    }
+  }
+});
+
 test('vision requests associate only two real, recent attachments with the correct tool receipts',async()=>{
   const jpeg='data:image/jpeg;base64,';
   const ids=['device-','playground-','device-'].map((prefix,i)=>prefix+'12345678-1234-4234-8234-123456789ab'+i);

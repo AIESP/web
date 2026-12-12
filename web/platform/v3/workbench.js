@@ -7,6 +7,7 @@ import {mountDockPanels,workbenchBand,WORKBENCH_SPACES} from './panels.js';
 import {mountThemeSetting} from './theme.js';
 import {createTaskCheckpointStore} from './agent/task-checkpoints.js';
 import {createDeviceImages,explicitViewMode} from './agent/visual-tools.js';
+import {confirmedLap,lapEvidence} from './playground/lap-result.js';
 import {mountThinkingSetting} from './agent/thinking.js';
 import {mountObjectActions,confirmObjectAction} from './object-actions.js';
 import {tracePeripheral,peripheralRoute} from './system/peripheral-context.js';
@@ -1139,6 +1140,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       : aiText('任务失败。','The task failed.'));
     if(code?.startsWith('MODEL_IMAGE_HTTP_'))detail=aiText('模型服务拒绝了带图片的请求。请检查模型是否支持图片、工具调用及当前图片大小。','The server rejected a request with images. Check vision support, tool support and image size.');
     if(getThinkingMode()!=='default'&&/^MODEL_HTTP_(400|422)$/.test(code))detail+=aiText(' 请检查关闭思考的参数，或改回「跟随服务」。',' Check the thinking parameter or choose Service default.');
+    if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lapChecked)detail=aiText('已检查绕圈条件。模型未返回说明，请查看上方工具结果。','The readiness check finished. The model returned no summary. See the tool result above.');
+    if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lapConfirmed)detail=aiText('本次绕圈已通过并停稳。模型未返回说明，请查看上方实测结果。','The lap passed and the car stopped. The model returned no summary. See the measurements above.');
     if(code==='REPEATED_CAPTURE_FAILURE'&&agentOperation?.lastCaptureError)detail=aiText('已停止重复截图。','Stopped repeated captures. ')+agentOperation.lastCaptureError;
     setAiProgress('failed',code ? `${bounded(detail,300)} · ${code}` : bounded(detail,300),code);
   }
@@ -1257,7 +1260,11 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       if (task) {
         const {result}=event;
         const captureError=CAPTURE_ERRORS[result?.error?.code]?.[aiLanguage];
-        if(agentOperation)agentOperation.lastCaptureError=captureError;
+        if(agentOperation){
+          agentOperation.lastCaptureError=captureError;
+          agentOperation.lapChecked=result?.ok&&result.name==='playground_lap_status'&&result.value?.stage==='idle';
+          if(result?.name==='playground_lap_run')agentOperation.lapConfirmed=result.ok&&confirmedLap(result.value);
+        }
         if(agentOperation&&['project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files'].includes(result?.name)){
           agentOperation.filesReviewed=true;
           if(result.ok&&result.stage==='applied'){
@@ -1281,13 +1288,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
             call.state.textContent=lap?.passed?aiText('通过','Passed'):interrupted?(lap.stopped?aiText('已中止并停稳','Stop confirmed'):aiText('已中止','Interrupted')):aiText('未通过','Not passed');
           }
           if(result?.ok&&['playground_lap_status','playground_lap_run'].includes(toolName)){
-            const lap=result.value;
-            const note=lap?.stage==='idle'&&lap.canStart
-              ?aiText('仿真 → 场景 → 跑一圈，自动选择场地。','Simulate → Scene → Run one lap selects the course automatically.')
-              :lap?.passed&&Number.isFinite(lap.lapTimeS)&&Number.isFinite(lap.lapDistanceM)
-                ?aiText('过线 ','Lap ')+lap.lapTimeS.toFixed(2)+' s · '+aiText('场地 ','Course ')+lap.lapDistanceM.toFixed(2)+' m'
-                :'';
-            if(note)call.time.after(text('span','v3-task-evidence',note));
+            call.time.after(...lapEvidence(result.value,aiText).map(note=>text('span','v3-task-evidence',note)));
           }
           call.time.textContent=taskTime.format(task.startedAt)+' · '+(elapsed>=1000 ? (elapsed/1000).toFixed(1)+' s' : elapsed+' ms');
           call.row.append(toolDetails(result?.ok ? aiText('工具结果','Tool result') : aiText('错误详情','Error details'),

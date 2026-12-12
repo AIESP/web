@@ -17,6 +17,10 @@ async page=>{
   const project=()=>page.evaluate(()=>aiespWorkbench.getProject().projectId);
   const initial=await project();
   const ready=await status();
+  const scoped=await call('playground_lap_status',{scenarioId:'circle-lap'});
+  check(scoped.stage==='idle'&&scoped.canStart===ready.canStart&&scoped.currentCourse===null,'Explicit status scope never selects or drives');
+  const wrong=await call('playground_lap_status',{scenarioId:'other'}).then(()=>false,e=>/INVALID_ARGUMENTS|schema/i.test(e.code+' '+e.message));
+  check(wrong,'Reject the wrong scenario instead of returning a result for a different test');
   check(ready.canStart&&ready.stage==='idle','Expected the bundled car without other active trials');
   check(ready.currentCourse===null&&ready.plannedOnStart.scenarioId==='circle-lap'&&ready.lastResult===null,
     'The planned pad is not a configured course or a prior measurement');

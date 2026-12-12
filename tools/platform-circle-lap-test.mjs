@@ -6,8 +6,33 @@ import {resolveGroundScenario} from '../web/platform/v3/playground/ground-scenar
 import {createCourseTrials,trialSample} from '../web/platform/v3/playground/trial.js';
 import {createToolDiscovery} from '../web/platform/v3/agent/tool-discovery.js';
 import {createStackomaLap,isStackomaDrive,legacyStackomaLap} from '../web/platform/v3/examples/stackoma-v6/lap-run.js';
+import {confirmedLap,lapEvidence,lapModelNote} from '../web/platform/v3/playground/lap-result.js';
 import {lapCsv} from '../web/platform/v3/examples/stackoma-v6/lap-ui.js';
 import {STACKOMA_V6_ASSEMBLY_SHA} from '../web/platform/v3/examples/stackoma-v6/products.js';
+
+test('lap tool cards distinguish the run, previous readiness, unconfirmed braking and the measured stop',()=>{
+  const zh=z=>z,en=(_,e)=>e;
+  const stopped={stage:'passed',passed:true,stopped:true,vehicleScale:10,wheelStopConfirmed:true,lapTimeS:41.27,lapDistanceM:35.19,fromStartM:.314};
+  assert(confirmedLap(stopped));
+  assert(!confirmedLap({...stopped,stopped:false}));
+  assert(!confirmedLap({...stopped,stage:'interrupted'}));
+  assert.equal(lapModelNote({...stopped,fromStartM:null},true),'');
+  const note=lapModelNote({...stopped,nativeLapDistanceM:3.519,speedMps:.023},true);
+  assert.match(note,/设备原尺寸里程 3.519 m/);
+  assert.match(note,/单圈场地均速 0.853 m\/s/);
+  assert(!note.includes('0.023'));
+  assert.deepEqual(lapEvidence(stopped,zh),['过线 41.27 s · 场地 35.19 m (10×)','四轮停稳 · 距起点 0.31 m']);
+  assert.deepEqual(lapEvidence({...stopped,wheelStopConfirmed:false},en),['Lap 41.27 s · Course 35.19 m (10×)']);
+  const old={stage:'idle',block:'old-firmware'};
+  assert.match(lapEvidence(old,zh)[0],/另存/);
+  assert.match(lapEvidence(old,zh)[1],/用新版示例新建项目/);
+  assert.match(lapEvidence({...old,currentCourse:{playgroundId:'ground'}},en)[1],/New lap example/);
+  assert.match(lapEvidence({...old,currentCourse:{playgroundId:'water'}},zh)[1],/新建项目 → Stackoma V6/);
+  assert.match(lapEvidence({stage:'idle',canStart:true},zh)[0],/仿真 → 场景 → 跑一圈/);
+  assert.match(lapEvidence({stage:'failed',reason:'link-down',driveIssued:true},en)[0],/Reconnect.*Check that the chassis stopped/);
+  assert.equal(lapEvidence({stage:'interrupted',reason:'cancelled',stopped:true},zh)[0],'已取消本次绕圈。 已停稳。');
+  assert.deepEqual(lapEvidence({stage:'driving',active:true},zh),[]);
+});
 
 const tau=2*Math.PI;
 const pose=(timeS,angle,radius,heading=angle)=>({timeS,positionM:coursePoint(angle,radius,.2),
@@ -152,6 +177,12 @@ test('preflight refuses unrelated devices, old projects, active measurement or o
     const driver=createStackomaLap({project:{get:()=>doc,getContext:()=>({projectId:'test'})},
       runtimes:{observe:async()=>({targets:doc.controllers.targets,logicalLinks:[{id:'control-radio',enabled:reason!=='link-down'}]})},
       manualBusy:()=>reason==='manual-drive',playground:()=>({vehicleSample:()=>({recording:reason==='recording'})})});
+    if(reason==='old-firmware'||reason==='unsupported'){
+      const preflight=driver.status();
+      assert.equal(preflight.canStart,false);
+      assert.equal(preflight.block,reason);
+      assert.match(preflight.nextStep,reason==='old-firmware'?/用新版示例新建项目/:/StackChan \+ Core2/);
+    }
     const result=await driver.run({signal:new AbortController().signal,check(){}});
     assert.equal(result.passed,false);assert.equal(result.driveIssued,false);assert.equal(result.reason,reason);
     assert.deepEqual(doc,initial);

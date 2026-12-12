@@ -21,6 +21,14 @@ export function legacyStackomaLap(value){
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const loaded=state=>['ready','paused','running'].includes(state);
 const stopLine='STACKOMA HEAD STOP confirmed by wheel feedback';
+
+function legacyStep(venueId){
+  const action=venueId&&venueId!=='ground'?'项目 > 新建项目 > Stackoma V6 (Project > New > Stackoma V6)':
+    '仿真 > 场景 (Simulate > Scene) > '+(venueId==='ground'?'新建绕圈示例 (New lap example)':'用新版示例新建项目 (New example project)');
+  return 'The saved example lacks the guided steering command. Recompiling that version will not add it. '+
+    'Keep the original. Choose '+action+
+    ', then 跑一圈 (Run one lap) in the separate project. Both binaries are prebuilt. No compilation or build host is needed. Never switch projects automatically.';
+}
 const issue=reason=>Object.assign(new Error(reason),{reason});
 const round=n=>Number.isFinite(n)?Number(n.toFixed(4)):null;
 const linkReady=group=>group.logicalLinks.some(link=>link.id==='control-radio'&&link.enabled);
@@ -64,6 +72,8 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       runtimes.logicalLinks&&!linkReady({logicalLinks:runtimes.logicalLinks()})?'link-down':null;
     const currentCourse=venue.id?{playgroundId:venue.id,scenarioId:venue.scenarioId??null,vehicleScale:venue.scale}:null;
     const readiness={available:available&&block!=='old-firmware',canStart:!block,block,currentCourse};
+    if(block==='old-firmware')readiness.nextStep=legacyStep(last.reason==='old-firmware'?null:venue.id);
+    if(block==='unsupported')readiness.nextStep='Requires the Stackoma V6 assembly, exactly two controllers (StackChan + Core2) and their control link. Keep the current project. A separate example is available in 项目 > 新建项目 (Project > New).';
     if(last.stage==='idle'){
       return {...readiness,stage:'idle',active:false,passed:false,lastResult:null,
         plannedOnStart:{playgroundId:'ground',scenarioId:course.id,vehicleScale:course.scale,
@@ -309,7 +319,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
     reason??=measured.failure;
     if(!reason&&(!finish||!measured.crossed||measured.fromStartM>course.finishToleranceM))reason='finish-missed';
     const stage=reason==='cancelled'?'interrupted':reason?'failed':'passed';
-    const nextStep=reason==='old-firmware'?'Create a new Stackoma V6 example from Project > New. Keep this saved project.':
+    const nextStep=reason==='old-firmware'?legacyStep(null):
       reason==='link-down'?'Restore control-radio in Environment and tools. Do not retry automatically.':null;
     const info={reason,nextStep,wheelStopConfirmed,stopped,driveIssued:armed,simulationPaused,trialId,lapTimeS:round(finish?.elapsedS),
       ...(trialId!==null?{lapPhoto:{tool:'playground_capture',args:{cameraId:'course'}}}:{}),

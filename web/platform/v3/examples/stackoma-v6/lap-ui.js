@@ -1,32 +1,7 @@
 import {circleCourse as course} from '../../playground/circle-course.js';
+import {lapProblem} from '../../playground/lap-result.js';
+import {legacyStackomaLap} from './lap-run.js';
 
-const reasons={
-  'assets':['场地加载超时，请检查网络并重试。','Course loading timed out. Check the connection and retry.'],
-  'link-down':['请在「环境与设备工具」恢复控制链路。','Reconnect the control link in Environment and tools.'],
-  'manual-drive':['正在手动驾驶，请先停车。','Stop manual driving first.'],
-  'recording':['请先结束场地测试记录。','Finish the active course recording first.'],
-  'other-venue':['请先切换到地面场地。','Select the ground playground first.'],
-  'unsupported':['需要 StackChan 和 Core2 双主控及对应底盘。','Use a StackChan and Core2 pair with a compatible chassis.'],
-  'old-firmware':['当前固件缺少绕圈指令。新版示例会另存为独立项目。','This firmware lacks guided steering. Open a new copy of the example.'],
-  'no-firmware':['两块主控未就绪，请检查固件与串口输出。','Check both firmware images and their serial output.'],
-  'no-ack':['底盘未确认行驶，请检查控制链路。','No drive acknowledgement. Check the control link.'],
-  'no-pose':['未收到底盘位置，请检查机械结构。','No chassis pose. Check the assembly.'],
-  'wrong-start':['起点位置或朝向不符。','Invalid starting pose or heading.'],
-  'unstable-start':['车身未在起点停稳。','The vehicle did not settle at the start.'],
-  'course-changed':['场地、主控或项目已改变。','The course, controllers or project changed.'],
-  'drive-fault':['底盘已停止驱动，请检查供电、轮速与 IMU。','Drive fault. Check power, wheel feedback and IMU.'],
-  'interrupted':['固件已中断行驶，请检查控制链路。','Firmware interrupted the drive. Check the control link.'],
-  'discontinuous':['轨迹采样中断，请保持页面在前台。','Sampling interrupted. Keep the tab visible.'],
-  'wrong-way':['车辆未按逆时针行驶。','The vehicle reversed direction.'],
-  'off-course':['偏离中心线超过 1.15 m。','More than 1.15 m from the centreline.'],
-  'finish-missed':['停车位置超出起点 0.8 m 范围。','Stopped more than 0.8 m from the start.'],
-  'stop-unconfirmed':['未确认停稳。','Stop not verified.'],
-  'timeout':['70 秒内未通过终点。','Did not cross the line within 70 s.'],
-  'stalled':['未检测到持续运动，请检查仿真状态和驱动轮。','Motion stalled. Check the simulation and wheels.'],
-  'paused':['仿真已暂停。','Simulation paused.'],
-  'cancelled':['已取消本次绕圈。','Lap cancelled.'],
-  'runtime':['请检查项目固件和仿真状态。','Check the project firmware and runtime.'],
-};
 const stages={
   checking:['检查主控与链路','Checking controllers'],
   loading:['装载双主控固件','Loading firmware'],
@@ -80,19 +55,21 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
   const title=tr('跑一圈','Run one lap');
   const description=tr('切换到定圆试验区，按 10 倍比例从起点发车，过线停稳后暂停仿真。',
     'Reset to the circular test pad at 10× scale. Brake at the finish and pause the simulation.');
-  let state=lap.status(),dismissed=false,manual=false;
+  const upgrade=tr('用新版示例新建项目','New example project');
+  const keep=tr('当前示例缺少绕圈固件。新建项目会保留原项目和固件。','This example lacks guided steering. A new copy preserves your original project and firmware.');
+  let state=lap.status(),dismissed=false,manual=false,legacy=false;
   function start(){
     dismissed=false;
     return execute('playground_lap_run',{scenarioId:course.id});
   }
-  const run=button(title,start,'v3-button v3-primary v3-lap-launch');
-  run.title=description;
+  const createExample=()=>workbench.newLapProject();
+  const begin=()=>legacy?createExample():start();
+  const run=button(title,begin,'v3-button v3-primary v3-lap-launch');
   actions.prepend(run);
   const invite=create('div',null,'v3-lap-invite'),copy=create('div');
-  const launch=button(title,start,'v3-button v3-primary');
-  launch.title=description;
-  copy.append(create('strong',tr('定圆绕圈 · 双主控联动','Guided lap · two controllers')),
-    create('span',tr('自动装载固件，逆时针通过 3 个检查点，停稳后暂停仿真。约 40 秒。','Load firmware and pass three gates counterclockwise. Pauses after stopping. About 40 s.')));
+  const launch=button(title,begin,'v3-button v3-primary');
+  const prompt=create('strong'),hint=create('span');
+  copy.append(prompt,hint);
   invite.append(plotRoute(doc).svg,copy,launch);
   scene?.querySelector('.v3-course-intro')?.after(invite);
   const panel=create('div',null,'v3-lap-panel'),map=plotRoute(doc);
@@ -111,7 +88,7 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
   const stop=button(tr('停车','Stop'),()=>execute('playground_lap_stop',{scope:'lap'}),'v3-button v3-lap-stop');
   const rerun=button(tr('再跑一圈','Run again'),start,'v3-button v3-primary');
   const resume=button(tr('继续','Resume'),()=>execute('run_start'),'v3-button v3-primary');
-  const fresh=button(tr('用新版示例新建项目','New example project'),()=>workbench.newLapProject(),'v3-button v3-primary');
+  const fresh=button(upgrade,createExample,'v3-button v3-primary');
   const restore=button(tr('恢复链路并重试','Reconnect and retry'),async()=>{
     restore.disabled=true;
     try{
@@ -124,7 +101,7 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
     const a=create('a');a.href=url;a.download='aiesp-circle-lap.csv';a.click();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);
   });
   save.title=tr('导出轨迹与车速','Download trajectory and speed');
-  const close=button('×',()=>{dismissed=true;render();run.focus();},'v3-button v3-lap-close');
+  const close=button('×',()=>{dismissed=true;render();(launch.offsetWidth?launch:run).focus();},'v3-button v3-lap-close');
   close.setAttribute('aria-label',tr('收起绕圈结果','Dismiss lap result'));
   close.title=close.getAttribute('aria-label');
   controls.append(resume,stop,fresh,restore,rerun,save,close);
@@ -157,11 +134,11 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
     rerun.hidden=!done||old||s.driveIssued&&!s.stopped||!!s.reason&&['link-down','manual-drive','other-venue','recording'].includes(s.reason);
     put(rerun,isFailure?tr('重试','Retry'):tr('再跑一圈','Run again'));
     save.hidden=!done||!hasTrack;
-    put(heading,tr(...stages[s.stage])+(hasTrack?tr(' · 场地 10×',' · 10× course'):''));
+    const phase=s.stage==='failed'&&!s.driveIssued?tr('未发车','Did not start'):tr(...stages[s.stage]);
+    put(heading,phase+(hasTrack?tr(' · 场地 10×',' · 10× course'):''));
     const step=tr('检查点 ','Gates ')+s.checkpoints+'/3';
     if(isFailure){
-      const text=tr(...(reasons[s.reason]??reasons.runtime));
-      put(sub,text+(s.stopped?tr(' 已停稳。',' Stopped.'):s.driveIssued?tr(' 请检查底盘是否停稳。',' Check that the chassis stopped.'):''));
+      put(sub,lapProblem(s,tr));
     }else if(s.passed){
       put(sub,step+tr(' · 已确认四轮停稳',' · Wheel stop verified'));
     }else if(s.stage==='driving'){
@@ -182,6 +159,14 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
   }
   function refresh(value){
     const config=value.workspace.playground;
+    // Offer a separate example before starting either guest of a known old
+    // project. A custom firmware still goes through the live protocol check.
+    legacy=legacyStackomaLap(value);
+    put(prompt,legacy?tr('定圆绕圈 · 旧版示例','Guided lap · older example'):tr('定圆绕圈 · 双主控联动','Guided lap · two controllers'));
+    put(hint,legacy?keep:tr('自动装载固件，逆时针通过 3 个检查点，停稳后暂停仿真。约 40 秒。','Load firmware and pass three gates counterclockwise. Pauses after stopping. About 40 s.'));
+    put(launch,legacy?upgrade:title);
+    put(run,legacy?tr('新建绕圈示例','New lap example'):title);
+    run.title=launch.title=legacy?keep:description;
     run.hidden=!!config&&config.id!=='ground';
     invite.hidden=bar.hidden||state.active||!dismissed&&state.stage!=='idle';
     if(!state.active&&state.stage!=='idle'&&config?.scenarioId!==course.id&&state.samples)dismissed=true;

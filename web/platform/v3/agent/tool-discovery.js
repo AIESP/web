@@ -1,4 +1,5 @@
 const clone=value=>structuredClone(value);
+export const mentionsLap=text=>/(?:\blaps?\b|drive (?:in )?a circle|绕圈|绕[一1]周|跑圈|[一1]圈|定圆|圈速|停车|playground_lap_)/i.test(text);
 const invalid=message=>{throw Object.assign(new Error(message),{code:'INVALID_TOOL_DISCOVERY'});};
 const namesPattern=/^[A-Za-z][A-Za-z0-9_.-]{0,95}$/;
 const baseNames=['project_context','skill_read','project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files','workbench_open_panel','workbench_space'];
@@ -58,7 +59,7 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
     if(screenshots.test(text))for(const name of captureNames)if(known.has(name))enabled.add(name);
     // A request to "drive the car on the playground for a lap" usually names
     // the vehicle or venue first. Keep the measured drive available in turn 1.
-    if(/(?:\blaps?\b|drive (?:in )?a circle|绕圈|绕[一1]周|跑圈|[一1]圈|定圆|圈速|停车)/i.test(text)){
+    if(mentionsLap(text)){
       for(const name of ['playground_lap_run','playground_lap_status','playground_lap_stop'])if(known.has(name))enabled.add(name);
     }
     if(/(?:[23]\s*d|二维|三维|立体)/i.test(text)&&known.has('workbench_device_view'))enabled.add('workbench_device_view');

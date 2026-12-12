@@ -1,4 +1,5 @@
 // Credentials belong to this closure, never to project documents or Rust state.
+import {lapEvidence,lapModelNote} from '../playground/lap-result.js';
 import {thinkingParameters} from './thinking.js';
 const LIMIT=2*1024*1024;
 const DEFAULT_TIMEOUT_MS=45_000;
@@ -164,17 +165,43 @@ function capturedImages(messages,getImage) {
   return images;
 }
 
-function toolContent(message,images){
+function toolContent(message,images,chinese){
+  // Some compatible local models end the turn immediately after a raw lap
+  // receipt. Keep the next action with the evidence, without replaying a drive.
+  if((message.name==='playground_lap_run'||message.name==='playground_lap_status')&&!message.isError){
+    let lap;
+    try{lap=JSON.parse(message.content)?.value;}catch{/* Preserve incomplete receipts unchanged. */}
+    if(message.name==='playground_lap_status'&&lap?.stage==='idle'){
+      const legacy=lap.block==='old-firmware'?lapEvidence(lap,(zh,en)=>chinese?zh:en).join('\n')+'\n':'';
+      return message.content+'\n'+legacy+(chinese
+        ?'检查已完成，尚未发车。若用户只问准备条件，请直接用中文说明 canStart、block 的原因和 nextStep 对应的按钮。无需再查构建记录或更改项目。'
+        :'Readiness checked. No lap has started. For a readiness question, explain canStart, block and the nextStep controls directly. No build history or project changes are needed.');
+    }
+    const note=message.name==='playground_lap_run'&&lapModelNote(lap,chinese);
+    if(note)return message.content+'\n'+note;
+  }
   if(!imageTools.has(message.name)||message.isError||images.has(message))return message.content;
   return message.content+'\nNo image is attached. Use only the measured metadata, such as sampled colors and exact solid rectangles if present. Explicitly say you received a summary, not an image. Never guess objects or text. Do not repeat a capture for a missing attachment.';
 }
 
-function openaiRequest(effect,model,stream,images){
+function usesChinese(effect){
   const original=effect.messages.find(m=>m.role==='user')?.content;
-  const chinese=typeof original==='string'&&/\p{Script=Han}/u.test(original)&&!/[\u3040-\u30ff]/.test(original);
+  return typeof original==='string'&&/\p{Script=Han}/u.test(original)&&!/[\u3040-\u30ff]/.test(original);
+}
+
+function openaiRequest(effect,model,stream,images){
+  const chinese=usesChinese(effect);
   const messages=effect.messages.map(message=>{
-    if(message.role==='tool')return {role:'tool',tool_call_id:message.toolCallId,content:toolContent(message,images)};
-    if(message.role==='assistant'&&message.toolCalls?.length)return {role:'assistant',content:message.content||null,tool_calls:message.toolCalls.map(call=>({id:call.id,type:'function',function:{name:call.name,arguments:typeof call.arguments==='string'?call.arguments:JSON.stringify(call.arguments)}}))};
+    if(message.role==='tool')return {role:'tool',tool_call_id:message.toolCallId,content:toolContent(message,images,chinese)};
+    if(message.role==='assistant'&&message.toolCalls?.length){
+      // Gemma 4 on MLX can treat its status-check preamble as the final
+      // answer and emit only EOS after receiving the tool result. Omit that
+      // preamble on the wire only. The transcript and other calls stay intact.
+      const checkOnly=/gemma[-_ ]?4(?:\b|_)/i.test(model)&&message.toolCalls.every(call=>call.name==='playground_lap_status');
+      return {role:'assistant',content:checkOnly?null:message.content||null,tool_calls:message.toolCalls.map(call=>({
+        id:call.id,type:'function',function:{name:call.name,arguments:typeof call.arguments==='string'?call.arguments:JSON.stringify(call.arguments)},
+      }))};
+    }
     return {role:message.role,content:message.content};
   });
   // Keep all replies to the preceding tool calls together on compatible APIs.
@@ -195,12 +222,13 @@ function openaiRequest(effect,model,stream,images){
 }
 
 function anthropicRequest(effect,model,stream,images){
+  const chinese=usesChinese(effect);
   const system=effect.messages.filter(message=>message.role==='system').map(message=>message.content).join('\n');
   const blocks=effect.messages.filter(message=>message.role!=='system').map(message=>{
     if(message.role==='tool'){
       const image=images.get(message);
       const content=image?[{type:'text',text:message.content},
-        {type:'image',source:{type:'base64',media_type:'image/jpeg',data:image.url.split(',')[1]}}]:toolContent(message,images);
+        {type:'image',source:{type:'base64',media_type:'image/jpeg',data:image.url.split(',')[1]}}]:toolContent(message,images,chinese);
       return {role:'user',content:[{type:'tool_result',tool_use_id:message.toolCallId,content,is_error:!!message.isError}]};
     }
     if(message.role==='assistant')return {role:'assistant',content:[...(message.content?[{type:'text',text:message.content}]:[]),...(message.toolCalls||[]).map(call=>({type:'tool_use',id:call.id,name:call.name,input:call.arguments}))]};
