@@ -425,6 +425,8 @@ test('thinking opt-out adapts to compatible endpoints, defaults omit parameters'
 test('Gemma 4 lap checks send tool calls without replaying the progress text and keep the transcript intact',async()=>{
   for(const [model,name,omit] of [
     ['gemma-4-E4B-it-MLX-4bit','playground_lap_status',true],
+    ['gemma-4-E4B-it-MLX-4bit','playground_lap_run',true],
+    ['another-model','playground_lap_run',false],
     ['gemma-4-E4B-it-MLX-4bit','project_read',false],
     ['another-model','playground_lap_status',false],
   ]){

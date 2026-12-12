@@ -11,6 +11,7 @@ import {createDeviceStorage} from '../web/platform/device-storage.js';
 import {createSdCardStorage} from '../web/platform/sd-card-storage.js';
 import {createDefaultScene} from '../web/platform/catalog.js';
 import {m5ClassicPaperProbe} from './fixtures/m5-classic-paper-probe.mjs';
+import {checkPaperPixels} from './fixtures/m5-classic-paper-pixels.mjs';
 const root=new URL('../',import.meta.url),origin='https://m5-classic-paper.invalid';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const catalog=Object.fromEntries(await Promise.all(['products','accessories','firmwares'].map(async k=>[k,JSON.parse(await readFile(new URL(`web/platform/catalog/${k}.json`,root))).items])));
@@ -18,7 +19,21 @@ const rom=await readFile(process.env.ESP32SIM_ROM_DIR?resolve(process.env.ESP32S
 const wasm=await readFile(process.env.ESP32SIM_WASM||new URL('web/wasm/esp32sim.wasm',root)),delay=ms=>new Promise(r=>setTimeout(r,ms));
 const workerFactory=url=>{const source=`import {parentPort} from 'node:worker_threads';globalThis.onmessage=null;globalThis.postMessage=(d,t)=>parentPort.postMessage(d,t);await import(${JSON.stringify(new URL('web'+url.pathname,root).href)});parentPort.on('message',data=>globalThis.onmessage({data}));`;const thread=new Worker(new URL('data:text/javascript,'+encodeURIComponent(source)));const adapter={postMessage:(...a)=>thread.postMessage(...a),terminate:()=>thread.terminate()};thread.on('message',data=>adapter.onmessage?.({data}));thread.on('error',e=>adapter.onerror?.(e));return adapter;};
 const serial=s=>s.serialByPort?.uart0||'';
-async function wait(runtime,label,predicate){const end=Date.now()+30000;let state;while(Date.now()<end){state=await runtime.observe();if(predicate(state))return state;if(state.status==='error')throw Error(label+': '+JSON.stringify(state.lastError));await delay(15);}throw Error(label+': '+JSON.stringify({status:state?.status,serial:serial(state||{}),stats:state?.stats}));}
+async function wait(runtime,label,predicate){const end=Date.now()+30000;let state;while(Date.now()<end){state=await runtime.observe();if(await predicate(state))return state;if(state.status==='error')throw Error(label+': '+JSON.stringify(state.lastError));await delay(15);}throw Error(label+': '+JSON.stringify({status:state?.status,serial:serial(state||{}),stats:state?.stats}));}
+test('paper probe checks every RGBA byte and identifies out-of-pattern pixels',()=>{
+ const options={id:'paper',pressed:true,vertical:true};
+ const frame={width:9,height:6,pixels:Buffer.alloc(9*6*4,255)};
+ for(let y=0;y<4;y++)frame.pixels.fill(0,y*9*4,y*9*4+3);
+ assert.deepEqual(checkPaperPixels(frame,options),[[0,0],[0,1],[0,2],[0,3]]);
+ assert.throws(()=>checkPaperPixels(frame,{...options,vertical:false}),/paper pixel 1,0/);
+ for(let i=0;i<4;i++){
+  frame.pixels[frame.pixels.length-4+i]=254;
+  assert.throws(()=>checkPaperPixels(frame,options),/paper pixel 8,5/);
+  frame.pixels[frame.pixels.length-4+i]=255;
+ }
+ assert.throws(()=>checkPaperPixels({...frame,pixels:frame.pixels.slice(4)},options),/RGBA length/);
+});
+
 test('Paper and CoreInk product buttons reach LX6 GPIO and change real guest e-paper pixels',{timeout:120000},async t=>{
  const images=new Map([['/diagnostic/esp32_rev300_rom.elf',rom]]),receipt={schemaVersion:1,checkedAt:new Date().toISOString(),nodeVersion:process.version,wasmSha256:hash(wasm),romSha256:hash(rom),probeSourceSha256:hash(await readFile(new URL('fixtures/m5-classic-paper-probe.mjs',import.meta.url))),harnessSha256:hash(await readFile(new URL(import.meta.url))),backend:'public-runtime-production-worker-wasm-mask-ROM-original-LX6-SRAM',products:[],physicalValidation:false,factoryFirmwareValidation:false};
  const runtime=createPlatformRuntime({catalog,workerFactory,baseUrl:origin+'/platform/',assetBaseUrl:origin+'/',deviceStorage:createDeviceStorage({indexedDB:null,dbName:'classic-paper-worker-test'}),sdStorage:createSdCardStorage({indexedDB:null,BroadcastChannel:null,dbName:'classic-paper-worker-test'}),fetchImpl:async value=>{const url=new URL(value);assert.equal(url.origin,origin);if(images.has(url.pathname))return new Response(images.get(url.pathname));if(url.pathname.endsWith('/esp32sim.wasm'))return new Response(wasm);if(url.pathname.endsWith('_rom.elf')&&process.env.ESP32SIM_ROM_DIR)return new Response(await readFile(resolve(process.env.ESP32SIM_ROM_DIR,basename(url.pathname))));return new Response(await readFile(new URL('web'+url.pathname,root)));}});
@@ -35,14 +50,24 @@ test('Paper and CoreInk product buttons reach LX6 GPIO and change real guest e-p
    const manifest={board,flash_mb:p.runtime.flashMb,psram_mb:p.runtime.psramMb,app_direct:false,stubs:[],files:{rom:{url:origin+'/diagnostic/esp32_rev300_rom.elf',sha256:hash(rom)},bootloader:{url:origin+path,sha256:hash(image)},ptable:{url:origin+tablePath,sha256:hash(table)},app:{url:origin+path,sha256:hash(image)}}};
    const manifestPath='/diagnostic/'+id+'.json',manifestBytes=new TextEncoder().encode(JSON.stringify(manifest));images.set(manifestPath,manifestBytes);await runtime.loadFirmware({manifestUrl:origin+manifestPath,sha256:hash(manifestBytes)});await runtime.start();await wait(runtime,id+' initial released frame',s=>serial(s).includes('BUTTON UP\nFRAME COMPLETE\n')&&s.frame);
    const pixels=[];
-   async function check(pressed){let f;const end=Date.now()+5000;do{f=await runtime.capture({format:'rgba'});if(f.pixels[0]===(pressed?0:255))break;await delay(20);}while(Date.now()<end);assert.deepEqual([f.width,f.height],[width,height]);
+   async function check(pressed,minFrame=1){
+    // The serial acknowledgement can precede the next published panel frame.
+    // Capture each fresh frame once, using the same deadline as the serial check.
+    let f;
+    await wait(runtime,id+' framebuffer for pressed='+pressed,async state=>{
+     const frame=state.frame?.frameNumber;
+     if(!(frame>=minFrame)||frame===f?.frameNumber)return false;
+     f=await runtime.capture({format:'rgba'});
+     return f.pixels[0]===(pressed?0:255);
+    });
+    assert.deepEqual([f.width,f.height],[width,height]);
     // Expected coordinates derive from the controller window and physical glass,
     // independent of the runtime input encoder and framebuffer conversion path.
-    const black=[];for(let y=0;y<height;y++)for(let x=0;x<width;x++){const at=(y*width+x)*4,expected=pressed&&(board==='m5paper-v11'?x===0&&y<4:y===0&&x<8)?0:255;assert.deepEqual(Array.from(f.pixels.slice(at,at+4)),[expected,expected,expected,255],id+' pixel '+x+','+y);if(f.pixels[at]===0)black.push([x,y]);}
+    const black=checkPaperPixels(f,{id,pressed,vertical:board==='m5paper-v11'});
     assert.equal(black.length,pressed?changed:0);const row={pressed,pixel:[0,0,...Array.from(f.pixels.slice(0,4))],blackPixels:black,frameSha256:hash(f.pixels)};pixels.push(row);return row;
    }
    await check(false);await assert.rejects(runtime.input({type:'button',id:'not-a-product-control',pressed:true}),{code:'UNSUPPORTED_CONTROL'});
-   for(const pressed of[true,false]){const before=serial(await runtime.observe()).length;await runtime.input({type:'button',id:control,pressed});await wait(runtime,id+' guest consumed '+pressed,s=>serial(s).slice(before).includes('BUTTON '+(pressed?'DOWN':'UP')+'\nFRAME COMPLETE\n'));await check(pressed);}
+   for(const pressed of[true,false]){const beforeState=await runtime.observe(),before=serial(beforeState).length,minFrame=beforeState.frame.frameNumber+1;await runtime.input({type:'button',id:control,pressed});await wait(runtime,id+' guest consumed '+pressed,s=>serial(s).slice(before).includes('BUTTON '+(pressed?'DOWN':'UP')+'\nFRAME COMPLETE\n'));await check(pressed,minFrame);}
    const state=await runtime.observe();assert.equal(state.firmware.appDirect,false);assert.deepEqual(state.firmware.stubs,[]);await runtime.pause();
    const row={productId:id,board,control,pin,flashMb:p.runtime.flashMb,psramMb:p.runtime.psramMb,probeSha256:hash(image),guestSerial:serial(state),pixels,unknownControlRejected:true};receipt.products.push(row);t.diagnostic(JSON.stringify(row));
   }

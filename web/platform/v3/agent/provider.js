@@ -194,11 +194,12 @@ function openaiRequest(effect,model,stream,images){
   const messages=effect.messages.map(message=>{
     if(message.role==='tool')return {role:'tool',tool_call_id:message.toolCallId,content:toolContent(message,images,chinese)};
     if(message.role==='assistant'&&message.toolCalls?.length){
-      // Gemma 4 on MLX can treat its status-check preamble as the final
+      // Gemma 4 on MLX can treat its lap progress text as the final
       // answer and emit only EOS after receiving the tool result. Omit that
       // preamble on the wire only. The transcript and other calls stay intact.
-      const checkOnly=/gemma[-_ ]?4(?:\b|_)/i.test(model)&&message.toolCalls.every(call=>call.name==='playground_lap_status');
-      return {role:'assistant',content:checkOnly?null:message.content||null,tool_calls:message.toolCalls.map(call=>({
+      const lapOnly=/gemma[-_ ]?4(?:\b|_)/i.test(model)&&message.toolCalls.every(call=>
+        call.name==='playground_lap_status'||call.name==='playground_lap_run');
+      return {role:'assistant',content:lapOnly?null:message.content||null,tool_calls:message.toolCalls.map(call=>({
         id:call.id,type:'function',function:{name:call.name,arguments:typeof call.arguments==='string'?call.arguments:JSON.stringify(call.arguments)},
       }))};
     }

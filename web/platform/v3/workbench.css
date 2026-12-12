@@ -158,6 +158,14 @@ body[data-workbench-version="3"] .v3-workspace.viewer-immersive.viewer-chrome-hi
 .v3-inline-tool[data-task-status="error"]{border-inline-start-color:#b66550}
 .v3-task-summary .v3-task-time{display:block;margin-inline-start:18px;font-size:10px}
 .v3-task-evidence{display:block;margin:4px 0 0 18px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.v3-lap-receipt{margin:0 0 12px;padding:10px 12px;background:var(--well,#f6f9f7);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.v3-lap-receipt figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+.v3-lap-receipt figcaption span{color:var(--green-dark);font-size:11px}
+.v3-lap-receipt dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+.v3-lap-receipt dt{font-size:11px;color:var(--muted)}
+.v3-lap-receipt dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.v3-lap-receipt a{display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--green-dark);font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.v3-lap-receipt img{width:45%;max-width:160px;aspect-ratio:16/9;object-fit:contain;border-radius:5px}
 .v3-task-detail { margin-block-start: 10px; }
 .v3-task-detail pre {
   max-height: 132px;
@@ -176,9 +184,19 @@ body[data-workbench-version="3"] .v3-workspace.viewer-immersive.viewer-chrome-hi
 .v3-settings-list{display:grid;border:1px solid var(--line);border-radius:8px;background:#fff}.v3-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;min-height:58px;padding:10px 14px}.v3-setting-row+.v3-setting-row{border-top:1px solid var(--line)}.v3-setting-label{font-size:13px;font-weight:550;white-space:nowrap}.v3-setting-row .language-mount{width:152px;min-width:0;flex:none}.v3-setting-row .language-select{width:100%;min-height:36px;font-size:12px;padding:6px 26px 6px 10px}.v3-setting-row .header-config{flex:none}.v3-setting-row .header-config>.header-control{min-height:36px;padding:6px 10px;font-size:12px}.v3-settings-panel>.panel-footer{margin-top:14px;padding:0;color:var(--muted);font-size:11px;border:0}
 @media(min-width:768px){.v3-header .v3-runtime-controls :is(#pause-runtime,#reset-runtime){width:34px;min-width:34px;padding:5px;font-size:0}.v3-header .v3-runtime-controls #pause-runtime:before{content:'Ⅱ';font-size:15px}.v3-header .v3-runtime-controls #reset-runtime:before{content:'↻';font-size:19px}}
 @media(max-width:767px){.v3-more-menu{width:276px}.v3-setting-row{padding:10px;gap:10px;min-height:62px}.v3-setting-row .language-mount{width:144px}.v3-setting-row .language-select,.v3-setting-row .header-config>.header-control{min-height:42px;font-size:14px}.v3-controller-search .v3-device-search{min-height:44px;font-size:13px}}
-@media(max-width:767px){html[lang="en"] .v3-spaces{width:clamp(156px,calc(100vw - 153px),194px)}}
+@media(max-width:767px){
+  /* Resume is wider than Start. Let the live controls size the adjacent track. */
+  .v3-header-center{width:min(100%,156px)}
+  html[lang="en"] .v3-header-center{width:min(100%,194px)}
+  .v3-header-center .v3-spaces{width:100%}
+  html[lang="en"] .v3-space-button{flex:1 1 auto}
+}
 @media(max-width:359px){.v3-setting-row{flex-direction:column;align-items:stretch;gap:6px}.v3-setting-row .language-mount{width:100%}.v3-setting-row .header-config>.header-control{width:100%}}
-@media(max-width:359px){html[lang="en"] .v3-space-button{padding:8px 5px;font-size:11px}}
+@media(max-width:359px){
+  html[lang="en"] .v3-space-button{padding:8px 4px;font-size:11px}
+  .v3-header .v3-clock{min-width:0}
+  .v3-header .v3-runtime-controls .button{padding-inline:6px}
+}
 .v3-settings-tabs [aria-selected="true"] { color: var(--green-dark); box-shadow: inset 0 -2px var(--green); font-weight: 600; }
 .v3-model-connection { border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; margin-bottom: 10px; }
 .v3-model-connection > summary { cursor: pointer; font-weight: 600; }

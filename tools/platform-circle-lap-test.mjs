@@ -6,7 +6,7 @@ import {resolveGroundScenario} from '../web/platform/v3/playground/ground-scenar
 import {createCourseTrials,trialSample} from '../web/platform/v3/playground/trial.js';
 import {createToolDiscovery} from '../web/platform/v3/agent/tool-discovery.js';
 import {createStackomaLap,isStackomaDrive,legacyStackomaLap} from '../web/platform/v3/examples/stackoma-v6/lap-run.js';
-import {confirmedLap,lapEvidence,lapModelNote} from '../web/platform/v3/playground/lap-result.js';
+import {confirmedLap,lapEvidence,lapModelNote,lapReadings} from '../web/platform/v3/playground/lap-result.js';
 import {lapCsv} from '../web/platform/v3/examples/stackoma-v6/lap-ui.js';
 import {STACKOMA_V6_ASSEMBLY_SHA} from '../web/platform/v3/examples/stackoma-v6/products.js';
 
@@ -14,6 +14,16 @@ test('lap tool cards distinguish the run, previous readiness, unconfirmed brakin
   const zh=z=>z,en=(_,e)=>e;
   const stopped={stage:'passed',passed:true,stopped:true,vehicleScale:10,wheelStopConfirmed:true,lapTimeS:41.27,lapDistanceM:35.19,fromStartM:.314};
   assert(confirmedLap(stopped));
+  const measured={...stopped,totalSimTimeS:42.23,nativeLapDistanceM:3.519,maxErrorM:.197,nativeTotalDistanceM:3.542};
+  assert.deepEqual(lapReadings(measured,zh),[
+    ['过线用时','41.27 s'],['含制动用时','42.23 s'],['场地单圈 · 10×','35.19 m'],
+    ['原尺寸单圈','3.519 m'],['最大径向偏差','0.20 m'],['停车距起点','0.31 m']
+  ]);
+  assert.deepEqual(lapReadings({...measured,stopped:false},en),[]);
+  assert.deepEqual(lapReadings({...measured,wheelStopConfirmed:false},zh),[]);
+  assert.equal(lapReadings(stopped,en).length,3);
+  assert.match(lapEvidence({stage:'idle',block:'timeline-recording'},zh)[0],/事件时间轴/);
+  assert.match(lapModelNote(measured,false),/Including braking 42.23 s/);
   assert(!confirmedLap({...stopped,stopped:false}));
   assert(!confirmedLap({...stopped,stage:'interrupted'}));
   assert.equal(lapModelNote({...stopped,fromStartM:null},true),'');

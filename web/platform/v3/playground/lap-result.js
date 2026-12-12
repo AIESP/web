@@ -3,6 +3,7 @@ const reasons={
   'link-down':['请在「环境与设备工具」恢复控制链路。','Reconnect the control link in Environment and tools.'],
   'manual-drive':['正在手动驾驶，请先停车。','Stop manual driving first.'],
   'recording':['请先结束场地测试记录。','Finish the active course recording first.'],
+  'timeline-recording':['请先在事件时间轴结束录制。','Finish recording in the event timeline first.'],
   'other-venue':['请先切换到地面场地。','Select the ground playground first.'],
   'unsupported':['需要 StackChan 和 Core2 双主控及对应底盘。','Use a StackChan and Core2 pair with a compatible chassis.'],
   'old-firmware':['当前固件缺少绕圈指令。新版示例会另存为独立项目，自带双主控固件，无需编译。','This firmware lacks guided steering. The new example opens separately and includes both prebuilt binaries. No build required.'],
@@ -58,6 +59,21 @@ export function confirmedLap(s){
     [s.lapTimeS,s.lapDistanceM,s.fromStartM].every(Number.isFinite)&&s.lapTimeS>0;
 }
 
+// Use the measured crossing, stop and distance fields directly. The
+// unscaled distance at the line excludes the braking distance.
+export function lapReadings(s,tr){
+  if(!confirmedLap(s))return [];
+  const scale=Number.isFinite(s.vehicleScale)?' · '+s.vehicleScale+'×':'';
+  return [
+    [tr('过线用时','Crossing'),s.lapTimeS,'s'],
+    [tr('含制动用时','Including braking'),s.totalSimTimeS,'s'],
+    [tr('场地单圈','Course lap')+scale,s.lapDistanceM,'m'],
+    [tr('原尺寸单圈','Unscaled lap'),s.nativeLapDistanceM,'m',3],
+    [tr('最大径向偏差','Max radial error'),s.maxErrorM,'m'],
+    [tr('停车距起点','Stop offset'),s.fromStartM,'m'],
+  ].filter(([,v])=>Number.isFinite(v)).map(([label,v,unit,digits=2])=>[label,v.toFixed(digits)+' '+unit]);
+}
+
 // Ground the model in the same crossing and parking measurements as the UI.
 // In a finished trial speedMps is a near-zero sample taken at rest.
 export function lapModelNote(s,chinese){
@@ -68,7 +84,10 @@ export function lapModelNote(s,chinese){
     tr('实测圈速为单圈过线用时。','Lap time is the crossing time.'),
     ...lapEvidence(s,tr),
     ...(Number.isFinite(s.nativeLapDistanceM)?[tr('设备原尺寸里程 ','Unscaled lap distance ')+s.nativeLapDistanceM.toFixed(3)+' m']:[]),
+    ...(Number.isFinite(s.totalSimTimeS)?[tr('含制动用时 ','Including braking ')+s.totalSimTimeS.toFixed(2)+' s']:[]),
     tr('单圈场地均速 ','Mean course speed ')+average+' m/s.',
+    tr('工作台会显示实测结果。简短汇报，每项只引用一次。请勿重新换算里程或显示内部图片 ID。',
+       'The workbench shows the measurements. Keep the summary brief. Quote each figure once. Do not recalculate distances or print internal image IDs.'),
     tr('speedMps 是停车时的瞬时读数。请用用户的语言汇报这些数据，不要重新发车。仅当用户要求照片时，先按 lapPhoto 拍摄。',
        'speedMps is the reading at rest. Report these measurements in the user’s language. Do not start another run. Only if the user requested a photo, use lapPhoto first.'),
   ].join('\n');
