@@ -6,7 +6,7 @@ import {createProjectStore} from '../web/platform/v3/project-storage.js';
 import {createProjectZip, readProjectZip} from '../web/platform/v3/project-zip.js';
 import {decodeGlbMesh, glbNodeRecords} from '../web/platform/v3/models/glb-mesh.js';
 import {editImportedMesh, meshResource, prepareImportedMesh, readImportedMesh, removeImportedMesh} from '../web/platform/v3/models/imported-mesh.js';
-import {createMeshProjection} from '../web/platform/v3/models/imported-mesh-preview.js';
+import {createImportedMeshLayer, createMeshProjection} from '../web/platform/v3/models/imported-mesh-preview.js';
 import {identityMeshPose} from '../web/platform/v3/models/imported-mesh-schema.js';
 import {upsertParametricModel} from '../web/platform/v3/models/parametric-model.js';
 
@@ -111,6 +111,31 @@ test('Mesh installation, named placement and re-editing survive project ZIP with
     store.close();
     restoredStore.close();
   }
+});
+
+test('First view waits for active mesh reads and can open with missing assets',async()=>{
+  const store = createProjectStore({name:'mesh-test-first-view'});
+  const controller = createProjectController(createProject({scene:{schemaVersion:'1',productId:'example'}}));
+  try {
+    const file = new File([triangleGlb()],'sample.glb',{type:'model/gltf-binary'});
+    controller.apply((await prepareImportedMesh({file,project:controller.get(),store,id:'sample'})).operations);
+    for (const available of [true,false]) {
+      const layer = createImportedMeshLayer({store:available ? store : {getAsset:async()=>null}});
+      try {
+        layer.setProject(controller.get());
+        assert.deepEqual(layer.pendingLoads(),[]);
+        layer.setHost(new THREE.Group());
+        const reads = layer.pendingLoads();
+        assert.equal(reads.length,1);
+        await Promise.all(reads);
+        const [entry] = layer.presentation();
+        assert.equal(entry.status,available ? 'ready' : 'error');
+        assert.equal(entry.error,available ? null : 'MODEL_MESH_ASSET_MISSING');
+        assert.equal(entry.placed,available);
+        assert.deepEqual(layer.pendingLoads(),[]);
+      } finally { layer.dispose(); }
+    }
+  } finally { store.close(); }
 });
 
 test('Moving a simulated body updates the mounted part with the original Three object',()=>{

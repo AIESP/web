@@ -55,7 +55,6 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   if(document.body.dataset.workbenchVersion==='3')return globalThis.aiespWorkbench||null;
   const win=document.defaultView,originalHeader=document.querySelector('.topbar'),main=document.querySelector('.workbench'),workspace=main?.querySelector('.workspace'),configuration=main?.querySelector('.configuration'),inspector=main?.querySelector('.inspector');
   if(!api||!main||!workspace||!configuration||!inspector)throw new Error('The existing workbench must be initialized before mounting version 3.');
-  const css=text('link');css.rel='stylesheet';css.href=new URL('./workbench.css',import.meta.url);document.head.append(css);
   const existingApi=api,stage=document.getElementById('device-stage'),sceneMount=document.getElementById('scene-mount');
   const originalNodes={stage,sceneMount,console:workspace.querySelector('.console-panel'),connections:document.getElementById('connection-workbench-mount')};
   const aiLanguage = document.documentElement.lang.toLowerCase().startsWith('en') ? 1 : 0;
@@ -78,7 +77,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   let connectionStorePromise,projectDiagram,serviceEventsStop,pendingSourceRecovery,agentDiscovery;
   const report=error=>{onError(error);announce(error?.message||String(error),true);};
   const header=text('header','v3-header');header.id='v3-header';
-  const brand=text('a','v3-brand');brand.href='./';brand.setAttribute('aria-label',aiText('AIESP 工作台',"AIESP Workbench"));brand.append(text('span','v3-brand-mark','E·'),text('strong','','AIESP'));
+  const brand=text('a','v3-brand');brand.href='./';brand.setAttribute('aria-label',aiText('AIESP 工作台',"AIESP Workbench"));brand.append(text('span','v3-brand-mark'),text('strong','','AIESP'));
   const projectArea=text('div','v3-project-area'),projectButton=button(aiText('未命名项目',"Untitled project"),'v3-project-button','project'),saveState=text('span','v3-save-state',aiText('场景自动保存',"Scene autosave"));projectButton.id='v3-project-menu-button';projectButton.setAttribute('aria-haspopup','menu');projectButton.setAttribute('aria-expanded','false');
   const projectMenu=text('div','v3-menu');projectMenu.id='v3-project-menu';projectMenu.hidden=true;projectMenu.setAttribute('role','menu');projectButton.setAttribute('aria-controls',projectMenu.id);projectArea.append(projectButton,saveState,projectMenu);
   const spaces=text('nav','v3-spaces');spaces.setAttribute('aria-label',aiText('工作空间','Workspaces'));
@@ -1502,7 +1501,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     get sourceSelection(){return {path:selectedFile,dirty:dirtyFile};},
     goToSourceLocation,
     appendBuildLog(line){buildLog.textContent=(buildLog.textContent===aiText('编译环境未连接。源码编辑与导入已有固件仍可使用。',"Compiler not connected. You can still edit source and import existing firmware.")?'':buildLog.textContent+'\n')+bounded(line,4000);if(buildLog.textContent.length>65536)buildLog.textContent=buildLog.textContent.slice(-65536);},
-    dispose(){if(disposed)return;disposed=true;win.clearTimeout(saveTimer);win.clearInterval(agentClock);if(markdownFrame)win.cancelAnimationFrame(markdownFrame);checkpointStore.close();projectDiagram?.dispose();void connectionStorePromise?.then(store=>store.close(),()=>{});win.clearTimeout(announce.timer);projectStop?.();workspaceStop?.();serviceEventsStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();legacyDialog.remove();notice.remove();css.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
+    dispose(){if(disposed)return;disposed=true;win.clearTimeout(saveTimer);win.clearInterval(agentClock);if(markdownFrame)win.cancelAnimationFrame(markdownFrame);checkpointStore.close();projectDiagram?.dispose();void connectionStorePromise?.then(store=>store.close(),()=>{});win.clearTimeout(announce.timer);projectStop?.();workspaceStop?.();serviceEventsStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();legacyDialog.remove();notice.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
   };
   showResource(resource);overlay=null;paintRuntime();renderObjects();paintLayout();paintProject();await connectServices(services);win.requestAnimationFrame(()=>dockPanels.layout());return controller;
 }

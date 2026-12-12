@@ -148,10 +148,14 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
   function report(error) {message=error.message;onError(error);refresh();}
   async function run(action) {if (busy) return;busy=true;message='';refresh();try {await action();draftContext=null;refresh({force:true});} catch(error) {report(error);} finally {busy=false;refresh();}}
   function selectPart(value) {message='';draftContext=null;models.select(value);showPreview?.('models');refresh({force:true});}
+  let partsScrollTop=0;
   function showView(mode) {
+    const previous=section.dataset.modelView;
     viewMode=mode==='edit' && selection()?'edit':'parts';section.dataset.modelView=viewMode;
+    if(previous==='parts' && viewMode==='edit')partsScrollTop=container.scrollTop;
     partsView.hidden=viewMode!=='parts';editView.hidden=viewMode!=='edit';partsTab.setAttribute('aria-selected',String(viewMode==='parts'));editTab.setAttribute('aria-selected',String(viewMode==='edit'));
     partsTab.textContent=viewMode==='edit'?tr('← 部件列表','← Parts'):tr('部件','Parts');editTab.disabled=!selection();
+    if(previous && previous!==viewMode)container.scrollTop=viewMode==='parts'?partsScrollTop:0;
   }
   async function requestRename(target) {
     const descriptor=findMechanicalSelection(controller.get(),target,{bindings:getBindings()});if (!descriptor || busy) return;
@@ -196,7 +200,6 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
   function renderTree(descriptions) {
     const query=search.value.trim(),signature=JSON.stringify([descriptions.map(model=>[model.id,model.name,model.parts.map(part=>[part.id,part.name,part.parentId,part.visible,part.physics?.body?.id])]),selection(),showRemoved.checked,query]);
     if (signature===treeKey) return;treeKey=signature;
-    const scrollTop=tree.scrollTop;
     for (const action of rowActions.splice(0)) action.dispose();tree.replaceChildren();
     let matches=0;
     for (const model of descriptions) {
@@ -224,12 +227,14 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
         const label=el('span','','v3-mesh-tree-label');label.append(el('span',displayName,'v3-mesh-tree-name'));
         if (displayName!==part.id) label.append(el('small',part.id,'v3-mesh-tree-id'));
         item.append(el('span',part.mesh===false?'◇':'▣','v3-mesh-tree-icon'),label);
-        if (part.physics?.body) item.append(el('span',tr('随动','Bound'),'v3-mesh-tree-badge'));
+        if (part.physics?.body) {
+          const badge=el('span',tr('随动','Bound'),'v3-mesh-tree-badge');
+          badge.title=badge.textContent+' · '+part.physics.body.id;item.append(badge);
+        }
         item.title=displayName+' · '+part.id+(part.physics?.body ? ' · '+part.physics.body.id : '');item.addEventListener('click',()=>selectPart(part.selection));row.append(item);addRowActions(row,part);group.append(row);
       }
       tree.append(group);
     }
-    tree.scrollTop=scrollTop;
     if (!descriptions.length) tree.append(el('p',tr('添加机械部件，或导入已有装配。主控和电子配件在各自菜单中管理。','Add mechanical parts or import an assembly. Manage controllers and electronics in their own menus.'),'helper'));
     else if (query && !matches) tree.append(el('p',tr('没有匹配的部件。可搜索中文名称、方位或原始 ID。','No matching parts. Search a name, position or original ID.'),'helper'));
     count.dataset.matches=String(matches);

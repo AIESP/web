@@ -207,7 +207,7 @@ export function createImportedMeshLayer({store,onChange=()=>{},onMotion=()=>{}} 
   function load(entry) {
     if (!root || !store || entry.status !== 'waiting' || !entry.resource) return;
     entry.status = 'loading';
-    void loadImportedMeshAsset({model:entry.model,resource:entry.resource,store}).then(source => {
+    entry.loading = loadImportedMeshAsset({model:entry.model,resource:entry.resource,store}).then(source => {
       if (entries.get(entry.model.id) !== entry) return;
       entry.projection = createMeshProjection(source);
       root?.add(entry.projection.root);
@@ -286,6 +286,9 @@ export function createImportedMeshLayer({store,onChange=()=>{},onMotion=()=>{}} 
       if (choicesChanged) onChange();
       else if (mounted) onMotion();
     },
+    // Snapshot only the reads already in progress. A missing renderer, an
+    // unavailable resource or a later import must not hold up the first view.
+    pendingLoads() { return [...entries.values()].filter(entry=>entry.status==='loading').map(entry=>entry.loading); },
     bodyIds() { return [...poses.keys()]; },
     sourcePose(id, nodeId) { return entries.get(id)?.projection?.sourcePose(nodeId) ?? null; },
     getMeshNode({modelId,nodeId}) { return entries.get(modelId)?.projection?.meshNode(nodeId) ?? null; },

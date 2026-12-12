@@ -1356,8 +1356,11 @@ function pageStoreFor(params){
   try{storage=window.localStorage;}catch{}try{session=window.sessionStorage;}catch{}
   return createPageStateStore({storage,sessionStorage:session,key:PAGE_STATE_KEY+':'+new URL('.',location.href).pathname,identity:pageStateIdentity(params.toString()),validateScene:next=>validateScene(next,catalog).valid});
 }
-async function init() {
+async function init(workbenchModules) {
+  const loading=workbenchModules && document.querySelector('#v3-startup [role=status]');
+  const phase=message=>{if(loading)loading.textContent=t(message);};
   if(!embedded)text('serial-output',t('ESP Workbench 已准备好。固件在当前浏览器中执行。\n'));
+  phase('正在加载设备目录…');
   catalog = await loadCatalog();
   try { localDefinitions = listLocalAccessories(); } catch (error) { report(error); }
   let restored, invalidRecording = false;
@@ -1381,7 +1384,7 @@ async function init() {
   }
   const hintLayout=mountViewerHintLayout({mount:$('scene-mount'),element:$('screen-empty'),obstacles:()=>[document.querySelector('#device-stage .stage-topline'),document.querySelector('#device-stage .stage-caption')],onChange:()=>sceneView?.refreshOverlayLayout()});
   window.addEventListener('pagehide',event=>{if(!event.persisted)hintLayout.dispose();});
-  sceneView = createSceneView($('scene-mount'), {frontByDefault:!embedded&&new URLSearchParams(location.search).get('workbench')==='3',onSourcePortProjection:projection=>hintLayout.update(projection),getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,rotation,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能变更对象。');return assemblyWorkbench.edit(rotation?{type:'rotation3d',id:nodeId,rotation}:{type:'position3d',id:nodeId,position:positionMm});}});
+  sceneView = createSceneView($('scene-mount'), {frontByDefault:!!workbenchModules,onSourcePortProjection:projection=>hintLayout.update(projection),getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,rotation,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能变更对象。');return assemblyWorkbench.edit(rotation?{type:'rotation3d',id:nodeId,rotation}:{type:'position3d',id:nodeId,position:positionMm});}});
   let copyNetworkPassword;
   runtime = createPlatformRuntime({catalog, onEvent: onRuntimeEvent,bindNetworkPasswordCopy:copy=>{copyNetworkPassword=copy;}});
   imuLink = createSceneImuLink({getContext:imuLinkContext, send:sample => runtime.setImu(sample), onError:report});
@@ -1471,11 +1474,10 @@ async function init() {
     window.addEventListener('pagehide',()=>recovery.dispose(),{once:true});
     window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});pageRecoveryReady=true;pageAutosave.schedule();
   }
-  if(!embedded&&new URLSearchParams(location.search).get('workbench')==='3'){
+  if(workbenchModules){
     connectionResize?.dispose();
-    const [{mountV3Workbench},{createWorkbenchServices},{mountWorkbenchFeatures},{usePulseBrand}]=await Promise.all([
-      import('./v3/workbench.js'),import('./v3/workbench-services.js'),import('./v3/workbench-features.js'),import('./v3/branding/pulse-brand.js'),
-    ]);
+    const {mountV3Workbench,createWorkbenchServices,mountWorkbenchFeatures,usePulseBrand}=workbenchModules;
+    phase('正在打开项目…');
     const getScene=()=>{
       const current=portableScene();
       if (loadedFirmware?.source==='local') current.firmware=null;
@@ -1509,6 +1511,7 @@ async function init() {
       }
       return services.execute('run_start');
     };
+    phase('正在准备工作台…');
     const workbench=await mountV3Workbench({api,sceneView,networkMount,getScene,getCatalog:()=>({...catalog,accessories:allDefinitions()}),
       actions:{consoleView:{set:setConsoleView,render:()=>{renderSerialActivity();appendConsole();}},configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
         start:doRun,
@@ -1527,8 +1530,13 @@ async function init() {
     pageRecoveryReady=false;
     pageAutosave?.dispose();
     pageAutosave=null;
-    Object.defineProperty(window,'aiespWorkbench',{value:workbench,configurable:true});
     window.addEventListener('pagehide',()=>{unmountFeatures();workbench.dispose();services.dispose();},{once:true});
+    // The host controller is drawn first. Let the project's assembly replace
+    // it before exposing either the canvas or the workbench automation API.
+    await workbench.projectModels?.initialViewReady;
+    Object.defineProperty(window,'aiespWorkbench',{value:workbench,configurable:true});
+    delete document.documentElement.dataset.v3Startup;
+    document.getElementById('v3-startup')?.remove();
   }
   const startup = sharedStartup(params, {restored:savedPage?null:restored, product: product(), recording: recordingDocument, invalidRecording});
   const describeStartup = message => { text('empty-description', message); text('load-status', message); };
@@ -1553,4 +1561,9 @@ async function init() {
 mountHeaderMenus();
 window.addEventListener('error',event=>{if(event.error||event.message)report(event.error||{code:'PAGE_ERROR',message:event.message},{kind:'page'});});
 window.addEventListener('unhandledrejection',event=>{report(event.reason,{kind:'page'});});
-init().catch(error => { report(error,{kind:'page'}); text('empty-title', '工作台初始化失败'); text('empty-description', error.message); });
+export function start(workbenchModules) {
+  init(workbenchModules).catch(error=>{
+    if(document.documentElement.hasAttribute('data-v3-startup'))document.documentElement.dataset.v3Startup='failed';
+    report(error,{kind:'page'});text('empty-title','工作台初始化失败');text('empty-description',error.message);
+  });
+}

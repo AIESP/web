@@ -417,6 +417,7 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
     const bodies=[...bodyPoses.values()];meshLayer.setBodies(bodies);layer.setBodies(bodies);
   }
   sync(controller.get());
+  api.initialViewReady=Promise.all(meshLayer.pendingLoads());
   const off=controller.subscribe(({project})=>sync(project ?? controller.get()));
   const offBodies=subscribeBodies?.(bodies=>{observedBodies=new Map(bodies.filter(body=>Array.isArray(body.positionM)&&Array.isArray(body.rotation)).map(body=>[body.id,body]));syncBodies(controller.get());});
   sceneView.setModelEditor?.(api);

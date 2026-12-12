@@ -251,8 +251,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   workbench.refreshBuild=paintBuild;
   const targets=workbench.mounts.resources.controller;
   const pane=create('section',null,'v3-controller-project');
-  const controllerStyle=create('link');controllerStyle.rel='stylesheet';controllerStyle.href=new URL('./controller-pane.css',import.meta.url).href;doc.head.append(controllerStyle);
-  cleanups.push(()=>controllerStyle.remove(),()=>pane.remove());
+  cleanups.push(()=>pane.remove());
   const targetList=create('ul',null,'v3-controller-list');
   targetList.setAttribute('aria-label',tr('项目主控','Project controllers'));
   const selectedDetails=create('section',null,'v3-controller-details');
