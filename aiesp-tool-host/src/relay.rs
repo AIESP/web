@@ -122,7 +122,24 @@ impl Relay {
         {
             return Err(model_request_error());
         }
-        for field in object.keys() {
+        let mut has_thinking_option = false;
+        for (field, value) in object {
+            // Only explicit opt-outs. Do not turn this into a generic template
+            // or provider-parameter passthrough on the paired route.
+            let opt_out = match field.as_str() {
+                "thinking" => value == &json!({"type":"disabled"}),
+                "reasoning_effort" if self.protocol == Protocol::OpenAi => value == "none",
+                "enable_thinking" if self.protocol == Protocol::OpenAi => value == false,
+                "chat_template_kwargs" if self.protocol == Protocol::OpenAi => value == &json!({"enable_thinking":false}),
+                _ => false,
+            };
+            if opt_out {
+                if has_thinking_option {
+                    return Err(model_request_error());
+                }
+                has_thinking_option = true;
+                continue;
+            }
             let supported = matches!(field.as_str(), "model" | "messages" | "max_tokens" | "stream" | "tools")
                 || self.protocol == Protocol::OpenAi && field == "stream_options"
                 || self.protocol == Protocol::Anthropic && field == "system";

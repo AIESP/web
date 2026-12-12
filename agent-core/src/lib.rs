@@ -1,7 +1,7 @@
 //! The browser drives effects; Rust owns the conversation, turn policy and scope.
 //! Model credentials and network configuration never enter this state machine.
 use std::{collections::BTreeSet, sync::Arc};
-use rig_agent::run::{AgentRun, AgentRunStep, ModelTurn, ModelTurnOutcome, PendingToolCall, TurnPolicy};
+use rig_agent::run::{AgentRun, AgentRunStep, ModelTurn, ModelTurnOutcome, PendingToolCall, PromptError, TurnPolicy};
 use rig_core::{completion::{ToolDefinition, Usage}, message::{AssistantContent, AssistantMessage, Message, ToolCall, ToolFunction, ToolName, ToolResultContent, UserContent}, tool::{ToolOutput, ToolResult}};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -173,14 +173,22 @@ impl Agent {
             Event::ModelResult {context,request_id,response}=>{
                 self.check_context(&context)?;self.check_request(&request_id,"model")?;
                 if response.tool_calls.len()>16 {return Err("TOO_MANY_TOOL_CALLS".into());}
+                // The last request in a multi-turn run is for reporting receipts.
+                // A server may still return tool calls when no tools were offered.
+                if !response.tool_calls.is_empty() && self.pending.as_ref().and_then(|p|p["finalTurn"].as_bool())==Some(true) {
+                    self.pending=None;
+                    self.status="failed".into();
+                    return Ok(json!({"type":"error","code":"TURN_BUDGET","retryable":false}));
+                }
                 let mut content=vec![];
-                if !response.text.is_empty() {content.push(AssistantContent::text(response.text));}
+                if !response.text.trim().is_empty() {content.push(AssistantContent::text(response.text));}
                 let mut ids=BTreeSet::new();
                 for (index,call) in response.tool_calls.into_iter().enumerate() {
                     if call.id.len()>256 || call.name.len()>128 {return Err("INVALID_TOOL_CALL".into());}
                     let id=if call.id.is_empty(){format!("{}_{}_{}",self.config.task_id,self.run.turn(),index)}else{call.id};
                     if !ids.insert(id.clone()) {return Err("DUPLICATE_TOOL_CALL_ID".into());}
                     let name=ToolName::new(call.name).map_err(|_| "INVALID_TOOL_NAME")?;
+                    if !self.config.tools.iter().any(|tool|tool.name==name.as_str()) {return Err("UNKNOWN_TOOL_CALL".into());}
                     content.push(AssistantContent::ToolCall(ToolCall::from_wire(id, ToolFunction::new(name,call.arguments))));
                 }
                 if content.is_empty() {return Err("EMPTY_MODEL_RESPONSE".into());}
@@ -227,21 +235,41 @@ impl Agent {
         if self.status=="waiting_retry" {return Err("RETRY_REQUIRED".into());}
         if let Some(effect)=&self.pending {return Ok(effect.clone());}
         loop {
-            let step=match self.run.next_step(){Ok(step)=>step,Err(_)=>{self.status="failed".into();return Ok(json!({"type":"error","code":"TURN_BUDGET_OR_RUN_ERROR","retryable":false}));}};
+            let step=match self.run.next_step(){
+                Ok(step)=>step,
+                Err(error)=>{
+                    // Never send the underlying error's prompt or chat history to the UI.
+                    let code=match error {
+                        PromptError::MaxTurns{..}=>"TURN_BUDGET",
+                        PromptError::UnknownToolCall{..}=>"UNKNOWN_TOOL_CALL",
+                        PromptError::OutputSchemaMismatch{..}=>"INVALID_MODEL_RESPONSE",
+                        PromptError::Cancelled{..}=>"AGENT_RUN_STATE",
+                        _=>"AGENT_RUN_ERROR",
+                    };
+                    self.status="failed".into();
+                    return Ok(json!({"type":"error","code":code,"retryable":false}));
+                }
+            };
             // Usage arrives after the in-flight reply. Keep a completed answer,
             // but never begin another model request or tool after the limit.
             if !matches!(&step,AgentRunStep::Done(_)) && self.run.usage().total_tokens.unwrap_or(0)>=self.config.max_total_tokens {self.status="failed".into();return Ok(json!({"type":"error","code":"TOKEN_BUDGET","retryable":false}));}
             match step {
                 AgentRunStep::CallModel {prompt,history,turn}=>{
                     let mut messages=vec![];
-                    if !self.config.system.is_empty(){messages.push(json!({"role":"system","content":self.config.system}));}
+                    let final_turn=self.config.max_turns>1 && turn>=self.config.max_turns;
+                    let mut system=self.config.system.clone();
+                    if final_turn {
+                        system.push_str("\nThis is the last model turn. No tools are available. Answer now in the user's language using completed receipts only. State any unfinished work, failures and the next concrete step. Do not claim an unseen image or unverified result.");
+                    }
+                    if !system.is_empty(){messages.push(json!({"role":"system","content":system}));}
                     for message in history.iter().chain(std::iter::once(&prompt)){messages.extend(wire_messages(message));}
-                    let definitions=self.config.tools.iter().map(|tool|{
+                    let tools=if final_turn {&[][..]} else {self.config.tools.as_slice()};
+                    let definitions=tools.iter().map(|tool|{
                         ToolName::new(tool.name.clone()).map(|name|Arc::new(ToolDefinition::new(name,&tool.description,tool.input_schema.clone())))
                     }).collect::<Result<Vec<_>,_>>().map_err(|_|"INVALID_TOOLS")?;
                     self.run.advertise_tools(turn,definitions);
                     let remaining=self.config.max_total_tokens.saturating_sub(self.run.usage().total_tokens.unwrap_or(0));
-                    let effect=json!({"type":"model","requestId":format!("{}:model:{}",self.config.task_id,turn),"turn":turn,"context":self.config.context,"messages":messages,"tools":self.config.tools,"maxOutputTokens":self.config.max_output_tokens.min(remaining),"usage":self.usage()});
+                    let effect=json!({"type":"model","requestId":format!("{}:model:{}",self.config.task_id,turn),"turn":turn,"maxTurns":self.config.max_turns,"finalTurn":final_turn,"context":self.config.context,"messages":messages,"tools":tools,"maxOutputTokens":self.config.max_output_tokens.min(remaining),"usage":self.usage()});
                     if effect.to_string().len()>self.config.max_context_bytes {self.status="failed".into();return Ok(json!({"type":"error","code":"CONTEXT_BUDGET","retryable":false}));}
                     self.pending=Some(effect.clone());return Ok(effect);
                 },

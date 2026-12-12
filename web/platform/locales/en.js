@@ -413,6 +413,7 @@ export default {
  "C5 SRAM 应用直启": "C5 direct SRAM boot",
  "选择 SRAM 应用镜像": "Select an SRAM app image",
  "3D 模型 · 外观来源可查": "3D model · Appearance sources available",
+ "2D 视图 · 固件屏幕": "2D view · Firmware display",
  "远程服务器需允许 CORS。裸机 BIN 请选择“C5 SRAM 应用直启”；清单须指定 app_direct:true 与唯一 app 镜像。": "The remote server must allow CORS. For bare-metal BIN files, select “C5 direct SRAM boot”. Manifests must specify app_direct:true and exactly one app image.",
  "C5 SRAM 应用 .bin · 文件留在本机": "C5 SRAM app .bin · File stays on this device",
  "请选择一个通过校验的 C5 SRAM 应用 .bin。": "Select a validated C5 SRAM app .bin.",

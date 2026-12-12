@@ -59,6 +59,35 @@ async function fixture({store,storage=memory(),api=fakeApi(),legacyFirmware,page
   return {services,store,storage,api,reflected,replaced};
 }
 
+test('targeted edits require one literal match and preserve every other byte',async t=>{
+  const {services}=await fixture();
+  t.after(()=>services.dispose());
+  const path='main/fixture.c',source='// 固件\r\nvoid app_main(void) {\r\n  init();\r\n  init();\r\n}\r\n';
+  const write=(oldText,newText)=>services.execute('project_replace_text',{path,oldText,newText});
+  await services.execute('project_write_file',{path,content:source,expectedContent:null});
+  const context=services.project.controller.getContext();
+  await assert.rejects(write('init();','removed'),errorCode('TEXT_NOT_UNIQUE'));
+  await assert.rejects(write('not present','new'),errorCode('TEXT_NOT_FOUND'));
+  await assert.rejects(write('','insert'),errorCode('INVALID_ARGUMENTS'));
+  await assert.rejects(write('app_main','app_main'),errorCode('NO_SOURCE_CHANGE'));
+  await assert.rejects(write('void app_main(void) {','void app_main(void) {\\n  puts("hello");'),errorCode('SOURCE_ESCAPED_NEWLINE'));
+  await assert.rejects(services.execute('project_apply_files',{changes:[
+    {type:'writeFile',path:'main/new.h',content:'// hello',expectedContent:null},
+    {type:'writeFile',path,content:'void main() {\\n}',expectedContent:source},
+  ]}),errorCode('SOURCE_ESCAPED_NEWLINE'));
+  assert.equal(services.project.controller.get().files['main/new.h'],undefined);
+  assert.deepEqual(services.project.controller.getContext(),context);
+  const anchor='void app_main(void) {';
+  const receipt=await write(anchor,anchor+'\r\n  // $& 中文');
+  assert.equal(receipt.line,2);
+  assert.equal(receipt.files[0].path,path);
+  const before=services.project.controller.get().files[path];
+  assert.equal(before,source.split(anchor).join(anchor+'\r\n  // $& 中文'));
+  await assert.rejects(write(anchor+'\r\n  init();','stale'),errorCode('TEXT_NOT_FOUND'));
+  assert.equal(services.project.controller.get().files[path],before);
+  await write(anchor,anchor+'\r\n  printf("hello\\n"); /* \\n */ // \\n\r\n  puts(R"x(hi"\\n)x");');
+});
+
 test('a new project gets an independent default controller scene, not the old assembly or binary history',async()=>{
   const value=await fixture();
   const next=value.services.project.createProject({name:'fresh',productId:'test-s3',scene:{...makeScene(),accessories:[{id:'working-accessory'}]}});

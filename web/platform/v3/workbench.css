@@ -201,6 +201,21 @@ body[data-workbench-version="3"] .v3-workspace.viewer-immersive.viewer-chrome-hi
 .v3-model-origin code { user-select: all; min-width: 0; margin-inline-end: auto; }
 .v3-model-origin span:empty { display: none; }
 .v3-model-privacy > p:empty { display: none; }
+.v3-model-thinking{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:7px}
+.v3-model-thinking>strong{margin-inline-end:auto;font-size:13px}
+.v3-thinking-choice{display:flex;gap:4px;flex-wrap:wrap}
+.v3-model-thinking .v3-thinking-choice button[aria-pressed=true]{background:var(--green-soft,#e4f1e9);border-color:var(--green);color:var(--green-dark);font-weight:600}
+.v3-model-thinking :is(.v3-field,.helper){margin:0;min-width:0;flex:1 1 100%;overflow-wrap:anywhere}
+.v3-model-thinking .v3-field[hidden]{display:none}
+.v3-model-thinking select{min-width:0;width:100%}
+.v3-model-screenshot{margin:0 0 12px;border:1px solid var(--line);border-radius:7px;padding:10px 12px}
+.v3-model-screenshot label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13px}
+.v3-model-screenshot input[type=checkbox]{width:16px;height:16px;flex-shrink:0;accent-color:var(--green);margin:0}
+.v3-model-screenshot .helper{margin:6px 0 0;overflow-wrap:anywhere}
+.v3-tool-preview{display:block;max-width:100%;max-height:240px;margin:8px auto;border:1px solid var(--line);border-radius:4px}
+.v3-capture-note{margin:6px 0;font-size:12px;line-height:1.5}
+.v3-composer-actions>.v3-muted{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.v3-composer-actions>button{flex-shrink:0}
 .v3-settings-dialog[open]{display:flex;flex-direction:column;overflow:hidden;gap:0}
 .v3-settings-dialog>.v3-dialog-heading,.v3-settings-dialog>.v3-settings-tabs{flex:none}
 .v3-settings-dialog>.v3-settings-panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
@@ -350,6 +365,14 @@ body:has(.v3-space-button[data-workspace="simulate"][aria-pressed="true"]) .v3-d
 /* The file tree and compiler use the same project-relative paths. */
 .v3-source-search{display:block;width:100%;min-width:0;margin:10px 0;padding:8px 9px;font-size:12px}
 .v3-file-tree,.v3-source-folder{min-width:0}
+.v3-source-row{display:flex;align-items:center;min-width:0;gap:2px}
+.v3-source-row>.v3-file-entry{flex:1;min-width:0}
+.v3-source-row>.v3-file-entry>span{min-width:0;overflow-wrap:anywhere}
+.v3-source-row>.v3-object-actions-trigger{color:var(--secondary,#52635a)}
+.v3-source-undo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-block:8px;padding:8px;border-radius:6px;background:var(--well,#f4f7f5);font-size:12px}
+.v3-source-undo span{min-width:0;overflow-wrap:anywhere}
+.v3-source-undo button{min-height:28px;font-size:inherit}
+@media(max-width:767px){.v3-source-row>.v3-object-actions-trigger{width:40px;min-height:44px}.v3-source-undo button{min-height:40px}}
 .v3-source-folder>summary{padding:9px 0;font:600 11px/1.45 ui-monospace,monospace;cursor:pointer;overflow-wrap:anywhere}
 .v3-source-folder>summary small{display:block;margin:2px 0 0 13px;font:400 11px/1.4 system-ui;color:var(--muted)}
 .v3-source-folder+.v3-source-folder{border-top:1px solid var(--line);margin-top:6px}

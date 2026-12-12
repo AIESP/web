@@ -352,3 +352,145 @@ test('Cancel while paused writes a terminal checkpoint rather than a resumable p
   try{const result=await resumed.resume(terminal);assert.equal(result.status,'failed');assert.equal(result.error.code,'TERMINAL_CHECKPOINT');}
   finally{resumed.dispose();}
 });
+
+import {displaySummary,explicitViewMode} from '../web/platform/v3/agent/visual-tools.js';
+import {thinkingParameters} from '../web/platform/v3/agent/thinking.js';
+
+test('only positive isolated display commands are local shortcuts',()=>{
+  for(const phrase of ['切换到 3d','切回三维','请把设备切到3D视图','switch back to 3D','打开 ３Ｄ！'])assert.equal(explicitViewMode(phrase),'3d',phrase);
+  for(const phrase of ['切到2d','请切换为二维','show the 2d view'])assert.equal(explicitViewMode(phrase),'2d',phrase);
+  for(const phrase of ['不要切到2D','切换到3D？','如何切换到3D','切换到3d并截图','3D打印','open a 3D file','switch to 3d?','展示场地','切换到3D场景'])assert.equal(explicitViewMode(phrase),null,phrase);
+});
+
+test('LCD measurements use the real pixels and only describe simple solid shapes',()=>{
+  const pixels=new Uint8ClampedArray(32*16*4);
+  for(let i=0;i<32*16;i++)pixels.set([8,8,16,255],i*4);
+  for(const x of [4,23])for(let j=2;j<6;j++)for(let k=x;k<x+4;k++)pixels.set([255,186,49,255],(j*32+k)*4);
+  const value=displaySummary(pixels,32,16);
+  assert.equal(value.dominantColors[0].rgb,'#080810');
+  assert.equal(value.solidRects.rgb,'#ffba31');
+  assert.deepEqual(value.solidRects.rects,[{x:4,y:2,width:4,height:4},{x:23,y:2,width:4,height:4}]);
+  pixels[0]=55;
+  assert.equal(displaySummary(pixels,32,16).solidRects,undefined);
+  assert.deepEqual(displaySummary(new Uint8Array(32),4,2),{dominantColors:[]});
+});
+
+test('thinking opt-out adapts to compatible endpoints, defaults omit parameters',()=>{
+  assert.deepEqual(thinkingParameters({protocol:'openai',model:'o3'}),{});
+  for(const [options,expected] of [
+    [{protocol:'openai'},{reasoning_effort:'none'}],
+    [{protocol:'anthropic'},{thinking:{type:'disabled'}}],
+    [{model:'DeepSeek-V4-Flash'},{thinking:{type:'disabled'}}],
+    [{hostname:'dashscope.aliyuncs.com'},{enable_thinking:false}],
+    [{model:'qwen'},{chat_template_kwargs:{enable_thinking:false}}],
+    [{model:'qwen',choice:'enable'},{enable_thinking:false}],
+  ])assert.deepEqual(thinkingParameters({choice:'off',...options}),expected);
+  assert.throws(()=>thinkingParameters({choice:'arbitrary'}),{code:'INVALID_THINKING_MODE'});
+});
+
+test('vision requests associate only two real, recent attachments with the correct tool receipts',async()=>{
+  const jpeg='data:image/jpeg;base64,';
+  const ids=['device-','playground-','device-'].map((prefix,i)=>prefix+'12345678-1234-4234-8234-123456789ab'+i);
+  const names=['run_capture','playground_capture','workbench_capture'];
+  const messages=[{role:'user',content:'请截图'}];
+  for(const [start,end] of [[0,1],[1,3]]){
+    const calls=names.slice(start,end).map((name,j)=>({name,id:'reuse'+j,arguments:{}}));
+    messages.push({role:'assistant',content:'',toolCalls:calls},...calls.map((call,i)=>({role:'tool',toolCallId:call.id,name:call.name,content:JSON.stringify({value:{frameId:ids[start+i]}})})));
+  }
+  const initial=structuredClone(messages);
+  for(const protocol of ['openai-compatible','anthropic']){
+    let body;
+    const provider=createProvider({protocol,baseURL:'https://example.invalid/v1',model:'fixture',
+      getImage:id=>jpeg+['QUFB','QkJC','Q0ND'][ids.indexOf(id)],
+      fetchImpl:async(_url,opts)=>{
+        body=JSON.parse(opts.body);
+        return jsonResponse(protocol==='anthropic'?{content:[{type:'text',text:'OK'}]}:{choices:[{message:{content:'OK'}}]});
+      }});
+    await provider.complete({...request,messages,tools:[]});
+    assert.deepEqual(messages,initial);
+    assert(!body.tools);
+    assert(!JSON.stringify(body).includes('QUFB'));
+    assert(JSON.stringify(body).includes('No image is attached'));
+    if(protocol==='anthropic'){
+      const last=body.messages.at(-1).content;
+      assert.deepEqual(last.map(x=>x.tool_use_id),['reuse0','reuse1']);
+      assert.deepEqual(last.map(x=>x.content[1].source.data),['QkJC','Q0ND']);
+    }else{
+      assert.deepEqual(body.messages.slice(-3).map(x=>x.role),['tool','tool','user']);
+      assert.deepEqual(body.messages.at(-1).content.filter(x=>x.type==='image_url').map(x=>x.image_url.url),[jpeg+'QkJC',jpeg+'Q0ND']);
+    }
+  }
+});
+
+test('malformed, empty, refused and oversized responses remain distinct before any tool executes',async()=>{
+  for(const [response,code] of [
+    [jsonResponse({choices:[{message:{content:'  '}}]}),'EMPTY_MODEL_RESPONSE'],
+    [jsonResponse({choices:[{message:{refusal:'no'}}]}),'MODEL_REFUSED'],
+    [sse([data({choices:[{delta:{},finish_reason:'content_filter'}]}),data('[DONE]')]),'MODEL_REFUSED'],
+    [jsonResponse({choices:[{message:{content:'partial'},finish_reason:'length'}]}),'MODEL_OUTPUT_TRUNCATED'],
+    [jsonResponse({choices:[{message:{tool_calls:[{id:'a',function:{name:'project_write',arguments:'{"a":'}}]}}]}),'INVALID_TOOL_CALL'],
+    [sse([data({choices:[{delta:{tool_calls:[{index:-1}]}}]})]),'INVALID_MODEL_STREAM'],
+  ]){
+    const p=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',fetchImpl:async()=>response});
+    await assert.rejects(p.complete(request),{code});
+  }
+});
+
+test('a repeated failed capture is stopped before a third identical execution',async()=>{
+  const fixture=host();
+  let executed=0;
+  fixture.registry.list=()=>[{name:'run_capture',description:'Get display',inputSchema:{type:'object'},mutates:false}];
+  fixture.registry.execute=async()=>{executed++;return {ok:false,stage:'rejected',context:context(),error:{code:'NO_FRAME'}};};
+  const provider={complete:async({turn})=>({text:'',toolCalls:[{id:'frame'+turn,name:'run_capture',arguments:{}}]})};
+  const session=await createAgentSession({...fixture,provider,wasmBytes});
+  try{
+    const result=await session.run('Capture the display.');
+    assert.equal(result.error.code,'REPEATED_CAPTURE_FAILURE');
+    assert.equal(executed,2);
+  }finally{session.dispose();}
+});
+
+test('the final model turn is a text-only summary and cannot execute another action',async()=>{
+  for(const discovery of [true,false]){
+    const fixture=host();
+    const requests=[];
+    const provider={complete:async effect=>{
+      requests.push([effect.turn,effect.finalTurn,effect.tools.length]);
+      return {text:'',toolCalls:[{id:'read'+effect.turn,name:'project_read',arguments:{}}]};
+    }};
+    const session=await createAgentSession({...fixture,provider,wasmBytes,toolDiscovery:discovery});
+    try{
+      const result=await session.run('Read the project.',{maxTurns:3});
+      assert.equal(result.error?.code,'TURN_BUDGET');
+      assert.deepEqual(requests.at(-1),[3,true,0]);
+      assert.equal(fixture.executions.length,2);
+    }finally{session.dispose();}
+  }
+});
+
+test('a trailing empty string from an empty capture call cannot relax validation for edits',async()=>{
+  const provider=name=>createProvider({baseURL:'https://example.invalid/v1',model:'fixture',fetchImpl:async()=>sse([
+    data({choices:[{delta:{tool_calls:[{index:0,id:'id',function:{name,arguments:'{}'}}]}}]}),
+    data({choices:[{delta:{tool_calls:[{index:0,function:{arguments:'""'}}]},finish_reason:'tool_calls'}]}),
+    'data: [DONE]\n\n',
+  ])});
+  const ok=await provider('workbench_capture').complete(request);
+  assert.deepEqual(JSON.parse(ok.toolCalls[0].arguments),{});
+  await assert.rejects(provider('project_write_file').complete(request),{code:'INVALID_TOOL_CALL'});
+});
+
+test('a display capture waits for first frame, releases subscriptions on abort, and never starts a guest',async()=>{
+  const {waitForDisplay}=await import('../web/platform/v3/agent/visual-tools.js');
+  const listeners=new Set();
+  const runtime={observe:async()=>({status:'running'}),subscribe:cb=>{listeners.add(cb);return ()=>listeners.delete(cb);}};
+  const abort=new AbortController();
+  const first=waitForDisplay(runtime,abort.signal);
+  assert.equal(listeners.size,1);
+  for(const cb of listeners)cb({type:'frame'});
+  await first;
+  const second=waitForDisplay(runtime,abort.signal);
+  abort.abort();await second;
+  await waitForDisplay({...runtime,observe:async()=>({status:'paused'})});
+  await waitForDisplay(runtime,null,6);
+  assert.equal(listeners.size,0);
+});

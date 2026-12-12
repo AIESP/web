@@ -1,11 +1,12 @@
 // Credentials belong to this closure, never to project documents or Rust state.
+import {thinkingParameters} from './thinking.js';
 const LIMIT=2*1024*1024;
 const DEFAULT_TIMEOUT_MS=45_000;
 const failure=(code,retryable=false)=>Object.assign(new Error(code),{code,retryable});
 export const PROVIDER_PROTOCOLS=Object.freeze(['openai','openai-compatible','anthropic']);
 
 export function createProvider({protocol='openai-compatible',baseURL,model,apiKey='',fetchImpl=globalThis.fetch,
-  stream=true,allowBrowserDirect=false,getImage,firstResponseTimeoutMs=DEFAULT_TIMEOUT_MS,idleTimeoutMs=DEFAULT_TIMEOUT_MS}={}){
+  stream=true,allowBrowserDirect=false,getImage,getThinkingMode=()=> 'default',firstResponseTimeoutMs=DEFAULT_TIMEOUT_MS,idleTimeoutMs=DEFAULT_TIMEOUT_MS}={}){
   if(!PROVIDER_PROTOCOLS.includes(protocol)||typeof model!=='string'||!model.trim()||typeof apiKey!=='string'||apiKey.length>8192||typeof fetchImpl!=='function')throw failure('INVALID_PROVIDER');
   if(![firstResponseTimeoutMs,idleTimeoutMs].every(value=>Number.isSafeInteger(value)&&value>0&&value<=0x7fff_ffff))throw failure('INVALID_MODEL_TIMEOUT');
   let url;
@@ -25,8 +26,14 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         if(allowBrowserDirect)headers['anthropic-dangerous-direct-browser-access']='true';
         if(apiKey)headers['x-api-key']=apiKey;
       }else if(apiKey)headers.Authorization=`Bearer ${apiKey}`;
-      const images=playgroundImages(effect.messages,getImage);
+      const images=capturedImages(effect.messages,getImage);
       const body=protocol==='anthropic'?anthropicRequest(effect,model,stream,images):openaiRequest(effect,model,stream,images);
+      const choice=getThinkingMode();
+      Object.assign(body,thinkingParameters({protocol,model,hostname:url.hostname,choice}));
+      if(protocol==='openai'&&choice!=='default'){
+        body.max_completion_tokens=body.max_tokens;
+        delete body.max_tokens;
+      }
       const request=createModelRequest(signal,firstResponseTimeoutMs,idleTimeoutMs);
       let phase;
       const activity=next=>{
@@ -47,21 +54,25 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         if(!response.ok){
           void response.body?.cancel().catch(()=>{});
           const {status}=response;
+          if(images.size&&[400,413,415,422].includes(status))throw failure('MODEL_IMAGE_HTTP_'+status);
           const code=status===401||status===403?'MODEL_AUTH':status===429?'MODEL_RATE_LIMIT':`MODEL_HTTP_${status}`;
           throw failure(code,status===408||status===429||status>=500);
         }
         const type=response.headers.get('content-type')||'';
         if(type.includes('text/event-stream')){
           const emitter=secretSafeEmitter(apiKey,onText);
-          const result=await parseStream(response,protocol,{request,onText:emitter.append,activity});
+          const result=validateReply(await parseStream(response,protocol,{request,onText:emitter.append,activity}));
           request.signal.throwIfAborted();
           emitter.flush();
           return redact(result);
         }
         const source=await boundedText(response,request);
+        if(!source.trim())throw failure('EMPTY_MODEL_RESPONSE');
         let data;try{data=JSON.parse(source);}catch{throw failure('INVALID_MODEL_JSON');}
         if(data?.error)throw modelStreamError(data.error);
-        const result=protocol==='anthropic'?anthropicResponse(data):openaiResponse(data);
+        if(protocol==='anthropic'?Array.isArray(data?.content)&&data.content.some(block=>block?.type==='thinking'):
+          data?.choices?.[0]?.message?.reasoning_content||data?.choices?.[0]?.message?.reasoning)activity('thinking');
+        const result=validateReply(protocol==='anthropic'?anthropicResponse(data):openaiResponse(data));
         if(result.text||result.toolCalls.length)activity('responding');
         if(result.text)onText(redact(result.text));
         return redact(result);
@@ -133,26 +144,36 @@ function redactValue(value,secret){
   return value;
 }
 
-function playgroundImages(messages,getImage) {
+const imageTools=new Set(['playground_capture','workbench_capture','run_capture']);
+function capturedImages(messages,getImage) {
   const images=new Map();
   if (typeof getImage!=='function') return images;
-  const results=messages.filter(message=>message.role==='tool'&&message.name==='playground_capture'&&!message.isError).slice(-2);
+  const results=messages.filter(message=>message.role==='tool'&&imageTools.has(message.name)&&!message.isError).slice(-2);
   for (const message of results) {
     try {
       const {value}=JSON.parse(message.content);
-      if (!/^playground-[a-f0-9-]{36}$/.test(value?.frameId ?? '')) continue;
+      const prefix=message.name==='playground_capture'?'playground-':'device-';
+      if (!/^(?:playground|device)-[a-f0-9-]{36}$/.test(value?.frameId ?? '')||!value.frameId.startsWith(prefix)) continue;
       const url=getImage(value.frameId);
       if (typeof url==='string' && url.length<=256*1024 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url)) {
-        images.set(message.toolCallId,{id:value.frameId,url});
+        // Compatible services sometimes reuse an ID on a later turn.
+        images.set(message,{id:value.frameId,url});
       }
     } catch { /* No cached visual attachment for this receipt. */ }
   }
   return images;
 }
 
+function toolContent(message,images){
+  if(!imageTools.has(message.name)||message.isError||images.has(message))return message.content;
+  return message.content+'\nNo image is attached. Use only the measured metadata, such as sampled colors and exact solid rectangles if present. Explicitly say you received a summary, not an image. Never guess objects or text. Do not repeat a capture for a missing attachment.';
+}
+
 function openaiRequest(effect,model,stream,images){
+  const original=effect.messages.find(m=>m.role==='user')?.content;
+  const chinese=typeof original==='string'&&/\p{Script=Han}/u.test(original)&&!/[\u3040-\u30ff]/.test(original);
   const messages=effect.messages.map(message=>{
-    if(message.role==='tool')return {role:'tool',tool_call_id:message.toolCallId,content:message.content};
+    if(message.role==='tool')return {role:'tool',tool_call_id:message.toolCallId,content:toolContent(message,images)};
     if(message.role==='assistant'&&message.toolCalls?.length)return {role:'assistant',content:message.content||null,tool_calls:message.toolCalls.map(call=>({id:call.id,type:'function',function:{name:call.name,arguments:typeof call.arguments==='string'?call.arguments:JSON.stringify(call.arguments)}}))};
     return {role:message.role,content:message.content};
   });
@@ -161,8 +182,8 @@ function openaiRequest(effect,model,stream,images){
     if (messages[end].role!=='tool' || messages[end+1]?.role==='tool') continue;
     const content=[];
     for (let at=end;at>=0 && messages[at].role==='tool';at--) {
-      const image=images.get(messages[at].tool_call_id);
-      if (image) content.unshift({type:'text',text:'Simulation camera photo '+image.id+'.'},
+      const image=images.get(effect.messages[at]);
+      if (image) content.unshift({type:'text',text:chinese?'仿真截图 '+image.id+'。请按用户原来的要求和语言回答，只描述图中能确认的内容。':'Simulation image '+image.id+'. Follow the original request and answer in the user’s language. Report only visible details.'},
         {type:'image_url',image_url:{url:image.url}});
     }
     if (content.length) messages.splice(end+1,0,{role:'user',content});
@@ -175,31 +196,62 @@ function openaiRequest(effect,model,stream,images){
 
 function anthropicRequest(effect,model,stream,images){
   const system=effect.messages.filter(message=>message.role==='system').map(message=>message.content).join('\n');
-  const messages=effect.messages.filter(message=>message.role!=='system').map(message=>{
+  const blocks=effect.messages.filter(message=>message.role!=='system').map(message=>{
     if(message.role==='tool'){
-      const image=images.get(message.toolCallId);
+      const image=images.get(message);
       const content=image?[{type:'text',text:message.content},
-        {type:'image',source:{type:'base64',media_type:'image/jpeg',data:image.url.split(',')[1]}}]:message.content;
+        {type:'image',source:{type:'base64',media_type:'image/jpeg',data:image.url.split(',')[1]}}]:toolContent(message,images);
       return {role:'user',content:[{type:'tool_result',tool_use_id:message.toolCallId,content,is_error:!!message.isError}]};
     }
     if(message.role==='assistant')return {role:'assistant',content:[...(message.content?[{type:'text',text:message.content}]:[]),...(message.toolCalls||[]).map(call=>({type:'tool_use',id:call.id,name:call.name,input:call.arguments}))]};
     return {role:'user',content:message.content};
   });
+  // Parallel tool_use blocks must be followed by one user message containing
+  // all matching tool_result blocks, even when some results include images.
+  const messages=[];
+  for(const block of blocks){
+    const previous=messages.at(-1);
+    if(block.content?.[0]?.type==='tool_result'&&previous?.content?.[0]?.type==='tool_result')previous.content.push(...block.content);
+    else messages.push(block);
+  }
   return {model,system,messages,stream,max_tokens:effect.maxOutputTokens,...(effect.tools.length?{tools:effect.tools.map(tool=>({name:tool.name,description:tool.description,input_schema:tool.inputSchema}))}:{})};
 }
 
 function tokenCount(value){return Number.isSafeInteger(value)&&value>=0?value:null;}
+function validateReply(reply){
+  if(!reply.text.trim()&&!reply.toolCalls.length)throw failure('EMPTY_MODEL_RESPONSE');
+  // Reject a malformed batch before any earlier valid write can be run.
+  for(const call of reply.toolCalls){
+    if(typeof call.id!=='string'||typeof call.name!=='string'||!call.name.trim())throw failure('INVALID_TOOL_CALL');
+    let args=call.arguments;
+    if(typeof args==='string'){
+      // A compatible streaming service sometimes appends an encoded empty
+      // string to the empty object. Only tolerate this exact zero-argument
+      // form for read-only screenshots, never for mutations or named inputs.
+      if(imageTools.has(call.name)&&/^\s*\{\s*\}\s*""\s*$/.test(args))call.arguments=args='{}';
+      try{args=JSON.parse(args);}catch{throw failure('INVALID_TOOL_CALL');}
+    }
+    if(!args||typeof args!=='object'||Array.isArray(args))throw failure('INVALID_TOOL_CALL');
+  }
+  return reply;
+}
+function checkStop(reason){
+  if(reason==='length'||reason==='max_tokens')throw failure('MODEL_OUTPUT_TRUNCATED');
+  if(reason==='model_context_window_exceeded')throw failure('MODEL_CONTEXT_LIMIT');
+  if(reason==='content_filter'||reason==='refusal')throw failure('MODEL_REFUSED');
+}
 function openaiResponse(data){
-  if(data?.choices?.[0]?.finish_reason==='length')throw failure('MODEL_OUTPUT_TRUNCATED');
+  checkStop(data?.choices?.[0]?.finish_reason);
   const message=data?.choices?.[0]?.message;
-  if(!message||typeof message!=='object')throw failure('INVALID_MODEL_RESPONSE');
+  if(!message||typeof message!=='object'||Array.isArray(message)||message.tool_calls!=null&&!Array.isArray(message.tool_calls))throw failure('INVALID_MODEL_RESPONSE');
+  if(message.refusal)throw failure('MODEL_REFUSED');
   const text=typeof message.content==='string'?message.content:'';
-  const toolCalls=(message.tool_calls||[]).map(call=>({id:call.id||'',name:call.function?.name||'',arguments:call.function?.arguments??{}}));
+  const toolCalls=(message.tool_calls||[]).map(call=>({id:call?.id??'',name:call?.function?.name??'',arguments:call?.function?.arguments??{}}));
   return {text,toolCalls,inputTokens:tokenCount(data.usage?.prompt_tokens),outputTokens:tokenCount(data.usage?.completion_tokens)};
 }
 function anthropicResponse(data){
-  if(data?.stop_reason==='max_tokens')throw failure('MODEL_OUTPUT_TRUNCATED');
-  if(!Array.isArray(data?.content))throw failure('INVALID_MODEL_RESPONSE');
+  checkStop(data?.stop_reason);
+  if(!Array.isArray(data?.content)||data.content.some(block=>!block||typeof block!=='object'||block.type==='text'&&typeof block.text!=='string'))throw failure('INVALID_MODEL_RESPONSE');
   return {text:data.content.filter(block=>block.type==='text').map(block=>block.text||'').join(''),toolCalls:data.content.filter(block=>block.type==='tool_use').map(block=>({id:block.id||'',name:block.name||'',arguments:block.input??{}})),inputTokens:tokenCount(data.usage?.input_tokens),outputTokens:tokenCount(data.usage?.output_tokens)};
 }
 
@@ -215,6 +267,7 @@ async function boundedText(response,request){
 
 function modelStreamError(error){
   const kind=error?.type;
+  if(error?.code==='context_length_exceeded')return failure('MODEL_CONTEXT_LIMIT');
   if(kind==='rate_limit_error'||error?.code==='rate_limit_exceeded')return failure('MODEL_RATE_LIMIT',true);
   if(kind==='overloaded_error')return failure('MODEL_OVERLOADED',true);
   return failure('MODEL_STREAM_ERROR',kind==='api_error'||kind==='server_error');
@@ -278,15 +331,18 @@ async function parseStream(response,protocol,{request,onText,activity}){
           call.arguments+=chunk.delta.partial_json||'';
         }
       }
-      if(chunk.type==='message_delta'){if(chunk.delta?.stop_reason==='max_tokens')throw failure('MODEL_OUTPUT_TRUNCATED');result.outputTokens=tokenCount(chunk.usage?.output_tokens);}
+      if(chunk.type==='message_delta'){checkStop(chunk.delta?.stop_reason);result.outputTokens=tokenCount(chunk.usage?.output_tokens);}
       if(chunk.type==='message_stop'){ended=true;terminal=true;}
     }else{
       const choice=chunk.choices?.[0];const delta=choice?.delta;
+      checkStop(choice?.finish_reason);
+      if(delta?.refusal)throw failure('MODEL_REFUSED');
+      if(delta?.tool_calls!=null&&!Array.isArray(delta.tool_calls))throw failure('INVALID_MODEL_STREAM');
       if((typeof delta?.reasoning_content==='string'&&delta.reasoning_content)||
         (typeof delta?.reasoning==='string'&&delta.reasoning))activity('thinking');
       appendText(delta?.content);
       for(const part of delta?.tool_calls||[]){
-        if(!Number.isInteger(part.index)||part.index<0||part.index>15)throw failure('INVALID_MODEL_STREAM');
+        if(!Number.isInteger(part?.index)||part.index<0||part.index>15)throw failure('INVALID_MODEL_STREAM');
         activity('responding');
         const call=calls.get(part.index)||{id:'',name:'',arguments:''};
         if(part.id)call.id=part.id;
@@ -294,7 +350,6 @@ async function parseStream(response,protocol,{request,onText,activity}){
         if(part.function?.arguments)call.arguments+=part.function.arguments;
         calls.set(part.index,call);
       }
-      if(choice?.finish_reason==='length')throw failure('MODEL_OUTPUT_TRUNCATED');
       if(choice?.finish_reason)ended=true;
       if(chunk.usage){result.inputTokens=tokenCount(chunk.usage.prompt_tokens);result.outputTokens=tokenCount(chunk.usage.completion_tokens);}
     }

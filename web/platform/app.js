@@ -487,6 +487,11 @@ function renderProductChoices(manufacturer, {familyId = '', selectedId} = {}) {
   if ($('product-count')) $('product-count').title = `已有板级适配（含部分支持） / 当前${productFamilyFilter ? '系列' : '厂商'}设备总数`;
   return selectable;
 }
+function renderModelOrigin(selected,mode) {
+  if (!selected) return;
+  if (mode==='2d') { text('model-origin','2D 视图 · 固件屏幕'); return; }
+  text('model-origin', selected.model?.provenance === 'official-cad' ? '官方 CAD 模型 · 适用版本见来源' : selected.model?.provenance === 'dimension-photo-reconstruction' ? '照片与尺寸重建 · 未知结构已标注' : selected.model?.mode === 'screen-only' ? '屏幕调试模型 · 支撑框尺寸不代表实物' : selected.model?.mode === 'debug-placeholder' ? '结构未知的调试占位 · 不代表实物外观' : selected.model?.type === 'source-derived' ? selected.model.basis === 'manufacturer-cad' ? '厂家 CAD 与派生部件 · 内部结构有未知项' : '照片与尺寸建模 · 内部结构有未知项' : selected.model || selected.id === 'm5stack-stopwatch' ? '3D 模型 · 外观来源可查' : '模型待建 · 来源资料可查');
+}
 function renderProduct() {
   const selected = product(); if (!selected) return;
   const kind=$('firmware-kind');
@@ -509,7 +514,7 @@ function renderProduct() {
     renderProductChoices(selected.manufacturer, {familyId:keepFilter ? productFamilyFilter : selected.family?.id || '',selectedId:selected.id});
   }
   text('stage-title', selected.name); text('product-name', selected.name.replace(/^M5Stack /, ''));
-  text('model-origin', selected.model?.provenance === 'official-cad' ? '官方 CAD 模型 · 适用版本见来源' : selected.model?.provenance === 'dimension-photo-reconstruction' ? '照片与尺寸重建 · 未知结构已标注' : selected.model?.mode === 'screen-only' ? '屏幕调试模型 · 支撑框尺寸不代表实物' : selected.model?.mode === 'debug-placeholder' ? '结构未知的调试占位 · 不代表实物外观' : selected.model?.type === 'source-derived' ? selected.model.basis === 'manufacturer-cad' ? '厂家 CAD 与派生部件 · 内部结构有未知项' : '照片与尺寸建模 · 内部结构有未知项' : selected.model || selected.id === 'm5stack-stopwatch' ? '3D 模型 · 外观来源可查' : '模型待建 · 来源资料可查');
+  renderModelOrigin(selected,sceneView?.mode);
   text('product-model', productIdentityLabel(selected));
   text('product-symbol', selected.displayStatus === 'unknown' ? '?' : selected.display?.shape === 'round' ? '◉' : selected.display ? '▤' : '▧');
   if ($('product-select')) $('product-select').value = selected.id;
@@ -765,7 +770,13 @@ function mountAppearance() {
   const detachStickers=mountStickerControls({container:details.querySelector('.shell-settings-body'),view:sceneView,onError:report,onMessage:toast});
   window.addEventListener('pagehide',detachStickers,{once:true});
 }
+async function setDeviceMode(mode) {
+  const actual=sceneView.setMode(mode);
+  if (scene.view.deviceView!==actual) await runtime.updateSceneMetadata({view:{...scene.view,deviceView:actual}});
+  return actual;
+}
 function reflectMode(mode, unavailable = false) {
+  renderModelOrigin(product(),mode);
   renderImuLink();
   for (const candidate of ['2d', '3d']) { const button = $(`view-${candidate}`); if (button) { button.classList.toggle('active', mode === candidate); button.setAttribute('aria-pressed', String(mode === candidate)); } }
   if ($('view-3d')) $('view-3d').disabled = unavailable;
@@ -1207,9 +1218,7 @@ function setupEvents() {
   bind('start-runtime', 'click', () => action(async () => { if (['ready', 'paused'].includes(status)) { if (await confirmSelectedRun()) await runtime.start(); } else await downloadAndRun(); },{kind:'startup'}));
   bind('pause-runtime', 'click', () => action(async () => { await releaseHumanInputs(); await runtime.pause(); }));
   bind('reset-runtime', 'click', () => action(async () => { await releaseHumanInputs(); await runtime.reset(); }));
-  for (const mode of ['2d', '3d']) bind(`view-${mode}`, 'click', () => action(async () => {
-    const actual = sceneView.setMode(mode); const view = {...scene.view, deviceView: actual}; await runtime.updateSceneMetadata({view});
-  }));
+  for (const mode of ['2d', '3d']) bind(`view-${mode}`, 'click', () => action(()=>setDeviceMode(mode)));
   bind('reset-view', 'click', () => action(async () => { await transportUi?.settleForConfiguration(); sceneView.resetView(); }));
   bind('imu-scene-link', 'click', () => { if (imuLink.toggle()) { renderImuLink(); void sendOrientation({quaternion:sceneView.getOrientation(),rotating:false}); } else renderImuLink(); });
   let releasingForInspection = false;
@@ -1513,7 +1522,7 @@ async function init(workbenchModules) {
     };
     phase('正在准备工作台…');
     const workbench=await mountV3Workbench({api,sceneView,networkMount,getScene,getCatalog:()=>({...catalog,accessories:allDefinitions()}),
-      actions:{consoleView:{set:setConsoleView,render:()=>{renderSerialActivity();appendConsole();}},configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
+      actions:{setDeviceMode,consoleView:{set:setConsoleView,render:()=>{renderSerialActivity();appendConsole();}},configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
         start:doRun,
         pause:async()=>{await releaseViewInputs();return services.execute('run_pause');},
         restart:async()=>{await releaseViewInputs();return services.execute('run_restart');},

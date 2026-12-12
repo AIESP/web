@@ -674,6 +674,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   });
   syncProject();
   return {
+    sceneVisible:()=>!!sceneView.getPlaygroundViewPose(),
     observe,inspectCourse,viewCourse,resetStart,startTrial,finishTrial,readTrial,capture:cameraService.capture,captureRig:cameraService.captureRig,stream:cameraService.stream,
     injectCamera:cameraService.injectCamera,scanLidar:cameraService.scan,image:cameraService.image,
     dispose(){

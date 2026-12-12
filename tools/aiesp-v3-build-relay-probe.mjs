@@ -62,6 +62,7 @@ const fixture = createServer(async (request, response) => {
   let body = '';
   for await (const chunk of request) body += chunk.toString();
   const input = JSON.parse(body);
+  if(input.messages[0].content==='thinking')fixtureCalls.at(-1).parameters=input;
   if (input.messages[0].content === 'redirect') {
     response.writeHead(302, {Location:'/unexpected'});
     response.end(fixtureKey);
@@ -136,6 +137,27 @@ try {
         assert.equal(last.anthropicVersion, '2023-06-01');
       }
       assert.equal(last.cookie, undefined);
+      const common = {thinking:{type:'disabled'}};
+      const compatible = [{reasoning_effort:'none'},{enable_thinking:false},{chat_template_kwargs:{enable_thinking:false}}];
+      for(const option of [common,...(protocol==='anthropic'?[]:compatible)]){
+        const input={...payload(model,'thinking'),...option};
+        const response=await complete(input);
+        assert.equal(response.status,200);
+        await response.json();
+        assert.deepEqual(fixtureCalls.at(-1).parameters,input);
+      }
+      const prior=fixtureCalls.length;
+      for(const invalid of [
+        {thinking:{type:'enabled'}},{thinking:{type:'disabled',extra:true}},{enable_thinking:true},
+        {chat_template_kwargs:{enable_thinking:false,extra:'unrelated'}},{reasoning_effort:'high'},
+        {...common,enable_thinking:false},...(protocol==='anthropic'?compatible:[]),
+      ]){
+        const response=await complete({...payload(model,'thinking'),...invalid});
+        assert.equal(response.status,422);
+        await response.text();
+      }
+      assert.equal(fixtureCalls.length,prior);
+      passed(protocol+' accepts only one supported thinking opt-out');
       const stream = await complete(payload(model, 'streamed', true));
       assert.equal(stream.headers.get('content-type'), 'text/event-stream');
       assert.equal(await stream.text(), 'data: {"content":"[REDACTED]"}\n\ndata: [DONE]\n\n');

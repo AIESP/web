@@ -1,4 +1,5 @@
 import {commandOutcome} from './commands.js';
+import {captureScene} from './agent/visual-tools.js';
 import {diffProjectFiles, projectError, safeProjectPath} from './project.js';
 import {createDefaultScene} from '../catalog.js';
 import {firmwaresForProduct} from '../firmware-target.js';
@@ -120,10 +121,34 @@ function relevance(needle, values) {
   return words.every(word => haystack.includes(word)) ? 1 : 0;
 }
 
+// Catch duplicated JSON escapes between C statements. Escapes inside
+// comments, strings, chars and C++ raw strings are intentional.
+function misplacedNewline(path,source){
+  if(!/\.(?:[ch](?:pp|xx|c|h)?|ino)$/i.test(path)||typeof source!=='string'||!source.includes('\\n'))return false;
+  for(let i=0;i<source.length;i++){
+    const char=source[i];
+    if(char==='/'&&source[i+1]==='/'){
+      i=source.indexOf('\n',i+2);if(i<0)return false;
+    }else if(char==='/'&&source[i+1]==='*'){
+      const end=source.indexOf('*/',i+2);if(end<0)return false;i=end+1;
+    }else if(char==='R'&&source[i+1]==='"'){
+      const tag=/^R"([^\s()\\]{0,16})\(/.exec(source.slice(i,i+19));
+      if(tag){
+        const suffix=')'+tag[1]+'"',end=source.indexOf(suffix,i+tag[0].length);
+        if(end<0)return false;
+        i=end+suffix.length-1;
+      }
+    }else if(char==='"'||char==="'"){
+      while(++i<source.length&&source[i]!==char)if(source[i]==='\\')i++;
+    }else if(char==='\\'&&source[i+1]==='n')return true;
+  }
+  return false;
+}
+
 export function registerWorkbenchTools({
   registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes, targets, meshTools,
   openPanel,inspectObject,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,getStickerService=()=>null,getPlayground=()=>null,
-  setWorkbenchSpace,viewDevice,createStarter,saveLocalProject,downloadProject,downloadManual,applyAssembly,
+  setWorkbenchSpace,viewDevice,captureDevice,createStarter,saveLocalProject,downloadProject,downloadManual,applyAssembly,
 }) {
   const tools = [];
   const add = (name, description, inputSchema, handler, options={}) => {
@@ -139,8 +164,13 @@ export function registerWorkbenchTools({
     const value=project(),target=controller.getTarget?.(id??'primary') ?? {...value,id:'primary',primary:true,firmware:{root:'',scopeId:'primary'}};
     return describeControllerContext(value,target,id=>catalog.products.find(product=>product.id===id));
   };
-  const apply = (operations, transaction) => transaction.commit(() =>
-    controller.apply(operations,{expected:controller.getContext()}));
+  const apply = (operations, transaction) => transaction.commit(() => {
+    for(const op of operations){
+      if(op.type==='writeFile'&&misplacedNewline(op.path,op.content)&&!misplacedNewline(op.path,op.expectedContent))
+        throw projectError('SOURCE_ESCAPED_NEWLINE','No files changed. A literal backslash-n was inserted outside a C/C++ string. Use an actual line break between statements, not a double-escaped newline. Preserve escapes inside strings.');
+    }
+    return controller.apply(operations,{expected:controller.getContext()});
+  });
   const describeFiles = files => files.map(({path,addedLines,removedLines,startLine}) =>
     ({path,addedLines,removedLines,startLine}));
   const sceneChange = (transaction,action,options) => runtimeAction(transaction,action,options);
@@ -176,13 +206,26 @@ export function registerWorkbenchTools({
     path:string(), startLine:integer(1,100_000), lines:integer(1,400),
   },['path']),({path,startLine=1,lines=160}) => {
     const value = project().files[safeProjectPath(path)];
-    if (typeof value !== 'string') notFound('This source file is absent from the project.');
+    if (typeof value !== 'string') notFound('This source file is absent. Use the exact entryFile from the controller scope or project_context selectedFiles. Do not guess or prefix the path twice.');
     const source = value.split('\n');
     const content = source.slice(startLine-1,startLine-1+lines).join('\n');
     return {path,startLine,content:content.slice(0,24_000),totalLines:source.length,
       truncated:content.length>24_000 || startLine-1+lines<source.length};
   });
-  add('project_write_file','Write one UTF-8 source file, optionally matching its previous content. Read the file first when updating existing code.',fields({
+  add('project_replace_text','Edit a small part of an existing source file. Copy one short unique literal from project_read_file into oldText. newText replaces just that text, preserving the rest of the file. Include the original anchor in newText to insert beside it.',fields({
+    path:string(),oldText:string(8192),newText:{type:'string',maxLength:24000},
+  },['path','oldText','newText']),({path,oldText,newText},transaction)=>{
+    const source=project().files[safeProjectPath(path)];
+    if(typeof source!=='string')notFound('Read an existing project file before replacing text.');
+    const index=source.indexOf(oldText);
+    if(index<0)throw projectError('TEXT_NOT_FOUND','No exact match. Read the relevant lines again and copy a shorter unique anchor.');
+    if(index!==source.lastIndexOf(oldText))throw projectError('TEXT_NOT_UNIQUE','Multiple matches. Include surrounding source lines to select one occurrence.');
+    if(oldText===newText)throw projectError('NO_SOURCE_CHANGE','The replacement is identical. No file was changed.');
+    const content=source.slice(0,index)+newText+source.slice(index+oldText.length);
+    const changes=apply([{type:'writeFile',path,content,expectedContent:source}],transaction);
+    return commandOutcome('applied',{files:describeFiles(changes.files),line:source.slice(0,index).split('\n').length});
+  },{mutates:true});
+  add('project_write_file','Create a complete UTF-8 source file or intentionally replace the entire file. For a small edit use project_replace_text. Read existing files before updating.',fields({
     path:string(), content:textFile, expectedContent:{type:['string','null'],maxLength:160_000},
   },['path','content']),(input,transaction) => {
     const changes = apply([{type:'writeFile',...input}],transaction);
@@ -465,12 +508,15 @@ export function registerWorkbenchTools({
   add('playground_view','Choose mode vehicle (locate), follow (track) or overview. Alternatively select a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
     mode:option('vehicle','follow','overview'),scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),observerClarity:{type:'boolean'},
   }),args=>playground().viewCourse(args),{capabilities:['workbench']});
-  add('playground_capture','Photograph a scene camera. free/overview/course are observer images, which may use clear underwater presentation; metadata states cameraRole and observerClarity. vehicle and configured camera sensor IDs retain physical water visibility. After playground_view, free captures that view. The attached image is available to vision models.',fields({
+  if(captureDevice){
+    add('workbench_capture','Screenshot only the visible 3D device or model view, including the assembly. No playground or running firmware required. For firmware pixels use run_capture. For a scene use playground_capture.',fields(),
+      ()=>captureDevice(),{capabilities:['workbench']});
+    add('run_capture','Screenshot the actual firmware display of one controller. Requires a real guest frame. dominantColors are sampled before compression. Use run_read to check frame availability. A photo of the 3D assembly is a separate workbench_capture.',fields({controllerId:string(64)}),
+      ({controllerId='primary'},transaction)=>captureDevice({runtime:targetRuntime(controllerId),controllerId,signal:transaction.signal}),{capabilities:['workbench']});
+  }
+  add('playground_capture','Photograph a configured scene camera. Omit cameraId to use the visible scene view, otherwise overview. free/overview/course are observers, which may use clear underwater presentation. Vehicle and mounted cameras retain physical visibility. After playground_view, free captures that view. For the device use workbench_capture or run_capture.',fields({
     cameraId:string(64),
-  }),async ({cameraId='free'})=>{
-    const {blob,...photo}=await playground().capture({cameraId,width:480,height:270});
-    return photo;
-  },{capabilities:['workbench']});
+  }),({cameraId})=>captureScene(playground(),cameraId),{capabilities:['workbench']});
   add('playground_camera_input','Supply one rendered playground picture to a supported guest camera board.',fields({
     controllerId:string(64),cameraId:string(64),
   }),(args,transaction)=>transaction.commit(()=>playground().injectCamera(args)),{mutates:true,capabilities:['workbench']});
@@ -669,11 +715,11 @@ export function registerWorkbenchTools({
   add('workbench_open_panel','Open a workbench panel without changing guest execution.',fields({
     panel:option('device','scene','models','code','connections','serial','sensors','properties','environment','timeline','build-output','tests','mechanics','network','course-trials','motion'),
   },['panel']),({panel}) => commandOutcome('applied',{panel,opened:openPanel(panel)}),{capabilities:['workbench']});
-  if (setWorkbenchSpace) add('workbench_space','Switch the visible workbench among programming, assembly, and simulation.',fields({
+  if (setWorkbenchSpace) add('workbench_space','Select the programming, assembly or simulation workspace. This does not switch 2D/3D. For display mode use workbench_device_view.',fields({
     space:option('program','build','simulate'),
   },['space']),async({space})=>commandOutcome('applied',await setWorkbenchSpace(space)),{capabilities:['workbench']});
-  if (viewDevice) add('workbench_device_view','Open the live device view. Optionally reset to the product’s upright front or select the 2D display.',fields({
+  if (viewDevice) add('workbench_device_view','Change the live device to 3D model (mode="3d") or 2D firmware screen (mode="2d"). Returns the verified visible mode. Optional front resets the camera.',fields({
     mode:option('2d','3d'),front:{type:'boolean'},
-  }),options=>commandOutcome('applied',viewDevice(options)),{capabilities:['workbench']});
+  }),async options=>commandOutcome('applied',await viewDevice(options)),{capabilities:['workbench']});
   return () => { for (const dispose of tools) dispose(); };
 }

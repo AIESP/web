@@ -84,14 +84,15 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   hostGuide.href='https://github.com/AIESP/web/blob/main/docs/platform/aiesp-3.0-build-host.md';hostGuide.target='_blank';hostGuide.rel='noopener noreferrer';form.append(hostGuide);
   result.setAttribute('role','status');
   host.append(create('summary',tr('本机宿主','Local host')),form);
-  workbench.mounts.modelSettings.prepend(host);
+  const thinking=workbench.mounts.modelSettings.querySelector('.v3-model-thinking');
+  if(thinking)thinking.after(host);else workbench.mounts.modelSettings.prepend(host);
   async function connectLocal({baseUrl,token}) {
     const health=await firmware.connect({baseUrl,token});
     address.input.value=baseUrl;
     if (health.llm?.available && health.llm.model) {
       const [{createProvider},{createAgentSession}]=await Promise.all([import('./agent/provider.js'),import('./agent/session.js')]);
       const provider=createProvider({...createLocalModelProviderOptions({baseUrl,token,...health.llm}),apiKey:token,
-        getImage:id=>workbench.playground?.image(id)});
+        getImage:workbench.getImage,getThinkingMode:workbench.getThinkingMode});
       const agentSession=await createAgentSession({toolDiscovery:true,registry:services.registry,getContext:project.controller.getContext,getControllerContext:()=>workbench.getControllerContext(),
         provider,onEvent:workbench.onAgentEvent});
       workbench.setAgentSession(agentSession,health.llm.model);

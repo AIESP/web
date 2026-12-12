@@ -45,6 +45,45 @@ fn unknown_tool_does_not_reach_execution(){
     let mut agent=make();send(&mut agent,json!({"type":"next","context":context()}));
     let result=model(&mut agent,json!({"toolCalls":[{"id":"bad","name":"unknown_shell","arguments":{}}]}));
     assert_ne!(result["effect"]["type"],"tool");
+    assert_eq!(result["error"]["code"],"UNKNOWN_TOOL_CALL");
+}
+
+#[test]
+fn last_turn_only_reports_receipts_even_if_the_model_requests_another_tool(){
+    let config=json!({"taskId":"task-a","context":context(),"prompt":"Inspect the screen","maxTurns":2,
+        "tools":[{"name":"run_capture","inputSchema":{"type":"object"}}]});
+    let mut agent=Agent::from_config(&config.to_string()).unwrap();
+    let first=send(&mut agent,json!({"type":"next","context":context()}));
+    assert_eq!(first["effect"]["finalTurn"],false);
+    let call=json!({"toolCalls":[{"id":"a","name":"run_capture","arguments":{}}]});
+    let tool=model(&mut agent,call.clone())["effect"].clone();
+    send(&mut agent,json!({"type":"tool_started","context":context(),"requestId":tool["requestId"]}));
+    let last=send(&mut agent,json!({"type":"tool_result","context":context(),"currentContext":context(),"requestId":tool["requestId"],"result":{"ok":true,"value":{"frameId":"a"}}}))["effect"].clone();
+    assert_eq!(last["turn"],2);
+    assert_eq!(last["maxTurns"],2);
+    assert_eq!(last["finalTurn"],true);
+    assert_eq!(last["tools"],json!([]));
+    let snapshot=agent.snapshot().unwrap();
+    let mut resumed=Agent::restore(&snapshot,&context().to_string()).unwrap();
+    let reply=send(&mut resumed,json!({"type":"model_result","context":context(),"requestId":last["requestId"],"response":{"text":"Photo captured."}}));
+    assert_eq!(reply["effect"]["output"],"Photo captured.");
+    assert_eq!(reply["effect"]["toolReceipts"].as_array().unwrap().len(),1);
+    let rejected=send(&mut agent,json!({"type":"model_result","context":context(),"requestId":last["requestId"],"response":call}));
+    assert_eq!(rejected["effect"]["code"],"TURN_BUDGET");
+    assert_eq!(rejected["status"],"failed");
+}
+
+#[test]
+fn one_turn_run_reports_rig_exhaustion_without_exposing_history(){
+    let config=json!({"taskId":"task-a","context":context(),"prompt":"not returned in errors","maxTurns":1,
+        "tools":[{"name":"read_file","inputSchema":{"type":"object"}}]});
+    let mut agent=Agent::from_config(&config.to_string()).unwrap();
+    send(&mut agent,json!({"type":"next","context":context()}));
+    let tool=model(&mut agent,json!({"toolCalls":[{"id":"a","name":"read_file","arguments":{}}]}))["effect"].clone();
+    send(&mut agent,json!({"type":"tool_started","context":context(),"requestId":tool["requestId"]}));
+    let stopped=send(&mut agent,json!({"type":"tool_result","context":context(),"currentContext":context(),"requestId":tool["requestId"],"result":{"ok":true}}));
+    assert_eq!(stopped["effect"]["code"],"TURN_BUDGET");
+    assert!(!stopped.to_string().contains("not returned in errors"));
 }
 
 #[test]

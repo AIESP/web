@@ -367,11 +367,14 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     modelSelectionStop=value?.subscribeSelection(selection=>selectObject(selection,{fromEditor:true}));
     if(value?.getSelection())selectObject(value.getSelection(),{fromEditor:true});
   }
-  function setEditorStage(value){
+  function setEditorStage(value,deviceMode='3d'){
     if(!['device','models','scene'].includes(value))throw new TypeError('Unknown 3D editor stage.');
     if(editorStage===value)return;
     setObjectEditMode('observe');releaseInputs();observerControls?.release();observer.suspend();editorStage=value;observerContext=null;
-    mount.dataset.editorStage=value;frameCamera();draw();
+    mount.dataset.editorStage=value;
+    // A firmware display is a device-only preference. The model editor and
+    // course share this renderer and must never inherit a hidden WebGL canvas.
+    setMode(value==='device'?deviceMode:'3d');
   }
   let selectedProjectController=null;
   function selectProjectController({controllerId,productId,focus=true,selectObject:select=true}={}){
@@ -673,7 +676,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     const generic = !product.display;
     display.classList.toggle('round', product.display?.shape === 'round');
     display.classList.toggle('led-matrix', /led-matrix$/.test(product.display?.type || ''));
-    display.hidden = previewOnly || mode !== '2d' || generic;
+    display.hidden = editorStage!=='device' || previewOnly || mode !== '2d' || generic;
     if (!product.model && !['m5stack-stopwatch','m5stack-papermono'].includes(product.id)) {
       mount.dataset.modelStatus = 'unavailable'; display.hidden = true; onModelReady();
     } else {
@@ -959,12 +962,12 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function setMode(next) {
     rotationGizmo?.cancel({hide:true});
     releaseInputs();
-    mode = next === '3d' && renderer ? '3d' : '2d';
+    mode = (editorStage!=='device'||next==='3d') && renderer ? '3d' : '2d';
     if(mode!=='3d')deviceGround.root.visible=false;
     if (mode !== '3d') inspection?.setExpanded(false);
     onInspectionChange(getInspection());
     if (renderer) renderer.domElement.hidden = mode !== '3d';
-    display.hidden = previewOnly || mode !== '2d' || !product?.display || (!product.model && !product.runtime.board);
+    display.hidden = editorStage!=='device' || previewOnly || mode !== '2d' || !product?.display || (!product.model && !product.runtime.board);
     onModeChange(mode, !renderer); frameCamera(); draw(); return mode;
   }
   function updateFrame({width, height, pixels}) {
@@ -1179,6 +1182,20 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     else{zoom=Math.max(.4,Math.min(3,zoom+event.deltaY*.001));resize();}
   }
   mount.addEventListener('wheel', wheel, {passive: false});
+  function getRenderedMode(){
+    if(disposed||playgroundRoot.visible)return null;
+    const canvas=mode==='3d'?renderer?.domElement:display;
+    if(!canvas||canvas.hidden||!canvas.clientWidth||!canvas.clientHeight||!canvas.getClientRects().length)return null;
+    if(mode==='3d'&&(!['ready','illustrative'].includes(mount.dataset.modelStatus)||renderer.getContext().isContextLost()))return null;
+    return mode;
+  }
+  function captureDeviceCanvas(){
+    if(getRenderedMode()!=='3d')return null;
+    // Copy synchronously after drawing. The normal WebGL buffer is transient.
+    renderer.render(scene,camera);
+    scaleRuler.render(renderer);
+    return renderer.domElement;
+  }
   function getManualVisual({parts={},controllers={}}={}){
     if(!renderer||mount.dataset.modelStatus!=='ready')return null;
     const root=importedMeshRoot.children.length?vehicleRoot:group,hidden=[];
@@ -1211,7 +1228,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     const {calls,triangles,lines,points}=renderer.info.render;
     return {calls,triangles,lines,points,...renderer.info.memory,vehicleRepresentation:vehicleSceneLod.representation,observerClarity,deviceGround:deviceGround.getState(),optics:playground?.opticsStatus??null};
   }
-  return {getManualVisual,refreshOverlayLayout:draw,setObjectEditMode,getObjectEditMode:()=>objectEditMode,setEditorStage,setModelEditor,selectObject,getSelectedObject:()=>selectedObject?structuredClone(selectedObject):null,selectProjectController,getObserverView,setObserverView,fitObserverView,zoomObserverCamera:factor=>observerEnabled()&&!playgroundRoot.visible&&observer.dolly(factor),setObserverFov:value=>observerEnabled()&&!playgroundRoot.visible&&observer.setFov(value),getObjectTransform:()=>{const root=selectedObjectRoot();return root?{selection:structuredClone(selectedObject),position:root.position.toArray(),quaternion:root.quaternion.toArray(),scale:root.scale.toArray()}:null;},stickers,getRenderStats,getPageView,setPageView,setProduct, setPlayground, setPlaygroundView, translatePlaygroundView, capturePlayground, getPlaygroundPresentation, setPlaygroundPresentation, getPlaygroundViewPose, startPlaygroundFlight, stopPlaygroundFlight, chooseCameraPoint, cancelCameraPoint, movePlaygroundCamera, zoomPlaygroundCamera, setProjectModelLayer, setImportedMeshPreview, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses,setAssemblyRotations,getAssemblyRotations:()=>structuredClone(assemblyRotations), getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getDeviceGround:()=>deviceGround.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get importedMeshPreview() { return importedMeshPreview; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
+  return {getManualVisual,getRenderedMode,captureDeviceCanvas,refreshOverlayLayout:draw,setObjectEditMode,getObjectEditMode:()=>objectEditMode,setEditorStage,setModelEditor,selectObject,getSelectedObject:()=>selectedObject?structuredClone(selectedObject):null,selectProjectController,getObserverView,setObserverView,fitObserverView,zoomObserverCamera:factor=>observerEnabled()&&!playgroundRoot.visible&&observer.dolly(factor),setObserverFov:value=>observerEnabled()&&!playgroundRoot.visible&&observer.setFov(value),getObjectTransform:()=>{const root=selectedObjectRoot();return root?{selection:structuredClone(selectedObject),position:root.position.toArray(),quaternion:root.quaternion.toArray(),scale:root.scale.toArray()}:null;},stickers,getRenderStats,getPageView,setPageView,setProduct, setPlayground, setPlaygroundView, translatePlaygroundView, capturePlayground, getPlaygroundPresentation, setPlaygroundPresentation, getPlaygroundViewPose, startPlaygroundFlight, stopPlaygroundFlight, chooseCameraPoint, cancelCameraPoint, movePlaygroundCamera, zoomPlaygroundCamera, setProjectModelLayer, setImportedMeshPreview, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses,setAssemblyRotations,getAssemblyRotations:()=>structuredClone(assemblyRotations), getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getDeviceGround:()=>deviceGround.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get importedMeshPreview() { return importedMeshPreview; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
     dispose() { rotationGizmo?.cancel({hide:true});disposed = true;modelSelectionStop?.();observerControls?.dispose();observer.dispose();selectionOutline.geometry.dispose();selectionOutline.material.dispose();rotationGizmo?.dispose(); playgroundNavigator?.dispose();playgroundOrbit?.dispose();vehicleSceneLod.dispose();pendingCameraPick?.finish(null);if(renderer)releasePlaygroundTargets(renderer);stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel);mount.removeEventListener('keydown',cancelSceneEdit);renderer?.domElement.removeEventListener('contextmenu',preventViewerContextMenu); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();deviceGround.dispose(); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
   };
 }

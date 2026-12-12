@@ -1,9 +1,13 @@
 import {openWorkflowGuide} from './workflow-guide.js';
+import {projectError} from './project.js';
 import {chooseProjectStarter} from './project-starter-dialog.js';
 import {sourceBinding,firmwareEntry,newSourcePath,defaultSourcePath,findProjectSource} from './firmware/source-navigation.js';
+import {mountSourceActions} from './firmware/source-actions.js';
 import {mountDockPanels,workbenchBand,WORKBENCH_SPACES} from './panels.js';
 import {mountThemeSetting} from './theme.js';
 import {createTaskCheckpointStore} from './agent/task-checkpoints.js';
+import {createDeviceImages,explicitViewMode} from './agent/visual-tools.js';
+import {mountThinkingSetting} from './agent/thinking.js';
 import {mountObjectActions,confirmObjectAction} from './object-actions.js';
 import {tracePeripheral,peripheralRoute} from './system/peripheral-context.js';
 import {planPeripheralRemoval} from './system/peripheral-removal.js';
@@ -13,6 +17,10 @@ import {mountProjectConnectionDiagram} from './system/project-diagram.js';
 const LABELS={program:'编程',build:'搭建',simulate:'仿真'};
 const RESOURCE_LABELS={controller:['主控','Controller'],accessories:['配件','Accessories'],project:['文件','Files'],firmware:['固件','Firmware'],models:['模型','Models'],playground:['场地','Playground']};
 const AGENT_TOOL_LABELS = {
+  tool_search: ['查找工具', 'Searching tools'],
+  workbench_device_view: ['切换设备视图', 'Switching the device view'],
+  workbench_open_panel: ['打开面板', 'Opening a panel'],
+  workbench_space: ['切换工作区', 'Switching workspace'],
   catalog_search: ['查找设备', 'Searching the catalog'],
   controller_select: ['选择主控', 'Selecting the controller'],
   firmware_build: ['编译固件', 'Building firmware'],
@@ -22,12 +30,32 @@ const AGENT_TOOL_LABELS = {
   project_context: ['检查当前项目', 'Inspecting the project'],
   project_list_files: ['查看项目文件', 'Listing project files'],
   project_read_file: ['读取源码', 'Reading source'],
+  project_replace_text: ['局部修改源码', 'Editing source'],
   project_write_file: ['写入源码', 'Writing source'],
   run_assert_serial: ['核对串口输出', 'Checking serial output'],
+  run_capture: ['截取固件屏幕', 'Capturing the firmware display'],
+  workbench_capture: ['截取设备视图', 'Capturing the device view'],
+  playground_capture: ['拍摄场景照片', 'Photographing the scene'],
   run_start: ['启动仿真', 'Starting simulation'],
   skill_read: ['读取工作台操作说明', 'Reading workbench instructions'],
 };
 const AGENT_ERRORS = {
+  TURN_BUDGET: ['已用完本次任务的模型轮次。最后一轮只汇报结果，未执行新的工具调用。请查看已完成的步骤，再单独提交剩余任务。','The task reached its model turn limit. No new tools ran in the final reporting turn. Check completed steps and submit the remaining work separately.'],
+  UNKNOWN_TOOL_CALL: ['模型请求了工作台未提供的工具。请指定要操作的对象和目标。','The model requested an unavailable tool. Specify the object and the intended action.'],
+  INVALID_TOOL_CALL: ['模型返回的工具参数无效。请缩小任务范围后重试。','The model returned invalid tool arguments. Try a narrower task.'],
+  INVALID_TOOL_NAME: ['模型返回的工具名称无效。','The model returned an invalid tool name.'],
+  DUPLICATE_TOOL_CALL_ID: ['模型返回了重复的调用编号，这批操作未执行。','The model repeated a tool call ID. This batch did not run.'],
+  TOO_MANY_TOOL_CALLS: ['模型单次请求了超过 16 个工具调用，这批操作未执行。','The model requested more than 16 tools in one reply. This batch did not run.'],
+  EMPTY_MODEL_RESPONSE: ['模型没有返回正文或工具调用。请检查模型配置和输出上限。','The model returned no answer or tool call. Check the model and output limit.'],
+  INVALID_MODEL_RESPONSE: ['模型回复格式与所选协议不符。请检查模型服务设置。','The response does not match the selected protocol. Check model settings.'],
+  INVALID_MODEL_JSON: ['模型服务返回了无效的 JSON。请检查接口地址和协议。','The model returned invalid JSON. Check the endpoint and protocol.'],
+  INVALID_MODEL_STREAM: ['模型返回了无法解析的流式数据。请检查模型协议。','The response stream was malformed. Check the selected model protocol.'],
+  INCOMPLETE_MODEL_STREAM: ['模型回复提前中断。本轮未执行工具。','The model stream ended early. No tools ran for this reply.'],
+  MODEL_RESPONSE_TOO_LARGE: ['单次模型回复超过 2 MiB。请分段处理。','This model response exceeded 2 MiB. Split the task into smaller steps.'],
+  MODEL_TURN_REJECTED: ['模型回复无法推进任务。请检查最近一次工具调用。','The model reply could not advance the task. Check the last tool call.'],
+  AGENT_RUN_ERROR: ['智能体处理模型回复时出错。请查看已执行的工具，再重试剩余步骤。','The agent could not process the model response. Check completed tools before retrying.'],
+  AGENT_RUN_STATE: ['智能体的任务状态异常。请检查已有结果后重新发起任务。','The agent reached an invalid state. Review existing results before starting a new task.'],
+  REPEATED_CAPTURE_FAILURE: ['已停止重复的截图请求。请先检查目标画面。','Stopped repeated capture attempts. Check the target view first.'],
   CONTEXT_BUDGET: ['任务资料超出上下文上限。', 'The task exceeded its context limit.'],
   MODEL_FIRST_RESPONSE_TIMEOUT: ['模型服务超时，尚未收到回复。', 'The model service timed out before responding.'],
   MODEL_IDLE_TIMEOUT: ['模型响应中断，等待后续数据超时。', 'The model stream timed out while waiting for more data.'],
@@ -37,9 +65,20 @@ const AGENT_ERRORS = {
   MODEL_AUTH: ['模型服务拒绝了认证，请检查配对或 API Key。', 'The model service rejected authentication. Check the pairing or API key.'],
   MODEL_NETWORK_OR_CORS: ['浏览器无法读取模型回复，请检查服务地址、网络和跨域设置（CORS）。', 'The browser could not read the model response. Check the service URL, network and CORS settings.'],
   MODEL_OUTPUT_TRUNCATED: ['模型回复达到输出上限，当前任务已停止。', 'The model reached its output limit and the task stopped.'],
+  MODEL_CONTEXT_LIMIT: ['模型服务的上下文已满。请缩小所需文件范围，或减少单次处理的截图。','The service reached its context limit. Use fewer files or screenshots in one task.'],
+  MODEL_REFUSED: ['模型没有接受本次请求。未执行这一轮的工具调用。','The model declined this request. No tools ran for this reply.'],
   MODEL_RATE_LIMIT: ['模型服务正忙，请稍后再试。', 'The model service is busy. Try again shortly.'],
   STALE_CONTEXT: ['任务期间项目发生变化，请基于当前项目重新发起任务。', 'The project changed during this task. Submit a task for the current project.'],
   TOKEN_BUDGET: ['任务已达到用量上限。可在聊天或日志中查看已执行的工具调用。', 'The task reached its token limit. Check the chat or Log for completed tool calls.'],
+};
+const CAPTURE_ERRORS={
+  NO_PLAYGROUND:['尚未选择场地。拍摄场景前请先选择场地。设备截图可以直接在「设备」中进行。','Select a playground before taking a scene photo. Device screenshots work in Device without a playground.'],
+  INVALID_CAMERA:['找不到该机位。请在场地中检查相机列表。','Camera not found. Check the camera list in Playground.'],
+  SENSOR_MOUNT_UNAVAILABLE:['请打开仿真中的「场景」或检查相机安装位置。','Open Scene in Simulation or check the camera mount.'],
+  NO_FRAME:['当前主控还没有输出屏幕画面。请先运行有屏幕输出的固件。','This controller has not rendered a frame. Run firmware that draws to the display first.'],
+  DEVICE_VIEW_UNAVAILABLE:['请打开「设备」或「模型」的 3D 视图，等模型加载后再截图。','Open a 3D device or model view and wait for the model to load.'],
+  CAPTURE_UNAVAILABLE:['无法截取该画面。请检查主控的屏幕支持和当前视图。','Could not capture the image. Check the display and view.'],
+  CAMERA_UNAVAILABLE:['相机尚未就绪，请检查场景是否已经加载。','The camera is not ready. Check whether the scene has loaded.'],
 };
 const WORKBENCH_AGENT_BUDGET = {maxTurns:12,maxTotalTokens:96_000,maxOutputTokens:4096};
 const ICONS={project:'M4 5h6l2 2h8v12H4z',controller:'M7 7h10v10H7z M4 9h3m-3 6h3m10-6h3m-3 6h3M9 4v3m6-3v3M9 17v3m6-3v3',accessories:'m12 3 8 5v9l-8 5-8-5V8z M4 8l8 5 8-5M12 13v9',models:'m12 3 9 5-9 5-9-5z M3 12l9 5 9-5M3 16l9 5 9-5',playground:'M3 18h18M4 15l5-7 4 5 3-8 5 10',firmware:'m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',ai:'M8 8h8l3 3v7H5v-7zM12 3v5M8 13h1m6 0h1M9 17h6',menu:'M4 6h16M4 12h16M4 18h16',close:'m6 6 12 12M18 6 6 18',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',save:'M5 3h12l4 4v14H3V3z M7 3v6h10V3M7 21v-8h10v8',plus:'M12 4v16M4 12h16',help:'M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3v1 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20'};
@@ -117,7 +156,24 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if(event.key==='Escape'){fileSearch.value='';renderSourceMatches();}
     else if(event.key==='Enter')matches.querySelector('button')?.click();
   });
-  resourceViews.project.append(projectSummary,newFile,fileSearch,matches,fileTree);
+  const sourceActions=mountSourceActions({document,tr:aiText,project:projectService,isBusy:()=>!!agentBusy,report,notify:announce,
+    editorState:path=>selectedFile===path?{dirty:dirtyFile,baseline:fileBaseline,content:advancedEditor?.getValue?.()??editor.value}:null,
+    onDelete(path){
+      if(selectedFile===path){dirtyFile=false;clearEditorFile();renderSourceMatches();}
+      controller.refreshBuild?.();
+      scheduleSave();
+    },
+    async onRestore(path){
+      scheduleSave();
+      const service=projectService(),id=service.getControllerContext?.()?.id??'primary';
+      if(!selectedFile&&sourceBinding(service.controller.get(),path,id).owners.includes(id))await openFile(path,{reveal:false});
+      controller.refreshBuild?.();
+      if(!fileTree.hidden)fileButtons.get(path)?.focus();
+      else fileSearch.focus();
+      announce(aiText('已恢复 ','Restored ')+path);
+    }});
+  cleanups.push(()=>sourceActions.dispose());
+  resourceViews.project.append(projectSummary,newFile,sourceActions.recovery,fileSearch,matches,fileTree);
   const controllerSection=configuration.querySelector(':scope > .panel-section:not(.firmware-section):not(.keyboard-section)');if(controllerSection)resourceViews.controller.append(controllerSection);const keys=configuration.querySelector('.keyboard-section');if(keys)resourceViews.controller.append(keys);
   const deviceSearch=document.getElementById('search-devices');
   if(deviceSearch){const searchRow=text('div','v3-controller-search');deviceSearch.classList.add('v3-device-search');deviceSearch.append(text('span','',aiText('搜索所有设备','Search devices')));searchRow.append(deviceSearch);resourceViews.controller.prepend(searchRow);}
@@ -189,6 +245,9 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   const stageActions=text('div','v3-stage-actions'),sceneActions=text('div','v3-scene-actions');
   const stageListeners=new Set();
   let activeStage='device';
+  const deviceImages=createDeviceImages({document,sceneView,stage:()=>activeStage});
+  const getImage=id=>deviceImages.image(id)??controller.playground?.image(id);
+  cleanups.push(deviceImages.clear);
   if(stageToolbar)stageContent.append(stageToolbar);
   stageContent.append(viewer);
   if(transport)stageContent.append(transport);
@@ -217,7 +276,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     else if(id==='models')modelsContent.append(viewer,stageActions);
     else {stageContent.insertBefore(viewer,transport||null);stageContent.append(stageActions);}
     for(const listener of stageListeners)listener(id);
-    sceneView.setEditorStage?.(id);
+    sceneView.setEditorStage?.(id,getScene()?.view?.deviceView);
     sceneView.resize();
   }
   const properties=text('div','v3-properties-panel'),accessoryList=document.getElementById('accessory-list');if(accessoryList)properties.append(accessoryList);
@@ -253,7 +312,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   const ai=text('aside','v3-ai');ai.id='v3-ai';ai.setAttribute('aria-label',aiText('AI 智能体',"AI agent"));const aiHeading=text('div','v3-sidebar-heading'),aiTitle=text('h2','',aiText('AI 智能体',"AI agent")),closeAi=button('','v3-icon-button','close');closeAi.setAttribute('aria-label',aiText('关闭 AI 区域',"Close AI"));closeAi.addEventListener('click',()=>{if(band==='desktop'){aiPinned=false;paintLayout();}else setOverlay(null);});aiHeading.append(aiTitle,closeAi);
   const aiTabs=text('div','v3-ai-tabs');aiTabs.setAttribute('role','tablist');const aiViews={chat:text('div','v3-ai-chat'),tasks:text('div','v3-ai-task-list'),changes:text('div','v3-ai-changes')};
   for(const [id,label]of Object.entries({chat:aiText('聊天',"Chat"),tasks:aiText('日志',"Log"),changes:aiText('变更',"Changes")})){const tab=button(label,'v3-ai-tab');tab.id=`v3-ai-tab-${id}`;tab.dataset.aiTab=id;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(id==='chat'));tab.setAttribute('aria-controls',`v3-ai-${id}`);tab.addEventListener('click',()=>{activeAiTab=id;paintAiTab();});aiTabs.append(tab);aiViews[id].id=`v3-ai-${id}`;aiViews[id].hidden=id!=='chat';aiViews[id].setAttribute('role','tabpanel');aiViews[id].setAttribute('aria-labelledby',tab.id);}
-  aiViews.tasks.append(text('p','v3-log-scope',aiText('记录 AI 执行的工具调用；用户直接操作暂未纳入此日志。','Tool calls performed by AI. Direct user actions are not included in this log.')));
+  aiViews.tasks.append(text('p','v3-log-scope',aiText('记录对话中的 AI 工具调用和本地快捷指令。','Tool calls and local shortcuts issued through chat.')));
   const toolsEmpty=text('p','v3-log-empty',aiText('还没有工具调用。AI 开始操作后，会在聊天中显示，并同步记录到这里。','No tool calls yet. AI operations appear in the chat and are recorded here.'));
   aiViews.tasks.append(toolsEmpty);
   const providerButton=button(aiText('模型未连接 · 打开设置','Connect a model in Settings'),'v3-provider-button','settings'),aiBody=text('div','v3-ai-body'),aiWelcome=text('div','v3-ai-welcome');aiWelcome.append(icon('ai'),text('h3','',aiText('让 AI 参与设备开发',"Develop devices with AI")),text('p','',aiText('连接自己的模型服务后，使用项目工具编程、搭建和验证设备。',"Connect your model service to program, assemble and verify devices with project tools.")));aiViews.chat.append(aiWelcome);aiBody.append(...Object.values(aiViews));
@@ -357,6 +416,20 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   configuration.querySelector(':scope > .panel-footer > a[href*="github.com"]')?.remove();
   for(const child of [...configuration.children])settingsPages.general.append(child);
   const providerSettings=createProviderSettings();
+  const thinking=mountThinkingSetting({win,text,button,tr:aiText});
+  const getThinkingMode=()=>agentOperation?.thinkingMode??thinking.value;
+  const screenshotSetting=text('div','v3-model-screenshot');
+  const shareLabel=text('label'),shareImage=text('input');
+  shareImage.type='checkbox';
+  const imageKey='aiesp.v3.summaryOnly';
+  shareImage.checked=true;
+  try{shareImage.checked=win.localStorage.getItem(imageKey)!=='true';}catch{/* Page preference only. */}
+  shareImage.addEventListener('change',()=>{
+    try{if(shareImage.checked)win.localStorage.removeItem(imageKey);else win.localStorage.setItem(imageKey,'true');}catch{/* Page preference only. */}
+  });
+  shareLabel.append(shareImage,text('span','',aiText('将仿真截图发送给模型','Send simulation screenshots to the model')));
+  screenshotSetting.append(shareLabel,text('p','helper',aiText('纯文本模型可关闭此项。从下一次任务起只发送测量摘要，仍可在工具调用中查看截图。','Turn this off for text-only models. New tasks send measured summaries only. Screenshots remain visible in tool results.')));
+  const modelImage=id=>(agentOperation?.shareImage??shareImage.checked)?getImage(id):undefined;
   const connectionPrivacy=text('div','v3-model-privacy');
   const connectionStatus=text('p','helper');
   connectionStatus.setAttribute('role','status');
@@ -373,9 +446,11 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   });
   connectionPrivacy.append(connectionStatus,forgetConnection);
   const connectionGuide=createConnectionGuide();
-  settingsPages.model.append(providerSettings.details,connectionGuide,connectionPrivacy);
+  settingsPages.model.append(thinking.root,screenshotSetting,providerSettings.details,connectionGuide,connectionPrivacy);
   connectionHelp.addEventListener('click',()=>{
     openSettings('model');
+    if(connectionHelp.dataset.target==='thinking'){thinking.focus();return;}
+    if(connectionHelp.dataset.target==='image'){shareImage.focus();shareImage.scrollIntoView({block:'nearest'});return;}
     connectionGuide.open=true;
     connectionGuide.querySelector('summary').focus({preventScroll:true});
     connectionGuide.scrollIntoView({block:'start'});
@@ -721,6 +796,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const folders=new Map();
     const openFolders=new Set([...fileTree.querySelectorAll('details[open]')].map(folder=>folder.dataset.sourceDirectory));
     const rememberedFolders=fileTree.querySelector('details')!==null;
+    sourceActions.clear('tree');
     fileTree.replaceChildren();
     fileButtons.clear();
     for (const scope of value?.controllers?.firmwareScopes ?? []) {
@@ -742,7 +818,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       entry.dataset.sourceFile=path;
       entry.setAttribute('aria-pressed',String(path===selectedFile));
       entry.addEventListener('click',()=>void openFile(path).catch(report));
-      (folders.get(directory) ?? fileTree).append(entry);
+      (folders.get(directory) ?? fileTree).append(sourceActions.row(entry,path));
       fileButtons.set(path,entry);
     }
     if(!Object.keys(files).length)fileTree.append(text('p','helper',aiText('尚无源文件。',"No source files yet.")));
@@ -761,6 +837,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
   function renderSourceMatches(){
     const query=fileSearch.value.trim();
+    sourceActions.clear('search');
     matches.replaceChildren();
     fileTree.hidden=!!query;
     matches.hidden=!query;
@@ -774,14 +851,14 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       const entry=button(match.path+(match.excerpt?`:${match.line}`:''),'v3-file-entry v3-source-match');
       if(match.excerpt)entry.append(text('code','',match.excerpt));
       entry.addEventListener('click',()=>void goToSourceLocation(match).catch(report));
-      matches.append(entry);
+      matches.append(sourceActions.row(entry,match.path,'search'));
     }
   }
   function clearEditorFile(){
     selectedFile=null;fileBaseline=null;editor.value='';editor.disabled=true;
     advancedEditor?.clearFile?.();advancedFile=advancedContent=null;
-    fileName.textContent=aiText('未打开源文件','No source file open');
-    sourceStatus.textContent=aiText('在文件中为此主控新建源码','Create source for this controller in Files');
+    fileName.textContent=aiText('未打开源文件','No source file open');fileName.removeAttribute('title');
+    sourceStatus.textContent=aiText('从文件列表选择或新建源码','Choose or create source in Files');
     saveCode.disabled=true;
     controller.refreshBuild?.();
   }
@@ -1014,13 +1091,26 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     win.setTimeout(()=>URL.revokeObjectURL(url),1000);
     return {filename,bytes:blob.size,projectId:value.projectId,revision:value.revision};
   }
-  function viewDevice({mode,front=false}) {
+  async function viewDevice({mode,front=false}) {
     dockPanels.open('device');
     showStage('device');
     setOverlay(null);
-    if (mode) sceneView.setMode(mode);
+    if (mode) {
+      if(actions.setDeviceMode)await actions.setDeviceMode(mode);
+      else sceneView.setMode(mode);
+      // Commit the presentation before returning a successful tool receipt.
+      // A reload immediately afterward must restore the same canvas.
+      await saveProject({wait:true});
+    }
     if (front) sceneView.resetView();
-    return {mode:sceneView.mode,view:sceneView.getPageView()};
+    // Moving the viewer out of a hidden dock updates its size on the next
+    // layout pass. Never report success from the selected button alone.
+    await new Promise(resolve=>win.setTimeout(resolve,0));
+    sceneView.resize();
+    const actual=sceneView.getRenderedMode();
+    if(activeStage!=='device'||!actual||mode&&mode!==actual)throw projectError('DEVICE_VIEW_UNAVAILABLE',
+      aiText('设备画面尚未显示。请检查模型是否已加载、设备是否有屏幕。','No device view is visible. Check that the model is loaded and the device has a display.'));
+    return {space,panel:'device',mode:actual,verified:true,view:sceneView.getPageView()};
   }
   function ask(title,label,initial=''){return new Promise(resolve=>{const dialog=text('dialog','v3-dialog v3-input-dialog'),form=text('form'),field=labelledInput(label,{value:initial}),actionsRow=text('div','v3-dialog-actions'),cancel=button(aiText('取消',"Cancel"),'v3-button'),accept=button(aiText('确定',"Confirm"),'v3-button v3-primary');field.input.required=true;field.input.maxLength=240;accept.type='submit';actionsRow.append(cancel,accept);form.append(text('h2','',title),field.root,actionsRow);dialog.append(form);let result=null;cancel.addEventListener('click',()=>dialog.close());form.addEventListener('submit',event=>{event.preventDefault();if(field.input.reportValidity()){result=field.input.value.trim();dialog.close();}});dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});document.body.append(dialog);dialog.showModal();field.input.focus();field.input.select();});}
   function paintAiTab(){for(const tab of aiTabs.children)tab.setAttribute('aria-selected',String(tab.dataset.aiTab===activeAiTab));for(const [id,view]of Object.entries(aiViews))view.hidden=id!==activeAiTab;}
@@ -1029,16 +1119,23 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if (code) aiProgress.dataset.errorCode=code;
     else delete aiProgress.dataset.errorCode;
     if (progressLabel.textContent!==message) progressLabel.textContent=message;
-    connectionHelp.hidden=status!=='failed'||code!=='MODEL_NETWORK_OR_CORS';
+    const thinkingHelp=getThinkingMode()!=='default'&&/^MODEL_HTTP_(400|422)$/.test(code);
+    const imageHelp=/^MODEL_IMAGE_HTTP_/.test(code);
+    connectionHelp.hidden=status!=='failed'||(!imageHelp&&!thinkingHelp&&code!=='MODEL_NETWORK_OR_CORS');
+    connectionHelp.dataset.target=imageHelp?'image':thinkingHelp?'thinking':'connection';
+    connectionHelp.textContent=imageHelp?aiText('调整截图发送设置','Screenshot settings'):thinkingHelp?aiText('检查思考设置','Check thinking settings'):aiText('查看连接要求','View connection requirements');
     aiProgress.hidden=!message;
   }
   function paintAgentClock() {
     progressTime.textContent=agentStartedAt ? `${Math.max(0,Math.floor((Date.now()-agentStartedAt)/1000))} s` : '';
   }
   function showAgentError(code,message){
-    const detail=AGENT_ERRORS[code]?.[aiLanguage] || message || (code?.startsWith('MODEL_HTTP_')
+    let detail=AGENT_ERRORS[code]?.[aiLanguage] || message || (code?.startsWith('MODEL_HTTP_')
       ? aiText('模型服务器请求失败。','The model server rejected the request.')
       : aiText('任务失败。','The task failed.'));
+    if(code?.startsWith('MODEL_IMAGE_HTTP_'))detail=aiText('模型服务拒绝了带图片的请求。请检查模型是否支持图片、工具调用及当前图片大小。','The server rejected a request with images. Check vision support, tool support and image size.');
+    if(getThinkingMode()!=='default'&&/^MODEL_HTTP_(400|422)$/.test(code))detail+=aiText(' 请检查关闭思考的参数，或改回「跟随服务」。',' Check the thinking parameter or choose Service default.');
+    if(code==='REPEATED_CAPTURE_FAILURE'&&agentOperation?.lastCaptureError)detail=aiText('已停止重复截图。','Stopped repeated captures. ')+agentOperation.lastCaptureError;
     setAiProgress('failed',code ? `${bounded(detail,300)} · ${code}` : bounded(detail,300),code);
   }
   function toolDetails(title,value) {
@@ -1096,7 +1193,11 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if (event.type==='state' && agentBusy) {
       if (event.state.phase==='model' && event.state.status==='running') setAiProgress('waiting',aiText('正在等待模型响应…','Waiting for the model…'));
     } else if (event.type==='model_activity' && agentBusy) {
-      if (event.phase==='thinking') setAiProgress('thinking',aiText('模型正在思考…','The model is thinking…'));
+      if (event.phase==='thinking') {
+        const off=getThinkingMode()!=='default';
+        if(off&&agentOperation)agentOperation.thinkingObserved=true;
+        setAiProgress('thinking',off?aiText('已请求关闭思考，服务仍在返回思考状态…','Thinking was requested off. The service is still reporting thinking…'):aiText('模型正在思考…','The model is thinking…'));
+      }
       else if (event.phase==='responding') setAiProgress('writing',aiText('正在接收回复…','Receiving a response…'));
       else if (event.phase==='waiting') setAiProgress('waiting',aiText('正在等待模型响应…','Waiting for the model…'));
     } else if (event.type==='text' && agentBusy) {
@@ -1125,7 +1226,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         const row=text('details','v3-task-row'+(inline?' v3-inline-tool':''));
         const summary=text('summary','v3-task-summary');
         const title=text('span','v3-task-label',label);
-        const source=text('span','v3-tool-source','AI');
+        const source=text('span','v3-tool-source',event.local?aiText('本地','Local'):'AI');
         const state=text('span','v3-tool-state',aiText('执行中','Running'));
         const time=text('time','v3-task-time',taskTime.format(startedAt));
         time.dateTime=new Date(startedAt).toISOString();
@@ -1133,7 +1234,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         row.append(summary,toolDetails(aiText('工具参数','Tool arguments'),event.call?.arguments));
         row.dataset.taskStatus='running';
         row.dataset.toolName=name;
-        row.dataset.operationSource='ai';
+        row.dataset.operationSource=event.local?'local':'ai';
         return {row,time,state};
       };
       for(const call of tasks.get(event.requestId)?.calls||[])call.row.remove();
@@ -1151,6 +1252,17 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       const task=tasks.get(event.requestId);
       if (task) {
         const {result}=event;
+        const captureError=CAPTURE_ERRORS[result?.error?.code]?.[aiLanguage];
+        if(agentOperation)agentOperation.lastCaptureError=captureError;
+        if(agentOperation&&['project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files'].includes(result?.name)){
+          agentOperation.filesReviewed=true;
+          if(result.ok&&result.stage==='applied'){
+            for(const file of result.value?.files??[])agentOperation.filesChanged.add(file.path);
+            agentOperation.builds=agentOperation.assertions=0;
+          }
+        }
+        if(agentOperation&&result?.ok&&result.name==='firmware_build')agentOperation.builds=(agentOperation.builds||0)+1;
+        if(agentOperation&&result?.ok&&result.name==='run_assert_serial')agentOperation.assertions=(agentOperation.assertions||0)+1;
         const end=Number.isFinite(event.at) ? event.at : Date.now();
         const elapsed=Math.max(0,end-task.startedAt);
         for(const call of task.calls){
@@ -1160,11 +1272,24 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           call.time.textContent=taskTime.format(task.startedAt)+' · '+(elapsed>=1000 ? (elapsed/1000).toFixed(1)+' s' : elapsed+' ms');
           call.row.append(toolDetails(result?.ok ? aiText('工具结果','Tool result') : aiText('错误详情','Error details'),
             result?.ok ? {stage:result.stage,result:result.value} : result?.error));
+          if(captureError)call.row.querySelector('summary').after(text('p','v3-capture-note',captureError));
+          if(result?.ok&&['run_capture','workbench_capture','playground_capture'].includes(call.row.dataset.toolName)){
+            const image=getImage(result.value?.frameId);
+            if(image){
+              const img=text('img','v3-tool-preview');
+              img.alt=aiText('仿真截图','Simulation screenshot');
+              img.loading='lazy';
+              img.src=image;
+              call.row.querySelector('summary').after(img);
+            }
+          }
         }
       }
     } else if (event.type==='usage') {
       const value=event.usage;
-      usage.textContent=Number.isFinite(value?.totalTokens) ? `${value.totalTokens} tokens` : '';
+      const turns=event.maxTurns?aiText(`第 ${event.turn}/${event.maxTurns} 轮`,`Turn ${event.turn}/${event.maxTurns}`):'';
+      usage.textContent=[turns,Number.isFinite(value?.totalTokens)?`${value.totalTokens} tokens`:''].filter(Boolean).join(' · ');
+      usage.title=usage.textContent;
     } else if (event.type==='error' && agentBusy) {
       if (event.retryable) setAiProgress('waiting',aiText('正在重试模型请求…','Retrying the model request…')+(event.code?' · '+event.code:''),event.code);
       else showAgentError(event.code,event.error?.message || event.message);
@@ -1257,6 +1382,19 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       replace.focus();
     });
   }
+  let localViewSequence=0;
+  async function runViewShortcut(mode,operation){
+    const requestId='view-'+(++localViewSequence);
+    const call={name:'workbench_device_view',arguments:{mode}};
+    onAgentEvent({type:'tool_start',requestId,call,local:true});
+    const result=await serviceSet.registry.execute(call.name,call.arguments,{requestId,context:currentContext()});
+    onAgentEvent({type:'tool_result',requestId,result});
+    if(operation.cancelled)return {status:'cancelled'};
+    if(!result.ok)return {status:'failed',error:result.error};
+    if(result.value?.mode!==mode||!result.value?.verified)throw projectError('DEVICE_VIEW_UNAVAILABLE',aiText('未能确认设备画面。','Unable to verify the device view.'));
+    const label=mode.toUpperCase();
+    return {status:'completed',output:aiText(`已切换到设备的 ${label} 视图。`,`Switched the device to ${label} view.`)};
+  }
   async function runAgent(resume){
     if (agentBusy || !resume && !prompt.value.trim()) return;
     if (!agentSession) { openSettings('model'); return; }
@@ -1265,7 +1403,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     agentBusy=true;
     let complete;
     agentDiscovery=null;
-    const operation={cancelled:false,canPause:false,controllerContext:serviceSet.project?.getControllerContext?.(),done:new Promise(resolve=>complete=resolve)};
+    const operation={cancelled:false,canPause:false,thinkingMode:thinking.value,shareImage:shareImage.checked,filesChanged:new Set(),controllerContext:serviceSet.project?.getControllerContext?.(),done:new Promise(resolve=>complete=resolve)};
+    usage.textContent=usage.title='';
     agentOperation=operation;
     paintControllerContext();
     agentStartedAt=Date.now();
@@ -1292,15 +1431,33 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       paintAiTab();
       aiBody.scrollTop=aiBody.scrollHeight;
       stop.disabled=false;
-      operation.canPause=typeof session.suspend==='function';
+      const localMode=!resume&&serviceSet.registry&&explicitViewMode(value);
+      operation.canPause=!localMode&&typeof session.suspend==='function';
       pauseTask.disabled=!operation.canPause;
       pauseTask.querySelector('span').textContent=aiText('暂停任务','Pause task');
       if(checkpoint?.checkpoint?.config?.controllerContext)operation.controllerContext=checkpoint.checkpoint.config.controllerContext;
+      else if(operation.controllerContext&&serviceSet.project?.controller?.getTarget){
+        const target=serviceSet.project.controller.getTarget(operation.controllerContext.id);
+        const entryFile=firmwareEntry(target);
+        const openFile=selectedFile&&Object.hasOwn(target.files,selectedFile.slice(target.firmware.root.length))&&selectedFile.startsWith(target.firmware.root)?selectedFile:null;
+        operation.controllerContext={...operation.controllerContext,entryFile:entryFile??null,openFile};
+      }
       paintControllerContext();
-      const result=checkpoint ? await session.resume(checkpoint.checkpoint) : await session.run(value,{...WORKBENCH_AGENT_BUDGET,controllerContext:operation.controllerContext});
+      const result=localMode ? await runViewShortcut(localMode,operation)
+        : checkpoint ? await session.resume(checkpoint.checkpoint) : await session.run(value,{...WORKBENCH_AGENT_BUDGET,controllerContext:operation.controllerContext});
       if (agentSession!==session) return;
       if (result.status==='completed') {
-        setAiProgress('completed',aiText('任务已结束','Task finished'));
+        const resultNotes=[aiText('任务已结束','Task finished')];
+        if(operation.filesReviewed){
+          const count=operation.filesChanged.size;
+          resultNotes.push(count?aiText(`已改动 ${count} 个文件`,`Changed ${count} file${count===1?'':'s'}`):aiText('本次未改动文件','No files changed'));
+          if(count&&!operation.builds)resultNotes.push(aiText('改动尚未通过编译验证','Changes not yet verified by a build'));
+        }
+        if(operation.builds)resultNotes.push(aiText(`编译成功 ${operation.builds} 次`,`${operation.builds} successful build(s)`));
+        if(operation.assertions)resultNotes.push(aiText(`串口检查通过 ${operation.assertions} 次`,`${operation.assertions} serial check(s) passed`));
+        if(operation.lastCaptureError)resultNotes.push(operation.lastCaptureError);
+        if(operation.thinkingObserved)resultNotes.push(aiText('服务仍返回了思考状态','The service still reported thinking'));
+        setAiProgress('completed',resultNotes.join(' · '));
         paintAgentText({streaming:false,output:result.output || undefined});
       } else if (result.status==='cancelled') {
         setAiProgress('cancelled',aiText('任务已停止','Task stopped'));
@@ -1395,7 +1552,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const module=serviceSet.agent || {...await import('./agent/provider.js'),...await import('./agent/session.js')};
     const {protocol,baseURL,model,apiKey}=config;
     const provider=module.createProvider({protocol,baseURL,model,apiKey,stream:true,allowBrowserDirect:true,
-      getImage:id=>controller.playground?.image(id),
+      getImage:modelImage,getThinkingMode,
       ...(module.fetchImpl?{fetchImpl:module.fetchImpl}:{})});
     const session=await module.createAgentSession({toolDiscovery:true,registry:serviceSet.registry,getContext:currentContext,getControllerContext:()=>serviceSet.project?.getControllerContext?.(),provider,onEvent:onAgentEvent});
     connectAgentSession(session,model);
@@ -1526,6 +1683,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         },onInspect:selection=>void inspectObject(selection).catch(report)});
       savedRevision=project.savedRevision??savedRevision;lastContext=project.controller.getContext();projectStatus=savedRevision===null?aiText('尚未保存',"Not saved"):aiText('项目已载入',"Project loaded");
       projectStop=project.controller.subscribe(change=>{
+        if(change.type==='activate'||change.previousContext?.projectId!==change.context?.projectId){sourceActions.reset();deviceImages.clear();}
         if(change.type==='activate'||change.type==='epoch'&&change.external===true)void Promise.resolve(agentSession?.cancel('project-context-changed')).catch(report);
         lastContext=change.context;projectStatus=aiText('有未保存的修改',"Unsaved changes");
         if(change.files?.length){
@@ -1553,7 +1711,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
 
   try{const saved=localStorage.getItem(layoutKey());if(saved&&saved.length<=192*1024)restoreLayout(JSON.parse(saved));}catch{}
-  const controller={version:'3.0',getAgentState:()=>({...agentSession?.state,toolDiscovery:agentDiscovery?structuredClone(agentDiscovery):null}),observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,consoleView:actions.consoleView,mounts:{motion:motionMount,trials:trialMount,device:stageContent,scene:sceneContent,sceneEmpty,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
+  const controller={version:'3.0',getAgentState:()=>({...agentSession?.state,toolDiscovery:agentDiscovery?structuredClone(agentDiscovery):null}),observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,consoleView:actions.consoleView,mounts:{motion:motionMount,trials:trialMount,device:stageContent,scene:sceneContent,sceneEmpty,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,captureDevice:deviceImages.capture,getImage:modelImage,getThinkingMode,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
     setBuildDiagnostics(items){buildDiagnostics=items;advancedEditor?.setDiagnostics?.(items);},
     openProjectFile:openFile,openTargetSource,inspectObject,highlightObject,announce,
     get sourceSelection(){return {path:selectedFile,dirty:dirtyFile};},
