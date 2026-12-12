@@ -40,6 +40,26 @@ node tools/aiesp-v3-build-probe.mjs \
 
 联合探针要求已生成的 WASM 和 ESP32-S3 ROM。它实际启动宿主，检查配对与取消，验证编译诊断、产物摘要和相对偏移，并在浏览器同款 Worker 中从 ROM 装载编译结果。用 StopWatch 的按键 A 触发固件读取 GPIO2，检查新的串口输出。添加 `--dual` 并准备 `esp32_rev300_rom.elf`，可用同一宿主验证 Core2 v1.1 的原始 ESP32 编译、装载和串口启动，并检查型号或芯片不匹配的请求。触屏、屏幕和真实设备刷写需要各自的验收。[ESP32-S3 验收记录](aiesp-3.0-build-host-verification.json)
 
+## 浏览器直连模型与跨域设置
+
+在「设置 → 模型服务 → 连接要求与跨域设置」复制当前工作台来源。来源只含协议、主机名和可选端口。正式站使用 `https://aiesp.github.io`。本地预览按实际地址单独配置，`localhost` 和 `127.0.0.1` 属于不同来源。
+
+模型服务或反向代理应按可信来源清单处理跨域。以正式站调用兼容 OpenAI 的 `/v1/chat/completions` 为例，浏览器会先发起不带 API Key 的 OPTIONS 预检。服务端可以返回以下响应。
+
+```http
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: https://aiesp.github.io
+Access-Control-Allow-Methods: POST, OPTIONS
+Access-Control-Allow-Headers: Authorization, Content-Type
+Vary: Origin
+```
+
+使用 Anthropic 协议时，`/v1/messages` 需要允许 `Content-Type`、`x-api-key`、`anthropic-version`、`anthropic-dangerous-direct-browser-access`。只开放正在使用的协议和来源。多个来源共用服务时，每次只返回一个匹配的来源，避免网关和应用重复写入同一个响应头。
+
+实际 POST 仍需按服务要求认证。普通响应、SSE 流和错误响应均需返回对应的 `Access-Control-Allow-Origin`。仅凭 204 无法判断浏览器是否允许请求。浏览器无法读取响应时，工作台会显示 `MODEL_NETWORK_OR_CORS`，停止自动重发，避免模型重复处理。可在开发者工具中分别检查 OPTIONS 和 POST 的响应头。若浏览器禁止从 HTTPS 页面直连 HTTP 服务，可配置 HTTPS 或使用下文的本机转发。
+
+参见 [MDN 跨域请求指南](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)和 [Access-Control-Allow-Headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Headers)。
+
 ## 配对的模型转发
 
 当模型服务需要代管凭据或缺少浏览器 CORS 时，可给本机宿主设置固定上游。浏览器仍使用同一份配对文件。启动时设置 `AIESP_LLM_BASE_URL`、`AIESP_LLM_PROTOCOL`（`openai-compatible` 或 `anthropic`），并由本机凭据管理方式注入 `AIESP_LLM_API_KEY`。如设置 `AIESP_LLM_MODEL`，该会话只接受指定的模型。密钥保留在宿主进程，浏览器填本机配对 Token。没有安装固件 SDK 的机器可以用 `--llm-only` 启动模型转发。

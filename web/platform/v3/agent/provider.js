@@ -39,9 +39,11 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
       };
       try{
         activity('waiting');
+        // A browser hides CORS failures behind the same error as a lost response.
+        // The POST may already have reached the model. Don't replay it blindly.
         const response=await request.wait(()=>fetchImpl(endpoint,{
           method:'POST',headers,body:JSON.stringify(body),signal:request.signal,credentials:'omit',redirect:'error',
-        }),'MODEL_NETWORK_OR_CORS');
+        }),'MODEL_NETWORK_OR_CORS',!allowBrowserDirect);
         if(!response.ok){
           void response.body?.cancel().catch(()=>{});
           const {status}=response;
@@ -84,7 +86,7 @@ function createModelRequest(callerSignal,firstResponseTimeoutMs,idleTimeoutMs){
       clearTimeout(timer);
       timer=setTimeout(()=>controller.abort(failure('MODEL_IDLE_TIMEOUT',true)),idleTimeoutMs);
     },
-    wait(operation,transportError){
+    wait(operation,transportError,retryable=true){
       return new Promise((resolve,reject)=>{
         if(signal.aborted){reject(signal.reason);return;}
         const abort=()=>reject(signal.reason);
@@ -100,7 +102,7 @@ function createModelRequest(callerSignal,firstResponseTimeoutMs,idleTimeoutMs){
         },error=>{
           cleanup();
           if(signal.aborted)reject(signal.reason);
-          else reject(error?.name==='AbortError'?failure('CANCELLED'):failure(transportError,true));
+          else reject(error?.name==='AbortError'?failure('CANCELLED'):failure(transportError,retryable));
         });
       });
     },

@@ -35,7 +35,7 @@ const AGENT_ERRORS = {
   MODEL_STREAM_INTERRUPTED: ['模型连接在回复过程中断开。', 'The model disconnected during its response.'],
   MODEL_STREAM_ERROR: ['模型服务返回了流式错误。', 'The model service reported a streaming error.'],
   MODEL_AUTH: ['模型服务拒绝了认证，请检查配对或 API Key。', 'The model service rejected authentication. Check the pairing or API key.'],
-  MODEL_NETWORK_OR_CORS: ['连不上模型服务，请检查服务地址和网络。', 'The model service is unreachable. Check its URL and network access.'],
+  MODEL_NETWORK_OR_CORS: ['浏览器无法读取模型回复，请检查服务地址、网络和跨域设置（CORS）。', 'The browser could not read the model response. Check the service URL, network and CORS settings.'],
   MODEL_OUTPUT_TRUNCATED: ['模型回复达到输出上限，当前任务已停止。', 'The model reached its output limit and the task stopped.'],
   MODEL_RATE_LIMIT: ['模型服务正忙，请稍后再试。', 'The model service is busy. Try again shortly.'],
   STALE_CONTEXT: ['任务期间项目发生变化，请基于当前项目重新发起任务。', 'The project changed during this task. Submit a task for the current project.'],
@@ -263,9 +263,12 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   prompt.rows=3;
   const aiProgress=text('div','v3-ai-progress'),composerActions=text('div','v3-composer-actions');
   const progressLabel=text('span'),progressTime=text('span','v3-progress-time');
+  const progressBody=text('div'),connectionHelp=button(aiText('查看连接要求','View connection requirements'),'v3-model-help-link');
   progressLabel.setAttribute('role','status');
   progressTime.setAttribute('aria-hidden','true');
-  aiProgress.append(progressLabel,progressTime);
+  connectionHelp.hidden=true;
+  progressBody.append(progressLabel,connectionHelp);
+  aiProgress.append(progressBody,progressTime);
   aiProgress.hidden=true;
   const usage=text('span','v3-muted'),stop=button(aiText('停止任务','Stop task'),'v3-button v3-quiet');
   const pauseTask=button(aiText('暂停任务','Pause task'),'v3-button v3-quiet');
@@ -369,7 +372,14 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     }
   });
   connectionPrivacy.append(connectionStatus,forgetConnection);
-  settingsPages.model.append(providerSettings.details,connectionPrivacy);
+  const connectionGuide=createConnectionGuide();
+  settingsPages.model.append(providerSettings.details,connectionGuide,connectionPrivacy);
+  connectionHelp.addEventListener('click',()=>{
+    openSettings('model');
+    connectionGuide.open=true;
+    connectionGuide.querySelector('summary').focus({preventScroll:true});
+    connectionGuide.scrollIntoView({block:'start'});
+  });
   legacyDialog.append(legacyTitle,settingsTabs,settingsPages.general,settingsPages.model);
   selectSettings('general');
   legacyClose.addEventListener('click',()=>legacyDialog.close());
@@ -486,7 +496,12 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     };opener.addEventListener('keydown',navigate);menu.addEventListener('keydown',navigate);
   }
   const aiToggle=button('AI','v3-ai-toggle','ai');aiToggle.setAttribute('aria-label',aiText('打开 AI 智能体',"Open AI agent"));globalActions.prepend(aiToggle);aiToggle.addEventListener('click',()=>{if(band==='desktop'){aiPinned=!aiPinned;paintLayout();}else setOverlay(overlay==='ai'?null:'ai');});
-  const keydown=event=>{if(event.key==='Escape'){closeMenus();if(overlay)setOverlay(null);}};const dismiss=event=>{if(!projectArea.contains(event.target)&&!globalActions.contains(event.target))closeMenus();};document.addEventListener('keydown',keydown);document.addEventListener('pointerdown',dismiss);cleanups.push(()=>document.removeEventListener('keydown',keydown),()=>document.removeEventListener('pointerdown',dismiss));
+  const keydown=event=>{
+    if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||event.target.closest?.('dialog[open]'))return;
+    closeMenus();
+    if(overlay)setOverlay(null);
+  };
+  const dismiss=event=>{if(!projectArea.contains(event.target)&&!globalActions.contains(event.target))closeMenus();};document.addEventListener('keydown',keydown);document.addEventListener('pointerdown',dismiss);cleanups.push(()=>document.removeEventListener('keydown',keydown),()=>document.removeEventListener('pointerdown',dismiss));
   const dockPanels=await mountDockPanels({container:dockMount,panels:definitions,headerActions:panelHeader,space,band,resize:()=>sceneView.resize(),onError:report,onChange:()=>{persistLayout();},onActive:reconcileStage,onVisibility:(id,visible)=>{if(!visible&&id==='device')sceneView.releaseInputs();}});
   addPanel.addEventListener('click',()=>dockPanels.open(panelSelect.value));splitPanel.addEventListener('click',()=>dockPanels.open(panelSelect.value,{split:true}));maximize.addEventListener('click',()=>dockPanels.maximize());resetPanels.addEventListener('click',()=>dockPanels.reset());
   cleanups.push(mountThemeSetting({row:themeRow,tr:aiText,text,onThemeChange:dockPanels.syncTheme}));
@@ -1014,6 +1029,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if (code) aiProgress.dataset.errorCode=code;
     else delete aiProgress.dataset.errorCode;
     if (progressLabel.textContent!==message) progressLabel.textContent=message;
+    connectionHelp.hidden=status!=='failed'||code!=='MODEL_NETWORK_OR_CORS';
     aiProgress.hidden=!message;
   }
   function paintAgentClock() {
@@ -1327,6 +1343,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     }
     agentSession?.dispose();
     agentSession=session;
+    if (!connectionHelp.hidden) setAiProgress('idle','');
     const label=aiText('模型已配置','Model configured');
     providerButton.querySelector('span').textContent=model ? label+' · '+bounded(model,96) : label;
     void refreshCheckpoint();
@@ -1399,6 +1416,39 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         +(error.code ? ' · '+bounded(error.code,100) : '');
     }
   }
+  function createConnectionGuide() {
+    const guide=text('details','v3-model-connection v3-model-cors');
+    guide.append(text('summary','',aiText('连接要求与跨域设置（CORS）','Connection requirements and CORS')));
+    const origin=win.origin;
+    if (!/^https?:\/\//.test(origin)) {
+      guide.append(text('p','',aiText('请通过 HTTP 或 HTTPS 打开工作台，确认页面来源后再配置跨域。','Open the workbench over HTTP or HTTPS to get its origin before configuring CORS.')));
+      return guide;
+    }
+    const row=text('div','v3-model-origin'),copy=button(aiText('复制来源','Copy origin'),'v3-model-help-link');
+    const feedback=text('span');
+    feedback.setAttribute('role','status');
+    guide.addEventListener('toggle',()=>{feedback.textContent='';});
+    copy.addEventListener('click',async()=>{
+      try {
+        await win.navigator.clipboard.writeText(origin);
+        feedback.textContent=aiText('已复制','Copied');
+      } catch {
+        feedback.textContent=aiText('请选中来源并手动复制。','Select the origin and copy it manually.');
+      }
+    });
+    row.append(text('code','',origin),copy,feedback);
+    guide.append(text('p','',aiText('当前工作台来源','Workbench origin')),row,
+      text('p','',aiText('浏览器直连时，请在模型服务或网关允许此来源。OPTIONS 预检需允许 POST 和对应的请求头。','For direct connections, allow this origin on the model server or gateway. The OPTIONS preflight must allow POST and the matching request headers.')));
+    const headers=text('dl');
+    for(const [name,fields] of [
+      [aiText('OpenAI 及兼容服务','OpenAI and compatible services'),'Authorization, Content-Type'],
+      ['Anthropic','x-api-key, Content-Type, anthropic-version, anthropic-dangerous-direct-browser-access'],
+    ])headers.append(text('dt','',name),text('dd','',fields));
+    guide.append(headers,
+      text('p','',aiText('预检、普通回复、流式回复和错误响应都需要返回 Access-Control-Allow-Origin。','Return Access-Control-Allow-Origin for preflights, regular replies, streams and errors.')),
+      text('p','',aiText('HTTPS 页面可能无法直连 HTTP 服务。可启用 HTTPS，或使用本机宿主转发。启动宿主时将 --origin 设为上面的来源，再导入配对文件。','An HTTPS page may block an HTTP service. Use HTTPS or pair a local host. Start the host with --origin set to the origin above, then import its pairing file.')));
+    return guide;
+  }
   function createProviderSettings() {
     const details=text('details','v3-model-connection');
     const heading=text('summary','',aiText('浏览器直连','Direct browser connection'));
@@ -1435,10 +1485,12 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         const config={mode:'direct',protocol:protocol.value,baseURL:endpoint.input.value.trim(),
           model:model.input.value.trim(),apiKey:key.input.value};
         await connectDirectModel(config);
+        status.dataset.state='configured';
         status.textContent=aiText('已配置 · ','Configured · ')+bounded(config.model,96);
         legacyDialog.close();
         await rememberModelConnection(config);
       } catch (error) {
+        status.dataset.state='error';
         status.textContent=bounded(error.message,300);
       } finally {
         key.input.value='';

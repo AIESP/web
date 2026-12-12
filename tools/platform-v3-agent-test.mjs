@@ -233,6 +233,37 @@ test('Cancelling in timeout retry state prevents another model request',async()=
   }finally{agent.dispose();}
 });
 
+test('A rejected browser fetch stops once without leaking request details or replaying a possibly delivered POST',async()=>{
+  const fixture=host(),events=[];
+  let requests=0;
+  const provider=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',allowBrowserDirect:true,
+    fetchImpl:async()=>{requests++;throw new TypeError('private transport details');}});
+  const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>events.push(event)});
+  try{
+    const result=await agent.run('Read source.');
+    assert.equal(result.status,'failed');
+    assert.equal(result.error.code,'MODEL_NETWORK_OR_CORS');
+    assert.equal(requests,1);
+    assert.equal(fixture.executions.length,0);
+    assert(!events.some(event=>event.retryable));
+    assert(!JSON.stringify({events,result}).includes('private transport details'));
+  }finally{agent.dispose();}
+});
+
+test('A readable transient model HTTP response is still retryable in a browser',async()=>{
+  const fixture=host();
+  let requests=0;
+  const provider=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',allowBrowserDirect:true,
+    fetchImpl:async()=>++requests===1?new Response('',{status:503}):Response.json({choices:[{message:{content:'ready'}}]})});
+  const agent=await createAgentSession({...fixture,provider,wasmBytes});
+  try{
+    const result=await agent.run('Check service.');
+    assert.equal(result.status,'completed');
+    assert.equal(result.output,'ready');
+    assert.equal(requests,2);
+  }finally{agent.dispose();}
+});
+
 test('Terminal checkpoint refuses an implicit retry',async()=>{
   const fixture=host();let captured;
   const first={complete:async()=>{throw Object.assign(new Error('offline'),{code:'MODEL_NETWORK_OR_CORS',retryable:false});}};

@@ -112,7 +112,7 @@
 :root[data-theme=dark] :is(.notice,.storage-confirm,.v3-controller-warning,.v3-build-unavailable button,.firmware-run-boundary.unavailable) { color:var(--orange); border-color:var(--warn-line); background:var(--warn-bg) }
 :root[data-theme=dark] :is(.notice.supported,.v3-notice,.toast,.v3-task-row[data-task-status=complete]) { color:var(--green-dark); border-color:var(--active-border); background:var(--green-soft) }
 :root[data-theme=dark] :is(.v3-notice.is-error,.toast.error,.v3-build-diagnostic[data-severity=error],.browser-audio-status[data-error=true]) { color:var(--error); border-color:var(--error-line); background:var(--error-bg) }
-:root[data-theme=dark] :is(.v3-task-row[data-task-status=error],.v3-task-row[data-task-status=error] .v3-tool-state,.v3-ai-progress[data-ai-status=failed],.v3-statusbar [data-status=error],.v3-provider-status,.v3-commands-dialog output,.v3-object-action.is-danger,.error) { color:var(--error) }
+:root[data-theme=dark] :is(.v3-task-row[data-task-status=error],.v3-task-row[data-task-status=error] .v3-tool-state,.v3-ai-progress[data-ai-status=failed],.v3-statusbar [data-status=error],.v3-provider-status[data-state=error],.v3-commands-dialog output,.v3-object-action.is-danger,.error) { color:var(--error) }
 
 /* Header, navigation and work areas */
 :root[data-theme=dark] body[data-workbench-version="3"],:root[data-theme=dark] .workbench>.workspace { background:var(--canvas) }
