@@ -29,7 +29,7 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
   activate.title=tr('将支持场地物理的载具放到测试起点，并恢复本项测试的环境基线。','Places supported vehicles at the test start and applies the test baseline conditions.');
   const trials=button(tr('场地测试','Course tests'),()=>onTrials?.(),'v3-button v3-quiet');
   trials.hidden=!onTrials;
-  let phase='',ready=false,recording=false;
+  let phase='',ready=false,recording=false,guided=false;
   let current=null,selectedId='straight-lane',activeId=null,busy=false,disposed=false;
   let currentNetwork=network;
 
@@ -84,6 +84,9 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     preparation.textContent+=' · '+tr('首次设置起点会应用本项环境。回到起点会保留环境和固件，只重置位置、速度及道路交通。测试按你填写的范围判定。',
       'The first placement applies the scenario conditions. Returning resets pose, speed and road traffic while keeping firmware and environment. Only user-defined limits are graded.');
     const active=activeId===selectedId;
+    if(item.id==='circle-lap')preparation.textContent=tr(
+      '选择「跑一圈」可用 Stackoma V6 双主控固件测试。车辆放大 10 倍，半径 5.5 m。依次通过三个检查点，径向偏差不超过 1.15 m，70 秒内过线，在起点 0.8 m 内停稳。',
+      'Run one lap uses the Stackoma V6 firmware at 10× scale on a 5.5 m radius. Pass all three checkpoints, stay within 1.15 m of the centreline, cross in 70 s and stop within 0.8 m of the start.');
     locate.disabled=busy || !item.view;
     activate.disabled=busy || !item.zone || active&&(!onReset||!ready||recording);
     trials.disabled=busy||!active;
@@ -95,7 +98,8 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     status.textContent=busy
       ? tr('正在更新场景…','Updating the scene…')
       : item.zone ? active
-        ? recording?tr('正在记录。请在场地测试中结束记录后再回到起点。','Finish recording in Course tests before returning.')
+        ? guided?tr('正在记录轨迹，点击「停车」可中止绕圈。','Recording the lap. Use Stop to interrupt it.')
+          :recording?tr('正在记录。请在场地测试中结束记录后再回到起点。','Finish recording in Course tests before returning.')
           :!ready?tr('已保存起点，等待支持该场地的载具提供物理读数。','Start saved. Waiting for compatible vehicle physics.')
           :phase==='running'?tr('仿真运行中，可以开始记录数据。','Simulation running. Ready to record.')
           :phase==='paused'?tr('已暂停。继续运行或回到起点复测。','Paused. Resume or return to the start for a new trial.')
@@ -141,8 +145,9 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
   }
   fillCategories();fillScenarios();
   return {
-    runtime(nextPhase,nextReady,nextRecording){
-      if(phase===nextPhase&&ready===nextReady&&recording===nextRecording)return;
+    runtime(nextPhase,nextReady,nextRecording,nextGuided=false){
+      if(phase===nextPhase&&ready===nextReady&&recording===nextRecording&&guided===nextGuided)return;
+      guided=nextGuided;
       phase=nextPhase;ready=nextReady;recording=nextRecording;
       if(!disposed&&!root.hidden&&!busy)renderSelection();
     },

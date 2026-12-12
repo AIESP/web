@@ -245,6 +245,7 @@ export function createControllerRuntimes({primary, createRuntime, onEvent=()=>{}
         publish({type:'controllers-changed'});
       });
     },
+    logicalLinks:linkStates,
     async observe() {
       const guests = await observeGuests();
       return {targets:guests.map(({id,state}) => summarizeTarget(id,state)), logicalLinks:linkStates()};

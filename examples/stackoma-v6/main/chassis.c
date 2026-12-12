@@ -41,7 +41,7 @@ static void accept_packet(const stackoma_packet_t *packet, int64_t now) {
             stackoma_lock(&drive, STACKOMA_REASON_PERIPHERAL, stackoma_nonce());
             stop_motion();
         }
-    } else if (result == STACKOMA_SETPOINT && !stackoma_actuators_apply(&parts, drive.vx_mm_s, drive.posture)) {
+    } else if (result == STACKOMA_SETPOINT && !stackoma_actuators_apply(&parts, drive.vx_mm_s, drive.yaw_mrad_s, drive.posture)) {
         stackoma_lock(&drive, STACKOMA_REASON_PERIPHERAL, stackoma_nonce());
         stop_motion();
     }
@@ -59,7 +59,11 @@ static void publish_status(int64_t now, bool log) {
     if (log) {
         printf("STACKOMA CHASSIS STATUS state=%u reason=%u sequence=%" PRIu32
                " valid=0x%x faults=0x%x sensors=0x%x posture=%u"
-               " crpm=%d,%d,%d,%d accel=%d,%d,%d\n",
+               " crpm=%d,%d,%d,%d accel=%d,%d,%d"
+#ifdef CONFIG_STACKOMA_SIMULATOR
+               " guided=1"
+#endif
+               "\n",
                status.state, status.reason, status.sequence, status.wheel_valid, status.wheel_fault,
                status.sensor_flags, status.posture, status.speed_crpm[0], status.speed_crpm[1],
                status.speed_crpm[2], status.speed_crpm[3], status.accel[0], status.accel[1], status.accel[2]);
@@ -72,6 +76,7 @@ void app_main(void) {
 #ifdef CONFIG_STACKOMA_SIMULATOR
     stackoma_lock(&drive, STACKOMA_REASON_BOOT, stackoma_nonce());
     const char *transport = "simulated-peer";
+    puts("STACKOMA CHASSIS GUIDED ARC v1");
 #else
     stackoma_lock(&drive, STACKOMA_REASON_HARDWARE_LOCK, stackoma_nonce());
     const char *transport = "esp-now";

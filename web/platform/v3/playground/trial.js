@@ -119,6 +119,8 @@ export function createCourseTrials(){
   }
   return {
     get recording(){return !!current;},
+    get recordingId(){return current?.id??null;},
+    get guided(){return current?.context.measurement==='guided-lap';},
     get ready(){return !!latest;},
     clear(){current=latest=null;history=[];sequence=0;},
     invalidate,
@@ -161,6 +163,17 @@ export function createCourseTrials(){
       return summary(current);
     },
     finish(){return finish();},
+    finishLap(id,assessment){
+      if(!current||current.id!==id||current.context.measurement!=='guided-lap')
+        fail('TRIAL_CHANGED','The guided recording is no longer active.');
+      current.assessment=structuredClone(assessment);
+      finish();
+      const run=history[0];
+      if(run.outcome==='recorded'){
+        run.outcome=assessment.stage==='interrupted'?'interrupted':assessment.passed?'passed':'failed';
+      }
+      return summary(run);
+    },
     status(){return {ready:!!latest,latest:structuredClone(latest),current:summary(current),history:history.map(summary)};},
     read(id,{offset=0,limit=100}={}){
       const run=id===undefined?current??history[0]:current?.id===id?current:history.find(entry=>entry.id===id);

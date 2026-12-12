@@ -46,6 +46,14 @@ The simulator profile uses a project-declared logical peer link for application 
 
 The nominal simulator geometry uses a 54.61 mm wheel radius and maps positive wheel rate to the forward rolling axis in the initial stance. A 100 mm/s request produces `1749` centi-RPM commands with a 200 mA motor-current limit. The simulator profile holds the neutral 1500 µs pose while disarmed, including at boot, with the wheel drives disabled. The hardware profile keeps all PWM outputs off while disarmed. CH08/09 switch to 1680/1320 µs and CH12/13 to 1580/1420 µs for the demonstration. CH10/11 stay neutral and CH14/15 stay off. The chassis uses actual guest I²C writes and Roller485 RS485 responses. It reports pulse-write acknowledgement separately from wheel and IMU readback. Joint calibration and physical sign verification are hardware work. [V6 channel and axis map](https://stackchan-v6-assembly.zhuzhe1983.chatgpt.site/firmware/Core2_Chassis_Control.md) · [Roller485 RS485 protocol](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/776/Unit-Roller485-RS485-Protocol-EN.pdf)
 
+## Guided circular course in the simulator
+
+Select **Simulate → Scene → Run one lap** in the current example. The browser uses the measured chassis pose to request a yaw rate. Only the paused start is placed by the host. The head firmware transmits the motion request, and Core2 drives the steering servos on channels 4–7 and the four roller speeds about a common turning centre. The 54.61 mm wheel radius and full-width visual tyres are preserved. A 12 mm contact band approximates the loaded tyre crown. These are simulator estimates.
+
+The simulator build accepts newline-terminated `STACKOMA LEFT`, `STACKOMA RIGHT`, `STACKOMA REVERSE` and `STACKOMA ARC <mrad/s>`. The automatic driver sends `STACKOMA STEER <mrad/s>` while the arc is active. Steering is bounded to ±600 mrad/s at 140 mm/s with a 620 mA drive limit. The firmware requests a stop after two guest seconds without a steering update. The chassis packet lease remains 250 ms. The uncalibrated hardware build keeps the drive lock.
+
+The workbench checks three intermediate gates, measured travel, the finish crossing and a stationary pose near the start. It requires the head's fresh four-wheel acknowledgement before reporting a pass. The trial report includes controller digests, samples and the course assessment. See [course controls and API](../../docs/platform/playgrounds.md).
+
 ## Application packet format
 
 All integers on the wire are little-endian. Both packets use version 1, a source identifier, and CRC-8/MAXIM with initial value `0` and reflected polynomial `0x8c`, applied to all prior bytes. There are no credentials in the payload or simulator profile.

@@ -8,7 +8,7 @@ const zoneIds=[
   'town','local-junction','s-bends','construction','ramps','interchange','tunnel','bridge','parking',
   'service','surfaces','sensors','dynamics','roundabout','narrow-road','rail-crossing',
   'mountain','hairpin','mountain-tunnel','sea-bridge','arch-bridge','truss-bridge',
-  'rail-ramp','road-rail-bridge','double-deck-rail','clearance','moose','green-occlusion',
+  'rail-ramp','road-rail-bridge','double-deck-rail','clearance','moose','green-occlusion','handling-pad',
 ];
 const network={zones:zoneIds.map((id,index) => ({
   id,name:[id,id],positionM:[index*10,0,0],roadIds:['road-'+index],
@@ -19,11 +19,11 @@ const network={zones:zoneIds.map((id,index) => ({
 }))};
 const invalid={code:'INVALID_GROUND_SCENARIO'};
 
-test('ground catalogue covers 97 unique tasks with actual zone and observable requirements',() => {
-  assert.equal(GROUND_SCENARIO_GROUPS.length,16);
+test('ground catalogue covers 98 unique tasks with actual zone and observable requirements',() => {
+  assert.equal(GROUND_SCENARIO_GROUPS.length,17);
   assert.ok(GROUND_SCENARIO_GROUPS.slice(0,12).every(group => group.scenarios.length===6));
-  assert.equal(GROUND_SCENARIOS.length,97);
-  assert.equal(new Set(GROUND_SCENARIOS.map(item => item.id)).size,97);
+  assert.equal(GROUND_SCENARIOS.length,98);
+  assert.equal(new Set(GROUND_SCENARIOS.map(item => item.id)).size,98);
   for (const scenario of GROUND_SCENARIOS) {
     const resolved=resolveGroundScenario(scenario.id,network);
     assert.ok(zoneIds.includes(resolved.zoneId),scenario.id);
@@ -85,10 +85,10 @@ test('Web AI can page and search the coverage catalogue using Chinese or English
   assert.equal(listGroundScenarios({query:'S-BEND'}).scenarios[0].id,'s-bend');
   assert.equal(listGroundScenarios({query:'unmatched phrase'}).total,0);
   const expansion=listGroundScenarios({network,offset:72,limit:25});
-  assert.equal(expansion.total,97);
+  assert.equal(expansion.total,98);
   assert.equal(expansion.scenarios.length,25);
   assert.ok(expansion.scenarios.every(item => item.zone && item.spawn && item.view));
-  assert.equal(listGroundScenarios({limit:97}).scenarios.length,97);
+  assert.equal(listGroundScenarios({limit:98}).scenarios.length,98);
   assert.equal(listGroundScenarios().scenarios.length,12);
   assert.throws(() => resolveGroundScenario('not-listed',network),invalid);
   assert.throws(() => listGroundScenarios({category:'not-listed'}),invalid);

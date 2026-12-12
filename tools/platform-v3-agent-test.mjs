@@ -162,6 +162,40 @@ test('actual Rust WASM drives write/read tools, revision updates and final resul
   finally{agent.dispose();}
 });
 
+test('stopping an agent lap targets its own request, waits for braking and skips the next model turn',async()=>{
+  const fixture=host(),events=[],calls=[];
+  let notify,finish,turns=0;
+  const started=new Promise(resolve=>notify=resolve);
+  const braking=new Promise(resolve=>finish=resolve);
+  const value={stage:'interrupted',passed:false,wheelStopConfirmed:true,simulationPaused:true};
+  const tools=['playground_lap_run','playground_lap_stop'];
+  fixture.registry.list=()=>tools.map(name=>({name,inputSchema:{type:'object'},mutates:true}));
+  fixture.registry.execute=async(name,args,options)=>{
+    calls.push({name,args,options});
+    if(name===tools[0])notify();
+    await braking;
+    return {name,ok:true,context:fixture.getContext(),stage:'executed',value:{...value,requested:name===tools[1]}};
+  };
+  const provider={complete:async()=>{
+    turns++;
+    return {text:'',toolCalls:[{id:'start',name:tools[0],arguments:{scenarioId:'circle-lap'}}]};
+  }};
+  const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>events.push(event)});
+  try{
+    const running=agent.run('Drive one lap.');
+    await started;
+    const stopped=agent.cancel('user'),duplicate=agent.cancel('user');
+    assert.deepEqual(calls.map(c=>c.name),tools);
+    assert.deepEqual(calls[1].args,{scope:'lap',runRequestId:calls[0].options.requestId});
+    assert.equal(calls[0].options.signal.aborted,false);
+    finish();
+    await Promise.all([stopped,duplicate]);
+    assert.equal((await running).status,'cancelled');
+    assert.equal(turns,1);
+    assert.ok(events.some(e=>e.type==='tool_result'&&e.result.value?.wheelStopConfirmed));
+  }finally{finish();agent.dispose();}
+});
+
 test('old model response cannot write after a project revision changed',async()=>{
   const fixture=host();
   const provider={complete:async()=>{fixture.change({revision:1});return {text:'',toolCalls:[{id:'stale',name:'project_write',arguments:{path:'main.cpp',content:'bad'}}]};}};
@@ -468,15 +502,22 @@ test('the final model turn is a text-only summary and cannot execute another act
   }
 });
 
-test('a trailing empty string from an empty capture call cannot relax validation for edits',async()=>{
+test('a trailing empty string is tolerated on read-only captures and lap status, never on mutations',async()=>{
   const provider=name=>createProvider({baseURL:'https://example.invalid/v1',model:'fixture',fetchImpl:async()=>sse([
     data({choices:[{delta:{tool_calls:[{index:0,id:'id',function:{name,arguments:'{}'}}]}}]}),
     data({choices:[{delta:{tool_calls:[{index:0,function:{arguments:'""'}}]},finish_reason:'tool_calls'}]}),
     'data: [DONE]\n\n',
   ])});
-  const ok=await provider('workbench_capture').complete(request);
-  assert.deepEqual(JSON.parse(ok.toolCalls[0].arguments),{});
-  await assert.rejects(provider('project_write_file').complete(request),{code:'INVALID_TOOL_CALL'});
+  const offered=(name,mutates,required=[])=>({...request,tools:[{name,mutates,inputSchema:{type:'object',required}}]});
+  for(const name of ['workbench_capture','playground_lap_status','playground_presets','project_context']){
+    const ok=await provider(name).complete(offered(name,false));
+    assert.deepEqual(JSON.parse(ok.toolCalls[0].arguments),{});
+  }
+  for(const name of ['project_write_file','playground_lap_run','playground_lap_stop']){
+    await assert.rejects(provider(name).complete(offered(name,true)),{code:'INVALID_TOOL_CALL'});
+  }
+  await assert.rejects(provider('project_context').complete(request),{code:'INVALID_TOOL_CALL'});
+  await assert.rejects(provider('project_read_file').complete(offered('project_read_file',false,['path'])),{code:'INVALID_TOOL_CALL'});
 });
 
 test('a display capture waits for first frame, releases subscriptions on abort, and never starts a guest',async()=>{

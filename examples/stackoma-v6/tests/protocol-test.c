@@ -58,6 +58,22 @@ static void drive_lifecycle(void) {
     request.vy_mm_s = 1;
     assert(stackoma_accept(&drive, &request, 1000, true, 44) == STACKOMA_REJECTED);
     request.vy_mm_s = 0;
+    request.yaw_mrad_s = 255;
+    assert(stackoma_accept(&drive, &request, 1000, true, 44) == STACKOMA_REJECTED);
+    request.vx_mm_s = STACKOMA_ARC_MM_S;
+    request.yaw_mrad_s = STACKOMA_MAX_YAW_MRAD_S + 1;
+    assert(stackoma_accept(&drive, &request, 1000, true, 44) == STACKOMA_REJECTED);
+    request.yaw_mrad_s = -255;
+    stackoma_drive_t turning = drive;
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    assert(stackoma_accept(&turning, &request, 1000, true, 44) == STACKOMA_SETPOINT);
+    assert(turning.yaw_mrad_s == -255 && turning.state == STACKOMA_DRIVING);
+    assert(stackoma_expire(&turning, 251000, 44) && turning.yaw_mrad_s == 0);
+#else
+    assert(stackoma_accept(&turning, &request, 1000, true, 44) == STACKOMA_REJECTED);
+#endif
+    request.vx_mm_s = 100;
+    request.yaw_mrad_s = 0;
     assert(stackoma_accept(&drive, &request, 1000, true, 44) == STACKOMA_SETPOINT);
     assert(drive.state == STACKOMA_DRIVING && drive.vx_mm_s == 100);
     assert(stackoma_accept(&drive, &request, 4000, true, 44) == STACKOMA_REJECTED);

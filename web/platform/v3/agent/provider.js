@@ -61,7 +61,7 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         const type=response.headers.get('content-type')||'';
         if(type.includes('text/event-stream')){
           const emitter=secretSafeEmitter(apiKey,onText);
-          const result=validateReply(await parseStream(response,protocol,{request,onText:emitter.append,activity}));
+          const result=validateReply(await parseStream(response,protocol,{request,onText:emitter.append,activity}),effect.tools);
           request.signal.throwIfAborted();
           emitter.flush();
           return redact(result);
@@ -218,7 +218,7 @@ function anthropicRequest(effect,model,stream,images){
 }
 
 function tokenCount(value){return Number.isSafeInteger(value)&&value>=0?value:null;}
-function validateReply(reply){
+function validateReply(reply,streamTools=[]){
   if(!reply.text.trim()&&!reply.toolCalls.length)throw failure('EMPTY_MODEL_RESPONSE');
   // Reject a malformed batch before any earlier valid write can be run.
   for(const call of reply.toolCalls){
@@ -227,8 +227,13 @@ function validateReply(reply){
     if(typeof args==='string'){
       // A compatible streaming service sometimes appends an encoded empty
       // string to the empty object. Only tolerate this exact zero-argument
-      // form for read-only screenshots, never for mutations or named inputs.
-      if(imageTools.has(call.name)&&/^\s*\{\s*\}\s*""\s*$/.test(args))call.arguments=args='{}';
+      // form when this turn explicitly advertised a read-only tool whose
+      // schema accepts no arguments. Never repair an edit or a named input.
+      if(/^\s*\{\s*\}\s*""\s*$/.test(args)){
+        const tool=streamTools.find(item=>item.name===call.name);
+        if(tool?.mutates===false&&tool.inputSchema?.type==='object'&&!tool.inputSchema.required?.length)
+          call.arguments=args='{}';
+      }
       try{args=JSON.parse(args);}catch{throw failure('INVALID_TOOL_CALL');}
     }
     if(!args||typeof args!=='object'||Array.isArray(args))throw failure('INVALID_TOOL_CALL');

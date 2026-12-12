@@ -1,0 +1,325 @@
+import {projectError} from '../../project.js';
+import {circleCourse as course,createLapMonitor,circleSteering} from '../../playground/circle-course.js';
+import {hasStackomaV6Assembly} from './products.js';
+
+export function isStackomaDrive(project){
+  return hasStackomaV6Assembly(project) && project.scene?.productId==='m5stack-k151' &&
+    project.controllers?.targets.some(target=>target.id==='chassis'&&target.scene?.productId==='m5stack-k010-v11') &&
+    project.controllers.links.some(link=>link.id==='control-radio'&&link.kind==='esp-now-logical');
+}
+
+// Old saved examples keep their own binaries and contact geometry. Detect
+// that combination without assuming all copies use the example project ID.
+export function legacyStackomaLap(value){
+  const chassis=value.controllers?.targets?.find(t=>t.id==='chassis');
+  const file=value.files?.['firmware/primary/main/head.c'];
+  return value.build?.selection?.type==='import'&&typeof file==='string'&&file.includes('STACKOMA HEAD MANUAL FORWARD')&&
+    !file.includes('STACKOMA HEAD GUIDED ARC')&&
+    !!chassis?.system?.plant?.bodies?.some(b=>b.id==='wheel-rf'&&b.collision?.heightM===.05334);
+}
+
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const loaded=state=>['ready','paused','running'].includes(state);
+const stopLine='STACKOMA HEAD STOP confirmed by wheel feedback';
+const issue=reason=>Object.assign(new Error(reason),{reason});
+const round=n=>Number.isFinite(n)?Number(n.toFixed(4)):null;
+const linkReady=group=>group.logicalLinks.some(link=>link.id==='control-radio'&&link.enabled);
+const onCourse=s=>s.id==='ground'&&s.scenarioId===course.id&&s.scale===course.scale&&
+  s.controllerId==='chassis'&&s.bodyId==='chassis'&&s.ready;
+
+function resultFor(stage,measured={},info={}){
+  const m=measured;
+  return {stage,passed:stage==='passed',active:!['idle','passed','failed','interrupted'].includes(stage),
+    scenarioId:course.id,vehicleScale:course.scale,guidance:'simulator-pose-to-firmware',radiusM:course.radiusM,
+    progress:round(m.progress??0),checkpoints:Math.min(m.checkpoints??0,3),crossed:m.crossed===true,
+    totalSimTimeS:round(m.elapsedS),totalCourseDistanceM:round(m.distanceM),nativeTotalDistanceM:round(m.distanceM/course.scale),
+    maxErrorM:round(m.maxErrorM),fromStartM:round(m.fromStartM),speedMps:round(m.speedMps),
+    samples:m.samples??0,wheelStopConfirmed:false,stopped:false,reason:null,...info};
+}
+
+// The only drive channel is the head firmware's UART. Start placement happens
+// once, with the guests paused. All subsequent positions come from the plant.
+export function createStackomaLap({project,runtimes,playground,manualBusy=()=>false,onUpdate=()=>{}}){
+  let current=null,last=resultFor('idle'),monitor=null,disposed=false;
+  let projectId=project.getContext().projectId;
+  function update(next){
+    last=next;
+    if(!disposed)onUpdate({...last});
+  }
+  function reset(){
+    const id=project.getContext().projectId;
+    if(id===projectId)return;
+    projectId=id;
+    current?.cancel.abort();
+    monitor=null;
+    update(resultFor('idle'));
+  }
+  function status(){
+    reset();
+    const value=project.get();
+    const available=isStackomaDrive(value)&&value.controllers.targets.length===2;
+    const venue=playground().vehicleSample();
+    const block=!available?'unsupported':current?'in-progress':legacyStackomaLap(value)?'old-firmware':
+      manualBusy()?'manual-drive':venue.recording?'recording':venue.id&&venue.id!=='ground'?'other-venue':
+      runtimes.logicalLinks&&!linkReady({logicalLinks:runtimes.logicalLinks()})?'link-down':null;
+    const currentCourse=venue.id?{playgroundId:venue.id,scenarioId:venue.scenarioId??null,vehicleScale:venue.scale}:null;
+    const readiness={available:available&&block!=='old-firmware',canStart:!block,block,currentCourse};
+    if(last.stage==='idle'){
+      return {...readiness,stage:'idle',active:false,passed:false,lastResult:null,
+        plannedOnStart:{playgroundId:'ground',scenarioId:course.id,vehicleScale:course.scale,
+          selectCourseAutomatically:true,guidance:'simulator-pose-to-firmware',radiusM:course.radiusM,
+          checkpoints:3,stopAfterFinish:true}};
+    }
+    return {...last,...readiness};
+  }
+  function stop(runRequestId){
+    if(!current)return {requested:false,reason:'no-active-lap',stopped:false};
+    if(runRequestId!==undefined&&runRequestId!==current.requestId)return {requested:false,reason:'different-lap',stopped:false};
+    current.cancel.abort();
+    return current.done.then(receipt=>({...receipt,requested:true}));
+  }
+  function run(operations){
+    reset();
+    if(current)throw projectError('LAP_IN_PROGRESS','A lap is already running. Check playground_lap_status or stop it.');
+    const job=current={id:projectId,requestId:operations.requestId,cancel:new AbortController()};
+    job.done=drive(job,operations).finally(()=>{if(current===job)current=null;});
+    return job.done;
+  }
+  async function drive(job,ops){
+    const {signal}=job.cancel;
+    const linkedAbort=()=>job.cancel.abort();
+    ops.signal.addEventListener('abort',linkedAbort,{once:true});
+    const courseView=playground(),sample=courseView.vehicleSample;
+    const check=()=>{
+      if(disposed||signal.aborted||ops.signal.aborted)throw issue('cancelled');
+      ops.check();
+    };
+    const sameProject=()=>!disposed&&project.getContext().projectId===job.id;
+    const lap=monitor=createLapMonitor();
+    function publish(stage,info={}){
+      const result=resultFor(stage,lap.read(),info);
+      if(sameProject())update(result);
+      return result;
+    }
+    const until=async (predicate,ms,reason)=>{
+      const end=performance.now()+ms;
+      for(;;){
+        check();
+        if(predicate())return;
+        if(performance.now()>end)throw issue(reason);
+        await wait(60);
+      }
+    };
+    let head,chassis,armed=false,wheelStopConfirmed=false,stopped=false,reason=null,off;
+    let driveEpoch,fault=null,finish=null,trialId=null,simulationPaused=false,startedHere=false;
+    const send=command=>head.input({type:'serial',port:'uart0',data:'STACKOMA '+command+'\n'});
+    const serial=(target,serialIncludes,fromNow=false,timeoutMs=25_000,abort=signal)=>
+      target.waitFor({port:'uart0',serialIncludes,fromNow,timeoutMs,signal:abort});
+    const sameRuntime=()=>sameProject()&&driveEpoch===project.getContext().epoch&&
+      head===runtimes.get('primary')&&chassis===runtimes.get('chassis');
+    // Braking is independent of the caller's abort signal, but never sends
+    // input to a different project or to newly loaded firmware.
+    async function brake(){
+      if(!sameRuntime())return false;
+      const {status}=await head.observe();
+      if(!sameRuntime())return false;
+      // An explicit Stop while paused can only be acknowledged by running
+      // firmware. Resume solely to deliver STOP, then freeze the final pose.
+      if(status==='paused'&&signal.aborted&&!ops.signal.aborted)await ops.start();
+      else if(status!=='running')return false;
+      if(!sameRuntime())return false;
+      const cancel=new AbortController();
+      try{
+        if(!linkReady(await runtimes.observe())){
+          reason='link-down';
+          // With no route to the head, observe the chassis watchdog locally.
+          // Do not report the missing four-wheel acknowledgement as success.
+          await serial(chassis,'STACKOMA CHASSIS STATUS state=3 ',true,2300,cancel.signal);
+          return false;
+        }
+        if(!sameRuntime())return false;
+        await Promise.all([serial(head,stopLine,true,9_000,cancel.signal),send('STOP')]);
+        if(!sameRuntime())return false;
+        wheelStopConfirmed=true;
+        const end=performance.now()+3500;
+        let stillSince=null;
+        while(sameRuntime()&&performance.now()<end){
+          const s=sample();
+          if(!onCourse(s))return false;
+          const result=lap.sample(s);
+          if(Number.isFinite(s.speedMps)&&s.speedMps<=.06){
+            stillSince??=s.timeS;
+            if(s.timeS-stillSince>=.2)return true;
+          }else stillSince=null;
+          if(result.failure)reason??=result.failure;
+          await wait(65);
+        }
+        return false;
+      }finally{cancel.abort();}
+    }
+    try{
+      publish('checking');
+      check();
+      const value=project.get();
+      if(!isStackomaDrive(value)||value.controllers.targets.length!==2)throw issue('unsupported');
+      if(manualBusy())throw issue('manual-drive');
+      if(sample().recording)throw issue('recording');
+      if(value.workspace.playground&&value.workspace.playground.id!=='ground')throw issue('other-venue');
+      const group=await runtimes.observe();
+      check();
+      if(!linkReady(group))throw issue('link-down');
+      if(group.targets.length!==2||group.targets.some(t=>!['primary','chassis'].includes(t.id)))throw issue('unsupported');
+      if(legacyStackomaLap(value)&&group.targets.every(t=>!loaded(t.status)))throw issue('old-firmware');
+      publish('loading');
+      for(const target of group.targets){
+        check();
+        if(!loaded(target.status))await ops.load(target.id);
+      }
+      check();
+      head=runtimes.get('primary');chassis=runtimes.get('chassis');
+      publish('starting');
+      await ops.start();
+      startedHere=group.targets.every(t=>t.status!=='running');
+      check();
+      // A link loss can leave an old "driving" acknowledgement on the
+      // head. Ask the running chassis for a fresh periodic status instead.
+      const firstBoot=!['paused','running'].includes(group.targets.find(t=>t.id==='primary').status);
+      const [h,c]=await Promise.all([firstBoot?serial(head,'STACKOMA HEAD STATUS'):head.observe(),
+        serial(chassis,'STACKOMA CHASSIS STATUS state=',true)]);
+      check();
+      const buffer=h.serialByPort.uart0;
+      if(!/STACKOMA CHASSIS GUIDED ARC v1| guided=1/.test(c.serialByPort.uart0))throw issue('old-firmware');
+      if(!buffer.includes('STACKOMA HEAD GUIDED ARC v1')){
+        const [reply]=await Promise.all([serial(head,'STACKOMA HEAD commands:',true,4000),send('HELP')]);
+        if(!reply.serialByPort.uart0.includes('STACKOMA HEAD GUIDED ARC v1'))throw issue('old-firmware');
+      }
+      if(/state=[12] /.test(c.serialByPort.uart0.split('STACKOMA CHASSIS STATUS').at(-1)))throw issue('manual-drive');
+      check();
+      publish('positioning');
+      await ops.pause();
+      check();
+      const prior=value.workspace.playground;
+      if(prior?.scenarioId!==course.id||prior?.vehicleScale!==course.scale){
+        ops.configure({id:'ground',scenarioId:course.id,vehicleScale:course.scale,
+          parameters:prior?.parameters,lights:prior?.lights,sensors:prior?.sensors});
+      }
+      await courseView.viewCourse({scenarioId:course.id});
+      await until(()=>onCourse(sample()),15000,'no-pose');
+      // The logical link is relayed by the UI thread. Keep both guests paused
+      // while the scene compiles and uploads its assets. Never relax the radio
+      // watchdog to compensate for a slow graphics driver.
+      publish('preparing');
+      await until(()=>sample().assets!=='loading',45000,'assets');
+      courseView.showLapTrial();
+      await courseView.resetStart(check);
+      check();
+      const start=sample();
+      if(!onCourse(start))throw issue('wrong-start');
+      await ops.start();
+      check();
+      if(!linkReady(await runtimes.observe()))throw issue('link-down');
+      // On first scene load shader compilation can delay the first running
+      // update by several guest seconds. Do not time that gap as driving.
+      let stableSince=null,previousSample=null;
+      await until(()=>{
+        const s=sample();
+        if(previousSample===null||s.timeS-previousSample>.18)stableSince=null;
+        previousSample=s.timeS;
+        if(!onCourse(s)||s.phase!=='running'||s.timeS<=start.timeS||!Number.isFinite(s.speedMps)||s.speedMps>=.06){
+          stableSince=null;return false;
+        }
+        stableSince??=s.timeS;
+        return s.timeS-stableSince>=.6;
+      },12000,'unstable-start');
+      const trial=await courseView.startLapTrial(check);
+      trialId=trial.id;
+      check();
+      if(lap.sample(sample()).failure)throw issue('wrong-start');
+      driveEpoch=project.getContext().epoch;
+      let tail='',received=false;
+      off=head.subscribe(event=>{
+        if(event.type!=='serial'||event.source!=='uart0')return;
+        const lines=(tail+event.data).split('\n');
+        tail=lines.pop().slice(-240);
+        for(const line of lines){
+          if(line.includes('STACKOMA HEAD STATUS state=2 '))received=true;
+          if(line.includes('STACKOMA HEAD STATUS state=3 '))fault='drive-fault';
+          if(/STACKOMA HEAD (?:drive interrupted|link expired|command timed out|STOP confirmed)/.test(line))
+            fault??='interrupted';
+        }
+      });
+      publish('arming');
+      armed=true;
+      await send('ARC '+circleSteering(lap.read()));
+      await until(()=>{if(fault)throw issue(fault);return received;},12000,'no-ack');
+      let previous=-Infinity,changedAt=performance.now(),lastTime=sample().timeS,lastMotion=lastTime;
+      const end=performance.now()+240000;
+      for(;;){
+        check();
+        if(fault)throw issue(fault);
+        const s=sample();
+        if(!onCourse(s)||s.recordingId!==trialId)throw issue('course-changed');
+        if(s.phase==='paused'){
+          if(last.stage!=='paused')publish('paused');
+          if(performance.now()>end)throw issue('paused');
+          await wait(120);changedAt=performance.now();continue;
+        }
+        if(s.timeS!==lastTime){lastTime=s.timeS;changedAt=performance.now();}
+        if(performance.now()>end||performance.now()-changedAt>7000)throw issue('stalled');
+        const trace=lap.sample(s);
+        if(trace.failure)throw issue(trace.failure);
+        if(trace.crossed){finish=trace;break;}
+        if(trace.speedMps>.1)lastMotion=s.timeS;
+        if(s.timeS-lastMotion>3)throw issue('stalled');
+        if(s.timeS-previous>=.18){
+          await send('STEER '+circleSteering(trace));
+          previous=s.timeS;
+        }
+        publish('driving');
+        await wait(100);
+      }
+    }catch(error){
+      reason=signal.aborted?'cancelled':error.reason??({
+        STALE_CONTEXT:'course-changed',WAIT_TIMEOUT:last.stage==='starting'?'no-firmware':'no-ack',
+        TRIAL_IN_PROGRESS:'recording',INVALID_EXAMPLE:'old-firmware',NOT_RUNNING:'paused',
+      }[error.code]??'runtime');
+    }finally{
+      off?.();
+      if(armed){
+        publish('braking',{reason});
+        try{stopped=await brake();}catch{/* An unconfirmed stop cannot pass. */}
+        if(!stopped)reason??='stop-unconfirmed';
+        if(sameRuntime()&&!ops.signal.aborted){
+          try{
+            await ops.pause();
+            simulationPaused=true;
+            const final=sample();
+            if(onCourse(final)&&final.recordingId===trialId)lap.sample(final);
+            else reason??='course-changed';
+          }catch{reason??='runtime';}
+        }
+      }else if(startedHere&&sameProject()&&!ops.signal.aborted){
+        try{await ops.pause();simulationPaused=true;}catch{/* Keep the original setup failure. */}
+      }
+      ops.signal.removeEventListener('abort',linkedAbort);
+      if(signal.aborted)reason??='cancelled';
+      job.cancel.abort();
+    }
+    const measured=lap.read();
+    reason??=measured.failure;
+    if(!reason&&(!finish||!measured.crossed||measured.fromStartM>course.finishToleranceM))reason='finish-missed';
+    const stage=reason==='cancelled'?'interrupted':reason?'failed':'passed';
+    const nextStep=reason==='old-firmware'?'Create a new Stackoma V6 example from Project > New. Keep this saved project.':
+      reason==='link-down'?'Restore control-radio in Environment and tools. Do not retry automatically.':null;
+    const info={reason,nextStep,wheelStopConfirmed,stopped,driveIssued:armed,simulationPaused,trialId,lapTimeS:round(finish?.elapsedS),
+      ...(trialId!==null?{lapPhoto:{tool:'playground_capture',args:{cameraId:'course'}}}:{}),
+      lapDistanceM:round(finish?.distanceM),nativeLapDistanceM:round(finish?.distanceM/course.scale),finishToleranceM:course.finishToleranceM};
+    if(trialId!==null&&sameProject()){
+      if(sample().recordingId!==trialId)return publish('failed',{...info,reason:'course-changed'});
+      courseView.finishLapTrial(trialId,resultFor(stage,measured,info));
+    }
+    return publish(stage,info);
+  }
+  return {run,status,stop,reset,trace:()=>monitor?.trace()??[],
+    dispose(){disposed=true;current?.cancel.abort();monitor=null;}};
+}

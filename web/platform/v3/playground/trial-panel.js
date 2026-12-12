@@ -13,7 +13,9 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
   const open=button(tr('选择场地','Choose course'),openCourse);
   const reposition=button(tr('回到起点','Return to start'),()=>perform(reset));
   const back=button(tr('返回场景','Back to scene'),openCourse,'v3-button v3-mobile-trials');
-  identity.append(owner,hint,open,reposition,back);
+  let showManual=false;
+  const manual=button(tr('自定义测量','Custom trial'),()=>{showManual=true;render();});
+  identity.append(owner,hint,open,reposition,manual,back);
   const actions=create('div',null,'v3-trial-actions');
   const metric=create('select'),min=create('input'),max=create('input');
   metric.setAttribute('aria-label',tr('测试指标','Trial metric'));
@@ -54,13 +56,14 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
   const tiles=['elapsedS','horizontalDisplacementM','distanceM','speedMps','verticalM','minVoltageV'].map(key=>{
     const [zh,en,unit]=TRIAL_METRICS[key],tile=create('div'),value=create('strong');
     const name=key==='speedMps'?tr('速度','Speed'):tr(zh,en);
-    tile.append(create('span',name),value);live.append(tile);
-    return {key,value,unit};
+    const caption=create('span',name);
+    tile.append(caption,value);live.append(tile);
+    return {key,value,unit,caption,name};
   });
   const result=create('div',null,'v3-trial-result');
   const history=create('select');
   history.setAttribute('aria-label',tr('测试记录','Trial history'));
-  history.addEventListener('change',()=>{selectedId=Number(history.value);render();});
+  history.addEventListener('change',()=>{showManual=false;selectedId=Number(history.value);render();});
   const verdict=create('strong'),difference=create('span',null,'v3-muted');
   const csv=button('CSV',()=>download('csv')),json=button('JSON',()=>download('json'));
   csv.title=tr('下载采样明细','Download numeric samples');
@@ -107,7 +110,10 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     svg.append(path);
   }
   function draw(run){
-    const {points}=trials.read(run.id,{limit:2049}),{min,max,unit}=run.rule;
+    const trace=trials.read(run.id,{limit:2049});
+    const guided=run.context.measurement==='guided-lap';
+    const points=guided?trace.points.map(p=>({elapsedS:p.elapsedS,value:p.speedMps})):trace.points;
+    const {min,max,unit}=guided?{unit:'m/s'}:run.rule;
     const valid=points.filter(p=>Number.isFinite(p.value));
     chart.hidden=valid.length<2;
     if(chart.hidden)return;
@@ -117,38 +123,42 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     const x=point=>point.elapsedS/(run.metrics.elapsedS||1)*640;
     high.textContent=format(b);low.textContent=a===b?'':format(a);
     svg.replaceChildren();
-    const name=tr(...TRIAL_METRICS[run.rule.metric]);
+    const name=guided?tr('设备速度','Vehicle speed'):tr(...TRIAL_METRICS[run.rule.metric]);
     svg.setAttribute('aria-label',`${name} · ${format(a)} – ${format(b)} ${unit} · 0 – ${format(run.metrics.elapsedS)} s`);
     for(const bound of bounds)line([`0,${y(bound)}`,`640,${y(bound)}`],'#a65f20',true);
-    line(valid.map(p=>`${x(p)},${y(p.value)}`),'#28795c');
+    line(valid.map(p=>`${x(p)},${y(p.value)}`),'var(--green,#28795c)');
   }
   function render(){
     if(disposed)return;
     const info=context(),data=trials.status(),active=data.current;
     const previous=data.history;
     const run=active??previous.find(row=>row.id===selectedId)??previous[0];
+    if(active||!run)showManual=false;
+    const guided=run?.context.measurement==='guided-lap';
+    const focused=guided&&!showManual&&info?.scenarioId===run.context.conditions.scenarioId;
+    manual.hidden=!focused||!!active;
     const running=info?.status==='running';
     open.hidden=!!info?.id;
     back.hidden=!info?.id;
     owner.textContent=info?.id?[info.scenarioName??info.id,info.name,info.bodyId].filter(Boolean).join(' · '):tr('尚未选择场地','Choose a course first');
     hint.textContent=!info?.id?'':!info.controllerId?tr('场地预览。接入运动机构或启用飞行仿真后可记录。','Explore the course. Add a moving mechanism or enable flight to record.')
       :!data.ready?tr('点击顶部「启动」，等载具落稳再开始记录。','Start the simulation and let the vehicle settle before recording.')
-      :[tr('设备原尺寸','Device metres'),`${info.vehicleScale}×`,
+      :[tr('按原尺寸测量','Native scale'),tr('场地 ','Course ')+info.vehicleScale+'×',
         running?tr('运行中','Running'):info.status==='paused'?tr('已暂停','Paused'):tr('已就绪','Ready')].join(' · ');
-    reposition.hidden=!info?.scenarioId;
+    reposition.hidden=!info?.scenarioId||focused;
     reposition.disabled=busy||!!active||!data.ready;
     reposition.textContent=running?tr('暂停并回到起点','Pause and return'):tr('回到起点','Return to start');
     begin.hidden=!!active;finish.hidden=!active;
     begin.disabled=busy||!data.ready;finish.disabled=busy;
     for(const control of [metric,min,max,duration])control.disabled=!!active||busy;
     if(!active&&!choseMetric&&!min.value&&!max.value)metric.value=info?.id==='ground'?'horizontalDisplacementM':'distanceM';
-    if(active){
+    if(active&&!guided){
       choseMetric=true;
       metric.value=active.rule.metric;min.value=String(active.rule.min??'');max.value=String(active.rule.max??'');duration.value=String(active.rule.durationS??'');
       selectedId=null;
     }
     finish.textContent=active?.rule.durationS?tr('提前结束','End early'):tr('结束记录','Finish');
-    actions.hidden=!info?.id;
+    actions.hidden=!info?.id||focused;
     result.hidden=chart.hidden=live.hidden=!run;
     if(!run){
       summary.textContent=data.ready?tr('不填上下限只记录数据。记录后启动或继续仿真，再结束记录查看结果。','Leave limits blank to record only. Record, run or resume, then finish to review.'):'';return;
@@ -162,12 +172,17 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     history.value=String(run.id);history.disabled=!!active;
     csv.disabled=json.disabled=!!active;
     const {rule,metrics}=run;
-    for(const {key,value,unit}of tiles)value.textContent=format(metrics[key])+' '+unit;
+    for(const {key,value,unit,caption,name}of tiles){
+      const next=guided?({distanceM:'horizontalDistanceM',verticalM:'peakSpeedMps'}[key]??key):key;
+      caption.textContent=guided&&!active&&key==='elapsedS'?tr('含制动用时','Incl. braking'):next===key?name:tr(...TRIAL_METRICS[next]);
+      value.textContent=format(metrics[next])+' '+(TRIAL_METRICS[next]?.[2]??unit);
+    }
     const ruleLabel=tr(...TRIAL_METRICS[rule.metric]);
     const limits=rule.min===undefined&&rule.max===undefined?'':` [${rule.min??'−∞'}, ${rule.max??'∞'}]`;
     verdict.dataset.outcome=run.outcome;
     const timing=rule.durationS===undefined?'':(run.outcome==='recording'?format(metrics.elapsedS)+' / ':'')+format(rule.durationS)+' s';
     verdict.textContent=[outcomes[run.outcome],timing,reasons[run.reason],`${ruleLabel} ${format(run.value)}${limits} ${rule.unit}`].filter(Boolean).join(' · ');
+    if(guided)verdict.textContent=[outcomes[run.outcome],tr('设备速度曲线 (m/s)','Device speed (m/s)'),reasons[run.reason]].filter(Boolean).join(' · ');
     const comparableRun=previous.find(item=>item.id<run.id&&['passed','failed','recorded'].includes(item.outcome)&&comparable(run,item));
     difference.textContent=comparableRun&&Number.isFinite(run.value)
       ?`${tr('对比','vs')} #${comparableRun.id}  ${sign(run.value-comparableRun.value)} ${rule.unit}`:'';
@@ -176,6 +191,11 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
       `${tr('场地三维路程','Course 3D path')} ${courseDistance} m (${run.context.vehicleScale}×)`,
       `${format(run.start.timeS)} – ${format(run.last.timeS)} s`].filter(Boolean).join(' · ');
     draw(run);
+    if(guided){
+      const a=run.assessment;
+      const timings=Number.isFinite(a?.lapTimeS)?tr('过线 ','Lap ')+a.lapTimeS+' s · ':'';
+      summary.textContent=timings+run.samples+tr(' 个样本 · 以底盘的位置反馈引导转向，记录两块主控的固件摘要。',' samples · Steering uses chassis pose feedback. The record includes both firmware hashes.');
+    }
   }
   function schedule(){
     if(timer||disposed||!container.getClientRects().length)return;

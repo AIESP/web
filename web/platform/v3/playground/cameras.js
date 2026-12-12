@@ -48,6 +48,9 @@ export function createPlaygroundCameras({document,sceneView,state,vehiclePose,ru
     const pixels=sceneView.capturePlayground(capture);
     context.putImageData(new ImageData(pixels,options.width,options.height),0,0);
     return {id:options.cameraId,simTimeS:state.simTimeS,wallTimeMs:Date.now(),
+      playgroundId:state.config.id,scenarioId:state.config.scenarioId??null,
+      framing:options.cameraId==='overview'?'entire-venue':options.cameraId==='course'
+        ?state.config.scenarioId?'active-test-area':'fixed-observer':options.cameraId==='free'?'current-view':'sensor',
       cameraRole:capture.cameraRole,observerClarity:capture.cameraRole==='observer' &&
         state.config.id==='water' && sceneView.getPlaygroundPresentation?.().observerClarity!==false,
       positionM:capture.pose?.positionM ?? null,rotation:capture.pose?.rotation ?? null,

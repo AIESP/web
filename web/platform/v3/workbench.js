@@ -36,6 +36,9 @@ const AGENT_TOOL_LABELS = {
   run_capture: ['截取固件屏幕', 'Capturing the firmware display'],
   workbench_capture: ['截取设备视图', 'Capturing the device view'],
   playground_capture: ['拍摄场景照片', 'Photographing the scene'],
+  playground_lap_run: ['定圆绕圈并验证停车', 'Driving one lap and verifying the stop'],
+  playground_lap_status: ['检查绕圈条件与结果', 'Check lap readiness and results'],
+  playground_lap_stop: ['中止绕圈并停车', 'Stopping the lap'],
   run_start: ['启动仿真', 'Starting simulation'],
   skill_read: ['读取工作台操作说明', 'Reading workbench instructions'],
 };
@@ -966,18 +969,19 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         finish=beginProjectSwitch('Stackoma V6');
         const value=await service.openExample();
         await activateProject(value,value.revision,'example');
-      } else if (action==='new'||action==='copy') {
+      } else if (action==='new'||action==='copy'||action==='lap-example') {
         const project=service.controller.get(),context=service.getControllerContext?.();
-        const request=await chooseProjectStarter({text,button,labelledInput,tr:aiText,project,catalog:getCatalog(),
+        const request=action==='lap-example'?{starter:'stackoma-v6',name:aiText('Stackoma V6 定圆测试','Stackoma V6 lap test')}:await chooseProjectStarter({text,button,labelledInput,tr:aiText,project,catalog:getCatalog(),
           productId:context?.productId??project.scene?.productId,copy:action==='copy'});
         if(!request)return;
         finish=beginProjectSwitch(request.name);
         if(service.controller.getContext().projectId!==project.projectId)throw Error(aiText('项目已切换，请重新新建。','Project changed. Start again.'));
         if(agentOperation)await stopAgent('project-changed');
         await saveSource({quiet:true});
-        if(request.starter==='copy')await saveProject({wait:true});
+        if(request.starter==='copy'||action==='lap-example')await saveProject({wait:true});
         const result=await service.createStarter(request);
         await activateProject(result.project,result.project.revision,'new');
+        if(action==='lap-example')await setSpace('simulate');
         if(request.starter==='blank'){
           await setSpace('program');
           if(band!=='mobile')dockPanels.open('build-output');
@@ -1269,6 +1273,22 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           call.row.dataset.taskStatus=result?.ok ? 'complete' : 'error';
           call.row.dataset.stage=result?.stage || '';
           call.state.textContent=result?.ok ? aiText('完成','Done') : aiText('失败','Failed');
+          const toolName=call.row.dataset.toolName;
+          if(result?.ok&&toolName==='playground_lap_run'){
+            const lap=result.value;
+            const interrupted=lap?.stage==='interrupted';
+            call.row.dataset.taskStatus=lap?.passed?'complete':interrupted?'interrupted':'error';
+            call.state.textContent=lap?.passed?aiText('通过','Passed'):interrupted?(lap.stopped?aiText('已中止并停稳','Stop confirmed'):aiText('已中止','Interrupted')):aiText('未通过','Not passed');
+          }
+          if(result?.ok&&['playground_lap_status','playground_lap_run'].includes(toolName)){
+            const lap=result.value;
+            const note=lap?.stage==='idle'&&lap.canStart
+              ?aiText('仿真 → 场景 → 跑一圈，自动选择场地。','Simulate → Scene → Run one lap selects the course automatically.')
+              :lap?.passed&&Number.isFinite(lap.lapTimeS)&&Number.isFinite(lap.lapDistanceM)
+                ?aiText('过线 ','Lap ')+lap.lapTimeS.toFixed(2)+' s · '+aiText('场地 ','Course ')+lap.lapDistanceM.toFixed(2)+' m'
+                :'';
+            if(note)call.time.after(text('span','v3-task-evidence',note));
+          }
           call.time.textContent=taskTime.format(task.startedAt)+' · '+(elapsed>=1000 ? (elapsed/1000).toFixed(1)+' s' : elapsed+' ms');
           call.row.append(toolDetails(result?.ok ? aiText('工具结果','Tool result') : aiText('错误详情','Error details'),
             result?.ok ? {stage:result.stage,result:result.value} : result?.error));
@@ -1711,7 +1731,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
 
   try{const saved=localStorage.getItem(layoutKey());if(saved&&saved.length<=192*1024)restoreLayout(JSON.parse(saved));}catch{}
-  const controller={version:'3.0',getAgentState:()=>({...agentSession?.state,toolDiscovery:agentDiscovery?structuredClone(agentDiscovery):null}),observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,consoleView:actions.consoleView,mounts:{motion:motionMount,trials:trialMount,device:stageContent,scene:sceneContent,sceneEmpty,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,captureDevice:deviceImages.capture,getImage:modelImage,getThinkingMode,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
+  const controller={version:'3.0',getAgentState:()=>({...agentSession?.state,toolDiscovery:agentDiscovery?structuredClone(agentDiscovery):null}),observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,consoleView:actions.consoleView,mounts:{motion:motionMount,trials:trialMount,device:stageContent,scene:sceneContent,sceneEmpty,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,captureDevice:deviceImages.capture,getImage:modelImage,getThinkingMode,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),newLapProject:()=>projectAction('lap-example'),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
     setBuildDiagnostics(items){buildDiagnostics=items;advancedEditor?.setDiagnostics?.(items);},
     openProjectFile:openFile,openTargetSource,inspectObject,highlightObject,announce,
     get sourceSelection(){return {path:selectedFile,dirty:dirtyFile};},

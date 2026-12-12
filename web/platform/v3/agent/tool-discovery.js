@@ -56,6 +56,11 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
     // A preceding "firmware"/"3D" topic can fill the suggestion slots before
     // the screenshot verb. Always offer all three distinct capture surfaces.
     if(screenshots.test(text))for(const name of captureNames)if(known.has(name))enabled.add(name);
+    // A request to "drive the car on the playground for a lap" usually names
+    // the vehicle or venue first. Keep the measured drive available in turn 1.
+    if(/(?:\blaps?\b|drive (?:in )?a circle|绕圈|绕[一1]周|跑圈|[一1]圈|定圆|圈速|停车)/i.test(text)){
+      for(const name of ['playground_lap_run','playground_lap_status','playground_lap_stop'])if(known.has(name))enabled.add(name);
+    }
     if(/(?:[23]\s*d|二维|三维|立体)/i.test(text)&&known.has('workbench_device_view'))enabled.add('workbench_device_view');
     // The requested object normally precedes preservation constraints. Seed by
     // first mention, so a later "keep firmware" cannot crowd out a new part.

@@ -1,4 +1,5 @@
-import {hasStackomaV6Assembly} from './products.js';
+import {createStackomaLap,isStackomaDrive} from './lap-run.js';
+import {mountLapUI} from './lap-ui.js';
 
 export function chassisMotion(plant){
   const chassis=plant?.bodies?.find(body=>body.id==='chassis');
@@ -52,11 +53,17 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
   const send = (command,signal)=>execute('run_send_serial',
     {controllerId:'primary',port:'uart0',data:'STACKOMA '+command+'\n'},{signal});
   let pending = null, driving = false, visibleProject = null, serialTail = '';
+  let lapActive=false,lapUI;
+  const lap=createStackomaLap({project,runtimes,playground:()=>workbench.playground,
+    manualBusy:()=>!!pending||driving,
+    onUpdate:state=>{lapActive=state.active;lapUI?.update(state);updateButtons();}});
+  workbench.guidedLap=lap;
   const inCurrentExample = ()=>visibleProject !== null && visibleProject === project.get().projectId;
   const report = message=>{if (inCurrentExample()) feedback.textContent = message;};
   const cancel = ()=>{pending?.controller.abort();pending = null;};
   const updateButtons = ()=>{
-    forward.disabled = demo.disabled = !!pending || driving;
+    lapUI?.busy(!!pending||driving);
+    forward.disabled = demo.disabled = !!pending || driving || lapActive;
     stop.disabled = pending?.command === 'STOP';
   };
 
@@ -80,6 +87,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
     port:'uart0',serialIncludes,timeoutMs:20_000,signal,...options,
   });
   const begin = command=>operate(command,async signal=>{
+    lapUI?.clear();
     failure=null;origin=null;motion.hidden=true;
     report(tr('正在等待两块主控就绪…','Waiting for both controllers…'));
     const {targets,logicalLinks} = await runtimes.observe();
@@ -126,6 +134,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
   bar.setAttribute('aria-label',tr('驾驶控制','Driving controls'));
   bar.append(actions,feedback,motion);
   (workbench.mounts.stageActions ?? workbench.mounts.device).append(bar);
+  if(workbench.playground)lapUI=mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,project});
 
   const radio = button(tr('断开控制链路','Disconnect control link'),async()=>{
     const {logicalLinks} = await runtimes.observe();
@@ -137,10 +146,10 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
   workbench.mounts.environment.prepend(radio);
   const refresh = ()=>{
     const value = project.get();
-    const valid = hasStackomaV6Assembly(value) && value.scene?.productId==='m5stack-k151' &&
-      value.controllers?.targets.some(target=>target.id==='chassis' && target.scene?.productId==='m5stack-k010-v11') &&
-      value.controllers.links.some(link=>link.id==='control-radio' && link.kind==='esp-now-logical');
+    const valid = isStackomaDrive(value);
+    lap.reset();
     bar.hidden = radio.hidden = !valid;
+    lapUI?.refresh(value);
     const next = valid ? value.projectId : null;
     if (next === visibleProject) return;
     cancel();
@@ -182,16 +191,25 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
   });
   const offMotion=subscribe(event=>{
     if(visibleProject===null)return;
+    if(event.type==='command'&&event.commandEvent==='completed'&&event.name==='run_radio_link'){
+      const id=visibleProject;
+      void runtimes.observe().then(group=>{
+        if(id!==visibleProject)return;
+        const link=group.logicalLinks.find(link=>link.id==='control-radio');
+        if(link)radio.textContent=link.enabled?tr('断开控制链路','Disconnect control link'):tr('恢复控制链路','Reconnect control link');
+      }).catch(()=>{});
+    }
     if(event.type==='controller-system'&&event.controllerId==='chassis')measure(event.system?.plant);
     if(event.type==='controller-state'&&event.controllerId==='chassis'&&['loading','error','disposed','configured'].includes(event.state.status)){
       clearMotion();driving=false;updateButtons();
     }
     if(event.type==='command'&&event.commandEvent==='completed'&&['playground_reset_start','playground_configure'].includes(event.name)){
+      lapUI?.clear();
       clearMotion();
       if(!driving)report(hint);
     }
   });
   const offProject = project.subscribe(refresh);
   refresh();
-  return ()=>{cancel();offSerial();offMotion();offProject();bar.remove();radio.remove();};
+  return ()=>{lap.dispose();lapUI?.dispose();cancel();offSerial();offMotion();offProject();bar.remove();radio.remove();};
 }

@@ -165,7 +165,9 @@
 :root[data-theme=dark] :is(.v3-playground-empty-guide,.v3-playground-disclosure,.v3-resource-view[data-resource-view=playground] .v3-playground-rig,.v3-playground-rig-guide,.v3-trial-readings>div) { background:var(--raised); border-color:var(--line) }
 :root[data-theme=dark] .v3-playground-pick-hint { background:var(--green-soft); color:var(--green-dark); border-color:var(--active-border) }
 :root[data-theme=dark] .v3-playground-range input[type=range] { accent-color:var(--green) }
-:root[data-theme=dark] :is(.v3-trial-message,.v3-trial-result [data-outcome]) { color:var(--error) }
+:root[data-theme=dark] :is(.v3-trial-message,.v3-trial-result [data-outcome]:is([data-outcome=failed],[data-outcome=interrupted],[data-outcome=insufficient])) { color:var(--error) }
+:root[data-theme=dark] .v3-trial-result [data-outcome=recording] { color:var(--green-dark) }
+:root[data-theme=dark] .v3-lap-actions .v3-button.v3-lap-stop:not(:disabled) { color:var(--error); background:var(--error-bg); border-color:var(--error-line) }
 :root[data-theme=dark] .v3-trial-result [data-outcome=passed] { color:var(--green) }
 :root[data-theme=dark] .v3-trial-chart svg { background:repeating-linear-gradient(0deg,var(--line),var(--line) 1px,transparent 1px,transparent 16px) }
 :root[data-theme=dark] .v3-scope-graph svg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px) }

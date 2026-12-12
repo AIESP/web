@@ -2,6 +2,7 @@
 // contact proxies share metre-based, Y-up coordinates. A road point is the
 // pavement datum, so adjacent decks meet at the same top surface.
 import {circularRoadPath,minimumRoadRadiusM,roadSegmentFrame,sampleRoadAlignment,smoothRoadPath} from './road-geometry.js';
+import {circleCourse,coursePoint,padMarkings} from './circle-course.js';
 const WHITE = '#ecece5';
 const YELLOW = '#edc332';
 const ASPHALT = '#454b4b';
@@ -513,6 +514,14 @@ export function createGroundNetwork() {
   // Separate mechanical testing apron joins the urban start without occupying
   // its active lane. Rollers turn in the same contact world as the vehicle.
   objects.push(box('mechanical-apron',[40,.3,35],[-48,-.15,45],ASPHALT,{role:'road-surface',roadId:'dynamics-access'}));
+  objects.push(...padMarkings());
+  // Leave the entry from the connecting road clear. The cones sit beyond
+  // the white edge, so the entire marked width remains usable.
+  for(let i=0;i<16;i++){
+    if(i===1||i===2)continue;
+    objects.push(cylinder('handling-cone-'+i,.24,.72,coursePoint(i*Math.PI/8,9.15,.36),
+      '#de6320',{role:'practice-cone',cone:true,testFixtureId:circleCourse.id}));
+  }
   for (let index=0;index<4;index++) objects.push(cylinder(`roller-${index}`,.12,2.7,[-51,.12,38+index*.32],
     '#9ba8ab',{role:'roller',roller:true,rotationRad:[0,0,Math.PI/2],friction:.52}));
   for (let index=0;index<4;index++) {
@@ -580,6 +589,8 @@ export function createGroundNetwork() {
       ['moose-road','moose-start-access','moose-return'],laneSpawn(mooseRoad,10),[50,48,75]),
     zone('green-occlusion',['绿化遮挡与目标出现','Vegetation occlusion'],[-150,0,225],
       ['green-occlusion-road'],laneSpawn(greenRoad,220),[38,28,45]),
+    zone(circleCourse.zoneId,['定圆试验区','Circular test pad'],[circleCourse.x,0,circleCourse.z],['dynamics-access'],
+      {positionM:coursePoint(0),headingDeg:0},[0,20,13]),
   ];
   for(const [id,road] of [['mountain',mountainClimb],['hairpin',hairpin],['mountain-tunnel',mountainTunnel]]) {
     const item=zones.find(value=>value.id===id),at=id==='mountain-tunnel'?25:road.lengthM-25;

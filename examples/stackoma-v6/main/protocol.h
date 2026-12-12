@@ -12,6 +12,8 @@ enum {
     STACKOMA_WHEELS = 4,
     STACKOMA_MAX_LEASE_MS = 250,
     STACKOMA_MAX_SPEED_MM_S = 150,
+    STACKOMA_ARC_MM_S = 140,
+    STACKOMA_MAX_YAW_MRAD_S = 600,
     STACKOMA_ARM = 1,
     STACKOMA_STOP = 2,
     STACKOMA_IMU_VALID = 1,
@@ -58,7 +60,7 @@ typedef struct {
 typedef struct {
     uint32_t session, sequence, challenge;
     int64_t deadline_us;
-    int16_t vx_mm_s;
+    int16_t vx_mm_s, yaw_mrad_s;
     uint8_t state, reason, posture;
 } stackoma_drive_t;
 

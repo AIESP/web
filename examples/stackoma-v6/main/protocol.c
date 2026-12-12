@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MIT
 #include "protocol.h"
+#ifdef ESP_PLATFORM
+#include "stackoma-profile.h"
+#endif
 #include <string.h>
 
 enum { WIRE_VERSION = 1, DRIVE_INTENT = 1, CHASSIS_STATUS = 2 };
@@ -132,6 +135,7 @@ void stackoma_lock(stackoma_drive_t *drive, stackoma_reason_t reason, uint32_t c
     drive->reason = reason;
     drive->deadline_us = 0;
     drive->vx_mm_s = 0;
+    drive->yaw_mrad_s = 0;
     drive->posture = 0;
 }
 
@@ -155,8 +159,18 @@ stackoma_result_t stackoma_accept(stackoma_drive_t *drive, const stackoma_intent
     }
     if (intent->flags > STACKOMA_ARM || intent->wheel_mode || intent->posture > 1 ||
         intent->vx_mm_s > STACKOMA_MAX_SPEED_MM_S || intent->vx_mm_s < -STACKOMA_MAX_SPEED_MM_S ||
-        intent->vy_mm_s || intent->yaw_mrad_s || intent->lease_ms < 50 ||
+        intent->vy_mm_s || intent->lease_ms < 50 ||
         intent->lease_ms > STACKOMA_MAX_LEASE_MS) return STACKOMA_REJECTED;
+    if (intent->yaw_mrad_s) {
+#ifdef CONFIG_STACKOMA_SIMULATOR
+        // A nonzero turn is valid only for the bounded, forward arc profile.
+        if (intent->flags || intent->vx_mm_s != STACKOMA_ARC_MM_S ||
+            intent->yaw_mrad_s > STACKOMA_MAX_YAW_MRAD_S ||
+            intent->yaw_mrad_s < -STACKOMA_MAX_YAW_MRAD_S) return STACKOMA_REJECTED;
+#else
+        return STACKOMA_REJECTED;
+#endif
+    }
 
     const bool armed = stackoma_is_armed(drive);
     if (armed && intent->session != drive->session) {
@@ -180,6 +194,7 @@ stackoma_result_t stackoma_accept(stackoma_drive_t *drive, const stackoma_intent
     drive->state = intent->vx_mm_s ? STACKOMA_DRIVING : STACKOMA_ARMED_IDLE;
     drive->reason = STACKOMA_REASON_BOOT;
     drive->vx_mm_s = intent->vx_mm_s;
+    drive->yaw_mrad_s = intent->yaw_mrad_s;
     drive->posture = intent->posture;
     return intent->flags == STACKOMA_ARM ? STACKOMA_ARMED : STACKOMA_SETPOINT;
 }

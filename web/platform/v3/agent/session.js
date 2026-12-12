@@ -27,6 +27,7 @@ const DEFAULT_SYSTEM=[
   'For imported GLB assemblies, inspect a small page with model_mesh_inspect and edit a named node with model_mesh_edit. In a project with several controllers, use controller_list and pass the appropriate controllerId to firmware and runtime tools. Read measured system outputs separately from requested motion.',
   'After writing requested firmware, compile with the connected ESP-IDF host if available. To verify in simulation, load the new build, start it, and call run_assert_serial with fromNow=false for expected boot output. Each operation depends on the previous real receipt. A previously booted factory image does not verify newly written source.',
   'A running guest advances on its own. Use run_assert_serial to wait for actual output, or pause before run_step.',
+  'For questions about readiness, results or how to run a lap, read playground_lap_status once and answer without driving. When firmware.requiresCompilation is false, both binaries are supplied. No compiler or build host is needed for this test. An empty source build history is expected. The manual route is Simulate > Scene > Run one lap (仿真 > 场景 > 跑一圈). Only when asked to drive a lap with the Stackoma / StackChan car, call playground_lap_run with scenarioId="circle-lap" once, directly. It selects the test pad, runs the two simulated firmwares and waits for the car to stop. Only passed=true verifies a lap. If a lap photo is requested, use the lapPhoto tool and arguments from the result directly: playground_capture with cameraId="course". Do not zoom out to overview, which covers the whole proving ground and hides the track. Report lapTimeS and lapDistanceM to the line, then fromStartM at rest, maxErrorM and wheelStopConfirmed. Times are simulated seconds. totalSimTimeS includes braking, not wall time. lapDistanceM is at 10x scale, nativeLapDistanceM is unscaled. Use plain language, not field names. This is pose guidance, not vision. If blocked explain the reason without replacing the project, restarting or retrying. For progress use playground_lap_status and to interrupt use playground_lap_stop with scope="lap".',
   'For a firmware web control page, serve the page and its relative HTTP routes from the guest. Read the firmware skill for SoftAP verification. Use network_ap_status for the host controller, network_ap_http for actual responses, and workbench_open_panel with panel network for the firmware page.',
   'For a vehicle test use playground_presets, playground_configure and workbench_space with simulate. Open scene to inspect the course. Use playground_status to read available camera IDs and sensors. Use playground_capture for an RGB photo and playground_lidar_scan for measured geometric returns. Read actual vehicle feedback to verify motion.',
   'For 2D or 3D mode use workbench_device_view with mode "2d" or "3d", check verified and mode before reporting success. workbench_space only switches workflows. Taking a screenshot does not require switching to 2D.',
@@ -35,7 +36,7 @@ const DEFAULT_SYSTEM=[
   'For an explicitly identified peripheral, use system_observe with controllerId and instanceId to read it. Use system_device_fault with brief=true to apply a requested voltage or output change. Avoid loading full assembly and physics reports for a single peripheral adjustment.',
   'For one joint, use system_environment with jointLoad to apply or clear external torque. Read it with system_observe and jointId. Preserve other loads.',
   'Distinguish file edits, successful builds, running firmware, and verified output. Report actual tool errors and unsupported capabilities. Never invent test results or ask for or expose API keys.',
-  'Use concise technical language. Avoid emoji by default. Use Markdown for lists and fenced code when that makes the result easier to read.',
+  'Use concise technical language. 中文提问时，进度说明和最终答复都用中文，除非用户指定其他语言。 Avoid emoji by default. Use Markdown for lists and fenced code when that makes the result easier to read.',
 ].join('\n');
 
 export async function createAgentSession({registry,getContext,getControllerContext,provider,toolDiscovery=false,onEvent=()=>{},wasmBytes,worker}={}){
@@ -75,7 +76,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
   }
   async function drive(effect,task){
     while(!disposed&&active===task){
-      if(task.cancelController.signal.aborted)return cancelled();
+      if(task.cancelController.signal.aborted||task.stoppingLap)return cancelled();
       if(effect.type==='complete')return finish(effect);
       if(task.pauseRequested&&(effect.type!=='error'||effect.retryable))return paused(task);
       if(effect.type==='error'){
@@ -139,6 +140,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
         if(task.pauseRequested)continue;
         await dispatch({type:'tool_started',context:copy(getContext()),requestId:effect.requestId});
         const operation=new AbortController();task.operation=operation;
+        if(call.name==='playground_lap_run')task.lapRequest={id:effect.requestId,projectId:effect.context.projectId};
         const abort=()=>operation.abort();task.cancelController.signal.addEventListener('abort',abort,{once:true});
         if(task.cancelController.signal.aborted)operation.abort();
         let result;
@@ -151,7 +153,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
           } else result=await registry.execute(call.name,call.arguments,{context:effect.context,signal:operation.signal,requestId:effect.requestId});
         }
         catch{result={ok:false,context:effect.context,error:{code:'TOOL_FAILED'},stage:'accepted'};}
-        finally{task.cancelController.signal.removeEventListener('abort',abort);task.operation=null;}
+        finally{task.cancelController.signal.removeEventListener('abort',abort);task.operation=null;task.lapRequest=null;}
         result=redact(result);emit({type:'tool_result',requestId:effect.requestId,result,at:Date.now()});
         const key=!result.ok&&captureKey(call,effect.context);
         const count=task.failedRead?.key===key&&task.failedRead?.code===result.error?.code?task.failedRead.count+1:1;
@@ -210,7 +212,24 @@ export async function createAgentSession({registry,getContext,getControllerConte
     },
     suspend,pause:suspend,
     async cancel(reason='cancelled'){
-      if(active){active.cancelController.abort();active.operation?.abort();}
+      if(active){
+        const task=active,lap=task.lapRequest;
+        if(task.stoppingLap)return task.stoppingLap;
+        if(lap&&lap.projectId===getContext().projectId&&['user','cancelled','controller-changed','project-changed'].includes(reason)){
+          // Aborting the command immediately would also cancel the transaction
+          // needed to brake a paused vehicle. Keep it alive just for the stop
+          // and never issue another model turn while waiting for its receipt.
+          task.stoppingLap=(async()=>{
+            try{
+              const result=await registry.execute('playground_lap_stop',{scope:'lap',runRequestId:lap.id},{context:copy(getContext())});
+              if(result.ok&&result.value?.requested)return;
+            }catch{/* Fall back to cancellation if the run has not started. */}
+            task.cancelController.abort();task.operation?.abort();
+          })();
+          return task.stoppingLap;
+        }
+        task.cancelController.abort();task.operation?.abort();
+      }
       else{if(started){await dispatch({type:'cancel',reason:String(reason).slice(0,256)});}setState({status:'cancelled',phase:'idle'});}
     },
     async checkpoint(){return lastCheckpoint?copy(lastCheckpoint):null;},

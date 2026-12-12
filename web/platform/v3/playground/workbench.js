@@ -86,7 +86,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       await showCourseView(item.view);
     }});
   function publishTrial(){
-    course.runtime(state.phase,trials.ready,trials.recording);
+    course.runtime(state.phase,trials.ready,trials.recording,trials.guided);
     trialPanel?.schedule();
   }
   function interruptTrial(reason){
@@ -124,7 +124,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     return {controllerId:id,playgroundId:config.id,scenarioId:config.scenarioId,
       source:receipt.source,vehicleScale:config.vehicleScale,simTimeS:state.simTimeS,coursePositionM:state.body.positionM};
   }
-  async function startTrial(rule,assertCurrent){
+  async function startTrial(rule,assertCurrent,measurement){
     const id=state.vehicleControllerId,info=trialContext,version=trialVersion;
     if(!id||!info||!trials.ready)throw projectError('TRIAL_NOT_READY',tr('等待载具物理读数。','Waiting for vehicle physics.'));
     if(repositioning)throw projectError('TRIAL_BUSY',tr('载具正在回到起点。','Returning to start.'));
@@ -138,10 +138,11 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     // the chassis image. Include evidence for each guest, never its raw state.
     const controllers=snapshots.map(({id,state})=>trialControllerEvidence(id,state));
     const firmware=controllers.find(entry=>entry.id===id).firmware;
-    const result=trials.start(rule,{...info,firmware,controllers});
+    const result=trials.start(rule,{...info,firmware,controllers,...(measurement?{measurement}:{})});
     publishTrial();return result;
   }
   function finishTrial(){
+    if(trials.guided)throw projectError('LAP_IN_PROGRESS',tr('请用「停车」结束绕圈。','Use Stop to end the guided lap.'));
     const result=trials.finish();
     publishTrial();return result;
   }
@@ -287,6 +288,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   follow.setAttribute('aria-pressed','false');
   follow.title=tr('跟随载具平移，保留当前旋转和缩放。','Track vehicle translation while keeping orbit and zoom.');
   const overview=button(tr('场地全景','Course overview'),()=>{stopTracking();sceneView.setPlaygroundView(null);display();});
+  const testView=button('',()=>viewCourse({mode:'course'}));
   const zoomIn=button('+',()=>sceneView.zoomPlaygroundCamera(.8),'v3-button v3-quiet');
   const zoomOut=button('−',()=>sceneView.zoomPlaygroundCamera(1.25),'v3-button v3-quiet');
   zoomIn.setAttribute('aria-label',tr('放大场景','Zoom in scene'));
@@ -317,7 +319,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   },'v3-button'));
   flightControls.append(create('span',tr('拖动转头 · WASD 移动 · Q/E 升降 · 滚轮前后 · Esc 退出','Drag to look · WASD move · Q/E rise/lower · Scroll to move · Esc exit'),'v3-muted'));
   const mobileTrials=button(tr('场地测试','Course tests'),openTrials,'v3-button v3-mobile-trials');
-  stageTools.append(overview,locate,follow,zoomIn,zoomOut,fly,clarityLabel,mobileTrials,navigationHint,flightControls);
+  stageTools.append(overview,testView,locate,follow,zoomIn,zoomOut,fly,clarityLabel,mobileTrials,navigationHint,flightControls);
   workbench.mounts.sceneActions?.append(stageTools);
 
   function closePreview() {
@@ -332,7 +334,9 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   function cameraName(id){
     const custom=state.config?.sensors.find(sensor=>sensor.type==='camera'&&sensor.id===id);
     if(custom)return custom.name+' · '+(custom.mount.type==='vehicle'?tr('车载机位','Vehicle mount'):tr('场地机位','World mount'));
-    return ({overview:tr('旁观：场地全景','Observer: overview'),course:tr('旁观：固定观察位','Observer: fixed course view'),
+    const area=state.config?.scenarioId==='circle-lap'?tr('旁观：整圈视角','Observer: lap overview')
+      :state.config?.scenarioId?tr('旁观：当前测试区','Observer: test area'):tr('旁观：固定观察位','Observer: fixed course view');
+    return ({overview:tr('旁观：场地全景','Observer: entire venue'),course:area,
       free:tr('旁观：当前视角','Observer: current view'),vehicle:tr('载具预设视角','Preset vehicle view')})[id]??id;
   }
   function updateCameraHelp(){
@@ -399,6 +403,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const show=!!config;
     fields.hidden=environmentBox.hidden=rigMount.hidden=cameraBox.hidden=status.hidden=stageTools.hidden=scaleBox.hidden=!show;
     emptyGuide.hidden=show;
+    testView.hidden=!config?.scenarioId;
+    testView.textContent=config?.scenarioId==='circle-lap'?tr('整圈视角','Lap overview'):tr('当前测试区','Test area');
     clarityLabel.hidden=config?.id!=='water';
     clarity.checked=sceneView.getPlaygroundPresentation().observerClarity;
     paintScale(config?.vehicleScale ?? 1);
@@ -587,8 +593,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
         objectCount:count,omittedObjects:Math.max(0,count-cap)}};
     }
     const page=listCourseScenarios({preset:network,category,query,offset,limit});
-    return {...page,scenarios:page.scenarios.map(({id,name,category,zoneId,goal,trafficKind,support})=>
-      ({id,name,category,zoneId,goal,...(trafficKind?{trafficKind}:{}),support})),
+    return {...page,scenarios:page.scenarios.map(({id,name,category,zoneId,goal,trafficKind,guidedRun,support})=>
+      ({id,name,category,zoneId,goal,...(trafficKind?{trafficKind}:{}),...(guidedRun?{guidedRun}:{}),support})),
       playgroundId:network.id,groups:courseScenarioGroups(network).map(({id,name})=>({id,name})),
       zones:(network.zones??[]).map(({id,name})=>({id,name})),
       units:'metres',standards:network.standards};
@@ -600,6 +606,13 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       sceneView.setPlaygroundPresentation({observerClarity});clarity.checked=observerClarity;
       if(!mode&&!scenarioId&&!zoneId&&eyeM===undefined&&targetM===undefined)
         return {presentation:sceneView.getPlaygroundPresentation()};
+    }
+    if(mode==='course'){
+      const id=state.config.scenarioId;
+      if(!id)throw projectError('INVALID_VIEW',tr('请先选择测试项目。','Select a test area first.'));
+      const item=resolveCourseScenario(id,state.layer.preset);
+      await showCourseView(item.view);
+      return {scenarioId:id,zoneId:item.zoneId,view:item.view,following:false};
     }
     if(mode==='overview'){
       await workbench.setSpace('simulate');workbench.openPanel('scene');sceneView.setMode('3d');
@@ -673,7 +686,31 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     else if (event.type==='state')guestPhase('primary',event.state);
   });
   syncProject();
+  // Use the same scaled pose as the observer and mounted sensors. Avoid
+  // cloning the entire playground (lights, cameras, assets) at control rate.
+  function vehicleSample(){
+    const v=state.body?.linearVelocityMps;
+    return {id:state.config?.id,scenarioId:state.config?.scenarioId,scale:state.config?.vehicleScale,
+      controllerId:state.vehicleControllerId,bodyId:state.vehicleBodyId,phase:state.phase,
+      recording:trials.recording,recordingId:trials.recordingId,ready:trials.ready,timeS:state.simTimeS,assets:state.layer?.assetStatus,
+      positionM:state.body?.positionM?.slice(),rotation:state.body?.rotation?.slice(),
+      speedMps:v?Math.hypot(v[0],v[2]):null};
+  }
   return {
+    vehicleSample,
+    startLapTrial:check=>startTrial({metric:'horizontalDistanceM'},check,'guided-lap'),
+    finishLapTrial(id,result){
+      const receipt=trials.finishLap(id,result);
+      publishTrial();trialPanel?.render();return receipt;
+    },
+    showLapTrial(){
+      if(workbench.band!=='mobile'){
+        workbench.openPanel('course-trials');
+        workbench.openPanel('scene');
+      }
+      trialPanel?.render();
+    },
+    get lap(){return workbench.guidedLap;},
     sceneVisible:()=>!!sceneView.getPlaygroundViewPose(),
     observe,inspectCourse,viewCourse,resetStart,startTrial,finishTrial,readTrial,capture:cameraService.capture,captureRig:cameraService.captureRig,stream:cameraService.stream,
     injectCamera:cameraService.injectCamera,scanLidar:cameraService.scan,image:cameraService.image,

@@ -1,3 +1,5 @@
+import {circleCourse} from './circle-course.js';
+
 const labels = {
   controller:['配置载具控制程序','Configure the vehicle controller'],
   traffic:['配置其他车辆的运动与触发','Configure traffic motion and triggers'],
@@ -481,6 +483,18 @@ export const GROUND_SCENARIO_GROUPS = [
         ['在树木与灌木压缩视距的路段控制速度并保持路缘间距。','Control speed and road-edge clearance where trees and shrubs shorten sight distance.'],
         ['进入密集绿化遮挡的弯道路段。','Enter the bend screened by dense vegetation.'],
         ['有效视距、车速、边界间距、目标发现','Effective sight distance, speed, boundary clearance and target detection'],['controller','sensor']),
+    ],
+  },
+  {
+    id:'handling',name:['操控性测试','Handling'],
+    scenarios:[
+      task(circleCourse.id,['定圆绕圈','Circular lap'],circleCourse.zoneId,
+        ['沿标线逆时针行驶一圈，经过三个检查点，回到起点停稳。','Drive counterclockwise through three checkpoints, cross the line and stop.'],
+        ['从黑白起点线出发。','Start at the chequered line.'],
+        ['实际轨迹、用时、最大径向偏差、停车误差','Trajectory, elapsed time, maximum radial error and stopping error'],
+        ['controller'],{guidedRun:{tool:'playground_lap_run',args:{scenarioId:circleCourse.id},availabilityTool:'playground_lap_status',
+          guidance:'simulator-pose-to-firmware',vehicleScale:circleCourse.scale,radiusM:circleCourse.radiusM,
+          maxErrorM:circleCourse.maxOffsetM,finishToleranceM:circleCourse.finishToleranceM}}),
     ],
   },
 ];

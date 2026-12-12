@@ -88,7 +88,7 @@ async page => {
   assert((await inline.innerText()).includes('controllers')&&(await inline.innerText()).includes('1.3 s'),'Expanded call shows actual event result and elapsed time');
   await page.getByRole('tab',{name:'日志',exact:true}).click();
   assert(await page.locator('.v3-ai-task-list .v3-task-row').count()===1,'Log records the same call once');
-  assert(await page.getByText('记录 AI 执行的工具调用；用户直接操作暂未纳入此日志。',{exact:true}).isVisible(),'Log scope is stated truthfully');
+  assert(await page.getByText('记录对话中的 AI 工具调用和本地快捷指令。',{exact:true}).isVisible(),'Log scope is stated truthfully');
   await page.evaluate(()=>{
     aiespWorkbench.setAgentSession({dispose(){},async run(){
       aiespWorkbench.onAgentEvent({type:'tool_start',requestId:'ui-missing-result',call:{name:'controller_list',arguments:{}}});

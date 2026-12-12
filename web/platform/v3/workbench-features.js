@@ -484,10 +484,6 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       button(tr('重放记录',"Replay recording"),run('timeline_replay')),detail);
     workbench.mounts.timeline.prepend(bar);
   }
-  if (workbench.mounts.device && workbench.mounts.environment) {
-    cleanups.push(mountStackomaDrives({workbench,project:project.controller,runtimes,api,execute,subscribe:services.subscribe,create,button,tr}));
-  }
-
   const systemMount=workbench.mounts.mechanics || workbench.mounts.environment;
   const modelResource=workbench.mounts.resources.models;
   const showPanel=id=>{workbench.openPanel(id); workbench.showWorkspace();};
@@ -740,6 +736,9 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     const playground=mountPlayground({workbench,services,api,sceneView,create,button,tr,onError});
     workbench.playground=playground;
     cleanups.push(()=>playground.dispose());
+  }
+  if (workbench.mounts.device && workbench.mounts.environment) {
+    cleanups.push(mountStackomaDrives({workbench,project:project.controller,runtimes,api,execute,subscribe:services.subscribe,create,button,tr}));
   }
   return () => {
     disposed=true;

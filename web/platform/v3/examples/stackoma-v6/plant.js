@@ -42,7 +42,7 @@ const positionProfiles = {
   hip:{maxAngleDeg:13,pulseSpanUs:96,minSupplyVoltageV:6,maxSupplyVoltageV:8.4,
     stallTorqueNm:1.471,noLoadSpeedRadS:5.7,idleCurrentA:.10,stallCurrentA:1.8,stiffnessNmPerRad:18,dampingNmsPerRad:.16},
   steering:{maxAngleDeg:45,pulseSpanUs:500,minSupplyVoltageV:4.8,maxSupplyVoltageV:6,
-    stallTorqueNm:.177,noLoadSpeedRadS:11.6,idleCurrentA:.06,stallCurrentA:.75,stiffnessNmPerRad:.10,dampingNmsPerRad:.0015},
+    stallTorqueNm:.177,noLoadSpeedRadS:11.6,idleCurrentA:.06,stallCurrentA:.75,stiffnessNmPerRad:.90,dampingNmsPerRad:.013},
   shoulder:{maxAngleDeg:50,pulseSpanUs:556,minSupplyVoltageV:4.8,maxSupplyVoltageV:6,
     stallTorqueNm:.147,noLoadSpeedRadS:16,idleCurrentA:.08,stallCurrentA:.8,stiffnessNmPerRad:.20,dampingNmsPerRad:.002},
   elbow:{maxAngleDeg:35,pulseSpanUs:350,minSupplyVoltageV:4.8,maxSupplyVoltageV:6,
@@ -95,6 +95,10 @@ function addLeg(plant, chassis, corner, channel, servoInstanceId) {
   const steering = body(`steering-${id}`,hub,.125,shapeBox([.062,.066,.034],[0,.018,0]),'#888e8b');
   const tire = {shape:'cylinder',radiusM,heightM:.05334,rotation:[0,0,Math.SQRT1_2,Math.SQRT1_2]};
   const wheel = body(`wheel-${id}`,hub,.155,{...tire,friction:.85},'#27292b',true);
+  // Approximate the loaded crown with a 12 mm rolling contact band. The CAD
+  // and wheel appearance retain their full 53.34 mm width. A flat, rigid
+  // full-width cylinder scrubs across both rim edges and locks the steering.
+  wheel.collision.heightM=.012;
   const hipId = `hip-${id}`;
   const steeringId = `steer-${id}`;
   const axleId = `axle-${id}`;
@@ -112,7 +116,7 @@ function addLeg(plant, chassis, corner, channel, servoInstanceId) {
   plant.actuators.push(hip,steer,{
     id:`roller-${id}`,kind:'bus-velocity',jointId:axleId,drive:{instanceId:`wheel-${id}`,feedbackWindowS:.10},
     railId:`roller-${id}-12v`,referenceVoltageV:12,minSupplyVoltageV:6,maxSupplyVoltageV:16,
-    maxCommandSpeedRadS:40,noLoadSpeedRadS:251,stallTorqueNm:.049,speedGainNmsPerRad:.016,
+    maxCommandSpeedRadS:40,noLoadSpeedRadS:251,stallTorqueNm:.049,speedGainNmsPerRad:.035,
     idleCurrentA:.038,stallCurrentA:.73,
     source:source(new URL('unit/Unit_Roller485-Lite', m5).href,
       'Twelve-volt estimates from vendor motor KV and 16 V torque point; current-limited speed loop.'),
@@ -169,8 +173,8 @@ export function createStackomaV6PlantSpec({productId = 'm5stack-k010-v11', servo
   // the wheel wells rather than trapping the crown of each tyre.
   chassis.collision = shapeBox([.125,.118,.254],[0,.135,.046]);
   // Low-speed equivalent losses for uncalibrated tread and drive trains.
-  chassis.linearDamping = 8;
-  chassis.angularDamping = 4;
+  chassis.linearDamping = 3;
+  chassis.angularDamping = 1;
   chassis.centerOfMassM = [0,.147,.070];
   chassis.inertiaKgM2 = [.046,.048,.029];
   const plant = {

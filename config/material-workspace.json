@@ -1167,8 +1167,8 @@
     },
     {
       "path": "docs/platform/aiesp-3.0-workbench.md",
-      "sha256": "4996115743eec5293d8d036fcc9ac4a77db7e8f5cbe75bb03a5f03d8f7c2336d",
-      "bytes": 9549,
+      "sha256": "0ee590dc41700f7c68a721d51ddeb6485210a3ff1954e8b45f9ff4583cea3b1e",
+      "bytes": 9780,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "86edd647afa042ecc1ce0ccbe4b9d5c2181e09984de77705aeac4684c9d5d9c9"
@@ -3209,8 +3209,8 @@
     },
     {
       "path": "docs/platform/playgrounds.md",
-      "sha256": "29d98894ea135d56229eb49f1edbf7520a25cfb1f3fe954577948f8647bf29fd",
-      "bytes": 11582,
+      "sha256": "c749963f8933e27205bd938db0276e956710d75a9c0de0fe2e444d7323abc05c",
+      "bytes": 16146,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "919eb597536e934a9b8115eb40e56c8b0d610e5d0f213ba862898d87a39195ae"
@@ -15182,8 +15182,8 @@
     },
     {
       "path": "examples/stackoma-v6/README.md",
-      "sha256": "d400802738f4a5779b1e319fec220e1b8abad72bd755e4faf7b0f7288109f4e6",
-      "bytes": 8351,
+      "sha256": "538c1ba31bd157709901129b31d91f8ed458d7c6f3b43c7336fdb085f6aa40c8",
+      "bytes": 9706,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "9ea948716800eab5b8bc8c7a7b0b458e3f0d79caf736ea67e4315db2693492f9"
@@ -15204,24 +15204,27 @@
     },
     {
       "path": "examples/stackoma-v6/main/actuators.c",
-      "sha256": "8c4ce8b3e2839d5412f48e8ca628466a00408c030aff28061f08785cb1faeb01",
-      "bytes": 11084,
+      "sha256": "bee343c5bd703a40e33cfbd04470e3cc64216c9ae229fcbfd72a79c1759a2895",
+      "bytes": 12189,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "8c4ce8b3e2839d5412f48e8ca628466a00408c030aff28061f08785cb1faeb01"
     },
     {
       "path": "examples/stackoma-v6/main/actuators.h",
-      "sha256": "27c9a8ec0e47eefebb63280303dee1f6f265811a459a708cb313ebaa67ceb2ee",
-      "bytes": 1038,
+      "sha256": "ad77fdcc4bb547c5abcbe54bd75d392280bfbf4cd9dc7960aabccb0e8ccba415",
+      "bytes": 1071,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "27c9a8ec0e47eefebb63280303dee1f6f265811a459a708cb313ebaa67ceb2ee"
     },
     {
       "path": "examples/stackoma-v6/main/chassis.c",
-      "sha256": "8c6b472ebe0c87698c840dbafcdbf1f71742cbee2851e15ab84f4c4a37691c2e",
-      "bytes": 4469,
+      "sha256": "137b18fb48c160e111fe2c8e7f867a7c521b63117d6b090212a791bd7f0feeae",
+      "bytes": 4616,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "8c6b472ebe0c87698c840dbafcdbf1f71742cbee2851e15ab84f4c4a37691c2e"
     },
     {
       "path": "examples/stackoma-v6/main/head-display.c",
@@ -15239,8 +15242,8 @@
     },
     {
       "path": "examples/stackoma-v6/main/head.c",
-      "sha256": "26bc6bd9e8ac0f4049a336d7ac2bc8fe6e252efbd4aad2dfb884eb638c34f8ae",
-      "bytes": 6215,
+      "sha256": "127054915391c335237c474f5246edb79ee806052e7663af0982227f6d9cc8e9",
+      "bytes": 7887,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "76c4eb894972ee1b43a89f19e895fa540220473e25e677f2f5c9eaa7add718d9"
@@ -15261,17 +15264,19 @@
     },
     {
       "path": "examples/stackoma-v6/main/protocol.c",
-      "sha256": "6c17c8096b1ad7e21bd673c62c25f24425395bdcbe4be8c250426fa4badb7f8a",
-      "bytes": 7590,
+      "sha256": "d6eb982e04a9a1be8f7dc07ca17e2d38b4fdddaf3f08091784d8b6ee65955237",
+      "bytes": 8104,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "6c17c8096b1ad7e21bd673c62c25f24425395bdcbe4be8c250426fa4badb7f8a"
     },
     {
       "path": "examples/stackoma-v6/main/protocol.h",
-      "sha256": "9095cfc4e43ae1ea88634de6a7858c958ab739d258d15dd2f2091051b04f8709",
-      "bytes": 2377,
+      "sha256": "87f0fdeacab448479fda77b9941c8f98e50111fae87d970277e69d79c744060c",
+      "bytes": 2453,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "9095cfc4e43ae1ea88634de6a7858c958ab739d258d15dd2f2091051b04f8709"
     },
     {
       "path": "examples/stackoma-v6/main/stackoma-profile.h",
@@ -15310,10 +15315,11 @@
     },
     {
       "path": "examples/stackoma-v6/tests/protocol-test.c",
-      "sha256": "9970391ab2e62561255266f553af84dfa6e10dd45195c42d44fcf99f508158b1",
-      "bytes": 4862,
+      "sha256": "839af12f7695ede6ca59bd727eaaeef75a1152b99db4d7ed9ba9ea93bd986255",
+      "bytes": 5652,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "9970391ab2e62561255266f553af84dfa6e10dd45195c42d44fcf99f508158b1"
     },
     {
       "path": "examples/ttgo-tdisplay/README.md",
@@ -16703,8 +16709,8 @@
     },
     {
       "path": "skills/esp-online-tester/SKILL.md",
-      "sha256": "b6e8f4144f44fdece537c44ac437d50ba06363347caf43068b3df82d3ced575f",
-      "bytes": 35276,
+      "sha256": "6d1e4e6cfb8244a4590d537579b0a7c73f6f08b13b584e637523b41ff67cef12",
+      "bytes": 35829,
       "mode": 420,
       "originalSha256": "3fbfda16396639ab84cc0b264ca3e038967ac43c8c811988e21f1e6b632ed987"
     },
@@ -23992,6 +23998,14 @@
       "addedAfterImport": true
     },
     {
+      "path": "tools/fixtures/v3-circle-lap-browser-check.js",
+      "sha256": "62d4dac52c19b065e5bfba4553eddd4979cc92c65374a3b440be2909a6301fbe",
+      "bytes": 6689,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "110c7704127dc44d80890ac64e9c685b614af0323d00fb6fa7e2077e5b3495c1"
+    },
+    {
       "path": "tools/fixtures/v3-controller-bound-removal-browser-check.js",
       "sha256": "738c5646ca3e5d581439633b88a89d0dc62b575f27e5e7b12233c9b823bcc8f5",
       "bytes": 5036,
@@ -24288,8 +24302,8 @@
     },
     {
       "path": "tools/fixtures/v3-ui-details-browser-check.js",
-      "sha256": "3c2ad085b176cb32fd936b34f376cd8e29f869ee29533aabae8c1e3386d0e7f0",
-      "bytes": 8421,
+      "sha256": "435623a59dca02839f408354dee9bd49c65ab2e2830b876ed475fd5f705ffbf2",
+      "bytes": 8403,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "860486521014261f82897586b44d89f8919c9d1f152f0164f7a5ba5cc783ebde"
@@ -30046,6 +30060,14 @@
       "mode": 420
     },
     {
+      "path": "tools/platform-circle-lap-test.mjs",
+      "sha256": "5fa1842e7387413d248470caf313073bf8e6cda0afcbcf7bcbc0c3b22160fa1f",
+      "bytes": 8636,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "c7235afb71302a4728c0b25435653d6d2d43fef22b791c44b828a1fcdb943245"
+    },
+    {
       "path": "tools/platform-cloudzao-claw154-model-test.mjs",
       "sha256": "6b78a9d70f022fb9695d9c7aed217d7427339cc1b2798ea414f3ff6b7fb7ff8a",
       "bytes": 4075,
@@ -30361,8 +30383,8 @@
     },
     {
       "path": "tools/platform-ground-scenarios-test.mjs",
-      "sha256": "c4614582b27d39ca7b86e5d7adc8c796b0e037aa6fc162220f3e3432f3c73198",
-      "bytes": 8673,
+      "sha256": "c631816a76dd19aecc8d4079221e82a56b3a13abe96e79eb43d68cd2b4071fe8",
+      "bytes": 8688,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "4fe304fa094ff0447aecbad5b243efc91e3bdd20e22d116b8d07ebd8ce846b01"
@@ -31404,8 +31426,8 @@
     },
     {
       "path": "tools/platform-v3-agent-test.mjs",
-      "sha256": "334cafb30927b5368b2ad33cd5d808775799bf3717165e0a49cb6dce03316fa2",
-      "bytes": 32637,
+      "sha256": "9512c6e4311a304425c72843176d7c3ec0cf2ec0ead8e1e34b15c72749091c1a",
+      "bytes": 34887,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "197fb6fb1962ceaf983b90916a64913f18eb93c471933900dc0bfafdc84340c2"
@@ -43045,16 +43067,16 @@
     },
     {
       "path": "web/platform/v3/agent/provider.js",
-      "sha256": "cf13e7f79b8e1c50fca2ce6861e2b588ec86669893dd3eed8e045f8f534978f6",
-      "bytes": 20286,
+      "sha256": "38e364214c4479bd6f6931444ad2ea507f2f3a7a59dab80b6a4d354e9cc43307",
+      "bytes": 20551,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "20d958abf53b78ab88927cf7705b7816fc0396195ab34bae425808453e7eba9a"
     },
     {
       "path": "web/platform/v3/agent/session.js",
-      "sha256": "6a9a6c9ca71ef52b79f4e260e91da1a0c5ab7590781de3a8d9f67cb7e13ee489",
-      "bytes": 21567,
+      "sha256": "fc89dc8b4dfec526dfa608be707745f2332ff5e9d11eb201afc3b876eef85886",
+      "bytes": 24114,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "3432da0c931907ea6b2810af115ccde0763cc1011494f43782edee4fa70369ea"
@@ -43077,8 +43099,8 @@
     },
     {
       "path": "web/platform/v3/agent/tool-discovery.js",
-      "sha256": "4d37d07378d82532bbafc2926459b9347aab2f4bb5149e633fbd966ba934d529",
-      "bytes": 10362,
+      "sha256": "1e194aa19a8fdfe234e09ecd30eab576c37ccb7b2ab3e886851a2078526724b7",
+      "bytes": 10775,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "fbb84d08ca730ab5bab3f91bd3a033c94a7619ae149110984dafe6890589d209"
@@ -43198,8 +43220,8 @@
     },
     {
       "path": "web/platform/v3/controller-runtimes.js",
-      "sha256": "503c101943ae39f6ef8ac4527643b5be7fe7db13e05b633b1dbb4f6b7a768f96",
-      "bytes": 15998,
+      "sha256": "937b14ac9f0c52ba12978160729ad185016e12be19aff97fbb42349d684d1cac",
+      "bytes": 16027,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "fd9d6c58ea77c6ed4bbe1b418b904eee2bff733f816055fe1f093ebd9248d381"
@@ -43221,8 +43243,8 @@
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/drive-ui.js",
-      "sha256": "81913347b93f072d79a1d194b15704438feb436e011876ae5ad8408a83298397",
-      "bytes": 10258,
+      "sha256": "c27e2c3ef3bd8b946bd72f690b0251c0f81bd70c0ba00264d2bce45ac43826d0",
+      "bytes": 11042,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "0b2dd54b63f43c8bc643d1b7e96fa177061e537f1d12ad625829838d33c52152"
@@ -43235,11 +43257,28 @@
       "addedAfterImport": true
     },
     {
-      "path": "web/platform/v3/examples/stackoma-v6/plant.js",
-      "sha256": "7127faeae60083516faf42c84f03c55ea53e1805d9af2f55ab57495cd4711e26",
-      "bytes": 12184,
+      "path": "web/platform/v3/examples/stackoma-v6/lap-run.js",
+      "sha256": "697bfce0390350f1e24a06f8fbf1509f43d0ddf7c0c9188108cd40625c687d71",
+      "bytes": 16504,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "011ebe4c14fa2e5341bb833c17ca3be67ec6ffda0c23260dbbc28fe7382df0bb"
+    },
+    {
+      "path": "web/platform/v3/examples/stackoma-v6/lap-ui.js",
+      "sha256": "391be8d26fa2922fb866ad5961887f9db5a21bb169c5c8eb85e16825b2ecbc12",
+      "bytes": 12249,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "1db34d705fbf870055ef4aba365981db64d5b069b246917e0bf1bf34fe3446c7"
+    },
+    {
+      "path": "web/platform/v3/examples/stackoma-v6/plant.js",
+      "sha256": "7d40de7baa316bc929f0b4317b5b7468856beac364834b97e8d040e66d3753a9",
+      "bytes": 12444,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "7127faeae60083516faf42c84f03c55ea53e1805d9af2f55ab57495cd4711e26"
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/plant.md",
@@ -43257,15 +43296,16 @@
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/recovery-assets.js",
-      "sha256": "8b539a08be9e47c999be0f0d5769caa140ea7f6ed5d2c37f779be75f18213200",
+      "sha256": "2ab7e63aab475b66408811d0dd27c6abbe7de30b58e4dfc526c9b62b803618e2",
       "bytes": 1547,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "8b539a08be9e47c999be0f0d5769caa140ea7f6ed5d2c37f779be75f18213200"
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/stackoma-v6.aiesp.zip",
-      "sha256": "baa7db4a4f54b332ab2663bdaaa05dad4e004138e2dcc90e2558b3ffbbec33bc",
-      "bytes": 8542958,
+      "sha256": "43d24e86bd9436246662c9741bb2e87801ca649a40e5ac74c8ff8404a66a3325",
+      "bytes": 8546166,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "057079cd8792a94c5b63ebed2ff75f831a588c83bd8f1ea589aa56d0571aa21b"
@@ -43951,11 +43991,19 @@
     },
     {
       "path": "web/platform/v3/playground/cameras.js",
-      "sha256": "0c93ab6a07a94ee6f149cb694544aae62f34b7554490f26fab9c1e4bc1f5d597",
-      "bytes": 7787,
+      "sha256": "b24b2c45bc8600330bb0e131b9299d30c7bd04f691fcd2d7c981717ba056da59",
+      "bytes": 8071,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "4f3efb79628eb11c480b45b557e251a4e9325d6ccba59a6ee67279c99362a38e"
+    },
+    {
+      "path": "web/platform/v3/playground/circle-course.js",
+      "sha256": "dda36ce23c748979444d235fb10b9ea1004ef1132c35861a6efb937e4a907af9",
+      "bytes": 5870,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "c6d35419f16579dea74fc74adf52cdbb11613bce86f613126c7b4eebe4adcf78"
     },
     {
       "path": "web/platform/v3/playground/course-picker.js",
@@ -43974,8 +44022,8 @@
     },
     {
       "path": "web/platform/v3/playground/course-ui.js",
-      "sha256": "5449598492cf037204b3f1b1817eab5b4b8b19aad563d8975040fd9b92f8b720",
-      "bytes": 8910,
+      "sha256": "cebc32393241450f05e93126bfac8050a1591b747474f5c5eafb0cc021642793",
+      "bytes": 9592,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "b36ba3832e79185c072005dd8ef66e8305107b22c769dad49e42dd47e27bffbf"
@@ -44005,16 +44053,16 @@
     },
     {
       "path": "web/platform/v3/playground/ground-network.js",
-      "sha256": "25d3ea1ca2a60580133c39a6b52ef4ae8dd7f4c1ca01c891a33cbe76e46f2133",
-      "bytes": 43479,
+      "sha256": "1f948a483a786918487b564212f938130515360e6032e334a95af5407c2c4c81",
+      "bytes": 44135,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "4b170a9cb6d17e8a12e7f6ca2c1b6778675a2ee217e281ed2228bb8fdb51c345"
     },
     {
       "path": "web/platform/v3/playground/ground-scenarios.js",
-      "sha256": "bd6bd1493fd5dc75fa3565b83b761737cbeaee98205b236e67bc2932f75e6be7",
-      "bytes": 51494,
+      "sha256": "0271498e415d90b892ced89d7fce47fb5809c9ff4db6f657b8006e45eaaefebb",
+      "bytes": 52433,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "255ce44cb1e5e8667765cce72ca3ebfa8a1b9d57bab91022c993cb5c1c5229b8"
@@ -44231,16 +44279,16 @@
     },
     {
       "path": "web/platform/v3/playground/trial-panel.js",
-      "sha256": "ff0a1f8bb9bd50973fbe5fa1db89b161a66ddaa27f3d137238d7a420f0f9287c",
-      "bytes": 13929,
+      "sha256": "efd3633b20fcc123532117f35c82e6702488cc98e081788cc84b20d7e9060e0c",
+      "bytes": 15468,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "bfdad6397c59439aeb5d4ec853f98ea5b107e0fa13bbce11d67529baedf752cb"
     },
     {
       "path": "web/platform/v3/playground/trial.js",
-      "sha256": "c7df04b187722c2216adb3d6a933391342c4b7654311e229bb8b9cbf7b0d5530",
-      "bytes": 9111,
+      "sha256": "0abee6a89212f11b25491d257ee0d34fcd95f426f1f38eb3ca4a927c2cc903d6",
+      "bytes": 9697,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "441212edfec6223f209bd260dadbc7cfbaa2b42d0fd0ba5586b0a95e6c51d176"
@@ -44330,8 +44378,8 @@
     },
     {
       "path": "web/platform/v3/playground/workbench.js",
-      "sha256": "03b9a3399dfd10df7f795f3e333050aac0b1c61cc6ca5964643f79241082c8a7",
-      "bytes": 42023,
+      "sha256": "e907c1e6e1d045218af5ec77dabbe8dd50c4dfe10924d5dc1ccc8be6c348b7fb",
+      "bytes": 44232,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a8b8811567d73afb23b47ec1ff6fdbf10166e196418c366ddc75af7ea07f3545"
@@ -44412,8 +44460,8 @@
     },
     {
       "path": "web/platform/v3/project-tools.js",
-      "sha256": "df8d764add581403839c79fa4f056a2975829f422dd5d84bb6049231e93fe8e2",
-      "bytes": 61678,
+      "sha256": "9c907c475eeb690c844cf5ff3ddaa438c7ef9b757c9d03635235f46d0deb63d0",
+      "bytes": 64920,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "5374f53e0a1a8268604ad9fec9cc2f2b1e86794704a3c7dd3593875442365bd7"
@@ -44662,8 +44710,8 @@
     },
     {
       "path": "web/platform/v3/theme.css",
-      "sha256": "297fa2f99ba332b7483e9c69ad1b34792415586a5c82456ee2afc12e23a9cda1",
-      "bytes": 23894,
+      "sha256": "023ed1d2abe0724eaa7185f7b8cc909e753e617aa7a0a1be7fb04813f9701663",
+      "bytes": 24228,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "e7efb750a27801c67cc73233e16d2357732676a71da5220d7655ce725bb16b63"
@@ -44706,8 +44754,8 @@
     },
     {
       "path": "web/platform/v3/workbench-features.js",
-      "sha256": "e241705cbcddd900c3e4144a8ec29b0a45f17c980ae8b6dd97633bb5eb8b6c08",
-      "bytes": 51484,
+      "sha256": "a4cfe1837060e3a7a99b9ad7946af249490ee48eac0148aebb269b094db772ce",
+      "bytes": 51483,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "888fdbdc48ce7ac98c8c8beab5398b3f1ff33b27dd69a900a17bf2b9512b750d"
@@ -44722,16 +44770,16 @@
     },
     {
       "path": "web/platform/v3/workbench.css",
-      "sha256": "92501b30771b4b8ec36c0c45d156d5d795c3d14951125ea57af799fbf753e952",
-      "bytes": 65174,
+      "sha256": "7bb3f18a5591f4a2d428c0f398fde630a20771be1e609c57934f4170a030f679",
+      "bytes": 68141,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "9e3169836d74fd189510c3469a4a9d7a727baa90cf8d1433b76dfb3276765341"
     },
     {
       "path": "web/platform/v3/workbench.js",
-      "sha256": "5115acc1d53d174ffaa369aea41fa578c3a65d16572a3e8e5b5bc798a360c04c",
-      "bytes": 143794,
+      "sha256": "c01c46b9304a479543915a1a288166ed4380c57c8be5834cca203c66ce2032eb",
+      "bytes": 145524,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "8ad5129a223598c01279d81bd832508052454f573dadc46c0484f6adff56e190"

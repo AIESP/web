@@ -463,7 +463,8 @@ export function registerWorkbenchTools({
       [key,{type:'number',minimum:min,maximum:max}]))),
     lights:{type:'array',maxItems:8,items:jsonObject},sensors:{type:'array',maxItems:12,items:jsonObject},
     vehicleScale:{type:'number',minimum:1,maximum:30},scenarioId:{type:['string','null'],maxLength:64},
-  },['id']),({id,parameters,lights,sensors,vehicleScale,scenarioId},transaction)=>{
+  },['id']),configurePlayground,{mutates:true,capabilities:['workbench']});
+  function configurePlayground({id,parameters,lights,sensors,vehicleScale,scenarioId},transaction){
     const workspace=project().workspace;
     const prior=normalizePlayground(workspace.playground);
     const same=prior?.id===id;
@@ -479,7 +480,41 @@ export function registerWorkbenchTools({
       sensors:sensors ?? (same?prior.sensors:prior?.sensors.filter(sensor=>sensor.mount.type==='vehicle'))});
     apply([{type:'set',field:'workspace',value:{...workspace,playground:config}}],transaction);
     return commandOutcome('applied',{playground:config});
-  },{mutates:true,capabilities:['workbench']});
+  }
+  const lapDriver=()=>{
+    const driver=playground().lap;
+    if(!driver)throw projectError('LAP_UNAVAILABLE','The guided lap driver is unavailable.');
+    return driver;
+  };
+  add('playground_lap_run','Drive the current Stackoma V6 (StackChan and Core2) one guided lap, then stop. Selects the ground circle at 10×, loads project firmware as needed and resets the paused start. Waits for a measured result. No other setup or polling. Only passed=true means one verified lap. Use scenarioId="circle-lap" for simulator pose guidance.',fields({scenarioId:option('circle-lap')},['scenarioId']),(_,tx)=>{
+    const driver=lapDriver();
+    if(timeline?.read?.().recording)throw projectError('LAP_RECORDING','Finish the active timeline recording first.');
+    // All setup effects share the outer transaction. Each advance is checked
+    // here so a later user edit cannot silently become part of an AI command.
+    return tx.commit(()=>driver.run({
+      requestId:tx.requestId,signal:tx.signal,check:tx.assertCurrent,
+      configure:config=>configurePlayground(config,tx),
+      load:id=>sceneChange(tx,()=>firmware.load({source:'project',controllerId:id},tx.signal),
+        {advancesEpoch:true,firmwareControllerId:id}),
+      start:()=>sceneChange(tx,()=>runtimes.start()),
+      pause:()=>sceneChange(tx,()=>runtimes.pause()),
+    }));
+  },{mutates:true,advancesEpoch:true,capabilities:['workbench','multicontroller']});
+  add('playground_lap_status','Read guided lap readiness, selected firmware, live progress or the last result. No driving. canStart means an attempt is possible. Only passed verifies a lap.',fields(),()=>{
+    const status=lapDriver().status();
+    if(!status.available)return status;
+    if(!status.active&&timeline?.read?.().recording){status.canStart=false;status.block='timeline-recording';}
+    const images=project().controllers.targets.map(({id})=>{
+      const info=firmware.describe(firmwareTarget(id));
+      const selected=info.selection?.type??null;
+      return {controllerId:id,selected,prebuilt:selected==='import'&&info.localFirmware===true};
+    });
+    if(status.canStart&&status.stage==='idle')status.nextStep='Simulate > Scene > Run one lap (仿真 > 场景 > 跑一圈). One click automatically selects the circular course, loads both firmwares and stops at the finish. No manual course selection needed.';
+    return {...status,firmware:{images,loadOnStart:true,requiresCompilation:images.every(item=>item.prebuilt)?false:null,
+      verification:'The lap command checks the running firmware protocol and measures actual feedback.'}};
+  },{capabilities:['workbench']});
+  add('playground_lap_stop','Interrupt the active guided lap and request a confirmed stop. Does not start another lap. Manual driving is separate. Use scope="lap". Omit runRequestId unless targeting a specific request.',fields({scope:option('lap'),runRequestId:string(128)},['scope']),
+    ({runRequestId},tx)=>tx.commit(()=>lapDriver().stop(runRequestId)),{mutates:true,capabilities:['workbench']});
   add('playground_reset_start','Place the paused or ready course vehicle back at the selected scenario start. Preserve current environment, firmware, batteries and guest time. Interrupt an unfinished trial. Pause running firmware first.',fields(),
     (_,transaction)=>transaction.commit(()=>playground().resetStart(transaction.assertCurrent)),{mutates:true,capabilities:['workbench']});
   add('playground_trial_start','Measure the simulated vehicle in native device metres, using simulated seconds. On ground use horizontalDisplacementM (default) to exclude suspension travel. Other courses default to distanceM (3D path). forwardDisplacementM measures signed travel along the initial heading. Bounds are inclusive. Omit bounds to record without grading. Optional durationS finishes on the first sample at or after that simulated time. Does not run or pause firmware.',fields({
@@ -505,8 +540,8 @@ export function registerWorkbenchTools({
   add('playground_course','Inspect land, air or water test areas. Search or paginate, read a scenario with a bounded object-ID sample and total count, or use objectId to inspect one actual contact proxy and its sampled pose. Omitted playgroundId uses the active course.',fields({
     playgroundId:option(...PLAYGROUND_IDS),scenarioId:string(64),objectId:string(128),category:string(64),query:searchText,offset:integer(0,2000),limit:integer(1,12),
   }),args=>playground().inspectCourse({...args,limit:args.limit??6}),{capabilities:['workbench']});
-  add('playground_view','Choose mode vehicle (locate), follow (track) or overview. Alternatively select a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
-    mode:option('vehicle','follow','overview'),scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),observerClarity:{type:'boolean'},
+  add('playground_view','Choose mode course for the active test area (entire lap), vehicle to locate, follow to track, or overview for the entire venue at map scale. Alternatively select a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
+    mode:option('vehicle','follow','overview','course'),scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),observerClarity:{type:'boolean'},
   }),args=>playground().viewCourse(args),{capabilities:['workbench']});
   if(captureDevice){
     add('workbench_capture','Screenshot only the visible 3D device or model view, including the assembly. No playground or running firmware required. For firmware pixels use run_capture. For a scene use playground_capture.',fields(),
@@ -514,7 +549,7 @@ export function registerWorkbenchTools({
     add('run_capture','Screenshot the actual firmware display of one controller. Requires a real guest frame. dominantColors are sampled before compression. Use run_read to check frame availability. A photo of the 3D assembly is a separate workbench_capture.',fields({controllerId:string(64)}),
       ({controllerId='primary'},transaction)=>captureDevice({runtime:targetRuntime(controllerId),controllerId,signal:transaction.signal}),{capabilities:['workbench']});
   }
-  add('playground_capture','Photograph a configured scene camera. Omit cameraId to use the visible scene view, otherwise overview. free/overview/course are observers, which may use clear underwater presentation. Vehicle and mounted cameras retain physical visibility. After playground_view, free captures that view. For the device use workbench_capture or run_capture.',fields({
+  add('playground_capture','For a lap photo or current test area use cameraId="course" directly. Use overview only for the entire venue at map scale. Omit cameraId to use the visible scene view, otherwise overview. free/overview/course are observers, which may use clear underwater presentation. Vehicle and mounted cameras retain physical visibility. After playground_view, free captures that view. For the device use workbench_capture or run_capture.',fields({
     cameraId:string(64),
   }),({cameraId})=>captureScene(playground(),cameraId),{capabilities:['workbench']});
   add('playground_camera_input','Supply one rendered playground picture to a supported guest camera board.',fields({
