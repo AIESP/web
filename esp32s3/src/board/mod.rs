@@ -38,6 +38,7 @@ pub mod dinmeter;
 mod chain_captain;
 mod chain_dualkey;
 pub mod seeed_xiao_ips;
+pub mod seeed_xiao_plus;
 pub mod seeed_ee;
 pub mod seeed_sensecap;
 pub mod seeed_indicator;
@@ -192,6 +193,7 @@ pub fn make_board(name: &str) -> Option<Board> {
         "seeed-reterminal-e1002" => Some(Box::new(seeed_reterminal::SeeedReTerminal::new(seeed_reterminal::Variant::E1002))),
         "seeed-reterminal-e1004" => Some(Box::new(seeed_reterminal::SeeedReTerminal::new(seeed_reterminal::Variant::E1004))),
         "seeed-reterminal-e1003" => Some(Box::new(seeed_reterminal::SeeedReTerminal::new(seeed_reterminal::Variant::E1003))),
+        "seeed-xiao-esp32s3-plus" => Some(Box::<seeed_xiao_plus::XiaoPlus>::default()),
         "seeed-xiao-ips-147" => Some(Box::new(seeed_xiao_ips::SeeedXiaoIps::new(seeed_xiao_ips::IpsSize::Touch147))),
         "seeed-xiao-ips-114" => Some(Box::new(seeed_xiao_ips::SeeedXiaoIps::new(seeed_xiao_ips::IpsSize::Lcd114))),
         "seeed-xiao-ips-096" => Some(Box::new(seeed_xiao_ips::SeeedXiaoIps::new(seeed_xiao_ips::IpsSize::Lcd096))),

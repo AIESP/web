@@ -13,6 +13,7 @@ export function telemetryValues(state,locale='zh-CN'){
   const add=(id,name,value,unit,source,group,timeS=mcuTime,instanceId=null)=>{
     if(Number.isFinite(value))rows.push({id,name,value,unit,source,group,timeS,instanceId});
   };
+  const pwmTime=mcuTime??finite(state?.motorOutput?.guestTime);
   const body=plant?.bodies?.find(item=>item.id==='chassis')??plant?.bodies?.find(item=>item.kind==='dynamic');
   if(body?.linearVelocityMps?.length===3&&body.linearVelocityMps.every(Number.isFinite)){
     const [x,y,z]=body.linearVelocityMps;
@@ -31,6 +32,10 @@ export function telemetryValues(state,locale='zh-CN'){
   }
   for(const servo of state?.servos??[]){
     const name=servo.id==='pan'?tr('水平轴','Pan'):servo.id==='tilt'?tr('俯仰轴','Tilt'):servo.id;
+    if(servo.source==='guest-servo-pwm'){
+      add('servo:'+servo.id+':pulse',name+' · '+tr('脉宽','Pulse width'),servo.pulseWidthUs,'µs',output,'pwm',pwmTime,servo.id);
+      add('servo:'+servo.id+':target',name+' · '+tr('指令角','Command'),servo.targetDegrees,'°',output,'pwm',pwmTime,servo.id);
+    }
     add('servo:'+servo.id,name,servo.positionDegrees,'°',protocol,'device',mcuTime,servo.id);
   }
   for(const [key,zh,name,unit] of [['accelG','加速度','Acceleration','g'],['gyroDps','角速度','Angular velocity','°/s']]){
@@ -39,7 +44,11 @@ export function telemetryValues(state,locale='zh-CN'){
     const source=state.imu.source==='flight'?tr('环境模型输入','Environment model input'):input;
     vector.slice(0,3).forEach((v,i)=>add((key==='accelG'?'imu:':'gyro:')+i,tr(zh,name)+' '+'XYZ'[i],v,unit,source,'device'));
   }
-  for(const motor of state?.motors??[])add('motor:'+motor.id,motor.id,scaled(motor.duty,100),'%',output,'device',mcuTime,motor.id);
+  for(const motor of state?.motors??[]){
+    const signed=Number.isFinite(motor.signedDuty);
+    add('motor:'+motor.id,signed?motor.id+' · '+tr('有向占空比','Signed duty'):motor.id,
+      scaled(signed?motor.signedDuty:motor.duty,100),'%',output,signed?'pwm':'device',signed?pwmTime:mcuTime,motor.id);
+  }
   add('voltage',tr('设备电池电压','Device battery voltage'),Number.isFinite(state?.powerEnvironment?.batteryVoltageUv)?state.powerEnvironment.batteryVoltageUv/1e6:null,'V',input,'device');
   const supply=tr('供电模型','Power model');
   add('battery:volts',tr('整机电池电压','Pack voltage'),plant?.battery?.voltageV,'V',supply,'power',plantTime);

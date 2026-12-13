@@ -247,7 +247,7 @@ export function registerWorkbenchTools({
     apply([{type:'rename',name}],tx);
     return commandOutcome('applied',{name:project().name});
   },{mutates:true});
-  if (createStarter) add('project_create','Save a separate local project without switching away. Choose copy for the current project, stackoma-v6 or servo-bench for a fresh prebuilt example, or blank with a productId for uncompiled source. Copies omit Flash/TF and task history. Open the new entry from the project menu.',fields({
+  if (createStarter) add('project_create','Save a separate local project without switching away. Choose copy for the current project, stackoma-v6, servo-bench or seeed-xiao-robot-kit (editable robot and runnable XIAO Plus PWM test, no encoder feedback) for a fresh example, or blank with a productId for uncompiled source. Copies omit Flash/TF and task history. Open the new entry from the project menu.',fields({
     name:string(240),starter:option(...PROJECT_STARTERS),productId:string(128),
   },['name','starter']),async(args,tx)=>{
     const {project:value,persistent}=await createStarter(args,tx);

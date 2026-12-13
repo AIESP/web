@@ -991,6 +991,11 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           if(band!=='mobile')dockPanels.open('build-output');
           dockPanels.open('code');setOverlay(null);
         }
+        if(request.starter==='seeed-xiao-robot-kit'){
+          await setSpace('build');
+          showResource('models',{reveal:false});
+          dockPanels.open('serial');dockPanels.open('models');setOverlay(null);
+        }
         if(request.starter==='servo-bench'){
           await setSpace('build');
           showResource('accessories',{reveal:false});

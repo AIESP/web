@@ -4,7 +4,7 @@ import {readProjectZip} from './project-zip.js';
 
 const benchUrl=new URL('./examples/servo-bench/servo-bench.aiesp.zip',import.meta.url);
 const benchDigest='4494247047735c57e22ead30cac22274a7a8d3ba58b6f23766b6da69d270e62f';
-export const PROJECT_STARTERS=['blank','copy','servo-bench','stackoma-v6'];
+export const PROJECT_STARTERS=['blank','copy','servo-bench','stackoma-v6','seeed-xiao-robot-kit'];
 
 async function readBench({fetchImpl,validateScene}){
   const response=await fetchImpl(benchUrl,{credentials:'same-origin',redirect:'error'});
@@ -39,7 +39,9 @@ export async function createProjectFromStarter({starter,name,productId},
     const value=independent(controller.get());
     return commit(()=>store.save(value,options));
   }
-  const template=starter==='servo-bench'?readBench:(await import('./examples/stackoma-v6/starter.js')).readStackomaV6Template;
+  const template=starter==='servo-bench'?readBench:
+    starter==='seeed-xiao-robot-kit'?(await import('./examples/seeed-xiao-robot-kit/starter.js')).readXiaoRobotTemplate:
+    (await import('./examples/stackoma-v6/starter.js')).readStackomaV6Template;
   const {project,assets}=await template({fetchImpl,validateScene});
   checkCurrent();
   return commit(()=>store.importArchive(independent(project),assets,options));

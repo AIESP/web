@@ -16,6 +16,21 @@ const catalogBody=await readFile(values.catalog),catalog=JSON.parse(catalogBody)
 if(positionals.length)assert.equal(products.length,new Set(positionals).size);
 const nativeFetch=globalThis.fetch,rows=[];
 globalThis.fetch=async input=>{const url=new URL(input);assert.equal(url.protocol,'file:');const file=fileURLToPath(url);assert.ok(path.resolve(file).startsWith(assets+path.sep));const bytes=await readFile(file);if(url.searchParams.has('sha256'))assert.equal(sha(bytes),url.searchParams.get('sha256'),'Loaded geometry cache identity');return new Response(bytes,{status:200});};
+// CPU ray tests need projection geometry, not a DOM image decoder. Require
+// the original JPEG/PNG bytes and their digest. The browser smoke test also
+// loads the actual GPU texture with the unmodified Three.js image loader.
+const loadTexture=THREE.TextureLoader.prototype.loadAsync;
+THREE.TextureLoader.prototype.loadAsync=async input=>{
+  const url=new URL(input);
+  assert.match(url.searchParams.get('sha256'),/^[a-f0-9]{64}$/);
+  const bytes=Buffer.from(await (await fetch(url)).arrayBuffer());
+  // Seeed serves xiaoesp32s3plus.png with image/png but the retained
+  // payload is JFIF. Detect the actual format without recompressing it.
+  const png=bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a';
+  const jpeg=bytes.subarray(0,3).toString('hex')==='ffd8ff'&&bytes.subarray(-2).toString('hex')==='ffd9';
+  assert.ok(png||jpeg,'Unsupported Seeed photo encoding');
+  return new THREE.Texture();
+};
 const hitFrom=(objects,origin,direction)=>new THREE.Raycaster(origin,direction,0,5000).intersectObjects(objects,true).find(hit=>hit.object.userData.inputOccluder||hit.object.userData.screen||hit.object.userData.control);
 try {
  for(const product of products){
@@ -52,4 +67,4 @@ try {
   model.dispose();model.group.traverse(o=>{o.geometry?.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());});console.log(product.id+' pass');
  }
  await mkdir(path.dirname(values.output),{recursive:true});await writeFile(values.output,JSON.stringify({checkedAt:new Date().toISOString(),catalogSha256:sha(catalogBody),environment:'Node.js '+process.versions.node,devices:rows},null,2)+'\n');console.log(JSON.stringify({devices:rows.length,framebufferRays:rows.reduce((n,r)=>n+r.framebufferRays.length,0),visibleButtons:rows.reduce((n,r)=>n+r.visibleButtonRays.length,0),status:'pass'}));
-}finally{globalThis.fetch=nativeFetch;}
+}finally{globalThis.fetch=nativeFetch;THREE.TextureLoader.prototype.loadAsync=loadTexture;}

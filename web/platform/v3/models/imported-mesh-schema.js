@@ -155,7 +155,7 @@ export function validateModelProductBindings(value, nodes) {
 }
 
 export function validateImportedMeshModel(value) {
-  fields(value, ['kind','id','name','assemblyId','assetId','pose','nodes','placements','mount','source','productBindings'], 'Imported mesh');
+  fields(value, ['kind','id','name','assemblyId','assetId','pose','nodes','placements','mount','source','productBindings','bindingPresets'], 'Imported mesh');
   if (value.kind !== IMPORTED_MESH_KIND) invalid('Expected an imported mesh.');
   const {nodes, byId} = declaredNodes(value.nodes);
   const placements = value.placements ?? [];
@@ -203,6 +203,9 @@ export function validateImportedMeshModel(value) {
     pose:validateMeshPose(value.pose ?? identityMeshPose()),
     nodes,
     ...(value.productBindings === undefined ? {} : {productBindings:validateModelProductBindings(value.productBindings,nodes)}),
+    // Templates for empty sockets, never live controller references. They
+    // survive unmounting the board, so no catalog re-fetch is needed to refit.
+    ...(value.bindingPresets === undefined ? {} : {bindingPresets:validateModelProductBindings(value.bindingPresets,nodes)}),
     placements:normalizedPlacements,
     ...(value.mount === undefined ? {} : {mount:mount(value.mount)}),
     source:{

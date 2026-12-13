@@ -886,7 +886,14 @@ function renderAccessories() {
   sceneView?.setAssemblyPoses?.(draftGraph?.positions3d||{});
   sceneView?.setAssemblyRotations?.(draftGraph?.rotations3d||{});
   sceneView?.setAssemblyPresentation?.(assemblyPresentation);
-  sceneView?.setAccessories(visualDevices.map(item => { const value = definition(item.catalogId),applied=scene.accessories.find(d=>d.id===item.id),wiring=applied?.wiring||{mode:'visual'},assemblyConnection=draftGraph?.links.find(link=>link.kind==='cable'&&link.a&&link.b?.nodeId===item.id)||null;return value && {...value, instanceId: item.id, modelPorts:assemblyPresentation?.ports.find(node=>node.id===item.id)?.ports||[], wiring,assemblyManaged:!!assemblyWorkbench,assemblyConnection,physicalButtonSupported:!!(applied&&(unitButtonRoute(product(),applied,value,scene,catalog)||unitDualButtonRoute(product(),applied,value,scene,catalog))), physicalSupported:!!(applied&&physicalAccessoryRoute(product(),applied,value,scene,catalog)), connected:accessoryInputState.find(state=>state.accessoryId===item.id)?.connected ?? true,effectiveConnected:accessoryInputState.find(state=>state.accessoryId===item.id)?.effectiveConnected ?? true}; }).filter(Boolean));
+  // An imported kit supplies its own mechanical parts. Keep local electrical
+  // entries in the wiring graph even when the user removes their 3D body.
+  const previews=visualDevices.filter(item=>{
+    const part=scene.accessories.find(applied=>applied.id===item.id);
+    return !(part?.catalogId.startsWith('local:')&&part.wiring?.mode==='visual'&&
+      part.parameters?.modelId&&part.parameters?.nodeId);
+  });
+  sceneView?.setAccessories(previews.map(item => { const value = definition(item.catalogId),applied=scene.accessories.find(d=>d.id===item.id),wiring=applied?.wiring||{mode:'visual'},assemblyConnection=draftGraph?.links.find(link=>link.kind==='cable'&&link.a&&link.b?.nodeId===item.id)||null;return value && {...value, instanceId: item.id, modelPorts:assemblyPresentation?.ports.find(node=>node.id===item.id)?.ports||[], wiring,assemblyManaged:!!assemblyWorkbench,assemblyConnection,physicalButtonSupported:!!(applied&&(unitButtonRoute(product(),applied,value,scene,catalog)||unitDualButtonRoute(product(),applied,value,scene,catalog))), physicalSupported:!!(applied&&physicalAccessoryRoute(product(),applied,value,scene,catalog)), connected:accessoryInputState.find(state=>state.accessoryId===item.id)?.connected ?? true,effectiveConnected:accessoryInputState.find(state=>state.accessoryId===item.id)?.effectiveConnected ?? true}; }).filter(Boolean));
   if (embedded && !$('accessory-list')) {
     const details = element('details', 'embed-accessories'); details.id = 'embed-accessories';
     const summary = element('summary', '', '配件与 GPS 数据'), content = element('div'); content.id = 'accessory-list'; details.append(summary, content); $('session-tools-mount').after(details);
