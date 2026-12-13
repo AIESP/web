@@ -1,5 +1,6 @@
 import {buildRunIssueUrl,redactIssueText} from './firmware-run-ui.js';
 import {burnerProjectUrl} from './firmware-download-access.js';
+import {requestsStackomaLap,workbenchEntry} from './stackoma-lap-entry.js';
 
 export function expectedCancellation(error) {
   return ['FETCH_ABORTED','FLASH_CANCELLED','RECOVERY_CANCELLED','SESSION_REPLACED'].includes(error?.code)||error?.name==='AbortError';
@@ -22,6 +23,14 @@ export function showErrorDialog({error,message,context={},kind='operation'}={}) 
   const retry=kind==='page' && document.documentElement.dataset.v3Startup==='failed';
   const actions=node('div',null,'dialog-actions'),close=node('button',retry?'重新加载':'返回工作台','button'),report=node('a','报告问题 ↗','button primary');close.type='button';
   report.id='report-runtime-issue';report.target='_blank';report.rel='noopener noreferrer';report.href=buildRunIssueUrl({...context,state:{...context.state,lastError:error}});
+  if(retry&&requestsStackomaLap(location.href)){
+    const back=node('a','返回普通工作台','error-source-link');
+    back.href=workbenchEntry(location.href);dialog.append(back);
+  }
+  if(error?.code==='INCOMPLETE_IMAGE'&&context.product?.id==='m5stack-k151'&&document.body.dataset.mode==='studio'){
+    const demo=node('a','用内置双主控固件跑一圈 ↗','error-source-link');
+    demo.href=workbenchEntry(location.href,{lap:true});demo.target='_blank';demo.rel='noopener noreferrer';dialog.append(demo);
+  }
   const officialUrl=burnerProjectUrl(error?.details?.url);
   if(officialUrl&&['FIRMWARE_AUTH_REQUIRED','FIRMWARE_DOWNLOAD_RESPONSE'].includes(error?.code)){
     const official=node('a','前往 M5Burner 验证并下载 ↗','error-source-link');official.href=officialUrl;official.target='_blank';official.rel='noopener noreferrer';dialog.append(official);

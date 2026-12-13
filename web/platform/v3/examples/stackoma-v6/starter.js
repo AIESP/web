@@ -5,6 +5,8 @@ import {STACKOMA_RECOVERY_ASSETS} from './recovery-assets.js';
 
 export const STACKOMA_EXAMPLE_ID = 'example-stackoma-v6-drive';
 const ARCHIVE = new URL('./stackoma-v6.aiesp.zip',import.meta.url);
+// Pages can retain an older, still-cacheable ZIP across a firmware release.
+ARCHIVE.searchParams.set('v',STACKOMA_RECOVERY_ASSETS.archiveSha256.slice(0,16));
 
 export async function readStackomaV6Template({validateScene,fetchImpl}) {
   const response = await fetchImpl(ARCHIVE,{credentials:'same-origin',redirect:'error'});

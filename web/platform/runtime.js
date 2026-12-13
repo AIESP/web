@@ -661,7 +661,11 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     requireValue(source && typeof source === 'object', 'FIRMWARE_REQUIRED', 'Select a firmware manifest or merged flash image first.');
     const cfg = runtimeConfig(), c5=isC5Board(cfg.board), sramOnly=isSramOnlyBoard(cfg.board), sramChip=isS2Board(cfg.board)?'S2':isH2Board(cfg.board)?'H2':'C5', files = [], receipts = [];
     requireValue(source.bootMode===undefined||['rom','app-direct'].includes(source.bootMode),'INVALID_BOOT_MODE','Unknown firmware boot mode.');
-    requireValue(!source.bootMode||!source.manifestUrl&&!source.files&&(source.url&&!source.file||(sramOnly||c5)&&source.file&&!source.url),'INVALID_BOOT_MODE','Explicit boot mode needs a remote raw image, or a local C5/SRAM image.');
+    // The target panel preserves the user's explicit boot mode for local BINs
+    // too. ROM still requires a merged image. App-direct always validates the
+    // image for this board and never acts as a fallback for a failed ROM load.
+    requireValue(!source.bootMode||!source.manifestUrl&&!source.files&&!!source.url!==!!source.file,
+      'INVALID_BOOT_MODE','Explicit boot mode requires one local or remote BIN file.');
     requireValue(source.archive===undefined||validFirmwareArchive(source)&&!source.file&&!source.files,'INVALID_FIRMWARE_ARCHIVE','ZIP 固件必须指定唯一 BIN 文件名及其 SHA-256。');
     requireValue(!sramOnly||source.bootMode!=='rom'&&!['build','segments','merged'].includes(source.format),`${sramChip}_SRAM_REQUIRED`,'This board accepts one SRAM application with app-direct startup; merged ROM/IDF builds are unsupported.');
     let total = 0;

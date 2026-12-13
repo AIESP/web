@@ -23,6 +23,9 @@ import {MAX_FIRMWARE_FILE_BYTES} from './firmware-limits.js';
 import {isPressControl,controlInput,shouldCaptureMappedKey} from './control-input.js';
 import {loadCatalog, createDefaultScene, validateScene, encodeScene, decodeScene, createLocalAccessory, importLocalAccessory, exportLocalAccessory, saveLocalAccessory, listLocalAccessories, removeLocalAccessory, firmwareSourceMatches} from './catalog.js';
 import {createPlatformRuntime, validateMergedImage} from './runtime.js';
+import {createDeviceStorage} from './device-storage.js';
+import {createSdCardStorage} from './sd-card-storage.js';
+import {requestsStackomaLap} from './stackoma-lap-entry.js';
 import {inspectLocalBuild} from './local-firmware.js';
 import {isC5Board,isSramOnlyBoard,isS2Board,isS31Board,validateAppImage} from './app-image.js';
 import {installAutomation} from './automation.js';
@@ -115,7 +118,9 @@ const errorMessages = {
   HTTP_ERROR: '固件下载失败，请检查来源地址或稍后重试。',
   FETCH_FAILED: '固件下载失败：网络或上游跨域限制。可下载原始文件后通过“本地文件”加载；本站无法修改上游 CORS 设置。',
   FIRMWARE_RELAY_FAILED: '固件下载中继暂时不可用，可稍后重试，或下载原文件后校验导入。',
-  INCOMPLETE_IMAGE: '需要从地址 0 开始的完整 Flash 镜像。单独 app.bin 请改用包含启动镜像的清单。',
+  EXAMPLE_UNAVAILABLE: '内置示例下载失败。请检查网络后重试，或返回工作台打开已有项目。',
+  INVALID_EXAMPLE: '内置示例未通过完整性校验，已停止加载。请刷新后重试，或返回工作台打开已有项目。',
+  INCOMPLETE_IMAGE: '请选择从地址 0 开始的合并镜像，或选择包含 flasher_args.json、引导程序、分区表和应用固件的构建目录。单独的 app.bin 无法从 ROM 启动。',
   AMBIGUOUS_FLASH_LAYOUT: '镜像中发现多个有效分区表，请提供带明确烧录地址的构建清单。',
   C5_SRAM_REQUIRED: '此直启入口仅接受 C5 SRAM 应用。完整出厂镜像请按 ROM/Flash 布局加载，并保留其原始字节。',
   C5_APP_DIRECT_REQUIRED: '此 C5 裸机镜像需要明确选择“SRAM 应用直启”地址类型，或在 API 中指定 bootMode:"app-direct"。',
@@ -1374,7 +1379,8 @@ async function init(workbenchModules) {
   try { localDefinitions = listLocalAccessories(); } catch (error) { report(error); }
   let restored, invalidRecording = false;
   const params = new URLSearchParams(location.hash.slice(1));
-  const pageStore=pageStoreFor(params),navigationType=performance.getEntriesByType('navigation')[0]?.type||(performance.navigation?.type===1?'reload':'navigate'),savedPage=canRecoverPage(location.hash,navigationType)?pageStore?.read():null;
+  const lapDemo=!!workbenchModules&&!embedded&&requestsStackomaLap(location.href);
+  const pageStore=lapDemo?null:pageStoreFor(params),navigationType=performance.getEntriesByType('navigation')[0]?.type||(performance.navigation?.type===1?'reload':'navigate'),savedPage=canRecoverPage(location.hash,navigationType)?pageStore?.read():null;
   // Register before component teardown: pagehide listeners on Window run in registration order.
   let pageRecoveryReady=false;
   if(pageStore)pageAutosave=mountPageAutosave({window,snapshot:recoverySnapshot,store:pageStore,enabled:()=>pageRecoveryReady,onError:error=>{if(error?.code!=='PAGE_STATE_REVIEW_REQUIRED')toast('浏览器未能自动保存页面，请导出配置备份。',true);}});
@@ -1382,7 +1388,7 @@ async function init(workbenchModules) {
     try { restored = decodeScene(params.get('scene')); validatePortable(restored); }
     catch (error) { restored = null; report(error); log('[SCENE] 无法加载共享配置，已回到默认设备。\n'); }
   }
-  scene = savedPage?.scene || restored || defaultFirmware(createDefaultScene(catalog));
+  scene = lapDemo ? createDefaultScene(catalog) : savedPage?.scene || restored || defaultFirmware(createDefaultScene(catalog));
   if (savedPage||restored) preserveUnspecifiedFirmware = !scene.firmware;
   if(savedPage?.ui.recording&&validateRecording(savedPage.ui.recording).valid)recordingDocument=clone(savedPage.ui.recording);
   if (!savedPage&&params.has('recording')) {
@@ -1395,7 +1401,13 @@ async function init(workbenchModules) {
   window.addEventListener('pagehide',event=>{if(!event.persisted)hintLayout.dispose();});
   sceneView = createSceneView($('scene-mount'), {frontByDefault:!!workbenchModules,onSourcePortProjection:projection=>hintLayout.update(projection),getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,rotation,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能变更对象。');return assemblyWorkbench.edit(rotation?{type:'rotation3d',id:nodeId,rotation}:{type:'position3d',id:nodeId,position:positionMm});}});
   let copyNetworkPassword;
-  runtime = createPlatformRuntime({catalog, onEvent: onRuntimeEvent,bindNetworkPasswordCopy:copy=>{copyNetworkPassword=copy;}});
+  // Both demo controllers use fresh, page-local Flash and TF. Do not even
+  // open the last device's storage while the shell is being constructed.
+  const createRuntime=options=>createPlatformRuntime({catalog,...options,...(lapDemo?{
+    deviceStorage:createDeviceStorage({indexedDB:null,dbName:'aiesp-lap-device'}),
+    sdStorage:createSdCardStorage({indexedDB:null,dbName:'aiesp-lap-tf'}),
+  }:{})});
+  runtime = createRuntime({onEvent:onRuntimeEvent,bindNetworkPasswordCopy:copy=>{copyNetworkPassword=copy;}});
   imuLink = createSceneImuLink({getContext:imuLinkContext, send:sample => runtime.setImu(sample), onError:report});
   humanButtons = createHumanButtonController({send: event => runtime.input(controlInput(event,product())), isRunning: () => status === 'running' && !sceneView?.previewOnly, onError: report,
     onVisual: (id, pressed) => document.querySelectorAll('.device-button').forEach(button => { if (button.dataset.control === id) button.classList.toggle('pressed', pressed); }),
@@ -1486,7 +1498,7 @@ async function init(workbenchModules) {
   if(workbenchModules){
     connectionResize?.dispose();
     const {mountV3Workbench,createWorkbenchServices,mountWorkbenchFeatures,usePulseBrand}=workbenchModules;
-    phase('正在打开项目…');
+    phase(lapDemo?'正在加载绕圈演示和双主控固件…':'正在打开项目…');
     const getScene=()=>{
       const current=portableScene();
       if (loadedFirmware?.source==='local') current.firmware=null;
@@ -1500,7 +1512,7 @@ async function init(workbenchModules) {
         if(await recoverFirmwareDownload({error,source}))return true;
         throw Object.assign(new Error('已取消下载恢复。'),{code:'RECOVERY_CANCELLED'});
       },
-      createTargetRuntime:()=>installAutomation(createPlatformRuntime({catalog}),{target:Object.create(null)}),
+      createTargetRuntime:()=>installAutomation(createRuntime(),{target:Object.create(null)}),
       defaultExample:!savedPage&&!restored&&!recordingDocument&&new URLSearchParams(location.search).get('example')!=='none',
       applyAssemblyGraph:apply=>assemblyWorkbench.apply({onApply:next=>configure(next,{configureProject:apply})}),
       viewportWidth:()=>document.documentElement.clientWidth,onError:report});
@@ -1526,7 +1538,7 @@ async function init(workbenchModules) {
         start:doRun,
         pause:async()=>{await releaseViewInputs();return services.execute('run_pause');},
         restart:async()=>{await releaseViewInputs();return services.execute('run_restart');},
-        share:async()=>{const url=services.project.share();await copy(url,'项目链接已复制。','浏览器未允许复制，请使用“导出项目”保存项目包。');},
+        share:async()=>{const url=services.project.share();await copy(url,lapDemo?'演示链接已复制，打开后会从起点重新发车。':'项目链接已复制。','浏览器未允许复制，请使用“导出项目”保存项目包。');},
       },
       services:{...services,firmware:{...services.firmware,mountFirmwareEditor:async options=>(await import('./v3/firmware/editor.js')).mountFirmwareEditor(options)},...oldOverrides},onError:report});
     services.setWorkbench(workbench);
@@ -1543,9 +1555,18 @@ async function init(workbenchModules) {
     // The host controller is drawn first. Let the project's assembly replace
     // it before exposing either the canvas or the workbench automation API.
     await workbench.projectModels?.initialViewReady;
+    if(lapDemo)await workbench.setSpace('simulate');
     Object.defineProperty(window,'aiespWorkbench',{value:workbench,configurable:true});
     delete document.documentElement.dataset.v3Startup;
     document.getElementById('v3-startup')?.remove();
+    if(lapDemo){
+      // Keep the same status, telemetry, stop command and braking checks as
+      // clicking Run one lap. A failed template load must never fall back
+      // to starting a previous project's MCU.
+      try { await services.execute('playground_lap_run',{scenarioId:'circle-lap'}); }
+      catch(error) { report(error,{kind:'startup'}); }
+      return;
+    }
   }
   const startup = sharedStartup(params, {restored:savedPage?null:restored, product: product(), recording: recordingDocument, invalidRecording});
   const describeStartup = message => { text('empty-description', message); text('load-status', message); };

@@ -14,6 +14,8 @@ The product is the unit of configuration: chip, memory, display, controls, conne
 
 ## Try it
 
+[Watch Stackoma V6 drive one lap](https://aiesp.github.io/web/platform/?workbench=3&lang=en&demo=stackoma-lap) in a temporary workbench with both firmware builds included. The demo starts automatically and checks the stop after the finish line. Save a copy from the project menu to keep changes.
+
 [Engineering walkthrough (中文)](engineering-workflows-20261212.md) covers editing the two Stackoma controllers, tracing a wheel to its power supply, constructing a servo rig and measuring motion in a test environment.
 
 [Agent guide and both skills](https://aiesp.github.io/web/platform/agents.html) · [Markdown guide](https://aiesp.github.io/web/platform/agents.md) · [llms.txt](https://aiesp.github.io/web/llms.txt)

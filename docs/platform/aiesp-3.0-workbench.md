@@ -67,6 +67,8 @@ Enter 发送，Shift+Enter 换行。对话显示模型等待、思考和输出�
 
 ## Stackoma V6 默认示例
 
+[直接运行一次定圆绕圈演示](https://aiesp.github.io/web/platform/?workbench=3&lang=zh-CN&demo=stackoma-lap)。演示只在当前页面运行，使用内置双主控固件。已有项目或本地镜像无法启动时，仍可从项目菜单打开这项演示。要保留演示中的编辑，选择「另存为项目并打开」。
+
 首次打开 3.0 的浏览器会载入 Stackoma V6。已有项目从自己的记录恢复，也可在项目菜单打开示例。包里有完整装配、StackChan K151 和 Core2 v1.1 两个主控、独立固件目录，以及可直接装载的 ESP-IDF 仿真产物。通用 GLB 导入也使用同一套模型和 ZIP 机制。导入件可以选中节点、修改位姿并挂到仿真刚体，网页 AI 能读取和应用同样的操作。[装配来源](https://stackchan-v6-assembly.zhuzhe1983.chatgpt.site/) · [示例项目包](../../web/platform/v3/examples/stackoma-v6/stackoma-v6.aiesp.zip)
 
 进入「仿真」→「场景」点「跑一圈」，小车会自动完成定圆测试并在起点附近停稳。查看[绕圈操作、自动判定与测试记录](playgrounds.md)。也可以在画面下方手动前进、停车或运行短程演示。机头通过逻辑链路发送动作包，底盘固件等待真实反馈，再通过 Servo2 和左右两路 RS485 驱动轮足。两块主控的手动启动、暂停和重启由顶部统一控制。电源区可单独断开电池或某一路供电，检查轮端电压、反馈状态和停车结果。[固件构建与测试](../../examples/stackoma-v6/README.md) · [轮足和供电模型](../../web/platform/v3/examples/stackoma-v6/plant.md)

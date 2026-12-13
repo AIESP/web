@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {inspectLocalBuild, assembleLocalFirmware} from '../web/platform/local-firmware.js';
 import {validateMergedImage} from '../web/platform/runtime.js';
+import {checkTargetImport} from '../web/platform/v3/firmware/target-panel.js';
 const flashBytes=16*1024*1024;
 const file=(name,data,path)=>{const result=new File([data],name);if(path)Object.defineProperty(result,'webkitRelativePath',{value:path});return result;};
 const image=(chip=9)=>{const bytes=new Uint8Array(64);bytes[0]=0xe9;bytes[1]=1;bytes[12]=chip;new DataView(bytes.buffer).setUint32(28,4,true);return bytes;};
@@ -13,6 +14,13 @@ let inspect=await inspectLocalBuild([config(),boot,part,app]);assert.equal(inspe
 inspect=await inspectLocalBuild([config(),app]);assert.deepEqual(inspect.missingFiles,['bootloader/bootloader.bin','partition_table/partition-table.bin']);
 await fail(()=>assembleLocalFirmware({format:'build',files:[config(),app]},opts),'LOCAL_FILES_MISSING');
 const events=[];let merged=await assembleLocalFirmware({format:'build',files:[config(),boot,part,app]},{...opts,onRead:e=>events.push(e)});assert.equal(merged.partitionTableOffset,0x9000);assert.equal(merged.data[0x10000],255);assert.equal(merged.data[0x20000],0xe9);assert.equal(events.length,6);validateMergedImage(merged.data,'stopwatch',flashBytes,{partitionTableOffset:0x9000});
+const selectedTarget={board:'stackchan',flashMb:16};
+assert.equal(await checkTargetImport({format:'build',files:[config(),boot,part,app]},selectedTarget),true);
+assert.equal(await checkTargetImport({file:file('merged.bin',merged.data),bootMode:'rom'},selectedTarget),true);
+await fail(()=>checkTargetImport({file:app,bootMode:'rom'},selectedTarget),'INCOMPLETE_IMAGE');
+await fail(()=>checkTargetImport({format:'build',files:[config(),app]},selectedTarget),'LOCAL_FILES_MISSING');
+await fail(()=>checkTargetImport({file:file('empty.bin',''),bootMode:'rom'},selectedTarget),'INVALID_FILE');
+await fail(()=>checkTargetImport({format:'build',files:[config(),boot,part,app]},{board:'esp32h2',flashMb:4}),'INVALID_BOOT_MODE');
 const nessoOpts={board:'nesso-n1',flashBytes};
 const nessoBuild={format:'build',files:[config({extra_esptool_args:{chip:'esp32c6'}}),file('bootloader.bin',image(13)),part,file('custom.bin',image(13))]};
 const nesso=await assembleLocalFirmware(nessoBuild,nessoOpts);validateMergedImage(nesso.data,'nesso-n1',flashBytes,{partitionTableOffset:0x9000});

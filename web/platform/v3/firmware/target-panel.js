@@ -1,9 +1,28 @@
 import {firmwareEntry} from './source-navigation.js';
+import {validateMergedImage} from '../../runtime.js';
+import {isSramOnlyBoard,validateAppImage} from '../../app-image.js';
+import {assembleLocalFirmware} from '../../local-firmware.js';
+import {MAX_FIRMWARE_FILE_BYTES} from '../../firmware-limits.js';
 import {firmwaresForProduct} from '../../firmware-target.js';
 import {firmwareSourceMatches} from '../../catalog.js';
 import {prepareBurnerSource} from '../../m5burner-download-ui.js';
 import {firmwareRecoverySource,recoverFirmwareDownload} from '../../firmware-download-recovery.js';
 import {confirmFirmwareRun} from '../../firmware-run-ui.js';
+
+// Reject a wrong file before the project loses its previous bootable selection.
+// Loading still verifies the stored bytes and checks the current target again.
+export async function checkTargetImport(source,{board,flashMb}){
+  const sram=isSramOnlyBoard(board),flashBytes=(flashMb??(sram?4:8))*1024*1024;
+  if(source.format==='build'){
+    if(sram)throw Object.assign(new Error('This board requires a single SRAM application.'),{code:'INVALID_BOOT_MODE'});
+    const local=await assembleLocalFirmware(source,{board,flashBytes});
+    return validateMergedImage(local.data,board,flashBytes,{partitionTableOffset:local.partitionTableOffset});
+  }
+  if(!source.file.size||source.file.size>MAX_FIRMWARE_FILE_BYTES)throw Object.assign(new Error('Select a nonempty BIN file up to 256 MiB.'),{code:'INVALID_FILE'});
+  const bytes=new Uint8Array(await source.file.arrayBuffer());
+  if(source.bootMode==='app-direct')return validateAppImage(bytes,board,flashBytes);
+  return validateMergedImage(bytes,board,flashBytes);
+}
 
 // A target is an independent guest, not a selection that replaces the primary.
 // Source drafts are kept by controller; only Load mutates that guest's runtime.
@@ -61,7 +80,8 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
   const drafts=new Map();
   function report(error){
     const cancelled=['FETCH_ABORTED','RECOVERY_CANCELLED'].includes(error.code)||error.name==='AbortError';
-    feedback.textContent=cancelled?tr('已取消下载，当前运行实例保持不变。','Download cancelled; the running guest was preserved.'):error.message;
+    feedback.textContent=cancelled?tr('已取消下载，当前运行实例保持不变。','Download cancelled; the running guest was preserved.'):
+      error.code==='INCOMPLETE_IMAGE'?tr('请选择完整 Flash 镜像或导入整个构建目录。','Choose a merged flash image or the full build directory.'):error.message;
     feedback.dataset.error=String(!cancelled);if(!cancelled)onError(error);
   }
   function saveDraft(){if(activeId)drafts.set(activeId,{mode:mode.value,firmwareId:catalog.value,url:url.value,hash:hash.value,kind:kind.value,boot:boot.value,remoteBoot:remoteBoot.value});}
@@ -98,7 +118,8 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
     const previous=changed?null:catalog.value;
     catalog.replaceChildren(...entries.map(item=>{const option=new win.Option(item.name,item.id);option.disabled=!item.source||['unavailable','unverified'].includes(item.status);return option;}));
     if(!entries.length)catalog.append(new win.Option(tr('此主控暂无可用固件','No firmware published for this controller'),''));
-    const draft=drafts.get(id);
+    const draft=drafts.get(id),sram=isSramOnlyBoard(getProduct(target.scene.productId)?.runtime?.board);
+    boot.querySelector('[value="rom"]').disabled=sram;
     if(changed){
       const known=entries.find(item=>firmwareSourceMatches(item.source,target.scene.firmware));
       mode.value=draft?.mode??(known?'catalog':'project');catalog.value=draft?.firmwareId??known?.id??catalog.options[0]?.value??'';
@@ -106,6 +127,7 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
       kind.value=draft?.kind??(target.scene.firmware?.manifestUrl?'manifest':'merged');boot.value=draft?.boot??'rom';
       remoteBoot.value=draft?.remoteBoot??target.scene.firmware?.bootMode??'auto';
     } else if(previous)catalog.value=previous;
+    if(sram)boot.value='app-direct';
     if(mode.selectedOptions[0]?.disabled)mode.value='project';
     build.disabled=firmware.attached()&&!firmware.supportsProduct(getProduct(target.scene.productId),{controllerId:id});
     build.textContent=firmware.attached()?tr('编译此主控','Build this controller'):tr('连接编译宿主','Connect compiler');
@@ -156,6 +178,9 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
     if(accepted.length>1&&!accepted.some(file=>file.name==='flasher_args.json'))throw new Error(tr('多个镜像需要同时导入 flasher_args.json。','Import flasher_args.json with multiple images.'));
     const source=accepted.some(file=>file.name==='flasher_args.json')?{format:'build',files:accepted}:accepted.length===1?{file:accepted[0],bootMode:boot.value}:null;
     if(!source)throw new Error(tr('请选择一个 BIN，或包含烧录清单的构建目录。','Choose one BIN or a build directory with a flash manifest.'));
+    const version=generation,target=project.controller.getTarget(id);
+    await checkTargetImport(source,getProduct(target.scene.productId).runtime);
+    if(disposed||version!==generation||id!==selected()||target.scene.productId!==project.controller.getTarget(id).scene.productId)return;
     await project.importTargetFirmware(id,source);
     if(id===selected()){mode.value='project';paintMode();feedback.dataset.error='false';feedback.textContent=tr('文件已保存到此主控；点击装载后生效。','Files saved for this controller. Load to apply them.');refresh();}
   }

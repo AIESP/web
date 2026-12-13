@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createDefaultScene,validateScene} from '../web/platform/catalog.js';
 import {createWorkbenchServices} from '../web/platform/v3/workbench-services.js';
+import {requestsStackomaLap,workbenchEntry} from '../web/platform/stackoma-lap-entry.js';
 import {createProjectStore,hashProjectBytes} from '../web/platform/v3/project-storage.js';
 import {controllerIdentity,projectPlantBodies} from '../web/platform/v3/controller-identity.js';
 import {readProjectZip} from '../web/platform/v3/project-zip.js';
@@ -211,7 +212,31 @@ test('a partial primary replacement failure restores the owning project without 
   assert.equal((await primary.observe()).scene.productId,'board-a');assert.deepEqual(await peer.observe(),secondary);
 });
 
-async function stackomaFixture(t,{corrupt=true}={}){
+const workbenchUrl='https://example.com/web/platform/?workbench=3&lang=zh-CN';
+const demoUrl=workbenchEntry(workbenchUrl,{lap:true});
+test('the fixed demo is distinct from a project, shared scene, arbitrary action or recording',()=>{
+  assert.equal(demoUrl,workbenchUrl+'&demo=stackoma-lap');
+  assert.equal(workbenchEntry(demoUrl),workbenchUrl);
+  assert.equal(workbenchEntry(workbenchUrl+'&example=none#project=my-private-project',{lap:true}),demoUrl);
+  assert.equal(requestsStackomaLap(demoUrl),true);
+  for(const value of [workbenchUrl,demoUrl.replace('=3','=2'),demoUrl.replace('stackoma-lap','other'),
+    ...['&example=none','&workbench=3','&demo=stackoma-lap','&command=run_start','#scene=abc','#project=abc','#recording=abc','#autostart=1'].map(s=>demoUrl+s)]){
+    assert.equal(requestsStackomaLap(value),false,value);
+  }
+});
+
+test('an unavailable or modified demo archive stops startup before recovering any active project or firmware',async()=>{
+  for(const [body,status,code] of [['unavailable',404,'EXAMPLE_UNAVAILABLE'],['invalid',200,'INVALID_EXAMPLE']]){
+    const primary=guest('board-a'),access=[];
+    await assert.rejects(createWorkbenchServices({api:primary,catalog,pageUrl:demoUrl,
+      getScene:()=>createDefaultScene(catalog,'board-a'),defaultExample:true,
+      storage:{getItem:k=>access.push(k),setItem:k=>access.push(k)},
+      browserFetch:async()=>new Response(body,{status})}),{code});
+    assert.deepEqual(access,[]);assert.deepEqual(primary.calls,[]);
+  }
+});
+
+async function stackomaFixture(t,{corrupt=true,demo=false}={}){
   const catalog=Object.fromEntries(await Promise.all(['products','accessories','firmwares'].map(async name=>[
     name,JSON.parse(await readFile(new URL(`../web/platform/catalog/${name}.json`,import.meta.url),'utf8')).items,
   ])));
@@ -221,14 +246,37 @@ async function stackomaFixture(t,{corrupt=true}={}){
   broken.models[0].pose.positionM[0]+=.007;broken.files['firmware/primary/main/user-note.c']='// preserve user source\n';
   const store=createProjectStore({name:`target-repair-${++sequence}`,indexedDB:null});
   await store.importArchive(broken,seed.assets,{validateScene:validate,expectedRevision:null});
-  const primary=guest(broken.scene.productId,catalog),peers=[];
+  const primary=guest(broken.scene.productId,catalog),peers=[],access=[];
   const services=await createWorkbenchServices({api:primary,catalog,store,
-    getScene:()=>broken.scene,storage:{getItem:key=>key.endsWith(':legacy')?null:broken.projectId,setItem(){}},
-    pageUrl:'https://example.com/web/platform/?workbench=3',replacePageUrl:()=>{},
+    getScene:()=>broken.scene,storage:{getItem:key=>{access.push(key);return key.endsWith(':legacy')?null:broken.projectId;},setItem:key=>access.push(key)},
+    pageUrl:demo?demoUrl:'https://example.com/web/platform/?workbench=3',replacePageUrl:()=>{},
     browserFetch:async()=>new Response(archive),createTargetRuntime:()=>{const peer=guest('m5stack-k010-v11',catalog);peers.push(peer);return peer;}});
   t.after(()=>services.dispose());
-  return {services,primary,peer:services.runtimes.get('chassis'),peers,store,catalog};
+  return {services,primary,peer:services.runtimes.get('chassis'),peers,store,catalog,access,broken};
 }
+
+test('the lap link isolates both prebuilt images and leaves the saved project, edits and active pointer alone',async t=>{
+  const {services,store,access,broken}=await stackomaFixture(t,{demo:true});
+  t.after(()=>store.close());
+  const p=services.project,initial=p.controller.get();
+  assert.equal(p.lapDemo,true);assert.equal(p.share(),demoUrl);
+  assert.notEqual(initial.projectId,broken.projectId);assert.equal(initial.workspace.guestNetwork,'offline');
+  assert.equal(initial.scene.productId,'m5stack-k151');assert.equal(initial.files['firmware/primary/main/user-note.c'],undefined);
+  for(const id of ['primary','chassis']){
+    const value=p.controller.getTarget(id);
+    assert.equal(value.build.imported.format,'build');assert.equal(value.build.imported.paths.length,4);
+    const fingerprint=value.build.imported.fingerprint;
+    assert.ok(fingerprint);assert.equal(value.build.selection.type,'import');
+    for(const path of value.build.imported.paths){
+      const resource=value.resources.find(r=>r.id===path);
+      assert.equal((await p.store.getAsset(resource.sha256)).byteLength,resource.bytes);
+    }
+  }
+  const receipt=await p.saveProject({background:true});
+  assert.equal(receipt.persistent,false);assert.deepEqual(access,[]);
+  assert.deepEqual(await store.load(broken.projectId),broken);
+  assert.equal(await store.load(initial.projectId),null);
+});
 
 test('explicit Stackoma repair restores only controller definitions and retains edited models, firmware bytes and storage scopes',async t=>{
   const {services,primary,peer,peers,store}=await stackomaFixture(t);

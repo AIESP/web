@@ -87,6 +87,8 @@ async page=>{
     await page.reload();await connect();
     await page.waitForFunction(()=>!document.querySelector('.v3-composer-actions .v3-button').disabled);
     check((await progress.innerText()).includes('16,400')&&/读取源码|Reading source/.test(await progress.innerText())&&(await meter.innerText()).includes('2/24'),'Usage pause lost after reload.');
+    const restored=await page.evaluate(()=>aiespWorkbench.getAgentState());
+    check(restored.status==='paused'&&restored.usage.totalTokens===16400,'The API did not expose the restored pause.');
     await actions.first().click();await wait('completed');
     const after=await project(),last=requests.at(-1);
     check(after.revision===written.revision&&after.text===content,'Resume committed an accepted change twice.');
@@ -97,6 +99,7 @@ async page=>{
     await send();await wait('paused');
     check(/写入源码|Writing source/.test(await progress.innerText()),'Could not see the next write before stopping.');
     await actions.nth(1).click();await wait('cancelled');
+    check(await page.evaluate(()=>aiespWorkbench.getAgentState().status==='cancelled'),'The session stayed paused after Stop.');
     check(round===1&&(await project()).text===content,'Stopping an automatic pause executed the pending write.');
     scenario='stop';round=0;
     await send();await wait('paused');
@@ -106,6 +109,7 @@ async page=>{
       return aiespWorkbench.getProject().files[path];
     });
     await page.waitForFunction(()=>document.querySelector('.v3-ai-progress')?.dataset.aiStatus==='cancelled');
+    await page.waitForFunction(()=>aiespWorkbench.getAgentState().status==='cancelled');
     check(changed==='local'&&round===1&&await actions.first().isDisabled()&&(await project()).text===content,'A changed project still offers stale work.');
     check(!errors.length,'Unexpected browser error');
     return {passed:true,layout:size,defaultTokens:first.usage.totalTokens,autoPause:16400,resumedTotal:24600,projectChanges:after.revision-before.revision,requests:requests.length};

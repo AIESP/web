@@ -221,6 +221,15 @@ try {
     await waitForStats(stats=>stats.insns>0);await runtime.pause();assert.equal(workerStarts.at(-1),true);
     await expectCode(()=>runtime.loadFirmware({url,bootMode:'rom'}),'INCOMPLETE_IMAGE');
     await expectCode(()=>runtime.loadFirmware({url,bootMode:'app-direct',sha256:'0'.repeat(64)}),'HASH_MISMATCH');
+    const file=new File([await readFile(new URL('web/wasm/fw/public/hello_world.bin',root))],'app.bin');
+    await expectCode(()=>runtime.loadFirmware({file,bootMode:'rom'}),'INCOMPLETE_IMAGE');
+    await expectCode(()=>runtime.loadFirmware({file}),'INCOMPLETE_IMAGE');
+    await expectCode(()=>runtime.loadFirmware({file,url,bootMode:'app-direct'}),'INVALID_BOOT_MODE');
+    await expectCode(()=>runtime.loadFirmware({files:[file],bootMode:'rom'}),'INVALID_BOOT_MODE');
+    const local=await runtime.loadFirmware({file,bootMode:'app-direct'});
+    assert.equal(local.firmware.appDirect,true);assert.equal(local.firmware.source,'local');
+    await runtime.start();await waitForStats(stats=>stats.insns>0);await runtime.pause();
+    assert.equal(workerStarts.at(-1),true);
     const bootUrl='https://platform.example/wasm/fw/public/hello-bootloader.bin';
     await expectCode(()=>runtime.loadFirmware({url:bootUrl}),'INCOMPLETE_IMAGE');
   });
@@ -385,7 +394,7 @@ try {
   const localImage = new Uint8Array(0x10000 + app.length).fill(255);
   localImage.set(boot, 0); localImage.set(table, 0x8000); localImage.set(app, 0x10000);
   await step('local merged StopWatch firmware readiness', async () => {
-    await runtime.loadFirmware({ file: new Blob([localImage]), sha256: await sha256(localImage) });
+    await runtime.loadFirmware({ file: new Blob([localImage]), bootMode:'rom', sha256: await sha256(localImage) });
     await runtime.start(); await api.waitFor({ serialIncludes: 'PLATFORM_READY stopwatch', port: 'uart0', timeoutMs: 30000 });
   });
   await expectCode(() => api.share(), 'LOCAL_FIRMWARE_NOT_SHAREABLE');

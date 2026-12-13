@@ -1,5 +1,6 @@
 import {createDefaultScene,validateScene} from '../catalog.js';
 import {firstFirmware} from '../catalog-selection.js';
+import {requestsStackomaLap,workbenchEntry} from '../stackoma-lap-entry.js';
 import {chipForBoard} from '../app-image.js';
 import {commandOutcome, createCommandRegistry} from './commands.js';
 import {assertProjectContext,projectContext,applyProjectChanges,createProject, createProjectController, importProject, exportProject, projectError} from './project.js';
@@ -46,15 +47,19 @@ function createBrowserStore() {
 export async function createWorkbenchServices({
   api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,createTargetRuntime,defaultExample=false,
   pageUrl=globalThis.location?.href,viewportWidth=()=>globalThis.innerWidth || 1440,
-  storage=globalThis.localStorage,store=createBrowserStore(),
+  storage,store,
   browserFetch=globalThis.fetch,onError=()=>{},onProjectFirmware=()=>{},prepareFirmwareSource,recoverFirmwareSource,
   replacePageUrl=url=>globalThis.history?.replaceState(null,'',url),
 }) {
   if (!pageUrl) throw projectError('NO_PAGE_URL','The project workbench requires a page URL.');
   const location = new URL(pageUrl);
+  const lapDemo=requestsStackomaLap(pageUrl);
+  if(storage===undefined){try{storage=globalThis.localStorage;}catch{storage=null;}}
+  if(lapDemo)store=createProjectStore({indexedDB:null,name:'aiesp-lap-demo'});
+  else store??=createBrowserStore();
   const activeKey = `aiesp:v3:active:${new URL('.',location).pathname}`;
-  const memoryGet = key => { try { return storage?.getItem(key); } catch { return null; } };
-  const memorySet = (key,value) => { try { storage?.setItem(key,value); } catch {} };
+  const memoryGet = key => { if(lapDemo)return null; try { return storage?.getItem(key); } catch { return null; } };
+  const memorySet = (key,value) => { if(lapDemo)return; try { storage?.setItem(key,value); } catch {} };
   const fragment = new URLSearchParams(location.hash.slice(1));
   const catalogValidator = scene => validateScene(scene,catalog);
   const openExample = async () => {
@@ -65,7 +70,15 @@ export async function createWorkbenchServices({
   let legacyProjectId = memoryGet(legacyKey);
   let loaded = null;
   let initial = null;
-  if (fragment.has('project')) initial = readProjectShare(fragment.get('project'),pageUrl);
+  if(lapDemo){
+    // Do not use openExample(): it can return a previously modified project.
+    // Never recover from a failed preset by launching an arbitrary local file.
+    const name=globalThis.document?.documentElement?.lang?.startsWith('en')?'Stackoma · Lap demo':'Stackoma · 绕圈演示';
+    const receipt=await createProjectFromStarter({starter:'stackoma-v6',name},{
+      store,validateScene:catalogValidator,fetchImpl:browserFetch,
+    });
+    initial=loaded=receipt.project;
+  } else if (fragment.has('project')) initial = readProjectShare(fragment.get('project'),pageUrl);
   if (!initial && !fragment.has('scene') && memoryGet(activeKey)) {
     loaded = await store.load(memoryGet(activeKey));
     initial = loaded;
@@ -907,7 +920,27 @@ export async function createWorkbenchServices({
       return store.save(fork(value),options);
     },
     async importBundle(value) { return project.importArchive(value); },
-    share:()=>buildProjectShare({...controller.get(),scene:getScene()},pageUrl),
+    lapDemo,
+    ...(lapDemo?{
+      async saveDemoCopy(name){
+        if(!storage)throw projectError('STORAGE_UNAVAILABLE','Cannot open a saved copy. Download a project ZIP instead.');
+        const value=forkProjectDocument({...controller.get(),checkpoints:[]},{name});
+        const assets=new Map();
+        for(const {storage:kind,sha256,bytes,mime} of value.resources){
+          if(kind==='local'&&!assets.has(sha256)){
+            assets.set(sha256,{sha256,bytes,mime,data:await store.getAsset(sha256)});
+          }
+        }
+        const destination=createBrowserStore();
+        try{
+          const saved=await destination.importArchive(value,[...assets.values()],{validateScene:catalogValidator,expectedRevision:null});
+          if(!saved.persistent)throw projectError('STORAGE_UNAVAILABLE','Cannot save a persistent copy. Download a project ZIP instead.');
+          storage.setItem(activeKey,saved.project.projectId);
+          return saved;
+        }finally{destination.close();}
+      },
+    }:{}),
+    share:()=>lapDemo?workbenchEntry(pageUrl,{lap:true}):buildProjectShare({...controller.get(),scene:getScene()},pageUrl),
   };
 
   managed++;
