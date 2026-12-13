@@ -261,7 +261,7 @@ onmessage = async (ev) => {
       // Keep credits for already posted frames until their ACKs arrive, but never send
       // a retained frame from the emulator being replaced.
       pendingFrame = null;sdShadow=null;sdWatchId=null;
-      motionEnabled=['stackchan','stampfly','stampfly-v11'].includes(m.board);motionLast='';motionAt=0;
+      motionEnabled=['stackchan','stampfly','stampfly-v11','seeed-xiao-esp32s3-plus'].includes(m.board);motionLast='';motionAt=0;
       hardwareChecksEnabled=['stopwatch','corematrix','waveshare-c5-lcd273','m5-unit-gateway-h2','m5-module-gateway-h2','m5stack-u195','m5stack-m141'].includes(m.board);hardwareChecksLast='';hardwareChecksAt=-Infinity;
       pacing = createPacing(); catchupTurns = 0;
       pendingInputTrace = [];

@@ -238,7 +238,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     mount.append(renderer.domElement);
   } catch { mode = '2d'; }
   mount.append(display); display.hidden = mode !== '2d';
-  const scaleRuler=createViewerScaleRuler(mount,{onChange:()=>draw()});
+  const scaleRuler=createViewerScaleRuler(mount,{workbench:frontByDefault,onChange:()=>draw()});
   const scaleNotice=createModelScaleNotice(mount);
   const refreshEstimateNotice=()=>scaleNotice.setEstimates([hostModelRoot,...(accessoryGroup?.children||[])].map(root=>root?.userData.modelEstimate).filter(Boolean));
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
@@ -613,8 +613,11 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     clearNavigationFrame();
     releaseInputs();
     zoom=1;
-    if (importedMeshPreview && front && (!observerEnabled()||changed)) setOrientation([0,1,0,0],{notify:false});
-    else if (!importedMeshPreview) resetView();
+    if (importedMeshPreview && front) setOrientation([0,1,0,0],{notify:false});
+    else if (!importedMeshPreview) {
+      if(changed&&observerEnabled())orbitGroup.quaternion.copy(defaultViewerOrientation(hostModelRoot?.userData.provenance?.presentation,{front:frontByDefault}));
+      resetView();
+    }
     if (importedMeshPreview && mode!=='3d') setMode('3d');
     frameCamera();draw();
     return importedMeshPreview;
@@ -955,8 +958,12 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     if(observerEnabled()&&mount.dataset.modelStatus==='ready'){
       zoom=1;fitObserverView({front:true});resize();return;
     }
-    defaultOrientationPending=mount.dataset.modelStatus==='loading';
-    if(flightActive)orbitGroup.rotation.set(-1,-.2,0);else orbitGroup.quaternion.copy(defaultViewerOrientation(hostModelRoot?.userData.provenance?.presentation,{front:frontByDefault}));
+    // Assemblies face -Z. Loading the host board (including a firmware reload)
+    // must not overwrite the presentation with the standalone board's +Z view.
+    defaultOrientationPending=!importedMeshPreview&&mount.dataset.modelStatus==='loading';
+    if(importedMeshPreview)orbitGroup.quaternion.set(0,1,0,0);
+    else if(flightActive)orbitGroup.rotation.set(-1,-.2,0);
+    else orbitGroup.quaternion.copy(defaultViewerOrientation(hostModelRoot?.userData.provenance?.presentation,{front:frontByDefault}));
     zoom=1;if(!observerEnabled())publishOrientation(false);resize();
   }
   function setMode(next) {
@@ -1169,7 +1176,11 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     }
     orbitGroup.quaternion.fromArray(value);if(phase==='preview')orientationChanged();else{clearOrientationTimers();publishOrientation(false);}frameCamera();draw();
   }});
-  if(renderer&&frontByDefault)observerControls=createViewerObserverControls({canvas:renderer.domElement,mount,cameraController:observer,
+  // Keep the camera controls outside the measured canvas. The existing
+  // ResizeObserver then frames the model in the remaining visible area.
+  if(renderer&&frontByDefault)observerControls=createViewerObserverControls({canvas:renderer.domElement,
+    mount:mount.parentElement?.matches?.('.device-stage')?mount.parentElement:mount,cameraController:observer,
+    tr:(zh,en)=>mount.ownerDocument?.documentElement.lang?.startsWith('en')?en:zh,
     getEditMode:()=>objectEditMode,onEditModeChange:setObjectEditMode,canEdit:()=>isSelectedObjectEditable()&&!!selectedObjectRoot(),
     isEnabled:event=>observerEnabled()&&mode==='3d'&&!playgroundRoot.visible&&(!event||!objectRotationDrag&&!editGestures.current),
     onFit:()=>fitObserverView(),onFront:()=>fitObserverView({front:true}),onModeChange:mode=>{if(mode==='free'){rotationGizmo?.cancel();objectEditMode='observe';mount.dataset.objectEditMode=objectEditMode;}releaseInputs();},onChange:()=>{frameCamera();draw();},onError:error=>onUnsupported(error.message)});

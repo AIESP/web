@@ -116,6 +116,28 @@ test('first task topic gets at most six hint tools before later preservation con
   }finally{f.registry.close();}
 });
 
+test('kit prompts distinguish mounting a controller, restoring the body and observing a PWM test',()=>{
+  const names=['model_kit_mounts','model_product_binding_set','model_kit_restore','model_kit_focus','workbench_observer_view','model_product_bindings','controller_list','model_mesh_inspect',
+    'serial_commands_read','run_signals','run_read','run_start','run_send_serial','run_assert_serial','project_create','model_save','firmware_build'];
+  const discover=prompt=>createToolDiscovery(names.map(name=>({name})),{prompt});
+  for (const prompt of ['在 U3 拆下主控，保留固件','装回原装机身','Reinstall the controller on the robot']){
+    const visible=discover(prompt).snapshot().enabledNames;
+    for (const name of ['model_kit_mounts','model_product_binding_set','model_kit_restore'])assert(visible.includes(name),prompt);
+    assert(!visible.includes('firmware_build'));
+  }
+  for (const prompt of ['运行 XIAO Robot Kit 自检','Run the XIAO Robot Kit self-test','抬臂再停止并回中']){
+    const visible=discover(prompt).snapshot().enabledNames;
+    for(const name of ['serial_commands_read','run_send_serial','run_signals'])assert(visible.includes(name),prompt);
+    assert(!visible.includes('model_save'));
+  }
+  for(const prompt of ['近看主控插座','Inspect the empty socket','查看 U3 安装位']){
+    const tools=discover(prompt).snapshot().enabledNames;
+    assert(tools.includes('model_kit_focus')&&tools.includes('workbench_observer_view'));
+  }
+  assert(discover('创建机器人套件').snapshot().enabledNames.includes('project_create'));
+  assert(discover('').search({query:'装回机身'}).exposed.includes('model_kit_restore'));
+});
+
 test('hidden native tools remain callable with captured target defaults, explicit IDs and whole-project controls intact',async()=>{
   const f=fixture();let viewed='chassis';
   const session=await createAgentSession({...f,wasmBytes,toolDiscovery:true,getControllerContext:()=>target(viewed),provider:{complete:async request=>{

@@ -1,3 +1,4 @@
+import {kitMountOptions,prepareKitRestore} from './kit-mounts.js';
 import {bodyPeripheralLinks} from '../system/peripheral-context.js';
 import {commandOutcome} from '../commands.js';
 import {projectError} from '../project.js';
@@ -91,6 +92,16 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     if(partId){const part=model.parts.find(part=>part.id===partId);if(!part)notFound('This model has no matching part.');return {modelId,part:structuredClone(part),frame:{positionM:model.positionM,rotation:model.rotation,mount:model.mount??null,anchor:model.anchor}};}
     return structuredClone(model);
   });
+  add('model_kit_mounts','Inspect preset controller mounts, occupied sockets, available controllers and recoverable kit bodies. Use model_kit_focus to see a socket. Use model_product_binding_set with a preset and a compatible controller, or binding=null to detach.',object({}),()=>kitMountOptions(controller.get()));
+  add('model_kit_focus','Show a close view of a socket from model_kit_mounts, with or without its controller. Changes the Models observer only. To return to the assembly, use workbench_observer_view with panel=models and front=true.',object({modelId:string(),nodeId:string()},['modelId','nodeId']),input=>{
+    const editor=getModelEditor();if(!editor?.focusKitMount)throw projectError('VIEW_UNAVAILABLE','Open the model editor first.');
+    return commandOutcome('applied',editor.focusKitMount(input));
+  },{capabilities:['workbench']});
+  add('model_kit_restore','Restore a removed stock kit body listed in model_kit_mounts. Keeps existing code, controllers, firmware and wiring. Loads only a pinned built-in model.',object({id:string()},['id']),async({id},tx)=>{
+    const next=await prepareKitRestore({project:controller.get(),store,id});
+    tx.assertCurrent();apply(next.operations,tx);openPanel('models');
+    return commandOutcome('applied',{modelId:id,bindings:next.model.productBindings});
+  },{mutates:true});
   add('model_product_bindings','List standard electronic product models mounted in imported mechanical assemblies. Controller IDs identify real project instances; the mechanical source files remain separate.',object({}),()=>projectModelProductBindings(controller.get()));
   add('model_product_binding_set','Mount a project controller’s standard product model onto an imported mechanical node, or pass binding=null and controllerId to detach it. Position uses local metres and rotationRad local radians. This changes visual assembly only; use mechanical system mounts for physical mass and collision.',object({
     modelId:string(),controllerId:string(),binding:{...object({controllerId:string(),productId:string(128),nodeId:string(),replaceNodes:{type:'array',maxItems:64,items:string()},positionM:vector(3,-100,100),rotationRad:vector(3,-2*Math.PI,2*Math.PI)},['controllerId','productId','nodeId']),type:['object','null']},

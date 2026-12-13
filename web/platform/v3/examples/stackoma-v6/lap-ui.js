@@ -1,4 +1,5 @@
 import {circleCourse as course} from '../../playground/circle-course.js';
+import {runLapFromUi} from '../../../stackoma-lap-entry.js';
 import {lapProblem} from '../../playground/lap-result.js';
 import {legacyStackomaLap} from './lap-run.js';
 
@@ -60,7 +61,7 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
   let state=lap.status(),dismissed=false,manual=false,legacy=false;
   function start(){
     dismissed=false;
-    return execute('playground_lap_run',{scenarioId:course.id});
+    return runLapFromUi({execute,controller:project,lap});
   }
   const createExample=()=>workbench.newLapProject();
   const begin=()=>legacy?createExample():start();

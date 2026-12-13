@@ -157,7 +157,7 @@
 :root[data-theme=dark] :is(.inspection-control,.viewer-observer-controls button,.audio-toggle,.key-binding button,.browser-audio-controls .browser-audio-mode,.viewer-chrome-toggle) {
   background:var(--raised); border-color:var(--control-line); color:var(--secondary);
 }
-:root[data-theme=dark] :is(.scene-mount>.viewer-observer-controls,.runtime-badge,.browser-audio-status,.workspace.viewer-immersive>.transport) { color:var(--secondary); background:var(--float); border-color:var(--control-line); text-shadow:none }
+:root[data-theme=dark] :is(.scene-mount>.viewer-observer-controls,.device-stage>.viewer-observer-controls,.runtime-badge,.browser-audio-status,.workspace.viewer-immersive>.transport) { color:var(--secondary); background:var(--float); border-color:var(--control-line); text-shadow:none }
 :root[data-theme=dark] :is(.runtime-badge.running,.viewer-observer-controls button[aria-pressed=true],.audio-toggle[data-state=on],.key-binding button.recording) { background:var(--green-soft); color:var(--green-dark); border-color:var(--active-border) }
 :root[data-theme=dark] :is(.audio-toggle[data-state=error],.runtime-badge.error) { color:var(--error); background:var(--error-bg) }
 :root[data-theme=dark] .viewer-observer-controls button:hover { color:var(--green-dark); border-color:var(--green) }

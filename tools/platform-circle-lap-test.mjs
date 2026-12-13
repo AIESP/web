@@ -7,8 +7,48 @@ import {createCourseTrials,trialSample} from '../web/platform/v3/playground/tria
 import {createToolDiscovery} from '../web/platform/v3/agent/tool-discovery.js';
 import {createStackomaLap,isStackomaDrive,legacyStackomaLap} from '../web/platform/v3/examples/stackoma-v6/lap-run.js';
 import {confirmedLap,lapEvidence,lapModelNote,lapReadings} from '../web/platform/v3/playground/lap-result.js';
+import {lapControlsLocked,runLapFromUi} from '../web/platform/stackoma-lap-entry.js';
+import {confirmManualForward} from '../web/platform/v3/examples/stackoma-v6/drive-ui.js';
 import {lapCsv} from '../web/platform/v3/examples/stackoma-v6/lap-ui.js';
 import {STACKOMA_V6_ASSEMBLY_SHA} from '../web/platform/v3/examples/stackoma-v6/products.js';
+
+test('a long run can evict the Stackoma boot banner without losing manual control',async()=>{
+  const calls=[],signal=new AbortController().signal;
+  const probe={signal,wait:(match,s,options)=>calls.push([match,s,options]),send:(data,s)=>calls.push([data,s])};
+  assert(await confirmManualForward('STACKOMA HEAD MANUAL FORWARD available',probe));
+  assert(await confirmManualForward('STACKOMA HEAD commands: STACKOMA FORWARD | REVERSE',probe));
+  assert.deepEqual(calls,[]);
+  const rolling='STACKOMA HEAD STATUS state=0';
+  assert(await confirmManualForward(rolling,probe));
+  assert.deepEqual(calls,[['STACKOMA HEAD commands: STACKOMA FORWARD',signal,{fromNow:true,timeoutMs:4000}],['HELP',signal]]);
+  const timeout=Object.assign(new Error(),{code:'WAIT_TIMEOUT'});
+  assert.equal(await confirmManualForward('STACKOMA HEAD commands: STACKOMA STOP | STACKOMA HELP',
+    {...probe,wait:async()=>{throw timeout;}}),false);
+  await assert.rejects(confirmManualForward(rolling,{...probe,send:async()=>{throw new Error('cancelled');}}),/cancelled/);
+});
+
+test('lap startup and braking are exclusive, but a driver can pause, resume, inspect and stop',()=>{
+  for(const stage of ['checking','loading','starting','positioning','preparing','arming','driving','paused','braking']){
+    for(const command of ['run_pause','run_start'])assert.equal(lapControlsLocked(stage,command),!['driving','paused'].includes(stage));
+    for(const command of ['run_restart','playground_configure','playground_reset_start','firmware_load','playground_trial_start']){
+      assert(lapControlsLocked(stage,command));
+      assert(!lapControlsLocked(null,command));
+    }
+    for(const command of ['playground_lap_stop','playground_capture','playground_view','playground_lap_status'])assert(!lapControlsLocked(stage,command));
+  }
+});
+
+test('a stale run shows its interruption result without restarting or reusing a different project',async()=>{
+  let calls=0,id='lap';
+  const controller={getContext:()=>({projectId:id})},failure={code:'STALE_CONTEXT'};
+  const result={stage:'failed',active:false,reason:'course-changed',passed:false},lap={status:()=>result};
+  const execute=async()=>{calls++;throw failure;};
+  assert.deepEqual(await runLapFromUi({controller,lap,execute}),result);
+  assert.equal(calls,1);
+  await assert.rejects(runLapFromUi({controller,execute,lap:{status:()=>({stage:'passed',passed:true})}}),failure);
+  await assert.rejects(runLapFromUi({controller,lap,execute:async()=>{throw {code:'NO_FIRMWARE'};}}),{code:'NO_FIRMWARE'});
+  assert.equal(await runLapFromUi({controller,execute:async()=>{id='new';throw failure;},lap:{status(){throw Error('wrong session');}}}),undefined);
+});
 
 test('lap tool cards distinguish the run, previous readiness, unconfirmed braking and the measured stop',()=>{
   const zh=z=>z,en=(_,e)=>e;

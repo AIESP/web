@@ -1,17 +1,38 @@
-// A deep link may run only the fixed, verified example. Never interpret a
-// shared project, a recording, a controller ID or a tool name as demo input.
+import {workbenchDemo,workbenchEntry as entry} from './shared-startup.js';
+
+// Keep the first release's lap-link helpers usable while a cached shell
+// transitions to the multi-template entry point.
 export function requestsStackomaLap(pageUrl) {
-  const {hash,searchParams:params}=new URL(pageUrl);
-  return !hash && params.getAll('workbench').length===1 && params.get('workbench')==='3' &&
-    params.getAll('demo').length===1 && params.get('demo')==='stackoma-lap' &&
-    [...params.keys()].every(key=>['workbench','lang','demo','v'].includes(key));
+  return workbenchDemo(pageUrl)?.runLap===true;
+}
+export function workbenchEntry(pageUrl,{lap=false}={}) {
+  return entry(pageUrl,{demo:lap?'stackoma-lap':null});
 }
 
-export function workbenchEntry(pageUrl,{lap=false}={}) {
-  const current=new URL(pageUrl),entry=new URL('./',current);
-  entry.searchParams.set('workbench','3');
-  const lang=current.searchParams.get('lang');
-  if(lang==='zh-CN'||lang==='en')entry.searchParams.set('lang',lang);
-  if(lap)entry.searchParams.set('demo','stackoma-lap');
-  return entry.href;
+// A lap drives both controllers. Only let callers pause/resume the moving
+// vehicle, never race the internal load, reset, positioning or stop sequence.
+export function lapControlsLocked(stage,command) {
+  if(!stage)return false;
+  if(command==='run_pause'||command==='run_start')return !['driving','paused'].includes(stage);
+  return ['run_restart','firmware_load','playground_configure','playground_reset_start','playground_trial_start'].includes(command);
+}
+
+export async function runLapFromUi({execute,controller,lap}) {
+  const initial=controller.getContext();
+  try{return await execute('playground_lap_run',{scenarioId:'circle-lap'});}
+  catch(error){
+    if(error?.code!=='STALE_CONTEXT')throw error;
+    // Keep the registry's rejection for agents. A UI lap already presents
+    // its interruption and the verified braking result in the course bar.
+    if(controller.getContext().projectId!==initial.projectId)return;
+    const status=lap?.status();
+    if(status&&!status.active&&['failed','interrupted'].includes(status.stage))return status;
+    throw error;
+  }
+}
+
+export async function startStackomaLap(services,lap) {
+  if(services.project.demo?.runLap!==true)return;
+  // Use the same telemetry, stop control and braking checks as the UI and AI.
+  return runLapFromUi({execute:services.execute,controller:services.project.controller,lap});
 }

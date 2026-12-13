@@ -3,7 +3,8 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {createProject,createProjectController} from '../web/platform/v3/project.js';
 import {applyProjectTargetChanges,resolveProjectTarget} from '../web/platform/v3/project-targets.js';
-import {createProjectStore} from '../web/platform/v3/project-storage.js';
+import {readTemplateAsset} from '../web/platform/v3/examples/template-asset.js';
+import {createProjectStore,hashProjectBytes} from '../web/platform/v3/project-storage.js';
 import {createProjectZip,readProjectZip} from '../web/platform/v3/project-zip.js';
 import {createDefaultScene,validateScene} from '../web/platform/catalog.js';
 import {createProjectFromStarter} from '../web/platform/v3/project-starters.js';
@@ -20,6 +21,25 @@ const fixture=(initial=create())=>({
   fetchImpl:async url=>new Response(await readFile(url)),validateScene:scene=>validateScene(scene,catalog),
 });
 const servo={starter:'servo-bench',name:'My bench'};
+
+test('example downloads retry once on a stalled transfer, report real byte counts and never retry invalid content',async()=>{
+  const data=new Uint8Array([0x50,0x4b,3,4]),pin={bytes:data.length,sha256:await hashProjectBytes(data)};
+  const progress=[],requests=[];
+  const success=await readTemplateAsset('template',pin,{idleMs:40,onProgress:e=>progress.push(e),fetchImpl:async(url,request)=>{
+    requests.push(request);
+    return requests.length===1?new Response(new ReadableStream({start(c){c.enqueue(data.slice(0,1));}})):new Response(data);
+  }});
+  assert.deepEqual(new Uint8Array(success),data);
+  assert.equal(requests.length,2);assert(requests[0].signal.aborted);
+  assert.equal(requests[1].cache,'reload');assert.equal(requests[1].redirect,'error');
+  assert.deepEqual(progress.map(p=>[p.attempt,p.loaded,p.total]),[[1,0,4],[1,1,4],[2,0,4],[2,4,4]]);
+  for (const [payload,status,expected,code] of [[data,503,2,'EXAMPLE_UNAVAILABLE'],[data,404,1,'EXAMPLE_UNAVAILABLE'],
+    ['FAKE',200,1,'INVALID_EXAMPLE'],['extra',200,1,'INVALID_EXAMPLE'],['bad',200,1,'INVALID_EXAMPLE']]){
+    let calls=0;
+    await assert.rejects(readTemplateAsset('pinned',pin,{fetchImpl:()=>{calls++;return new Response(payload,{status});}}),{code});
+    assert.equal(calls,expected);
+  }
+});
 
 test('new standalone project uses the chosen board but never a different catalog image behind the editor',async()=>{
   const deps=fixture(),previous=deps.controller.get();

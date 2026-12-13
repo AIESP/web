@@ -3,6 +3,7 @@ import {hasFlight,FLIGHT_MODEL,parseFlightSnapshot} from './flight-state.js';
 import {normalizePlayground} from './v3/playground/presets.js';
 import {parseHardwareDiagnostics} from './hardware-diagnostics.js';
 import {C5_WIFI_DRIVER_COMPAT_PROFILE,c5WifiDriverCompatIssue} from './c5-wifi-driver-compat.js';
+import {XIAO_PLUS,xiaoPwmAxes,readXiaoPwm} from './xiao-robot-pwm.js';
 import {validServoSnapshot} from './servo-state.js';
 import {hasMotorOutput,parseMotorSnapshot,STAMPFLY_MOTORS} from './motor-state.js';
 import {selectBleProfile,loadBleProfile,verifyBleStoredPages} from './ble-profile.js';
@@ -378,6 +379,15 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       else if (text.t === 'stat') { stats = { ...stats, ...text, ...hostPace };  emit({ type: 'stats', stats: clone(stats) }); }
       else if (text.t === 'ring') {leds=clone(text.leds);emit({type:'leds',leds:clone(leds)});}
       else if (text.t === 'motion' && product?.runtime?.board==='stackchan' && validServoSnapshot(text)) {servos=clone(text.axes);servoSupply=text.supply;emit({type:'servos',servos:clone(servos),supply:servoSupply});}
+      else if (text.t === 'motion' && product?.runtime?.board===XIAO_PLUS) {
+        const next=readXiaoPwm(text,scene);
+        if(next && (!motorOutput || next.motorOutput.cycle>motorOutput.cycle && next.motorOutput.version>=motorOutput.version)) {
+          const changed=next.motorOutput.version!==motorOutput?.version;
+          ({motors,servos,motorOutput}=next);
+          if(changed)emit({type:'servos',servos:clone(servos),supply:null});
+          if(changed||motors.some(motor=>motor.duty>0))emit({type:'motors',motors:clone(motors),motorOutput:clone(motorOutput)});
+        }
+      }
       else if (text.t === 'motion' && hasMotorOutput(product?.runtime?.board)) {
         const next=parseMotorSnapshot(text);
         if(next && (!motorOutput || next.motorOutput.cycle>=motorOutput.cycle && next.motorOutput.version>=motorOutput.version) &&
@@ -1244,6 +1254,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     async capabilities() {
       const powerAvailable = hasPowerEnvironment(product), thermalAvailable = hasThermalEnvironment(product);
       const sramOnly=isSramOnlyBoard(product?.runtime?.board),c5=isC5Board(product?.runtime?.board),s2=isS2Board(product?.runtime?.board),h2=isH2Board(product?.runtime?.board),c61=isC61Board(product?.runtime?.board),s31=isS31Board(product?.runtime?.board),limited=sramOnly||c5,wiredProtocol=m5WiredProtocol(product?.runtime?.board);
+      const xiaoAxes=xiaoPwmAxes(scene);
       return { version: API_VERSION, backend: 'esp32sim-wasm', static: true, executable: !!product?.runtime?.board,
         execution: {...(product?.runtime?.board==='waveshare-c5-lcd273'?{c5WifiDriverCompat:scene?.c5WifiDriverCompat??null,c5WifiDriverCompatProfiles:[C5_WIFI_DRIVER_COMPAT_PROFILE]}:{}),mode: product?.runtime?.board === 'stopwatch'||limited||c61||s31 ? 'wasm-interpreter' : 'wasm-jit', reason: c5?'C5 uses the RV32 interpreter; ROM boot requires the pinned MP revision100 image.':s31?'S31 uses the dual-hart RV32 interpreter.':sramOnly?`${s2?'S2':h2?'H2':'C5'} SRAM app-direct only; no ROM/IDF startup or JIT.`:c61?'C61 uses the RV32 interpreter.':product?.runtime?.board === 'stopwatch' ? 'Official V0.5 IMU JIT non-response; interpreter verified.' : null,...(limited?{bootModes:c5?['rom','app-direct']:['app-direct'],romBoot:c5,resetMode:c5&&!loaded?.cfg.appDirect?'rom-reset':'reload-same-sram-image',counterSemantics:s2?'interpreter-instructions':c5&&scene?.c5WifiDriverCompat?'interpreter-slots-including-wfi-idle-and-driver-compat':'interpreter-slots-including-wfi-idle',sramRanges:clone(s2?S2_SRAM_RANGES:h2?H2_SRAM_RANGES:C5_SRAM_RANGES),...(s2?{sramPhysicalBytes:320*1024,sramAliased:true}:{})}:{})},
         sdCard:{available:hasSdCard(product?.runtime?.board),slot:hasTfSlot(product),configurable:hasTfSlot(product),defaultInserted:hasTfSlot(product),defaultBytes:DEFAULT_SD_BYTES,maxBytes:MAX_SD_BYTES,formats:[...SD_FORMATS,'raw-image'],blankCapacitiesMiB:[...SD_CAPACITIES],scope:loaded&&sramAppDirect(loaded.cfg)?'product-board-application-sha256':'product-board-canonical-flash-sha256',preparedScope:'product',autoSaveIntervalMs:1500,crashSafe:false},
@@ -1264,8 +1275,10 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
         deviceStorage: {available:!!storage.scope, backend:storage.backend, persistent:storage.backend==='indexeddb', scope:'product-board-chip-canonical-flash-sha256', autoSaveIntervalMs:500, crashSafe:false},
         firmware: { manifest: true, mergedImage: !sramOnly, localFile: true, localSegments: !sramOnly, localBuild: !sramOnly, sha256: true, maxFileBytes: MAX_FILE, maxBundleBytes: MAX_TOTAL, corsRequired: true,...(limited?{sramAppDirect:true,ota:false,targetRevision:s2?0:h2?null:100}:{}) },
         input: { accessories: accessoryInputs.map(({accessoryId,model,port,pin,pins,addresses,control,controls,hub,viaAccessoryId,viaAccessoryIds,portId})=>({accessoryId,model,port,...(pin===undefined?{}:{pin}),...(pins?{pins,addresses}:{}),controls:controls||(control?[control]:[]),...(hub?{hub:true}:{}),...(viaAccessoryId?{viaAccessoryId,portId,...(viaAccessoryIds?{viaAccessoryIds}:{})}:{})})), encoders: product?.runtime?.encoder ? controls().filter(c => c.type === 'encoder').map(c => ({id:c.id,detents:c.detents,stepsPerMessage:64,phaseMs:product.runtime.board==='seeed-sensecap-watcher'?20:2,direction:'positive-clk-first'})) : [], buttons: product?.runtime?.board ? controls().filter(c => Number.isInteger(c.pin ?? c.gpio) || boardButton(c)).map(c => c.id) : [], touch: !!(product?.runtime?.board && supportsTouch()), keyboard:keyboardForBoard(product?.runtime?.board), serialPorts: limited?['uart0']:s31?['usb','uart0']:['usb', 'uart0', 'uart1'] },
-        servos:{available:product?.runtime?.board==='stackchan',axes:product?.runtime?.board==='stackchan'?['pan','tilt']:[],source:'guest-uart-feedback',unit:'degrees',hardwareValidated:false},
-        motors:{available:hasMotorOutput(product?.runtime?.board),axes:hasMotorOutput(product?.runtime?.board)?STAMPFLY_MOTORS.map(({id})=>id):[],source:'guest-routed-pwm',unit:'normalized-duty',rpmAvailable:false,flightSimulated:false,hardwareValidated:false},
+        servos:xiaoAxes?{available:!!xiaoAxes.servos.length,axes:xiaoAxes.servos,source:'guest-servo-pwm',
+          unit:'degrees',feedback:false,hardwareValidated:false}:{available:product?.runtime?.board==='stackchan',axes:product?.runtime?.board==='stackchan'?['pan','tilt']:[],source:'guest-uart-feedback',unit:'degrees',hardwareValidated:false},
+        motors:xiaoAxes?{available:!!xiaoAxes.motors.length,axes:xiaoAxes.motors,source:'guest-dual-pwm',
+          unit:'normalized-duty',rpmAvailable:false,feedback:false,hardwareValidated:false}:{available:hasMotorOutput(product?.runtime?.board),axes:hasMotorOutput(product?.runtime?.board)?STAMPFLY_MOTORS.map(({id})=>id):[],source:'guest-routed-pwm',unit:'normalized-duty',rpmAvailable:false,flightSimulated:false,hardwareValidated:false},
         flight:{available:hasFlight(product?.runtime?.board),enabled:flightEnabled(),model:FLIGHT_MODEL,calibrated:false,source:'guest-pwm-rigid-body',methods:['configureFlight','readFlight'],recording:false,shares:'configuration-only',worldFrame:'NED',bodyFrame:'FRD'},
         hardwareDiagnostics:{available:['stopwatch','corematrix','waveshare-c5-lcd273','m5-unit-gateway-h2','m5-module-gateway-h2'].includes(product?.runtime?.board),source:product?.runtime?.board==='waveshare-c5-lcd273'?'guest-registers-and-device-transactions':'guest-registers',hardwareValidated:false},
         framebuffer: { available: !!frame, formats: ['rgba', 'png'], source: 'emulator' },

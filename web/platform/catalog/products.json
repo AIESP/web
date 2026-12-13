@@ -13920,6 +13920,228 @@
       "defaultFirmwareId": "seeed-xiao-epaper-ee05-factory"
     },
     {
+      "id": "seeed-xiao-esp32s3-plus",
+      "name": "Seeed Studio XIAO ESP32-S3 Plus",
+      "manufacturer": "Seeed Studio",
+      "sku": "102010671",
+      "hardwareRevision": "V1.1",
+      "chip": "esp32s3",
+      "module": "ESP32-S3R8",
+      "summary": "独立无屏主控，16 MB Flash、8 MB PSRAM。可在新建项目中选择 XIAO Robot Kit，将主控装到可编辑的机器人上。",
+      "knowledgeUrl": "./knowledge/seeed-xiao-esp32s3-plus.json",
+      "family": {
+        "id": "seeed-xiao",
+        "name": "Seeed Studio XIAO"
+      },
+      "runtime": {
+        "board": "seeed-xiao-esp32s3-plus",
+        "flashMb": 16,
+        "psramMb": 8,
+        "status": "partial",
+        "touch": false
+      },
+      "display": null,
+      "controls": [
+        {
+          "id": "boot",
+          "name": "BOOT",
+          "type": "button",
+          "pin": 0,
+          "activeLow": true,
+          "defaultKeyCode": "KeyB"
+        }
+      ],
+      "interfaces": [
+        {
+          "id": "usb",
+          "name": "USB-C · 供电与编程",
+          "type": "USB-C",
+          "external": true,
+          "pins": [],
+          "sourceIds": [
+            "plus-wiki",
+            "plus-kicad"
+          ],
+          "modelAnchorId": "usb"
+        },
+        {
+          "id": "xiao",
+          "name": "D0–D19 · 排针与背面焊盘",
+          "type": "GPIO",
+          "external": true,
+          "pins": [
+            {
+              "name": "D0",
+              "gpio": 1
+            },
+            {
+              "name": "D1",
+              "gpio": 2
+            },
+            {
+              "name": "D2",
+              "gpio": 3
+            },
+            {
+              "name": "D3",
+              "gpio": 4
+            },
+            {
+              "name": "D4",
+              "gpio": 5
+            },
+            {
+              "name": "D5",
+              "gpio": 6
+            },
+            {
+              "name": "D6",
+              "gpio": 43
+            },
+            {
+              "name": "D7",
+              "gpio": 44
+            },
+            {
+              "name": "D8",
+              "gpio": 7
+            },
+            {
+              "name": "D9",
+              "gpio": 8
+            },
+            {
+              "name": "D10",
+              "gpio": 9
+            },
+            {
+              "name": "D11",
+              "gpio": 38
+            },
+            {
+              "name": "D12",
+              "gpio": 39
+            },
+            {
+              "name": "D13",
+              "gpio": 40
+            },
+            {
+              "name": "D14",
+              "gpio": 41
+            },
+            {
+              "name": "D15",
+              "gpio": 42
+            },
+            {
+              "name": "D16",
+              "gpio": 10
+            },
+            {
+              "name": "D17",
+              "gpio": 13
+            },
+            {
+              "name": "D18",
+              "gpio": 12
+            },
+            {
+              "name": "D19",
+              "gpio": 11
+            }
+          ],
+          "sourceIds": [
+            "plus-wiki",
+            "plus-kicad"
+          ]
+        }
+      ],
+      "model": {
+        "type": "manufacturer-cad",
+        "url": "./assets/seeed-xiao-esp32s3-plus/model.json",
+        "status": "partial",
+        "provenance": "manufacturer-cad"
+      },
+      "relatedProjects": [
+        {
+          "id": "seeed-xiao-robot-kit",
+          "name": "XIAO Robot Kit",
+          "assemblyUrl": "./assets/seeed-xiao-robot-kit/assembly.json",
+          "meshUrl": "./assets/seeed-xiao-robot-kit/robot.glb.gz"
+        }
+      ],
+      "sources": [
+        {
+          "id": "plus-wiki",
+          "title": "XIAO ESP32-S3 系列官方文档",
+          "url": "https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/",
+          "checkedAt": "2026-12-13"
+        },
+        {
+          "id": "plus-store",
+          "title": "XIAO ESP32-S3 Plus · SKU 102010671",
+          "url": "https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Plus-p-6361.html",
+          "checkedAt": "2026-12-13"
+        },
+        {
+          "id": "plus-kicad",
+          "title": "XIAO ESP32-S3 Plus V1.1 KiCad",
+          "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/XIAO_ESP32S3_Plus_V1.1_KiCad_260115.zip",
+          "checkedAt": "2026-12-13"
+        },
+        {
+          "id": "plus-schematic",
+          "title": "XIAO ESP32-S3 Plus V1.1 原理图",
+          "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/XIAO_ESP32S3_Plus_V1.1_SCH_260115.pdf",
+          "checkedAt": "2026-12-13"
+        },
+        {
+          "id": "plus-photo",
+          "title": "XIAO ESP32-S3 Plus 外观",
+          "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/img/xiaoesp32s3plus.png",
+          "checkedAt": "2026-12-13"
+        },
+        {
+          "id": "official-cad",
+          "title": "XIAO IPS 1.14 STEP · XIAO-ESP32S3-Plus 子装配",
+          "url": "https://files.seeedstudio.com/wiki/Display_Gadgets/resources/3d-model/XIAO%201.14%27%27%20IPS%20Display.step",
+          "checkedAt": "2026-11-22"
+        },
+        {
+          "id": "kit-wiki",
+          "title": "XIAO Robot Kit 官方文档与示例",
+          "url": "https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/",
+          "checkedAt": "2026-12-13"
+        },
+        {
+          "id": "kit-kicad",
+          "title": "XIAO Robot Board V1.0 KiCad",
+          "url": "https://files.seeedstudio.com/wiki/xiao_gadgets_xiao_robot_kit/Getting_Started/Resources/XIAO_Robot_Board_V1_0_KICAD_261111.zip",
+          "checkedAt": "2026-12-13"
+        },
+        {
+          "id": "kit-step",
+          "title": "XIAO Robot Kit 0924 优化版总成",
+          "url": "https://files.seeedstudio.com/wiki/xiao_gadgets_xiao_robot_kit/Getting_Started/Resources/XIAO_Robot_Kit_3D_Print_Files_0924_Optimized.stp",
+          "checkedAt": "2026-12-13"
+        }
+      ],
+      "limitations": [
+        "无板载屏幕。仅验证 BOOT 输入与 D1、D2、D19、D18、D15、D9、D0、D8 上经 GPIO 矩阵路由的 LEDC 输出。",
+        "机器人载板和执行器随项目加载。演示按 PWM 估算空载动作，未模拟编码器回读、惯导、供电、电流、碰撞与车辆动力学。",
+        "未模拟 USB 传输、充电和复位键电路。板上焊盘位置仅供识别，不代表已验证装配公差。"
+      ],
+      "dimensions": {
+        "width": 17.78,
+        "height": 22.67,
+        "depth": 4.45,
+        "unit": "mm",
+        "basis": "cad-measurement",
+        "sourceId": "official-cad"
+      }
+    },
+    {
       "id": "m5stack-c158",
       "name": "M5Stack CoreMatrix · C158",
       "manufacturer": "M5Stack",

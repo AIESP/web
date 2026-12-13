@@ -16,6 +16,8 @@ The product is the unit of configuration: chip, memory, display, controls, conne
 
 [Watch Stackoma V6 drive one lap](https://aiesp.github.io/web/platform/?workbench=3&lang=en&demo=stackoma-lap) in a temporary workbench with both firmware builds included. The demo starts automatically and checks the stop after the finish line. Save a copy from the project menu to keep changes.
 
+[Open the XIAO Robot Kit assembly](https://aiesp.github.io/web/platform/?workbench=3&lang=en&demo=seeed-xiao-robot-kit). Inspect the chassis in Models and unmount or reinstall the XIAO ESP32-S3 Plus at U3. Start runs the included wheel and arm test on a virtual stand. Check the serial output and PWM samples. Wheel rotation and arm angles are visual estimates.
+
 [Engineering walkthrough (中文)](engineering-workflows-20261212.md) covers editing the two Stackoma controllers, tracing a wheel to its power supply, constructing a servo rig and measuring motion in a test environment.
 
 [Agent guide and both skills](https://aiesp.github.io/web/platform/agents.html) · [Markdown guide](https://aiesp.github.io/web/platform/agents.md) · [llms.txt](https://aiesp.github.io/web/llms.txt)

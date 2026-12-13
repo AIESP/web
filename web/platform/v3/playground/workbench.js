@@ -28,6 +28,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const state={config:null,projectId:null,key:null,layer:null,body:null,vehicleControllerId:null,vehicleBodyId:null,simTimeS:null,receipts:[]};
   const bodiesByTarget=new Map();
   const trials=createCourseTrials();
+  let lapActive=false;
   let trialPanel,trialVersion=0,trialContext=null,tracked=null;
   const cameraService=createPlaygroundCameras({document:doc,sceneView,state,vehiclePose,runtimes:services.runtimes,onError});
   let sequence=0,disposed=false,previewStream=null,previewImage=null,previewEpoch=0,feeds=[];
@@ -86,7 +87,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       await showCourseView(item.view);
     }});
   function publishTrial(){
-    course.runtime(state.phase,trials.ready,trials.recording,trials.guided);
+    course.runtime(state.phase,trials.ready,trials.recording,lapActive||trials.guided);
     trialPanel?.schedule();
   }
   function interruptTrial(reason){
@@ -236,7 +237,17 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const gallery=create('section',null,'v3-playground-feeds');
   gallery.hidden=true;
   workbench.mounts.sensors?.prepend(gallery);
-  container.append(presetLabel,emptyGuide,description,status,courseMount,scaleBox,rigMount,cameraBox,environmentBox);
+  const lapNotice=create('p',tr('绕圈时保持测试条件不变。请先停车，再调整场地、比例或机位。','Stop the lap before changing the course, scale or sensor mounts.'),'v3-muted v3-lap-notice');
+  lapNotice.hidden=true;
+  container.append(presetLabel,lapNotice,emptyGuide,description,status,courseMount,scaleBox,rigMount,cameraBox,environmentBox);
+  function setGuidedLapStage(stage){
+    if(lapActive===!!stage)return;
+    lapActive=!!stage;
+    lapNotice.hidden=!lapActive;
+    presetSelect.disabled=scaleRange.disabled=scaleNumber.disabled=lapActive;
+    for(const node of [fields,rigMount])node.inert=lapActive;
+    publishTrial();
+  }
 
   const stageTools=create('div',null,'v3-playground-commands');
   function stopTracking(){
@@ -697,7 +708,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       speedMps:v?Math.hypot(v[0],v[2]):null};
   }
   return {
-    vehicleSample,
+    vehicleSample,setGuidedLapStage,
     startLapTrial:check=>startTrial({metric:'horizontalDistanceM'},check,'guided-lap'),
     finishLapTrial(id,result){
       const receipt=trials.finishLap(id,result);

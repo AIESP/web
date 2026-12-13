@@ -489,6 +489,7 @@ body:has(.v3-space-button[data-workspace="simulate"][aria-pressed="true"]) .v3-d
 
 .v3-starter-dialog :is(.v3-starter-board,.v3-starter-options)[hidden]{display:none}
 .v3-starter-dialog .v3-starter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:none;padding:0;margin:0 0 14px;gap:8px;min-width:0}
+.v3-starter-options label:last-child:nth-of-type(odd){grid-column:1/-1}
 .v3-starter-options legend{font-size:12px;padding:0;margin:0 0 6px}
 .v3-starter-options label{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:3px 8px;border:1px solid var(--line);border-radius:8px;padding:12px;cursor:pointer;line-height:1.45;font-size:13px}
 .v3-starter-options label:has(:checked){background:#eaf5ed;border-color:#24795f;box-shadow:inset 0 0 0 1px #24795f}

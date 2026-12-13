@@ -1,4 +1,6 @@
 .v3-playground-empty-guide{margin:10px 0;padding:10px 12px;border:1px solid var(--line,#d8e1da);border-radius:7px;background:#f4f8f4;color:var(--muted,#627267);font-size:12px;line-height:1.7}
+.v3-lap-notice:not([hidden]) { margin:0 0 10px; border-inline-start:2px solid var(--green,#26765c); padding-inline-start:8px; }
+.v3-playground-settings[inert], .v3-lap-notice:not([hidden]) ~ [inert] { opacity:.68; }
 .v3-playground-readiness{display:block;margin:8px 0;font-size:11px;line-height:1.55}
 .v3-playground-disclosure,.v3-resource-view[data-resource-view="playground"] .v3-playground-rig{display:block;min-width:0;margin:10px 0;padding:0;border:1px solid var(--line,#d8e1da);border-radius:7px;background:#fff}
 .v3-playground-disclosure>summary,.v3-resource-view[data-resource-view="playground"] .v3-playground-rig>summary{padding:10px;cursor:pointer;font-size:12px;font-weight:600;line-height:1.5}

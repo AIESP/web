@@ -21,6 +21,20 @@ export function headDriveFault(line,tr){
   return tr('底盘已停止驱动 · ','Drive disabled · ')+reason;
 }
 
+// The UART log is bounded. Busy guests can push the boot banner out of
+// the buffer, so ask the current firmware before declining a manual drive.
+export async function confirmManualForward(buffer,{wait,send,signal}){
+  const capability='STACKOMA HEAD commands: STACKOMA FORWARD';
+  if(buffer.includes('STACKOMA HEAD MANUAL FORWARD available')||buffer.includes(capability))return true;
+  try{
+    await Promise.all([wait(capability,signal,{fromNow:true,timeoutMs:4000}),send('HELP',signal)]);
+    return true;
+  }catch(error){
+    if(error.code==='WAIT_TIMEOUT')return false;
+    throw error;
+  }
+}
+
 export function mountStackomaDrives({workbench,project,runtimes,api,execute,subscribe,create,button,tr}) {
   const bar = create('section',null,'v3-drive-bar');
   const hint = tr('前进最多 10 秒，可随时停车。','Forward runs for up to 10 s. Stop at any time.');
@@ -53,10 +67,18 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
   const send = (command,signal)=>execute('run_send_serial',
     {controllerId:'primary',port:'uart0',data:'STACKOMA '+command+'\n'},{signal});
   let pending = null, driving = false, visibleProject = null, serialTail = '';
-  let lapActive=false,lapUI;
+  let lapActive=false,lapUI,previousStage=null;
   const lap=createStackomaLap({project,runtimes,playground:()=>workbench.playground,
     manualBusy:()=>!!pending||driving,
-    onUpdate:state=>{lapActive=state.active;lapUI?.update(state);updateButtons();}});
+    onUpdate:state=>{
+      const stage=state.active?state.stage:null;
+      if(stage!==previousStage){
+        previousStage=stage;
+        workbench.setGuidedLapStage?.(stage);
+        workbench.playground?.setGuidedLapStage?.(stage);
+      }
+      lapActive=state.active;lapUI?.update(state);updateButtons();
+    }});
   workbench.guidedLap=lap;
   const inCurrentExample = ()=>visibleProject !== null && visibleProject === project.get().projectId;
   const report = message=>{if (inCurrentExample()) feedback.textContent = message;};
@@ -101,10 +123,11 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
     }
     await execute('run_start',{},{signal});
     const state = await wait('STACKOMA HEAD STATUS',signal);
-    if (command==='FORWARD' && !state.serialByPort.uart0.includes('STACKOMA HEAD MANUAL FORWARD available')) {
-      throw new Error(tr('当前固件没有独立前进指令。可从顶部项目菜单打开新版 Stackoma V6 示例。',
-        'This firmware has no manual forward command. Open the current Stackoma V6 example from the project menu.'));
+    if(command==='FORWARD'&&!await confirmManualForward(state.serialByPort.uart0,{wait,send,signal})){
+      throw new Error(tr('未能确认前进指令。请检查头部主控的 UART0 回复，或从项目菜单打开新版 Stackoma V6 示例。',
+        'Forward support was not confirmed. Check the head controller UART0 response or open the latest Stackoma V6 example.'));
     }
+    if(signal.aborted)return;
     report(tr('等待底盘接收行驶指令…','Waiting for drive acknowledgement…'));
     await Promise.all([wait('STACKOMA HEAD STATUS state=2 ',signal,{fromNow:true}),send(command,signal)]);
   });
@@ -211,5 +234,5 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
   });
   const offProject = project.subscribe(refresh);
   refresh();
-  return ()=>{lap.dispose();lapUI?.dispose();cancel();offSerial();offMotion();offProject();bar.remove();radio.remove();};
+  return ()=>{if(lapActive)workbench.setGuidedLapStage?.(null);lap.dispose();lapUI?.dispose();cancel();offSerial();offMotion();offProject();bar.remove();radio.remove();};
 }

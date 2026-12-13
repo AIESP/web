@@ -88,7 +88,7 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
       '选择「跑一圈」可用 Stackoma V6 双主控固件测试。车辆放大 10 倍，半径 5.5 m。依次通过三个检查点，径向偏差不超过 1.15 m，70 秒内过线，在起点 0.8 m 内停稳。',
       'Run one lap uses the Stackoma V6 firmware at 10× scale on a 5.5 m radius. Pass all three checkpoints, stay within 1.15 m of the centreline, cross in 70 s and stop within 0.8 m of the start.');
     locate.disabled=busy || !item.view;
-    activate.disabled=busy || !item.zone || active&&(!onReset||!ready||recording);
+    activate.disabled=busy || guided || !item.zone || active&&(!onReset||!ready||recording);
     trials.disabled=busy||!active;
     category.disabled=scenario.disabled=busy;
     activate.textContent=active ? phase==='running'?tr('暂停并回到起点','Pause and return'):tr('回到起点','Return to start') : tr('设置起点与环境','Set start and conditions');
@@ -98,7 +98,8 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     status.textContent=busy
       ? tr('正在更新场景…','Updating the scene…')
       : item.zone ? active
-        ? guided?tr('正在记录轨迹，点击「停车」可中止绕圈。','Recording the lap. Use Stop to interrupt it.')
+        ? guided&&!recording?tr('正在准备绕圈，点击「取消」可结束。','Preparing the lap. Select Cancel to stop.')
+          :guided?tr('正在记录轨迹，点击「停车」可中止绕圈。','Recording the lap. Use Stop to interrupt it.')
           :recording?tr('正在记录。请在场地测试中结束记录后再回到起点。','Finish recording in Course tests before returning.')
           :!ready?tr('已保存起点，等待支持该场地的载具提供物理读数。','Start saved. Waiting for compatible vehicle physics.')
           :phase==='running'?tr('仿真运行中，可以开始记录数据。','Simulation running. Ready to record.')
@@ -127,7 +128,7 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
       if (!disposed) {
         category.disabled=scenario.disabled=false;
         locate.disabled=!item.view;
-        activate.disabled=!item.zone || activeId===selectedId&&(!onReset||!ready||recording);
+        activate.disabled=guided || !item.zone || activeId===selectedId&&(!onReset||!ready||recording);
         trials.disabled=activeId!==selectedId;
       }
     }

@@ -8,6 +8,9 @@ const captureNames=['workbench_capture','run_capture','playground_capture'];
 // Hints choose a small starting set only. Search and exact names always cover
 // the complete registry, including tools outside these task families.
 const topics=[
+  {terms:/安装位|主控插座|(?:inspect|show|zoom).{0,24}\bsocket\b|拆[下卸除].{0,12}主控|装[上回].{0,10}(主控|机身)|(?:恢复|换回).{0,8}机身|\bU3\b|(?:unmount|detach|mount|install|refit).{0,20}(?:board|controller|xiao)|restore.{0,20}(?:body|chassis)|kit mounts?/i,names:['model_kit_mounts','model_product_binding_set','model_kit_restore','model_kit_focus','workbench_observer_view','controller_list','model_product_bindings','model_mesh_inspect']},
+  {terms:/抬臂|落臂|停止并回中|双轮[正反]转|(?:xiao|机器人|robot).{0,20}(?:自检|self[- ]?test)|(?:自检|self[- ]?test).{0,20}(?:xiao|机器人|robot)/i,names:['serial_commands_read','run_signals','run_read','run_start','run_send_serial','run_assert_serial']},
+  {terms:/xiao[- ]?robot(?:[- ]?kit)?|机器人套件/i,names:['model_kit_mounts','project_create','model_product_bindings','serial_commands_read','run_signals','model_mesh_inspect']},
   {terms:screenshots,names:[...captureNames,'run_read','workbench_device_view','playground_status']},
   {terms:/sticker|decal|贴纸|贴花|svg/i,names:['sticker_surfaces','sticker_place_svg','sticker_status','sticker_remove','model_context']},
   {terms:/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|build|烧录/i,names:['firmware_build','firmware_status','firmware_load','run_read','run_assert_serial','run_start','controller_list']},

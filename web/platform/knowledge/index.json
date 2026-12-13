@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "updatedAt": "2026-12-06T02:40:29.247965Z",
+  "updatedAt": "2026-12-13T14:36:00Z",
   "entries": [
     {
       "id": "m5stack-stopwatch",
@@ -7826,6 +7826,14 @@
       "name": "M5Stack CoreP4X · C157",
       "url": "./m5stack-corep4x.json",
       "updatedAt": "2026-12-04T14:10:36.582931Z"
+    },
+    {
+      "id": "seeed-xiao-esp32s3-plus",
+      "kind": "product",
+      "catalogId": "seeed-xiao-esp32s3-plus",
+      "name": "Seeed Studio XIAO ESP32-S3 Plus",
+      "url": "./seeed-xiao-esp32s3-plus.json",
+      "updatedAt": "2026-12-13T14:36:00Z"
     }
   ]
 }

@@ -259,7 +259,7 @@ test('the lap link isolates both prebuilt images and leaves the saved project, e
   const {services,store,access,broken}=await stackomaFixture(t,{demo:true});
   t.after(()=>store.close());
   const p=services.project,initial=p.controller.get();
-  assert.equal(p.lapDemo,true);assert.equal(p.share(),demoUrl);
+  assert.equal(p.demo.runLap,true);assert.equal(p.share(),demoUrl);
   assert.notEqual(initial.projectId,broken.projectId);assert.equal(initial.workspace.guestNetwork,'offline');
   assert.equal(initial.scene.productId,'m5stack-k151');assert.equal(initial.files['firmware/primary/main/user-note.c'],undefined);
   for(const id of ['primary','chassis']){

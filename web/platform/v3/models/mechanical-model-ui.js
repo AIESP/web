@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import {mechanicalSelectionKey} from './mechanical-models.js';
+import {xiaoKitLabel} from '../examples/seeed-xiao-robot-kit/labels.js';
 
 const names={chassis:'底盘',wheel:'车轮',carrier:'承载架',steering:'转向架','hip-upper':'上连杆','hip-lower':'下连杆',
   'arm-upper':'上臂','arm-forearm':'前臂','arm-gripper':'夹爪',frame:'框架',bracket:'支架','motor-bracket':'电机支架',
@@ -10,7 +11,8 @@ const slug=value=>String(value ?? '').trim().toLowerCase().replace(/[\s_]+/g,'-'
 /** Display aliases do not rename a CAD node or replace a user's chosen name. */
 export function mechanicalDisplayName(part,locale='zh-CN') {
   const name=part?.name ?? part?.id ?? '';
-  if (/^en\b/i.test(locale) || (part?.name && slug(part.name)!==slug(part.id))) return name;
+  if (/^en\b/i.test(locale)) return xiaoKitLabel(part?.selection?.modelId,part?.id,name);
+  if (part?.name && slug(part.name)!==slug(part.id)) return name;
   const tokens=slug(part?.id ?? name).split('-'),direction=directions[tokens.at(-1)];
   if (direction) tokens.pop();
   const noun=names[tokens.join('-')];

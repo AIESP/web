@@ -1,3 +1,4 @@
+import {kitMountOptions,mountKitController,prepareKitRestore} from './kit-mounts.js';
 import {prepareImportedMesh} from './imported-mesh.js';
 import {bodyPeripheralLinks,peripheralRoute} from '../system/peripheral-context.js';
 import {identityMeshPose} from './imported-mesh-schema.js';
@@ -136,7 +137,8 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     field(tr('刚体类型','Body type'),bodyKind),field(tr('质量 · kg','Mass · kg'),bodyMass),field(tr('连接父刚体','Connect to parent body'),bodyParent),field(tr('连接方式','Connection'),bodyJoint),createBody,createBodyInfo);
   const showRemoved=el('input');showRemoved.type='checkbox';
   const removedField=field(tr('显示已移除的源部件','Show removed source parts'),showRemoved);removedField.classList.add('v3-mesh-toggle');
-  partsView.append(actions,importSettings,choose,search,count,tree,removedField);editView.append(form,physics,jointDetails,createBodyDetails);
+  const kits=el('div','','v3-mesh-kits');
+  partsView.append(actions,importSettings,choose,kits,search,count,tree,removedField);editView.append(form,physics,jointDetails,createBodyDetails);
   section.append(views,status,partsView,editView);container.append(section);
   let disposed=false,busy=false,draftContext=null,initialKey='',message='',treeKey='',viewMode='parts',lastSelectionKey='',inspectorActions=null,inspectorActionKey='';
   const rowActions=[];
@@ -239,6 +241,59 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     else if (query && !matches) tree.append(el('p',tr('没有匹配的部件。可搜索中文名称、方位或原始 ID。','No matching parts. Search a name, position or original ID.'),'helper'));
     count.dataset.matches=String(matches);
   }
+  let kitKey='';
+  function renderKits(project) {
+    const {seats,available}=kitMountOptions(project),key=JSON.stringify([busy,seats,available]);
+    if(key===kitKey)return;
+    kitKey=key;
+    kits.replaceChildren();kits.hidden=!seats.length&&!available.length;
+    for(const {id,name} of available){
+      const restore=button('装回 '+name,'Restore '+name);
+      restore.disabled=busy;
+      restore.addEventListener('click',()=>run(async()=>{
+        const expected=controller.getContext();
+        message=tr('正在读取机身模型…','Loading chassis…');refresh();
+        const prepared=await prepareKitRestore({project:controller.get(),store,id});
+        controller.apply(prepared.operations,{expected});
+        showPreview?.('models');
+        message=tr('已装回机身，原有固件和接线保持不变。','Chassis restored. Firmware and wiring preserved.');
+      }));
+      kits.append(restore);
+    }
+    for(const {modelId,label,preset,binding,candidates} of seats) {
+      const card=el('div','','v3-mesh-kit'),pick=el('select');
+      const name=id=>controllerLabel?.(id)||id;
+      const heading=el('strong',mechanicalDisplayName({id:preset.nodeId,name:label,selection:{modelId}},locale));
+      heading.title=modelId+' / '+preset.nodeId;
+      const title=el('div','','v3-mesh-kit-title');
+      title.append(heading,el('span',binding?tr('已安装','Mounted'):tr('空位','Empty')));
+      card.append(title);
+      if(!binding&&candidates.length>1){
+        options(pick,candidates.map(item=>[item.id,name(item.id)]),preset.controllerId);
+        pick.setAttribute('aria-label',tr('选择装配主控','Choose controller to mount'));
+        card.append(pick);
+      }else card.append(el('small',binding?name(binding.controllerId):candidates.length?name(candidates[0].id):
+        tr('需要可用的主控 ','Needs an available controller ')+preset.productId));
+      const action=binding?button('拆下主控','Unmount controller'):button('装上主控','Mount controller');
+      action.disabled=busy||(!binding&&!candidates.length);
+      action.title=tr('仅调整模型装配，保留主控、固件和接线。','Changes visual mounting only. Keep the controller, firmware and wiring.');
+      action.addEventListener('click',()=>run(()=>{
+        const controllerId=binding?null:pick.value||candidates[0].id;
+        const next=mountKitController(controller.get(),{modelId,nodeId:preset.nodeId,controllerId});
+        controller.apply(next.operations,{expected:controller.getContext()});
+        showPreview?.('models');
+        message=binding?tr('已拆下主控模型，固件和接线保留。','Unmounted. Firmware and wiring preserved.'):tr('已装上主控。','Controller mounted.');
+      }));
+      const focus=button('查看安装位','Inspect socket'),buttons=el('div','','v3-mesh-kit-actions');
+      focus.disabled=busy;
+      focus.title=tr('近看主控插座。点击观察栏的「正面」可返回整机视角。','Inspect the socket. Use Front in the camera bar to see the entire assembly again.');
+      focus.addEventListener('click',()=>run(()=>{
+        models.focusKitMount({modelId,nodeId:preset.nodeId});
+        message=tr('点击观察栏的「正面」可返回整机视角。','Use Front in the camera bar to see the entire assembly again.');
+      }));
+      buttons.append(focus,action);card.append(buttons);kits.append(card);
+    }
+  }
   function refresh({force=false}={}) {
     if (disposed) return;
     const project=controller.get(),descriptions=describeMechanicalModels(project,{bindings:getBindings()}),current=selection(),selected=models.describeSelection(),model=selectedModel();
@@ -248,6 +303,7 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     const partId=current?.nodeId ?? current?.partId,part=partId ? (model?.nodes ?? model?.parts ?? []).find(part=>part.id===partId) : null;
     const placement=current?.kind==='imported' ? model?.placements.find(entry=>entry.nodeId===current.nodeId) : null;
     const systems=mechanicalSystems(project),bodies=systems.flatMap(({controllerId,system})=>system.plant.bodies.filter(body=>body.id!=='ground').map(body=>({controllerId,body})));
+    renderKits(project);
     renderTree(descriptions);
     for (const action of rowActions) action.refresh();
     const partCount=descriptions.reduce((n,model)=>n+model.parts.filter(part=>part.visible && part.mesh!==false).length,0);

@@ -1,6 +1,6 @@
 import {createDefaultScene,validateScene} from '../catalog.js';
 import {firstFirmware} from '../catalog-selection.js';
-import {requestsStackomaLap,workbenchEntry} from '../stackoma-lap-entry.js';
+import {workbenchDemo,workbenchEntry} from '../shared-startup.js';
 import {chipForBoard} from '../app-image.js';
 import {commandOutcome, createCommandRegistry} from './commands.js';
 import {assertProjectContext,projectContext,applyProjectChanges,createProject, createProjectController, importProject, exportProject, projectError} from './project.js';
@@ -48,35 +48,39 @@ export async function createWorkbenchServices({
   api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,createTargetRuntime,defaultExample=false,
   pageUrl=globalThis.location?.href,viewportWidth=()=>globalThis.innerWidth || 1440,
   storage,store,
-  browserFetch=globalThis.fetch,onError=()=>{},onProjectFirmware=()=>{},prepareFirmwareSource,recoverFirmwareSource,
+  browserFetch=globalThis.fetch,onStartupProgress,onError=()=>{},onProjectFirmware=()=>{},prepareFirmwareSource,recoverFirmwareSource,
   replacePageUrl=url=>globalThis.history?.replaceState(null,'',url),
 }) {
   if (!pageUrl) throw projectError('NO_PAGE_URL','The project workbench requires a page URL.');
   const location = new URL(pageUrl);
-  const lapDemo=requestsStackomaLap(pageUrl);
+  const demo=workbenchDemo(pageUrl);
   if(storage===undefined){try{storage=globalThis.localStorage;}catch{storage=null;}}
-  if(lapDemo)store=createProjectStore({indexedDB:null,name:'aiesp-lap-demo'});
+  if(demo)store=createProjectStore({indexedDB:null,name:'aiesp-demo-'+demo.id});
   else store??=createBrowserStore();
   const activeKey = `aiesp:v3:active:${new URL('.',location).pathname}`;
-  const memoryGet = key => { if(lapDemo)return null; try { return storage?.getItem(key); } catch { return null; } };
-  const memorySet = (key,value) => { if(lapDemo)return; try { storage?.setItem(key,value); } catch {} };
+  const memoryGet = key => { if(demo)return null; try { return storage?.getItem(key); } catch { return null; } };
+  const memorySet = (key,value) => { if(demo)return; try { storage?.setItem(key,value); } catch {} };
   const fragment = new URLSearchParams(location.hash.slice(1));
   const catalogValidator = scene => validateScene(scene,catalog);
   const openExample = async () => {
     const {openStackomaV6Example}=await import('./examples/stackoma-v6/starter.js');
-    return openStackomaV6Example({store,validateScene:catalogValidator,fetchImpl:browserFetch});
+    return openStackomaV6Example({store,validateScene:catalogValidator,fetchImpl:browserFetch,onProgress:onStartupProgress});
   };
   const legacyKey = activeKey + ':legacy';
   let legacyProjectId = memoryGet(legacyKey);
   let loaded = null;
   let initial = null;
-  if(lapDemo){
+  if(demo){
     // Do not use openExample(): it can return a previously modified project.
     // Never recover from a failed preset by launching an arbitrary local file.
-    const name=globalThis.document?.documentElement?.lang?.startsWith('en')?'Stackoma · Lap demo':'Stackoma · 绕圈演示';
-    const receipt=await createProjectFromStarter({starter:'stackoma-v6',name},{
-      store,validateScene:catalogValidator,fetchImpl:browserFetch,
+    const english=globalThis.document?.documentElement?.lang?.startsWith('en');
+    const name=demo.runLap?(english?'Stackoma · Lap demo':'Stackoma · 绕圈演示'):'XIAO Robot Kit';
+    const receipt=await createProjectFromStarter({starter:demo.starter,name},{
+      store,validateScene:catalogValidator,fetchImpl:browserFetch,onProgress:onStartupProgress,
     });
+    if(receipt.project.scene.productId!==demo.productId||receipt.project.workspace.guestNetwork!=='offline'){
+      throw projectError('INVALID_EXAMPLE','The demo must use the expected controller and an offline guest.');
+    }
     initial=loaded=receipt.project;
   } else if (fragment.has('project')) initial = readProjectShare(fragment.get('project'),pageUrl);
   if (!initial && !fragment.has('scene') && memoryGet(activeKey)) {
@@ -98,6 +102,7 @@ export async function createWorkbenchServices({
       legacyProjectId=initial.projectId;
     }
   }
+  onStartupProgress?.({phase:'configure'});
   if(loaded)initial=await recoverMissingBuilds(initial,store,catalogValidator);
   const controller = createProjectController(initial,{validateScene:catalogValidator});
   const listeners = new Set();
@@ -920,8 +925,8 @@ export async function createWorkbenchServices({
       return store.save(fork(value),options);
     },
     async importBundle(value) { return project.importArchive(value); },
-    lapDemo,
-    ...(lapDemo?{
+    demo,
+    ...(demo?{
       async saveDemoCopy(name){
         if(!storage)throw projectError('STORAGE_UNAVAILABLE','Cannot open a saved copy. Download a project ZIP instead.');
         const value=forkProjectDocument({...controller.get(),checkpoints:[]},{name});
@@ -940,7 +945,7 @@ export async function createWorkbenchServices({
         }finally{destination.close();}
       },
     }:{}),
-    share:()=>lapDemo?workbenchEntry(pageUrl,{lap:true}):buildProjectShare({...controller.get(),scene:getScene()},pageUrl),
+    share:()=>demo?workbenchEntry(pageUrl,{demo:demo.id}):buildProjectShare({...controller.get(),scene:getScene()},pageUrl),
   };
 
   managed++;

@@ -60,6 +60,18 @@ async page=>{
   const [tab]=await Promise.all([page.waitForEvent('popup'),demo.click()]);
   try{
     await ready(tab);
+    const locked=await tab.evaluate(async()=>{
+      const w=aiespWorkbench,initial=w.playground.lap.status(),buttons=['start-runtime','reset-runtime'].map(id=>document.getElementById(id));
+      if(!initial.active)return null;
+      const disabled=buttons.every(button=>button.disabled);
+      buttons.forEach(button=>button.click());
+      const blocked=[];
+      for(const [name,args] of [['run_restart',{}],['playground_configure',{id:'ground',vehicleScale:3}]]){
+        try{await w.execute(name,args);blocked.push('executed');}catch(error){blocked.push(error.code);}
+      }
+      return {disabled,blocked};
+    });
+    check(locked?.disabled&&locked.blocked.every(code=>code==='LAP_IN_PROGRESS'),'Startup must own both controllers while still allowing Stop');
     const terminal=await tab.waitForFunction(()=>document.querySelector('#workbench-error[open]')?'dialog':
       ['passed','failed','interrupted'].includes(aiespWorkbench.playground.lap.status().stage)&&'done',null,{timeout:195000});
     check(await terminal.jsonValue()==='done','A firmware error interrupted the demo.');

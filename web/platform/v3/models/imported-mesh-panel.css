@@ -74,3 +74,11 @@
   .v3-mesh-panel .v3-mesh-save { position:static; }
 }
 @media (max-height:500px) { .v3-mesh-panel .v3-mesh-save { position:static; } }
+.v3-mesh-kits { display:grid;gap:6px;margin-top:10px;min-width:0; }
+.v3-mesh-kit { display:grid;gap:5px;padding:9px;border:1px solid var(--line,#cadbd0);border-radius:8px;min-width:0;overflow-wrap:anywhere; }
+.v3-mesh-kit-actions { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(78px,100%),1fr));gap:5px; }
+.v3-mesh-kit-title { display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px; }
+.v3-mesh-kit-title span { font-size:.73rem;color:var(--muted,#53675e); }
+.v3-mesh-kit strong { font-size:.82rem; }
+.v3-mesh-kit small { color:var(--muted,#53675e);font-size:.76rem;line-height:1.35; }
+.v3-mesh-kits .v3-button { padding:4px 8px;min-height:30px;white-space:normal; }

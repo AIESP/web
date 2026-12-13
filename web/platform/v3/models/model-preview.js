@@ -4,10 +4,25 @@ import {IMPORTED_MESH_KIND,validateImportedMeshModel} from './imported-mesh-sche
 import {createImportedMeshLayer} from './imported-mesh-preview.js';
 import {mountImportedMeshPanel} from './imported-mesh-panel.js';
 import {describeMechanicalModels,findMechanicalSelection,mechanicalSelectionKey,mechanicalSystems} from './mechanical-models.js';
-import {assertProjectContext} from '../project.js';
+import {assertProjectContext,projectError} from '../project.js';
+import {kitMountOptions} from './kit-mounts.js';
 
 const MM_PER_M = 1000;
 const toM = value=>value/MM_PER_M;
+
+// The socket's local axes survive chassis edits and removal of the board.
+// Look from the component side (+Z in product space) and above the carrier
+// to clear its lower edge. Keep a PCB-sized field of view even when empty.
+export function kitMountView(node,preset) {
+  const direction=new THREE.Vector3(0,0,1).applyEuler(new THREE.Euler(...preset.rotationRad));
+  direction.y+=.65;
+  const target=new THREE.Vector3(...preset.positionM);
+  const eye=node.localToWorld(target.clone().addScaledVector(direction.normalize(),.078));
+  node.localToWorld(target);
+  const up=new THREE.Vector3(0,1,0).transformDirection(node.matrixWorld);
+  if(Math.abs(up.dot(eye.clone().sub(target).normalize()))>.99)up.set(0,0,1).transformDirection(node.matrixWorld);
+  return {mode:'orbit',eyeMm:eye.toArray(),targetMm:target.toArray(),up:up.toArray(),fov:30};
+}
 
 function describeAnchors(root) {
   if (!root) return [];
@@ -195,6 +210,19 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
     getPresentation:options=>({...layer.getPresentation(options),importedMeshes:meshLayer.presentation(),assemblyBoundsM:api.getAssemblyBounds(),
       mechanicalModels:describeMechanicalModels(controller.get(),{bindings:getBindings()}),selection:api.getSelection()}),
     getMeshNode:meshLayer.getMeshNode,
+    focusKitMount({modelId,nodeId}) {
+      const seat=kitMountOptions(controller.get()).seats.find(s=>s.modelId===modelId&&s.preset.nodeId===nodeId);
+      if(!seat)throw projectError('NOT_FOUND','Choose a mounting point from model_kit_mounts.');
+      const node=meshLayer.getMeshNode({modelId,nodeId});
+      if(!node)throw projectError('VIEW_UNAVAILABLE','Wait for the assembly to load.');
+      showPreview?.('models');
+      if(!sceneView.importedMeshPreview)throw projectError('VIEW_UNAVAILABLE','Open the 3D model view.');
+      for(let part=node;part;part=part.parent)if(!part.visible)throw projectError('VIEW_UNAVAILABLE','Show the socket and its parent parts first.');
+      sceneView.setObjectEditMode('observe');
+      const view=sceneView.setObserverView(kitMountView(node,seat.preset));
+      if(!view)throw projectError('VIEW_UNAVAILABLE','The model observer camera is unavailable.');
+      return {modelId,nodeId,controllerId:seat.binding?.controllerId??null,view};
+    },
     importedPose:(id,nodeId)=>meshLayer.observedPose(id,nodeId),
     getObject:object,
     getVisualObject(selection=selected) {

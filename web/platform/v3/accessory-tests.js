@@ -59,10 +59,12 @@ export function accessoryTestTargets(state, capabilities) {
     if(kind==='roller485-lite')targets.push({id:'system:'+instanceId,instanceId,kind,port,address,metrics:DRIVE});
   }
   for (const axis of capabilities?.servos?.axes || []) {
-    targets.push({id:'servo:' + axis, instanceId:axis, kind:'servo', metrics:SERVO});
+    targets.push({id:'servo:' + axis, instanceId:axis, kind:'servo', metrics:capabilities.servos.source==='guest-servo-pwm' ?
+      [number('pulseWidthUs','µs'),number('targetDegrees','°'),...MOTOR] : SERVO});
   }
   for (const axis of capabilities?.motors?.axes || []) {
-    targets.push({id:'motor:' + axis, instanceId:axis, kind:'motor', metrics:MOTOR});
+    targets.push({id:'motor:' + axis, instanceId:axis, kind:'motor', metrics:capabilities.motors.source==='guest-dual-pwm' ?
+      [number('signedDuty','−1–1'),...MOTOR] : MOTOR});
   }
   for (const actuator of state.productSystem?.plant?.actuators || []) {
     const instanceId = actuator.id;
@@ -165,6 +167,8 @@ function outputSample(state, target, {metric, channel}, seenRgb) {
   }
   if (kind === 'servo') {
     const axis = state.servos?.find(item => item.id === instanceId);
+    if (axis?.source==='guest-servo-pwm') return {source:axis.source,value:axis[metric],
+      cycle:state.motorOutput?.cycle,guestTime:state.motorOutput?.guestTime};
     return {source:'servo-model-feedback', value:axis?.[metric], guestTime:state.stats?.time, supply:state.servoSupply};
   }
   const item = state.accessoryOutputs?.find(item => item.accessoryId === instanceId);

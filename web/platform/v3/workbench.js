@@ -1,5 +1,5 @@
 import {openWorkflowGuide} from './workflow-guide.js';
-import {workbenchEntry} from '../stackoma-lap-entry.js';
+import {workbenchEntry} from '../shared-startup.js';
 import {projectError} from './project.js';
 import {chooseProjectStarter} from './project-starter-dialog.js';
 import {sourceBinding,firmwareEntry,newSourcePath,defaultSourcePath,findProjectSource} from './firmware/source-navigation.js';
@@ -117,8 +117,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   let markdownRenderer,markdownLoad,markdownFrame,markdownReply;
   let projectSavePromise;
   let agentOperation,resumeRecord;
-  const lapDemo=!!services.project?.lapDemo;
-  const checkpointStore=createTaskCheckpointStore({getContext:currentContext,maxBytes:2*1024*1024,...(lapDemo?{indexedDB:null}:{})});
+  const demo=services.project?.demo;
+  const checkpointStore=createTaskCheckpointStore({getContext:currentContext,maxBytes:2*1024*1024,...(demo?{indexedDB:null}:{})});
   const taskTime=new Intl.DateTimeFormat(aiLanguage?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
   let connectionStorePromise,projectDiagram,serviceEventsStop,pendingSourceRecovery,agentDiscovery;
   const report=error=>{onError(error);announce(error?.message||String(error),true);};
@@ -508,7 +508,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   settings.addEventListener('click',()=>openSettings('general'));
   originalHeader.replaceWith(header);main.replaceChildren(rail,sidebar,workspace,ai,scrim);document.body.append(legacyDialog,notice,mobileNav,footer);document.body.dataset.workbenchVersion='3';main.classList.remove('connection-layout');main.style.removeProperty('--connection-panel-width');
   providerButton.addEventListener('click',()=>openSettings('model'));
-  const menuActions=lapDemo?{
+  const menuActions=demo?{
     save:aiText('另存为项目并打开','Save and open a copy'),
     export:aiText('下载项目 ZIP','Download project ZIP'),manual:aiText('导出 HTML 说明书','Export HTML manual'),
     exit:aiText('退出演示，返回工作台','Exit demo and return'),
@@ -536,12 +536,13 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     };
   }
   const projectEntries={};for(const [id,label]of Object.entries(menuActions)){const entry=button(label,'v3-menu-item');entry.dataset.projectAction=id;entry.setAttribute('role','menuitem');entry.addEventListener('click',()=>{closeMenus();void projectAction(id);});projectMenu.append(entry);projectEntries[id]=entry;}
-  if(lapDemo){
-    share.title=aiText('分享从起点发车的演示链接','Share a link to a fresh lap');
+  if(demo){
+    share.title=demo.runLap?aiText('分享从起点发车的演示链接','Share a link to a fresh lap')
+      :aiText('分享原始示例，不含当前修改','Share the original example without edits');
     projectButton.title=aiText('演示只保留到本页关闭。选择“另存为项目并打开”可保留修改。','Temporary demo. Save a copy to keep your edits.');
   }else{
     const demoLink=text('a','v3-menu-item v3-lap-demo-link',aiText('Stackoma 跑一圈演示 ↗','Stackoma lap demo ↗'));
-    demoLink.setAttribute('role','menuitem');demoLink.href=workbenchEntry(win.location.href,{lap:true});
+    demoLink.setAttribute('role','menuitem');demoLink.href=workbenchEntry(win.location.href,{demo:'stackoma-lap'});
     demoLink.target='_blank';demoLink.rel='noopener noreferrer';demoLink.addEventListener('click',closeMenus);
     projectEntries.example.after(demoLink);
   }
@@ -606,7 +607,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const run=event=>{
       if(typeof actions[name]!=='function')return;
       event.preventDefault();event.stopImmediatePropagation();
-      if(openingProject)return;
+      if(openingProject||node.disabled)return;
       if(name==='share'){void Promise.resolve().then(actions.share).catch(report);return;}
       if(transportPending){
         announce(aiText('正在切换运行状态，请稍候。','Simulation controls are busy. Please wait.'));
@@ -656,6 +657,15 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     header.dataset.linksOverflow=String(band!=='desktop');
     for(const link of headerLinks){const target=band==='desktop'?globalActions:moreMenu;if(link.parentElement!==target){const toggle=link.querySelector('[data-menu-toggle]'),menu=link.querySelector('[data-menu-panel]');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');if(target===globalActions)target.insertBefore(link,help);else target.append(link);}}
     for(const entry of mobileNav.children)entry.setAttribute('aria-current',(entry.dataset.mobileView===(overlay||'workbench'))?'page':'false');
+  }
+  async function showKitAssembly(){
+    await setSpace('build');
+    showResource('models',{reveal:false});
+    dockPanels.open('serial');
+    dockPanels.open('models');
+    showStage('models');
+    if(pinnedResources())resourcePinned=true;
+    setOverlay(null);
   }
   function showSimulation(){
     dockPanels.open('scene');showStage('scene');
@@ -763,7 +773,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   function addEvent(message,time){if(timelineRows.at(-1)?.message===message)return;timelineRows.push({message,time});if(timelineRows.length>120)timelineRows.shift();timelineList.replaceChildren(...timelineRows.slice(-60).reverse().map(row=>text('li','',`${formatSimulationTime(row.time)}  ${row.message}`)));}
   function layoutKey(){return `aiesp:v3:layout:${new URL('.',location.href).pathname}`;}
   function getLayout(){return {schemaVersion:1,space,band,resource,resourcePinned,aiPinned,sizes:{...sizes},dock:dockPanels.getState()};}
-  function persistLayout(){if(disposed)return;try{const value=JSON.stringify(getLayout());if(!lapDemo&&value.length<=192*1024)localStorage.setItem(layoutKey(),value);}catch{}const controller=serviceSet.workspace;if(!syncingWorkspace&&controller?.setLayout&&controller?.getLayout){try{syncingWorkspace=true;controller.setLayout({...controller.getLayout(),visibleResources:resourcePinned,visibleAi:aiPinned,sizes:{...controller.getLayout().sizes,leftWidth:sizes.left,rightWidth:sizes.right},dockview:dockPanels.getState().layouts[`${space}:${band}`]});}catch(error){report(error);}finally{syncingWorkspace=false;}}}
+  function persistLayout(){if(disposed)return;try{const value=JSON.stringify(getLayout());if(!demo&&value.length<=192*1024)localStorage.setItem(layoutKey(),value);}catch{}const controller=serviceSet.workspace;if(!syncingWorkspace&&controller?.setLayout&&controller?.getLayout){try{syncingWorkspace=true;controller.setLayout({...controller.getLayout(),visibleResources:resourcePinned,visibleAi:aiPinned,sizes:{...controller.getLayout().sizes,leftWidth:sizes.left,rightWidth:sizes.right},dockview:dockPanels.getState().layouts[`${space}:${band}`]});}catch(error){report(error);}finally{syncingWorkspace=false;}}}
   function restoreLayout(value){if(value?.schemaVersion!==1)return false;try{if(value.dock)dockPanels.restore(value.dock);if(WORKBENCH_SPACES.includes(value.space)){space=value.space;dockPanels.setSpace(space);for(const tab of spaces.children)tab.setAttribute('aria-pressed',String(tab.dataset.workspace===space));}if(Object.hasOwn(RESOURCE_LABELS,value.resource))showResource(value.resource);resourcePinned=value.resourcePinned!==false;aiPinned=value.aiPinned!==false;if(Number.isFinite(value.sizes?.left))sizes.left=Math.max(180,Math.min(480,value.sizes.left));if(Number.isFinite(value.sizes?.right))sizes.right=Math.max(240,Math.min(640,value.sizes.right));overlay=null;paintLayout();return true;}catch(error){report(error);return false;}}
   function projectService(){const value=serviceSet.project;if(!value?.controller||!value?.store||!value.createProject||!value.importProject||!value.exportProject)throw new Error(aiText('项目存储未连接。',"Project storage unavailable."));return value;}
   function currentContext(){return serviceSet.project?.controller?.getContext?.()||{projectId:getScene()?.productId,revision:0,epoch:0};}
@@ -811,7 +821,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     finally { projectSavePromise=null;saving=false; }
   }
 
-  function paintProject(){const service=serviceSet.project,value=service?.controller?.get?.();sceneContent.dataset.sceneConfigured=String(!!value?.workspace?.playground);projectButton.querySelector('span').textContent=value?.name||aiText('未命名项目',"Untitled project");saveState.textContent=saveFooter.textContent=lapDemo?aiText('仅本页有效','Temporary demo'):value?projectStatus:aiText('场景自动保存',"Scene autosave");projectSummary.textContent=value?aiText(`${Object.keys(value.files).length} 个源文件 · 修订 ${value.revision}`,`${Object.keys(value.files).length} source files · revision ${value.revision}`):aiText('项目服务未连接；现有设备与场景仍可使用。',"Project service unavailable. The current device and scene are still usable.");for(const entry of Object.values(projectEntries))entry.disabled=!value;newFile.disabled=!value;saveCode.disabled=!value||!selectedFile;renderFiles();toolsFooter.textContent=serviceSet.registry?aiText('项目工具已连接',"Project tools connected"):aiText('项目工具未连接',"Project tools unavailable");showSourceRecovery();}
+  function paintProject(){const service=serviceSet.project,value=service?.controller?.get?.();sceneContent.dataset.sceneConfigured=String(!!value?.workspace?.playground);projectButton.querySelector('span').textContent=value?.name||aiText('未命名项目',"Untitled project");saveState.textContent=saveFooter.textContent=demo?aiText('仅本页有效','Temporary demo'):value?projectStatus:aiText('场景自动保存',"Scene autosave");projectSummary.textContent=value?aiText(`${Object.keys(value.files).length} 个源文件 · 修订 ${value.revision}`,`${Object.keys(value.files).length} source files · revision ${value.revision}`):aiText('项目服务未连接；现有设备与场景仍可使用。',"Project service unavailable. The current device and scene are still usable.");for(const entry of Object.values(projectEntries))entry.disabled=!value;newFile.disabled=!value;saveCode.disabled=!value||!selectedFile;renderFiles();toolsFooter.textContent=serviceSet.registry?aiText('项目工具已连接',"Project tools connected"):aiText('项目工具未连接',"Project tools unavailable");showSourceRecovery();}
   function renderFiles(){
     const value=serviceSet.project?.controller?.get?.(),files=value?.files ?? {};
     renderSourceMatches();
@@ -984,8 +994,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       const service=projectService();
       if(action==='exit'){
         win.location.assign(workbenchEntry(win.location.href));
-      }else if(lapDemo&&action==='save'){
-        const name=await ask(aiText('另存为项目并打开','Save and open a copy'),aiText('项目名称','Project name'),aiText('Stackoma V6 定圆测试','Stackoma V6 lap test'));
+      }else if(demo&&action==='save'){
+        const name=await ask(aiText('另存为项目并打开','Save and open a copy'),aiText('项目名称','Project name'),demo.runLap?aiText('Stackoma V6 定圆测试','Stackoma V6 lap test'):service.controller.get().name);
         if(!name)return;
         finish=beginProjectSwitch(name);
         if(agentOperation)await stopAgent('project-changed');
@@ -1016,6 +1026,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           if(band!=='mobile')dockPanels.open('build-output');
           dockPanels.open('code');setOverlay(null);
         }
+        if(request.starter==='seeed-xiao-robot-kit')await showKitAssembly();
         if(request.starter==='servo-bench'){
           await setSpace('build');
           showResource('accessories',{reveal:false});
@@ -1832,8 +1843,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     paintProject();renderObjects();return controller;
   }
 
-  try{const saved=!lapDemo&&localStorage.getItem(layoutKey());if(saved&&saved.length<=192*1024)restoreLayout(JSON.parse(saved));}catch{}
-  const controller={version:'3.0',getAgentState,observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,consoleView:actions.consoleView,mounts:{motion:motionMount,trials:trialMount,device:stageContent,scene:sceneContent,sceneEmpty,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,captureDevice:deviceImages.capture,getImage:modelImage,getThinkingMode,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),newLapProject:()=>projectAction('lap-example'),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
+  try{const saved=!demo&&localStorage.getItem(layoutKey());if(saved&&saved.length<=192*1024)restoreLayout(JSON.parse(saved));}catch{}
+  const controller={version:'3.0',getAgentState,setGuidedLapStage:actions.setGuidedLapStage,observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,consoleView:actions.consoleView,mounts:{motion:motionMount,trials:trialMount,device:stageContent,scene:sceneContent,sceneEmpty,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,captureDevice:deviceImages.capture,getImage:modelImage,getThinkingMode,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),showKitAssembly,newLapProject:()=>projectAction('lap-example'),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
     setBuildDiagnostics(items){buildDiagnostics=items;advancedEditor?.setDiagnostics?.(items);},
     openProjectFile:openFile,openTargetSource,inspectObject,highlightObject,announce,
     get sourceSelection(){return {path:selectedFile,dirty:dirtyFile};},

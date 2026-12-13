@@ -1,7 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sharedStartup, setSharedPlayback, shareFirmwareSource} from '../web/platform/shared-startup.js';
+import {sharedStartup, setSharedPlayback, shareFirmwareSource, workbenchDemo, workbenchEntry} from '../web/platform/shared-startup.js';
 import {installAutomation} from '../web/platform/automation.js';
+
+test('only an explicit lap link drives, the XIAO robot link opens an isolated assembly', () => {
+  const base = 'https://example.org/web/platform/';
+  const entry = workbenchEntry(base + 'index.html?lang=zh-CN&example=custom#scene=other', {demo:'seeed-xiao-robot-kit'});
+  assert.equal(entry, base + '?workbench=3&lang=zh-CN&demo=seeed-xiao-robot-kit');
+  assert.deepEqual(workbenchDemo(entry), {
+    id:'seeed-xiao-robot-kit',starter:'seeed-xiao-robot-kit',productId:'seeed-xiao-esp32s3-plus',runLap:false,
+  });
+  assert.equal(workbenchDemo(workbenchEntry(entry,{demo:'stackoma-lap'})).runLap, true);
+  assert.equal(workbenchEntry(entry), base + '?workbench=3&lang=zh-CN');
+  assert.throws(() => workbenchEntry(entry,{demo:'random-project'}), /Unknown demo/);
+  for (const extra of ['&workbench=3','&demo=stackoma-lap','&autostart=1','&example=none','#scene=other','&firmware=url']) {
+    assert.equal(workbenchDemo(entry + extra), null, extra);
+  }
+  assert.equal(workbenchDemo(entry.replace('workbench=3&','')), null);
+});
 
 const source = {url: 'https://example.org/factory.bin'};
 const restored = {productId: 'device', firmware: source};

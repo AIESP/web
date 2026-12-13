@@ -8,6 +8,8 @@
 
 `model_product_bindings` 查询机械节点与实际主控的标准产品模型关联。用 `model_product_binding_set` 显式设置或解除关联；不要按用户导入文件的节点名称猜测电子产品。电子外观绑定与真实刚体安装分开管理。
 
+可拆换套件先读 `model_kit_mounts`。用 `model_kit_focus` 传入 modelId 和 preset.nodeId 可近看安装位，拆下主控后也能查看空插座。用 `workbench_observer_view` 设置 panel=models 和 front=true 返回整机正面。拆下主控时，向 `model_product_binding_set` 提交对应的 modelId、controllerId 和 binding=null。装回时复制安装位的 preset，用 candidates 中的兼容 controllerId 填入 binding。保留原有的安装偏移与转角，再查安装位确认。仅在用户要求装回原装机身且 available 列出它时调用 `model_kit_restore`，无需重建项目。XIAO Robot Kit 在 U3 安装独立的 XIAO ESP32-S3 Plus。轮和机械臂的运动预览来自 PWM，编码器反馈和车身位移尚未模拟。
+
 先用 `model_assembly_inspect` 获取刚体清单，再指定 bodyId 查询完整碰撞参数。`model_assembly_edit` 与人工界面共用真实物理系统校验，支持刚体和固定/转动关节的增改删。几何模型未绑定刚体时没有物理碰撞；碰撞代理、质量和材料估计必须如实说明。移除配件前用 `system_remove_device_plan` 核对影响，`system_remove_device` 解除对应外设、驱动、传感器和安装点，保留被动刚体、关节及电源。
 
 `project_connections` 默认返回整机连接摘要。按需用 view=control、power 或 mechanical 查询已配置的控制总线、供电或安装传动关系，每项都附有配置路径；这些关系不代表固件已执行或实物接线已经测试。

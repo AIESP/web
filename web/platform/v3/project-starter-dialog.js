@@ -34,6 +34,8 @@ export function chooseProjectStarter({text,button,labelledInput,tr,catalog,produ
         tr('用 StopWatch 驱动舵机和车轮，观察 AS5600 角度反馈。包含 ESP32-S3 源码和编译产物。','Drive a servo and a wheel from a StopWatch and read AS5600 angles. Includes ESP32-S3 code and its build.')],
       ['stackoma-v6',tr('双主控 · 可运行','Dual · Runnable'),'Stackoma V6',tr('Stackoma V6 · 新项目','Stackoma V6 · New'),
         tr('使用原始整机示例。StackChan 和 Core2 各自运行固件，现有项目的修改会保留。','Start with the original assembly and separate StackChan and Core2 firmware. Your existing projects stay intact.')],
+      ['seeed-xiao-robot-kit',tr('双轮与双臂 · 可运行','Wheels & arms · Runnable'),'XIAO Robot Kit','XIAO Robot Kit',
+        tr('启动后依次检查两轮和双臂的 PWM 输出。在「模型」中拆装机身，在「串口与事件」中单独测试。动作按空载估算，无编码器回读。','Start for a wheel and arm PWM test. Edit the chassis in Models and test channels in Serial & Events. Motion is an unloaded preview without encoder feedback.')],
     ];
     const actions=text('div','v3-dialog-actions'),cancel=button(tr('取消','Cancel')),accept=button(tr('确定','Confirm'),'v3-button v3-primary');
     accept.type='submit';

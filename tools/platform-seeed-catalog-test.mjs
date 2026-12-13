@@ -7,7 +7,12 @@ import {validateWatchlist} from '../web/platform/watchlist.js';
 const root = new URL('../web/platform/', import.meta.url);
 const json = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
 const digest = data => createHash('sha256').update(data).digest('hex');
-const products = (await json('catalog/products.json')).items.filter(p => p.id.startsWith('seeed-'));
+// The historical display audit covers a closed batch. A standalone board has
+// no display or factory image; its execution is checked by the Robot Kit suite.
+const seeed = (await json('catalog/products.json')).items.filter(p => p.id.startsWith('seeed-'));
+const products = seeed.filter(p => p.id!=='seeed-xiao-esp32s3-plus');
+assert.equal(seeed.length,49);
+assert.equal(seeed.find(p=>p.id==='seeed-xiao-esp32s3-plus').display,null);
 const firmwares = (await json('catalog/firmwares.json')).items;
 validateWatchlist(await json('catalog/firmware-watchlist.json'));
 const audit = JSON.parse(await readFile(new URL('../docs/platform/research/seeed-display-factory-audit-2026-11-22.json', import.meta.url)));
@@ -182,4 +187,4 @@ if (at !== -1) {
     }
   }
 }
-console.log(`seeed-catalog: 48 product identities (23 independent devices/boards + 25 explicit kit selections), firmware boundaries and layouts passed; ${verified} original HTTP bodies hash-verified.`);
+console.log(`seeed-catalog: standalone XIAO Plus + 48 historical display identities (23 devices/boards + 25 kit selections), firmware boundaries and layouts passed; ${verified} original HTTP bodies hash-verified.`);

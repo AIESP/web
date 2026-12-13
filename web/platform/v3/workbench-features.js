@@ -546,17 +546,24 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       }));
     }});
     workbench.projectStickers=stickers;
-    let examplePreviewed=false;
-    const previewExample=()=>{
+    // The assembly already contains the mounted board. Do not draw a second
+    // standalone board or fit the camera to loose accessory placeholders.
+    let previewKey=null;
+    const previewAssembly=()=>{
       const value=project.controller.get();
-      if (!hasStackomaV6Assembly(value)) {
-        if (examplePreviewed && sceneView.importedMeshPreview) sceneView.setImportedMeshPreview(false);
-        examplePreviewed=false;
-      } else if (!examplePreviewed&&models.getMeshNode({modelId:'stackoma-v6',nodeId:'chassis'})) {
-        examplePreviewed=sceneView.setImportedMeshPreview(true);
+      const primary=projectModelProductBindings(value).find(binding=>binding.controllerId==='primary');
+      const kit=value.models?.find(model=>model.bindingPresets?.length);
+      const anchor=primary??(kit?{modelId:kit.id,nodeId:kit.bindingPresets[0].nodeId}:
+        hasStackomaV6Assembly(value)?{modelId:'stackoma-v6',nodeId:'chassis'}:null);
+      if(!anchor) {
+        if(previewKey && sceneView.importedMeshPreview)sceneView.setImportedMeshPreview(false);
+        previewKey=null;
+        return;
       }
+      const key=JSON.stringify([value.projectId,anchor.modelId,anchor.nodeId]);
+      if(key!==previewKey && models.getMeshNode(anchor) && sceneView.setImportedMeshPreview(true))previewKey=key;
     };
-    cleanups.push(models.subscribeMeshNodes(previewExample));
+    cleanups.push(models.subscribeMeshNodes(previewAssembly));
     cleanups.push(()=>liveDisplays.dispose(),()=>{sceneView.setModelEditor?.(null);models.dispose();},()=>stickers.dispose());
   }
   if (systemMount) {

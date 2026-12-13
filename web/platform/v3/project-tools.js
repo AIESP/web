@@ -1,3 +1,4 @@
+import {lapControlsLocked} from '../stackoma-lap-entry.js';
 import {commandOutcome} from './commands.js';
 import {captureScene} from './agent/visual-tools.js';
 import {diffProjectFiles, projectError, safeProjectPath} from './project.js';
@@ -153,7 +154,13 @@ export function registerWorkbenchTools({
   const tools = [];
   const add = (name, description, inputSchema, handler, options={}) => {
     const {mutates=false, advancesEpoch=false, capabilities=[]} = options;
-    tools.push(registry.register({name,description,inputSchema,mutates,advancesEpoch,capabilities},handler));
+    const invoke=mutates?(args,tx)=>{
+      if(lapControlsLocked(getPlayground()?.lap?.activeStage,name)){
+        throw projectError('LAP_IN_PROGRESS','Use playground_lap_stop with scope=lap and wait for a stop before changing the active test.');
+      }
+      return handler(args,tx);
+    }:handler;
+    tools.push(registry.register({name,description,inputSchema,mutates,advancesEpoch,capabilities},invoke));
   };
   const project = () => controller.get();
   const targetRuntime = targetId => runtimes?.get(targetId) ?? api;
@@ -247,7 +254,7 @@ export function registerWorkbenchTools({
     apply([{type:'rename',name}],tx);
     return commandOutcome('applied',{name:project().name});
   },{mutates:true});
-  if (createStarter) add('project_create','Save a separate local project without switching away. Choose copy for the current project, stackoma-v6 or servo-bench for a fresh prebuilt example, or blank with a productId for uncompiled source. Copies omit Flash/TF and task history. Open the new entry from the project menu.',fields({
+  if (createStarter) add('project_create','Save a separate local project without switching away. Choose copy for the current project, stackoma-v6, servo-bench or seeed-xiao-robot-kit (editable robot and runnable XIAO Plus PWM test, no encoder feedback) for a fresh example, or blank with a productId for uncompiled source. Copies omit Flash/TF and task history. Open the new entry from the project menu.',fields({
     name:string(240),starter:option(...PROJECT_STARTERS),productId:string(128),
   },['name','starter']),async(args,tx)=>{
     const {project:value,persistent}=await createStarter(args,tx);

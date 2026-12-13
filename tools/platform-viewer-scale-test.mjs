@@ -58,3 +58,26 @@ test('size-reference identity stays explicit for every view and follows user hid
     ruler.update({...options,width:800,height:600,visible:false});assert.equal(ruler.element.hidden,true);ruler.update({...options,width:800,height:600});assert.equal(purpose.hidden,false);assert.equal(ruler.getState().reference.id,'usb-a');
   }finally{ruler?.dispose();if(saved===undefined)delete globalThis.document;else globalThis.document=saved;}
 });
+
+test('the narrow workbench keeps the size selector visible and respects the chosen reference across resizes',()=>{
+  const prior=globalThis.document,nodes=[];
+  const element=()=>{const node={style:{},dataset:{},clientWidth:90,clientHeight:32,options:[],append(...items){this.options.push(...items);},setAttribute(){},addEventListener(k,fn){this[k]=fn;},removeEventListener(k){delete this[k];}};nodes.push(node);return node;};
+  let ruler;
+  try {
+    globalThis.document={createElement:element};
+    ruler=createViewerScaleRuler(element(),{workbench:true});
+    const select=nodes.find(node=>node.className==='viewer-scale-reference-select');
+    const update=width=>ruler.update({width,height:350,camera:camera(),reference:new THREE.Vector3()});
+    update(390);
+    assert.equal(select.value,'');assert.equal(ruler.getState().reference,null);
+    assert.equal(select.options[2].textContent,'尺寸参照');
+    update(860);assert.equal(select.value,'usb-c');
+    select.value='usb-a';select.change();update(390);
+    assert.equal(ruler.getState().reference.id,'usb-a');
+    select.value='';select.change();update(860);
+    assert.equal(ruler.getState().reference,null);
+  } finally {
+    ruler?.dispose();
+    if(prior===undefined)delete globalThis.document;else globalThis.document=prior;
+  }
+});

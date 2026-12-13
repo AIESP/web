@@ -65,6 +65,14 @@ Enter 发送，Shift+Enter 换行。对话显示模型等待、思考和输出�
 
 固件工具使用实际编译和串口回执。电子输出检查区分客体 GPIO、PWM、串口和机械模型读数。光学、真实硬件校准及其他板型的组合测试按具体场景验收。
 
+## XIAO Robot Kit 装配与自检
+
+[打开 XIAO Robot Kit](https://aiesp.github.io/web/platform/?workbench=3&lang=zh-CN&demo=seeed-xiao-robot-kit) 进入临时项目。要长期编辑，请在项目菜单选择「另存为项目并打开」，也可以直接新建 XIAO Robot Kit 项目。
+
+在「模型」查看机身和各部件，U3 是 XIAO ESP32-S3 Plus 的安装位。点击「拆下主控」或「装上主控」只会改变模型装配，主控实例、固件和接线都会保留。移除整个机身后，只要项目仍保留套件的扩展板，就能在「模型」装回原装机身。[Seeed 官方装配资料](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/#resources)
+
+点击顶部启动按钮，等待串口输出 `XIAO self-test complete`。可用[串口快捷指令](seeed-xiao-robot-kit.md)单独测试左右轮、抬臂、落臂和停止回中。固件实际输出 PWM，画面用空载转速和脉宽估算动作。当前自检不测量编码器反馈、车身位移或负载。
+
 ## Stackoma V6 默认示例
 
 [直接运行一次定圆绕圈演示](https://aiesp.github.io/web/platform/?workbench=3&lang=zh-CN&demo=stackoma-lap)。演示只在当前页面运行，使用内置双主控固件。已有项目或本地镜像无法启动时，仍可从项目菜单打开这项演示。要保留演示中的编辑，选择「另存为项目并打开」。

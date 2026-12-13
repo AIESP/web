@@ -289,7 +289,8 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         await wait(100);
       }
     }catch(error){
-      reason=signal.aborted?'cancelled':error.reason??({
+      const contextChanged=!sameProject()||head&&driveEpoch!==null&&!sameRuntime();
+      reason=signal.aborted?'cancelled':contextChanged?'course-changed':error.reason??({
         STALE_CONTEXT:'course-changed',WAIT_TIMEOUT:last.stage==='starting'?'no-firmware':'no-ack',
         TRIAL_IN_PROGRESS:'recording',INVALID_EXAMPLE:'old-firmware',NOT_RUNNING:'paused',
       }[error.code]??'runtime');
@@ -330,6 +331,6 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
     }
     return publish(stage,info);
   }
-  return {run,status,stop,reset,trace:()=>monitor?.trace()??[],
+  return {run,status,stop,reset,get activeStage(){return current&&last.active?last.stage:null;},trace:()=>monitor?.trace()??[],
     dispose(){disposed=true;current?.cancel.abort();monitor=null;}};
 }
