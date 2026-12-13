@@ -113,6 +113,73 @@ fn final_answer_at_token_limit_completes_but_another_tool_is_blocked(){
 }
 
 #[test]
+fn opt_out_is_explicit_and_keeps_the_turn_and_output_limits(){
+    let mut config=json!({"taskId":"task-a","context":context(),"prompt":"Inspect the data","maxTurns":2,
+        "maxOutputTokens":4096,"tools":[{"name":"read_file","inputSchema":{"type":"object"}}]});
+    let response=json!({"toolCalls":[{"id":"a","name":"read_file","arguments":{}}],"inputTokens":97000,"outputTokens":35});
+    // A caller that did not opt out retains the SDK's default budget.
+    let mut limited=Agent::from_config(&config.to_string()).unwrap();
+    send(&mut limited,json!({"type":"next","context":context()}));
+    let error=model(&mut limited,response.clone());
+    assert_eq!(error["effect"]["code"],"TOKEN_BUDGET");
+    assert_eq!(error["usage"]["totalTokens"],97035);
+
+    config["maxTotalTokens"]=Value::Null;
+    let mut agent=Agent::from_config(&config.to_string()).unwrap();
+    send(&mut agent,json!({"type":"next","context":context()}));
+    let call=model(&mut agent,response);
+    assert_eq!(call["effect"]["type"],"tool");
+    let id=&call["effect"]["requestId"];
+    send(&mut agent,json!({"type":"tool_started","context":context(),"requestId":id}));
+    let last=send(&mut agent,json!({"type":"tool_result","context":context(),"currentContext":context(),"requestId":id,"result":{"ok":true}}));
+    assert_eq!(last["effect"]["finalTurn"],true);
+    assert_eq!(last["effect"]["maxOutputTokens"],4096);
+    assert_eq!(last["effect"]["tools"],json!([]));
+    let done=send(&mut agent,json!({"type":"model_result","context":context(),"requestId":last["effect"]["requestId"],"response":{"text":"OK","totalTokens":50000}}));
+    assert_eq!(done["status"],"completed");
+    assert_eq!(done["usage"]["totalTokens"],147035);
+    for field in ["pauseEveryTokens","maxTotalTokens"]{
+        let mut invalid=config.clone();
+        invalid[field]=json!(0);
+        assert!(Agent::from_config(&invalid.to_string()).is_err());
+    }
+}
+
+#[test]
+fn token_pause_precedes_the_whole_batch_and_keeps_usage_across_resume(){
+    let config=json!({"taskId":"task-a","context":context(),"prompt":"Process the files","maxTotalTokens":null,
+        "pauseEveryTokens":100,"tools":[{"name":"read_file","inputSchema":{"type":"object"}}]});
+    let mut agent=Agent::from_config(&config.to_string()).unwrap();
+    send(&mut agent,json!({"type":"next","context":context()}));
+    let batch=json!([{"id":"a","name":"read_file","arguments":{}},{"id":"b","name":"read_file","arguments":{}}]);
+    let blocked=model(&mut agent,json!({"toolCalls":batch,"inputTokens":110,"outputTokens":20}));
+    assert_eq!(blocked["status"],"paused");
+    assert_eq!(blocked["effect"],json!({"type":"paused","reason":"TOKEN_BUDGET","interval":100,"nextTool":"read_file"}));
+    assert_eq!(send(&mut agent,json!({"type":"next","context":context()}))["effect"]["type"],"paused");
+    let snapshot=agent.snapshot().unwrap();
+    let mut altered:Value=serde_json::from_str(&snapshot).unwrap();
+    assert_eq!(altered["toolReceipts"],json!([]));
+    assert_eq!(altered["lastTokenPause"],json!({"total":130,"turn":1,"nextTool":"read_file"}));
+    altered["lastTokenPause"]["total"]=json!(131);
+    assert!(Agent::restore(&altered.to_string(),&context().to_string()).is_err());
+
+    let mut resumed=Agent::restore(&snapshot,&context().to_string()).unwrap();
+    let mut next=send(&mut resumed,json!({"type":"resume","context":context()}));
+    for id in ["a","b"]{
+        assert_eq!(next["effect"]["call"]["id"],id);
+        let request=next["effect"]["requestId"].clone();
+        send(&mut resumed,json!({"type":"tool_started","context":context(),"requestId":request}));
+        next=send(&mut resumed,json!({"type":"tool_result","context":context(),"currentContext":context(),"requestId":request,"result":{"ok":true}}));
+    }
+    assert_eq!(next["effect"]["turn"],2);
+    // A complete answer at the next threshold should not require a resume.
+    let done=send(&mut resumed,json!({"type":"model_result","context":context(),"requestId":next["effect"]["requestId"],"response":{"text":"Read both.","inputTokens":99,"outputTokens":1}}));
+    assert_eq!(done["status"],"completed");
+    assert_eq!(done["usage"]["totalTokens"],230);
+    assert_eq!(done["effect"]["toolReceipts"].as_array().unwrap().len(),2);
+}
+
+#[test]
 fn imported_checkpoint_cannot_remove_task_limits(){
     let mut agent=make();send(&mut agent,json!({"type":"next","context":context()}));
     let mut snapshot:Value=serde_json::from_str(&agent.snapshot().unwrap()).unwrap();

@@ -247,6 +247,15 @@ function anthropicRequest(effect,model,stream,images){
 }
 
 function tokenCount(value){return Number.isSafeInteger(value)&&value>=0?value:null;}
+// Compatible providers may send the usage counters in separate frames,
+// or only give a total. Merge fields, never add repeated cumulative frames.
+function openaiUsage(result,usage){
+  for(const [field,key] of [['inputTokens','prompt_tokens'],['outputTokens','completion_tokens'],['totalTokens','total_tokens']]){
+    const count=tokenCount(usage?.[key]);
+    if(count!==null)result[field]=count;
+  }
+  return result;
+}
 function validateReply(reply,streamTools=[]){
   if(!reply.text.trim()&&!reply.toolCalls.length)throw failure('EMPTY_MODEL_RESPONSE');
   // Reject a malformed batch before any earlier valid write can be run.
@@ -281,7 +290,7 @@ function openaiResponse(data){
   if(message.refusal)throw failure('MODEL_REFUSED');
   const text=typeof message.content==='string'?message.content:'';
   const toolCalls=(message.tool_calls||[]).map(call=>({id:call?.id??'',name:call?.function?.name??'',arguments:call?.function?.arguments??{}}));
-  return {text,toolCalls,inputTokens:tokenCount(data.usage?.prompt_tokens),outputTokens:tokenCount(data.usage?.completion_tokens)};
+  return openaiUsage({text,toolCalls,inputTokens:null,outputTokens:null},data.usage);
 }
 function anthropicResponse(data){
   checkStop(data?.stop_reason);
@@ -385,7 +394,7 @@ async function parseStream(response,protocol,{request,onText,activity}){
         calls.set(part.index,call);
       }
       if(choice?.finish_reason)ended=true;
-      if(chunk.usage){result.inputTokens=tokenCount(chunk.usage.prompt_tokens);result.outputTokens=tokenCount(chunk.usage.completion_tokens);}
+      if(chunk.usage)openaiUsage(result,chunk.usage);
     }
   }
   function consume(){

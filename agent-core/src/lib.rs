@@ -10,7 +10,7 @@ pub const FORMAT: u32 = 2;
 const MAX_ENVELOPE_BYTES: usize = 2_097_152;
 fn default_turns() -> usize { 12 }
 fn default_context_bytes() -> usize { 131_072 }
-fn default_tokens() -> u64 { 32_768 }
+fn default_tokens() -> Option<u64> { Some(32_768) }
 fn default_output_tokens() -> u64 { 4096 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -36,7 +36,10 @@ pub struct Config {
     #[serde(default)] pub tools: Vec<ToolSpec>,
     #[serde(default="default_turns")] pub max_turns: usize,
     #[serde(default="default_context_bytes")] pub max_context_bytes: usize,
-    #[serde(default="default_tokens")] pub max_total_tokens: u64,
+    // Omitting this option retains the SDK's hard cap. Explicit null opts
+    // out of the cumulative cap, never the output, turn or context limits.
+    #[serde(default="default_tokens")] pub max_total_tokens: Option<u64>,
+    #[serde(default,skip_serializing_if="Option::is_none")] pub pause_every_tokens: Option<u64>,
     #[serde(default="default_output_tokens")] pub max_output_tokens: u64,
 }
 
@@ -47,6 +50,7 @@ struct Reply {
     #[serde(default)] tool_calls: Vec<Call>,
     #[serde(default)] input_tokens: Option<u64>,
     #[serde(default)] output_tokens: Option<u64>,
+    #[serde(default)] total_tokens: Option<u64>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -69,6 +73,15 @@ enum Event {
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all="camelCase", deny_unknown_fields)]
+struct TokenPause {
+    total: u64,
+    turn: usize,
+    // Display only. Rig remains the sole authority for what runs on resume.
+    next_tool: Option<String>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all="camelCase", deny_unknown_fields)]
 pub struct Agent {
     format: u32,
     config: Config,
@@ -78,19 +91,20 @@ pub struct Agent {
     #[serde(default)] failures: u32,
     #[serde(default)] tool_receipts: Vec<Value>,
     #[serde(default)] tool_in_flight: bool,
+    #[serde(default,skip_serializing_if="Option::is_none")] last_token_pause: Option<TokenPause>,
 }
 
 impl Agent {
     pub fn from_config(source: &str) -> Result<Self, String> {
         if source.len() > MAX_ENVELOPE_BYTES { return Err("CONFIG_TOO_LARGE".into()); }
         let config: Config = serde_json::from_str(source).map_err(|_| "INVALID_CONFIG")?;
-        if config.task_id.is_empty() || config.task_id.len()>128 || config.context.project_id.is_empty() || config.prompt.is_empty() || config.max_turns==0 || config.max_turns>100 || !(4096..=MAX_ENVELOPE_BYTES).contains(&config.max_context_bytes) || config.max_total_tokens==0 || config.max_output_tokens==0 || config.max_output_tokens>65_536 || config.tools.len()>128 { return Err("INVALID_CONFIG".into()); }
+        if config.task_id.is_empty() || config.task_id.len()>128 || config.context.project_id.is_empty() || config.prompt.is_empty() || config.max_turns==0 || config.max_turns>100 || !(4096..=MAX_ENVELOPE_BYTES).contains(&config.max_context_bytes) || config.max_total_tokens==Some(0) || config.pause_every_tokens==Some(0) || config.max_output_tokens==0 || config.max_output_tokens>65_536 || config.tools.len()>128 { return Err("INVALID_CONFIG".into()); }
         let mut names=BTreeSet::new();
         for tool in &config.tools {
             if tool.name.is_empty() || tool.name.len()>128 || !names.insert(tool.name.clone()) || !tool.input_schema.is_object() { return Err("INVALID_TOOLS".into()); }
         }
         let run=AgentRun::new(config.prompt.clone()).max_turns(config.max_turns).max_invalid_tool_call_retries(2);
-        Ok(Self { format:FORMAT, config, run, status:"running".into(), pending:None, failures:0, tool_receipts:vec![], tool_in_flight:false })
+        Ok(Self { format:FORMAT, config, run, status:"running".into(), pending:None, failures:0, tool_receipts:vec![], tool_in_flight:false, last_token_pause:None })
     }
 
     pub fn restore(snapshot: &str, context: &str) -> Result<Self, String> {
@@ -103,6 +117,13 @@ impl Agent {
         // Imported snapshots must obey the same bounds as a newly created task.
         Self::from_config(&serde_json::to_string(&restored.config).map_err(|_| "INVALID_CHECKPOINT")?)?;
         restored.check_context(&current)?;
+        if restored.last_token_pause.as_ref().is_some_and(|pause|
+            restored.config.pause_every_tokens.is_none_or(|interval|pause.total<interval) ||
+            pause.total>restored.run.usage().total_tokens.unwrap_or(0) ||
+            pause.turn==0 || pause.turn>restored.run.turn() ||
+            pause.next_tool.as_ref().is_some_and(|name|!restored.config.tools.iter().any(|tool|&tool.name==name))) {
+            return Err("INVALID_CHECKPOINT".into());
+        }
         // A tool might have committed before the browser persisted its receipt.
         // Never replay an ambiguous mutating effect automatically after reload.
         if restored.pending.as_ref().and_then(|p|p.get("type")).and_then(Value::as_str)==Some("tool") && (legacy || restored.tool_in_flight || restored.status!="paused") { return Err("CHECKPOINT_NEEDS_TOOL_RECONCILIATION".into()); }
@@ -123,7 +144,7 @@ impl Agent {
             match serde_json::from_str::<Event>(source) { Ok(event)=>self.dispatch(event), Err(_)=>Err("INVALID_EVENT".into()) }
         };
         match result {
-            Ok(effect)=>json!({"ok":true,"effect":effect,"status":self.status,"context":self.config.context}).to_string(),
+            Ok(effect)=>json!({"ok":true,"effect":effect,"status":self.status,"context":self.config.context,"usage":self.usage(),"turn":self.run.turn(),"maxTurns":self.config.max_turns}).to_string(),
             Err(code)=>json!({"ok":false,"error":{"code":code},"status":self.status,"context":self.config.context}).to_string(),
         }
     }
@@ -192,7 +213,7 @@ impl Agent {
                     content.push(AssistantContent::ToolCall(ToolCall::from_wire(id, ToolFunction::new(name,call.arguments))));
                 }
                 if content.is_empty() {return Err("EMPTY_MODEL_RESPONSE".into());}
-                let usage:Usage=serde_json::from_value(json!({"input_tokens":response.input_tokens,"output_tokens":response.output_tokens,"total_tokens":response.input_tokens.zip(response.output_tokens).map(|(a,b)|a.saturating_add(b))})).map_err(|_| "INVALID_USAGE")?;
+                let usage:Usage=serde_json::from_value(json!({"input_tokens":response.input_tokens,"output_tokens":response.output_tokens,"total_tokens":response.input_tokens.zip(response.output_tokens).map(|(a,b)|a.saturating_add(b)).or(response.total_tokens)})).map_err(|_| "INVALID_USAGE")?;
                 let policy=TurnPolicy::new(self.config.tools.iter().map(|t|t.name.clone()).collect(),None,None).map_err(|_| "INVALID_POLICY")?;
                 let turn=ModelTurn::new(AssistantMessage::default(),content,usage,policy,Value::Null);
                 let mut outcome=self.run.model_response(turn).map_err(|_| "MODEL_TURN_REJECTED")?;
@@ -250,9 +271,31 @@ impl Agent {
                     return Ok(json!({"type":"error","code":code,"retryable":false}));
                 }
             };
-            // Usage arrives after the in-flight reply. Keep a completed answer,
-            // but never begin another model request or tool after the limit.
-            if !matches!(&step,AgentRunStep::Done(_)) && self.run.usage().total_tokens.unwrap_or(0)>=self.config.max_total_tokens {self.status="failed".into();return Ok(json!({"type":"error","code":"TOKEN_BUDGET","retryable":false}));}
+            // A completed reply needs no more work. Otherwise stop before
+            // accepting any effect, including the first tool in a batch.
+            let used=self.run.usage().total_tokens.unwrap_or(0);
+            if !matches!(&step,AgentRunStep::Done(_)) {
+                if self.config.max_total_tokens.is_some_and(|limit|used>=limit) {
+                    self.status="failed".into();
+                    return Ok(json!({"type":"error","code":"TOKEN_BUDGET","retryable":false}));
+                }
+                let since_pause=used.saturating_sub(self.last_token_pause.as_ref().map_or(0,|pause|pause.total));
+                if let Some(interval)=self.config.pause_every_tokens.filter(|interval|since_pause>=*interval) {
+                    // Rig still owns the unstarted step. Its next_step() can
+                    // reissue it on resume without replaying previous tools.
+                    let next_tool=match &step {
+                        AgentRunStep::CallTools {calls}=>calls.first().and_then(|pending|match pending {
+                            PendingToolCall::Execute(call)=>Some(call.name().as_str().to_owned()),
+                            _=>None,
+                        }),
+                        _=>None,
+                    };
+                    let effect=json!({"type":"paused","reason":"TOKEN_BUDGET","interval":interval,"nextTool":next_tool});
+                    self.last_token_pause=Some(TokenPause {total:used,turn:self.run.turn(),next_tool});
+                    self.status="paused".into();
+                    return Ok(effect);
+                }
+            }
             match step {
                 AgentRunStep::CallModel {prompt,history,turn}=>{
                     let mut messages=vec![];
@@ -268,7 +311,7 @@ impl Agent {
                         ToolName::new(tool.name.clone()).map(|name|Arc::new(ToolDefinition::new(name,&tool.description,tool.input_schema.clone())))
                     }).collect::<Result<Vec<_>,_>>().map_err(|_|"INVALID_TOOLS")?;
                     self.run.advertise_tools(turn,definitions);
-                    let remaining=self.config.max_total_tokens.saturating_sub(self.run.usage().total_tokens.unwrap_or(0));
+                    let remaining=self.config.max_total_tokens.map_or(self.config.max_output_tokens,|limit|limit.saturating_sub(used));
                     let effect=json!({"type":"model","requestId":format!("{}:model:{}",self.config.task_id,turn),"turn":turn,"maxTurns":self.config.max_turns,"finalTurn":final_turn,"context":self.config.context,"messages":messages,"tools":tools,"maxOutputTokens":self.config.max_output_tokens.min(remaining),"usage":self.usage()});
                     if effect.to_string().len()>self.config.max_context_bytes {self.status="failed".into();return Ok(json!({"type":"error","code":"CONTEXT_BUDGET","retryable":false}));}
                     self.pending=Some(effect.clone());return Ok(effect);
@@ -294,7 +337,7 @@ impl Agent {
 
     fn usage(&self)->Value {
         let usage=self.run.usage();
-        json!({"inputTokens":usage.input_tokens,"outputTokens":usage.output_tokens,"totalTokens":usage.total_tokens})
+        json!({"inputTokens":usage.input_tokens,"outputTokens":usage.output_tokens,"totalTokens":usage.total_tokens,"partial":!usage.tokens_complete()})
     }
 }
 

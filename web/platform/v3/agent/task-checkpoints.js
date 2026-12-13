@@ -7,7 +7,7 @@ import {normalizeControllerContext} from './controller-scope.js';
 export const TASK_CHECKPOINT_KIND='aiesp-agent-pause';
 export const TASK_CHECKPOINT_LIMITS=Object.freeze({bytes:512*1024,projects:16,hardBytes:2*1024*1024,hardProjects:32});
 const encoder=new TextEncoder(),CONTROL='control/agent-pauses',PREFIX='agent-pause/';
-const checkpointFields=new Set(['format','config','run','status','pending','failures','toolReceipts','toolInFlight']);
+const checkpointFields=new Set(['format','config','run','status','pending','failures','toolReceipts','toolInFlight','lastTokenPause']);
 const recordFields=new Set(['kind','schemaVersion','context','taskId','savedAt','bytes','serialized']);
 const poison=new Set(['__proto__','prototype','constructor']);
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -48,6 +48,14 @@ export function validateSettledTaskCheckpoint(input,{context,maxBytes=TASK_CHECK
   const checkpoint=jsonCopy(input,maxBytes);
   if(!object(checkpoint)||Object.keys(checkpoint).some(key=>!checkpointFields.has(key))||checkpoint.format!==2||!object(checkpoint.config)||!object(checkpoint.run)||checkpoint.run.format!==7)fail('UNSUPPORTED_TASK_CHECKPOINT','This is not a supported AIESP agent checkpoint.');
   if(checkpoint.status!=='paused'||checkpoint.toolInFlight!==false)fail('CHECKPOINT_NOT_SETTLED','Persist only an agent task that has safely paused after its tool receipt.');
+  if(Object.hasOwn(checkpoint,'lastTokenPause')){
+    const {lastTokenPause:pause,config,run}=checkpoint;
+    if(!object(pause)||!Number.isSafeInteger(config.pauseEveryTokens)||config.pauseEveryTokens<1||
+      !Number.isSafeInteger(pause.total)||pause.total<config.pauseEveryTokens||!Number.isSafeInteger(run.usage?.total_tokens)||pause.total>run.usage.total_tokens||
+      !Number.isSafeInteger(pause.turn)||pause.turn<1||pause.turn>config.maxTurns||
+      (pause.nextTool!==null&&(typeof pause.nextTool!=='string'||!Array.isArray(config.tools)||!config.tools.some(t=>t?.name===pause.nextTool))))
+      fail('INVALID_TASK_CHECKPOINT','The usage pause does not match the task.');
+  }
   const bound=projectContext(checkpoint.config.context);
   if(Object.keys(checkpoint.config.context).length!==3||typeof checkpoint.config.taskId!=='string'||!checkpoint.config.taskId||checkpoint.config.taskId.length>128||!Number.isSafeInteger(checkpoint.failures)||checkpoint.failures<0||!Array.isArray(checkpoint.toolReceipts))fail('INVALID_TASK_CHECKPOINT','The task identity or context is invalid.');
   if(Object.hasOwn(checkpoint.config,'controllerContext'))checkpoint.config.controllerContext=normalizeControllerContext(checkpoint.config.controllerContext);
@@ -147,7 +155,17 @@ export function createTaskCheckpointStore(options={}){
     async peek(context){
       alive();const wanted=expected(context);await ensure();
       const found=readRecord(await storage(()=>metadata.read(keyFor(wanted.projectId))));checkCurrent(wanted);
-      return found?describe(found.value,wanted):null;
+      if(!found)return null;
+      const status=describe(found.value,wanted),{lastTokenPause,pending,config}=found.checkpoint;
+      // A manual pause always has a pending request. Never show the previous
+      // budget message on a later manual pause or after a project change.
+      if(status.resumable&&lastTokenPause&&pending===null){
+        const {total,turn,nextTool}=lastTokenPause;
+        const {input_tokens,output_tokens,incomplete_tokens}=found.checkpoint.run.usage;
+        status.tokenPause={turn,maxTurns:config.maxTurns,interval:config.pauseEveryTokens,nextTool,
+          usage:{totalTokens:total,inputTokens:input_tokens??null,outputTokens:output_tokens??null,partial:!!incomplete_tokens}};
+      }
+      return status;
     },
     async take(context,{taskId}={}){
       alive();const wanted=expected(context);

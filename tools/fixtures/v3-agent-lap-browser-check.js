@@ -14,9 +14,11 @@ async page=>{
     ]}:step===5?{role:'assistant',content:'',tool_calls:[
       {id:'photo',type:'function',function:{name:'playground_capture',arguments:'{"cameraId":"course"}'}},
     ]}:{role:'assistant',content:step===6?'原尺寸里程为 99.99 m':''};
-    await route.fulfill({status:200,json:{choices:[{message,finish_reason:message.tool_calls?'tool_calls':'stop'}],usage:{prompt_tokens:200,completion_tokens:1}}});
+    await route.fulfill({status:200,json:{choices:[{message,finish_reason:message.tool_calls?'tool_calls':'stop'}],usage:{prompt_tokens:step===5?16000:200,completion_tokens:1}}});
   });
   await page.evaluate(()=>{aiespWorkbench.openSettings('model');});
+  await page.locator('.v3-usage-setting summary').click();
+  await page.locator('.v3-usage-setting select').nth(1).selectOption('16000');
   const d=page.locator('.v3-model-connection:has(.v3-direct-choice)');
   if(!await d.evaluate(e=>e.open))await d.locator('summary').click();
   await d.locator('select').selectOption('openai-compatible');
@@ -27,9 +29,15 @@ async page=>{
   await page.locator('.v3-input-dialog[open] button').first().click();
   await page.evaluate(()=>{aiespWorkbench.showAi();});
   const input=page.locator('.v3-ai-composer textarea'),progress=page.locator('.v3-ai-progress');
-  async function run(prompt,empty=true){
+  async function run(prompt,{pauseForPhoto=false,empty=true}={}){
     await input.fill(prompt);
     await Promise.all([page.waitForResponse(r=>r.url().startsWith(url)),input.press('Enter')]);
+    if(pauseForPhoto){
+      await page.locator('.v3-ai-progress[data-ai-status="paused"]').waitFor({timeout:180000});
+      check(requests.length===5&&await page.locator('.v3-lap-receipt').count()===2,'Keep both lap receipts before taking a photo');
+      check(!await page.locator('.v3-inline-tool[data-tool-name=playground_capture]').count(),'No photo before resume');
+      await page.locator('.v3-composer-actions .v3-button').first().click();
+    }
     await page.locator(empty?'.v3-ai-progress[data-error-code="EMPTY_MODEL_RESPONSE"]':'.v3-ai-progress[data-ai-status="completed"]').waitFor({timeout:180000});
   }
   try{
@@ -52,7 +60,7 @@ async page=>{
     check(requests.length===3&&!/绕圈已通过并停稳|lap passed and the car stopped/.test(await progress.textContent()),'Do not reuse the previous receipt on another task');
     check(await card.count()===1,'No additional drive');
     check(await results.count()===1,'No stale receipt on the next response');
-    await run('再跑一圈。停稳后拍整圈照片并报告原尺寸单圈里程。',false);
+    await run('再跑一圈。停稳后拍整圈照片并报告原尺寸单圈里程。',{pauseForPhoto:true,empty:false});
     const second=await page.evaluate(()=>aiespWorkbench.execute('playground_lap_status'));
     check(requests.length===6&&second.passed&&second.trialId!==lap.trialId,'Only the requested second lap ran');
     check(await results.count()===2&&await results.first().innerText()===first,'Earlier result unchanged');

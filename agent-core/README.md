@@ -27,6 +27,14 @@ agent.dispose();
 
 `onEvent` emits `state`, `text`, `tool_start`, `tool_result`, `usage`, `error`, `complete`, `paused`, and `text_reset`. `run` and `resume` resolve a structured status/result rather than inventing success after failures. `checkpoint()` returns agent state, never a MCU/physics snapshot.
 
+## Usage and task limits
+
+Pass limits in the second argument to `session.run(prompt, options)`. Omitting `maxTotalTokens` preserves the SDK default of 32,768. A positive integer sets a hard cumulative guard. Once the service reports that much usage, the agent returns a completed answer if available, otherwise it stops with `TOKEN_BUDGET` before the next effect. Set `maxTotalTokens: null` to disable this guard. The workbench does so by default. The turn, per-response output and serialized request size limits still apply.
+
+For a resumable review point use `{maxTotalTokens: null, pauseEveryTokens: 96000}`. After a reply reaches the interval, the agent pauses before the next operation, including the first tool in a batch. The result has `status: 'paused'`, `reason: 'TOKEN_BUDGET'`, `interval`, the name of the next tool when known, and a checkpoint. Use the ordinary resume flow below. The next interval starts at the observed total. An explicit hard guard takes precedence if both apply.
+
+The `usage` event reports cumulative provider counts before a request and again after a reply (`received: true`). Display the latest values without adding snapshots together. A total may be absent, or `partial` may be true for mixed reporting. Repeated input history counts on each call. Missing reports and in-flight requests can put actual charges above either threshold.
+
 ## Pause, persist and resume
 
 `await session.suspend()` (alias `pause()`) requests a pause and resolves the redacted, JSON-serializable checkpoint once the task settles. The original `run()` promise resolves `{status:'paused',checkpoint,...}`. UI state passes through `pausing` to `paused`; `phase` identifies model/tool/retry work. A `paused` event carries `{checkpoint,context,interruptedModel}`. `text_reset` tells the UI to discard an interrupted model turn's uncommitted streamed text. If a task finishes before the pause wins the race, its completed checkpoint/status is returned instead of pretending to pause it.
@@ -39,7 +47,7 @@ The browser uses an owned module Worker. Node tests may provide `wasmBytes` and 
 
 ## Providers and evidence
 
-OpenAI Chat Completions / compatible and Anthropic Messages transports support streamed text, canonical tool calls/results, usage when reported, bounded errors and cancellation. Images are explicitly unsupported by this first transport. Each API connection is held in a closure, not the Rust config or checkpoint. No keys are written to localStorage. Known-key redaction also covers a key split across SSE text frames. Endpoint URLs with credentials/query/fragment are rejected; redirects and credential cookies are disabled.
+OpenAI Chat Completions / compatible and Anthropic Messages transports support streamed text, canonical tool calls/results, usage when reported, bounded errors and cancellation. Each API connection is held in a closure, not the Rust config or checkpoint. No keys are written to localStorage. Known-key redaction also covers a key split across SSE text frames. Endpoint URLs with credentials/query/fragment are rejected; redirects and credential cookies are disabled.
 
 Browser direct calls require explicit opt-in and actual CORS/mixed-content support. A user-controlled local host/proxy may be supplied through a provider adapter; this package does not provide or select a public proxy. Node HTTP success is not browser CORS evidence.
 

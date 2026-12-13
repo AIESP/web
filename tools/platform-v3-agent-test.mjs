@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createProvider} from '../web/platform/v3/agent/provider.js';
 import {createAgentSession} from '../web/platform/v3/agent/session.js';
+import {workbenchUsageOptions} from '../web/platform/v3/agent/usage.js';
+import {createTaskCheckpointStore} from '../web/platform/v3/agent/task-checkpoints.js';
 const wasmBytes=await readFile(new URL('../web/platform/v3/agent/wasm/aiesp_agent_wasm_bg.wasm',import.meta.url));
 const context=()=>({projectId:'fixture-project',revision:0,epoch:1});
 const request={messages:[{role:'user',content:'Use the project tool.'}],tools:[{name:'project_read',description:'Read source',inputSchema:{type:'object'}}],maxOutputTokens:100};
@@ -160,6 +162,126 @@ test('actual Rust WASM drives write/read tools, revision updates and final resul
   const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>events.push(event)});
   try{const result=await agent.run('Write and read source.');assert.equal(result.status,'completed');assert.equal(turns,3);assert.equal(fixture.executions.length,2);assert.equal(result.context.revision,1);assert(events.some(event=>event.type==='tool_result'));assert.equal((await agent.checkpoint()).format,2);}
   finally{agent.dispose();}
+});
+
+test('workbench completes beyond 96k with accurate final usage, explicit hard caps still reject side effects',async()=>{
+  const defaults=workbenchUsageOptions();
+  assert.equal(defaults.maxTotalTokens,null);
+  assert.equal(defaults.maxTurns,12);
+  assert.deepEqual(workbenchUsageOptions({maxTurns:200,pauseEveryTokens:1}),defaults);
+  for(const limited of [false,true]){
+    const fixture=host(),requests=[],events=[];
+    const provider={complete:async({turn,maxOutputTokens})=>{
+      requests.push([turn,maxOutputTokens]);
+      return {text:turn===10?'Verified.':'',toolCalls:turn===10?[]:[{id:'read-'+turn,name:'project_read',arguments:{path:'x.cpp'}}],
+        inputTokens:11900,outputTokens:100};
+    }};
+    const agent=await createAgentSession({...fixture,provider,wasmBytes,toolDiscovery:true,onEvent:event=>events.push(event)});
+    try{
+      const result=await agent.run('Read 9 times, then summarize.',limited?{...defaults,maxTotalTokens:96000}:defaults);
+      const last=events.filter(event=>event.type==='usage').at(-1);
+      assert.equal(last.usage.totalTokens,limited?96000:120000);
+      assert.equal(last.turn,limited?8:10);
+      assert.deepEqual(agent.state.usage,last.usage);
+      assert(requests.every(([,n])=>n===4096));
+      assert.equal(fixture.executions.length,limited?7:9);
+      if(limited){
+        assert.equal(result.error.code,'TOKEN_BUDGET');
+        assert.equal(result.status,'failed');
+      }else{
+        assert.equal(result.status,'completed');
+        assert.equal(result.output,'Verified.');
+        assert.equal(result.usage.inputTokens,119000);
+        assert.equal(result.usage.outputTokens,1000);
+      }
+    }finally{agent.dispose();}
+  }
+});
+
+test('missing usage never fabricates a total and mixed reports stay marked as partial',async()=>{
+  const fixture=host();
+  const provider={complete:async({turn})=>turn<3
+    ? {text:'',toolCalls:[{id:'usage-'+turn,name:'project_read',arguments:{path:'x.cpp'}}],...(turn===1?{}:{totalTokens:13000})}
+    : {text:'Done.',inputTokens:1234,outputTokens:66}};
+  const reported=[];
+  const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>{
+    if(event.type==='usage'&&event.received)reported.push(event.usage);
+  }});
+  try{
+    const result=await agent.run('Read twice.',workbenchUsageOptions({pauseEveryTokens:16000}));
+    assert.equal(result.status,'completed');
+    assert.equal(reported.length,3);
+    assert.equal(reported[0].totalTokens,null);
+    assert.equal(reported[1].totalTokens,13000);
+    assert.equal(reported[2].totalTokens,14300);
+    assert.equal(reported[2].partial,true);
+  }finally{agent.dispose();}
+});
+
+test('usage pauses persist, never replay a write, and count from the last pause after an overshoot',async()=>{
+  const fixture=host(),requests=[];
+  const store=createTaskCheckpointStore({getContext:fixture.getContext,indexedDB:null});
+  const provider={complete:async({turn})=>{
+    requests.push(turn);
+    if(turn===5)return {text:'Verified.',toolCalls:[],totalTokens:40000};
+    return {text:'',toolCalls:[{id:'write-'+turn,name:'project_write',arguments:{path:turn+'.cpp',content:String(turn)}}],
+      inputTokens:turn===2?23990:9990,outputTokens:10};
+  }};
+  const open=()=>createAgentSession({...fixture,wasmBytes,toolDiscovery:true,provider});
+  let session=await open();
+  try{
+    const options=workbenchUsageOptions({maxTurns:24,pauseEveryTokens:16000});
+    let r=await session.run('Write all four files.',options);
+    for(const [total,committed] of [[34000,1],[54000,3]]){
+      assert.equal(r.status,'paused');
+      assert.equal(r.reason,'TOKEN_BUDGET');
+      assert.equal(r.interval,16000);
+      assert.equal(r.usage.totalTokens,total);
+      assert.equal(r.checkpoint.config.maxTurns,24);
+      assert.equal(r.checkpoint.toolInFlight,false);
+      assert.equal(fixture.executions.length,committed);
+      await store.save(r.checkpoint);
+      const record=await store.peek();
+      assert.equal(r.nextTool,'project_write');
+      assert.deepEqual(record.tokenPause,{turn:committed+1,maxTurns:24,nextTool:r.nextTool,interval:16000,usage:r.usage});
+      session.dispose();
+      session=await open();
+      const taken=await store.take(fixture.getContext(),{taskId:record.taskId});
+      assert.equal(await store.take(),null);
+      r=await session.resume(taken.checkpoint);
+    }
+    assert.equal(r.status,'completed');
+    assert.equal(r.usage.totalTokens,94000);
+    assert.deepEqual(requests,[1,2,3,4,5]);
+    assert.deepEqual(fixture.executions.map(e=>e.args.path),['1.cpp','2.cpp','3.cpp','4.cpp']);
+    assert.equal(fixture.getContext().revision,4);
+  }finally{session.dispose();store.close();}
+});
+
+test('a stale or cancelled usage pause cannot run a pending write',async()=>{
+  for(const cancel of [false,true]){
+    const f=host(),provider={complete:async()=>({text:'',toolCalls:[{id:'one',name:'project_write',arguments:{path:'new.cpp',content:'new'}}],totalTokens:16384})};
+    const session=await createAgentSession({...f,provider,wasmBytes});
+    try{
+      const paused=await session.run('Write once',workbenchUsageOptions({pauseEveryTokens:16000}));
+      assert.equal(paused.status,'paused');
+      if(cancel)await session.cancel();else f.change({revision:12});
+      const result=await session.resume();
+      assert.equal(result.error.code,cancel?'TERMINAL_CHECKPOINT':'STALE_CONTEXT');
+      assert.equal(f.executions.length,0);
+    }finally{session.dispose();}
+  }
+});
+
+test('OpenAI usage merging keeps split and total-only reports without accumulating SSE duplicates',async()=>{
+  const chunks=[{prompt_tokens:12000},{prompt_tokens:12000},{completion_tokens:45},{total_tokens:12045}];
+  const provider=createProvider({baseURL:'https://fixture.invalid',model:'fixture',fetchImpl:async()=>sse([
+    data({choices:[{delta:{content:'Done.'}}]}),...chunks.map(usage=>data({choices:[],usage})),data({choices:[{finish_reason:'stop'}]}),'data: [DONE]\n\n',
+  ])});
+  const reply=await provider.complete(request);
+  assert.equal(reply.inputTokens,12000);assert.equal(reply.outputTokens,45);assert.equal(reply.totalTokens,12045);
+  const only=createProvider({baseURL:'https://fixture.invalid',model:'fixture',fetchImpl:async()=>jsonResponse({usage:{total_tokens:42000},choices:[{message:{content:'OK'}}]})});
+  assert.equal((await only.complete(request)).totalTokens,42000);
 });
 
 test('stopping an agent lap targets its own request, waits for braking and skips the next model turn',async()=>{
@@ -536,6 +658,26 @@ test('a repeated failed capture is stopped before a third identical execution',a
   try{
     const result=await session.run('Capture the display.');
     assert.equal(result.error.code,'REPEATED_CAPTURE_FAILURE');
+    assert.equal(executed,2);
+  }finally{session.dispose();}
+});
+
+test('a usage pause preserves the two-attempt limit for a failed screenshot',async()=>{
+  const fixture=host();
+  let executed=0;
+  fixture.registry.list=()=>[{name:'run_capture',description:'Get display',inputSchema:{type:'object'},mutates:false}];
+  fixture.registry.execute=async()=>{executed++;return {ok:false,stage:'rejected',context:context(),error:{code:'NO_FRAME'}};};
+  const provider={complete:async({turn})=>({text:'',totalTokens:8000,toolCalls:[{id:'frame'+turn,name:'run_capture',arguments:{}}]})};
+  const open=()=>createAgentSession({...fixture,provider,wasmBytes});
+  let session=await open();
+  try{
+    const paused=await session.run('Capture the display.',workbenchUsageOptions({pauseEveryTokens:16000}));
+    assert.equal(paused.status,'paused');
+    assert.equal(executed,1);
+    session.dispose();
+    session=await open();
+    const finished=await session.resume(paused.checkpoint);
+    assert.equal(finished.error?.code,'REPEATED_CAPTURE_FAILURE');
     assert.equal(executed,2);
   }finally{session.dispose();}
 });

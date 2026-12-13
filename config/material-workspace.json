@@ -232,23 +232,24 @@
     },
     {
       "path": "agent-core/README.md",
-      "sha256": "9a7604332e980c62fcb8f157be1a50674999f08863e010088c713ad0186a20e0",
-      "bytes": 7042,
+      "sha256": "7678fad9cf6e48882bf4546b8ce69e7cd6bd86d4a5b5bdd6f2f7f9a5ea248e17",
+      "bytes": 8355,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "9a7604332e980c62fcb8f157be1a50674999f08863e010088c713ad0186a20e0"
     },
     {
       "path": "agent-core/src/lib.rs",
-      "sha256": "44c15dc6ed9107ef743f6bde16fed41790165720084fa049814816fb2a533eeb",
-      "bytes": 20821,
+      "sha256": "d492bfaee889999fe0b43ff98d70726e59f37830608bc304a712c2c73b48bfe1",
+      "bytes": 23405,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "c0062414b4f95ff06b32494b486fd0b96e5ddeb4699fa2b8b2e36bd9ee75df5f"
     },
     {
       "path": "agent-core/tests/lifecycle.rs",
-      "sha256": "ef21affbe5d4fb5959b3cc34fc823b51f3f8b4eb80d0ef5778928c7e1539bcaa",
-      "bytes": 10761,
+      "sha256": "a9485a62c12d8abde055cb6b6674cd455b07421051a24e9c6410f7a59794b1bf",
+      "bytes": 15025,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "4d76fa105b4c8e8cc961b6fa17846a7c96802bd2beb6b9ad2b9be7527e3d0961"
@@ -1167,8 +1168,8 @@
     },
     {
       "path": "docs/platform/aiesp-3.0-workbench.md",
-      "sha256": "0ee590dc41700f7c68a721d51ddeb6485210a3ff1954e8b45f9ff4583cea3b1e",
-      "bytes": 9780,
+      "sha256": "b7035f39b44938736cb1bb36ce1d460b7dc63d0db2d02b5f26f8436b7a97ed7e",
+      "bytes": 10816,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "86edd647afa042ecc1ce0ccbe4b9d5c2181e09984de77705aeac4684c9d5d9c9"
@@ -23985,11 +23986,19 @@
     },
     {
       "path": "tools/fixtures/v3-agent-lap-browser-check.js",
-      "sha256": "ca3ea87167e86010ed0b34f62c6da33fd61a1dd08bcdc95049a9e6e882689941",
-      "bytes": 6506,
+      "sha256": "3cdc7a1a06a236fd2bc96073b4cf64efcbf0e3c4a1fb5678c9f006275fd5015d",
+      "bytes": 7166,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "0d6fa82c253a53ba28b88650b5a7d3fc4e57ea5c22a4bdba575b8f8a48f73794"
+    },
+    {
+      "path": "tools/fixtures/v3-agent-usage-browser-check.js",
+      "sha256": "8d7b443f2a6e9bc8b0c5899db8302dd18a0afe43ac982d9dae4d4edd0fc72574",
+      "bytes": 8148,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "2371bba79cc487d837bdbd49fccde32e73d657f9d891b508dc00838155189cc9"
     },
     {
       "path": "tools/fixtures/v3-agent-vision-browser-check.js",
@@ -31443,8 +31452,8 @@
     },
     {
       "path": "tools/platform-v3-agent-test.mjs",
-      "sha256": "5a68f20e1dbdec42cd67a1010aebfa949ab5fab91a32110d20935c65d7a8ae7b",
-      "bytes": 38057,
+      "sha256": "0e56c47c8d156bad2232eaaa71cc4fd26232a0e5fea3af540398df74ef58e117",
+      "bytes": 45621,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "197fb6fb1962ceaf983b90916a64913f18eb93c471933900dc0bfafdc84340c2"
@@ -43084,24 +43093,24 @@
     },
     {
       "path": "web/platform/v3/agent/provider.js",
-      "sha256": "a194cf5aefec21035caae75984db18c60c0b54e72a27a7db27a7522f30c3d703",
-      "bytes": 22301,
+      "sha256": "0980d45b4996d5873e2cabcb13d90b22f5298c8054fc11fbe23ceea30f67d41b",
+      "bytes": 22588,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "20d958abf53b78ab88927cf7705b7816fc0396195ab34bae425808453e7eba9a"
     },
     {
       "path": "web/platform/v3/agent/session.js",
-      "sha256": "3dbfab552e6b015e367395ab4f528001142c3011a63d851bfb69161b7fd151f9",
-      "bytes": 24858,
+      "sha256": "5d3de95dccd8f9b3c1f487dac279c975404b9bd35fa4816559e84d5a12d7a4f1",
+      "bytes": 25966,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "3432da0c931907ea6b2810af115ccde0763cc1011494f43782edee4fa70369ea"
     },
     {
       "path": "web/platform/v3/agent/task-checkpoints.js",
-      "sha256": "a187a27ebd071fa8fcb4f5286411c1473bc45193098f0cd1334b4c8708149b3e",
-      "bytes": 15035,
+      "sha256": "3ca7742a905bb48a885c8c7a374d332d0d0867069a42b38bf282bfe259523609",
+      "bytes": 16423,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "d4fa0f36ba4a40fe10ca5a8a8671b753eef04bd22e7730bd73e0d7f685846acd"
@@ -43121,6 +43130,13 @@
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "fbb84d08ca730ab5bab3f91bd3a033c94a7619ae149110984dafe6890589d209"
+    },
+    {
+      "path": "web/platform/v3/agent/usage.js",
+      "sha256": "477a339ad601ce9609529a5b1cf1848d0d737babfcc5e9a617def62bdc483049",
+      "bytes": 5171,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "web/platform/v3/agent/vendor/marked-18.4.1/LICENSE",
@@ -43173,8 +43189,8 @@
     },
     {
       "path": "web/platform/v3/agent/wasm/aiesp_agent_wasm_bg.wasm",
-      "sha256": "ee5b7262021f84025ac305a88f517036f97a7ca10936c5283917062b589534ee",
-      "bytes": 1283860,
+      "sha256": "c1a065095ce4c4a09439a335da4608c61881b11bae02994382d2c661ac3a5c9a",
+      "bytes": 1291803,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "747e62a30092a0a97633499222ba7b2938142f3526e8607eb6bf43b3ce34ede5"
@@ -44795,16 +44811,16 @@
     },
     {
       "path": "web/platform/v3/workbench.css",
-      "sha256": "32208561018eba9f3d26ca1115bafa8a1e601365672da3c824426ab97d82d236",
-      "bytes": 69400,
+      "sha256": "05d9cf5d893634093eff991eb516a8886589e7493dc23f4f043580d3183cd23d",
+      "bytes": 71020,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "9e3169836d74fd189510c3469a4a9d7a727baa90cf8d1433b76dfb3276765341"
     },
     {
       "path": "web/platform/v3/workbench.js",
-      "sha256": "57934655370aef71bd29d78acb51ca7df1d4e7821ae6e3cc24c19d69e22baee6",
-      "bytes": 147861,
+      "sha256": "a96f0288c629a7654656c2cdd7f220fa81d417148e429457c6e792aa1f9414ee",
+      "bytes": 149776,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "8ad5129a223598c01279d81bd832508052454f573dadc46c0484f6adff56e190"

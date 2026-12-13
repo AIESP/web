@@ -51,23 +51,29 @@ export async function createAgentSession({registry,getContext,getControllerConte
     const saved=await core.snapshot();
     if(active?.controllerContextProvided)saved.config.controllerContext=copy(active.controllerContext);
     if(active?.discovery)saved.config.toolDiscovery=active.discovery.snapshot();
+    if(saved.status==='paused'&&active?.failedRead)saved.config.failedRead=copy(active.failedRead);
     lastCheckpoint=redact(saved);return lastCheckpoint;
   }
   async function dispatch(event){
     const envelope=await core.dispatch(redact(event));
     if(!envelope.ok)throw errorFor(envelope.error?.code||'AGENT_CORE_FAILED');
     const status=envelope.status==='running'&&active?.pauseRequested?'pausing':envelope.status;
-    setState({status,context:envelope.context});await snapshot();return envelope.effect;
+    setState({status,context:envelope.context,usage:envelope.usage});
+    if(event.type==='model_result'||event.type==='resume'&&envelope.effect.type==='tool')emit({type:'usage',usage:envelope.usage,turn:envelope.turn,maxTurns:envelope.maxTurns,received:true});
+    await snapshot();return envelope.effect;
   }
   async function cancelled(){
     await dispatch({type:'cancel',reason:'cancelled'});setState({status:'cancelled',phase:'idle'});
     return {...copy(state),checkpoint:lastCheckpoint};
   }
-  async function paused(task){
-    await dispatch({type:'pause',context:copy(getContext())});setState({status:'paused',phase:'idle'});
+  async function paused(task,effect){
+    // A budget pause has already settled in Rust before its next effect.
+    if(!effect)await dispatch({type:'pause',context:copy(getContext())});
+    setState({status:'paused',phase:'idle'});
     const checkpoint=copy(lastCheckpoint);
-    emit({type:'paused',checkpoint,context:copy(state.context),interruptedModel:task.interruptedModel});
-    return {...copy(state),checkpoint};
+    const pause=effect?.reason?{reason:effect.reason,interval:effect.interval,nextTool:effect.nextTool}:{};
+    emit({type:'paused',checkpoint,context:copy(state.context),interruptedModel:task.interruptedModel,...pause});
+    return {...copy(state),checkpoint,...pause};
   }
   function finish(effect){
     setState({status:'completed',phase:'idle',output:effect.output,usage:effect.usage});
@@ -78,6 +84,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
     while(!disposed&&active===task){
       if(task.cancelController.signal.aborted||task.stoppingLap)return cancelled();
       if(effect.type==='complete')return finish(effect);
+      if(effect.type==='paused')return paused(task,effect);
       if(task.pauseRequested&&(effect.type!=='error'||effect.retryable))return paused(task);
       if(effect.type==='error'){
         setState({status:effect.retryable?'waiting_retry':'failed',phase:'idle'});
@@ -209,7 +216,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
           /准备好|能不能|能否|条件|怎么|如何|可[以否]|先别|别开车|能跑吗|\b(?:ready|readiness|can|how|requirements?)\b/i.test(prompt)
           ?'\nFor a one-lap readiness question, your first action must be playground_lap_status with {"scenarioId":"circle-lap"}. Answer only from canStart, block and nextStep; do not infer missing firmware from controller runtime status or an empty build history. If block is old-firmware, the steering protocol is missing, and the user should keep this project and open the separate new example. Never drive on a readiness question.':'';
         const taskId=`agent-${globalThis.crypto?.randomUUID?.()||`${Date.now().toString(36)}-${++taskCounter}`}`;
-        const config={taskId,context,prompt:String(prompt),system:(options.system||DEFAULT_SYSTEM)+controllerScopeInstructions(task.controllerContext)+discoveryInstructions+readiness,tools:task.discovery?task.discovery.fullTools():definitions,maxTurns:options.maxTurns??12,maxContextBytes:options.maxContextBytes??131072,maxTotalTokens:options.maxTotalTokens??32768,maxOutputTokens:options.maxOutputTokens??4096};
+        const config={taskId,context,prompt:String(prompt),system:(options.system||DEFAULT_SYSTEM)+controllerScopeInstructions(task.controllerContext)+discoveryInstructions+readiness,tools:task.discovery?task.discovery.fullTools():definitions,maxTurns:options.maxTurns??12,maxContextBytes:options.maxContextBytes??131072,maxTotalTokens:options.maxTotalTokens,pauseEveryTokens:options.pauseEveryTokens,maxOutputTokens:options.maxOutputTokens??4096};
         await core.start(redact(config));started=true;setState({status:'running',phase:'starting',output:'',usage:null,context,controllerContext:copy(task.controllerContext)});return dispatch({type:'next',context});
       });
     },
@@ -243,6 +250,14 @@ export async function createAgentSession({registry,getContext,getControllerConte
       task.controllerContextProvided=!!captured||typeof getControllerContext==='function';
       task.controllerContext=normalizeControllerContext(captured?coreSaved.config.controllerContext:getControllerContext?{id:'primary'}:null);
       if(coreSaved.config)delete coreSaved.config.controllerContext;
+      if(coreSaved.config&&Object.hasOwn(coreSaved.config,'failedRead')){
+        // A pause between two failed captures must not buy another retry.
+        const {key,code,count}=coreSaved.config.failedRead??{};
+        if(typeof key!=='string'||!Number.isSafeInteger(count)||count<1||
+          (code!==undefined&&typeof code!=='string'))throw errorFor('INVALID_CHECKPOINT');
+        task.failedRead={key,code,count};
+        delete coreSaved.config.failedRead;
+      }
       if(coreSaved.config&&Object.hasOwn(coreSaved.config,'toolDiscovery')){
         const savedDiscovery=coreSaved.config.toolDiscovery;
         const definitions=coreSaved.config.tools;
