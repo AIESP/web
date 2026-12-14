@@ -89,10 +89,10 @@ export async function prepareImportedMesh({file, files, unit, upAxis, project, s
   ]};
 }
 
-export function editImportedMesh(project, {id, nodeId, pose, mount, name, visible, parentId}) {
+export function editImportedMesh(project, {id, nodeId, pose, mount, name, visible, parentId, color}) {
   const current = meshById(project, id);
-  if ([pose,mount,name,visible,parentId].every(value=>value===undefined)) {
-    throw meshError('INVALID_IMPORTED_MESH','Supply a pose, mount, name, visibility or parent to update.');
+  if ([pose,mount,name,visible,parentId,color].every(value=>value===undefined)) {
+    throw meshError('INVALID_IMPORTED_MESH','Supply a color, pose, mount, name, visibility or parent to update.');
   }
   if (nodeId === undefined) {
     if (visible!==undefined || parentId!==undefined) throw meshError('INVALID_IMPORTED_MESH','Visibility and parent edits require a named part.');
@@ -100,22 +100,29 @@ export function editImportedMesh(project, {id, nodeId, pose, mount, name, visibl
     if (mount === null) delete current.mount;
     else if (mount !== undefined) current.mount = mount;
     if (name !== undefined) current.name = name;
+    if (color === null) delete current.color;
+    else if (color !== undefined) current.color = color;
   } else {
     if (!current.nodes.some(node => node.id === nodeId)) {
       throw meshError('MODEL_NODE_NOT_FOUND','This imported mesh has no node with that ID.');
     }
-    const next = {...current.placements.find(entry => entry.nodeId === nodeId),nodeId};
+    const index = current.placements.findIndex(entry=>entry.nodeId===nodeId);
+    const next = {...current.placements[index],nodeId};
     if (pose === null) delete next.pose;
     else if (pose !== undefined) next.pose = pose;
     if (mount === null) delete next.mount;
     else if (mount !== undefined) next.mount = mount;
+    if (color === null) delete next.color;
+    else if (color !== undefined) next.color = color;
     for (const [key,value] of Object.entries({name,visible,parentId})) {
       if (value===undefined) continue;
       if (key==='name' && value===null) delete next.name;
       else next[key]=value;
     }
-    const remaining = current.placements.filter(entry => entry.nodeId !== nodeId);
-    current.placements = Object.keys(next).length>1 ? [...remaining,next] : remaining;
+    if (index>=0) {
+      if (Object.keys(next).length>1) current.placements[index]=next;
+      else current.placements.splice(index,1);
+    } else if(Object.keys(next).length>1) current.placements.push(next);
   }
   const model = validateImportedMeshModel(current);
   return {model,operations:[modelOperation(project,model)]};
@@ -153,7 +160,7 @@ export async function loadImportedMeshAsset({model, resource, store, signal}) {
   return decoded;
 }
 
-export async function readImportedMesh({project, store, id, offset = 0, limit = 25, signal}) {
+export async function readImportedMesh({project, store, id, nodeId, offset = 0, limit = 25, signal}) {
   if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 50) {
     throw meshError('INVALID_IMPORTED_MESH', 'Use a positive node page size up to 50.');
   }
@@ -161,12 +168,15 @@ export async function readImportedMesh({project, store, id, offset = 0, limit = 
   const resource = meshResource(project,model);
   const decoded = await loadImportedMeshAsset({model,resource,store,signal});
   const placements = new Map(model.placements.map(entry => [entry.nodeId,entry]));
+  const nodes=nodeId===undefined?decoded.instances:decoded.instances.filter(node=>node.id===nodeId);
+  if(nodeId!==undefined&&!nodes.length)throw meshError('MODEL_NODE_NOT_FOUND','This imported mesh has no node with that ID.');
   return {
     id:model.id, name:model.name, source:model.source, assemblyId:model.assemblyId ?? null,
-    pose:model.pose, mount:model.mount ?? null, statistics:decoded.statistics,
-    nodes:decoded.instances.slice(offset, offset + limit).map(({id,name,parentId,mesh,transform}) => ({
+    pose:model.pose, mount:model.mount ?? null, color:model.color??null, statistics:decoded.statistics,
+    nodes:nodes.slice(offset, offset + limit).map(({id,name,parentId,mesh,transform}) => ({
       id,name,parentId:parentId ?? null,mesh,sourceTransform:transform,placement:placements.get(id) ?? null,
+      ...(mesh?{effectiveColor:placements.get(id)?.color??model.color??null}:{}),
     })),
-    nextOffset:offset + limit < decoded.instances.length ? offset + limit : null,
+    nextOffset:offset + limit < nodes.length ? offset + limit : null,
   };
 }

@@ -62,8 +62,10 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         const type=response.headers.get('content-type')||'';
         if(type.includes('text/event-stream')){
           const emitter=secretSafeEmitter(apiKey,onText);
-          const result=validateReply(await parseStream(response,protocol,{request,onText:emitter.append,activity}),effect.tools);
+          const guard=protocolGuard(emitter.append);
+          const result=validateReply(await parseStream(response,protocol,{request,onText:guard.append,activity}),effect.tools);
           request.signal.throwIfAborted();
+          guard.flush();
           emitter.flush();
           return redact(result);
         }
@@ -256,7 +258,28 @@ function openaiUsage(result,usage){
   }
   return result;
 }
+// A backend can accidentally serialize its internal tool protocol as normal
+// content, notably on a last, text-only turn. Never promote markup to calls.
+// Keep a possible marker across delta boundaries, but stream ordinary text
+// (including C comparisons, HTML and Markdown) without waiting for the reply.
+const dsmlMarker=/<\s*(?:\/\s*)?[|｜∣]\s*DSML\s*[|｜∣]/i;
+function protocolGuard(onText){
+  let tail='';
+  return {
+    append(value){
+      const text=tail+value;
+      if(dsmlMarker.test(text))throw failure('MODEL_TOOL_FORMAT');
+      const index=text.lastIndexOf('<');
+      const prefix=index>=0?text.slice(index):'';
+      tail=prefix&&/^<\s*(?:\/\s*)?(?:[|｜∣]\s*(?:D(?:S(?:M(?:L\s*)?)?)?)?)?$/i.test(prefix)?prefix:'';
+      if(tail.length>128)throw failure('MODEL_TOOL_FORMAT');
+      if(text.length>tail.length)onText(text.slice(0,text.length-tail.length));
+    },
+    flush(){if(tail)onText(tail);tail='';},
+  };
+}
 function validateReply(reply,streamTools=[]){
+  if(dsmlMarker.test(reply.text))throw failure('MODEL_TOOL_FORMAT');
   if(!reply.text.trim()&&!reply.toolCalls.length)throw failure('EMPTY_MODEL_RESPONSE');
   // Reject a malformed batch before any earlier valid write can be run.
   for(const call of reply.toolCalls){

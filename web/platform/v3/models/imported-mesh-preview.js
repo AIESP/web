@@ -93,6 +93,24 @@ export function createMeshProjection(source) {
   const primitives = new Map([...source.meshes].map(([id,list]) => [id,list.map(createPrimitive)]));
   const nodes = new Map();
   const slots = new Map();
+  // Instances can share geometry and materials. A color edit is local to
+  // the selected node and must not tint other instances of the same mesh.
+  const materialEdits=new Map();
+  function applyColor(mesh,color){
+    const edit=materialEdits.get(mesh);
+    if(color){
+      if(!edit){
+        materialEdits.set(mesh,mesh.material);
+        mesh.material=mesh.material.clone();
+        mesh.material.vertexColors=false;
+      }
+      mesh.material.color.set(color);
+    }else if(edit){
+      mesh.material.dispose();
+      mesh.material=edit;
+      materialEdits.delete(mesh);
+    }
+  }
   let mounted = null;
   for (const instance of source.instances) {
     const object = new THREE.Group();
@@ -128,7 +146,10 @@ export function createMeshProjection(source) {
         object.userData.modelPartName=placement?.name ?? instance.name;
         object.visible=placement?.visible!==false;
         for (const mesh of object.children) {
-          if (mesh.isMesh) mesh.userData.modelSelection=object.userData.modelSelection;
+          if (mesh.isMesh) {
+            mesh.userData.modelSelection=object.userData.modelSelection;
+            applyColor(mesh,placement?.color??model.color);
+          }
         }
         let slot = slots.get(id);
         if (placement?.mount) {
@@ -179,6 +200,8 @@ export function createMeshProjection(source) {
     },
     dispose() {
       root.removeFromParent();
+      for(const mesh of materialEdits.keys())mesh.material.dispose();
+      materialEdits.clear();
       for (const list of primitives.values()) {
         for (const {geometry,material} of list) {
           geometry.dispose();

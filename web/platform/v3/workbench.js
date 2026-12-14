@@ -26,6 +26,10 @@ const AGENT_TOOL_LABELS = {
   workbench_space: ['切换工作区', 'Switching workspace'],
   catalog_search: ['查找设备', 'Searching the catalog'],
   controller_select: ['选择主控', 'Selecting the controller'],
+  firmware_status: ['检查固件与编译条件','Check firmware and compiler'],
+  model_context: ['读取模型列表','Read model list'],
+  model_mesh_inspect: ['查看导入的部件','Inspect imported parts'],
+  model_mesh_edit: ['修改导入的模型','Edit imported model'],
   firmware_build: ['编译固件', 'Building firmware'],
   firmware_load: ['装载固件', 'Loading firmware'],
   knowledge_read: ['查阅设备资料', 'Reading device references'],
@@ -48,6 +52,7 @@ const AGENT_TOOL_LABELS = {
 const AGENT_ERRORS = {
   TURN_BUDGET: ['已用完本次任务的模型轮次。最后一轮只汇报结果，未执行新的工具调用。请查看已完成的步骤，再单独提交剩余任务。','The task reached its model turn limit. No new tools ran in the final reporting turn. Check completed steps and submit the remaining work separately.'],
   UNKNOWN_TOOL_CALL: ['模型请求了工作台未提供的工具。请指定要操作的对象和目标。','The model requested an unavailable tool. Specify the object and the intended action.'],
+  MODEL_TOOL_FORMAT: ['模型把工具请求当成了普通文字。本轮没有执行工具。请核对上方记录，再重试或更换支持工具调用的模型。','The model returned a tool request as plain text. No tools ran for this reply. Review earlier steps, then retry or switch to a model with tool calling.'],
   INVALID_TOOL_CALL: ['模型返回的工具参数无效。请缩小任务范围后重试。','The model returned invalid tool arguments. Try a narrower task.'],
   INVALID_TOOL_NAME: ['模型返回的工具名称无效。','The model returned an invalid tool name.'],
   DUPLICATE_TOOL_CALL_ID: ['模型返回了重复的调用编号，这批操作未执行。','The model repeated a tool call ID. This batch did not run.'],
@@ -321,7 +326,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   aiViews.tasks.append(text('p','v3-log-scope',aiText('记录对话中的 AI 工具调用和本地快捷指令。','Tool calls and local shortcuts issued through chat.')));
   const toolsEmpty=text('p','v3-log-empty',aiText('还没有工具调用。AI 开始操作后，会在聊天中显示，并同步记录到这里。','No tool calls yet. AI operations appear in the chat and are recorded here.'));
   aiViews.tasks.append(toolsEmpty);
-  const providerButton=button(aiText('模型未连接 · 打开设置','Connect a model in Settings'),'v3-provider-button','settings'),aiBody=text('div','v3-ai-body'),aiWelcome=text('div','v3-ai-welcome');aiWelcome.append(icon('ai'),text('h3','',aiText('让 AI 参与设备开发',"Develop devices with AI")),text('p','',aiText('连接自己的模型服务后，使用项目工具编程、搭建和验证设备。',"Connect your model service to program, assemble and verify devices with project tools.")));aiViews.chat.append(aiWelcome);aiBody.append(...Object.values(aiViews));
+  const providerButton=button(aiText('连接模型','Connect model'),'v3-provider-button','settings'),aiBody=text('div','v3-ai-body'),aiWelcome=text('div','v3-ai-welcome');aiWelcome.append(icon('ai'),text('h3','',aiText('让 AI 参与设备开发',"Develop devices with AI")),text('p','',aiText('连接自己的模型服务后，使用项目工具编程、搭建和验证设备。',"Connect your model service to program, assemble and verify devices with project tools.")));aiViews.chat.append(aiWelcome);aiBody.append(...Object.values(aiViews));
   const aiContext=text('div','v3-ai-context',aiText('当前项目 · 当前设备',"Current project · Current device")),composer=text('form','v3-ai-composer'),prompt=text('textarea');
   prompt.placeholder=aiText('让 AI 编程、搭建或验证设备…','Ask AI to program, assemble or test a device…');
   prompt.setAttribute('aria-label',aiText('向 AI 发送项目任务','Send a project task to AI'));
@@ -362,7 +367,20 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   composerActions.append(usage.meter,pauseTask,stop,send);
   composer.append(prompt,composerActions);
   composer.addEventListener('submit',event=>{event.preventDefault();void runAgent();});
-  ai.append(aiHeading,aiTabs,providerButton,aiBody,aiContext,aiProgress,composer);
+  const modelTip=text('span','v3-provider-tip');
+  modelTip.setAttribute('aria-hidden','true');
+  function paintModelButton(model){
+    const name=model?bounded(model,96):'';
+    providerButton.querySelector('span').textContent=name||(agentSession?aiText('已配置模型','Configured'):aiText('连接模型','Connect model'));
+    const info=name?aiText('已配置模型 · ','Model configured · ')+name:providerButton.textContent;
+    modelTip.textContent=providerButton.title=info+aiText(' · 打开模型设置',' · Open model settings');
+    providerButton.setAttribute('aria-label',providerButton.title);
+    providerButton.setAttribute('aria-haspopup','dialog');
+  }
+  paintModelButton();
+  aiHeading.insertBefore(providerButton,closeAi);
+  aiHeading.append(modelTip);
+  ai.append(aiHeading,aiTabs,aiBody,aiContext,aiProgress,composer);
   const scrim=button(aiText('关闭面板',"Close panel"),'v3-scrim');scrim.tabIndex=-1;scrim.hidden=true;scrim.addEventListener('click',()=>setOverlay(null));
   const mobileNav=text('nav','v3-mobile-nav');mobileNav.setAttribute('aria-label',aiText('移动工作区',"Mobile workspace"));for(const [id,label,symbol]of [['resources',aiText('资源',"Resources"),'project'],['workbench',aiText('工作台',"Workbench"),'accessories'],['ai','AI','ai']]){const entry=button(label,'v3-mobile-entry',symbol);entry.dataset.mobileView=id;entry.addEventListener('click',()=>id==='workbench'?setOverlay(null):setOverlay(overlay===id?null:id));mobileNav.append(entry);}
   const footer=text('footer','v3-statusbar'),saveFooter=text('span','',aiText('场景自动保存',"Scene autosave")),runtimeFooter=text('span'),toolsFooter=text('span','',aiText('项目工具未连接',"Project tools unavailable")),notice=text('div','v3-notice');notice.id='v3-workbench-notice';notice.hidden=true;notice.setAttribute('role','status');footer.append(saveFooter,runtimeFooter,toolsFooter);
@@ -457,6 +475,12 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   settingsPages.model.append(thinking.root,screenshotSetting,usage.root,providerSettings.details,connectionGuide,connectionPrivacy);
   connectionHelp.addEventListener('click',()=>{
     openSettings('model');
+    if(connectionHelp.dataset.target==='model')return;
+    if(connectionHelp.dataset.target==='compiler'){
+      const host=settingsPages.model.querySelector('details.v3-model-connection');
+      if(host){host.open=true;host.querySelector('summary').focus();host.scrollIntoView({block:'nearest'});}
+      return;
+    }
     if(connectionHelp.dataset.target==='usage'){usage.focus();return;}
     if(connectionHelp.dataset.target==='thinking'){thinking.focus();return;}
     if(connectionHelp.dataset.target==='image'){shareImage.focus();shareImage.scrollIntoView({block:'nearest'});return;}
@@ -1166,9 +1190,18 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const thinkingHelp=getThinkingMode()!=='default'&&/^MODEL_HTTP_(400|422)$/.test(code);
     const imageHelp=/^MODEL_IMAGE_HTTP_/.test(code);
     const usageHelp=code==='TURN_BUDGET'||code==='TOKEN_BUDGET';
-    connectionHelp.hidden=status!=='failed'||(!usageHelp&&!imageHelp&&!thinkingHelp&&code!=='MODEL_NETWORK_OR_CORS');
+    const compilerHelp=status==='completed'&&agentOperation?.filesChanged.size>0&&!agentOperation.builds&&
+      serviceSet.registry?.available?.('firmware_build')===false;
+    connectionHelp.hidden=!compilerHelp&&(status!=='failed'||(!usageHelp&&!imageHelp&&!thinkingHelp&&code!=='MODEL_NETWORK_OR_CORS'&&code!=='MODEL_TOOL_FORMAT'));
     connectionHelp.dataset.target=usageHelp?'usage':imageHelp?'image':thinkingHelp?'thinking':'connection';
     connectionHelp.textContent=usageHelp?aiText('查看任务用量','View task usage'):imageHelp?aiText('调整截图发送设置','Screenshot settings'):thinkingHelp?aiText('检查思考设置','Check thinking settings'):aiText('查看连接要求','View connection requirements');
+    if(compilerHelp){
+      connectionHelp.dataset.target='compiler';
+      connectionHelp.textContent=aiText('连接编译宿主','Connect compiler');
+    }else if(code==='MODEL_TOOL_FORMAT'){
+      connectionHelp.dataset.target='model';
+      connectionHelp.textContent=aiText('模型设置','Model settings');
+    }
     aiProgress.hidden=!message;
   }
   function paintAgentClock() {
@@ -1289,6 +1322,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         operation.builds=operation.assertions=0;
       }
     }
+    if(result.ok&&result.name==='firmware_status'&&result.value?.canBuild===false)operation.buildOffline=true;
     if(result.ok&&result.name==='firmware_build')operation.builds=(operation.builds||0)+1;
     if(result.ok&&result.name==='run_assert_serial')operation.assertions=(operation.assertions||0)+1;
     return captureError;
@@ -1573,6 +1607,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           resultNotes.push(count?aiText(`已改动 ${count} 个文件`,`Changed ${count} file${count===1?'':'s'}`):aiText('本次未改动文件','No files changed'));
           if(count&&!operation.builds)resultNotes.push(aiText('改动尚未通过编译验证','Changes not yet verified by a build'));
         }
+        if(operation.buildOffline&&operation.filesChanged.size&&!operation.builds)resultNotes.push(aiText('此主控缺少可用的编译服务','No compiler for this controller'));
         if(operation.builds)resultNotes.push(aiText(`编译成功 ${operation.builds} 次`,`${operation.builds} successful build(s)`));
         if(operation.assertions)resultNotes.push(aiText(`串口检查通过 ${operation.assertions} 次`,`${operation.assertions} serial check(s) passed`));
         if(operation.lastCaptureError)resultNotes.push(operation.lastCaptureError);
@@ -1622,8 +1657,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     agentSession?.dispose();
     agentSession=session;
     if (!connectionHelp.hidden) setAiProgress('idle','');
-    const label=aiText('模型已配置','Model configured');
-    providerButton.querySelector('span').textContent=model ? label+' · '+bounded(model,96) : label;
+    paintModelButton(model);
     void refreshCheckpoint();
   }
   function connectionStore() {

@@ -213,3 +213,42 @@ test('schema-sized simulated provider usage completes a five-turn part task unde
   assert.deepEqual(discovered.executions.find(entry=>entry.name==='model_save').args,{widthMm:40,lengthMm:20,heightMm:3});
   assert(discovered.requestSizes[0]<full.requestSizes[0]/3);
 });
+
+test('a browser without a compatible compiler never advertises one, including exact discovery',async()=>{
+  let connected=false;
+  const getContext=()=>({projectId:'browser-only',revision:1,epoch:0});
+  const registry=createCommandRegistry({getContext,getCapabilities:()=>({builder:connected})});
+  registry.register({name:'firmware_build',description:'Build',capabilities:['builder'],mutates:true},(_,tx)=>tx.commit(()=>true));
+  registry.register({name:'firmware_status',description:'Build status',mutates:false},()=>({canBuild:connected}));
+  const requests=[];
+  const session=await createAgentSession({wasmBytes,registry,getContext,toolDiscovery:true,provider:{async complete(r){
+    requests.push(r);
+    if(!connected&&r.turn===1)return {text:'',toolCalls:[call('tool_search',{names:['firmware_build']})]};
+    return answer;
+  }}});
+  try{
+    assert.equal((await session.run('编译固件 firmware_build')).status,'completed');
+    assert(requests[0].tools.some(t=>t.name==='firmware_status'));
+    assert(!requests.some(r=>r.tools.some(t=>t.name==='firmware_build')));
+    assert(requests[0].messages.some(m=>m.role==='system'&&m.content.includes('no compatible ESP-IDF compiler')));
+    const direct=await registry.execute('firmware_build',{});
+    assert.equal(direct.error.code,'CAPABILITY_UNAVAILABLE');
+    assert.match(direct.error.message,/firmware_status/);
+    connected=true;
+    assert.equal((await session.run('编译固件')).status,'completed');
+    assert(requests.at(-1).tools.some(t=>t.name==='firmware_build'));
+    assert.equal((await registry.execute('firmware_build',{})).ok,true);
+  }finally{registry.close();session.dispose();}
+});
+
+test('a color request offers mesh inspection and editing on the first turn even after a kit name',()=>{
+  const names=['model_part_read','model_part_set','model_mesh_edit','model_mesh_inspect','model_context',
+    'project_create','model_product_bindings','model_kit_mounts','serial_commands_read','run_signals','firmware_build'];
+  for(const prompt of ['XIAO Robot Kit 的机身改成蓝色','把机器人套件的手机支架换色','recolor the phone mount red']){
+    const discovery=createToolDiscovery(names.map(name=>({name})),{prompt});
+    const enabled=discovery.snapshot().enabledNames;
+    for(const name of names.slice(0,5))assert(enabled.includes(name));
+    assert(!enabled.includes('firmware_build'));
+    assert(discovery.search({query:'换色'}).exposed.includes('model_mesh_edit'));
+  }
+});

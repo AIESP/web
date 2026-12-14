@@ -614,7 +614,7 @@ export function registerWorkbenchTools({
       ...(!matches?{displayedHostPresentation:host,presentationUnavailableReason:'SELECTED_CONTROLLER_IS_NOT_DISPLAYED_HOST'}:{}),
       bindings:projectModelProductBindings(value).filter(binding=>binding.controllerId===selected.id),models:(value.models||[]).map(model=>{
       const {id,name,productId,anchor,jointId}=model;
-      return model.kind==='imported-mesh' ? {id,name,kind:model.kind,nodes:model.nodes.length,assemblyId:model.assemblyId} :
+      return model.kind==='imported-mesh' ? {id,name,kind:model.kind,nodes:model.nodes.length,assemblyId:model.assemblyId,...(model.color?{color:model.color}:{})} :
         {id,name,productId,anchor,jointId:jointId??null};
     })};
   });
@@ -631,15 +631,17 @@ export function registerWorkbenchTools({
     return commandOutcome('applied',{model:saved.model,render:compactModelPresentation(getModelPresentation())});
   },{mutates:true});
   if (meshTools) {
-    add('model_mesh_inspect','Inspect named parts and source or edited transforms of a project GLB mesh. Use a small page before editing a part.',fields({
-      id:string(64),offset:integer(0,512),limit:integer(1,50),
+    add('model_mesh_inspect','Inspect GLB parts, colors and transforms. Pass id and nodeId to verify one part. effectiveColor uses the part override then the assembly color. Null means original materials.',fields({
+      id:string(64),nodeId:string(64),offset:integer(0,512),limit:integer(1,50),
     },['id']),(input,tx)=>meshTools.inspect(input,tx));
-    add('model_mesh_edit','Edit a model or source part, using local metres/radians and explicit body mounts. Rename or reparent named parts; visible=false removes a source part from the assembly while retaining its original bytes for restoration. These edits do not automatically change physical collision geometry.',fields({
-      id:string(64),nodeId:string(64),pose:meshPose,mount:{...fields({bodyId:string(64)},['bodyId']),type:['object','null']},
+    add('model_mesh_edit','Recolor imported mesh parts with color #RRGGBB or null to restore. Pass id and a mesh nodeId for one part, omit nodeId for the assembly default. Part overrides take precedence. Use local metres/radians. Rename, reparent, mount or hide (visible=false) without changing source bytes or physics.',fields({
+      id:string(64),nodeId:string(64),color:{type:['string','null'],pattern:'^#[0-9a-fA-F]{6}$'},pose:meshPose,mount:{...fields({bodyId:string(64)},['bodyId']),type:['object','null']},
       name:{type:['string','null'],minLength:1,maxLength:160},visible:{type:'boolean'},parentId:{type:['string','null'],minLength:1,maxLength:64},
     },['id']),async (input,tx)=>{
       const result=await meshTools.edit(input,tx);
-      return commandOutcome('applied',{id:result.id,nodeId:input.nodeId??null,edited:true});
+      const color=input.nodeId?result.placements.find(entry=>entry.nodeId===input.nodeId)?.color:result.color;
+      return commandOutcome('applied',{id:result.id,nodeId:input.nodeId??null,edited:true,
+        ...(input.color!==undefined?{color:color??null,effectiveColor:color??result.color??null}:{})});
     },{mutates:true});
   }
   add('model_remove','Remove a parametric model or imported mesh from the project by ID.',fields({id:string(64)},['id']),async ({id},tx)=>{

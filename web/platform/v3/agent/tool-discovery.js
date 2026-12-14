@@ -3,6 +3,8 @@ export const mentionsLap=text=>/(?:\blaps?\b|drive (?:in )?a circle|绕圈|绕[�
 const invalid=message=>{throw Object.assign(new Error(message),{code:'INVALID_TOOL_DISCOVERY'});};
 const namesPattern=/^[A-Za-z][A-Za-z0-9_.-]{0,95}$/;
 const baseNames=['project_context','skill_read','project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files','workbench_open_panel','workbench_space'];
+const recolor=/配色|上色|涂色|着色|改色|换色|颜色|材质|[蓝绿红黄黑白灰青橙紫粉]色|#[\da-f]{6}\b|\b(?:re)?colou?r(?:s|ing|ed)?\b|repaint|material/i;
+const modelColors=['model_context','model_mesh_inspect','model_mesh_edit','model_part_read','model_part_set'];
 const screenshots=/screenshot|screen\s*(?:shot|capture)|framebuffer|截图|截屏|屏幕|抓屏|抓图|画面/i;
 const captureNames=['workbench_capture','run_capture','playground_capture'];
 // Hints choose a small starting set only. Search and exact names always cover
@@ -11,9 +13,11 @@ const topics=[
   {terms:/安装位|主控插座|(?:inspect|show|zoom).{0,24}\bsocket\b|拆[下卸除].{0,12}主控|装[上回].{0,10}(主控|机身)|(?:恢复|换回).{0,8}机身|\bU3\b|(?:unmount|detach|mount|install|refit).{0,20}(?:board|controller|xiao)|restore.{0,20}(?:body|chassis)|kit mounts?/i,names:['model_kit_mounts','model_product_binding_set','model_kit_restore','model_kit_focus','workbench_observer_view','controller_list','model_product_bindings','model_mesh_inspect']},
   {terms:/抬臂|落臂|停止并回中|双轮[正反]转|(?:xiao|机器人|robot).{0,20}(?:自检|self[- ]?test)|(?:自检|self[- ]?test).{0,20}(?:xiao|机器人|robot)/i,names:['serial_commands_read','run_signals','run_read','run_start','run_send_serial','run_assert_serial']},
   {terms:/xiao[- ]?robot(?:[- ]?kit)?|机器人套件/i,names:['model_kit_mounts','project_create','model_product_bindings','serial_commands_read','run_signals','model_mesh_inspect']},
+  {terms:recolor,names:modelColors},
   {terms:screenshots,names:[...captureNames,'run_read','workbench_device_view','playground_status']},
   {terms:/sticker|decal|贴纸|贴花|svg/i,names:['sticker_surfaces','sticker_place_svg','sticker_status','sticker_remove','model_context']},
-  {terms:/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|build|烧录/i,names:['firmware_build','firmware_status','firmware_load','run_read','run_assert_serial','run_start','controller_list']},
+  {terms:/编译|构建固件|\bcompil(?:e|ing|er|ation)\b|\bbuild firmware\b/i,names:['firmware_status','firmware_build','firmware_load','controller_list']},
+  {terms:/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|build|烧录/i,names:['firmware_status','firmware_build','firmware_load','run_read','run_assert_serial','run_start','controller_list']},
   {terms:/gltf|glb|stl|obj\b|sketchup|导入模型|import.*(mesh|model)/i,names:['model_context','model_mesh_import','model_mesh_inspect','model_mesh_edit','model_select','model_mesh_sources']},
   {terms:/model|mechanic|bracket|\bpart\b|\bhat\b|\bcase\b|模型|机械|支架|部件|帽子|外壳|3d/i,names:['model_context','model_save','model_select','model_part_read','model_part_set','model_mesh_inspect']},
   {terms:/camera|photo|lidar|image|摄像|相机|照片|拍照|雷达/i,names:['playground_status','playground_capture','playground_lidar_scan','playground_camera_input','playground_view','playground_configure']},
@@ -69,6 +73,11 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
     // The requested object normally precedes preservation constraints. Seed by
     // first mention, so a later "keep firmware" cannot crowd out a new part.
     const matched=topics.map((topic,index)=>({topic,index,position:text.search(topic.terms)})).filter(item=>item.position>=0).sort((a,b)=>a.position-b.position||a.index-b.index);
+    // The kit name can precede the requested color. Prioritize the five
+    // editing tools without inflating the schema budget or displacing LEDs.
+    if(recolor.test(text)&&!/固件|屏幕|灯|贴纸|贴花|sticker|decal|firmware|display|screen|LED\b/i.test(text)){
+      matched.sort((a,b)=>Number(b.topic.terms===recolor)-Number(a.topic.terms===recolor));
+    }
     let added=0;
     for(const {topic} of matched)for(const name of topic.names)if(known.has(name)&&!enabled.has(name)&&added<6){enabled.add(name);added++;}
   }

@@ -82,3 +82,10 @@
 .v3-mesh-kit strong { font-size:.82rem; }
 .v3-mesh-kit small { color:var(--muted,#53675e);font-size:.76rem;line-height:1.35; }
 .v3-mesh-kits .v3-button { padding:4px 8px;min-height:30px;white-space:normal; }
+
+.v3-mesh-panel .v3-mesh-tint { display:flex;gap:8px;align-items:center;flex-wrap:wrap; }
+.v3-mesh-tint span { flex:1;min-width:6ch;font:12px/1.4 ui-monospace,monospace; }
+.v3-mesh-panel .v3-mesh-tint input[type=color] { flex:none;width:42px;min-height:32px;padding:2px;cursor:pointer; }
+.v3-mesh-tint input.v3-mesh-untinted { background:linear-gradient(125deg,#818f99,#bfc5cb,#67757e); }
+.v3-mesh-untinted::-webkit-color-swatch { opacity:0; }
+.v3-mesh-untinted::-moz-color-swatch { opacity:0; }

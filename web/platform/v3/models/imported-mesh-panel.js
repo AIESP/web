@@ -25,7 +25,13 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
   function vector(label,step='any') {
     const group=el('fieldset','','v3-mesh-vector');group.append(el('legend',label));
     const inputs=['X','Y','Z'].map(axis=>{const input=number(step);input.required=true;group.append(field(axis,input));return input;});
-    return {group,inputs,read:()=>inputs.map(input=>input.valueAsNumber),set:values=>inputs.forEach((input,i)=>{input.value=String(Math.round(values[i]*1e6)/1e6);})};
+    // Imported poses and 3D drags need not land on the keyboard nudge grid.
+    // Accept their precision so untouched axes cannot block an unrelated edit.
+    return {group,inputs,read:()=>inputs.map(input=>input.valueAsNumber),set:values=>inputs.forEach((input,i)=>{
+      input.step=step;
+      input.value=String(Math.round(values[i]*1e6)/1e6);
+      if(input.validity.stepMismatch)input.step='any';
+    })};
   }
   function options(select,entries,value=select.value) {
     const signature=JSON.stringify(entries);
@@ -66,6 +72,19 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
   const parentField=field(tr('几何父部件','Geometry parent'),parent),mountField=field(tr('安装刚体','Mount body'),mount);
   const translation=vector(tr('位置 · mm','Position · mm'),'.1'),rotation=vector(tr('转角 · °','Rotation · °'),'1'),scale=vector(tr('缩放 · 倍','Scale · factor'),'.01'),dimensions=vector(tr('尺寸 · mm','Dimensions · mm'),'.1');
   const primitiveFields=el('div','','v3-mesh-primitive');primitiveFields.append(field(tr('形状','Shape'),partShape),field(tr('颜色','Color'),color),dimensions.group);
+  const tint=el('input');tint.type='color';tint.setAttribute('aria-label',tr('模型颜色','Model color'));
+  const original=button('恢复原色','Original color'),tintInfo=el('span');
+  const tintField=el('div','','v3-mesh-tint');
+  tintField.append(tint,tintInfo,original);
+  let tintValue=null,tintOnly=false;
+  function showTint(value,inherited){
+    tintValue=value??null;
+    tint.value=tintValue??inherited??'#278464';
+    tint.classList.toggle('v3-mesh-untinted',!tintValue&&!inherited);
+    tintInfo.textContent=tintValue??(inherited?tr('随整机','Inherited'):tr('原始材质','Original'));
+    original.textContent=inherited?tr('随整机','Inherit'):tr('恢复原色','Restore');
+    original.disabled=!tintValue;
+  }
   const poseDetails=el('details','','v3-mesh-pose');poseDetails.open=true;poseDetails.append(el('summary',tr('位置与尺寸','Transform')),translation.group,rotation.group,scale.group);
   const apply=button('保存修改','Save changes');apply.type='submit';
   const reset=button('恢复位姿','Reset pose'),remove=button('移除','Remove'),restore=button('恢复部件','Restore part');
@@ -75,7 +94,7 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
   const identifiers=el('details','','v3-mesh-identifiers');identifiers.append(el('summary',tr('名称与几何层级','Name and geometry hierarchy')),field(tr('名称','Name'),name),parentField);
   const assemblyMount=button('设置所属装配的安装与碰撞','Set assembly mounting and collision');assemblyMount.classList.add('v3-mesh-assembly-link');
   const routes=el('div','','v3-mesh-routes');routes.hidden=true;
-  form.append(selectedHeader,meshSize,routes,mountField,frameHelp,primitiveFields,poseDetails,identifiers,relation,assemblyMount,commands);
+  form.append(selectedHeader,meshSize,routes,mountField,tintField,frameHelp,primitiveFields,poseDetails,identifiers,relation,assemblyMount,commands);
   function showRoutes(physics,systems) {
     const controllerId=physics?.controllerId;
     const system=systems.find(item=>item.controllerId===controllerId)?.system;
@@ -146,7 +165,14 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
   function selectedModel() {return controller.get().models?.find(model=>model.id===selection()?.modelId);}
   function readPose() {return {positionM:translation.read().map(value=>value/1000),rotationRad:rotation.read().map(value=>value*Math.PI/180),scale:scale.read()};}
   function fillPose(pose) {translation.set(pose.positionM.map(value=>value*1000));rotation.set(pose.rotationRad.map(value=>value*180/Math.PI));scale.set(pose.scale);}
-  function draft() {draftContext ??= controller.getContext();}
+  function draft() {draftContext ??= controller.getContext();tintOnly=false;}
+  function draftTint(value){
+    if(!draftContext)tintOnly=true;
+    draftContext??=controller.getContext();
+    showTint(value,selection()?.nodeId?selectedModel()?.color:null);
+  }
+  tint.addEventListener('input',()=>draftTint(tint.value));
+  original.addEventListener('click',()=>draftTint(null));
   function report(error) {message=error.message;onError(error);refresh();}
   async function run(action) {if (busy) return;busy=true;message='';refresh();try {await action();draftContext=null;refresh({force:true});} catch(error) {report(error);} finally {busy=false;refresh();}}
   function selectPart(value) {message='';draftContext=null;models.select(value);showPreview?.('models');refresh({force:true});}
@@ -352,7 +378,8 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     const isImported=current.kind==='imported',isPart=!!partId,canMount=!current.partId;
     const mountLabel=tr('外观随动刚体','Body followed by appearance');mountField.firstElementChild.textContent=mountLabel;mount.setAttribute('aria-label',mountLabel);
     parentField.hidden=!isPart;mountField.hidden=!canMount || !!selected.independentBodies;primitiveFields.hidden=isImported || !current.partId;
-    poseDetails.hidden=!!selected.independentBodies;reset.hidden=!!selected.independentBodies;
+    tintField.hidden=!isImported||!!partId&&!part?.mesh;
+    poseDetails.hidden=!!selected.independentBodies;reset.hidden=!!selected.independentBodies&&tintField.hidden;
     scale.group.hidden=!isImported && !!current.partId;
     const possibleParents=(isImported ? descriptions.find(item=>item.id===model.id)?.parts ?? [] : model.parts).filter(candidate=>candidate.id!==partId);
     options(parent,[['',tr('装配原点','Assembly origin')],...possibleParents.map(candidate=>[candidate.id,mechanicalDisplayName(candidate,locale)+(mechanicalDisplayName(candidate,locale)!==candidate.id?' · '+candidate.id:'')])]);
@@ -362,7 +389,8 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
       mount.value=(isPart ? placement?.mount : model.mount)?.bodyId ?? '';
       fillPose(models.getTransform(current) ?? identityMeshPose());
       if (current.partId && part) {dimensions.set(part.sizeM.map(value=>value*1000));partShape.value=part.shape;color.value=part.color;}
-      initialKey=key;draftContext=null;
+      if(!tintField.hidden)showTint(isPart?placement?.color:model.color,isPart?model.color:null);
+      initialKey=key;draftContext=null;tintOnly=false;
     }
     parent.disabled=busy || !!(isImported && placement?.mount);
     restore.hidden=selected.visible!==false;remove.hidden=selected.visible===false;
@@ -414,6 +442,7 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
       if (pendingMount) createBodyInfo.textContent=tr('请先保存或撤销随动目标的修改，再创建独立刚体。','Save or revert the body binding before creating an independent body.');
     }
     for (const control of form.elements) if (control!==parent) control.disabled=busy;
+    original.disabled=busy||!tintValue;
     for (const control of primitiveFields.querySelectorAll('input,select')) control.disabled=busy || primitiveFields.hidden;
     for (const control of scale.inputs) control.disabled=busy || scale.group.hidden;
     if (selected.independentBodies) for (const control of [...translation.inputs,...rotation.inputs,...scale.inputs,mount]) control.disabled=true;
@@ -428,7 +457,9 @@ export function mountImportedMeshPanel({container,controller,store,layer,models,
     if (selected.partId || (selected.nodeId && !mount.value && !model.placements.find(placement=>placement.nodeId===selected.nodeId)?.mount)) update.parentId=parent.value || null;
     if (!selected.partId && !descriptor?.independentBodies) update.mount=mount.value?{bodyId:mount.value}:null;
     if (selected.partId) Object.assign(update,{shape:partShape.value,color:color.value,sizeM:dimensions.read().map(value=>value/1000)});
-    void run(async()=>{await models.editSelection(update,{selection:selected,expected:draftContext ?? controller.getContext()});message=tr('已保存部件。','Part saved.');});
+    if(!tintField.hidden)update.color=tintValue;
+    const changes=tintOnly&&!tintField.hidden?{color:tintValue}:update;
+    void run(async()=>{await models.editSelection(changes,{selection:selected,expected:draftContext ?? controller.getContext()});message=tr('已保存部件。','Part saved.');});
   });
   reset.textContent=tr('撤销输入','Revert inputs');reset.title=tr('恢复上次保存的值，不改动项目。','Restore saved values without changing the project.');
   reset.addEventListener('click',()=>{draftContext=null;message=tr('已恢复上次保存的值。','Restored saved values.');refresh({force:true});});

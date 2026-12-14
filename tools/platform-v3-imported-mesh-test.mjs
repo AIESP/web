@@ -85,7 +85,7 @@ test('Mesh installation, named placement and re-editing survive project ZIP with
       preparation:'CAD exported in the native glTF assembly frame.'});
     first.apply(imported.operations);
     const pose = {...identityMeshPose(),positionM:[0.02,0.03,0.04]};
-    first.apply(editImportedMesh(first.get(),{id:'machine',nodeId:'right-arm',pose,mount:{bodyId:'servo-arm'}}).operations);
+    first.apply(editImportedMesh(first.get(),{id:'machine',nodeId:'right-arm',pose,mount:{bodyId:'servo-arm'},color:'#F03344'}).operations);
     const solid = upsertParametricModel(first.get(),{id:'cover',name:'Cover',productId:'example',
       parts:[{id:'block',shape:'box',sizeM:[0.01,0.01,0.01]}]});
     first.apply([{type:'set',field:'models',value:solid.models}]);
@@ -98,11 +98,12 @@ test('Mesh installation, named placement and re-editing survive project ZIP with
     assert.equal(read.nodes[0].id,'right-arm');
     assert.deepEqual(read.nodes[0].placement.mount,{bodyId:'servo-arm'});
     assert.deepEqual(read.nodes[0].placement.pose,pose);
+    assert.equal(read.nodes[0].effectiveColor,'#f03344');
     assert.equal(read.nextOffset,null);
     assert.deepEqual(new Uint8Array(await restoredStore.getAsset(meshResource(restored,restored.models[0]).sha256)),input);
 
     const second = createProjectController(restored);
-    second.apply(editImportedMesh(second.get(),{id:'machine',nodeId:'right-arm',mount:null,pose:null}).operations);
+    second.apply(editImportedMesh(second.get(),{id:'machine',nodeId:'right-arm',mount:null,pose:null,color:null}).operations);
     assert.deepEqual(second.get().models[0].placements,[]);
     second.apply(removeImportedMesh(second.get(),'machine').operations);
     assert.deepEqual(second.get().models.map(entry=>entry.id),['cover']);
@@ -161,4 +162,34 @@ test('Moving a simulated body updates the mounted part with the original Three o
   } finally {
     projection.dispose();
   }
+});
+
+test('one GLB instance color never mutates shared materials and restores precisely',()=>{
+  const source=decodeGlbMesh(triangleGlb(doc=>{
+    doc.nodes[0].children.push(2);
+    doc.nodes.push({name:'left-arm',mesh:0});
+  }));
+  const projection=createMeshProjection(source);
+  new THREE.Group().add(projection.root);
+  try{
+    const model={id:'pair',pose:identityMeshPose(),placements:[]};
+    const place=()=>projection.place(model,new Map());
+    place();
+    const right=projection.meshNode('right-arm').children[0],left=projection.meshNode('left-arm').children[0];
+    const original=left.material;
+    assert.equal(right.material,original);
+    model.placements=[{nodeId:'right-arm',color:'#aaff07'}];place();
+    assert.equal(right.material.color.getHexString(),'aaff07');
+    assert.notEqual(right.material,original);
+    assert.equal(left.material,original);
+    let disposed=0;
+    right.material.addEventListener('dispose',()=>disposed++);
+    model.color='#3a1026';place();
+    assert.equal(left.material.color.getHexString(),'3a1026');
+    assert.equal(right.material.color.getHexString(),'aaff07');
+    model.placements=[];place();assert.equal(right.material.color.getHexString(),'3a1026');
+    delete model.color;place();
+    assert.equal(right.material,original);assert.equal(left.material,original);
+    assert.equal(disposed,1);
+  }finally{projection.dispose();}
 });

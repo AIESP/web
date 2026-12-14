@@ -91,7 +91,17 @@ export function createCommandRegistry({getContext,getCapabilities=()=>[],authori
     Promise.resolve(promise).then(value=>{signal.removeEventListener('abort',cancel);resolve(value);},error=>{signal.removeEventListener('abort',cancel);reject(error);});
   });
   function trim() {for(const [key,entry] of history){if(history.size<=maxHistory)break;if(entry.complete)history.delete(key);}}
+  const supported=(definition,context)=>{
+    if(!definition.capabilities.length)return true;
+    const capabilities=getCapabilities(context);
+    return definition.capabilities.every(capability=>capabilities instanceof Set?capabilities.has(capability):
+      Array.isArray(capabilities)?capabilities.includes(capability):capabilities?.[capability]===true);
+  };
   const api={
+    available(name){
+      const entry=definitions.get(name);
+      return !!entry&&supported(entry.definition,current());
+    },
     register(definition,handler) {
       if(closed)fail('REGISTRY_CLOSED','The command registry is closed.');
       assertSafeJson(definition,{maxBytes:64*1024,rejectSecrets:false});
@@ -126,9 +136,8 @@ export function createCommandRegistry({getContext,getCapabilities=()=>[],authori
         const registered=definitions.get(name);
         if(!registered)fail('TOOL_NOT_FOUND','This command is not registered.');
         if(!matches(registered.definition.inputSchema,args))fail('INVALID_ARGUMENTS','Arguments do not match the tool input schema.');
-        const capabilities=getCapabilities(context);
-        const has=capability=>capabilities instanceof Set?capabilities.has(capability):Array.isArray(capabilities)?capabilities.includes(capability):capabilities?.[capability]===true;
-        if(registered.definition.capabilities.some(capability=>!has(capability)))fail('CAPABILITY_UNAVAILABLE','The current project does not support this tool.');
+        if(!supported(registered.definition,context))fail('CAPABILITY_UNAVAILABLE',
+          name==='firmware_build'?'No compatible ESP-IDF compiler is connected. Check firmware_status. Do not retry or use an older firmware to verify edited source.':'The current project does not support this tool.');
         const controller=new AbortController(),abort=()=>controller.abort();options.signal?.addEventListener('abort',abort,{once:true});
         let guard=context,committed=false;
         const assertCurrent=()=>{aborted(controller.signal);return assertProjectContext(current(),guard);};

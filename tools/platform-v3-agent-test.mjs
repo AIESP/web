@@ -733,3 +733,44 @@ test('a display capture waits for first frame, releases subscriptions on abort, 
   await waitForDisplay(runtime,null,6);
   assert.equal(listeners.size,0);
 });
+
+test('serialized DSML is neither answer text nor permission to execute a mixed batch',async()=>{
+  for(const marker of ['<｜DSML｜tool_calls>','< | DSML | invoke name="tool_search">','</∣DSML∣parameter>']){
+    const content=marker+'bad response';
+    const provider=createProvider({model:'fixture',baseURL:'http://localhost:9999/v1',fetchImpl:async()=>jsonResponse({
+      choices:[{message:{content,tool_calls:[{id:'x',function:{name:'project_write',arguments:'{}'}}]}}]})});
+    let text='';
+    await assert.rejects(provider.complete(request,{onText:v=>text+=v}),{code:'MODEL_TOOL_FORMAT'});
+    assert.equal(text,'');
+    const streamed=createProvider({model:'fixture',baseURL:'http://localhost:9999/v1',fetchImpl:async()=>sse([
+      ...Array.from(content,letter=>data({choices:[{delta:{content:letter}}]})),'data: [DONE]\n\n'])});
+    await assert.rejects(streamed.complete(request,{onText:v=>text+=v}),{code:'MODEL_TOOL_FORMAT'});
+    assert.equal(text,'');
+  }
+  const sample='if (x < 3) { /* <div> */ }\n#include <stdio.h>\n1 <';
+  const provider=createProvider({model:'fixture',baseURL:'http://localhost:9999/v1',fetchImpl:async()=>sse([
+    ...Array.from(sample,letter=>data({choices:[{delta:{content:letter}}]})),'data: [DONE]\n\n'])});
+  let text='';
+  assert.equal((await provider.complete(request,{onText:v=>text+=v})).text,sample);
+  assert.equal(text,sample);
+});
+
+test('a leaked tool on the reporting turn clears the partial answer and preserves earlier receipts',async()=>{
+  let calls=0,requests=0;const events=[];
+  const provider=createProvider({baseURL:'http://localhost:9999/v1',model:'fixture',
+    fetchImpl:async()=>++requests===1
+      ?jsonResponse({choices:[{message:{tool_calls:[{id:'a',function:{name:'project_read',arguments:'{}'}}]}}]})
+      :sse([data({choices:[{delta:{content:'Let me continue'}}]}),data({choices:[{delta:{content:'<｜DS'}}]}),
+        data({choices:[{delta:{content:'ML｜tool_calls><｜DSML｜invoke name="project_write">'}}]}),'data: [DONE]\n\n'])});
+  const registry={list:()=>request.tools,execute:async name=>{calls++;return {name,ok:true,value:{},context:context()};}};
+  const session=await createAgentSession({wasmBytes,provider,registry,getContext:context,onEvent:e=>events.push(e)});
+  try{
+    const result=await session.run('检查项目',{maxTurns:2});
+    assert.equal(result.status,'failed');
+    assert.equal(result.error.code,'MODEL_TOOL_FORMAT');
+    assert.equal(requests,2);assert.equal(calls,1);
+    assert(events.some(e=>e.type==='tool_result'&&e.result.ok));
+    assert(events.some(e=>e.type==='text_reset'&&e.reason==='invalid_tool_format'));
+    assert(!events.some(e=>e.type==='complete'||e.type==='text'&&/DSML|tool_calls/.test(e.text)));
+  }finally{session.dispose();}
+});
