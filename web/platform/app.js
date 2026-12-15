@@ -39,7 +39,7 @@ import {recoverFirmwareDownload,firmwareRecoverySource} from './firmware-downloa
 import {prepareBurnerSource} from './m5burner-download-ui.js';
 import {mountHeaderMenus} from './header-ui.js';
 import {prepareConsoleCopy} from './console-log.js';
-import {showErrorDialog,expectedCancellation,deferredResizeNotice} from './error-ui.js';
+import {showErrorDialog,expectedCancellation,deferredResizeNotice,finishErrorTransition} from './error-ui.js';
 import {downloadFailureMessage,runFailure,runFailureMessage} from './run-failure.js';
 import {configureFirmwareRelay} from './firmware-relay.js';
 import {burnerProjectUrl} from './firmware-download-access.js';
@@ -182,6 +182,21 @@ function appendConsole() {
   });
 }
 function log(message) { for (const port of Object.keys(consoleBuffers)) consoleBuffers[port] = (consoleBuffers[port] + message).slice(-65536); appendConsole(); }
+// A controller can appear in several saved projects. Keep the displayed
+// project separate from the runtime device, which may switch first.
+let projectTransition=null;
+function activeProjectIdentity(){
+  return v3ProjectServices?.project?.controller?.getIdentity?.()??null;
+}
+function beginProjectSwitch(name){
+  const pending={name};
+  projectTransition=pending;
+  return ()=>{
+    if(projectTransition!==pending)return;
+    projectTransition=null;
+    finishErrorTransition(pending,activeProjectIdentity);
+  };
+}
 function errorContext(error) {
   let source=scene?.firmware,firmware=null;
   if(catalog&&scene){try{source=sourceFromInputs();firmware=currentCatalogFirmware();}catch{}}
@@ -192,16 +207,17 @@ function errorContext(error) {
 function describeFailure(error) {
   return runFailureMessage(runFailure(error)) || downloadFailureMessage(error) || errorMessages[error?.code] || error?.message;
 }
-function report(error,{kind='operation'}={}) {
+function report(error,{kind='operation',event,explanation,retryOpen}={}) {
   error=error&&typeof error==='object'?error:{message:String(error||'未知错误')};
   if(expectedCancellation(error))return;
   const failure = runFailure(error);
   const recovery = failure ? window.aiespWorkbench?.prepareRunRecovery?.(failure) : null;
-  const message = describeFailure(error) || String(error);
+  const message = explanation || describeFailure(error) || String(error);
   text('load-status', message);
   showFirmwareIssue(error);
   log(`\n[${error.code || 'ERROR'}] ${error.message || message}\n`);
-  showErrorDialog({error,message,context:errorContext(error),kind,failure,recovery});
+  showErrorDialog({error,message,context:errorContext(error),kind,failure,recovery,
+    project:activeProjectIdentity(),transition:projectTransition,event,retryOpen});
 }
 function showFirmwareIssue(error) {
   const issueLink = $('firmware-issue');
@@ -1570,7 +1586,7 @@ async function init(workbenchModules) {
     };
     phase('正在准备工作台…');
     const workbench=await mountV3Workbench({api,sceneView,networkMount,getScene,getCatalog:()=>({...catalog,accessories:allDefinitions()}),
-      actions:{setDeviceMode,consoleView:{set:setConsoleView,render:()=>{renderSerialActivity();appendConsole();}},configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
+      actions:{beginProjectSwitch,setDeviceMode,consoleView:{set:setConsoleView,render:()=>{renderSerialActivity();appendConsole();}},configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
         setGuidedLapStage:stage=>{guidedLapStage=stage;renderTransport();},
         start:doRun,
         pause:async()=>{await releaseViewInputs();return services.execute('run_pause');},
@@ -1630,7 +1646,7 @@ window.addEventListener('error',event=>{
   // Keep browser diagnostics and other listeners intact. This only controls
   // the workbench modal and the device log.
   if(deferredResizeNotice(event,window))return;
-  if(event.error||event.message)report(event.error||{code:'PAGE_ERROR',message:event.message},{kind:'page'});
+  if(event.error||event.message)report(event.error||{code:'PAGE_ERROR',message:event.message},{kind:'page',event});
 });
 window.addEventListener('unhandledrejection',event=>{report(event.reason,{kind:'page'});});
 export function start(workbenchModules) {

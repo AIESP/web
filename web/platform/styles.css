@@ -97,6 +97,11 @@
 .firmware-run-confirm p{line-height:1.7}
 .firmware-run-confirm .dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 .workbench-error{width:min(500px,calc(100vw - 32px))}.workbench-error h2{margin-bottom:10px}.workbench-error #workbench-error-message{overflow-wrap:anywhere}.workbench-error .error-source-link{display:inline-block;margin-top:14px;color:var(--green);text-decoration:underline}.error-diagnostics{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.error-diagnostics summary{cursor:pointer;color:var(--muted);font-size:12px}.error-diagnostics pre{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;margin:10px 0 0;padding:10px;background:#f3f5f3;border-radius:5px}.workbench-error>.helper{margin-top:14px}.workbench-error .dialog-actions{flex-wrap:wrap}
+.workbench-error .error-context{margin:10px 0 14px;line-height:1.5;overflow-wrap:anywhere}
+.workbench-error .error-context>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding-block:2px}
+.workbench-error .error-context span:not(:empty){min-width:6em}
+.workbench-error .error-context bdi{min-width:0;color:var(--ink)}
+.workbench-error .error-context [role=status] bdi{font-weight:600}
 /* Remote firmware history: compact labels instead of long URL menu items. */
 .firmware-history { margin: 10px 0 16px; min-width: 0; }
 .firmware-history-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--muted, #77867d); }

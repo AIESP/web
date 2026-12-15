@@ -254,6 +254,8 @@ export function createProjectController(initial,{onChange=()=>{},now,validateSce
   };
   return {
     get:()=>clone(project),getContext:()=>projectContext(project),changeSince,canKeepModelDraft,
+    // The error boundary must not copy a potentially large project to label a dialog.
+    getIdentity:()=>({id:project.projectId,name:project.name}),
     getTarget:(id='primary')=>resolveProjectTarget(project,id),getTargetContext:(id='primary')=>projectTargetContext(project,id),
     subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);},
     apply(operations,options={}) {

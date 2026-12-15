@@ -588,6 +588,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   function beginProjectSwitch(name){
     if(openingProject)throw Error(aiText('项目正在打开。','A project is already opening.'));
     openingProject=true;
+    const finishContext=actions.beginProjectSwitch?.(name);
     const progress=text('div','v3-project-progress',aiText('正在打开项目','Opening project')+' · '+name);
     progress.setAttribute('role','status');
     document.body.append(progress);
@@ -598,6 +599,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       progress.remove();
       for(const region of [header,main,mobileNav])region.inert=false;
       openingProject=false;
+      finishContext?.();
+      if(document.activeElement===document.body&&!document.querySelector('dialog[open]'))projectButton.focus({preventScroll:true});
     };
   }
   const projectEntries={};for(const [id,label]of Object.entries(menuActions)){const entry=button(label,'v3-menu-item');entry.dataset.projectAction=id;entry.setAttribute('role','menuitem');entry.addEventListener('click',()=>{closeMenus();void projectAction(id);});projectMenu.append(entry);projectEntries[id]=entry;}
@@ -1114,6 +1117,33 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       finally { transportPending=false;runtimeControls.removeAttribute('aria-busy'); }
     }};
   }
+  async function openSavedProject(item,retryContext=null){
+    if(disposed||openingProject)return;
+    const service=projectService(),origin=retryContext||currentContext();
+    const canRetry=()=>!disposed&&!dirtyFile&&!transportPending&&!agentOperation&&sameContext(currentContext(),origin);
+    const changed=aiText('当前项目或编辑状态已变化，请核对后重新选择项目。','The project or editor changed. Review it and choose the project again.');
+    if(retryContext&&!canRetry()){announce(changed,true);return;}
+    const finish=beginProjectSwitch(item.name||item.projectId);
+    let reading=true;
+    try{
+      const value=await service.store.load(item.projectId);
+      if(!value)throw projectError('PROJECT_NOT_FOUND',aiText('项目列表已经变化，请重新选择项目。','The project list changed. Choose the project again.'));
+      if(disposed)return;
+      if(currentContext().projectId!==origin.projectId||retryContext&&!canRetry())throw projectError('STALE_CONTEXT',changed);
+      reading=false;
+      await activateProject(value,value.revision);
+    }catch(error){
+      // Only retry an initial read, before any activation side effects. The
+      // button reads the latest stored value. Never replay a cached project.
+      if(!reading){report(error);return;}
+      const temporary=['STORAGE_FAILED','STORAGE_UNAVAILABLE'].includes(error?.code);
+      const retryOpen=temporary&&canRetry()?()=>openSavedProject(item,origin):null;
+      const explanation=temporary?aiText('浏览器未能读取目标项目。请检查当前项目，再重试打开。','The browser could not read the selected project. Check the active project and try opening it again.')
+        :['STORAGE_CORRUPT','INVALID_PROJECT'].includes(error?.code)?aiText('项目数据未通过完整性检查。请保留现有数据，核对可用的项目备份。','The project failed its integrity check. Keep the stored data and check your backups.')
+        :error?.code==='STALE_CONTEXT'?changed:null;
+      onError(error,{kind:'project-read',explanation,retryOpen});
+    }finally{finish();}
+  }
   async function projectAction(action) {
     let finish;
     try {
@@ -1172,18 +1202,11 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           const metadata=[item.projectId===service.controller.getContext().projectId?aiText('当前项目','Active'):null,
             new Date(item.updatedAt).toLocaleString(aiLanguage?'en':'zh-CN'),aiText('修订 ','Revision ')+item.revision];
           entry.append(text('small','v3-muted',metadata.filter(Boolean).join(' · ')));
-          entry.addEventListener('click',async()=>{
-            const choices=dialog.querySelectorAll('.v3-project-choice');
-            for (const choice of choices) choice.disabled=true;
-            try {
-              const value=await service.store.load(item.projectId);
-              if (!value) throw new Error(aiText('该项目已被移除。','This project has been removed.'));
-              await activateProject(value,value.revision);
-              dialog.close();
-            } catch (error) {
-              report(error);
-              for (const choice of choices) choice.disabled=false;
-            }
+          entry.addEventListener('click',()=>{
+            // Dismissing the picker cannot cancel an in-flight activation.
+            if(openingProject||!dialog.open)return;
+            dialog.close();
+            void openSavedProject(item);
           });
           dialog.append(entry);
         }

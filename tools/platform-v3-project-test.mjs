@@ -50,11 +50,14 @@ test('source change sets are atomic and reject stale file contents or project re
 
 test('controller activation prevents A to B to A responses from reusing an old session',()=>{
   const a=project(),b=project(),controller=createProjectController(a,{now,onChange:()=>{throw Error('view failure');}}),old=controller.getContext();
-  controller.activate(b);controller.activate(a);
+  controller.activate(b);
+  assert.deepEqual(controller.getIdentity(),{id:b.projectId,name:b.name});
+  controller.activate(a);
   assert.equal(controller.get().projectId,a.projectId);assert.equal(controller.get().revision,0);assert.equal(controller.getContext().epoch,2);
   assert.throws(()=>assertProjectContext(controller.getContext(),old),code('STALE_CONTEXT'));
   const epoch=controller.beginEpoch();assert.equal(epoch.context.epoch,3);
   assert.equal(controller.apply([{type:'rename',name:'新名称'}]).project.name,'新名称');
+  assert.deepEqual(controller.getIdentity(),{id:a.projectId,name:'新名称'});
 });
 
 test('small task checkpoints carry project identity and are retained until explicitly removed',()=>{
