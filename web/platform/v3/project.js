@@ -227,16 +227,44 @@ export function applyProjectChanges(project,operations,{expected=projectContext(
 
 export function createProjectController(initial,{onChange=()=>{},now,validateScene}={}) {
   let project=importProject(initial,{validateScene});const listeners=new Set();
-  const emit=change=>{try{onChange(clone(change));}catch{}for(const listener of listeners)try{listener(clone(change));}catch{}};
+  // This fence is local to one live controller. Only a consecutive run of
+  // model-only transactions is separable from source work. A write followed
+  // by a revert still trips the fence. Never infer this from equal file text.
+  let lastOther=project.revision,lastSource=-1,lastNonFirmware=project.revision;
+  function canKeepModelDraft(expected){
+    return expected?.projectId===project.projectId&&expected.epoch===project.epoch&&
+      Number.isSafeInteger(expected.revision)&&expected.revision>=lastNonFirmware&&expected.revision<=project.revision;
+  }
+  function changeSince(expected) {
+    if(!expected||project.projectId!==expected.projectId)return 'project';
+    if(project.epoch!==expected.epoch)return 'session';
+    if(project.revision===expected.revision)return 'current';
+    if(!Number.isSafeInteger(expected.revision)||expected.revision<0||expected.revision>project.revision)return 'other';
+    if(expected.revision>=lastOther)return 'models';
+    return expected.revision<lastSource?'source':'other';
+  }
+  const emit=(change,onlyModels=false,onlyFirmware=false)=>{
+    if(change.type!=='presentation'){
+      if(!onlyModels)lastOther=project.revision;
+      if(!onlyFirmware)lastNonFirmware=project.revision;
+    }
+    if(change.type==='activate')lastSource=-1;
+    else if(change.files?.length)lastSource=project.revision;
+    try{onChange(clone(change));}catch{}for(const listener of listeners)try{listener(clone(change));}catch{}
+  };
   return {
-    get:()=>clone(project),getContext:()=>projectContext(project),
+    get:()=>clone(project),getContext:()=>projectContext(project),changeSince,canKeepModelDraft,
     getTarget:(id='primary')=>resolveProjectTarget(project,id),getTargetContext:(id='primary')=>projectTargetContext(project,id),
     subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);},
     apply(operations,options={}) {
-      const result=applyProjectChanges(project,operations,{now,validateScene,...options});project=result.project;emit({type:'change',...result});return clone(result);
+      const result=applyProjectChanges(project,operations,{now,validateScene,...options});project=result.project;
+      emit({type:'change',...result},operations.every(op=>op.type==='set'&&op.field==='models'),
+        operations.every(op=>op.type==='writeFile'||op.type==='deleteFile'||op.type==='set'&&op.field==='build'));
+      return clone(result);
     },
     applyTargets(operations,options={}) {
-      const result=applyProjectTargetChanges(project,operations,{now,validateScene,...options});project=result.project;emit({type:'change',...result});return clone(result);
+      const result=applyProjectTargetChanges(project,operations,{now,validateScene,...options});project=result.project;
+      emit({type:'change',...result},false,operations.every(op=>op.type==='setFirmware'));return clone(result);
     },
     setPresentation(workspace,{expected=projectContext(project)}={}) {
       const previousContext=assertProjectContext(project,expected);

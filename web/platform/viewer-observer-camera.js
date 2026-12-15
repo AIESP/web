@@ -20,7 +20,7 @@ const visibleMaterial=object=>[].concat(object.material||[]).some(material=>mate
 
 // World millimetres, independent of the renderer. Helpers are excluded through
 // their whole subtree, so a large construction grid cannot dwarf a small PCB.
-export function visibleObserverBounds(root) {
+export function visibleObserverBounds(root,{partOnly=false}={}) {
   const bounds=new THREE.Box3();
   if(!root?.traverseVisible)return bounds;
   root.updateWorldMatrix(true,true);
@@ -29,6 +29,7 @@ export function visibleObserverBounds(root) {
     for(let node=object;node;node=node.parent){
       if(node.userData?.framingIgnore||node.userData?.pickIgnore)return;
       if(node===root)break;
+      if(partOnly&&node.userData?.modelSelection&&node.userData.modelSelection!==root.userData?.modelSelection)return;
     }
     let box;
     if(object.isInstancedMesh||object.isSkinnedMesh){object.computeBoundingBox();box=object.boundingBox;}

@@ -8,6 +8,8 @@ import {mountSourceActions} from './firmware/source-actions.js';
 import {mountDockPanels,workbenchBand,WORKBENCH_SPACES} from './panels.js';
 import {mountThemeSetting} from './theme.js';
 import {createTaskCheckpointStore} from './agent/task-checkpoints.js';
+import {recordFirmwareStep,reviewFirmware,needsBuild,claimsBuild} from './agent/firmware-review.js';
+import {mountTaskRecovery,isTaskConflict} from './agent/recovery.js';
 import {createDeviceImages,explicitViewMode} from './agent/visual-tools.js';
 import {confirmedLap,lapEvidence,lapReadings} from './playground/lap-result.js';
 import {mountThinkingSetting} from './agent/thinking.js';
@@ -81,7 +83,10 @@ const AGENT_ERRORS = {
   MODEL_CONTEXT_LIMIT: ['模型服务的上下文已满。请缩小所需文件范围，或减少单次处理的截图。','The service reached its context limit. Use fewer files or screenshots in one task.'],
   MODEL_REFUSED: ['模型没有接受本次请求。未执行这一轮的工具调用。','The model declined this request. No tools ran for this reply.'],
   MODEL_RATE_LIMIT: ['模型服务正忙，请稍后再试。', 'The model service is busy. Try again shortly.'],
-  STALE_CONTEXT: ['任务期间项目发生变化，请基于当前项目重新发起任务。', 'The project changed during this task. Submit a task for the current project.'],
+  STALE_CONTEXT: ['项目已变化，任务已中断。请核对已执行的步骤。','Project changed. Review the steps already taken.'],
+  STALE_TARGET_CONTEXT: ['主控或固件已变化，任务已中断。','Controller or firmware changed. Task interrupted.'],
+  SOURCE_DRAFT: ['检测到未保存的源码，已停止任务并保留草稿。','Unsaved source detected. Task stopped and draft kept.'],
+  FILE_CONFLICT: ['文件已变化，已停止写入。','File changed. Write stopped.'],
   TOKEN_BUDGET: ['这条任务使用了固定的累计用量上限，已停止。请核对日志中的已完成操作，再发起剩余任务。', 'This task had a hard cumulative token limit and stopped. Check the log before requesting the remaining steps.'],
 };
 const CAPTURE_ERRORS={
@@ -125,7 +130,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   let agentClock,agentStartedAt=0;
   let markdownRenderer,markdownLoad,markdownFrame,markdownReply;
   let projectSavePromise;
-  let agentOperation,resumeRecord;
+  let agentOperation,resumeRecord,closeRecovery;
   const demo=services.project?.demo,modelDownload=services.project?.modelDownload;
   const checkpointStore=createTaskCheckpointStore({getContext:currentContext,maxBytes:2*1024*1024,...(demo?{indexedDB:null}:{})});
   const taskTime=new Intl.DateTimeFormat(aiLanguage?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
@@ -1205,7 +1210,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const thinkingHelp=getThinkingMode()!=='default'&&/^MODEL_HTTP_(400|422)$/.test(code);
     const imageHelp=/^MODEL_IMAGE_HTTP_/.test(code);
     const usageHelp=code==='TURN_BUDGET'||code==='TOKEN_BUDGET';
-    const compilerHelp=status==='completed'&&agentOperation?.filesChanged.size>0&&!agentOperation.builds&&
+    const compilerHelp=status==='unverified'&&agentOperation&&!agentOperation.builds&&needsBuild(agentOperation)&&
       serviceSet.registry?.available?.('firmware_build')===false;
     connectionHelp.hidden=!compilerHelp&&(status!=='failed'||(!usageHelp&&!imageHelp&&!thinkingHelp&&code!=='MODEL_NETWORK_OR_CORS'&&code!=='MODEL_TOOL_FORMAT'));
     connectionHelp.dataset.target=usageHelp?'usage':imageHelp?'image':thinkingHelp?'thinking':'connection';
@@ -1335,18 +1340,19 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       if(result.ok&&result.stage==='applied'){
         for(const file of result.value?.files??[])operation.filesChanged.add(file.path);
         operation.builds=operation.assertions=0;
+        operation.assertionError=false;
       }
     }
-    if(result.ok&&result.name==='firmware_status'&&result.value?.canBuild===false)operation.buildOffline=true;
-    if(result.ok&&result.name==='firmware_build')operation.builds=(operation.builds||0)+1;
-    if(result.ok&&result.name==='run_assert_serial')operation.assertions=(operation.assertions||0)+1;
+    recordFirmwareStep(operation,result);
     return captureError;
   }
   function onAgentEvent(event){
     if(event.type==='tool_discovery'){
       agentDiscovery={turn:event.turn,providerTools:event.providerTools,registeredTools:event.registeredTools,schemaBytes:event.schemaBytes,fullSchemaBytes:event.fullSchemaBytes};return;
     }
-    if (event.type==='state' && agentBusy) {
+    if(event.type==='model_revision'&&agentBusy){
+      aiViews.chat.append(text('div','v3-model-continued',aiText('已保留模型修改。源码未变，继续当前任务。','Model edits kept. Source unchanged, continuing this task.')));
+    } else if (event.type==='state' && agentBusy) {
       if (event.state.phase==='model' && event.state.status==='running') setAiProgress('waiting',aiText('正在等待模型响应…','Waiting for the model…'));
     } else if (event.type==='model_activity' && agentBusy) {
       if (event.phase==='thinking') {
@@ -1486,6 +1492,12 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
   function getAgentState(){
     const state={...agentSession?.state,toolDiscovery:agentDiscovery?structuredClone(agentDiscovery):null};
+    const status=aiProgress.dataset.aiStatus;
+    if(agentBusy&&state.status==='completed')state.status='running';
+    if(!agentBusy&&['interrupted','unverified','build_checked'].includes(status)){
+      state.status=status;state.output=progressLabel.textContent;
+      if(aiProgress.dataset.errorCode)state.error={code:aiProgress.dataset.errorCode};
+    }
     if(!agentBusy&&resumeRecord?.resumable&&sameContext(resumeRecord.context,currentContext())){
       state.status='paused';state.phase='idle';state.context=structuredClone(resumeRecord.context);
       if(resumeRecord.tokenPause)state.usage=structuredClone(resumeRecord.tokenPause.usage);
@@ -1576,15 +1588,49 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const label=mode.toUpperCase();
     return {status:'completed',output:aiText(`已切换到设备的 ${label} 视图。`,`Switched the device to ${label} view.`)};
   }
+  function recoverTask(operation,reason,code){
+    const controller=serviceSet.project?.controller;
+    if(!controller)return showAgentError(code);
+    if(reason==='unverified'||reason==='assertion_failed'){
+      const message=reason==='unverified'?aiText('当前源码尚未通过编译验证','Current source not verified by a build')
+        :aiText('串口检查未通过','Serial check failed');
+      setAiProgress('unverified',message,code);
+    }else{
+      if(code==='SOURCE_DRAFT')reason='draft';
+      if(code==='FILE_CONFLICT')reason='source';
+      const message=needsBuild(operation)?aiText('任务中断，编译结果未确认','Interrupted. Build unconfirmed'):aiText('任务中断，请核对已执行的步骤','Interrupted. Review completed steps');
+      setAiProgress('interrupted',message,code);
+    }
+    // A final answer may have streamed before the host could check a receipt.
+    if(agentOutput?.isConnected){
+      const details=text('details','v3-unchecked-reply');
+      agentOutput.before(details);
+      details.append(text('summary','',aiText('模型回复（未经验证）','Model reply (unverified)')),agentOutput);
+    }
+    sealAgentText();
+    closeRecovery?.();
+    closeRecovery=mountTaskRecovery({operation,reason,controller,registry:serviceSet.registry,tr:aiText,text,button,chat:aiViews.chat,prompt,
+      dirty:()=>dirtyFile,progress:setAiProgress,
+      review:(path,id)=>{
+        if(dirtyFile&&selectedFile)path=selectedFile;
+        else if(!path||!Object.hasOwn(controller.get().files,path)){
+          try{path=firmwareEntry(controller.getTarget(id));}catch{path=null;}
+        }
+        if(path)void openFile(path).catch(report);
+        else showResource('project');
+      },
+      compiler:()=>{connectionHelp.dataset.target='compiler';connectionHelp.click();}});
+  }
   async function runAgent(resume){
     if (agentBusy || !resume && !prompt.value.trim()) return;
     if (!agentSession) { openSettings('model'); return; }
     const value=prompt.value.trim();
     const session=agentSession;
+    closeRecovery?.();closeRecovery=null;
     agentBusy=true;
     let complete;
     agentDiscovery=null;
-    const operation={cancelled:false,canPause:false,thinkingMode:thinking.value,shareImage:shareImage.checked,filesChanged:new Set(),controllerContext:serviceSet.project?.getControllerContext?.(),done:new Promise(resolve=>complete=resolve)};
+    const operation={origin:currentContext(),prompt:resume?'':value,cancelled:false,canPause:false,thinkingMode:thinking.value,shareImage:shareImage.checked,filesChanged:new Set(),controllerContext:serviceSet.project?.getControllerContext?.(),done:new Promise(resolve=>complete=resolve)};
     usage.update();
     operation.usageOptions=usage.options;
     agentOperation=operation;
@@ -1598,6 +1644,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       await saveSource({quiet:true});
       if (agentSession!==session || operation.cancelled) return;
       const checkpoint=resume ? await checkpointStore.take(currentContext(),{taskId:resume.taskId}) : null;
+      if(checkpoint)operation.prompt=checkpoint.checkpoint?.config?.prompt||'';
       if (resume && !checkpoint) throw new Error(aiText('暂停的任务已失效，请重新发起。','The paused task is no longer available.'));
       if (!resume && resumeRecord) await checkpointStore.clear(resumeRecord.context.projectId,{taskId:resumeRecord.taskId});
       if (operation.cancelled) return;
@@ -1630,21 +1677,42 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         : checkpoint ? await session.resume(checkpoint.checkpoint) : await session.run(value,{...operation.usageOptions,controllerContext:operation.controllerContext});
       if (agentSession!==session) return;
       if (result.status==='completed') {
+        operation.buildClaim=claimsBuild(result.output);
+        if(needsBuild(operation)||operation.assertionError){
+          const controller=serviceSet.project.controller,expected=currentContext();
+          let reason;
+          try{
+            reason=await reviewFirmware(operation,{project:controller.get(),inspect:id=>serviceSet.firmware.inspect(id)});
+          }catch(error){
+            if(isTaskConflict(error.code))throw error;
+            reason='unverified';
+          }
+          if(operation.cancelled||session!==agentSession||disposed)return;
+          if(dirtyFile||!['models','current'].includes(controller.changeSince(expected))){
+            recoverTask(operation,controller.changeSince(expected),dirtyFile?'SOURCE_DRAFT':'STALE_CONTEXT');
+            return;
+          }
+          if(reason){
+            paintAgentText({streaming:false,output:result.output||undefined});
+            recoverTask(operation,reason,operation.buildError);
+            return;
+          }
+        }
         const resultNotes=[aiText('任务已结束','Task finished')];
         if(operation.filesReviewed){
           const count=operation.filesChanged.size;
           resultNotes.push(count?aiText(`已改动 ${count} 个文件`,`Changed ${count} file${count===1?'':'s'}`):aiText('本次未改动文件','No files changed'));
-          if(count&&!operation.builds)resultNotes.push(aiText('改动尚未通过编译验证','Changes not yet verified by a build'));
         }
-        if(operation.buildOffline&&operation.filesChanged.size&&!operation.builds)resultNotes.push(aiText('此主控缺少可用的编译服务','No compiler for this controller'));
-        if(operation.builds)resultNotes.push(aiText(`编译成功 ${operation.builds} 次`,`${operation.builds} successful build(s)`));
+        if(operation.builds)resultNotes.push(aiText('当前源码已编译通过','Current source built successfully'));
         if(operation.assertions)resultNotes.push(aiText(`串口检查通过 ${operation.assertions} 次`,`${operation.assertions} serial check(s) passed`));
         if(operation.lastCaptureError)resultNotes.push(operation.lastCaptureError);
         if(operation.thinkingObserved)resultNotes.push(aiText('服务仍返回了思考状态','The service still reported thinking'));
         setAiProgress('completed',resultNotes.join(' · '));
         paintAgentText({streaming:false,output:result.output || undefined});
       } else if (result.status==='cancelled') {
-        setAiProgress('cancelled',aiText('任务已停止','Task stopped'));
+        const kind=serviceSet.project?.controller?.changeSince?.(operation.origin);
+        if(!operation.cancelled&&['project','session'].includes(kind))recoverTask(operation,kind,'STALE_CONTEXT');
+        else setAiProgress('cancelled',aiText('任务已停止','Task stopped'));
       } else if (result.status==='paused' && !operation.cancelled) {
         const saved=await saveProject({wait:true});
         if (operation.cancelled) return;
@@ -1653,10 +1721,12 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           :aiText('任务已暂停，可以继续。','Task paused and ready to resume.');
         setAiProgress('paused',message+(receipt.persistent&&saved.persistent!==false?'':aiText(' 仅在本页有效。',' Available in this page only.')));
       } else if (result.error) {
-        showAgentError(result.error.code,result.error.message);
+        if(isTaskConflict(result.error.code))recoverTask(operation,result.error.kind,result.error.code);
+        else showAgentError(result.error.code,result.error.message);
       }
     } catch (error) {
-      showAgentError(error.code,error.message);
+      if(isTaskConflict(error.code))recoverTask(operation,serviceSet.project?.controller?.changeSince?.(operation.origin),error.code);
+      else showAgentError(error.code,error.message);
     } finally {
       for(const task of tasks.values())for(const call of task.calls){
         if(call.row.dataset.taskStatus!=='running')continue;
@@ -1738,7 +1808,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const provider=module.createProvider({protocol,baseURL,model,apiKey,stream:true,allowBrowserDirect:true,
       getImage:modelImage,getThinkingMode,
       ...(module.fetchImpl?{fetchImpl:module.fetchImpl}:{})});
-    const session=await module.createAgentSession({toolDiscovery:true,registry:serviceSet.registry,getContext:currentContext,getControllerContext:()=>serviceSet.project?.getControllerContext?.(),provider,onEvent:onAgentEvent});
+    const session=await module.createAgentSession({toolDiscovery:true,registry:serviceSet.registry,getContext:currentContext,
+      changeSince:context=>serviceSet.project?.controller?.changeSince?.(context),hasSourceDraft:()=>dirtyFile,getControllerContext:()=>serviceSet.project?.getControllerContext?.(),provider,onEvent:onAgentEvent});
     connectAgentSession(session,model);
   }
   async function restoreModelConnection(connectLocal) {
@@ -1869,6 +1940,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       projectStop=project.controller.subscribe(change=>{
         let cancelSession=change.type==='activate'||change.type==='epoch'&&change.external===true;
         if(change.type==='activate'||change.previousContext?.projectId!==change.context?.projectId){
+          closeRecovery?.();closeRecovery=null;
           sourceActions.reset();deviceImages.clear();
           if(!agentBusy){
             resumeRecord=null;pauseTask.disabled=stop.disabled=true;usage.update();
@@ -1913,7 +1985,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     get sourceSelection(){return {path:selectedFile,dirty:dirtyFile};},
     goToSourceLocation,
     appendBuildLog(line){buildLog.textContent=(buildLog.textContent===aiText('编译环境未连接。源码编辑与导入已有固件仍可使用。',"Compiler not connected. You can still edit source and import existing firmware.")?'':buildLog.textContent+'\n')+bounded(line,4000);if(buildLog.textContent.length>65536)buildLog.textContent=buildLog.textContent.slice(-65536);},
-    dispose(){if(disposed)return;disposed=true;win.clearTimeout(saveTimer);win.clearInterval(agentClock);if(markdownFrame)win.cancelAnimationFrame(markdownFrame);checkpointStore.close();projectDiagram?.dispose();void connectionStorePromise?.then(store=>store.close(),()=>{});win.clearTimeout(announce.timer);projectStop?.();workspaceStop?.();serviceEventsStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();legacyDialog.remove();notice.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
+    dispose(){if(disposed)return;disposed=true;closeRecovery?.();win.clearTimeout(saveTimer);win.clearInterval(agentClock);if(markdownFrame)win.cancelAnimationFrame(markdownFrame);checkpointStore.close();projectDiagram?.dispose();void connectionStorePromise?.then(store=>store.close(),()=>{});win.clearTimeout(announce.timer);projectStop?.();workspaceStop?.();serviceEventsStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();legacyDialog.remove();notice.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
   };
   showResource(resource);overlay=null;paintRuntime();renderObjects();paintLayout();paintProject();await connectServices(services);win.requestAnimationFrame(()=>dockPanels.layout());return controller;
 }

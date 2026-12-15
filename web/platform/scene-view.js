@@ -287,10 +287,14 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
       paintPending = false;
       if (disposed || !renderer || mode!=='3d') return;
       updateObjectSelection();
+      if(editorStage==='models'&&!playgroundRoot.visible)modelEditor?.updateCoordinateGuide?.(camera);
       const mechanical=importedMeshRoot.children.length>0;
-      const upAxis=!mechanical&&hasMotorOutput(product?.runtime?.board)?'z':'y';
+      // Adding an independent appearance part must not move the device's
+      // reference plane through its centre. Body/kit assemblies have a datum.
+      const ownDatum=importedMeshPreview||importedMeshRoot.children.some(child=>!child.userData.modelParts);
+      const upAxis=!ownDatum&&hasMotorOutput(product?.runtime?.board)?'z':'y';
       deviceGround.update({root:mechanical?vehicleRoot:group,frame:displayAssembly,upAxis,
-        groundMm:mechanical||flightActive?0:deviceGroundDatum[upAxis],
+        groundMm:ownDatum||flightActive?0:deviceGroundDatum[upAxis],
         visible:!playgroundRoot.visible&&mount.dataset.modelStatus==='ready'&&
           (mechanical||mount.dataset.modelScale!=='uncalibrated')});
       if (!playgroundRoot.visible || !playgroundOverview&&!playgroundFlight) {
@@ -316,11 +320,13 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     return importedMeshPreview ? importedMeshRoot : importedMeshRoot.children.length ? displayAssembly : group;
   }
   function observerId(){return `${editorStage}:${importedMeshPreview?'assembly':product?.id||'none'}`;}
-  function fitObserverView({root=displayRoot(),front=false}={}) {
+  function fitObserverView({root=displayRoot(),front=false,fill,partOnly=false}={}) {
     if(!observerEnabled()||playgroundRoot.visible||!renderer||mode!=='3d')return false;
     frameCamera();
     observerControls?.release();
-    return observer.fit({root:null,bounds:visibleObserverBounds(root),up:[0,1,0],...(front?{forward:[0,0,1]}:{})});
+    const bounds=visibleObserverBounds(root,{partOnly});
+    if(bounds.isEmpty())return false;
+    return observer.fit({root:null,bounds,fill,up:[0,1,0],...(front?{forward:[0,0,1]}:{})});
   }
   function getObserverView(){return observerEnabled()&&!playgroundRoot.visible?observer.getView():null;}
   function setObserverView(value){

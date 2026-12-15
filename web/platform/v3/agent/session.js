@@ -1,3 +1,4 @@
+import {firmwareDependency} from '../commands.js';
 import {createCoreClient} from './core-client.js';
 import {normalizeControllerContext,scopeControllerCall,controllerScopeInstructions} from './controller-scope.js';
 import {createToolDiscovery,mentionsLap} from './tool-discovery.js';
@@ -16,6 +17,17 @@ function captureKey(call,context){
   if(!captureTools.has(call?.name))return null;
   const args=call.arguments;
   return JSON.stringify([context.projectId,context.revision,context.epoch,call.name,args?.controllerId,args?.cameraId]);
+}
+// Only these tools can continue across a live model-only transaction.
+// Check the entire batch before the first call, including prior observations.
+// An unknown tool, a geometry read or any runtime action closes this path.
+const conflicts=new Set(['STALE_CONTEXT','STALE_TARGET_CONTEXT','SOURCE_DRAFT','FILE_CONFLICT']);
+function trackDependencies(task,calls){
+  for(const call of calls){
+    const dependency=firmwareDependency(call?.name);
+    if(dependency==='source')task.sawSource=true;
+    else if(!dependency&&call?.name!==task.discovery?.searchName)task.sourceOnly=false;
+  }
 }
 const DEFAULT_SYSTEM=[
   'Respond in the same language as the current user, including when using English tools. For C on ESP-IDF, startup code belongs in app_main. For Arduino use setup. Use actual newlines between C statements and escape line breaks only within string literals.',
@@ -42,7 +54,7 @@ const DEFAULT_SYSTEM=[
   'Use concise technical language. 中文提问时，进度说明和最终答复都用中文，除非用户指定其他语言。 Avoid emoji by default. Use Markdown for lists and fenced code when that makes the result easier to read.',
 ].join('\n');
 
-export async function createAgentSession({registry,getContext,getControllerContext,provider,toolDiscovery=false,onEvent=()=>{},wasmBytes,worker}={}){
+export async function createAgentSession({registry,getContext,getControllerContext,changeSince,hasSourceDraft,provider,toolDiscovery=false,onEvent=()=>{},wasmBytes,worker}={}){
   if(typeof registry?.list!=='function'||typeof registry?.execute!=='function'||typeof getContext!=='function'||typeof provider?.complete!=='function'||typeof toolDiscovery!=='boolean')throw errorFor('INVALID_AGENT_HOST');
   const core=await createCoreClient({wasmBytes,worker});
   let state={status:'idle',phase:'idle',output:'',usage:null,context:copy(getContext()),controllerContext:null};
@@ -65,6 +77,23 @@ export async function createAgentSession({registry,getContext,getControllerConte
     if(event.type==='model_result'||event.type==='resume'&&envelope.effect.type==='tool')emit({type:'usage',usage:envelope.usage,turn:envelope.turn,maxTurns:envelope.maxTurns,received:true});
     await snapshot();return envelope.effect;
   }
+  function checkSource(task){
+    if(task.sawSource&&hasSourceDraft?.())throw errorFor('SOURCE_DRAFT');
+  }
+  function independent(task,context){
+    return task.sourceOnly&&task.sawSource&&changeSince?.(context)==='models';
+  }
+  // Host-only event. No new provider request, action replay or stale restore.
+  // Both the Rust core and command registry still check the live context.
+  async function followModels(task,effect){
+    checkSource(task);
+    if(!independent(task,effect.context))return;
+    const currentContext=copy(getContext());
+    await dispatch({type:'model_revision',context:effect.context,currentContext,requestId:effect.requestId});
+    effect.context=currentContext;
+    if(!task.notified){emit({type:'model_revision',context:currentContext});task.notified=true;}
+    checkSource(task);
+  }
   async function cancelled(){
     await dispatch({type:'cancel',reason:'cancelled'});setState({status:'cancelled',phase:'idle'});
     return {...copy(state),checkpoint:lastCheckpoint};
@@ -86,7 +115,12 @@ export async function createAgentSession({registry,getContext,getControllerConte
   async function drive(effect,task){
     while(!disposed&&active===task){
       if(task.cancelController.signal.aborted||task.stoppingLap)return cancelled();
-      if(effect.type==='complete')return finish(effect);
+      if(effect.type==='complete'){
+        checkSource(task);
+        const current=getContext();
+        if(['projectId','epoch','revision'].some(key=>state.context[key]!==current[key])&&!independent(task,state.context))throw errorFor('STALE_CONTEXT');
+        return finish(effect);
+      }
       if(effect.type==='paused')return paused(task,effect);
       if(task.pauseRequested&&(effect.type!=='error'||effect.retryable))return paused(task);
       if(effect.type==='error'){
@@ -131,6 +165,8 @@ export async function createAgentSession({registry,getContext,getControllerConte
             const next=scopeControllerCall({...response.toolCalls[0],arguments:parseArguments(response.toolCalls[0].arguments)},task.controllerContext,registry.list());
             if(captureKey(next,model.context)===task.failedRead.key)throw errorFor('REPEATED_CAPTURE_FAILURE');
           }
+          if(Array.isArray(response.toolCalls))trackDependencies(task,response.toolCalls);
+          await followModels(task,model);
           effect=await dispatch({type:'model_result',context:copy(getContext()),requestId:model.requestId,response:redact(response)});
         }catch(error){
           if(task.cancelController.signal.aborted||task.pauseRequested)continue;
@@ -142,7 +178,8 @@ export async function createAgentSession({registry,getContext,getControllerConte
           if(correct)task.correction={requestId:model.requestId,name:error.invalidArgumentsFor};
           const malformed=code==='MODEL_TOOL_FORMAT'||code==='INVALID_TOOL_CALL';
           if(malformed&&emittedText)emit({type:'text_reset',reason:'invalid_tool_format',requestId:model.requestId});
-          if(['STALE_CONTEXT','STALE_REQUEST','TERMINAL_TASK','TASK_PAUSED'].includes(code))throw error;
+          if(conflicts.has(code)&&emittedText)emit({type:'text_reset',reason:'context_changed',requestId:model.requestId});
+          if(conflicts.has(code)||['STALE_REQUEST','TERMINAL_TASK','TASK_PAUSED'].includes(code))throw error;
           effect=await dispatch({type:'failure',context:copy(getContext()),requestId:model.requestId,code,retryable:!!(correct||error?.retryable)});
           if(effect.retryable){
             if(emittedText&&!malformed)emit({type:'text_reset',reason:'retrying_model_request',requestId:model.requestId});
@@ -156,11 +193,14 @@ export async function createAgentSession({registry,getContext,getControllerConte
       }else if(effect.type==='tool'){
         task.phase='tool';setState({phase:'tool'});
         const call=scopeControllerCall(effect.call,task.controllerContext,registry.list());
+        trackDependencies(task,[call]);
+        await followModels(task,effect);
         task.discovery?.include(call.name);
         emit({type:'tool_start',requestId:effect.requestId,call:copy(call),context:copy(effect.context),controllerContext:copy(task.controllerContext),at:Date.now()});
         // A pause requested before acceptance need not start a new side effect.
         if(task.pauseRequested)continue;
         await dispatch({type:'tool_started',context:copy(getContext()),requestId:effect.requestId});
+        await followModels(task,effect);
         const operation=new AbortController();task.operation=operation;
         if(call.name==='playground_lap_run')task.lapRequest={id:effect.requestId,projectId:effect.context.projectId};
         const abort=()=>operation.abort();task.cancelController.signal.addEventListener('abort',abort,{once:true});
@@ -172,11 +212,17 @@ export async function createAgentSession({registry,getContext,getControllerConte
             if(['projectId','revision','epoch'].some(key=>current[key]!==effect.context[key]))throw errorFor('STALE_CONTEXT');
             try{result={name:call.name,requestId:effect.requestId,ok:true,stage:'executed',context:current,value:task.discovery.search(call.arguments)};}
             catch(error){result={name:call.name,requestId:effect.requestId,ok:false,stage:'rejected',context:current,error:{code:errorCode(error,'INVALID_ARGUMENTS'),message:String(error.message).slice(0,300)}};}
-          } else result=await registry.execute(call.name,call.arguments,{context:effect.context,signal:operation.signal,requestId:effect.requestId});
+          } else result=await registry.execute(call.name,call.arguments,{context:effect.context,signal:operation.signal,requestId:effect.requestId,
+            hasSourceDraft:task.sawSource?hasSourceDraft:undefined,sourceOnly:task.sawSource&&task.sourceOnly});
         }
         catch{result={ok:false,context:effect.context,error:{code:'TOOL_FAILED'},stage:'accepted'};}
         finally{task.cancelController.signal.removeEventListener('abort',abort);task.operation=null;task.lapRequest=null;}
         result=redact(result);emit({type:'tool_result',requestId:effect.requestId,result,at:Date.now()});
+        if(!result.ok&&conflicts.has(result.error?.code))throw errorFor(result.error.code);
+        if(independent(task,effect.context)){
+          await followModels(task,effect);
+          result.context=copy(effect.context);
+        }
         const key=!result.ok&&captureKey(call,effect.context);
         const count=task.failedRead?.key===key&&task.failedRead?.code===result.error?.code?task.failedRead.count+1:1;
         task.failedRead=key?{key,code:result.error?.code,count}:null;
@@ -189,15 +235,16 @@ export async function createAgentSession({registry,getContext,getControllerConte
   }
   async function taskFrom(first){
     if(disposed)throw errorFor('AGENT_DISPOSED');if(active)throw errorFor('AGENT_BUSY');
-    const task={cancelController:new AbortController(),operation:null,phase:'starting',pauseRequested:false,interruptedModel:false,controllerContext:null,controllerContextProvided:false,discovery:null};
+    const task={cancelController:new AbortController(),operation:null,phase:'starting',pauseRequested:false,interruptedModel:false,controllerContext:null,controllerContextProvided:false,discovery:null,sourceOnly:true,sawSource:false};
     task.done=new Promise(resolve=>task.settle=resolve);active=task;
     let outcome;
     try{outcome=await drive(await first(task),task);return outcome;}
     catch(error){
       if(disposed){outcome={...copy(state),status:'disposed'};return outcome;}
       if(task.cancelController.signal.aborted){outcome=await cancelled();return outcome;}
-      const code=errorCode(error);setState({status:'failed',phase:'idle'});emit({type:'error',code,retryable:false});
-      outcome={...copy(state),error:{code},checkpoint:lastCheckpoint};return outcome;
+      const code=errorCode(error),kind=conflicts.has(code)?changeSince?.(state.context):null;
+      setState({status:'failed',phase:'idle'});emit({type:'error',code,retryable:false});
+      outcome={...copy(state),error:kind?{code,kind}:{code},checkpoint:lastCheckpoint};return outcome;
     }finally{if(active===task)active=null;task.settle(outcome);}
   }
   async function suspend(){
@@ -267,6 +314,10 @@ export async function createAgentSession({registry,getContext,getControllerConte
     resume(saved=lastCheckpoint){return taskFrom(async task=>{
       if(!saved)throw errorFor('AGENT_NO_CHECKPOINT');
       const coreSaved=copy(saved);
+      // An interrupted batch can include tools that do not yet have receipts.
+      // Remain strict on restored tasks, even when a new edit is model-only.
+      task.sourceOnly=false;
+      trackDependencies(task,(saved.toolReceipts||[]).map(item=>item.result));
       const captured=coreSaved.config&&Object.hasOwn(coreSaved.config,'controllerContext');
       task.controllerContextProvided=!!captured||typeof getControllerContext==='function';
       task.controllerContext=normalizeControllerContext(captured?coreSaved.config.controllerContext:getControllerContext?{id:'primary'}:null);

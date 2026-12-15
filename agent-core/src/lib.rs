@@ -63,6 +63,9 @@ enum Event {
     Next { context: Context },
     Pause { context: Context },
     Resume { context: Context },
+    // Only the host can attest intervening geometry-only revisions. A model
+    // reply, tool argument or restored checkpoint cannot supply this event.
+    ModelRevision { context: Context, #[serde(rename="currentContext")] current_context: Context, #[serde(rename="requestId")] request_id: String },
     ToolStarted { context: Context, #[serde(rename="requestId")] request_id: String },
     ModelResult { context: Context, #[serde(rename="requestId")] request_id: String, response: Reply },
     ToolResult { context: Context, #[serde(rename="currentContext")] current_context: Context, #[serde(rename="requestId")] request_id: String, result: Value },
@@ -176,6 +179,22 @@ impl Agent {
                 self.status="paused".into();Ok(json!({"type":"paused"}))
             },
             Event::Resume {context}=>{self.check_context(&context)?;self.status="running".into();self.advance()},
+            Event::ModelRevision {context,current_context,request_id}=>{
+                self.check_context(&context)?;
+                if self.status!="running" || current_context.project_id!=context.project_id ||
+                    current_context.epoch!=context.epoch || current_context.revision<=context.revision {
+                    return Err("STALE_CONTEXT".into());
+                }
+                let pending=self.pending.as_mut().ok_or("NO_PENDING_REQUEST")?;
+                if pending["requestId"].as_str()!=Some(request_id.as_str()) || pending["context"]!=json!(context) {
+                    return Err("STALE_REQUEST".into());
+                }
+                // Retain the same in-flight request, usage, receipts and turn.
+                // This never starts a tool, retries a side effect or resumes a pause.
+                pending["context"]=json!(current_context);
+                self.config.context=current_context;
+                Ok(json!({"type":"model_revision","requestId":request_id}))
+            },
             Event::ToolStarted {context,request_id}=>{
                 self.check_context(&context)?;self.check_request(&request_id,"tool")?;
                 if self.tool_in_flight {return Err("TOOL_ALREADY_STARTED".into());}

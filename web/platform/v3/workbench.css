@@ -148,6 +148,14 @@ body[data-workbench-version="3"] .v3-workspace.viewer-immersive.viewer-chrome-hi
 }
 .v3-ai-progress[data-ai-status="failed"] { color: #a13a2d; }
 .v3-ai-progress[data-ai-status="cancelled"] { color: var(--muted); }
+.v3-ai-progress:is([data-ai-status="interrupted"],[data-ai-status="unverified"]), .v3-task-recovery strong { color: #86500b; }
+:root[data-theme="dark"] :is(.v3-ai-progress[data-ai-status="interrupted"],.v3-ai-progress[data-ai-status="unverified"],.v3-task-recovery strong) { color: #ffc687; }
+.v3-task-recovery { margin: 8px 0; border: 1px solid var(--line); border-inline-start: 3px solid #c88c34; border-radius: 7px; padding: 10px; font-size: 12px; line-height: 1.55; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.v3-recovery-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.v3-recovery-actions .v3-button { height: auto; min-height: 29px; padding: 5px 8px; font-size: 11px; }
+.v3-task-recovery :is(.v3-recovery-note,.v3-recovery-actions):empty { display: none; }
+.v3-model-continued,.v3-unchecked-reply,.v3-recovery-files { color: var(--muted); font-size: 11px; line-height: 1.5; margin-block: 4px; }
+.v3-unchecked-reply summary { cursor: pointer; padding: 4px 0; }
 .v3-progress-time, .v3-task-time { flex-shrink: 0; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v3-task-summary { cursor: pointer; }
 .v3-task-label { font-weight: 600; }

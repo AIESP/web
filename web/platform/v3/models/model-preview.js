@@ -5,6 +5,7 @@ import {createImportedMeshLayer} from './imported-mesh-preview.js';
 import {mountImportedMeshPanel} from './imported-mesh-panel.js';
 import {describeMechanicalModels,findMechanicalSelection,mechanicalSelectionKey,mechanicalSystems} from './mechanical-models.js';
 import {assertProjectContext,projectError} from '../project.js';
+import {primitiveSizeMm,nextPartCenterMm,independentCenterMm} from './part-placement.js';
 import {kitMountOptions} from './kit-mounts.js';
 
 const MM_PER_M = 1000;
@@ -180,7 +181,7 @@ export function createProjectModelLayer({onChange=()=>{}}={}) {
 export function mountProjectModels({container,controller,sceneView,store,modelDownload,showPreview,inspectPeripheral,controllerLabel,locale='zh-CN',
   importMesh,editMesh,removeMesh,subscribeBodies,onError=()=>{},getBindings=()=>[],applySystem,
 }) {
-  let panel,selected=null,disposed=false,assemblyHost=null,bodyPoses=new Map(),observedBodies=new Map(),bodyProjectId=null;
+  let panel,selected=null,disposed=false,assemblyHost=null,productHost=null,bodyPoses=new Map(),observedBodies=new Map(),bodyProjectId=null;
   const meshObservers=new Set(),selectionObservers=new Set();
   const layer=createProjectModelLayer({onChange:()=>{panel?.refresh();sceneView.refreshProjectModels();}});
   const meshLayer=createImportedMeshLayer({store:modelDownload?.previewStore??store,onChange:()=>{
@@ -234,6 +235,28 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       return selection?.kind==='imported' && !selection.nodeId ? target?.parent?.parent ?? target : target;
     },
     isTransformEditable(selection=selected) {return !findMechanicalSelection(controller.get(),selection,options())?.independentBodies;},
+    // Map the inspector's parent-local millimetres to the assembly axes,
+    // independently of orbit, product anchors, body motion and model scale.
+    getPositionFrame(selection=selected,parentId){
+      const target=object(selection);
+      if(!assemblyHost||!target)return null;
+      const parent=selection.partId&&parentId!==undefined
+        ?object({kind:'parametric',modelId:selection.modelId,partId:parentId||undefined}):target.parent;
+      if(!parent)return null;
+      parent.updateWorldMatrix(true,false);assemblyHost.updateWorldMatrix(true,false);
+      const matrix=assemblyHost.matrixWorld.clone().invert().multiply(parent.matrixWorld);
+      if(selection.nodeId)matrix.scale(new THREE.Vector3(.001,.001,.001));
+      if(target.userData.modelAnchorOffsetM)matrix.multiply(new THREE.Matrix4().makeTranslation(...target.userData.modelAnchorOffsetM.map(n=>n*1000)));
+      return Math.abs(matrix.determinant())>1e-15?matrix:null;
+    },
+    focusSelection({whole=false}={}){
+      const root=whole?undefined:api.getVisualObject();
+      if(!whole&&!root)return false;
+      showPreview?.('models');
+      sceneView.setObjectEditMode?.('observe');
+      if(!sceneView.fitObserverView?.({root,fill:whole?.76:.56,partOnly:!whole&&!!(selected?.partId||selected?.nodeId)}))return false;
+      return sceneView.getObserverView?.()||true;
+    },
     getAssemblyTransform(selection=selected) {
       const target=object(selection);if (!target || !assemblyHost) return null;
       assemblyHost.updateWorldMatrix(true,false);target.updateWorldMatrix(true,false);
@@ -405,24 +428,42 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       validateProjectModels(models.filter(model=>model.kind!==IMPORTED_MESH_KIND));
       return {models,operations:detached.length?[{type:'set',field:'models',value:models}]:[],detached,context:controller.getContext()};
     },
-    addPrimitive(shape='box') {
-      const project=controller.get(),current=project.models?.find(model=>model.id===selected?.modelId && model.kind!==IMPORTED_MESH_KIND);
+    updateCoordinateGuide(camera){
+      if(!selected||!assemblyHost)return;
+      assemblyHost.updateWorldMatrix(true,false);
+      panel?.projectAxes(camera.matrixWorldInverse.clone().multiply(assemblyHost.matrixWorld));
+    },
+    getDeviceSizeMm:()=>layer.getPresentation({includeAnchors:false}).catalogDimensionsMm,
+    addPrimitive(shape='box',{destination='child'}={}) {
+      const project=controller.get(),current=destination==='new'?null:project.models?.find(model=>model.id===selected?.modelId && model.kind!==IMPORTED_MESH_KIND);
+      const parent=destination==='child'?current?.parts.find(part=>part.id===selected?.partId):null;
+      const deviceMm=api.getDeviceSizeMm(),sizeMm=primitiveSizeMm(shape,deviceMm,parent?.sizeM);
       const en=locale.startsWith('en'),bounds=new THREE.Box3();
-      if (!current) for (const existing of project.models ?? []) {
-        const box=api.getBounds({kind:existing.kind===IMPORTED_MESH_KIND?'imported':'parametric',modelId:existing.id});
-        if (box) bounds.union(new THREE.Box3(new THREE.Vector3(...box.minM),new THREE.Vector3(...box.maxM)));
+      if(!current){
+        if(assemblyHost&&productHost&&!sceneView.importedMeshPreview){
+          assemblyHost.updateWorldMatrix(true,false);productHost.updateWorldMatrix(true,true);
+          const inverse=assemblyHost.matrixWorld.clone().invert();
+          productHost.traverseVisible(mesh=>{
+            if(!mesh.isMesh||!mesh.geometry||mesh.userData.pickIgnore||mesh.userData.framingIgnore||mesh.userData.projectModel)return;
+            if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+            bounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(inverse.clone().multiply(mesh.matrixWorld)));
+          });
+        }
+        const box=api.getAssemblyBounds();
+        if(box)bounds.union(new THREE.Box3(new THREE.Vector3(...box.minM).multiplyScalar(1000),new THREE.Vector3(...box.maxM).multiplyScalar(1000)));
       }
-      const positionM=bounds.isEmpty()?[.08,0,0]:[bounds.max.x+.06,bounds.min.y,(bounds.min.z+bounds.max.z)/2];
+      const positionM=independentCenterMm({deviceMm,bounds,sizeMm}).map(toM);
       let name=en?'Mechanical assembly':'机械装配',index=1;
       while ((project.models ?? []).some(model=>model.name===name)) name=(en?'Mechanical assembly ':'机械装配 ')+(++index);
       const model=current ? structuredClone(current) : {id:'mechanical-'+Date.now().toString(36),name,anchor:'origin',positionM,parts:[]};
       let n=1;while (model.parts.some(part=>part.id==='part-'+n)) n++;
-      const parent=current?.parts.find(part=>part.id===selected?.partId);
       const part={id:'part-'+n,name:({box:en?'Box':'长方体',cylinder:en?'Cylinder':'圆柱体',sphere:en?'Sphere':'球体'}[shape] ?? shape)+' '+n,
-        shape,sizeM:[.04,.02,.04],positionM:parent?[parent.sizeM[0]/2+.03,0,0]:[current?(model.parts.length%6)*.06:0,.01,current?Math.floor(model.parts.length/6)*.06:0],color:'#63877b',
-        ...(current && selected?.partId ? {parentId:selected.partId} : {})};
+        shape,sizeM:sizeMm.map(toM),positionM:nextPartCenterMm(model.parts,parent?.id,sizeMm).map(toM),color:'#63877b',
+        ...(parent ? {parentId:parent.id} : {})};
       model.parts.push(part);saveParametric(model);
-      showPreview?.('models');api.select({kind:'parametric',modelId:model.id,partId:part.id});return part;
+      showPreview?.('models');api.select({kind:'parametric',modelId:model.id,partId:part.id});
+      sceneView.fitObserverView?.({fill:.76});
+      return part;
     },
     subscribeMeshNodes(listener){meshObservers.add(listener);listener();return ()=>meshObservers.delete(listener);},
     refresh(){panel?.refresh();},
@@ -431,7 +472,7 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       meshObservers.clear();selectionObservers.clear();meshLayer.dispose();layer.dispose();
     },
   };
-  sceneView.setProjectModelLayer({setHost(value){assemblyHost=value?.assemblyRoot ?? null;layer.setHost(value);meshLayer.setHost(assemblyHost);}});
+  sceneView.setProjectModelLayer({setHost(value){assemblyHost=value?.assemblyRoot ?? null;productHost=value?.root??null;layer.setHost(value);meshLayer.setHost(assemblyHost);}});
   panel=mountImportedMeshPanel({container,controller,store,modelDownload,layer:meshLayer,models:api,sceneView,showPreview,locale,
     importMesh,editMesh,removeMesh,onError,getBindings,applySystem,inspectPeripheral,controllerLabel});
   function sync(project) {

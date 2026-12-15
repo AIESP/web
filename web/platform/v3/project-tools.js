@@ -10,7 +10,7 @@ import {tracePeripheral} from './system/peripheral-context.js';
 import {accessoryTestProject,accessoryTestStimuli,accessoryTestTargets,runAccessoryTest} from './accessory-tests.js';
 import {instantiateActuatorPreset,listActuatorPresets} from './system/actuator-presets.js';
 import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './system/product-plant-spec.js';
-import {upsertParametricModel} from './models/parametric-model.js';
+import {MODEL_SHAPES,upsertParametricModel} from './models/parametric-model.js';
 import {telemetryValues} from './signals.js';
 import {readSerialCommands,updateSerialCommands,MAX_SERIAL_COMMANDS} from './serial-commands.js';
 import {PROJECT_STARTERS} from './project-starters.js';
@@ -624,6 +624,7 @@ export function registerWorkbenchTools({
     const size=product?.dimensions;
     const selectedCatalogDimensionsMm=size?.unit==='mm'&&[size.width,size.height,size.depth].every(Number.isFinite)?[size.width,size.height,size.depth]:null;
     return {productId:selected.productId,controllerId:selected.id,selectedController:selected,selectedCatalogDimensionsMm,
+      geometry:{shapes:MODEL_SHAPES,partFrame:'parent-local',cylinderAxis:'Y',booleanSubtract:false,printMeshExport:false},
       presentation:matches?host:null,presentationControllerId:'primary',
       ...(!matches?{displayedHostPresentation:host,presentationUnavailableReason:'SELECTED_CONTROLLER_IS_NOT_DISPLAYED_HOST'}:{}),
       bindings:projectModelProductBindings(value).filter(binding=>binding.controllerId===selected.id),models:(value.models||[]).map(model=>{

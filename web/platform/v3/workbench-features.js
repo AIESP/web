@@ -93,7 +93,8 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       const [{createProvider},{createAgentSession}]=await Promise.all([import('./agent/provider.js'),import('./agent/session.js')]);
       const provider=createProvider({...createLocalModelProviderOptions({baseUrl,token,...health.llm}),apiKey:token,
         getImage:workbench.getImage,getThinkingMode:workbench.getThinkingMode});
-      const agentSession=await createAgentSession({toolDiscovery:true,registry:services.registry,getContext:project.controller.getContext,getControllerContext:()=>workbench.getControllerContext(),
+      const agentSession=await createAgentSession({toolDiscovery:true,registry:services.registry,getContext:project.controller.getContext,
+        changeSince:project.controller.changeSince,hasSourceDraft:()=>workbench.sourceSelection?.dirty,getControllerContext:()=>workbench.getControllerContext(),
         provider,onEvent:workbench.onAgentEvent});
       workbench.setAgentSession(agentSession,health.llm.model);
       result.textContent=tr('模型与宿主已配置。','Model and host configured.');

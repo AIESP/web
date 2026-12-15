@@ -1,5 +1,13 @@
 import {assertSafeJson,assertProjectContext,projectContext,projectError,isProjectError} from './project.js';
 
+// Keep in-flight admission and the agent's history checks on the same allowlist.
+const sourceTools=new Set(['project_context','project_list_files','project_read_file','project_replace_text',
+  'project_write_file','project_apply_files','project_compare_source','firmware_status','firmware_build']);
+const referenceTools=new Set(['controller_list','catalog_search','knowledge_read','skill_read']);
+export function firmwareDependency(name){
+  return sourceTools.has(name)?'source':referenceTools.has(name)?'reference':null;
+}
+
 const outcome=Symbol('aiesp-command-outcome');
 const stages=new Set(['accepted','applied','executed','consumed','asserted']);
 const namePattern=/^[a-zA-Z][a-zA-Z0-9_.-]{0,95}$/;
@@ -73,7 +81,7 @@ export function commandOutcome(stage,value) {
   return {[outcome]:true,stage,value};
 }
 
-export function createCommandRegistry({getContext,getCapabilities=()=>[],authorize=()=>true,maxHistory=128,maxInputBytes=256*1024,onEvent=()=>{}}={}) {
+export function createCommandRegistry({getContext,changeSince,getCapabilities=()=>[],authorize=()=>true,maxHistory=128,maxInputBytes=256*1024,onEvent=()=>{}}={}) {
   if(typeof getContext!=='function'||!Number.isSafeInteger(maxHistory)||maxHistory<1||maxHistory>2048)fail('INVALID_REGISTRY','A command registry needs project context and a bounded history.');
   const definitions=new Map(),pending=new Map(),history=new Map();let sequence=0,closed=false;
   const current=()=>projectContext(getContext());
@@ -140,7 +148,17 @@ export function createCommandRegistry({getContext,getCapabilities=()=>[],authori
           name==='firmware_build'?'No compatible ESP-IDF compiler is connected. Check firmware_status. Do not retry or use an older firmware to verify edited source.':'The current project does not support this tool.');
         const controller=new AbortController(),abort=()=>controller.abort();options.signal?.addEventListener('abort',abort,{once:true});
         let guard=context,committed=false;
-        const assertCurrent=()=>{aborted(controller.signal);return assertProjectContext(current(),guard);};
+        const assertCurrent=()=>{
+          aborted(controller.signal);
+          if(options.hasSourceDraft?.())fail('SOURCE_DRAFT','There is an unsaved source edit. Review it before continuing.');
+          // An accepted build hashes only the source set and writes the
+          // firmware receipt/resources. Leave initial admission, request
+          // deduplication, runtime actions and model writes strictly versioned.
+          const manualOrSourceBuild=options.sourceOnly!==false&&(name==='firmware_build'||name==='firmware_status');
+          const readSource=options.sourceOnly===true&&!registered.definition.mutates&&firmwareDependency(name);
+          if((manualOrSourceBuild||readSource)&&changeSince?.(guard)==='models')guard=current();
+          return assertProjectContext(current(),guard);
+        };
         const commit=fn=>{
           assertCurrent();
           if(!registered.definition.mutates||typeof fn!=='function'||fn.constructor?.name==='AsyncFunction')fail('INVALID_COMMIT','A mutating command needs a synchronous commit callback.');

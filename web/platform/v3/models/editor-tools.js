@@ -87,10 +87,16 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     const plan=planAccessoryRemoval({scene,system:target.system,catalog,accessoryId:id});
     return configureTarget(target.id,{scene:plan.scene,system:plan.system},tx);
   },{mutates:true,advancesEpoch:true});
-  add('model_part_read','Read one existing parametric mechanical model and its exact editable part dimensions, poses, color and hierarchy. Pass partId for only one part. Values are metres and xyzw quaternions. Imported CAD uses model_mesh_inspect.',object({modelId:string(),partId:string()},['modelId']),({modelId,partId})=>{
+  add('model_part_read','Read one existing parametric mechanical model and its exact editable part dimensions, poses, color and hierarchy. Pass partId for one part with parent-relative metres, xyzw quaternion, and assemblyPositionM if rendered. Cylinders use local Y. Imported CAD uses model_mesh_inspect.',object({modelId:string(),partId:string()},['modelId']),({modelId,partId})=>{
     const model=controller.get().models?.find(model=>model.id===modelId&&model.kind!=='imported-mesh');
     if(!model)notFound('Choose an existing parametric model from model_context.');
-    if(partId){const part=model.parts.find(part=>part.id===partId);if(!part)notFound('This model has no matching part.');return {modelId,part:structuredClone(part),frame:{positionM:model.positionM,rotation:model.rotation,mount:model.mount??null,anchor:model.anchor}};}
+    if(partId){
+      const part=model.parts.find(part=>part.id===partId);if(!part)notFound('This model has no matching part.');
+      const parent=model.parts.find(item=>item.id===part.parentId);
+      const rendered=getModelEditor()?.getAssemblyTransform?.({kind:'parametric',modelId,partId});
+      return {modelId,part:structuredClone(part),relativeTo:parent?{kind:'part',id:parent.id,name:parent.name??parent.id}:{kind:'model',id:model.id,name:model.name},
+        assemblyPositionM:rendered?.positionM??null,frame:{positionM:model.positionM,rotation:model.rotation,scale:model.scale??[1,1,1],mount:model.mount??null,anchor:model.anchor}};
+    }
     return structuredClone(model);
   });
   add('model_kit_mounts','Inspect preset controller mounts, occupied sockets, available controllers and recoverable kit bodies. Use model_kit_focus to see a socket. Use model_product_binding_set with a preset and a compatible controller, or binding=null to detach.',object({}),()=>kitMountOptions(controller.get()));
@@ -117,9 +123,9 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     const prepared=await prepareMeshResourceImport({input,project:controller.get(),store,signal:tx.signal});tx.assertCurrent();apply(prepared.operations,tx);openPanel('models');
     return commandOutcome('applied',{id:prepared.model.id,statistics:prepared.statistics,source:prepared.model.source});
   },{mutates:true});
-  add('model_select','Select one mechanical model or part in the model editor. Imported selection uses modelId and optional nodeId; parametric selection uses modelId and optional partId. This changes editor selection only.',object({
-    kind:choice('imported','parametric'),modelId:string(),nodeId:string(),partId:string(),
-  },['kind','modelId']),input=>{
+  add('model_select','Select one mechanical model or part in the model editor. Imported selection uses modelId and optional nodeId; parametric selection uses modelId and optional partId. Set focus=true to frame the selection without moving it.',object({
+    kind:choice('imported','parametric'),modelId:string(),nodeId:string(),partId:string(),focus:{type:'boolean'},
+  },['kind','modelId']),({focus=false,...input})=>{
     const editor=getModelEditor();if(!editor)throw projectError('VIEW_UNAVAILABLE','Open the model editor first.');
     const download=input.kind==='imported'?getModelDownload(input.modelId):null;
     if(download){
@@ -127,7 +133,9 @@ export function registerModelEditorTools({registry,controller,store,system,catal
       if(!model||input.partId||input.nodeId&&!model.nodes.some(node=>node.id===input.nodeId))notFound('Choose a part from model_context.');
     }else if(!editor.getObject(input))notFound('Select an existing loaded model or part.');
     openPanel('models');editor.select(input);
-    return commandOutcome('applied',{selection:editor.getSelection(),pose:editor.getTransform(input),...(download?{download}:{})});
+    const view=focus?editor.focusSelection?.():null;
+    if(focus&&!view)throw projectError('VIEW_UNAVAILABLE','Show this model and wait for visible geometry before focusing.');
+    return commandOutcome('applied',{selection:editor.getSelection(),pose:editor.getTransform(input),...(view?{view}:{}),...(download?{download}:{})});
   },{capabilities:['workbench']});
   const part=object({id:string(),name:string(100),parentId:string(),shape:choice('box','sphere','cylinder'),sizeM:vector(3,.0005,1),positionM:vector(3,-1,1),rotation:vector(4,-1,1),...materialFields()},['id','shape','sizeM']);
   add('model_part_set','Add or replace a parametric part. Read it first and keep all unchanged fields. Use #RRGGBB with optional opacity 0..1 or #RRGGBBAA. Dimensions and local position are metres; rotation is an xyzw quaternion. parentId names another part in the same model.',object({modelId:string(),part},['modelId','part']),(input,tx)=>{

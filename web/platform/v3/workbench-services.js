@@ -545,7 +545,7 @@ export async function createWorkbenchServices({
     workbench:!!workbench, multicontroller:runtimes.multiple,
   });
   const registry = createCommandRegistry({
-    getContext:controller.getContext, getCapabilities:registryCapabilities,
+    getContext:controller.getContext, changeSince:controller.changeSince, getCapabilities:registryCapabilities,
     onEvent:event=>publish({...event,type:'command',commandEvent:event.type}),
   });
   const executeRegistered = registry.execute;

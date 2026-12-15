@@ -225,3 +225,46 @@ fn safe_legacy_model_checkpoint_migrates_but_cancelled_cannot_resume(){
     send(&mut agent,json!({"type":"cancel"}));
     assert!(matches!(Agent::restore(&agent.snapshot().unwrap(),&context().to_string()),Err(code) if code=="TERMINAL_CHECKPOINT"));
 }
+
+#[test]
+fn host_model_revision_keeps_the_same_request_and_single_tool_receipt(){
+    let mut agent=make();
+    let pending=send(&mut agent,json!({"type":"next","context":context()}));
+    let mut revised=context();revised["revision"]=json!(3);
+    let event=json!({"type":"model_revision","requestId":pending["effect"]["requestId"],"context":context(),"currentContext":revised});
+    let followed=send(&mut agent,event.clone());
+    assert_eq!(followed["effect"]["type"],"model_revision");
+    assert_eq!(followed["turn"],pending["turn"]);
+    assert_eq!(followed["usage"],pending["usage"]);
+    assert_eq!(send(&mut agent,event)["error"]["code"],"STALE_CONTEXT");
+    let tool=send(&mut agent,json!({"type":"model_result","requestId":pending["effect"]["requestId"],"context":revised,
+        "response":{"toolCalls":[{"id":"a","name":"read_file","arguments":{}}]}}));
+    let id=&tool["effect"]["requestId"];
+    assert_eq!(tool["effect"]["context"],revised);
+    send(&mut agent,json!({"type":"tool_started","requestId":id,"context":revised}));
+    let mut current=revised.clone();current["revision"]=json!(4);
+    assert_eq!(send(&mut agent,json!({"type":"model_revision","requestId":id,"context":revised,"currentContext":current}))["ok"],true);
+    assert_eq!(send(&mut agent,json!({"type":"tool_started","requestId":id,"context":current}))["error"]["code"],"TOOL_ALREADY_STARTED");
+    let next=send(&mut agent,json!({"type":"tool_result","requestId":id,"context":current,"currentContext":current,"result":{"ok":true}}));
+    let done=send(&mut agent,json!({"type":"model_result","requestId":next["effect"]["requestId"],"context":current,"response":{"text":"Read."}}));
+    assert_eq!(done["effect"]["toolReceipts"].as_array().unwrap().len(),1);
+}
+
+#[test]
+fn host_model_revision_requires_the_current_live_request_and_same_session(){
+    let mut agent=make();
+    let mut current=context();current["revision"]=json!(1);
+    let event=json!({"type":"model_revision","context":context(),"requestId":"task-a:model:1","currentContext":current});
+    assert_eq!(send(&mut agent,event.clone())["ok"],false);
+    send(&mut agent,json!({"type":"next","context":context()}));
+    for (key,value) in [("revision",json!(0)),("epoch",json!(2)),("projectId",json!("other"))] {
+        let mut bad=event.clone();bad["currentContext"][key]=value;
+        assert_eq!(send(&mut agent,bad)["error"]["code"],"STALE_CONTEXT");
+    }
+    let mut wrong=event.clone();wrong["requestId"]=json!("another");
+    assert_eq!(send(&mut agent,wrong)["error"]["code"],"STALE_REQUEST");
+    send(&mut agent,json!({"type":"pause","context":context()}));
+    assert_eq!(send(&mut agent,event.clone())["error"]["code"],"TASK_PAUSED");
+    send(&mut agent,json!({"type":"cancel","reason":"stop"}));
+    assert_eq!(send(&mut agent,event)["error"]["code"],"TERMINAL_TASK");
+}
