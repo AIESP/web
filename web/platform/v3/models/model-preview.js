@@ -71,7 +71,10 @@ function projection(model,anchor) {
   group.userData.modelAnchorOffsetM=anchor.positionM;
   const parts=new Map();
   for (const part of model.parts) {
-    const mesh=new THREE.Mesh(geometry(part),new THREE.MeshStandardMaterial({color:part.color,roughness:.74}));
+    const opacity=part.opacity??1;
+    const mesh=new THREE.Mesh(geometry(part),new THREE.MeshStandardMaterial({
+      color:part.color,roughness:.74,opacity,transparent:opacity<1,depthWrite:opacity===1,
+    }));
     mesh.name=part.id;
     mesh.position.fromArray(part.positionM.map(value=>value*MM_PER_M));
     mesh.quaternion.fromArray(part.rotation);
@@ -174,13 +177,13 @@ export function createProjectModelLayer({onChange=()=>{}}={}) {
   };
 }
 
-export function mountProjectModels({container,controller,sceneView,store,showPreview,inspectPeripheral,controllerLabel,locale='zh-CN',
+export function mountProjectModels({container,controller,sceneView,store,modelDownload,showPreview,inspectPeripheral,controllerLabel,locale='zh-CN',
   importMesh,editMesh,removeMesh,subscribeBodies,onError=()=>{},getBindings=()=>[],applySystem,
 }) {
   let panel,selected=null,disposed=false,assemblyHost=null,bodyPoses=new Map(),observedBodies=new Map(),bodyProjectId=null;
   const meshObservers=new Set(),selectionObservers=new Set();
   const layer=createProjectModelLayer({onChange:()=>{panel?.refresh();sceneView.refreshProjectModels();}});
-  const meshLayer=createImportedMeshLayer({store,onChange:()=>{
+  const meshLayer=createImportedMeshLayer({store:modelDownload?.previewStore??store,onChange:()=>{
     if (sceneView.importedMeshPreview && !meshLayer.presentation().length) sceneView.setImportedMeshPreview(false);
     panel?.refresh();
     for (const listener of meshObservers) {try {listener();} catch(error) {onError(error);}}
@@ -211,6 +214,7 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
       mechanicalModels:describeMechanicalModels(controller.get(),{bindings:getBindings()}),selection:api.getSelection()}),
     getMeshNode:meshLayer.getMeshNode,
     focusKitMount({modelId,nodeId}) {
+      if(modelDownload?.modelId===modelId)modelDownload.assertReady();
       const seat=kitMountOptions(controller.get()).seats.find(s=>s.modelId===modelId&&s.preset.nodeId===nodeId);
       if(!seat)throw projectError('NOT_FOUND','Choose a mounting point from model_kit_mounts.');
       const node=meshLayer.getMeshNode({modelId,nodeId});
@@ -303,6 +307,7 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
         model.parts=model.parts.map(part=>part.id!==selection.partId ? part : {...part,
           ...(update.name===undefined?{}:{name:update.name}),...(update.sizeM?{sizeM:update.sizeM}:{}),
           ...(update.shape?{shape:update.shape}:{}),...(update.color?{color:update.color}:{}),
+          ...(update.opacity===undefined?{}:{opacity:update.opacity??undefined}),
           ...(update.parentId===undefined?{}:{parentId:update.parentId ?? undefined})});
       } else {
         if (update.name!==undefined) model.name=update.name;
@@ -427,7 +432,7 @@ export function mountProjectModels({container,controller,sceneView,store,showPre
     },
   };
   sceneView.setProjectModelLayer({setHost(value){assemblyHost=value?.assemblyRoot ?? null;layer.setHost(value);meshLayer.setHost(assemblyHost);}});
-  panel=mountImportedMeshPanel({container,controller,store,layer:meshLayer,models:api,sceneView,showPreview,locale,
+  panel=mountImportedMeshPanel({container,controller,store,modelDownload,layer:meshLayer,models:api,sceneView,showPreview,locale,
     importMesh,editMesh,removeMesh,onError,getBindings,applySystem,inspectPeripheral,controllerLabel});
   function sync(project) {
     if (disposed) return;

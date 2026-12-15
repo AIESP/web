@@ -126,3 +126,46 @@ test('imported part colors use the edited part names and never fall back to an a
   assert.equal(reset.parts[0].effectiveColor,'#808080');
   assert.deepEqual(controller.get().models,prior.models);
 });
+
+test('AI can set, inspect and clear RGBA or opacity alone without losing a part tint or assembly defaults',async t=>{
+  const {services}=await fixture(t),controller=services.project.controller;
+  const model=await services.project.importMesh(new File([triangle],'plate.stl'),{unit:'mm',upAxis:'z-up'});
+  const id=model.id,nodeId=model.nodes.find(part=>part.mesh).id;
+  const run=(name,args)=>services.execute(name,{id,...args});
+  const batch=options=>run('model_mesh_color',{nodeIds:[nodeId],...options});
+  const initial=controller.get();
+  for(const bad of [{},{opacity:-0.01},{opacity:1.01},{opacity:'0.2'},{color:'#FFFF00AA',opacity:0.5},
+    {color:'#FFFF00GG'},{color:'#FFF8'},{color:'#FF00CC',opacity:72},{nodeIds:[nodeId,'missing'],opacity:0.25}]){
+    await assert.rejects(batch(bad));
+    assert.deepEqual(controller.get(),initial);
+  }
+  const value=await run('model_mesh_edit',{color:'#34567840'});
+  assert.equal(value.opacity,64/255);assert.equal(value.color,'#345678');
+  const tint=await batch({color:'#FF8C0080'});
+  assert.equal(tint.parts[0].color,'#ff8c00');assert.equal(tint.parts[0].effectiveOpacity,128/255);
+  const clear=await batch({opacity:0});
+  assert.equal(clear.opacityOnly,true);assert.equal(clear.parts[0].color,'#ff8c00');assert.equal(clear.parts[0].effectiveOpacity,0);
+  const context=(await services.execute('model_context',{})).models.find(x=>x.id===id);
+  assert.equal(context.opacity,64/255);assert.equal(context.colorParts[0].opacity,0);
+  assert.equal((await batch({color:'#FFFFFF'})).parts[0].effectiveOpacity,0);
+  const inspected=await run('model_mesh_inspect',{nodeId});
+  assert.equal(inspected.nodes[0].effectiveColor,'#ffffff');assert.equal(inspected.nodes[0].effectiveOpacity,0);
+  assert.equal((await batch({opacity:null})).parts[0].effectiveOpacity,64/255);
+  await batch({color:null});
+  await run('model_mesh_edit',{color:null,opacity:null});
+  assert.deepEqual(controller.get().models,initial.models);
+});
+
+test('model_save and model_part_set return normalized opacity without changing parent, geometry, or siblings',async t=>{
+  const {services}=await fixture(t);
+  const read=()=>services.execute('model_part_read',{modelId:'screen'});
+  await services.execute('model_save',{id:'screen',name:'Windscreen',parts:[cube,
+    {id:'glass',parentId:cube.id,shape:'box',sizeM:[.09,.14,.002],positionM:[0,.07,-.02],color:'#2387AB80'}]});
+  const original=await read(),glass=original.parts[1];
+  assert.equal(glass.opacity,128/255);
+  const receipt=await services.execute('model_part_set',{modelId:original.id,part:{...glass,opacity:0.35}});
+  assert.deepEqual(receipt.part,{...glass,opacity:0.35});
+  assert.deepEqual((await read()).parts,[original.parts[0],receipt.part]);
+  await assert.rejects(services.execute('model_part_set',{modelId:original.id,part:{...glass,opacity:1.1}}));
+  assert.deepEqual((await read()).parts,[original.parts[0],receipt.part]);
+});

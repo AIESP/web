@@ -826,3 +826,48 @@ test('a second malformed response, an unadvertised tool, or a project change dur
     }finally{agent.dispose();}
   }
 });
+
+test('tagged reasoning stays out of response text and callbacks across JSON and split SSE chunks',async()=>{
+  const secret='hidden preface';
+  for(const [model,raw] of [
+    ['fixture','\n<think>'+secret+'</think>done'],
+    ['fixture','<thinking>'+secret+'</thinking>done'],
+    ['fixture','</think>done'],
+    ['fixture','<think>one</think><think>two</think>done'],
+    ['DeepSeek-V4-Flash',secret+' about `leg-left`</think>done'],
+  ]){
+    for(const stream of [false,true]){
+      const resultText=[],phases=[];
+      const provider=createProvider({baseURL:'https://example.invalid/v1',model,stream,fetchImpl:async()=>stream
+        ?sse([...raw].map(content=>data({choices:[{delta:{content}}]})).concat('data: [DONE]\n\n'))
+        :jsonResponse({choices:[{message:{content:raw},finish_reason:'stop'}]})});
+      const reply=await provider.complete(request,{onText:t=>resultText.push(t),onActivity:e=>phases.push(e.phase)});
+      assert.equal(reply.text,'done');
+      assert.equal(resultText.join(''),'done');
+      assert(phases.includes('thinking'));
+      assert.equal(phases.at(-1),'responding');
+      assert(!JSON.stringify(reply).includes(secret));
+    }
+  }
+});
+
+test('inline thinking does not replace actual tool calls, unblock DSML, or consume literal code examples',async()=>{
+  const tool={id:'read',index:0,function:{name:'project_read',arguments:'{}'}};
+  const make=(content,withTool=false)=>createProvider({baseURL:'https://example.invalid/v1',model:'DeepSeek-V4',
+    fetchImpl:async()=>sse([data({choices:[{delta:{content,...(withTool?{tool_calls:[tool]}:{})},finish_reason:'stop'}]}),'data: [DONE]\n\n'])});
+  let visible='';
+  const callbacks={onText:t=>visible+=t};
+  const result=await make('<think>private</think>',true).complete(request,callbacks);
+  assert.equal(visible,'');assert.equal(result.text,'');assert.equal(result.toolCalls[0].name,'project_read');
+  const unmarked=await make('unmarked preface',true).complete(request,callbacks);
+  assert.equal(unmarked.text,'');assert.equal(unmarked.toolCalls.length,1);
+  assert.equal(visible,'');
+  await assert.rejects(make('<think>never ended').complete(request,callbacks),{code:'EMPTY_MODEL_RESPONSE'});
+  await assert.rejects(make('<think><｜DSML｜tool_calls></think>',true).complete(request,callbacks),{code:'MODEL_TOOL_FORMAT'});
+  assert.equal(visible,'');
+  for(const value of ['if(a < b) return a;','Use `<think>…</think>` as an example.','Example: `</think>`','<section>answer</section>']){
+    visible='';
+    const reply=await make(value).complete(request,callbacks);
+    assert.equal(reply.text,value);assert.equal(visible,value);
+  }
+});

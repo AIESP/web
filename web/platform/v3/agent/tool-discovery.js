@@ -3,7 +3,7 @@ export const mentionsLap=text=>/(?:\blaps?\b|drive (?:in )?a circle|绕圈|绕[�
 const invalid=message=>{throw Object.assign(new Error(message),{code:'INVALID_TOOL_DISCOVERY'});};
 const namesPattern=/^[A-Za-z][A-Za-z0-9_.-]{0,95}$/;
 const baseNames=['project_context','skill_read','project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files','workbench_open_panel','workbench_space'];
-const recolor=/配色|上色|涂色|着色|改色|换色|颜色|材质|[蓝绿红黄黑白灰青橙紫粉]色|#[\da-f]{6}\b|\b(?:re)?colou?r(?:s|ing|ed)?\b|repaint|material/i;
+const recolor=/配色|上色|涂色|着色|改色|换色|颜色|材质|透明|不透光|opacity|transparen|translucen|alpha\b|[蓝绿红黄黑白灰青橙紫粉]色|#[\da-f]{6}(?:[\da-f]{2})?\b|\b(?:re)?colou?r(?:s|ing|ed)?\b|repaint|material/i;
 const modelColors=['model_context','model_mesh_color','model_mesh_inspect','model_mesh_edit','model_part_read','model_part_set'];
 const screenshots=/screenshot|screen\s*(?:shot|capture)|framebuffer|截图|截屏|屏幕|抓屏|抓图|画面/i;
 const captureNames=['workbench_capture','run_capture','playground_capture'];

@@ -12,20 +12,22 @@ const assetsRoot=new URL('../../../assets/seeed-xiao-robot-kit/',import.meta.url
 function invalid(){return projectError('INVALID_EXAMPLE','XIAO Robot Kit template verification failed.');}
 
 // Refuse stale firmware, metadata and mesh bytes before writing any assets.
-function readPinned(fetchImpl,url,pin,onProgress) {
+function readPinned(fetchImpl,url,pin,onProgress,signal) {
   url.searchParams.set('v',pin.sha256);
-  return readTemplateAsset(url,pin,{fetchImpl,onProgress});
+  return readTemplateAsset(url,pin,{fetchImpl,onProgress,signal});
 }
 
-async function readAssembly(fetchImpl,onProgress) {
+// The pinned manifest already describes the complete hierarchy. Use it to
+// open the workbench before fetching geometry; verify it against the GLB.
+async function describeAssembly(fetchImpl) {
   const record=await readPinned(fetchImpl,new URL('assembly.json',assetsRoot),ASSEMBLY);
   const assembly=JSON.parse(new TextDecoder().decode(record));
   if(assembly.id!==id||assembly.schemaVersion!==1||assembly.binding.productId!==XIAO_PLUS)throw invalid();
-  const data=await readPinned(fetchImpl,new URL('robot.glb.gz',assetsRoot),{...assembly,compression:'gzip'},onProgress);
-  onProgress?.({phase:'verify'});
-  const nodes=glbNodeRecords(decodeGlbMesh(data));
+  const nodes=Object.entries(assembly.nodes).sort((a,b)=>a[1].index-b[1].index).map(([id,node])=>({
+    id,name:id,...(node.parent?{parentId:node.parent}:{}),mesh:id!==assembly.binding.nodeId,
+  }));
   const assetId='mesh-'+assembly.sha256;
-  const resource={id:assetId,type:'model-mesh',storage:'local',sha256:assembly.sha256,bytes:data.byteLength,mime:MODEL_MESH_MIME};
+  const resource={id:assetId,type:'model-mesh',storage:'local',sha256:assembly.sha256,bytes:assembly.bytes,mime:MODEL_MESH_MIME};
   const model=validateImportedMeshModel({
     kind:'imported-mesh',id,name:'XIAO Robot Kit',assetId,nodes,
     // The original STEP looks towards +Z after the Y-up conversion. Face
@@ -36,13 +38,23 @@ async function readAssembly(fetchImpl,onProgress) {
       preparation:'Seeed Studio XIAO Robot Kit 0924 STEP. +X, +Z, −Y in metres. The separate XIAO Plus module sits at U3. Phone and power bank reference volumes omitted.'},
     productBindings:[assembly.binding],bindingPresets:[assembly.binding],
   });
-  return {model,resource,data,assembly};
+  const load=async ({onProgress,signal}={})=>{
+    const data=await readPinned(fetchImpl,new URL('robot.glb.gz',assetsRoot),{...assembly,compression:'gzip'},onProgress,signal);
+    onProgress?.({phase:'verify'});
+    const decoded=glbNodeRecords(decodeGlbMesh(data));
+    if(decoded.length!==nodes.length||decoded.some(({id,name,parentId,mesh},i)=>{
+      const expected=nodes[i];
+      return id!==expected.id||name!==expected.name||parentId!==expected.parentId||mesh!==expected.mesh;
+    }))throw invalid();
+    return data;
+  };
+  return {model,resource,assembly,load};
 }
 
-export async function readXiaoRobotTemplate({fetchImpl=globalThis.fetch,validateScene,onProgress}={}) {
-  const [firmware,{model,resource,data,assembly}]=await Promise.all([
+export async function prepareXiaoRobotDemo({fetchImpl=globalThis.fetch,validateScene}={}) {
+  const [firmware,{model,resource,assembly,load}]=await Promise.all([
     readPinned(fetchImpl,new URL('./self-test.aiesp.zip',import.meta.url),FIRMWARE),
-    readAssembly(fetchImpl,onProgress),
+    describeAssembly(fetchImpl),
   ]);
   const {project,assets}=await readProjectZip(firmware,{validateScene});
   if(project.projectId!=='example-'+id||project.scene.productId!==XIAO_PLUS)throw invalid();
@@ -57,8 +69,15 @@ export async function readXiaoRobotTemplate({fetchImpl=globalThis.fetch,validate
     Object.assign(item.parameters,{driven,axis});
   }
   validateProject(project,{validateScene});
-  assets.push({sha256:assembly.sha256,bytes:data.byteLength,mime:MODEL_MESH_MIME,data});
-  return {project,assets};
+  return {project,assets,geometry:{load,resource,modelId:id,total:assembly.gzipBytes}};
+}
+
+// Imports and persistent starters always require a complete verified archive.
+export async function readXiaoRobotTemplate({onProgress,...options}={}) {
+  const {project,assets,geometry}=await prepareXiaoRobotDemo(options);
+  const data=await geometry.load({onProgress});
+  const {sha256,bytes,mime}=geometry.resource;
+  return {project,assets:[...assets,{sha256,bytes,mime,data}]};
 }
 
 // Only restore the geometry. Keep every authored file, controller, wiring
@@ -66,7 +85,8 @@ export async function readXiaoRobotTemplate({fetchImpl=globalThis.fetch,validate
 export async function prepareXiaoAssemblyRestore({project,store,fetchImpl=globalThis.fetch}) {
   const models=project.models??[];
   if(models.some(model=>model.id===id))throw projectError('MODEL_ID_COLLISION','The chassis already exists.');
-  const {model,resource,data}=await readAssembly(fetchImpl);
+  const {model,resource,load}=await describeAssembly(fetchImpl);
+  const data=await load();
   if(project.scene.productId!==XIAO_PLUS||projectModelProductBindings(project).some(b=>b.controllerId==='primary'))model.productBindings=[];
   const prior=project.resources.find(item=>item.id===resource.id);
   if(prior&&Object.keys(resource).some(key=>resource[key]!==prior[key]))throw invalid();

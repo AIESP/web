@@ -3,6 +3,7 @@ import {
   IMPORTED_MESH_KIND, MAX_GLB_BYTES, MODEL_MESH_MIME, MODEL_MESH_RESOURCE_TYPE, MODEL_MESH_SOURCE_RESOURCE_TYPE,
   identityMeshPose, meshError, validateImportedMeshModel,
 } from './imported-mesh-schema.js';
+import {materialChannels} from './model-material.js';
 import {MAX_PROJECT_MODELS} from './parametric-model.js';
 import {normalizeImportedMesh} from './mesh-import-formats.js';
 
@@ -91,7 +92,7 @@ export async function prepareImportedMesh({file, files, unit, upAxis, project, s
 
 // Apply one placement change on a detached copy. No project write occurs
 // until every requested part and the final hierarchy have been validated.
-function updatePlacement(current,nodeId,{pose,mount,name,visible,parentId,color}) {
+function updatePlacement(current,nodeId,{pose,mount,name,visible,parentId,color,opacity}) {
   if (!current.nodes.some(node => node.id === nodeId)) {
     throw meshError('MODEL_NODE_NOT_FOUND','This imported mesh has no node with that ID.');
   }
@@ -103,6 +104,8 @@ function updatePlacement(current,nodeId,{pose,mount,name,visible,parentId,color}
   else if (mount !== undefined) next.mount = mount;
   if (color === null) delete next.color;
   else if (color !== undefined) next.color = color;
+  if (opacity === null) delete next.opacity;
+  else if (opacity !== undefined) next.opacity = opacity;
   for (const [key,value] of Object.entries({name,visible,parentId})) {
     if (value===undefined) continue;
     if (key==='name' && value===null) delete next.name;
@@ -114,19 +117,20 @@ function updatePlacement(current,nodeId,{pose,mount,name,visible,parentId,color}
   } else if(Object.keys(next).length>1) current.placements.push(next);
 }
 
-export function editImportedMesh(project, {id, nodeId, nodeIds, pose, mount, name, visible, parentId, color}) {
+export function editImportedMesh(project, {id, nodeId, nodeIds, pose, mount, name, visible, parentId, color, opacity}) {
   const current = meshById(project, id);
-  if ([pose,mount,name,visible,parentId,color].every(value=>value===undefined)) {
-    throw meshError('INVALID_IMPORTED_MESH','Supply a color, pose, mount, name, visibility or parent to update.');
+  ({color,opacity}=materialChannels(color,opacity,message=>{throw meshError('INVALID_IMPORTED_MESH',message);}));
+  if ([pose,mount,name,visible,parentId,color,opacity].every(value=>value===undefined)) {
+    throw meshError('INVALID_IMPORTED_MESH','Supply a color, opacity, pose, mount, name, visibility or parent to update.');
   }
   if (nodeIds!==undefined) {
     if(!Array.isArray(nodeIds)||!nodeIds.length||nodeIds.length>50||new Set(nodeIds).size!==nodeIds.length||
-      color===undefined||[nodeId,pose,mount,name,visible,parentId].some(value=>value!==undefined)){
-      throw meshError('INVALID_IMPORTED_MESH','Batch edits require a color and 1 to 50 distinct mesh part IDs.');
+      [nodeId,pose,mount,name,visible,parentId].some(value=>value!==undefined)){
+      throw meshError('INVALID_IMPORTED_MESH','Batch edits require a color or opacity and 1 to 50 distinct mesh part IDs.');
     }
     const paintable=new Set(current.nodes.filter(node=>node.mesh).map(node=>node.id));
     if(nodeIds.some(key=>!paintable.has(key)))throw meshError('MODEL_NODE_NOT_FOUND','Every selected ID must identify a mesh part. No color was changed.');
-    for(const key of nodeIds)updatePlacement(current,key,{color});
+    for(const key of nodeIds)updatePlacement(current,key,{color,opacity});
   } else if (nodeId === undefined) {
     if (visible!==undefined || parentId!==undefined) throw meshError('INVALID_IMPORTED_MESH','Visibility and parent edits require a named part.');
     if (pose !== undefined) current.pose = pose ?? identityMeshPose();
@@ -135,8 +139,10 @@ export function editImportedMesh(project, {id, nodeId, nodeIds, pose, mount, nam
     if (name !== undefined) current.name = name;
     if (color === null) delete current.color;
     else if (color !== undefined) current.color = color;
+    if (opacity === null) delete current.opacity;
+    else if (opacity !== undefined) current.opacity = opacity;
   } else {
-    updatePlacement(current,nodeId,{pose,mount,name,visible,parentId,color});
+    updatePlacement(current,nodeId,{pose,mount,name,visible,parentId,color,opacity});
   }
   const model = validateImportedMeshModel(current);
   return {model,operations:[modelOperation(project,model)]};
@@ -186,10 +192,11 @@ export async function readImportedMesh({project, store, id, nodeId, offset = 0, 
   if(nodeId!==undefined&&!nodes.length)throw meshError('MODEL_NODE_NOT_FOUND','This imported mesh has no node with that ID.');
   return {
     id:model.id, name:model.name, source:model.source, assemblyId:model.assemblyId ?? null,
-    pose:model.pose, mount:model.mount ?? null, color:model.color??null, statistics:decoded.statistics,
+    pose:model.pose, mount:model.mount ?? null, color:model.color??null, opacity:model.opacity??null, statistics:decoded.statistics,
     nodes:nodes.slice(offset, offset + limit).map(({id,name,parentId,mesh,transform}) => ({
       id,name,parentId:parentId ?? null,mesh,sourceTransform:transform,placement:placements.get(id) ?? null,
-      ...(mesh?{effectiveColor:placements.get(id)?.color??model.color??null}:{}),
+      ...(mesh?{effectiveColor:placements.get(id)?.color??model.color??null,
+        effectiveOpacity:placements.get(id)?.opacity??model.opacity??null}:{}),
     })),
     nextOffset:offset + limit < nodes.length ? offset + limit : null,
   };

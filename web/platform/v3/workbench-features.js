@@ -359,9 +359,10 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       if(source){const link=create('a',tr('产品资料 ↗','Product reference ↗'),'text-link');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';selectedDetails.append(link);}
       const adaptation=create('a',tr('查看设备适配完成度 ↗','Device adaptation status ↗'),'text-link');adaptation.href=`./adaptation.html?id=${encodeURIComponent(product.id)}`;adaptation.target='_blank';adaptation.rel='noopener noreferrer';selectedDetails.append(adaptation);
     }
-    const wholeDevice=(current.models?.length ?? 0)>0;
-    viewContext.hidden=!multiple&&!wholeDevice;
-    viewContext.replaceChildren(create('span',wholeDevice?tr('整机视图','Whole-device view'):tr('设备视图','Device view')),
+    const waiting=project.modelDownload?.pending;
+    const wholeDevice=!waiting&&(current.models?.length ?? 0)>0;
+    viewContext.hidden=!multiple&&!wholeDevice&&!waiting;
+    viewContext.replaceChildren(create('span',waiting?tr('主控预览','Controller preview'):wholeDevice?tr('整机视图','Whole-device view'):tr('设备视图','Device view')),
       create('strong',`${tr('所选主控','Selected controller')}：${identity.name}`));
     const title=doc.getElementById('stage-title');if(title)title.textContent=wholeDevice?`${current.name} · ${tr('整机','Assembly')}`:controllerIdentity(project.controller.getTarget('primary'),getProduct).name;
     const primary=workbench.getControllerContext('primary');
@@ -388,6 +389,9 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   workbench.getControllerContext=(id)=>project.getControllerContext(id,{locale:doc.documentElement.lang});
   Object.defineProperty(workbench,'selectedControllerId',{configurable:true,get:()=>firmwareController});
   workbench.refreshControllerSelection=()=>paintControllerSelection({focus:false});
+  if(project.modelDownload)cleanups.push(project.modelDownload.subscribe(({phase})=>{
+    if(phase==='ready')paintControllerSelection();
+  }));
   function refreshFirmwareTargets() {
     const current=project.listTargets();
     const roster=ownsControllerRoster(project.controller.get());
@@ -512,6 +516,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       return ()=>{active=false;refreshId++;offPrimary();offSecondary();offProject();};
     };
     const models=mountProjectModels({container:modelResource,controller:project.controller,sceneView,store:project.store,
+      modelDownload:project.modelDownload,
       inspectPeripheral:workbench.inspectObject,
       controllerLabel:id=>{
         const target=workbench.getControllerContext(id);

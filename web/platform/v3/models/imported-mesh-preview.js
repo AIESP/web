@@ -96,20 +96,34 @@ export function createMeshProjection(source) {
   // Instances can share geometry and materials. A color edit is local to
   // the selected node and must not tint other instances of the same mesh.
   const materialEdits=new Map();
-  function applyColor(mesh,color){
-    const edit=materialEdits.get(mesh);
-    if(color){
-      if(!edit){
-        materialEdits.set(mesh,mesh.material);
-        mesh.material=mesh.material.clone();
-        mesh.material.vertexColors=false;
+  function applyMaterial(mesh,color,opacity){
+    const original=materialEdits.get(mesh);
+    if(!color&&opacity===undefined){
+      if(original){
+        mesh.material.dispose();
+        mesh.material=original;
+        materialEdits.delete(mesh);
       }
-      mesh.material.color.set(color);
-    }else if(edit){
-      mesh.material.dispose();
-      mesh.material=edit;
-      materialEdits.delete(mesh);
+      return;
     }
+    const source=original??mesh.material;
+    if(!original){
+      materialEdits.set(mesh,source);
+      mesh.material=source.clone();
+    }
+    const material=mesh.material;
+    const vertexColors=color?false:source.vertexColors;
+    const transparent=opacity===undefined?source.transparent:opacity<1;
+    const alphaTest=opacity===undefined?source.alphaTest:0;
+    if(material.transparent!==transparent||material.vertexColors!==vertexColors||material.alphaTest!==alphaTest)
+      material.needsUpdate=true;
+    if(color)material.color.set(color);
+    else material.color.copy(source.color);
+    material.vertexColors=vertexColors;
+    material.opacity=opacity??source.opacity;
+    material.transparent=transparent;
+    material.alphaTest=alphaTest;
+    material.depthWrite=opacity===undefined?source.depthWrite:!transparent;
   }
   let mounted = null;
   for (const instance of source.instances) {
@@ -148,7 +162,7 @@ export function createMeshProjection(source) {
         for (const mesh of object.children) {
           if (mesh.isMesh) {
             mesh.userData.modelSelection=object.userData.modelSelection;
-            applyColor(mesh,placement?.color??model.color);
+            applyMaterial(mesh,placement?.color??model.color,placement?.opacity??model.opacity);
           }
         }
         let slot = slots.get(id);

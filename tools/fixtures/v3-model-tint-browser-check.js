@@ -14,11 +14,19 @@ async page=>{
  const changed=await v();
  const strip=m=>m.placements.filter(o=>o.nodeId!=='frame');
  if(JSON.stringify(strip(original))!==JSON.stringify(strip(changed)))throw Error('changed sibling');
- const reset=form.locator('.v3-mesh-tint button');
+ const opacity=form.getByLabel('不透明度',{exact:true});
+ await opacity.fill('45');
+ await apply.click();
+ await page.waitForFunction(()=>aiespWorkbench.getProject().models[0].placements.some(o=>o.nodeId==='frame'&&o.opacity===0.45));
+ const tinted=await v();
+ const node=tinted.placements.find(o=>o.nodeId==='frame');
+ if(node.color!=='#ff1133'||node.pose||JSON.stringify(strip(tinted))!==JSON.stringify(strip(original)))throw Error('Opacity changed the color, pose or another part');
+ const reset=form.getByRole('button',{name:'恢复原色',exact:true});
  await reset.click({timeout:5000});
+ await form.getByRole('button',{name:'恢复继承的不透明度'}).click();
  await apply.click({timeout:7000});
  await page.waitForFunction(()=>!aiespWorkbench.getProject().models[0].placements.some(o=>o.nodeId==='frame'&&o.color),null,{timeout:5000});
  const restored=await v();
  if(JSON.stringify(original)!==JSON.stringify(restored))throw Error('Restore must preserve order, pose and mounting');
- return {color:changed.placements.find(t=>t.nodeId==='frame')?.color,restored:JSON.stringify(original)===JSON.stringify(restored)};
+ return {opacity:node.opacity,color:changed.placements.find(t=>t.nodeId==='frame')?.color,restored:JSON.stringify(original)===JSON.stringify(restored)};
 }

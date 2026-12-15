@@ -48,7 +48,7 @@ export async function createWorkbenchServices({
   api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,createTargetRuntime,defaultExample=false,
   pageUrl=globalThis.location?.href,viewportWidth=()=>globalThis.innerWidth || 1440,
   storage,store,
-  browserFetch=globalThis.fetch,onStartupProgress,onError=()=>{},onProjectFirmware=()=>{},prepareFirmwareSource,recoverFirmwareSource,
+  browserFetch=globalThis.fetch,onStartupProgress,deferDemoModel=false,onError=()=>{},onProjectFirmware=()=>{},prepareFirmwareSource,recoverFirmwareSource,
   replacePageUrl=url=>globalThis.history?.replaceState(null,'',url),
 }) {
   if (!pageUrl) throw projectError('NO_PAGE_URL','The project workbench requires a page URL.');
@@ -69,19 +69,28 @@ export async function createWorkbenchServices({
   const legacyKey = activeKey + ':legacy';
   let legacyProjectId = memoryGet(legacyKey);
   let loaded = null;
-  let initial = null;
+  let initial = null,modelDownload;
   if(demo){
     // Do not use openExample(): it can return a previously modified project.
     // Never recover from a failed preset by launching an arbitrary local file.
     const english=globalThis.document?.documentElement?.lang?.startsWith('en');
     const name=demo.runLap?(english?'Stackoma · Lap demo':'Stackoma · 绕圈演示'):'XIAO Robot Kit';
-    const receipt=await createProjectFromStarter({starter:demo.starter,name},{
-      store,validateScene:catalogValidator,fetchImpl:browserFetch,onProgress:onStartupProgress,
-    });
-    if(receipt.project.scene.productId!==demo.productId||receipt.project.workspace.guestNetwork!=='offline'){
+    const options={validateScene:catalogValidator,fetchImpl:browserFetch};
+    if(deferDemoModel&&demo.starter==='seeed-xiao-robot-kit'){
+      const [{prepareDemoModel},{prepareXiaoRobotDemo}]=await Promise.all([
+        import('./examples/demo-model.js'),import('./examples/seeed-xiao-robot-kit/starter.js'),
+      ]);
+      ({initial,download:modelDownload}=await prepareDemoModel({
+        template:await prepareXiaoRobotDemo(options),name,store,onError:error=>reports(onError,error),
+        whenPreviewReady:()=>workbench?.projectModels?.initialViewReady,
+      }));
+    }else{
+      const receipt=await createProjectFromStarter({starter:demo.starter,name},{store,...options,onProgress:onStartupProgress});
+      initial=loaded=receipt.project;
+    }
+    if(initial.scene.productId!==demo.productId||initial.workspace.guestNetwork!=='offline'){
       throw projectError('INVALID_EXAMPLE','The demo must use the expected controller and an offline guest.');
     }
-    initial=loaded=receipt.project;
   } else if (fragment.has('project')) initial = readProjectShare(fragment.get('project'),pageUrl);
   if (!initial && !fragment.has('scene') && memoryGet(activeKey)) {
     loaded = await store.load(memoryGet(activeKey));
@@ -105,6 +114,7 @@ export async function createWorkbenchServices({
   onStartupProgress?.({phase:'configure'});
   if(loaded)initial=await recoverMissingBuilds(initial,store,catalogValidator);
   const controller = createProjectController(initial,{validateScene:catalogValidator});
+  modelDownload?.watchProject(controller);
   const listeners = new Set();
   const publish = event => { for (const listener of listeners) reports(listener,event); };
   const runtimes = createControllerRuntimes({primary:api,createRuntime:createTargetRuntime,onEvent:publish,onError});
@@ -474,8 +484,10 @@ export async function createWorkbenchServices({
     } catch(error) { modelFailure(error); }
   };
   const meshTools = {
+    download:id=>modelDownload?.pending&&id===modelDownload.modelId?modelDownload.state:null,
     async inspect(input,transaction) {
       try {
+        if(modelDownload?.modelId===input.id)modelDownload.assertReady();
         const {readImportedMesh}=await import('./models/imported-mesh.js');
         const value=await readImportedMesh({...input,project:controller.get(),store,signal:transaction?.signal});
         transaction?.assertCurrent();
@@ -490,6 +502,7 @@ export async function createWorkbenchServices({
     location.hash=fragment.toString();replacePageUrl(location.href);
   };
   const saveProjectNow = async ({scene,layout:ui}={}) => {
+    modelDownload?.assertReady();
     const current = controller.get();
     const actual = scene ?? state.scene;
     const updates = [];
@@ -512,7 +525,7 @@ export async function createWorkbenchServices({
     const expected=controller.getContext();
     return exclusive(async()=>{
       const current=controller.getContext();
-      if (options.background && (expected.projectId!==current.projectId || expected.epoch!==current.epoch)) return null;
+      if (options.background && (modelDownload?.pending || expected.projectId!==current.projectId || expected.epoch!==current.epoch)) return null;
       assertProjectContext(current,expected,{allowRevisionAdvance:true});
       if (options.scene&&!same(coreScene(options.scene),coreScene(state.scene))) {
         if (options.background) return null;
@@ -725,10 +738,13 @@ export async function createWorkbenchServices({
     return {id,summary:value.summary?.slice(0,500),revision:value.hardwareRevision,facts,sources,
       matchedFacts:matched.length,omittedFacts:matched.length-facts.length,limitations,updatedAt:value.updatedAt};
   }
-  const createStarter=(args,tx)=>createProjectFromStarter(args,{
-    controller,fresh,catalog,store,validateScene:catalogValidator,fetchImpl:browserFetch,
-    ...(tx?{checkCurrent:()=>tx.assertCurrent(),commit:operation=>tx.commit(operation)}:{}),
-  });
+  const createStarter=(args,tx)=>{
+    if(args.starter==='copy')modelDownload?.assertReady();
+    return createProjectFromStarter(args,{
+      controller,fresh,catalog,store,validateScene:catalogValidator,fetchImpl:browserFetch,
+      ...(tx?{checkCurrent:()=>tx.assertCurrent(),commit:operation=>tx.commit(operation)}:{}),
+    });
+  };
   const unbindTools = registerWorkbenchTools({registry,controller,api,catalog,runtimeAction,firmware,system,timeline,runtimes,
     targets:{list:()=>listProjectTargets(controller.get()),add:addTarget,remove:removeTarget,configure:configureTarget,
       select:(id,options)=>workbench?.selectController ? workbench.selectController(id,options) : selectController(id,options)},
@@ -738,7 +754,10 @@ export async function createWorkbenchServices({
     openPanel:id=>!!workbench?.openPanel(id),inspectObject:selection=>workbench?.inspectObject?.(selection),
     setWorkbenchSpace:async space=>{await workbench.setSpace(space);return {space:workbench.space,panel:workbench.stage,deviceView:state.scene?.view?.deviceView};},
     viewDevice:options=>workbench.viewDevice(options),
-    captureDevice:options=>workbench.captureDevice(options),
+    captureDevice:options=>{
+      if(!options?.runtime)modelDownload?.assertReady();
+      return workbench.captureDevice(options);
+    },
     createStarter,saveLocalProject:()=>workbench.saveProject(),
     downloadProject:checkCurrent=>workbench.downloadProject({zipOnly:true,checkCurrent}),
     downloadManual:checkCurrent=>workbench.downloadManual({checkCurrent,flushSource:false}),
@@ -749,6 +768,7 @@ export async function createWorkbenchServices({
   });
   const noArgs={type:'object',properties:{},additionalProperties:false};
   const unbindEditorTools=registerModelEditorTools({registry,controller,store,system,catalog,configureTarget,
+    getModelDownload:meshTools.download,
     getTargetScene:id=>id==='primary'?getScene():controller.getTarget(id).scene,
     openPanel:id=>!!workbench?.openPanel(id),getModelEditor:()=>workbench?.projectModels??null,
     getObserverCamera:()=>workbench?.observerCamera??null});
@@ -759,7 +779,7 @@ export async function createWorkbenchServices({
   ]) registry.register({name,description,inputSchema:noArgs,mutates:true,advancesEpoch},handler);
 
   const project = {
-    controller,store,createProject:fresh,createStarter,importProject,exportProject,openExample,
+    controller,store,modelDownload,createProject:fresh,createStarter,importProject,exportProject,openExample,
     listTargets:()=>listProjectTargets(controller.get()),
     addTarget,
     configureTarget,
@@ -837,13 +857,13 @@ export async function createWorkbenchServices({
               {type:'set',field:'resources',value:[...latest.resources.filter(item=>item.type!=='firmware-file'||item.group!=='import'),...recorded.resources.filter(item=>item.type==='firmware-file'&&item.group==='import')]},
             ]);
             controller.beginEpoch({external:true});
-            await saveProjectNow({scene:controller.get().scene});
+            if(!modelDownload?.pending)await saveProjectNow({scene:controller.get().scene});
             await releaseInputs();
             await api.configureProject(uiScene(controller.get()),await namespace(controller.get()),{system:systemOf(controller.get())});
             state=await api.observe();capabilities=await api.capabilities();
           }
           if(isCurrent())await reflectFirmware(source);
-          return await saveProjectNow({scene:state.scene});
+          return modelDownload?.pending ? null : await saveProjectNow({scene:state.scene});
         } finally {managed--;}
       });
     },
@@ -899,9 +919,10 @@ export async function createWorkbenchServices({
         } finally { managed--; }
       });
     },
-    async exportBundle(value) { return store.exportBundle(value); },
+    async exportBundle(value) { modelDownload?.assertReady();return store.exportBundle(value); },
     async exportZip(value=controller.get()) {
       const {createProjectZip}=await import('./project-zip.js');
+      modelDownload?.assertReady();
       return createProjectZip(importProject(value,{validateScene:catalogValidator}),{getAsset:hash=>store.getAsset(hash)});
     },
     async importArchive(input) {
@@ -928,6 +949,7 @@ export async function createWorkbenchServices({
     demo,
     ...(demo?{
       async saveDemoCopy(name){
+        modelDownload?.assertReady();
         if(!storage)throw projectError('STORAGE_UNAVAILABLE','Cannot open a saved copy. Download a project ZIP instead.');
         const value=forkProjectDocument({...controller.get(),checkpoints:[]},{name});
         const assets=new Map();
@@ -960,7 +982,7 @@ export async function createWorkbenchServices({
     }
     state=await api.observe(); capabilities=await api.capabilities();
     await reflectFirmware(configured?.localSource??await firmware.selectedLocalSource(controller.get()));
-    await saveProjectNow();
+    if(!modelDownload)await saveProjectNow();
   } finally { managed--; }
 
   return {
@@ -968,6 +990,6 @@ export async function createWorkbenchServices({
     setWorkbench(value) { workbench=value;if(controller.get().workspace.ui)workbench?.restoreLayout?.(controller.get().workspace.ui); },
     subscribe(listener) { listeners.add(listener); return ()=>listeners.delete(listener); },
     get sourceRecovery() { return sourceRecovery ? {...sourceRecovery} : null; },
-    dispose() { unsub(); unbindEditorTools();unbindTools(); registry.close(); timeline.dispose(); store.close(); listeners.clear(); return runtimes.dispose(); },
+    dispose() { modelDownload?.dispose();unsub(); unbindEditorTools();unbindTools(); registry.close(); timeline.dispose(); store.close(); listeners.clear(); return runtimes.dispose(); },
   };
 }

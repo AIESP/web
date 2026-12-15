@@ -60,12 +60,13 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
           throw failure(code,status===408||status===429||status>=500);
         }
         const type=response.headers.get('content-type')||'';
+        // A compatible gateway can drop only the opening <think> marker
+        // on tool turns. Keep that ambiguous preamble out of the transcript.
+        const ambiguous=protocol==='openai-compatible'&&/deepseek/i.test(model)&&!!effect.tools?.length;
         if(type.includes('text/event-stream')){
           const emitter=secretSafeEmitter(apiKey,onText);
-          const guard=protocolGuard(emitter.append);
-          const result=validateReply(await parseStream(response,protocol,{request,onText:guard.append,activity}),effect.tools,true);
+          const result=validateReply(await parseStream(response,protocol,{request,onText:emitter.append,activity,ambiguous}),effect.tools,true);
           request.signal.throwIfAborted();
-          guard.flush();
           emitter.flush();
           return redact(result);
         }
@@ -75,7 +76,12 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         if(data?.error)throw modelStreamError(data.error);
         if(protocol==='anthropic'?Array.isArray(data?.content)&&data.content.some(block=>block?.type==='thinking'):
           data?.choices?.[0]?.message?.reasoning_content||data?.choices?.[0]?.message?.reasoning)activity('thinking');
-        const result=validateReply(protocol==='anthropic'?anthropicResponse(data):openaiResponse(data),effect.tools);
+        const reply=protocol==='anthropic'?anthropicResponse(data):openaiResponse(data);
+        if(dsmlMarker.test(reply.text))throw failure('MODEL_TOOL_FORMAT');
+        const visible=replyText({activity,ambiguous});
+        visible.append(reply.text);
+        reply.text=visible.finish(reply.toolCalls.length>0);
+        const result=validateReply(reply,effect.tools);
         if(result.text||result.toolCalls.length)activity('responding');
         if(result.text)onText(redact(result.text));
         return redact(result);
@@ -362,18 +368,71 @@ async function readBody(response,request,consume){
   }
 }
 
-async function parseStream(response,protocol,{request,onText,activity}){
+// Only a leading reasoning block is protocol syntax. Once an answer
+// starts, code examples, HTML and Markdown pass through unchanged.
+function replyText({activity,onText=()=>{},ambiguous=false}){
+  const markers=['<think>','<thinking>','</think>','</thinking>'];
+  let mode='start',pending='',text='';
+  function emit(value){
+    if(!value)return;
+    activity('responding');
+    text+=value;
+    onText(value);
+  }
+  function append(value){
+    if(typeof value!=='string'||!value)return;
+    if(mode==='answer')return emit(value);
+    let from=Math.max(0,pending.length-11);
+    pending+=value;
+    while(pending){
+      if(mode==='start'){
+        const prefix=pending.trimStart().slice(0,12).toLowerCase();
+        if(!prefix||markers.some(tag=>tag!==prefix&&tag.startsWith(prefix)))return;
+        if(markers.some(tag=>prefix.startsWith(tag)))mode='hidden';
+        else if(ambiguous)mode='uncertain';
+        else break;
+      }
+      const close=/<\/think(?:ing)?>/i.exec(pending.slice(from));
+      if(!close){
+        if(mode==='hidden'){
+          activity('thinking');
+          pending=pending.slice(-11);
+        }else activity('responding');
+        return;
+      }
+      const end=from+close.index;
+      if(mode==='uncertain'){
+        const before=pending.slice(0,end);
+        // A marker in a fenced or inline code example is plain text.
+        if((before.match(/`/g)?.length??0)%2||/<think(?:ing)?>/i.test(before))break;
+      }
+      activity('thinking');
+      pending=pending.slice(end+close[0].length);
+      mode='start';ambiguous=false;from=0;
+    }
+    if(pending){mode='answer';emit(pending);pending='';}
+  }
+  return {
+    append,
+    reasoning(){ambiguous=false;activity('thinking');},
+    finish(hasCalls){
+      // Without either boundary an unstructured tool preamble cannot
+      // be distinguished from reasoning. Show the tool receipt instead.
+      if(mode!=='hidden'&&!(mode==='uncertain'&&hasCalls))emit(pending);
+      return text;
+    },
+  };
+}
+
+async function parseStream(response,protocol,{request,onText,activity,ambiguous}){
   const decoder=new TextDecoder();
   let buffer='';
   let ended=false;
   let terminal=false;
   const result={text:'',toolCalls:[],inputTokens:null,outputTokens:null};const calls=new Map();
-  function appendText(value){
-    if(typeof value!=='string'||!value)return;
-    activity('responding');
-    result.text+=value;
-    onText(value);
-  }
+  const visible=replyText({activity,onText,ambiguous});
+  const guard=protocolGuard(visible.append);
+  function appendText(value){if(typeof value==='string'&&value)guard.append(value);}
   function ingest(data){
     if(data==='[DONE]'){ended=true;terminal=true;return;}
     let chunk;try{chunk=JSON.parse(data);}catch{throw failure('INVALID_MODEL_STREAM');}
@@ -408,7 +467,7 @@ async function parseStream(response,protocol,{request,onText,activity}){
       if(delta?.refusal)throw failure('MODEL_REFUSED');
       if(delta?.tool_calls!=null&&!Array.isArray(delta.tool_calls))throw failure('INVALID_MODEL_STREAM');
       if((typeof delta?.reasoning_content==='string'&&delta.reasoning_content)||
-        (typeof delta?.reasoning==='string'&&delta.reasoning))activity('thinking');
+        (typeof delta?.reasoning==='string'&&delta.reasoning))visible.reasoning();
       appendText(delta?.content);
       for(const part of delta?.tool_calls||[]){
         if(!Number.isInteger(part?.index)||part.index<0||part.index>15)throw failure('INVALID_MODEL_STREAM');
@@ -437,6 +496,8 @@ async function parseStream(response,protocol,{request,onText,activity}){
     if(buffer.trim()){buffer+='\n\n';consume();}
   }
   if(!ended)throw failure('INCOMPLETE_MODEL_STREAM',true);
+  guard.flush();
+  result.text=visible.finish(calls.size>0);
   result.toolCalls=[...calls.entries()].sort(([a],[b])=>a-b).map(([,call])=>({id:call.id,name:call.name,arguments:call.arguments||call.initial||{}}));
   return result;
 }

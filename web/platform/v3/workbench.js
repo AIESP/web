@@ -1,3 +1,4 @@
+import {mountDownloadIndicator} from './examples/download-indicator.js';
 import {openWorkflowGuide} from './workflow-guide.js';
 import {workbenchEntry} from '../shared-startup.js';
 import {projectError} from './project.js';
@@ -30,7 +31,7 @@ const AGENT_TOOL_LABELS = {
   model_context: ['读取模型列表','Read model list'],
   model_mesh_inspect: ['查看导入的部件','Inspect imported parts'],
   model_mesh_edit: ['修改导入的模型','Edit imported model'],
-  model_mesh_color: ['修改部件颜色','Change part colors'],
+  model_mesh_color: ['修改部件外观','Change part appearance'],
   firmware_build: ['编译固件', 'Building firmware'],
   firmware_load: ['装载固件', 'Loading firmware'],
   knowledge_read: ['查阅设备资料', 'Reading device references'],
@@ -89,6 +90,8 @@ const CAPTURE_ERRORS={
   SENSOR_MOUNT_UNAVAILABLE:['请打开仿真中的「场景」或检查相机安装位置。','Open Scene in Simulation or check the camera mount.'],
   NO_FRAME:['当前主控还没有输出屏幕画面。请先运行有屏幕输出的固件。','This controller has not rendered a frame. Run firmware that draws to the display first.'],
   DEVICE_VIEW_UNAVAILABLE:['请打开「设备」或「模型」的 3D 视图，等模型加载后再截图。','Open a 3D device or model view and wait for the model to load.'],
+  MODEL_DOWNLOADING:['整机模型正在下载。可先编辑源码和部件外观，模型就绪后再执行此操作。','The assembly is downloading. Edit code and part materials now, then retry when ready.'],
+  MODEL_DOWNLOAD_FAILED:['请在右上角重新下载整机模型，再执行此操作。','Retry the model download in the header before this operation.'],
   CAPTURE_UNAVAILABLE:['无法截取该画面。请检查主控的屏幕支持和当前视图。','Could not capture the image. Check the display and view.'],
   CAMERA_UNAVAILABLE:['相机尚未就绪，请检查场景是否已经加载。','The camera is not ready. Check whether the scene has loaded.'],
 };
@@ -123,7 +126,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   let markdownRenderer,markdownLoad,markdownFrame,markdownReply;
   let projectSavePromise;
   let agentOperation,resumeRecord;
-  const demo=services.project?.demo;
+  const demo=services.project?.demo,modelDownload=services.project?.modelDownload;
   const checkpointStore=createTaskCheckpointStore({getContext:currentContext,maxBytes:2*1024*1024,...(demo?{indexedDB:null}:{})});
   const taskTime=new Intl.DateTimeFormat(aiLanguage?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
   let connectionStorePromise,projectDiagram,serviceEventsStop,pendingSourceRecovery,agentDiscovery;
@@ -562,6 +565,10 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
   const projectEntries={};for(const [id,label]of Object.entries(menuActions)){const entry=button(label,'v3-menu-item');entry.dataset.projectAction=id;entry.setAttribute('role','menuitem');entry.addEventListener('click',()=>{closeMenus();void projectAction(id);});projectMenu.append(entry);projectEntries[id]=entry;}
   if(demo){
+    if(modelDownload?.pending)cleanups.push(mountDownloadIndicator({
+      download:modelDownload,actions:globalActions,projectMenu,entries:projectEntries,tr:aiText,text,button,
+      onReady(){paintLayout();paintProject();scheduleSave();},
+    }));
     share.title=demo.runLap?aiText('分享从起点发车的演示链接','Share a link to a fresh lap')
       :aiText('分享原始示例，不含当前修改','Share the original example without edits');
     projectButton.title=aiText('演示只保留到本页关闭。选择“另存为项目并打开”可保留修改。','Temporary demo. Save a copy to keep your edits.');
@@ -679,8 +686,13 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     document.body.dataset.responsiveBand=band;document.body.dataset.workbenchOverlay=overlay||'';main.style.setProperty('--v3-resource-width',`${sizes.left}px`);main.style.setProperty('--v3-ai-width',`${sizes.right}px`);workspace.inert=band!=='desktop'&&!!overlay;main.dataset.resourceOpen=String(pinnedResources()?resourcePinned&&overlay!=='ai':overlay==='resources');main.dataset.aiOpen=String(band==='desktop'?aiPinned:overlay==='ai');scrim.hidden=band==='desktop'||!overlay;
     sidebar.inert=pinnedResources()?!resourcePinned||overlay==='ai':overlay!=='resources';ai.inert=band==='desktop'?!aiPinned:overlay!=='ai';
     if(band==='mobile'){moreMenu.append(pause,restart,share,help,settings);}else{runtimeControls.insertBefore(pause,clock);runtimeControls.insertBefore(restart,clock);globalActions.insertBefore(share,more);globalActions.insertBefore(help,more);globalActions.insertBefore(settings,more);}
-    header.dataset.linksOverflow=String(band!=='desktop');
-    for(const link of headerLinks){const target=band==='desktop'?globalActions:moreMenu;if(link.parentElement!==target){const toggle=link.querySelector('[data-menu-toggle]'),menu=link.querySelector('[data-menu-panel]');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');if(target===globalActions)target.insertBefore(link,help);else target.append(link);}}
+    // Use the existing overflow menu during the transfer, keeping space
+    // for the mode tabs even with wider translated labels.
+    if(modelDownload?.pending&&band!=='mobile')moreMenu.prepend(share);
+    const overflow=band!=='desktop'||!!modelDownload?.pending;
+    if(!overflow&&!moreMenu.hidden)closeMenus();
+    header.dataset.linksOverflow=String(overflow);
+    for(const link of headerLinks){const target=overflow?moreMenu:globalActions;if(link.parentElement!==target){const toggle=link.querySelector('[data-menu-toggle]'),menu=link.querySelector('[data-menu-panel]');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');if(target===globalActions)target.insertBefore(link,share);else target.append(link);}}
     for(const entry of mobileNav.children)entry.setAttribute('aria-current',(entry.dataset.mobileView===(overlay||'workbench'))?'page':'false');
   }
   async function showKitAssembly(){
@@ -825,6 +837,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     saving=true;
     const pending=(async()=>{
       await saveSource({quiet:true});
+      if(background&&modelDownload?.pending)return null;
       const value=service.controller.get(),receipt=service.saveProject
         ? await service.saveProject({scene:structuredClone(getScene()),layout:getLayout(),background})
         : await service.store.save(syncProjectDocument());
@@ -846,7 +859,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     finally { projectSavePromise=null;saving=false; }
   }
 
-  function paintProject(){const service=serviceSet.project,value=service?.controller?.get?.();sceneContent.dataset.sceneConfigured=String(!!value?.workspace?.playground);projectButton.querySelector('span').textContent=value?.name||aiText('未命名项目',"Untitled project");saveState.textContent=saveFooter.textContent=demo?aiText('仅本页有效','Temporary demo'):value?projectStatus:aiText('场景自动保存',"Scene autosave");projectSummary.textContent=value?aiText(`${Object.keys(value.files).length} 个源文件 · 修订 ${value.revision}`,`${Object.keys(value.files).length} source files · revision ${value.revision}`):aiText('项目服务未连接；现有设备与场景仍可使用。',"Project service unavailable. The current device and scene are still usable.");for(const entry of Object.values(projectEntries))entry.disabled=!value;newFile.disabled=!value;saveCode.disabled=!value||!selectedFile;renderFiles();toolsFooter.textContent=serviceSet.registry?aiText('项目工具已连接',"Project tools connected"):aiText('项目工具未连接',"Project tools unavailable");showSourceRecovery();}
+  function paintProject(){const service=serviceSet.project,value=service?.controller?.get?.();sceneContent.dataset.sceneConfigured=String(!!value?.workspace?.playground);projectButton.querySelector('span').textContent=value?.name||aiText('未命名项目',"Untitled project");saveState.textContent=saveFooter.textContent=demo?aiText('仅本页有效','Temporary demo'):value?projectStatus:aiText('场景自动保存',"Scene autosave");projectSummary.textContent=value?aiText(`${Object.keys(value.files).length} 个源文件 · 修订 ${value.revision}`,`${Object.keys(value.files).length} source files · revision ${value.revision}`):aiText('项目服务未连接；现有设备与场景仍可使用。',"Project service unavailable. The current device and scene are still usable.");for(const entry of Object.values(projectEntries))entry.disabled=!value||entry.hasAttribute('data-waits-for-model');newFile.disabled=!value;saveCode.disabled=!value||!selectedFile;renderFiles();toolsFooter.textContent=serviceSet.registry?aiText('项目工具已连接',"Project tools connected"):aiText('项目工具未连接',"Project tools unavailable");showSourceRecovery();}
   function renderFiles(){
     const value=serviceSet.project?.controller?.get?.(),files=value?.files ?? {};
     renderSourceMatches();
@@ -1115,6 +1128,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     }finally{finish?.();}
   }
   async function createManualFile({checkCurrent=()=>{},flushSource=true}={}){
+    modelDownload?.assertReady();
     if(flushSource)await saveSource({quiet:true});checkCurrent();
     const service=projectService(),context=service.controller.getContext();
     const current=()=>{checkCurrent();if(!sameContext(context,service.controller.getContext()))throw new Error(aiText('项目在导出期间发生变化，请重新导出。','The project changed during export. Please export again.'));};
@@ -1407,8 +1421,13 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
             const parts=result.value.parts,color=parts[0].color;
             const names=parts.slice(0,6).map(part=>bounded(part.name,60)).join(aiText('、',', '));
             call.state.textContent=aiText('已修改 '+parts.length+' 个部件',parts.length+' parts updated');
-            call.time.after(text('span','v3-task-evidence',names+(parts.length>6?'…':'')+' · '+
-              (color?.toUpperCase()||aiText('已清除单独配色','Overrides cleared'))));
+            const evidence=[names+(parts.length>6?'…':'')];
+            if(!result.value.opacityOnly)evidence.push(color?.toUpperCase()||aiText('颜色随原材质','Color inherited'));
+            const opacity=parts[0].opacity;
+            if(opacity!==undefined&&parts.every(part=>part.opacity===opacity))
+              evidence.push(opacity===null?aiText('不透明度随原材质','Opacity inherited'):
+                aiText('不透明度 ','Opacity ')+Math.round(opacity*100)+'%');
+            call.time.after(text('span','v3-task-evidence',evidence.join(' · ')));
           }
           if(result?.ok&&toolName==='playground_lap_run'){
             const lap=result.value;

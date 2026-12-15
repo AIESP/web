@@ -154,31 +154,37 @@ export function validateModelProductBindings(value, nodes) {
   });
 }
 
+function meshOpacity(value) {
+  if(!Number.isFinite(value)||value<0||value>1)invalid('Opacity must be a number from 0 to 1.');
+  return value;
+}
+
 function meshColor(color) {
   if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))invalid('Use a #RRGGBB mesh color.');
   return color.toLowerCase();
 }
 
 export function validateImportedMeshModel(value) {
-  fields(value, ['kind','id','name','assemblyId','assetId','pose','nodes','placements','mount','source','productBindings','bindingPresets','color'], 'Imported mesh');
+  fields(value, ['kind','id','name','assemblyId','assetId','pose','nodes','placements','mount','source','productBindings','bindingPresets','color','opacity'], 'Imported mesh');
   if (value.kind !== IMPORTED_MESH_KIND) invalid('Expected an imported mesh.');
   const {nodes, byId} = declaredNodes(value.nodes);
   const placements = value.placements ?? [];
   if (!Array.isArray(placements) || placements.length > nodes.length) invalid('Invalid imported mesh node placements.');
   const placed = new Set();
   const normalizedPlacements = Array.from(placements, item => {
-    fields(item, ['nodeId','pose','mount','name','visible','parentId','color'], 'Imported node placement');
+    fields(item, ['nodeId','pose','mount','name','visible','parentId','color','opacity'], 'Imported node placement');
     if (!byId.has(item.nodeId) || placed.has(item.nodeId) ||
-        !['pose','mount','name','visible','parentId','color'].some(key=>Object.hasOwn(item,key))) {
+        !['pose','mount','name','visible','parentId','color','opacity'].some(key=>Object.hasOwn(item,key))) {
       invalid('Each node placement must address a distinct imported node and supply an edit.');
     }
     placed.add(item.nodeId);
-    if(item.color!==undefined&&!byId.get(item.nodeId).mesh)invalid('Choose a mesh part or set the assembly color.');
+    if((item.color!==undefined||item.opacity!==undefined)&&!byId.get(item.nodeId).mesh)invalid('Choose a mesh part or set the assembly color.');
     if (item.visible!==undefined && typeof item.visible!=='boolean') invalid('Node visibility must be a boolean.');
     if (item.parentId!==undefined && item.parentId!==null && !byId.has(item.parentId)) invalid('Node parent must exist.');
     return {
       nodeId:item.nodeId,
       ...(item.color===undefined?{}:{color:meshColor(item.color)}),
+      ...(item.opacity===undefined?{}:{opacity:meshOpacity(item.opacity)}),
       ...(item.pose === undefined ? {} : {pose:validateMeshPose(item.pose)}),
       ...(item.mount === undefined ? {} : {mount:mount(item.mount)}),
       ...(item.name === undefined ? {} : {name:labelText(item.name,'Part name',160)}),
@@ -208,6 +214,7 @@ export function validateImportedMeshModel(value) {
     ...(value.assemblyId === undefined ? {} : {assemblyId:identifier(value.assemblyId, 'Model assembly')}),
     assetId:identifier(value.assetId, 'Mesh asset', RESOURCE_ID),
     ...(value.color===undefined?{}:{color:meshColor(value.color)}),
+    ...(value.opacity===undefined?{}:{opacity:meshOpacity(value.opacity)}),
     pose:validateMeshPose(value.pose ?? identityMeshPose()),
     nodes,
     ...(value.productBindings === undefined ? {} : {productBindings:validateModelProductBindings(value.productBindings,nodes)}),

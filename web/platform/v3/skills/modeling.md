@@ -6,7 +6,11 @@
 
 导入模型使用 `model_mesh_sources`、`model_mesh_import`，仅读取项目中已有的本地资源。支持 GLB、glTF 与本地依赖、STL 和 OBJ/MTL；STL/OBJ 必须指定单位和向上轴。SketchUp 请先导出支持的网格格式；原生 SKP/STEP、贴图、动画和压缩扩展尚不支持。用 `model_mesh_inspect` 小页查询具体节点，用 `model_mesh_edit` 修改局部 pose、名称或父节点。`visible:false` 从装配移除源部件，保留原文件以便恢复。
 
-给导入的部件改色时，先看 `model_context` 返回的 `colorParts`，按显示名称选取 `nodeId`。如有更多节点，用 `model_mesh_inspect` 从 `nextOffset` 续查。对同一模型中的同色部件，一次调用 `model_mesh_color`，传入模型 `id`、部件数组 `nodeIds` 和颜色 `color`（`#RRGGBB`）。例如「前腿改成黄色」包含左右两侧的前腿和前腿臂，保留电机和车轮原色。若指定左侧、单个部件或明确编号，只改指定范围。结果中的 `parts` 列出保存的配色。将 `color` 设为 `null` 可以清除这些部件的独立配色，恢复继承。仅在明确要求整机默认颜色时才省略 `model_mesh_edit` 的 `nodeId`。改色无需编译固件。
+参数化部件也可以设置颜色和不透明度。先用 `model_part_read` 读取原件，再用 `model_part_set` 保留未修改的字段。新建部件用 `model_save`，在 parts 中指定各自的 `color` 与 `opacity`。可用 `#RRGGBBAA` 同时传入两者，避免再指定 opacity。
+
+若 `model_context` 中有 `download` 字段，部件名称和外观已可编辑。整机截图、测量、保存和导出需要等模型下载完毕。下载失败时可在右上角重试，无需刷新页面。
+
+给导入的部件改色时，先看 `model_context` 返回的 `colorParts`，按显示名称选取 `nodeId`。如有更多节点，用 `model_mesh_inspect` 从 `nextOffset` 续查。对同一模型中的同色部件，一次调用 `model_mesh_color`，传入模型 `id`、部件数组 `nodeIds` 和颜色 `color`（`#RRGGBB`），也可单独或同时设置不透明度 `opacity`（0 到 1）。例如「前腿改成黄色」包含左右两侧的前腿和前腿臂，保留电机和车轮原色。若指定左侧、单个部件或明确编号，只改指定范围。结果中的 `parts` 列出保存的配色。「前腿改成半透明深橙色」可同时设置 `color: "#FF8C00"` 和 `opacity: 0.5`。透明度 30% 对应不透明度 0.7。也可传 `#RRGGBBAA`，此时省略 `opacity`。未指定的属性保持不变。把两个属性都设为 `null` 可恢复继承的材质。仅在明确要求整机默认颜色时才省略 `model_mesh_edit` 的 `nodeId`。改色无需编译固件。
 
 `model_product_bindings` 查询机械节点与实际主控的标准产品模型关联。用 `model_product_binding_set` 显式设置或解除关联；不要按用户导入文件的节点名称猜测电子产品。电子外观绑定与真实刚体安装分开管理。
 

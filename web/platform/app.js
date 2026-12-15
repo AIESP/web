@@ -1533,7 +1533,7 @@ async function init(workbenchModules) {
       return current;
     };
     const releaseViewInputs=async()=>{sceneView.releaseInputs();await releaseHumanInputs();};
-    const services=await createWorkbenchServices({api,catalog,getScene,onStartupProgress,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
+    const services=await createWorkbenchServices({api,catalog,getScene,onStartupProgress,deferDemoModel:true,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
       prepareFirmwareSource:(source,options)=>prepareBurnerSource(source,options),
       recoverFirmwareSource:async(error,source)=>{
         if(!firmwareRecoverySource(error,source))return false;
@@ -1581,14 +1581,16 @@ async function init(workbenchModules) {
     pageAutosave?.dispose();
     pageAutosave=null;
     window.addEventListener('pagehide',()=>{unmountFeatures();workbench.dispose();services.dispose();},{once:true});
-    // The host controller is drawn first. Let the project's assembly replace
-    // it before exposing either the canvas or the workbench automation API.
-    await workbench.projectModels?.initialViewReady;
+    // A staged demo has verified electronics and part metadata. Let the
+    // actual workbench open before fetching its large presentation asset.
+    const download=services.project.modelDownload;
+    if(!download)await workbench.projectModels?.initialViewReady;
     if(demo?.runLap)await workbench.setSpace('simulate');
     else if(demo)await workbench.showKitAssembly();
     Object.defineProperty(window,'aiespWorkbench',{value:workbench,configurable:true});
     delete document.documentElement.dataset.v3Startup;
     document.getElementById('v3-startup')?.remove();
+    if(download)void download.start();
     if(demo){
       try { if(demo.runLap)await startStackomaLap(services,workbench.guidedLap); }
       catch(error) { report(error,{kind:'startup'}); }

@@ -244,7 +244,7 @@ test('a browser without a compatible compiler never advertises one, including ex
 test('a color request offers mesh inspection and editing on the first turn even after a kit name',()=>{
   const names=['model_part_read','model_part_set','model_mesh_edit','model_mesh_inspect','model_context','model_mesh_color',
     'project_create','model_product_bindings','model_kit_mounts','serial_commands_read','run_signals','firmware_build'];
-  for(const prompt of ['前腿改成黄色','XIAO Robot Kit 的机身改成蓝色','把机器人套件的手机支架换色','recolor the phone mount red']){
+  for(const prompt of ['前腿改成黄色','前腿改成半透明深橙色','机身不透明度设成 45%','set opacity to 0.5','XIAO Robot Kit 的机身改成蓝色','把机器人套件的手机支架换色','recolor the phone mount red']){
     const discovery=createToolDiscovery(names.map(name=>({name})),{prompt});
     const enabled=discovery.snapshot().enabledNames;
     for(const name of names.slice(0,6))assert(enabled.includes(name));

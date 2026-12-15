@@ -193,3 +193,39 @@ test('one GLB instance color never mutates shared materials and restores precise
     assert.equal(disposed,1);
   }finally{projection.dispose();}
 });
+
+test('mesh opacity is per instance, inherits independently of color, and restores authored glTF alpha',()=>{
+  for(const alphaMode of ['OPAQUE','MASK','BLEND']){
+    const source=decodeGlbMesh(triangleGlb(doc=>{
+      doc.nodes[0].children.push(2);
+      doc.nodes.push({name:'left-arm',mesh:0});
+      doc.materials=[{alphaMode,alphaCutoff:0.38,pbrMetallicRoughness:{baseColorFactor:[1,0.7,0.2,0.8]}}];
+      doc.meshes[0].primitives[0].material=0;
+    }));
+    const projection=createMeshProjection(source);
+    new THREE.Group().add(projection.root);
+    try{
+      const model={id:'pair',pose:identityMeshPose(),placements:[]};
+      const place=()=>projection.place(model,new Map());
+      place();
+      const right=projection.meshNode('right-arm').children[0],left=projection.meshNode('left-arm').children[0];
+      const original=left.material,properties=m=>[m.opacity,m.transparent,m.depthWrite,m.alphaTest];
+      const base=properties(original);
+      assert.deepEqual(base,[alphaMode==='OPAQUE'?1:0.8,alphaMode==='BLEND',alphaMode!=='BLEND',alphaMode==='MASK'?0.38:0]);
+      model.placements=[{nodeId:'right-arm',opacity:0.5}];place();
+      assert.equal(right.material.color.getHexString(),original.color.getHexString());
+      assert.deepEqual(properties(right.material),[0.5,true,false,0]);
+      assert.equal(left.material,original);assert.deepEqual(properties(left.material),base);
+      model.opacity=0;model.placements[0]={nodeId:'right-arm',color:'#ff8c00',opacity:1};place();
+      assert.deepEqual(properties(left.material),[0,true,false,0]);
+      assert.deepEqual(properties(right.material),[1,false,true,0]);
+      delete model.placements[0].opacity;place();
+      assert.equal(right.material.color.getHexString(),'ff8c00');
+      assert.deepEqual(properties(right.material),[0,true,false,0]);
+      delete model.opacity;place();
+      assert.deepEqual(properties(right.material),base);assert.equal(left.material,original);
+      model.placements=[];place();
+      assert.equal(right.material,original);assert.deepEqual(properties(original),base);
+    }finally{projection.dispose();}
+  }
+});

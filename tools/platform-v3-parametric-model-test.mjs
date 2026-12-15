@@ -77,3 +77,30 @@ test('project geometry follows the servo frame, and edits and removal replace th
     head.material.dispose();
   }
 });
+
+test('parametric materials use the same opacity scale as imported parts, including zero alpha',()=>{
+  const standalone={...hat,jointId:undefined,productId:undefined};
+  const model=validateParametricModel({...standalone,parts:[
+    {...hat.parts[0],color:'#FF8C0080'},
+    {...hat.parts[1],opacity:0},
+  ]});
+  assert.equal(model.parts[0].color,'#ff8c00');
+  assert.equal(model.parts[0].opacity,128/255);
+  const layer=createProjectModelLayer(),root=new THREE.Group();
+  try{
+    layer.setHost({root,product,status:'ready'});
+    layer.setModels([model]);
+    const material=partId=>layer.getObject({modelId:model.id,partId}).material;
+    assert.equal(material('brim').opacity,128/255);
+    assert.equal(material('crown').opacity,0);
+    assert.equal(material('crown').transparent,true);
+    assert.equal(material('brim').depthWrite,false);
+    layer.setModels([standalone]);
+    assert.equal(material('crown').opacity,1);
+    assert.equal(material('crown').transparent,false);
+    assert.equal(material('brim').depthWrite,true);
+  }finally{layer.dispose();}
+  for(const options of [{opacity:-0.1},{opacity:1.1},{opacity:'50%'},{color:'#FF8C00AA',opacity:0.5}]){
+    assert.throws(()=>validateParametricModel({...hat,parts:[{...hat.parts[0],...options}]}),{code:'INVALID_PARAMETRIC_MODEL'});
+  }
+});

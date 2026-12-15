@@ -400,3 +400,103 @@ test('unassisted firmware verification failures retain an actionable error inste
     assert.equal(error.code,'FIRMWARE_AUTH_REQUIRED');assert.match(error.message,/Firmware panel/);return true;
   });
 });
+
+async function stagedXiao(t,fetchMesh){
+  const catalog=Object.fromEntries(await Promise.all(['products','accessories','firmwares'].map(async name=>[
+    name,JSON.parse(await readFile(new URL('../web/platform/catalog/'+name+'.json',import.meta.url),'utf8')).items,
+  ])));
+  const board='seeed-xiao-esp32s3-plus',primary=guest(board,catalog),access=[],requests=[];
+  const services=await createWorkbenchServices({api:primary,catalog,getScene:()=>createDefaultScene(catalog,board),
+    pageUrl:workbenchUrl+'&demo=seeed-xiao-robot-kit',deferDemoModel:true,
+    storage:{getItem:k=>access.push(k),setItem:k=>access.push(k)},replacePageUrl:()=>{},
+    browserFetch:async(url,options)=>{
+      const file=url.pathname.split('/').at(-1);
+      requests.push(file);
+      if(file==='robot.glb.gz')return fetchMesh(url,options);
+      return new Response(await readFile(url));
+    }});
+  t.after(()=>services.dispose());
+  const p=services.project,download=p.modelDownload,model=p.controller.get().models[0];
+  return {services,primary,p,download,model,access,requests};
+}
+
+test('the XIAO demo allows firmware and part edits during download, retries only the GLB and exports verified edits',async t=>{
+  let attempts=0;
+  const {services,primary,p,download,model,access,requests}=await stagedXiao(t,async url=>{
+    if(++attempts<=2)return new Response('temporary error',{status:503});
+    return new Response(await readFile(url));
+  });
+  assert.deepEqual([...requests].sort(),['assembly.json','self-test.aiesp.zip']);
+  const original=p.controller.get(),id=model.id;
+  const mesh=original.resources.find(asset=>asset.id===model.assetId);
+  assert.equal(download.pending,true);assert.equal(download.state.phase,'waiting');
+  assert.equal(model.nodes.filter(n=>n.mesh).length,32);
+  for(const asset of original.resources.filter(x=>x.storage==='local'&&x.id!==mesh.id)){
+    assert.equal((await p.store.getAsset(asset.sha256)).byteLength,asset.bytes);
+  }
+  assert.equal(await p.store.load(original.projectId),null);
+  assert.equal(await p.saveProject({background:true}),null);
+  for(const action of [()=>p.saveProject(),()=>p.exportZip(),()=>p.saveDemoCopy('copy'),()=>services.execute('model_mesh_inspect',{id})])
+    await assert.rejects(action(),{code:'MODEL_DOWNLOADING'});
+  const phases=[];
+  const stop=download.subscribe(state=>phases.push(state.phase));
+  let rendered=false;
+  const preview=download.previewStore.getAsset(mesh.sha256).then(bytes=>{rendered=true;return bytes;});
+  await Promise.all([download.start(),download.start()]);
+  assert.equal(attempts,2);assert.equal(download.state.phase,'failed');assert.equal(rendered,false);
+  await assert.rejects(p.exportZip(),{code:'MODEL_DOWNLOAD_FAILED'});
+  const context=(await services.execute('model_context',{})).models[0];
+  assert.equal(context.download.phase,'failed');
+  const nodeIds=context.colorParts.filter(n=>n.name.includes('前腿')).map(n=>n.nodeId);
+  assert.equal(nodeIds.length,4);
+  await services.execute('project_write_file',{path:'main/note.c',content:'// offline edit\n'});
+  await services.execute('model_mesh_color',{id,nodeIds,color:'#FF8C00',opacity:0.5});
+  await services.execute('run_start',{});
+  assert.equal((await primary.observe()).status,'running');
+  const modified=p.controller.get();
+  await download.start();stop();
+  assert.equal(await download.ready,true);
+  assert.equal(download.pending,false);
+  assert.equal((await preview).byteLength,mesh.bytes);
+  assert.ok(phases.includes('verify'));assert.equal(phases.at(-1),'ready');
+  assert.deepEqual(p.controller.get(),modified);
+  assert.equal((await services.execute('model_context',{})).models[0].download,undefined);
+  assert.equal((await primary.observe()).status,'running');
+  assert.equal(requests.length,5);assert.equal(attempts,3);
+  const zip=await p.exportZip();
+  const {project}=await readProjectZip(zip);
+  assert.equal(project.files['main/note.c'],'// offline edit\n');
+  assert.deepEqual(project.models,modified.models);
+  assert.equal(project.models[0].placements.filter(node=>node.color==='#ff8c00'&&node.opacity===0.5).length,4);
+  assert.equal((await p.saveProject()).persistent,false);
+  assert.deepEqual(access,[]);
+});
+
+test('discarding a staged assembly cancels its request and no longer blocks saving the board alone',async t=>{
+  let cancelled=false;
+  const {services,p,download,model}=await stagedXiao(t,(_url,{signal})=>new Promise((_,reject)=>{
+    signal.addEventListener('abort',()=>{cancelled=true;reject(signal.reason);},{once:true});
+  }));
+  const loading=download.start();
+  await services.execute('model_remove',{id:model.id});
+  await loading;
+  assert.equal(cancelled,true);assert.equal(download.pending,false);assert.equal(await download.ready,false);
+  assert.equal(p.controller.get().models.length,0);
+  assert.equal((await p.saveProject()).persistent,false);
+});
+
+test('a corrupt mesh cannot be exported and closing the demo releases the waiting renderer',async t=>{
+  const {p,download,model,requests}=await stagedXiao(t,async url=>{
+    const bytes=await readFile(url);
+    bytes[bytes.length-1]^=1;
+    return new Response(bytes);
+  });
+  const resource=p.controller.get().resources.find(x=>x.id===model.assetId);
+  const preview=download.previewStore.getAsset(resource.sha256);
+  await download.start();
+  assert.equal(requests.length,3);assert.equal(download.state.code,'INVALID_EXAMPLE');
+  await assert.rejects(p.exportZip(),{code:'MODEL_DOWNLOAD_FAILED'});
+  download.dispose();
+  assert.equal(await preview,null);
+  await download.start();assert.equal(requests.length,3);
+});

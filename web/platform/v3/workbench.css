@@ -555,3 +555,21 @@ body:has(.v3-space-button[data-workspace="simulate"][aria-pressed="true"]) .v3-d
   .v3-workflow-guide .v3-guide-actions select{flex-basis:100%}
   .v3-workflow-guide :is(select,.v3-button){min-height:38px}
 }
+
+.v3-model-download{flex:none;min-width:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.v3-model-download summary{display:grid;grid-template-columns:1fr auto;gap:4px 7px;align-content:center;width:104px;min-height:36px;padding:4px 8px;border-radius:7px;font-size:12px;line-height:1.25;cursor:pointer;list-style:none}
+.v3-model-download summary::-webkit-details-marker{display:none}
+.v3-model-download summary:hover,.v3-model-download[open] summary{background:var(--hover,#edf3ef)}
+.v3-model-download summary b{color:var(--green-dark);font-weight:600}
+.v3-model-download progress{grid-column:1/-1;display:block;width:100%;height:4px;border:0;overflow:hidden;border-radius:4px;accent-color:var(--green);background:var(--line);appearance:none}
+.v3-model-download progress::-webkit-progress-bar{background:var(--line)}
+.v3-model-download progress::-webkit-progress-value{background:var(--green);border-radius:4px}
+.v3-model-download progress::-moz-progress-bar{background:var(--green);border-radius:4px}
+.v3-model-download[data-phase=failed] summary{color:var(--orange,#a24815)}
+.v3-model-download[data-phase=failed] progress{display:none}
+.v3-download-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:90;display:grid;gap:6px;grid-template-columns:1fr auto;width:min(302px,calc(100vw - 24px));padding:14px;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px #10261b20;background:var(--panel,#fff);font-size:12px}
+.v3-download-panel p,.v3-download-note{color:var(--secondary,#52635a);font-size:12px;line-height:1.6;margin:0;grid-column:1/-1}
+.v3-download-note{padding:6px 10px;max-width:220px}
+.v3-download-panel .v3-button{grid-column:1/-1;justify-self:start}
+#v3-project-menu .v3-menu-item:disabled{opacity:.52;cursor:not-allowed}
+@media(max-width:767px){.v3-model-download summary{min-height:42px;width:88px;padding:4px;font-size:11px}}
