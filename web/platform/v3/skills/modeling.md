@@ -6,6 +6,8 @@
 
 导入模型使用 `model_mesh_sources`、`model_mesh_import`，仅读取项目中已有的本地资源。支持 GLB、glTF 与本地依赖、STL 和 OBJ/MTL；STL/OBJ 必须指定单位和向上轴。SketchUp 请先导出支持的网格格式；原生 SKP/STEP、贴图、动画和压缩扩展尚不支持。用 `model_mesh_inspect` 小页查询具体节点，用 `model_mesh_edit` 修改局部 pose、名称或父节点。`visible:false` 从装配移除源部件，保留原文件以便恢复。
 
+给导入的部件改色时，先看 `model_context` 返回的 `colorParts`，按显示名称选取 `nodeId`。如有更多节点，用 `model_mesh_inspect` 从 `nextOffset` 续查。对同一模型中的同色部件，一次调用 `model_mesh_color`，传入模型 `id`、部件数组 `nodeIds` 和颜色 `color`（`#RRGGBB`）。例如「前腿改成黄色」包含左右两侧的前腿和前腿臂，保留电机和车轮原色。若指定左侧、单个部件或明确编号，只改指定范围。结果中的 `parts` 列出保存的配色。将 `color` 设为 `null` 可以清除这些部件的独立配色，恢复继承。仅在明确要求整机默认颜色时才省略 `model_mesh_edit` 的 `nodeId`。改色无需编译固件。
+
 `model_product_bindings` 查询机械节点与实际主控的标准产品模型关联。用 `model_product_binding_set` 显式设置或解除关联；不要按用户导入文件的节点名称猜测电子产品。电子外观绑定与真实刚体安装分开管理。
 
 可拆换套件先读 `model_kit_mounts`。用 `model_kit_focus` 传入 modelId 和 preset.nodeId 可近看安装位，拆下主控后也能查看空插座。用 `workbench_observer_view` 设置 panel=models 和 front=true 返回整机正面。拆下主控时，向 `model_product_binding_set` 提交对应的 modelId、controllerId 和 binding=null。装回时复制安装位的 preset，用 candidates 中的兼容 controllerId 填入 binding。保留原有的安装偏移与转角，再查安装位确认。仅在用户要求装回原装机身且 available 列出它时调用 `model_kit_restore`，无需重建项目。XIAO Robot Kit 在 U3 安装独立的 XIAO ESP32-S3 Plus。轮和机械臂的运动预览来自 PWM，编码器反馈和车身位移尚未模拟。

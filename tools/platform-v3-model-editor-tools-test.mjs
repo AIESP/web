@@ -101,3 +101,28 @@ test('AI reads authored project topology with bounded summary and explicit relat
   assert.ok(mechanics.edges.every(edge=>edge.category==='mechanical'&&typeof edge.path==='string'));
   await assert.rejects(services.execute('project_connections',{scopeControllerId:'missing'}),error=>error.code==='PROJECT_TARGET_NOT_FOUND');
 });
+
+test('imported part colors use the edited part names and never fall back to an assembly-wide edit',async t=>{
+  const {services}=await fixture(t),controller=services.project.controller;
+  const model=await services.project.importMesh(new File([triangle],'plate.stl'),{unit:'mm',upAxis:'z-up'});
+  const id=model.id,nodeId=model.nodes.find(part=>part.mesh).id;
+  const run=(name,args)=>services.execute(name,args);
+  await run('model_mesh_edit',{id,nodeId,name:'Left mount'});
+  await run('model_mesh_edit',{id,color:'#808080'});
+  const context=(await run('model_context',{})).models.find(part=>part.id===id);
+  assert.equal(context.nextOffset,null);
+  assert.deepEqual(context.colorParts,[{nodeId,name:'Left mount'}]);
+  const prior=controller.get();
+  for(const bad of [{},{nodeIds:[]},{nodeIds:[nodeId,nodeId]},{nodeIds:nodeId},{nodeIds:[nodeId,'missing']},
+    {nodeIds:[nodeId],color:'yellow'},{nodeIds:[nodeId],visible:false}]){
+    await assert.rejects(run('model_mesh_color',{id,color:'#ffff00',...bad}));
+    assert.deepEqual(controller.get(),prior);
+  }
+  const result=await run('model_mesh_color',{id,nodeIds:[nodeId],color:'#FFFF00'});
+  assert.deepEqual(result.parts,[{nodeId,name:'Left mount',color:'#ffff00',effectiveColor:'#ffff00'}]);
+  assert.equal(controller.get().revision,prior.revision+1);
+  const reset=await run('model_mesh_color',{id,nodeIds:[nodeId],color:null});
+  assert.equal(reset.parts[0].color,null);
+  assert.equal(reset.parts[0].effectiveColor,'#808080');
+  assert.deepEqual(controller.get().models,prior.models);
+});

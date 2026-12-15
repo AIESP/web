@@ -63,7 +63,7 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         if(type.includes('text/event-stream')){
           const emitter=secretSafeEmitter(apiKey,onText);
           const guard=protocolGuard(emitter.append);
-          const result=validateReply(await parseStream(response,protocol,{request,onText:guard.append,activity}),effect.tools);
+          const result=validateReply(await parseStream(response,protocol,{request,onText:guard.append,activity}),effect.tools,true);
           request.signal.throwIfAborted();
           guard.flush();
           emitter.flush();
@@ -75,7 +75,7 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         if(data?.error)throw modelStreamError(data.error);
         if(protocol==='anthropic'?Array.isArray(data?.content)&&data.content.some(block=>block?.type==='thinking'):
           data?.choices?.[0]?.message?.reasoning_content||data?.choices?.[0]?.message?.reasoning)activity('thinking');
-        const result=validateReply(protocol==='anthropic'?anthropicResponse(data):openaiResponse(data));
+        const result=validateReply(protocol==='anthropic'?anthropicResponse(data):openaiResponse(data),effect.tools);
         if(result.text||result.toolCalls.length)activity('responding');
         if(result.text)onText(redact(result.text));
         return redact(result);
@@ -278,26 +278,29 @@ function protocolGuard(onText){
     flush(){if(tail)onText(tail);tail='';},
   };
 }
-function validateReply(reply,streamTools=[]){
+function validateReply(reply,tools=[],streamed=false){
   if(dsmlMarker.test(reply.text))throw failure('MODEL_TOOL_FORMAT');
   if(!reply.text.trim()&&!reply.toolCalls.length)throw failure('EMPTY_MODEL_RESPONSE');
   // Reject a malformed batch before any earlier valid write can be run.
   for(const call of reply.toolCalls){
     if(typeof call.id!=='string'||typeof call.name!=='string'||!call.name.trim())throw failure('INVALID_TOOL_CALL');
+    const tool=tools.find(item=>item.name===call.name);
+    // Reject the whole reply before dispatch. A session can request fresh
+    // arguments for an advertised tool. Never echo or repair malformed JSON.
+    const invalid=()=>Object.assign(failure('INVALID_TOOL_CALL'),tool?{invalidArgumentsFor:tool.name}:{});
     let args=call.arguments;
     if(typeof args==='string'){
       // A compatible streaming service sometimes appends an encoded empty
       // string to the empty object. Only tolerate this exact zero-argument
       // form when this turn explicitly advertised a read-only tool whose
       // schema accepts no arguments. Never repair an edit or a named input.
-      if(/^\s*\{\s*\}\s*""\s*$/.test(args)){
-        const tool=streamTools.find(item=>item.name===call.name);
+      if(streamed&&/^\s*\{\s*\}\s*""\s*$/.test(args)){
         if(tool?.mutates===false&&tool.inputSchema?.type==='object'&&!tool.inputSchema.required?.length)
           call.arguments=args='{}';
       }
-      try{args=JSON.parse(args);}catch{throw failure('INVALID_TOOL_CALL');}
+      try{args=JSON.parse(args);}catch{throw invalid();}
     }
-    if(!args||typeof args!=='object'||Array.isArray(args))throw failure('INVALID_TOOL_CALL');
+    if(!args||typeof args!=='object'||Array.isArray(args))throw invalid();
   }
   return reply;
 }

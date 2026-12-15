@@ -4,7 +4,7 @@ const invalid=message=>{throw Object.assign(new Error(message),{code:'INVALID_TO
 const namesPattern=/^[A-Za-z][A-Za-z0-9_.-]{0,95}$/;
 const baseNames=['project_context','skill_read','project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files','workbench_open_panel','workbench_space'];
 const recolor=/配色|上色|涂色|着色|改色|换色|颜色|材质|[蓝绿红黄黑白灰青橙紫粉]色|#[\da-f]{6}\b|\b(?:re)?colou?r(?:s|ing|ed)?\b|repaint|material/i;
-const modelColors=['model_context','model_mesh_inspect','model_mesh_edit','model_part_read','model_part_set'];
+const modelColors=['model_context','model_mesh_color','model_mesh_inspect','model_mesh_edit','model_part_read','model_part_set'];
 const screenshots=/screenshot|screen\s*(?:shot|capture)|framebuffer|截图|截屏|屏幕|抓屏|抓图|画面/i;
 const captureNames=['workbench_capture','run_capture','playground_capture'];
 // Hints choose a small starting set only. Search and exact names always cover
@@ -73,7 +73,7 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
     // The requested object normally precedes preservation constraints. Seed by
     // first mention, so a later "keep firmware" cannot crowd out a new part.
     const matched=topics.map((topic,index)=>({topic,index,position:text.search(topic.terms)})).filter(item=>item.position>=0).sort((a,b)=>a.position-b.position||a.index-b.index);
-    // The kit name can precede the requested color. Prioritize the five
+    // The kit name can precede the requested color. Prioritize the six
     // editing tools without inflating the schema budget or displacing LEDs.
     if(recolor.test(text)&&!/固件|屏幕|灯|贴纸|贴花|sticker|decal|firmware|display|screen|LED\b/i.test(text)){
       matched.sort((a,b)=>Number(b.topic.terms===recolor)-Number(a.topic.terms===recolor));

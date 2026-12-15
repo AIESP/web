@@ -774,3 +774,55 @@ test('a leaked tool on the reporting turn clears the partial answer and preserve
     assert(!events.some(e=>e.type==='complete'||e.type==='text'&&/DSML|tool_calls/.test(e.text)));
   }finally{session.dispose();}
 });
+
+test('invalid tool JSON asks for one fresh response without applying another member of the rejected batch',async()=>{
+  const fixture=host(),events=[],bodies=[];
+  const provider=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',fetchImpl:async(_,options)=>{
+    bodies.push(JSON.parse(options.body));
+    const call=(index,args)=>({index,id:'action-'+index,type:'function',function:{name:'project_write',arguments:args}});
+    if(bodies.length===1)return sse([
+      data({choices:[{delta:{content:'Discard this invalid reply',tool_calls:[
+        call(0,'{"path":"unwanted.c","content":"bad edit"}'),call(1,'{"path":"never-replay.c","content":')
+      ]},finish_reason:'tool_calls'}]}),'data: [DONE]\n\n',
+    ]);
+    if(bodies.length===2)return jsonResponse({choices:[{message:{tool_calls:[call(0,'{"path":"main.c","content":"ok"}')]}}]});
+    return jsonResponse({choices:[{message:{content:'Done'}}]});
+  }});
+  const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>events.push(event)});
+  try{
+    const result=await agent.run('Write main.c.');
+    assert.equal(result.status,'completed');
+    assert.equal(bodies.length,3);
+    assert.match(bodies[1].messages[0].content,/malformed JSON arguments for project_write/);
+    assert(!JSON.stringify(bodies[1]).includes('never-replay.c'));
+    assert(!JSON.stringify(bodies[2]).includes('malformed JSON arguments'));
+    assert.deepEqual([...fixture.files],[['main.c','ok']]);
+    assert.equal(fixture.executions.length,1);
+    assert.equal(events.filter(e=>e.type==='text_reset').length,1);
+    assert.equal(events.filter(e=>e.type==='error'&&e.code==='INVALID_TOOL_CALL'&&e.retryable).length,1);
+  }finally{agent.dispose();}
+});
+
+test('a second malformed response, an unadvertised tool, or a project change during correction cannot cause a write',async()=>{
+  for(const scenario of ['twice','unknown','changed','cancelled']){
+    const fixture=host();let count=0;
+    const provider=createProvider({baseURL:'https://example.invalid/v1',model:'fixture',fetchImpl:async()=>{
+      count++;
+      return jsonResponse({choices:[{message:{tool_calls:[{id:'bad',function:{
+        name:scenario==='unknown'?'unadvertised':'project_write',arguments:'{}""'
+      }}]}}]});
+    }});
+    const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>{
+      if(event.type!=='error'||!event.retryable)return;
+      if(scenario==='changed')fixture.change({revision:2});
+      if(scenario==='cancelled')void agent.cancel();
+    }});
+    try{
+      const result=await agent.run('Write one file.');
+      assert.equal(count,scenario==='twice'?2:1,scenario);
+      assert.equal(fixture.executions.length,0);
+      if(scenario==='cancelled')assert.equal(result.status,'cancelled');
+      else assert.equal(result.error?.code,scenario==='changed'?'STALE_CONTEXT':'INVALID_TOOL_CALL',scenario);
+    }finally{agent.dispose();}
+  }
+});

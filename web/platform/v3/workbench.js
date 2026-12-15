@@ -30,6 +30,7 @@ const AGENT_TOOL_LABELS = {
   model_context: ['读取模型列表','Read model list'],
   model_mesh_inspect: ['查看导入的部件','Inspect imported parts'],
   model_mesh_edit: ['修改导入的模型','Edit imported model'],
+  model_mesh_color: ['修改部件颜色','Change part colors'],
   firmware_build: ['编译固件', 'Building firmware'],
   firmware_load: ['装载固件', 'Loading firmware'],
   knowledge_read: ['查阅设备资料', 'Reading device references'],
@@ -53,7 +54,7 @@ const AGENT_ERRORS = {
   TURN_BUDGET: ['已用完本次任务的模型轮次。最后一轮只汇报结果，未执行新的工具调用。请查看已完成的步骤，再单独提交剩余任务。','The task reached its model turn limit. No new tools ran in the final reporting turn. Check completed steps and submit the remaining work separately.'],
   UNKNOWN_TOOL_CALL: ['模型请求了工作台未提供的工具。请指定要操作的对象和目标。','The model requested an unavailable tool. Specify the object and the intended action.'],
   MODEL_TOOL_FORMAT: ['模型把工具请求当成了普通文字。本轮没有执行工具。请核对上方记录，再重试或更换支持工具调用的模型。','The model returned a tool request as plain text. No tools ran for this reply. Review earlier steps, then retry or switch to a model with tool calling.'],
-  INVALID_TOOL_CALL: ['模型返回的工具参数无效。请缩小任务范围后重试。','The model returned invalid tool arguments. Try a narrower task.'],
+  INVALID_TOOL_CALL: ['模型返回的工具参数格式有误，本轮未执行。此前完成的操作可在日志中查看。','The tool arguments were malformed. No tools ran for this reply. See the log for earlier actions.'],
   INVALID_TOOL_NAME: ['模型返回的工具名称无效。','The model returned an invalid tool name.'],
   DUPLICATE_TOOL_CALL_ID: ['模型返回了重复的调用编号，这批操作未执行。','The model repeated a tool call ID. This batch did not run.'],
   TOO_MANY_TOOL_CALLS: ['模型单次请求了超过 16 个工具调用，这批操作未执行。','The model requested more than 16 tools in one reply. This batch did not run.'],
@@ -1402,6 +1403,13 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           call.row.dataset.stage=result?.stage || '';
           call.state.textContent=result?.ok ? aiText('完成','Done') : aiText('失败','Failed');
           const toolName=call.row.dataset.toolName;
+          if(result?.ok&&toolName==='model_mesh_color'&&result.value?.parts?.length){
+            const parts=result.value.parts,color=parts[0].color;
+            const names=parts.slice(0,6).map(part=>bounded(part.name,60)).join(aiText('、',', '));
+            call.state.textContent=aiText('已修改 '+parts.length+' 个部件',parts.length+' parts updated');
+            call.time.after(text('span','v3-task-evidence',names+(parts.length>6?'…':'')+' · '+
+              (color?.toUpperCase()||aiText('已清除单独配色','Overrides cleared'))));
+          }
           if(result?.ok&&toolName==='playground_lap_run'){
             const lap=result.value;
             const interrupted=lap?.stage==='interrupted';
@@ -1430,7 +1438,9 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     } else if (event.type==='usage') {
       usage.update(event);
     } else if (event.type==='error' && agentBusy) {
-      if (event.retryable) setAiProgress('waiting',aiText('正在重试模型请求…','Retrying the model request…')+(event.code?' · '+event.code:''),event.code);
+      if(event.retryable&&event.code==='INVALID_TOOL_CALL')setAiProgress('waiting',
+        aiText('本轮参数格式有误，正在请模型重新生成…','Asking the model to correct the tool arguments…'),event.code);
+      else if (event.retryable) setAiProgress('waiting',aiText('正在重试模型请求…','Retrying the model request…')+(event.code?' · '+event.code:''),event.code);
       else showAgentError(event.code,event.error?.message || event.message);
     }
     aiBody.scrollTop=aiBody.scrollHeight;

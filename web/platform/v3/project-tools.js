@@ -48,6 +48,17 @@ const modelMount=fields({
   source:fields({kind:option('estimate','datasheet','measurement','unknown'),reference:string(512),note:string(512)},['kind']),
 },['id','bodyId','target','appearance']);
 const enabledSignal = {type:'array',items:{type:'number'},minItems:3,maxItems:3};
+const meshColor={type:['string','null'],pattern:'^#[0-9a-fA-F]{6}$'};
+// Use authored names (including renames) and the exact IDs accepted by
+// model_mesh_color. Avoid loading the GLB and its numeric transforms.
+function meshParts(model,nodes) {
+  const placements=new Map(model.placements.map(part=>[part.nodeId,part]));
+  return nodes.filter(node=>node.mesh).map(node=>{
+    const part=placements.get(node.id);
+    return {nodeId:node.id,name:part?.name??node.name,
+      ...(part?.color?{color:part.color}:{}),...(part?.visible===false?{visible:false}:{})};
+  });
+}
 const meshPose=fields({positionM:vector(3,-100,100),rotationRad:vector(3,-2*Math.PI,2*Math.PI),scale:vector(3,.0001,1000)},
   ['positionM','rotationRad','scale']);
 
@@ -604,8 +615,9 @@ export function registerWorkbenchTools({
     try { return instantiateActuatorPreset(presetId,options); }
     catch (error) { throw projectError('INVALID_ACTUATOR',error.message); }
   });
-  add('model_context','Read selected controller catalog dimensions and explicit assembly bindings. Measured anchors are available only for the displayed primary host and are never relabelled as another controller. List project mechanical models.',fields({controllerId:string(64)}),({controllerId})=>{
+  add('model_context','Read selected controller catalog dimensions and explicit assembly bindings. Measured anchors are available only for the displayed primary host and are never relabelled as another controller. List project models with exact colorParts names and nodeIds. If nextOffset is set use model_mesh_inspect for more.',fields({controllerId:string(64)}),({controllerId})=>{
     const value=project(),selected=inspectedController(controllerId),product=catalog.products.find(product=>product.id===selected.productId);
+    let remainingNodes=50;
     const host=compactModelPresentation(getModelPresentation()),matches=selected.id==='primary'&&host?.productId===selected.productId;
     const size=product?.dimensions;
     const selectedCatalogDimensionsMm=size?.unit==='mm'&&[size.width,size.height,size.depth].every(Number.isFinite)?[size.width,size.height,size.depth]:null;
@@ -614,8 +626,11 @@ export function registerWorkbenchTools({
       ...(!matches?{displayedHostPresentation:host,presentationUnavailableReason:'SELECTED_CONTROLLER_IS_NOT_DISPLAYED_HOST'}:{}),
       bindings:projectModelProductBindings(value).filter(binding=>binding.controllerId===selected.id),models:(value.models||[]).map(model=>{
       const {id,name,productId,anchor,jointId}=model;
-      return model.kind==='imported-mesh' ? {id,name,kind:model.kind,nodes:model.nodes.length,assemblyId:model.assemblyId,...(model.color?{color:model.color}:{})} :
-        {id,name,productId,anchor,jointId:jointId??null};
+      if(model.kind!=='imported-mesh')return {id,name,productId,anchor,jointId:jointId??null};
+      const page=model.nodes.slice(0,remainingNodes);
+      remainingNodes-=page.length;
+      return {id,name,kind:model.kind,nodes:model.nodes.length,assemblyId:model.assemblyId,...(model.color?{color:model.color}:{}),
+        colorParts:meshParts(model,page),nextOffset:page.length<model.nodes.length?page.length:null};
     })};
   });
   add('model_save','Create or replace a parametric mechanical assembly. Omit productId for an independent model in the assembly frame, or use the displayed product and an anchor for an attached part. Parts can name parentId within the model. Dimensions/positions use metres, rotation uses xyzw quaternions; a body mount follows real physics, while unbound geometry has no collision until a body is explicitly created.',fields({
@@ -634,8 +649,20 @@ export function registerWorkbenchTools({
     add('model_mesh_inspect','Inspect GLB parts, colors and transforms. Pass id and nodeId to verify one part. effectiveColor uses the part override then the assembly color. Null means original materials.',fields({
       id:string(64),nodeId:string(64),offset:integer(0,512),limit:integer(1,50),
     },['id']),(input,tx)=>meshTools.inspect(input,tx));
-    add('model_mesh_edit','Recolor imported mesh parts with color #RRGGBB or null to restore. Pass id and a mesh nodeId for one part, omit nodeId for the assembly default. Part overrides take precedence. Use local metres/radians. Rename, reparent, mount or hide (visible=false) without changing source bytes or physics.',fields({
-      id:string(64),nodeId:string(64),color:{type:['string','null'],pattern:'^#[0-9a-fA-F]{6}$'},pose:meshPose,mount:{...fields({bodyId:string(64)},['bodyId']),type:['object','null']},
+    add('model_mesh_color','Set one color on a list of imported mesh parts in ONE atomic edit. Pass model id, exact nodeIds from colorParts, and #RRGGBB (null clears overrides). Returns the saved part names and effective colors. No other parts change.',fields({
+      id:string(64),nodeIds:{type:'array',items:string(64),minItems:1,maxItems:50,uniqueItems:true},color:meshColor,
+    },['id','nodeIds','color']),async (input,tx)=>{
+      await meshTools.edit(input,tx);
+      const model=project().models.find(entry=>entry.id===input.id);
+      const ids=new Set(input.nodeIds);
+      const parts=meshParts(model,model.nodes.filter(node=>ids.has(node.id))).map(part=>({
+        ...part,color:part.color??null,effectiveColor:part.color??model.color??null,
+      }));
+      openPanel?.('models');
+      return commandOutcome('applied',{id:input.id,parts});
+    },{mutates:true});
+    add('model_mesh_edit','For changing colors on specific parts prefer model_mesh_color. Recolor an assembly with color #RRGGBB or null to restore. Pass id and a mesh nodeId for one part, omit nodeId for the assembly default. Part overrides take precedence. Use local metres/radians. Rename, reparent, mount or hide (visible=false) without changing source bytes or physics.',fields({
+      id:string(64),nodeId:string(64),color:meshColor,pose:meshPose,mount:{...fields({bodyId:string(64)},['bodyId']),type:['object','null']},
       name:{type:['string','null'],minLength:1,maxLength:160},visible:{type:'boolean'},parentId:{type:['string','null'],minLength:1,maxLength:64},
     },['id']),async (input,tx)=>{
       const result=await meshTools.edit(input,tx);

@@ -89,12 +89,45 @@ export async function prepareImportedMesh({file, files, unit, upAxis, project, s
   ]};
 }
 
-export function editImportedMesh(project, {id, nodeId, pose, mount, name, visible, parentId, color}) {
+// Apply one placement change on a detached copy. No project write occurs
+// until every requested part and the final hierarchy have been validated.
+function updatePlacement(current,nodeId,{pose,mount,name,visible,parentId,color}) {
+  if (!current.nodes.some(node => node.id === nodeId)) {
+    throw meshError('MODEL_NODE_NOT_FOUND','This imported mesh has no node with that ID.');
+  }
+  const index = current.placements.findIndex(entry=>entry.nodeId===nodeId);
+  const next = {...current.placements[index],nodeId};
+  if (pose === null) delete next.pose;
+  else if (pose !== undefined) next.pose = pose;
+  if (mount === null) delete next.mount;
+  else if (mount !== undefined) next.mount = mount;
+  if (color === null) delete next.color;
+  else if (color !== undefined) next.color = color;
+  for (const [key,value] of Object.entries({name,visible,parentId})) {
+    if (value===undefined) continue;
+    if (key==='name' && value===null) delete next.name;
+    else next[key]=value;
+  }
+  if (index>=0) {
+    if (Object.keys(next).length>1) current.placements[index]=next;
+    else current.placements.splice(index,1);
+  } else if(Object.keys(next).length>1) current.placements.push(next);
+}
+
+export function editImportedMesh(project, {id, nodeId, nodeIds, pose, mount, name, visible, parentId, color}) {
   const current = meshById(project, id);
   if ([pose,mount,name,visible,parentId,color].every(value=>value===undefined)) {
     throw meshError('INVALID_IMPORTED_MESH','Supply a color, pose, mount, name, visibility or parent to update.');
   }
-  if (nodeId === undefined) {
+  if (nodeIds!==undefined) {
+    if(!Array.isArray(nodeIds)||!nodeIds.length||nodeIds.length>50||new Set(nodeIds).size!==nodeIds.length||
+      color===undefined||[nodeId,pose,mount,name,visible,parentId].some(value=>value!==undefined)){
+      throw meshError('INVALID_IMPORTED_MESH','Batch edits require a color and 1 to 50 distinct mesh part IDs.');
+    }
+    const paintable=new Set(current.nodes.filter(node=>node.mesh).map(node=>node.id));
+    if(nodeIds.some(key=>!paintable.has(key)))throw meshError('MODEL_NODE_NOT_FOUND','Every selected ID must identify a mesh part. No color was changed.');
+    for(const key of nodeIds)updatePlacement(current,key,{color});
+  } else if (nodeId === undefined) {
     if (visible!==undefined || parentId!==undefined) throw meshError('INVALID_IMPORTED_MESH','Visibility and parent edits require a named part.');
     if (pose !== undefined) current.pose = pose ?? identityMeshPose();
     if (mount === null) delete current.mount;
@@ -103,26 +136,7 @@ export function editImportedMesh(project, {id, nodeId, pose, mount, name, visibl
     if (color === null) delete current.color;
     else if (color !== undefined) current.color = color;
   } else {
-    if (!current.nodes.some(node => node.id === nodeId)) {
-      throw meshError('MODEL_NODE_NOT_FOUND','This imported mesh has no node with that ID.');
-    }
-    const index = current.placements.findIndex(entry=>entry.nodeId===nodeId);
-    const next = {...current.placements[index],nodeId};
-    if (pose === null) delete next.pose;
-    else if (pose !== undefined) next.pose = pose;
-    if (mount === null) delete next.mount;
-    else if (mount !== undefined) next.mount = mount;
-    if (color === null) delete next.color;
-    else if (color !== undefined) next.color = color;
-    for (const [key,value] of Object.entries({name,visible,parentId})) {
-      if (value===undefined) continue;
-      if (key==='name' && value===null) delete next.name;
-      else next[key]=value;
-    }
-    if (index>=0) {
-      if (Object.keys(next).length>1) current.placements[index]=next;
-      else current.placements.splice(index,1);
-    } else if(Object.keys(next).length>1) current.placements.push(next);
+    updatePlacement(current,nodeId,{pose,mount,name,visible,parentId,color});
   }
   const model = validateImportedMeshModel(current);
   return {model,operations:[modelOperation(project,model)]};

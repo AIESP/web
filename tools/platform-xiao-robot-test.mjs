@@ -182,3 +182,30 @@ test('unloaded wheel motion uses guest time, does not rotate an idle sibling, an
   motion.clear();
   assert.ok(wheel.quaternion.equals(neutral)&&groups.get('shoulder-left').quaternion.equals(neutral));
 });
+
+test('前腿改成黄色 changes only four structural meshes in one revision and survives ZIP round-trip',async()=>{
+  const target=['leg-right','foot-right','leg-left','foot-left'];
+  const controller=createProjectController(project);
+  const original=controller.get(),before=original.models[0];
+  const edit=(ids,color)=>editImportedMesh(controller.get(),{id:kit,nodeIds:ids,color});
+  assert.deepEqual(new Set(before.placements.filter(p=>p.name.includes('前腿')).map(p=>p.nodeId)),new Set(target));
+  for(const keys of [[],[...target,'missing'],[...target,'xiao-slot'],[...target,target[0]]]){
+    assert.throws(()=>edit(keys,'#FFFF00'));
+    assert.deepEqual(controller.get(),original);
+  }
+  const change=edit(target,'#FFFF00');
+  assert.equal(change.operations.length,1);
+  controller.apply(change.operations);
+  const saved=controller.get();
+  assert.equal(saved.revision,original.revision+1);
+  const expected=structuredClone(before);
+  for(const placement of expected.placements)if(target.includes(placement.nodeId))placement.color='#ffff00';
+  assert.deepEqual(saved.models[0],expected);
+  assert.deepEqual(saved.scene,original.scene);
+  assert.deepEqual(saved.files,original.files);
+  const zip=await createProjectZip(saved,{getAsset:store.getAsset});
+  const {project:reopened}=await readProjectZip(zip,{validateScene:deps.validateScene});
+  assert.deepEqual(reopened.models,[expected]);
+  controller.apply(edit(target,null).operations);
+  assert.deepEqual(controller.get().models,original.models);
+});

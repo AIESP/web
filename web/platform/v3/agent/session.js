@@ -24,8 +24,8 @@ const DEFAULT_SYSTEM=[
   'For an explicit small code change, read the relevant lines, use project_replace_text on one short unique anchor, then read back the changed lines. Decide routine placement from the existing code. Do not ask for confirmation about placement or rewrite the whole source. Respect requests to stop after editing without building or starting firmware.',
   'For a hat or case, use model_context and model_save to show the shape on the device. For a sticker, use the suggested sticker_surfaces placement and sticker_place_svg. A rendered:true receipt proves the sticker was drawn and saved in the asset list; no source file is expected. Report the receipt directly or verify with sticker_status. Use the project system tools for motion and load. Send exact UART text with run_send_serial.',
   'For an independent geometric bracket, box or other visual part, read model_context once and create it with model_save without productId. Use presentation or displayedHostPresentation assemblyBoundsM for measured assembly-frame placement; +X is right, and coordinates are metres. Keep a clear margin outside maxM[0]. Select the new model and open panel models. Do not inspect firmware or rigid-body systems for a visual-only request. For an existing parametric part use model_part_read and model_part_set to preserve its other fields. A successful applied receipt is sufficient to report this edit; physical mounting is a separate explicit operation.',
-  'For model color changes read model_context. For kind imported-mesh use model_mesh_edit with id and color (#RRGGBB). Only specify nodeId for one inspected mesh part. Verify with model_mesh_inspect and the same id/nodeId. A null color restores inheritance. For a parametric part preserve the other model_part_read fields. Appearance requires no firmware build.',
-  'For imported GLB assemblies, inspect a small page with model_mesh_inspect and edit a named node with model_mesh_edit. In a project with several controllers, use controller_list and pass the appropriate controllerId to firmware and runtime tools. Read measured system outputs separately from requested motion.',
+  'For model color changes read model_context once. For imported-mesh use colorParts names and exact nodeIds. For a shared part name include all matching segments on both sides unless the user specifies a side, narrower part or exact ID. For example 前腿 includes 前腿臂 and 前腿, not motors or wheels. Call model_mesh_color ONCE per model with all requested nodeIds and one #RRGGBB (plain yellow is #FFFF00, null restores inheritance). Never recolor an entire assembly when parts are named. Its parts receipt verifies the saved colors. Do not search further. For a parametric part preserve the other model_part_read fields. Appearance requires no firmware build.',
+  'For GLB transforms or missing part IDs, inspect a small page with model_mesh_inspect and edit a named node with model_mesh_edit. In a project with several controllers, use controller_list and pass the appropriate controllerId to firmware and runtime tools. Read measured system outputs separately from requested motion.',
   'Only structured tool calls execute. Never write internal call tags in chat. If a capability is missing, explain the limit and stop searching instead of repeatedly paging through the directory.',
   'Before compiling, check firmware_status for the requested controller. If canBuild is false, do not request firmware_build. A model connection is not a compiler. A current selected build or selected prebuilt import can run without recompiling. Never verify edited code with an older image.',
   'After writing requested firmware, compile with the connected ESP-IDF host if available. To verify in simulation, load the new build, start it, and call run_assert_serial with fromNow=false for expected boot output. Each operation depends on the previous real receipt. A previously booted factory image does not verify newly written source.',
@@ -101,7 +101,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
         const abort=()=>operation.abort();task.cancelController.signal.addEventListener('abort',abort,{once:true});
         const canEmit=()=>!disposed&&active===task&&!task.pauseRequested&&!operation.signal.aborted;
         let phase;
-        let emittedText=false;
+        let emittedText=false,request;
         function modelActivity({phase:next}){
           if(!canEmit()||next===phase||!['waiting','thinking','responding'].includes(next))return;
           phase=next;
@@ -110,7 +110,12 @@ export async function createAgentSession({registry,getContext,getControllerConte
         setState({phase:'model'});emit({type:'usage',usage:model.usage,turn:model.turn,maxTurns:model.maxTurns,finalTurn:model.finalTurn});
         try{
           modelActivity({phase:'waiting'});
-          const request=task.discovery?task.discovery.providerRequest(model):model;
+          request=task.discovery?task.discovery.providerRequest(model):model;
+          if(task.correction?.requestId===model.requestId){
+            const hint='The last response had malformed JSON arguments for '+task.correction.name+
+              '. That entire response was discarded without running any tool. Use the receipts already in history. Send one fresh structured call with a single valid JSON object matching the advertised schema, or explain why you cannot proceed. Do not repeat completed edits.';
+            request={...request,messages:request.messages.map((item,index)=>index===0&&item.role==='system'?{...item,content:item.content+'\n'+hint}:item)};
+          }
           if(task.discovery)emit({type:'tool_discovery',turn:model.turn,searchName:task.discovery.searchName,...task.discovery.stats(),providerTools:request.tools.length,at:Date.now()});
           const response=await provider.complete(request,{
             signal:operation.signal,
@@ -130,11 +135,17 @@ export async function createAgentSession({registry,getContext,getControllerConte
         }catch(error){
           if(task.cancelController.signal.aborted||task.pauseRequested)continue;
           const code=errorCode(error,'MODEL_FAILED');
-          if(code==='MODEL_TOOL_FORMAT'&&emittedText)emit({type:'text_reset',reason:'invalid_tool_format',requestId:model.requestId});
+          // One correction per task, only for pre-dispatch argument failures.
+          // Keep the core's existing retry, context, cancellation and pause checks.
+          const correct=code==='INVALID_TOOL_CALL'&&!task.correction&&!model.finalTurn&&
+            request?.tools.some(tool=>tool.name===error?.invalidArgumentsFor);
+          if(correct)task.correction={requestId:model.requestId,name:error.invalidArgumentsFor};
+          const malformed=code==='MODEL_TOOL_FORMAT'||code==='INVALID_TOOL_CALL';
+          if(malformed&&emittedText)emit({type:'text_reset',reason:'invalid_tool_format',requestId:model.requestId});
           if(['STALE_CONTEXT','STALE_REQUEST','TERMINAL_TASK','TASK_PAUSED'].includes(code))throw error;
-          effect=await dispatch({type:'failure',context:copy(getContext()),requestId:model.requestId,code,retryable:!!error?.retryable});
+          effect=await dispatch({type:'failure',context:copy(getContext()),requestId:model.requestId,code,retryable:!!(correct||error?.retryable)});
           if(effect.retryable){
-            if(emittedText)emit({type:'text_reset',reason:'retrying_model_request',requestId:model.requestId});
+            if(emittedText&&!malformed)emit({type:'text_reset',reason:'retrying_model_request',requestId:model.requestId});
             emit({type:'error',code:effect.code,retryable:true,turn:model.turn,requestId:model.requestId,at:Date.now()});
             task.phase='retry';setState({phase:'retry'});
             await new Promise(resolve=>setTimeout(resolve,250));
