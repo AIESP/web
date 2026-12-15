@@ -41803,29 +41803,29 @@
     },
     {
       "path": "web/platform/catalog/firmware-catalog-sync-report.json",
-      "sha256": "df6321baa27a8ed5a267f4812215999f4ca76baed9bbc7103764ff42669174fa",
-      "bytes": 196297,
+      "sha256": "3fbb9bbfc9dc559f2c9d6ccdb5533500f3da8ca8be0f7611037d8ecfe39b4ece",
+      "bytes": 196311,
       "mode": 420,
       "originalSha256": "49c4c063fadeb59a45b8c5d34bee7466ba927d4613c2ef12e7cb878b2dd1bab6"
     },
     {
       "path": "web/platform/catalog/firmware-release-snapshot.json",
-      "sha256": "4b3fe33b56faa9cbc28b30f2c8861aaeac7e57301127f19e18bf798ca72de473",
-      "bytes": 3855713,
+      "sha256": "6906382add71f9ff53133bd28b2f56f3a398e8aa353ebc1b87c4550f2cd97c29",
+      "bytes": 3857757,
       "mode": 420,
       "originalSha256": "497c1fd4f1697d3c7594abfbcff1f6d2c37448d3da4488e8046f47d1f2c2a4e9"
     },
     {
       "path": "web/platform/catalog/firmware-watchlist.json",
-      "sha256": "1bb5f42629f8338a4ae2461d49bc189aa53366d5185bbc27a59015f266c3115f",
-      "bytes": 1066312,
+      "sha256": "e7b2766721fe985ab8f07494dc62631b39156c40e809343a674df58ddae61ae8",
+      "bytes": 1067403,
       "mode": 420,
       "originalSha256": "6575b9157153ef1180333347c787486a65c782475c926ad1006e9d21d3a5e3f2"
     },
     {
       "path": "web/platform/catalog/firmwares.json",
-      "sha256": "da38388ea2fd45d8287f02969dc9e3e76c09e65c461fdb4fb71d3faebf0d3a3f",
-      "bytes": 1558457,
+      "sha256": "ae80807d313a2fbd4271f3f11c158617c9e3fb5d61f650f438693154ad186bd7",
+      "bytes": 1560415,
       "mode": 420,
       "originalSha256": "8dc8776af85500dba00c02fa03e924a32cbb895e9d447516cb3b555ab1a82122"
     },
@@ -42011,9 +42011,10 @@
     },
     {
       "path": "web/platform/firmware-plans/papermono-crosspoint-1-6-5.json",
-      "sha256": "dee527274f8588ebbf676ba559081871ed39fbf8f9ac54d1f3e938de82de09ba",
+      "sha256": "f6c475051bf166b34de31f67f0ab5a2dfc7b3add78e1b99fe86a9bcb6ad991ec",
       "bytes": 441,
-      "mode": 420
+      "mode": 420,
+      "originalSha256": "dee527274f8588ebbf676ba559081871ed39fbf8f9ac54d1f3e938de82de09ba"
     },
     {
       "path": "web/platform/firmware-plans/papermono-crosspoint-2-0-0rc.json",
