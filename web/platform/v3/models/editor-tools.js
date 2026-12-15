@@ -5,7 +5,9 @@ import {projectError} from '../project.js';
 import {hashProjectBytes} from '../project-storage.js';
 import {prepareImportedMesh} from './imported-mesh.js';
 import {meshSourcePath,MESH_IMPORT_LIMITS} from './mesh-import-utils.js';
+import {copyParts} from './part-placement.js';
 import {materialFields} from './model-material.js';
+import {PART_GEOMETRY_HELP,mergePart,partShapeFields} from './part-shapes.js';
 import {upsertParametricModel} from './parametric-model.js';
 import {editMechanicalAssembly,inspectMechanicalAssembly} from './mechanical-assembly.js';
 import {projectModelProductBindings,upsertModelProductBinding} from '../model-electronics.js';
@@ -129,28 +131,47 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     const editor=getModelEditor();if(!editor)throw projectError('VIEW_UNAVAILABLE','Open the model editor first.');
     const download=input.kind==='imported'?getModelDownload(input.modelId):null;
     if(download){
-      const model=controller.get().models.find(item=>item.id===input.modelId);
+      const model=controller.get().models?.find(item=>item.id===input.modelId);
       if(!model||input.partId||input.nodeId&&!model.nodes.some(node=>node.id===input.nodeId))notFound('Choose a part from model_context.');
     }else if(!editor.getObject(input))notFound('Select an existing loaded model or part.');
+    if(editor.canSelect?.(input)===false)throw projectError('MODEL_DRAFT_PENDING','Finish or revert the open model draft before switching parts.');
     openPanel('models');editor.select(input);
     const view=focus?editor.focusSelection?.():null;
     if(focus&&!view)throw projectError('VIEW_UNAVAILABLE','Show this model and wait for visible geometry before focusing.');
     return commandOutcome('applied',{selection:editor.getSelection(),pose:editor.getTransform(input),...(view?{view}:{}),...(download?{download}:{})});
   },{capabilities:['workbench']});
-  const part=object({id:string(),name:string(100),parentId:string(),shape:choice('box','sphere','cylinder'),sizeM:vector(3,.0005,1),positionM:vector(3,-1,1),rotation:vector(4,-1,1),...materialFields()},['id','shape','sizeM']);
-  add('model_part_set','Add or replace a parametric part. Read it first and keep all unchanged fields. Use #RRGGBB with optional opacity 0..1 or #RRGGBBAA. Dimensions and local position are metres; rotation is an xyzw quaternion. parentId names another part in the same model.',object({modelId:string(),part},['modelId','part']),(input,tx)=>{
-    const current=controller.get(),model=current.models.find(model=>model.id===input.modelId&&model.kind!=='imported-mesh');if(!model)notFound('Choose an existing parametric model.');
+  const part=object({id:string(),name:string(100),parentId:{...string(),type:['string','null']},...partShapeFields(),sizeM:vector(3,.0005,1),positionM:vector(3,-1,1),rotation:vector(4,-1,1),...materialFields()},['id']);
+  add('model_part_set','New part: id, shape and sizeM required. Existing part: read first, then send id and only the changed fields. Omitted fields stay unchanged. Use parentId=null to detach. Use #RRGGBB with optional opacity 0..1 or #RRGGBBAA. Dimensions and local position are metres; rotation is an xyzw quaternion. parentId names another part in the same model. '+PART_GEOMETRY_HELP,object({modelId:string(),part},['modelId','part']),(input,tx)=>{
+    const current=controller.get(),model=current.models?.find(model=>model.id===input.modelId&&model.kind!=='imported-mesh');if(!model)notFound('Choose an existing parametric model.');
     const existing=model.parts.find(part=>part.id===input.part.id);
     if(tx.newAssembly&&existing&&!tx.createdHere?.(model.id,existing.id))throw projectError('PART_ID_IN_USE','Nothing was overwritten. Choose a new part ID for the addition.');
     if(existing&&tx.presentedPart&&!tx.createdHere?.(model.id,existing.id)&&!tx.presentedPart(model.id,existing.id))
       throw projectError('PART_READ_REQUIRED','Nothing was overwritten. For an addition choose a new part ID. For an edit read the target with model_part_read in a previous turn and preserve the unchanged fields.');
-    // A follow-up material edit on a newly created part may omit its pose.
-    const next=tx.newAssembly&&existing?{...existing,...input.part}:input.part;
+    if(!existing&&(!input.part.shape||!input.part.sizeM))throw projectError('INVALID_MODEL','For a new part include shape and sizeM. Check the ID with model_part_read before editing an existing part.');
+    if(existing&&Object.keys(input.part).length===1)throw projectError('INVALID_MODEL','Specify at least one changed field.');
+    const next=mergePart(existing??{},input.part);
     const parts=existing?model.parts.map(part=>part===existing?next:part):[...model.parts,next];
     const saved=upsertParametricModel(current,{...model,parts});apply([{type:'set',field:'models',value:saved.models}],tx);openPanel('models');return commandOutcome('applied',{created:!existing,modelId:model.id,productId:model.productId??null,mount:model.mount??null,part:saved.model.parts.find(p=>p.id===input.part.id)});
   },{mutates:true});
+  add('model_part_pattern','Copy a saved part without its children. Read it first. copy offsets a sibling along parent +X, mirror reflects across parent X=0, radial repeats around parent Z with count including the original. No constraints are added.',object({
+    modelId:string(),partId:string(),mode:choice('copy','mirror','radial'),count:{type:'integer',minimum:2,maximum:24},
+  },['modelId','partId','mode']),({modelId,partId,mode,count},tx)=>{
+    const current=controller.get(),model=current.models?.find(m=>m.id===modelId&&m.parts);
+    if(!model?.parts.some(p=>p.id===partId))notFound('Choose a parametric part.');
+    if(tx.presentedPart&&!tx.createdHere?.(modelId,partId)&&!tx.presentedPart(modelId,partId))
+      throw projectError('PART_READ_REQUIRED','Read this part with model_part_read before copying it.');
+    if(mode!=='radial'&&count!==undefined&&count!==2)throw projectError('INVALID_MODEL','Only radial arrays use count.');
+    let saved,added;
+    try{
+      added=copyParts(model,partId,{mode,count,en:true});
+      saved=upsertParametricModel(current,{...model,parts:[...model.parts,...added]});
+    }catch(error){throw projectError('INVALID_MODEL',error.message);}
+    apply([{type:'set',field:'models',value:saved.models}],tx);
+    openPanel('models');
+    return commandOutcome('applied',{created:true,modelId,mode,sourcePartId:partId,productId:model.productId??null,mount:model.mount??null,parts:saved.model.parts.slice(-added.length)});
+  },{mutates:true});
   add('model_part_remove','Remove one parametric mechanical part. Reassign its children before removal. Imported source parts use model_mesh_edit visible=false and remain recoverable.',object({modelId:string(),partId:string()},['modelId','partId']),(input,tx)=>{
-    const current=controller.get(),model=current.models.find(model=>model.id===input.modelId&&model.kind!=='imported-mesh');if(!model||!model.parts.some(part=>part.id===input.partId))notFound('Choose an existing parametric part.');
+    const current=controller.get(),model=current.models?.find(model=>model.id===input.modelId&&model.kind!=='imported-mesh');if(!model||!model.parts.some(part=>part.id===input.partId))notFound('Choose an existing parametric part.');
     if(tx.newAssembly&&!tx.createdHere?.(model.id,input.partId))throw projectError('PART_ID_IN_USE','A new assembly task cannot remove an existing part.');
     if(model.parts.some(part=>part.parentId===input.partId))throw projectError('MECHANICAL_DEPENDENCY','Reassign child parts before removing their parent.');
     if(model.parts.length===1){apply([{type:'set',field:'models',value:current.models.filter(entry=>entry.id!==model.id)}],tx);return commandOutcome('applied',{...input,removedModel:true});}

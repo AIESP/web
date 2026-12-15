@@ -11,6 +11,8 @@ import {tracePeripheral} from './system/peripheral-context.js';
 import {accessoryTestProject,accessoryTestStimuli,accessoryTestTargets,runAccessoryTest} from './accessory-tests.js';
 import {instantiateActuatorPreset,listActuatorPresets} from './system/actuator-presets.js';
 import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './system/product-plant-spec.js';
+import {roundCase,ROUND_DEVICE,caseFields} from './models/round-case.js';
+import {PART_GEOMETRY_HELP,partShapeFields} from './models/part-shapes.js';
 import {MODEL_SHAPES,upsertParametricModel} from './models/parametric-model.js';
 import {telemetryValues} from './signals.js';
 import {readSerialCommands,updateSerialCommands,MAX_SERIAL_COMMANDS,GUEST_SERIAL_PORTS} from './serial-commands.js';
@@ -32,7 +34,7 @@ const jsonObject = {type:'object',maxProperties:64};
 const textFile = {type:'string',maxLength:160_000};
 const vector=(length,low,high)=>({type:'array',items:{type:'number',minimum:low,maximum:high},minItems:length,maxItems:length});
 const modelPart=fields({
-  id:string(64),name:string(100),parentId:string(64),shape:option('box','sphere','cylinder'),sizeM:vector(3,.0005,1),
+  id:string(64),name:string(100),parentId:string(64),...partShapeFields(),sizeM:vector(3,.0005,1),
   positionM:vector(3,-1,1),rotation:vector(4,-1,1),...materialFields(),
 },['id','shape','sizeM']);
 const mountShape = extra => fields({
@@ -169,7 +171,7 @@ function misplacedNewline(path,source){
 
 export function registerWorkbenchTools({
   registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes, targets, meshTools,
-  openPanel,inspectObject,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,independentPositionM,getStickerService=()=>null,getPlayground=()=>null,
+  openPanel,inspectObject,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,independentPositionM,fitModelAssembly,getStickerService=()=>null,getPlayground=()=>null,
   setWorkbenchSpace,viewDevice,captureDevice,createStarter,saveLocalProject,downloadProject,downloadManual,applyAssembly,
 }) {
   const tools = [];
@@ -659,7 +661,7 @@ export function registerWorkbenchTools({
     const size=product?.dimensions;
     const selectedCatalogDimensionsMm=size?.unit==='mm'&&[size.width,size.height,size.depth].every(Number.isFinite)?[size.width,size.height,size.depth]:null;
     return {productId:selected.productId,controllerId:selected.id,selectedController:selected,selectedCatalogDimensionsMm,
-      geometry:{shapes:MODEL_SHAPES,partFrame:'parent-local',cylinderAxis:'Y',booleanSubtract:false,printMeshExport:false},
+      geometry:{shapes:MODEL_SHAPES,dimensions:PART_GEOMETRY_HELP,roundCase:{tool:'model_case_create',units:'mm',canAttach:matches&&selected.productId===ROUND_DEVICE},partFrame:'parent-local',cylinderAxis:'Y',booleanSubtract:false,printMeshExport:false},
       presentation:matches?host:null,presentationControllerId:'primary',
       ...(!matches?{displayedHostPresentation:host,presentationUnavailableReason:'SELECTED_CONTROLLER_IS_NOT_DISPLAYED_HOST'}:{}),
       bindings:projectModelProductBindings(value).filter(binding=>binding.controllerId===selected.id),models:(value.models||[]).map(model=>{
@@ -673,7 +675,24 @@ export function registerWorkbenchTools({
         colorParts:meshParts(model,page),nextOffset:page.length<model.nodes.length?page.length:null};
     })};
   });
-  add('model_save','Create or replace a parametric mechanical assembly. Omit productId for an independent model in the assembly frame, or use the displayed product and an anchor for an attached part. Parts can name parentId within the model and use color #RRGGBB with optional opacity 0..1 or #RRGGBBAA. Dimensions/positions use metres, rotation uses xyzw quaternions; a body mount follows real physics, while unbound geometry has no collision until a body is explicitly created.',fields({
+  add('model_case_create','Create a NEW round housing and lanyard eye as editable parts. Use productId=m5stack-stopwatch only for a StopWatch host (fixed 52 × 15.6 mm with button and socket gaps). Omit productId for a detached case, default body 52 × 15.6 mm. Dimensions are mm including radial clearanceMm, wallMm, boreMm. Visual design only, no solid union or print verification.',fields({
+    id:string(64),name:string(100),productId:option(ROUND_DEVICE),...caseFields(),
+    color:{type:'string',pattern:'^#[0-9a-fA-F]{6}$'},
+  },['id']),(input,tx)=>{
+    const current=project();
+    if(current.models?.some(m=>m.id===input.id))throw projectError('MODEL_ID_IN_USE','Choose a new assembly ID. No existing part was changed.');
+    if(input.productId&&current.scene?.productId!==input.productId)throw projectError('INVALID_MODEL','The active host must be a StopWatch to use this fit.');
+    let saved;
+    try{
+      const model=roundCase(input,{independentPositionM,en:!globalThis.document?.documentElement?.lang?.startsWith('zh')});
+      saved=upsertParametricModel(current,model);
+    }catch(error){throw projectError('INVALID_MODEL',error.message);}
+    apply([{type:'set',field:'models',value:saved.models}],tx);
+    openPanel('models');
+    fitModelAssembly?.();
+    return commandOutcome('applied',{created:true,model:saved.model,render:compactModelPresentation(getModelPresentation())});
+  },{mutates:true});
+  add('model_save','Create or replace a parametric mechanical assembly. Omit productId for an independent model in the assembly frame, or use the displayed product and an anchor for an attached part. Parts can name parentId within the model and use color #RRGGBB with optional opacity 0..1 or #RRGGBBAA. Dimensions/positions use metres, rotation uses xyzw quaternions; a body mount follows real physics, while unbound geometry has no collision until a body is explicitly created. '+PART_GEOMETRY_HELP,fields({
     id:string(64),name:string(100),productId:string(128),anchor:option('top','origin'),
     jointId:string(64),positionM:vector(3,-1,1),rotation:vector(4,-1,1),scale:vector(3,.001,1000),mount:fields({bodyId:string(64)},['bodyId']),
     parts:{type:'array',items:modelPart,minItems:1,maxItems:24},

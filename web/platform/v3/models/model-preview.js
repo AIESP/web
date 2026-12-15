@@ -5,7 +5,11 @@ import {createImportedMeshLayer} from './imported-mesh-preview.js';
 import {mountImportedMeshPanel} from './imported-mesh-panel.js';
 import {describeMechanicalModels,findMechanicalSelection,mechanicalSelectionKey,mechanicalSystems} from './mechanical-models.js';
 import {assertProjectContext,projectError} from '../project.js';
-import {primitiveSizeMm,nextPartCenterMm,independentCenterMm} from './part-placement.js';
+import {copyParts,primitiveSizeMm,nextPartCenterMm,independentCenterMm} from './part-placement.js';
+import {partGeometry,partMaterial,createPartPreview} from './part-mesh.js';
+import {shapeName,defaultParameters,mergePart,scaledPart} from './part-shapes.js';
+import {roundCase} from './round-case.js';
+import {createPartHistory} from './part-history.js';
 import {kitMountOptions} from './kit-mounts.js';
 
 const MM_PER_M = 1000;
@@ -51,16 +55,6 @@ function describeAnchors(root) {
   return anchors;
 }
 
-function geometry(part) {
-  const [width,height,depth]=part.sizeM.map(value=>value*MM_PER_M);
-  if (part.shape==='box') return new THREE.BoxGeometry(width,height,depth);
-  const round=part.shape==='sphere'
-    ? new THREE.SphereGeometry(0.5,24,16)
-    : new THREE.CylinderGeometry(0.5,0.5,1,36);
-  round.scale(width,height,depth);
-  return round;
-}
-
 function projection(model,anchor) {
   const group=new THREE.Group();
   group.name='project-model:'+model.id;
@@ -72,10 +66,7 @@ function projection(model,anchor) {
   group.userData.modelAnchorOffsetM=anchor.positionM;
   const parts=new Map();
   for (const part of model.parts) {
-    const opacity=part.opacity??1;
-    const mesh=new THREE.Mesh(geometry(part),new THREE.MeshStandardMaterial({
-      color:part.color,roughness:.74,opacity,transparent:opacity<1,depthWrite:opacity===1,
-    }));
+    const mesh=new THREE.Mesh(partGeometry(part),partMaterial(part));
     mesh.name=part.id;
     mesh.position.fromArray(part.positionM.map(value=>value*MM_PER_M));
     mesh.quaternion.fromArray(part.rotation);
@@ -183,7 +174,9 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
 }) {
   let panel,selected=null,disposed=false,assemblyHost=null,productHost=null,bodyPoses=new Map(),observedBodies=new Map(),bodyProjectId=null;
   const meshObservers=new Set(),selectionObservers=new Set();
-  const layer=createProjectModelLayer({onChange:()=>{panel?.refresh();sceneView.refreshProjectModels();}});
+  const history=createPartHistory(controller);
+  const preview=createPartPreview(()=>{if(!disposed)sceneView.refreshOverlayLayout?.();});
+  const layer=createProjectModelLayer({onChange:()=>{preview.clear();panel?.refresh();sceneView.refreshProjectModels();}});
   const meshLayer=createImportedMeshLayer({store:modelDownload?.previewStore??store,onChange:()=>{
     if (sceneView.importedMeshPreview && !meshLayer.presentation().length) sceneView.setImportedMeshPreview(false);
     panel?.refresh();
@@ -207,8 +200,27 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
   }
   function saveParametric(model,{expected=controller.getContext()}={}) {
     const result=upsertParametricModel(controller.get(),model);
-    controller.apply([{type:'set',field:'models',value:result.models}],{expected});
+    history.edit(model.id,result.models,expected);
+    panel?.refresh();
     return result.model;
+  }
+  let casePreview=null;
+  function clearCasePreview(){
+    if(!casePreview)return;
+    casePreview.group.removeFromParent();
+    casePreview.group.traverse(node=>{node.geometry?.dispose();node.material?.dispose();});
+    casePreview=null;
+    if(!disposed)sceneView.refreshOverlayLayout?.();
+  }
+  function withPreview(action){
+    const parent=casePreview?.bound?productHost:assemblyHost;
+    if(!casePreview||!parent||casePreview.group.parent)return preview.draw(action);
+    const {group}=casePreview;
+    parent.add(group);
+    try{return action();}finally{group.removeFromParent();}
+  }
+  function makeCase(input,id){
+    return roundCase({...input,id},{en:locale.startsWith('en'),independentPositionM:api.independentPositionM});
   }
   const api={
     getPresentation:options=>({...layer.getPresentation(options),importedMeshes:meshLayer.presentation(),assemblyBoundsM:api.getAssemblyBounds(),
@@ -230,11 +242,21 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
     },
     importedPose:(id,nodeId)=>meshLayer.observedPose(id,nodeId),
     getObject:object,
+    previewPart:(part,pose)=>preview.set(object(),part,pose),
+    clearPreview:preview.clear,
+    withPreview,
+    historyState:history.state,
+    stepHistory(redo){
+      const id=history.step(redo);
+      if(id&&selected?.modelId!==id)api.select({kind:'parametric',modelId:id});
+      panel?.refresh({force:true});
+    },
     getVisualObject(selection=selected) {
       const target=object(selection);
       return selection?.kind==='imported' && !selection.nodeId ? target?.parent?.parent ?? target : target;
     },
-    isTransformEditable(selection=selected) {return !findMechanicalSelection(controller.get(),selection,options())?.independentBodies;},
+    canSelect(selection){return mechanicalSelectionKey(selection)===mechanicalSelectionKey(selected)||panel?.guardDraft()!==false;},
+    isTransformEditable(selection=selected) {return !panel?.hasDraft()&&!findMechanicalSelection(controller.get(),selection,options())?.independentBodies;},
     // Map the inspector's parent-local millimetres to the assembly axes,
     // independently of orbit, product anchors, body motion and model scale.
     getPositionFrame(selection=selected,parentId){
@@ -249,12 +271,12 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       if(target.userData.modelAnchorOffsetM)matrix.multiply(new THREE.Matrix4().makeTranslation(...target.userData.modelAnchorOffsetM.map(n=>n*1000)));
       return Math.abs(matrix.determinant())>1e-15?matrix:null;
     },
-    focusSelection({whole=false}={}){
+    focusSelection({whole=false,reveal=true}={}){
       const root=whole?undefined:api.getVisualObject();
       if(!whole&&!root)return false;
-      showPreview?.('models');
+      if(reveal)showPreview?.('models');
       sceneView.setObjectEditMode?.('observe');
-      if(!sceneView.fitObserverView?.({root,fill:whole?.76:.56,partOnly:!whole&&!!(selected?.partId||selected?.nodeId)}))return false;
+      if(!preview.draw(()=>sceneView.fitObserverView?.({root,fill:whole?.76:.56,partOnly:!whole&&!!(selected?.partId||selected?.nodeId)})))return false;
       return sceneView.getObserverView?.()||true;
     },
     getAssemblyTransform(selection=selected) {
@@ -294,9 +316,11 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
     },
     getSelection:()=>selected ? structuredClone(selected) : null,
     describeSelection:()=>findMechanicalSelection(controller.get(),selected,options()),
-    select(value) {
+    select(value,{force=false}={}) {
+      if(!force&&!api.canSelect(value))return null;
       const next=value && findMechanicalSelection(controller.get(),value,options()) ? structuredClone(value) : null;
       const changed=mechanicalSelectionKey(next)!==mechanicalSelectionKey(selected);
+      if(changed)preview.clear();
       selected=next;panel?.refresh({force:changed});if (changed) notifySelection();
       return api.getSelection();
     },
@@ -315,9 +339,8 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       const current=controller.get().models?.find(model=>model.id===selection.modelId);
       if (!current) return null;
       const rotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(...pose.rotationRad,'XYZ')).toArray();
-      const model=selection.partId ? {...current,parts:current.parts.map(part=>part.id!==selection.partId ? part : {
-        ...part,positionM:pose.positionM,rotation,sizeM:part.sizeM.map((value,i)=>value*pose.scale[i]),
-      })} : {...current,positionM:pose.positionM,rotation,scale:pose.scale};
+      const model=selection.partId ? {...current,parts:current.parts.map(part=>part.id!==selection.partId ? part :
+        scaledPart({...part,positionM:pose.positionM,rotation},pose.scale))} : {...current,positionM:pose.positionM,rotation,scale:pose.scale};
       return saveParametric(model,{expected});
     },
     async editSelection(update,{selection=selected,expected=controller.getContext()}={}) {
@@ -327,11 +350,9 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       if (!current) return null;
       let model=structuredClone(current);
       if (selection.partId) {
-        model.parts=model.parts.map(part=>part.id!==selection.partId ? part : {...part,
-          ...(update.name===undefined?{}:{name:update.name}),...(update.sizeM?{sizeM:update.sizeM}:{}),
-          ...(update.shape?{shape:update.shape}:{}),...(update.color?{color:update.color}:{}),
-          ...(update.opacity===undefined?{}:{opacity:update.opacity??undefined}),
-          ...(update.parentId===undefined?{}:{parentId:update.parentId ?? undefined})});
+        const {pose,...patch}=update;
+        if(patch.opacity===null)patch.opacity=undefined;
+        model.parts=model.parts.map(part=>part.id===selection.partId?mergePart(part,patch):part);
       } else {
         if (update.name!==undefined) model.name=update.name;
         if (update.mount===null) delete model.mount;
@@ -339,8 +360,8 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       }
       if (update.pose) {
         const rotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(...update.pose.rotationRad,'XYZ')).toArray();
-        if (selection.partId) model.parts=model.parts.map(part=>part.id!==selection.partId ? part : {...part,
-          positionM:update.pose.positionM,rotation,sizeM:part.sizeM.map((value,i)=>value*update.pose.scale[i])});
+        if (selection.partId) model.parts=model.parts.map(part=>part.id!==selection.partId ? part :
+          scaledPart({...part,positionM:update.pose.positionM,rotation},update.pose.scale));
         else Object.assign(model,{positionM:update.pose.positionM,rotation,scale:update.pose.scale});
       }
       return saveParametric(model,{expected});
@@ -363,7 +384,7 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
         while (changed) {changed=false;for (const part of model.parts) if (excluded.has(part.parentId)&&!excluded.has(part.id)) {excluded.add(part.id);changed=true;}}
         const parts=model.parts.filter(part=>!excluded.has(part.id));
         if (selection.partId && parts.length) saveParametric({...model,parts},{expected});
-        else controller.apply([{type:'set',field:'models',value:project.models.filter(item=>item.id!==model.id)}],{expected});
+        else history.edit(model.id,project.models.filter(item=>item.id!==model.id),expected);
       }
       if (mechanicalSelectionKey(selected)===mechanicalSelectionKey(selection)) api.select(null);
     },
@@ -450,6 +471,41 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       const sizeMm=sizeM.map(x=>x*MM_PER_M);
       return independentCenterMm({deviceMm:api.getDeviceSizeMm(),bounds,sizeMm}).map(toM);
     },
+    clearCasePreview,
+    previewCase(input,fit){
+      const bound=!!input.productId,key=JSON.stringify(input);
+      if(bound?(!productHost||sceneView.importedMeshPreview):!assemblyHost){clearCasePreview();return false;}
+      if(casePreview?.key!==key){
+        clearCasePreview();
+        const group=projection(makeCase(input,'case-preview'),{parent:new THREE.Group(),positionM:[0,0,0]});
+        group.removeFromParent();
+        // The draft is not a selectable project object.
+        group.traverse(node=>{if(node.isMesh)node.raycast=()=>{};delete node.userData.modelSelection;});
+        casePreview={key,bound,group};
+        sceneView.refreshOverlayLayout?.();
+      }
+      if(fit)withPreview(()=>sceneView.fitObserverView?.({fill:.68}));
+      return true;
+    },
+    addCase(input){
+      const project=controller.get();
+      let n=1;while(project.models?.some(item=>item.id==='round-case-'+n))n++;
+      const model=makeCase(input,'round-case-'+n);
+      if(n>1)model.name+=' '+n;
+      const saved=saveParametric(model);
+      showPreview?.('models');api.select({kind:'parametric',modelId:saved.id,partId:'eye'});
+      sceneView.fitObserverView?.({fill:.76});
+      return saved;
+    },
+    copyPart(selection,options){
+      const project=controller.get(),model=project.models.find(m=>m.id===selection.modelId&&m.parts);
+      if(!model)throw projectError('NOT_FOUND','Select a parametric part.');
+      const parts=copyParts(model,selection.partId,{...options,en:locale.startsWith('en')});
+      saveParametric({...model,parts:[...model.parts,...parts]});
+      showPreview?.('models');api.select({...selection,partId:parts[0].id});
+      sceneView.fitObserverView?.({fill:.76});
+      return parts;
+    },
     addPrimitive(shape='box',{destination='child'}={}) {
       const project=controller.get(),current=destination==='new'?null:project.models?.find(model=>model.id===selected?.modelId && model.kind!==IMPORTED_MESH_KIND);
       const parent=destination==='child'?current?.parts.find(part=>part.id===selected?.partId):null;
@@ -460,7 +516,7 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       while ((project.models ?? []).some(model=>model.name===name)) name=(en?'Mechanical assembly ':'机械装配 ')+(++index);
       const model=current ? structuredClone(current) : {id:'mechanical-'+Date.now().toString(36),name,anchor:'origin',positionM,parts:[]};
       let n=1;while (model.parts.some(part=>part.id==='part-'+n)) n++;
-      const part={id:'part-'+n,name:({box:en?'Box':'长方体',cylinder:en?'Cylinder':'圆柱体',sphere:en?'Sphere':'球体'}[shape] ?? shape)+' '+n,
+      const part={id:'part-'+n,name:shapeName(shape,en)+' '+n,...defaultParameters(shape,sizeMm.map(toM)),
         shape,sizeM:sizeMm.map(toM),positionM:nextPartCenterMm(model.parts,parent?.id,sizeMm).map(toM),color:'#63877b',
         ...(parent ? {parentId:parent.id} : {})};
       model.parts.push(part);saveParametric(model);
@@ -471,7 +527,7 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
     subscribeMeshNodes(listener){meshObservers.add(listener);listener();return ()=>meshObservers.delete(listener);},
     refresh(){panel?.refresh();},
     dispose() {
-      disposed=true;off();offBodies?.();panel?.dispose();sceneView.setModelEditor?.(null);sceneView.setProjectModelLayer(null);
+      disposed=true;off();offBodies?.();preview.clear();clearCasePreview();panel?.dispose();sceneView.setModelEditor?.(null);sceneView.setProjectModelLayer(null);
       meshObservers.clear();selectionObservers.clear();meshLayer.dispose();layer.dispose();
     },
   };
@@ -483,7 +539,7 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
     if (bodyProjectId!==project.projectId) {observedBodies.clear();bodyProjectId=project.projectId;}
     syncBodies(project);
     layer.setModels(project.models ?? []);meshLayer.setProject(project);
-    if (selected && !findMechanicalSelection(project,selected,options())) api.select(null);
+    if (selected && !findMechanicalSelection(project,selected,options())) api.select(null,{force:true});
     else {panel.refresh();notifySelection();}
   }
   function syncBodies(project) {

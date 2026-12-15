@@ -233,3 +233,60 @@ test('do not turn a narrow instruction into all, or narrow an explicit all-parts
   assert.equal(review([initial,repaint(1),repaint(2),finalRead],all).unconfirmed,true);
   assert.equal(review([initial,...posts.map((p,i)=>repaint(i+1)),read(null,{parts:posts.map(p=>({...p,color:blue}))})],all).unconfirmed,false);
 });
+
+test('show measured dimensions from shape receipts and withhold confirmation for a missing housing',()=>{
+  const eye={...part(red,'eye'),shape:'ring',sizeM:[.01,.01,.004],wallM:.002,startDeg:0,sweepDeg:360};
+  const band={...eye,id:'rear-band',sizeM:[.0576,.0576,.002],wallM:.0024};
+  const lug={...part(red,'lug'),shape:'roundedBox',sizeM:[.003,.008,.003],radiusM:.001};
+  const p='新建挂绳外壳，绑定当前产品并读回';
+  const fake={parts:[eye,lug]};
+  assert.equal(review([save(red,fake),read(red,fake)],p).verifiedRead,false);
+  const full={parts:[eye,band,lug]};
+  const result=applied('model_case_create',{created:true,model:model(red,full)});
+  assert.equal(review([result,read(red,full)],p).verifiedRead,true);
+  assert.equal(partEvidence(result,zh=>zh).dimensions,'外径 57.6 mm · 壁厚 2.4 mm · 挂绳孔径 6 mm');
+  assert.match(partEvidence(change(red,{part:eye}),zh=>zh).dimensions,/内径 6 mm · 壁厚 2 mm/);
+  assert.match(partEvidence(read(red,{parts:[lug]}),(zh,en)=>en).dimensions,/Rounded box · 3 × 8 × 3 mm · R1 mm/);
+  assert.equal(review([result,read(red,{parts:[{...eye,wallM:.001},band,lug]})],p).verifiedRead,false);
+});
+
+test('unit-bearing edits need a matching part write and a subsequent read when requested',()=>{
+  const p='把挂绳外壳的左耳座 left-lug 的圆角半径改为 1.1 mm，保存后读回。';
+  const lug={...part(red,'left-lug'),shape:'roundedBox',sizeM:[.003,.008,.003],radiusM:.0011};
+  const write=part=>change(red,{part}),receipt=part=>read(red,{parts:[part]});
+  assert.equal(review([receipt(lug)],p).unconfirmed,true);
+  assert.equal(review([write(lug)],p).unconfirmed,true);
+  for(const other of [{...lug,id:'right-lug'},{...lug,radiusM:.0012}]){
+    const failed=review([write(other),receipt(other)],p);
+    assert.equal(failed.verifiedRead,false);
+    assert.match(failed.explain(zh=>zh),/left-lug.*1.1 mm/);
+  }
+  assert.equal(review([write(lug),receipt(lug)],p).verifiedRead,true);
+  assert.equal(createPartReview('只读，查看外壳左耳座的圆角半径是否为 1.1 mm',target),null);
+  assert.equal(taskFocus('修改固件，把屏幕圆角半径设为 1 mm').resize,false);
+  const edge={...part(blue,'arc'),shape:'ring',sizeM:[.014,.014,.003],startDeg:15,sweepDeg:80,edgeRadiusM:.0004,wallM:.002};
+  const edit='把圆弧的起始角设为 15°，圆弧角设为 80 度，边缘圆角改成 0.4 毫米，内径 10 mm，完成后读回';
+  assert.equal(review([write(edge),receipt(edge)],edit).verifiedRead,true);
+  for(const key of ['sweepDeg','startDeg','edgeRadiusM','wallM']){
+    const wrong={...edge,[key]:edge[key]/2};
+    assert.equal(review([write(wrong),receipt(wrong)],edit).verifiedRead,false,key);
+  }
+});
+
+test('a correct read of an incorrect template parameter is still unverified',()=>{
+  const eye={...part(red,'eye'),shape:'ring',sizeM:[.01,.01,.004],wallM:.002,startDeg:0,sweepDeg:360};
+  const band={...eye,id:'rear-band',sizeM:[.0576,.0576,.002],wallM:.0024};
+  const full={parts:[eye,band],productId:'m5stack-stopwatch'};
+  const result=applied('model_case_create',{created:true,model:model(red,full)});
+  const p='给 StopWatch 新建挂绳外壳，单侧间隙 0.4 mm，壁厚 2.4 mm，挂绳孔径 6 mm，读回';
+  const steps=[result,read(red,full)];
+  assert.equal(review(steps,p).verifiedRead,true);
+  for(const [from,to] of [['0.4','0.8'],['2.4','2'],['6 mm','7 mm']]){
+    const failed=review(steps,p.replace(from,to));
+    assert.equal(failed.unconfirmed,true);
+    assert.match(failed.explain(zh=>zh),/保存值为/);
+  }
+  const request='Create a lanyard case, wall thickness 2.4 mm, eye diameter 7 mm. Read back.';
+  assert.equal(review(steps,request).verifiedRead,false);
+  assert.equal(review(steps,request.replace('7 mm','6 mm')).verifiedRead,true);
+});

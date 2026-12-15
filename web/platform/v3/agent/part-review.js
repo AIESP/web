@@ -40,10 +40,10 @@ function materialCheck(prompt){
 export function createPartReview(prompt,controller){
   const focus=taskFocus(prompt);
   prompt=modelObjective(prompt);
-  if(!focus.color&&!focus.create)return null;
+  if(!focus.color&&!focus.create&&!focus.resize)return null;
   const explicit=!/[?？]|如何|怎么|不要|不改|先别|只读|只看|\b(how|can|could|without|don't|not)\b/i.test(prompt)&&
-    (focus.create||/改成|改为|换成|改色|上色|涂成|设为|设置为|\b(recolou?r|repaint|change|paint|set)\b/i.test(prompt));
-  const steps=createModelSteps(prompt,controller);
+    (focus.create||focus.resize||/改成|改为|换成|改色|上色|涂成|设为|设置为|\b(recolou?r|repaint|change|paint|set)\b/i.test(prompt));
+  const steps=createModelSteps(prompt,controller,focus.create,focus.resize);
   const matches=materialCheck(prompt);
   const literal=!steps.ordered&&(prompt.match(/#[0-9a-f]{6}(?:[0-9a-f]{2})?\b/ig)??[]).length===1;
   let group,attempted=false,applied=false;
@@ -72,13 +72,13 @@ export function createPartReview(prompt,controller){
     hintFor(requestId){return hints.get(requestId);},
     observe(result){
       if(result.name==='model_context'&&result.ok&&focus.color&&!group)group=groupFor(prompt,result.value?.models);
-      if(!['model_part_set','model_save','model_mesh_edit','model_mesh_color'].includes(result.name))return;
+      if(!['model_part_set','model_save','model_case_create','model_part_pattern','model_mesh_edit','model_mesh_color'].includes(result.name))return;
       attempted=true;
       if(!result.ok||result.stage!=='applied')return;
-      if(focus.create&&!['model_save','model_part_set'].includes(result.name))return;
+      if(focus.create&&!['model_save','model_part_set','model_case_create','model_part_pattern'].includes(result.name))return;
       if(!focus.color&&!literal){applied=true;return;}
       const value=result.value;
-      const parts=result.name==='model_mesh_color'?value?.parts:result.name==='model_mesh_edit'?[value]:
+      const parts=['model_mesh_color','model_part_pattern'].includes(result.name)?value?.parts:result.name==='model_mesh_edit'?[value]:
         result.name==='model_part_set'?[value?.part]:value?.model?.parts;
       if(!Array.isArray(parts)||!parts.length)return;
       // Ordered steps are checked against their own per-step swatches.

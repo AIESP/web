@@ -767,6 +767,9 @@ export async function createWorkbenchServices({
     downloadManual:checkCurrent=>workbench.downloadManual({checkCurrent,flushSource:false}),
     getModelPresentation:()=>workbench?.modelPresentation?.() ?? null,
     independentPositionM:sizeM=>workbench?.projectModels?.independentPositionM?.(sizeM),
+    // The model panel is already mounted. Fit it without dismissing chat
+    // on layouts that display the AI inspector as an overlay.
+    fitModelAssembly:()=>workbench?.projectModels?.focusSelection?.({whole:true,reveal:false}),
     getStickerService:()=>workbench?.projectStickers ?? null,
     getPlayground:()=>workbench?.playground ?? null,
     getKnowledge,getSkill:(id,signal)=>fetchStoredText(new URL(`./skills/${id}.md`,import.meta.url),signal),

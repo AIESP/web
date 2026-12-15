@@ -762,3 +762,61 @@ test('web model replacements need a target read in an earlier turn, independent 
   assert.equal(result.toolReceipts[0].result.error.code,'PART_READ_REQUIRED');
   assert.equal(result.toolReceipts[2].result.ok,true);
 });
+
+test('template and pattern creation use real tool receipts, block original removal and survive a read-back',async t=>{
+  const s=await fixture(t);
+  await s.execute('model_save',shell);
+  const original=s.project.controller.get().models[0];
+  for(const [prompt,mode,count] of [['镜像复制这个部件，保留原件并读回','mirror',2],['将这个部件做 4 个圆周阵列并读回','radial',4]]){
+    const sequence=await agent(t,s,async({turn})=>{
+      if(turn===1)return readTab();
+      if(turn===2)return calls(tool('model_part_pattern',{modelId:shell.id,partId:'tab',mode,count}));
+      if(turn===3)return calls(tool('model_part_remove',{modelId:shell.id,partId:'tab'}));
+      if(turn===4)return calls(tool('model_remove',{id:shell.id}));
+      if(turn===5)return calls(tool('model_part_read',{modelId:shell.id}));
+      return {text:'Review copies.'};
+    });
+    const result=await sequence.run(prompt,{toolDiscovery:true});
+    const receipts=result.toolReceipts.map(r=>r.result);
+    assert.equal(receipts[1].value.parts.length,count-1);
+    assert.equal(receipts[2].error.code,'PART_ID_IN_USE');
+    assert.equal(receipts[3].error.code,'MODEL_ID_IN_USE');
+    assert.deepEqual(s.project.controller.get().models[0].parts[0],original.parts[0]);
+    const review=createPartReview(prompt,{productId:watch.id});
+    for(const rec of receipts)review.record(rec);
+    assert.equal(review.verifiedRead,true);
+    const wrong=createPartReview('将这个部件做 8 个圆周阵列并读回',{productId:watch.id});
+    for(const rec of receipts)wrong.record(rec);
+    assert.equal(wrong.verifiedRead,false);assert.equal(wrong.unconfirmed,true);
+  }
+  const creator=await agent(t,s,async({turn})=>{
+    if(turn===1)return calls(tool('model_context'));
+    if(turn===2)return calls(tool('model_case_create',{id:'round',productId:watch.id}));
+    if(turn===3)return calls(tool('model_part_read',{modelId:'round'}));
+    return {text:'Saved case.'};
+  });
+  const prompt='创建一个绑定当前产品的挂绳外壳并读回';
+  const receipts=(await creator.run(prompt,{toolDiscovery:true})).toolReceipts;
+  assert.equal(receipts[1].result.value.model.parts.length,16);
+  const review=createPartReview(prompt,{productId:watch.id});
+  for(const rec of receipts)review.record(rec.result);
+  assert.equal(review.verifiedRead,true);
+});
+
+test('a stored and re-read plain box is insufficient evidence of a requested rounded, cut or annular shape',async t=>{
+  const services=await fixture(t);
+  const session=await agent(t,services,async({turn})=>{
+    if(turn===1)return calls(tool('model_save',{...shell,productId:watch.id}));
+    if(turn===2)return calls(tool('model_part_read',{modelId:shell.id}));
+    return {text:'Done'};
+  });
+  const result=await session.run('新建圆角长方体并读回',{toolDiscovery:true});
+  assert.ok(result.toolReceipts.every(r=>r.result.ok));
+  for(const prompt of ['新建圆角长方体并读回','创建一个绑定当前产品的挂绳外壳并读回','创建一个薄壁圆环并读回','创建圆弧并读回','镜像复制这个部件，保留原件并读回']){
+    const review=createPartReview(prompt,{productId:watch.id});
+    for(const {result:receipt} of result.toolReceipts)review.record(receipt);
+    assert.equal(review.verifiedRead,false,prompt);
+    assert.equal(review.unconfirmed,true,prompt);
+    assert.match(review.explain(zh=>zh),/形状|副本/);
+  }
+});

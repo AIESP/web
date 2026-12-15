@@ -1,3 +1,5 @@
+import {shapeIntent,missingGeometry,requestedDimensions,missingDimension} from './part-intent.js';
+import {SHAPE_FIELDS,localDimensions} from '../models/part-shapes.js';
 import {partSelection,selectParts} from './part-selection.js';
 
 // Review only explicit requests. A single swatch, a list of two differently
@@ -54,7 +56,8 @@ function matchesColor(part,color){
 // Parametric receipts carry normalized, parent-local values. Validating an
 // assembly again can change the last bits of a unit quaternion.
 function sameGeometry(a,b){
-  return a.shape===b.shape&&a.parentId===b.parentId&&['sizeM','positionM','rotation'].every(field=>{
+  return a.shape===b.shape&&a.parentId===b.parentId&&a.finish===b.finish&&
+    SHAPE_FIELDS.every(k=>a[k]===b[k])&&['sizeM','positionM','rotation'].every(field=>{
     const v=a[field],w=b[field];
     return v===w||Array.isArray(v)&&v.length===w?.length&&v.every((n,i)=>Math.abs(n-w[i])<1e-12);
   });
@@ -68,8 +71,8 @@ function receiptParts({name,stage,value:v}){
   if(read&&name==='model_mesh_inspect')return {id:v.id,parts:v.nodes,mesh:true,read};
   if(!read&&name==='model_mesh_color')return {id:v.id,parts:v.parts,mesh:true,opacityOnly:v.opacityOnly};
   if(!read&&name==='model_mesh_edit'&&v.nodeId)return {id:v.id,parts:[v],mesh:true,opacityOnly:v.effectiveColor===undefined};
-  const partResult=read?name==='model_part_read':name==='model_part_set';
-  const model=partResult?v:!read&&name==='model_save'?v.model:null;
+  const partResult=read?name==='model_part_read':['model_part_set','model_part_pattern'].includes(name);
+  const model=partResult?v:!read&&['model_save','model_case_create'].includes(name)?v.model:null;
   if(!model)return;
   const mount=model.mount??model.frame?.mount;
   return {id:model.modelId??model.id,parts:model.part?[model.part]:model.parts,read,
@@ -91,7 +94,18 @@ export function partEvidence(result,tr){
   const groups=colors.size>1?[...colors].map(([color,ids])=>({color,ids})):[];
   const binding=rec.bodyId?tr('安装到刚体 ','Body mount ')+rec.bodyId:rec.productId?tr('绑定产品 ','Product ')+rec.productId:
     tr('独立模型，未绑定产品','Independent model, no product link');
-  return {label:rec.id+' / '+label,swatch,groups,binding};
+  let dimensions='';
+  if(rec.parts.length===1&&rec.parts[0].sizeM?.length===3&&['roundedBox','ring'].includes(rec.parts[0].shape)){
+    dimensions=localDimensions(rec.parts[0],tr);
+  }else if(result.name==='model_case_create'){
+    const wall=rec.parts.find(p=>p.id==='rear-band'),eye=rec.parts.find(p=>p.id==='eye');
+    if(wall?.shape==='ring'&&eye?.shape==='ring'){
+      const mm=n=>Number((n*1000).toFixed(5));
+      dimensions=tr('外径 ','Outer Ø ')+mm(wall.sizeM[0])+' mm · '+tr('壁厚 ','Wall ')+mm(wall.wallM)+' mm · '+
+        tr('挂绳孔径 ','Eye Ø ')+mm(eye.sizeM[0]-2*eye.wallM)+' mm';
+    }
+  }
+  return {label:rec.id+' / '+label,swatch,groups,binding,dimensions};
 }
 
 // Require a read from an earlier model turn before overwriting existing
@@ -109,9 +123,11 @@ export function hasPartRead(checkpoint,requestId,modelId,partId){
   })===true;
 }
 
-export function createModelSteps(prompt,controller){
+export function createModelSteps(prompt,controller,creating=false,resize=false){
+  const dimensions=creating||resize?requestedDimensions(prompt):[];
+  const intent=creating?shapeIntent(prompt):null,patterns=[];
   const {sequence,selection,readBack,binding}=modelPlan(prompt);
-  const required=sequence.length>0||readBack||binding!==null;
+  const required=sequence.length>0||readBack||binding!==null||!!intent||dimensions.length>0;
   const targets=new Map(),createdModels=new Set();
   let inventory;
   const key=(id,partId)=>JSON.stringify([id,partId]);
@@ -129,8 +145,9 @@ export function createModelSteps(prompt,controller){
     const rec=receiptParts(result);
     if(!rec?.id||!Array.isArray(rec.parts))return;
     const {id,productId,bodyId,mesh,read,created}=rec;
+    if(name==='model_part_pattern'&&created)patterns.push({id,mode:v.mode,parts:rec.parts.map(p=>p.id)});
     if(!read&&selection&&readBack)for(const item of targets.values())if(item.id===id)item.read=false;
-    if(name==='model_save'){
+    if(name==='model_save'||name==='model_case_create'){
       if(selection&&!inventory)inventory=rec.parts.map(p=>key(id,p.id));
       // A full replacement cannot inherit history from removed parts.
       if(created){forget(id);createdModels.add(id);}
@@ -173,6 +190,10 @@ export function createModelSteps(prompt,controller){
     if(!targets.size)return {write:true};
     if(inventory&&(inventory.length!==targets.size||inventory.some(k=>!targets.has(k))))return {scope:true};
     const items=inventory?inventory.map(k=>targets.get(k)):[...targets.values()];
+    const measure=missingDimension(dimensions,items);
+    if(measure)return measure;
+    const shape=missingGeometry(intent,items,patterns);
+    if(shape)return shape;
     const subset=selection&&selectParts(selection,items);
     if(selection&&!subset)return {scope:true};
     // Finish the requested colour changes before suggesting a final read.
@@ -207,6 +228,13 @@ export function createModelSteps(prompt,controller){
       const next=pending();
       if(!next)return tr('回复与保存或读回记录不符，请核对上方回执。','The reply does not match the save or read-back receipts.');
       const label=next.id?[next.id,next.partId].filter(Boolean).join(' / ')+' · ':'';
+      if(next.dimension){
+        const target=next.dimension+' '+next.expected+' '+next.unit;
+        return (next.partId?next.partId+' · ':'')+tr('未确认目标尺寸为 ','Unconfirmed target ')+target+
+          (Number.isFinite(next.actual)?tr('，保存值为 ','. Saved value ')+next.actual+' '+next.unit:'');
+      }
+      if(next.pattern)return tr('未确认用指定方式创建了相应数量的副本。请核对原件和副本。','The saved copies do not confirm the requested pattern and count. Check the original and copies.');
+      if(next.shape)return tr('保存记录未确认所需形状，请核对部件和尺寸。','The saved parts do not confirm the requested shape. Check the part geometry and dimensions.');
       if(next.scope)return tr('无法确认要改色的部件范围，请核对部件 ID 和数量。','Check which part IDs and how many parts should change.');
       if(next.preserve)return label+tr('未确认其他部件保留了指定的初始颜色。','The other parts may not have kept their initial colors.');
       if(next.initial)return label+tr('初次保存的颜色与要求不符。','The first saved color differs from the request.');

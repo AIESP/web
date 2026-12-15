@@ -181,3 +181,18 @@ test('normal numeric arrays and compact buffers can coexist with the same aggreg
   const safe=sanitizeManualVisual(mixed);assert.ok(safe.scene.geometries[0].data.attributes.position.array);assert.ok(safe.scene.geometries[1].data.attributes.position.arrayBase64);assert.equal(safe.meshCount,2);
   const mismatch=compactVisual();mismatch.scene.geometries[0].data.attributes.normal=compactArray([0,1,0],'Float32Array',3);assert.throws(()=>sanitizeManualVisual(mismatch),{code:'MANUAL_VISUAL_INVALID'});
 });
+
+test('case manual shows local dimensions and distinguishes curved parts from verified manufacturing data',async()=>{
+  const p=project({models:[{id:'body',name:'Housing',scale:[2,2,2],parts:[
+    {id:'loop',shape:'ring',sizeM:[.016,.016,.005],wallM:.002,startDeg:32,sweepDeg:86,edgeRadiusM:.00045},
+    {id:'lug',shape:'roundedBox',sizeM:[.01,.005,.004],radiusM:.001},
+  ]}]});
+  for(const locale of ['en','zh-CN']){
+    const file=createProjectManual({project:p,catalog,locale,generatedAt:now});
+    const html=await file.blob.text();
+    assert.match(html,/Ø16 mm/);assert.match(html,/12 mm/);assert.match(html,/32°/);assert.match(html,/86°/);
+    assert.match(html,locale==='en'?/Wall 2 mm/:/壁厚 2 mm/);
+    assert.match(html,/R0.45 mm/);assert.match(html,/10 × 5 × 4 mm/);assert.match(html,/R1 mm/);
+    assert.match(html,locale==='en'?/printability are unverified/:/未验证装配间隙/);
+  }
+});

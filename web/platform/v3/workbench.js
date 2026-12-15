@@ -36,6 +36,8 @@ const AGENT_TOOL_LABELS = {
   controller_select: ['选择主控', 'Selecting the controller'],
   firmware_status: ['检查固件与编译条件','Check firmware and compiler'],
   model_context: ['读取模型列表','Read model list'],
+  model_case_create: ['创建圆形外壳与挂耳','Create round case and lugs'],
+  model_part_pattern: ['复制与排列部件','Copy and pattern parts'],
   model_save: ['保存参数化模型','Save parametric model'],
   model_part_set: ['保存部件','Save part'],
   model_part_read: ['读取模型与部件','Read model and parts'],
@@ -1554,6 +1556,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
               swatch.setAttribute('aria-hidden','true');
               return swatch;
             };
+            if(evidence.dimensions)line.append(text('span','v3-part-link',evidence.dimensions));
             if(evidence.swatch)line.append(chip(evidence.swatch),evidence.swatch);
             for(const {color,ids} of evidence.groups.slice(0,4)){
               const row=text('span','v3-part-colors');

@@ -169,3 +169,67 @@ test('model_save and model_part_set return normalized opacity without changing p
   await assert.rejects(services.execute('model_part_set',{modelId:original.id,part:{...glass,opacity:1.1}}));
   assert.deepEqual((await read()).parts,[original.parts[0],receipt.part]);
 });
+
+test('a stale target in an empty model list reports NOT_FOUND without creating or deleting anything',async t=>{
+  const {services}=await fixture(t),project=services.project.controller.get();
+  await assert.rejects(services.execute('model_part_set',{modelId:'missing',part:cube}),{code:'NOT_FOUND'});
+  await assert.rejects(services.execute('model_part_remove',{modelId:'missing',partId:'base'}),{code:'NOT_FOUND'});
+  assert.deepEqual(services.project.controller.get(),project);
+});
+
+test('AI edits a ring in place, including translucency, reparenting and a clean switch to roundedBox',async t=>{
+  const {services}=await fixture(t);
+  const arc={id:'lip',name:'Curved lip',shape:'ring',sizeM:[.056,.056,.008],wallM:.002,startDeg:23,sweepDeg:84,
+    positionM:[.02,0,0],parentId:'base',opacity:.4,color:'#abcdef',finish:'metal'};
+  const save=await services.execute('model_save',{id:'shell',name:'Shell',parts:[cube,arc]});
+  const before=save.model.parts[1];
+  const read=()=>services.execute('model_part_read',{modelId:'shell',partId:'lip'});
+  const update=part=>services.execute('model_part_set',{modelId:'shell',part:{id:'lip',shape:'ring',sizeM:arc.sizeM,...part}});
+  const shapes=(await services.execute('model_context',{})).geometry;
+  assert.ok(shapes.shapes.includes('ring')&&shapes.shapes.includes('roundedBox'));
+  assert.equal(shapes.booleanSubtract,false);assert.equal(shapes.printMeshExport,false);
+  await read();
+  await update({color:'#23802a'});
+  assert.deepEqual((await read()).part,{...before,color:'#23802a'});
+  await update({color:'#ffff0080'});
+  const yellow=(await read()).part;
+  assert.equal(yellow.opacity,128/255);assert.equal(yellow.wallM,.002);
+  await assert.rejects(update({wallM:.04}));
+  await assert.rejects(update({radiusM:.002}));
+  assert.deepEqual((await read()).part,yellow);
+  const patch=part=>services.execute('model_part_set',{modelId:'shell',part});
+  await assert.rejects(patch({id:'lip'}),{code:'INVALID_MODEL'});
+  await assert.rejects(patch({id:'no-match',sweepDeg:102}),{code:'INVALID_MODEL'});
+  assert.deepEqual((await read()).part,yellow);
+  const changed=await patch({id:'lip',sweepDeg:180});
+  assert.deepEqual(changed.part,{...yellow,sweepDeg:180});
+  assert.deepEqual((await read()).part,changed.part);
+  await update({shape:'roundedBox',radiusM:.003,parentId:null});
+  const after=(await read()).part;
+  assert.equal(after.parentId,undefined);assert.equal(after.radiusM,.003);
+  for(const key of ['wallM','startDeg','sweepDeg'])assert.ok(!(key in after));
+  assert.equal(after.opacity,128/255);assert.equal(after.finish,'metal');assert.deepEqual(after.positionM,arc.positionM);
+});
+
+test('template and pattern tools are atomic, never reuse an existing ID and require an appropriate host',async t=>{
+  const {services}=await fixture(t),id='round',modelId=id;
+  const make=options=>services.execute('model_case_create',{id,...options});
+  await assert.rejects(make({productId:'m5stack-stopwatch'}),{code:'INVALID_MODEL'});
+  await assert.rejects(make({wallMm:-1}));
+  const saved=await make({boreMm:5,wallMm:1.5});
+  assert.equal(saved.created,true);assert.equal(saved.model.productId,undefined);
+  const read=()=>services.execute('model_part_read',{modelId});
+  await assert.rejects(make({}),{code:'MODEL_ID_IN_USE'});
+  const pattern=(mode,count)=>services.execute('model_part_pattern',{modelId,partId:'left-lug',mode,...(count?{count}:{})});
+  await assert.rejects(pattern('radial',24));
+  await assert.rejects(pattern('copy',5));
+  assert.deepEqual(await read(),saved.model);
+  const copied=await pattern('copy');
+  const other=await pattern('mirror');
+  const array=await pattern('radial',4);
+  const check=await read();
+  assert.equal(check.parts.length,saved.model.parts.length+5);
+  for(const result of [copied,other,array])for(const p of result.parts){
+    assert.equal(p.parentId,'eye');assert.deepEqual(check.parts.find(part=>part.id===p.id),p);
+  }
+});

@@ -523,7 +523,10 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
         const target=workbench.getControllerContext(id);
         return target?.role==='primary'||target?.role==='additional'?target.name:target?.roleLabel;
       },
-      showPreview:kind=>showPanel(kind==='models'?'models':'device'),locale:doc.documentElement.lang,onError,subscribeBodies,
+      showPreview:(kind,{reveal=true}={})=>{
+        const id=kind==='models'?'models':'device';
+        if(reveal)showPanel(id);else workbench.openPanel(id);
+      },locale:doc.documentElement.lang,onError,subscribeBodies,
       getBindings:()=>projectModelProductBindings(project.controller.get()),
       applySystem:(spec,{controllerId,expected})=>project.configureTarget(controllerId,{system:spec,expected}),
       importMesh:project.importMesh,editMesh:project.editMesh,removeMesh:project.removeMesh});

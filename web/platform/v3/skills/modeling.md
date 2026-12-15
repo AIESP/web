@@ -4,7 +4,14 @@
 
 参数部件的 `positionM` 以米为单位，相对几何父部件的局部原点。没有 `parentId` 时相对模型根级。圆柱的轴向是自身的 Y 轴，X 和 Z 是直径。用 `model_part_read` 指定 `partId` 可读到 `relativeTo`。渲染就绪时 `assemblyPositionM` 是部件原点在整机中的位置，不能直接拿它写回局部偏移。用 `model_select` 并设 `focus: true` 可让相机对准选中部件。
 
-工作台的几何编辑支持基本体组合。需要真实通孔、布尔减法或可打印网格时，请明确说明这一步需在外部 CAD 完成，可导入成品网格核对装配。不要把叠加圆柱、降低不透明度或导出项目 ZIP 描述成开孔或打印验证。
+先看 `model_context.geometry` 确认工具和单位。新建圆形挂绳外壳时，优先使用 `model_case_create`。例如当前主控是 StopWatch 且用户要求安装到产品时，传 `{"id":"case-1","productId":"m5stack-stopwatch","clearanceMm":0.4,"wallMm":2.4,"boreMm":6}`，用新 ID。这个模板的参数用毫米，按 Ø52 × 15.6 mm 机身分段，保留按键和接口方向的空间。独立外壳省略 productId，可提供 diameterMm、depthMm，整圈侧壁没有预设开口。创建后用 `model_part_read` 读回整套装配。不再用 `model_save` 覆盖它。
+
+单个参数部件使用米和度。用 `model_save` 新建装配，或用 `model_part_set` 在已有装配内新增部件。新增要有 id、shape、sizeM，编辑先读回，再只传 id 和改动字段，解除父级用 parentId=null。每个装配最多 24 件。可选 finish 为 matte、satin 或 metal，只影响外观。
+- `roundedBox` 的 sizeM 是长宽深，radiusM 为十二条棱共同的圆角半径，默认最短边的 20%，最大为其一半。
+- `ring` 的 sizeM 是 [外径,同一外径,深度]，wallM 是单侧壁厚，内径等于外径减两倍壁厚。壁厚至少 0.0001 m，内径至少 0.0002 m。startDeg 从 +X 朝 +Y，取 0–360°，sweepDeg 为 1–360°，默认整圈。沿局部 Z 加深。edgeRadiusM 最多为壁厚和深度中较小值的一半。示例为 `{"id":"rim","shape":"ring","sizeM":[0.056,0.056,0.008],"wallM":0.002,"startDeg":30,"sweepDeg":110,"edgeRadiusM":0.0005}`。
+- 先读原件再用 `model_part_pattern`。mode=copy 在父级 +X 侧复制，mirror 关于父级 X=0 镜像，radial 绕父级 Z 均布，count 含原件。只复制单个同级件，不带下级。检查副本是否重叠。
+
+圆环中心有真实的网格开口。工作台暂无任意实体布尔减法、开孔、并集和可打印网格导出。需要对既有实体开孔或制备打印文件时，请说明需在外部 CAD 完成，可导入成品网格核对装配。不要把颜色、透明度、网格搭接、说明书或项目 ZIP 描述成实体加工、装配或打印验证。
 
 纯外观新增先读取一次 `model_context`，其中 `presentation.assemblyBoundsM` 或 `displayedHostPresentation.assemblyBoundsM` 是整机在装配坐标中的实际包围范围，单位米，+X 为右侧。用它确定新部件的位置，无需读取完整固件或物理采样。修改已有参数化部件时，用 `model_part_read` 获取原有尺寸、位置、颜色和层级，再只修改所需字段。
 
@@ -30,7 +37,7 @@
 
 `workbench_observer_view` 调整设备或模型页的观察相机、缩放和 FOV，不改变设备、IMU 或传感器摄像头。默认 editMode=observe，拖动只调整观察相机。人工需要修改时，先用 `model_select` 选中可编辑部件，再启用 move 或 rotate；旋转环只修改该部件，Esc 返回观察。AI 直接修改部件仍使用模型编辑工具。需要交付项目说明时，可按用户要求调用 `project_export_manual` 下载离线 HTML；该文件是只读说明书，完整可执行项目使用 ZIP。
 
-帽子、外壳或支架等外观部件先查询 `model_context`，再调用 `model_save`。单位是米，Y 轴朝上。真实设备模型准备好后，可以选顶部或已公布的关节安装点。例：帽檐和帽冠可以由两个圆柱体组成，装在已核对的头部关节上。
+自定义帽子、支架等新装配先查询 `model_context`，再调用 `model_save`。单位是米，Y 轴朝上。真实设备模型准备好后，可以选顶部或已公布的关节安装点。例：帽檐和帽冠可以由两个圆柱体组成，装在已核对的头部关节上。
 
 需要固件驱动和负载时，从 `system_example` 取得机电结构。用 `system_mount_targets` 查当前刚体、主控和配件实例。用 `system_mount_set` 应用整组安装件，位置和旋转采用刚体局部坐标。默认沿用已应用的机电结构，也可以显式选择示例作为底稿。安装件的外观、碰撞和质量分别建模。先用 `actuator_presets` 选择电机，再用 `actuator_create` 生成选定关节的配置。位置舵机和有刷减速电机需要不同的 PWM 通道和供电。校验、应用后核对实际挂载位姿和信号。
 

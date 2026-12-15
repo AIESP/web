@@ -345,6 +345,8 @@ body[data-workbench-version="3"] .v3-workspace.viewer-immersive.viewer-chrome-hi
   .v3-accessory-library .v3-accessory-search { min-height: 44px; font-size: 13px; }
   .v3-accessory-library #add-accessory { font-size: 13px; }
 }
+/* Keep unfinished firmware status and errors visible. The idle hint obscures the lower arc while modelling. */
+.v3-models-panel:has(#runtime-badge:is(.idle,.configured,.ready)) #screen-empty,
 .v3-device-panel:has(#scene-mount[data-imported-mesh-preview]) #screen-empty{display:none}
 .v3-drive-bar{display:none;position:relative;z-index:4;flex:0 0 auto;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--line);background:#f5f7f3}
 body:has(.v3-space-button[data-workspace="simulate"][aria-pressed="true"]) .v3-drive-bar{display:flex}

@@ -1,3 +1,4 @@
+import {MAX_MODEL_PARTS,validateParametricModel} from './parametric-model.js';
 import * as THREE from '../../vendor/three.module.min.js';
 
 // Use millimetres here, as in the parametric preview and the inspector.
@@ -8,6 +9,7 @@ export function primitiveSizeMm(shape,deviceMm,parentSizeM){
   const base=Number.isFinite(span)&&span>0?Math.min(18,Math.max(3,Math.round(span*.15))):10;
   const size=parentSizeM?Math.min(base,Math.max(2,Math.round(Math.max(...parentSizeM.map(mm))*.6))):base;
   if(shape==='sphere')return [size,size,size];
+  if(shape==='ring')return [size,size,Math.max(1,Math.round(size*.25))];
   const height=Math.max(1,Math.round(size/2));
   return [size,height,shape==='cylinder'?size:Math.max(1,Math.round(size*.75))];
 }
@@ -19,7 +21,7 @@ export function nextPartCenterMm(parts,parentId,sizeMm){
   function placement(part){
     if(!part)return new THREE.Matrix4();
     if(!matrices.has(part.id)){
-      const local=new THREE.Matrix4().compose(new THREE.Vector3(...part.positionM.map(mm)),
+      const local=new THREE.Matrix4().compose(new THREE.Vector3(...(part.positionM??[0,0,0]).map(mm)),
         new THREE.Quaternion(...(part.rotation??[0,0,0,1])),new THREE.Vector3(1,1,1));
       matrices.set(part.id,placement(byId.get(part.parentId)).clone().multiply(local));
     }
@@ -73,4 +75,39 @@ export function changePartParent(pose,previous,next){
     relative.clone().multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...pose.rotationRad,'XYZ'))),'XYZ');
   return {...pose,positionM:positionInFrame(pose.positionM.map(mm),relative).map(value=>value/1000),
     rotationRad:[angles.x,angles.y,angles.z]};
+}
+
+// Copies are independent siblings. Apply a reflection to both frames to
+// keep a proper rotation. An arc also needs its own local extent reflected.
+export function copyParts(model,partId,{mode='copy',count=2,en=false}={}){
+  const source=validateParametricModel(model).parts.find(p=>p.id===partId);
+  if(!source||!['copy','mirror','radial'].includes(mode)||!Number.isInteger(count)||count<2||count>MAX_MODEL_PARTS)
+    throw new RangeError(en?'Choose a part and 2–24 instances.':'请选择部件，阵列总数为 2 至 24。');
+  const total=mode==='radial'?count:2;
+  if(model.parts.length+total-1>MAX_MODEL_PARTS)throw new RangeError(en?'This assembly can hold up to 24 parts.':'本装配最多可放 24 个部件，请减少数量。');
+  const ids=new Set(model.parts.map(p=>p.id)),copies=[];
+  for(let i=1;i<total;i++){
+    const clone=structuredClone(source);
+    let n=1;while(ids.has('part-'+n))n++;
+    clone.id='part-'+n;ids.add(clone.id);
+    const label=mode==='mirror'?(en?'mirror':'镜像'):mode==='radial'?(en?'array':'阵列'):(en?'copy':'副本');
+    clone.name=(source.name||source.id).slice(0,84)+' · '+label+' '+n;
+    if(mode==='copy'){
+      const half=new THREE.Vector3(...source.sizeM).multiplyScalar(.5);
+      const rotated=new THREE.Box3(half.clone().negate(),half).applyMatrix4(
+        new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...source.rotation)));
+      clone.positionM[0]+=rotated.max.x-rotated.min.x+.001;
+    }else if(mode==='mirror'){
+      clone.positionM[0]*=-1;
+      const [x,y,z,w]=source.rotation;
+      clone.rotation=[x,-y,-z,w];
+      if(source.shape==='ring'&&source.sweepDeg<360)clone.startDeg=((180-source.startDeg-source.sweepDeg)%360+360)%360;
+    }else{
+      const turn=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),2*Math.PI*i/total);
+      clone.positionM=new THREE.Vector3(...source.positionM).applyQuaternion(turn).toArray();
+      clone.rotation=turn.multiply(new THREE.Quaternion(...source.rotation)).toArray();
+    }
+    copies.push(clone);
+  }
+  return copies;
 }
