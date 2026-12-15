@@ -434,25 +434,28 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       panel?.projectAxes(camera.matrixWorldInverse.clone().multiply(assemblyHost.matrixWorld));
     },
     getDeviceSizeMm:()=>layer.getPresentation({includeAnchors:false}).catalogDimensionsMm,
+    independentPositionM(sizeM){
+      const bounds=new THREE.Box3();
+      if(assemblyHost&&productHost&&!sceneView.importedMeshPreview){
+        assemblyHost.updateWorldMatrix(true,false);productHost.updateWorldMatrix(true,true);
+        const inverse=assemblyHost.matrixWorld.clone().invert();
+        productHost.traverseVisible(mesh=>{
+          if(!mesh.isMesh||!mesh.geometry||mesh.userData.pickIgnore||mesh.userData.framingIgnore||mesh.userData.projectModel)return;
+          if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+          bounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(inverse.clone().multiply(mesh.matrixWorld)));
+        });
+      }
+      const box=api.getAssemblyBounds();
+      if(box)bounds.union(new THREE.Box3(new THREE.Vector3(...box.minM).multiplyScalar(1000),new THREE.Vector3(...box.maxM).multiplyScalar(1000)));
+      const sizeMm=sizeM.map(x=>x*MM_PER_M);
+      return independentCenterMm({deviceMm:api.getDeviceSizeMm(),bounds,sizeMm}).map(toM);
+    },
     addPrimitive(shape='box',{destination='child'}={}) {
       const project=controller.get(),current=destination==='new'?null:project.models?.find(model=>model.id===selected?.modelId && model.kind!==IMPORTED_MESH_KIND);
       const parent=destination==='child'?current?.parts.find(part=>part.id===selected?.partId):null;
       const deviceMm=api.getDeviceSizeMm(),sizeMm=primitiveSizeMm(shape,deviceMm,parent?.sizeM);
-      const en=locale.startsWith('en'),bounds=new THREE.Box3();
-      if(!current){
-        if(assemblyHost&&productHost&&!sceneView.importedMeshPreview){
-          assemblyHost.updateWorldMatrix(true,false);productHost.updateWorldMatrix(true,true);
-          const inverse=assemblyHost.matrixWorld.clone().invert();
-          productHost.traverseVisible(mesh=>{
-            if(!mesh.isMesh||!mesh.geometry||mesh.userData.pickIgnore||mesh.userData.framingIgnore||mesh.userData.projectModel)return;
-            if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
-            bounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(inverse.clone().multiply(mesh.matrixWorld)));
-          });
-        }
-        const box=api.getAssemblyBounds();
-        if(box)bounds.union(new THREE.Box3(new THREE.Vector3(...box.minM).multiplyScalar(1000),new THREE.Vector3(...box.maxM).multiplyScalar(1000)));
-      }
-      const positionM=independentCenterMm({deviceMm,bounds,sizeMm}).map(toM);
+      const en=locale.startsWith('en');
+      const positionM=current?null:api.independentPositionM(sizeMm.map(toM));
       let name=en?'Mechanical assembly':'机械装配',index=1;
       while ((project.models ?? []).some(model=>model.name===name)) name=(en?'Mechanical assembly ':'机械装配 ')+(++index);
       const model=current ? structuredClone(current) : {id:'mechanical-'+Date.now().toString(36),name,anchor:'origin',positionM,parts:[]};

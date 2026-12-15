@@ -2,8 +2,14 @@ const clone=value=>structuredClone(value);
 export const mentionsLap=text=>/(?:\blaps?\b|drive (?:in )?a circle|绕圈|绕[一1]周|跑圈|[一1]圈|定圆|圈速|停车|playground_lap_)/i.test(text);
 const invalid=message=>{throw Object.assign(new Error(message),{code:'INVALID_TOOL_DISCOVERY'});};
 const namesPattern=/^[A-Za-z][A-Za-z0-9_.-]{0,95}$/;
-const baseNames=['project_context','skill_read','project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files','workbench_open_panel','workbench_space'];
+const fileTools=['project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files'];
+const baseNames=['project_context','skill_read',...fileTools,'workbench_open_panel','workbench_space'];
 const recolor=/配色|上色|涂色|着色|改色|换色|颜色|材质|透明|不透光|opacity|transparen|translucen|alpha\b|[蓝绿红黄黑白灰青橙紫粉]色|#[\da-f]{6}(?:[\da-f]{2})?\b|\b(?:re)?colou?r(?:s|ing|ed)?\b|repaint|material/i;
+const assembly=/model|mechanic|bracket|\bpart\b|\bhat\b|\bcase\b|模型|机械|支架|部件|帽子|外壳|3d/i;
+const newPart=/(?:新建|新增|添加|增加|制作|画个|设计|做个|做一|\b(?:create|make|add|design|build)\b)(?![^,，。;；\n]{0,20}(?:贴纸|贴花|舵机|电机|配件|传感器|sticker|decal|servo|motor|sensor|switch|test case))[^,，。;；\n]{0,22}(?:支架|部件|零件|帽子|外壳|壳体|几何体|长方体|圆柱|bracket|\bpart\b|\bhat\b|\bcase\b|\bbox\b|\bcylinder\b)/i;
+const source=/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|源码|源文件|入口文件|启动日志|串口文字|串口文案|启动文字|app_main|\bsource\b|\bbuild\b(?! (?:a |the )?(?:bracket|hat|part|case))|编译|构建固件|烧录/i;
+const lapTools=['playground_lap_run','playground_lap_status','playground_lap_stop'];
+const modelCreate=['model_context','model_save','model_select','model_part_read','model_part_set','model_mesh_inspect'];
 const modelColors=['model_context','model_mesh_color','model_mesh_inspect','model_mesh_edit','model_part_read','model_part_set'];
 const screenshots=/screenshot|screen\s*(?:shot|capture)|framebuffer|截图|截屏|屏幕|抓屏|抓图|画面/i;
 const captureNames=['workbench_capture','run_capture','playground_capture'];
@@ -13,13 +19,14 @@ const topics=[
   {terms:/安装位|主控插座|(?:inspect|show|zoom).{0,24}\bsocket\b|拆[下卸除].{0,12}主控|装[上回].{0,10}(主控|机身)|(?:恢复|换回).{0,8}机身|\bU3\b|(?:unmount|detach|mount|install|refit).{0,20}(?:board|controller|xiao)|restore.{0,20}(?:body|chassis)|kit mounts?/i,names:['model_kit_mounts','model_product_binding_set','model_kit_restore','model_kit_focus','workbench_observer_view','controller_list','model_product_bindings','model_mesh_inspect']},
   {terms:/抬臂|落臂|停止并回中|双轮[正反]转|(?:xiao|机器人|robot).{0,20}(?:自检|self[- ]?test)|(?:自检|self[- ]?test).{0,20}(?:xiao|机器人|robot)/i,names:['serial_commands_read','run_signals','run_read','run_start','run_send_serial','run_assert_serial']},
   {terms:/xiao[- ]?robot(?:[- ]?kit)?|机器人套件/i,names:['model_kit_mounts','project_create','model_product_bindings','serial_commands_read','run_signals','model_mesh_inspect']},
+  {terms:newPart,names:modelCreate},
   {terms:recolor,names:modelColors},
   {terms:screenshots,names:[...captureNames,'run_read','workbench_device_view','playground_status']},
   {terms:/sticker|decal|贴纸|贴花|svg/i,names:['sticker_surfaces','sticker_place_svg','sticker_status','sticker_remove','model_context']},
   {terms:/编译|构建固件|\bcompil(?:e|ing|er|ation)\b|\bbuild firmware\b/i,names:['firmware_status','firmware_build','firmware_load','controller_list']},
-  {terms:/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|build|烧录/i,names:['firmware_status','firmware_build','firmware_load','run_read','run_assert_serial','run_start','controller_list']},
+  {terms:source,names:['firmware_status','firmware_build','firmware_load','run_read','run_assert_serial','run_start','controller_list']},
   {terms:/gltf|glb|stl|obj\b|sketchup|导入模型|import.*(mesh|model)/i,names:['model_context','model_mesh_import','model_mesh_inspect','model_mesh_edit','model_select','model_mesh_sources']},
-  {terms:/model|mechanic|bracket|\bpart\b|\bhat\b|\bcase\b|模型|机械|支架|部件|帽子|外壳|3d/i,names:['model_context','model_save','model_select','model_part_read','model_part_set','model_mesh_inspect']},
+  {terms:assembly,names:modelCreate},
   {terms:/camera|photo|lidar|image|摄像|相机|照片|拍照|雷达/i,names:['playground_status','playground_capture','playground_lidar_scan','playground_camera_input','playground_view','playground_configure']},
   {terms:/serial commands?|serial buttons?|serial shortcuts?|快捷指令|串口指令|常用指令|串口按钮/i,names:['serial_commands_read','serial_commands_set','run_send_serial','run_assert_serial']},
   {terms:/sensor|signal|telemetry|serial|current|rpm|传感器|信号|转速|遥测|电压|电流|波形|扭矩|力矩|串口/i,names:['run_signals','run_read','run_send_serial','run_assert_serial','system_trace','controller_list']},
@@ -31,6 +38,79 @@ const topics=[
   {terms:/new project|duplicate|save as|template|servo bench|新建项目|复制项目|副本|另存为|舵机实验|项目模板/i,names:['project_create','project_save','project_context']},
   {terms:/export|download|zip|manual|save project|导出|下载|项目包|说明书|保存项目/i,names:['project_save','project_download_zip','project_export_manual','project_connections','project_rename']},
 ];
+
+// Only adjust the initial shortlist. A task can discover any registered
+// schema later. Explicit IDs stay available even in compound requests.
+export const objective=text=>String(text).split(/[,，。;；]\s*(?:请)?(?:保留|保持|无需更改|不(?:要)?[改动]|固件保持|preserv|keep |without changing)/i)[0];
+export const skipBuild=/(?:不(?:要|用|必|需(?:要)?)?|无需|跳过|先别|禁止)\s*(?:重新|再|进行|执行)?\s*(?:编译|构建固件)|\b(?:don't|do not|without|skip)\s+(?:re)?(?:build|compil)/i;
+export function requestsBuild(prompt){
+  // “请编译，不要运行” still requires a receipt. Only negate the build itself.
+  return String(prompt??'').split(/[，。！？、,!?;；\n]/).some(clause=>{
+    if(/只(?:读|看)|如何|怎么|为什么|\b(?:how to|why)\b/i.test(clause))return false;
+    if(skipBuild.test(clause))return false;
+    // A request to “build a case” is a model task.
+    return /编译|构建固件|\b(?:re)?compile\b|\b(?:re)?build\b(?=\s*(?:(?:the |this |my )?(?:code|project|firmware|source|app)\b|only\b|it\b|[.]?$))/i.test(clause);
+  });
+}
+
+// Only explicit checks require a runtime receipt. Writing a print statement,
+// looking at source, and compiling without starting do not.
+function* serialClauses(input){
+  // Split directions, not guest text like "Hello, ESP!" or “A”、“B”.
+  // Keep quoted text out of the intent and negative-instruction checks.
+  const tokens=/“[^”\n]*”|‘[^’\n]*’|「[^」\n]*」|"[^"\n]*"|(?<![A-Za-z])'[^'\n]*'|\x60[^\x60\n]*\x60|[，。！？、,!?;；\n]/g;
+  let text='',literals=[],start=0;
+  for(const match of input.matchAll(tokens)){
+    const token=match[0];
+    text+=input.slice(start,match.index);
+    start=match.index+token.length;
+    if(token.length>1){
+      if(token.length>2)literals.push(token.slice(1,-1));
+      text+=' ';
+    }else if(literals.length&&/[，、,]/.test(token)&&/^\s*["“‘「'\x60]/.test(input.slice(start))){
+      text+=' ';
+    }else{
+      yield {text,literals};
+      text='';literals=[];
+    }
+  }
+  yield {text:text+input.slice(start),literals};
+}
+
+export function serialTargets(prompt){
+  const targets=[];
+  for(const {text:part,literals} of serialClauses(String(prompt??''))){
+    if(/如何|怎么|为什么|只读|不(?:要|必|用|需要)?\s*(?:运行|验证|检查|确认|启动)|无需|跳过|先别|\b(?:how|why|without|skip|do not|don't|no need)\b/i.test(part))continue;
+    if(!/(?:验证|核对|确认|断言|检查)(?:一下)?\s*(?:实际|运行时|启动时)?\s*(?:串口|UART\d*|USB(?:串口)?)\s*(?:的)?\s*(?:输出|日志|内容|消息|是否|收到)|运行(?:固件)?(?:后|并)?验证输出|\b(?:verify|assert|check|validate)\s+(?:the\s+)?(?:serial|uart\d*|usb(?: serial)?)\s+(?:output|logs?|messages?)\b/i.test(part))continue;
+    const port=/(uart\d+|usb)/i.exec(part.split(/包含|收到|contains?|includes?|["“‘「'\x60]/i)[0])?.[0].toLowerCase();
+    const fresh=/从现在|从此刻|新(?:收到|输出|出现)|接下来|\b(?:from now|fresh|new output|fromNow)\b/i.test(prompt);
+    // Preserve exact requested literals. Never accept a weaker substring
+    // or an assertion on an unspecified port for a named UART.
+    const bare=/(?:包含|收到|\b(?:contains?|includes?)\b)\s*([\p{L}\p{N}_+=-]+(?:[.:/][\p{L}\p{N}_+=-]+)*)/iu.exec(part)?.[1];
+    for(const includes of literals.length?literals:[bare])targets.push({port,includes,fresh});
+  }
+  return targets;
+}
+
+export function requestsSerialCheck(prompt){return serialTargets(prompt).length>0;}
+
+export function taskFocus(prompt) {
+  const text=objective(prompt);
+  const lap=mentionsLap(text);
+  const ready=lap&&/准备好|能不能|能否|条件|怎么|如何|可[以否]|先别|别开车|能跑(?:[一1]圈)?吗|\b(?:ready|readiness|can|how|requirements?)\b/i.test(text);
+  // StopWatch is both a product name and a programming task. Prefer the
+  // explicit action, e.g. "为秒表做一个外壳" or "添加贴纸到外壳".
+  const create=newPart.test(text)&&(!source.test(text)||text.search(newPart)<=text.search(source));
+  const timer=/(?:编写|实现|写个|做个|开发).{0,10}秒表|\b(?:implement|code|program|write)\b.{0,16}\bstopwatch\b/i.test(text);
+  const color=!create&&recolor.test(text)&&!/屏幕|灯|贴纸|贴花|sticker|decal|display|screen|LED\b/i.test(text)&&
+    (!source.test(text)||text.search(recolor)<text.search(source));
+  // An instruction to inspect only also restricts the task's allowlist.
+  // Do not mistake writing a driver for a read-only register for that request.
+  const readOnly=/(?:^|[\s,.;?!，。？！；：:])(?:请)?(?:只读(?=$|[\s,.;?!，。？！；：:]|检[查测]|查[看询]|分析)|只(?:要)?查[看询]|不要改项目(?=$|[\s,.;?!，。？！；：:])|inspect only\b|read[ -]only(?=$|[,.;?!：:]|\s+(?:inspect(?:ion)?|review|check|task)\b))/i.test(prompt);
+  const smallEdit=!readOnly&&/(?:修改|只改|更改|仅把|换成|改成|改为|替换|(?:加|添加|增加|插入|删掉|删除)(?:一|1)行|\b(?:edit|change|replace)\b)/i.test(prompt)&&
+    skipBuild.test(prompt)&&!requestsBuild(prompt);
+  return {lap,ready,create,color,readOnly,smallEdit,capture:screenshots.test(text),source:(source.test(text)||timer)&&!create&&!color};
+}
 
 export function discoveryToolDefinition(name='tool_search') {
   return {name,mutates:false,description:'Find any registered workbench capability. Use names for exact tool IDs or query for a task/concept. Matches expose their full original schemas on the next turn. Empty query or "*" pages through the entire directory without exposing every listed schema. Results contain short descriptions, not duplicated schemas.',
@@ -57,34 +137,47 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
   const entries=definitions.map(clone),known=new Map(entries.map(tool=>[tool.name,tool]));
   if(known.size!==entries.length||entries.some(tool=>!namesPattern.test(tool.name)))invalid('Tool discovery needs unique registered tool names.');
   const restored=saved?validateSaved(saved,entries):null,searchName=restored?.searchName??uniqueSearchName(entries),searchTool=discoveryToolDefinition(searchName);
-  const enabled=new Set(restored?.enabledNames??baseNames.filter(name=>known.has(name)));
+  const text=objective(prompt),focus=taskFocus(prompt);
+  const initial=focus.lap&&!focus.source?focus.ready?['playground_lap_status']:lapTools
+    :focus.color?modelColors:focus.create?[...modelCreate,'workbench_open_panel']
+    :focus.source&&focus.readOnly?['project_read_file','project_list_files','firmware_status','project_context']
+    :focus.source&&focus.smallEdit?['project_read_file','project_replace_text','project_context']
+    :focus.source?[...fileTools,'firmware_status','firmware_build','project_context','skill_read']
+    :baseNames;
+  const enabled=new Set(restored?.enabledNames??initial.filter(name=>known.has(name)));
   if(!restored){
-    const text=String(prompt),explicit=new Set((text.match(/[A-Za-z][A-Za-z0-9_.-]{0,95}/g)??[]).map(value=>value.toLowerCase()));
+    const explicit=new Set((String(prompt).match(/[A-Za-z][A-Za-z0-9_.-]{0,95}/g)??[]).map(value=>value.toLowerCase()));
     for(const tool of entries)if(explicit.has(tool.name.toLowerCase()))enabled.add(tool.name);
-    // A preceding "firmware"/"3D" topic can fill the suggestion slots before
-    // the screenshot verb. Always offer all three distinct capture surfaces.
-    if(screenshots.test(text))for(const name of captureNames)if(known.has(name))enabled.add(name);
-    // A request to "drive the car on the playground for a lap" usually names
-    // the vehicle or venue first. Keep the measured drive available in turn 1.
-    if(mentionsLap(text)){
-      for(const name of ['playground_lap_run','playground_lap_status','playground_lap_stop'])if(known.has(name))enabled.add(name);
+    const offer=names=>{for(const name of names)if(known.has(name))enabled.add(name);};
+    // Keep one small project overview available for cross-controller
+    // context. On compatible gateways a geometry-only tool set can also
+    // have much higher time to the first response than this mixed set.
+    if(focus.create||focus.color||focus.lap)offer(['project_context']);
+    if(focus.capture)offer(captureNames);
+    if(requestsSerialCheck(prompt))offer(['run_read','run_assert_serial']);
+    if(focus.lap&&!focus.ready)offer(lapTools);
+    if(focus.lap&&focus.ready)offer(['playground_lap_status']);
+    if(/(?:[23]\s*d|二维|三维|立体)/i.test(text))offer(['workbench_device_view']);
+    // “Keep the startup log” may precede a second instruction to run
+    // the firmware. Scan that instruction even after a preservation clause.
+    const runtime=String(prompt).replace(/(?:不(?:要|必|用|需(?:要)?)?|无需|先别|跳过|禁止)\s*(?:再|重新)?\s*(?:运行|启动|仿真|烧录)(?:固件)?|\b(?:don't|do not|without|skip)\s+(?:run(?:ning)?|simulat\w*)\b/ig,'');
+    if(focus.source&&!focus.readOnly&&/验证输出|验证运行|仿真|跑起来|烧录|启动固件|运行固件|装载(?:本次)?固件|simulate|verify output|\brun\b/i.test(runtime))
+      offer(['firmware_load','run_start','run_assert_serial','run_read']);
+    // A later "keep firmware" must not displace design tools with build
+    // controls. Other mixed requests retain the existing six topic hints.
+    if(initial===baseNames){
+      const matched=topics.map((topic,index)=>({topic,index,position:text.search(topic.terms)})).filter(item=>item.position>=0).sort((a,b)=>a.position-b.position||a.index-b.index);
+      let added=0;
+      for(const {topic} of matched)for(const name of topic.names){
+        if(known.has(name)&&!enabled.has(name)&&added<6){enabled.add(name);added++;}
+      }
     }
-    if(/(?:[23]\s*d|二维|三维|立体)/i.test(text)&&known.has('workbench_device_view'))enabled.add('workbench_device_view');
-    // The requested object normally precedes preservation constraints. Seed by
-    // first mention, so a later "keep firmware" cannot crowd out a new part.
-    const matched=topics.map((topic,index)=>({topic,index,position:text.search(topic.terms)})).filter(item=>item.position>=0).sort((a,b)=>a.position-b.position||a.index-b.index);
-    // The kit name can precede the requested color. Prioritize the six
-    // editing tools without inflating the schema budget or displacing LEDs.
-    if(recolor.test(text)&&!/固件|屏幕|灯|贴纸|贴花|sticker|decal|firmware|display|screen|LED\b/i.test(text)){
-      matched.sort((a,b)=>Number(b.topic.terms===recolor)-Number(a.topic.terms===recolor));
-    }
-    let added=0;
-    for(const {topic} of matched)for(const name of topic.names)if(known.has(name)&&!enabled.has(name)&&added<6){enabled.add(name);added++;}
   }
   const include=name=>{if(known.has(name))enabled.add(name);};
   const tools=()=>[...entries.filter(tool=>enabled.has(tool.name)),searchTool].map(clone);
   const snapshot=()=>({version:1,searchName,enabledNames:entries.filter(tool=>enabled.has(tool.name)).map(tool=>tool.name)});
   const providerRequest=request=>({...request,tools:request.finalTurn?[]:tools()});
+  let lastSearch;
   function search(input={}) {
     if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(key=>!['query','names','offset','limit'].includes(key)))invalid('Use query, exact names, offset and limit to find tools.');
     const {query='',names=[],offset=0,limit=6}=input;
@@ -94,8 +187,10 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
     let matches;
     if(names.length)matches=[...new Set(names)].filter(name=>known.has(name)).map(name=>known.get(name));
     else if(directory)matches=entries;
+    else if(known.has(text))matches=[known.get(text)];
     else {
       const hinted=new Set(topics.filter(topic=>topic.terms.test(query)).flatMap(topic=>topic.names));
+      if(mentionsLap(query))for(const name of lapTools)hinted.add(name);
       matches=entries.map((tool,index)=>{
         const name=tool.name.toLowerCase(),description=tool.description?.toLowerCase()??'';
         const score=(name===text?1000:0)+terms.reduce((sum,term)=>sum+(name.includes(term)?8:description.includes(term)?2:0),0)+(hinted.has(tool.name)?4:0);
@@ -103,11 +198,14 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
       }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).map(item=>item.tool);
     }
     const page=names.length?matches:matches.slice(offset,offset+limit);
+    const key=JSON.stringify([text,names,offset,limit]);
+    const repeated=!directory&&key===lastSearch;
+    lastSearch=key;
     if(!directory)for(const tool of page)include(tool.name);
     return {total:matches.length,available:entries.length,offset:names.length?0:offset,nextOffset:!names.length&&offset+page.length<matches.length?offset+page.length:null,
-      matches:page.map(tool=>({name:tool.name,description:(tool.description??'').slice(0,180),mutates:!!tool.mutates})),
+      matches:page.map(tool=>({name:tool.name,...(repeated?{}:{description:(tool.description??'').slice(0,180)}),mutates:!!tool.mutates})),
       exposed:directory?[]:page.map(tool=>tool.name),notFound:names.filter(name=>!known.has(name)),
-      instruction:directory?`Call ${searchName} with names from this page to expose their full schemas.`:page.length?'Matched tools have their original schemas on the next model turn.':`Try exact names, an English task term, or query "*" to page through every registered capability.`};
+      instruction:repeated&&page.length?'Already available. Call a matched tool directly.':directory?`Call ${searchName} with names from this page to expose their full schemas.`:page.length?'Matched tools have their original schemas on the next model turn.':`Try exact names, an English task term, or query "*" to page through every registered capability.`};
   }
   return {searchName,searchTool,include,search,snapshot,providerRequest,fullTools:()=>[...entries,searchTool].map(clone),
     stats(){const visible=tools();return {providerTools:visible.length,registeredTools:entries.length,schemaBytes:new TextEncoder().encode(JSON.stringify(visible)).byteLength,fullSchemaBytes:new TextEncoder().encode(JSON.stringify([...entries,searchTool])).byteLength};}};

@@ -37,6 +37,9 @@ async page=>{
  ok(tools.length===2&&tools[0].includes('firmware_status')&&!tools.flat().includes('firmware_build'),'offered disconnected compiler');
 
  await w.locator('[data-ai-tab=tasks]').click();
+ const timing=await page.evaluate(()=>aiespWorkbench.getAgentState().timing);
+ ok(timing.requests===2&&timing.tools===1&&timing.modelMs>=0&&timing.toolMs>=0,'missing timing for failed reply');
+ ok((await w.locator('.v3-agent-timing').innerText()).includes('模型请求 2 次'),'missing timing in log');
  await provider.click();
  ok(await settings.isVisible(),'model settings did not open from Log');
  await page.evaluate(()=>aiespWorkbench.closeSettings());

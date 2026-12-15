@@ -13,7 +13,7 @@ import {instantiateActuatorPreset,listActuatorPresets} from './system/actuator-p
 import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './system/product-plant-spec.js';
 import {MODEL_SHAPES,upsertParametricModel} from './models/parametric-model.js';
 import {telemetryValues} from './signals.js';
-import {readSerialCommands,updateSerialCommands,MAX_SERIAL_COMMANDS} from './serial-commands.js';
+import {readSerialCommands,updateSerialCommands,MAX_SERIAL_COMMANDS,GUEST_SERIAL_PORTS} from './serial-commands.js';
 import {PROJECT_STARTERS} from './project-starters.js';
 import {TRIAL_METRICS} from './playground/trial.js';
 import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,normalizePlayground,playgroundPreset} from './playground/presets.js';
@@ -83,6 +83,11 @@ function describeFirmware(firmware) {
     appDirect:firmware.appDirect ?? false,
     artifacts:(firmware.artifacts || []).map(({kind,sha256,bytes}) => ({kind,sha256,bytes})),
   };
+}
+
+function observedFirmware(firmware){
+  if(!firmware)return null;
+  return {...describeFirmware(firmware),segments:firmware.localLayout?.segments?.map(({offset,sha256})=>({offset,sha256}))};
 }
 
 export function summarizeRun(state) {
@@ -164,7 +169,7 @@ function misplacedNewline(path,source){
 
 export function registerWorkbenchTools({
   registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes, targets, meshTools,
-  openPanel,inspectObject,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,getStickerService=()=>null,getPlayground=()=>null,
+  openPanel,inspectObject,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,independentPositionM,getStickerService=()=>null,getPlayground=()=>null,
   setWorkbenchSpace,viewDevice,captureDevice,createStarter,saveLocalProject,downloadProject,downloadManual,applyAssembly,
 }) {
   const tools = [];
@@ -196,6 +201,13 @@ export function registerWorkbenchTools({
   });
   const describeFiles = files => files.map(({path,addedLines,removedLines,startLine}) =>
     ({path,addedLines,removedLines,startLine}));
+  // Compare the committed project text with the intended final state. Do
+  // not send the file back to the model or imply a disk save or build.
+  function writeReceipt(files,operations){
+    const current=project().files;
+    const expected=new Map(operations.map(op=>[op.path,op.type==='deleteFile'?null:op.content]));
+    return describeFiles(files).map(file=>({...file,readBack:(current[file.path]??null)===expected.get(file.path)}));
+  }
   const sceneChange = (transaction,action,options) => runtimeAction(transaction,action,options);
   const playground = ()=>{
     const value=getPlayground();
@@ -245,14 +257,30 @@ export function registerWorkbenchTools({
     if(index!==source.lastIndexOf(oldText))throw projectError('TEXT_NOT_UNIQUE','Multiple matches. Include surrounding source lines to select one occurrence.');
     if(oldText===newText)throw projectError('NO_SOURCE_CHANGE','The replacement is identical. No file was changed.');
     const content=source.slice(0,index)+newText+source.slice(index+oldText.length);
-    const changes=apply([{type:'writeFile',path,content,expectedContent:source}],transaction);
-    return commandOutcome('applied',{files:describeFiles(changes.files),line:source.slice(0,index).split('\n').length});
+    const operations=[{type:'writeFile',path,content,expectedContent:source}];
+    const changes=apply(operations,transaction);
+    return commandOutcome('applied',{files:writeReceipt(changes.files,operations),line:source.slice(0,index).split('\n').length});
   },{mutates:true});
   add('project_write_file','Create a complete UTF-8 source file or intentionally replace the entire file. For a small edit use project_replace_text. Read existing files before updating.',fields({
     path:string(), content:textFile, expectedContent:{type:['string','null'],maxLength:160_000},
   },['path','content']),(input,transaction) => {
-    const changes = apply([{type:'writeFile',...input}],transaction);
-    return commandOutcome('applied',{files:describeFiles(changes.files)});
+    // Browser agents may create files without a preflight. An existing file
+    // needs either explicit compare-and-swap or a complete read in this run.
+    if(transaction.readSource){
+      const path=safeProjectPath(input.path),observed=transaction.readSource(path);
+      if(!Object.hasOwn(input,'expectedContent')){
+        if(Object.hasOwn(project().files,path)&&observed===undefined)
+          throw projectError('READ_BEFORE_WRITE','File unchanged. First read the complete file using project_read_file. For a partial read use project_replace_text on a short unique anchor.');
+        input.expectedContent=observed??null;
+      }else if(typeof observed==='string'&&observed===project().files[path]&&input.expectedContent!==observed){
+        // Reject the call. Only an unchanged, fully observed file lets us
+        // distinguish a bad precondition from an actual concurrent edit.
+        throw projectError('EXPECTED_CONTENT_MISMATCH','No change. Your expectedContent differs from the file you read. null is create-only. Recheck the path and file, then use project_replace_text with a unique anchor or omit expectedContent for a full rewrite after reading.');
+      }
+    }
+    const operations=[{type:'writeFile',...input}];
+    const changes=apply(operations,transaction);
+    return commandOutcome('applied',{files:writeReceipt(changes.files,operations)});
   },{mutates:true});
   add('project_apply_files','Apply an atomic set of source file writes or deletes. Each edit matches expectedContent.',fields({
     changes:{type:'array',minItems:1,maxItems:32,items:fields({
@@ -261,7 +289,7 @@ export function registerWorkbenchTools({
     },['type','path','expectedContent'])},
   },['changes']),({changes},transaction) => {
     const result = apply(changes,transaction);
-    return commandOutcome('applied',{files:describeFiles(result.files)});
+    return commandOutcome('applied',{files:writeReceipt(result.files,changes)});
   },{mutates:true});
   add('project_compare_source','Compare selected source text against the current file and return the changed line range.',fields({
     path:string(), previous:textFile,
@@ -399,7 +427,10 @@ export function registerWorkbenchTools({
     const values=telemetryValues(state,'en').filter(row=>(!instanceId||instanceId===row.instanceId)&&(!id||row.id===id));
     return {controllerId,productId:state.scene?.productId??null,status:state.status,total:values.length,offset,signals:values.slice(offset,offset+limit)};
   });
-  add('run_read','Observe guest serial output, exact firmware, clock and signals. Omit controllerId to read the primary controller.',fields({controllerId:string(64)}),async ({controllerId}) => summarizeRun(await targetRuntime(controllerId).observe()));
+  add('run_read','Observe guest serial output, exact firmware, clock and signals. Omit controllerId to read the primary controller.',fields({controllerId:string(64)}),async ({controllerId}) => {
+    const state=await targetRuntime(controllerId).observe();
+    return {controllerId:controllerId??'primary',...summarizeRun(state),firmware:observedFirmware(state.firmware)};
+  });
   if (runtimes) {
     add('run_controllers','Read all controller identities, firmware digests, separate clocks and logical link counters.',fields(),()=>runtimes.observe());
     add('run_radio_link','Connect or disconnect a configured logical ESP-NOW link to test loss of communication.',fields({id:string(64),enabled:{type:'boolean'}},['id','enabled']),
@@ -433,13 +464,14 @@ export function registerWorkbenchTools({
   },['accelG','gyroDps']),(input,transaction) => sceneChange(transaction,()=>api.setRawImu(input)),
     {mutates:true,capabilities:['imu']});
   add('run_assert_serial','Verify a literal substring in the actual guest serial stream. Use fromNow=false for boot messages already in the current run, or true to require fresh serial after starting this check.',fields({
-    includes:string(300),port:option('uart0','uart1','usb'),timeoutMs:integer(1,120_000),fromNow:{type:'boolean'},controllerId:string(64),
+    includes:string(300),port:option(...GUEST_SERIAL_PORTS),timeoutMs:integer(1,120_000),fromNow:{type:'boolean'},controllerId:string(64),
   },['includes']),async ({includes,port,timeoutMs=15_000,fromNow=false,controllerId},transaction) => {
     try {
-      const result = await targetRuntime(controllerId).waitFor({serialIncludes:includes,port,timeoutMs,fromNow,signal:transaction.signal});
+      const result = await targetRuntime(controllerId).waitFor({serialIncludes:includes,port,serialPorts:GUEST_SERIAL_PORTS,timeoutMs,fromNow,signal:transaction.signal});
       return commandOutcome('asserted',{
-        includes,port:port??'any',status:result.status, productId:result.scene?.productId ?? null,
-        firmware:describeFirmware(result.firmware), time:result.stats?.time ?? null,
+        controllerId:controllerId??'primary',includes,port:port??'any',fromNow,status:result.status, productId:result.scene?.productId ?? null,
+        firmware:observedFirmware(result.firmware),
+        time:result.stats?.time ?? null,
       });
     } catch (error) {
       if (transaction.signal.aborted) throw projectError('CANCELLED','The serial check was cancelled.');
@@ -646,8 +678,19 @@ export function registerWorkbenchTools({
     jointId:string(64),positionM:vector(3,-1,1),rotation:vector(4,-1,1),scale:vector(3,.001,1000),mount:fields({bodyId:string(64)},['bodyId']),
     parts:{type:'array',items:modelPart,minItems:1,maxItems:24},
   },['id','name','parts']),(model,tx)=>{
+    const current=project();
+    if(tx.newAssembly&&current.models?.some(entry=>entry.id===model.id))
+      throw projectError('MODEL_ID_IN_USE','Nothing was overwritten. Use a new unique model ID to create an assembly. For a new part in an existing assembly use model_part_set with a new part ID.');
+    // For a new, unpositioned primitive, give the agent the same visible
+    // starting point as the editor. Never change an explicit pose or binding.
+    const [part]=model.parts;
+    if(tx.newAssembly&&model.parts.length===1&&!model.productId&&!model.mount&&!model.jointId&&
+        !model.anchor&&!model.positionM&&!model.rotation&&!model.scale&&!part.positionM&&!part.rotation&&!part.parentId){
+      const position=independentPositionM?.(part.sizeM);
+      if(position)model.positionM=position;
+    }
     let saved;
-    try { saved=upsertParametricModel(project(),model); }
+    try { saved=upsertParametricModel(current,model); }
     catch (error) { throw projectError('INVALID_MODEL',error.message); }
     apply([{type:'set',field:'models',value:saved.models}],tx);
     openPanel('models');

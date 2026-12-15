@@ -62,15 +62,22 @@ export function installAutomation(runtime, { target = globalThis.window, assembl
       finally { await api.input(controlInput({type:'button',id,pressed:false},product)); }
       return { accepted: true, id, durationMs };
     },
-    async waitFor({ status, serialIncludes, port, fromNow = false, timeoutMs = 10000, signal } = {}) {
+    async waitFor({ status, serialIncludes, port, serialPorts, fromNow = false, timeoutMs = 10000, signal } = {}) {
       if ((!status && typeof serialIncludes !== 'string') || !Number.isFinite(timeoutMs) || timeoutMs < 0 || timeoutMs > 120000 ||
+        (serialPorts !== undefined && (!Array.isArray(serialPorts) || !serialPorts.length || !serialPorts.every(p => typeof p === 'string' && p))) ||
         (signal !== undefined && typeof signal?.addEventListener !== 'function')) {
         throw Object.assign(new Error('waitFor needs status or serialIncludes, a timeout of 0…120000 ms and an optional AbortSignal.'), { code: 'INVALID_WAIT' });
       }
       const freshSerial = {};
       const matches = state => {
-        const streams = fromNow ? freshSerial : state.serialByPort;
-        return (!status || state.status === status) && (typeof serialIncludes !== 'string' || (port ? (streams[port] || '').includes(serialIncludes) : Object.values(streams).some(text => text.includes(serialIncludes))));
+        const streams = fromNow ? freshSerial : state.serialByPort ?? {};
+        if (status && state.status !== status) return false;
+        if (typeof serialIncludes !== 'string') return true;
+        // Historical callers can still wait on host diagnostics. A firmware
+        // assertion supplies the guest lanes even when no port was named.
+        const sources = port ? [port] : serialPorts ?? Object.keys(streams);
+        return sources.some(source => (!serialPorts || serialPorts.includes(source)) &&
+          typeof streams[source] === 'string' && streams[source].includes(serialIncludes));
       };
       return new Promise((resolve, reject) => {
         let done = false, timer, lastState, unsubscribe = () => {};

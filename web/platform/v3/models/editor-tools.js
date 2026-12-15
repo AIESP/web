@@ -140,7 +140,9 @@ export function registerModelEditorTools({registry,controller,store,system,catal
   const part=object({id:string(),name:string(100),parentId:string(),shape:choice('box','sphere','cylinder'),sizeM:vector(3,.0005,1),positionM:vector(3,-1,1),rotation:vector(4,-1,1),...materialFields()},['id','shape','sizeM']);
   add('model_part_set','Add or replace a parametric part. Read it first and keep all unchanged fields. Use #RRGGBB with optional opacity 0..1 or #RRGGBBAA. Dimensions and local position are metres; rotation is an xyzw quaternion. parentId names another part in the same model.',object({modelId:string(),part},['modelId','part']),(input,tx)=>{
     const current=controller.get(),model=current.models.find(model=>model.id===input.modelId&&model.kind!=='imported-mesh');if(!model)notFound('Choose an existing parametric model.');
-    const parts=model.parts.some(part=>part.id===input.part.id)?model.parts.map(part=>part.id===input.part.id?input.part:part):[...model.parts,input.part];
+    const exists=model.parts.some(part=>part.id===input.part.id);
+    if(tx.newAssembly&&exists)throw projectError('PART_ID_IN_USE','Nothing was overwritten. Choose a new part ID for the addition.');
+    const parts=exists?model.parts.map(part=>part.id===input.part.id?input.part:part):[...model.parts,input.part];
     const saved=upsertParametricModel(current,{...model,parts});apply([{type:'set',field:'models',value:saved.models}],tx);openPanel('models');return commandOutcome('applied',{modelId:model.id,part:saved.model.parts.find(p=>p.id===input.part.id)});
   },{mutates:true});
   add('model_part_remove','Remove one parametric mechanical part. Reassign its children before removal. Imported source parts use model_mesh_edit visible=false and remain recoverable.',object({modelId:string(),partId:string()},['modelId','partId']),(input,tx)=>{

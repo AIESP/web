@@ -766,6 +766,7 @@ export async function createWorkbenchServices({
     downloadProject:checkCurrent=>workbench.downloadProject({zipOnly:true,checkCurrent}),
     downloadManual:checkCurrent=>workbench.downloadManual({checkCurrent,flushSource:false}),
     getModelPresentation:()=>workbench?.modelPresentation?.() ?? null,
+    independentPositionM:sizeM=>workbench?.projectModels?.independentPositionM?.(sizeM),
     getStickerService:()=>workbench?.projectStickers ?? null,
     getPlayground:()=>workbench?.playground ?? null,
     getKnowledge,getSkill:(id,signal)=>fetchStoredText(new URL(`./skills/${id}.md`,import.meta.url),signal),

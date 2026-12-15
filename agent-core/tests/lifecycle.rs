@@ -268,3 +268,45 @@ fn host_model_revision_requires_the_current_live_request_and_same_session(){
     send(&mut agent,json!({"type":"cancel","reason":"stop"}));
     assert_eq!(send(&mut agent,event)["error"]["code"],"TERMINAL_TASK");
 }
+
+#[test]
+fn model_backoff_allows_only_the_same_pending_request_without_resetting_retries(){
+    let mut agent=make();
+    let id=send(&mut agent,json!({"type":"next","context":context()}))["effect"]["requestId"].clone();
+    let mut current=context();
+    for revision in 1..=3 {
+        let error=send(&mut agent,json!({"type":"failure","context":current,"requestId":id,"code":"MODEL_TIMEOUT","retryable":true}));
+        assert_eq!(error["effect"]["retryable"],revision<=2);
+        let mut newer=current.clone();newer["revision"]=json!(revision);
+        let update=json!({"type":"model_revision","requestId":id,"context":current,"currentContext":newer});
+        if revision==3 {
+            assert_eq!(send(&mut agent,update)["error"]["code"],"TERMINAL_TASK");
+            break;
+        }
+        let mut wrong=update.clone();wrong["requestId"]=json!("other");
+        assert_eq!(send(&mut agent,wrong)["error"]["code"],"STALE_REQUEST");
+        let mut wrong=update.clone();wrong["currentContext"]["epoch"]=json!(9);
+        assert_eq!(send(&mut agent,wrong)["error"]["code"],"STALE_CONTEXT");
+        assert_eq!(send(&mut agent,update)["status"],"waiting_retry");
+        assert_eq!(send(&mut agent,json!({"type":"retry","context":current}))["error"]["code"],"STALE_CONTEXT");
+        current=newer;
+        let retried=send(&mut agent,json!({"type":"retry","context":current}));
+        assert_eq!(retried["effect"]["requestId"],id);
+        assert_eq!(retried["turn"],1);
+    }
+}
+
+#[test]
+fn host_selected_schemas_do_not_charge_the_directory_or_disable_validation(){
+    let mut config=json!({"taskId":"task-a","context":context(),"prompt":"Inspect","maxContextBytes":4096,
+        "tools":[{"name":"read_file","description":"a".repeat(5000),"inputSchema":{"type":"object"}}]});
+    let first=|agent:&mut Agent|send(agent,json!({"type":"next","context":context()}));
+    assert_eq!(first(&mut Agent::from_config(&config.to_string()).unwrap())["effect"]["code"],"CONTEXT_BUDGET");
+    config["hostToolSelection"]=json!(true);
+    let mut agent=Agent::from_config(&config.to_string()).unwrap();
+    assert_eq!(first(&mut agent)["effect"]["tools"],json!([]));
+    assert_eq!(model(&mut agent,json!({"toolCalls":[{"id":"c","name":"unknown","arguments":{}}]}))["error"]["code"],"UNKNOWN_TOOL_CALL");
+    assert_eq!(model(&mut agent,json!({"toolCalls":[{"id":"c","name":"read_file","arguments":{}}]}))["effect"]["type"],"tool");
+    config["prompt"]=json!("x".repeat(5000));
+    assert_eq!(first(&mut Agent::from_config(&config.to_string()).unwrap())["effect"]["code"],"CONTEXT_BUDGET");
+}

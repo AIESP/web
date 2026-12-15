@@ -11,7 +11,10 @@ function explanation(reason,tr){
     case 'project':return tr('项目已切换。请回到原项目，核对已执行的操作。','Project changed. Review the previous steps in the original project.');
     case 'session':return tr('运行会话已变化。请确认当前主控和运行状态。','The running session changed. Check the controller and runtime.');
     case 'unverified':return tr('当前源码缺少本次任务的有效编译结果。可单独编译，无需重做修改。','No confirmed build for the current source in this task. Build separately without repeating edits.');
-    case 'assertion_failed':return tr('串口检查未通过。请核对实际输出和运行的固件。','Serial check failed. Review the output and the running firmware.');
+    case 'assertion_missing':return tr('尚未确认目标主控的串口输出。请核对端口和要匹配的文字。','Target serial output unconfirmed. Check the requested port and text.');
+    case 'assertion_failed':return tr('串口输出未匹配，或无法确认运行的是本次编译的固件。请核对主控、固件和串口。','Serial output did not match or the running build could not be confirmed. Review the controller, firmware and port.');
+    case 'parts_unconfirmed':return tr('没有收到全部部件的保存结果。请在模型中核对已改动的部件，只重试剩余部分。','Missing save receipts. Review the model and retry only the remaining parts.');
+    case 'write_unconfirmed':return tr('至少有一项写入未确认。请检查已保存的源码。可先让 AI 读取文件，再只修改剩余部分。','Some writes are unconfirmed. Review the saved source. Ask AI to read the file and edit only what remains.');
     default:return tr('主控或项目配置已改变。请核对目标和已执行的操作。','Controller or project settings changed. Review the target and completed steps.');
   }
 }
@@ -19,15 +22,20 @@ function explanation(reason,tr){
 // No captured tool calls or project snapshots are retained by the actions.
 // A retry is either a draft for human review or one new guarded build.
 export function mountTaskRecovery({operation,reason,controller,registry,tr,text,button,chat,prompt,
-  dirty,review,compiler,progress}){
+  dirty,review,serial,compiler,progress}){
   const card=text('div','v3-task-recovery'),actions=text('div','v3-recovery-actions'),note=text('div','v3-recovery-note');
   note.setAttribute('role','status');
   card.dataset.reason=reason;
   const target=operation.controllerContext,id=target?.id??'primary';
   const request=operation.prompt,files=firmwareFiles(operation),count=operation.filesChanged.size;
+  const runtime=reason==='assertion_missing'||reason==='assertion_failed';
   const label=reason==='unverified'?tr('编译待验证','Build unverified')
-    :reason==='assertion_failed'?tr('运行结果待确认','Runtime unverified'):tr('任务已中断','Task interrupted');
+    :runtime?tr('运行结果待确认','Runtime unverified')
+    :reason==='parts_unconfirmed'?tr('部件修改待确认','Part changes unverified')
+    :reason==='write_unconfirmed'?tr('文件修改待确认','File changes unverified'):tr('任务已中断','Task interrupted');
   card.append(text('strong','',label+(target?.name?' · '+target.name:'')),text('div','',explanation(reason,tr)));
+  if(reason==='parts_unconfirmed'&&operation.parts?.missing)card.append(text('div','v3-recovery-files',
+    tr('待核对的部件 ID ','Review part IDs ')+operation.parts.missing.nodeIds.join(', ')));
   if(count)card.append(text('div','v3-recovery-files',tr('AI 已改动 ','AI changed ')+[...operation.filesChanged].slice(0,2).join(', ')+
     (count>2?tr(' 等 '+count+' 个文件',' ('+count+' files)'):'')));
   card.append(note,actions);
@@ -51,6 +59,10 @@ export function mountTaskRecovery({operation,reason,controller,registry,tr,text,
   if(reason!=='project'&&(count||operation.filesReviewed||needsBuild(operation))){
     action(tr('查看源码','Review source'),()=>review(files[0]||target?.entryFile,id));
   }
+  if(runtime&&serial){
+    if(operation.builds)card.append(text('div','',tr('当前源码已编译通过。','Current source built successfully.')));
+    action(tr('查看串口','Review serial output'),serial);
+  }
   if(request&&reason!=='project')action(tr('取回原请求','Restore request'),()=>{
     if(!prompt.value){
       prompt.value=request;
@@ -58,7 +70,7 @@ export function mountTaskRecovery({operation,reason,controller,registry,tr,text,
     }else if(prompt.value!==request)note.textContent=tr('输入框已有草稿，未替换。','Your existing draft was kept.');
     prompt.focus();
   });
-  if(needsBuild(operation)&&currentTarget()&&reason!=='project'&&reason!=='session'){
+  if(needsBuild(operation)&&!operation.builds&&currentTarget()&&reason!=='project'&&reason!=='session'){
     const build=action(tr('仅编译当前源码','Build current source only'),async()=>{
       if(disposed||pending)return;
       if(!currentTarget()){note.textContent=tr('主控或会话已变，请从编程页检查。','Target or session changed. Check the Code panel.');return;}

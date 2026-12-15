@@ -9,7 +9,9 @@ import {mountSourceActions} from './firmware/source-actions.js';
 import {mountDockPanels,workbenchBand,WORKBENCH_SPACES} from './panels.js';
 import {mountThemeSetting} from './theme.js';
 import {createTaskCheckpointStore} from './agent/task-checkpoints.js';
-import {recordFirmwareStep,reviewFirmware,needsBuild,claimsBuild} from './agent/firmware-review.js';
+import {GUEST_SERIAL_PORTS} from './serial-commands.js';
+import {recordSourceStep,recordFirmwareStep,reviewFirmware,needsBuild,claimsBuild,needsSerialCheck,claimsSerialCheck,missingSourceEdit,editOnly} from './agent/firmware-review.js';
+import {createPartReview} from './agent/part-review.js';
 import {mountTaskRecovery,isTaskConflict} from './agent/recovery.js';
 import {createDeviceImages,explicitViewMode} from './agent/visual-tools.js';
 import {confirmedLap,lapEvidence,lapReadings} from './playground/lap-result.js';
@@ -45,6 +47,7 @@ const AGENT_TOOL_LABELS = {
   project_replace_text: ['局部修改源码', 'Editing source'],
   project_write_file: ['写入源码', 'Writing source'],
   run_assert_serial: ['核对串口输出', 'Checking serial output'],
+  run_read: ['读取运行状态与串口', 'Reading runtime state and serial output'],
   run_capture: ['截取固件屏幕', 'Capturing the firmware display'],
   workbench_capture: ['截取设备视图', 'Capturing the device view'],
   playground_capture: ['拍摄场景照片', 'Photographing the scene'],
@@ -71,6 +74,7 @@ const AGENT_ERRORS = {
   MODEL_TURN_REJECTED: ['模型回复无法推进任务。请检查最近一次工具调用。','The model reply could not advance the task. Check the last tool call.'],
   AGENT_RUN_ERROR: ['智能体处理模型回复时出错。请查看已执行的工具，再重试剩余步骤。','The agent could not process the model response. Check completed tools before retrying.'],
   AGENT_RUN_STATE: ['智能体的任务状态异常。请检查已有结果后重新发起任务。','The agent reached an invalid state. Review existing results before starting a new task.'],
+  REPEATED_START_FAILURE: ['设备连续启动失败，已停止重试。请检查是否已装载目标固件和串口日志。','Stopped repeated start attempts. Check the loaded firmware and serial log.'],
   REPEATED_CAPTURE_FAILURE: ['已停止重复的截图请求。请先检查目标画面。','Stopped repeated capture attempts. Check the target view first.'],
   CONTEXT_BUDGET: ['本轮请求的资料超出工作台上限。请核对已完成的操作，再分段读取剩余文件或日志。', 'This request exceeded the workbench context limit. Check completed steps, then read the remaining files or logs in smaller sections.'],
   MODEL_FIRST_RESPONSE_TIMEOUT: ['模型服务超时，尚未收到回复。', 'The model service timed out before responding.'],
@@ -135,7 +139,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   const demo=services.project?.demo,modelDownload=services.project?.modelDownload;
   const checkpointStore=createTaskCheckpointStore({getContext:currentContext,maxBytes:2*1024*1024,...(demo?{indexedDB:null}:{})});
   const taskTime=new Intl.DateTimeFormat(aiLanguage?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-  let connectionStorePromise,projectDiagram,serviceEventsStop,pendingSourceRecovery,agentDiscovery;
+  let connectionStorePromise,projectDiagram,serviceEventsStop,pendingSourceRecovery,agentDiscovery,agentTiming;
   const report=error=>{onError(error);announce(error?.message||String(error),true);};
   const header=text('header','v3-header');header.id='v3-header';
   const brand=text('a','v3-brand');brand.href='./';brand.setAttribute('aria-label',aiText('AIESP 工作台',"AIESP Workbench"));brand.append(text('span','v3-brand-mark'),text('strong','','AIESP'));
@@ -333,7 +337,15 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   const ai=text('aside','v3-ai');ai.id='v3-ai';ai.setAttribute('aria-label',aiText('AI 智能体',"AI agent"));const aiHeading=text('div','v3-sidebar-heading'),aiTitle=text('h2','',aiText('AI 智能体',"AI agent")),closeAi=button('','v3-icon-button','close');closeAi.setAttribute('aria-label',aiText('关闭 AI 区域',"Close AI"));closeAi.addEventListener('click',()=>{if(band==='desktop'){aiPinned=false;paintLayout();}else setOverlay(null);});aiHeading.append(aiTitle,closeAi);
   const aiTabs=text('div','v3-ai-tabs');aiTabs.setAttribute('role','tablist');const aiViews={chat:text('div','v3-ai-chat'),tasks:text('div','v3-ai-task-list'),changes:text('div','v3-ai-changes')};
   for(const [id,label]of Object.entries({chat:aiText('聊天',"Chat"),tasks:aiText('日志',"Log"),changes:aiText('变更',"Changes")})){const tab=button(label,'v3-ai-tab');tab.id=`v3-ai-tab-${id}`;tab.dataset.aiTab=id;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(id==='chat'));tab.setAttribute('aria-controls',`v3-ai-${id}`);tab.addEventListener('click',()=>{activeAiTab=id;paintAiTab();});aiTabs.append(tab);aiViews[id].id=`v3-ai-${id}`;aiViews[id].hidden=id!=='chat';aiViews[id].setAttribute('role','tabpanel');aiViews[id].setAttribute('aria-labelledby',tab.id);}
-  aiViews.tasks.append(text('p','v3-log-scope',aiText('记录对话中的 AI 工具调用和本地快捷指令。','Tool calls and local shortcuts issued through chat.')));
+  const timingNote=text('p','v3-log-scope v3-agent-timing',aiText('记录对话中的 AI 工具调用和本地快捷指令。','Tool calls and local shortcuts issued through chat.'));
+  aiViews.tasks.append(timingNote);
+  const elapsedLabel=ms=>ms>=1000?(ms/1000).toFixed(1)+' s':ms+' ms';
+  function paintAgentTiming(){
+    const {requests,modelMs,tools,toolMs}=agentTiming;
+    timingNote.textContent=aiText('本次执行','This run')+' · '+
+      aiText('模型请求 '+requests+' 次（含网络）',requests+' model request(s) incl. network')+' '+elapsedLabel(modelMs)+' · '+
+      aiText('工具调用 '+tools+' 次',tools+' tool call(s)')+' '+elapsedLabel(toolMs);
+  }
   const toolsEmpty=text('p','v3-log-empty',aiText('还没有工具调用。AI 开始操作后，会在聊天中显示，并同步记录到这里。','No tool calls yet. AI operations appear in the chat and are recorded here.'));
   aiViews.tasks.append(toolsEmpty);
   const providerButton=button(aiText('连接模型','Connect model'),'v3-provider-button','settings'),aiBody=text('div','v3-ai-body'),aiWelcome=text('div','v3-ai-welcome');aiWelcome.append(icon('ai'),text('h3','',aiText('让 AI 参与设备开发',"Develop devices with AI")),text('p','',aiText('连接自己的模型服务后，使用项目工具编程、搭建和验证设备。',"Connect your model service to program, assemble and verify devices with project tools.")));aiViews.chat.append(aiWelcome);aiBody.append(...Object.values(aiViews));
@@ -1293,7 +1305,22 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   function toolDetails(title,value) {
     const body=JSON.stringify(value,null,2) || '{}';
     const block=text('div','v3-task-detail');
-    block.append(text('strong','',title),text('pre','',body.length>6000 ? body.slice(0,6000)+'\n…' : body));
+    const short=body.length>6000 ? body.slice(0,6000)+'\n…' : body;
+    const pre=text('pre','',short);
+    block.append(text('strong','',title),pre);
+    // Keep routine receipts inspectable even when escaped serial data or
+    // source lines exceed the preview. Do not retain arbitrarily large dumps.
+    if(body.length>6000&&body.length<=65536){
+      const toggle=button(aiText('查看完整记录','Show full record'),'v3-button v3-quiet');
+      toggle.setAttribute('aria-expanded','false');
+      toggle.addEventListener('click',()=>{
+        const full=toggle.getAttribute('aria-expanded')!=='true';
+        pre.textContent=full?body:short;
+        toggle.setAttribute('aria-expanded',String(full));
+        toggle.textContent=full?aiText('收起记录','Show preview'):aiText('查看完整记录','Show full record');
+      });
+      block.append(toggle);
+    }else if(body.length>65536)block.append(text('small','',aiText('记录较长，仅显示前 6000 个字符','Large record, showing the first 6000 characters')));
     return block;
   }
   // Keep the simulator's measurements next to the final reply even when the
@@ -1387,18 +1414,18 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
             confirmedLap(last)&&last.trialId===operation.lap.trialId)operation.lapPhoto=frame.frameId;
       }
     }
-    if(['project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files'].includes(result.name)){
-      operation.filesReviewed=true;
-      if(result.ok&&result.stage==='applied'){
-        for(const file of result.value?.files??[])operation.filesChanged.add(file.path);
-        operation.builds=operation.assertions=0;
-        operation.assertionError=false;
-      }
-    }
+    operation.parts?.record(result);
+    recordSourceStep(operation,result);
     recordFirmwareStep(operation,result);
     return captureError;
   }
   function onAgentEvent(event){
+    if(event.type==='model_timing'&&agentBusy&&agentTiming){
+      agentTiming.requests++;
+      agentTiming.modelMs+=event.elapsedMs;
+      paintAgentTiming();
+      return;
+    }
     if(event.type==='tool_discovery'){
       agentDiscovery={turn:event.turn,providerTools:event.providerTools,registeredTools:event.registeredTools,schemaBytes:event.schemaBytes,fullSchemaBytes:event.fullSchemaBytes};return;
     }
@@ -1470,11 +1497,19 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         const captureError=recordTaskWork(agentOperation,result,task);
         const end=Number.isFinite(event.at) ? event.at : Date.now();
         const elapsed=Math.max(0,end-task.startedAt);
+        if(agentBusy&&agentTiming){
+          agentTiming.tools++;
+          agentTiming.toolMs+=elapsed;
+          paintAgentTiming();
+        }
         for(const call of task.calls){
           call.row.dataset.taskStatus=result?.ok ? 'complete' : 'error';
           call.row.dataset.stage=result?.stage || '';
           call.state.textContent=result?.ok ? aiText('完成','Done') : aiText('失败','Failed');
           const toolName=call.row.dataset.toolName;
+          if(result?.ok&&result.value?.files?.length&&result.value.files.every(file=>file.readBack===true)){
+            call.time.after(text('span','v3-task-evidence',aiText('已读回项目文件，内容一致','Project files read back and matched')));
+          }
           if(result?.ok&&toolName==='model_mesh_color'&&result.value?.parts?.length){
             const parts=result.value.parts,color=parts[0].color;
             const names=parts.slice(0,6).map(part=>bounded(part.name,60)).join(aiText('、',', '));
@@ -1496,7 +1531,17 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           if(result?.ok&&['playground_lap_status','playground_lap_run'].includes(toolName)){
             call.time.after(...lapEvidence(result.value,aiText).map(note=>text('span','v3-task-evidence',note)));
           }
-          call.time.textContent=taskTime.format(task.startedAt)+' · '+(elapsed>=1000 ? (elapsed/1000).toFixed(1)+' s' : elapsed+' ms');
+          call.time.textContent=taskTime.format(task.startedAt)+' · '+elapsedLabel(elapsed);
+          if(result?.ok&&toolName==='run_read'){
+            for(const port of GUEST_SERIAL_PORTS){
+              const serial=result.value?.serial?.[port];
+              if(typeof serial!=='string'||!serial.trim())continue;
+              const recent=serial.trimEnd().split(/\r?\n/).slice(-3).join('\n').slice(-360);
+              const sample=text('div','v3-task-detail v3-serial-sample');
+              sample.append(text('strong','',aiText('最近采样 · ','Recent sample · ')+port.toUpperCase()),text('pre','',recent));
+              call.row.append(sample);
+            }
+          }
           call.row.append(toolDetails(result?.ok ? aiText('工具结果','Tool result') : aiText('错误详情','Error details'),
             result?.ok ? {stage:result.stage,result:result.value} : result?.error));
           if(captureError)call.row.querySelector('summary').after(text('p','v3-capture-note',captureError));
@@ -1543,10 +1588,10 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     }
   }
   function getAgentState(){
-    const state={...agentSession?.state,toolDiscovery:agentDiscovery?structuredClone(agentDiscovery):null};
+    const state={...agentSession?.state,timing:agentTiming?{...agentTiming}:null,toolDiscovery:agentDiscovery?structuredClone(agentDiscovery):null};
     const status=aiProgress.dataset.aiStatus;
     if(agentBusy&&state.status==='completed')state.status='running';
-    if(!agentBusy&&['interrupted','unverified','build_checked'].includes(status)){
+    if(!agentBusy&&['interrupted','unverified','edited','build_checked'].includes(status)){
       state.status=status;state.output=progressLabel.textContent;
       if(aiProgress.dataset.errorCode)state.error={code:aiProgress.dataset.errorCode};
     }
@@ -1643,9 +1688,12 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   function recoverTask(operation,reason,code){
     const controller=serviceSet.project?.controller;
     if(!controller)return showAgentError(code);
-    if(reason==='unverified'||reason==='assertion_failed'){
+    if(['unverified','assertion_failed','assertion_missing','parts_unconfirmed','write_unconfirmed'].includes(reason)){
       const message=reason==='unverified'?aiText('当前源码尚未通过编译验证','Current source not verified by a build')
-        :aiText('串口检查未通过','Serial check failed');
+        :reason==='parts_unconfirmed'?aiText('部件修改尚未全部确认','Part changes not fully confirmed')
+        :reason==='write_unconfirmed'?aiText('文件修改尚未确认','File changes unverified')
+        :reason==='assertion_missing'?aiText('尚未验证目标主控的串口输出','Target serial output unverified')
+        :aiText('串口验证未通过','Serial verification failed');
       setAiProgress('unverified',message,code);
     }else{
       if(code==='SOURCE_DRAFT')reason='draft';
@@ -1663,6 +1711,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     closeRecovery?.();
     closeRecovery=mountTaskRecovery({operation,reason,controller,registry:serviceSet.registry,tr:aiText,text,button,chat:aiViews.chat,prompt,
       dirty:()=>dirtyFile,progress:setAiProgress,
+      serial:()=>{dockPanels.open('serial');setOverlay(null);},
       review:(path,id)=>{
         if(dirtyFile&&selectedFile)path=selectedFile;
         else if(!path||!Object.hasOwn(controller.get().files,path)){
@@ -1682,6 +1731,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     agentBusy=true;
     let complete;
     agentDiscovery=null;
+    agentTiming={requests:0,modelMs:0,tools:0,toolMs:0};
+    paintAgentTiming();
     const operation={origin:currentContext(),prompt:resume?'':value,cancelled:false,canPause:false,thinkingMode:thinking.value,shareImage:shareImage.checked,filesChanged:new Set(),controllerContext:serviceSet.project?.getControllerContext?.(),done:new Promise(resolve=>complete=resolve)};
     usage.update();
     operation.usageOptions=usage.options;
@@ -1697,6 +1748,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       if (agentSession!==session || operation.cancelled) return;
       const checkpoint=resume ? await checkpointStore.take(currentContext(),{taskId:resume.taskId}) : null;
       if(checkpoint)operation.prompt=checkpoint.checkpoint?.config?.prompt||'';
+      operation.parts=createPartReview(operation.prompt);
       if (resume && !checkpoint) throw new Error(aiText('暂停的任务已失效，请重新发起。','The paused task is no longer available.'));
       if (!resume && resumeRecord) await checkpointStore.clear(resumeRecord.context.projectId,{taskId:resumeRecord.taskId});
       if (operation.cancelled) return;
@@ -1730,7 +1782,14 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       if (agentSession!==session) return;
       if (result.status==='completed') {
         operation.buildClaim=claimsBuild(result.output);
-        if(needsBuild(operation)||operation.assertionError){
+        operation.serialClaim=claimsSerialCheck(result.output);
+        const writeMissing=operation.unwritten?.size||missingSourceEdit(operation,result.output);
+        if(operation.parts?.unconfirmed||writeMissing){
+          paintAgentText({streaming:false,output:result.output||undefined});
+          recoverTask(operation,writeMissing?'write_unconfirmed':'parts_unconfirmed');
+          return;
+        }
+        if(needsBuild(operation)||operation.serialChecks?.size||needsSerialCheck(operation)){
           const controller=serviceSet.project.controller,expected=currentContext();
           let reason;
           try{
@@ -1750,16 +1809,22 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
             return;
           }
         }
-        const resultNotes=[aiText('任务已结束','Task finished')];
+        const edited=editOnly(operation);
+        const resultNotes=edited?[aiText('按要求未编译','Build skipped as requested')]:[aiText('任务已结束','Task finished')];
         if(operation.filesReviewed){
           const count=operation.filesChanged.size;
           resultNotes.push(count?aiText(`已改动 ${count} 个文件`,`Changed ${count} file${count===1?'':'s'}`):aiText('本次未改动文件','No files changed'));
         }
+        if(edited&&operation.readBack?.size===operation.filesChanged.size)resultNotes.push(aiText('已读回','Read back'));
         if(operation.builds)resultNotes.push(aiText('当前源码已编译通过','Current source built successfully'));
         if(operation.assertions)resultNotes.push(aiText(`串口检查通过 ${operation.assertions} 次`,`${operation.assertions} serial check(s) passed`));
+        if(operation.observedPorts?.size){
+          const ports=[...operation.observedPorts].map(port=>port.toUpperCase()).join(', ');
+          resultNotes.push(aiText('采样匹配 '+ports,'Observed on '+ports));
+        }
         if(operation.lastCaptureError)resultNotes.push(operation.lastCaptureError);
         if(operation.thinkingObserved)resultNotes.push(aiText('服务仍返回了思考状态','The service still reported thinking'));
-        setAiProgress('completed',resultNotes.join(' · '));
+        setAiProgress(edited?'edited':'completed',resultNotes.join(' · '));
         paintAgentText({streaming:false,output:result.output || undefined});
       } else if (result.status==='cancelled') {
         const kind=serviceSet.project?.controller?.changeSince?.(operation.origin);
