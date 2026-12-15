@@ -46,17 +46,16 @@ export function validateSystemSpec(spec, board, {productId, accessoryIds = []} =
   return {type:'aiesp-system', version:1, electronics, plant};
 }
 
-function singleDriveBench(plant, presetId) {
-  const preset = listActuatorPresets().find(item => item.id === presetId);
-  if (!preset) throw new TypeError('Unknown actuator preset.');
+function singleDriveBench(plant, preset) {
   const position = preset.kind === 'pwm-position';
   const joint = plant.joints.find(item => item.id === (position ? 'tilt' : 'axle'));
   const voltage = preset.physical.referenceVoltageV;
   plant.name = position ? 'Servo arm' : 'Driven wheel';
   plant.joints = [joint];
-  plant.bodies = plant.bodies.filter(({id}) => ['ground',joint.parentId,joint.childId].includes(id));
+  plant.bodies = plant.bodies.filter(({id,kind}) => [joint.parentId,joint.childId].includes(id) ||
+    (position ? id === 'ground' : kind === 'fixed' && id !== 'stand'));
   plant.sensors[0].jointId = joint.id;
-  plant.actuators = [instantiateActuatorPreset(presetId, {
+  plant.actuators = [instantiateActuatorPreset(preset.id, {
     id:'drive-' + joint.id, jointId:joint.id, pwmInstanceId:'pwm', channel:0,
     reverseChannel:preset.kind === 'dual-pwm-dc' ? 1 : undefined, limitsRad:joint.limitsRad,
   })];
@@ -72,8 +71,10 @@ export function createBenchSystemSpec({mechanics = true, board = 'stopwatch', ac
   const route = benchBus(board);
   if (!route) throw new TypeError('Select a StopWatch or Core2 v1.1 controller for the bench.');
   if (actuatorPreset !== undefined && !mechanics) throw new TypeError('An actuator requires mechanics.');
-  const plant = mechanics ? createProductPlantExampleSpec() : null;
-  if (actuatorPreset !== undefined) singleDriveBench(plant, actuatorPreset);
+  const preset = actuatorPreset === undefined ? null : listActuatorPresets().find(item => item.id === actuatorPreset);
+  if (preset === undefined) throw new TypeError('Unknown actuator preset.');
+  const plant = mechanics ? createProductPlantExampleSpec({wheelTrack:preset?.kind !== 'pwm-position'}) : null;
+  if (preset) singleDriveBench(plant, preset);
   return {
     type:'aiesp-system',
     version:1,

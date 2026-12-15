@@ -8,6 +8,8 @@ import {createDeviceStorage, deviceStorageScope} from '../web/platform/device-st
 import {createPlatformRuntime} from '../web/platform/runtime.js';
 import {createSdCardStorage} from '../web/platform/sd-card-storage.js';
 import {MAX_STEP_CYCLES} from '../web/wasm/guest-clock.mjs';
+import {runFailure,runFailureMessage} from '../web/platform/run-failure.js';
+import {summarizeRun} from '../web/platform/v3/project-tools.js';
 import {createRunTimeline} from '../web/platform/v3/timeline.js';
 import {DIAGNOSTIC_FIRMWARE_ID, withPlatformTestFixtures} from './fixtures/platform-catalog.mjs';
 
@@ -47,11 +49,15 @@ async function localFetch(value) {
   }
 }
 
-test('paused boot advances only on verified guest steps and consumes a real device button', async () => {
-  const catalog = await withPlatformTestFixtures(Object.fromEntries(await Promise.all(
+async function testCatalog() {
+  return withPlatformTestFixtures(Object.fromEntries(await Promise.all(
     ['products','accessories','firmwares'].map(async name =>
       [name, JSON.parse(await readFile(new URL(`platform/catalog/${name}.json`, web), 'utf8')).items]),
   )), baseUrl);
+}
+
+test('paused boot advances only on verified guest steps and consumes a real device button', async () => {
+  const catalog = await testCatalog();
   const runtime = createPlatformRuntime({
     catalog, fetchImpl:localFetch, baseUrl, assetBaseUrl:new URL('/', baseUrl),
     workerFactory:startWorker,
@@ -124,4 +130,82 @@ test('paused boot advances only on verified guest steps and consumes a real devi
     timeline.dispose();
     await api.dispose();
   }
+});
+
+test('a terminal runner fault beats pause or step acknowledgements, but a fresh guest can restart safely', async t => {
+  const catalog = await testCatalog(), errors = [], workers = [];
+  const motionFault = {bodyId:'sled', quantity:'speedMps', value:50.03, limit:50};
+  const fault = {systemError:'Body sled outside the product plant limits', motionFault, stopCode:1};
+  // A deterministic race on top of the real worker, firmware and storage
+  // protocol. Inject the fault after the control is pending, before its reply.
+  let intercept;
+  const runtime = createPlatformRuntime({
+    catalog, fetchImpl:localFetch, baseUrl, assetBaseUrl:new URL('/', baseUrl),
+    deviceStorage:createDeviceStorage({indexedDB:null,BroadcastChannel:null}),
+    sdStorage:createSdCardStorage({indexedDB:null,BroadcastChannel:null}),
+    workerFactory() {
+      const worker = startWorker(), send = worker.postMessage;
+      worker.postMessage = (message, transfer) => {
+        if (intercept?.op === message.op) {
+          const {replies} = intercept;
+          intercept = null;
+          for (const data of replies) worker.onmessage({data});
+        }
+        send(message, transfer);
+      };
+      workers.push(worker);
+      return worker;
+    },
+  });
+  t.after(()=>runtime.dispose());
+  runtime.subscribe(event => { if (event.type === 'error') errors.push(event.error); });
+  const source = catalog.firmwares.find(item => item.id === DIAGNOSTIC_FIRMWARE_ID).source;
+  await runtime.configure(createDefaultScene(catalog,'m5stack-stopwatch'));
+  await runtime.loadFirmware(source);
+  const {storage} = await runtime.start();
+  intercept = {op:'stop', replies:[fault,{stopped:1}]};
+  await assert.rejects(runtime.pause(),{code:'SYSTEM_RUN_FAILED'});
+  const state = await runtime.observe();
+  assert.equal(state.status,'error');
+  assert.equal(errors.length,1);
+  assert.deepEqual(state.lastError.details.motionFault,motionFault);
+  assert.deepEqual(summarizeRun(state).lastError,{code:'SYSTEM_RUN_FAILED',stopCode:1,motionFault:{...motionFault,unit:'m/s'}});
+  assert.equal((await runtime.flushDeviceStorage()).scope.key,storage.scope.key);
+  const previous = workers.at(-1);
+  await runtime.reset({paused:true});
+  previous.onmessage({data:{stopped:1}});
+  assert.equal((await runtime.observe()).lastError,null);
+  assert.equal((await runtime.observe()).storage.scope.key,storage.scope.key);
+  intercept = {op:'step', replies:[fault]};
+  await assert.rejects(runtime.step({cycles:1000}),{code:'SYSTEM_RUN_FAILED'});
+  assert.equal((await runtime.observe()).status,'error');
+  assert.equal(errors.length,2);
+  await runtime.reset();
+  intercept = {op:'stop', replies:[{stopped:1}]};
+  await assert.rejects(runtime.pause(),{code:'EMULATOR_STOPPED'});
+  const unknown = summarizeRun(await runtime.observe()).lastError;
+  assert.deepEqual(unknown,{code:'EMULATOR_STOPPED',stopCode:1});
+  assert.match(runFailureMessage(unknown),/原因尚未确定/);
+  assert.equal(errors.length,3);
+  await runtime.reset();
+  const current = workers.at(-1);
+  current.onmessage({data:{flightError:'flight sample rejected'}});
+  current.onmessage({data:{stopped:1}});
+  assert.equal((await runtime.observe()).lastError.code,'FLIGHT_FAILED');
+  assert.equal(errors.length,4);
+  await assert.rejects(runtime.pause(),{code:'NOT_RUNNING'});
+  assert.equal((await runtime.observe()).lastError.code,'FLIGHT_FAILED','A late control cannot erase the actual stop cause');
+});
+
+test('agent stop summaries omit worker text, arbitrary detail fields and obsolete failures',()=>{
+  const lastError={code:'SYSTEM_RUN_FAILED',message:'private',details:{
+    stopCode:1, url:'private', motionFault:{bodyId:'sled',quantity:'speedMps',limit:50,value:51,private:'private'}}};
+  const summary=summarizeRun({status:'error',lastError});
+  assert.ok(!JSON.stringify(summary).includes('private'));
+  assert.equal(summarizeRun({status:'running',lastError}).lastError,undefined);
+  assert.equal(runFailure({code:'FETCH_FAILED'}),null);
+  assert.equal(runFailure({code:'BOOT_FAILED'}),null);
+  lastError.details.motionFault.value=NaN;
+  assert.equal(runFailure(lastError).motionFault,undefined);
+  assert.match(runFailureMessage(runFailure({code:'WORKER_ERROR'})),/浏览器/);
 });

@@ -652,6 +652,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
           return {...current,scene:target.scene,system:target.system};
         },subscribe(listener){return project.controller.subscribe(change=>listener({...change,project:this.get()}));}};
         systemPanel=module.mountProductSystemPanel({container,api:runtimes.get(id),project:systemProject,controllerId:id,execute,onError,locale:doc.documentElement.lang,draftStore,motion,
+          onCopyBench:id==='primary'?workbench.copyGuardedBench:null,
           partsForBody:bodyId=>{
             const current=project.controller.get();
             const bindings=projectModelProductBindings(current);

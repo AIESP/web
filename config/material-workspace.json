@@ -1659,8 +1659,8 @@
     },
     {
       "path": "docs/platform/engineering-workflows-20261212.md",
-      "sha256": "701c7e0dd2fd9050af7d7128b576841646c0f7900e578a44a03ed2ea79ee8730",
-      "bytes": 10180,
+      "sha256": "3a7f75ba34b8061c4b1cab5b427f7a52d6038c40b3635d2c85093e9690578b97",
+      "bytes": 11260,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "70eb01ec726b51a71f38fbd363491fb8cb437fcc2c8383b11ebccdbe85eb45cf"
@@ -24032,8 +24032,16 @@
     },
     {
       "path": "tools/fixtures/v3-bench-browser-check.js",
-      "sha256": "cffc3d425835872dad0119736123ce769429f7facf669d1eab17c0983d17e911",
-      "bytes": 5907,
+      "sha256": "78a976f20b5e9fff816d594503f81174e0f0e6f47bc87d5b9d3d3d2481e95bc5",
+      "bytes": 8364,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "cffc3d425835872dad0119736123ce769429f7facf669d1eab17c0983d17e911"
+    },
+    {
+      "path": "tools/fixtures/v3-bench-recovery-browser-check.js",
+      "sha256": "28c93ec957b1f20b0ad818c6938d956456f21eb6483c237f046e39f2b0266c0c",
+      "bytes": 4876,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -30340,9 +30348,10 @@
     },
     {
       "path": "tools/platform-firmware-download-access-test.mjs",
-      "sha256": "fad90d71c3e92e37ba8b288d6af64787a0c2ca5080b07348ecaa5b2280f60a45",
-      "bytes": 8999,
-      "mode": 420
+      "sha256": "ca33f6db903687adeb7ca75fa647428df6ee23fe5cc2d4dfcd4b66b45b4f05b8",
+      "bytes": 10798,
+      "mode": 420,
+      "originalSha256": "fad90d71c3e92e37ba8b288d6af64787a0c2ca5080b07348ecaa5b2280f60a45"
     },
     {
       "path": "tools/platform-firmware-history-test.mjs",
@@ -31504,10 +31513,11 @@
     },
     {
       "path": "tools/platform-v3-actuator-bench-test.mjs",
-      "sha256": "8fa9a91123714e5f7ac978593eb35d8909a20d6ef58925258b55615a2a719712",
-      "bytes": 4414,
+      "sha256": "4b52df37b3dacbf016486a9b237314113808d31ccb5cfa7e65f1815cfbc0a53b",
+      "bytes": 4565,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "8fa9a91123714e5f7ac978593eb35d8909a20d6ef58925258b55615a2a719712"
     },
     {
       "path": "tools/platform-v3-actuator-presets-test.mjs",
@@ -31653,8 +31663,8 @@
     },
     {
       "path": "tools/platform-v3-project-test.mjs",
-      "sha256": "af8a845e4baac076ee6727b04eaf89a7e2cdf00910800876b86052d2839fe0b3",
-      "bytes": 28558,
+      "sha256": "8a943f9166f54a43ecfefd1ea6a9bab82a485a38e2befdbc0a51dc68c3dd4a06",
+      "bytes": 29896,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "982465de9b6eb80ab6280b19481ff252cc314641c3f25c44f2cb902a577a2fa5"
@@ -31682,16 +31692,16 @@
     },
     {
       "path": "tools/platform-v3-starters-test.mjs",
-      "sha256": "dc6fc20ad538961fc781096fa7f23764cafea65ab8f6822b5a0b23b1d0ed29e0",
-      "bytes": 8330,
+      "sha256": "b434c3c6ac5e33a42c42a6dcbe9d20d4925adfcffe0ca709eff51d185bd27733",
+      "bytes": 10838,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "2518b682cb292128dbb171cdf9ddac2ba8dab98861957daa17063ff4b083501d"
     },
     {
       "path": "tools/platform-v3-stepping-test.mjs",
-      "sha256": "e0bb4b4661c4a5f92da51d28e2ea37e7ec17617a48b9ed60aa7f6658cbbb4e54",
-      "bytes": 6196,
+      "sha256": "cfa24c88703ca59ad16cc982db036aaaaf3b2daf3f995e16f002ed23b7568173",
+      "bytes": 10623,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "503037e39f2d960b47029f1f346b71333a6346e13dc9524bfaae6eb88e8fe148"
@@ -31706,8 +31716,8 @@
     },
     {
       "path": "tools/platform-v3-target-firmware-test.mjs",
-      "sha256": "4d4e771848a2229634fcb1b94cb95dc7a8868f39b33a63c8c90f5d6c31a8675c",
-      "bytes": 38795,
+      "sha256": "df8b2438e3b6942323d3e61c27f2dea117291b125a114bc46a10cec97a8bfcd6",
+      "bytes": 39012,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "7a811ab6d3d985da7214b6a7952ed70c7c1b4f3535f7afec3d5b171b493ef9be"
@@ -41587,8 +41597,8 @@
     },
     {
       "path": "web/platform/app.js",
-      "sha256": "c168646c9f7df7fab56b6c8262194386ab7637821a886ca1b7ab5baeed0ba95f",
-      "bytes": 147011,
+      "sha256": "4b28d2e4d3fb68ad1404ec3f80374ac250b67a23ac95487b600987f2b2dbfe4f",
+      "bytes": 147636,
       "mode": 420,
       "originalSha256": "6bec63a3ec5524f1787e465f84e48148503b9780ba51b09d0fa587e5f14f1841"
     },
@@ -41949,8 +41959,8 @@
     },
     {
       "path": "web/platform/error-ui.js",
-      "sha256": "88306d89f80eb6f76ba0e7578ba9e2c4f531eeb12468bc89ad5b4b0084bd8d32",
-      "bytes": 3789,
+      "sha256": "10b473f5571e40e45e579190ae905b5d8b05735f6c00e626dbf842cf5d674ea4",
+      "bytes": 4938,
       "mode": 420,
       "originalSha256": "c28c9d7d2eef1ed2a673fc0434d595654c65fb6288853f2465f8abab676be522"
     },
@@ -42600,8 +42610,8 @@
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "f1b60a47145339b269d8cf4d9c41a661326c1e71623be2e212ff8aa1dde51fa7",
-      "bytes": 149114,
+      "sha256": "7248b03f98d62d1c5ae846e30e7d9e38c91f152e398f61d8c9f99d874f645f5c",
+      "bytes": 152567,
       "mode": 420,
       "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },
@@ -42923,9 +42933,16 @@
       "mode": 420
     },
     {
+      "path": "web/platform/run-failure.js",
+      "sha256": "0b9a63efc8fd115b7976d8b51237a1ff08f3c7e1c2750288866eceab2e597b8f",
+      "bytes": 4455,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "web/platform/runtime.js",
-      "sha256": "36b2ac174512b86b75c5c26ea15d4b50ee323eba8c331ccdf1df2f168a96e468",
-      "bytes": 140319,
+      "sha256": "d49bba69894e396d74270fca1eb5e2f411e3569198b06d94c2f57477e6fd8cd2",
+      "bytes": 142045,
       "mode": 420,
       "originalSha256": "3efeabd7c32aee700b16ab5371460a9747de33ddd23468b6dde38b8a606ea85d"
     },
@@ -43357,8 +43374,8 @@
     },
     {
       "path": "web/platform/v3/commands.js",
-      "sha256": "0c0bb92497474c0ccc7cc4ffdaca05066bc442313ea1d8372064aff80187520d",
-      "bytes": 15973,
+      "sha256": "5e0f118cff330357c549433fce4e9551f96193f5f49cd896a49c32b7a31b631b",
+      "bytes": 16195,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "57ce84f3ec014a55e116dea8324f868a20ce867c15a3c4faffccdcb2dc39bd0f"
@@ -43458,8 +43475,8 @@
     },
     {
       "path": "web/platform/v3/examples/servo-bench/servo-bench.aiesp.zip",
-      "sha256": "4494247047735c57e22ead30cac22274a7a8d3ba58b6f23766b6da69d270e62f",
-      "bytes": 204937,
+      "sha256": "b4e7d32d99c801e523b8360ac1c11bb72ee49dbfbcf5fab17e1e54680841afc1",
+      "bytes": 207361,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "cc993f1329faf8a7a8c517297001bf70ab565122ced9b0b0f7ee450978d07bf1"
@@ -44691,8 +44708,8 @@
     },
     {
       "path": "web/platform/v3/project-starters.js",
-      "sha256": "ac10eaf7d96713ba5c75bd4cf2c441c27012b7478122df9d3f43e3b419922005",
-      "bytes": 2689,
+      "sha256": "a8bd212ec5751bd5b57b4a2e5ac7b9c236aff3c841ea89c9373f1121cb39dbb0",
+      "bytes": 2768,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "fcf82a86e07b9a4f079d10c12e7ba0745c77041596aee730364ffd8a78c2ab54"
@@ -44729,8 +44746,8 @@
     },
     {
       "path": "web/platform/v3/project-tools.js",
-      "sha256": "b43d238d22bbff406e0a9d0386f7169aecf96bf0f0f805778d8c4cf06a777edf",
-      "bytes": 68675,
+      "sha256": "fd54804f08c56867074c3cf2012bb3ef26d6c318fda039c05f9fe0c71c9b3808",
+      "bytes": 68897,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "5374f53e0a1a8268604ad9fec9cc2f2b1e86794704a3c7dd3593875442365bd7"
@@ -44865,8 +44882,8 @@
     },
     {
       "path": "web/platform/v3/system/product-plant-example.js",
-      "sha256": "5d86ee23ce234e95d5e5fdc029186f4ffcca9180daeb9d2855dd1d792d536886",
-      "bytes": 3212,
+      "sha256": "9a096a8891eeddaab2be16f2fedaf7c4450528e6f3b1b2f8ba1e06f061c75130",
+      "bytes": 4694,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "e6a55829942ad2ccc621fc9006e0be7b83dd040bfe2a99a64504e975866b18df"
@@ -44902,8 +44919,8 @@
     },
     {
       "path": "web/platform/v3/system/product-plant.js",
-      "sha256": "0b68d7fc6b1578ad28e47bc25adf69a5162b9b63d11e66c31363b5345823176d",
-      "bytes": 23494,
+      "sha256": "6876750ba3dd09a4c4155a8263434eb711b193de7ae57fae82c0f7b2649451a7",
+      "bytes": 24042,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "c23e0bb90c948d67080094f756b4d3ae8187593735291bdf9e1e47a09772c963"
@@ -44926,16 +44943,16 @@
     },
     {
       "path": "web/platform/v3/system/system-panel.css",
-      "sha256": "b30b48922404888cc8e93cbadecee66c97cc83f03c35d3c3e5ad74773c04121c",
-      "bytes": 10474,
+      "sha256": "5ff0c5163c32007fe711023bbaefc481818745e1ff4dc4263a663c63414bada8",
+      "bytes": 10934,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "2f3a064853f768a6167eacd611ee286e9fd0c2cb2ad2ddf477b410d266c5a5bf"
     },
     {
       "path": "web/platform/v3/system/system-panel.js",
-      "sha256": "46702785724594d6773819054961e8de1b563faf0b6f2827792459677764120d",
-      "bytes": 66676,
+      "sha256": "7527444b1f8442de059287b7b918198888c708bc3ee38265565882e1841211ec",
+      "bytes": 69771,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "c430910f388517e12c158154dd28c95155a80dafd5cec981e660c11a1a39cbc8"
@@ -44950,8 +44967,8 @@
     },
     {
       "path": "web/platform/v3/system/system-spec.js",
-      "sha256": "9a02b1c75a4f4a3dfdbc1676007a67cdb5c91246907e79c75e95d3a11fa486c4",
-      "bytes": 4615,
+      "sha256": "531ab1bdff13c2ab4aac4f43fcca490f7bac8c77f271a27591adf6729ee5c985",
+      "bytes": 4754,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "b4b2f0d719c5299cdf98fd08bf9691645cf2c6cf804794dfbf4ed169f42e3f72"
@@ -45023,16 +45040,16 @@
     },
     {
       "path": "web/platform/v3/workbench-features.js",
-      "sha256": "6b42e73406b04333fb6374832d1ce1470d8dcf8ec3447d47d178320173856fe1",
-      "bytes": 52395,
+      "sha256": "882114fcffdddfc88691a6af62e0effe59fe81f262c246a516186090078cbf31",
+      "bytes": 52465,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "888fdbdc48ce7ac98c8c8beab5398b3f1ff33b27dd69a900a17bf2b9512b750d"
     },
     {
       "path": "web/platform/v3/workbench-services.js",
-      "sha256": "1e75e965be864baba1585db2cff5de4314f2d0e2be035751a16933a3515f94cc",
-      "bytes": 63279,
+      "sha256": "2ceefa229d8cc20c434b88b305b4a2170c6cad406d91d2b0fedcd4823d53127a",
+      "bytes": 63386,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "409b2efd3b267d0654d5f3dd059d08070d74d33ca9a1f56f6bcb292e6a3b141f"
@@ -45047,8 +45064,8 @@
     },
     {
       "path": "web/platform/v3/workbench.js",
-      "sha256": "ae198a3216133cca17cc372e592cafd8d008c014f7e76a1d8ebcab29690f99e0",
-      "bytes": 161632,
+      "sha256": "b0583b84aac2147af7a2e2fd43f643e60e6b2ccf66bd3648a288a6e1bbcdeb19",
+      "bytes": 164883,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "8ad5129a223598c01279d81bd832508052454f573dadc46c0484f6adff56e190"
@@ -46360,8 +46377,8 @@
     },
     {
       "path": "web/wasm/worker.js",
-      "sha256": "b5ed151789963570c620ac0019f2628b9847cdcb0267f79662a234b7616f087d",
-      "bytes": 41680,
+      "sha256": "17729221b9b5aee65a64eb0fd1b6ea55ec9b9c1e93d8e1252d9cc8d5f425aed2",
+      "bytes": 41940,
       "mode": 420,
       "originalSha256": "79d6ab04a9b841886c42b27b2bc7291a883cd3ecc77153f15200c754892bdf97"
     },

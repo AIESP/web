@@ -40,6 +40,7 @@ import {prepareBurnerSource} from './m5burner-download-ui.js';
 import {mountHeaderMenus} from './header-ui.js';
 import {prepareConsoleCopy} from './console-log.js';
 import {showErrorDialog,expectedCancellation} from './error-ui.js';
+import {downloadFailureMessage,runFailure,runFailureMessage} from './run-failure.js';
 import {configureFirmwareRelay} from './firmware-relay.js';
 import {burnerProjectUrl} from './firmware-download-access.js';
 import {productOptionLabel, productIdentityLabel, productChronologyLabel, productFamilies, productFamilyGroups, manufacturerLabel, manufacturerNames, productsForManufacturer, firmwareGroups, firstFirmware} from './catalog-selection.js';
@@ -117,6 +118,8 @@ const errorMessages = {
   NO_FIRMWARE: '请先选择固件。', FIRMWARE_MISSING: '请先选择固件。',
   NO_FRAME: '固件尚未输出真实屏幕帧。',
   HTTP_ERROR: '固件下载失败，请检查来源地址或稍后重试。',
+  BOOT_FAILED: '固件已加载，但设备没有成功启动。请核对固件对应的主控型号和启动方式，并查看串口日志。',
+  WORKER_TIMEOUT: '浏览器中的仿真进程未及时响应。请先检查运行状态，再决定是否重试。',
   FETCH_FAILED: '固件下载失败：网络或上游跨域限制。可下载原始文件后通过“本地文件”加载；本站无法修改上游 CORS 设置。',
   FIRMWARE_RELAY_FAILED: '固件下载中继暂时不可用，可稍后重试，或下载原文件后校验导入。',
   STALE_CONTEXT: '项目或运行状态已改变，原操作已停止。请确认当前项目后重试。',
@@ -186,14 +189,19 @@ function errorContext(error) {
   if(source?.file||source?.files)source={local:true};
   return {product:product(),firmware,source,state:{status,version:api?.version,scene,firmware:loadedFirmware,serialByPort:{...consoleBuffers},lastError:error}};
 }
+function describeFailure(error) {
+  return runFailureMessage(runFailure(error)) || downloadFailureMessage(error) || errorMessages[error?.code] || error?.message;
+}
 function report(error,{kind='operation'}={}) {
   error=error&&typeof error==='object'?error:{message:String(error||'未知错误')};
   if(expectedCancellation(error))return;
-  const message = errorMessages[error.code] || error.message || String(error);
+  const failure = runFailure(error);
+  const recovery = failure ? window.aiespWorkbench?.prepareRunRecovery?.(failure) : null;
+  const message = describeFailure(error) || String(error);
   text('load-status', message);
   showFirmwareIssue(error);
   log(`\n[${error.code || 'ERROR'}] ${error.message || message}\n`);
-  showErrorDialog({error,message,context:errorContext(error),kind});
+  showErrorDialog({error,message,context:errorContext(error),kind,failure,recovery});
 }
 function showFirmwareIssue(error) {
   const issueLink = $('firmware-issue');
@@ -359,7 +367,7 @@ function onRuntimeEvent(event) {
     else if (status === 'loading') text('load-status', '正在读取固件并初始化 WebAssembly…');
     else if (status === 'paused') text('load-status', '固件已暂停，可以继续运行。');
     else if (status === 'configured') text('load-status', event.state.scene?.firmware?'设备已配置；加载固件后可以启动。':'尚未加载固件；可导入、选择或编译固件。');
-    else if (status === 'error') text('load-status', event.state.error?.message||'固件未能运行，请查看错误详情。');
+    else if (status === 'error') text('load-status', describeFailure(event.state.lastError) || event.state.error?.message || '操作未完成');
     else if (status === 'disposed' || status === 'idle') text('load-status', '尚未加载固件。');
   } else if (event.type === 'leds') {
     sceneView?.updateLeds(event.leds);
@@ -384,7 +392,7 @@ function onRuntimeEvent(event) {
       else if(event.data&&!primaryUnread.has(event.source)){primaryUnread.add(event.source);if(!consoleView?.buffers)renderSerialActivity();}
     } else log(event.data);
   }
-  else if (event.type === 'error') { text('load-status', errorMessages[event.error.code] || event.error.message); if(!busy)report(event.error); }
+  else if (event.type === 'error') { text('load-status', describeFailure(event.error)); if(!busy)report(event.error); }
   else if (event.type === 'stats') {
     text('runtime-speed', sramProduct() ? `SRAM 直启${Number.isFinite(event.stats.time)?` · 虚拟时间 ${event.stats.time.toFixed(2)} s`:''}` : Number.isFinite(event.stats.mips) ? `${event.stats.mips.toFixed(2)} MIPS${event.stats.speed == null ? '' : ` · ${Math.round(event.stats.speed * 100)}% 实时`}` : '');
   }

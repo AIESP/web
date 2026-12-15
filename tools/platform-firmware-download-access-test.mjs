@@ -5,6 +5,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {fetchBytes} from '../web/platform/runtime.js';
+import {downloadFailureMessage} from '../web/platform/run-failure.js';
+import {expectedCancellation} from '../web/platform/error-ui.js';
 import {resolveBurnerDownload,resolveCatalogDownloads,stableBurnerCdnUrl} from './resolve-firmware-downloads.mjs';
 import {runCatalogSync} from './sync-firmware-catalog.mjs';
 
@@ -34,6 +36,39 @@ test('provider JSON parsing is bounded and cancelled on overflow or abort',async
   const pending=fetchBytes(URL,{signal:controller.signal,fetchImpl:async()=>new Response(new ReadableStream({pull(){started();},cancel(){cancelled=true;}}),{headers:{'content-type':'application/json'}})});
   await reading;controller.abort();await assert.rejects(pending,{code:'FETCH_ABORTED'});assert.ok(cancelled);
 });
+test('a stalled download shows a timeout, explicit cancellation stays quiet, and runtime assets retain their type',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const blocked=(_url,{signal})=>new Promise((_,reject)=>{
+    signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
+  });
+  const pending=fetchBytes(URL,{resourceKind:'wasm',fetchImpl:blocked});
+  t.mock.timers.tick(60000);
+  await assert.rejects(pending,e=>{
+    assert.equal(e.code,'FETCH_TIMEOUT');
+    assert.equal(expectedCancellation(e),false);
+    assert.match(downloadFailureMessage(e),/仿真引擎下载超时/);
+    return true;
+  });
+  await assert.rejects(fetchBytes(URL,{fetchImpl:async()=>{throw new DOMException('Transfer lost','AbortError');}}),
+    e=>e.code==='FETCH_FAILED' && !expectedCancellation(e));
+  const user=new AbortController();
+  const cancelled=fetchBytes(URL,{fetchImpl:blocked,signal:user.signal});
+  user.abort();
+  await assert.rejects(cancelled,e=>e.code==='FETCH_ABORTED' && expectedCancellation(e));
+  for (const [resourceKind,expected] of [['rom',/主控 ROM/],['wasm',/仿真引擎/]]) {
+    for (const [code,fetchImpl] of [['HTTP_ERROR',async()=>new Response(null,{status:404})],
+      ['FETCH_FAILED',async()=>{throw new TypeError('Offline');}]]) {
+      await assert.rejects(fetchBytes('https://test.invalid/asset',{resourceKind,fetchImpl}),e=>{
+        assert.equal(e.code,code);
+        assert.match(downloadFailureMessage(e),expected);
+        return true;
+      });
+    }
+  }
+  assert.equal(downloadFailureMessage({code:'FETCH_FAILED'}),null);
+  assert.equal(downloadFailureMessage({code:'EMULATOR_STOPPED'}),null);
+});
+
 test('predeploy resolves only public redirects and HEAD-checks CDN without reading a binary body or sending tokens',async()=>{
   const calls=[];let cancelled=false;
   const r=await resolveBurnerDownload(URL,{now:NOW,fetchImpl:async(url,options)=>{

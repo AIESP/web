@@ -104,16 +104,23 @@ function createJoint(rapier, world, bodies, spec) {
   return {parent, child, joint, restRotation};
 }
 
+const MAX_DISTANCE_M = 2000, MAX_SPEED_MPS = 50, MAX_SPIN_RAD_S = 150;
 function readBodies(bodies) {
   return Array.from(bodies, ([id, body]) => {
     const positionM = vectorArray(body.translation());
     const orientation = rotationArray(body.rotation());
     const linearVelocityMps = vectorArray(body.linvel());
     const angularVelocityRadS = vectorArray(body.angvel());
-    if (![...positionM, ...orientation, ...linearVelocityMps, ...angularVelocityRadS].every(Number.isFinite) ||
-        Math.hypot(...positionM) > 2000 || Math.hypot(...linearVelocityMps) > 50 ||
-        Math.hypot(...angularVelocityRadS) > 150) {
-      throw new RangeError(`Body ${id} outside the product plant's position or velocity limits`);
+    const distance = Math.hypot(...positionM), speed = Math.hypot(...linearVelocityMps);
+    const spin = Math.hypot(...angularVelocityRadS);
+    const finite = Number.isFinite(distance) && Number.isFinite(speed) && Number.isFinite(spin) && orientation.every(Number.isFinite);
+    if (!finite || distance > MAX_DISTANCE_M || speed > MAX_SPEED_MPS || spin > MAX_SPIN_RAD_S) {
+      const [quantity, value, limit] = !finite ? ['nonFinite', null, null] :
+        distance > MAX_DISTANCE_M ? ['distanceM', distance, MAX_DISTANCE_M] :
+        speed > MAX_SPEED_MPS ? ['speedMps', speed, MAX_SPEED_MPS] : ['spinRadS', spin, MAX_SPIN_RAD_S];
+      const error = new RangeError(`Body ${id} outside the product plant's position or velocity limits`);
+      error.motionFault = {bodyId:id, quantity, value, limit};
+      throw error;
     }
     return {id, positionM, rotation: orientation, linearVelocityMps, angularVelocityRadS};
   });

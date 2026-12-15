@@ -166,6 +166,29 @@ test('unknown tool errors cannot leak arbitrary provider/native error text',asyn
   const result=await registry.execute('test.error');assert.equal(result.error.code,'TOOL_FAILED');assert.equal(JSON.stringify(result).includes('secret-test-marker'),false);
 });
 
+test('runtime tools keep actionable causes without exposing native exception text or request details',async()=>{
+  const p=project(),registry=createCommandRegistry({getContext:()=>projectContext(p)});
+  const secret='private-test-marker';
+  const errors={
+    firmware_load:{code:'FETCH_FAILED',details:{resourceKind:'wasm',url:secret}},
+    run_pause:{code:'SYSTEM_RUN_FAILED',details:{stopCode:1,trace:secret,
+      motionFault:{bodyId:'sled',quantity:'speedMps',value:50.01,limit:50,extra:secret}}},
+    run_start:{code:'BOOT_FAILED',details:{url:secret}},
+    run_step:{code:'UNKNOWN',details:{url:secret}},
+    'test.unrelated':{code:'FETCH_FAILED',details:{url:secret}},
+  };
+  for (const [name,failure] of Object.entries(errors)) {
+    registry.register(tool(name),()=>{throw Object.assign(new Error(secret),failure);});
+    const result=await registry.execute(name);
+    assert.equal(result.ok,false);
+    assert.equal(JSON.stringify(result).includes(secret),false);
+    assert.equal(result.error.code,['run_step','test.unrelated'].includes(name)?'TOOL_FAILED':failure.code);
+    if(name==='firmware_load')assert.deepEqual(result.error.details,{resourceKind:'wasm'});
+    if(name==='run_pause')assert.deepEqual(result.error.details.motionFault,
+      {bodyId:'sled',quantity:'speedMps',value:50.01,limit:50,unit:'m/s'});
+  }
+});
+
 test('completed command history is bounded and stale cached results do not cross project sessions',async()=>{
   const controller=createProjectController(project()),registry=createCommandRegistry({getContext:controller.getContext,maxHistory:3});registry.register(tool('test.read'),()=>true);
   for(let index=0;index<10;index++)assert.equal((await registry.execute('test.read',{}, {requestId:`r-${index}`})).ok,true);

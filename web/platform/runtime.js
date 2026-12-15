@@ -81,14 +81,17 @@ async function checkedHash(data, expected) {
   return actual;
 }
 
-export async function fetchBytes(url, { fetchImpl = globalThis.fetch, maxBytes = MAX_FILE, signal, onProgress, sha256: expectedHash, relayUrl } = {}) {
+export async function fetchBytes(url, { fetchImpl = globalThis.fetch, maxBytes = MAX_FILE, signal, onProgress, sha256: expectedHash, relayUrl, resourceKind } = {}) {
   const downloadUrl=firmwareDownloadUrl(url,expectedHash,relayUrl);
   const controller = new AbortController();
   const abort = () => controller.abort();
-  const checkAbort = () => requireValue(!controller.signal.aborted, 'FETCH_ABORTED', 'Firmware download was cancelled or timed out.', { url });
+  let timedOut = false;
+  const checkAbort = () => requireValue(!controller.signal.aborted, 'FETCH_ABORTED', 'Download cancelled.', { url });
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) controller.abort();
-  const timeout = setTimeout(abort, 60000);
+  const timeout = setTimeout(() => {
+    if (!controller.signal.aborted) { timedOut = true; abort(); }
+  }, 60000);
   try {
     checkAbort();
     const response = await fetchImpl(downloadUrl, { mode: 'cors', cache: 'no-store', credentials: 'omit', signal: controller.signal });
@@ -140,8 +143,16 @@ export async function fetchBytes(url, { fetchImpl = globalThis.fetch, maxBytes =
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
     return bytes;
   } catch (e) {
-    if (e.code) throw e;
-    if (e.name === 'AbortError') throw error('FETCH_ABORTED', 'Firmware download was cancelled or timed out.', { url });
+    const kind = ['wasm','rom'].includes(resourceKind) ? {resourceKind} : {};
+    // A deadline is actionable. Caller cancellation stays silent even if
+    // the browser's AbortError has a non-zero numeric DOM code.
+    if (timedOut) throw error('FETCH_TIMEOUT', 'Download timed out after 60 seconds.', {url,...kind});
+    if (controller.signal.aborted) throw error('FETCH_ABORTED', 'Download cancelled.', {url});
+    if (e.code === 'HTTP_ERROR' && kind.resourceKind) {
+      throw error('HTTP_ERROR', `Runtime asset request failed: HTTP ${e.details.status}.`, {...e.details,...kind});
+    }
+    if (typeof e.code === 'string') throw e;
+    if (kind.resourceKind) throw error('FETCH_FAILED', 'Runtime asset download failed.', {url,...kind});
     throw error('FETCH_FAILED', 'Firmware download failed. Check the URL, network and Access-Control-Allow-Origin header; a static site cannot bypass CORS.', { url, issueUrl: buildFirmwareIssueUrl({ url, reason: 'Network or CORS failure; source availability is not confirmed.' }) });
   } finally { clearTimeout(timeout); signal?.removeEventListener('abort', abort); }
 }
@@ -238,6 +249,7 @@ const romFor = board => isP4Rev3Board(board)?'esp32p4_rev300_rom.elf':({esp32:'e
 
 export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchImpl = globalThis.fetch, workerFactory = url => new Worker(url, { type: 'module' }), baseUrl = globalThis.location?.href || new URL('./', import.meta.url).href, assetBaseUrl = new URL('../', import.meta.url).href, requestTimeout = 30000, deviceStorage = createDeviceStorage(), sdStorage = createSdCardStorage(), bindNetworkPasswordCopy } = {}) {
   let catalog = initialCatalog, scene = null, product = null, status = 'idle', worker = null, aborter = null;
+  let terminalError = null;
   let lastError = null, firmware = null, loaded = null, frame = null, frameNumber = 0, serial = '', serialByPort = {}, stats = {}, hostPace = {}, queue = Promise.resolve();
   const emptyStorage = () => ({status:'unloaded', scope:null, backend:null, restored:false, pristine:true, revision:0, epoch:0, lastSavedAt:null, changedPages:0, error:null});
   const emptySd=()=>({slot:false,supported:false,present:false,mounted:false,scope:null,bytes:0,format:null,status:'unloaded',backend:null,restored:false,pristine:true,changedPages:0,error:null});
@@ -269,7 +281,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
   let imu = defaultImu(), imuPreviousAt = null, imuGeneration = 0;
   const observedImu=()=>!imuModel()?null:!flightEnabled()?clone(imu):{enabled:true,source:'flight',quaternion:null,accelG:flight?clone(flight.sensors.rawAccelG):null,gyroDps:flight?clone(flight.sensors.rawGyroDps):null,delivery:flight?'register-state':'configured',guestTime:flight?.guestTime??null};
   const pending = new Map(), listeners = new Set(onEvent ? [onEvent] : []);
-  const snapshot = () => ({ version: API_VERSION, status, audio:audio.snapshot(), network:network.snapshot(), scene: clone(scene), powerEnvironment:clone(powerEnvironment), thermalEnvironment:clone(thermalEnvironment), accessoryInputs: clone(accessoryInputs), accessoryOutputs: clone(accessoryOutputs), product: clone(product), firmware: clone(firmware), serial, serialByPort: { ...serialByPort }, stats: clone(stats), storage: clone(storage), firmwareConfiguration:configurationReceipt(), sdCard:clone(sdCard),leds:clone(leds),servos:clone(servos),servoSupply,motors:clone(motors),motorOutput:clone(motorOutput),flight:clone(flight),hardwareDiagnostics:clone(hardwareDiagnostics), driverCompatibility:clone(driverCompatibility), imu: observedImu(), frame: frame ? { width: frame.width, height: frame.height, frameNumber } : null, lastError: clone(lastError),
+  const snapshot = () => ({ version: API_VERSION, status, audio:audio.snapshot(), network:network.snapshot(), scene: clone(scene), powerEnvironment:clone(powerEnvironment), thermalEnvironment:clone(thermalEnvironment), accessoryInputs: clone(accessoryInputs), accessoryOutputs: clone(accessoryOutputs), product: clone(product), firmware: clone(firmware), serial, serialByPort: { ...serialByPort }, stats: clone(stats), storage: clone(storage), firmwareConfiguration:configurationReceipt(), sdCard:clone(sdCard),leds:clone(leds),servos:clone(servos),servoSupply,motors:clone(motors),motorOutput:clone(motorOutput),flight:clone(flight),hardwareDiagnostics:clone(hardwareDiagnostics), driverCompatibility:clone(driverCompatibility), imu: observedImu(), frame: frame ? { width: frame.width, height: frame.height, frameNumber } : null, lastError: clone(status === 'error' && terminalError ? failure(terminalError) : lastError),
     ...(productSystemSpec ? {productSystem:clone(productSystem)} : {}),
   });
   const emit = event => { for (const listener of listeners) { try { listener(['hardware-diagnostics','motors','flight'].includes(event.type)?clone(event):event); } catch (e) { console.error('ESP tester event handler:', e); } } };
@@ -293,10 +305,25 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
   const exclusive = fn => {
     const next = queue.then(() => { alive(); return fn(); });
     queue = next.catch(() => {});
-    return next.catch(e => { report(e); throw e; });
+    return next.catch(e => { if (e !== terminalError) report(e); throw e; });
   };
   const resolve = (key, value) => { const item = pending.get(key); if (!item) return; pending.delete(key); clearTimeout(item.timeout); item.resolve(value); };
-  const rejectPending = e => { for (const item of pending.values()) { clearTimeout(item.timeout); item.reject(e); } pending.clear(); };
+  const rejectPending = (e, keepStorage = false) => {
+    for (const [key, item] of pending) {
+      if (keepStorage && /^(flash|sd):/.test(key)) continue;
+      pending.delete(key); clearTimeout(item.timeout); item.reject(e);
+    }
+  };
+  // A failed runner reports its cause before the generic stop or step
+  // receipt. Fail pending controls (including pause) with that first cause.
+  // Keep the worker alive for Flash and TF flushes before the next load.
+  const failRun = e => {
+    if (terminalError) return;
+    terminalError = e;
+    rejectPending(e, true);
+    report(e);
+    setStatus('error');
+  };
   const clearHardwareDiagnostics = () => { if(hardwareDiagnostics!==null){hardwareDiagnostics=null;emit({type:'hardware-diagnostics',hardwareDiagnostics:null});} };
   const clearDriverCompatibility = () => { if(driverCompatibility!==null){driverCompatibility=null;emit({type:'driver-compatibility',driverCompatibility:null});} };
   const receiveDriverCompatibility = value => {
@@ -308,7 +335,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
   const clearFlight=()=>{flight=null;emit({type:'flight',flight:null});};
   const stopWorker = () => {
     clearFlight(); clearMotors(); clearHardwareDiagnostics(); clearDriverCompatibility(); network.detach(); audio.reset();
-    worker?.terminate(); worker = null;
+    worker?.terminate(); worker = null; terminalError = null;
     rejectPending(error('SESSION_REPLACED', 'The emulator session was replaced.'));
     booted = false; controlledStep = false;
     imuPreviousAt = null; imu.gyroDps = [0,0,0]; imu.delivery = 'configured'; imu.guestTime = null;
@@ -361,12 +388,14 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       const next=parseFlightSnapshot(message.flight);
       if(next&&next.epoch===flightEpoch&&(!flight||next.cycle>=flight.cycle)){flight=next;emit({type:'flight',flight:clone(flight)});}
     }
-    if(message.flightError){const e=error('FLIGHT_FAILED',message.flightError);report(e);setStatus('error');}
+    if (message.flightError) failRun(error('FLIGHT_FAILED', message.flightError, {stopCode:1}));
     if (message.systemReply !== undefined) resolve(`product-system:${message.systemReply}`, message);
     else if (message.productSystem) updateProductSystem(message.productSystem);
     if (message.systemError) {
-      const e = error('SYSTEM_RUN_FAILED', message.systemError);
-      report(e); setStatus('error');
+      failRun(error('SYSTEM_RUN_FAILED', message.systemError, {
+        stopCode:message.stopCode ?? 1,
+        ...(message.motionFault ? {motionFault:message.motionFault} : {}),
+      }));
     }
 
     if(message.networkFrame||message.softAp||message.networkError)network.receive(message);
@@ -445,12 +474,12 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     if (message.sdioReply !== undefined) resolve(`sdio:${message.sdioReply}`,message);
     if (message.loraResult !== undefined) resolve(`lora:${message.loraResult}`, message);
     if (message.stopped !== undefined) {
-      const requested = pending.has('stopped');
-      resolve('stopped', message);
-      if (!requested) {
-        if (message.stopped !== 0) { const e = error('EMULATOR_STOPPED', `Emulator stopped with code ${message.stopped}.`); rejectPending(e); report(e); setStatus('error'); }
-        else if (status === 'running') setStatus('paused');
-      }
+      // Older adapters acknowledge a requested stop with boolean true.
+      // Numeric 1 still means an unexpected, unsuccessful stop.
+      if (message.stopped !== 0 && !(message.stopped === true && pending.has('stopped'))) {
+        failRun(error('EMULATOR_STOPPED', `Emulator stopped with code ${message.stopped}.`, {stopCode:message.stopped}));
+      } else if (pending.has('stopped')) resolve('stopped', message);
+      else if (status === 'running') setStatus('paused');
     }
   };
   const storageEvent = () => emit({type:'storage', storage:clone(storage)});
@@ -649,7 +678,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     const containerKey=['zip-entry','zip-bundle'].includes(item.archive?.format)?`${url}\n${item.archive.sha256.toLowerCase()}`:null;
     if(!cached&&containerKey&&archiveCache&&archiveCache.current?.key!==containerKey)archiveCache.current=null;
     let container=!cached&&containerKey&&archiveCache?.current?.key===containerKey?archiveCache.current.data:null;
-    let data = cached?.data || container || await fetchBytes(url, { fetchImpl, maxBytes:item.archive?firmwareArchiveDownloadLimit(item):maxBytes, signal: aborter.signal, onProgress: progress.file(kind, url), sha256:item.archive?.sha256||item.sha256 });
+    let data = cached?.data || container || await fetchBytes(url, { fetchImpl, maxBytes:item.archive?firmwareArchiveDownloadLimit(item):maxBytes, signal: aborter.signal, onProgress: progress.file(kind, url), resourceKind:kind, sha256:item.archive?.sha256||item.sha256 });
     if(item.archive&&!cached){if(containerKey)container=data;progress.prepare('extract',kind,url);data=await (item.archive.format==='zip-entry'?extractFirmwareZipEntry:extractFirmwareZip)(data,item,{maxBytes,signal:aborter.signal});}
     if (cached) progress.cache(kind, url, data.byteLength, cached.storage);
     progress.prepare('verify', kind, url);
@@ -817,7 +846,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     const signal=aborter.signal,generation=progressGeneration;
     stopWorker();
     const wasmUrl = new URL('wasm/esp32sim.wasm', assetBaseUrl).href;
-    const wasm = await fetchBytes(wasmUrl, { fetchImpl, maxBytes: MAX_FILE, signal: aborter.signal, onProgress: progress.file('wasm', wasmUrl) });
+    const wasm = await fetchBytes(wasmUrl, { fetchImpl, maxBytes: MAX_FILE, signal: aborter.signal, onProgress: progress.file('wasm', wasmUrl), resourceKind:'wasm' });
     progress.prepare('worker');
     alive();
     requireValue(!aborter.signal.aborted, 'FETCH_ABORTED', 'Firmware load was cancelled.');
@@ -902,6 +931,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     requireValue(loaded && ['ready', 'paused', 'running'].includes(status), 'NOT_READY', 'Load firmware before starting the emulator.');
     if (status === 'running') return snapshot();
     const resume = booted, result = await ask(resume ? 'resumed' : 'started', { op: resume ? 'resume' : 'start', appDirect: !!loaded.cfg.appDirect });
+    if (terminalError) throw terminalError;
     requireValue(resume ? result.resumed : result.started, 'BOOT_FAILED', result.error || 'The emulator could not boot this firmware.');
     booted = true; controlledStep = false; setStatus('running'); return snapshot();
   };
@@ -909,6 +939,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     requireValue(loaded && status === 'ready', 'NOT_READY', 'Load firmware before a paused boot.');
     requireValue(rtcEpochMs === undefined || validRtcEpoch(rtcEpochMs), 'INVALID_STEP', 'Invalid guest RTC epoch in milliseconds.');
     const result = await ask('started', {op:'start', paused:true, appDirect:!!loaded.cfg.appDirect, rtcEpochMs});
+    if (terminalError) throw terminalError;
     requireValue(result.started, 'BOOT_FAILED', result.error || 'The emulator could not boot this firmware.');
     booted = true;
     controlledStep = true;
@@ -923,6 +954,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     requireValue(!signal?.aborted, 'ABORTED', 'Guest step was cancelled before execution.');
     const requestId = ++inputSequence;
     const reply = await ask(`step:${requestId}`, {op:'step', cycles, requestId});
+    if (terminalError) throw terminalError;
     requireValue(reply.ok, 'STEP_FAILED', reply.error || 'The worker rejected this step.');
     const receipt = reply.step;
     requireValue(receipt?.requestedCycles === cycles && Number.isSafeInteger(receipt.startCycle) &&
@@ -934,8 +966,8 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     emit({type:'stats', stats:clone(stats)});
     controlledStep = true;
     if (receipt.stopCode !== 0) {
-      setStatus('error');
-      throw error('EMULATOR_STOPPED', `Emulator stopped with code ${receipt.stopCode}.`, receipt);
+      failRun(error('EMULATOR_STOPPED', `Emulator stopped with code ${receipt.stopCode}.`, receipt));
+      throw terminalError;
     }
     emit({type:'guest-step', step:clone({...receipt, ...clock})});
     return {...receipt, ...clock};
@@ -1382,7 +1414,9 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       requireValue(['running', 'paused'].includes(status), 'NOT_RUNNING', 'Only a running emulator can be paused.');
       if (imuModel()&&!flightEnabled()&&imu.source!=='raw') { imu.gyroDps = [0,0,0]; imuPreviousAt = null; await applyImu(); }
       if (status === 'running') await ask('stopped', { op: 'stop' });
-      await preserveStorage(); setStatus('paused'); return snapshot();
+      await preserveStorage();
+      if (terminalError) throw terminalError;
+      setStatus('paused'); return snapshot();
     }); },
     reset({paused = false, rtcEpochMs} = {}) { const loadId = ++progressGeneration; return exclusive(async () => {
       requireValue(loaded, 'NOT_READY', 'Load firmware before resetting.');

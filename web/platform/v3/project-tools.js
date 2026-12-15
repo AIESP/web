@@ -1,3 +1,4 @@
+import {publicRuntimeError,runFailure} from '../run-failure.js';
 import {lapControlsLocked} from '../stackoma-lap-entry.js';
 import {commandOutcome} from './commands.js';
 import {captureScene} from './agent/visual-tools.js';
@@ -85,7 +86,9 @@ function describeFirmware(firmware) {
 }
 
 export function summarizeRun(state) {
+  const lastError=state.status==='error' ? runFailure(state.lastError) ?? publicRuntimeError(state.lastError) : null;
   return {
+    ...(lastError ? {lastError} : {}),
     status:state.status, productId:state.scene?.productId ?? null, board:state.product?.runtime?.board ?? null,
     firmware:describeFirmware(state.firmware), time:state.stats?.time ?? null,
     cycles:state.stats?.cycles ?? null, frame:state.frame ?? null,

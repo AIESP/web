@@ -565,7 +565,11 @@ export async function createWorkbenchServices({
   };
   const execute = async (name,args={},options={}) => {
     const result = await registry.execute(name,args,options);
-    if (!result.ok) throw projectError(result.error.code,result.error.message);
+    if (!result.ok) {
+      const error=projectError(result.error.code,result.error.message);
+      if (result.error.details) error.details=result.error.details;
+      throw error;
+    }
     return result.value;
   };
   const runtimeAction = (transaction,effect,{advancesEpoch=false,operations=[],firmwareControllerId,resetControllers=false}={}) => exclusive(async()=>{

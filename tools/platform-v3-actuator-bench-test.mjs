@@ -26,7 +26,8 @@ for (const [board,port,address,bus,sda,scl] of [
       drive.direction=-1;
       if(drive.reversePwm)drive.reversePwm.channel=15;
       const system=validateSystemSpec(example,board),{plant,electronics}=system;
-      assert.equal(plant.bodies.length,3);
+      assert.deepEqual(plant.bodies.map(body => body.id),kind==='pwm-position'
+        ? ['ground','stand','lever'] : ['ground','sled','wheel','pad-left','stop-left','pad-right','stop-right']);
       assert.equal(plant.joints.length,1);
       assert.equal(plant.actuators.length,1);
       assert.equal(plant.actuators[0].kind,kind);

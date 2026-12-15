@@ -1,3 +1,4 @@
+import {publicRuntimeError} from '../run-failure.js';
 import {assertSafeJson,assertProjectContext,projectContext,projectError,isProjectError} from './project.js';
 
 // Keep in-flight admission and the agent's history checks on the same allowlist.
@@ -88,8 +89,11 @@ export function createCommandRegistry({getContext,changeSince,getCapabilities=()
   const emit=event=>{try{onEvent(clone(event));}catch{/* A view observer cannot change tool execution. */}};
   function failure(name,requestId,error,context) {
     const known=isProjectError(error)&&/^[A-Z][A-Z0-9_]{0,63}$/.test(error.code);
-    // Arbitrary native/model error text may contain secrets; callers can inspect their own host logs.
-    return {name,requestId,ok:false,stage:'rejected',context:context||null,error:{code:known?error.code:'TOOL_FAILED',message:known?error.message:'The command failed.'}};
+    // Keep runtime errors useful without forwarding arbitrary native or model text.
+    const runtime = !known && ['firmware_load','run_start','run_restart','run_pause','run_step'].includes(name)
+      ? publicRuntimeError(error) : null;
+    return {name,requestId,ok:false,stage:'rejected',context:context||null,error:runtime ??
+      (known ? {code:error.code,message:error.message} : {code:'TOOL_FAILED',message:'The command failed.'})};
   }
   const aborted=signal=>{if(signal?.aborted)fail('CANCELLED','The command was cancelled.');};
   const wait=(promise,signal)=>new Promise((resolve,reject)=>{

@@ -52,6 +52,46 @@ async page=>{
   await page.waitForFunction(()=>!!document.querySelector('.v3-scope-values output[data-signal-id="joint:axle:speed"]'));
   check((await box.locator('.ps-motion-info strong').innerText()).includes('wheel'),'Wheel motion relation');
   await box.getByRole('button',{name:'放大机构'}).click();
+  // Leave the arm selected, just as when the bench is first opened. A
+  // wheel leaving the viewport must be discoverable without knowing "axle".
+  await box.locator('.ps-motion-info select').selectOption('tilt');
+  const locate=box.getByRole('button',{name:'找回并跟随车轮'});
+  const track=box.getByRole('button',{name:'跟随关节',exact:true});
+  await call('run_start');
+  let wheel;
+  try{
+    await trigger('转轮').click();
+    await call('run_assert_serial',{port:'uart0',includes:'BENCH PWM W ESP_OK',timeoutMs:12000});
+    const start=(await call('run_read')).system.time;
+    await locate.click({timeout:12000});
+    await page.waitForFunction(()=>document.querySelector('.ps-motion-info select').value==='axle'&&
+      document.querySelector('.v3-scope-values output[data-signal-id="joint:axle:speed"]'));
+    check(await track.getAttribute('aria-pressed')==='true'&&!await locate.isVisible(),'Follow wheel from offscreen');
+    // Use guest time. Slow hosts and background tabs can lag the wall clock.
+    const deadline=Date.now()+90000;
+    let end=await call('run_read');
+    while(end.status==='running' && end.system.time-start<30 && Date.now()<deadline){
+      await page.waitForTimeout(750);
+      end=await call('run_read');
+    }
+    check(end.status==='running'&&!end.lastError&&!await page.locator('#workbench-error').count(),'Unexpected runtime stop');
+    check(end.system.time-start>=30,'Wheel endurance must span 30 seconds of guest time');
+    wheel=end.system.joints.find(j=>j.id==='axle').speedRadS;
+    check(wheel>3 && end.system.bodies.find(b=>b.id==='sled').positionM[0]<-2.8,'Wheel must spin at the end stop');
+    await trigger('停轮').click();
+    await call('run_assert_serial',{port:'uart0',includes:'BENCH PWM S ESP_OK',timeoutMs:12000});
+    const stoppedAt=Date.now();
+    let stopped;
+    do {
+      await page.waitForTimeout(200);
+      stopped=await call('run_read');
+    } while(stopped.status==='running' && Math.abs(stopped.system.joints.find(j=>j.id==='axle').speedRadS)>=0.15 &&
+      Date.now()-stoppedAt<5000);
+    check(stopped.status==='running'&&Math.abs(stopped.system.joints.find(j=>j.id==='axle').speedRadS)<0.15,
+      'S must physically stop the wheel without stopping the firmware');
+    await track.click();
+    check(await track.getAttribute('aria-pressed')==='false','Exit follow mode');
+  }finally{if((await call('run_read')).status==='running')await call('run_pause');}
   await box.getByRole('button',{name:'常用指令'}).click();
   const dialog=page.locator('.v3-commands-dialog');
   await dialog.getByLabel('按钮名称',{exact:true}).first().fill('偏左');
@@ -84,5 +124,5 @@ async page=>{
   check(empty.productId==='m5stack-k010-v11'&&empty.buildState==='missing'&&(await call('serial_commands_read')).items.length===0,'Blank Core2 must not inherit servo firmware or commands');
   await open('Stackoma V6');
   check(await project()===original,'Default project still opens');
-  return {passed:true,angles,commands:commands.length,independentProjects:5};
+  return {passed:true,angles,wheel,commands:commands.length,independentProjects:5};
 }

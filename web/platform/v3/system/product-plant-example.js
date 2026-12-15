@@ -1,6 +1,6 @@
-import {PRODUCT_PLANT_TYPE, PRODUCT_PLANT_VERSION} from './product-plant-spec.js';
+import {PRODUCT_PLANT_TYPE, PRODUCT_PLANT_VERSION, validateProductPlantSpec} from './product-plant-spec.js';
 
-export function createProductPlantExampleSpec() {
+function originalBench() {
   const ground = {shape: 'box', sizeM: [6, 0.08, 2], friction: 1};
   // Place the arm and wheel just outside their supports. The physics engine
   // ignores parent-child contacts at a hinge, so clearance must be explicit.
@@ -50,4 +50,35 @@ export function createProductPlantExampleSpec() {
       source: {kind: 'estimate', note: 'Illustrative single supply. No cell or pack calibration.'},
     },
   };
+}
+
+// An opt-in upgrade is safe only for the original, unmodified mechanism.
+// Compare validated documents to tolerate field order and explicit defaults.
+export function isOriginalWheelBench(plant) {
+  if (plant?.bodies?.length !== 5) return false;
+  try {
+    return JSON.stringify(validateProductPlantSpec(plant)) === JSON.stringify(validateProductPlantSpec(originalBench()));
+  } catch { return false; }
+}
+
+export function createProductPlantExampleSpec({wheelTrack = true} = {}) {
+  const plant = originalBench();
+  if (!wheelTrack) return plant;
+  const track = plant.bodies.find(body => body.id === 'ground');
+  const tire = plant.bodies.find(body => body.id === 'wheel');
+  // Rapier averages contact friction. Preserve the original traction (1)
+  // on the main track, but let the wheel spin freely against each end stop.
+  track.collision.friction = 1.85;
+  tire.collision.friction = 0.15;
+  track.collision.sizeM = track.appearance.sizeM = [5.4, 0.08, 2];
+  function box(id, positionM, sizeM, friction, color) {
+    plant.bodies.push({id, kind:'fixed', positionM, collision:{shape:'box', sizeM, friction},
+      appearance:{shape:'box', sizeM, color}});
+  }
+  for (const [side, sign] of [['left', -1], ['right', 1]]) {
+    box('pad-' + side, [sign * 2.85, -0.04, 0], [0.3, 0.08, 2], 0.1, '#92b7b6');
+    // Contact the guided sled, clear of the tire and axle.
+    box('stop-' + side, [sign * 2.95, 0.04, -0.041], [0.04, 0.08, 0.046], 0, '#f3a823');
+  }
+  return plant;
 }

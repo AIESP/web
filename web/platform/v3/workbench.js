@@ -1,7 +1,8 @@
 import {mountDownloadIndicator} from './examples/download-indicator.js';
 import {openWorkflowGuide} from './workflow-guide.js';
 import {workbenchEntry} from '../shared-startup.js';
-import {projectError} from './project.js';
+import {forkProjectDocument,projectError} from './project.js';
+import {createProductPlantExampleSpec,isOriginalWheelBench} from './system/product-plant-example.js';
 import {chooseProjectStarter} from './project-starter-dialog.js';
 import {sourceBinding,firmwareEntry,newSourcePath,defaultSourcePath,findProjectSource} from './firmware/source-navigation.js';
 import {mountSourceActions} from './firmware/source-actions.js';
@@ -1031,6 +1032,57 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     setOverlay(null);
     void refreshCheckpoint();
   }
+  function recoveryAvailable() {
+    if (!disposed && !openingProject && !dirtyFile && !transportPending && !agentOperation &&
+        ![latestState?.storage,latestState?.sdCard].some(item=>['conflict','error'].includes(item?.status))) return true;
+    announce(aiText('未执行恢复。请先保存编辑，检查运行状态和设备存储。','Recovery skipped. Save edits and check the run state and device storage.'),true);
+    return false;
+  }
+  async function copyGuardedBench(projectId) {
+    if (!recoveryAvailable() || demo) return;
+    const source=projectService().controller.get();
+    if (source.projectId!==projectId || source.controllers?.targets?.length>1 || !isOriginalWheelBench(source.system?.plant) ||
+        !['configured','ready','error'].includes(latestState?.status)) {
+      announce(aiText('实验台已变化，未创建副本。请重新检查项目。','The bench changed. Check the project before making a copy.'),true);
+      return;
+    }
+    let finish;
+    try {
+      const name=source.name.slice(0,210)+aiText(' · 限位副本',' · Guarded copy');
+      const copy=forkProjectDocument({...source,checkpoints:[],
+        system:{...source.system,plant:createProductPlantExampleSpec()}},{name});
+      finish=beginProjectSwitch(name);
+      await activateProject(copy,null,'new');
+      await setSpace('build');
+      dockPanels.open('sensors');dockPanels.open('motion');setOverlay(null);
+      announce(aiText('限位副本已打开。点击“启动”测试车轮。','Guarded copy opened. Press Start to test the wheel.'));
+    } catch (error) { report(error); }
+    finally { finish?.(); }
+  }
+  // A later project, edit or run must never inherit an old dialog's
+  // permission to restart or switch. Use the normal project runtime path.
+  function prepareRunRecovery(failure) {
+    if (!failure || failure.code==='WORKER_ERROR' || !serviceSet.project?.controller || demo || openingProject || dirtyFile) return null;
+    const origin=currentContext(), source=serviceSet.project.controller.get();
+    if (source.controllers?.targets?.length>1) return null;
+    const fork=failure.motionFault?.bodyId==='sled' && failure.motionFault.quantity==='speedMps' &&
+      isOriginalWheelBench(source.system?.plant);
+    if (!fork && !actions.restart) return null;
+    return {fork, async run(){
+      if (!sameContext(currentContext(),origin) || latestState?.status!=='error' ||
+          latestState.lastError?.code!==failure.code || !latestState.firmware) {
+        announce(aiText('项目或运行状态已变化。请核对当前项目后再启动。','The project or session changed. Check the current project before starting.'),true);
+        return;
+      }
+      if (fork) return copyGuardedBench(origin.projectId);
+      if (!recoveryAvailable()) return;
+      transportPending=true;
+      runtimeControls.setAttribute('aria-busy','true');
+      try { await actions.restart(); }
+      catch (error) { report(error); }
+      finally { transportPending=false;runtimeControls.removeAttribute('aria-busy'); }
+    }};
+  }
   async function projectAction(action) {
     let finish;
     try {
@@ -1982,6 +2034,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   const controller={version:'3.0',getAgentState,setGuidedLapStage:actions.setGuidedLapStage,observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,consoleView:actions.consoleView,mounts:{motion:motionMount,trials:trialMount,device:stageContent,scene:sceneContent,sceneEmpty,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,captureDevice:deviceImages.capture,getImage:modelImage,getThinkingMode,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),showKitAssembly,newLapProject:()=>projectAction('lap-example'),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
     setBuildDiagnostics(items){buildDiagnostics=items;advancedEditor?.setDiagnostics?.(items);},
     openProjectFile:openFile,openTargetSource,inspectObject,highlightObject,announce,
+    prepareRunRecovery,copyGuardedBench:demo?null:copyGuardedBench,
     get sourceSelection(){return {path:selectedFile,dirty:dirtyFile};},
     goToSourceLocation,
     appendBuildLog(line){buildLog.textContent=(buildLog.textContent===aiText('编译环境未连接。源码编辑与导入已有固件仍可使用。',"Compiler not connected. You can still edit source and import existing firmware.")?'':buildLog.textContent+'\n')+bounded(line,4000);if(buildLog.textContent.length>65536)buildLog.textContent=buildLog.textContent.slice(-65536);},
