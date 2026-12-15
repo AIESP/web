@@ -1,4 +1,4 @@
-import {patternIntent,caseIntent,requestedDimensions} from './part-intent.js';
+import {patternIntent,caseIntent,sketchIntent,sketchCutEdit,requestedDimensions} from './part-intent.js';
 
 const clone=value=>structuredClone(value);
 export const mentionsLap=text=>/(?:\blaps?\b|drive (?:in )?a circle|绕圈|绕[一1]周|跑圈|[一1]圈|定圆|圈速|停车|playground_lap_)/i.test(text);
@@ -8,7 +8,7 @@ const fileTools=['project_list_files','project_read_file','project_replace_text'
 const baseNames=['project_context','skill_read',...fileTools,'workbench_open_panel','workbench_space'];
 const recolor=/先[^，。\n]{0,12}[红蓝绿黄白黑]\s*[,，]?\s*(?:然后|再|后|接着)|\b(?:red|blue|yellow|green|white|black)\b.{0,20}\bthen\b|配色|上色|涂色|着色|改色|换色|颜色|材质|透明|不透光|opacity|transparen|translucen|alpha\b|[蓝绿红黄黑白灰青橙紫粉]色|#[\da-f]{6}(?:[\da-f]{2})?\b|\b(?:re)?colou?r(?:s|ing|ed)?\b|repaint|material/i;
 const assembly=/model|mechanic|bracket|\bpart\b|\bhat\b|\bcase\b|模型|机械|支架|部件|帽子|外壳|圆角|圆弧|弧形|圆环|挂耳|表圈|\b(?:rounded box|arc|ring|bezel|lug)\b|3d/i;
-const newPart=/(?:新建|创建|建立|生成|建一个|建个|新增|添加|增加|制作|画个|设计|做个|做一|\b(?:create|make|add|design|build)\b)(?![^,，。;；\n]{0,20}(?:贴纸|贴花|舵机|电机|配件|传感器|灯环|灯带|LED|\bring (?:buffer|light)\b|sticker|decal|servo|motor|sensor|switch|test case))[^,，。;；\n]{0,48}(?:支架|托架|立柱|部件|零件|帽子|外壳|壳体|几何体|圆角块|长方体|圆柱|球体|圆环|圆弧|弧形|挂耳|表圈|正方体|立方体|方块|模型(?!服务|连接|配置)|bracket|\b(?:part|model|cube|sphere|arc|ring|lug|bezel)\b|\bhat\b|\bcase\b|\bbox\b|\bcylinder\b)/i;
+const newPart=/(?:新建|创建|建立|生成|建一个|建个|新增|添加|增加|制作|画个|设计|做个|做一|\b(?:create|make|add|design|build)\b)(?![^,，。;；\n]{0,20}(?:贴纸|贴花|舵机|电机|配件|传感器|灯环|灯带|LED|\bring (?:buffer|light)\b|sticker|decal|servo|motor|sensor|switch|test case))[^,，。;；\n]{0,48}(?:草图拉伸|拉伸件|安装板|通框|带底盒|开口盒|\b(?:extrusion|open tray|mounting plate|open frame)\b|支架|托架|立柱|部件|零件|帽子|外壳|壳体|几何体|圆角块|长方体|圆柱|球体|圆环|圆弧|弧形|挂耳|表圈|正方体|立方体|方块|模型(?!服务|连接|配置)|bracket|\b(?:part|model|cube|sphere|arc|ring|lug|bezel)\b|\bhat\b|\bcase\b|\bbox\b|\bcylinder\b)/i;
 const source=/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|源码|源文件|入口文件|启动日志|串口文字|串口文案|启动文字|app_main|\bsource\b|\bbuild\b(?! (?:a |the )?(?:bracket|hat|part|case))|编译|构建固件|烧录/i;
 const lapTools=['playground_lap_run','playground_lap_status','playground_lap_stop'];
 const modelCreate=['model_context','model_save','model_select','model_part_read','model_part_set','model_mesh_inspect'];
@@ -21,6 +21,8 @@ const topics=[
   {terms:/安装位|主控插座|(?:inspect|show|zoom).{0,24}\bsocket\b|拆[下卸除].{0,12}主控|装[上回].{0,10}(主控|机身)|(?:恢复|换回).{0,8}机身|\bU3\b|(?:unmount|detach|mount|install|refit).{0,20}(?:board|controller|xiao)|restore.{0,20}(?:body|chassis)|kit mounts?/i,names:['model_kit_mounts','model_product_binding_set','model_kit_restore','model_kit_focus','workbench_observer_view','controller_list','model_product_bindings','model_mesh_inspect']},
   {terms:/抬臂|落臂|停止并回中|双轮[正反]转|(?:xiao|机器人|robot).{0,20}(?:自检|self[- ]?test)|(?:自检|self[- ]?test).{0,20}(?:xiao|机器人|robot)/i,names:['serial_commands_read','run_signals','run_read','run_start','run_send_serial','run_assert_serial']},
   {terms:/xiao[- ]?robot(?:[- ]?kit)?|机器人套件/i,names:['model_kit_mounts','project_create','model_product_bindings','serial_commands_read','run_signals','model_mesh_inspect']},
+  {terms:/草图拉伸|拉伸件|安装板|带底盒|开孔|通框|extrud|extrusion|tray|mounting plate/i,names:['model_context','model_extrude','model_part_read']},
+  {terms:/导出.*STL|STL.*导出|export.*stl/i,names:['model_part_stl','model_part_read']},
   {terms:newPart,names:modelCreate},
   {terms:recolor,names:modelColors},
   {terms:screenshots,names:[...captureNames,'run_read','workbench_device_view','playground_status']},
@@ -101,6 +103,15 @@ export function requestsSerialCheck(prompt){return serialTargets(prompt).length>
 export const modelObjective=prompt=>String(prompt).replace(
   /(?:请|先)?(?:保留|保持|不(?:要|用)?(?:修|更)?[改动]|无需(?:修改|更改))\s*(?:原有|现有|已有|当前|原来)?(?:的)?(?:固件|源码|程序|代码|电路)(?:不变)?|(?:固件|源码|程序|代码|电路)(?:保持不变|不要改动|不改动)|\b(?:preserve|keep|do not change|without changing)\s+(?:the |existing )?(?:firmware|source|code)(?: unchanged)?\b/ig,'');
 
+// An actual browser download is a side effect. A help question, a file
+// import or discussion of STL support should not offer a download tool.
+export function requestsSketchStl(prompt){
+  const text=modelObjective(prompt);
+  if(!/stl/i.test(text)||/如何|怎么|能否|是否|能不能|只问|请问|有办法|支持.{0,6}(?:导出|下载)|[?？]|\b(?:how|whether|explain|support(?:s|ed)?)\b/i.test(text))return false;
+  if(/(?:不必|不需要|不想|请勿|不要|先别|不用|暂不|无需|禁止|别|不)\s*(?:再|自动|立即|直接|实际)?(?:导出|下载)|\b(?:without|skip|don't|do not|no|never)\b.{0,20}\b(?:export|download)/i.test(text))return false;
+  return /(?:导出|下载|\b(?:export|download)\b)[^。；;\n]{0,100}stl|stl[^。；;\n]{0,40}(?:导出|下载|\b(?:export|download)\b)|\bmodel_part_stl\b/i.test(text);
+}
+
 export function taskFocus(prompt) {
   const text=objective(modelObjective(prompt));
   const lap=mentionsLap(text);
@@ -108,7 +119,7 @@ export function taskFocus(prompt) {
   // StopWatch is both a product name and a programming task. Prefer the
   // explicit action, e.g. "为秒表做一个外壳" or "添加贴纸到外壳".
   const create=newPart.test(text)&&(!source.test(text)||text.search(newPart)<=text.search(source))||
-    !source.test(text)&&!!patternIntent(text);
+    !source.test(text)&&!sketchCutEdit(text)&&!!patternIntent(text);
   const timer=/(?:编写|实现|写个|做个|开发).{0,10}秒表|\b(?:implement|code|program|write)\b.{0,16}\bstopwatch\b/i.test(text);
   const color=!create&&recolor.test(text)&&!/屏幕|灯|贴纸|贴花|sticker|decal|display|screen|LED\b/i.test(text)&&
     (!source.test(text)||text.search(recolor)<text.search(source));
@@ -117,8 +128,8 @@ export function taskFocus(prompt) {
   const readOnly=/(?:^|[\s,.;?!，。？！；：:])(?:请)?(?:只读(?=$|[\s,.;?!，。？！；：:]|检[查测]|查[看询]|分析)|只(?:要)?查[看询]|不要改项目(?=$|[\s,.;?!，。？！；：:])|inspect only\b|read[ -]only(?=$|[,.;?!：:]|\s+(?:inspect(?:ion)?|review|check|task)\b))/i.test(prompt);
   const smallEdit=!readOnly&&/(?:修改|只改|更改|仅把|换成|改成|改为|替换|(?:加|添加|增加|插入|删掉|删除)(?:一|1)行|\b(?:edit|change|replace)\b)/i.test(prompt)&&
     skipBuild.test(prompt)&&!requestsBuild(prompt);
-  const resize=!create&&!readOnly&&!source.test(text)&&/(?:修改|调整|改为|改成|设为|设置为|调到|\b(?:edit|change|set|adjust)\b)/i.test(text)&&
-    requestedDimensions(text).length>0;
+  const resize=!create&&!readOnly&&!source.test(text)&&(sketchCutEdit(text)||/(?:修改|调整|改为|改成|设为|设置为|调到|\b(?:edit|change|set|adjust)\b)/i.test(text)&&
+    requestedDimensions(text).length>0);
   return {lap,ready,create,color,resize,readOnly,smallEdit,capture:screenshots.test(text),source:(source.test(text)||timer)&&!create&&!color};
 }
 
@@ -148,7 +159,12 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
   if(known.size!==entries.length||entries.some(tool=>!namesPattern.test(tool.name)))invalid('Tool discovery needs unique registered tool names.');
   const restored=saved?validateSaved(saved,entries):null,searchName=restored?.searchName??uniqueSearchName(entries),searchTool=discoveryToolDefinition(searchName);
   const text=objective(prompt),focus=taskFocus(prompt);
+  const wantsStl=!focus.readOnly&&!focus.source&&requestsSketchStl(prompt);
   const initial=focus.lap&&!focus.source?focus.ready?['playground_lap_status']:lapTools
+    :wantsStl&&!focus.create&&!focus.color&&!focus.resize?
+      ['model_context','model_part_read','model_part_stl','project_context']
+    :!focus.source&&(focus.create||focus.resize)&&sketchIntent(text)&&!caseIntent(text)&&known.has('model_extrude')?
+      ['model_context','model_extrude','model_part_read','model_select','project_context']
     :focus.resize?['model_context','model_part_read','model_part_set','model_select','project_context']
     :focus.create&&caseIntent(text)?['model_context','model_case_create','model_part_read','model_select']
     :focus.color?modelColors:focus.create?[...modelCreate,'workbench_open_panel']
@@ -166,6 +182,8 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
     // have much higher time to the first response than this mixed set.
     if(focus.create||focus.color||focus.lap)offer(['project_context']);
     if(focus.capture)offer(captureNames);
+    if(wantsStl)
+      offer(['model_context','model_part_read','model_part_stl']);
     if(!focus.readOnly&&!focus.source&&!focus.resize&&(caseIntent(text)||/圆形外壳|秒表.{0,12}外壳|stopwatch.{0,16}(?:外壳|case)|round case/i.test(text)))offer(['model_context','model_case_create','model_part_read']);
     if(!focus.readOnly&&!focus.source&&patternIntent(text))offer(['model_context','model_part_read','model_part_pattern']);
     if(requestsSerialCheck(prompt))offer(['run_read','run_assert_serial']);

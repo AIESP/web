@@ -36,6 +36,8 @@ const AGENT_TOOL_LABELS = {
   controller_select: ['选择主控', 'Selecting the controller'],
   firmware_status: ['检查固件与编译条件','Check firmware and compiler'],
   model_context: ['读取模型列表','Read model list'],
+  model_extrude: ['创建或修改草图拉伸件','Create or edit extrusion'],
+  model_part_stl: ['下载单件 STL','Download part STL'],
   model_case_create: ['创建圆形外壳与挂耳','Create round case and lugs'],
   model_part_pattern: ['复制与排列部件','Copy and pattern parts'],
   model_save: ['保存参数化模型','Save parametric model'],
@@ -1748,6 +1750,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if(!controller)return showAgentError(code);
     if(['unverified','assertion_failed','assertion_missing','parts_unconfirmed','write_unconfirmed'].includes(reason)){
       const message=reason==='unverified'?aiText('当前源码尚未通过编译验证','Current source not verified by a build')
+        :reason==='parts_unconfirmed'&&operation.parts?.downloadMissing?aiText('STL 下载请求待确认','STL download request unverified')
         :reason==='parts_unconfirmed'?aiText('部件修改尚未全部确认','Part changes not fully confirmed')
         :reason==='write_unconfirmed'?aiText('文件修改尚未确认','File changes unverified')
         :reason==='assertion_missing'?aiText('尚未验证目标主控的串口输出','Target serial output unverified')
@@ -1875,6 +1878,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           resultNotes.push(count?aiText(`已改动 ${count} 个文件`,`Changed ${count} file${count===1?'':'s'}`):aiText('本次未改动文件','No files changed'));
         }
         if(edited&&operation.readBack?.size===operation.filesChanged.size)resultNotes.push(aiText('已读回','Read back'));
+        if(operation.parts?.requestedFile)resultNotes.push(aiText('已请求下载 '+operation.parts.requestedFile+'，请在浏览器中确认','Download requested for '+operation.parts.requestedFile+'. Check your browser.'));
         if(operation.parts?.verifiedRead)resultNotes.push(aiText('已读回部件，结果一致','Part read-back matched'));
         if(operation.builds)resultNotes.push(aiText('当前源码已编译通过','Current source built successfully'));
         if(operation.assertions)resultNotes.push(aiText(`串口检查通过 ${operation.assertions} 次`,`${operation.assertions} serial check(s) passed`));

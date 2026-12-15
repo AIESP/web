@@ -1,7 +1,7 @@
 import {firmwareDependency} from '../commands.js';
 import {createCoreClient} from './core-client.js';
 import {normalizeControllerContext,scopeControllerCall,controllerScopeInstructions} from './controller-scope.js';
-import {createToolDiscovery,taskFocus} from './tool-discovery.js';
+import {createToolDiscovery,taskFocus,requestsSketchStl} from './tool-discovery.js';
 import {taskInstructions} from './task-instructions.js';
 import {safeDiagnostic} from './request-diagnostic.js';
 import {hasPartRead} from './model-steps.js';
@@ -326,10 +326,12 @@ export async function createAgentSession({registry,getContext,getControllerConte
         // Keep the public registry intact. A web session can have a working
         // LLM relay but no compiler. Do not advertise a build it cannot run.
         const text=String(prompt);
-        const inspection=discover&&taskFocus(text).readOnly;
+        const focus=discover&&taskFocus(text),inspection=focus&&focus.readOnly;
+        // Remove unrequested downloads from the full list, including tool search.
+        const stl=!discover||!inspection&&!focus.source&&requestsSketchStl(text);
         // An explicit stand-alone “只读” also limits the Rust allowlist.
         // Tool search and a resumed checkpoint must not restore a write.
-        const registered=registry.list().filter(t=>!inspection||(!t.mutates&&
+        const registered=registry.list().filter(t=>t.name==='model_part_stl'?stl:!inspection||(!t.mutates&&
           !['project_save','project_download_zip','project_export_manual'].includes(t.name)));
         const noBuilder=discover&&registered.some(t=>t.name==='firmware_build')&&registry.available?.('firmware_build')===false;
         const definitions=registered.filter(t=>!noBuilder||t.name!=='firmware_build')

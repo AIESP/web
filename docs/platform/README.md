@@ -4,6 +4,10 @@
 
 The product is the unit of configuration: chip, memory, display, controls, connectors and supported peripherals belong to a versioned catalog entry. Humans and agents operate the same running firmware. A 3D model presents its actual framebuffer and translates input into emulator events.
 
+## Mechanical design
+
+[从设备尺寸或草图做外壳和安装板](sketch-modeling.md) · [圆形外壳与挂耳](round-case-modeling.md)
+
 ## Local integration and connection design
 
 [M5Stack accessory deliveries 001–060](m5stack-accessory-patch-import-20261127.md) · [Accessory selection, direct mating, stacking and Chain design](accessory-connection-design-20261127.md) · [Machine-readable connection coverage](accessory-connection-coverage-20261127.json) · [Product families and camera review](m5-product-family-review-20261127.md) · [Material repository boundaries](material-repository-layout.md)

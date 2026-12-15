@@ -55,9 +55,15 @@ function matchesColor(part,color){
 
 // Parametric receipts carry normalized, parent-local values. Validating an
 // assembly again can change the last bits of a unit quaternion.
+function sameProfile(a,b){
+  if(a===b)return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&sameProfile(a[k],b[k]));
+}
 function sameGeometry(a,b){
   return a.shape===b.shape&&a.parentId===b.parentId&&a.finish===b.finish&&
-    SHAPE_FIELDS.every(k=>a[k]===b[k])&&['sizeM','positionM','rotation'].every(field=>{
+    SHAPE_FIELDS.every(k=>k==='profile'?sameProfile(a[k],b[k]):a[k]===b[k])&&['sizeM','positionM','rotation'].every(field=>{
     const v=a[field],w=b[field];
     return v===w||Array.isArray(v)&&v.length===w?.length&&v.every((n,i)=>Math.abs(n-w[i])<1e-12);
   });
@@ -71,7 +77,7 @@ function receiptParts({name,stage,value:v}){
   if(read&&name==='model_mesh_inspect')return {id:v.id,parts:v.nodes,mesh:true,read};
   if(!read&&name==='model_mesh_color')return {id:v.id,parts:v.parts,mesh:true,opacityOnly:v.opacityOnly};
   if(!read&&name==='model_mesh_edit'&&v.nodeId)return {id:v.id,parts:[v],mesh:true,opacityOnly:v.effectiveColor===undefined};
-  const partResult=read?name==='model_part_read':['model_part_set','model_part_pattern'].includes(name);
+  const partResult=read?name==='model_part_read':['model_part_set','model_part_pattern','model_extrude'].includes(name);
   const model=partResult?v:!read&&['model_save','model_case_create'].includes(name)?v.model:null;
   if(!model)return;
   const mount=model.mount??model.frame?.mount;
@@ -95,7 +101,7 @@ export function partEvidence(result,tr){
   const binding=rec.bodyId?tr('安装到刚体 ','Body mount ')+rec.bodyId:rec.productId?tr('绑定产品 ','Product ')+rec.productId:
     tr('独立模型，未绑定产品','Independent model, no product link');
   let dimensions='';
-  if(rec.parts.length===1&&rec.parts[0].sizeM?.length===3&&['roundedBox','ring'].includes(rec.parts[0].shape)){
+  if(rec.parts.length===1&&rec.parts[0].sizeM?.length===3&&['roundedBox','ring','extrusion'].includes(rec.parts[0].shape)){
     dimensions=localDimensions(rec.parts[0],tr);
   }else if(result.name==='model_case_create'){
     const wall=rec.parts.find(p=>p.id==='rear-band'),eye=rec.parts.find(p=>p.id==='eye');
@@ -125,10 +131,18 @@ export function hasPartRead(checkpoint,requestId,modelId,partId){
 
 export function createModelSteps(prompt,controller,creating=false,resize=false){
   const dimensions=creating||resize?requestedDimensions(prompt):[];
-  const intent=creating?shapeIntent(prompt):null,patterns=[];
+  const goal=creating||resize?shapeIntent(prompt):null;
+  const intent=creating?goal:goal?.extrusion?{...goal,edit:true}:null,patterns=[];
+  let reference;
+  function bodySize(v){
+    const size=v?.selectedCatalogDimensionsMm??v?.dimensionsMm;
+    if(!Array.isArray(size)||size.length!==3||!size.every(Number.isFinite))return;
+    if(controller?.productId&&v.productId!==controller.productId||controller?.controllerId&&v.controllerId!==controller.controllerId)return;
+    return size;
+  }
   const {sequence,selection,readBack,binding}=modelPlan(prompt);
   const required=sequence.length>0||readBack||binding!==null||!!intent||dimensions.length>0;
-  const targets=new Map(),createdModels=new Set();
+  const targets=new Map(),createdModels=new Set(),before=new Map();
   let inventory;
   const key=(id,partId)=>JSON.stringify([id,partId]);
   function forget(id,partId){
@@ -138,6 +152,7 @@ export function createModelSteps(prompt,controller,creating=false,resize=false){
   function record(result){
     if(!result?.ok||!['applied','executed'].includes(result.stage))return;
     const {name,value:v}=result;
+    if(name==='model_context'&&result.stage==='executed')reference=bodySize(v);
     if(result.stage==='applied'){
       if(name==='model_remove')return forget(v.id);
       if(name==='model_part_remove')return forget(v.modelId,v.removedModel?undefined:v.partId);
@@ -147,7 +162,7 @@ export function createModelSteps(prompt,controller,creating=false,resize=false){
     const {id,productId,bodyId,mesh,read,created}=rec;
     if(name==='model_part_pattern'&&created)patterns.push({id,mode:v.mode,parts:rec.parts.map(p=>p.id)});
     if(!read&&selection&&readBack)for(const item of targets.values())if(item.id===id)item.read=false;
-    if(name==='model_save'||name==='model_case_create'){
+    if(name==='model_save'||name==='model_case_create'||name==='model_extrude'&&created){
       if(selection&&!inventory)inventory=rec.parts.map(p=>key(id,p.id));
       // A full replacement cannot inherit history from removed parts.
       if(created){forget(id);createdModels.add(id);}
@@ -160,12 +175,15 @@ export function createModelSteps(prompt,controller,creating=false,resize=false){
       const color=part.effectiveColor??part.color;
       const geometry=mesh?null:part;
       if(read){
-        if(!last)continue;
+        if(!last){
+          if(intent?.edit&&geometry?.shape==='extrusion')before.set(k,geometry);
+          continue;
+        }
         last.read=last.mesh===mesh&&(mesh||sameGeometry(last.geometry,part))&&last.color===color&&last.productId===productId&&last.bodyId===bodyId&&
           last.opacity===(part.effectiveOpacity??part.opacity??1);
         continue;
       }
-      const track={id,partId,mesh,productId,bodyId,color,geometry,opacity:part.effectiveOpacity??part.opacity??1,
+      const track={id,partId,mesh,productId,bodyId,color,geometry,original:before.get(k),reference:bodySize(v.reference)??last?.reference,opacity:part.effectiveOpacity??part.opacity??1,
         created:created||!!last?.created,step:last?.step??0,read:false};
       if(sequence.length){
         if(selection){
@@ -190,9 +208,9 @@ export function createModelSteps(prompt,controller,creating=false,resize=false){
     if(!targets.size)return {write:true};
     if(inventory&&(inventory.length!==targets.size||inventory.some(k=>!targets.has(k))))return {scope:true};
     const items=inventory?inventory.map(k=>targets.get(k)):[...targets.values()];
-    const measure=missingDimension(dimensions,items);
+    const measure=missingDimension(dimensions,items,intent);
     if(measure)return measure;
-    const shape=missingGeometry(intent,items,patterns);
+    const shape=missingGeometry(intent,items,patterns,dimensions,reference);
     if(shape)return shape;
     const subset=selection&&selectParts(selection,items);
     if(selection&&!subset)return {scope:true};
@@ -234,6 +252,8 @@ export function createModelSteps(prompt,controller,creating=false,resize=false){
           (Number.isFinite(next.actual)?tr('，保存值为 ','. Saved value ')+next.actual+' '+next.unit:'');
       }
       if(next.pattern)return tr('未确认用指定方式创建了相应数量的副本。请核对原件和副本。','The saved copies do not confirm the requested pattern and count. Check the original and copies.');
+      if(next.reference)return tr('未能按当前主控的目录尺寸核实草图。请检查机身宽、高、厚度和尺寸来源。','The body dimensions were not confirmed against the selected controller catalog.');
+      if(next.cuts!==undefined)return tr('保存的开孔数量、形状或对称关系未能通过核对。请检查孔组。','The cut count, shape or symmetry was not confirmed. Check the saved cut groups.');
       if(next.shape)return tr('保存记录未确认所需形状，请核对部件和尺寸。','The saved parts do not confirm the requested shape. Check the part geometry and dimensions.');
       if(next.scope)return tr('无法确认要改色的部件范围，请核对部件 ID 和数量。','Check which part IDs and how many parts should change.');
       if(next.preserve)return label+tr('未确认其他部件保留了指定的初始颜色。','The other parts may not have kept their initial colors.');

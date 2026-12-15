@@ -1,4 +1,4 @@
-# 机械模型与装配 v2
+# 机械模型与装配 v3
 
 模型区管理机械部件，与主控和电子配件分开。`model_save` 可以省略 productId，创建独立的机械装配；part.parentId 描述部件层级，rotation 是 xyzw 四元数。用 `model_part_set` 增改单个部件，`model_part_remove` 移除部件；父节点被引用时先调整子节点。不要用整机旋转来冒充单个部件的修改。
 
@@ -11,7 +11,12 @@
 - `ring` 的 sizeM 是 [外径,同一外径,深度]，wallM 是单侧壁厚，内径等于外径减两倍壁厚。壁厚至少 0.0001 m，内径至少 0.0002 m。startDeg 从 +X 朝 +Y，取 0–360°，sweepDeg 为 1–360°，默认整圈。沿局部 Z 加深。edgeRadiusM 最多为壁厚和深度中较小值的一半。示例为 `{"id":"rim","shape":"ring","sizeM":[0.056,0.056,0.008],"wallM":0.002,"startDeg":30,"sweepDeg":110,"edgeRadiusM":0.0005}`。
 - 先读原件再用 `model_part_pattern`。mode=copy 在父级 +X 侧复制，mirror 关于父级 X=0 镜像，radial 绕父级 Z 均布，count 含原件。只复制单个同级件，不带下级。检查副本是否重叠。
 
-圆环中心有真实的网格开口。工作台暂无任意实体布尔减法、开孔、并集和可打印网格导出。需要对既有实体开孔或制备打印文件时，请说明需在外部 CAD 完成，可导入成品网格核对装配。不要把颜色、透明度、网格搭接、说明书或项目 ZIP 描述成实体加工、装配或打印验证。
+矩形设备外壳、安装板、通框和带孔底盒可用 `model_extrude`，尺寸一律用毫米。先读 `model_context`，核对 controllerId、selectedCatalogDimensionsMm 和已有 ID。
+- 新建用新 modelId。按目录尺寸生成独立带底盒可传 `{"action":"create","modelId":"tray-1","fromControllerId":"primary","wallMm":2,"floorMm":1.6,"clearanceMm":0.5}`。请将 primary 换成实际选中主控 ID。此时不要另传长宽深。只借用尺寸，不自动装配。无目录尺寸请说明需量取，不猜装配位置。
+- 自定尺寸时给 widthMm、heightMm、depthMm。默认表示外形，带底盒有 clearanceMm 时表示机身。mode 为 solid、frame 或 tray。outline 为 rectangle、capsule、ellipse 或 polygon。cornerMm 仅给矩形。自绘实心板用 pointsMm 传 3 至 24 对 XY 坐标，末点不重复首点。闭合后以外接矩形中心为原点。plane 只用于新建，可选 XY、XZ 或 YZ。
+- 在实心板或盒底打孔用 holes，最多 4 组。例如 `[{"xMm":12,"yMm":6,"diameterMm":3,"mirrorX":true,"mirrorY":true}]` 生成左右孔距 24、上下孔距 12 的四孔。lengthMm 是槽总长，vertical 指定竖槽，suppressed 可停用一组。非圆设备要先验证孔位，不能套用示例尺寸。
+- 修改先用 `model_part_read` 读完整部件，下一轮再用 `model_extrude` 传 action=edit、modelId、partId 和变化字段。keepBodySize 可切换固定机身或固定外形。改一组用 `holeChange: {op:"edit",group:2,diameterMm:4}`，组号从 1 起。suppressed 可停用和恢复，lengthMm 为 null 可恢复圆孔。追加用 op=add 并带 xMm、yMm 和 diameterMm，省略 group。明确删除某组用 op=remove 加 group。改完重新读回编号和其余组。只有用户明确要求整表替换时，才同时传 holes 和 replaceHoles=true。避免用底层 profile 整体重写。最后读回核对 outsideMm、insideMm、cutCount、extrusion、bodyEnvelope 和绑定。正对草图可用 `model_select` 且 kind=parametric、normalToSketch=true。
+- 仅在用户明确要求下载时，读回已保存的草图拉伸部件并用 `model_part_stl` 导出该单件的局部毫米网格。下载请求只表示已发起。排除装配位姿、缩放、子件和材质。圆环有真实内壁，但其他形状和整套装配不适用此导出。任意实体布尔减法、侧向开孔、并集和 3MF 未接通。网格检查、外接矩形检查、说明书或项目 ZIP 均不能验证制造、装配或佩戴。
 
 纯外观新增先读取一次 `model_context`，其中 `presentation.assemblyBoundsM` 或 `displayedHostPresentation.assemblyBoundsM` 是整机在装配坐标中的实际包围范围，单位米，+X 为右侧。用它确定新部件的位置，无需读取完整固件或物理采样。修改已有参数化部件时，用 `model_part_read` 获取原有尺寸、位置、颜色和层级，再只修改所需字段。
 

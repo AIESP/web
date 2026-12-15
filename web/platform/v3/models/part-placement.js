@@ -1,6 +1,8 @@
 import {MAX_MODEL_PARTS,validateParametricModel} from './parametric-model.js';
 import * as THREE from '../../vendor/three.module.min.js';
 
+import {reflectProfileX} from './sketch-profile.js';
+
 // Use millimetres here, as in the parametric preview and the inspector.
 // The persisted model and tool contract stay in metres.
 const mm=value=>value*1000;
@@ -101,6 +103,7 @@ export function copyParts(model,partId,{mode='copy',count=2,en=false}={}){
       clone.positionM[0]*=-1;
       const [x,y,z,w]=source.rotation;
       clone.rotation=[x,-y,-z,w];
+      if(source.shape==='extrusion')reflectProfileX(clone.profile);
       if(source.shape==='ring'&&source.sweepDeg<360)clone.startDeg=((180-source.startDeg-source.sweepDeg)%360+360)%360;
     }else{
       const turn=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),2*Math.PI*i/total);

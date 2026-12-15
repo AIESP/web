@@ -6,13 +6,13 @@ import {createWorkbenchServices} from '../web/platform/v3/workbench-services.js'
 
 const catalog={products:[{id:'test-s3',name:'Test controller',controls:[],interfaces:[],runtime:{board:'stopwatch',status:'partial'}}],accessories:[],firmwares:[]};
 let sequence=0;
-async function fixture(t){
-  const state={scene:createDefaultScene(catalog,'test-s3'),product:catalog.products[0],stats:{},status:'configured'};
+async function fixture(t,devices=catalog){
+  const state={scene:createDefaultScene(devices,'test-s3'),product:devices.products[0],stats:{},status:'configured'};
   const api={observe:async()=>structuredClone(state),subscribe:()=>()=>{},capabilities:async()=>({productSystem:{configurable:true}}),
     configureProject:async(scene,_namespace,{system}={})=>{state.scene=scene;state.productSystem=system;return state;},
     configureSystem:async spec=>{state.productSystem=spec;return state;}};
   const store=createProjectStore({name:`model-editor-tools-${++sequence}`});
-  const services=await createWorkbenchServices({api,catalog,store,getScene:()=>state.scene,pageUrl:'https://example.com/platform/?workbench=3',storage:null});
+  const services=await createWorkbenchServices({api,catalog:devices,store,getScene:()=>state.scene,pageUrl:'https://example.com/platform/?workbench=3',storage:null});
   t.after(()=>services.dispose());return {services,store};
 }
 const cube={id:'base',shape:'box',sizeM:[.1,.02,.1]};
@@ -232,4 +232,119 @@ test('template and pattern tools are atomic, never reuse an existing ID and requ
   for(const result of [copied,other,array])for(const p of result.parts){
     assert.equal(p.parentId,'eye');assert.deepEqual(check.parts.find(part=>part.id===p.id),p);
   }
+});
+
+test('sketch commands preserve a host, attachment, sibling and unchanged dimensions across guarded edits',async t=>{
+  const {services}=await fixture(t),c=services.project.controller;
+  const target={modelId:'device-tray',partId:'enclosure'};
+  const holes=[{xMm:24,yMm:15,mirrorX:true,mirrorY:true,diameterMm:3.2}];
+  const run=(patch,options)=>services.execute('model_extrude',{action:'edit',...target,...patch},options);
+  const read=()=>services.execute('model_part_read',target);
+  const settings={action:'create',mode:'tray',widthMm:84,heightMm:54,depthMm:19.7,wallMm:2,clearanceMm:.5,floorMm:1.6,cornerMm:2.5,holes,plane:'XZ',color:'#113355'};
+  const made=await run(settings);
+  assert.equal(made.created,true);assert.equal(made.productId,null);
+  assert.deepEqual(made.outsideMm,[89,59,21.3]);assert.deepEqual(made.insideMm,[85,55,19.7]);
+  assert.equal(made.bodyEnvelope,'inside');assert.equal(made.cutDepthMm,1.6);
+  const context=await services.execute('model_context',{});
+  assert.equal(context.geometry.extrusion.tool,'model_extrude');
+  assert.equal(context.models[0].sketches[0].partId,'enclosure');
+  const first=c.get();
+  await assert.rejects(run(settings),{code:'MODEL_ID_IN_USE'});
+  await assert.rejects(run({wallMm:3},{presentedPart:()=>false}),{code:'PART_READ_REQUIRED'});
+  await assert.rejects(run({wallMm:3},{newAssembly:true,createdHere:()=>false}),{code:'PART_ID_IN_USE'});
+  for(const bad of [{},{plane:'XY'},{mode:'frame'},{holes:[...holes,...holes]},{pointsMm:[[1,1],[2,3],[2,4]]},
+    {widthMm:4},{floorMm:0},{depthMm:1000},{outline:'invalid'},{profile:{wallMm:1}}])await assert.rejects(run(bad));
+  assert.deepEqual(c.get(),first);
+  const model=first.models[0],part={...made.part,parentId:'base',opacity:.45,positionM:[.013,.024,.032]};
+  await services.execute('model_save',{...model,parts:[cube,part],productId:'test-s3',anchor:'top'});
+  const second=await run({wallMm:3,cornerMm:9},{presentedPart:(id,key)=>id===model.id&&key===part.id});
+  assert.equal(second.productId,'test-s3');assert.equal(second.bodyEnvelope,'touches-or-crosses');
+  assert.deepEqual(second.insideMm,made.insideMm);assert.deepEqual(second.outsideMm,[91,61,21.3]);
+  assert.equal(second.cutCount,4);assert.equal(second.printabilityVerified,false);
+  const updated=await read();
+  assert.deepEqual(updated.part,second.part);
+  assert.deepEqual(updated.extrusion.holes,holes);assert.equal(updated.extrusion.widthMm,84);
+  assert.equal(updated.relativeTo.id,'base');
+  for(const k of ['positionM','rotation','opacity','color','finish','parentId'])assert.deepEqual(updated.part[k],part[k]);
+  assert.equal(c.get().models[0].parts[0].id,'base');
+  await services.execute('model_part_set',{modelId:model.id,part:{id:part.id,color:'#bdf123'}});
+  assert.deepEqual((await read()).part.profile,second.part.profile);
+});
+
+test('free outline tools centre traced points, resize without losing slots, and reject invalid replacements atomically',async t=>{
+  const {services}=await fixture(t),modelId='angle',partId='part-1',c=services.project.controller;
+  const run=patch=>services.execute('model_extrude',{action:'edit',modelId,partId,...patch});
+  const cuts=[{xMm:-10,yMm:-5,lengthMm:8,diameterMm:3,mirrorX:true}];
+  const saved=await run({action:'create',outline:'polygon',pointsMm:[[0,0],[60,0],[60,20],[40,20],[40,30],[0,30]],holes:cuts,depthMm:4});
+  assert.equal(saved.cutCount,2);
+  assert.deepEqual(saved.outsideMm,[60,30,4]);
+  const resize=await run({widthMm:65});
+  assert.deepEqual(resize.extrusion.holes,cuts);
+  const prior=c.get();
+  for(const change of [{mode:'tray'},{pointsMm:[[0,0],[12,5],[12,0],[0,5]]},{widthMm:18}])await assert.rejects(run(change));
+  assert.deepEqual(c.get(),prior);
+  const replaced=await run({pointsMm:[[0,0],[70,0],[70,40],[0,40]]});
+  assert.deepEqual(replaced.outsideMm,[70,40,4]);
+  assert.deepEqual(replaced.extrusion.holes,cuts);
+});
+
+test('use a named controller as a measured size reference, not as an implied mount',async t=>{
+  const devices=structuredClone(catalog);
+  devices.products[0].dimensions={unit:'mm',width:72,height:26,depth:13};
+  const {services}=await fixture(t,devices);
+  const modelId='housing',partId='cover',run=args=>services.execute('model_extrude',{modelId,partId,action:'edit',...args});
+  const settings={action:'create',fromControllerId:'primary'};
+  const c=services.project.controller,first=c.get();
+  for(const bad of [{widthMm:70},{mode:'solid'},{outline:'polygon'},{fromControllerId:'other'},{keepBodySize:true}])
+    await assert.rejects(run({...settings,...bad}));
+  assert.deepEqual(c.get(),first);
+  const built=await run(settings);
+  assert.deepEqual(built.reference,{productId:'test-s3',controllerId:'primary',dimensionsMm:[72,26,13]});
+  assert.equal(built.productId,null);
+  assert.deepEqual(built.insideMm,[73,27,13]);
+  assert.equal(built.extrusion.mode,'tray');
+  const fixed=await run({keepBodySize:false});
+  assert.equal(fixed.extrusion.clearanceMm,undefined);
+  assert.deepEqual(fixed.outsideMm,built.outsideMm);
+  const wall=await run({wallMm:2.6});
+  assert.deepEqual(wall.outsideMm,built.outsideMm);
+  assert.ok(wall.insideMm[0]<built.insideMm[0]);
+  const lock=await run({keepBodySize:true});
+  assert.deepEqual(lock.outsideMm,built.outsideMm);
+  assert.equal(lock.extrusion.clearanceMm,.5);
+  const larger=await run({wallMm:3});
+  assert.deepEqual(larger.insideMm,wall.insideMm);
+  assert.ok(larger.outsideMm[0]>wall.outsideMm[0]);
+  const last=c.get();
+  await assert.rejects(run({keepBodySize:false,clearanceMm:.8}));
+  await assert.rejects(run({fromControllerId:'primary'}));
+  assert.deepEqual(c.get(),last);
+  const noData=await fixture(t);
+  await assert.rejects(noData.services.execute('model_extrude',{modelId,...settings}),{code:'MODEL_DIMENSIONS_UNAVAILABLE'});
+  assert.ok(!noData.services.project.controller.get().models?.length);
+});
+
+test('a cut group can be changed without resending or silently losing a different feature',async t=>{
+  const {services}=await fixture(t);
+  const modelId='section',partId='base',c=services.project.controller;
+  const run=patch=>services.execute('model_extrude',{modelId,partId,action:'edit',...patch});
+  const change=holeChange=>run({holeChange});
+  const a={xMm:20,yMm:0,diameterMm:3.2,mirrorX:true},b={xMm:0,yMm:0,diameterMm:6};
+  await run({action:'create',widthMm:60,heightMm:36,depthMm:2,holes:[a]});
+  const three=await change({op:'add',...b});
+  assert.equal(three.cutCount,3);assert.deepEqual(three.extrusion.holes,[a,b]);
+  const first=c.get();
+  for(const bad of [{holes:[]},{holes:[b]},{holeChange:{op:'edit',group:1}},{replaceHoles:true},
+    {holeChange:{op:'add',group:2,...b}},{holeChange:{op:'edit',group:3,xMm:4}},{holeChange:{op:'remove'}},
+    {holeChange:{op:'edit',group:2,xMm:20}},{holeChange:{op:'remove',group:1,diameterMm:2}},
+    {holes:[b],replaceHoles:true,holeChange:{op:'remove',group:1}}])await assert.rejects(run(bad));
+  assert.deepEqual(c.get(),first);
+  const set=(group,patch)=>change({op:'edit',group,...patch});
+  const slot=await set(2,{lengthMm:12,vertical:true});
+  assert.deepEqual(slot.extrusion.holes,[a,{...b,lengthMm:12,vertical:true}]);
+  assert.equal((await set(1,{suppressed:true})).cutCount,1);
+  assert.equal((await set(1,{suppressed:false})).cutCount,3);
+  assert.deepEqual((await set(2,{lengthMm:null})).extrusion.holes[1],b);
+  assert.deepEqual((await change({op:'remove',group:1})).extrusion.holes,[b]);
+  assert.deepEqual((await run({holes:[a,b],replaceHoles:true})).extrusion.holes,[a,b]);
 });

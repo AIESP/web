@@ -1,5 +1,5 @@
 import {createModelSteps} from './model-steps.js';
-import {taskFocus,modelObjective} from './tool-discovery.js';
+import {taskFocus,modelObjective,requestsSketchStl} from './tool-discovery.js';
 
 // Suggest groups using *authored* labels on the current mesh. A hint never
 // adds a node to a call. Narrow, ambiguous or negative requests get no group.
@@ -37,10 +37,41 @@ function materialCheck(prompt){
   };
 }
 
+// Validate the browser request, never claim that the OS wrote a file.
+// Reconstruct this evidence from the same receipts when resuming a task.
+function stlReview(prompt){
+  const seen=new Set();
+  const key=(model,part)=>JSON.stringify([model,part]);
+  const explicitId=prompt.match(/\bpartId\s*[:=]\s*["']?([\w.-]+)|\b(part-\d+)\b/i);
+  const wanted=explicitId?.[1]??explicitId?.[2];
+  const model=prompt.match(/\bmodelId\s*[:=]\s*["']?([\w.-]+)/i)?.[1];
+  let accepted;
+  return {
+    get file(){return accepted;},
+    record({name,ok,stage,value:v}){
+      if(!ok||!v)return;
+      if(name==='model_part_read'&&stage==='executed'){
+        for(const p of v.part?[v.part]:v.parts??[])
+          if(p.shape==='extrusion')seen.add(key(v.modelId??v.id,p.id));
+      }
+      if(name?.startsWith('model_')&&stage==='applied'){
+        // A later edit invalidates evidence about the previous mesh.
+        accepted=undefined;
+        seen.clear();
+      }
+      if(name==='model_part_stl'&&stage==='accepted'&&v.modelId&&v.partId&&
+          seen.has(key(v.modelId,v.partId))&&(!wanted||wanted===v.partId)&&(!model||model===v.modelId)&&
+          v.units==='mm'&&v.filename==='aiesp-'+v.partId+'-mm.stl'&&Number.isSafeInteger(v.triangleCount)&&
+          v.triangleCount>0&&v.bytes===84+50*v.triangleCount)accepted=v.filename;
+    },
+  };
+}
+
 export function createPartReview(prompt,controller){
   const focus=taskFocus(prompt);
   prompt=modelObjective(prompt);
-  if(!focus.color&&!focus.create&&!focus.resize)return null;
+  const stl=!focus.readOnly&&!focus.source&&requestsSketchStl(prompt)?stlReview(prompt):null;
+  if(!focus.color&&!focus.create&&!focus.resize&&!stl)return null;
   const explicit=!/[?？]|如何|怎么|不要|不改|先别|只读|只看|\b(how|can|could|without|don't|not)\b/i.test(prompt)&&
     (focus.create||focus.resize||/改成|改为|换成|改色|上色|涂成|设为|设置为|\b(recolou?r|repaint|change|paint|set)\b/i.test(prompt));
   const steps=createModelSteps(prompt,controller,focus.create,focus.resize);
@@ -54,13 +85,17 @@ export function createPartReview(prompt,controller){
     creating:focus.create,
     createdHere:steps.createdHere,
     contradicts:steps.contradicts,
+    get downloadMissing(){return !!stl&&!stl.file;},
+    get requestedFile(){return stl?.file;},
     get verifiedRead(){return !this.unconfirmed&&steps.verifiedRead;},
     explain(tr){
+      if(this.downloadMissing)return tr('没有核对到读回后发起的单件 STL 下载。请在“模型”中选择已保存的草图拉伸件，再点“导出部件 STL”。','No confirmed STL request after reading this part. Select the saved extrusion in Models and choose Export part STL.');
       if(literal&&!applied)return tr('保存回执未确认指定色值，请核对部件。','The save receipt did not confirm the requested color.');
       return steps.explain(tr);
     },
     record(result){
       if(!result)return;
+      stl?.record(result);
       steps.record(result);
       this.observe(result);
       // Keep previously sent messages stable for prefix caching.
@@ -72,14 +107,14 @@ export function createPartReview(prompt,controller){
     hintFor(requestId){return hints.get(requestId);},
     observe(result){
       if(result.name==='model_context'&&result.ok&&focus.color&&!group)group=groupFor(prompt,result.value?.models);
-      if(!['model_part_set','model_save','model_case_create','model_part_pattern','model_mesh_edit','model_mesh_color'].includes(result.name))return;
+      if(!['model_part_set','model_save','model_case_create','model_extrude','model_part_pattern','model_mesh_edit','model_mesh_color'].includes(result.name))return;
       attempted=true;
       if(!result.ok||result.stage!=='applied')return;
-      if(focus.create&&!['model_save','model_part_set','model_case_create','model_part_pattern'].includes(result.name))return;
+      if(focus.create&&!['model_save','model_part_set','model_case_create','model_extrude','model_part_pattern'].includes(result.name))return;
       if(!focus.color&&!literal){applied=true;return;}
       const value=result.value;
       const parts=['model_mesh_color','model_part_pattern'].includes(result.name)?value?.parts:result.name==='model_mesh_edit'?[value]:
-        result.name==='model_part_set'?[value?.part]:value?.model?.parts;
+        ['model_part_set','model_extrude'].includes(result.name)?[value?.part]:value?.model?.parts;
       if(!Array.isArray(parts)||!parts.length)return;
       // Ordered steps are checked against their own per-step swatches.
       const match=part=>steps.ordered||matches(part,value?.opacityOnly);
@@ -96,7 +131,7 @@ export function createPartReview(prompt,controller){
       const nodeIds=group.nodeIds.filter(id=>!saved.has(id));
       return nodeIds.length?{id:group.id,nodeIds}:null;
     },
-    get unconfirmed(){return (explicit||attempted||steps.ordered&&!focus.readOnly)&&(!applied||!!this.missing||!!steps.pending());},
+    get unconfirmed(){return this.downloadMissing||(explicit||attempted||steps.ordered&&!focus.readOnly)&&(!applied||!!this.missing||!!steps.pending());},
   };
 }
 

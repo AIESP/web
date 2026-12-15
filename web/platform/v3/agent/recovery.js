@@ -31,6 +31,7 @@ export function mountTaskRecovery({operation,reason,controller,registry,tr,text,
   const runtime=reason==='assertion_missing'||reason==='assertion_failed';
   const label=reason==='unverified'?tr('编译待验证','Build unverified')
     :runtime?tr('运行结果待确认','Runtime unverified')
+    :reason==='parts_unconfirmed'&&operation.parts?.downloadMissing?tr('STL 下载请求待确认','STL download request unverified')
     :reason==='parts_unconfirmed'?tr('部件修改待确认','Part changes unverified')
     :reason==='write_unconfirmed'?tr('文件修改待确认','File changes unverified'):tr('任务已中断','Task interrupted');
   card.append(text('strong','',label+(reason!=='parts_unconfirmed'&&target?.name?' · '+target.name:'')),text('div','',explanation(reason,tr)));

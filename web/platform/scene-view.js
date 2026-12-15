@@ -320,13 +320,13 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     return importedMeshPreview ? importedMeshRoot : importedMeshRoot.children.length ? displayAssembly : group;
   }
   function observerId(){return `${editorStage}:${importedMeshPreview?'assembly':product?.id||'none'}`;}
-  function fitObserverView({root=displayRoot(),front=false,fill,partOnly=false}={}) {
+  function fitObserverView({root=displayRoot(),front=false,fill,partOnly=false,orientation}={}) {
     if(!observerEnabled()||playgroundRoot.visible||!renderer||mode!=='3d')return false;
     frameCamera();
     observerControls?.release();
     const bounds=renderModelDraft(()=>visibleObserverBounds(root,{partOnly}));
     if(bounds.isEmpty())return false;
-    return observer.fit({root:null,bounds,fill,up:[0,1,0],...(front?{forward:[0,0,1]}:{})});
+    return observer.fit({root:null,bounds,fill,up:orientation?.up??[0,1,0],...(front?{forward:[0,0,1]}:orientation?{forward:orientation.forward}:{})});
   }
   function getObserverView(){return observerEnabled()&&!playgroundRoot.visible?observer.getView():null;}
   function setObserverView(value){

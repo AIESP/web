@@ -74,7 +74,8 @@ export function createPartInspector({el,field,button,tr,en,number,options,vector
     sweepRange.row,quick,axes,edgeRange.row);
   const error=el('p','','helper v3-part-error');error.setAttribute('role','status');
   const style=field(tr('材质预览','Surface preview'),finish);style.classList.add('v3-part-finish');
-  root.append(field(tr('形状','Shape'),shape),field(tr('颜色','Color'),color),dimensions.group,rounded,ring,error,hint,style);
+  const shapeField=field(tr('形状','Shape'),shape);
+  root.append(shapeField,field(tr('颜色','Color'),color),dimensions.group,rounded,ring,error,hint,style);
   let original=null,prior='',modified=false;
   // Keep the exact stored metres of fields the user did not change. Decimal
   // display rounding must not resize a part when editing just its sweep.
@@ -89,6 +90,9 @@ export function createPartInspector({el,field,button,tr,en,number,options,vector
     }
   }
   function fill(part){
+    const extrusion=part.shape==='extrusion';
+    shapeField.hidden=extrusion;
+    options(shape,extrusion?[['extrusion',shapeName('extrusion',en)]]:shapeChoices(en));
     modified=false;original=part;prior=shape.value=part.shape;
     dimensions.set(part.sizeM.map(mm));color.value=part.color;finish.value=part.finish??'matte';
     setSpecific(part);
@@ -113,6 +117,7 @@ export function createPartInspector({el,field,button,tr,en,number,options,vector
     prior=shape.value;
   }
   function read(){
+    if(original?.shape==='extrusion')return {shape:'extrusion',sizeM:original.sizeM,profile:original.profile};
     if(!modified&&original){
       const {shape,sizeM,radiusM,wallM,startDeg,sweepDeg}=original;
       return {shape,sizeM,...(shape==='ring'?{wallM,startDeg,sweepDeg,...(original.edgeRadiusM===undefined?{}:{edgeRadiusM:original.edgeRadiusM})}:shape==='roundedBox'?{radiusM}:{})};
@@ -128,11 +133,11 @@ export function createPartInspector({el,field,button,tr,en,number,options,vector
   }
   function update(disabled){
     const part=read(),type=part.shape;
-    dimensions.group.hidden=type==='ring';ring.hidden=type!=='ring';rounded.hidden=type!=='roundedBox';
+    dimensions.group.hidden=type==='ring'||type==='extrusion';ring.hidden=type!=='ring';rounded.hidden=type!=='roundedBox';
     for(const control of root.querySelectorAll('input,select,button'))control.disabled=disabled||!!control.closest('.v3-part-controls[hidden],.v3-mesh-vector[hidden]');
     const issue=shapeError(part,en);
     error.textContent=issue;error.hidden=!issue;
-    hint.hidden=!!issue||type==='ring';
+    hint.hidden=!!issue||type==='ring'||type==='extrusion';
     if(type==='roundedBox'){
       const max=mm(Math.min(...part.sizeM)/2);
       radiusRange.sync(Math.max(0,max));

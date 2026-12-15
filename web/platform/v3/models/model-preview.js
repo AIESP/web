@@ -8,6 +8,8 @@ import {assertProjectContext,projectError} from '../project.js';
 import {copyParts,primitiveSizeMm,nextPartCenterMm,independentCenterMm} from './part-placement.js';
 import {partGeometry,partMaterial,createPartPreview} from './part-mesh.js';
 import {shapeName,defaultParameters,mergePart,scaledPart} from './part-shapes.js';
+import {downloadSketchStl} from './sketch-stl.js';
+import {placeSketch} from './sketch-placement.js';
 import {roundCase} from './round-case.js';
 import {createPartHistory} from './part-history.js';
 import {kitMountOptions} from './kit-mounts.js';
@@ -27,6 +29,16 @@ export function kitMountView(node,preset) {
   const up=new THREE.Vector3(0,1,0).transformDirection(node.matrixWorld);
   if(Math.abs(up.dot(eye.clone().sub(target).normalize()))>.99)up.set(0,0,1).transformDirection(node.matrixWorld);
   return {mode:'orbit',eyeMm:eye.toArray(),targetMm:target.toArray(),up:up.toArray(),fov:30};
+}
+
+// The sketch lives in part XY even when its parent is rotated or scaled.
+// The inverse transpose keeps the camera normal to a sheared sketch face.
+export function sketchCameraAxes(part){
+  part.updateWorldMatrix(true,false);
+  const normal=new THREE.Matrix3().getNormalMatrix(part.matrixWorld);
+  const forward=new THREE.Vector3(0,0,1).applyNormalMatrix(normal);
+  const up=new THREE.Vector3(0,1,0).transformDirection(part.matrixWorld);
+  return {forward:forward.toArray(),up:up.toArray()};
 }
 
 function describeAnchors(root) {
@@ -271,12 +283,16 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       if(target.userData.modelAnchorOffsetM)matrix.multiply(new THREE.Matrix4().makeTranslation(...target.userData.modelAnchorOffsetM.map(n=>n*1000)));
       return Math.abs(matrix.determinant())>1e-15?matrix:null;
     },
-    focusSelection({whole=false,reveal=true}={}){
+    focusSelection({whole=false,reveal=true,normalToSketch=false}={}){
       const root=whole?undefined:api.getVisualObject();
       if(!whole&&!root)return false;
+      const sketch=selected?.partId&&controller.get().models?.find(m=>m.id===selected.modelId)?.parts?.find(p=>p.id===selected.partId)?.shape==='extrusion';
+      if(normalToSketch&&(!root||!sketch))return false;
       if(reveal)showPreview?.('models');
       sceneView.setObjectEditMode?.('observe');
-      if(!preview.draw(()=>sceneView.fitObserverView?.({root,fill:whole?.76:.56,partOnly:!whole&&!!(selected?.partId||selected?.nodeId)})))return false;
+      if(!preview.draw(()=>sceneView.fitObserverView?.({root,fill:whole?.76:normalToSketch?.72:.56,
+        partOnly:!whole&&!!(selected?.partId||selected?.nodeId),...(whole&&sketch?{front:true}:{}),
+        ...(normalToSketch?{orientation:sketchCameraAxes(root)}:{})})))return false;
       return sceneView.getObserverView?.()||true;
     },
     getAssemblyTransform(selection=selected) {
@@ -486,6 +502,19 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       }
       if(fit)withPreview(()=>sceneView.fitObserverView?.({fill:.68}));
       return true;
+    },
+    downloadStl:part=>downloadSketchStl(container.ownerDocument,part,locale.startsWith('en')),
+    saveSketch(input,fence){
+      const expected=controller.getContext();
+      if(!controller.canKeepModelDraft(fence))throw projectError('STALE_CONTEXT','The assembly changed.');
+      const {model,partId}=placeSketch(controller.get(),input,api.independentPositionM,locale.startsWith('en'));
+      const saved=saveParametric(model,{expected});
+      showPreview?.('models');api.select({kind:'parametric',modelId:saved.id,partId});
+      if(input.destination!=='edit'){
+        const angled=input.plane==='XZ'||input.plane==='YZ';
+        if(!angled||!api.focusSelection({normalToSketch:true,reveal:false}))sceneView.fitObserverView?.({fill:.76});
+      }
+      return saved.parts.find(part=>part.id===partId);
     },
     addCase(input){
       const project=controller.get();

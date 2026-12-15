@@ -1,3 +1,4 @@
+import {registerSketchTools,sketchReadback} from './sketch-tools.js';
 import {kitMountOptions,prepareKitRestore} from './kit-mounts.js';
 import {bodyPeripheralLinks} from '../system/peripheral-context.js';
 import {commandOutcome} from '../commands.js';
@@ -89,6 +90,7 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     const plan=planAccessoryRemoval({scene,system:target.system,catalog,accessoryId:id});
     return configureTarget(target.id,{scene:plan.scene,system:plan.system},tx);
   },{mutates:true,advancesEpoch:true});
+  registerSketchTools({add,controller,apply,openPanel,getModelEditor,catalog});
   add('model_part_read','Read one existing parametric mechanical model and its exact editable part dimensions, poses, color and hierarchy. productId is the saved product link, not the selected controller. Pass partId for one part with parent-relative metres, xyzw quaternion, and assemblyPositionM if rendered. Cylinders use local Y. Imported CAD uses model_mesh_inspect.',object({modelId:string(),partId:string()},['modelId']),({modelId,partId})=>{
     const model=controller.get().models?.find(model=>model.id===modelId&&model.kind!=='imported-mesh');
     if(!model)notFound('Choose an existing parametric model from model_context.');
@@ -96,7 +98,7 @@ export function registerModelEditorTools({registry,controller,store,system,catal
       const part=model.parts.find(part=>part.id===partId);if(!part)notFound('This model has no matching part.');
       const parent=model.parts.find(item=>item.id===part.parentId);
       const rendered=getModelEditor()?.getAssemblyTransform?.({kind:'parametric',modelId,partId});
-      return {modelId,productId:model.productId??null,part:structuredClone(part),relativeTo:parent?{kind:'part',id:parent.id,name:parent.name??parent.id}:{kind:'model',id:model.id,name:model.name},
+      return {modelId,productId:model.productId??null,part:structuredClone(part),...sketchReadback(part),relativeTo:parent?{kind:'part',id:parent.id,name:parent.name??parent.id}:{kind:'model',id:model.id,name:model.name},
         assemblyPositionM:rendered?.positionM??null,frame:{positionM:model.positionM,rotation:model.rotation,scale:model.scale??[1,1,1],mount:model.mount??null,anchor:model.anchor}};
     }
     return structuredClone(model);
@@ -125,10 +127,13 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     const prepared=await prepareMeshResourceImport({input,project:controller.get(),store,signal:tx.signal});tx.assertCurrent();apply(prepared.operations,tx);openPanel('models');
     return commandOutcome('applied',{id:prepared.model.id,statistics:prepared.statistics,source:prepared.model.source});
   },{mutates:true});
-  add('model_select','Select one mechanical model or part in the model editor. Imported selection uses modelId and optional nodeId; parametric selection uses modelId and optional partId. Set focus=true to frame the selection without moving it.',object({
-    kind:choice('imported','parametric'),modelId:string(),nodeId:string(),partId:string(),focus:{type:'boolean'},
-  },['kind','modelId']),({focus=false,...input})=>{
+  add('model_select','Select one mechanical model or part in the model editor. Imported selection uses modelId and optional nodeId; parametric selection uses modelId and optional partId. Set focus=true to frame it, or normalToSketch=true for the local XY face of a sketch part. Only the observer moves.',object({
+    kind:choice('imported','parametric'),modelId:string(),nodeId:string(),partId:string(),focus:{type:'boolean'},normalToSketch:{type:'boolean'},
+  },['kind','modelId']),({focus=false,normalToSketch=false,...input})=>{
     const editor=getModelEditor();if(!editor)throw projectError('VIEW_UNAVAILABLE','Open the model editor first.');
+    if(normalToSketch&&(input.kind!=='parametric'||!input.partId||
+        controller.get().models?.find(m=>m.id===input.modelId)?.parts?.find(p=>p.id===input.partId)?.shape!=='extrusion'))
+      throw projectError('INVALID_MODEL','Use normalToSketch only with a parametric sketch part.');
     const download=input.kind==='imported'?getModelDownload(input.modelId):null;
     if(download){
       const model=controller.get().models?.find(item=>item.id===input.modelId);
@@ -136,8 +141,8 @@ export function registerModelEditorTools({registry,controller,store,system,catal
     }else if(!editor.getObject(input))notFound('Select an existing loaded model or part.');
     if(editor.canSelect?.(input)===false)throw projectError('MODEL_DRAFT_PENDING','Finish or revert the open model draft before switching parts.');
     openPanel('models');editor.select(input);
-    const view=focus?editor.focusSelection?.():null;
-    if(focus&&!view)throw projectError('VIEW_UNAVAILABLE','Show this model and wait for visible geometry before focusing.');
+    const view=normalToSketch?editor.focusSelection?.({normalToSketch}):focus?editor.focusSelection?.():null;
+    if((focus||normalToSketch)&&!view)throw projectError('VIEW_UNAVAILABLE','Show this model and wait for visible geometry before focusing.');
     return commandOutcome('applied',{selection:editor.getSelection(),pose:editor.getTransform(input),...(view?{view}:{}),...(download?{download}:{})});
   },{capabilities:['workbench']});
   const part=object({id:string(),name:string(100),parentId:{...string(),type:['string','null']},...partShapeFields(),sizeM:vector(3,.0005,1),positionM:vector(3,-1,1),rotation:vector(4,-1,1),...materialFields()},['id']);

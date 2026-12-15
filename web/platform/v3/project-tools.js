@@ -661,12 +661,15 @@ export function registerWorkbenchTools({
     const size=product?.dimensions;
     const selectedCatalogDimensionsMm=size?.unit==='mm'&&[size.width,size.height,size.depth].every(Number.isFinite)?[size.width,size.height,size.depth]:null;
     return {productId:selected.productId,controllerId:selected.id,selectedController:selected,selectedCatalogDimensionsMm,
-      geometry:{shapes:MODEL_SHAPES,dimensions:PART_GEOMETRY_HELP,roundCase:{tool:'model_case_create',units:'mm',canAttach:matches&&selected.productId===ROUND_DEVICE},partFrame:'parent-local',cylinderAxis:'Y',booleanSubtract:false,printMeshExport:false},
+      geometry:{shapes:MODEL_SHAPES,dimensions:PART_GEOMETRY_HELP,roundCase:{tool:'model_case_create',units:'mm',canAttach:matches&&selected.productId===ROUND_DEVICE},extrusion:{tool:'model_extrude',units:'mm',profiles:['rectangle','capsule','ellipse','polygon'],modes:['solid','frame','tray'],cut:'through plate or tray floor',singlePartStl:'model_part_stl'},partFrame:'parent-local',cylinderAxis:'Y',booleanSubtract:false,printMeshExport:false},
       presentation:matches?host:null,presentationControllerId:'primary',
       ...(!matches?{displayedHostPresentation:host,presentationUnavailableReason:'SELECTED_CONTROLLER_IS_NOT_DISPLAYED_HOST'}:{}),
       bindings:projectModelProductBindings(value).filter(binding=>binding.controllerId===selected.id),models:(value.models||[]).map(model=>{
       const {id,name,productId,anchor,jointId}=model;
-      if(model.kind!=='imported-mesh')return {id,name,productId,anchor,jointId:jointId??null};
+      if(model.kind!=='imported-mesh'){
+        const sketches=model.parts.filter(p=>p.shape==='extrusion').map(p=>({partId:p.id,name:p.name,mode:p.profile.mode}));
+        return {id,name,productId,anchor,jointId:jointId??null,...(sketches.length?{sketches}:{})};
+      }
       const page=model.nodes.slice(0,remainingNodes);
       remainingNodes-=page.length;
       const download=meshTools?.download?.(id);

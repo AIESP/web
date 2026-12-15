@@ -1,5 +1,7 @@
 import * as THREE from '../../vendor/three.module.min.js';
 
+import {extrusionMesh} from './sketch-mesh.js';
+
 // Each part owns a single geometry, with normals split only at sharp edges.
 // Fixed angular budgets also apply to small parts and hostile import sizes.
 function surface(){
@@ -122,9 +124,10 @@ function ring(diameter,depth,wall,start,sweep,edge){
   return geometry();
 }
 
-export function partGeometry(part){
+export function partGeometry(part,step=3){
   const size=part.sizeM.map(n=>n*1000),[width,height,depth]=size;
   switch(part.shape){
+    case 'extrusion':return extrusionMesh(part,surface,step);
     case 'box':return new THREE.BoxGeometry(...size);
     case 'roundedBox':return roundedBox(size,part.radiusM*1000);
     case 'ring':return ring(width,depth,part.wallM*1000,part.startDeg,part.sweepDeg,(part.edgeRadiusM??0)*1000);
@@ -153,7 +156,7 @@ export function createPartPreview(redraw){
   }
   function set(mesh,part,pose){
     if(!mesh?.isMesh||!part){clear();return false;}
-    const key=JSON.stringify([part.shape,part.sizeM,part.radiusM,part.edgeRadiusM,part.wallM,part.startDeg,part.sweepDeg]);
+    const key=JSON.stringify([part.shape,part.sizeM,part.radiusM,part.edgeRadiusM,part.wallM,part.startDeg,part.sweepDeg,part.profile]);
     const materialKey=JSON.stringify([part.color,part.opacity,part.finish]);
     const geometry=draft?.key===key?draft.geometry:partGeometry(part);
     const material=draft?.materialKey===materialKey?draft.material:partMaterial(part);
