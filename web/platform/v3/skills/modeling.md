@@ -10,7 +10,9 @@
 
 导入模型使用 `model_mesh_sources`、`model_mesh_import`，仅读取项目中已有的本地资源。支持 GLB、glTF 与本地依赖、STL 和 OBJ/MTL；STL/OBJ 必须指定单位和向上轴。SketchUp 请先导出支持的网格格式；原生 SKP/STEP、贴图、动画和压缩扩展尚不支持。用 `model_mesh_inspect` 小页查询具体节点，用 `model_mesh_edit` 修改局部 pose、名称或父节点。`visible:false` 从装配移除源部件，保留原文件以便恢复。
 
-参数化部件也可以设置颜色和不透明度。先用 `model_part_read` 读取原件，再用 `model_part_set` 保留未修改的字段。新建部件用 `model_save`，在 parts 中指定各自的 `color` 与 `opacity`。可用 `#RRGGBBAA` 同时传入两者，避免再指定 opacity。
+参数化部件也可以设置颜色和不透明度。先用 `model_part_read` 读取原件，收到回执后再用 `model_part_set` 保留未修改的字段。需替换整套已有的参数化模型时，先只传 modelId 读取完整装配。仅查看列表或读取其中一个部件不足以替换整套装配。新建独立装配用 `model_save`，在 parts 中指定各自的 `color` 与 `opacity`。可用 `#RRGGBBAA` 同时传入两者，避免再指定 opacity。
+
+按用户要求逐步改色时，用同一个模型 ID 和部件 ID。先保存第一种颜色，后续用 `model_part_set` 更新刚保存的部件，沿用其余字段。用户要求读回时，在最后一次写入后调用 `model_part_read`，对照实际返回的颜色和 `productId`。若某一步没执行、被拒绝或读回不一致，请说清已保存的状态和未完成的步骤。当前选中的产品、顶部锚点和导入模型的挂载清单都不能证明参数化模型已绑定产品。
 
 若 `model_context` 中有 `download` 字段，部件名称和外观已可编辑。整机截图、测量、保存和导出需要等模型下载完毕。下载失败时可在右上角重试，无需刷新页面。
 

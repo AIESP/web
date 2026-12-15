@@ -13,7 +13,7 @@ function explanation(reason,tr){
     case 'unverified':return tr('当前源码缺少本次任务的有效编译结果。可单独编译，无需重做修改。','No confirmed build for the current source in this task. Build separately without repeating edits.');
     case 'assertion_missing':return tr('尚未确认目标主控的串口输出。请核对端口和要匹配的文字。','Target serial output unconfirmed. Check the requested port and text.');
     case 'assertion_failed':return tr('串口输出未匹配，或无法确认运行的是本次编译的固件。请核对主控、固件和串口。','Serial output did not match or the running build could not be confirmed. Review the controller, firmware and port.');
-    case 'parts_unconfirmed':return tr('没有收到全部部件的保存结果。请在模型中核对已改动的部件，只重试剩余部分。','Missing save receipts. Review the model and retry only the remaining parts.');
+    case 'parts_unconfirmed':return tr('已保存的修改会保留。请先核对模型，再决定是否补做。','Saved changes are kept. Review the model before taking further action.');
     case 'write_unconfirmed':return tr('至少有一项写入未确认。请检查已保存的源码。可先让 AI 读取文件，再只修改剩余部分。','Some writes are unconfirmed. Review the saved source. Ask AI to read the file and edit only what remains.');
     default:return tr('主控或项目配置已改变。请核对目标和已执行的操作。','Controller or project settings changed. Review the target and completed steps.');
   }
@@ -22,7 +22,7 @@ function explanation(reason,tr){
 // No captured tool calls or project snapshots are retained by the actions.
 // A retry is either a draft for human review or one new guarded build.
 export function mountTaskRecovery({operation,reason,controller,registry,tr,text,button,chat,prompt,
-  dirty,review,serial,compiler,progress}){
+  dirty,review,models,serial,compiler,progress}){
   const card=text('div','v3-task-recovery'),actions=text('div','v3-recovery-actions'),note=text('div','v3-recovery-note');
   note.setAttribute('role','status');
   card.dataset.reason=reason;
@@ -33,9 +33,10 @@ export function mountTaskRecovery({operation,reason,controller,registry,tr,text,
     :runtime?tr('运行结果待确认','Runtime unverified')
     :reason==='parts_unconfirmed'?tr('部件修改待确认','Part changes unverified')
     :reason==='write_unconfirmed'?tr('文件修改待确认','File changes unverified'):tr('任务已中断','Task interrupted');
-  card.append(text('strong','',label+(target?.name?' · '+target.name:'')),text('div','',explanation(reason,tr)));
+  card.append(text('strong','',label+(reason!=='parts_unconfirmed'&&target?.name?' · '+target.name:'')),text('div','',explanation(reason,tr)));
   if(reason==='parts_unconfirmed'&&operation.parts?.missing)card.append(text('div','v3-recovery-files',
     tr('待核对的部件 ID ','Review part IDs ')+operation.parts.missing.nodeIds.join(', ')));
+  else if(reason==='parts_unconfirmed'&&operation.parts)card.append(text('div','v3-recovery-files',operation.parts.explain(tr)));
   if(count)card.append(text('div','v3-recovery-files',tr('AI 已改动 ','AI changed ')+[...operation.filesChanged].slice(0,2).join(', ')+
     (count>2?tr(' 等 '+count+' 个文件',' ('+count+' files)'):'')));
   card.append(note,actions);
@@ -59,6 +60,7 @@ export function mountTaskRecovery({operation,reason,controller,registry,tr,text,
   if(reason!=='project'&&(count||operation.filesReviewed||needsBuild(operation))){
     action(tr('查看源码','Review source'),()=>review(files[0]||target?.entryFile,id));
   }
+  if(reason==='parts_unconfirmed'&&models)action(tr('查看模型','Review model'),models);
   if(runtime&&serial){
     if(operation.builds)card.append(text('div','',tr('当前源码已编译通过。','Current source built successfully.')));
     action(tr('查看串口','Review serial output'),serial);

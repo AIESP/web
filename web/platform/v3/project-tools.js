@@ -679,8 +679,11 @@ export function registerWorkbenchTools({
     parts:{type:'array',items:modelPart,minItems:1,maxItems:24},
   },['id','name','parts']),(model,tx)=>{
     const current=project();
-    if(tx.newAssembly&&current.models?.some(entry=>entry.id===model.id))
+    const exists=current.models?.some(entry=>entry.id===model.id)===true;
+    if(tx.newAssembly&&exists)
       throw projectError('MODEL_ID_IN_USE','Nothing was overwritten. Use a new unique model ID to create an assembly. For a new part in an existing assembly use model_part_set with a new part ID.');
+    if(exists&&tx.presentedPart&&!tx.presentedPart(model.id))
+      throw projectError('MODEL_READ_REQUIRED','Nothing was overwritten. For an addition choose a new ID. Before replacing an existing assembly, read the entire model with model_part_read using just modelId in a previous turn. For a color change edit only the target part.');
     // For a new, unpositioned primitive, give the agent the same visible
     // starting point as the editor. Never change an explicit pose or binding.
     const [part]=model.parts;
@@ -694,7 +697,7 @@ export function registerWorkbenchTools({
     catch (error) { throw projectError('INVALID_MODEL',error.message); }
     apply([{type:'set',field:'models',value:saved.models}],tx);
     openPanel('models');
-    return commandOutcome('applied',{model:saved.model,render:compactModelPresentation(getModelPresentation())});
+    return commandOutcome('applied',{created:!exists,model:saved.model,render:compactModelPresentation(getModelPresentation())});
   },{mutates:true});
   if (meshTools) {
     add('model_mesh_inspect','Inspect GLB parts and transforms. effectiveColor and effectiveOpacity use the part override then the assembly setting. Null means original materials.',fields({
@@ -731,6 +734,7 @@ export function registerWorkbenchTools({
     const models=project().models ?? [];
     const model=models.find(model=>model.id===id);
     if (!model) notFound('This project has no model with that ID.');
+    if(tx.newAssembly&&!tx.createdHere?.(id))throw projectError('MODEL_ID_IN_USE','A new assembly task cannot remove an existing model.');
     if (model.kind==='imported-mesh' && meshTools) await meshTools.remove(id,tx);
     else apply([{type:'set',field:'models',value:models.filter(model=>model.id!==id)}],tx);
     return commandOutcome('applied',{id});

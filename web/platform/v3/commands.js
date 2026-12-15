@@ -186,7 +186,7 @@ export function createCommandRegistry({getContext,changeSince,getCapabilities=()
             if(!await wait(authorize(clone(registered.definition),clone(args),clone(context)),controller.signal))fail('COMMAND_DENIED','This command is not authorized for the current project.');
             assertCurrent();
             const output=await wait(registered.handler(clone(args),{context:clone(context),requestId,signal:controller.signal,assertCurrent,commit,
-              readSource:options.readSource,newAssembly:options.newAssembly===true}),controller.signal);
+              readSource:options.readSource,newAssembly:options.newAssembly===true,createdHere:options.createdHere,presentedPart:options.presentedPart}),controller.signal);
             assertCurrent();
             if(registered.definition.mutates&&!committed)fail('UNCOMMITTED_WRITE','A mutating tool must use its guarded commit callback.');
             const stage=output?.[outcome]?output.stage:'executed',value=output?.[outcome]?output.value:output;

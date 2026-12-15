@@ -40,10 +40,11 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
   const keys=new Set(),listeners=[];
   const listen=(target,type,handler,options,list=listeners)=>{target.addEventListener(type,handler,options);list.push(()=>target.removeEventListener(type,handler,options));};
   const report=error=>onError(error instanceof Error?error:new Error(String(error)));
-  const enabled=event=>{
-    if(disposed||doc.hidden)return false;
+  const available=event=>{
+    if(disposed)return false;
     try{return isEnabled(event)!==false;}catch(error){report(error);return false;}
   };
+  const enabled=event=>!doc.hidden&&available(event);
   const viewDistance=()=>{
     const view=cameraController.getView(),distance=Math.hypot(...view.eyeMm.map((value,axis)=>value-view.targetMm[axis]));
     return Number.isFinite(distance)&&distance>0?distance:1;
@@ -170,7 +171,6 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
     for(const type of ['click','dblclick','contextmenu'])listen(canvas,type,event=>{if(usable(event))stop(event);},options,captureOff);
     listen(canvas,'blur',release,undefined,captureOff);listen(win,'blur',release,undefined,captureOff);
     listen(win,'pagehide',()=>{release();detach();},undefined,captureOff);
-    listen(doc,'visibilitychange',()=>{if(doc.hidden)release();},undefined,captureOff);
   }
   function detach() {
     if(!captureOff)return;
@@ -181,9 +181,11 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
   }
   function sync() {
     if(disposed)return false;
-    const allowed=enabled(),view=cameraController.getView();
+    // Hiding this sibling changes the observed canvas height. When a background
+    // tab is resized, suspend its input without changing the layout inside RO.
+    const visible=available(),allowed=visible&&!doc.hidden,view=cameraController.getView();
     if(view.context!==lastContext){release();lastContext=view.context;}
-    free=view.mode==='free';toolbar.hidden=!allowed;
+    free=view.mode==='free';toolbar.hidden=!visible;
     for(const control of [...commands.children,...pad.children,range,number])control.disabled=!allowed;
     const editMode=getEditMode?.()||'observe';
     orbitButton.setAttribute('aria-pressed',String(!free&&editMode==='observe'));freeButton.setAttribute('aria-pressed',String(free));
@@ -207,6 +209,7 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
     sync();onChange(cameraController.getView(),{reason:'mode',mode:value});
     if(value==='free')canvas.focus({preventScroll:true});return true;
   }
+  listen(doc,'visibilitychange',()=>sync());
   listen(win,'pageshow',()=>sync());
   sync();
   return {element:toolbar,sync,setMode,isFree:()=>!disposed&&!!captureOff&&free&&enabled(),release,

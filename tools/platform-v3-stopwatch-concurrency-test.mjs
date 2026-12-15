@@ -7,6 +7,8 @@ import {createProjectStore} from '../web/platform/v3/project-storage.js';
 import {createWorkbenchServices} from '../web/platform/v3/workbench-services.js';
 import {createCommandRegistry} from '../web/platform/v3/commands.js';
 import {createAgentSession} from '../web/platform/v3/agent/session.js';
+import {createPartReview} from '../web/platform/v3/agent/part-review.js';
+import {createProvider} from '../web/platform/v3/agent/provider.js';
 import {reviewFirmware,recordSourceStep,recordFirmwareStep,needsBuild,claimsBuild,needsSerialCheck,claimsSerialCheck,missingSourceEdit,editOnly} from '../web/platform/v3/agent/firmware-review.js';
 
 const wasmBytes=await readFile(new URL('../web/platform/v3/agent/wasm/aiesp_agent_wasm_bg.wasm',import.meta.url));
@@ -614,4 +616,149 @@ test('an emulator diagnostic cannot satisfy a serial observation or a buffered o
   assert.equal(await reviewFirmware(op,{}),null);
   assert.deepEqual([...op.observedPorts],['usb']);
   assert.equal((await check(false)).includes,'DIAGNOSTIC');
+});
+
+const orderedPrompt='创建一个绑定当前产品的挂绳模型，先红后蓝并读回';
+const redTab={...shell.parts[0],name:'Attached tab',positionM:[.013,0,0],color:'#ff0000'};
+const createRed=()=>calls(tool('model_save',{...shell,productId:watch.id,parts:[redTab]}));
+const changeTab=(color='#0000ff')=>calls(tool('model_part_set',{modelId:shell.id,part:{...shell.parts[0],color}}));
+const readTab=()=>calls(tool('model_part_read',{modelId:shell.id,partId:redTab.id}));
+
+test('resume after creating a part uses the exact receipt and does not replay creation or drop product and pose',async t=>{
+  const s=await fixture(t),applied=[];
+  let pause;
+  const session=await agent(t,s,async({turn,messages})=>{
+    if(turn===1)return createRed();
+    if(turn===2){
+      assert.deepEqual(JSON.parse(messages.at(-1).content).nextPartCheck,{id:shell.id,partId:'tab',save:'#0000ff'});
+      return changeTab();
+    }
+    if(turn===3){
+      assert.equal(JSON.parse(messages.at(-1).content).nextPartCheck.read,'model_part_read');
+      return readTab();
+    }
+    return {text:'已读回。'};
+  },{onEvent:event=>{
+    if(event.type!=='tool_result')return;
+    applied.push(event.result.name);
+    if(event.result.name==='model_save')pause=session.suspend();
+  }});
+  const first=await session.run(orderedPrompt,{toolDiscovery:true});
+  assert.equal(first.status,'paused');
+  assert.equal(s.project.controller.get().models[0].parts[0].color,'#ff0000');
+  const saved=await pause;
+  assert.equal(saved.toolReceipts.length,1);
+  assert.equal(saved.toolReceipts[0].result.value.created,true);
+  const last=await session.resume(saved);
+  assert.equal(last.status,'completed',last.error?.code);
+  assert.deepEqual(applied,['model_save','model_part_set','model_part_read']);
+  const review=createPartReview(orderedPrompt,s.project.getControllerContext());
+  for(const {result} of last.toolReceipts)review.record(result);
+  assert.equal(review.unconfirmed,false);
+  assert.equal(review.verifiedRead,true);
+  const {part,productId}=last.toolReceipts.at(-1).result.value;
+  assert.equal(productId,watch.id);
+  assert.equal(part.color,'#0000ff');
+  assert.equal(part.name,redTab.name);
+  assert.deepEqual(part.positionM,redTab.positionM);
+});
+
+test('new assembly receipts grant no access to user models, siblings or later tasks',async t=>{
+  const s=await fixture(t);
+  await s.execute('model_save',{...shell,productId:watch.id,parts:[redTab]});
+  const original=s.project.controller.get().models[0];
+  for(const prompt of ['先不要改固件，创建一个绑定当前产品的 Skydive 模型，先红后蓝并读回',
+    '不要改代码，新增一个长方体，先红后蓝并读回','新建一个名为 Skydive 的模型，先红色再蓝色并读回','创建红色长方体，修改成蓝色并读回','Create a cube. Red then blue, read it back.']){
+    const session=await agent(t,s,async({turn})=>{
+      if(turn===1)return readTab();
+      if(turn===2)return calls(tool('model_save',{...shell,name:'Replacement'}));
+      if(turn===3)return changeTab();
+      if(turn===4)return calls(tool('model_part_remove',{modelId:shell.id,partId:'tab'}));
+      if(turn===5)return calls(tool('model_remove',{id:shell.id}));
+      return {text:'Done.'};
+    });
+    const result=await session.run(prompt,{toolDiscovery:true});
+    assert.deepEqual(result.toolReceipts.slice(1).map(r=>r.result.error?.code),['MODEL_ID_IN_USE','PART_ID_IN_USE','PART_ID_IN_USE','MODEL_ID_IN_USE']);
+    assert.deepEqual(s.project.controller.get().models[0],original);
+  }
+  const extra={...redTab,id:'new-tab'};
+  const session=await agent(t,s,async({turn})=>{
+    if(turn===1||turn===2)return calls(tool('model_part_set',{modelId:shell.id,part:{...extra,color:turn===1?'#ff0000':'#0000ff'}}));
+    if(turn===3)return changeTab();
+    return {text:'OK'};
+  });
+  const result=await session.run('添加一个部件，先红后蓝',{toolDiscovery:true});
+  assert.deepEqual(result.toolReceipts.map(r=>r.result.value?.created??r.result.error.code),[true,false,'PART_ID_IN_USE']);
+  const edited=s.project.controller.get().models[0];
+  assert.deepEqual(edited.parts[0],original.parts[0]);
+  assert.equal(edited.parts[1].color,'#0000ff');
+  const fresh=await session.run('再新增一个部件',{toolDiscovery:true});
+  assert.equal(fresh.toolReceipts[0].result.error.code,'PART_ID_IN_USE');
+  assert.deepEqual(s.project.controller.get().models[0],edited);
+});
+
+test('a user edit between two color steps still wins the revision check',async t=>{
+  const s=await fixture(t),events=[];
+  const session=await agent(t,s,async({turn})=>{
+    if(turn===1)return createRed();
+    await s.execute('model_part_set',{modelId:shell.id,part:{...redTab,name:'Manual',color:'#00aaaa'}});
+    return changeTab();
+  },{events});
+  const result=await session.run(orderedPrompt,{toolDiscovery:true});
+  assert.equal(result.error.code,'STALE_CONTEXT');
+  assert.equal(events.filter(event=>event.type==='tool_result').length,1);
+  assert.equal(events.some(event=>event.type==='complete'),false);
+  const current=s.project.controller.get().models[0];
+  assert.equal(current.productId,watch.id);
+  assert.equal(current.parts[0].name,'Manual');
+  assert.equal(current.parts[0].color,'#00aaaa');
+});
+
+test('HTTP detail crosses the WASM session as local labels only, without credentials, raw errors, retries or checkpoint changes',async t=>{
+  const s=await fixture(t),events=[],marker='MOCK_INTERNAL_MESSAGE';
+  const before=s.project.controller.get();
+  let requests=0;
+  const mock=createProvider({model:'test',baseURL:'https://model.invalid/v1',allowBrowserDirect:true,fetchImpl:async()=>{
+    requests++;
+    return Response.json({error:{code:'unsupported_parameter',param:'max_tokens',message:marker}},{status:400});
+  }});
+  const session=await agent(t,s,request=>mock.complete(request),{events});
+  const result=await session.run('写秒表固件',{toolDiscovery:true});
+  assert.equal(requests,1);
+  assert.equal(result.status,'failed');
+  assert.equal(result.error.code,'MODEL_HTTP_400');
+  assert.equal(result.error.diagnostic.param,'max_tokens');
+  assert.equal(events.find(e=>e.type==='error').diagnostic.issue,'tokens');
+  assert(!JSON.stringify({result,events}).includes(marker));
+  assert(!JSON.stringify(result.checkpoint).includes('"diagnostic"'));
+  assert.deepEqual(s.project.controller.get(),before);
+  const bad=await agent(t,s,async()=>{throw Object.assign(Error(marker),{code:'MODEL_HTTP_422',diagnostic:{issue:'tools',param:'tools',sent:['tools'],raw:marker}});});
+  const failure=await bad.run('Read the project',{toolDiscovery:true});
+  assert.deepEqual(failure.error,{code:'MODEL_HTTP_422'});
+  assert(!JSON.stringify(failure).includes(marker));
+});
+
+test('web model replacements need a target read in an earlier turn, independent of prompt classification',async t=>{
+  const s=await fixture(t);
+  await s.execute('model_save',{...shell,productId:watch.id,parts:[redTab]});
+  const original=s.project.controller.get().models[0];
+  const replace=()=>calls(tool('model_save',{...original,name:'Updated'}));
+  for(const [full,allow] of [[false,false],[true,true]]){
+    const session=await agent(t,s,async({turn})=>{
+      if(turn===1)return replace();
+      if(turn===2)return calls(tool('model_part_read',{modelId:shell.id,...(full?{}:{partId:'tab'})}),tool('model_save',shell));
+      if(turn===3)return replace();
+      return {text:'Check.'};
+    });
+    const result=await session.run('调整这个装配',{toolDiscovery:true});
+    assert.equal(result.toolReceipts[0].result.error.code,'MODEL_READ_REQUIRED');
+    assert.equal(result.toolReceipts[2].result.error.code,'MODEL_READ_REQUIRED');
+    assert.equal(result.toolReceipts[3].result.ok,allow);
+    assert.equal(s.project.controller.get().models[0].name,allow?'Updated':original.name);
+    assert.equal(s.project.controller.get().models[0].productId,watch.id);
+  }
+  const r=await agent(t,s,async({turn})=>turn===1?changeTab():turn===2?readTab():turn===3?changeTab():{text:'Applied.'});
+  const result=await r.run('调整这个装配',{toolDiscovery:true});
+  assert.equal(result.toolReceipts[0].result.error.code,'PART_READ_REQUIRED');
+  assert.equal(result.toolReceipts[2].result.ok,true);
 });

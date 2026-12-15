@@ -5,6 +5,14 @@ import {workbenchDemo,workbenchEntry} from './shared-startup.js';
 export function expectedCancellation(error) {
   return ['FETCH_ABORTED','FLASH_CANCELLED','RECOVERY_CANCELLED','SESSION_REPLACED'].includes(error?.code)||error?.name==='AbortError';
 }
+// A native resize notification may be delivered on the next frame. Do not
+// turn it into a project failure or replace a real error already on screen.
+export function deferredResizeNotice(event,win) {
+  return event?.isTrusted===true&&event.target===win&&event.error==null&&
+    (event.message==='ResizeObserver loop completed with undelivered notifications.'||
+      event.message==='ResizeObserver loop limit exceeded');
+}
+
 let active=null;
 export function showErrorDialog({error,message,context={},kind='operation',failure,recovery}={}) {
   if(expectedCancellation(error))return;

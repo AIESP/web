@@ -39,7 +39,7 @@ import {recoverFirmwareDownload,firmwareRecoverySource} from './firmware-downloa
 import {prepareBurnerSource} from './m5burner-download-ui.js';
 import {mountHeaderMenus} from './header-ui.js';
 import {prepareConsoleCopy} from './console-log.js';
-import {showErrorDialog,expectedCancellation} from './error-ui.js';
+import {showErrorDialog,expectedCancellation,deferredResizeNotice} from './error-ui.js';
 import {downloadFailureMessage,runFailure,runFailureMessage} from './run-failure.js';
 import {configureFirmwareRelay} from './firmware-relay.js';
 import {burnerProjectUrl} from './firmware-download-access.js';
@@ -1626,7 +1626,12 @@ async function init(workbenchModules) {
   },{kind:'startup'});
 }
 mountHeaderMenus();
-window.addEventListener('error',event=>{if(event.error||event.message)report(event.error||{code:'PAGE_ERROR',message:event.message},{kind:'page'});});
+window.addEventListener('error',event=>{
+  // Keep browser diagnostics and other listeners intact. This only controls
+  // the workbench modal and the device log.
+  if(deferredResizeNotice(event,window))return;
+  if(event.error||event.message)report(event.error||{code:'PAGE_ERROR',message:event.message},{kind:'page'});
+});
 window.addEventListener('unhandledrejection',event=>{report(event.reason,{kind:'page'});});
 export function start(workbenchModules) {
   init(workbenchModules).catch(error=>{

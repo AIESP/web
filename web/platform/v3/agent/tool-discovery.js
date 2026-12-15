@@ -4,9 +4,9 @@ const invalid=message=>{throw Object.assign(new Error(message),{code:'INVALID_TO
 const namesPattern=/^[A-Za-z][A-Za-z0-9_.-]{0,95}$/;
 const fileTools=['project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files'];
 const baseNames=['project_context','skill_read',...fileTools,'workbench_open_panel','workbench_space'];
-const recolor=/配色|上色|涂色|着色|改色|换色|颜色|材质|透明|不透光|opacity|transparen|translucen|alpha\b|[蓝绿红黄黑白灰青橙紫粉]色|#[\da-f]{6}(?:[\da-f]{2})?\b|\b(?:re)?colou?r(?:s|ing|ed)?\b|repaint|material/i;
+const recolor=/先[^，。\n]{0,12}[红蓝绿黄白黑]\s*[,，]?\s*(?:然后|再|后|接着)|\b(?:red|blue|yellow|green|white|black)\b.{0,20}\bthen\b|配色|上色|涂色|着色|改色|换色|颜色|材质|透明|不透光|opacity|transparen|translucen|alpha\b|[蓝绿红黄黑白灰青橙紫粉]色|#[\da-f]{6}(?:[\da-f]{2})?\b|\b(?:re)?colou?r(?:s|ing|ed)?\b|repaint|material/i;
 const assembly=/model|mechanic|bracket|\bpart\b|\bhat\b|\bcase\b|模型|机械|支架|部件|帽子|外壳|3d/i;
-const newPart=/(?:新建|新增|添加|增加|制作|画个|设计|做个|做一|\b(?:create|make|add|design|build)\b)(?![^,，。;；\n]{0,20}(?:贴纸|贴花|舵机|电机|配件|传感器|sticker|decal|servo|motor|sensor|switch|test case))[^,，。;；\n]{0,22}(?:支架|部件|零件|帽子|外壳|壳体|几何体|长方体|圆柱|bracket|\bpart\b|\bhat\b|\bcase\b|\bbox\b|\bcylinder\b)/i;
+const newPart=/(?:新建|创建|建立|生成|建一个|建个|新增|添加|增加|制作|画个|设计|做个|做一|\b(?:create|make|add|design|build)\b)(?![^,，。;；\n]{0,20}(?:贴纸|贴花|舵机|电机|配件|传感器|sticker|decal|servo|motor|sensor|switch|test case))[^,，。;；\n]{0,48}(?:支架|部件|零件|帽子|外壳|壳体|几何体|长方体|圆柱|球体|正方体|立方体|方块|模型(?!服务|连接|配置)|bracket|\b(?:part|model|cube|sphere)\b|\bhat\b|\bcase\b|\bbox\b|\bcylinder\b)/i;
 const source=/firmware|hello\s*world|编程|固件|代码|compile|esp-idf|源码|源文件|入口文件|启动日志|串口文字|串口文案|启动文字|app_main|\bsource\b|\bbuild\b(?! (?:a |the )?(?:bracket|hat|part|case))|编译|构建固件|烧录/i;
 const lapTools=['playground_lap_run','playground_lap_status','playground_lap_stop'];
 const modelCreate=['model_context','model_save','model_select','model_part_read','model_part_set','model_mesh_inspect'];
@@ -94,8 +94,13 @@ export function serialTargets(prompt){
 
 export function requestsSerialCheck(prompt){return serialTargets(prompt).length>0;}
 
+// A request to leave firmware alone can precede or interrupt the actual
+// modelling instructions. Drop just that clause, not subsequent operations.
+export const modelObjective=prompt=>String(prompt).replace(
+  /(?:请|先)?(?:保留|保持|不(?:要|用)?(?:修|更)?[改动]|无需(?:修改|更改))\s*(?:原有|现有|已有|当前|原来)?(?:的)?(?:固件|源码|程序|代码|电路)(?:不变)?|(?:固件|源码|程序|代码|电路)(?:保持不变|不要改动|不改动)|\b(?:preserve|keep|do not change|without changing)\s+(?:the |existing )?(?:firmware|source|code)(?: unchanged)?\b/ig,'');
+
 export function taskFocus(prompt) {
-  const text=objective(prompt);
+  const text=objective(modelObjective(prompt));
   const lap=mentionsLap(text);
   const ready=lap&&/准备好|能不能|能否|条件|怎么|如何|可[以否]|先别|别开车|能跑(?:[一1]圈)?吗|\b(?:ready|readiness|can|how|requirements?)\b/i.test(text);
   // StopWatch is both a product name and a programming task. Prefer the

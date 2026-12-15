@@ -3,6 +3,8 @@ import {createCoreClient} from './core-client.js';
 import {normalizeControllerContext,scopeControllerCall,controllerScopeInstructions} from './controller-scope.js';
 import {createToolDiscovery,taskFocus} from './tool-discovery.js';
 import {taskInstructions} from './task-instructions.js';
+import {safeDiagnostic} from './request-diagnostic.js';
+import {hasPartRead} from './model-steps.js';
 import {createPartReview,partAdvice} from './part-review.js';
 const errorFor=code=>Object.assign(new Error(code),{code});
 const errorCode=(error,fallback='AGENT_FAILED')=>{const value=typeof error==='string'?error:error?.code;return typeof value==='string'&&/^[A-Z][A-Z0-9_]{1,95}$/.test(value)?value:fallback;};
@@ -104,8 +106,10 @@ export async function createAgentSession({registry,getContext,getControllerConte
       if(task.pauseRequested&&(effect.type!=='error'||effect.retryable))return paused(task);
       if(effect.type==='error'){
         setState({status:effect.retryable?'waiting_retry':'failed',phase:'idle'});
-        emit({type:'error',code:effect.code,retryable:!!effect.retryable});
-        return {...copy(state),error:{code:effect.code},checkpoint:lastCheckpoint};
+        const error={code:effect.code};
+        if(task.diagnostic&&task.diagnostic.code===effect.code)error.diagnostic=task.diagnostic.value;
+        emit({type:'error',...error,retryable:!!effect.retryable});
+        return {...copy(state),error,checkpoint:lastCheckpoint};
       }
       if(effect.type==='model'){
         const model=effect;
@@ -172,6 +176,10 @@ export async function createAgentSession({registry,getContext,getControllerConte
         }catch(error){
           if(task.cancelController.signal.aborted||task.pauseRequested)continue;
           const code=errorCode(error,'MODEL_FAILED');
+          // A fixed vocabulary of HTTP hints stays on this JS turn only.
+          // No provider response, request value or hint goes into checkpoints.
+          const value=/^MODEL_(?:IMAGE_)?HTTP_(400|422)$/.test(code)&&safeDiagnostic(error?.diagnostic);
+          task.diagnostic=value?{code,value}:null;
           // One correction per task, only for pre-dispatch argument failures.
           // Keep the core's existing retry, context, cancellation and pause checks.
           const correct=code==='INVALID_TOOL_CALL'&&!task.correction&&!model.finalTurn&&
@@ -220,7 +228,8 @@ export async function createAgentSession({registry,getContext,getControllerConte
             catch(error){result={name:call.name,requestId:effect.requestId,ok:false,stage:'rejected',context:current,error:{code:errorCode(error,'INVALID_ARGUMENTS'),message:String(error.message).slice(0,300)}};}
           } else result=await registry.execute(call.name,call.arguments,{context:effect.context,signal:operation.signal,requestId:effect.requestId,
             hasSourceDraft:task.sawSource?hasSourceDraft:undefined,sourceOnly:task.sawSource&&task.sourceOnly,
-            readSource:path=>task.reads.get(path),newAssembly:task.parts?.creating===true});
+            readSource:path=>task.reads.get(path),newAssembly:task.parts?.creating===true,createdHere:task.parts?.createdHere,
+            presentedPart:task.discovery?(id,partId)=>hasPartRead(lastCheckpoint,effect.requestId,id,partId):null});
         }
         catch{result={ok:false,context:effect.context,error:{code:'TOOL_FAILED'},stage:'accepted'};}
         finally{task.cancelController.signal.removeEventListener('abort',abort);task.operation=null;task.lapRequest=null;}
@@ -326,7 +335,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
         const definitions=registered.filter(t=>!noBuilder||t.name!=='firmware_build')
           .map(({name,description,inputSchema,mutates})=>({name,description:description||'',inputSchema,mutates:!!mutates}));
         task.discovery=discover?createToolDiscovery(definitions,{prompt:text}):null;
-        task.parts=discover?createPartReview(text):null;
+        task.parts=discover?createPartReview(text,task.controllerContext):null;
         task.maxContextBytes=options.maxContextBytes??131072;
         const system=taskInstructions(text,task.discovery,!noBuilder,options.system)+controllerScopeInstructions(task.controllerContext);
         const taskId=`agent-${globalThis.crypto?.randomUUID?.()||`${Date.now().toString(36)}-${++taskCounter}`}`;
@@ -387,7 +396,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
         if(!Array.isArray(definitions)||definitions.filter(tool=>tool.name===savedDiscovery?.searchName).length!==1||registry.list().some(tool=>tool.name===savedDiscovery?.searchName))throw errorFor('INVALID_TOOL_DISCOVERY');
         task.discovery=createToolDiscovery(definitions.filter(tool=>tool.name!==savedDiscovery.searchName),{saved:savedDiscovery});
         task.maxContextBytes=coreSaved.config.maxContextBytes;
-        task.parts=createPartReview(coreSaved.config.prompt);
+        task.parts=createPartReview(coreSaved.config.prompt,task.controllerContext);
         for(const step of coreSaved.toolReceipts||[])task.parts?.record(step.result);
         delete coreSaved.config.toolDiscovery;
       }

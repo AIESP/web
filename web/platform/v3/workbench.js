@@ -11,10 +11,12 @@ import {mountThemeSetting} from './theme.js';
 import {createTaskCheckpointStore} from './agent/task-checkpoints.js';
 import {GUEST_SERIAL_PORTS} from './serial-commands.js';
 import {recordSourceStep,recordFirmwareStep,reviewFirmware,needsBuild,claimsBuild,needsSerialCheck,claimsSerialCheck,missingSourceEdit,editOnly} from './agent/firmware-review.js';
+import {partEvidence} from './agent/model-steps.js';
 import {createPartReview} from './agent/part-review.js';
 import {mountTaskRecovery,isTaskConflict} from './agent/recovery.js';
 import {createDeviceImages,explicitViewMode} from './agent/visual-tools.js';
 import {confirmedLap,lapEvidence,lapReadings} from './playground/lap-result.js';
+import {mountCompatibility,requestFeedback} from './agent/request-feedback.js';
 import {mountThinkingSetting} from './agent/thinking.js';
 import {mountUsageSetting} from './agent/usage.js';
 import {mountObjectActions,confirmObjectAction} from './object-actions.js';
@@ -34,6 +36,9 @@ const AGENT_TOOL_LABELS = {
   controller_select: ['选择主控', 'Selecting the controller'],
   firmware_status: ['检查固件与编译条件','Check firmware and compiler'],
   model_context: ['读取模型列表','Read model list'],
+  model_save: ['保存参数化模型','Save parametric model'],
+  model_part_set: ['保存部件','Save part'],
+  model_part_read: ['读取模型与部件','Read model and parts'],
   model_mesh_inspect: ['查看导入的部件','Inspect imported parts'],
   model_mesh_edit: ['修改导入的模型','Edit imported model'],
   model_mesh_color: ['修改部件外观','Change part appearance'],
@@ -463,8 +468,11 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   configuration.querySelector(':scope > .panel-heading')?.remove();
   configuration.querySelector(':scope > .panel-footer > a[href*="github.com"]')?.remove();
   for(const child of [...configuration.children])settingsPages.general.append(child);
+  let directConnection=false;
   const providerSettings=createProviderSettings();
   const thinking=mountThinkingSetting({win,text,button,tr:aiText});
+  const compatibility=mountCompatibility({win,text,button,tr:aiText});
+  const getCompatibility=()=>agentOperation?.compatibility??compatibility.value;
   const getThinkingMode=()=>agentOperation?.thinkingMode??thinking.value;
   const screenshotSetting=text('div','v3-model-screenshot');
   const shareLabel=text('label'),shareImage=text('input');
@@ -494,10 +502,17 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   });
   connectionPrivacy.append(connectionStatus,forgetConnection);
   const connectionGuide=createConnectionGuide();
-  settingsPages.model.append(thinking.root,screenshotSetting,usage.root,providerSettings.details,connectionGuide,connectionPrivacy);
+  settingsPages.model.append(thinking.root,compatibility.root,screenshotSetting,usage.root,providerSettings.details,connectionGuide,connectionPrivacy);
   connectionHelp.addEventListener('click',()=>{
     openSettings('model');
-    if(connectionHelp.dataset.target==='model')return;
+    if(connectionHelp.dataset.target==='model'){
+      if(!directConnection)return;
+      providerSettings.details.open=true;
+      providerSettings.details.querySelector('summary').focus();
+      providerSettings.details.scrollIntoView({block:'nearest'});
+      return;
+    }
+    if(connectionHelp.dataset.target==='compatibility'){compatibility.focus(connectionHelp.dataset.field);return;}
     if(connectionHelp.dataset.target==='compiler'){
       const host=settingsPages.model.querySelector('details.v3-model-connection');
       if(host){host.open=true;host.querySelector('summary').focus();host.scrollIntoView({block:'nearest'});}
@@ -1266,13 +1281,25 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
   function ask(title,label,initial=''){return new Promise(resolve=>{const dialog=text('dialog','v3-dialog v3-input-dialog'),form=text('form'),field=labelledInput(label,{value:initial}),actionsRow=text('div','v3-dialog-actions'),cancel=button(aiText('取消',"Cancel"),'v3-button'),accept=button(aiText('确定',"Confirm"),'v3-button v3-primary');field.input.required=true;field.input.maxLength=240;accept.type='submit';actionsRow.append(cancel,accept);form.append(text('h2','',title),field.root,actionsRow);dialog.append(form);let result=null;cancel.addEventListener('click',()=>dialog.close());form.addEventListener('submit',event=>{event.preventDefault();if(field.input.reportValidity()){result=field.input.value.trim();dialog.close();}});dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});document.body.append(dialog);dialog.showModal();field.input.focus();field.input.select();});}
   function paintAiTab(){for(const tab of aiTabs.children)tab.setAttribute('aria-selected',String(tab.dataset.aiTab===activeAiTab));for(const [id,view]of Object.entries(aiViews))view.hidden=id!==activeAiTab;}
-  function setAiProgress(status,message,code){
+  function setAiProgress(status,message,code,feedback){
     aiProgress.dataset.aiStatus=status;
     if (code) aiProgress.dataset.errorCode=code;
     else delete aiProgress.dataset.errorCode;
     if (progressLabel.textContent!==message) progressLabel.textContent=message;
-    const thinkingHelp=getThinkingMode()!=='default'&&/^MODEL_HTTP_(400|422)$/.test(code);
-    const imageHelp=/^MODEL_IMAGE_HTTP_/.test(code);
+    if(feedback&&agentOperation&&!agentOperation.requestNotice){
+      // Keep a separate safe diagnostic next to each rejected attempt. The
+      // error event and the final session result may describe the same POST.
+      const notice=text('details','v3-request-fields');
+      const summary=text('summary','',[feedback.http,feedback.param,taskTime.format(Date.now())].filter(Boolean).join(' · '));
+      notice.append(summary,text('div','',feedback.message));
+      if(feedback.mode)notice.append(text('div','',aiText('响应方式 · ','Response mode · ')+feedback.mode));
+      if(feedback.sent.length)notice.append(text('strong','',aiText('本次请求字段','Request fields')),text('code','',feedback.sent.join(' · ')));
+      notice.addEventListener('toggle',()=>{if(notice.open)notice.scrollIntoView({block:'nearest'});});
+      aiViews.chat.append(notice);
+      agentOperation.requestNotice=true;
+    }
+    const thinkingHelp=feedback?.target==='thinking';
+    const imageHelp=feedback?feedback.target==='image':/^MODEL_IMAGE_HTTP_/.test(code);
     const usageHelp=code==='TURN_BUDGET'||code==='TOKEN_BUDGET';
     const compilerHelp=status==='unverified'&&agentOperation&&!agentOperation.builds&&needsBuild(agentOperation)&&
       serviceSet.registry?.available?.('firmware_build')===false;
@@ -1282,7 +1309,13 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if(compilerHelp){
       connectionHelp.dataset.target='compiler';
       connectionHelp.textContent=aiText('连接编译宿主','Connect compiler');
-    }else if(code==='MODEL_TOOL_FORMAT'){
+    }else if(feedback?.target==='compatibility'){
+      connectionHelp.hidden=false;
+      connectionHelp.dataset.target='compatibility';
+      connectionHelp.dataset.field=feedback.field;
+      connectionHelp.textContent=aiText('调整兼容参数','Adjust compatibility options');
+    }else if(feedback?.target==='model'||code==='MODEL_TOOL_FORMAT'){
+      connectionHelp.hidden=false;
       connectionHelp.dataset.target='model';
       connectionHelp.textContent=aiText('模型设置','Model settings');
     }
@@ -1291,16 +1324,17 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   function paintAgentClock() {
     progressTime.textContent=agentStartedAt ? `${Math.max(0,Math.floor((Date.now()-agentStartedAt)/1000))} s` : '';
   }
-  function showAgentError(code,message){
+  function showAgentError(code,message,diagnostic){
+    const feedback=requestFeedback(code,diagnostic,aiText,getCompatibility());
     let detail=AGENT_ERRORS[code]?.[aiLanguage] || message || (code?.startsWith('MODEL_HTTP_')
       ? aiText('模型服务器请求失败。','The model server rejected the request.')
       : aiText('任务失败。','The task failed.'));
     if(code?.startsWith('MODEL_IMAGE_HTTP_'))detail=aiText('模型服务拒绝了带图片的请求。请检查模型是否支持图片、工具调用及当前图片大小。','The server rejected a request with images. Check vision support, tool support and image size.');
-    if(getThinkingMode()!=='default'&&/^MODEL_HTTP_(400|422)$/.test(code))detail+=aiText(' 请检查关闭思考的参数，或改回「跟随服务」。',' Check the thinking parameter or choose Service default.');
+    if(feedback)detail=feedback.message;
     if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lapChecked)detail=aiText('已检查绕圈条件。模型未返回说明，请查看上方工具结果。','The readiness check finished. The model returned no summary. See the tool result above.');
     if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lap)detail=aiText('本次绕圈已通过并停稳。模型未返回说明，请查看上方实测结果。','The lap passed and the car stopped. The model returned no summary. See the measurements above.');
     if(code==='REPEATED_CAPTURE_FAILURE'&&agentOperation?.lastCaptureError)detail=aiText('已停止重复截图。','Stopped repeated captures. ')+agentOperation.lastCaptureError;
-    setAiProgress('failed',code ? `${bounded(detail,300)} · ${code}` : bounded(detail,300),code);
+    setAiProgress('failed',code ? `${bounded(detail,300)} · ${code}` : bounded(detail,300),code,feedback);
   }
   function toolDetails(title,value) {
     const body=JSON.stringify(value,null,2) || '{}';
@@ -1467,6 +1501,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         const row=text('details','v3-task-row'+(inline?' v3-inline-tool':''));
         const summary=text('summary','v3-task-summary');
         const title=text('span','v3-task-label',label);
+        title.title=name;
         const source=text('span','v3-tool-source',event.local?aiText('本地','Local'):'AI');
         const state=text('span','v3-tool-state',aiText('执行中','Running'));
         const time=text('time','v3-task-time',taskTime.format(startedAt));
@@ -1509,6 +1544,18 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           const toolName=call.row.dataset.toolName;
           if(result?.ok&&result.value?.files?.length&&result.value.files.every(file=>file.readBack===true)){
             call.time.after(text('span','v3-task-evidence',aiText('已读回项目文件，内容一致','Project files read back and matched')));
+          }
+          const evidence=partEvidence(result,aiText);
+          if(evidence){
+            const line=text('span','v3-task-evidence',evidence.label);
+            if(evidence.swatch){
+              const swatch=text('span','v3-part-swatch');
+              swatch.style.backgroundColor=evidence.swatch;
+              swatch.setAttribute('aria-hidden','true');
+              line.append(swatch,evidence.swatch);
+            }
+            line.append(text('span','v3-part-link',evidence.binding));
+            call.time.after(line);
           }
           if(result?.ok&&toolName==='model_mesh_color'&&result.value?.parts?.length){
             const parts=result.value.parts,color=parts[0].color;
@@ -1563,7 +1610,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       if(event.retryable&&event.code==='INVALID_TOOL_CALL')setAiProgress('waiting',
         aiText('本轮参数格式有误，正在请模型重新生成…','Asking the model to correct the tool arguments…'),event.code);
       else if (event.retryable) setAiProgress('waiting',aiText('正在重试模型请求…','Retrying the model request…')+(event.code?' · '+event.code:''),event.code);
-      else showAgentError(event.code,event.error?.message || event.message);
+      else showAgentError(event.code,event.error?.message || event.message,event.diagnostic);
     }
     aiBody.scrollTop=aiBody.scrollHeight;
   }
@@ -1711,6 +1758,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     closeRecovery?.();
     closeRecovery=mountTaskRecovery({operation,reason,controller,registry:serviceSet.registry,tr:aiText,text,button,chat:aiViews.chat,prompt,
       dirty:()=>dirtyFile,progress:setAiProgress,
+      models:()=>{showResource('models');dockPanels.open('models');},
       serial:()=>{dockPanels.open('serial');setOverlay(null);},
       review:(path,id)=>{
         if(dirtyFile&&selectedFile)path=selectedFile;
@@ -1733,7 +1781,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     agentDiscovery=null;
     agentTiming={requests:0,modelMs:0,tools:0,toolMs:0};
     paintAgentTiming();
-    const operation={origin:currentContext(),prompt:resume?'':value,cancelled:false,canPause:false,thinkingMode:thinking.value,shareImage:shareImage.checked,filesChanged:new Set(),controllerContext:serviceSet.project?.getControllerContext?.(),done:new Promise(resolve=>complete=resolve)};
+    const operation={origin:currentContext(),prompt:resume?'':value,cancelled:false,canPause:false,thinkingMode:thinking.value,compatibility:compatibility.value,shareImage:shareImage.checked,filesChanged:new Set(),controllerContext:serviceSet.project?.getControllerContext?.(),done:new Promise(resolve=>complete=resolve)};
     usage.update();
     operation.usageOptions=usage.options;
     agentOperation=operation;
@@ -1748,7 +1796,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       if (agentSession!==session || operation.cancelled) return;
       const checkpoint=resume ? await checkpointStore.take(currentContext(),{taskId:resume.taskId}) : null;
       if(checkpoint)operation.prompt=checkpoint.checkpoint?.config?.prompt||'';
-      operation.parts=createPartReview(operation.prompt);
+      operation.parts=createPartReview(operation.prompt,checkpoint?.checkpoint?.config?.controllerContext??operation.controllerContext);
       if (resume && !checkpoint) throw new Error(aiText('暂停的任务已失效，请重新发起。','The paused task is no longer available.'));
       if (!resume && resumeRecord) await checkpointStore.clear(resumeRecord.context.projectId,{taskId:resumeRecord.taskId});
       if (operation.cancelled) return;
@@ -1784,7 +1832,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         operation.buildClaim=claimsBuild(result.output);
         operation.serialClaim=claimsSerialCheck(result.output);
         const writeMissing=operation.unwritten?.size||missingSourceEdit(operation,result.output);
-        if(operation.parts?.unconfirmed||writeMissing){
+        if(operation.parts?.unconfirmed||operation.parts?.contradicts(result.output)||writeMissing){
           paintAgentText({streaming:false,output:result.output||undefined});
           recoverTask(operation,writeMissing?'write_unconfirmed':'parts_unconfirmed');
           return;
@@ -1816,6 +1864,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           resultNotes.push(count?aiText(`已改动 ${count} 个文件`,`Changed ${count} file${count===1?'':'s'}`):aiText('本次未改动文件','No files changed'));
         }
         if(edited&&operation.readBack?.size===operation.filesChanged.size)resultNotes.push(aiText('已读回','Read back'));
+        if(operation.parts?.verifiedRead)resultNotes.push(aiText('已读回部件，结果一致','Part read-back matched'));
         if(operation.builds)resultNotes.push(aiText('当前源码已编译通过','Current source built successfully'));
         if(operation.assertions)resultNotes.push(aiText(`串口检查通过 ${operation.assertions} 次`,`${operation.assertions} serial check(s) passed`));
         if(operation.observedPorts?.size){
@@ -1839,7 +1888,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         setAiProgress('paused',message+(receipt.persistent&&saved.persistent!==false?'':aiText(' 仅在本页有效。',' Available in this page only.')));
       } else if (result.error) {
         if(isTaskConflict(result.error.code))recoverTask(operation,result.error.kind,result.error.code);
-        else showAgentError(result.error.code,result.error.message);
+        else showAgentError(result.error.code,result.error.message,result.error.diagnostic);
       }
     } catch (error) {
       if(isTaskConflict(error.code))recoverTask(operation,serviceSet.project?.controller?.changeSince?.(operation.origin),error.code);
@@ -1865,13 +1914,15 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       aiBody.scrollTop=aiBody.scrollHeight;
     }
   }
-  function connectAgentSession(session,model) {
+  function connectAgentSession(session,model,protocol) {
     if (disposed || agentBusy) {
       session.dispose();
       throw new Error(aiText('请在当前任务停止后切换模型。','Stop the current task before switching models.'));
     }
     agentSession?.dispose();
     agentSession=session;
+    directConnection=!!protocol;
+    compatibility.connect(protocol);
     if (!connectionHelp.hidden) setAiProgress('idle','');
     paintModelButton(model);
     void refreshCheckpoint();
@@ -1923,11 +1974,11 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const module=serviceSet.agent || {...await import('./agent/provider.js'),...await import('./agent/session.js')};
     const {protocol,baseURL,model,apiKey}=config;
     const provider=module.createProvider({protocol,baseURL,model,apiKey,stream:true,allowBrowserDirect:true,
-      getImage:modelImage,getThinkingMode,
+      getImage:modelImage,getThinkingMode,getCompatibility,
       ...(module.fetchImpl?{fetchImpl:module.fetchImpl}:{})});
     const session=await module.createAgentSession({toolDiscovery:true,registry:serviceSet.registry,getContext:currentContext,
       changeSince:context=>serviceSet.project?.controller?.changeSince?.(context),hasSourceDraft:()=>dirtyFile,getControllerContext:()=>serviceSet.project?.getControllerContext?.(),provider,onEvent:onAgentEvent});
-    connectAgentSession(session,model);
+    connectAgentSession(session,model,protocol);
   }
   async function restoreModelConnection(connectLocal) {
     try {

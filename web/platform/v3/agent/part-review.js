@@ -1,4 +1,5 @@
-import {taskFocus,objective} from './tool-discovery.js';
+import {createModelSteps} from './model-steps.js';
+import {taskFocus,modelObjective} from './tool-discovery.js';
 
 // Suggest groups using *authored* labels on the current mesh. A hint never
 // adds a node to a call. Narrow, ambiguous or negative requests get no group.
@@ -36,27 +37,37 @@ function materialCheck(prompt){
   };
 }
 
-export function createPartReview(prompt){
+export function createPartReview(prompt,controller){
   const focus=taskFocus(prompt);
-  // Do not let "keep the firmware" disable coverage checks or strip
-  // exclusions such as "except the left foot" from the part scope.
-  if(/[,，。;；]\s*(?:请)?(?:保留|保持|不(?:要)?[改动]|无需更改)\s*(?:原有|现有|当前)?(?:固件|源码|程序|代码|电路)/.test(prompt))prompt=objective(prompt);
+  prompt=modelObjective(prompt);
   if(!focus.color&&!focus.create)return null;
   const explicit=!/[?？]|如何|怎么|不要|不改|先别|只读|只看|\b(how|can|could|without|don't|not)\b/i.test(prompt)&&
     (focus.create||/改成|改为|换成|改色|上色|涂成|设为|设置为|\b(recolou?r|repaint|change|paint|set)\b/i.test(prompt));
+  const steps=createModelSteps(prompt,controller);
   const matches=materialCheck(prompt);
+  const literal=!steps.ordered&&(prompt.match(/#[0-9a-f]{6}(?:[0-9a-f]{2})?\b/ig)??[]).length===1;
   let group,attempted=false,applied=false;
   const saved=new Set(),hints=new Map();
   return {
     // “Do not overwrite existing parts” must never turn an addition
     // into an upsert. Presentation hints are not an authorization check.
     creating:focus.create,
+    createdHere:steps.createdHere,
+    contradicts:steps.contradicts,
+    get verifiedRead(){return !this.unconfirmed&&steps.verifiedRead;},
+    explain(tr){
+      if(literal&&!applied)return tr('保存回执未确认指定色值，请核对部件。','The save receipt did not confirm the requested color.');
+      return steps.explain(tr);
+    },
     record(result){
       if(!result)return;
+      steps.record(result);
       this.observe(result);
       // Keep previously sent messages stable for prefix caching.
-      if(result.ok&&['model_context','model_mesh_color'].includes(result.name)&&this.missing)
-        hints.set(result.requestId,this.missing);
+      const groupHint=result.ok&&['model_context','model_mesh_color'].includes(result.name)&&this.missing;
+      const next=result.ok&&result.stage==='applied'&&result.name?.startsWith('model_')&&steps.pending();
+      if(groupHint||next)hints.set(result.requestId,{
+        ...(groupHint?{matchingPartsWithoutReceipt:groupHint}:{}),...(next?{nextPartCheck:next}:{})});
     },
     hintFor(requestId){return hints.get(requestId);},
     observe(result){
@@ -65,15 +76,17 @@ export function createPartReview(prompt){
       attempted=true;
       if(!result.ok||result.stage!=='applied')return;
       if(focus.create&&!['model_save','model_part_set'].includes(result.name))return;
-      if(!focus.color){applied=true;return;}
+      if(!focus.color&&!literal){applied=true;return;}
       const value=result.value;
       const parts=result.name==='model_mesh_color'?value?.parts:result.name==='model_mesh_edit'?[value]:
         result.name==='model_part_set'?[value?.part]:value?.model?.parts;
       if(!Array.isArray(parts)||!parts.length)return;
-      applied=parts.every(part=>matches(part,value?.opacityOnly));
+      // Ordered steps are checked against their own per-step swatches.
+      const match=part=>steps.ordered||matches(part,value?.opacityOnly);
+      applied=parts.every(match);
       if(group&&group.id===value?.id){
         for(const part of parts){
-          if(matches(part,value.opacityOnly))saved.add(part.nodeId);
+          if(match(part))saved.add(part.nodeId);
           else saved.delete(part.nodeId);
         }
       }
@@ -83,7 +96,7 @@ export function createPartReview(prompt){
       const nodeIds=group.nodeIds.filter(id=>!saved.has(id));
       return nodeIds.length?{id:group.id,nodeIds}:null;
     },
-    get unconfirmed(){return (explicit||attempted)&&(!applied||!!this.missing);},
+    get unconfirmed(){return (explicit||attempted||steps.ordered&&!focus.readOnly)&&(!applied||!!this.missing||!!steps.pending());},
   };
 }
 
@@ -92,12 +105,12 @@ export function createPartReview(prompt){
 export function partAdvice(request,review){
   if(!review)return request;
   const messages=request.messages.map(message=>{
-    if(message.role!=='tool'||!['model_context','model_mesh_color'].includes(message.name)||message.isError)return message;
+    if(message.role!=='tool'||message.isError||!message.name?.startsWith('model_'))return message;
     let receipt;
     try{receipt=JSON.parse(message.content);}catch{return message;}
-    const missing=review.hintFor(receipt?.requestId);
-    if(!missing||!receipt||typeof receipt!=='object'||Array.isArray(receipt))return message;
-    return {...message,content:JSON.stringify({...receipt,matchingPartsWithoutReceipt:missing})};
+    const hints=review.hintFor(receipt?.requestId);
+    if(!hints||!receipt||typeof receipt!=='object'||Array.isArray(receipt))return message;
+    return {...message,content:JSON.stringify({...receipt,...hints})};
   });
   return {...request,messages};
 }
