@@ -37,6 +37,7 @@ function setMetricUV(geometry,tileM) {
 
 function resources(root,collector) {
   root.traverse(object=>{
+    if (object.isInstancedMesh) collector.instances.add(object);
     if (object.geometry) collector.geometries.add(object.geometry);
     for (const material of [].concat(object.material??[])) {
       collector.materials.add(material);
@@ -46,7 +47,7 @@ function resources(root,collector) {
 }
 
 export function createPlaygroundAssets(root,signal) {
-  const collector={geometries:new Set(),materials:new Set(),textures:new Set()},maps=new Map(),models=new Map();
+  const collector={instances:new Set(),geometries:new Set(),materials:new Set(),textures:new Set()},maps=new Map(),models=new Map();
   const collect=object=>resources(object,collector);
   async function downloaded(url) {
     const response=await fetch(url,{signal,credentials:'same-origin',redirect:'error'});
@@ -127,6 +128,8 @@ export function createPlaygroundAssets(root,signal) {
   }
   function dispose() {
     collect(root);
+    // Instance matrices and colours belong to the batch, not its shared geometry.
+    for (const mesh of collector.instances) mesh.dispose();
     for (const geometry of collector.geometries) geometry.dispose();
     for (const material of collector.materials) material.dispose();
     const images=new Set();

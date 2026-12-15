@@ -1,3 +1,4 @@
+import {addGroundTrees,createBarkMaterial} from './ground-trees.js';
 import {sampleRoadAlignment} from './road-geometry.js';
 
 const randomSequence=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -250,35 +251,33 @@ function addInstancedParts(THREE,root,name,geometry,material,items,poseFor) {
   mesh.computeBoundingSphere();root.add(mesh);
 }
 
-function leafInstances(THREE,root,source,volumes) {
+// Keep the existing hedge density and camera culling anchors. Reserve one
+// slot per roadside tree in each 100 m cell, without scaling a shrub to fit it.
+function hedgeInstances(THREE,root,source,crowns,hedges) {
   source.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  const poses=[];
-  for(const item of volumes) {
-    if(item.role==='landscape-tree-crown') {
-      poses.push({positionM:item.positionM,scale:[2*item.radiusM/size.x,item.heightM/size.y,2*item.radiusM/size.z],yaw:0});
-    } else {
-      const [width,height,depth]=item.sizeM,yaw=item.rotationRad?.[1]??0,count=Math.min(5,Math.ceil(depth/2.2));
-      for(let index=0;index<count;index++) {
-        const local=-depth/2+(index+.5)*depth/count;
-        poses.push({positionM:[item.positionM[0]+Math.sin(yaw)*local,item.positionM[1],item.positionM[2]+Math.cos(yaw)*local],
-          scale:[width/size.x,height/size.y,depth/count/size.z],yaw});
-      }
-    }
-  }
   const sourceMeshes=[];
   source.traverse(mesh=>{if(mesh.isMesh)sourceMeshes.push(mesh);});
   const triangles=sourceMeshes.reduce((sum,mesh)=>sum+(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3,0);
   const limit=Math.max(4,Math.floor(100000/Math.max(1,triangles))),cells=new Map(),chunks=[];
-  for(const item of poses) {
-    const key=[Math.floor(item.positionM[0]/100),Math.floor(item.positionM[2]/100)].join(':');
-    if(!cells.has(key)) cells.set(key,[]);
-    const cell=cells.get(key);
-    if(cell.length<limit) cell.push(item);
+  const cellAt=position=>{
+    const key=[Math.floor(position[0]/100),Math.floor(position[2]/100)].join(':');
+    if(!cells.has(key)) cells.set(key,{anchor:position,remaining:limit,cell:[]});
+    return cells.get(key);
+  };
+  for(const tree of crowns)cellAt(tree.positionM).remaining--;
+  for(const item of hedges) {
+    const [width,height,depth]=item.sizeM,yaw=item.rotationRad?.[1]??0,count=Math.min(5,Math.ceil(depth/2.2));
+    for(let index=0;index<count;index++) {
+      const local=-depth/2+(index+.5)*depth/count;
+      const positionM=[item.positionM[0]+Math.sin(yaw)*local,item.positionM[1],item.positionM[2]+Math.cos(yaw)*local];
+      const {cell,remaining}=cellAt(positionM);
+      if(cell.length<remaining)cell.push({positionM,scale:[width/size.x,height/size.y,depth/count/size.z],yaw});
+    }
   }
-  for(const cell of cells.values()) {
+  for(const {cell,anchor} of cells.values()) {
+    if(!cell.length)continue;
     const group=new THREE.Group();group.name='Scanned-foliage-near-field';
-    const anchor=cell[0].positionM;
     for(const sourceMesh of sourceMeshes) {
       const mesh=new THREE.InstancedMesh(sourceMesh.geometry,sourceMesh.material,cell.length);
       mesh.name='Scanned-leaves:'+sourceMesh.name;mesh.receiveShadow=true;mesh.userData.noShadow=true;
@@ -302,15 +301,14 @@ export function decorateGroundLandscape({THREE,root,meshes,preset,materials,shru
   const trunks=objects.filter(item=>item.role==='landscape-tree-trunk');
   const crowns=objects.filter(item=>item.role==='landscape-tree-crown');
   const hedges=objects.filter(item=>item.role==='landscape-hedge');
-  const material=createGroundFoliageMaterial(THREE),bark=new THREE.MeshStandardMaterial({color:'#756447',roughness:1});
+  const material=createGroundFoliageMaterial(THREE),bark=createBarkMaterial(THREE);
   for(const item of objects) {const mesh=meshes.get(item.id);if(mesh)mesh.visible=false;}
-  addInstancedParts(THREE,root,'Tree-trunks-with-shared-contact-proxies',new THREE.CylinderGeometry(1,1,1,9),bark,trunks,
+  addInstancedParts(THREE,root,'Tree-trunks-with-shared-contact-proxies',new THREE.CylinderGeometry(.63,1,1,8),bark,trunks,
     (pose,item)=>{pose.position.fromArray(item.positionM);pose.scale.set(item.radiusM,item.heightM,item.radiusM);});
-  addInstancedParts(THREE,root,'Opaque-tree-crown-volumes',new THREE.IcosahedronGeometry(1,1),material,crowns,
-    (pose,item)=>{pose.position.fromArray(item.positionM);pose.scale.set(item.radiusM,item.heightM/2,item.radiusM);});
+  addGroundTrees(THREE,root,crowns,bark);
   addInstancedParts(THREE,root,'Dense-hedge-volumes',new THREE.BoxGeometry(1,1,1),material,hedges,
     (pose,item)=>{pose.position.fromArray(item.positionM);pose.scale.fromArray(item.sizeM);pose.rotation.fromArray(item.rotationRad??[0,0,0]);});
-  const updateLeaves=leafInstances(THREE,root,shrub,[...crowns,...hedges]);
+  const updateLeaves=hedgeInstances(THREE,root,shrub,crowns,hedges);
   mountainTerrain(THREE,root,preset,materials);
   coastalBanks(THREE,root,preset,materials.gravel);
   const sea=coastalWater(THREE,root,preset);

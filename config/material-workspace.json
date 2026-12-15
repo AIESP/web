@@ -30462,10 +30462,11 @@
     },
     {
       "path": "tools/platform-ground-landscape-test.mjs",
-      "sha256": "79411a0f739193cf36b895dd276f9ac5cc19714a05eb50e230ebf6eb4e057161",
-      "bytes": 7412,
+      "sha256": "58c5f7576bcb9d2999c984fb48de40a48aec2e6d96e94f0c37c6fc1424ec4ea4",
+      "bytes": 13655,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "79411a0f739193cf36b895dd276f9ac5cc19714a05eb50e230ebf6eb4e057161"
     },
     {
       "path": "tools/platform-ground-network-test.mjs",
@@ -44323,10 +44324,11 @@
     },
     {
       "path": "web/platform/v3/playground/ground-landscape.js",
-      "sha256": "b5487eb362846ead918aaa7819c305a9402cd8bc4061db55420e21b6a052e697",
-      "bytes": 17511,
+      "sha256": "285ae983fef3dfb5c867ebe7b47e9e8f044dd5957aa19a23b11e5bb696d65d8e",
+      "bytes": 17426,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "b5487eb362846ead918aaa7819c305a9402cd8bc4061db55420e21b6a052e697"
     },
     {
       "path": "web/platform/v3/playground/ground-network.js",
@@ -44351,6 +44353,13 @@
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "b1b627248ac9a791a4d7aa436b7aa1bcf3b9774ae1fdf373c9c09a20c726e914"
+    },
+    {
+      "path": "web/platform/v3/playground/ground-trees.js",
+      "sha256": "cc72c06aa71dddd4122d74fb63984d8b6f42b6382792773d1b4be622c68db335",
+      "bytes": 8967,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "web/platform/v3/playground/lap-result.js",
@@ -44496,8 +44505,8 @@
     },
     {
       "path": "web/platform/v3/playground/render-assets.js",
-      "sha256": "77b23a33d122b6082e947124e8b5ba8d69323747302f96595835420b0a5aae0a",
-      "bytes": 6411,
+      "sha256": "ade0bd3ff2b6d42176c5970c7517b96923211fb4a6c9a2029b9195d919efa570",
+      "bytes": 6639,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "e5b359c039cfe3bdc3c2f618515b9cab492372e3b2ed0c1c5f1a899a0a3812d2"
