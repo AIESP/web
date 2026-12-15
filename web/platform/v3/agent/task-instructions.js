@@ -29,8 +29,9 @@ export function taskInstructions(prompt,discovery,canBuild,custom){
     if(canBuild)rules.push('For firmware changes check firmware_status for this controller. If canBuild, compile with firmware_build unless asked to skip. If it fails, fix the reported source error first. Do not rebuild unchanged code. If unavailable explain what remains unverified. Only for requested simulation load that exact build, run_start and run_assert_serial (fromNow=false for boot text). Wait for each receipt. A running guest advances on its own.');
   }
   if(focus.create||focus.color){
-    const {sequence,readBack,binding}=modelPlan(modelObjective(prompt));
+    const {sequence,selection,readBack,binding}=modelPlan(modelObjective(prompt));
     if(sequence.length)rules.push('Perform separate saves on the SAME part in this order: '+sequence.join(' then ')+'. For a new model set the FIRST color in model_save, then use model_part_set with the returned modelId and part, preserving geometry. For imported meshes change the same nodeIds at each step. Never collapse the sequence to the last color. Check nextPartCheck in receipts.');
+    if(selection)rules.push('Apply the later color only to the requested subset. Keep all other colors, sizes and poses. Do not infer more targets or change other parts to pass a check. Resolve ambiguous IDs by inspection.');
     if(readBack)rules.push('After the last save call model_part_read with modelId (model_mesh_inspect for imported meshes). A write receipt alone does not count as read-back.');
     if(binding==='product')rules.push('Include the current productId from model_context in model_save. An anchor alone does not establish the link.');
     if(binding==='independent')rules.push('Keep this model independent. Omit productId, mount and jointId.');

@@ -1548,12 +1548,20 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           const evidence=partEvidence(result,aiText);
           if(evidence){
             const line=text('span','v3-task-evidence',evidence.label);
-            if(evidence.swatch){
+            const chip=color=>{
               const swatch=text('span','v3-part-swatch');
-              swatch.style.backgroundColor=evidence.swatch;
+              swatch.style.backgroundColor=color;
               swatch.setAttribute('aria-hidden','true');
-              line.append(swatch,evidence.swatch);
+              return swatch;
+            };
+            if(evidence.swatch)line.append(chip(evidence.swatch),evidence.swatch);
+            for(const {color,ids} of evidence.groups.slice(0,4)){
+              const row=text('span','v3-part-colors');
+              const names=ids.slice(0,4).join(aiText('、',', '))+(ids.length>4?' …':'');
+              row.append(chip(color),color+' · '+(names.length>64?bounded(names,63)+'…':names));
+              line.append(row);
             }
+            if(evidence.groups.length>4)line.append(text('span','v3-part-link',aiText('展开查看全部颜色','Expand for all colors')));
             line.append(text('span','v3-part-link',evidence.binding));
             call.time.after(line);
           }

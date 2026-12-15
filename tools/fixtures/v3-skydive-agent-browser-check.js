@@ -82,6 +82,41 @@ async (page,{deepseek=false}={})=>{
   await run(prompt,[[save('false-link','#ff0000',{productId})],[update('false-link')],[read('false-link')],'部件未绑定产品。'],'unverified');
   check((await card.innerText()).includes('不符'),'Contradictory product link not flagged');
 
+  // Keep the single direct-blue failure distinct from a successful scoped
+  // recolour. The two tool calls share a model turn. Coordinates and sizes
+  // are synthetic and are checked again through the editor's mm fields.
+  const modelId='bracket',posts=[1,2,3,4].map(n=>({
+    id:'post-'+n,shape:'cylinder',sizeM:[.01,.03,.01],
+    positionM:[n%2?-.02:.02,.015,n<3?-.02:.02],color:'#ff0000',
+  }));
+  const bracket='创建一个托架，先把四根立柱都设为 #ff0000，再只把 post-1、post-2 改为 #0000ff，最后读回整个托架';
+  const expected=posts.map((p,i)=>({...p,color:i<2?'#0000ff':'#ff0000'}));
+  const paint=expected.slice(0,2).map(p=>call('model_part_set',{modelId,part:{id:p.id,shape:p.shape,sizeM:p.sizeM,color:p.color}}));
+  await run(bracket,[[call('model_save',{id:modelId,name:'四柱托架',parts:posts})],paint,[call('model_part_read',{modelId})],
+    '已将 post-1、post-2 改为蓝色，另外两根保持红色。已读回。'],'completed');
+  check(history[1].next?.partId==='post-1'&&history[2].next?.read==='model_part_read'&&!history[3].next,'Suggested repaint of an unrequested part');
+  check((await progress.innerText()).includes('已读回部件'),'Bracket read-back not verified');
+  for(const area of [chat,side.locator('.v3-ai-task-list')]){
+    const result=area.locator('[data-tool-name="model_part_read"]').last();
+    const colors=await result.locator('.v3-part-colors').allTextContents();
+    check(colors.length===2&&colors[0].includes('#0000FF · post-1、post-2')&&colors[1].includes('#FF0000 · post-3、post-4'),'Missing per-part color evidence');
+  }
+  const actual=(await saved(modelId)).parts;
+  check(actual.length===4&&actual.every((p,i)=>p.id===expected[i].id&&p.color===expected[i].color&&
+    String(p.sizeM)===String(expected[i].sizeM)&&String(p.positionM)===String(expected[i].positionM)),'Changed pose, dimensions or other posts');
+  if(await page.evaluate(()=>innerWidth>1100)){
+    await page.evaluate(()=>{aiespWorkbench.showResource('models');aiespWorkbench.openPanel('models');});
+    const panel=page.locator('.v3-mesh-panel');
+    const vector=async label=>(await panel.getByRole('group',{name:label,exact:true}).getByRole('spinbutton').evaluateAll(a=>a.map(e=>Number(e.value))));
+    for(const post of expected){
+      await page.evaluate(({modelId,partId})=>aiespWorkbench.execute('model_select',{kind:'parametric',modelId,partId}),{modelId,partId:post.id});
+      await panel.locator('.v3-mesh-primitive').waitFor({state:'visible'});
+      check(await panel.locator('.v3-mesh-primitive input[type=color]').inputValue()===post.color,'Editor color mismatch '+post.id);
+      check(String(await vector('尺寸 · mm'))===String(post.sizeM.map(n=>n*1000)),'Editor dimensions mismatch '+post.id);
+      check(String(await vector('相对位置 · mm'))===String(post.positionM.map(n=>n*1000)),'Editor position mismatch '+post.id);
+    }
+  }
+
   const firmware='为秒表编写固件';
   const reject=param=>run(firmware,[{http:400,param}],'failed');
   const thinking=async choice=>{

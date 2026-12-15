@@ -237,6 +237,8 @@ body[data-workbench-version="3"] .v3-workspace.viewer-immersive.viewer-chrome-hi
 .v3-request-fields summary { color: var(--ink); font-weight: 600; }
 .v3-request-fields[open] summary, .v3-request-fields div { margin-bottom: 6px; }
 .v3-part-swatch { display: inline-block; width: .95em; height: .95em; border-radius: 3px; margin-inline: 9px 4px; border: 1px solid var(--muted); vertical-align: -.1em; }
+.v3-part-colors { display: block; }
+.v3-part-colors .v3-part-swatch { margin-inline-start: 0; }
 .v3-part-link { display: block; color: var(--muted); }
 .v3-request-fields summary, .v3-compatibility summary { cursor: pointer; }
 .v3-request-fields code { display: block; margin-top: 4px; overflow-wrap: anywhere; }

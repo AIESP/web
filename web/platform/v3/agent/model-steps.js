@@ -1,3 +1,5 @@
+import {partSelection,selectParts} from './part-selection.js';
+
 // Review only explicit requests. A single swatch, a list of two differently
 // coloured parts or a question about a binding is not a sequence of edits.
 const colors={红:'#ff0000',red:'#ff0000',蓝:'#0000ff',blue:'#0000ff',绿:'#00ff00',green:'#00ff00',
@@ -7,24 +9,31 @@ const order=/(?:然后|接着|再|随后|最后|后(?!腿|轮|臂|侧|门|方|�
 const direction=/(?:[左右](?:前|后)?(?:腿|轮|臂|侧|门|脚|柱)|\b(?:left|right)\b)/i;
 function orderedColors(prompt){
   const steps=[];
-  let end=0;
+  let end=0,selection=null;
   for(const match of prompt.matchAll(/#[a-f\d]{6}(?:[a-f\d]{2})?\b|[红蓝绿黄黑白]色?|\b(?:red|blue|green|yellow|black|white)\b/ig)){
     const between=prompt.slice(end,match.index);
     const literal=match[0].toLowerCase(),color=colors[literal.replace(/色$/,'')]??literal;
+    if(steps.length===2&&selection&&color===steps[0]&&/(?:保持|保留|仍[为是]|remain|stay|keep)/i.test(between)){
+      end=match.index+match[0].length;
+      continue;
+    }
     const changeAfterCreation=newObject.test(prompt.slice(0,end))&&/(?:修)?改[成为]|换[成为]/.test(between);
-    if(steps.length&&(newObject.test(between)||direction.test(between)&&direction.test(prompt.slice(0,end))))return [];
+    if(steps.length&&(newObject.test(between)||direction.test(between)&&direction.test(prompt.slice(0,end))))return null;
     if(!steps.length||order.test(between)||changeAfterCreation){
+      if(steps.length===1)selection=partSelection(prompt.slice(0,end),between);
       steps.push(color);
     }else if(literal.startsWith('#')&&/^[\s（(:：]*$/.test(between)){
       steps[steps.length-1]=literal; // e.g. 红色 (#DC143C)
-    }else if(color!==steps.at(-1))return [];
+    }else if(color!==steps.at(-1))return null;
     end=match.index+match[0].length;
   }
-  return steps.length>=2?steps:[];
+  if(steps.length<2)return null;
+  if(selection&&steps.length>2)selection={ambiguous:true};
+  return {sequence:steps,selection};
 }
 
 export function modelPlan(prompt){
-  const sequence=orderedColors(prompt);
+  const {sequence=[],selection=null}=orderedColors(prompt)??{};
   const clauses=prompt.split(/[,，。；;!?？！\n]/);
   const readBack=clauses.some(s=>/(?:读回|回读|重新读取|读取(?:保存后|最终)|read(?:\s+(?:it|the (?:model|part)))?[ -]back|re-?read\b)/i.test(s)&&
     !/(?:不要|无需|不用|不必|不需要|不|skip |without )\s*(?:再)?(?:读回|回读|重新读取|read[ -]?back)/i.test(s));
@@ -34,12 +43,21 @@ export function modelPlan(prompt){
     if(/(?:不要|无需|不必|不|取消)绑定(?:到)?(?:当前|所选)?(?:产品|设备|主控)|独立(?:的)?(?:模型|部件|支架)|\b(?:independent|unbound) (?:model|part)\b/i.test(request))binding='independent';
     else if(/(?<![未已])(?:绑定|挂到|安装到)(?:到)?(?:当前|所选)?(?:的)?(?:产品|设备|主控)|\b(?:attach|bind)\b.{0,20}\b(?:product|device|controller)\b/i.test(request))binding='product';
   }
-  return {sequence,readBack,binding};
+  return {sequence,selection,readBack,binding};
 }
 
 function matchesColor(part,color){
   return (part.effectiveColor??part.color)?.toLowerCase()===color.slice(0,7)&&
     (color.length===7||Math.abs((part.effectiveOpacity??part.opacity??1)-parseInt(color.slice(7),16)/255)<1/255);
+}
+
+// Parametric receipts carry normalized, parent-local values. Validating an
+// assembly again can change the last bits of a unit quaternion.
+function sameGeometry(a,b){
+  return a.shape===b.shape&&a.parentId===b.parentId&&['sizeM','positionM','rotation'].every(field=>{
+    const v=a[field],w=b[field];
+    return v===w||Array.isArray(v)&&v.length===w?.length&&v.every((n,i)=>Math.abs(n-w[i])<1e-12);
+  });
 }
 
 // The only source of part identity and material is the successful tool
@@ -59,14 +77,21 @@ function receiptParts({name,stage,value:v}){
 }
 
 export function partEvidence(result,tr){
-  const rec=result?.ok&&receiptParts(result);
+  const rec=result?.ok&&['applied','executed'].includes(result.stage)&&receiptParts(result);
   if(!rec||rec.mesh||!rec.parts?.length)return '';
   const label=rec.parts.length===1?rec.parts[0].id:tr(rec.parts.length+' 个部件',rec.parts.length+' parts');
-  const color=rec.parts[0].color;
-  const swatch=/^#[a-f\d]{6}$/i.test(color)&&rec.parts.every(p=>p.color===color)?color.toUpperCase():null;
+  const colors=new Map();
+  for(const part of rec.parts){
+    if(!/^#[a-f\d]{6}$/i.test(part.color)){colors.clear();break;}
+    const color=part.color.toUpperCase();
+    if(!colors.has(color))colors.set(color,[]);
+    colors.get(color).push(part.id);
+  }
+  const swatch=colors.size===1?colors.keys().next().value:null;
+  const groups=colors.size>1?[...colors].map(([color,ids])=>({color,ids})):[];
   const binding=rec.bodyId?tr('安装到刚体 ','Body mount ')+rec.bodyId:rec.productId?tr('绑定产品 ','Product ')+rec.productId:
     tr('独立模型，未绑定产品','Independent model, no product link');
-  return {label:rec.id+' / '+label,swatch,binding};
+  return {label:rec.id+' / '+label,swatch,groups,binding};
 }
 
 // Require a read from an earlier model turn before overwriting existing
@@ -85,9 +110,10 @@ export function hasPartRead(checkpoint,requestId,modelId,partId){
 }
 
 export function createModelSteps(prompt,controller){
-  const {sequence,readBack,binding}=modelPlan(prompt);
+  const {sequence,selection,readBack,binding}=modelPlan(prompt);
   const required=sequence.length>0||readBack||binding!==null;
   const targets=new Map(),createdModels=new Set();
+  let inventory;
   const key=(id,partId)=>JSON.stringify([id,partId]);
   function forget(id,partId){
     if(!partId)createdModels.delete(id);
@@ -103,7 +129,9 @@ export function createModelSteps(prompt,controller){
     const rec=receiptParts(result);
     if(!rec?.id||!Array.isArray(rec.parts))return;
     const {id,productId,bodyId,mesh,read,created}=rec;
+    if(!read&&selection&&readBack)for(const item of targets.values())if(item.id===id)item.read=false;
     if(name==='model_save'){
+      if(selection&&!inventory)inventory=rec.parts.map(p=>key(id,p.id));
       // A full replacement cannot inherit history from removed parts.
       if(created){forget(id);createdModels.add(id);}
       for(const item of targets.values())if(item.id===id&&!rec.parts.some(p=>p.id===item.partId))forget(id,item.partId);
@@ -113,15 +141,20 @@ export function createModelSteps(prompt,controller){
       if(!partId)continue;
       const k=key(id,partId),last=targets.get(k);
       const color=part.effectiveColor??part.color;
+      const geometry=mesh?null:part;
       if(read){
         if(!last)continue;
-        last.read=last.color===color&&last.productId===productId&&last.bodyId===bodyId&&
+        last.read=last.mesh===mesh&&(mesh||sameGeometry(last.geometry,part))&&last.color===color&&last.productId===productId&&last.bodyId===bodyId&&
           last.opacity===(part.effectiveOpacity??part.opacity??1);
         continue;
       }
-      const track={id,partId,mesh,productId,bodyId,color,opacity:part.effectiveOpacity??part.opacity??1,
+      const track={id,partId,mesh,productId,bodyId,color,geometry,opacity:part.effectiveOpacity??part.opacity??1,
         created:created||!!last?.created,step:last?.step??0,read:false};
       if(sequence.length){
+        if(selection){
+          track.firstMatches=last?.firstMatches??matchesColor(part,sequence[0]);
+          track.unchanged=last?last.unchanged&&last.color===track.color&&last.opacity===track.opacity:true;
+        }
         if(!rec.opacityOnly&&sequence[track.step]&&matchesColor(part,sequence[track.step]))track.step++;
         else if(!track.step||!matchesColor(part,sequence[track.step-1]))track.step=0;
       }
@@ -130,7 +163,6 @@ export function createModelSteps(prompt,controller){
   }
   const bound=item=>!!item.productId&&!item.bodyId;
   function missing(item){
-    if(item.step<sequence.length)return {save:sequence[item.step]};
     if(binding==='product'&&(!bound(item)||controller?.productId&&item.productId!==controller.productId))return {bind:'product'};
     if(binding==='independent'&&(item.productId||item.bodyId||item.mesh))return {bind:'independent'};
     if(readBack&&!item.read)return {read:item.mesh?'model_mesh_inspect':'model_part_read'};
@@ -139,8 +171,24 @@ export function createModelSteps(prompt,controller){
   function pending(){
     if(!required)return null;
     if(!targets.size)return {write:true};
-    for(const item of targets.values()){
+    if(inventory&&(inventory.length!==targets.size||inventory.some(k=>!targets.has(k))))return {scope:true};
+    const items=inventory?inventory.map(k=>targets.get(k)):[...targets.values()];
+    const subset=selection&&selectParts(selection,items);
+    if(selection&&!subset)return {scope:true};
+    // Finish the requested colour changes before suggesting a final read.
+    // A missing preservation check must never prompt a broader repaint.
+    for(const item of items){
+      const {id,partId}=item;
+      if(subset&&!subset.chosen.has(item)){
+        if(!item.unchanged||subset.group.has(item)&&!item.firstMatches)return {id,partId,preserve:true};
+        continue;
+      }
+      if(item.step<sequence.length)return {id,partId,save:sequence[item.step]};
+      if(subset&&!item.firstMatches)return {id,partId,initial:true};
+    }
+    for(const item of items){
       const next=missing(item);
+      if(next?.read&&subset&&!item.mesh&&items.length>1)return {id:item.id,read:next.read};
       if(next)return {id:item.id,partId:item.partId,...next};
     }
     return null;
@@ -158,7 +206,10 @@ export function createModelSteps(prompt,controller){
     explain(tr){
       const next=pending();
       if(!next)return tr('回复与保存或读回记录不符，请核对上方回执。','The reply does not match the save or read-back receipts.');
-      const label=next.id?next.id+' / '+next.partId+' · ':'';
+      const label=next.id?[next.id,next.partId].filter(Boolean).join(' / ')+' · ':'';
+      if(next.scope)return tr('无法确认要改色的部件范围，请核对部件 ID 和数量。','Check which part IDs and how many parts should change.');
+      if(next.preserve)return label+tr('未确认其他部件保留了指定的初始颜色。','The other parts may not have kept their initial colors.');
+      if(next.initial)return label+tr('初次保存的颜色与要求不符。','The first saved color differs from the request.');
       if(next.save){
         const readMissing=readBack&&!targets.get(key(next.id,next.partId))?.read;
         const shade=next.save.toUpperCase();

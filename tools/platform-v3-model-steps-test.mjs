@@ -147,3 +147,89 @@ test('existing color descriptions and separate parts do not invent an additional
   const both={parts:[part(red,'left'),part(blue,'right')]};
   assert.equal(review([save(null,both),read(null,both)],'新增一个模型，左腿改为红色，右腿改为蓝色并读回').unconfirmed,false);
 });
+
+const posts=[1,2,3,4].map(n=>({id:'post-'+n,shape:'cylinder',sizeM:[.01,.03,.01],
+  positionM:[n%2?-.02:.02,.015,n<3?-.02:.02],color:red}));
+const bracket='创建一个托架，先将四根立柱全部保存为红色，再把 post-1、post-2 改成蓝色，最后读回整个托架';
+const initial=save(null,{parts:posts});
+const repaint=(n,color=blue)=>change(null,{part:{...posts[n-1],color},modelId:id});
+const painted=posts.map((p,i)=>i<2?{...p,color:blue}:p);
+const finalRead=read(null,{parts:painted});
+
+test('a partial repaint verifies the named posts only, preserving red siblings and any unrelated base',()=>{
+  for(const p of [bracket,
+    '创建1个托架模型，先保存4根红色立柱，然后仅把前两根改为蓝色，再读回全部',
+    '新建一个支架，先设置四根立柱为 #ff0000，保存后将 post-1 与 post-2 改为 #0000ff，另两根保持红色，最后读回',
+    '创建一个模型。先四根全红，再仅将 post-1 和 post-2 改成蓝色，post-3、post-4 仍为红色。读回。',
+    'Create a bracket with four red posts. Then change only post-1 and post-2 to blue, read it back.',
+  ]){
+    const parts=[{id:'base',color:'#999999'},...posts];
+    const start=save(null,{parts});
+    assert.equal(taskFocus(p).create,true,p);
+    assert.deepEqual(modelPlan(p).sequence,[red,blue],p);
+    assert.match(taskInstructions(p,null,false),/only to the requested subset/,p);
+    const r=review([start],p);
+    assert.deepEqual(r.hintFor(start.requestId)?.nextPartCheck,{id,partId:'post-1',save:blue},p);
+    r.record(repaint(1));
+    assert.deepEqual(r.hintFor('model_part_set')?.nextPartCheck,{id,partId:'post-2',save:blue},p);
+    r.record(repaint(2));
+    assert.deepEqual(r.hintFor('model_part_set')?.nextPartCheck,{id,read:'model_part_read'},p);
+    assert.equal(r.unconfirmed,true,p);
+    r.record(read(null,{parts:[parts[0],...painted]}));
+    assert.equal(r.unconfirmed,false,p);
+    assert.equal(r.verifiedRead,true,p);
+  }
+  const noRead=review([initial,repaint(1),repaint(2)],bracket.split('，最后')[0]);
+  assert.equal(noRead.unconfirmed,false);
+  assert.equal(noRead.verifiedRead,false);
+  assert.equal(noRead.contradicts('已读回。'),true);
+  assert.deepEqual(partEvidence(finalRead,zh=>zh).groups,[
+    {color:'#0000FF',ids:['post-1','post-2']},{color:'#FF0000',ids:['post-3','post-4']},
+  ]);
+  assert.equal(partEvidence(initial,zh=>zh).swatch,'#FF0000');
+  assert.equal(partEvidence({...initial,stage:'accepted'},zh=>zh),'');
+});
+
+test('a blue-only save, missing step, wrong sibling, geometry mismatch or unrelated read cannot certify a bracket',()=>{
+  const complete=[initial,repaint(1),repaint(2)];
+  for(const steps of [
+    [save(null,{parts:painted}),finalRead],
+    [initial,repaint(1),finalRead],
+    [initial,repaint(1),{...repaint(2),ok:false},finalRead],
+    [initial,repaint(1),{...repaint(2),stage:'accepted'},finalRead],
+    [...complete,repaint(3),read(null,{parts:painted.map((p,i)=>i===2?{...p,color:blue}:p)})],
+    [...complete,read(null,{parts:painted.slice(0,2)})],
+    [...complete,read(null,{parts:painted,id:'other'})],
+    [...complete,read(null,{parts:painted.map((p,i)=>i===2?{...p,sizeM:[.01,.01,.01]}:p)})],
+    [...complete,read(null,{parts:painted.map((p,i)=>i===0?{...p,positionM:[0,0,0]}:p)})],
+    [initial,repaint(1),finalRead,repaint(2)],
+    [initial,repaint(1),read(null,{parts:[painted[0],...posts.slice(1)]}),repaint(2),read(null,{parts:[painted[1]]})],
+    [initial,repaint(1),change(null,{modelId:'other',part:painted[1]}),finalRead],
+    [save(null,{parts:posts.slice(0,3)}),repaint(1),repaint(2),read(null,{parts:painted.slice(0,3)})],
+    [...complete,applied('model_part_remove',{modelId:id,partId:'post-4'}),finalRead],
+  ]){
+    const r=review(steps,bracket);
+    assert.equal(r.unconfirmed,true);
+    assert.equal(r.verifiedRead,false);
+  }
+  // The original one-part case must not gain credit from the four-post case.
+  assert.equal(review([save(blue)],prompt).unconfirmed,true);
+  for(const scope of ['其中两根','左侧两根','除 post-3、post-4 之外的两根','post-1、post-7']){
+    const ambiguous=review([initial],bracket.replace('post-1、post-2',scope));
+    assert.equal(ambiguous.unconfirmed,true);
+    assert.equal(ambiguous.hintFor('model_save')?.nextPartCheck?.save,undefined);
+    assert.match(ambiguous.explain(zh=>zh),/范围/);
+  }
+});
+
+test('do not turn a narrow instruction into all, or narrow an explicit all-parts edit',()=>{
+  const named='新建托架模型，先把四根立柱设为红色，再把 post-2、post-4 改成蓝色，读回';
+  const changed=posts.map((p,i)=>i%2?{...p,color:blue}:p);
+  const r=review([initial,repaint(2)],named);
+  assert.deepEqual(r.hintFor('model_part_set')?.nextPartCheck,{id,partId:'post-4',save:blue});
+  r.record(repaint(4));r.record(read(null,{parts:changed}));
+  assert.equal(r.unconfirmed,false);
+  const all=bracket.replace('post-1、post-2','所有立柱');
+  assert.equal(review([initial,repaint(1),repaint(2),finalRead],all).unconfirmed,true);
+  assert.equal(review([initial,...posts.map((p,i)=>repaint(i+1)),read(null,{parts:posts.map(p=>({...p,color:blue}))})],all).unconfirmed,false);
+});
