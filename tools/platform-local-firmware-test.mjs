@@ -13,6 +13,9 @@ const fail=(fn,code)=>assert.rejects(fn,e=>e.code===code,code);
 let inspect=await inspectLocalBuild([config(),boot,part,app]);assert.equal(inspect.segments.length,3);assert.deepEqual(inspect.segments.map(x=>x.offset),[0,0x9000,0x20000]);assert.equal(inspect.flashSizeBytes,flashBytes);
 inspect=await inspectLocalBuild([config(),app]);assert.deepEqual(inspect.missingFiles,['bootloader/bootloader.bin','partition_table/partition-table.bin']);
 await fail(()=>assembleLocalFirmware({format:'build',files:[config(),app]},opts),'LOCAL_FILES_MISSING');
+await fail(()=>inspectLocalBuild([config({flash_files:{'0x0':'a/custom.bin','0x20000':'b/custom.bin'}}),app]),'AMBIGUOUS_BUILD_FILE');
+assert.equal((await inspectLocalBuild([config({flash_files:{'0x0':'a/custom.bin','0x20000':'b/custom.bin'}}),
+  file('custom.bin',image(),'a/custom.bin'),file('custom.bin',image(),'b/custom.bin')])).segments.length,2);
 const events=[];let merged=await assembleLocalFirmware({format:'build',files:[config(),boot,part,app]},{...opts,onRead:e=>events.push(e)});assert.equal(merged.partitionTableOffset,0x9000);assert.equal(merged.data[0x10000],255);assert.equal(merged.data[0x20000],0xe9);assert.equal(events.length,6);validateMergedImage(merged.data,'stopwatch',flashBytes,{partitionTableOffset:0x9000});
 const selectedTarget={board:'stackchan',flashMb:16};
 assert.equal(await checkTargetImport({format:'build',files:[config(),boot,part,app]},selectedTarget),true);

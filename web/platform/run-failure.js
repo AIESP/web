@@ -50,6 +50,9 @@ export function downloadFailureMessage(error) {
 // Preserve a bounded, localizable cause through the registry. Never reflect
 // native messages, provider payloads, serial text or URLs into tool results.
 const publicMessages = {
+  LOCAL_FILES_MISSING:'Some binaries in flasher_args.json are missing. Add the missing BIN files in Firmware → Local files or select the entire build folder.',
+  AMBIGUOUS_BUILD_FILE:'Different build paths use the same filename. Select the entire build folder to match files by path.',
+  BUILD_CONFIG_REQUIRED:'Select one flasher_args.json and the binary files it lists.',
   SYSTEM_RUN_FAILED:'The electromechanical simulation stopped. Check run_read for the last sample.',
   FLIGHT_FAILED:'The flight simulation stopped.',
   EMULATOR_STOPPED:'The emulator stopped unexpectedly. The cause is unknown.',

@@ -1,3 +1,4 @@
+import {ACCESSORIES} from './accessory-evidence.js';
 import {accessoryPoweredPath, buttonControls} from '../accessory-routing.js';
 import {ENVIRONMENT_FIELDS, validEnvironment} from '../environment-input.js';
 
@@ -220,6 +221,14 @@ export async function runAccessoryTest({api, project, targetId, request, signal,
     const artifacts = firmwareIdentity(state);
     if (!booted(state) || !artifacts.length) throw fail('TEST_NOT_RUNNING', 'Load and start the firmware before testing.');
     const base = {version:1, ...context,...(context?.targetId?{controllerId:context.targetId}:{}), target:target.id, productId:state.scene?.productId, artifacts};
+    if (target.route && Object.hasOwn(ACCESSORIES, target.route.model)) {
+      base.model = target.route.model;
+      if (Number.isInteger(target.route.pin)) base.pin = target.route.pin;
+    }
+    // Keep the exact segment offsets and hashes available for the same
+    // source-to-image check as run_assert_serial, without reference paths.
+    if(request.mode!=='range'&&state.firmware?.localLayout?.segments)
+      base.segments=state.firmware.localLayout.segments.map(({offset,sha256})=>({offset,sha256}));
     if (request.mode === 'range') {
       const expectation = outputRange(target, request);
       const current = ['pca9685','actuator','roller485-lite'].includes(target.kind)

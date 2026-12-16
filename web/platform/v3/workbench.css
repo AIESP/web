@@ -345,9 +345,23 @@ body[data-workbench-version="3"] .v3-workspace.viewer-immersive.viewer-chrome-hi
   .v3-accessory-library .v3-accessory-search { min-height: 44px; font-size: 13px; }
   .v3-accessory-library #add-accessory { font-size: 13px; }
 }
-/* Keep unfinished firmware status and errors visible. The idle hint obscures the lower arc while modelling. */
-.v3-models-panel:has(#runtime-badge:is(.idle,.configured,.ready)) #screen-empty,
+/* Keep firmware guidance in the device controls, clear of the shared viewer. */
+.v3-device-panel .transport .screen-empty{position:static;display:flex;align-items:center;gap:12px;flex:1;min-width:0;max-width:none;padding:0 6px 0 0;text-align:left;pointer-events:auto}
+.v3-device-panel .transport .screen-empty strong{font-weight:600;color:var(--ink);margin:0;font-size:12px;line-height:1.5}
+.v3-device-panel .transport .screen-empty span{color:var(--secondary,#476153);font-size:11px;line-height:1.4}
+.v3-device-panel .transport .screen-empty button{flex:none}
+.v3-scene-panel #runtime-badge:is(.idle,.configured){visibility:hidden}
+.v3-device-panel:not(:has(>.viewer-area,>#device-stage)) #screen-empty,
 .v3-device-panel:has(#scene-mount[data-imported-mesh-preview]) #screen-empty{display:none}
+@media(max-width:767px){
+  .v3-device-panel .transport .screen-empty{gap:6px}
+  .v3-device-panel .transport .screen-empty button{padding:6px;font-size:11px;min-height:36px}
+}
+@media(max-width:480px){
+  .v3-device-panel .transport:has(.screen-empty:not([hidden])){max-height:none}
+  .v3-device-panel .transport .screen-empty:has(button:not([hidden])) span{display:none}
+  .v3-device-panel .transport .screen-empty button{max-inline-size:72px;white-space:normal}
+}
 .v3-drive-bar{display:none;position:relative;z-index:4;flex:0 0 auto;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--line);background:#f5f7f3}
 body:has(.v3-space-button[data-workspace="simulate"][aria-pressed="true"]) .v3-drive-bar{display:flex}
 .v3-drive-actions{display:flex;gap:6px;flex-wrap:wrap}
@@ -510,10 +524,34 @@ body:has(.v3-space-button[data-workspace="simulate"][aria-pressed="true"]) .v3-d
 .v3-object-count { background:#e5f2e9; color:var(--green-dark); border-radius:10px; font-size:11px; font-weight:650; padding:2px 8px; }
 .v3-draft-actions { margin-top:8px; font-size:11px; color:var(--muted); }
 .v3-draft-actions button { margin-left:auto; }
+.v3-wiring-notice:not([hidden]) { display:flex; flex-wrap:wrap; gap:6px; padding:9px; margin-top:8px; border-radius:7px; background:var(--green-soft,#e9f5ed); }
+.v3-wiring-notice>span { flex:1 0 100%; font-size:11px; line-height:1.5; color:var(--green-dark); }
+.v3-wiring-notice>.v3-button { flex:auto; padding:5px 6px; font-size:11px; }
+@media(max-width:767px){
+  .v3-wiring-notice>.v3-button,.v3-panel-content .assembly-toolbar [data-assembly-apply] { min-height:40px; font-size:12px; }
+}
 .v3-accessory-objects .v3-object[aria-pressed=true]{ background:#e4f3e9; box-shadow:inset 3px 0 #257956; }
 .v3-object-caption { display:grid; gap:3px; min-width:0; text-align:left; overflow-wrap:anywhere; }
 .v3-object-caption small { color:#587060; font-size:10px; }
-.v3-test-owner { display:block; margin-bottom:8px; color:var(--green-dark); }
+.v3-test-owner { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; color:var(--green-dark); overflow-wrap:anywhere; }
+.v3-object-row>.v3-check-accessory { flex:none; min-height:26px; padding:3px 6px; color:var(--green-dark); font-size:11px }
+.v3-tests-panel { container-type:inline-size; container-name:checks; }
+.v3-tests-panel form[data-accessory-tests] { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
+.v3-tests-panel :is(.v3-test-subject,.v3-test-params) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:8px; align-items:end; }
+.v3-tests-panel .v3-test-subject { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
+.v3-tests-panel .v3-test-params .v3-test-params { display:contents; }
+.v3-tests-panel .v3-test-params:empty { display:none; }
+.v3-tests-panel form .v3-field { margin:0; min-width:0; }
+.v3-tests-panel .v3-field :is(select,input) { width:100%; min-width:0; height:32px; font-size:12px; }
+.v3-tests-panel form .helper { margin:0; font-size:11px; overflow-wrap:anywhere; }
+.v3-tests-panel .v3-test-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.v3-tests-panel .v3-test-actions .helper:empty { display:none; }
+.v3-tests-panel .v3-test-result { flex:1 1 235px; min-width:0; font:inherit; font-variant-numeric:tabular-nums; line-height:1.5; margin:0; padding:8px 12px;
+  background:var(--green-soft); border-inline-start:3px solid var(--green); border-radius:5px; color:var(--ink); }
+.v3-tests-panel .v3-test-result[data-outcome=failed] { border-color:var(--error,#b0342d); background:var(--error-bg,#fff1ed); }
+.v3-tests-panel .v3-test-result[data-outcome=unverified] { border-color:var(--warn-line,#cf8723); background:var(--warn-bg,#fff8e7); }
+@container checks (min-width:480px) { .v3-tests-panel .v3-test-expectation { grid-column:span 2; } }
+@container checks (max-width:479px) { .v3-tests-panel .v3-test-subject { grid-template-columns:minmax(0,1fr); } }
 
 .v3-starter-dialog :is(.v3-starter-board,.v3-starter-options)[hidden]{display:none}
 .v3-starter-dialog .v3-starter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:none;padding:0;margin:0 0 14px;gap:8px;min-width:0}

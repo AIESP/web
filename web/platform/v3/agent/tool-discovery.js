@@ -1,7 +1,9 @@
 import {patternIntent,caseIntent,sketchIntent,sketchCutEdit,requestedDimensions} from './part-intent.js';
 
 const clone=value=>structuredClone(value);
-export const mentionsLap=text=>/(?:\blaps?\b|drive (?:in )?a circle|绕圈|绕[一1]周|跑圈|[一1]圈|定圆|圈速|停车|playground_lap_)/i.test(text);
+const courseArea=/场地|场景|试验场|定圆|路口|道路|交叉口|路权|停车场|信号灯|隧道|匝道|发卡弯|盘山|海底|水域|浅礁|暗礁|礁洞|无人机赛|试飞场|雨夜湿路|雾中降雪|\b(?:playground|junction|intersection|roundabout|hairpin|circuit|underpass|test course|test area|scenario)\b/i;
+export const mentionsLap=text=>/(?:\blaps?\b|drive (?:in )?a circle|绕圈|绕[一1]周|跑圈|[一1]圈|定圆|圈速|playground_lap_)/i.test(text)||
+  /停车/.test(text)&&!courseArea.test(text);
 const invalid=message=>{throw Object.assign(new Error(message),{code:'INVALID_TOOL_DISCOVERY'});};
 const namesPattern=/^[A-Za-z][A-Za-z0-9_.-]{0,95}$/;
 const fileTools=['project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files'];
@@ -31,9 +33,12 @@ const topics=[
   {terms:source,names:['firmware_status','firmware_build','firmware_load','run_read','run_assert_serial','run_start','controller_list']},
   {terms:/gltf|glb|stl|obj\b|sketchup|导入模型|import.*(mesh|model)/i,names:['model_context','model_mesh_import','model_mesh_inspect','model_mesh_edit','model_select','model_mesh_sources']},
   {terms:assembly,names:modelCreate},
+  {terms:courseArea,names:['playground_course','playground_view','playground_status','playground_presets','playground_configure','playground_capture']},
   {terms:/camera|photo|lidar|image|摄像|相机|照片|拍照|雷达/i,names:['playground_status','playground_capture','playground_lidar_scan','playground_camera_input','playground_view','playground_configure']},
   {terms:/serial commands?|serial buttons?|serial shortcuts?|快捷指令|串口指令|常用指令|串口按钮/i,names:['serial_commands_read','serial_commands_set','run_send_serial','run_assert_serial']},
   {terms:/sensor|signal|telemetry|serial|current|rpm|传感器|信号|转速|遥测|电压|电流|波形|扭矩|力矩|串口/i,names:['run_signals','run_read','run_send_serial','run_assert_serial','system_trace','controller_list']},
+  // “测试配件” must resolve the test target before generic field trials can fill the first tool offer.
+  {terms:/外接按[钮键]|配件测试|(?:测试|检查|验证)(?:一下)?(?:当前|已连接的)?(?:配件|外设)|\b(?:external button|accessory test|test (?:the )?accessory)\b/i,names:['accessory_test_targets','accessory_test','run_read','controller_list']},
   {terms:/trial|retest|repeat|threshold|displacement|measure|测试|复测|起点|判定|路程|位移|车速|测速|测量/i,names:['playground_trial_read','playground_trial_start','playground_trial_finish','playground_reset_start','playground_status','playground_configure','run_pause','run_start']},
   {terms:/playground|scenario|course|environment|场地|场景|环境|无人机|水下|小车|道路/i,names:['playground_presets','playground_configure','playground_status','playground_course','playground_view','playground_capture']},
   {terms:/motor|servo|voltage|battery|joint|torque|电机|舵机|电压|电池|关节|力矩/i,names:['system_observe','system_trace','accessory_test_targets','accessory_test','system_mount_targets','system_device_fault','system_environment','actuator_presets','actuator_create','system_example','system_validate','system_apply','system_control_example','system_control_install']},
@@ -115,6 +120,9 @@ export function requestsSketchStl(prompt){
 export function taskFocus(prompt) {
   const text=objective(modelObjective(prompt));
   const lap=mentionsLap(text);
+  // Looking at a junction or a test pad need not move the vehicle or
+  // configure a venue. Explicit preview-only requests get no write tools.
+  const previewOnly=courseArea.test(text)&&/(?:[仅只](?:需|要|想)?(?:预览|查看|看|定位)|\bpreview only\b|\bonly preview\b)/i.test(text);
   const ready=lap&&/准备好|能不能|能否|条件|怎么|如何|可[以否]|先别|别开车|能跑(?:[一1]圈)?吗|\b(?:ready|readiness|can|how|requirements?)\b/i.test(text);
   // StopWatch is both a product name and a programming task. Prefer the
   // explicit action, e.g. "为秒表做一个外壳" or "添加贴纸到外壳".
@@ -125,12 +133,12 @@ export function taskFocus(prompt) {
     (!source.test(text)||text.search(recolor)<text.search(source));
   // An instruction to inspect only also restricts the task's allowlist.
   // Do not mistake writing a driver for a read-only register for that request.
-  const readOnly=/(?:^|[\s,.;?!，。？！；：:])(?:请)?(?:只读(?=$|[\s,.;?!，。？！；：:]|检[查测]|查[看询]|分析)|只(?:要)?查[看询]|不要改项目(?=$|[\s,.;?!，。？！；：:])|inspect only\b|read[ -]only(?=$|[,.;?!：:]|\s+(?:inspect(?:ion)?|review|check|task)\b))/i.test(prompt);
+  const readOnly=previewOnly||/(?:^|[\s,.;?!，。？！；：:])(?:请)?(?:只读(?=$|[\s,.;?!，。？！；：:]|检[查测]|查[看询]|分析)|只(?:要)?查[看询]|不要改项目(?=$|[\s,.;?!，。？！；：:])|inspect only\b|read[ -]only(?=$|[,.;?!：:]|\s+(?:inspect(?:ion)?|review|check|task)\b))/i.test(prompt);
   const smallEdit=!readOnly&&/(?:修改|只改|更改|仅把|换成|改成|改为|替换|(?:加|添加|增加|插入|删掉|删除)(?:一|1)行|\b(?:edit|change|replace)\b)/i.test(prompt)&&
     skipBuild.test(prompt)&&!requestsBuild(prompt);
   const resize=!create&&!readOnly&&!source.test(text)&&(sketchCutEdit(text)||/(?:修改|调整|改为|改成|设为|设置为|调到|\b(?:edit|change|set|adjust)\b)/i.test(text)&&
     requestedDimensions(text).length>0);
-  return {lap,ready,create,color,resize,readOnly,smallEdit,capture:screenshots.test(text),source:(source.test(text)||timer)&&!create&&!color};
+  return {lap,ready,create,color,resize,readOnly,previewOnly,smallEdit,capture:screenshots.test(text),source:(source.test(text)||timer)&&!create&&!color};
 }
 
 export function discoveryToolDefinition(name='tool_search') {
@@ -160,7 +168,8 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
   const restored=saved?validateSaved(saved,entries):null,searchName=restored?.searchName??uniqueSearchName(entries),searchTool=discoveryToolDefinition(searchName);
   const text=objective(prompt),focus=taskFocus(prompt);
   const wantsStl=!focus.readOnly&&!focus.source&&requestsSketchStl(prompt);
-  const initial=focus.lap&&!focus.source?focus.ready?['playground_lap_status']:lapTools
+  const initial=focus.previewOnly?['playground_course','playground_view','playground_status','playground_capture']
+    :focus.lap&&!focus.source?focus.ready?['playground_lap_status']:lapTools
     :wantsStl&&!focus.create&&!focus.color&&!focus.resize?
       ['model_context','model_part_read','model_part_stl','project_context']
     :!focus.source&&(focus.create||focus.resize)&&sketchIntent(text)&&!caseIntent(text)&&known.has('model_extrude')?
@@ -187,7 +196,7 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
     if(!focus.readOnly&&!focus.source&&!focus.resize&&(caseIntent(text)||/圆形外壳|秒表.{0,12}外壳|stopwatch.{0,16}(?:外壳|case)|round case/i.test(text)))offer(['model_context','model_case_create','model_part_read']);
     if(!focus.readOnly&&!focus.source&&patternIntent(text))offer(['model_context','model_part_read','model_part_pattern']);
     if(requestsSerialCheck(prompt))offer(['run_read','run_assert_serial']);
-    if(focus.lap&&!focus.ready)offer(lapTools);
+    if(focus.lap&&!focus.ready&&!focus.previewOnly)offer(lapTools);
     if(focus.lap&&focus.ready)offer(['playground_lap_status']);
     if(/(?:[23]\s*d|二维|三维|立体)/i.test(text))offer(['workbench_device_view']);
     // “Keep the startup log” may precede a second instruction to run

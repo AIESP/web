@@ -318,6 +318,18 @@ function mountConsole(options){
       }
       picker.update(targets,selected,projectId);
     },
+    inspectSerial(id,address){
+      if(![...picker.select.options].some(option=>option.value===id))return false;
+      if(root.dataset.controllerId!==id)picker.pin(id);
+      if(root.dataset.controllerId!==id||![...port.options].some(option=>option.value===address&&!option.disabled))return false;
+      // Reuse the console's regular port-change path. It preserves unsent
+      // text per port and source, log filters and line endings.
+      if(port.value!==address){
+        port.value=address;
+        port.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));
+      }
+      return active?.port===address;
+    },
     dispose(){
       picker.dispose();
       for(const item of stores.values())item.off?.();
@@ -336,7 +348,7 @@ export function mountInstruments(options){
       scope.update(targets,selected,projectId);
       serial?.update(targets,selected,projectId);
     },
-    inspect:scope.inspect,followJoint:scope.followJoint,
+    inspect:scope.inspect,followJoint:scope.followJoint,inspectSerial:serial?.inspectSerial,
     dispose(){scope.dispose();serial?.dispose();},
   };
 }

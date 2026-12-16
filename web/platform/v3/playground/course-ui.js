@@ -1,182 +1,223 @@
 import {courseScenarioGroups,courseScenarios,resolveCourseScenario} from './scenario-catalog.js';
+import {PLAYGROUND_FIELDS,plannedPlayground} from './presets.js';
+import {openCourseBrowser} from './course-browser.js';
 
-export function mountGroundCourse({container,create,button,tr,onView,onSelect,onReset,onTrials,onError=()=>{},network}) {
+// Use the configuration tool's own defaults. Selecting a card never writes them.
+export function plannedCourseChanges(current,scenarioId,tr){
+  if(!current||scenarioId===current.scenarioId)return [];
+  const next=plannedPlayground(current,{id:current.id,scenarioId});
+  const result=[];
+  for(const [key,value] of Object.entries(next.parameters)){
+    if(value!==current.parameters[key]){
+      result.push(tr(...PLAYGROUND_FIELDS[key].title)+' '+current.parameters[key]+' → '+value);
+    }
+  }
+  const sun=next.lights.find((light,index)=>light.type==='sun'&&current.lights[index]?.enabled!==light.enabled);
+  if(sun)result.push(sun.enabled?tr('开启太阳光','Sun on'):tr('关闭太阳光','Sun off'));
+  return result;
+}
+
+export function mountGroundCourse({container,create,button,tr,onView,onSelect,onReset,onTrials,onChange,onError=()=>{},network}) {
   const doc=container.ownerDocument;
-  const stylesheet=new URL('./course-ui.css',import.meta.url).href;
-  if (![...doc.querySelectorAll('link[rel="stylesheet"]')].some(link => link.href===stylesheet)) {
-    const link=doc.createElement('link');
-    link.rel='stylesheet';link.href=stylesheet;
-    doc.head.append(link);
+  for(const file of ['course-ui.css','course-browser.css']){
+    const stylesheet=new URL(file,import.meta.url).href;
+    if(![...doc.querySelectorAll('link[rel="stylesheet"]')].some(link=>link.href===stylesheet)){
+      const link=doc.createElement('link');link.rel='stylesheet';link.href=stylesheet;doc.head.append(link);
+    }
   }
   const root=create('section',null,'v3-ground-course');
-  const category=create('select');
-  const scenario=create('select');
+  const browse=button('',openBrowser,'v3-button v3-browse-course');
+  browse.setAttribute('aria-haspopup','dialog');
+  const category=create('select'),scenario=create('select');
   category.setAttribute('aria-label',tr('项目类别','Test category'));
   scenario.setAttribute('aria-label',tr('测试项目','Vehicle test'));
   const goal=create('p',null,'v3-ground-course-goal');
   const details=create('dl',null,'v3-ground-course-details');
   const explanation=create('details',null,'v3-ground-course-explanation');
   explanation.append(create('summary',tr('条件与观察指标','Setup and measurements')));
-  const zoneValue=create('dd');
-  const triggerValue=create('dd');
-  const metricsValue=create('dd');
+  const zoneValue=create('dd'),triggerValue=create('dd'),metricsValue=create('dd');
   const preparation=create('p',null,'v3-muted v3-ground-course-preparation');
   const status=create('output',null,'v3-muted v3-ground-course-status');
-  const actions=create('div',null,'v3-playground-commands');
-  const locate=button(tr('只查看区域','View area only'),() => perform('view'),'v3-button v3-quiet');
-  const activate=button(tr('设置起点与环境','Set start and conditions'),() => perform('select'),'v3-button');
-  locate.title=tr('只移动旁观相机，不改变载具位置与环境。','Moves the observer camera; vehicle position and conditions stay as configured.');
-  activate.title=tr('将支持场地物理的载具放到测试起点，并恢复本项测试的环境基线。','Places supported vehicles at the test start and applies the test baseline conditions.');
+  const difference=create('div',null,'v3-course-difference');
+  const changes=create('details'),keepLabel=create('label'),keep=create('input');
+  keep.type='checkbox';
+  keepLabel.append(keep,create('span',tr('保留当前环境与光源','Keep current conditions and lights')));
+  difference.append(changes,keepLabel);
+  const actions=create('div',null,'v3-course-actions');
+  const locate=button(tr('只查看区域','View area only'),()=>perform('view'),'v3-button v3-quiet');
+  const activate=button('',()=>perform('select'),'v3-button v3-primary');
+  locate.title=tr('重新定位旁观相机，保留载具位置与环境。','Reframe the observer. Keep the vehicle and conditions.');
   const trials=button(tr('场地测试','Course tests'),()=>onTrials?.(),'v3-button v3-quiet');
   trials.hidden=!onTrials;
-  let phase='',ready=false,recording=false,guided=false;
-  let current=null,selectedId='straight-lane',activeId=null,busy=false,disposed=false;
-  let currentNetwork=network;
-
-  const option=(value,title) => {
-    const node=create('option',title);
-    node.value=value;
-    return node;
+  let phase='',ready=false,recording=false,guided=false,timeline=false;
+  let current=null,selectedId='',activeId=null,previewId=null,busy=false,disposed=false,projectId=null;
+  let currentNetwork=network,selected=null,applied=null,browser=null,epoch=0;
+  const option=(value,title)=>{
+    const node=create('option',title);node.value=value;return node;
   };
-  const label=(title,input) => {
-    const node=create('label',null,'v3-field');
-    node.append(create('span',title),input);
-    return node;
+  const label=(title,input)=>{
+    const node=create('label',null,'v3-field');node.append(create('span',title),input);return node;
   };
   details.append(create('dt',tr('测试区域','Test area')),zoneValue,
     create('dt',tr('触发条件','Trigger')),triggerValue,
     create('dt',tr('观察指标','Measurements')),metricsValue);
-  actions.append(locate,activate,trials);
+  actions.append(activate,locate,trials);
   explanation.append(details,preparation);
   status.setAttribute('role','status');
-  root.append(label(tr('项目类别','Test category'),category),label(tr('测试项目','Vehicle test'),scenario),
-    goal,actions,status,explanation);
+  root.append(browse,label(tr('项目类别','Test category'),category),label(tr('测试项目','Vehicle test'),scenario),
+    goal,status,difference,actions,explanation);
   root.hidden=true;
   container.append(root);
 
-  function selection() {
-    return resolveCourseScenario(selectedId,currentNetwork);
+  function openBrowser(){
+    if(disposed||busy||!current)return;
+    browser?.close();
+    browser=openCourseBrowser({doc,preset:currentNetwork,selectedId,activeId,tr,create,button,onPreview:id=>{
+      select(id);return perform('view');
+    }});
   }
-
-  function fillScenarios() {
-    const groups=courseScenarioGroups(currentNetwork).filter(group => !category.value || group.id===category.value);
-    const available=groups.flatMap(group => group.scenarios);
-    if (!available.length) return;
-    if (!available.some(item => item.id===selectedId)) selectedId=available[0].id;
-    scenario.replaceChildren(...groups.map(group => {
-      const node=create('optgroup');
-      node.label=tr(...group.name);
-      node.append(...group.scenarios.map(item => option(item.id,tr(...item.name))));
-      return node;
-    }));
-    scenario.value=selectedId;
-    renderSelection();
-  }
-
-  function renderSelection() {
-    const item=selection();
-    goal.textContent=tr(...item.goal);
-    zoneValue.textContent=item.zone ? tr(...item.zone.name) : tr('测试区域不可用','Test area unavailable');
-    triggerValue.textContent=tr(...item.trigger);
-    metricsValue.textContent=tr(...item.metrics);
-    preparation.textContent=tr('测试条件需配置','Required setup')+' · '+item.preparation
-      .map(value => tr(...value.name)).join(tr('、',', '));
-    preparation.textContent+=' · '+tr('首次设置起点会应用本项环境。回到起点会保留环境和固件，只重置位置、速度及道路交通。测试按你填写的范围判定。',
-      'The first placement applies the scenario conditions. Returning resets pose, speed and road traffic while keeping firmware and environment. Only user-defined limits are graded.');
-    const active=activeId===selectedId;
-    if(item.id==='circle-lap')preparation.textContent=tr(
-      '选择「跑一圈」可用 Stackoma V6 双主控固件测试。车辆放大 10 倍，半径 5.5 m。依次通过三个检查点，径向偏差不超过 1.15 m，70 秒内过线，在起点 0.8 m 内停稳。',
-      'Run one lap uses the Stackoma V6 firmware at 10× scale on a 5.5 m radius. Pass all three checkpoints, stay within 1.15 m of the centreline, cross in 70 s and stop within 0.8 m of the start.');
-    locate.disabled=busy || !item.view;
-    activate.disabled=busy || guided || !item.zone || active&&(!onReset||!ready||recording);
-    trials.disabled=busy||!active;
-    category.disabled=scenario.disabled=busy;
-    activate.textContent=active ? phase==='running'?tr('暂停并回到起点','Pause and return'):tr('回到起点','Return to start') : tr('设置起点与环境','Set start and conditions');
-    activate.title=active?tr('保留固件、仿真时间、电量与环境，恢复载具起点。','Keep firmware, time, battery and conditions while repositioning the vehicle.')
-      :tr('设置起点并恢复本项环境基线','Set the start and restore scenario conditions');
-    status.dataset.scenarioState=active?'configured':'preview';
-    status.textContent=busy
-      ? tr('正在更新场景…','Updating the scene…')
-      : item.zone ? active
-        ? guided&&!recording?tr('正在准备绕圈，点击「取消」可结束。','Preparing the lap. Select Cancel to stop.')
-          :guided?tr('正在记录轨迹，点击「停车」可中止绕圈。','Recording the lap. Use Stop to interrupt it.')
-          :recording?tr('正在记录。请在场地测试中结束记录后再回到起点。','Finish recording in Course tests before returning.')
-          :!ready?tr('已保存起点，等待支持该场地的载具提供物理读数。','Start saved. Waiting for compatible vehicle physics.')
-          :phase==='running'?tr('仿真运行中，可以开始记录数据。','Simulation running. Ready to record.')
-          :phase==='paused'?tr('已暂停。继续运行或回到起点复测。','Paused. Resume or return to the start for a new trial.')
-          :tr('起点已就绪。可先开始记录，再启动仿真。','Start ready. Record, then run the simulation.')
-        : tr('尚未设置此起点。只查看区域不会移动车辆；设置起点后再运行。','This start is not configured. Viewing the area does not move the vehicle; set the start before running.')
-      : tr('此场地缺少对应的道路区域。','The required road area is missing from this course.');
-  }
-
-  async function perform(kind) {
-    if (disposed || busy || !current) return;
-    const item=selection();
-    busy=true;
-    renderSelection();
-    try {
-      if (kind==='view') await onView(item.view,item);
-      else if(item.id===activeId&&onReset)await onReset();
-      else await onSelect(item);
-    } catch (error) {
-      if (disposed) return;
-      status.textContent=error?.message ?? String(error);
-      onError(error);
-      return;
-    } finally {
-      busy=false;
-      if (!disposed) {
-        category.disabled=scenario.disabled=false;
-        locate.disabled=!item.view;
-        activate.disabled=guided || !item.zone || activeId===selectedId&&(!onReset||!ready||recording);
-        trials.disabled=activeId!==selectedId;
-      }
-    }
-    if (!disposed) renderSelection();
-  }
-
-  category.addEventListener('change',fillScenarios);
-  scenario.addEventListener('change',() => {
-    selectedId=scenario.value;
-    renderSelection();
-  });
-  function fillCategories() {
+  function fillCategories(){
+    const count=courseScenarios(currentNetwork).length;
+    browse.textContent=tr('地图与搜索 · '+count+' 项','Map and search · '+count+' tests');
     category.replaceChildren(option('',tr('全部项目','All tests')),...courseScenarioGroups(currentNetwork)
       .map(group=>option(group.id,tr(...group.name))));
   }
-  fillCategories();fillScenarios();
-  return {
-    runtime(nextPhase,nextReady,nextRecording,nextGuided=false){
-      if(phase===nextPhase&&ready===nextReady&&recording===nextRecording&&guided===nextGuided)return;
-      guided=nextGuided;
-      phase=nextPhase;ready=nextReady;recording=nextRecording;
-      if(!disposed&&!root.hidden&&!busy)renderSelection();
-    },
-    update(config,nextNetwork=currentNetwork) {
-      if (disposed) return;
-      const changed=currentNetwork?.id!==nextNetwork?.id;
-      current=config;
-      currentNetwork=nextNetwork;
-      root.hidden=!config||!courseScenarios(currentNetwork).length;
-      if (root.hidden) return;
-      if (changed) {selectedId='';activeId=null;fillCategories();}
-      const nextId=config?.scenarioId;
-      if (nextId && nextId!==activeId) {
-        const item=resolveCourseScenario(nextId,currentNetwork);
-        selectedId=nextId;
-        category.value=item.category;
-      }
-      activeId=nextId ?? null;
-      fillScenarios();
-    },
-    select(id) {
-      const item=resolveCourseScenario(id,currentNetwork);
+  function fillScenarios(){
+    const groups=courseScenarioGroups(currentNetwork).filter(group=>!category.value||group.id===category.value);
+    const available=groups.flatMap(group=>group.scenarios);
+    if(!available.length)return;
+    if(!available.some(item=>item.id===selectedId))selectedId=available[0].id;
+    scenario.replaceChildren(...groups.map(group=>{
+      const node=create('optgroup');node.label=tr(...group.name);
+      node.append(...group.scenarios.map(item=>option(item.id,tr(...item.name))));
+      return node;
+    }));
+    scenario.value=selectedId;
+    describe();
+  }
+  function describe(){
+    selected=resolveCourseScenario(selectedId,currentNetwork);
+    goal.textContent=tr(...selected.goal);
+    zoneValue.textContent=selected.zone?tr(...selected.zone.name):tr('测试区域不可用','Test area unavailable');
+    triggerValue.textContent=tr(...selected.trigger);
+    metricsValue.textContent=tr(...selected.metrics);
+    preparation.textContent=tr('测试条件需配置','Required setup')+' · '+selected.preparation
+      .map(value=>tr(...value.name)).join(tr('、',', '));
+    preparation.textContent+=' · '+tr('启动会运行当前固件。测试按你填写的范围判定。回到起点会重置位置、速度及道路交通，保留固件、时间、电量和环境。',
+      'Start runs your firmware. Only the limits you set are graded. Return resets pose, speed and road traffic, keeping firmware, time, battery and conditions.');
+    if(selected.id==='circle-lap')preparation.textContent=tr(
+      '选择「跑一圈」可用 Stackoma V6 双主控固件测试。车辆放大 10 倍，半径 5.5 m。依次通过三个检查点，径向偏差不超过 1.15 m，70 秒内过线，在起点 0.8 m 内停稳。',
+      'Run one lap uses the Stackoma V6 firmware at 10× scale on a 5.5 m radius. Pass all three checkpoints, stay within 1.15 m of the centreline, cross in 70 s and stop within 0.8 m of the start.');
+    const delta=plannedCourseChanges(current,selectedId,tr);
+    difference.hidden=!delta.length;
+    changes.replaceChildren(create('summary',tr('将调整 '+delta.length+' 项条件',delta.length+' changes to review')),
+      ...delta.map(label=>create('p',label)));
+    keep.checked=false;
+    refresh();
+  }
+  function select(id){
+    const item=resolveCourseScenario(id,currentNetwork);
+    if(selectedId!==id){
       selectedId=id;
       category.value=item.category;
       fillScenarios();
-      return item;
+    }
+    return selected;
+  }
+  function nextStep(active){
+    if(busy)return tr('正在更新场景…','Updating the scene…');
+    if(!selected.zone)return tr('此场地缺少对应的区域。','This area is missing.');
+    const start=applied?tr('起点仍在「','Start remains at “')+tr(...applied.name)+tr('」。','”.'):tr('尚未设置起点。','No start set.');
+    const view=previewId===selectedId?tr('仅预览。','Preview only. '):tr('选项目可预览。','Select a test to preview. ');
+    if(timeline)return tr('请先在事件时间轴停止记录。','Stop recording in the Timeline first.');
+    if(guided)return recording?tr('正在绕圈，点击「停车」可中止。','Use Stop to interrupt the lap.'):tr('正在准备绕圈，点击「取消」可结束。','Preparing the lap. Select Cancel to stop.');
+    if(recording)return (active?'':start+' ')+tr('请在场地测试中结束记录再调整起点。','Finish recording in Course tests before changing the start.');
+    if(!active)return view+start+(phase==='running'?tr('请先暂停再更换起点。',' Pause to change start.'):'');
+    if(!ready)return tr('已保存起点。等待兼容载具的物理读数。','Start saved. Waiting for compatible vehicle physics.');
+    if(phase==='running')return tr('运行中。跟随载具观察，在「场地测试」记录数据。','Running. Follow the vehicle and record in Course tests.');
+    if(phase==='paused')return tr('已暂停。可继续运行或回到起点复测。','Paused. Resume or return for another trial.');
+    return tr('起点就绪。点顶部「启动」运行固件，再跟随载具观察。','Start set. Run the firmware above, then follow the vehicle.');
+  }
+
+  function refresh(){
+    if(disposed||!selected||!current)return;
+    const active=activeId===selectedId;
+    locate.disabled=busy||!selected.view;
+    activate.disabled=busy||guided||recording||timeline||!selected.zone||
+      (active?!onReset||!ready:phase==='running'||phase==='loading');
+    trials.disabled=busy||(!active&&!recording);
+    browse.disabled=category.disabled=scenario.disabled=keep.disabled=busy;
+    activate.textContent=active?phase==='running'?tr('暂停并回到起点','Pause and return'):tr('回到起点','Return to start')
+      :keep.checked?tr('仅设置起点','Set start only'):tr('设置起点与环境','Set start and conditions');
+    activate.title=active?tr('保留固件、仿真时间、电量与环境，恢复载具起点。','Keep firmware, time, battery and conditions while repositioning the vehicle.')
+      :keep.checked?tr('保持当前环境与光源','Keep current conditions and lights'):tr('设置起点并恢复本项环境基线','Set the start and restore scenario conditions');
+    status.dataset.scenarioState=active?'configured':'preview';
+    status.textContent=nextStep(active);
+    changes.hidden=keep.checked;
+    onChange?.({selected,applied,previewId,busy,active});
+  }
+  async function perform(kind) {
+    if(disposed||busy||!current||(kind==='select'&&activate.disabled))return;
+    const action=epoch,item=selected;
+    const overrides=keep.checked?{parameters:current.parameters,lights:current.lights}:{};
+    busy=true;
+    refresh();
+    let failed;
+    try{
+      if(kind==='view')await onView(item.view,item);
+      else if(item.id===activeId&&onReset)await onReset();
+      else await onSelect(item,overrides);
+    }catch(error){
+      if(disposed||action!==epoch)return;
+      failed=error;
+      onError(error);
+    }finally{
+      if(!disposed&&action===epoch){
+        busy=false;
+        refresh();
+        if(failed)status.textContent=failed.message??String(failed);
+      }
+    }
+  }
+  category.addEventListener('change',()=>{fillScenarios();void perform('view');});
+  scenario.addEventListener('change',()=>{selectedId=scenario.value;describe();void perform('view');});
+  keep.addEventListener('change',refresh);
+  return {
+    runtime(nextPhase,nextReady,nextRecording,nextGuided=false,nextTimeline=false){
+      if(phase===nextPhase&&ready===nextReady&&recording===nextRecording&&guided===nextGuided&&timeline===nextTimeline)return;
+      guided=nextGuided;phase=nextPhase;ready=nextReady;recording=nextRecording;timeline=nextTimeline;
+      if(!root.hidden)refresh();
     },
-    getSelection:selection,
-    dispose() {disposed=true;root.remove();},
+    update(config,nextNetwork=network,nextProject=null){
+      if(disposed)return;
+      const changed=projectId!==nextProject||current?.id!==config?.id;
+      const nextId=config?.scenarioId??null;
+      if(changed||nextId!==activeId){
+        browser?.close();browser=null;previewId=null;
+        if(changed){epoch++;busy=false;}
+      }
+      projectId=nextProject;
+      current=config;
+      currentNetwork=nextNetwork;
+      root.hidden=!config||!courseScenarios(currentNetwork).length;
+      if(root.hidden){
+        selectedId='';activeId=null;selected=applied=null;
+        onChange?.(null);return;
+      }
+      if(changed){selectedId='';fillCategories();}
+      applied=nextId?resolveCourseScenario(nextId,currentNetwork):null;
+      if(applied&&(changed||nextId!==activeId)){selectedId=nextId;category.value=applied.category;}
+      activeId=nextId;
+      fillScenarios();
+    },
+    select,
+    markView(id){
+      if(previewId===id)return;
+      previewId=id;refresh();
+    },
+    getSelection:()=>selected,
+    state:()=>({selectedId:selected?.id??null,previewId,activeId}),
+    openBrowser,
+    dispose(){disposed=true;browser?.close();root.remove();},
   };
 }

@@ -17,6 +17,20 @@ function parseArguments(args){
   if(typeof args==='string')try{return JSON.parse(args);}catch{return null;}
   return args;
 }
+// For a filtered search, keep every result on the requested page. The
+// unrelated area directory is available on an unfiltered call. The public
+// API and tool log retain the complete receipt, including standards.
+export function courseSearchPage(call,result){
+  if(call.name!=='playground_course'||!result?.ok)return result;
+  const {query,category,zoneId}=call.arguments??{},v=result.value;
+  if(!(typeof query==='string'&&query.trim()||category||zoneId)||!Array.isArray(v?.scenarios)||!v.scenarios.length||
+      !Array.isArray(v.zones)||!Array.isArray(v.groups))return result;
+  const {groups,zones,standards,...page}=v;
+  return {...result,value:{...page,
+    groups:groups.filter(g=>v.scenarios.some(s=>s.category===g.id)),
+    zones:zones.filter(z=>v.scenarios.some(s=>s.zoneId===z.id)),
+    directoryHint:'This page only. Omit search filters for all groups, zones and standards.'}};
+}
 function repeatKey(call,context){
   if(!captureTools.has(call?.name)&&call?.name!=='run_start')return null;
   const args=call.arguments;
@@ -278,7 +292,8 @@ export async function createAgentSession({registry,getContext,getControllerConte
         const key=!result.ok&&(call.name!=='run_start'||['TOOL_FAILED','CONTROLLER_FIRMWARE_REQUIRED'].includes(result.error?.code))&&repeatKey(call,effect.context);
         const count=task.failedRead?.key===key&&task.failedRead?.code===result.error?.code?task.failedRead.count+1:1;
         task.failedRead=key?{key,code:result.error?.code,count}:null;
-        // Settle the exact receipt before pausing, including its new revision.
+        if(task.discovery)result=courseSearchPage(call,result);
+        // Settle the receipt before pausing, including its new revision.
         effect=await dispatch({type:'tool_result',context:result.context||effect.context,currentContext:copy(getContext()),requestId:effect.requestId,result});
         task.phase='ready';
       }else throw errorFor('INVALID_AGENT_EFFECT');

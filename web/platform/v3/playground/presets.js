@@ -3,7 +3,7 @@
 import {normalizeLights} from './lighting.js';
 import {normalizeSensors} from './sensors.js';
 import {normalizeVehicleScale} from './vehicle-scale.js';
-import {courseScenarios} from './scenario-catalog.js';
+import {courseScenarios,resolveCourseScenario} from './scenario-catalog.js';
 import {createGroundNetwork} from './ground-network.js';
 import {createGroundFurniture} from './ground-furniture.js';
 import {createAirCourse} from './air-course.js';
@@ -48,6 +48,29 @@ export const PLAYGROUND_FIELDS = Object.freeze({
 export const PLAYGROUND_CAMERAS = Object.freeze(['overview','vehicle','course']);
 export const playgroundPreset = id=>Object.hasOwn(presets,id) ? presets[id] : null;
 
+const choices={
+  ground:[
+    ['clear',['晴天干路','Dry daylight'],{lightingLux:30000,visibilityM:1200,temperatureC:22,windSpeedMps:0,windDirectionDeg:0,
+      rainIntensity:0,snowIntensity:0,roadWetness:0}],
+    ['rain',['雨夜湿路','Rainy night'],{lightingLux:50,visibilityM:45,temperatureC:12,windSpeedMps:4,windDirectionDeg:90,
+      rainIntensity:.8,snowIntensity:0,roadWetness:.9}],
+    ['snow',['雾中降雪','Snow and fog'],{lightingLux:2400,visibilityM:30,temperatureC:-4,windSpeedMps:2,windDirectionDeg:45,
+      rainIntensity:0,snowIntensity:.85,roadWetness:.5}],
+  ],
+  air:[
+    ['clear',['晴天微风','Light breeze'],{lightingLux:30000,visibilityM:600,windSpeedMps:.5,windDirectionDeg:0}],
+    ['fog',['雾中侧风','Fog and wind'],{lightingLux:1800,visibilityM:12,windSpeedMps:5,windDirectionDeg:90}],
+    ['night',['夜间无风','Still night'],{lightingLux:50,visibilityM:120,windSpeedMps:0,windDirectionDeg:0}],
+  ],
+  water:[
+    ['clear',['晴天清水','Clear water'],{lightingLux:18000,visibilityM:30,currentMps:.1,windSpeedMps:0,windDirectionDeg:0}],
+    ['turbid',['浑水急流','Turbid flow'],{lightingLux:2000,visibilityM:1.5,currentMps:1.1,windSpeedMps:5,windDirectionDeg:90}],
+    ['night',['夜间缓流','Night drift'],{lightingLux:50,visibilityM:12,currentMps:.3,windSpeedMps:1,windDirectionDeg:0}],
+  ],
+};
+export const conditionSetNames=id=>(choices[id]??[]).map(([id,name,changes])=>({id,name:[...name],parameters:{...changes}}));
+export const conditionSetIds=Object.freeze([...new Set(Object.values(choices).flat().map(([id])=>id))]);
+
 const invalid = message=>Object.assign(new TypeError(message),{code:'INVALID_PLAYGROUND'});
 const record = item=>item && typeof item==='object' && !Array.isArray(item);
 
@@ -71,6 +94,33 @@ export function normalizePlayground(value) {
       !courseScenarios(preset).some(item=>item.id===scenarioId))) throw invalid('Choose a test from this playground’s catalogue.');
   return {id:preset.id,parameters,lights:normalizeLights(preset.id,value.lights),sensors,
     vehicleScale:normalizeVehicleScale(value.vehicleScale),scenarioId};
+}
+
+// Preview and application must agree on what happens to custom lighting,
+// weather, sensor mounts and scale when the test area changes.
+export function plannedPlayground(current,{id,parameters,lights,sensors,vehicleScale,scenarioId,conditionSet,keepConditions=false}) {
+  const prior=normalizePlayground(current);
+  const same=prior?.id===id;
+  if(keepConditions||conditionSet!==undefined){
+    if(!playgroundPreset(id)||parameters!==undefined||lights!==undefined||keepConditions&&(!same||conditionSet!==undefined))
+      throw invalid('Use one condition set, keep the current venue conditions, or specify parameters and lights.');
+    if(keepConditions){parameters=prior.parameters;lights=prior.lights;}
+    else{
+      const choice=choices[id].find(([key])=>key===conditionSet);
+      if(!choice)throw invalid('Choose a condition set listed for this playground.');
+      parameters=choice[2];
+    }
+  }
+  const selected=scenarioId&&(scenarioId!==prior?.scenarioId||!same)
+    ?resolveCourseScenario(scenarioId,playgroundPreset(id)):null;
+  const environment={...(selected?playgroundPreset(id).defaults:same?prior.parameters:{}),...selected?.environment,...parameters};
+  const selectedLights=(selected||conditionSet!==undefined)&&lights===undefined ? normalizeLights(id,same?prior.lights:undefined)
+    .map(light=>light.type==='sun'?{...light,enabled:environment.lightingLux>=100}:light) : lights??(same?prior.lights:undefined);
+  return normalizePlayground(id==='none'?null:{id,parameters:environment,
+    lights:selectedLights,
+    vehicleScale:vehicleScale ?? (same?prior.vehicleScale:id==='ground'?10:1),
+    scenarioId:scenarioId===undefined ? (same?prior.scenarioId:null) : scenarioId,
+    sensors:sensors ?? (same?prior.sensors:prior?.sensors.filter(sensor=>sensor.mount.type==='vehicle'))});
 }
 
 export function playgroundWind({windSpeedMps,windDirectionDeg}) {

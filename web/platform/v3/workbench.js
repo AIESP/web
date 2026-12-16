@@ -15,6 +15,7 @@ import {partEvidence} from './agent/model-steps.js';
 import {createPartReview} from './agent/part-review.js';
 import {mountTaskRecovery,isTaskConflict} from './agent/recovery.js';
 import {createDeviceImages,explicitViewMode} from './agent/visual-tools.js';
+import {checkEvidence,recordCheck,reviewChecks} from './agent/check-review.js';
 import {confirmedLap,lapEvidence,lapReadings} from './playground/lap-result.js';
 import {mountCompatibility,requestFeedback} from './agent/request-feedback.js';
 import {mountThinkingSetting} from './agent/thinking.js';
@@ -23,6 +24,7 @@ import {mountObjectActions,confirmObjectAction} from './object-actions.js';
 import {tracePeripheral,peripheralRoute} from './system/peripheral-context.js';
 import {planPeripheralRemoval} from './system/peripheral-removal.js';
 import {planAccessoryRemoval} from './accessory-removal.js';
+import {wiringReview} from './accessory-wiring.js';
 import {mountProjectConnectionDiagram} from './system/project-diagram.js';
 
 const LABELS={program:'编程',build:'搭建',simulate:'仿真'};
@@ -59,6 +61,17 @@ const AGENT_TOOL_LABELS = {
   run_read: ['读取运行状态与串口', 'Reading runtime state and serial output'],
   run_capture: ['截取固件屏幕', 'Capturing the firmware display'],
   workbench_capture: ['截取设备视图', 'Capturing the device view'],
+  accessory_test: ['测试配件与设备','Test accessory or device'],
+  accessory_test_targets: ['查找可测试的配件','Find testable accessories'],
+  playground_presets: ['查看场地与环境组合', 'List playgrounds and conditions'],
+  playground_course: ['查找场地测试项目', 'Look up course tests'],
+  playground_view: ['调整旁观视角', 'Move observer'],
+  playground_configure: ['设置场地', 'Configure playground'],
+  playground_status: ['核对起点与读数', 'Check start and readings'],
+  playground_reset_start: ['载具回到起点', 'Reset vehicle to start'],
+  playground_trial_start: ['开始记录', 'Start recording'],
+  playground_trial_finish: ['结束记录', 'Finish recording'],
+  playground_trial_read: ['查看试验记录', 'Read trial results'],
   playground_capture: ['拍摄场景照片', 'Photographing the scene'],
   playground_lap_run: ['定圆绕圈并验证停车', 'Driving one lap and verifying the stop'],
   playground_lap_status: ['检查绕圈条件与结果', 'Check lap readiness and results'],
@@ -217,6 +230,11 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     resourceViews.firmware.append(firmwareSection);
   }
   const detailSections=[...inspector.querySelectorAll(':scope > details.connection-tools')];
+  const draftNotice=text('div','v3-wiring-notice'),reviewDraft=button(aiText('查看接线','View wiring')),applyDraft=button(aiText('应用接线','Apply wiring'),'v3-button v3-primary');
+  draftNotice.hidden=true;
+  const draftStatus=text('span','',aiText('接线待应用，运行配置未变。','Wiring pending. The runtime is unchanged.'));
+  draftStatus.setAttribute('role','status');
+  draftNotice.append(draftStatus,reviewDraft,applyDraft);
   const objectSection=text('section','v3-accessory-objects'),objectList=text('div','v3-project-objects');
   const objectHeading=text('div','v3-accessory-heading'),objectTitle=text('h3','',aiText('项目配件','Project accessories'));
   const objectActions=text('div','v3-accessory-actions'),objectCount=text('span','v3-object-count','0');
@@ -247,7 +265,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       clear.textContent=aiText('清空草稿','Clear draft');
       const draftActions=text('div','v3-accessory-actions v3-draft-actions');
       draftActions.append(text('span','',aiText('端口草稿','Port draft')),badge,clear);
-      library.append(draftActions);
+      library.append(draftActions,draftNotice);
       const draftOwner=text('div','helper v3-draft-owner');
       library.prepend(draftOwner);
       const add=library.querySelector('#add-accessory'),notice=library.querySelector('#accessory-filter-note');
@@ -339,6 +357,24 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   wiringDraft.append(wiringScope);if(originalNodes.connections)wiringDraft.append(originalNodes.connections);
   const showConnections=whole=>{wholeConnections.hidden=!whole;wiringDraft.hidden=whole;wholeButton.setAttribute('aria-pressed',String(whole));draftButton.setAttribute('aria-pressed',String(!whole));if(whole)projectDiagram?.refresh();};
   wholeButton.addEventListener('click',()=>showConnections(true));draftButton.addEventListener('click',()=>showConnections(false));
+  function openWiring(){
+    dockPanels.open('connections');showConnections(false);setOverlay(null);
+    wiringDraft.scrollTop=0;
+    const body=wiringDraft.querySelector('.assembly-body');if(body)body.scrollTop=0;
+  }
+  reviewDraft.addEventListener('click',openWiring);
+  if(actions.bindWiringReview)cleanups.push(actions.bindWiringReview(applyDraft,async(next,hasFirmware,onMessage)=>{
+    const expected=currentContext();
+    const review=wiringReview({current:getScene(),next,catalog:getCatalog(),hasFirmware,locale:document.documentElement.lang});
+    const stillCurrent=()=>{
+      if(disposed)return false;
+      if(sameContext(expected,currentContext()))return true;
+      onMessage(aiText('项目已变化，请重新核对接线。','The project changed. Review the wiring again.'),true);
+      return false;
+    };
+    return await confirmObjectAction({document,...review})&&stillCurrent()&&await confirmTargetChange()&&stillCurrent();
+  }));
+  else applyDraft.hidden=true;
   connectionTabs.append(wholeButton,draftButton);connectionsPanel.append(connectionTabs,wholeConnections,wiringDraft);
   if(networkMount)networkMount.querySelector('details').open=true;
   const definitions=[{id:'device',title:aiText('设备',"Device"),element:stageContent},{id:'scene',title:aiText('场景',"Scene"),element:sceneContent},{id:'models',title:aiText('模型',"Models"),element:modelsContent},{id:'code',title:aiText('固件源码',"Firmware source"),element:code},{id:'connections',title:aiText('系统连接图',"Connections"),element:connectionsPanel},{id:'serial',title:aiText('串口与事件',"Serial and events"),element:originalNodes.console},{id:'sensors',title:aiText('传感器',"Sensors"),element:sensors},{id:'course-trials',title:aiText('场地测试','Course tests'),element:trialMount},{id:'properties',title:aiText('对象属性',"Properties"),element:properties},{id:'motion',title:aiText('机构运动','Mechanism'),element:motionMount},{id:'mechanics',title:aiText('机械结构','Mechanics'),element:mechanicsMount},{id:'environment',title:aiText('环境与设备工具',"Environment and tools"),element:extras},{id:'network',title:aiText('固件网页',"Firmware web page"),element:networkMount},{id:'timeline',title:aiText('事件时间轴',"Event timeline"),element:timeline},{id:'build-output',title:aiText('构建输出',"Build output"),element:buildOutput},{id:'tests',title:aiText('运行断言',"Runtime checks"),element:testsPanel}].filter(item=>item.element);
@@ -790,8 +826,10 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
   function renderObjects(){
     const service=serviceSet.project,project=service?.controller?.get?.(),catalog=getCatalog();
+    const primaryScene=getScene(),graph=primaryScene?.assembly;
+    draftNotice.hidden=!graph||graph.revision===graph.appliedRevision;
     const targets=service?.listTargets?.().map(target=>service.controller.getTarget(target.id))||[{id:'primary',scene:getScene(),system:{}}];
-    const stamp=JSON.stringify([project?.projectId,targets.map(target=>[target.id,target.id==='primary'?getScene():target.scene,target.system])]);
+    const stamp=JSON.stringify([project?.projectId,targets.map(target=>[target.id,target.id==='primary'?primaryScene:target.scene,target.system])]);
     if(stamp===objectStamp)return;objectStamp=stamp;
     for(const menu of objectMenus)menu.dispose();objectMenus=[];objectList.replaceChildren();
     async function remove(target,accessory,kind){
@@ -814,7 +852,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       objectStamp='';renderObjects();announce(aiText('配件已移除；重新装载对应主控的固件后可继续运行。','Accessory removed. Reload that controller’s firmware to continue.'));
     }
     for(const target of targets){
-      const scene=target.id==='primary'?getScene():target.scene;
+      const scene=target.id==='primary'?primaryScene:target.scene;
       const product=catalog.products.find(product=>product.id===scene.productId);
       const accessories=(scene?.assembly?.devices||scene?.accessories||[]).map(accessory=>({...accessory,kind:'catalog',name:catalog.accessories.find(item=>item.id===accessory.catalogId)?.name||scene.localAccessories?.find(item=>item.id===accessory.catalogId)?.name||accessory.id}));
       const peripherals=[...(target.system?.electronics?.devices||[]),...(target.system?.electronics?.rs485||[])].filter(device=>!accessories.some(accessory=>accessory.id===device.instanceId))
@@ -825,7 +863,14 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         const row=text('div','v3-object-row'),entry=button(accessory.name,'v3-object','accessories');
         row.dataset.objectId=accessory.instanceId||accessory.id;row.dataset.ownerController=target.id;
         const instanceId=row.dataset.objectId,trace=tracePeripheral(target.system,instanceId);
-        if(trace){
+        const draftOnly=target.id==='primary'&&accessory.kind==='catalog'&&!scene.accessories.some(item=>item.id===instanceId);
+        if(draftOnly){
+          entry.append(text('small','v3-object-draft',aiText('待应用','Pending')));
+          entry.addEventListener('click',()=>{
+            serviceSet.workspace?.setSelection?.({objectId:instanceId});
+            highlightObject(target.id,instanceId);openWiring();
+          });
+        }else if(trace){
           const caption=text('span','v3-object-caption');
           caption.append(text('strong','',accessory.name),text('small','',peripheralRoute(trace)));
           entry.querySelector('span')?.remove();
@@ -839,13 +884,27 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           if(target.id!=='primary')projectDiagram?.focus({kind:'accessory',controllerId:target.id,instanceId});
         });
         row.append(entry);objectList.append(row);
+        const catalogItem=accessory.kind==='catalog';
+        if(!draftOnly&&(catalogItem||['pca9685','as5600','roller485-lite'].includes(accessory.kind))){
+          const check=button(aiText('测试','Test'),'v3-button v3-check-accessory');
+          check.disabled=catalogItem&&target.id==='primary'&&!draftNotice.hidden;
+          check.title=check.disabled?aiText('应用接线后再测试。','Apply wiring before testing.'):
+            aiText('选择这个配件并打开运行断言','Open runtime checks for this accessory');
+          check.setAttribute('aria-label',aiText('测试 ','Test ')+accessory.name);
+          check.addEventListener('click',()=>{
+            if(row.isConnected&&!check.disabled)void controller.openAccessoryTest?.(target.id,(catalogItem?'accessory:':'system:')+instanceId);
+          });
+          row.append(check);
+        }
         objectMenus.push(mountObjectActions({container:row,label:accessory.name,locale:document.documentElement.lang,onError:report,
-          items:[{id:'inspect',label:aiText('查看属性','Inspect'),onSelect:()=>entry.click()},
+          items:[{id:'inspect',label:draftOnly?aiText('查看接线','View wiring'):aiText('查看属性','Inspect'),onSelect:()=>entry.click()},
             {id:'remove',label:aiText('移除','Remove'),danger:true,disabled:!serviceSet.execute,onSelect:()=>remove(target,accessory,accessory.kind==='system'?'system':'catalog')}]}));
       }
     }
     objectCount.textContent=String(objectList.querySelectorAll('[data-object-id]').length);
-    if(!objectList.childElementCount)objectList.append(text('p','helper',aiText('项目尚无配件，可从上方配件库添加。','No project accessories. Add one from the library above.')));
+    if(!objectList.childElementCount)objectList.append(text('p','helper',!draftNotice.hidden&&primaryScene.accessories.length
+      ?aiText('草稿中已无配件。应用接线后才会移除运行配件。','The draft is empty. Apply wiring to remove runtime accessories.')
+      :aiText('项目尚无配件，可从上方配件库添加。','No project accessories. Add one from the library above.')));
   }
   function addEvent(message,time){if(timelineRows.at(-1)?.message===message)return;timelineRows.push({message,time});if(timelineRows.length>120)timelineRows.shift();timelineList.replaceChildren(...timelineRows.slice(-60).reverse().map(row=>text('li','',`${formatSimulationTime(row.time)}  ${row.message}`)));}
   function layoutKey(){return `aiesp:v3:layout:${new URL('.',location.href).pathname}`;}
@@ -1458,7 +1517,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
   // Rebuild status and match live lap cards from prior receipts on resume.
   // Never execute an earlier tool or recreate a previous runtime from a receipt.
-  function recordTaskWork(operation,result,task){
+  function recordTaskWork(operation,result,task,check=checkEvidence(result,aiText)){
     const captureError=CAPTURE_ERRORS[result?.error?.code]?.[aiLanguage];
     if(!operation||!result)return captureError;
     if(task){
@@ -1475,6 +1534,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
             confirmedLap(last)&&last.trialId===operation.lap.trialId)operation.lapPhoto=frame.frameId;
       }
     }
+    recordCheck(operation,result,check);
     operation.parts?.record(result);
     recordSourceStep(operation,result);
     recordFirmwareStep(operation,result);
@@ -1556,7 +1616,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       const task=tasks.get(event.requestId);
       if (task) {
         const {result}=event;
-        const captureError=recordTaskWork(agentOperation,result,task);
+        const observed=checkEvidence(result,aiText);
+        const captureError=recordTaskWork(agentOperation,result,task,observed);
         const end=Number.isFinite(event.at) ? event.at : Date.now();
         const elapsed=Math.max(0,end-task.startedAt);
         if(agentBusy&&agentTiming){
@@ -1605,6 +1666,9 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
                 aiText('不透明度 ','Opacity ')+Math.round(opacity*100)+'%');
             call.time.after(text('span','v3-task-evidence',evidence.join(' · ')));
           }
+          if(observed?.status)call.row.dataset.taskStatus=observed.status;
+          if(observed?.state)call.state.textContent=observed.state;
+          if(observed?.note)call.time.after(text('span','v3-task-evidence',observed.note));
           if(result?.ok&&toolName==='playground_lap_run'){
             const lap=result.value;
             const interrupted=lap?.stage==='interrupted';
@@ -1768,6 +1832,15 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const label=mode.toUpperCase();
     return {status:'completed',output:aiText(`已切换到设备的 ${label} 视图。`,`Switched the device to ${label} view.`)};
   }
+  function foldUncheckedReply(){
+    // A final answer may have streamed before the host could check a receipt.
+    if(agentOutput?.isConnected){
+      const details=text('details','v3-unchecked-reply');
+      agentOutput.before(details);
+      details.append(text('summary','',aiText('模型回复（未经验证）','Model reply (unverified)')),agentOutput);
+    }
+    sealAgentText();
+  }
   function recoverTask(operation,reason,code){
     const controller=serviceSet.project?.controller;
     if(!controller)return showAgentError(code);
@@ -1785,13 +1858,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       const message=needsBuild(operation)?aiText('任务中断，编译结果未确认','Interrupted. Build unconfirmed'):aiText('任务中断，请核对已执行的步骤','Interrupted. Review completed steps');
       setAiProgress('interrupted',message,code);
     }
-    // A final answer may have streamed before the host could check a receipt.
-    if(agentOutput?.isConnected){
-      const details=text('details','v3-unchecked-reply');
-      agentOutput.before(details);
-      details.append(text('summary','',aiText('模型回复（未经验证）','Model reply (unverified)')),agentOutput);
-    }
-    sealAgentText();
+    foldUncheckedReply();
     closeRecovery?.();
     closeRecovery=mountTaskRecovery({operation,reason,controller,registry:serviceSet.registry,tr:aiText,text,button,chat:aiViews.chat,prompt,
       dirty:()=>dirtyFile,progress:setAiProgress,
@@ -1911,8 +1978,19 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         }
         if(operation.lastCaptureError)resultNotes.push(operation.lastCaptureError);
         if(operation.thinkingObserved)resultNotes.push(aiText('服务仍返回了思考状态','The service still reported thinking'));
-        setAiProgress(edited?'edited':'completed',resultNotes.join(' · '));
+        const checks=reviewChecks(operation,result.output,aiText);
+        if(checks)resultNotes.unshift(checks.label);
+        setAiProgress(checks?.warning?'unverified':edited?'edited':'completed',resultNotes.join(' · '));
         paintAgentText({streaming:false,output:result.output || undefined});
+        if(checks?.warning){
+          foldUncheckedReply();
+          const warning=text('div','v3-task-recovery v3-check-warning');
+          warning.setAttribute('role','status');
+          warning.append(text('strong','',checks.label),text('div','',checks.message??aiText(
+            '请以上方工具的实测结果为准。展开测试可核对对象、预期值和返回结果。',
+            'Use the measured results above. Expand each check to compare its target, expectation and actual readings.')));
+          aiViews.chat.append(warning);aiBody.scrollTop=aiBody.scrollHeight;
+        }
       } else if (result.status==='cancelled') {
         const kind=serviceSet.project?.controller?.changeSince?.(operation.origin);
         if(!operation.cancelled&&['project','session'].includes(kind))recoverTask(operation,kind,'STALE_CONTEXT');
@@ -2146,6 +2224,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       projectStop=project.controller.subscribe(change=>{
         let cancelSession=change.type==='activate'||change.type==='epoch'&&change.external===true;
         if(change.type==='activate'||change.previousContext?.projectId!==change.context?.projectId){
+          actions.resetWiringHistory?.();
           closeRecovery?.();closeRecovery=null;
           sourceActions.reset();deviceImages.clear();
           if(!agentBusy){

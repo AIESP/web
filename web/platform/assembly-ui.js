@@ -9,7 +9,7 @@ const same=(a,b)=>a?.nodeId===b?.nodeId&&a?.portId===b?.portId;
 const portName=(node,port)=>port.name||port.interfaceAudit?.name||node.definition?.interfaces?.find(p=>p.id===port.id)?.name||({in:'IN',out:'OUT'}[port.id])||port.id;
 const shortName=node=>{const brand=node.definition?.manufacturer;return brand&&node.name.startsWith(brand+' ')?node.name.slice(brand.length+1):node.name;};
 
-export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinitions,onUpdate,onApply,onError,onMessage,onSelectionChange=()=>{},onViewChange=()=>{},canEdit=()=>true}) {
+export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinitions,onUpdate,onApply,onError,onMessage,onSelectionChange=()=>{},onViewChange=()=>{},canEdit=()=>true,hasFirmware=()=>!!getScene().firmware}) {
   if(!container)return null;
   const css=el('link');css.rel='stylesheet';css.href=new URL('./assembly.css',import.meta.url);document.head.append(css);
   const root=el('section','assembly-workbench'),heading=el('div','assembly-heading'),body=el('div','assembly-body'),history=createAssemblyHistory();
@@ -25,17 +25,76 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
   const rememberBrowser=(brand,group)=>{lastBrowser={brand,group};try{localStorage.setItem('aiesp:assembly-accessory-filter',JSON.stringify(lastBrowser));}catch{}};
   let connections={},selected=null,pending=null,picker=null,portBrowser=null,selectedNode=null,selectedLink=null,productId='',sequence=0,loading=true,busy=false,ready,queue=Promise.resolve(),zoom=1,scroll=[0,0];
   const enqueue=callback=>{const task=queue.then(callback);queue=task.catch(()=>{});return task;};
-  const run=async (callback,{queued=true}={})=>{if(busy||!canEdit())return;busy=true;try{await ready;if(queued)await enqueue(callback);else await callback();}catch(e){onError(e);}finally{busy=false;render();}};
+  // A scene can render while an outer action is still busy. Refresh only the
+  // controls eligible for editing, preserving history, port limits and focus.
+  const editControls=new Set();
+  let review,appliedWiring;
+  // The same controller model can be reconfigured with another scene. A
+  // previously seen graph is clean only against the same runtime routes.
+  const wiringOf=graph=>JSON.stringify([graph.devices,graph.links,getScene().accessories]);
+  function refreshControls(){
+    const locked=busy||loading||!canEdit();
+    for(const button of editControls)button.disabled=locked;
+    if(review){
+      const graph=getScene()?.assembly;
+      review.button.disabled=locked||!graph||graph.revision===graph.appliedRevision;
+    }
+  }
+  const run=async (callback,{queued=true}={})=>{
+    if(busy||!canEdit())return;
+    busy=true;refreshControls();
+    try{await ready;if(queued)await enqueue(callback);else await callback();}
+    catch(e){onError(e);}
+    finally{busy=false;if(queued)render();else refreshControls();}
+  };
   const current=()=>{const scene=getScene(),catalog={...getCatalog(),accessories:getDefinitions()},graph=initialAssembly(scene,catalog,connections);return {scene,catalog,graph,ctx:assemblyContext({...scene,assembly:graph},catalog,connections)};};
   const id=()=>`wire:${Date.now().toString(36)}:${++sequence}`;
   const resetSelection=({notify=true}={})=>{selected=null;pending=null;picker=null;portBrowser=null;selectedLink=null;selectedNode=null;if(notify)onSelectionChange(null);};
-  async function commit(next,{record=true,localDefinition}={}){const before=current().graph;if(record&&JSON.stringify(before)===JSON.stringify(next))return;if(!record)next={...next,revision:before.revision+1,appliedRevision:before.appliedRevision};await onUpdate(next,localDefinition);if(record)history.push(before);resetSelection();render();}
+  async function commit(next,{record=true,localDefinition}={}){
+    const before=current().graph;
+    if(record&&JSON.stringify(before)===JSON.stringify(next))return;
+    if(!record)next={...next,revision:before.revision+1,appliedRevision:before.appliedRevision};
+    // Undo, redo and clearing a new draft may restore the applied wiring. A
+    // changed diagram position alone must not require a firmware restart.
+    const empty=!next.devices.length&&!next.links.length&&!getScene().accessories.length;
+    if(empty||appliedWiring===wiringOf(next))next.appliedRevision=next.revision;
+    await onUpdate(next,localDefinition);
+    if(record)history.push(before);
+    resetSelection();render();
+  }
+  async function stepHistory(direction){
+    const before=current().graph,next=history[direction](before);if(!next)return;
+    try{await commit(next,{record:false});}
+    catch(error){history[direction==='undo'?'redo':'undo'](next);throw error;}
+    if(wiringOf(before)!==wiringOf(next))onMessage(appliedWiring===wiringOf(next)?'草稿已恢复到当前运行接线。':'接线草稿已更新，应用后才会更改运行配置。');
+  }
   async function command(value){const {graph,ctx}=current();await commit(editAssembly(graph,value,ctx));}
-  function actionButton(text,callback,cls='button secondary',options){const button=el('button',cls,text);button.type='button';button.disabled=busy||!canEdit();button.onclick=()=>void run(callback,options);return button;}
+  function actionButton(text,callback,cls='button secondary',{disabled=false}={}){
+    const button=el('button',cls,text);button.type='button';button.disabled=disabled;
+    if(!disabled)editControls.add(button);
+    button.onclick=()=>void run(callback);
+    return button;
+  }
+  async function requestApply(event){
+    const trigger=event.currentTarget;
+    await run(async()=>{
+      const {scene,graph,catalog}=await enqueue(current);
+      if(graph.revision===graph.appliedRevision)return;
+      const before=JSON.stringify(scene),next=projectAssemblyScene(scene,graph,catalog);
+      if(review&&!await review.confirm(next,hasFirmware(),onMessage))return;
+      if(disposed)return;
+      if(!canEdit()||before!==JSON.stringify(getScene())){onMessage('设备或接线已变化，请重新核对草稿。',true);return;}
+      await onApply(next);
+      if(!catalog.products.find(item=>item.id===scene.productId)?.runtime?.board)onMessage('草稿已应用。当前主控仅支持预览。');
+      else if(hasFirmware())onMessage('接线已应用。请重新启动固件。');
+      else onMessage(review?'接线已应用。请先在“固件”中选择程序，或编译项目源码。':'接线已应用。请先选择或导入固件。');
+    },{queued:false});
+    if(trigger.isConnected&&!trigger.disabled&&document.activeElement===document.body)trigger.focus({preventScroll:true});
+  }
   function closePane(){resetSelection();render();}
   async function connect(a,b,{linkId,kind,replace=false}={}){
     const {ctx}=current(),match=assemblyPair(ctx,a,b);if(!match.allowed)throw Error(match.reasons.join(' '));
-    await command({type:'connect',id:linkId||id(),kind:kind||match.kinds[0],a,b,replace});onMessage(replace?'已替换连接；旧配件和参数保留，可撤销。':'连接已保存，3D 预览已同步。');
+    await command({type:'connect',id:linkId||id(),kind:kind||match.kinds[0],a,b,replace});onMessage(replace?'已在草稿中替换连接。原配件和参数已保留，可撤销。':'接线草稿已更新，应用后才会更改运行配置。');
   }
   function propose(a,b,{linkId,kind}={}){
     const {graph,ctx}=current(),match=assemblyPair(ctx,a,b);if(!match.allowed){onMessage(match.reasons.join(' '));return;}
@@ -101,7 +160,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
       if(chosen.inputs.length>1){const label=el('label','assembly-browser-port','配件接入端口'),input=el('select');input.setAttribute('aria-label','配件接入端口');input.append(new Option('请选择输入口',''),...chosen.inputs.map(row=>new Option(row.port.name||row.port.id,row.port.id)));input.value=portBrowser.inputPortId||'';input.onchange=()=>{portBrowser={...portBrowser,inputPortId:input.value};render();};label.append(input);box.append(label);}
       const input=chosen.inputs.find(row=>row.port.id===portBrowser.inputPortId);
       if(input?.kinds.length>1){const label=el('label','assembly-browser-port','连接方式'),kind=el('select');kind.setAttribute('aria-label','配件连接方式');kind.append(...input.kinds.map(v=>new Option(assemblyKindLabel(v),v)));kind.value=portBrowser.kind||input.kinds[0];kind.onchange=()=>{portBrowser={...portBrowser,kind:kind.value};render();};label.append(kind);box.append(label);}
-      const add=actionButton(occupied?'替换连接':'添加并连接',()=>{rememberBrowser(choices.brand,choices.group);return addDevice(chosen.definition.id,{target:portBrowser.target,inputPortId:portBrowser.inputPortId,kind:portBrowser.kind,replace:!!occupied});},'button primary wide');add.dataset.assemblyAddAtPort='';add.disabled||=!input||graph.devices.length>=32;box.append(add);
+      const add=actionButton(occupied?'替换连接':'添加并连接',()=>{rememberBrowser(choices.brand,choices.group);return addDevice(chosen.definition.id,{target:portBrowser.target,inputPortId:portBrowser.inputPortId,kind:portBrowser.kind,replace:!!occupied});},'button primary wide',{disabled:!input||graph.devices.length>=32});add.dataset.assemblyAddAtPort='';box.append(add);
       if(graph.devices.length>=32)box.append(el('p','helper','已达到 32 件配件上限。请先移除一件。'));
     }
     const existing=[];for(const candidate of ctx.nodes.values())if(candidate.id!==target.nodeId)for(const input of candidate.ports){const end={nodeId:candidate.id,portId:input.id},match=assemblyPair(ctx,target,end);if(match.allowed)existing.push({node:candidate,end,match});}
@@ -175,9 +234,13 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
     if(disposed)return;onViewChange();
     const old=body.querySelector('.assembly-viewport');if(old)scroll=[old.scrollLeft,old.scrollTop];
     if(loading){body.replaceChildren(el('p','helper','正在读取连接资料…'));return;}
-    const {scene,graph,ctx}=current();if(productId!==scene.productId){history.clear();resetSelection();selectedNode=null;productId=scene.productId;scroll=[0,0];zoom=1;}
+    const {scene,graph,ctx}=current();if(productId!==scene.productId){history.clear();appliedWiring=undefined;resetSelection();selectedNode=null;productId=scene.productId;scroll=[0,0];zoom=1;}
+    if(graph.revision===graph.appliedRevision)appliedWiring=wiringOf(graph);
     if(selected&&!ctx.nodes.has(selected.nodeId))resetSelection();
-    body.replaceChildren();const tools=el('div','assembly-toolbar'),undo=actionButton('↶ 撤销',async()=>{const next=history.undo(graph);if(next)await commit(next,{record:false});}),redo=actionButton('↷ 重做',async()=>{const next=history.redo(graph);if(next)await commit(next,{record:false});});undo.disabled||=!history.canUndo;redo.disabled||=!history.canRedo;
+    editControls.clear();body.replaceChildren();
+    const tools=el('div','assembly-toolbar');
+    const undo=actionButton('↶ 撤销',()=>stepHistory('undo'),'button secondary',{disabled:!history.canUndo});
+    const redo=actionButton('↷ 重做',()=>stepHistory('redo'),'button secondary',{disabled:!history.canRedo});
     const arrange=actionButton('整理',()=>{scroll=[0,0];resetSelection();return command({type:'arrange'});});arrange.title='整理布局';
     tools.append(undo,redo,arrange);const zoomControls=el('div','assembly-zoom');for(const [label,delta]of [['−',-.1],['+',.1]]){const button=el('button','button tiny',label);button.type='button';button.setAttribute('aria-label',delta>0?'放大连接图':'缩小连接图');button.onclick=()=>{zoom=Math.max(.35,Math.min(1.5,zoom+delta));render();};zoomControls.append(button);}const fit=el('button','button tiny',`${Math.round(zoom*100)}%`);fit.type='button';fit.setAttribute('aria-label','适合连接图宽度');fit.onclick=()=>{const layout=layoutAssemblyDiagram(graph,ctx),view=body.querySelector('.assembly-viewport');zoom=Math.max(.35,Math.min(1,(view.clientWidth-12)/layout.width));scroll=[0,0];render();};zoomControls.append(fit);tools.append(zoomControls);body.append(tools);
     const reached=assemblyReachableNodes(graph),detached=graph.devices.filter(d=>!reached.has(d.id)).length,stats=el('div','assembly-stats');stats.append(el('span','',`${graph.devices.length} 件配件 · ${graph.links.length} 个连接${detached?` · ${detached} 件未接主控`:''}`));body.append(stats);
@@ -187,7 +250,13 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
     const statusBar=el('div','assembly-status-bar');statusBar.append(el('span','',graph.appliedRevision!==graph.revision?'预览已更新 · 接线待应用':'接口位置与固件支持分别核对'));const runtime=el('details','assembly-runtime-details');runtime.append(el('summary','','运行接线'));
     const diagnosis=assemblyDiagnostics(graph,ctx),errors=diagnosis.diagnostics.filter(d=>d.severity==='error');if(errors.length){const notes=el('details','assembly-diagnostics');notes.append(el('summary','',`${errors.length} 项电气或拓扑提示`));for(const diagnostic of errors)notes.append(el('p','helper',`${diagnostic.code}: ${diagnostic.message}`));runtime.append(notes);}
     runtime.append(el('p','helper','3D 连线会自动预览；虚线端点表示位置待标定。应用接线会重新配置设备，需重新启动固件，不清空 Flash 或 TF。未实现的传输仍保留为外观。'));
-    const apply=actionButton('应用接线到运行设备',async()=>{const next=await enqueue(()=>{const {scene,graph,catalog}=current();return projectAssemblyScene(scene,graph,catalog);});await onApply(next);onMessage('接线已应用；点击运行加载固件。');},'button',{queued:false});apply.dataset.assemblyApply='';runtime.append(apply);if(graph.devices.length)runtime.append(actionButton('清空拼搭',()=>{selectedNode=null;return command({type:'clear'});},'text-link'));statusBar.append(runtime);body.append(statusBar);
+    const changed=graph.appliedRevision!==graph.revision;
+    const applyButton=el('button',review&&changed?'button primary':'button','应用接线到运行设备');
+    applyButton.type='button';applyButton.dataset.assemblyApply='';applyButton.onclick=requestApply;
+    applyButton.disabled=!changed;if(changed)editControls.add(applyButton);
+    if(review&&changed)tools.append(applyButton);else runtime.append(applyButton);
+    if(graph.devices.length)runtime.append(actionButton('清空拼搭',()=>{selectedNode=null;return command({type:'clear'});},'text-link'));
+    statusBar.append(runtime);body.append(statusBar);refreshControls();
   }
   async function addDevice(catalogId,options={}){
     const {scene,catalog,graph}=current(),definition=getDefinitions().find(d=>d.id===catalogId);if(!definition)throw Error('请先选择配件。');
@@ -195,20 +264,25 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
     const result=options.target?addAssemblyDeviceAtPort(graph,device,options.target,scene,catalog,connections,options):addAssemblyDevice(graph,device,scene,catalog,connections);
     await commit(result.graph,{localDefinition:catalogId.startsWith('local:')?definition:undefined});render();
     if(!result.automatic&&!device.binding)openPicker(device.id);
-    onMessage(device.binding?'已加入逻辑 UART 输入；它不代表物理接线。':result.automatic?'已添加并连接，点击新设备出口继续扩展。':'配件已加入，请选择连接位置。');
+    onMessage(device.binding?'逻辑 UART 输入已加入草稿，尚未应用。':result.automatic?'已在草稿中自动接线，尚未应用到运行设备。':'配件已加入草稿，请在接线图中选择端口。');
     requestAnimationFrame(()=>{const node=body.querySelector(`[data-assembly-node="${device.id}"]`);const viewport=body.querySelector('.assembly-viewport');if(node&&viewport){viewport.scrollTop=Math.max(0,node.offsetTop*zoom-20);viewport.scrollLeft=Math.max(0,node.offsetLeft*zoom-20);}node?.querySelector('.assembly-port.is-out,.assembly-node-handle')?.focus({preventScroll:true});});
     return {id:device.id,automatic:result.automatic,candidates:result.candidates.length};
   }
   ready=(async()=>{try{const response=await fetch(new URL('./catalog/accessory-connections.json',import.meta.url));if(!response.ok)throw Error(`连接资料 HTTP ${response.status}`);const text=await response.text();if(text.length>8*1024*1024)throw Error('连接资料超出 8 MiB。');connections=JSON.parse(text);try{const response=await fetch(new URL('./catalog/accessory-audit.json',import.meta.url));if(response.ok){const text=await response.text();if(text.length<=8*1024*1024)connections.audit=JSON.parse(text);}}catch{}}catch(error){onMessage(`连接资料未加载，暂按显式接口编辑：${error.message}`);}finally{loading=false;render();}})();
   css.addEventListener('load',()=>{if(!loading)render();},{once:true});
-  return {ready,render,
+  return {ready,render,refreshControls,
+    resetHistory(){history.clear();appliedWiring=undefined;resetSelection();render();},
+    bindWiringReview(button,confirm){
+      review={button,confirm};button.addEventListener('click',requestApply);render();
+      return ()=>{button.removeEventListener('click',requestApply);review=null;};
+    },
     getViewState(){const view=body.querySelector('.assembly-viewport');return {expanded:dialog.open,zoom,scroll:view?[view.scrollLeft,view.scrollTop]:[...scroll],selectedNode,selectedLink,selected:selected?{...selected}:null,browser:portBrowser&&!portBrowser.info?{brand:portBrowser.brand,group:portBrowser.group,query:portBrowser.query}:null};},
     async restoreViewState(value){await ready;if(!value||typeof value.expanded!=='boolean'||!Number.isFinite(value.zoom)||value.zoom<.35||value.zoom>1.5||!Array.isArray(value.scroll)||value.scroll.length!==2||value.scroll.some(n=>!Number.isFinite(n)||n<0||n>1000000))return;const {ctx,graph}=current();zoom=value.zoom;resetSelection({notify:false});selectedNode=ctx.nodes.has(value.selectedNode)?value.selectedNode:null;selectedLink=graph.links.some(link=>link.id===value.selectedLink)?value.selectedLink:null;const selectedNodeObj=value.selected?ctx.nodes.get(value.selected.nodeId):null,selectedDisplayPort=selectedNodeObj?assemblyDisplayPorts(selectedNodeObj).find(port=>port.id===value.selected.portId):null;if(value.selected&&selectedDisplayPort)choosePort(value.selected,selectedDisplayPort,{focus:false});else onSelectionChange(null,{focus:false});if(portBrowser&&value.browser)for(const key of ['brand','group','query'])if(typeof value.browser[key]==='string'&&value.browser[key].length<=120)portBrowser[key]=value.browser[key];setExpanded(value.expanded);render();scroll=[...value.scroll];const view=body.querySelector('.assembly-viewport');if(view){view.scrollLeft=scroll[0];view.scrollTop=scroll[1];}},
     async add(catalogId,options={}){await ready;return enqueue(()=>addDevice(catalogId,options));},
     async edit(value){await ready;await enqueue(()=>command(value));return this.observe();},
     observe(){const {graph,ctx}=current();return {graph:structuredClone(graph),ports:[...ctx.nodes.values()].map(n=>({id:n.id,name:n.name,ports:structuredClone(n.ports)})),pending:graph.revision!==graph.appliedRevision};},
     presentation(){const {graph,ctx}=current();return {graph:structuredClone(graph),ports:[...ctx.nodes.values()].map(n=>({id:n.id,name:n.name,host:!!n.host,ports:structuredClone(assemblyDisplayPorts(n))}))};},
-    async undo(){await enqueue(async()=>{const {graph}=current(),next=history.undo(graph);if(next)await commit(next,{record:false});});return this.observe();},
+    async undo(){await enqueue(()=>stepHistory('undo'));return this.observe();},
     async apply({onApply:apply=onApply}={}){await ready;const next=await enqueue(()=>{const {scene,graph,catalog}=current();return projectAssemblyScene(scene,graph,catalog);});await apply(next);return this.observe();},
     visuals(){return current().graph.devices;},families(){return connections.audit?.listings||[];},
     dispose(){disposed=true;if(dialog.open)dialog.close();if(previousOverflow!==null)document.documentElement.style.overflow=previousOverflow;dialog.remove();root.remove();css.remove();},

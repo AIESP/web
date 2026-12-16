@@ -47,6 +47,7 @@ export function createRunTimeline(api,{runtimes}={}) {
     }
   });
   return {
+    get recording(){return !!recording?.active;},
     read(limit=30) { return {events:structuredClone(rows.slice(-limit)),dropped,recording:!!recording?.active,replaying}; },
     clear() { rows=[]; dropped=0; recording=null; },
     note(message,time,detail) { record(message,time,detail); },

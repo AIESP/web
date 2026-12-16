@@ -103,6 +103,18 @@ export function recordFirmwareStep(operation,result){
         controllerId:id,port:actual,includes,firmware:scope.firmware,productId:scope.productId});
     }
   }
+  if(result.name==='accessory_test'&&result.ok&&result.stage==='asserted'&&scope?.outcome==='passed'&&
+      (scope.mode==='serial'||scope.mode==='buffer')&&scope.observed?.matched===true){
+    const {port,fromNow,serialIncludes}=scope.expectation??{};
+    const fresh=scope.mode==='serial';
+    if(typeof serialIncludes==='string'&&serialIncludes.trim()&&port===scope.observed.port&&GUEST_SERIAL_PORTS.includes(port)&&
+       fresh===fromNow&&scope.observed.source===(fresh?'guest-serial':'serial-buffer')){
+      operation.serialChecks??=new Map();
+      // A new check on one accessory cannot mask a failed general assertion.
+      operation.serialChecks.set(JSON.stringify(['accessory',id,scope.target,port,serialIncludes,fromNow]),{
+        controllerId:id,port,fromNow,includes:serialIncludes,productId:scope.productId,firmware:{segments:scope.segments}});
+    }
+  }
   if(result.name==='run_assert_serial'){
     // A check on a different controller, UART, text or time window cannot
     // clear a failed check. Rechecking the same condition can.

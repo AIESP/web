@@ -51,10 +51,13 @@ export async function inspectFirmwareBuild(target,product) {
     builtFingerprint:artifact?.sourceFingerprint??null,profile:firmwareBuildTarget(product)?.profile??null};
 }
 
-function fileWithPath(bytes,path) {
+function fileWithPath(bytes,path,manifestPath) {
   safeProjectPath(path);
   const file = new File([bytes],path.split('/').at(-1));
-  Object.defineProperty(file,'webkitRelativePath',{value:path});
+  // A loose multi-file picker provides basenames only. Setting a synthetic
+  // directory path on those files disables ESP-IDF's unique basename match
+  // after save/reopen. Directory imports and build manifests stay strict.
+  if(manifestPath||path.includes('/'))Object.defineProperty(file,'webkitRelativePath',{value:path});
   return file;
 }
 
@@ -102,7 +105,7 @@ export async function restoreFirmwareSource(store,project,selection) {
     if (!bytes || bytes.byteLength !== resource.bytes) {
       throw projectError('MISSING_FIRMWARE_RESOURCE','A local firmware file is missing or has the wrong size.');
     }
-    files.push(fileWithPath(bytes,resource.path));
+    files.push(fileWithPath(bytes,resource.path,!!manifest));
   }
   if (selection.format === 'image') {
     if (files.length !== 1) throw projectError('INVALID_FIRMWARE_SOURCE','A merged image uses exactly one file.');

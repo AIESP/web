@@ -122,6 +122,7 @@ export function createCourseTrials(){
     get recordingId(){return current?.id??null;},
     get guided(){return current?.context.measurement==='guided-lap';},
     get ready(){return !!latest;},
+    sample(){return latest?structuredClone(latest):null;},
     clear(){current=latest=null;history=[];sequence=0;},
     invalidate,
     // A vehicle can report a pose before a companion MCU has loaded
@@ -129,20 +130,34 @@ export function createCourseTrials(){
     observeCompanion(id,state){
       if(!current)return;
       const controller=current.context.controllers?.find(item=>item.id===id);
-      const next=trialControllerEvidence(id,state);
-      if(!controller||['disposed','error'].includes(next.status)||next.productId!==controller.productId){
+      // Secondary controller events contain only productId and artifact
+      // digests. A primary event carries a full runtime snapshot instead.
+      const compact=Array.isArray(state?.firmware);
+      const loaded=['ready','running','paused'].includes(state?.status);
+      const artifacts=compact?state.firmware:state?.firmware?.artifacts??[];
+      if(!controller||(compact&&state.id!==id)||(!loaded&&!['configured','loading','idle'].includes(state?.status))||
+        !Array.isArray(artifacts)||(loaded&&!artifacts.length)||artifacts.some(item=>
+          typeof item?.kind!=='string'||!item.kind||typeof item.sha256!=='string'||!item.sha256)){
+        finish('runtime');return;
+      }
+      const next=compact?{id,productId:state.productId,status:state.status,
+        firmware:state.firmware.map(({kind,sha256})=>({kind,sha256}))}:trialControllerEvidence(id,state);
+      if(!next.productId||next.productId!==controller.productId){
         finish('runtime');return;
       }
       if(!controller.firmware.length&&['configured','loading','idle'].includes(controller.status)){
-        if(['ready','running','paused'].includes(next.status)){
+        if(loaded){
           controller.initialStatus=controller.status;
           controller.status=next.status;
           controller.firmware=next.firmware;
         }
         return;
       }
-      if(['configured','loading','idle'].includes(next.status)||
-        JSON.stringify(controller.firmware)!==JSON.stringify(next.firmware))finish('runtime');
+      if(!loaded||controller.firmware.length!==next.firmware.length||controller.firmware.some((item,index)=>{
+        const artifact=next.firmware[index];
+        return item.kind!==artifact.kind||item.sha256!==artifact.sha256||
+          (!compact&&item.bytes!==undefined&&item.bytes!==artifact.bytes);
+      }))finish('runtime');
     },
     ingest(sample){
       if(!sample){invalidate('no-sample');return;}

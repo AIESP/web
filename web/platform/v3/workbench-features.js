@@ -1,6 +1,7 @@
 import {createLocalModelProviderOptions, DEFAULT_FIRMWARE_HOST} from './firmware/client.js';
 import {sourceBinding} from './firmware/source-navigation.js';
 import {inspectFirmwareBuild} from './firmware/build-service.js';
+import {firmwareRunContext,projectFirmwareType} from './firmware/run-context.js';
 import {accessoryTestProject} from './accessory-tests.js';
 import {mountAccessoryTests} from './accessory-tests-panel.js';
 import {mountProjectModels} from './models/model-preview.js';
@@ -39,7 +40,16 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     testPanel?.();
     testOwner=key;testRuntime=guest;
     testPanel=mountAccessoryTests({container:workbench.mounts.tests,api:guest,
-      project:accessoryTestProject(project.controller,id),controllerId:id,controllerName:identity.name,onError});
+      project:accessoryTestProject(project.controller,id),controllerId:id,controllerName:identity.name,onError,
+      openSerial:workbench.consoleView?port=>{
+        if(disposed||firmwareController!==id||testRuntime!==guest)return;
+        if(!instruments.inspectSerial?.(id,port)){
+          workbench.announce(tr('串口已变化，请重新测试。','Serial source changed. Run the check again.'),true);
+          return;
+        }
+        showPanel('serial');
+        doc.getElementById('serial-port')?.focus({preventScroll:true});
+      }:null});
   }
   cleanups.push(()=>testPanel?.());
   const create = (tag,label,style) => {
@@ -138,24 +148,49 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   problems.setAttribute('aria-label',tr('编译诊断','Compiler diagnostics'));
   const sourceInfo=create('span',null,'v3-muted');
   const reviewSelected=button(tr('查看项目固件','Project firmware'),()=>workbench.showResource('firmware'),'v3-button v3-quiet');
+  const sourceUse=create('div',null,'v3-source-use'),sourceHint=create('span');
+  const reviewSource=button(tr('查看固件','Review firmware'),()=>workbench.showResource('firmware'),'v3-button v3-quiet');
+  sourceHint.setAttribute('role','status');
+  sourceUse.append(sourceHint,reviewSource);
+  workbench.mounts.editor.before(sourceUse);
+  const firmwareUse=create('p',null,'v3-firmware-use');
+  workbench.mounts.resources.firmware.prepend(firmwareUse);
+  const changedScopes=new Set();
+  let guest,observedRuntime,stopObserving,updateUse=()=>{};
+  function observeFirmware(id) {
+    const runtime=runtimes.get(id);
+    if(runtime===observedRuntime)return;
+    stopObserving?.();observedRuntime=runtime;guest=null;
+    let active=true,received=false;
+    const inspect=state=>{
+      if(!active)return;
+      guest={productId:state.scene?.productId,status:state.status,firmware:state.firmware};
+      updateUse();
+    };
+    const off=runtime.subscribe(event=>{if(event.type==='state'){received=true;inspect(event.state);}});
+    stopObserving=()=>{active=false;off();};
+    void runtime.observe().then(state=>{if(!received)inspect(state);},()=>{});
+  }
+  cleanups.push(()=>{stopObserving?.();sourceUse.remove();firmwareUse.remove();});
   let showMotionFeedback;
   const feedback=button(tr('查看机构反馈','Inspect motion'),()=>showMotionFeedback?.(),'v3-button v3-quiet');
   buildInfo.append(freshness,sourceInfo,reviewSelected,feedback);
   let buildVersion=0;
-  function ownsVisibleFile(id){
+  function ownsEditorFile(id){
     const path=workbench.sourceSelection?.path;
-    return !path||workbench.space!=='program'||sourceBinding(project.controller.get(),path,id).controllerId===id;
+    return !path||sourceBinding(project.controller.get(),path,id).controllerId===id;
   }
+  const ownsVisibleFile=id=>workbench.space!=='program'||ownsEditorFile(id);
   const buildStates=new Map();
   const buildState=id=>{if(!buildStates.has(id))buildStates.set(id,{log:'',diagnostics:[],status:''});return buildStates.get(id);};
   const setBuildStatus=(id,message)=>{buildState(id).status=message;if(id===firmwareController)status.textContent=message;};
   function paintBuild() {
     const id=firmwareController,version=++buildVersion;
     const target=project.controller.getTarget(id),product=getProduct(target.scene.productId),saved=buildState(id);
-    const bound=ownsVisibleFile(id),connected=firmware.attached();
+    const ownsSource=ownsEditorFile(id),bound=workbench.space!=='program'||ownsSource,connected=firmware.attached();
     feedback.hidden=!workbench.mounts.motion || !target.system?.plant?.joints?.some(item=>item.kind==='revolute');
     const supported=firmware.supportsProduct(product,firmwareArgs(id));
-    const dirty=workbench.sourceSelection?.dirty;
+    const dirty=ownsSource&&workbench.sourceSelection?.dirty;
     targetCaption.textContent=controllerIdentity(target,getProduct).name;
     targetCaption.title=target.firmware.root||'./';
     status.textContent=saved.status||(!connected?tr('编译宿主未连接','Compiler offline')
@@ -179,21 +214,31 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     connectHost.hidden=connected&&supported;
     load.disabled=true;
     load.textContent=runtimes.multiple?tr('装载构建产物','Load build'):tr('装载并运行','Load and run');
-    const source=target.build.selection?.type??(target.scene.firmware?'scene':target.build.imported?'import':null);
-    const labels={import:tr('项目选用导入固件','Project uses imported firmware'),scene:tr('项目选用远程固件','Project uses remote firmware'),
-      build:tr('项目选用本机构建','Project uses local build')};
+    const source=projectFirmwareType(target);
     const rate=firmware.tickHz();
     const timing=connected&&supported?(rate?`FreeRTOS ${rate} Hz`:tr('宿主未报告节拍','Host tick rate unknown')):null;
-    sourceInfo.textContent=[product?.chip?.toUpperCase(),timing,labels[source]].filter(Boolean).join(' · ');
+    observeFirmware(id);
+    updateUse=()=>{
+      const context=firmwareRunContext({target,guest,buildState:freshness.dataset.state,edited:changedScopes.has(target.firmware.scopeId),tr});
+      sourceInfo.textContent=[product?.chip?.toUpperCase(),timing,context.selection,context.active].filter(Boolean).join(' · ');
+      sourceUse.hidden=!context.showEditor||!workbench.sourceSelection?.path||!ownsSource;
+      const line=[targetCaption.textContent,context.active||context.selection,context.hint].join(' · ');
+      if(!sourceUse.hidden&&sourceHint.textContent!==line)sourceHint.textContent=line;
+      firmwareUse.hidden=runtimes.multiple;
+      if(!firmwareUse.hidden)firmwareUse.textContent=[targetCaption.textContent,context.selection,context.active,context.hint].filter(Boolean).join(' · ');
+      targetFirmware?.setRunContext(context,target);
+    };
     sourceInfo.title=timing&&!rate?tr('更新本机宿主并重新构建，以确认毫秒级定时。','Update the host and rebuild to verify millisecond timing.'):'';
-    reviewSelected.hidden=!source;
+    reviewSelected.textContent=source?tr('查看项目固件','Project firmware'):tr('选择固件','Choose firmware');
     function indicate(state,label){
       freshness.dataset.state=state;freshness.textContent=label;load.title=label;
+      updateUse();
     }
     if(!bound)return indicate('unassigned',tr('当前文件未关联此主控，不能构建','This file is outside the controller scope'));
     if(dirty)return indicate('dirty',tr('源码有改动，构建时将保存','Edits will be saved on build'));
     if(target.build.unavailableBuild&&!target.build.lastBuild)return indicate('unavailable',tr('构建文件缺失，请重新构建','Missing build files. Rebuild to recover.'));
-    if(!target.build.lastBuild)return indicate('missing',tr('当前源码尚未构建','No build for these sources'));
+    if(!target.build.lastBuild)return indicate('missing',source==='import'||source==='scene'
+      ?tr('固件与源码未核对','Firmware and source unverified'):tr('当前源码尚未构建','No build for these sources'));
     indicate('checking',tr('校验源码中…','Checking source…'));
     void inspectFirmwareBuild(target,product).then(info=>{
       if(version!==buildVersion||disposed)return;
@@ -393,7 +438,12 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   if(project.modelDownload)cleanups.push(project.modelDownload.subscribe(({phase})=>{
     if(phase==='ready')paintControllerSelection();
   }));
-  function refreshFirmwareTargets() {
+  function refreshFirmwareTargets(change) {
+    if(change?.type==='activate')changedScopes.clear();
+    for(const {path} of change?.files??[]){
+      const scope=sourceBinding(change.project,path).scopeId;
+      if(scope)changedScopes.add(scope);
+    }
     const current=project.listTargets();
     const roster=ownsControllerRoster(project.controller.get());
     const missing=current.filter(({id})=>project.controller.getTarget(id).build.unavailableBuild);
@@ -457,6 +507,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       workbench.openPanel('build-output');workbench.showWorkspace();
       build.click();
     }});
+  updateUse();
   cleanups.push(()=>{activeBuild?.abort();targetFirmware.dispose();});
   cleanups.push(services.subscribe(event=>{
     const id=event.controllerId??'primary';
@@ -492,6 +543,24 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   const systemMount=workbench.mounts.mechanics || workbench.mounts.environment;
   const modelResource=workbench.mounts.resources.models;
   const showPanel=id=>{workbench.openPanel(id); workbench.showWorkspace();};
+  workbench.openAccessoryTest=async(id,target)=>{
+    if(!testPanel||disposed)return;
+    const unavailable=()=>workbench.announce(tr('当前测试忙或外设暂不可用','Test is busy or peripheral is unavailable'),true);
+    if(testPanel.busy())return unavailable();
+    try{
+      if(firmwareController!==id)workbench.selectController(id,{focus:false,active:false});
+      if(firmwareController!==id)return unavailable();
+      const owner=testPanel;
+      const selected=await owner.selectTarget(target);
+      if(disposed||owner!==testPanel||firmwareController!==id)return;
+      if(!selected)return unavailable();
+      showPanel('tests');
+      const pane=workbench.mounts.tests;
+      pane.scrollTop=0;
+      pane.querySelector('select')?.focus({preventScroll:true});
+    }catch(error){onError(error);}
+  };
+  cleanups.push(()=>{delete workbench.openAccessoryTest;});
   if (sceneView && modelResource) {
     const subscribeBodies=listener=>{
       const states=new Map();let active=true,refreshId=0,specSignature='';
@@ -673,14 +742,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
           onJointSignal:jointId=>{instruments.inspect(id,jointId,'joint');showPanel('sensors');},
           onPeripheral:instanceId=>workbench.highlightObject(id,instanceId),
           onSignal:instanceId=>{instruments.inspect(id,instanceId);showPanel('sensors');},
-          onTest:async instanceId=>{
-            if(firmwareController!==id||!testPanel)return;
-            try{
-              const selected=await testPanel.selectTarget('system:'+instanceId);
-              if(selected&&firmwareController===id)showPanel('tests');
-              else if(firmwareController===id)workbench.announce(tr('当前测试忙或外设暂不可用','Test is busy or peripheral is unavailable'),true);
-            }catch(error){onError(error);}
-          }});
+          onTest:instanceId=>firmwareController===id&&workbench.openAccessoryTest(id,'system:'+instanceId)});
         open.remove();
         return systemPanel;
       }).finally(()=>systemPending=null);
@@ -750,7 +812,8 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     }
   }
   if (sceneView && workbench.mounts.resources.playground) {
-    const playground=mountPlayground({workbench,services,api,sceneView,create,button,tr,onError});
+    const playground=mountPlayground({workbench,services,api,sceneView,create,button,tr,onError,
+      inspect:(controllerId,bodyId)=>{instruments.inspect(controllerId,bodyId,'motion');showPanel('sensors');}});
     workbench.playground=playground;
     cleanups.push(()=>playground.dispose());
   }

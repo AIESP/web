@@ -166,7 +166,9 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
     put(prompt,legacy?tr('定圆绕圈 · 旧版示例','Guided lap · older example'):tr('定圆绕圈 · 双主控联动','Guided lap · two controllers'));
     put(hint,legacy?keep:tr('自动装载固件，逆时针通过 3 个检查点，停稳后暂停仿真。约 40 秒。','Load firmware and pass three gates counterclockwise. Pauses after stopping. About 40 s.'));
     put(launch,legacy?upgrade:title);
-    put(run,legacy?tr('新建绕圈示例','New lap example'):title);
+    const switchPad=config?.id==='ground'&&config.scenarioId&&config.scenarioId!==course.id;
+    put(run,legacy?tr('新建绕圈示例','New lap example'):switchPad?tr('切到定圆区跑一圈','Switch to lap pad'):title);
+    run.classList.toggle('v3-primary',!switchPad);
     run.title=launch.title=legacy?keep:description;
     run.hidden=!!config&&config.id!=='ground';
     invite.hidden=bar.hidden||state.active||!dismissed&&state.stage!=='idle';

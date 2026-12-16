@@ -18,9 +18,7 @@ import {telemetryValues} from './signals.js';
 import {readSerialCommands,updateSerialCommands,MAX_SERIAL_COMMANDS,GUEST_SERIAL_PORTS} from './serial-commands.js';
 import {PROJECT_STARTERS} from './project-starters.js';
 import {TRIAL_METRICS} from './playground/trial.js';
-import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,normalizePlayground,playgroundPreset} from './playground/presets.js';
-import {resolveCourseScenario} from './playground/scenario-catalog.js';
-import {normalizeLights} from './playground/lighting.js';
+import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,plannedPlayground,playgroundPreset,conditionSetNames,conditionSetIds} from './playground/presets.js';
 import {ownsControllerRoster,describeControllerContext} from './controller-identity.js';
 import {materialFields} from './models/model-material.js';
 import {projectModelProductBindings} from './model-electronics.js';
@@ -510,31 +508,42 @@ export function registerWorkbenchTools({
         body:response.body.slice(0,8192),truncated:response.body.length>8192};
     },{mutates:true});
   }
-  add('playground_presets','List built-in land, air and water courses and their environment controls.',fields(),()=>
+  // Only translate known catalogue and configuration failures. Do not
+  // forward native exceptions or arbitrary caller-supplied values to the agent.
+  function courseProblem(error){
+    if(error instanceof TypeError){
+      if(['INVALID_GROUND_SCENARIO','INVALID_PLAYGROUND_SCENARIO'].includes(error.code))
+        return projectError('INVALID_PLAYGROUND_SCENARIO','Use playground_course to look up a test, category or zone in this venue.');
+      if(error.code==='INVALID_PLAYGROUND_SENSOR')
+        return projectError(error.code,'Check the sensor, mount and sensor ID against the current playground.');
+      if(error.code==='INVALID_PLAYGROUND')
+        return projectError(error.code,'Check playground_presets for venue-specific parameters and condition sets. Use keepConditions only within the same venue. Specify one of conditionSet, keepConditions or explicit weather and lights.');
+    }
+    return error;
+  }
+  add('playground_presets','List land, air and water venues, controls and condition sets. conditionSets specifies the overrides and automatically toggles the sun at 100 lx.',fields(),()=>
     PLAYGROUND_IDS.map(id=>{
       const {name,features,defaults}=playgroundPreset(id);
-      return {id,name,features,defaults};
+      return {id,name,features,defaults,conditionSets:conditionSetNames(id)};
     }),{capabilities:['workbench']});
-  add('playground_configure','Select a land, air or water playground, a test scenario, environment, sensors or vehicle magnification. Selecting a new scenario applies its authored environmental conditions and starting pose. vehicleScale consistently scales the vehicle, mounts and contacts. Use none to clear.',fields({
-    id:option('none',...PLAYGROUND_IDS),parameters:fields(Object.fromEntries(Object.entries(PLAYGROUND_FIELDS).map(([key,{min,max}])=>
+  add('playground_configure','Apply a playground, start, environment, sensors or scale. A new scenario sets the starting pose and baseline conditions. To keep this venue’s weather and lights use keepConditions. Alternatively use a conditionSet from playground_presets while paused, or explicit parameters and lights. Use none to clear.',fields({
+    id:option('none',...PLAYGROUND_IDS),conditionSet:option(...conditionSetIds),keepConditions:{type:'boolean'},
+    parameters:fields(Object.fromEntries(Object.entries(PLAYGROUND_FIELDS).map(([key,{min,max}])=>
       [key,{type:'number',minimum:min,maximum:max}]))),
     lights:{type:'array',maxItems:8,items:jsonObject},sensors:{type:'array',maxItems:12,items:jsonObject},
     vehicleScale:{type:'number',minimum:1,maximum:30},scenarioId:{type:['string','null'],maxLength:64},
   },['id']),configurePlayground,{mutates:true,capabilities:['workbench']});
-  function configurePlayground({id,parameters,lights,sensors,vehicleScale,scenarioId},transaction){
+  function configurePlayground(changes,transaction){
     const workspace=project().workspace;
-    const prior=normalizePlayground(workspace.playground);
-    const same=prior?.id===id;
-    const selected=scenarioId&&(scenarioId!==prior?.scenarioId||!same)
-      ?resolveCourseScenario(scenarioId,playgroundPreset(id)):null;
-    const environment={...(selected?playgroundPreset(id).defaults:same?prior.parameters:{}),...selected?.environment,...parameters};
-    const selectedLights=selected&&lights===undefined ? normalizeLights(id,same?prior.lights:undefined)
-      .map(light=>light.type==='sun'?{...light,enabled:environment.lightingLux>=100}:light) : lights??(same?prior.lights:undefined);
-    const config=normalizePlayground(id==='none'?null:{id,parameters:environment,
-      lights:selectedLights,
-      vehicleScale:vehicleScale ?? (same?prior.vehicleScale:id==='ground'?10:1),
-      scenarioId:scenarioId===undefined ? (same?prior.scenarioId:null) : scenarioId,
-      sensors:sensors ?? (same?prior.sensors:prior?.sensors.filter(sensor=>sensor.mount.type==='vehicle'))});
+    let config;
+    try{config=plannedPlayground(workspace.playground,changes);}
+    catch(error){throw courseProblem(error);}
+    if(changes.conditionSet!==undefined||changes.keepConditions){
+      const vehicle=playground().vehicleSample();
+      if(timeline?.recording||vehicle.recording)throw projectError('TRIAL_IN_PROGRESS','Finish recording before changing conditions.');
+      if(['running','loading','disposed'].includes(vehicle.phase))
+        throw projectError('PLAYGROUND_PAUSE_REQUIRED','Pause the vehicle before changing conditions.');
+    }
     apply([{type:'set',field:'workspace',value:{...workspace,playground:config}}],transaction);
     return commandOutcome('applied',{playground:config});
   }
@@ -572,7 +581,7 @@ export function registerWorkbenchTools({
   },{capabilities:['workbench']});
   add('playground_lap_stop','Interrupt the active guided lap and request a confirmed stop. Does not start another lap. Manual driving is separate. Use scope="lap". Omit runRequestId unless targeting a specific request.',fields({scope:option('lap'),runRequestId:string(128)},['scope']),
     ({runRequestId},tx)=>tx.commit(()=>lapDriver().stop(runRequestId)),{mutates:true,capabilities:['workbench']});
-  add('playground_reset_start','Place the paused or ready course vehicle back at the selected scenario start. Preserve current environment, firmware, batteries and guest time. Interrupt an unfinished trial. Pause running firmware first.',fields(),
+  add('playground_reset_start','Return a paused or ready vehicle to the selected start, preserving environment, firmware, charge and guest time. Finish an active manual recording with playground_trial_finish or stop a guided lap with playground_lap_stop first. Pause running firmware with run_pause before resetting.',fields(),
     (_,transaction)=>transaction.commit(()=>playground().resetStart(transaction.assertCurrent)),{mutates:true,capabilities:['workbench']});
   add('playground_trial_start','Measure the simulated vehicle in native device metres, using simulated seconds. On ground use horizontalDisplacementM (default) to exclude suspension travel. Other courses default to distanceM (3D path). forwardDisplacementM measures signed travel along the initial heading. Bounds are inclusive. Omit bounds to record without grading. Optional durationS finishes on the first sample at or after that simulated time. Does not run or pause firmware.',fields({
     metric:option(...Object.keys(TRIAL_METRICS)),min:{type:'number'},max:{type:'number'},durationS:{type:'number',minimum:0.05,maximum:86400},
@@ -582,24 +591,35 @@ export function registerWorkbenchTools({
   add('playground_trial_read','Read the current vehicle sample and recent trial summaries. Supply an id to read a retained trace in pages. Distances are native device metres. Multiply by vehicleScale for course distances.',fields({
     id:integer(1,Number.MAX_SAFE_INTEGER),offset:integer(0,2048),limit:integer(1,100),
   }),args=>playground().readTrial(args),{capabilities:['workbench']});
-  add('playground_status','Read active course, physics, cameras and environment. Moving targets are bounded by limit; targetId selects one exact moving object. The browser API retains the full list.',fields({
-    positionM:vector(3,-5000,5000),targetId:string(64),limit:integer(1,24),
-  }),({positionM,targetId,limit=6})=>{
+  add('playground_status','Read course, physics, cameras and environment. Use scope selection alone for a compact start, conditions, observer preview (presentation.selection) and measurement.readings (device speed and scaled course coordinates). Otherwise limit bounds moving targets.',fields({
+    scope:option('selection','full'),positionM:vector(3,-5000,5000),targetId:string(64),limit:integer(1,24),
+  }),({scope,positionM,targetId,limit})=>{
+    if(scope==='selection'){
+      if(positionM!==undefined||targetId!==undefined||limit!==undefined)
+        throw projectError('INVALID_ARGUMENTS','Use scope selection alone. Omit scope for moving targets or position samples.');
+      return playground().observe(undefined,{selectionOnly:true});
+    }
     const state=playground().observe(positionM);
     const compact=value=>{
       if (!value?.movingTargets) return value;
       const targets=value.movingTargets;
-      const selected=targetId?targets.filter(item=>item.id===targetId):targets.slice(0,limit);
+      const selected=targetId?targets.filter(item=>item.id===targetId):targets.slice(0,limit??6);
       return {...value,movingTargets:selected,movingTargetCount:targets.length,omittedMovingTargets:targets.length-selected.length};
     };
     return {...state,course:compact(state.course),physics:state.physics.map(compact)};
   },{capabilities:['workbench']});
-  add('playground_course','Inspect land, air or water test areas. Search or paginate, read a scenario with a bounded object-ID sample and total count, or use objectId to inspect one actual contact proxy and its sampled pose. Omitted playgroundId uses the active course.',fields({
-    playgroundId:option(...PLAYGROUND_IDS),scenarioId:string(64),objectId:string(128),category:string(64),query:searchText,offset:integer(0,2000),limit:integer(1,12),
-  }),args=>playground().inspectCourse({...args,limit:args.limit??6}),{capabilities:['workbench']});
-  add('playground_view','Choose mode course for the active test area (entire lap), vehicle to locate, follow to track, or overview for the entire venue at map scale. Alternatively select a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
+  add('playground_course','Inspect land, air or water test areas. Search by name or zoneId without changing the project, paginate, read a scenario with a bounded object-ID sample and total count, or use objectId to inspect one actual contact proxy and its sampled pose. Omitted playgroundId uses the active course.',fields({
+    playgroundId:option(...PLAYGROUND_IDS),scenarioId:string(64),zoneId:string(64),objectId:string(128),category:string(64),query:searchText,offset:integer(0,2000),limit:integer(1,12),
+  }),args=>{
+    try{return playground().inspectCourse({...args,limit:args.limit??6});}
+    catch(error){throw courseProblem(error);}
+  },{capabilities:['workbench']});
+  add('playground_view','Use scenarioId to preview with the observer only. This keeps the actual start, conditions and vehicle unchanged. Choose mode course for the applied test area (entire lap), vehicle to locate, follow to track, or overview for the entire venue at map scale. Alternatively select a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
     mode:option('vehicle','follow','overview','course'),scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),observerClarity:{type:'boolean'},
-  }),args=>playground().viewCourse(args),{capabilities:['workbench']});
+  }),async args=>{
+    try{return await playground().viewCourse(args);}
+    catch(error){throw courseProblem(error);}
+  },{capabilities:['workbench']});
   if(captureDevice){
     add('workbench_capture','Screenshot only the visible 3D device or model view, including the assembly. No playground or running firmware required. For firmware pixels use run_capture. For a scene use playground_capture.',fields(),
       ()=>captureDevice(),{capabilities:['workbench']});

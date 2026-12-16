@@ -31,6 +31,7 @@ import {isC5Board,isSramOnlyBoard,isS2Board,isS31Board,validateAppImage} from '.
 import {installAutomation} from './automation.js';
 import {createSceneView, createHumanButtonController} from './scene-view.js';
 import {mountViewerLayout,visibleViewerOverlayRects,mountViewerHintLayout} from './viewer-layout.js';
+import {deviceStartHint} from './device-start-hint.js';
 import {installEmbedBridge} from './embed.js';
 import {createTransportUi, createKnowledgePanel, mountFirmwareUpdates, showFirmwareReferences} from './transport-ui.js';
 import {firmwareRunPolicy} from './firmware-policy.js';
@@ -83,6 +84,7 @@ let visualVariantMenu, lastRuntimeState, viewerLayout, c5WifiCompatUi;
 let localFiles = [], localSource = null, localSelectionToken = 0;
 let assemblyWorkbench,pageAutosave,pendingViewerRestore,localFileReference=null;
 let guidedLapStage=null;
+let deviceHint,chooseFirmware;
 let v3ProjectServices=null,v3LocalSave=Promise.resolve(),requestControllerCatalog;
 const pageFiles=createPageFileStore();
 const gpsLookups = new Map(), gpsMessages = new Map();
@@ -113,6 +115,9 @@ function setConsoleView(view){
 }
 const statuses = {idle: '未启动', configured: '配置就绪', loading: '加载中', ready: '固件就绪', running: '运行中', paused: '已暂停', error: '运行失败', disposed: '已结束'};
 const errorMessages = {
+  LOCAL_FILES_MISSING: '构建清单中的部分文件未找到。请在「固件 → 本地文件」中补选缺少的 BIN，或选择包含 flasher_args.json 的整个构建目录。',
+  AMBIGUOUS_BUILD_FILE: '不同目录下的固件文件重名。请选择整个构建目录，以便按路径匹配。',
+  BUILD_CONFIG_REQUIRED: '请选择一份 flasher_args.json 和它列出的 BIN 文件。',
   MODEL_UNAVAILABLE: '此产品的板级模型尚未实现，可配置和预览外观。',
   UNSUPPORTED_PRODUCT: '此产品的板级模型尚未实现，可配置和预览外观。',
   NO_FIRMWARE: '请先选择固件。', FIRMWARE_MISSING: '请先选择固件。',
@@ -377,12 +382,12 @@ function onRuntimeEvent(event) {
     }
     if (['configured', 'loading', 'error', 'disposed'].includes(status)) text('runtime-speed', '');
     if(previousStatus!==status&&hasPowerEnvironment(product()))renderAccessories();
-    renderTransport(); renderEmpty(); renderDownloadProgress();pageAutosave?.schedule();
+    renderTransport(); renderDownloadProgress();pageAutosave?.schedule();
     if (status === 'ready') text('load-status', event.state.firmware?.sramApp?'SRAM 应用已校验，可直接启动；重启将重新加载同一镜像。':event.state.firmware?.appDirect?'应用镜像已校验，将跳过 bootloader 直接启动。':'固件已加载并校验，可以启动。');
     else if (status === 'running') text('load-status', event.state.firmware?.sramApp?'SRAM 应用正在本地 WebAssembly 解释执行。':event.state.firmware?.appDirect?'应用直启运行中；未提供 bootloader 和分区表，存储初始化与重启可能失败。':'固件正在本地 WebAssembly 中执行。');
     else if (status === 'loading') text('load-status', '正在读取固件并初始化 WebAssembly…');
     else if (status === 'paused') text('load-status', '固件已暂停，可以继续运行。');
-    else if (status === 'configured') text('load-status', event.state.scene?.firmware?'设备已配置；加载固件后可以启动。':'尚未加载固件；可导入、选择或编译固件。');
+    else if (status === 'configured') text('load-status', configurationMessage('设备已配置；加载固件后可以启动。'));
     else if (status === 'error') text('load-status', describeFailure(event.state.lastError) || event.state.error?.message || '操作未完成');
     else if (status === 'disposed' || status === 'idle') text('load-status', '尚未加载固件。');
   } else if (event.type === 'leds') {
@@ -399,7 +404,8 @@ function onRuntimeEvent(event) {
     if (status === 'loading' && (!loadProgress || event.loadId >= loadProgress.loadId)) { loadProgress = event; renderDownloadProgress(); }
   } else if (event.type === 'frame') {
     frameCount = event.frameNumber || frameCount + 1; sceneView?.updateFrame(event);
-    text('frame-count', `${frameCount} 帧 · ${event.width} × ${event.height}`); renderEmpty();
+    text('frame-count', `${frameCount} 帧 · ${event.width} × ${event.height}`);
+    if (deviceHint && !deviceHint.hidden) deviceHint.hidden = true;
     if ($('capture-frame')) $('capture-frame').disabled = false;
   } else if (event.type === 'serial') {
     if (Object.hasOwn(consoleBuffers, event.source)) {
@@ -420,18 +426,32 @@ function renderTransport() {
   const canLoad = Boolean(scene?.firmware || localSource);
   const sessionBusy = ['preparing', 'recording', 'playing'].includes(recordingState.status);
   const configurationBusy = busy || status === 'loading';
+  assemblyWorkbench?.refreshControls();
   c5WifiCompatUi?.setDisabled(configurationBusy || sessionBusy);
   visualVariantMenu?.update({product:product(),status,mode:scene?.view?.deviceView,busy});
   for (const id of ['manufacturer-select','product-family-select','product-select','search-devices','firmware-select','browse-spark','firmware-kind','firmware-url','firmware-sha','firmware-history-select','accessory-brand','accessory-interface','accessory-select','search-accessories']) if ($(id)) $(id).disabled = configurationBusy;
   for (const id of ['accessory-brand','accessory-select']) if ($(id)&&!$(id).value) $(id).disabled=true;
   burnerUi?.setDisabled(configurationBusy);sparkUi?.setDisabled(configurationBusy);
   if ($('add-accessory')) $('add-accessory').disabled = configurationBusy || !$('accessory-select')?.value;
-  const clearableAccessories = v3ProjectServices ? scene?.assembly?.devices ?? scene?.accessories : scene?.accessories;
+  const clearableAccessories = scene?.assembly?.devices ?? scene?.accessories;
   if ($('clear-accessories')) $('clear-accessories').disabled = configurationBusy || !clearableAccessories?.length;
-  if ($('start-runtime')) {
-    $('start-runtime').hidden = !executable;
-    $('start-runtime').disabled = lapControlsLocked(guidedLapStage,'run_start') || busy || sessionBusy || !executable || status === 'running' || status === 'loading' || !(['ready', 'paused'].includes(status) || canLoad);
-    $('start-runtime').textContent = lapControlsLocked(guidedLapStage,'run_start') ? (guidedLapStage==='braking'?'停车中…':'准备中…') : status === 'paused' ? '▶ 继续' : status === 'loading' ? '加载中…' : '▶ 启动';
+  const selected = currentCatalogFirmware();
+  const lapLocked = lapControlsLocked(guidedLapStage,'run_start');
+  const hint = deviceStartHint({product:product(),status,canLoad,busy,sessionBusy,lapLocked,runAfterLoad,
+    referenceOnly:selected && !selected.source,
+    officialStopwatch:selected?.id === 'm5stack-stopwatch-official' && firmwareSourceMatches(selected.source,scene.firmware)});
+  const start = $('start-runtime');
+  if (start) {
+    start.hidden = !executable;
+    start.disabled = Boolean(hint.disabled);
+    start.textContent = lapLocked ? (guidedLapStage==='braking'?'停车中…':'准备中…') : status === 'paused' ? '▶ 继续' : status === 'loading' ? '加载中…' : '▶ 启动';
+    if (start.disabled) {
+      start.title = t(hint.title);
+      start.setAttribute('aria-description',start.title);
+    } else {
+      start.removeAttribute('title');
+      start.removeAttribute('aria-description');
+    }
   }
   if ($('pause-runtime')) $('pause-runtime').disabled = lapControlsLocked(guidedLapStage,'run_pause') || busy || sessionBusy || status !== 'running';
   if ($('reset-runtime')) {
@@ -451,7 +471,6 @@ function renderTransport() {
   }
   const boundary = $('firmware-run-boundary');
   if (boundary) {
-    const selected = currentCatalogFirmware();
     const unavailable = !executable || (selected && !selected.source);
     boundary.hidden = !unavailable;
     boundary.classList.toggle('unavailable',!executable);boundary.classList.toggle('notice',executable);
@@ -470,28 +489,41 @@ function renderTransport() {
   if ($('clear-firmware-cache')) $('clear-firmware-cache').disabled = busy || status === 'loading';
   document.querySelectorAll('[data-gps-action]').forEach(button => { button.disabled = busy; });
   const badge = $('runtime-badge');
-  if (badge) { badge.className = `runtime-badge ${status}`; badge.replaceChildren(element('span'), document.createTextNode(statuses[status] || status)); }
+  if (badge) {
+    const label = status === 'configured' && (!executable || hint.chooseFirmware) ? hint.title : statuses[status] || status;
+    badge.className = `runtime-badge ${status}`; badge.replaceChildren(element('span'), document.createTextNode(label));
+  }
+  renderEmpty(hint);
   document.querySelectorAll('.device-button').forEach(button => { button.disabled = status !== 'running' || !!sceneView?.previewOnly; });
   transportUi?.refresh();
 }
-function renderEmpty() {
-  if (!$('screen-empty') || !product()) return;
-  $('screen-empty').hidden = frameCount > 0;
-  if (product().runtime.status === 'unavailable') {
-    text('empty-title', `${product().name.replace(/^M5Stack /,'')} · ${product().model?'外观与配置预览':'资料与配置'}`);
-    text('empty-description', product().model?'此设备的板级模型待实现，当前不能运行固件。':'暂无已核验的 3D 模型与板级模拟器，当前提供产品资料。');
-  } else if (!product().display) {
-    text('empty-title', status === 'running' ? '固件运行中' : '设备已准备');
-    text('empty-description', '此设备没有屏幕，请在下方串口查看固件输出。');
-  } else if (status === 'loading') {
-    text('empty-title', '正在准备设备'); text('empty-description', runAfterLoad ? '下载校验完成后，设备会自动启动。' : '正在准备所选固件，请稍候。');
-  } else if (status === 'running') {
-    text('empty-title', '固件运行中，等待屏幕帧'); text('empty-description', '屏幕仅显示模拟器的实际输出。更多状态请查看串口。');
-  } else {
-    const selected = scopedFirmwares().find(item => firmwareSourceMatches(item.source, scene.firmware));
-    text('empty-title', '按下启动，让固件点亮屏幕');
-    text('empty-description', selected?.id === 'm5stack-stopwatch-official' ? '官方固件：同时长按 A+B 进入菜单，A/B 切换，点击图标进入。' : '加载所选固件；操作行为以该固件的说明为准。');
-  }
+function renderEmpty(hint) {
+  if (!deviceHint || !product()) return;
+  deviceHint.hidden = frameCount > 0;
+  if (deviceHint.hidden) return;
+  deviceHint.querySelector('#empty-title').textContent = hint.title;
+  deviceHint.querySelector('#empty-description').textContent = hint.description;
+  if (chooseFirmware) chooseFirmware.hidden = !hint.chooseFirmware;
+}
+function mountDeviceHint(workbench) {
+  // The viewer moves between the device, model and playground tabs. Keep
+  // device instructions with its buttons, outside the shared 3D viewport.
+  const copy = element('div');
+  copy.append(...deviceHint.children);
+  chooseFirmware = element('button','v3-button v3-primary','选择固件');
+  chooseFirmware.type = 'button';
+  chooseFirmware.setAttribute('aria-controls','v3-resources');
+  chooseFirmware.addEventListener('click',()=>{
+    workbench.showResource('firmware');
+    const panel = workbench.mounts.resources.firmware;
+    const focus = panel.querySelector('.v3-target-firmware:not([hidden]) select')
+      || panel.querySelector('#firmware-library:not([hidden]) #firmware-select, #firmware-remote:not([hidden]) #firmware-kind')
+      || panel.querySelector('[data-firmware-tab][aria-pressed=true]');
+    focus?.focus();
+  });
+  deviceHint.append(copy,chooseFirmware);
+  workbench.mounts.device.querySelector('#device-buttons').before(deviceHint);
+  renderTransport();
 }
 function renderProductChoices(manufacturer, {familyId = '', selectedId} = {}) {
   const families = productFamilies(catalog.products, manufacturer);
@@ -571,7 +603,7 @@ function renderProduct() {
     renderedProduct = selected.id; showVisualProduct(selected); frameCount = 0; text('frame-count', '0 帧'); renderFirmwareLibrary();
     void knowledgePanel?.show(selected);
   }
-  renderControls(); renderEmpty();
+  renderControls();
   window.aiespWorkbench?.refreshControllerSelection?.();
 }
 function setFirmwareTab(tab) {
@@ -651,7 +683,8 @@ function sourceFromInputs() {
     return result;
   }
   const selected = scopedFirmwares().find(item => item.id === $('firmware-select')?.value);
-  if (!selected?.source) throw new Error('当前条目仅收录资料链接，尚未配置固件文件。请选择其他固件，或通过远程地址、本地文件加载。');
+  if (!selected) throw new Error('请先选择固件。');
+  if (!selected.source) throw new Error('当前条目仅收录资料链接，尚未配置固件文件。请选择其他固件，或通过远程地址、本地文件加载。');
   const source = clone(selected.source);
   if (firmwareSourceMatches(scene.firmware, source) && scene.firmware.sha256) source.sha256 = scene.firmware.sha256;
   return source;
@@ -827,7 +860,11 @@ async function configure(next, {reflectSource = false,configureProject} = {}) {
   uiConfiguring = true;
   try { if(configureProject)await configureProject(next);else if(v3ProjectServices)await v3ProjectServices.project.configureScene(next);else await runtime.configure(next); } finally { uiConfiguring = false; }
   if (reflectSource) reflectFirmwareSource();
-  text('load-status', '配置已更新，启动时会重新加载固件。');
+  text('load-status', configurationMessage('配置已更新，启动时会重新加载固件。'));
+}
+function configurationMessage(message) {
+  if (!product()?.runtime.board) return '尚未完成适配，当前只能预览设备。';
+  return scene?.firmware || localSource ? message : '请先选择固件。';
 }
 async function loadSelected() {
   if(v3ProjectServices&&firmwareTab==='local'){
@@ -917,7 +954,7 @@ function renderAccessories() {
   assemblyWorkbench?.render();
   const draftGraph=assemblyWorkbench?.observe().graph,visualDevices=draftGraph?.devices||scene.accessories,assemblyPresentation=assemblyWorkbench?.presentation()||null;
   text('accessory-count', String(visualDevices.length));
-  if ($('clear-accessories')) $('clear-accessories').disabled=!visualDevices.length;
+  if ($('clear-accessories')) $('clear-accessories').disabled=busy||status==='loading'||!visualDevices.length;
   sceneView?.setAssemblyPoses?.(draftGraph?.positions3d||{});
   sceneView?.setAssemblyRotations?.(draftGraph?.rotations3d||{});
   sceneView?.setAssemblyPresentation?.(assemblyPresentation);
@@ -1251,7 +1288,12 @@ function setupEvents() {
   }));
   bind('product-select', 'change', () => action(() => chooseProduct($('product-select').value, true,{action:'legacy'})));
   document.querySelectorAll('[data-firmware-tab]').forEach(button => button.addEventListener('click', () => setFirmwareTab(button.dataset.firmwareTab)));
-  bind('firmware-select', 'change', () => action(async () => { preserveUnspecifiedFirmware = false; const selected = scopedFirmwares().find(item => item.id === $('firmware-select').value); const next = clone(scene); next.firmware = selected?.source ? clone(selected.source) : null; await configure(next); $('firmware-select').value = selected?.id || ''; renderFirmwareNote(selected); }));
+  bind('firmware-select', 'change', () => action(async () => {
+    const selected = scopedFirmwares().find(item => item.id === $('firmware-select').value);
+    preserveUnspecifiedFirmware = !selected;
+    const next = clone(scene); next.firmware = selected?.source ? clone(selected.source) : null;
+    await configure(next); $('firmware-select').value = selected?.id || ''; renderFirmwareNote(selected);
+  }));
   bind('firmware-file', 'change', () => { void selectLocalFiles($('firmware-file').files); });
   bind('firmware-folder', 'change', () => { void selectLocalFiles($('firmware-folder').files,{replace:true}); });
   bind('clear-local-files', 'click', clearLocalFiles);
@@ -1296,7 +1338,14 @@ function setupEvents() {
   bind('add-accessory', 'click', () => action(() => addAccessory($('accessory-select').value)));
   bind('accessory-brand','change',()=>renderAccessoryChoices({group:ALL_ACCESSORY_INTERFACES}));
   bind('accessory-interface','change',()=>renderAccessoryChoices());
-  bind('clear-accessories','click',()=>action(async()=>{if(assemblyWorkbench){await assemblyWorkbench.edit({type:'clear'});toast('已清空拼搭草稿，可撤销；运行配件在应用接线后更新。');return;}const next=clone(scene);next.accessories=[];pruneDefinitions(next);await configure(next);toast('已移除当前场景的全部配件。');}));
+  bind('clear-accessories','click',()=>action(async()=>{
+    if(assemblyWorkbench){
+      const {pending}=await assemblyWorkbench.edit({type:'clear'});
+      toast(pending?'已清空草稿。应用接线后才会移除运行配件。':'已清空草稿，运行配置未变。');
+      return;
+    }
+    const next=clone(scene);next.accessories=[];pruneDefinitions(next);await configure(next);toast('已移除当前场景的全部配件。');
+  }));
   bind('open-diy', 'click', () => { editingAccessoryId = null; $('diy-form').reset(); text('diy-error', ''); $('diy-dialog').showModal(); });
   bind('close-diy', 'click', () => $('diy-dialog').close());
   bind('diy-form', 'submit', async event => {
@@ -1400,7 +1449,7 @@ async function restorePage(saved){
   for(const port of Object.keys(consoleBuffers))if(typeof ui.logs?.[port]==='string')consoleBuffers[port]=ui.logs[port].slice(-65536);
   appendConsole();restorePageUi(document,window,ui.dom);sceneView.resize();
   log('[PAGE] 已恢复上次页面配置；固件保持未启动，串口内容为上次记录。\n');
-  text('load-status','已恢复上次页面，点击启动以重新运行固件。');
+  text('load-status',configurationMessage('已恢复上次页面，点击启动以重新运行固件。'));
 }
 function pageStoreFor(params){
   if(embedded)return null;let storage,session;
@@ -1449,7 +1498,8 @@ async function init(workbenchModules) {
       if (!validation.valid) throw new Error(validation.errors.map(item => item.message).join(' ')); recordingDocument = recorded;
     } catch (error) { invalidRecording = true; report(error); log('[RECORDING] 共享录制无效，设备仍可手动操作。\n'); }
   }
-  const hintLayout=mountViewerHintLayout({mount:$('scene-mount'),element:$('screen-empty'),obstacles:()=>[document.querySelector('#device-stage .stage-topline'),document.querySelector('#device-stage .stage-caption')],onChange:()=>sceneView?.refreshOverlayLayout()});
+  deviceHint=$('screen-empty');
+  const hintLayout=mountViewerHintLayout({mount:$('scene-mount'),element:workbenchModules?null:deviceHint,obstacles:()=>[document.querySelector('#device-stage .stage-topline'),document.querySelector('#device-stage .stage-caption')],onChange:()=>sceneView?.refreshOverlayLayout()});
   window.addEventListener('pagehide',event=>{if(!event.persisted)hintLayout.dispose();});
   sceneView = createSceneView($('scene-mount'), {frontByDefault:!!workbenchModules,onSourcePortProjection:projection=>hintLayout.update(projection),getLabelObstacles:()=>visibleViewerOverlayRects($('scene-mount'),[$('screen-empty'),document.querySelector('#device-stage .stage-caption')]),onInput: sendInput, onModeChange: reflectMode, onUnsupported: message => toast(message), onOrientation: sendOrientation, onModelReady:()=>{renderAppearance();restoreViewerPage();}, onInspectionChange: renderInspection,onViewChange:()=>pageAutosave?.schedule(),isRunning:()=>status==='running',onAssemblyPoseChange:({nodeId,positionMm,rotation,phase})=>{if(phase!=='commit')return;if(!assemblyWorkbench||busy||status==='loading')throw Error('当前状态不能变更对象。');return assemblyWorkbench.edit(rotation?{type:'rotation3d',id:nodeId,rotation}:{type:'position3d',id:nodeId,position:positionMm});}});
   let copyNetworkPassword;
@@ -1468,6 +1518,7 @@ async function init(workbenchModules) {
   const assemblyMount=$('connection-workbench-mount')||element('div');
   if(!assemblyMount.isConnected){if($('accessory-list'))$('accessory-list').before(assemblyMount);else $('session-tools-mount')?.after(assemblyMount);}
   assemblyWorkbench=mountAssemblyWorkbench({container:assemblyMount,getScene:()=>scene,getCatalog:()=>catalog,getDefinitions:allDefinitions,
+    hasFirmware:()=>Boolean(scene?.firmware||localSource),
     onUpdate:(assembly,definition)=>runtime.updateSceneMetadata({assembly,...(definition?{assemblyDefinitions:[definition]}:{})}),onApply:next=>configure(next),onError:report,onMessage:toast,onSelectionChange:(end,options)=>sceneView?.selectAssemblyPort?.(end,options),onViewChange:()=>pageAutosave?.schedule(),canEdit:()=>!busy&&status!=='loading'});
   const connectionResize=mountConnectionResize({container:document.querySelector('.workbench'),panel:document.querySelector('.inspector'),onResize:()=>sceneView?.resize()});
   window.addEventListener('pagehide',()=>connectionResize?.dispose(),{once:true});
@@ -1587,6 +1638,7 @@ async function init(workbenchModules) {
     phase('正在准备工作台…');
     const workbench=await mountV3Workbench({api,sceneView,networkMount,getScene,getCatalog:()=>({...catalog,accessories:allDefinitions()}),
       actions:{beginProjectSwitch,setDeviceMode,consoleView:{set:setConsoleView,render:()=>{renderSerialActivity();appendConsole();}},configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
+        bindWiringReview:assemblyWorkbench.bindWiringReview,resetWiringHistory:assemblyWorkbench.resetHistory,
         setGuidedLapStage:stage=>{guidedLapStage=stage;renderTransport();},
         start:doRun,
         pause:async()=>{await releaseViewInputs();return services.execute('run_pause');},
@@ -1595,6 +1647,7 @@ async function init(workbenchModules) {
       },
       services:{...services,firmware:{...services.firmware,mountFirmwareEditor:async options=>(await import('./v3/firmware/editor.js')).mountFirmwareEditor(options)},...oldOverrides},onError:report});
     services.setWorkbench(workbench);
+    mountDeviceHint(workbench);
     workbench.openControllerCatalog=requestControllerCatalog;
     usePulseBrand(document.querySelector('.v3-header'));
     const unmountFeatures=mountWorkbenchFeatures({workbench,services,api,sceneView,
@@ -1622,7 +1675,8 @@ async function init(workbenchModules) {
     }
   }
   const startup = sharedStartup(params, {restored:savedPage?null:restored, product: product(), recording: recordingDocument, invalidRecording});
-  const describeStartup = message => { text('empty-description', message); text('load-status', message); };
+  let startupDescription;
+  const describeStartup = message => { startupDescription = message; text('load-status', message); };
   if (startup === 'unavailable') describeStartup('尚未完成适配，当前只能预览设备。');
   else if (startup === 'missing-firmware') describeStartup('分享链接未包含可加载的固件，请选择远程固件或本地文件。');
   else if (startup === 'invalid-recording') describeStartup('共享录制无效，自动启动已停止。可手动启动设备或重新获取链接。');
@@ -1640,6 +1694,9 @@ async function init(workbenchModules) {
       throw error;
     }
   },{kind:'startup'});
+  // The final transport refresh releases the busy state. Preserve any more
+  // specific feedback from a cancelled or failed shared startup afterward.
+  if (startupDescription) text('empty-description', startupDescription);
 }
 mountHeaderMenus();
 window.addEventListener('error',event=>{
