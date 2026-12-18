@@ -41810,8 +41810,8 @@
     },
     {
       "path": "web/platform/catalog/firmware-release-snapshot.json",
-      "sha256": "18fbee882440ddbebe95c07e71826a9e3df5907ce49c169a68cf501e80e11135",
-      "bytes": 3857757,
+      "sha256": "e357ee744e2f7edaf3f3fe3973db2834ed9124522e88d56ea6ec412e5afb251e",
+      "bytes": 3857739,
       "mode": 420,
       "originalSha256": "497c1fd4f1697d3c7594abfbcff1f6d2c37448d3da4488e8046f47d1f2c2a4e9"
     },
