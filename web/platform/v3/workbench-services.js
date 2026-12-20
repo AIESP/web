@@ -1,6 +1,7 @@
 import {createDefaultScene,validateScene} from '../catalog.js';
 import {firstFirmware} from '../catalog-selection.js';
-import {workbenchDemo,workbenchEntry} from '../shared-startup.js';
+import {workbenchEntry} from '../shared-startup.js';
+import {readProLocation} from './navigation.js';
 import {chipForBoard} from '../app-image.js';
 import {commandOutcome, createCommandRegistry} from './commands.js';
 import {assertProjectContext,projectContext,applyProjectChanges,createProject, createProjectController, importProject, exportProject, projectError} from './project.js';
@@ -53,7 +54,8 @@ export async function createWorkbenchServices({
 }) {
   if (!pageUrl) throw projectError('NO_PAGE_URL','The project workbench requires a page URL.');
   const location = new URL(pageUrl);
-  const demo=workbenchDemo(pageUrl);
+  const {demo,view}=readProLocation(pageUrl);
+  const ownsStore=!store;
   if(storage===undefined){try{storage=globalThis.localStorage;}catch{storage=null;}}
   if(demo)store=createProjectStore({indexedDB:null,name:'aiesp-demo-'+demo.id});
   else store??=createBrowserStore();
@@ -92,6 +94,17 @@ export async function createWorkbenchServices({
       throw projectError('INVALID_EXAMPLE','The demo must use the expected controller and an offline guest.');
     }
   } else if (fragment.has('project')) initial = readProjectShare(fragment.get('project'),pageUrl);
+  else if(view.projectId){
+    // A direct link must not activate a different project, import a legacy
+    // page, or create a replacement project when the requested ID is absent.
+    try{
+      initial=loaded=await store.load(view.projectId);
+      if(!loaded)throw projectError('LOCAL_PROJECT_NOT_FOUND','The linked project is not saved in this browser.');
+    }catch(error){
+      if(ownsStore)store.close();
+      throw error;
+    }
+  }
   if (!initial && !fragment.has('scene') && memoryGet(activeKey)) {
     loaded = await store.load(memoryGet(activeKey));
     initial = loaded;
@@ -501,6 +514,9 @@ export async function createWorkbenchServices({
     remove:(id,transaction)=>editMesh('remove',{id},transaction),
   };
   const consumeSharedLocation = () => {
+    // The Pro shell records the new project after successful activation.
+    // Standalone callers without navigation still consume one-shot URLs.
+    if(!replacePageUrl)return;
     for(const key of ['project','scene','recording','autostart','autoplay'])fragment.delete(key);
     location.hash=fragment.toString();replacePageUrl(location.href);
   };

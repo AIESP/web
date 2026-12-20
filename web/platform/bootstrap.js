@@ -15,8 +15,8 @@ function stylesheet(url) {
 // Fetch the shell alongside the shared runtime. Neither the legacy studio nor
 // the embed requests the v3 graph. Wait for layout styles before measuring it.
 async function loadWorkbench() {
-  const [{mountV3Workbench},{createWorkbenchServices},{mountWorkbenchFeatures},{usePulseBrand}]=await Promise.all([
-    import('./v3/workbench.js'),import('./v3/workbench-services.js'),import('./v3/workbench-features.js'),import('./v3/branding/pulse-brand.js'),
+  const [{mountV3Workbench},{createWorkbenchServices},{mountWorkbenchFeatures},{usePulseBrand},{readProLocation}]=await Promise.all([
+    import('./v3/workbench.js'),import('./v3/workbench-services.js'),import('./v3/workbench-features.js'),import('./v3/branding/pulse-brand.js'),import('./v3/navigation.js'),
     // The document starts in the source language. Use the same saved, URL
     // and browser language priority as the workbench from the very first hint.
     import('./i18n.js').then(({t})=>{
@@ -26,7 +26,7 @@ async function loadWorkbench() {
     stylesheet(new URL('./v3/controller-pane.css',import.meta.url)),
     stylesheet(new URL('./v3/theme.css',import.meta.url)),
   ]);
-  return {mountV3Workbench,createWorkbenchServices,mountWorkbenchFeatures,usePulseBrand};
+  return {mountV3Workbench,createWorkbenchServices,mountWorkbenchFeatures,usePulseBrand,readProLocation};
 }
 
 try {

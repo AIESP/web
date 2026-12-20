@@ -596,6 +596,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       return ()=>{active=false;refreshId++;offPrimary();offSecondary();offProject();};
     };
     const models=mountProjectModels({container:modelResource,controller:project.controller,sceneView,store:project.store,
+      onViewChange:workbench.viewChanged,
       modelDownload:project.modelDownload,
       inspectPeripheral:workbench.inspectObject,
       controllerLabel:id=>{

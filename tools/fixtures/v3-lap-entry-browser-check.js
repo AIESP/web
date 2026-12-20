@@ -44,7 +44,12 @@ async page=>{
     }finally{store.close();}
   },existing.sha256);
   const previous={...existing,id:prior};
-  await page.reload({waitUntil:'domcontentloaded'});await ready(page);
+  // A tab now has its own pinned project ID. Start from the original,
+  // unpinned entry to exercise recovery from the saved active-project key.
+  const home=new URL(page.url());home.hash='';
+  await page.goto('about:blank');
+  await page.goto(home.href,{waitUntil:'domcontentloaded'});await ready(page);
+  check(await page.evaluate(()=>aiespWorkbench.getProject().projectId)===prior,'The unpinned entry must open the previous project.');
   await page.evaluate(()=>aiespWorkbench.showResource('firmware'));
   await panel.locator('.v3-target-firmware-actions button').first().click();
   await error.waitFor({timeout:20000});

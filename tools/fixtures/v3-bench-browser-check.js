@@ -12,7 +12,7 @@ async page=>{
   const ok=()=>page.getByRole('dialog').getByRole('button',{name:'确定',exact:true}).click();
   const open=async name=>{
     await menu('打开项目');
-    await page.getByRole('dialog').getByRole('button',{name,exact:true}).click();
+    await page.getByRole('dialog').getByRole('link',{name,exact:true}).click();
     await page.waitForFunction(name=>document.querySelector('.v3-project-button').innerText.includes(name),name);
   };
   await page.waitForFunction(()=>!!window.aiespWorkbench?.getProject().models?.length);

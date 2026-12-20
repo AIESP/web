@@ -46,7 +46,7 @@ async page => {
   await page.getByRole('complementary',{name:'项目资源'}).getByText(/修订 1/).waitFor();
   await projectMenu(freshName,'打开项目');
   const open=page.getByRole('dialog').filter({hasText:'打开项目'});
-  await open.getByRole('button',{name:'Stackoma V6',exact:true}).click();
+  await open.getByRole('link',{name:'Stackoma V6',exact:true}).click();
   const restored=await Promise.race([
     projectButton('Stackoma V6').waitFor({state:'visible',timeout:30_000}).then(()=>true),
     page.getByRole('dialog').filter({hasText:'STORAGE_CORRUPT'}).waitFor({state:'visible',timeout:30_000}).then(()=>false),

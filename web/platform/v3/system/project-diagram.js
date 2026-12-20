@@ -278,7 +278,7 @@ function diagramLayout(graph,view,docked) {
 
 /** A whole-project read-only view. Editing remains in the existing controller/system tools. */
 export function mountProjectConnectionDiagram({container,getProject,getCatalog=()=>({}),subscribe,onSelect=()=>{},onInspect,onLocate,locale='zh-CN',
-  scopeControllerId,getSystemOverride,compact=false,summaryHost}={}) {
+  scopeControllerId,getSystemOverride,compact=false,summaryHost,onViewChange}={}) {
   if(!container||typeof getProject!=='function')throw new TypeError('The connection diagram needs a container and project reader.');
   const doc=container.ownerDocument,win=doc.defaultView,tr=words(locale);
   const make=(tag,cls,content)=>{const el=doc.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=content;return el;};
@@ -414,6 +414,7 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
       ({zoom,autoFit}=scales.get(value)??{zoom:1,autoFit:true});
     }
     view=value;selected=null;inspector.hidden=true;draw();viewport.scrollTop=viewport.scrollLeft=0;
+    onViewChange?.();
   }
   function nodeCard(node,box){
     const card=button('',()=>choose(node),'pd-node');card.dataset.nodeId=node.id;card.dataset.kind=node.kind;
@@ -544,5 +545,7 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
   const observer=docked&&win.ResizeObserver?new win.ResizeObserver(resize):null;
   observer?.observe(viewport);
   const stop=subscribe?.(()=>refresh());refresh();
-  return {refresh,getGraph:()=>graph,focus,dispose(){if(disposed)return;disposed=true;if(frame)win.cancelAnimationFrame(frame);observer?.disconnect();stop?.();counts.remove();shell.remove();}};
+  return {refresh,getGraph:()=>graph,focus,getView:()=>view,
+    showView(value){if(viewButtons.has(value)&&value!==view)setView(value);},
+    dispose(){if(disposed)return;disposed=true;if(frame)win.cancelAnimationFrame(frame);observer?.disconnect();stop?.();counts.remove();shell.remove();}};
 }

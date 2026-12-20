@@ -348,3 +348,44 @@ test('an assembly projection that became stale while waiting cannot reconfigure 
   controller.apply([{type:'writeFile',path:'main/new.c',content:'latest source'}]);const latest=controller.get();gate.resolve();
   const receipt=await pending;assert.equal(receipt.ok,false);assert.equal(receipt.error.code,'STALE_CONTEXT');assert.deepEqual(controller.get(),latest);assert.equal(api.configured.length,0);
 });
+
+test('Pro opens the requested local project ahead of recent history without inheriting a legacy firmware',async t=>{
+  const name='project-link-'+(++sequence),storage=memory(),key='aiesp:v3:active:/platform/';
+  const first=await fixture({store:createProjectStore({name}),storage});
+  const original=first.services.project.controller.get(),linked=first.services.project.createProject({
+    name:'Linked',productId:'test-s3',files:{'main/url-check.c':'int link_test;'},
+  });
+  await first.store.save(linked,{expectedRevision:null});
+  await first.services.dispose();
+  assert.equal(storage.getItem(key),original.projectId);
+  const pageUrl='https://example.com/platform/?workbench=pro#projectId='+linked.projectId+'&space=program&panel=code';
+  const opened=await fixture({store:createProjectStore({name}),storage,pageUrl,legacyFirmware:source('old.bin',[1,2,3])});
+  t.after(()=>opened.services.dispose());
+  assert.equal(opened.services.importingPage,false);
+  assert.equal(opened.services.project.controller.get().projectId,linked.projectId);
+  assert.equal(opened.services.project.controller.get().files['main/url-check.c'],'int link_test;');
+  assert.equal(opened.api.configured.at(-1).namespace,await hashProjectBytes(linked.projectId));
+  assert.equal(opened.api.loaded.length,0);
+  assert.deepEqual(await opened.store.load(original.projectId),original);
+  assert.equal(storage.getItem(key),linked.projectId);
+  const shared=new URL(opened.services.project.share());
+  assert.equal(shared.search,'?workbench=3');
+  assert.deepEqual([...new URLSearchParams(shared.hash.slice(1)).keys()],['project']);
+});
+
+test('a missing or ambiguous Pro project link never writes or configures the most recent project',async t=>{
+  const name='missing-project-link-'+(++sequence),storage=memory();
+  const first=await fixture({store:createProjectStore({name}),storage});
+  const original=first.services.project.controller.get(),active=[...storage.data];
+  await first.services.dispose();
+  const store=createProjectStore({name}),api=fakeApi();
+  t.after(()=>store.close());
+  for(const [hash,code] of [['projectId=gone','LOCAL_PROJECT_NOT_FOUND'],['projectId=','INVALID_PROJECT_LINK'],
+    ['projectId=first&projectId=second','INVALID_PROJECT_LINK'],['projectId=first&autostart=1','INVALID_PROJECT_LINK']]){
+    await assert.rejects(fixture({api,storage,store,pageUrl:'https://example.com/platform/?workbench=3#'+hash}),errorCode(code));
+  }
+  assert.equal(api.configured.length,0);
+  assert.deepEqual([...storage.data],active);
+  assert.equal((await store.list()).length,1);
+  assert.deepEqual(await store.load(original.projectId),original);
+});

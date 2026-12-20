@@ -2,7 +2,7 @@
 // arbitrary firmware or a command supplied by a URL. Only the lap drives.
 export function workbenchDemo(pageUrl) {
   const {hash,searchParams:params}=new URL(pageUrl);
-  if(hash||params.getAll('workbench').length!==1||params.get('workbench')!=='3'||
+  if(hash||params.getAll('workbench').length!==1||!['3','pro'].includes(params.get('workbench'))||
     params.getAll('demo').length!==1||[...params.keys()].some(key=>!['workbench','lang','demo','v'].includes(key)))return null;
   const id=params.get('demo');
   switch(id){

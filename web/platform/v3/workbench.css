@@ -673,3 +673,18 @@ body[data-workbench-overlay=resources] .v3-dock-mount{isolation:isolate}
 .v3-download-panel .v3-button{grid-column:1/-1;justify-self:start}
 #v3-project-menu .v3-menu-item:disabled{opacity:.52;cursor:not-allowed}
 @media(max-width:767px){.v3-model-download summary{min-height:42px;width:88px;padding:4px;font-size:11px}}
+
+@media(max-width:1100px){.v3-header .v3-save-state{display:none}}
+@media(max-width:530px){
+  .v3-header-left{gap:7px}
+  .v3-header .v3-brand strong{display:none}
+  .v3-header .edition-home{gap:5px}
+}
+@media(max-width:380px){
+  .v3-header .v3-brand-mark{width:25px;height:25px}
+  .v3-header .v3-project-button{gap:2px}
+}
+
+#v3-project-menu{max-height:calc(100dvh - 72px);overflow:auto;overscroll-behavior:contain}
+.v3-dialog .v3-project-choice:is(:hover,:focus-visible){border-color:var(--green)}
+@media(max-width:340px){#v3-project-menu{left:-10px}}

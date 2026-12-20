@@ -14,6 +14,7 @@ const privateKeys = new Set(['apikey','token','bearertoken','accesstoken','refre
 const privateField=key=>{const normalized=key.replace(/[-_.\s]/g,'').toLowerCase();return privateKeys.has(normalized)||normalized.endsWith('apikey');};
 const fields = new Set(['kind','schemaVersion','projectId','name','revision','epoch','createdAt','updatedAt','scene','files','build','system','models','controllers','resources','workspace','checkpoints']);
 const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/;
+export const isProjectId = value => typeof value==='string' && idPattern.test(value);
 const hashPattern = /^[a-f0-9]{64}$/;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const clone = value => structuredClone(value);
@@ -71,7 +72,7 @@ function sceneShape(scene) {
 }
 
 export function projectContext(project) {
-  if(!record(project)||!idPattern.test(project.projectId||''))fail('INVALID_CONTEXT','Invalid project identity.');
+  if(!record(project)||!isProjectId(project.projectId))fail('INVALID_CONTEXT','Invalid project identity.');
   integer(project.revision,'context revision'); integer(project.epoch,'context epoch');
   return {projectId:project.projectId,revision:project.revision,epoch:project.epoch};
 }

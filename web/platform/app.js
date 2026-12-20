@@ -4,6 +4,7 @@ import {hasPowerEnvironment} from './power-environment.js';
 import {appendPowerEnvironmentControls} from './power-environment-controls.js';
 import {mountThermalEnvironment} from './thermal-ui.js';
 import {currentLocale,t} from './i18n.js';
+import {editionEntry,mountEditionSwitch} from './editions.js';
 import {firmwaresForProduct,firmwareTargetProduct} from './firmware-target.js';
 import {createConsoleRuns} from './console-runs.js';
 import {mountHardwareDiagnostics} from './hardware-diagnostics.js';
@@ -55,7 +56,7 @@ import {mountStickerControls} from './sticker-ui.js';
 import {SHELL_DEFAULT, SHELL_PRESETS, SHELL_FINISHES, SHELL_PRESET_LABELS, shellPreset} from './appearance.js';
 import {renderHintList, productHints, firmwareHints} from './hints.js';
 import {lookupIpLocation, IP_LOCATION_PROVIDER} from './ip-geolocation.js';
-import {sharedStartup, setSharedPlayback, shareFirmwareSource, workbenchDemo} from './shared-startup.js';
+import {sharedStartup, setSharedPlayback, shareFirmwareSource} from './shared-startup.js';
 import {mountFirmwareHistory, firmwareHistoryName} from './firmware-history.js';
 import {isM5Stack} from './m5burner.js';
 import {mountM5Burner} from './m5burner-ui.js';
@@ -854,6 +855,7 @@ async function setDeviceMode(mode) {
   return actual;
 }
 function reflectMode(mode, unavailable = false) {
+  window.aiespWorkbench?.viewChanged?.();
   renderModelOrigin(product(),mode);
   renderImuLink();
   for (const candidate of ['2d', '3d']) { const button = $(`view-${candidate}`); if (button) { button.classList.toggle('active', mode === candidate); button.setAttribute('aria-pressed', String(mode === candidate)); } }
@@ -1492,6 +1494,7 @@ function pageStoreFor(params){
   return createPageStateStore({storage,sessionStorage:session,key:PAGE_STATE_KEY+':'+new URL('.',location.href).pathname,identity:pageStateIdentity(params.toString()),validateScene:next=>validateScene(next,catalog).valid});
 }
 async function init(workbenchModules) {
+  if(!embedded&&!workbenchModules)mountEditionSwitch(document.querySelector('.edition-home'),'basic');
   const loading=workbenchModules && document.querySelector('#v3-startup [role=status]');
   const track=workbenchModules && document.querySelector('#v3-startup [role=progressbar]');
   function phase(message){
@@ -1515,8 +1518,8 @@ async function init(workbenchModules) {
   try { localDefinitions = listLocalAccessories(); } catch (error) { report(error); }
   let restored, invalidRecording = false;
   const params = new URLSearchParams(location.hash.slice(1));
-  const demo=workbenchModules&&!embedded?workbenchDemo(location.href):null;
-  const pageStore=demo||workbenchModules&&params.has('project')?null:pageStoreFor(params),navigationType=performance.getEntriesByType('navigation')[0]?.type||(performance.navigation?.type===1?'reload':'navigate'),savedPage=canRecoverPage(location.hash,navigationType)?pageStore?.read():null;
+  const demo=workbenchModules&&!embedded?workbenchModules.readProLocation(location.href).demo:null;
+  const pageStore=demo||workbenchModules&&(params.has('project')||params.has('projectId'))?null:pageStoreFor(params),navigationType=performance.getEntriesByType('navigation')[0]?.type||(performance.navigation?.type===1?'reload':'navigate'),savedPage=canRecoverPage(location.hash,navigationType)?pageStore?.read():null;
   // Register before component teardown: pagehide listeners on Window run in registration order.
   let pageRecoveryReady=false;
   if(pageStore&&!workbenchModules)pageAutosave=mountPageAutosave({window,snapshot:recoverySnapshot,store:pageStore,enabled:()=>pageRecoveryReady,onError:error=>{if(error?.code!=='PAGE_STATE_REVIEW_REQUIRED')toast('浏览器未能自动保存页面，请导出配置备份。',true);}});
@@ -1631,12 +1634,15 @@ async function init(workbenchModules) {
   if(pageStore){
     const recovery=mountPageRecovery({statusNode:$('load-status'),menu:$('config-menu'),store:pageStore,snapshot:recoverySnapshot,download,onStatus:message=>{text('load-status',message);toast(message);},onContinue:()=>pageAutosave?.schedule()});
     window.addEventListener('pagehide',()=>recovery.dispose(),{once:true});
-    window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
+    if(!workbenchModules)window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
     // A project has its own store. Do not write it over a legacy page while
     // the V3 services are still establishing which project to activate.
     pageRecoveryReady=!workbenchModules;pageAutosave?.schedule();
   }
   if(workbenchModules){
+    // Pro tears its workers and panels down on pagehide, including local
+    // deep links which bypass Basic's page recovery store.
+    window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
     connectionResize?.dispose();
     const {mountV3Workbench,createWorkbenchServices,mountWorkbenchFeatures,usePulseBrand}=workbenchModules;
     phase(demo?.runLap?'正在加载绕圈演示和双主控固件…':'正在打开项目…');
@@ -1646,7 +1652,7 @@ async function init(workbenchModules) {
       return current;
     };
     const releaseViewInputs=async()=>{sceneView.releaseInputs();await releaseHumanInputs();};
-    const services=await createWorkbenchServices({api,catalog,getScene,getAccessoryPreview:()=>assemblyWorkbench?.accessoryPreview(),onStartupProgress,deferDemoModel:true,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
+    const services=await createWorkbenchServices({api,catalog,getScene,replacePageUrl:null,getAccessoryPreview:()=>assemblyWorkbench?.accessoryPreview(),onStartupProgress,deferDemoModel:true,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
       prepareFirmwareSource:(source,options)=>prepareBurnerSource(source,options),
       recoverFirmwareSource:async(error,source)=>{
         if(!firmwareRecoverySource(error,source))return false;
@@ -1703,12 +1709,13 @@ async function init(workbenchModules) {
     if(!download)await workbench.projectModels?.initialViewReady;
     if(demo?.runLap)await workbench.setSpace('simulate');
     else if(demo)await workbench.showKitAssembly();
+    await workbench.startNavigation();
     Object.defineProperty(window,'aiespWorkbench',{value:workbench,configurable:true});
     delete document.documentElement.dataset.v3Startup;
     document.getElementById('v3-startup')?.remove();
     if(download)void download.start();
     if(demo){
-      try { if(demo.runLap)await startStackomaLap(services,workbench.guidedLap); }
+      try { if(demo.runLap&&!demo.viewOnly)await startStackomaLap(services,workbench.guidedLap); }
       catch(error) { report(error,{kind:'startup'}); }
       return;
     }
@@ -1751,6 +1758,19 @@ window.addEventListener('unhandledrejection',event=>{report(event.reason,{kind:'
 export function start(workbenchModules) {
   init(workbenchModules).catch(error=>{
     if(document.documentElement.hasAttribute('data-v3-startup'))document.documentElement.dataset.v3Startup='failed';
+    if(workbenchModules&&['LOCAL_PROJECT_NOT_FOUND','INVALID_PROJECT_LINK'].includes(error?.code)){
+      const root=document.getElementById('v3-startup'),english=currentLocale()==='en';
+      const notice=root.querySelector('[data-failed]');
+      notice.textContent=error.code==='LOCAL_PROJECT_NOT_FOUND'
+        ?(english?'This project is saved only in its original browser. Open it there, or import its ZIP from the Pro project menu.':'本浏览器中找不到这个项目。请在原浏览器打开，或进入 Pro 后从项目菜单导入项目 ZIP。')
+        :(english?'Invalid local project link. Copy the view link again from the project menu.':'本地项目链接无效，请从原项目菜单重新复制视图链接。');
+      const home=document.createElement('a');
+      home.href=editionEntry(location.href,'pro');
+      home.textContent=english?'Open Pro':'进入 Pro 工作台';
+      root.querySelector('button').textContent=english?'Reload':'重新加载';
+      root.insertBefore(home,root.querySelector('button'));
+      return;
+    }
     report(error,{kind:'page'});text('empty-title','工作台初始化失败');text('empty-description',error.message);
   });
 }

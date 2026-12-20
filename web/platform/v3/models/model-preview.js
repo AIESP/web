@@ -181,7 +181,7 @@ export function createProjectModelLayer({onChange=()=>{}}={}) {
   };
 }
 
-export function mountProjectModels({container,controller,sceneView,store,modelDownload,showPreview,inspectPeripheral,controllerLabel,locale='zh-CN',
+export function mountProjectModels({container,controller,sceneView,store,modelDownload,showPreview,inspectPeripheral,controllerLabel,onViewChange,locale='zh-CN',
   importMesh,editMesh,removeMesh,subscribeBodies,onError=()=>{},getBindings=()=>[],applySystem,
 }) {
   let panel,selected=null,disposed=false,assemblyHost=null,productHost=null,bodyPoses=new Map(),observedBodies=new Map(),bodyProjectId=null;
@@ -330,6 +330,19 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       const euler=new THREE.Euler().setFromQuaternion(rotation,'XYZ');
       return {positionM:position.toArray(),rotationRad:[euler.x,euler.y,euler.z],scale:transform.scale};
     },
+    hasDraft:()=>panel?.hasDraft()??false,
+    getPanelView:()=>({modelTab:panel?.getView(),modelId:selected?.modelId,partId:selected?.partId??selected?.nodeId}),
+    restorePanelView({modelTab,modelId,partId}){
+      // Resolve IDs against the mechanical tree. An electronics node removed
+      // from this tree cannot become an editable part through a bookmark.
+      const model=modelId&&describeMechanicalModels(controller.get(),options()).find(item=>item.id===modelId);
+      const item=partId?model?.parts.find(part=>part.id===partId):model;
+      const next=item?.selection??null;
+      if(!api.canSelect(next))return false;
+      api.select(next);
+      panel?.showView(modelTab);
+      return !modelId||!!next;
+    },
     getSelection:()=>selected ? structuredClone(selected) : null,
     describeSelection:()=>findMechanicalSelection(controller.get(),selected,options()),
     select(value,{force=false}={}) {
@@ -337,7 +350,7 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
       const next=value && findMechanicalSelection(controller.get(),value,options()) ? structuredClone(value) : null;
       const changed=mechanicalSelectionKey(next)!==mechanicalSelectionKey(selected);
       if(changed)preview.clear();
-      selected=next;panel?.refresh({force:changed});if (changed) notifySelection();
+      selected=next;panel?.refresh({force:changed});if(changed){notifySelection();onViewChange?.();}
       return api.getSelection();
     },
     subscribeSelection(listener){selectionObservers.add(listener);listener(api.getSelection());return ()=>selectionObservers.delete(listener);},
@@ -561,14 +574,15 @@ export function mountProjectModels({container,controller,sceneView,store,modelDo
     },
   };
   sceneView.setProjectModelLayer({setHost(value){assemblyHost=value?.assemblyRoot ?? null;productHost=value?.root??null;layer.setHost(value);meshLayer.setHost(assemblyHost);}});
-  panel=mountImportedMeshPanel({container,controller,store,modelDownload,layer:meshLayer,models:api,sceneView,showPreview,locale,
+  panel=mountImportedMeshPanel({container,controller,store,modelDownload,layer:meshLayer,models:api,sceneView,showPreview,locale,onViewChange,
     importMesh,editMesh,removeMesh,onError,getBindings,applySystem,inspectPeripheral,controllerLabel});
   function sync(project) {
     if (disposed) return;
-    if (bodyProjectId!==project.projectId) {observedBodies.clear();bodyProjectId=project.projectId;}
+    const switched=bodyProjectId!==project.projectId;
+    if(switched){observedBodies.clear();bodyProjectId=project.projectId;}
     syncBodies(project);
     layer.setModels(project.models ?? []);meshLayer.setProject(project);
-    if (selected && !findMechanicalSelection(project,selected,options())) api.select(null,{force:true});
+    if(selected&&(switched||!findMechanicalSelection(project,selected,options())))api.select(null,{force:true});
     else {panel.refresh();notifySelection();}
   }
   function syncBodies(project) {

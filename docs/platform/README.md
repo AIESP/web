@@ -30,7 +30,7 @@ The discovery guide links the runtime and product-onboarding skills, their refer
 
 [Workbench](https://aiesp.github.io/web/platform/) · [Standalone player](https://aiesp.github.io/web/platform/embed.html) · [Parent-page integration example](https://aiesp.github.io/web/platform/integration.html)
 
-3.0 工作台的项目 ZIP、固件、机电仿真和 AI 操作见 [AIESP 3.0 工作台](aiesp-3.0-workbench.md)。
+[Basic](https://aiesp.github.io/web/platform/?workbench=basic) 提供单设备工作台。[Pro](https://aiesp.github.io/web/platform/?workbench=pro) 提供编程、搭建和仿真三个工作区。视图书签、本地项目与跨设备分享的区别见 [AIESP Pro 工作台](aiesp-3.0-workbench.md)。
 
 工作台自动保存当前设备与配件配置、拼搭位置和视角、面板展开状态及固件草稿。F5 后恢复配置并保持未启动，点击启动可重新运行；不恢复 CPU/RAM 现场。展开拼搭占满当前视口。详见 [页面自动恢复](page-recovery.md)。
 

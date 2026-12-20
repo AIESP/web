@@ -64,7 +64,7 @@ async page=>{
   check((await call('serial_commands_read')).items[0].label===commands[0].label,'Custom controls survive recovery');
   await page.locator('.v3-project-button').click();
   await page.getByRole('menuitem',{name:'打开项目',exact:true}).click();
-  await page.getByRole('dialog').getByRole('button',{name:'Old bench',exact:true}).click();
+  await page.getByRole('dialog').getByRole('link',{name:'Old bench',exact:true}).click();
   await waitForProject('Old bench');
   check(JSON.stringify(await state())===JSON.stringify(original),'The original was not upgraded in place');
   await copy.waitFor();

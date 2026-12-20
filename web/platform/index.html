@@ -10,7 +10,7 @@
   <link rel="describedby" href="../llms.txt" type="text/plain">
   <!-- Choose the presentation before the parser can paint the shared device UI. -->
   <script>
-    if (new URLSearchParams(location.search).get('workbench') === '3') {
+    if (['3','pro'].includes(new URLSearchParams(location.search).get('workbench'))) {
       const root = document.documentElement;
       root.dataset.v3Startup = 'loading';
       // Apply the user's choice before any stylesheet or workbench module arrives.
@@ -53,6 +53,8 @@
     @media (prefers-reduced-motion:reduce) { #v3-startup [role=progressbar]::before { animation:none; width:100% } }
     #v3-startup [role=progressbar][aria-valuenow]::before { width:var(--loaded); animation:none }
     #v3-startup [role=status] { min-height:1.5em; font-variant-numeric:tabular-nums; color:var(--boot-muted,#50645a) }
+    #v3-startup [data-failed] { max-width:32em; text-wrap:balance }
+    #v3-startup a { color:var(--boot-accent,#195d48); text-decoration:underline; text-underline-offset:4px }
     #v3-startup button { border:1px solid var(--boot-track,#a9c7b9); border-radius:7px; background:var(--boot-button,#fff); color:var(--boot-accent,#195d48); padding:7px 16px; font:inherit; cursor:pointer }
     #v3-startup :is(button,[data-failed]), html[data-v3-startup=failed] #v3-startup :is([role=progressbar],[role=status]) { display:none }
     html[data-v3-startup=slow] #v3-startup button, html[data-v3-startup=failed] #v3-startup :is(button,[data-failed]) { display:block }
@@ -75,7 +77,7 @@
         <path d="M0 193H111L169 105H197L242 231H258L292 170H406" stroke="#00ca9d" stroke-width="42" stroke-linejoin="round"/>
         <circle cx="406" cy="170" r="40" fill="#00ca9d"/>
       </svg>
-      AIESP
+      AIESP Pro
     </strong>
     <div role="progressbar" aria-label="AIESP"></div>
     <div role="status"></div>
@@ -83,7 +85,9 @@
     <button type="button" onclick="location.reload()">重新加载</button>
   </div>
   <header class="topbar">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">E<span>·</span></span><span>AIESP <strong>WORKBENCH</strong><small>产品实验台</small></span></a>
+    <div class="edition-home">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">E<span>·</span></span><span>AIESP<small>产品实验台</small></span></a>
+    </div>
     <div class="topbar-note"><span class="status-dot"></span>本地执行 <span> / </span> 自由组合 <span> / </span> 可嵌入</div>
     <nav class="topbar-actions" aria-label="项目与场景操作">
       <div class="header-secondary">

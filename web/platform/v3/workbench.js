@@ -2,6 +2,8 @@ import {mountRunEvents} from './run-events.js';
 import {mountDownloadIndicator} from './examples/download-indicator.js';
 import {openWorkflowGuide} from './workflow-guide.js';
 import {workbenchEntry} from '../shared-startup.js';
+import {editionEntry,mountEditionSwitch} from '../editions.js';
+import {createViewHistory,viewUrl} from './navigation.js';
 import {forkProjectDocument,projectError} from './project.js';
 import {createProductPlantExampleSpec,isOriginalWheelBench} from './system/product-plant-example.js';
 import {chooseProjectStarter} from './project-starter-dialog.js';
@@ -160,7 +162,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   let activeResponseId=null;
   let agentClock,agentStartedAt=0;
   let markdownRenderer,markdownLoad,markdownFrame,markdownReply;
-  let projectSavePromise;
+  let projectSavePromise,navigation;
   let agentOperation,resumeRecord,closeRecovery,checkpointRead=0;
   const demo=services.project?.demo,modelDownload=services.project?.modelDownload;
   const checkpointStore=createTaskCheckpointStore({getContext:currentContext,maxBytes:2*1024*1024,...(demo?{indexedDB:null}:{})});
@@ -168,7 +170,16 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   let connectionStorePromise,projectDiagram,serviceEventsStop,pendingSourceRecovery,agentDiscovery,agentTiming;
   const report=error=>{onError(error);announce(error?.message||String(error),true);};
   const header=text('header','v3-header');header.id='v3-header';
-  const brand=text('a','v3-brand');brand.href='./';brand.setAttribute('aria-label',aiText('AIESP 工作台',"AIESP Workbench"));brand.append(text('span','v3-brand-mark'),text('strong','','AIESP'));
+  const home=text('div','edition-home'),brand=text('span','v3-brand');
+  brand.append(text('span','v3-brand-mark'),text('strong','','AIESP'));
+  home.append(brand);
+  const basicLink=mountEditionSwitch(home,'pro');
+  if(demo||!services.project?.store?.info?.().persistent){
+    basicLink.target='_blank';basicLink.rel='noopener';
+    basicLink.title=aiText('在新标签页打开 Basic，保留本页的临时项目','Open Basic in a new tab and keep the temporary project here');
+    basicLink.setAttribute('aria-label',basicLink.title);
+  }
+  basicLink.addEventListener('click',switchToBasic);
   const pulse=document.getElementById('v3-pulse')?.cloneNode(true);
   if(pulse){pulse.removeAttribute('id');brand.firstChild.append(pulse);}
   const projectArea=text('div','v3-project-area'),projectButton=button(aiText('未命名项目',"Untitled project"),'v3-project-button','project'),saveState=text('span','v3-save-state',aiText('场景自动保存',"Scene autosave"));projectButton.id='v3-project-menu-button';projectButton.setAttribute('aria-haspopup','menu');projectButton.setAttribute('aria-expanded','false');
@@ -183,7 +194,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   for(const [node,label]of [[pause,aiText('暂停仿真','Pause simulation')],[restart,aiText('重启仿真','Restart simulation')]]){node.setAttribute('aria-label',label);node.title=label;}
   restart.textContent=aiText('重启','Restart');
   const moreMenu=text('div','v3-menu v3-more-menu');moreMenu.id='v3-more-menu';moreMenu.hidden=true;moreMenu.setAttribute('role','menu');more.setAttribute('aria-controls',moreMenu.id);globalActions.append(share,help,settings,more,moreMenu);
-  const headerLeft=text('div','v3-header-left'),headerCenter=text('div','v3-header-center'),headerRight=text('div','v3-header-right');headerLeft.append(brand,projectArea);headerCenter.append(spaces);headerRight.append(runtimeControls,globalActions);header.append(headerLeft,headerCenter,headerRight);
+  const headerLeft=text('div','v3-header-left'),headerCenter=text('div','v3-header-center'),headerRight=text('div','v3-header-right');headerLeft.append(home,projectArea);headerCenter.append(spaces);headerRight.append(runtimeControls,globalActions);header.append(headerLeft,headerCenter,headerRight);
   const rail=text('nav','v3-activity-rail');rail.setAttribute('aria-label',aiText('项目与资源',"Project and resources"));
   const sidebar=text('aside','v3-resources');sidebar.id='v3-resources';sidebar.setAttribute('aria-label',aiText('项目资源',"Project resources"));
   const sidebarHeading=text('div','v3-sidebar-heading'),sidebarTitle=text('h2','',aiText('主控',"Controller")),closeResource=button('','v3-icon-button','close');closeResource.setAttribute('aria-label',aiText('关闭资源栏',"Close resources"));closeResource.addEventListener('click',()=>{if(pinnedResources()){resourcePinned=false;paintLayout();persistLayout();}else setOverlay(null);});sidebarHeading.append(sidebarTitle,closeResource);sidebar.append(sidebarHeading);
@@ -320,6 +331,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     element.append(focus);
   }
   function reconcileStage(focused,visible){
+    navigation?.changed();
     const ids=visible.filter(id=>Object.hasOwn(stageHosts,id));
     const next=ids.includes(focused)?focused:ids.includes(activeStage)?activeStage:ids[0];
     if(next)showStage(next);
@@ -367,7 +379,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   wholeButton.setAttribute('aria-pressed','true');draftButton.setAttribute('aria-pressed','false');wiringDraft.hidden=true;
   const wiringScope=text('p','helper v3-wiring-scope');
   wiringDraft.append(wiringScope);if(originalNodes.connections)wiringDraft.append(originalNodes.connections);
-  const showConnections=whole=>{wholeConnections.hidden=!whole;wiringDraft.hidden=whole;wholeButton.setAttribute('aria-pressed',String(whole));draftButton.setAttribute('aria-pressed',String(!whole));if(whole)projectDiagram?.refresh();};
+  const showConnections=whole=>{navigation?.changed();wholeConnections.hidden=!whole;wiringDraft.hidden=whole;wholeButton.setAttribute('aria-pressed',String(whole));draftButton.setAttribute('aria-pressed',String(!whole));if(whole)projectDiagram?.refresh();};
   wholeButton.addEventListener('click',()=>showConnections(true));draftButton.addEventListener('click',()=>showConnections(false));
   function openWiring(){
     dockPanels.open('connections');showConnections(false);setOverlay(null);
@@ -497,6 +509,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     settingsTabs.append(tab);
   }
   function selectSettings(section) {
+    navigation?.changed();
     const current=Object.hasOwn(settingsPages,section)?section:'general';
     for (const [id,page] of Object.entries(settingsPages)) {
       page.hidden=id!==current;
@@ -584,6 +597,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   selectSettings('general');
   legacyClose.addEventListener('click',()=>legacyDialog.close());
   legacyDialog.addEventListener('close',providerSettings.clear);
+  legacyDialog.addEventListener('close',()=>navigation?.changed());
   let guide;
   async function navigateGuide({step,projectId,controllerId,instanceId,jointId,path}){
     const project=projectService();
@@ -633,6 +647,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }:{
     new:aiText('新建项目','New project'),open:aiText('打开项目','Open project'),
     copy:aiText('另存为副本','Save a copy'),
+    link:aiText('复制视图链接（本浏览器）','Copy view link (this browser)'),
     example:aiText('打开 Stackoma V6 示例','Open Stackoma V6 example'),
     import:aiText('导入项目','Import project'),save:aiText('保存项目','Save project'),
     export:aiText('下载项目 ZIP','Download project ZIP'),manual:aiText('导出 HTML 说明书','Export HTML manual'),rename:aiText('重命名项目','Rename project'),
@@ -641,6 +656,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   function beginProjectSwitch(name){
     if(openingProject)throw Error(aiText('项目正在打开。','A project is already opening.'));
     openingProject=true;
+    const resumeNavigation=navigation?.hold();
     const finishContext=actions.beginProjectSwitch?.(name);
     const progress=text('div','v3-project-progress',aiText('正在打开项目','Opening project')+' · '+name);
     progress.setAttribute('role','status');
@@ -654,6 +670,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       openingProject=false;
       journal.event({type:'state',state:latestState});
       finishContext?.();
+      resumeNavigation?.();
       if(document.activeElement===document.body&&!document.querySelector('dialog[open]'))projectButton.focus({preventScroll:true});
     };
   }
@@ -679,6 +696,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   importInput.addEventListener('change',async()=>{
     const file=importInput.files?.[0];
     if (!file) return;
+    if(pendingModelEdit()){importInput.value='';return;}
     const finish=beginProjectSwitch(file.name);
     try {
       await saveSource({quiet:true});
@@ -758,7 +776,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
   let immersive=false,immersiveMaximized=false;
   const syncFullscreen=()=>{const active=workspace.classList.contains('viewer-immersive');if(active===immersive)return;immersive=active;const panel=dockPanels.open('device');if(active){immersiveMaximized=panel.group.api.isMaximized();if(!immersiveMaximized)panel.group.api.maximize();}else if(!immersiveMaximized&&panel.group.api.isMaximized())panel.group.api.exitMaximized();dockPanels.layout();};const fullscreenObserver=new MutationObserver(syncFullscreen);fullscreenObserver.observe(workspace,{attributes:true,attributeFilter:['class']});syncFullscreen();cleanups.push(()=>fullscreenObserver.disconnect());
-  const resize=()=>{const width=document.documentElement.clientWidth,next=workbenchBand(width);if(next!==band){band=next;overlay=null;dockPanels.setBand(band);}serviceSet.workspace?.setWidth?.(width);paintLayout();win.requestAnimationFrame(()=>dockPanels.layout());};win.addEventListener('resize',resize);cleanups.push(()=>win.removeEventListener('resize',resize));
+  const resize=()=>{const width=document.documentElement.clientWidth,next=workbenchBand(width);if(next!==band){navigation?.changed({replace:true});band=next;overlay=null;dockPanels.setBand(band);}serviceSet.workspace?.setWidth?.(width);paintLayout();win.requestAnimationFrame(()=>dockPanels.layout());};win.addEventListener('resize',resize);cleanups.push(()=>win.removeEventListener('resize',resize));
   const visualResize=()=>{const height=win.visualViewport?.height||win.innerHeight;document.documentElement.style.setProperty('--v3-visual-height',`${height}px`);document.body.dataset.softKeyboard=String(band==='mobile'&&height<win.innerHeight-140);};visualResize();win.visualViewport?.addEventListener('resize',visualResize);cleanups.push(()=>win.visualViewport?.removeEventListener('resize',visualResize));
   const unsubscribe=api.subscribe(event=>{
     if(!openingProject)journal.event(event);
@@ -772,9 +790,10 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
 
   function announce(message,error=false){notice.textContent=bounded(message);notice.classList.toggle('is-error',error);notice.hidden=false;win.clearTimeout(announce.timer);announce.timer=win.setTimeout(()=>notice.hidden=true,error?8000:3500);}
   function closeMenus(){projectMenu.hidden=moreMenu.hidden=true;projectButton.setAttribute('aria-expanded','false');more.setAttribute('aria-expanded','false');}
-  function showResource(next,{reveal=true}={}){resource=next;resourceSwitch.value=next;for(const [id,view]of Object.entries(resourceViews))view.hidden=id!==next;sidebarTitle.textContent=RESOURCE_LABELS[next][aiLanguage];for(const entry of rail.querySelectorAll('[data-resource]'))entry.setAttribute('aria-pressed',String(entry.dataset.resource===next));if(!reveal)return;if(next==='models') {dockPanels.open('models');showStage('models');}if(pinnedResources()){resourcePinned=true;if(band!=='desktop'||overlay==='resources')overlay=null;paintLayout();}else setOverlay('resources');}
+  function showResource(next,{reveal=true}={}){navigation?.changed();resource=next;resourceSwitch.value=next;for(const [id,view]of Object.entries(resourceViews))view.hidden=id!==next;sidebarTitle.textContent=RESOURCE_LABELS[next][aiLanguage];for(const entry of rail.querySelectorAll('[data-resource]'))entry.setAttribute('aria-pressed',String(entry.dataset.resource===next));if(!reveal)return;if(next==='models') {dockPanels.open('models');showStage('models');}if(pinnedResources()){resourcePinned=true;if(band!=='desktop'||overlay==='resources')overlay=null;paintLayout();}else setOverlay('resources');}
   function setOverlay(next){if(next)void actions.releaseViewInputs?.();if(next!=='ai')prompt.blur();overlay=next;serviceSet.workspace?.show?.(next||'workbench');paintLayout();if(next==='ai')win.requestAnimationFrame(()=>prompt.focus({preventScroll:true}));}
   function paintLayout(){
+    navigation?.changed();
     resourceSwitch.hidden=band!=='mobile';
     sidebarTitle.hidden=band==='mobile';
     document.body.dataset.responsiveBand=band;document.body.dataset.workbenchOverlay=overlay||'';main.style.setProperty('--v3-resource-width',`${sizes.left}px`);main.style.setProperty('--v3-ai-width',`${sizes.right}px`);workspace.inert=band!=='desktop'&&!!overlay;main.dataset.resourceOpen=String(pinnedResources()?resourcePinned&&overlay!=='ai':overlay==='resources');main.dataset.aiOpen=String(band==='desktop'?aiPinned:overlay==='ai');scrim.hidden=band==='desktop'||!overlay;
@@ -804,6 +823,10 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     setOverlay(null);
   }
   async function setSpace(next){
+    const resume=navigation?.hold();
+    try{await switchSpace(next);}finally{resume?.();}
+  }
+  async function switchSpace(next){
     if(next===space){if(next==='simulate')showSimulation();if(next==='program')await openTargetSource({reveal:true});return;}
     try{await actions.releaseViewInputs?.();resourceForSpace[space]=resource;space=next;showResource(resourceForSpace[space],{reveal:false});if(space!=='simulate')showStage('device');for(const tab of spaces.children)tab.setAttribute('aria-pressed',String(tab.dataset.workspace===space));dockPanels.setSpace(space);serviceSet.workspace?.setSpace?.(space);setOverlay(null);if(space==='simulate')showSimulation();if(space==='program')await openTargetSource();persistLayout();}catch(error){report(error);}
   }
@@ -927,10 +950,117 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       ?aiText('草稿中已无配件。应用接线后才会移除运行配件。','The draft is empty. Apply wiring to remove runtime accessories.')
       :aiText('项目尚无配件，可从上方配件库添加。','No project accessories. Add one from the library above.')));
   }
+  function currentView(){
+    const {panel,also}=dockPanels.visible(),visible=[panel,...also];
+    const project=serviceSet.project;
+    const local=!demo&&project?.store?.info?.().persistent;
+    const target=project?.selectedControllerId?.();
+    return {
+      projectId:local?currentContext().projectId:undefined,
+      space,resource:pinnedResources()&&!resourcePinned?'off':resource,panel,also,
+      target:target==='primary'?undefined:target,
+      file:local&&visible.includes('code')?selectedFile:undefined,
+      mode:visible.includes('device')&&activeStage==='device'?deviceMode():undefined,
+      diagram:visible.includes('connections')?(wiringDraft.hidden?projectDiagram?.getView():'wiring'):undefined,
+      ...(resource==='models'||visible.includes('models')?controller.projectModels?.getPanelView():{}),
+      ai:band==='desktop'&&!aiPinned?'off':activeAiTab,
+      drawer:band==='desktop'?undefined:overlay,
+      settings:legacyDialog.open?(settingsPages.model.hidden?'general':'model'):undefined,
+    };
+  }
+  function deviceMode(){
+    return document.getElementById('view-2d')?.getAttribute('aria-pressed')==='true'?'2d':'3d';
+  }
+  function startNavigation(){
+    navigation=createViewHistory({win,snapshot:currentView,restore:restoreView,
+      async reloadEntry(href){
+        if(!await saveBeforeLeaving()||win.location.href!==href)return false;
+        win.location.reload();
+        return true;
+      },
+      onError:error=>announce(error?.code==='INVALID_PROJECT_LINK'
+        ?aiText('本地项目链接无效，已保留当前项目。','This project link is invalid. Your current project has been kept.')
+        :aiText('浏览器未能同步视图地址。请检查当前项目。','The browser could not sync this view link. Check the active project.'),true)});
+    return navigation.start();
+  }
+  async function restoreView(view){
+    const project=serviceSet.project;
+    if(view.projectId&&view.projectId!==currentContext().projectId){
+      if(demo||openingProject||transportPending||agentOperation||document.querySelector('dialog[open]:not(.v3-settings-dialog)')){
+        announce(aiText('有操作尚未结束，已保留当前项目。完成后可从项目菜单切换。','A task or dialog is still open. Your current project has been kept. Use the project menu when ready.'),true);
+        return;
+      }
+      // Use the same read, dirty-file guard and revision checks as the picker.
+      await openSavedProject({projectId:view.projectId,name:aiText('本地项目','Local project'),fromLink:true});
+      if(disposed||currentContext().projectId!==view.projectId)return;
+    }
+    if(legacyDialog.open&&!view.settings)legacyDialog.close();
+    if(view.target||view.projectId){
+      const id=view.target||'primary';
+      if(id!==project.selectedControllerId?.()&&project.listTargets?.().some(target=>target.id===id))
+        project.selectController(id,{focus:false,active:false});
+    }
+    if(view.space&&view.space!==space)await setSpace(view.space);
+    // The most recent local dock can be newer than the saved project's
+    // layout. Align the workspace controller before its next surface event.
+    serviceSet.workspace?.setSpace?.(space);
+    if(view.resource&&view.resource!=='off')showResource(view.resource,{reveal:false});
+    if(view.panel||view.also)dockPanels.showTabs(view);
+    else if(view.resource==='models')dockPanels.open('models');
+    const visible=[view.panel,...(view.also||[])];
+    if(view.diagram&&visible.includes('connections')){
+      showConnections(view.diagram!=='wiring');
+      if(view.diagram!=='wiring')projectDiagram?.showView(view.diagram);
+    }
+    if(view.modelTab&&(view.resource==='models'||visible.includes('models'))){
+      if(controller.projectModels?.restorePanelView(view)===false)
+        announce(aiText('部件已变化或有待保存的输入，请在模型列表中核对。','The part changed or has unsaved inputs. Check the model list.'),true);
+    }
+    if(view.file&&view.projectId&&visible.includes('code')){
+      if(!await openFile(view.file,{reveal:false}))
+        announce(aiText('未能打开链接中的文件。请在“文件”中重新选择。','The linked file could not be opened. Choose a file in Files.'),true);
+    }
+    if(view.mode&&activeStage==='device'&&view.mode!==deviceMode()){
+      await actions.setDeviceMode?.(view.mode);
+    }
+    const drawer=(view.drawer==='ai'&&band!=='desktop')||(view.drawer==='resources'&&!pinnedResources())?view.drawer:null;
+    setOverlay(drawer);
+    if(view.resource&&pinnedResources())resourcePinned=view.resource!=='off';
+    if(view.ai&&band==='desktop')aiPinned=view.ai!=='off';
+    if(view.ai&&view.ai!=='off'){activeAiTab=view.ai;paintAiTab();}
+    paintLayout();
+    persistLayout();
+    if(view.settings)openSettings(view.settings);
+  }
+  async function switchToBasic(event){
+    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||basicLink.target==='_blank')return;
+    event.preventDefault();
+    if(await saveBeforeLeaving())win.location.assign(basicLink.href);
+  }
+  function pendingModelEdit(){
+    if(!controller.projectModels?.hasDraft())return false;
+    announce(aiText('模型里还有未保存的输入。请先在模型中保存或撤销，再切换。','Save or revert your pending model edits before switching.'),true);
+    return true;
+  }
+  async function saveBeforeLeaving(){
+    if(pendingModelEdit())return false;
+    if(demo||openingProject||transportPending||agentOperation){
+      announce(aiText('请先保存临时项目或完成当前操作，也可以在新标签页打开链接。','Save the temporary project or finish the current operation. You can also open the link in a new tab.'),true);
+      return false;
+    }
+    try{
+      const saved=await saveProject({wait:true}),active=currentContext();
+      if(dirtyFile||!saved?.persistent||saved.project.projectId!==active.projectId||saved.project.revision!==active.revision){
+        announce(aiText('仍有未保存的修改。请保存项目或下载 ZIP，或在新标签页打开链接。','There are unsaved changes. Save, download a ZIP, or open the link in a new tab.'),true);
+        return false;
+      }
+      return true;
+    }catch(error){report(error);return false;}
+  }
   function layoutKey(){return `aiesp:v3:layout:${new URL('.',location.href).pathname}`;}
   function getLayout(){return {schemaVersion:1,space,band,resource,resourcePinned,aiPinned,sizes:{...sizes},dock:dockPanels.getState()};}
   function persistLayout(){if(disposed)return;try{const value=JSON.stringify(getLayout());if(!demo&&value.length<=192*1024)localStorage.setItem(layoutKey(),value);}catch{}const controller=serviceSet.workspace;if(!syncingWorkspace&&controller?.setLayout&&controller?.getLayout){try{syncingWorkspace=true;controller.setLayout({...controller.getLayout(),visibleResources:resourcePinned,visibleAi:aiPinned,sizes:{...controller.getLayout().sizes,leftWidth:sizes.left,rightWidth:sizes.right},dockview:dockPanels.getState().layouts[`${space}:${band}`]});}catch(error){report(error);}finally{syncingWorkspace=false;}}}
-  function restoreLayout(value){if(value?.schemaVersion!==1)return false;try{if(value.dock)dockPanels.restore(value.dock);if(WORKBENCH_SPACES.includes(value.space)){space=value.space;dockPanels.setSpace(space);for(const tab of spaces.children)tab.setAttribute('aria-pressed',String(tab.dataset.workspace===space));}if(Object.hasOwn(RESOURCE_LABELS,value.resource))showResource(value.resource);resourcePinned=value.resourcePinned!==false;aiPinned=value.aiPinned!==false;if(Number.isFinite(value.sizes?.left))sizes.left=Math.max(180,Math.min(480,value.sizes.left));if(Number.isFinite(value.sizes?.right))sizes.right=Math.max(240,Math.min(640,value.sizes.right));overlay=null;paintLayout();return true;}catch(error){report(error);return false;}}
+  function restoreLayout(value){if(value?.schemaVersion!==1)return false;try{if(value.dock)dockPanels.restore(value.dock);if(WORKBENCH_SPACES.includes(value.space)){space=value.space;dockPanels.setSpace(space);for(const tab of spaces.children)tab.setAttribute('aria-pressed',String(tab.dataset.workspace===space));}if(Object.hasOwn(RESOURCE_LABELS,value.resource))showResource(value.resource,{reveal:false});resourcePinned=value.resourcePinned!==false;aiPinned=value.aiPinned!==false;if(Number.isFinite(value.sizes?.left))sizes.left=Math.max(180,Math.min(480,value.sizes.left));if(Number.isFinite(value.sizes?.right))sizes.right=Math.max(240,Math.min(640,value.sizes.right));overlay=null;paintLayout();return true;}catch(error){report(error);return false;}}
   function projectService(){const value=serviceSet.project;if(!value?.controller||!value?.store||!value.createProject||!value.importProject||!value.exportProject)throw new Error(aiText('项目存储未连接。',"Project storage unavailable."));return value;}
   function currentContext(){return serviceSet.project?.controller?.getContext?.()||{projectId:getScene()?.productId,revision:0,epoch:0};}
   function sameContext(a,b){return a?.projectId===b?.projectId&&a?.revision===b?.revision&&a?.epoch===b?.epoch;}
@@ -1103,6 +1233,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       if(name===path&&entry.closest('details'))entry.closest('details').open=true;
     }
     controller.refreshBuild?.();
+    navigation?.changed();
     if(reveal){dockPanels.open('code');setOverlay(null);}
     await ensureEditor();
     return selectedFile===path;
@@ -1171,6 +1302,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     return false;
   }
   async function copyGuardedBench(projectId) {
+    if(pendingModelEdit())return;
     if (!recoveryAvailable() || demo) return;
     const source=projectService().controller.get();
     if (source.projectId!==projectId || source.controllers?.targets?.length>1 || !isOriginalWheelBench(source.system?.plant) ||
@@ -1216,7 +1348,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     }};
   }
   async function openSavedProject(item,retryContext=null){
-    if(disposed||openingProject)return;
+    if(disposed||openingProject||pendingModelEdit())return;
     const service=projectService(),origin=retryContext||currentContext();
     const canRetry=()=>!disposed&&!dirtyFile&&!transportPending&&!agentOperation&&sameContext(currentContext(),origin);
     const changed=aiText('当前项目或编辑状态已变化，请核对后重新选择项目。','The project or editor changed. Review it and choose the project again.');
@@ -1238,16 +1370,31 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       const retryOpen=temporary&&canRetry()?()=>openSavedProject(item,origin):null;
       const explanation=temporary?aiText('浏览器未能读取目标项目。请检查当前项目，再重试打开。','The browser could not read the selected project. Check the active project and try opening it again.')
         :['STORAGE_CORRUPT','INVALID_PROJECT'].includes(error?.code)?aiText('项目数据未通过完整性检查。请保留现有数据，核对可用的项目备份。','The project failed its integrity check. Keep the stored data and check your backups.')
+        :error?.code==='PROJECT_NOT_FOUND'&&item.fromLink?aiText('此浏览器中找不到链接指向的项目，已保留当前项目。请在原浏览器打开，或导入项目 ZIP。','The linked project was not found here. Your current project has been kept. Use the original browser or import a project ZIP.')
         :error?.code==='STALE_CONTEXT'?changed:null;
       onError(error,{kind:'project-read',explanation,retryOpen});
     }finally{finish();}
   }
   async function projectAction(action) {
+    if((['new','copy','lap-example','example','exit'].includes(action)||demo&&action==='save')&&pendingModelEdit())return;
     let finish;
     try {
       const service=projectService();
       if(action==='exit'){
         win.location.assign(workbenchEntry(win.location.href));
+      }else if(action==='link'){
+        const receipt=await saveProject({wait:true});
+        if(!receipt?.persistent){
+          announce(aiText('当前项目仅本页有效，请下载项目 ZIP。','This project is temporary. Download a project ZIP instead.'),true);
+          return;
+        }
+        const url=viewUrl(editionEntry(win.location.href,'pro'),currentView());
+        try{
+          await win.navigator.clipboard.writeText(url);
+          announce(aiText('视图链接已复制，仅限此浏览器。跨设备请用“分享”或下载项目 ZIP。','View link copied for this browser. Use Share or download the ZIP for other devices.'));
+        }catch{
+          announce(aiText('浏览器未允许复制，请从地址栏复制当前链接。','Copy the current link from the address bar. Clipboard access was denied.'),true);
+        }
       }else if(demo&&action==='save'){
         const name=await ask(aiText('另存为项目并打开','Save and open a copy'),aiText('项目名称','Project name'),demo.runLap?aiText('Stackoma V6 定圆测试','Stackoma V6 lap test'):service.controller.get().name);
         if(!name)return;
@@ -1295,12 +1442,18 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         const dialog=text('dialog','v3-dialog');
         dialog.append(text('h2','',aiText('打开项目','Open project')));
         for (const item of projects) {
-          const entry=button(item.name || item.projectId,'v3-project-choice');
+          const entry=service.store.info?.().persistent
+            ?text('a','v3-project-choice',item.name||item.projectId)
+            :button(item.name||item.projectId,'v3-project-choice');
+          if(entry.tagName==='A')entry.href=viewUrl(editionEntry(win.location.href,'pro'),{projectId:item.projectId});
           entry.setAttribute('aria-label',item.name||item.projectId);
+          if(item.projectId===service.controller.getContext().projectId)entry.setAttribute('aria-current','page');
           const metadata=[item.projectId===service.controller.getContext().projectId?aiText('当前项目','Active'):null,
             new Date(item.updatedAt).toLocaleString(aiLanguage?'en':'zh-CN'),aiText('修订 ','Revision ')+item.revision];
           entry.append(text('small','v3-muted',metadata.filter(Boolean).join(' · ')));
-          entry.addEventListener('click',()=>{
+          entry.addEventListener('click',event=>{
+            if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+            event.preventDefault();
             // Dismissing the picker cannot cancel an in-flight activation.
             if(openingProject||!dialog.open)return;
             dialog.close();
@@ -1405,7 +1558,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     return {space,panel:'device',mode:actual,verified:true,view:sceneView.getPageView()};
   }
   function ask(title,label,initial=''){return new Promise(resolve=>{const dialog=text('dialog','v3-dialog v3-input-dialog'),form=text('form'),field=labelledInput(label,{value:initial}),actionsRow=text('div','v3-dialog-actions'),cancel=button(aiText('取消',"Cancel"),'v3-button'),accept=button(aiText('确定',"Confirm"),'v3-button v3-primary');field.input.required=true;field.input.maxLength=240;accept.type='submit';actionsRow.append(cancel,accept);form.append(text('h2','',title),field.root,actionsRow);dialog.append(form);let result=null;cancel.addEventListener('click',()=>dialog.close());form.addEventListener('submit',event=>{event.preventDefault();if(field.input.reportValidity()){result=field.input.value.trim();dialog.close();}});dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});document.body.append(dialog);dialog.showModal();field.input.focus();field.input.select();});}
-  function paintAiTab(){for(const tab of aiTabs.children)tab.setAttribute('aria-selected',String(tab.dataset.aiTab===activeAiTab));for(const [id,view]of Object.entries(aiViews))view.hidden=id!==activeAiTab;}
+  function paintAiTab(){navigation?.changed();for(const tab of aiTabs.children)tab.setAttribute('aria-selected',String(tab.dataset.aiTab===activeAiTab));for(const [id,view]of Object.entries(aiViews))view.hidden=id!==activeAiTab;}
   function setAiProgress(status,message,code,feedback){
     aiProgress.dataset.aiStatus=status;
     if (code) aiProgress.dataset.errorCode=code;
@@ -2297,6 +2450,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   async function connectServices(next){
     win.clearTimeout(saveTimer);projectStop?.();workspaceStop?.();serviceEventsStop?.();serviceSet={...serviceSet,...next};
     serviceEventsStop=serviceSet.subscribe?.(event=>{
+      if(event.type==='controller-selected'||event.type==='project-open')navigation?.changed();
       if(event.type==='controller-selected'&&accessoryPanels?.selected&&event.controllerId!==accessoryPanels.selected.controllerId)highlightObject(null,null);
       if(event.type==='controller-selected'&&space==='program')void openTargetSource().catch(report);
       if(event.type==='source-assets-recovered'){pendingSourceRecovery=event;showSourceRecovery();}});
@@ -2306,7 +2460,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const project=serviceSet.project;
     projectDiagram?.dispose();projectDiagram=null;
     if(project?.controller){
-      projectDiagram=mountProjectConnectionDiagram({container:wholeConnections,summaryHost:connectionTabs,getProject:project.controller.get,getCatalog,subscribe:project.controller.subscribe,locale:document.documentElement.lang,
+      projectDiagram=mountProjectConnectionDiagram({container:wholeConnections,summaryHost:connectionTabs,onViewChange:()=>navigation?.changed(),getProject:project.controller.get,getCatalog,subscribe:project.controller.subscribe,locale:document.documentElement.lang,
         onSelect:selection=>{
           if(selection.controllerId)project.selectController?.(selection.controllerId,{focus:false,active:false});
           if(selection.instanceId)highlightObject(selection.controllerId,selection.instanceId);
@@ -2356,6 +2510,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
 
   try{const saved=!demo&&localStorage.getItem(layoutKey());if(saved&&saved.length<=192*1024)restoreLayout(JSON.parse(saved));}catch{}
   const controller={version:'3.0',getAgentState,setGuidedLapStage:actions.setGuidedLapStage,observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,consoleView:actions.consoleView,mounts:{motion:motionMount,trials:trialMount,device:stageContent,scene:sceneContent,sceneEmpty,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,captureDevice:deviceImages.capture,getImage:modelImage,getThinkingMode,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),showKitAssembly,newLapProject:()=>projectAction('lap-example'),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
+    startNavigation,viewChanged:()=>navigation?.changed(),
     notePageIssue(kind){if(!disposed&&!openingProject)journal.page(kind);},
     setBuildDiagnostics(items){buildDiagnostics=items;advancedEditor?.setDiagnostics?.(items);},
     openProjectFile:openFile,openTargetSource,inspectObject,highlightObject,announce,
@@ -2364,7 +2519,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     get sourceSelection(){return {path:selectedFile,dirty:dirtyFile};},
     goToSourceLocation,
     appendBuildLog(line){buildLog.textContent=(buildLog.textContent===aiText('编译环境未连接。源码编辑与导入已有固件仍可使用。',"Compiler not connected. You can still edit source and import existing firmware.")?'':buildLog.textContent+'\n')+bounded(line,4000);if(buildLog.textContent.length>65536)buildLog.textContent=buildLog.textContent.slice(-65536);},
-    dispose(){if(disposed)return;disposed=true;closeRecovery?.();win.clearTimeout(saveTimer);win.clearInterval(agentClock);if(markdownFrame)win.cancelAnimationFrame(markdownFrame);checkpointStore.close();projectDiagram?.dispose();void connectionStorePromise?.then(store=>store.close(),()=>{});win.clearTimeout(announce.timer);projectStop?.();workspaceStop?.();serviceEventsStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();legacyDialog.remove();notice.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
+    dispose(){if(disposed)return;disposed=true;navigation?.dispose();closeRecovery?.();win.clearTimeout(saveTimer);win.clearInterval(agentClock);if(markdownFrame)win.cancelAnimationFrame(markdownFrame);checkpointStore.close();projectDiagram?.dispose();void connectionStorePromise?.then(store=>store.close(),()=>{});win.clearTimeout(announce.timer);projectStop?.();workspaceStop?.();serviceEventsStop?.();advancedEditor?.dispose();agentSession?.dispose();for(const cleanup of cleanups)cleanup();dockPanels.dispose();legacyDialog.remove();notice.remove();document.documentElement.style.removeProperty('--v3-visual-height');},
   };
   showResource(resource);overlay=null;paintRuntime();renderObjects();paintLayout();paintProject();await connectServices(services);win.requestAnimationFrame(()=>dockPanels.layout());return controller;
 }

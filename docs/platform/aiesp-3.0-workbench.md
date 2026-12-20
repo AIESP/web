@@ -1,6 +1,23 @@
-# AIESP 3.0 工作台
+# AIESP Pro 工作台
 
-在工作台地址加上 `?workbench=3` 打开 3.0。顶部项目菜单提供新建、打开、导入、保存和下载 ZIP。中央三区为编程、搭建、仿真。桌面工作区的上下两组面板可以拖动标签和分隔条。手机上从底部切换资源、工作台和 AI，在资源栏内选择项目、主控、配件、模型或固件。
+[Basic](https://aiesp.github.io/web/platform/?workbench=basic&lang=zh-CN) 适合直接选设备和运行固件。[Pro](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN) 把固件、配件、模型和场地放在同一个项目里。点左上角的 Basic 或 Pro 可以切换。原来的 [工作台首页](https://aiesp.github.io/web/platform/) 仍打开 Basic，`?workbench=3` 仍打开 Pro。切换版本不会把当前场景、演示启动指令或网络连接参数带到另一版。
+
+## 回到上次的视图
+
+顶部的编程、搭建、仿真各有独立的面板布局。桌面端可以拖动标签和分隔条，手机从底部切换资源、工作台和 AI。以下链接打开当前浏览器里的项目，直接定位工作区，不会执行固件、设置场地起点或向 AI 发送指令。
+
+| 想做什么 | 打开的位置 |
+| --- | --- |
+| 修改源文件，查看串口 | [编程 · 文件与串口](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN#space=program&resource=project&panel=code&also=serial) |
+| 检查机械结构和连接关系 | [搭建 · 模型与系统连接图](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN#space=build&resource=models&panel=models&also=connections) |
+| 检查场地测试准备情况 | [仿真 · 场景与场地测试](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN#space=simulate&resource=playground&panel=scene&also=course-trials) |
+| 设置模型服务 | [设置 · 模型](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN#settings=model) |
+
+切换项目、工作区、资源、面板标签、设备 2D/3D、AI 标签或设置分类后，地址栏随之更新。前进和后退能回到先前的视图，不会撤销编辑或回放仿真。地址用 `panel` 指定前台标签，`also` 记录其他分组中可见的标签。模型支持定位到具体部件及「部件 / 编辑」页，系统连接图可定位到控制、供电、安装与传动或主控配件接线。窄屏只展示前台标签，面板尺寸和拖动位置沿用本机布局。
+
+- **留给自己。** 在项目菜单点「复制视图链接（本浏览器）」，或收藏当前地址。项目列表也支持右键复制单个项目的链接。链接里的 `#projectId` 指向同一站点、同一浏览器配置中的项目。打开时读取最新保存的版本。源码标签可带相对文件名，双主控可带主控 ID。地址不包含源码正文、设备存储或模型服务密钥。
+- **交给别人。** 使用「分享」生成便携链接，或在项目菜单下载 ZIP 交给对方导入。清除站点数据、换浏览器或换域名后，本地视图链接无法找回项目。工作台会提示如何返回，避免打开另一个同名项目。
+- **演示与旧链接。** 原有的 `#scene`、`#recording`、`#project` 和嵌入播放器链接仍可使用。临时示例的视图书签会重新打开原始示例，不含本页修改。带视图参数的绕圈书签只预览，使用原演示链接才能自动发车。
 
 [从 Stackoma 到自建台架](engineering-workflows-20261212.md) 介绍如何选对主控、从零配置执行器、编译控制程序、在场地记录测试并复查结果。
 

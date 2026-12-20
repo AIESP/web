@@ -1,5 +1,6 @@
 import {assertSafeJson, createProject, projectError, validateProject} from './project.js';
 import {listProjectTargets,resolveProjectTarget} from './project-targets.js';
+import {workbenchEntry} from '../shared-startup.js';
 
 const MAX_SHARE_BYTES = 16_384;
 const MAX_SHARE_CHARS = Math.ceil(MAX_SHARE_BYTES / 3) * 4;
@@ -37,8 +38,7 @@ export function buildProjectShare(project, baseUrl) {
   assertSafeJson(value,{maxBytes:MAX_SHARE_BYTES});
   const bytes = new TextEncoder().encode(JSON.stringify(value));
   const code = btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
-  const url = new URL(baseUrl);
-  url.searchParams.set('workbench','3');
+  const url = new URL(workbenchEntry(baseUrl));
   url.hash = new URLSearchParams({project:code}).toString();
   return url.href;
 }

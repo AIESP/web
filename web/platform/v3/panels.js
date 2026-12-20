@@ -1,6 +1,7 @@
 // The layout owns DOM placement only. Devices, workers and subscriptions belong to the page.
 export const WORKBENCH_SPACES = Object.freeze(['program','build','simulate']);
 export const PANEL_TYPES = Object.freeze(['device','scene','models','code','connections','serial','sensors','properties','mechanics','environment','network','timeline','build-output','tests','course-trials','motion']);
+const mainPanels = new Set(['code','models','scene','device','motion']);
 const bands = new Set(['desktop','compact','tablet','mobile']);
 export function workbenchBand(width) {
   if(!Number.isFinite(width)||width<0)throw new TypeError('Supply a finite viewport width.');
@@ -118,6 +119,30 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
   restoreCurrent();
   return {
     dock,getState,
+    visible(){
+      const ids=dock.groups.map(group=>group.activePanel?.id).filter(Boolean);
+      const panel=dock.activePanel?.id||ids[0];
+      return {panel,also:ids.filter(id=>id!==panel)};
+    },
+    showTabs({panel,also=[]}){
+      // Reuse the user's groups. A saved desktop pair has just one foreground
+      // tab on mobile. Never import a serialized layout or split from a URL.
+      const wanted=activeBand==='mobile'?[panel]:[...also,panel];
+      for(const id of wanted){
+        if(!definitions.has(id))continue;
+        let item=dock.getPanel(id);
+        if(!item){
+          const group=dock.groups.find(g=>!wanted.includes(g.activePanel?.id)&&
+            mainPanels.has(g.activePanel?.id)===mainPanels.has(id))||
+            dock.groups.find(g=>!wanted.includes(g.activePanel?.id))||dock.activeGroup;
+          const reference=group?.activePanel;
+          item=add(id,reference?{referencePanel:reference.id,direction:'within'}:undefined);
+        }
+        if(item?.group.activePanel!==item||id===panel)item?.api.setActive();
+      }
+      syncVisiblePanels();
+      schedule();
+    },
     syncTheme(){dock.updateOptions({theme:dockTheme()});},
     setSpace(next){if(!WORKBENCH_SPACES.includes(next))throw new TypeError('Unknown workspace.');if(next===activeSpace)return;layouts[key()]=capture();activeSpace=next;restoreCurrent();},
     setBand(next){
@@ -127,7 +152,7 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
       layouts[key()]=capture();activeBand=next;
       restoreCurrent(sceneVisible?'scene':null);
     },
-    open(id,{split=false}={}){const existing=dock.getPanel(id);if(existing){existing.api.setActive();return existing;}const reference=(!split&&id==='motion'&&dock.getPanel('device'))||
+    open(id,{split=false}={}){const existing=dock.getPanel(id);if(existing){existing.api.setActive();return existing;}const reference=(!split&&mainPanels.has(id)&&(dock.getPanel('device')||dock.getPanel('code')||dock.getPanel('scene')))||
         (!split&&['course-trials','sensors','mechanics','serial','tests'].includes(id)&&(dock.getPanel('sensors')||dock.getPanel('build-output')))||
         dock.activePanel||dock.panels[0];const panel=add(id,reference?{referencePanel:reference.id,direction:split&&activeBand!=='mobile'?'right':'within'}:undefined);schedule();return panel;},
     close(id){dock.getPanel(id)?.api.close();schedule();},

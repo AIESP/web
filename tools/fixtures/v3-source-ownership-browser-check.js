@@ -8,7 +8,7 @@ async page=>{
   const created=await call('project_create',{starter:'blank',productId,name});
   await page.locator('#v3-project-menu-button').click();
   await page.locator('[data-project-action=open]').click();
-  await page.getByRole('dialog').getByRole('button',{name,exact:true}).click();
+  await page.getByRole('dialog').getByRole('link',{name,exact:true}).click();
   await page.waitForFunction(id=>aiespWorkbench.getProject().projectId===id&&!document.querySelector('.v3-project-progress'),created.projectId);
   await call('controller_add',{id:'extra',firmware:'separate',productId});
   await page.evaluate(async()=>{

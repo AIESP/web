@@ -25,7 +25,7 @@ function installStyle(document) {
 }
 
 /** One mechanical-parts sidebar; the complete assembly is rendered in the independent Models workspace. */
-export function mountImportedMeshPanel({container,controller,store,modelDownload,layer,models,showPreview,onError=()=>{},
+export function mountImportedMeshPanel({container,controller,store,modelDownload,layer,models,showPreview,onViewChange,onError=()=>{},
   importMesh,inspectPeripheral,controllerLabel,getBindings=()=>[],applySystem,locale='zh-CN'}) {
   const document=container.ownerDocument,en=/^en\b/i.test(locale),tr=(zh,english)=>en?english:zh;
   const el=(tag,text='',className='')=>{const node=document.createElement(tag);node.textContent=text;node.className=className;return node;};
@@ -375,7 +375,10 @@ export function mountImportedMeshPanel({container,controller,store,modelDownload
     partsView.hidden=viewMode!=='parts';editView.hidden=viewMode!=='edit';partsTab.setAttribute('aria-selected',String(viewMode==='parts'));editTab.setAttribute('aria-selected',String(viewMode==='edit'));
     partsTab.textContent=viewMode==='edit'?tr('← 部件列表','← Parts'):tr('部件','Parts');editTab.disabled=!selection();
     if(previous==='parts'&&viewMode==='edit'){caseBuilder.root.open=false;models.clearCasePreview();}
-    if(previous && previous!==viewMode)container.scrollTop=viewMode==='parts'?partsScrollTop:0;
+    if(previous && previous!==viewMode){
+      container.scrollTop=viewMode==='parts'?partsScrollTop:0;
+      onViewChange?.();
+    }
   }
   async function requestRename(target) {
     if(!guardDraft())return;
@@ -821,5 +824,5 @@ export function mountImportedMeshPanel({container,controller,store,modelDownload
     lastPhase=phase;
   });
   if(!modelDownload)refresh();
-  return {refresh,guardDraft,hasDraft:()=>!!draftContext||!!sketch?.active(),projectAxes:guide.project,dispose(){disposed=true;sketch?.dispose();unsubscribe?.();inspectorActions?.dispose();for (const action of rowActions.splice(0)) action.dispose();section.remove();}};
+  return {refresh,guardDraft,getView:()=>viewMode,showView,hasDraft:()=>!!draftContext||!!sketch?.active(),projectAxes:guide.project,dispose(){disposed=true;sketch?.dispose();unsubscribe?.();inspectorActions?.dispose();for (const action of rowActions.splice(0)) action.dispose();section.remove();}};
 }

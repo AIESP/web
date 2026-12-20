@@ -202,3 +202,25 @@
 .serial-form .serial-port-activity{flex:none;color:#35674b;background:#edf5ec;white-space:nowrap}.serial-form .serial-port-activity[hidden]{display:none}
 
 .serial-form input{min-width:0;flex:1}.serial-form select{flex:none}
+
+/* Keep the two workbench entries visible without adding a toolbar row. */
+.edition-home{display:flex;align-items:center;gap:12px;flex:none}
+.edition-switch{display:inline-flex;align-items:stretch;gap:2px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#f5f7f5;font-size:12px;line-height:1;font-weight:600}
+.edition-switch>*{display:grid;place-items:center;min-height:27px;padding:0 10px;border-radius:5px}
+.edition-switch a{color:#4c6259}
+.edition-switch a:hover{color:#195740;background:#e5eee9}
+.edition-switch [aria-current]{color:#fff;background:#23765b}
+html[data-theme=dark] .edition-switch{background:#101719;border-color:#3c5051}
+html[data-theme=dark] .edition-switch a{color:#c4d5d3}
+html[data-theme=dark] .edition-switch a:hover{color:#e2fff5;background:#263737}
+html[data-theme=dark] .edition-switch [aria-current]{color:#eafff7;background:#146c53}
+@media(max-width:960px){
+  .edition-home{gap:8px}
+  .edition-switch>*{min-height:30px;padding:0 8px}
+  .topbar:has(.edition-home){gap:10px}
+}
+@media(max-width:480px){
+  .edition-switch{font-size:11px}
+  .edition-switch>*{min-height:32px;padding:0 7px}
+}
+@media(max-width:359px){.edition-home .brand-mark{display:none}}
