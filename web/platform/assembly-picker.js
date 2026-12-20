@@ -1,5 +1,6 @@
 import {HOST_NODE,assemblyContext,assemblyPair,assemblyPort,assemblyOccupant} from './assembly.js';
 import {accessoryBrowserChoices,ALL_ACCESSORY_BRANDS} from './accessory-selection.js';
+import {searchAccessories} from './catalog-selection.js';
 
 // Selection is derived from the same port validator as the actual command.
 // Browsing brand/family labels never grant compatibility or guest support.
@@ -15,8 +16,9 @@ export function accessoriesForAssemblyPort(scene,graph,catalog,connections,targe
     if(inputs.length)options.push({definition,inputs});
   }
   const browser=accessoryBrowserChoices(options.map(row=>row.definition),{brand:ALL_ACCESSORY_BRANDS,...preferences},connections.audit?.listings||[]),query=String(preferences.query||'').trim().toLocaleLowerCase();
-  const tokens=query.split(/\s+/).filter(Boolean);
-  const choices=browser.choices.filter(item=>tokens.every(token=>`${item.name} ${item.sku||''} ${item.id} ${item.family?.name||''}`.toLocaleLowerCase().includes(token))).map(item=>options.find(row=>row.definition.id===item.id));
+  // Synonyms only narrow the already validated candidates for this port.
+  const matches=query ? new Set(searchAccessories(browser.choices,query).map(item=>item.id)) : null;
+  const choices=browser.choices.filter(item=>!matches||matches.has(item.id)).map(item=>options.find(row=>row.definition.id===item.id));
   return {...browser,choices,total:options.length,port,node:ctx.nodes.get(target?.nodeId),occupied:assemblyOccupant(graph,target),reason:!port?'找不到这个接口。':port.direction==='unknown'?'接口角色待核对，暂不能自动连接。':port.direction!=='out'?'从配件输入口选择已有的上游设备。':options.length?'':'此接口暂没有收录匹配的配件。'};
 }
 

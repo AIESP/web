@@ -16,7 +16,7 @@
 .v3-mesh-panel .v3-mesh-selected-header { display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0; }
 .v3-mesh-panel .v3-mesh-selection-label { min-width:0; }
 .v3-mesh-panel .v3-mesh-selection-label .helper { margin:2px 0 0;font-family:ui-monospace,monospace;font-size:.7rem; }
-.v3-mesh-panel .v3-mesh-size { padding:7px 9px;margin:0;background:var(--hover,#f1f6f3);border-radius:6px;color:var(--muted,#53675e);font-size:.75rem;line-height:1.5;overflow-wrap:anywhere; }
+.v3-mesh-panel :is(.v3-mesh-size,.v3-case-dimensions) { padding:7px 9px;margin:0;background:var(--hover,#f1f6f3);border-radius:6px;color:var(--muted,#53675e);font-size:.75rem;line-height:1.5;overflow-wrap:anywhere; }
 .v3-mesh-panel .v3-mesh-frame { margin:0;padding-left:8px;border-left:2px solid #9bbcab; }
 .v3-mesh-panel .v3-mesh-save { position:sticky;bottom:0;z-index:2;padding:10px 0;margin-top:2px;border-top:1px solid var(--line,#cadbd0);background:var(--panel,#fff); }
 .v3-mesh-panel .v3-mesh-save .v3-primary { background:var(--green,#27795e);color:#fff;border-color:var(--green,#27795e); }
@@ -30,7 +30,7 @@
 .v3-mesh-panel .v3-mesh-vector { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0;margin:8px 0;padding:6px 0 0;border:0; }
 .v3-mesh-panel legend { color:var(--muted,#53675e);font-size:.85rem; }
 .v3-mesh-panel .v3-mesh-vector label>span { font-size:.72rem; }
-.v3-mesh-panel :is(.v3-mesh-import-settings,.v3-mesh-pose,.v3-mesh-physics) { margin-top:10px;border:1px solid var(--line,#cadbd0);border-radius:8px;padding:8px 10px; }
+.v3-mesh-panel :is(.v3-mesh-import-settings,.v3-case-builder,.v3-mesh-pose,.v3-mesh-physics) { margin-top:10px;border:1px solid var(--line,#cadbd0);border-radius:8px;padding:8px 10px; }
 .v3-mesh-panel summary { cursor:pointer;font-size:.85rem;font-weight:600; }
 .v3-mesh-panel .helper { font-size:.78rem;line-height:1.5;overflow-wrap:anywhere; }
 .v3-mesh-panel .v3-mesh-import-settings .v3-mesh-field { margin-top:7px; }
@@ -95,3 +95,66 @@
 .v3-mesh-panel .v3-mesh-opacity output { justify-self:end;font-size:12px;font-variant-numeric:tabular-nums;color:var(--green-dark); }
 .v3-mesh-panel .v3-mesh-opacity input[type=range] { grid-column:1;grid-row:2;min-width:0;min-height:28px;width:100%;margin:0;padding:0;accent-color:var(--green);cursor:pointer; }
 .v3-mesh-panel .v3-mesh-opacity button { justify-self:end;font-size:16px;min-height:28px;padding:2px 8px; }
+
+.v3-mesh-panel .v3-mesh-destination { margin-bottom:7px; }
+.v3-mesh-panel .v3-mesh-conflict { flex:1 0 100%; margin:0; color:var(--ink); padding:6px 8px; border-inline-start:3px solid #cf892b; background:color-mix(in srgb,#cf892b 10%,transparent); }
+.v3-mesh-panel .v3-part-defaults { margin:4px 0 10px; }
+.v3-mesh-panel .v3-part-size-help { grid-column:1/-1; margin:0; }
+.v3-mesh-panel .v3-mesh-path { margin:-5px 0 0; color:var(--muted); font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+.v3-mesh-panel .v3-mesh-locate .v3-button { flex:1 1 auto; font-size:12px; }
+.v3-mesh-panel .v3-mesh-pose { min-width:0; margin:0; }
+.v3-mesh-panel .v3-mesh-pose .v3-mesh-frame { margin:7px 0; font-size:11px; }
+.v3-position-space { display:flex; flex-wrap:wrap; padding:2px; gap:2px; border-radius:6px; background:var(--hover,#f2f5f4); }
+.v3-position-space .v3-button { flex:1 1 auto; padding:4px; min-height:27px; font-size:11px; background:transparent; border-color:transparent; }
+.v3-position-space .v3-button[aria-pressed=true] { background:var(--panel,#fff); border-color:var(--line); color:var(--green-dark); font-weight:600; }
+.v3-position-readout { display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin:6px 0; font-size:11px; color:var(--muted); }
+.v3-position-coords { display:grid; font:11px/1.4 ui-monospace,monospace; overflow-wrap:anywhere; }
+.v3-position-compass { position:relative; width:76px; height:76px; flex:none; font-size:11px; }
+.v3-position-compass i { position:absolute; top:50%; left:50%; height:2px; width:21px; transform-origin:left center; background:var(--axis); }
+.v3-position-compass b { position:absolute; transform:translate(-50%,-50%); color:var(--axis); white-space:nowrap; }
+.v3-mesh-panel [data-axis=X] { --axis:#b6433c; }
+.v3-mesh-panel [data-axis=Y] { --axis:#197454; }
+.v3-mesh-panel [data-axis=Z] { --axis:#2366ba; }
+:root[data-theme=dark] .v3-mesh-panel [data-axis=X] { --axis:#ffa19b; }
+:root[data-theme=dark] .v3-mesh-panel [data-axis=Y] { --axis:#62e3b5; }
+:root[data-theme=dark] .v3-mesh-panel [data-axis=Z] { --axis:#89bbff; }
+.v3-mesh-panel .v3-mesh-vector label[data-axis]>span,.v3-position-coords [data-axis] { color:var(--axis); font-weight:600; }
+.v3-mesh-panel .v3-position-hint { font-size:11px; margin:3px 0 8px; }
+@container mechanical-parts (min-width:194px) {
+  .v3-mesh-panel .v3-mesh-vector { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .v3-mesh-panel .v3-mesh-vector label { grid-template-columns:minmax(0,1fr); }
+  .v3-mesh-panel .v3-mesh-vector input { padding-inline:3px; font-size:12px; font-variant-numeric:tabular-nums; }
+}
+
+/* The parts sidebar is independently resizable and owns one scrollbar. */
+.v3-mesh-panel :is(.v3-part-history,.v3-part-angles,.v3-part-centering) { display:flex;min-width:0;gap:4px;flex-wrap:wrap; }
+.v3-mesh-panel .v3-part-history { margin:0 0 10px; }
+.v3-mesh-panel :is(.v3-part-history,.v3-part-angles,.v3-part-centering) .v3-button { flex:1;min-width:0;min-height:28px;padding:3px;font-size:12px;white-space:normal; }
+.v3-mesh-panel .v3-part-angles [aria-pressed=true] { color:var(--green-dark);background:var(--accent-light);border-color:var(--green); }
+.v3-mesh-panel .v3-part-controls,.v3-mesh-panel .v3-part-array { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;align-items:end; }
+.v3-mesh-panel .v3-part-controls,.v3-mesh-panel .v3-part-controls>:not(label),.v3-mesh-panel .v3-part-error,.v3-mesh-panel .v3-part-finish { grid-column:1/-1; }
+.v3-mesh-panel .v3-part-finish,.v3-mesh-panel .v3-part-adjust .v3-mesh-field { display:grid;grid-template-columns:1fr minmax(64px,48%);align-items:center;gap:4px; }
+.v3-mesh-panel .v3-mesh-primitive .v3-mesh-vector { margin:0; }
+.v3-mesh-panel .v3-mesh-primitive .v3-mesh-field { font-size:12px; }
+.v3-mesh-panel .v3-mesh-primitive input[type=range] { margin:2px 0 0;padding:0;height:22px;accent-color:var(--green);cursor:ew-resize; }
+.v3-mesh-panel .v3-part-diagram { display:flex;align-items:center;gap:7px;border-radius:6px;padding:6px;background:var(--hover,#f2f5f4);color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere; }
+.v3-mesh-panel .v3-part-diagram svg { flex:none;color:var(--green-dark); }
+.v3-mesh-panel .v3-part-diagram strong { color:var(--ink);font-size:12px;font-variant-numeric:tabular-nums; }
+.v3-mesh-panel .v3-part-preview-note { flex:1 0 100%;margin:0;color:var(--green-dark);font-size:12px; }
+.v3-mesh-panel :is(.v3-part-error,.v3-case-error) { margin:0;padding:6px 8px;border-left:3px solid #cf892b;background:color-mix(in srgb,#cf892b 10%,transparent);color:var(--ink); }
+.v3-mesh-panel .v3-part-copies>*:not(summary) { margin:9px 0 0; }
+.v3-mesh-panel .v3-part-array .v3-button { padding-inline:4px;font-size:12px; }
+@container mechanical-parts (max-width:185px) {
+  .v3-mesh-panel .v3-mesh-placement .v3-mesh-primitive,.v3-mesh-panel .v3-part-controls,.v3-mesh-panel .v3-part-array { grid-template-columns:minmax(0,1fr); }
+  .v3-mesh-panel .v3-part-diagram { flex-wrap:wrap; }
+  .v3-mesh-panel .v3-part-angles { display:grid;grid-template-columns:1fr 1fr; }
+  .v3-mesh-panel .v3-part-centering .v3-button { flex-basis:64px; }
+}
+
+.v3-mesh-panel .v3-case-builder { border-color:color-mix(in srgb,var(--green) 50%,var(--line)); }
+.v3-mesh-panel .v3-case-builder summary { color:var(--green-dark); }
+.v3-mesh-panel .v3-case-builder .v3-mesh-field { font-size:12px;margin-top:7px; }
+.v3-mesh-panel .v3-case-builder .v3-part-controls { gap:2px 7px; }
+.v3-mesh-panel .v3-case-builder .v3-case-dimensions { margin:8px 0; }
+.v3-mesh-panel .v3-case-builder .v3-mesh-actions { margin-top:8px; }
+.v3-mesh-panel .v3-case-builder .helper { margin:7px 0 0;font-size:11px; }

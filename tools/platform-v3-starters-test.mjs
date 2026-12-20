@@ -8,6 +8,9 @@ import {createProjectStore,hashProjectBytes} from '../web/platform/v3/project-st
 import {createProjectZip,readProjectZip} from '../web/platform/v3/project-zip.js';
 import {createDefaultScene,validateScene} from '../web/platform/catalog.js';
 import {createProjectFromStarter} from '../web/platform/v3/project-starters.js';
+import {createBenchSystemSpec} from '../web/platform/v3/system/system-spec.js';
+import {createProductPlant} from '../web/platform/v3/system/product-plant.js';
+import {isOriginalWheelBench,createProductPlantExampleSpec} from '../web/platform/v3/system/product-plant-example.js';
 import {inspectFirmwareBuild} from '../web/platform/v3/firmware/build-service.js';
 import {normalizeSerialCommands,readSerialCommands,updateSerialCommands} from '../web/platform/v3/serial-commands.js';
 
@@ -95,6 +98,48 @@ test('servo bench bundles a real controller build, all four images, editable mat
   assert.equal(assets.length,4);
   const commands=readSerialCommands(copy.workspace,resolveProjectTarget(copy,'primary'));
   assert.deepEqual(commands.map(item=>item.data),['L','C','R','W','S','I']);
+});
+
+test('pinned wheel bench runs at both stops for over 30 guest seconds, stops and reverses under PWM',async t=>{
+  const {project}=await createProjectFromStarter(servo,fixture());
+  assert.deepEqual(project.system,createBenchSystemSpec());
+  const spec=project.system.plant;
+  assert.equal(isOriginalWheelBench(spec),false);
+  const simulation=await createProductPlant(spec);
+  t.after(()=>simulation.dispose());
+  const pulse=(channel,pulseWidthUs)=>({instanceId:'pwm',channel,pulseWidthUs,frequencyHz:50.03,enabled:true});
+  function run(pulseWidthUs,seconds) {
+    let sample;
+    for(let i=0;i<seconds/spec.stepSeconds;i++) {
+      sample=simulation.step(i ? {} : {pwm:[pulse(0,1100),pulse(1,pulseWidthUs)]});
+      const [x,y]=sample.bodies.find(body=>body.id==='sled').positionM;
+      assert.ok(Math.abs(x)<2.91 && y>0 && y<0.1,'sled left the supported track');
+    }
+    return {x:sample.bodies.find(body=>body.id==='sled').positionM[0],
+      speed:sample.joints.find(joint=>joint.id==='axle').speedRadS};
+  }
+  // Match quantized bench W/S commands, then the equivalent reverse pulse.
+  const left=run(1678.72,32);
+  assert.ok(left.x < -2.8 && left.speed > 3,'a blocked wheel must still spin at the pad');
+  assert.ok(Math.abs(run(1498.16,1).speed) < 0.1);
+  const right=run(1317.6,36);
+  assert.ok(right.x > 2.8 && right.speed < -3);
+  assert.ok(Math.abs(run(1498.16,1).speed) < 0.1);
+});
+
+test('an unsupported legacy sled still trips the speed guard; a custom mechanism is never a stock upgrade',async t=>{
+  const legacy=createProductPlantExampleSpec({wheelTrack:false});
+  assert.equal(isOriginalWheelBench(legacy),true);
+  const custom=structuredClone(legacy);
+  custom.bodies.find(body=>body.id==='sled').massKg=0.2;
+  assert.equal(isOriginalWheelBench(custom),false);
+  const plant=await createProductPlant(legacy);
+  t.after(()=>plant.dispose());
+  const pwm=[{instanceId:'pwm',channel:1,enabled:true,frequencyHz:50.03,pulseWidthUs:1678.72}];
+  assert.throws(()=>{
+    for(let i=0;i<5000;i++)plant.step(i ? {} : {pwm});
+  },error=>error instanceof RangeError && error.motionFault?.bodyId==='sled' &&
+    error.motionFault.quantity==='speedMps' && error.motionFault.limit===50 && error.motionFault.value>50);
 });
 
 test('invalid or stale starter data never creates a local entry',async()=>{

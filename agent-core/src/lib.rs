@@ -36,6 +36,10 @@ pub struct Config {
     #[serde(default)] pub tools: Vec<ToolSpec>,
     #[serde(default="default_turns")] pub max_turns: usize,
     #[serde(default="default_context_bytes")] pub max_context_bytes: usize,
+    // The workbench owns schema discovery. Keep the complete allowlist in
+    // Rig, but avoid copying the private directory into every model effect.
+    // The host checks the selected schemas plus messages against the same cap.
+    #[serde(default,skip_serializing_if="std::ops::Not::not")] pub host_tool_selection: bool,
     // Omitting this option retains the SDK's hard cap. Explicit null opts
     // out of the cumulative cap, never the output, turn or context limits.
     #[serde(default="default_tokens")] pub max_total_tokens: Option<u64>,
@@ -63,6 +67,9 @@ enum Event {
     Next { context: Context },
     Pause { context: Context },
     Resume { context: Context },
+    // Only the host can attest intervening geometry-only revisions. A model
+    // reply, tool argument or restored checkpoint cannot supply this event.
+    ModelRevision { context: Context, #[serde(rename="currentContext")] current_context: Context, #[serde(rename="requestId")] request_id: String },
     ToolStarted { context: Context, #[serde(rename="requestId")] request_id: String },
     ModelResult { context: Context, #[serde(rename="requestId")] request_id: String, response: Reply },
     ToolResult { context: Context, #[serde(rename="currentContext")] current_context: Context, #[serde(rename="requestId")] request_id: String, result: Value },
@@ -176,6 +183,25 @@ impl Agent {
                 self.status="paused".into();Ok(json!({"type":"paused"}))
             },
             Event::Resume {context}=>{self.check_context(&context)?;self.status="running".into();self.advance()},
+            Event::ModelRevision {context,current_context,request_id}=>{
+                self.check_context(&context)?;
+                // During a bounded model backoff only the pending model request
+                // can be rebased. This does not grant a retry or reset failures.
+                let waiting_model=self.status=="waiting_retry" && self.pending.as_ref().is_some_and(|p|p["type"]=="model");
+                if (self.status!="running" && !waiting_model) || current_context.project_id!=context.project_id ||
+                    current_context.epoch!=context.epoch || current_context.revision<=context.revision {
+                    return Err("STALE_CONTEXT".into());
+                }
+                let pending=self.pending.as_mut().ok_or("NO_PENDING_REQUEST")?;
+                if pending["requestId"].as_str()!=Some(request_id.as_str()) || pending["context"]!=json!(context) {
+                    return Err("STALE_REQUEST".into());
+                }
+                // Retain the same in-flight request, usage, receipts and turn.
+                // This never starts a tool, retries a side effect or resumes a pause.
+                pending["context"]=json!(current_context);
+                self.config.context=current_context;
+                Ok(json!({"type":"model_revision","requestId":request_id}))
+            },
             Event::ToolStarted {context,request_id}=>{
                 self.check_context(&context)?;self.check_request(&request_id,"tool")?;
                 if self.tool_in_flight {return Err("TOOL_ALREADY_STARTED".into());}
@@ -311,6 +337,7 @@ impl Agent {
                         ToolName::new(tool.name.clone()).map(|name|Arc::new(ToolDefinition::new(name,&tool.description,tool.input_schema.clone())))
                     }).collect::<Result<Vec<_>,_>>().map_err(|_|"INVALID_TOOLS")?;
                     self.run.advertise_tools(turn,definitions);
+                    let tools=if self.config.host_tool_selection {&[][..]} else {tools};
                     let remaining=self.config.max_total_tokens.map_or(self.config.max_output_tokens,|limit|limit.saturating_sub(used));
                     let effect=json!({"type":"model","requestId":format!("{}:model:{}",self.config.task_id,turn),"turn":turn,"maxTurns":self.config.max_turns,"finalTurn":final_turn,"context":self.config.context,"messages":messages,"tools":tools,"maxOutputTokens":self.config.max_output_tokens.min(remaining),"usage":self.usage()});
                     if effect.to_string().len()>self.config.max_context_bytes {self.status="failed".into();return Ok(json!({"type":"error","code":"CONTEXT_BUDGET","retryable":false}));}

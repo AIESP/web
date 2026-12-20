@@ -365,7 +365,13 @@ test('human recovery retries the same target once, while model loads stay nonint
   }});
   assert.equal(recovered,1);assert.equal((await peer.observe()).status,'ready');
   peer.failLoad=failure;
-  await assert.rejects(services.execute('firmware_load',{source:'project',controllerId:'chassis'}),{code:'TOOL_FAILED'});
+  await assert.rejects(services.execute('firmware_load',{source:'project',controllerId:'chassis'}),error=>{
+    assert.equal(error.code,'FETCH_FAILED');
+    assert.equal(error.message,'A required download failed.');
+    assert.deepEqual(error.details,{});
+    assert.ok(!JSON.stringify(error).includes(source.url));
+    return true;
+  });
   assert.equal(recovered,1);
 });
 

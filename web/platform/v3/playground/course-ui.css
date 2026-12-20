@@ -20,7 +20,20 @@
 .v3-ground-course-details dd { margin: 0; overflow-wrap: anywhere; }
 .v3-ground-course-preparation, .v3-ground-course-status { margin: 0; line-height: 1.55; }
 .v3-ground-course-status { display: block; min-height: 1.55em; }
-.v3-ground-course .v3-playground-commands { flex-wrap: wrap; }
+.v3-ground-course .v3-browse-course {
+  border-color:var(--active-border,#a8c8b6); background:var(--green-soft); color:var(--green-dark); font-weight:600;
+}
+.v3-course-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.v3-course-actions .v3-button { padding:5px; overflow-wrap:anywhere; }
+.v3-course-actions .v3-primary { grid-column:1/-1; }
+.v3-course-difference { padding:8px 9px; border-radius:6px; background:var(--well,#f4f7f5); line-height:1.6; }
+.v3-course-difference label { display:flex; align-items:center; gap:6px; cursor:pointer; }
+.v3-course-difference input { flex:none; margin:0; }
+.v3-course-difference details { color:var(--secondary,#4d6257); margin-bottom:4px; }
+.v3-course-difference summary { cursor:pointer; font-weight:600; }
+.v3-course-difference p { font-size:11px; margin-top:3px; overflow-wrap:anywhere; }
+.v3-ground-course-status { color:var(--secondary,#4d6257); }
+.v3-ground-course :is(.v3-field,.v3-browse-course,.v3-course-actions) { min-width:0; }
 .v3-ground-course-explanation { margin-top: 2px; }
 .v3-ground-course-explanation > summary { padding-block: 4px; cursor: pointer; color: var(--muted, #627267); font-size: 11px; }
 .v3-ground-course-explanation[open] > summary { margin-bottom: 7px; }
@@ -38,4 +51,51 @@
 @media (pointer: coarse) {
   .v3-ground-course select, .v3-ground-course button { min-height: 44px; }
   .v3-playground-scale input { min-height: 44px; }
+}
+
+.v3-vehicle-readouts {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px;
+  background:var(--well,#f2f7f3); padding:8px 10px; margin-block:8px; border-radius:7px;
+}
+.v3-trials-panel .v3-vehicle-locator {
+  display:flex; flex-direction:column; align-items:center; flex:0 0 86px;
+  padding:2px; gap:2px; color:var(--green-dark); font-size:10px; line-height:1.35;
+}
+.v3-trials-panel .v3-vehicle-locator svg { width:100%; height:45px; }
+.v3-vehicle-mark { fill:#187ad7; stroke:#fff; stroke-width:1.4; }
+.v3-vehicle-locator .v3-area-start { opacity:.62; }
+.v3-vehicle-readout-title { display:flex; flex-wrap:wrap; gap:1px 9px; flex:1 1 170px; }
+.v3-vehicle-readout-title span { color:var(--secondary,#50645a); font-size:11px; }
+.v3-course-point { flex-basis:100%; overflow-wrap:anywhere; }
+.v3-vehicle-values { flex:1 1 266px; display:flex; flex-wrap:wrap; gap:5px 12px; justify-content:space-between; font-variant-numeric:tabular-nums; }
+.v3-vehicle-values span { display:block; font-size:11px; color:var(--secondary,#50645a); }
+.v3-vehicle-values strong { color:var(--green-dark); overflow-wrap:anywhere; }
+.v3-scene-actions { container:scene-tools / inline-size; }
+.v3-scene-actions .v3-other-views { display:contents; }
+.v3-scene-actions .v3-more-views { display:none; }
+.v3-scene-actions .v3-course-badge {
+  display:block; flex:0 1 auto; min-width:0; max-width:180px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  font-weight:600; color:var(--green-dark); background:var(--green-soft); border-color:var(--active-border,#9ac7ae);
+}
+.v3-scene-actions .v3-course-badge[data-state=preview] {
+  color:var(--orange); background:var(--warn-bg,#fff6e8); border-color:var(--warn-line,#e8cfab);
+}
+@container scene-tools (width < 970px) { .v3-scene-actions .v3-scene-navigation-hint { display:none; } }
+@container scene-tools (width < 740px) {
+  .v3-scene-actions .v3-more-views { display:inline-flex; }
+  .v3-scene-actions .v3-playground-commands { flex-wrap:wrap; gap:4px; margin:5px 0; }
+  .v3-scene-actions .v3-playground-commands>.v3-button { min-height:34px; padding-inline:7px; }
+  .v3-scene-actions .v3-playground-commands>.v3-course-badge { flex:1 1 65px; text-align:left; }
+  .v3-scene-actions .v3-playground-commands>.v3-other-views { display:none; }
+  .v3-scene-actions .v3-playground-commands.show-views>.v3-other-views {
+    display:flex; gap:5px; flex-wrap:wrap; flex-basis:100%; padding-top:4px;
+  }
+}
+@container scene-tools (width < 370px) {
+  .v3-scene-actions .v3-playground-commands>.v3-button { font-size:11px; padding-inline:5px; }
+  .v3-scene-actions .v3-playground-commands>.v3-course-badge { flex-basis:46px; }
+}
+@media(max-width:480px) {
+  .v3-drive-bar .v3-drive-actions { gap:4px; }
+  .v3-drive-actions .v3-button { font-size:11px; padding-inline:5px; }
 }

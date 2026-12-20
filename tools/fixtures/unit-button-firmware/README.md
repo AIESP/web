@@ -16,6 +16,8 @@ The probe creates a test-only in-memory fetch origin for the actual local build.
 
 For UI checks, choose StopWatch, attach Unit Button, select local firmware, and select `flasher_args.json`, `bootloader/bootloader.bin`, `partition_table/partition-table.bin`, and `unit_button_fixture.bin` together. The fixture has no display output; the black screen is expected. Press the 3D cap or the accessory panel button and inspect UART0 for `U027_READ G11=0 G10=1` then `G11=1`.
 
+For browser regression, run [v3-accessory-button-browser-check.js](../v3-accessory-button-browser-check.js) in an isolated zh-CN workbench context with the default Stackoma project. Invoke the fixture with the page and an array of absolute paths to the four files above. Its optional third argument enables screenshots under `output/playwright/`. It creates a disposable StopWatch project, applies the route, checks press and release after power-up, tries an impossible reading, checks serial draft isolation, then saves and reopens the project. Model replies are stubbed on the same origin. The CPU, guest GPIO and workbench tools execute normally. No model credentials or external service are needed. Close the isolated context when finished.
+
 Guest UART0 commands configure real guest peripherals:
 
 | Character | Action |

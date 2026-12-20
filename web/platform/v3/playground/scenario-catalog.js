@@ -1,4 +1,4 @@
-import {GROUND_SCENARIO_GROUPS,GROUND_SCENARIOS,listGroundScenarios,resolveGroundScenario} from './ground-scenarios.js';
+import {GROUND_SCENARIO_GROUPS,GROUND_SCENARIOS,resolveGroundScenario} from './ground-scenarios.js';
 
 const requirements={
   controller:['配置载具控制程序','Configure the vehicle controller'],
@@ -25,17 +25,48 @@ export function resolveCourseScenario(id,preset) {
     support:{scene:!!zone,assessment:'not-run',automaticAssessment:false}});
 }
 
-export function listCourseScenarios({preset,category,query='',offset=0,limit=12}={}) {
-  if (preset?.id==='ground') return listGroundScenarios({network:preset,category,query,offset,limit});
+// Cards and agent searches share the same lightweight records. A resolved
+// scenario may contain a long list of collision objects, so resolve only
+// the current page and never clone a scene while filtering.
+const indexes=new WeakMap();
+const searchKey=value=>value.normalize('NFKC').toLowerCase().replace(/[\s_-]+/g,'')
+  .replace(/signalized/g,'signalised').replace(/intersection/g,'junction')
+  .replace(/交叉口/g,'路口').replace(/红绿灯/g,'信号灯').replace(/无信号灯/g,'无信号');
+function courseIndex(preset){
+  if(indexes.has(preset))return indexes.get(preset);
+  const zones=new Map(preset.zones?.map(zone=>[zone.id,zone.name]));
+  const groups=new Map(courseScenarioGroups(preset).map(group=>[group.id,group.name]));
+  const entries=courseScenarios(preset).map(item=>{
+    const name=searchKey([item.id,...item.name].join(' '));
+    const details=searchKey([item.zoneId,...(zones.get(item.zoneId)??[]),...(groups.get(item.category)??[]),
+      ...item.goal,...(item.trigger??[]),...(item.metrics??[])].join(' '));
+    return {item,name,details};
+  });
+  indexes.set(preset,entries);
+  return entries;
+}
+
+export function matchingCourseTests(preset,{category,zoneId,query=''}={}){
+  const terms=query.trim().split(/\s+/).map(searchKey).filter(Boolean);
+  const direct=[],related=[];
+  for(const {item,name,details} of courseIndex(preset)){
+    if(category&&item.category!==category||zoneId&&item.zoneId!==zoneId)continue;
+    if(terms.every(term=>name.includes(term)))direct.push(item);
+    else if(terms.every(term=>name.includes(term)||details.includes(term)))related.push(item);
+  }
+  return direct.concat(related);
+}
+
+export function listCourseScenarios({preset,category,zoneId,query='',offset=0,limit=12}={}) {
   const groups=courseScenarioGroups(preset);
-  if (!preset || category!==undefined&&!groups.some(group=>group.id===category)) {
-    throw invalid('Choose a listed playground and category.');
+  if (!preset || category!==undefined&&!groups.some(group=>group.id===category) ||
+      zoneId!==undefined&&!preset.zones?.some(zone=>zone.id===zoneId)) {
+    throw invalid('Choose a listed playground, test area and category.');
   }
   if (typeof query!=='string'||query.length>240||!Number.isSafeInteger(offset)||offset<0||
-    !Number.isSafeInteger(limit)||limit<1||limit>128) throw invalid('Use a short search and a bounded catalogue page.');
-  const needle=query.trim().toLocaleLowerCase();
-  const matching=courseScenarios(preset).filter(item=>(!category||item.category===category)&&
-    (!needle||[item.id,...item.name,...item.goal].join(' ').toLocaleLowerCase().includes(needle)));
+      !Number.isSafeInteger(limit)||limit<1||limit>(preset.id==='ground'?GROUND_SCENARIOS.length:128))
+    throw invalid('Use a short search and a bounded catalogue page.');
+  const matching=matchingCourseTests(preset,{category,zoneId,query});
   return {total:matching.length,offset,limit,scenarios:matching.slice(offset,offset+limit)
     .map(item=>resolveCourseScenario(item.id,preset))};
 }

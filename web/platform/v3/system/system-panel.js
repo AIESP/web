@@ -1,8 +1,10 @@
 import {tracePeripheral,relatedJoint,jointPeripheral,peripheralRoute} from './peripheral-context.js';
 import {openActuatorBindingDialog} from './actuator-catalog-ui.js';
+import {isOriginalWheelBench} from './product-plant-example.js';
 import {listActuatorPresets} from './actuator-presets.js';
 import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './product-plant-spec.js';
 import {mountProjectConnectionDiagram} from './project-diagram.js';
+import {createMotionMarkers,motionTarget} from './motion-selection.js';
 
 const LOGIC_VOLTAGE_LIMIT_V = 5.5;
 const SERVO_VOLTAGE_LIMIT_V = 12;
@@ -99,7 +101,7 @@ const hexAddress = value => Number.isInteger(value) ? `0x${value.toString(16).pa
 const degrees = radians => Number.isFinite(radians) ? radians * 180 / Math.PI : null;
 const numeric = (value, digits, unit = '') => Number.isFinite(value) ? `${value.toFixed(digits)}${unit}` : '—';
 
-function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick, onOrbit}) {
+function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick, onOrbit, onOffscreen, describe}) {
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xfffffb, 0x83978c, 2.15));
   const key = new THREE.DirectionalLight(0xfff8e9, 2);
@@ -112,11 +114,7 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
   const ground=new THREE.GridHelper(2,80,0x94aaa2,0xc4d3ce);
   ground.position.y=.0005;
   scene.add(ground);
-  const pivot=new THREE.Group();
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.052,8,52),new THREE.MeshBasicMaterial({color:0xd97821,depthTest:false}));
-  const spoke=new THREE.Mesh(new THREE.BoxGeometry(.92,.06,.06),ring.material);
-  spoke.position.x=.48;
-  for(const object of [ring,spoke]){object.renderOrder=4;pivot.add(object);}
+  const markers=createMotionMarkers(THREE),{pivot,outline}=markers;
   const picker=new THREE.Raycaster();
   renderer.setPixelRatio(Math.min(viewport.ownerDocument.defaultView.devicePixelRatio || 1, 2));
   renderer.domElement.setAttribute('aria-label', labels.view);
@@ -128,13 +126,23 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
   let cameraDistance = 0.5;
   let canvasWidth = 0;
   let canvasHeight = 0;
-  let side='orbit',azimuth=.58,elevation=.37,zoom=1,drag=null,focused=null;
+  let side='orbit',azimuth=.58,elevation=.37,zoom=1,drag=null,focused=null,focusedBody=null;
   const pan=new THREE.Vector3(),lastPivot=new THREE.Vector3(),shift=new THREE.Vector3();
   let follow=false;
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
   let binding;
   let configuration;
   let sourceText;
+  const frustum = new THREE.Frustum(), projection = new THREE.Matrix4();
+  let targets = [], outside = null;
+  function checkVisibility() {
+    if (!targets.length && !outside) return;
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    // Following one joint intentionally leaves the rest of the bench behind.
+    const missing = targets.find(({joint, mesh}) => (!follow || joint.id === focused) && !frustum.intersectsObject(mesh));
+    const next = missing?.joint ?? null;
+    if (next !== outside) { outside = next; onOffscreen(next); }
+  }
 
   function render() {
     const {clientWidth: width, clientHeight: height} = viewport;
@@ -161,6 +169,7 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
       canvasHeight = height;
     }
     renderer.render(scene, camera);
+    checkVisibility();
   }
 
   function positionCamera() {
@@ -175,7 +184,6 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
 
   function recenter() {
     if (!binding) return;
-    zoom=1;pan.set(0,0,0);
     bounds.makeEmpty();
     binding.group.updateMatrixWorld(true);
     const tracked=follow && pivot.parent && configuration.joints.find(joint=>joint.id===focused);
@@ -203,6 +211,11 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
       }
     }
     if (bounds.isEmpty()) bounds.setFromObject(binding.group);
+    frameBounds();
+  }
+
+  function frameBounds(){
+    zoom=1;pan.set(0,0,0);
     bounds.getCenter(center);
     cameraDistance=Math.max(.5,bounds.getBoundingSphere(new THREE.Sphere()).radius*2.8);
     camera.far=Math.max(120,cameraDistance*4);
@@ -210,25 +223,28 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
     positionCamera();
   }
 
-  function selectJoint(id){
-    if(!binding||focused===id)return;
-    pivot.removeFromParent();focused=id;
-    const joint=configuration.joints.find(item=>item.id===id);
-    if(!joint?.axis)return;
-    const child=binding.group.getObjectByName(joint.childId);
-    const parent=binding.group.getObjectByName(joint.parentId);
-    if(!child||!parent)return;
-    // Position in the child's frame so both the pivot and the spoke move
-    // with the actual physics body, including a non-centred link.
-    const worldAxis=new THREE.Vector3(...joint.axis).applyQuaternion(parent.quaternion);
-    const local=worldAxis.applyQuaternion(child.quaternion.clone().invert()).normalize();
-    pivot.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),local);
-    pivot.position.fromArray(joint.childAnchorM??[0,0,0]);
-    const size=child.children[0]?.geometry?.parameters;
-    const radius=size?.radius??Math.min(size?.width??.035,size?.height??.035)*.78;
-    pivot.scale.setScalar(clamp(radius*.85,.006,.04));
-    child.add(pivot);
-    if(follow)recenter();else render();
+  function selectObject(id,bodyId,locate){
+    if(!binding||focused===id&&focusedBody===bodyId&&!locate)return;
+    focused=id;focusedBody=bodyId;
+    markers.select(binding.group,configuration.joints.find(item=>item.id===id),bodyId);
+    if(follow){recenter();return;}
+    const part=outline.parent??pivot.parent?.children[0];
+    if(part){
+      // Keep the current framing unless a new target is off screen or the
+      // user explicitly asks to locate it. Exclude the markers themselves.
+      if(!part.geometry.boundingBox)part.geometry.computeBoundingBox();
+      const box=part.geometry.boundingBox.clone().applyMatrix4(part.matrixWorld);
+      frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      if(locate||!frustum.intersectsBox(box)){bounds.copy(box);frameBounds();return;}
+    }
+    render();
+  }
+  function pick(event){
+    const r=canvas.getBoundingClientRect();
+    picker.setFromCamera({x:2*(event.clientX-r.left)/r.width-1,y:1-2*(event.clientY-r.top)/r.height},camera);
+    let body=picker.intersectObject(binding.group,true)[0]?.object;
+    while(body?.parent&&body.parent!==binding.group)body=body.parent;
+    return body?{kind:'body',id:body.name}:null;
   }
   function resizeZoom(ratio){
     zoom=clamp(zoom*ratio,.25,14);render();
@@ -238,10 +254,17 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
   },{passive:false});
   canvas.addEventListener('pointerdown',event=>{
     if(event.button!==0||!binding)return;
+    canvas.style.cursor='';canvas.title='';
     canvas.setPointerCapture(event.pointerId);
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,pan:event.shiftKey,moved:false};
   });
   canvas.addEventListener('pointermove',event=>{
+    if(!drag&&binding&&event.pointerType!=='touch'){
+      const item=pick(event);
+      canvas.title=item?describe(motionTarget(configuration,item,focused)):'';
+      canvas.style.cursor=item?'pointer':'';
+      return;
+    }
     if(!drag||event.pointerId!==drag.id)return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
     if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<3)return;
@@ -260,15 +283,8 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
     if(event.pointerId!==drag?.id)return;
     const click=!drag.moved;drag=null;
     if(!click||!binding)return;
-    const r=canvas.getBoundingClientRect();
-    picker.setFromCamera({x:2*(event.clientX-r.left)/r.width-1,y:1-2*(event.clientY-r.top)/r.height},camera);
-    for(const {object} of picker.intersectObject(binding.group,true)){
-      let body=object;
-      while(body?.parent&&body.parent!==binding.group)body=body.parent;
-      const candidates=configuration.joints.filter(entry=>entry.kind==='revolute');
-      const joint=candidates.find(item=>item.childId===body.name)??candidates.find(item=>item.parentId===body.name);
-      if(joint){onPick?.(joint.id);break;}
-    }
+    const item=pick(event);
+    if(item)onPick?.(item);
   });
   canvas.addEventListener('lostpointercapture',()=>{drag=null;});
   canvas.addEventListener('dblclick',recenter);
@@ -277,12 +293,15 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
   return {
     update(spec, text, snapshot) {
       if (text !== sourceText) {
-        pivot.removeFromParent();focused=null;
+        markers.clear();focused=focusedBody=null;
         binding?.dispose();
         binding = null;
         sourceText = null;
         binding = createProductSceneBinding(THREE, spec);
         configuration = spec;
+        targets = spec.joints.filter(joint => joint.kind === 'revolute')
+          .map(joint => ({joint, mesh:binding.group.getObjectByName(joint.childId)?.children[0]}))
+          .filter(({mesh}) => mesh?.isMesh);
         sourceText = text;
         scene.add(binding.group);
         if (snapshot) binding.update(snapshot);
@@ -306,13 +325,12 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
       positionCamera();
     },
     followJoint(enabled){if(follow!==enabled){follow=enabled;recenter();}},
-    zoom:resizeZoom,selectJoint,
+    zoom:resizeZoom,selectObject,
     recenter,
     dispose() {
       observer.disconnect();
-      pivot.removeFromParent();
+      markers.dispose();
       ground.geometry.dispose();ground.material.dispose();
-      ring.geometry.dispose();spoke.geometry.dispose();ring.material.dispose();
       binding?.dispose();
       renderer.dispose();
       renderer.domElement.remove();
@@ -320,7 +338,7 @@ function makeViewer({THREE, createProductSceneBinding, viewport, labels, onPick,
   };
 }
 
-export function mountProductSystemPanel({container, api, project, execute, controllerId, draftStore, motion, showPanel, onJointSignal, onJointPick, attachCommands, partsForBody, locatePart, onPeripheral=()=>{}, onTest, onSignal, getCatalog=()=>({}), onError = () => {}, locale = 'zh-CN'}) {
+export function mountProductSystemPanel({container, api, project, execute, controllerId, draftStore, motion, showPanel, onJointSignal, onJointPick, onMotionPick, attachCommands, onCopyBench, partsForBody, locatePart, onPeripheral=()=>{}, onTest, onSignal, getCatalog=()=>({}), onError = () => {}, locale = 'zh-CN'}) {
   if (!container || typeof api?.subscribe !== 'function' || typeof project?.get !== 'function' || typeof execute !== 'function') {
     throw new TypeError('The product system panel needs a project, runtime and command dispatcher.');
   }
@@ -543,6 +561,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   let eventSerial = 0;
   let busy = false;
   let projectId;
+  let originalBench = false, singleController = true;
   let appliedSpec;
   let appliedText;
   let draftSpec = null;
@@ -562,6 +581,9 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   const drafts = draftStore??new Map();
   const draftKey=()=>JSON.stringify([projectId,controllerId]);
   let inspectedId=null,requestedJoint=null;
+  let motionSelection=null,locateSelection=false;
+  const visiblePlant=()=>system?.plant&&appliedSpec?.plant?appliedSpec.plant:(draftSpec??appliedSpec)?.plant;
+  function clearMotionSelection(){motionSelection=null;locateSelection=false;}
   const routeSummary=element('div','ps-route-summary');
   routeSummary.tabIndex=-1;
   routeSummary.setAttribute('role','group');
@@ -614,6 +636,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   }
 
   function replaceDraft(spec, nextDirty = serialize(spec) !== appliedText) {
+    clearMotionSelection();
     editor.value = serialize(spec);
     editor.removeAttribute('aria-invalid');
     draftSpec = spec;
@@ -627,6 +650,10 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     const identity = next?.projectId;
     const spec = systemFrom(next?.system);
     const text = serialize(spec);
+    singleController = !(next?.controllers?.targets?.length > 1);
+    if (onCopyBench && (identity !== projectId || appliedText !== text)) {
+      originalBench = isOriginalWheelBench(spec?.plant);
+    }
     if (identity !== projectId) {
       actuatorDialog?.close();
       rememberDraft();
@@ -647,7 +674,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       announce(saved&&saved.baseline!==text?t.changedElsewhere:'');
       return;
     }
-    if (appliedText === text) return;
+    if (appliedText === text) { syncLegacyNotice(); return; }
     appliedSpec = spec;
     appliedText = text;
     if (dirty) {
@@ -798,6 +825,30 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     viewer?.followJoint(enabled);
   });
   track.setAttribute('aria-pressed','false');
+  const isWheel = joint => joint.id === 'axle' && joint.childId === 'wheel';
+  const jointLabel = joint => isWheel(joint) ? tr('车轮 · axle','Wheel · axle') :
+    joint.id === 'tilt' && joint.childId === 'lever' ? tr('舵臂 · tilt','Servo arm · tilt') : joint.id;
+  const locate = button('', () => {
+    const id = locate.dataset.jointId;
+    if (!id || !viewer) return;
+    selectMotionJoint(id);
+    track.setAttribute('aria-pressed','true');
+    viewer.followJoint(true);
+    viewer.recenter();
+    track.focus({preventScroll:true});
+  }, true);
+  locate.classList.add('ps-locate-joint');
+  locate.hidden = true;
+  viewport.append(locate);
+  function showOffscreen(joint) {
+    locate.hidden = !joint;
+    locate.dataset.jointId = joint?.id ?? '';
+    if (!joint) return;
+    const name = isWheel(joint) ? tr('车轮','wheel') : jointLabel(joint);
+    locate.textContent = tr('找回并跟随','Find and follow ') + name;
+    locate.title = tr('部件已离开画面。点击后居中并跟随，再按“跟随关节”退出。',
+      'Part outside view. Center and follow it, then toggle Follow joint to exit.');
+  }
   const viewControls=row(front,oblique,bird,shrink,enlarge,track,recenter);
   const motionBox=element('div','product-system-panel ps-motion');
   const motionJoint=select(),relation=element('strong'),motionValues=element('output');
@@ -808,28 +859,49 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   const motionInfo=element('div','ps-motion-info');
   const commandBar=attachCommands?.(motionBox);
   motionInfo.append(motionJoint,relation,openMechanics,showCurve);
+  const legacyNotice=element('div','ps-legacy-notice');
+  const copyBench=button(tr('创建限位副本','Create guarded copy'),()=>onCopyBench?.(projectId));
+  legacyNotice.append(element('span','',tr('旧版台面没有挡块，持续转轮可能滑落。副本沿用源码和固件，原项目及设备存储不变。',
+    'This track has no end stops. A copy keeps your code and firmware and leaves the original project and storage intact.')),copyBench);
+  legacyNotice.hidden=true;
   const motionReadings=element('div','ps-motion-readings');
   motionReadings.append(motionValues,motionHint);
   let detached=false,suggestedJoint=false;
-  function selectMotionJoint(id){
-    motionJoint.value=id;
-    viewer?.selectJoint(id);
-    if([...joints.options].some(option=>option.value===id)){
-      joints.value=id;joints.dispatchEvent(new win.Event('change'));
-    }else{
-      requestedJoint=id;
-      inspectedId=jointPeripheral(appliedSpec,id,devices.value);
-      drawView();
-    }
-    onJointPick?.(id);
+  function describe({bodyId,jointId}){
+    return [bodyId&&tr('刚体 ','Body ')+bodyId,jointId&&tr('关节 ','Joint ')+jointId].filter(Boolean).join(' · ');
   }
+  function selectMotionObject(item,{locate=false,notify=true}={}){
+    const plant=visiblePlant(),draft=dirty&&!system?.plant&&plant===draftSpec?.plant;
+    if(disposed||item.source&&item.source!==(draft?'draft':'saved'))return false;
+    const selection=motionTarget(plant,item,motionJoint.value);
+    if(!selection)return false;
+    const {jointId}=selection;
+    motionSelection={...selection,plant};locateSelection=locate;
+    motionJoint.value=jointId??'';
+    if(draft){
+      drawView();
+    }else{
+      requestedJoint=jointId;
+      inspectedId=jointPeripheral(appliedSpec,jointId,devices.value);
+      if(!inspectedId)devices.selectedIndex=-1;
+      drawRuntime();
+      onPeripheral(inspectedId);
+      if(jointId)onJointPick?.(jointId);
+    }
+    if(notify){
+      if(!draft)onMotionPick?.(item);
+      if(connections.open&&draft===dirty)connectionDiagram?.focus({controllerId:controllerId??'primary',...item});
+    }
+    return true;
+  }
+  const selectMotionJoint=id=>selectMotionObject({kind:'joint',id});
   motionJoint.addEventListener('change',()=>selectMotionJoint(motionJoint.value));
   function layoutView(){
     const visible=!!(motion&&motion.clientWidth&&motion.clientHeight);
     if(disposed||detached===visible)return;
     detached=visible;view.hidden=visible;
     if(visible){
-      motionBox.replaceChildren(motionInfo,viewControls,viewport,motionReadings);
+      motionBox.replaceChildren(motionInfo,legacyNotice,viewControls,viewport,motionReadings);
       if(commandBar)motionBox.append(commandBar.element);
       motion.replaceChildren(motionBox);
       viewFailed=false;drawView();
@@ -842,9 +914,10 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   if(motionObserver)motionObserver.observe(motion);
   function updateMotion(spec,live){
     const movable=list(spec?.joints).filter(joint=>joint.kind==='revolute');
-    setOptions(motionJoint,movable.map(joint=>[joint.id,joint.id]),tr('无转动关节','No revolute joint'));
-    const chosen=requestedJoint??selectedJoint()?.id;
-    if(chosen&&movable.some(joint=>joint.id===chosen))motionJoint.value=chosen;
+    setOptions(motionJoint,movable.map(joint=>[joint.id,jointLabel(joint)]),tr('无转动关节','No revolute joint'));
+    const chosen=motionSelection?motionSelection.jointId:requestedJoint??selectedJoint()?.id;
+    if(motionSelection&&!chosen)motionJoint.selectedIndex=-1;
+    else if(chosen&&movable.some(joint=>joint.id===chosen))motionJoint.value=chosen;
     const joint=movable.find(item=>item.id===motionJoint.value);
     showCurve.disabled=!onJointSignal||!joint||!appliedSpec?.plant?.joints.some(item=>item.id===joint.id);
     if(!suggestedJoint&&!showCurve.disabled){
@@ -853,7 +926,8 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     }
     showCurve.title=live?'':tr('启动固件后开始采样','Sampling starts when firmware runs');
     motionJoint.disabled=!movable.length;
-    relation.textContent=joint?joint.parentId+' → '+joint.childId:tr('请先配置机械结构','Configure a mechanism first');
+    relation.textContent=joint?joint.parentId+' → '+joint.childId:motionSelection?.bodyId?
+      describe(motionSelection):tr('请先配置机械结构','Configure a mechanism first');
     const actual=live?.joints.find(item=>item.id===joint?.id);
     const actuator=live?.actuators.find(item=>item.jointId===joint?.id);
     const encoder=live?.sensors.find(item=>item.jointId===joint?.id&&item.valid);
@@ -863,7 +937,8 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       t.speed+' '+numeric(actual.speedRadS,2,' rad/s'),
       Number.isFinite(actuator?.targetSpeedRadS)?tr('目标角速度','Target speed')+' '+numeric(actuator.targetSpeedRadS,2,' rad/s'):null,
       encoder?encoder.instanceId+' '+numeric(degrees(encoder.angleRad),1,'°'):null,
-    ]:[spec?tr('启动固件后可查看实时角度和速度。','Run the firmware for live angles and speeds.'):t.noView];
+    ]:[motionSelection&&!joint?tr('未选中转动关节。','No revolute joint selected.'):
+      spec?tr('启动固件后可查看实时角度和速度。','Run the firmware for live angles and speeds.'):t.noView];
     motionValues.textContent=readings.filter(Boolean).join('   ·   ');
     motionValues.dataset.jointId=joint?.id??'';
     return joint?.id;
@@ -956,6 +1031,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       scopeControllerId:controllerId??'primary',compact:true,locale,
       getSystemOverride:()=>({system:draftSpec??appliedSpec,source:dirty&&draftSpec?'draft':'saved'}),
       onSelect:selection=>{
+        if(['body','joint'].includes(selection.kind))selectMotionObject(selection,{notify:false});
         const choice=selection.kind==='device'?`device:${selection.instanceId}`:selection.kind==='joint'?`joint:${selection.id}`:selection.kind==='power-pack'?'battery':null;
         if(choice&&choices.some(item=>item.key===choice)){
           configuration.open=true;parameter.value=choice;drawFields();parameter.focus();
@@ -1013,7 +1089,10 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   function inspectPeripheral(instanceId,jointId){
     const trace=tracePeripheral(appliedSpec,instanceId);
     if(disposed||!trace||(jointId&&!trace.links.some(link=>link.jointId===jointId)))return false;
-    requestedJoint=jointId??null;
+    // The runtime dropdown has no entries before the firmware starts.
+    // Use the same real link for the preview and the drive inspector.
+    requestedJoint=jointId??relatedJoint(trace,joints.value||motionJoint.value);
+    if(!requestedJoint||motionSelection?.jointId!==requestedJoint)clearMotionSelection();
     inspectedId=instanceId;runtime.open=true;drawRuntime();
     onPeripheral(instanceId);
     revealRoute(instanceId);
@@ -1060,7 +1139,9 @@ export function mountProductSystemPanel({container, api, project, execute, contr
       const label=[...item.channels.map(channel=>'CH'+channel),item.jointId].join(' · ');
       const action=button(label,()=>{
         // Selecting a saved connection does not require a running guest.
+        clearMotionSelection();
         inspectedId=id;requestedJoint=item.jointId;drawRuntime();
+        onMotionPick?.({kind:'joint',id:item.jointId});
       });
       action.setAttribute('aria-pressed',String(item.jointId===jointId));
       action.disabled=!item.jointId;
@@ -1069,7 +1150,13 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     }
   }
 
+  function syncLegacyNotice() {
+    legacyNotice.hidden = !originalBench || !singleController || !!system;
+    copyBench.disabled = busy || dirty;
+  }
+
   function syncControls() {
+    syncLegacyNotice();
     const active = !!system;
     const plant = system?.plant;
     const joint = selectedJoint();
@@ -1096,6 +1183,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   }
 
   function drawRuntime() {
+    if(motionSelection&&motionSelection.plant!==visiblePlant())clearMotionSelection();
     const plant = system?.plant;
     const supply = plant?.battery;
     batteryVoltage.textContent = numeric(supply?.voltageV, 2, ' V');
@@ -1108,6 +1196,8 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     updatePowerControl();
     setOptions(devices, runtimeDevices().map(device => [device.instanceId, `${device.kind} · ${device.instanceId}`]), t.noDevice);
     setOptions(joints, list(plant?.joints).filter(joint => joint.kind === 'revolute').map(joint => [joint.id, joint.id]), t.noJoint);
+    if(motionSelection&&!inspectedId)devices.selectedIndex=-1;
+    if(motionSelection&&!motionSelection.jointId)joints.selectedIndex=-1;
     if(inspectedId){
       devices.value=inspectedId;
       const trace=tracePeripheral(appliedSpec,inspectedId);
@@ -1223,14 +1313,15 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     viewEpoch++;
     viewImport = undefined;
     viewer?.dispose();
+    showOffscreen(null);
     viewer = undefined;
   }
 
   function drawView() {
     if ((!view.open&&!detached) || disposed) return;
     const active = !!system?.plant && !!appliedSpec?.plant;
-    const spec = active ? appliedSpec.plant : (draftSpec ?? appliedSpec)?.plant;
-    const chosen=detached?updateMotion(spec,active?system.plant:null):joints.value;
+    const spec = visiblePlant();
+    const chosen=detached?updateMotion(spec,active?system.plant:null):motionSelection?motionSelection.jointId:requestedJoint??joints.value;
     if (displayedMountSpec !== spec) {
       displayedMountSpec = spec;
       const mounts = list(spec?.mounts).filter(mount => mount.target?.id && mount.bodyId);
@@ -1256,10 +1347,20 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     if (viewer) {
       try {
         viewer.update(spec, `${projectId}:${active ? 'live' : 'draft'}:${serialize(spec)}`, active ? system.plant : null);
-        viewer.selectJoint(chosen);
+        const bodyId=motionSelection?.bodyId;
         track.disabled=!chosen;
+        if(!chosen)track.setAttribute('aria-pressed','false');
         viewer.followJoint(!!chosen && track.getAttribute('aria-pressed')==='true');
-        viewState.textContent = active ? t.liveView : t.preview;
+        viewer.selectObject(chosen,bodyId,locateSelection);
+        locateSelection=false;
+        const message=[active?t.liveView:t.preview,
+          bodyId&&tr('蓝框 · 刚体 ','Blue box · Body ')+bodyId,
+          chosen&&tr('橙圈 · 关节 ','Orange ring · Joint ')+chosen].filter(Boolean).join('   /   ');
+        if(viewState.textContent!==message){
+          viewState.dataset.bodyId=bodyId??'';
+          viewState.dataset.jointId=chosen??'';
+          viewState.textContent=message;
+        }
       } catch (error) {
         viewState.textContent = error.message;
       }
@@ -1271,7 +1372,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     viewImport = Promise.all([import('../../vendor/three.module.min.js'), import('./product-plant-view.js')])
       .then(([THREE, {createProductSceneBinding}]) => {
         if (viewEpoch !== nonce || disposed || !(view.open||detached)) return;
-        viewer = makeViewer({THREE, createProductSceneBinding, viewport, labels:t, onPick:selectMotionJoint,onOrbit:()=>reflectView('orbit')});
+        viewer = makeViewer({THREE, createProductSceneBinding, viewport, labels:t, describe,onPick:selectMotionObject,onOrbit:()=>reflectView('orbit'),onOffscreen:showOffscreen});
         viewer.setView(cameraMode);
         drawView();
       }).catch(() => {
@@ -1300,6 +1401,7 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   }).catch(error => { if (!disposed) onError(error); });
   editor.addEventListener('input', () => { dirty = editor.value !== appliedText; editor.removeAttribute('aria-invalid'); syncControls(); });
   editor.addEventListener('change', () => {
+    clearMotionSelection();
     try { draftSpec = parseDraft(); } catch { draftSpec = null; }
     drawConnections();
     drawParameterChoices();
@@ -1307,13 +1409,16 @@ export function mountProductSystemPanel({container, api, project, execute, contr
   });
   parameter.addEventListener('change', drawFields);
   joints.addEventListener('change',()=>{
+    clearMotionSelection();
     requestedJoint=null;
     inspectedId=jointPeripheral(appliedSpec,joints.value,devices.value);
     if(inspectedId)onPeripheral(inspectedId);
     else devices.selectedIndex=-1;
     drawRuntime();
+    if(joints.value)onMotionPick?.({kind:'joint',id:joints.value});
   });
   devices.addEventListener('change',()=>{
+    clearMotionSelection();
     requestedJoint=null;
     inspectedId=devices.value;onPeripheral(inspectedId);drawRuntime();
   });
@@ -1322,8 +1427,8 @@ export function mountProductSystemPanel({container, api, project, execute, contr
     else releaseView();
   });
   return {
-    configureActuator,inspectPeripheral,
-    motionJointId:()=>motionJoint.value || requestedJoint || selectedJoint()?.id ||
+    configureActuator,inspectPeripheral,selectMotionObject,
+    motionJointId:()=>motionSelection?motionSelection.jointId:requestedJoint || motionJoint.value || selectedJoint()?.id ||
       appliedSpec?.plant?.joints.find(entry=>entry.kind==='revolute')?.id,
     dispose() {
       if (disposed) return;

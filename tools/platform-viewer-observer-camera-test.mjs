@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
 import {createViewerObserverCamera,visibleObserverBounds,OBSERVER_FOV_MIN,OBSERVER_FOV_MAX} from '../web/platform/viewer-observer-camera.js';
+import {measureViewerScale} from '../web/platform/viewer-scale.js';
 
 const close=(actual,expected,tolerance=1e-8)=>assert.ok(Math.abs(actual-expected)<=tolerance,`${actual} != ${expected}`);
 const closeVector=(actual,expected)=>actual.forEach((value,axis)=>close(value,expected[axis]));
@@ -90,6 +91,44 @@ test('pan follows screen pixels and dolly changes actual perspective distance wi
   assert.equal(body.geometry,geometry);
   observer.dolly(1e-30);assert.ok(distance(observer.getView())>0);
   observer.dolly(1e30);assert.ok(distance(observer.getView())<1e8);
+});
+
+test('repeated zoom-out and old saved orbits keep a usable scale without a fixed millimetre cap',t=>{
+  for(const size of [[320,150,80],[32000,15000,8000]]){
+    const {camera,observer,dispose}=fixture(size);t.after(dispose);
+    for(const [width,height,fov] of [[800,500,32],[400,900,15],[800,500,110]]){
+      observer.resize(width,height);observer.setFov(fov);observer.fit();
+      const scale=()=>measureViewerScale(camera,new THREE.Vector3(),{width,height});
+      const initial=scale();
+      // 60 ordinary 120-pixel wheel events once changed 5 cm to 50000 cm.
+      for(let n=0;n<60;n++)observer.dolly(Math.exp(.0015*120));
+      const far=scale(),view=observer.getView(),radius=distance(view);
+      close(Math.hypot(...size)/far.mmPerPixel/Math.min(width,height),.05,1e-7);
+      assert.equal(observer.dolly(1.25),false);
+      if(size[0]===320&&fov===32){assert.equal(initial.label,'5 cm');assert.equal(far.label,'200 cm');}
+      const legacy={...view,eyeMm:[12,-8,Math.hypot(...size)*10000],targetMm:[12,-8,0]};
+      observer.suspend();assert.equal(observer.setSavedViews({device:legacy}),true);
+      observer.setContext('device');
+      close(distance(observer.getView()),radius);
+      closeVector(observer.getView().targetMm,legacy.targetMm);
+      closeVector(observer.getView().quaternion,view.quaternion);
+      close(distance(observer.getSavedViews().device),radius);
+      assert.equal(observer.fit(),true);close(scale().mmPerPixel,initial.mmPerPixel);
+    }
+  }
+});
+
+test('orbit zoom limits preserve free flight, explicit ranges and the scroll direction after a FOV change',t=>{
+  const {observer,dispose}=fixture();t.after(dispose);
+  observer.dolly(1e6);
+  const far=distance(observer.getView());
+  observer.setFov(110);assert.equal(observer.dolly(1.25),false);close(distance(observer.getView()),far);
+  observer.dolly(.8);close(distance(observer.getView()),far*.8);
+  const flight={...observer.getView(),mode:'free',eyeMm:[0,0,500000]};
+  assert.equal(observer.setView(flight),true);closeVector(observer.getView().eyeMm,flight.eyeMm);
+  observer.setContext('explicit',{maxDistanceMm:50000});observer.dolly(1e6);
+  close(distance(observer.getView()),50000);
+  observer.setContext('device');assert.equal(observer.getView().mode,'free');closeVector(observer.getView().eyeMm,flight.eyeMm);
 });
 
 test('free look preserves eye, free movement preserves view direction and strafe uses the root horizon',t=>{

@@ -28,6 +28,7 @@ async page=>{
     const {thinking,reasoning_effort,chat_template_kwargs,enable_thinking}=body;
     params.push(JSON.parse(JSON.stringify({thinking,reasoning_effort,chat_template_kwargs,enable_thinking})));
     if(next==='reject')return route.fulfill({status:400,json:{error:marker}});
+    if(next==='parameter')return route.fulfill({status:400,json:{error:{param:'enable_thinking',message:marker}}});
     if(next==='ignore')return route.fulfill({contentType:'text/event-stream',body:'data: '+JSON.stringify({choices:[{delta:{reasoning_content:marker}}]})+'\n\ndata: '+JSON.stringify({choices:[{delta:{content:'OK'},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n'});
     if(next==='tool'){
       await new Promise(resolve=>{release=resolve;entered();});
@@ -70,6 +71,9 @@ async page=>{
   const count=params.length;
   await run('reject','failed');
   check(params.length===count+1&&await progress.getAttribute('data-error-code')==='MODEL_HTTP_400','Unexpected HTTP rejection or silent retry');
+  check(!/检查思考|Check thinking|INTERNAL_FIXTURE/.test(await progress.innerText()),'Unknown rejection blamed thinking or echoed the gateway');
+  await run('parameter','failed');
+  check((await progress.innerText()).includes('enable_thinking'),'Explicitly rejected field missing');
   await progress.locator('button').click();
   check(await setting.evaluate(el=>el.contains(document.activeElement)),'Model setting did not receive focus');
   await close();

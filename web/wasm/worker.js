@@ -153,7 +153,7 @@ function executeGuestStep(cycles) {
   const stopCode = runCycles(emu, cycles, unixMs);
   const clock = guestClock(wasm.esp32sim_cycles(emu), CPU_HZ);
   drain(); drainNetwork();
-  collectFlash(); collectSd(); collectMotion(true); collectHardwareDiagnostics(true); collectC5DriverCompatibility(true);
+  collectFlash(stopCode !== 0); collectSd(stopCode !== 0); collectMotion(true); collectHardwareDiagnostics(true); collectC5DriverCompatibility(true);
   flight?.publish(true);
   systemRunner?.publish();
   return {
@@ -180,7 +180,8 @@ function loop(generation = loopGeneration) {
     if (inputTraceIds.length) postMessage({ touchTrace: { stage: 'run-exit', ids: inputTraceIds, atMs: traceNow(), cycles: cur } });
     pacing.observe(cur - previous, performance.now() - before);
     drain();drainNetwork();
-    collectFlash();collectSd();collectMotion();collectHardwareDiagnostics();collectC5DriverCompatibility();
+    // The worker remains available for storage flush/export after a fault.
+    collectFlash(rc !== 0);collectSd(rc !== 0);collectMotion();collectHardwareDiagnostics();collectC5DriverCompatibility();
     if (rc !== 0) { running = false;collectHardwareDiagnostics(true);collectC5DriverCompatibility(true); postMessage({ stopped: rc }); return; }
     if (performance.now() - now >= turnMs) break;                       // let messages flow, come back
   }
@@ -305,7 +306,11 @@ onmessage = async (ev) => {
         systemRunner = runner;
         runCycles = (...args) => {
           try { return runner.run(...args); }
-          catch (error) { postMessage({systemError:error.message}); return 1; }
+          catch (error) {
+            postMessage({systemError:error.message || String(error), stopCode:1,
+              ...(error.motionFault ? {motionFault:error.motionFault} : {})});
+            return 1;
+          }
         };
         postMessage({systemReply:m.requestId, ok:true, productSystem:runner.observe()});
       } catch (error) {

@@ -1,38 +1,9 @@
+import {accessoryEvidence,accessorySubject,metrics,ACCESSORIES,serialDisplayText} from './accessory-evidence.js';
 import {ENVIRONMENT_FIELDS} from '../environment-input.js';
 import {buttonControls} from '../accessory-routing.js';
-import {accessoryTestStimuli, accessoryTestTargets, runAccessoryTest} from './accessory-tests.js';
+import {accessoryTestStimuli, accessoryTestTargets, runAccessoryTest, sameTestSession} from './accessory-tests.js';
 
-const ACCESSORIES = {
-  'gpio-button-u027':'Unit Button U027',
-  'gpio-dual-button-u025-v11':'Unit Dual Button U025',
-  'gpio-relay-u023':'Unit Relay U023',
-  'sk6812-u003':'Unit RGB U003',
-  'potentiometer-u005-10k-curve':'Unit Angle U005',
-  'sht40-bmp280-u001d':'Unit ENV-IV U001-D',
-  'bh1750fvi-u136':'Unit DLight U136',
-  'pir-u004-m5-2s':'Unit PIR U004',
-  'passive-hub-u006':'Unit Hub U006',
-};
-const metrics = {
-  connected:['接通（0 / 1）','Connected (0 / 1)'],supplyVoltageV:['供电电压','Supply voltage'],
-  acceptedCommands:['已接收指令数','Accepted commands'],targetSpeedRadS:['目标角速度','Target angular speed'],
-  frequencyHz:['频率', 'Frequency'], pulseWidthUs:['脉宽', 'Pulse width'], duty:['占空比', 'Duty'],
-  signalEnabled:['波形存在（0 / 1）', 'Signal present (0 / 1)'], enabled:['输出有效（0 / 1）', 'Output enabled (0 / 1)'],
-  positionDegrees:['轴角度', 'Axis position'], targetDegrees:['目标角度', 'Target position'],
-  energized:['继电器吸合（0 / 1）', 'Relay energized (0 / 1)'], powered:['供电（0 / 1）', 'Powered (0 / 1)'],
-  moving:['运动中（0 / 1）', 'Moving (0 / 1)'], red:['红', 'Red'], green:['绿', 'Green'], blue:['蓝', 'Blue'],
-  angleRad:['关节角度', 'Joint angle'], speedRadS:['角速度', 'Angular speed'],
-  appliedTorqueNm:['施加扭矩', 'Applied torque'], currentA:['电流', 'Current'], signedDuty:['带方向的占空比', 'Signed duty'],
-};
-const sources = {
-  'drive-state':['RS485 驱动器状态','RS485 drive state'], 'drive-feedback':['RS485 驱动器反馈','RS485 drive feedback'],
-  'guest-serial':['固件新串口输出', 'New firmware serial output'], 'serial-buffer':['现有串口日志', 'Existing serial log'],
-  'guest-i2c-pwm':['PCA9685 模拟引脚', 'PCA9685 simulated pins'], 'guest-gpio':['客体 GPIO', 'Guest GPIO'],
-  'guest-rmt':['客体 RMT', 'Guest RMT'], 'guest-motor-pwm':['客体电机 PWM', 'Guest motor PWM'],
-  'servo-model-feedback':['舵机模型反馈', 'Servo model feedback'], 'product-physics':['物理模型', 'Physics model'],
-};
-
-export function mountAccessoryTests({container, api, project, controllerId, controllerName, onError = console.error}) {
+export function mountAccessoryTests({container, api, project, controllerId, controllerName, openSerial, serialRun, onError = console.error}) {
   const doc = container.ownerDocument;
   const en = doc.documentElement.lang.startsWith('en');
   const t = (zh, english) => en ? english : zh;
@@ -70,7 +41,8 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
   const form = make('form');
   form.dataset.accessoryTests = '';
   if(controllerId)form.dataset.controllerId=controllerId;
-  if(controllerName)form.append(make('strong',controllerName,'v3-test-owner'));
+  const owner=make('div',null,'v3-test-owner');
+  if(controllerName)owner.append(make('strong',controllerName));
   const choice = select(), mode = select();
   const details = make('p', null, 'helper');
   const serial = make('input'), port = select(), stimulus = select();
@@ -81,7 +53,7 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
   const timeout = number(10, 0.1, 120);
   const metric = select(), channel = select(), min = number(), max = number();
   const stimulusField = field(t('输入动作', 'Stimulus'), stimulus);
-  const stimulusFields = make('div'), modeFields = make('div');
+  const stimulusFields = make('div',null,'v3-test-params'), modeFields = make('div',null,'v3-test-params');
   const channelField = field(t('输出通道', 'Output channel'), channel);
   const portField = field(t('串口', 'Serial port'), port);
   const serialField = field(t('期望出现的文字', 'Expected text'), serial);
@@ -98,15 +70,24 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
   status.setAttribute('role', 'status');
   const result = make('pre', null, 'v3-test-result');
   result.hidden = true;
+  const inspect = make('button', null, 'v3-button');
+  inspect.type = 'button';
+  inspect.hidden = true;
   const copy = make('button', t('复制回执', 'Copy receipt'), 'v3-button');
   copy.type = 'button';
   copy.hidden = true;
-  form.append(field(t('测试对象', 'Test target'), choice), details, field(t('测试方式', 'Test method'), mode),
-    modeFields, action, ' ', stop, status, result, copy);
+  const header=make('div',null,'v3-test-subject'), controls=make('div',null,'v3-test-actions');
+  header.append(field(t('测试对象','Test target'),choice),field(t('测试方式','Test method'),mode));
+  owner.append(details);
+  controls.append(action,stop,inspect,copy,status,result);
+  result.setAttribute('role','status');
+  serialField.classList.add('v3-test-expectation');
+  serial.placeholder=t('填写固件实际会打印的文字','Text the firmware should print');
+  form.append(owner,header,modeFields,controls);
   const previous = [...container.childNodes];
   container.replaceChildren(form);
 
-  let state, targets = [], signature, systemSignature, active, receipt, notice = false, generation = 0, disposed = false;
+  let state, targets = [], signature, systemSignature, active, receipt, receiptRun, notice = false, generation = 0, disposed = false;
   const seenRgb = new Set();
   let readStimulus = () => ({kind:'none'});
   const selected = () => targets.find(item => item.id === choice.value);
@@ -155,7 +136,8 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
       const control = select();
       options(control, buttonControls(route).map(id => [id,
         {button:t('按钮', 'Button'), red:t('红色', 'Red'), blue:t('蓝色', 'Blue')}[id] || id]));
-      add('id', t('按钮', 'Button'), control, () => control.value);
+      if(control.options.length===1)inputValues.push(['id',()=>control.value]);
+      else add('id',t('按钮','Button'),control,()=>control.value);
     } else if (['connection','system-connection','motion'].includes(kind)) {
       const toggle = select();
       const motion = kind === 'motion';
@@ -179,7 +161,7 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
     const booted = state?.status === 'running' || state?.status === 'paused';
     const available = selected() && selected().kind !== 'visual';
     action.disabled = !!active || !available || !booted || (mode.value === 'serial' && state.status !== 'running');
-    if (!receipt && !active && !notice) status.textContent = !available || !booted ? t('启动固件后可以执行测试。', 'Start firmware to run a test.')
+    if (!receipt && !active && !notice) status.textContent = !available ? '' : !booted ? t('启动固件后可以执行测试。', 'Start firmware to run a test.')
       : action.disabled ? t('继续运行固件后可等待新输出。', 'Resume the firmware to wait for new output.') : '';
   }
 
@@ -201,7 +183,7 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
       modeFields.append(portField, serialField);
       if (mode.value === 'serial') {
         const actions = {
-          press:t('按下按钮（测试结束时释放）', 'Hold button until test ends'),
+          press:t('按下后自动释放', 'Press then release'),
           angle:t('设置旋钮位置', 'Set knob position'), motion:t('设置移动状态', 'Set motion'),
           environment:t('设置温湿度和气压', 'Set temperature, humidity and pressure'),
           illuminance:t('设置照度', 'Set illuminance'), connection:t('设置配件连接', 'Set accessory connection'),
@@ -238,8 +220,13 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
     state = next;
     targets = accessoryTestTargets(state, capabilities);
     const nextSignature = JSON.stringify(targets.map(({id, kind, address, route, metrics}) =>
-      [id, kind, address, route?.connected, route?.effectiveConnected, metrics?.map(({id}) => id)]));
+      [id, kind, address, route?.model, route?.pin, route?.pins, route?.port, route?.connected, route?.effectiveConnected, metrics?.map(({id}) => id)]));
     if (!active && signature !== nextSignature) {
+      const applied=receipt?.input;
+      // The test itself may disconnect a route. Retain that measured
+      // result while it still agrees with the selected accessory.
+      if(receipt&&!(applied?.type==='accessory-connection'&&receipt.target===choice.value&&
+          selected()?.route?.connected===applied.connected))clearReceipt();
       signature = nextSignature;
       const targetId = choice.value;
       options(choice, targets.map(target => [target.id, name(target)]));
@@ -247,25 +234,46 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
     }
     const ports = capabilities.input?.serialPorts || [];
     if (JSON.stringify([...port.options].map(item => item.value)) !== JSON.stringify(ports)) {
+      if (receipt && !ports.includes(port.value)) clearReceipt();
       options(port, ports.map(id => [id, id.toUpperCase()]), port.value || 'uart0');
     }
     allowRun();
   }
   const update = () => void refresh().catch(onError);
   const clearReceipt = () => {
-    receipt = null;
+    receipt = null;receiptRun = null;
     notice = false;
-    copy.hidden = result.hidden = true;
+    copy.hidden = inspect.hidden = result.hidden = true;
+    result.textContent = '';
+    delete result.dataset.outcome;
     status.textContent = '';
   };
+  const receiptCurrent = () => receipt && !active && !disposed && (!project || sameTestSession(receipt,project.getContext()));
+  const unsubscribeProject = project?.subscribe(() => {
+    if (receipt && !sameTestSession(receipt,project.getContext())) {
+      clearReceipt();
+      update();
+    }
+  });
+  // Never leave a previous green check next to a changed stimulus or bound.
+  const edited=()=>{
+    if(!active&&(receipt||notice)){clearReceipt();allowRun();}
+  };
+  form.addEventListener('input',edited);
+  form.addEventListener('change',edited);
   choice.addEventListener('change', () => { clearReceipt(); renderTarget(); });
   mode.addEventListener('change', () => { clearReceipt(); renderMode(); });
   stimulus.addEventListener('change', pickStimulus);
   stop.addEventListener('click', () => active?.abort());
+  inspect.addEventListener('click', () => {
+    if(receiptCurrent()&&receipt.observed.port)openSerial?.(receipt.observed.port,receiptRun);
+  });
   copy.addEventListener('click', async () => {
+    if (!receiptCurrent()) return;
+    const original = receipt;
     try {
-      await doc.defaultView.navigator.clipboard.writeText(JSON.stringify(receipt, null, 2));
-      status.textContent = t('已复制回执。', 'Receipt copied.');
+      await doc.defaultView.navigator.clipboard.writeText(JSON.stringify(original, null, 2));
+      if (original === receipt && receiptCurrent()) status.textContent = t('已复制回执。', 'Receipt copied.');
     } catch (error) { onError(error); }
   });
   const unsub = api.subscribe(event => {
@@ -291,6 +299,7 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
     if (active || action.disabled) return;
     clearReceipt();
     const method = mode.value;
+    const run=serialRun?.();
     const request = method === 'range'
       ? {mode:method, metric:metric.value, min:min.valueAsNumber, max:max.valueAsNumber,
         ...(channelField.isConnected ? {channel:Number(channel.value)} : {})}
@@ -304,30 +313,46 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
     stop.hidden = false;
     status.textContent = t('测试进行中…', 'Running test…');
     try {
-      const value = await runAccessoryTest({api, project, targetId:choice.value, request, signal:controller.signal, seenRgb});
+      let excerpt;
+      const value = await runAccessoryTest({api, project, targetId:choice.value, request, signal:controller.signal, seenRgb,
+        onSerialMatch: text => { excerpt = text; }});
       if (disposed) return;
+      if (project && !sameTestSession(value,project.getContext())) throw Object.assign(new Error(), {code:'TEST_SESSION_CHANGED'});
       receipt = value;
-      const {outcome, observed, expectation} = receipt;
-      result.dataset.outcome = outcome;
-      const outcomeText = {passed:t('通过', 'Passed'), failed:t('未通过', 'Failed'),
-        unverified:t('无有效样本', 'No valid sample')}[outcome];
-      const source = t(...sources[observed.source]);
-      const reading = method === 'range' ? (observed.value ?? '—') + ' ' + expectation.unit :
-        expectation.port.toUpperCase() + ' · ' + expectation.serialIncludes;
-      const expected=method==='range'?` ∈ [${expectation.min}, ${expectation.max}]`:'';
-      result.textContent = [controllerName,name(selected()),outcomeText+' · '+source,
-        reading.trim()+(outcome==='passed'?expected:expected.replace('∈',t(' 期望',' expected'))),
-        Number.isFinite(observed.guestTime)?observed.guestTime.toFixed(3)+' s':''].filter(Boolean).join('\n');
+      receiptRun=receipt.observed.port?run:null;
+      const info=accessoryEvidence(receipt,t);
+      result.dataset.outcome = info.outcome;
+      const scope=receiptRun?t(' · 第 '+receiptRun+' 批',' · Run '+receiptRun):'';
+      result.textContent = info.state+' · '+info.source+info.time+scope+'\n'+info.note+'\n'+
+        (info.outcome==='passed'&&excerpt ? t('匹配片段','Matched excerpt')+' · '+serialDisplayText(excerpt)+'\n' : '')+
+        (receipt.model?accessorySubject(receipt,t,controllerName):[controllerName,name(selected())].filter(Boolean).join(' · '));
       result.hidden = copy.hidden = false;
+      if(openSerial&&receipt.observed.port){
+        const address=receipt.observed.port.toUpperCase();
+        inspect.textContent=t('查看 ','View ')+address;
+        inspect.title=[t('查看串口日志','View serial log')+scope,controllerName,address].filter(Boolean).join(' · ');
+        inspect.setAttribute('aria-description',inspect.title);
+        inspect.hidden=false;
+      }
       status.textContent = '';
+      // Keep the response in view without moving a background dock or outer page.
+      if(result.getClientRects().length){
+        const dy=result.getBoundingClientRect().bottom-container.getBoundingClientRect().bottom;
+        if(dy>0)container.scrollTop+=dy+10;
+      }
     } catch (error) {
       notice = true;
       if (!disposed) status.textContent = {
-        ABORTED:t('测试已取消或暂停。', 'Test cancelled or paused.'),
+        ABORTED:t('测试已取消，未得出结论。', 'Test cancelled. No verdict.'),
+        TEST_PAUSED:t('固件已暂停，等待中断。继续运行后请重新测试。', 'Firmware paused. Resume it and run the test again.'),
+        WAIT_INTERRUPTED:t('仿真已停止，测试中断。请检查运行状态后重试。', 'The simulation stopped. Check its status and retry.'),
         TEST_SESSION_CHANGED:t('运行会话已更换，请重新测试。', 'Session changed. Run the test again.'),
+        TEST_NOT_RUNNING:t('请先启动或继续运行固件。', 'Start or resume the firmware first.'),
+        TEST_UNSUPPORTED:t('请选择已连接且可运行的测试对象。', 'Select a connected, executable test target.'),
+        INVALID_STIMULUS:t('请检查输入动作和配件连接。', 'Check the stimulus and accessory connection.'),
         INVALID_EXPECTATION:t('请检查端口、期望文字或数值范围。', 'Check the port, expected text or range.'),
         BUTTON_BUSY:t('请先释放正在按住的按钮。', 'Release the button before testing.'),
-      }[error.code] || error.message;
+      }[error.code] || t('测试中断，请检查设备状态后重试。', 'Test interrupted. Check the device status and retry.');
     } finally {
       active = null;
       if (!disposed) {
@@ -342,12 +367,14 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
     disposed = true;
     active?.abort();
     unsub();
+    unsubscribeProject?.();
     container.replaceChildren(...previous);
   };
+  dispose.busy=()=>!!active;
   dispose.selectTarget=async id=>{
     if(active||disposed)return false;
     await refresh();
-    if(disposed||!targets.some(item=>item.id===id))return false;
+    if(active||disposed||!targets.some(item=>item.id===id))return false;
     choice.value=id;
     clearReceipt();renderTarget();choice.focus();
     return true;

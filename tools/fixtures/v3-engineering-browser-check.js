@@ -50,6 +50,7 @@ async page=>{
     await call('firmware_load',{controllerId:'primary',source:'project'});
     await call('run_start');
     await call('run_assert_serial',{controllerId:'chassis',includes:'STACKOMA CHASSIS STATUS',port:'uart0',timeoutMs:20000});
+    await call('run_assert_serial',{controllerId:'primary',includes:'HEAD STATUS',port:'uart0',timeoutMs:20000});
     await call('run_pause');
     const pass=await call('accessory_test',request);
     const fail=await call('accessory_test',{...request,max:11.8});
@@ -60,6 +61,26 @@ async page=>{
     await form.locator('[data-outcome="passed"]').waitFor();
     const receipt=await form.locator('pre').innerText();
     check(receipt.includes('Core2')&&receipt.includes('wheel-lr')&&receipt.includes('12 V'),'Receipt lacks origin or measurement');
-    return {editor,projectFiles:scope.files.length,trace,range:[pass.outcome,fail.outcome],receipt};
+    await form.getByLabel('测试方式').selectOption('buffer');
+    await form.getByRole('combobox',{name:'串口',exact:true}).selectOption('uart0');
+    await form.getByLabel('期望出现的文字').fill('STACKOMA CHASSIS STATUS');
+    await click('执行测试');
+    await form.locator('[data-outcome="passed"]').waitFor();
+    check((await form.locator('pre').innerText()).includes('现有串口日志'),'Old UART presented as fresh');
+    await click('查看 UART0');
+    const selector=page.getByLabel('串口主控'),output=page.locator('#serial-output'),draft=page.locator('#serial-input');
+    await output.waitFor();
+    await selector.selectOption('primary');
+    await draft.fill('unsent head draft');
+    await page.waitForFunction(()=>document.getElementById('serial-output').textContent.includes('HEAD STATUS'));
+    await page.getByRole('tab',{name:/运行断言/}).click();
+    await click('查看 UART0');
+    await page.waitForFunction(()=>document.getElementById('serial-output').textContent.includes('CHASSIS STATUS'));
+    check(await selector.getAttribute('data-controller-id')==='chassis'&&
+      (await output.innerText()).includes('CHASSIS STATUS')&&!(await output.innerText()).includes('HEAD STATUS')&&
+      await draft.inputValue()==='','Serial shortcut switched to wrong controller');
+    await selector.selectOption('primary');
+    check(await draft.inputValue()==='unsent head draft'&&(await selected()).id==='chassis','Lost source or changed build target');
+    return {editor,projectFiles:scope.files.length,trace,range:[pass.outcome,fail.outcome],receipt,serial:'separate'};
   }finally{await call('run_pause').catch(()=>{});}
 }

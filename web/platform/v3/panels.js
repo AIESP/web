@@ -100,12 +100,15 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
     }
     first?.api.setActive();
   }
-  function restoreCurrent(){
+  function restoreCurrent(preferred=null){
     restoring=true;
     try{dock.updateOptions({disableDnd:activeBand==='mobile'});if(layouts[key()]){const saved=sanitizeDockLayout(layouts[key()],[...definitions.keys()]);for(const [id,panel]of Object.entries(saved.panels))panel.title=definitions.get(id)?.title||panel.title;dock.fromJSON(saved);}else defaults();}
     catch(error){delete layouts[key()];defaults();onError(error);}
     finally{
       if(activeSpace==='simulate'&&dock.getPanel('device')&&!dock.getPanel('scene'))add('scene',{referencePanel:'device',direction:'within'},true);
+      // Keep the scene visible across a breakpoint without adding panels
+      // to a custom layout. Do this before moving the shared 3D renderer.
+      if(preferred)dock.getPanel(preferred)?.api.setActive();
       restoring=false;layout();syncVisiblePanels();schedule();
     }
   }
@@ -117,9 +120,15 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
     dock,getState,
     syncTheme(){dock.updateOptions({theme:dockTheme()});},
     setSpace(next){if(!WORKBENCH_SPACES.includes(next))throw new TypeError('Unknown workspace.');if(next===activeSpace)return;layouts[key()]=capture();activeSpace=next;restoreCurrent();},
-    setBand(next){if(!bands.has(next))throw new TypeError('Unknown responsive band.');if(next===activeBand)return;layouts[key()]=capture();activeBand=next;restoreCurrent();},
+    setBand(next){
+      if(!bands.has(next))throw new TypeError('Unknown responsive band.');
+      if(next===activeBand)return;
+      const sceneVisible=activeSpace==='simulate'&&dock.groups.some(group=>group.activePanel?.id==='scene');
+      layouts[key()]=capture();activeBand=next;
+      restoreCurrent(sceneVisible?'scene':null);
+    },
     open(id,{split=false}={}){const existing=dock.getPanel(id);if(existing){existing.api.setActive();return existing;}const reference=(!split&&id==='motion'&&dock.getPanel('device'))||
-        (!split&&['course-trials','sensors','mechanics','serial'].includes(id)&&(dock.getPanel('sensors')||dock.getPanel('build-output')))||
+        (!split&&['course-trials','sensors','mechanics','serial','tests'].includes(id)&&(dock.getPanel('sensors')||dock.getPanel('build-output')))||
         dock.activePanel||dock.panels[0];const panel=add(id,reference?{referencePanel:reference.id,direction:split&&activeBand!=='mobile'?'right':'within'}:undefined);schedule();return panel;},
     close(id){dock.getPanel(id)?.api.close();schedule();},
     maximize(id){const panel=dock.getPanel(id)||dock.activePanel;if(!panel)return;if(panel.group.api.isMaximized())panel.group.api.exitMaximized();else panel.group.api.maximize();schedule();},

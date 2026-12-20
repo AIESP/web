@@ -50,11 +50,14 @@ test('source change sets are atomic and reject stale file contents or project re
 
 test('controller activation prevents A to B to A responses from reusing an old session',()=>{
   const a=project(),b=project(),controller=createProjectController(a,{now,onChange:()=>{throw Error('view failure');}}),old=controller.getContext();
-  controller.activate(b);controller.activate(a);
+  controller.activate(b);
+  assert.deepEqual(controller.getIdentity(),{id:b.projectId,name:b.name});
+  controller.activate(a);
   assert.equal(controller.get().projectId,a.projectId);assert.equal(controller.get().revision,0);assert.equal(controller.getContext().epoch,2);
   assert.throws(()=>assertProjectContext(controller.getContext(),old),code('STALE_CONTEXT'));
   const epoch=controller.beginEpoch();assert.equal(epoch.context.epoch,3);
   assert.equal(controller.apply([{type:'rename',name:'新名称'}]).project.name,'新名称');
+  assert.deepEqual(controller.getIdentity(),{id:a.projectId,name:'新名称'});
 });
 
 test('small task checkpoints carry project identity and are retained until explicitly removed',()=>{
@@ -164,6 +167,29 @@ test('unknown tool errors cannot leak arbitrary provider/native error text',asyn
   const registry=createCommandRegistry({getContext:()=>projectContext(p)}),p=project();
   registry.register(tool('test.error'),()=>{throw Object.assign(new Error('secret-test-marker'),{code:'API_ERROR'});});
   const result=await registry.execute('test.error');assert.equal(result.error.code,'TOOL_FAILED');assert.equal(JSON.stringify(result).includes('secret-test-marker'),false);
+});
+
+test('runtime tools keep actionable causes without exposing native exception text or request details',async()=>{
+  const p=project(),registry=createCommandRegistry({getContext:()=>projectContext(p)});
+  const secret='private-test-marker';
+  const errors={
+    firmware_load:{code:'FETCH_FAILED',details:{resourceKind:'wasm',url:secret}},
+    run_pause:{code:'SYSTEM_RUN_FAILED',details:{stopCode:1,trace:secret,
+      motionFault:{bodyId:'sled',quantity:'speedMps',value:50.01,limit:50,extra:secret}}},
+    run_start:{code:'BOOT_FAILED',details:{url:secret}},
+    run_step:{code:'UNKNOWN',details:{url:secret}},
+    'test.unrelated':{code:'FETCH_FAILED',details:{url:secret}},
+  };
+  for (const [name,failure] of Object.entries(errors)) {
+    registry.register(tool(name),()=>{throw Object.assign(new Error(secret),failure);});
+    const result=await registry.execute(name);
+    assert.equal(result.ok,false);
+    assert.equal(JSON.stringify(result).includes(secret),false);
+    assert.equal(result.error.code,['run_step','test.unrelated'].includes(name)?'TOOL_FAILED':failure.code);
+    if(name==='firmware_load')assert.deepEqual(result.error.details,{resourceKind:'wasm'});
+    if(name==='run_pause')assert.deepEqual(result.error.details.motionFault,
+      {bodyId:'sled',quantity:'speedMps',value:50.01,limit:50,unit:'m/s'});
+  }
 });
 
 test('completed command history is bounded and stale cached results do not cross project sessions',async()=>{

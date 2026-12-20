@@ -31,7 +31,7 @@ export function chooseProjectStarter({text,button,labelledInput,tr,catalog,produ
       ['copy',tr('保留原项目','Keep the original'),tr('当前项目副本','Current project'),project.name.slice(0,224)+tr(' · 副本',' · Copy'),
         tr('复制当前主控、配件、源码、固件、机械结构与场地。副本有独立的 Flash、TF 卡和任务记录。','Copy boards, accessories, code, firmware, models and course. The copy has its own Flash, SD card and task history.')],
       ['servo-bench',tr('机电入门 · 可运行','Starter · Runnable'),tr('舵机与车轮','Servo and wheel'),tr('舵机与车轮实验台','Servo and wheel bench'),
-        tr('用 StopWatch 驱动舵机和车轮，观察 AS5600 角度反馈。包含 ESP32-S3 源码和编译产物。','Drive a servo and a wheel from a StopWatch and read AS5600 angles. Includes ESP32-S3 code and its build.')],
+        tr('用 StopWatch 驱动舵机和车轮。示例不点亮屏幕，启动后在「机构运动」试指令，在 UART0 查看 AS5600 角度。含 ESP32-S3 源码和固件。','Drive a servo and wheel from a StopWatch. The display stays blank. Start the firmware, try commands in Mechanism and read AS5600 angles on UART0. Includes ESP32-S3 source and firmware.')],
       ['stackoma-v6',tr('双主控 · 可运行','Dual · Runnable'),'Stackoma V6',tr('Stackoma V6 · 新项目','Stackoma V6 · New'),
         tr('使用原始整机示例。StackChan 和 Core2 各自运行固件，现有项目的修改会保留。','Start with the original assembly and separate StackChan and Core2 firmware. Your existing projects stay intact.')],
       ['seeed-xiao-robot-kit',tr('双轮与双臂 · 可运行','Wheels & arms · Runnable'),'XIAO Robot Kit','XIAO Robot Kit',

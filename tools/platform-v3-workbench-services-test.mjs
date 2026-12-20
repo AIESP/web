@@ -3,6 +3,7 @@ import test from 'node:test';
 import {createDefaultScene} from '../web/platform/catalog.js';
 import {createProjectStore,createMemoryProjectMetadata,hashProjectBytes} from '../web/platform/v3/project-storage.js';
 import {createWorkbenchServices} from '../web/platform/v3/workbench-services.js';
+import {inspectLocalBuild} from '../web/platform/local-firmware.js';
 import {preserveFirmwareSource,restoreFirmwareSource} from '../web/platform/v3/firmware/build-service.js';
 
 let sequence=0;
@@ -107,6 +108,43 @@ test('a later local import replaces only its own firmware references and restore
   assert.equal(value.services.project.controller.get().projectId,projectId);
   const restored=value.reflected.at(-1).source;assert.equal(restored.file.name,'second.bin');assert.equal(restored.bootMode,'app-direct');assert.deepEqual([...new Uint8Array(await restored.file.arrayBuffer())],[9,8,7]);
   value.services.dispose();
+});
+
+test('individual IDF files remain a flat selection after reopen and directory imports never guess other paths',async()=>{
+  const name='loose-import-'+(++sequence), storage=memory();
+  const sourceFiles=prefix=>{
+    const cfg={'0x0':'bootloader/bootloader.bin','0x8000':'partition_table/partition-table.bin','0x10000':'app.bin'};
+    return ['flasher_args.json',...Object.values(cfg)].map((path,index)=>{
+      const file=new File([index?new Uint8Array([index]):JSON.stringify({flash_files:cfg})],path.split('/').at(-1));
+      if(prefix)Object.defineProperty(file,'webkitRelativePath',{value:(prefix==='wrong'&&index===1?'other/':'build/')+path});
+      return file;
+    });
+  };
+  for(const prefix of ['', 'folder','wrong']){
+    let value=await fixture({store:createProjectStore({name}),storage});
+    const files=sourceFiles(prefix);
+    try{
+      const original=await inspectLocalBuild(files);
+      await value.services.project.recordLocalFirmware({format:'build',files},{productId:'test-s3'});
+      const doc=value.services.project.controller.get();
+      value.services.dispose();
+      value=await fixture({store:createProjectStore({name}),storage});
+      const restored=await restoreFirmwareSource(value.store,doc,doc.build.imported);
+      assert.equal(value.services.project.controller.get().projectId,doc.projectId);
+      const reopened=await inspectLocalBuild(value.reflected.at(-1).source.files);
+      const expected=prefix==='wrong'?['bootloader/bootloader.bin']:[];
+      assert.deepEqual(original.missingFiles,expected);
+      assert.deepEqual(reopened.missingFiles,expected);
+      assert.deepEqual((await inspectLocalBuild(restored.files)).missingFiles,expected);
+      assert.deepEqual(reopened.segments.map(s=>s.offset),original.segments.map(s=>s.offset));
+      assert.equal((await preserveFirmwareSource(value.store,restored)).fingerprint,doc.build.imported.fingerprint);
+      if(!prefix){
+        const manifest={...doc.build.imported,receipt:{device:{},artifacts:doc.build.imported.paths.map(id=>doc.resources.find(r=>r.id===id))}};
+        const strict=await restoreFirmwareSource(value.store,doc,manifest);
+        assert.equal((await inspectLocalBuild(strict.files)).missingFiles.length,2);
+      }
+    }finally{value.services.dispose();}
+  }
 });
 
 test('the selected new build remains preferred to an older import and is rejected after its source changes',async()=>{

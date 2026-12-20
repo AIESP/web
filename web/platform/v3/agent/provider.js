@@ -1,23 +1,31 @@
 // Credentials belong to this closure, never to project documents or Rust state.
 import {lapEvidence,lapModelNote} from '../playground/lap-result.js';
 import {thinkingParameters} from './thinking.js';
+import {requestDiagnostic} from './request-diagnostic.js';
 const LIMIT=2*1024*1024;
 const DEFAULT_TIMEOUT_MS=45_000;
 const failure=(code,retryable=false)=>Object.assign(new Error(code),{code,retryable});
 export const PROVIDER_PROTOCOLS=Object.freeze(['openai','openai-compatible','anthropic']);
 
 export function createProvider({protocol='openai-compatible',baseURL,model,apiKey='',fetchImpl=globalThis.fetch,
-  stream=true,allowBrowserDirect=false,getImage,getThinkingMode=()=> 'default',firstResponseTimeoutMs=DEFAULT_TIMEOUT_MS,idleTimeoutMs=DEFAULT_TIMEOUT_MS}={}){
+  stream=true,allowBrowserDirect=false,getImage,getThinkingMode=()=> 'default',getCompatibility=()=>({}),
+  firstResponseTimeoutMs=DEFAULT_TIMEOUT_MS,idleTimeoutMs=DEFAULT_TIMEOUT_MS}={}){
   if(!PROVIDER_PROTOCOLS.includes(protocol)||typeof model!=='string'||!model.trim()||typeof apiKey!=='string'||apiKey.length>8192||typeof fetchImpl!=='function')throw failure('INVALID_PROVIDER');
   if(![firstResponseTimeoutMs,idleTimeoutMs].every(value=>Number.isSafeInteger(value)&&value>0&&value<=0x7fff_ffff))throw failure('INVALID_MODEL_TIMEOUT');
   let url;
   try{url=new URL(baseURL);}catch{throw failure('INVALID_PROVIDER_URL');}
   if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.search||url.hash)throw failure('INVALID_PROVIDER_URL');
   if(typeof window!=='undefined'&&!allowBrowserDirect)throw failure('BROWSER_DIRECT_REQUIRES_OPT_IN');
-  const endpoint=url.href.replace(/\/$/,'')+(protocol==='anthropic'?'/messages':'/chat/completions');
+  const base=url.href.replace(/\/+$/,''),suffix=protocol==='anthropic'?'/messages':'/chat/completions';
+  const endpoint=base.endsWith(suffix)?base:base+suffix;
   const redact=value=>redactValue(value,apiKey);
+  function streamMode(){
+    const compatibility=protocol==='openai-compatible'?getCompatibility():null;
+    const mode=compatibility?.stream;
+    return {compatibility,mode,streaming:mode==='off'?false:mode==='plain'||mode==='usage'?true:stream};
+  }
   return Object.freeze({
-    describe:()=>({protocol,model,stream,tools:true,images:typeof getImage==='function'}),
+    describe:()=>({protocol,model,stream:streamMode().streaming,tools:true,images:typeof getImage==='function'}),
     redact,
     async complete(effect,{signal,onText=()=>{},onActivity=()=>{}}={}){
       if(signal?.aborted)throw failure('CANCELLED');
@@ -28,10 +36,14 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         if(apiKey)headers['x-api-key']=apiKey;
       }else if(apiKey)headers.Authorization=`Bearer ${apiKey}`;
       const images=capturedImages(effect.messages,getImage);
-      const body=protocol==='anthropic'?anthropicRequest(effect,model,stream,images):openaiRequest(effect,model,stream,images);
+      // Only explicit compatible-Chat choices affect the wire format. Never
+      // spread preferences into a request or retry a rejected POST.
+      const {compatibility,mode,streaming}=streamMode();
+      const body=protocol==='anthropic'?anthropicRequest(effect,model,stream,images):openaiRequest(effect,model,streaming,images);
+      if(mode==='plain')delete body.stream_options;
       const choice=getThinkingMode();
       Object.assign(body,thinkingParameters({protocol,model,hostname:url.hostname,choice}));
-      if(protocol==='openai'&&choice!=='default'){
+      if((protocol==='openai'&&choice!=='default')||compatibility?.tokens==='max_completion_tokens'){
         body.max_completion_tokens=body.max_tokens;
         delete body.max_tokens;
       }
@@ -53,9 +65,15 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
           method:'POST',headers,body:JSON.stringify(body),signal:request.signal,credentials:'omit',redirect:'error',
         }),'MODEL_NETWORK_OR_CORS',!allowBrowserDirect);
         if(!response.ok){
-          void response.body?.cancel().catch(()=>{});
           const {status}=response;
-          if(images.size&&[400,413,415,422].includes(status))throw failure('MODEL_IMAGE_HTTP_'+status);
+          const imageRejected=images.size&&[400,413,415,422].includes(status);
+          if(status===400||status===422){
+            const diagnostic=await requestDiagnostic(response,body,request.signal);
+            if(signal?.aborted)throw failure('CANCELLED');
+            throw Object.assign(failure((imageRejected?'MODEL_IMAGE_HTTP_':'MODEL_HTTP_')+status),{diagnostic});
+          }
+          void response.body?.cancel().catch(()=>{});
+          if(imageRejected)throw failure('MODEL_IMAGE_HTTP_'+status);
           const code=status===401||status===403?'MODEL_AUTH':status===429?'MODEL_RATE_LIMIT':`MODEL_HTTP_${status}`;
           throw failure(code,status===408||status===429||status>=500);
         }

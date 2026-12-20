@@ -76,7 +76,7 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
   serial.tabIndex=0;serial.setAttribute('aria-label',tr('此主控的串口输出','Serial output for this controller'));logs.append(logSummary,field(tr('串口','Port'),port),serial);
   panel.append(heading,scope,artifact,field(tr('固件来源','Firmware source'),mode),catalogField,remote,local,sourceNote,actions,feedback,runtimeActions,logs);
   container.append(panel);
-  let activeId=null,activeProject=null,pending=null,disposed=false,refreshing=false,generation=0;
+  let activeId=null,activeProject=null,pending=null,disposed=false,refreshing=false,generation=0,runContext;
   const drafts=new Map();
   function report(error){
     const cancelled=['FETCH_ABORTED','RECOVERY_CANCELLED'].includes(error.code)||error.name==='AbortError';
@@ -91,12 +91,19 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
     if(target.build.unavailableBuild&&target.build.selection?.type==='build')return target.build.imported
       ?tr('已选的构建文件缺失，请重新构建，或从上方选择「项目保留的导入固件」。','This build is missing. Rebuild or select Saved import.')
       :tr('已选的构建文件缺失，请重新构建或导入固件。','This build is missing. Rebuild or import firmware.');
+    if(runContext)return runContext.selection+' · '+runContext.hint;
     if(target.build.selection?.type==='build')return tr('已选择此主控的构建产物；装载前会检查源码与产物是否一致。','This controller’s build is selected; source freshness is checked before loading.');
     if(target.build.selection?.type==='import')return tr('已选择此主控导入的本地固件。','This controller’s imported binary is selected.');
     if(target.scene.firmware)return tr('使用此主控项目中保存的远程固件。','Use the remote firmware saved for this controller.');
     return tr('尚未选择固件，可选择固件库、远程地址、导入文件或编译源码。','Choose a library entry, remote URL, local file, or build the source.');
   }
   function paintCatalog(){const entry=choices().find(item=>item.id===catalog.value);catalogNote.textContent=entry?.limitations?.[0]??entry?.description??'';saveDraft();}
+  function paintSource(target){
+    const selectedImport=target.build.imported,selectedBuild=target.build.lastBuild;
+    artifact.textContent=runContext?.active||(selectedBuild?`${tr('构建','Build')} · ${selectedBuild.receipt?.target??target.scene.productId} · ${selectedBuild.sourceFingerprint?.slice(0,12)??'—'}`:
+      selectedImport?`${tr('导入记录','Saved import')} · ${selectedImport.fingerprint?.slice(0,12)??'—'}`:tr('尚无本地构建产物','No local build artifact'));
+    sourceNote.textContent=sourceDescription(target);
+  }
   function refresh(){
     if(disposed)return;
     const current=project.controller.get(),id=selected(),multiple=project.listTargets().length>1;
@@ -112,9 +119,7 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
     const selectedImport=target.build.imported,selectedBuild=target.build.lastBuild;
     mode.querySelector('[value="import"]').disabled=!selectedImport;
     mode.querySelector('[value="build"]').disabled=!selectedBuild;
-    artifact.textContent=selectedBuild?`${tr('构建','Build')} · ${selectedBuild.receipt?.target??target.scene.productId} · ${selectedBuild.sourceFingerprint?.slice(0,12)??'—'}`:
-      selectedImport?`${tr('本地固件','Local firmware')} · ${selectedImport.fingerprint?.slice(0,12)??'—'}`:tr('尚无本地构建产物','No local build artifact');
-    sourceNote.textContent=sourceDescription(target);
+    paintSource(target);
     const previous=changed?null:catalog.value;
     catalog.replaceChildren(...entries.map(item=>{const option=new win.Option(item.name,item.id);option.disabled=!item.source||['unavailable','unverified'].includes(item.status);return option;}));
     if(!entries.length)catalog.append(new win.Option(tr('此主控暂无可用固件','No firmware published for this controller'),''));
@@ -201,5 +206,8 @@ export function mountTargetFirmware({container,project,firmware,runtimes,api,exe
   const off=project.controller.subscribe(refresh);
   const interval=win.setInterval(()=>{if(!doc.hidden&&panel.getClientRects().length)void refreshRuntime();},1000);
   refresh();
-  return {refresh,dispose(){disposed=true;generation++;pending?.abort();off();win.clearInterval(interval);panel.remove();style.remove();}};
+  return {refresh,setRunContext(context,target){
+    runContext=context;
+    if(!panel.hidden&&!disposed)paintSource(target);
+  },dispose(){disposed=true;generation++;pending?.abort();off();win.clearInterval(interval);panel.remove();style.remove();}};
 }

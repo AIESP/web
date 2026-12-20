@@ -62,15 +62,21 @@ export function installAutomation(runtime, { target = globalThis.window, assembl
       finally { await api.input(controlInput({type:'button',id,pressed:false},product)); }
       return { accepted: true, id, durationMs };
     },
-    async waitFor({ status, serialIncludes, port, fromNow = false, timeoutMs = 10000, signal } = {}) {
+    async waitFor({ status, serialIncludes, port, serialPorts, fromNow = false, currentRunOnly = false, timeoutMs = 10000, signal } = {}) {
       if ((!status && typeof serialIncludes !== 'string') || !Number.isFinite(timeoutMs) || timeoutMs < 0 || timeoutMs > 120000 ||
+        (serialPorts !== undefined && (!Array.isArray(serialPorts) || !serialPorts.length || !serialPorts.every(p => typeof p === 'string' && p))) ||
         (signal !== undefined && typeof signal?.addEventListener !== 'function')) {
         throw Object.assign(new Error('waitFor needs status or serialIncludes, a timeout of 0…120000 ms and an optional AbortSignal.'), { code: 'INVALID_WAIT' });
       }
-      const freshSerial = {};
-      const matches = state => {
-        const streams = fromNow ? freshSerial : state.serialByPort;
-        return (!status || state.status === status) && (typeof serialIncludes !== 'string' || (port ? (streams[port] || '').includes(serialIncludes) : Object.values(streams).some(text => text.includes(serialIncludes))));
+      const serialCheck = typeof serialIncludes === 'string';
+      let freshSerial = Object.create(null);
+      const matchesSerial = streams => {
+        if (!serialCheck) return true;
+        // Historical callers can still wait on host diagnostics. A firmware
+        // assertion supplies the guest lanes even when no port was named.
+        const sources = port ? [port] : serialPorts ?? Object.keys(streams);
+        return sources.some(source => (!serialPorts || serialPorts.includes(source)) &&
+          typeof streams[source] === 'string' && streams[source].includes(serialIncludes));
       };
       return new Promise((resolve, reject) => {
         let done = false, timer, lastState, unsubscribe = () => {};
@@ -83,18 +89,42 @@ export function installAutomation(runtime, { target = globalThis.window, assembl
           err ? reject(err) : resolve(value);
         };
         const onAbort = () => finish(Object.assign(new Error('Wait for firmware output was cancelled.'), {code:'ABORTED'}));
+        const stopped = state => finish(Object.assign(new Error('Session entered ' + state.status + ' before the expected condition.'), {
+          code:'WAIT_INTERRUPTED', details:state.lastError,
+        }));
         if (signal?.aborted) { onAbort(); return; }
         signal?.addEventListener('abort', onAbort, {once:true});
         const check = async () => {
+          // Pair each fresh match with the snapshot requested at that point.
+          // A late observe() from a previous load cannot settle the new wait.
+          const streams = freshSerial;
           try {
+            const matched = fromNow && matchesSerial(streams);
             const state = await runtime.observe();
+            if (done || streams !== freshSerial) return;
             lastState = state;
-            if (matches(state)) finish(null, state);
-            else if (['disposed', 'error'].includes(state.status)) finish(Object.assign(new Error(`Session entered ${state.status} before the expected condition.`), { code: 'WAIT_INTERRUPTED', details: state.lastError }));
-          } catch (e) { finish(e); }
+            if ((!status || state.status === status) && (fromNow ? matched : matchesSerial(state.serialByPort ?? {}))) finish(null, state);
+            else if (['disposed', 'error'].includes(state.status)) stopped(state);
+          } catch (e) { if (streams === freshSerial) finish(e); }
         };
         unsubscribe = runtime.subscribe(event => {
-          if (event.type === 'serial') freshSerial[event.source] = ((freshSerial[event.source] || '') + event.data).slice(-65536);
+          if (serialCheck && currentRunOnly && event.type === 'state' && ['disposed', 'error'].includes(event.state?.status)
+              && status !== event.state.status) return stopped(event.state);
+          if (serialCheck && event.type === 'state' && ['idle', 'configured', 'loading'].includes(event.state?.status)) {
+            // Workbench assertions are scoped to one guest load, even if the
+            // exact same image boots again. A pause/resume is still one run.
+            if (currentRunOnly) {
+              finish(Object.assign(new Error('The guest was reconfigured or reloaded during the serial check.'), {
+                code:'WAIT_INTERRUPTED', details:{reason:'RUN_CHANGED'},
+              }));
+              return;
+            }
+            // General automation may register before a load, but must never
+            // concatenate fragments across loads or expose the previous tail.
+            freshSerial = Object.create(null);
+            lastState = undefined;
+          }
+          if (serialCheck && fromNow && event.type === 'serial') freshSerial[event.source] = ((freshSerial[event.source] || '') + event.data).slice(-65536);
           if (['serial', 'state', 'error'].includes(event.type)) void check();
         });
         timer = setTimeout(() => finish(Object.assign(new Error(`Timed out waiting for ${JSON.stringify({ status, serialIncludes, port, fromNow })}.`), {

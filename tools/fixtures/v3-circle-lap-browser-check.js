@@ -19,7 +19,10 @@ async page=>{
   const ready=await status();
   const scoped=await call('playground_lap_status',{scenarioId:'circle-lap'});
   check(scoped.stage==='idle'&&scoped.canStart===ready.canStart&&scoped.currentCourse===null,'Explicit status scope never selects or drives');
-  const wrong=await call('playground_lap_status',{scenarioId:'other'}).then(()=>false,e=>/INVALID_ARGUMENTS|schema/i.test(e.code+' '+e.message));
+  // Playwright serialises thrown errors without custom properties. Check
+  // code in the page, independently of the translated validation message.
+  const wrong=await page.evaluate(()=>aiespWorkbench.execute('playground_lap_status',{scenarioId:'other'})
+    .then(()=>false,error=>error.code==='INVALID_ARGUMENTS'));
   check(wrong,'Reject the wrong scenario instead of returning a result for a different test');
   check(ready.canStart&&ready.stage==='idle','Expected the bundled car without other active trials');
   check(ready.currentCourse===null&&ready.plannedOnStart.scenarioId==='circle-lap'&&ready.lastResult===null,

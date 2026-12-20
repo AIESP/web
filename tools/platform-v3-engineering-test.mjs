@@ -4,8 +4,10 @@ import {createProject,applyProjectChanges} from '../web/platform/v3/project.js';
 import {applyProjectTargetChanges,resolveProjectTarget} from '../web/platform/v3/project-targets.js';
 import {createMemoryProjectMetadata,createProjectStore,hashProjectBytes} from '../web/platform/v3/project-storage.js';
 import {createProjectZip,readProjectZip} from '../web/platform/v3/project-zip.js';
-import {sourceBinding,newSourcePath,firmwareEntry,findProjectSource,defaultSourcePath} from '../web/platform/v3/firmware/source-navigation.js';
+import {sourceBinding,sourceMatchLabels,newSourcePath,firmwareEntry,findProjectSource,defaultSourcePath} from '../web/platform/v3/firmware/source-navigation.js';
+import {DEFAULT_FIRMWARE_TEMPLATE} from '../web/platform/v3/firmware/client.js';
 import {inspectFirmwareBuild} from '../web/platform/v3/firmware/build-service.js';
+import {firmwareRunContext,projectFirmwareType} from '../web/platform/v3/firmware/run-context.js';
 import {recoverMissingBuilds} from '../web/platform/v3/firmware/build-recovery.js';
 import {tracePeripheral,relatedJoint,jointPeripheral,peripheralRoute} from '../web/platform/v3/system/peripheral-context.js';
 import {telemetryValues,createSignalTrace} from '../web/platform/v3/signals.js';
@@ -55,6 +57,44 @@ test('search is literal, bounded, case insensitive and produces editor coordinat
   assert.deepEqual(findProjectSource(files,'  ').results,[]);
 });
 
+test('source hits distinguish the controller from a retained copy without losing line or column',()=>{
+  const watch={...scene,productId:'m5stack-stopwatch'};
+  const initial=createProject({scene:watch,files:DEFAULT_FIRMWARE_TEMPLATE});
+  const product=id=>({id,name:'StopWatch'}),zh=text=>text,en=(_,text)=>text;
+  assert.deepEqual(sourceMatchLabels(initial,product,en)('main/main.c'),{state:'assigned',label:'Controller · StopWatch'});
+  const pair=next(initial,{type:'setFirmwareRoot',root:'firmware/primary/'},
+    {type:'add',target:{id:'extra',name:'Old alias',scene:watch},firmware:{files:DEFAULT_FIRMWARE_TEMPLATE}});
+  const primary='firmware/primary/main/main.c',extra='firmware/extra/main/main.c';
+  const both=sourceMatchLabels(pair,product,zh);
+  assert.equal(both(primary).label,'主控 · StopWatch (primary)');
+  assert.equal(both(extra).label,'主控 · StopWatch (extra)');
+  const retained=next(pair,{type:'remove',targetId:'extra'});
+  const label=sourceMatchLabels(retained,product,zh);
+  const {results}=findProjectSource(retained.files,'AIESP_BUILD_OK');
+  assert.deepEqual(results.map(({path,line,column,excerpt})=>[path,line,column,excerpt,label(path).state]),[
+    [extra,6,11,'puts("AIESP_BUILD_OK");','unassigned'],
+    [primary,6,11,'puts("AIESP_BUILD_OK");','assigned'],
+  ]);
+  assert.deepEqual(findProjectSource(retained.files,'main/main.c').results.map(hit=>label(hit.path).label),
+    ['无关联主控 · 仅编辑','主控 · StopWatch']);
+  assert.equal(sourceMatchLabels(retained,product,en)(extra).label,'Unassigned · edit only');
+  assert.equal(sourceBinding(retained,extra).controllerId,undefined);
+});
+
+test('shared search labels name every controller while the editor keeps the selected owner',()=>{
+  const peer=board('peer','primary'),other=board('other');
+  peer.target.scene={...scene,productId:'board-b'};
+  other.target.scene={...scene,productId:'board-c'};
+  const shared=next(single(),peer,other);
+  const product=id=>({id,name:{fixture:'Board A','board-b':'Board B','board-c':'Board C'}[id]});
+  const describe=sourceMatchLabels(shared,product,(_,en)=>en);
+  const path='main/main.c';
+  assert.deepEqual(describe(path),{state:'shared',label:'Shared source · Board A, Board B'});
+  assert.equal(sourceMatchLabels(shared,product,zh=>zh)(path).label,'共享源码 · Board A、Board B');
+  assert.equal(sourceBinding(shared,path,'peer').controllerId,'peer');
+  assert.deepEqual(describe('firmware/other/main/body.c'),{state:'assigned',label:'Controller · Board C'});
+});
+
 test('build freshness is about exact scoped sources and board binding, independent of selected import',async()=>{
   const target=resolveProjectTarget(next(single(),board('drive')),'drive');
   target.build.imported={format:'image'};
@@ -67,6 +107,60 @@ test('build freshness is about exact scoped sources and board binding, independe
   assert.equal((await inspectFirmwareBuild(target)).buildState,'stale');
   target.build.lastBuild.receipt.target='esp32';
   assert.equal((await inspectFirmwareBuild(target)).buildState,'mismatch');
+});
+
+test('a saved source edit explains what Start does without declaring an imported image stale',async()=>{
+  const target=resolveProjectTarget(single());
+  const context=opts=>firmwareRunContext({target,tr:zh=>zh,buildState:'missing',...opts});
+  assert.equal(projectFirmwareType(target),null);
+  assert.match(context({}).hint,/选择现有固件/);
+  target.build.imported={format:'image'};
+  assert.equal(projectFirmwareType(target),(await inspectFirmwareBuild(target)).selected);
+  assert.equal(context({}).showEditor,false);
+  assert.match(context({}).hint,/无法确认/);
+  const edited=context({edited:true});
+  assert.match(edited.selection,/导入固件/);
+  assert.match(edited.hint,/启动不会编译源码/);
+  assert.equal(edited.showEditor,true);
+  assert.equal(context({buildState:'dirty'}).showEditor,true);
+  assert.equal(context({edited:true,buildState:'unassigned'}).showEditor,false);
+  target.scene.firmware={url:'https://example.test/fixture.bin'};
+  assert.equal(projectFirmwareType(target),(await inspectFirmwareBuild(target)).selected);
+  const remote=context({edited:true,tr:(_,en)=>en});
+  assert.match(remote.selection,/remote firmware/i);
+  assert.match(remote.hint,/Build and load/);
+  assert.doesNotMatch(JSON.stringify(remote),/fixture.bin/);
+});
+
+test('a current build is distinct from the project selection and the image actually loaded',async()=>{
+  const target=resolveProjectTarget(single());
+  const segments=[0,0x8000,0x10000].map((offset,index)=>({offset,bytes:512,sha256:String(index+1).repeat(64)}));
+  target.build.selection={type:'import'};
+  target.build.lastBuild={receipt:{device:{productId:scene.productId},artifacts:[{path:'flasher_args.json'},...segments]}};
+  const guest={productId:scene.productId,status:'paused',firmware:{
+    source:'local',artifacts:[{kind:'flash',sha256:'a'.repeat(64)}],localLayout:{segments:structuredClone(segments)}}};
+  const context=(options={})=>firmwareRunContext({target,guest,buildState:'current',tr:zh=>zh,...options});
+  assert.equal(context().verified,true);
+  assert.match(context().active,/已装载本机构建 · aaaaaaaaaa/);
+  assert.match(context().selection,/导入固件/);
+  assert.equal(context({guest:{...guest,status:'configured'}}).active,'');
+  assert.equal(context({guest:{...guest,productId:'other'}}).active,'');
+  for(const buildState of ['stale','dirty','unavailable','mismatch','checking','unknown']){
+    assert.equal(context({buildState}).verified,false);
+  }
+  for(const modification of [{offset:0x20000},{bytes:1024},{sha256:'b'.repeat(64)}]){
+    const other=structuredClone(guest);
+    Object.assign(other.firmware.localLayout.segments.at(-1),modification);
+    const staged=context({guest:other});
+    assert.equal(staged.verified,false);
+    assert.match(staged.hint,/装载最新构建产物/);
+    assert.equal(staged.showEditor,true);
+  }
+  guest.firmware.localLayout.segments.pop();
+  assert.equal(context().verified,false);
+  const pending=context({edited:true,buildState:'missing'});
+  assert.match(pending.hint,/保存源码不会更新/);
+  assert.equal(pending.verified,false);
 });
 
 function fixture(){

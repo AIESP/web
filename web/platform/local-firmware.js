@@ -69,6 +69,10 @@ export async function inspectLocalBuild(selectedFiles, {signal} = {}) {
       ensure(matches.length <= 1, 'AMBIGUOUS_BUILD_FILE', 'A build filename matches multiple selected files; choose the build directory.', {path});
       file = matches[0]?.[1];
     }
+    // Individually selected files cannot disambiguate two directories
+    // containing different binaries with the same name.
+    if (flat && file && segments.some(part=>part.file===file && part.path!==path))
+      fail('AMBIGUOUS_BUILD_FILE', 'Choose the build directory to distinguish files with the same name.');
     if (!file) missingFiles.push(path);
     else { localFile(file); segments.push({file, offset, path}); }
   }

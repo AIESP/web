@@ -114,7 +114,8 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   const observerEnabled=()=>frontByDefault&&!previewOnly;
   let observerContext=null,editorStage='device',observerControls=null,modelEditor=null,modelSelectionStop=null,selectedObject=null,objectRotationDrag=null,objectEditRevision=0,objectEditMode='observe';
   const observerAnchors=new Map();
-  const observer=createViewerObserverCamera({camera,onChange(){updateRotationGizmo();observerControls?.sync();draw();}});
+  let observerScalePending=false;
+  const observer=createViewerObserverCamera({camera,onChange(){observerScalePending=true;updateRotationGizmo();observerControls?.sync();draw();}});
   const orbitGroup = new THREE.Group(), flightGroup = new THREE.Group(), group = new THREE.Group();
   const displayAssembly = new THREE.Group(), importedMeshRoot = new THREE.Group(),vehicleRoot=new THREE.Group();
   const playgroundRoot = new THREE.Group();
@@ -286,20 +287,27 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     requestAnimationFrame(() => {
       paintPending = false;
       if (disposed || !renderer || mode!=='3d') return;
-      updateObjectSelection();
+      renderModelDraft(updateObjectSelection);
+      if(editorStage==='models'&&!playgroundRoot.visible)modelEditor?.updateCoordinateGuide?.(camera);
       const mechanical=importedMeshRoot.children.length>0;
-      const upAxis=!mechanical&&hasMotorOutput(product?.runtime?.board)?'z':'y';
+      // Adding an independent appearance part must not move the device's
+      // reference plane through its centre. Body/kit assemblies have a datum.
+      const ownDatum=importedMeshPreview||importedMeshRoot.children.some(child=>!child.userData.modelParts);
+      const upAxis=!ownDatum&&hasMotorOutput(product?.runtime?.board)?'z':'y';
       deviceGround.update({root:mechanical?vehicleRoot:group,frame:displayAssembly,upAxis,
-        groundMm:mechanical||flightActive?0:deviceGroundDatum[upAxis],
+        groundMm:ownDatum||flightActive?0:deviceGroundDatum[upAxis],
         visible:!playgroundRoot.visible&&mount.dataset.modelStatus==='ready'&&
           (mechanical||mount.dataset.modelScale!=='uncalibrated')});
       if (!playgroundRoot.visible || !playgroundOverview&&!playgroundFlight) {
-        if(observerEnabled()&&!playgroundRoot.visible)observer.updateBounds({bounds:visibleObserverBounds(displayRoot())});
+        if(observerEnabled()&&!playgroundRoot.visible)observer.updateBounds({bounds:renderModelDraft(()=>visibleObserverBounds(displayRoot()))});
         else updateAssemblyClipNear(camera,displayRoot());
       }
       updatePortLabels();
       if (playgroundRoot.visible) withPlaygroundLighting(camera,()=>renderer.render(scene,camera));
-      else renderer.render(scene,camera);
+      else renderModelDraft(()=>renderer.render(scene,camera));
+      // Direct observer commands and saved-view restoration can change the
+      // projection after frameCamera has already measured the ruler.
+      if(observerScalePending)updateScaleRuler();
       scaleRuler.render(renderer);
     });
   }
@@ -316,11 +324,13 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     return importedMeshPreview ? importedMeshRoot : importedMeshRoot.children.length ? displayAssembly : group;
   }
   function observerId(){return `${editorStage}:${importedMeshPreview?'assembly':product?.id||'none'}`;}
-  function fitObserverView({root=displayRoot(),front=false}={}) {
+  function fitObserverView({root=displayRoot(),front=false,fill,partOnly=false,orientation}={}) {
     if(!observerEnabled()||playgroundRoot.visible||!renderer||mode!=='3d')return false;
     frameCamera();
     observerControls?.release();
-    return observer.fit({root:null,bounds:visibleObserverBounds(root),up:[0,1,0],...(front?{forward:[0,0,1]}:{})});
+    const bounds=renderModelDraft(()=>visibleObserverBounds(root,{partOnly}));
+    if(bounds.isEmpty())return false;
+    return observer.fit({root:null,bounds,fill,up:orientation?.up??[0,1,0],...(front?{forward:[0,0,1]}:orientation?{forward:orientation.forward}:{})});
   }
   function getObserverView(){return observerEnabled()&&!playgroundRoot.visible?observer.getView():null;}
   function setObserverView(value){
@@ -344,13 +354,14 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   }
   function updateObjectSelection(){
     const object=selectedObjectRoot({visual:true});
-    const bounds=object&&visibleObserverBounds(object);
+    const bounds=object&&visibleObserverBounds(object,{partOnly:!!selectedObject?.partId});
     selectionOutline.visible=observerEnabled()&&!playgroundRoot.visible&&mode==='3d'&&!!bounds&&!bounds.isEmpty();
     if(selectionOutline.visible){selectionBounds.copy(bounds);selectionOutline.updateMatrixWorld(true);}
     if(selectedObject)mount.dataset.selectedObject=JSON.stringify(selectedObject);else delete mount.dataset.selectedObject;
     updateRotationGizmo();
   }
   function selectObject(value,{focus=false,fromEditor=false}={}){
+    if(!fromEditor&&modelEditor?.canSelect?.(value?.kind==='assembly'?null:value)===false)return null;
     rotationGizmo?.cancel();
     if(!fromEditor&&value?.kind==='assembly')modelEditor?.select(null);
     if(!fromEditor&&value?.kind!=='assembly')modelEditor?.select(value);
@@ -439,11 +450,15 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
           .map((value,axis)=>(value-playground.preset.bounds.minM[axis])*2)):150});
     } else playgroundOrbit?.deactivate();
     updatePortLabels();
-    const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
     rotationReference=viewerReferencePoint(framed);
-    scaleRuler.update({camera,assemblyHint,reference:rotationReference,width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d'&&!(playgroundRoot.visible&&(playgroundOverview||playgroundFlight))&&(importedMeshPreview||mount.dataset.modelScale!=='uncalibrated'),immersive:!!mount.closest?.('.viewer-immersive')});
+    updateScaleRuler();
     updateRotationGizmo();
     observerControls?.sync();
+  }
+  function updateScaleRuler(){
+    observerScalePending=false;
+    const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
+    scaleRuler.update({camera,assemblyHint,reference:rotationReference,width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d'&&!(playgroundRoot.visible&&(playgroundOverview||playgroundFlight))&&(importedMeshPreview||mount.dataset.modelScale!=='uncalibrated'),immersive:!!mount.closest?.('.viewer-immersive')});
   }
   function resize() {
     const width = mount.clientWidth || 500, height = mount.clientHeight || 450;
@@ -990,7 +1005,14 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
     camera.updateMatrixWorld(); orbitGroup.updateMatrixWorld(true); raycaster.setFromCamera(pointer, camera);
   }
-  function hit(event) { if(importedMeshPreview&&!observerEnabled())return null;setRay(event);return pickVisibleSurface(raycaster,importedMeshPreview?importedMeshRoot:displayRoot()); }
+  function renderModelDraft(action) {
+    return editorStage==='models'&&!playgroundRoot.visible&&modelEditor?.withPreview?modelEditor.withPreview(action):action();
+  }
+  function hit(event) {
+    if(importedMeshPreview&&!observerEnabled())return null;
+    setRay(event);
+    return renderModelDraft(()=>pickVisibleSurface(raycaster,importedMeshPreview?importedMeshRoot:displayRoot()));
+  }
   function nativePoint(u, v) { return {x: Math.max(0, Math.min(frameWidth - 1, Math.floor(u * frameWidth))), y: Math.max(0, Math.min(frameHeight - 1, Math.floor(v * frameHeight)))}; }
   function flatPoint(event) {
     const rect = display.getBoundingClientRect(), style = getComputedStyle(display), xBorder = parseFloat(style.borderLeftWidth) || 0, yBorder = parseFloat(style.borderTopWidth) || 0;

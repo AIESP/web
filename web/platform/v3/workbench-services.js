@@ -45,7 +45,7 @@ function createBrowserStore() {
 }
 
 export async function createWorkbenchServices({
-  api,catalog,getScene,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,createTargetRuntime,defaultExample=false,
+  api,catalog,getScene,getAccessoryPreview,legacyFirmware=null,releaseInputs=async()=>{},applyAssemblyGraph,createTargetRuntime,defaultExample=false,
   pageUrl=globalThis.location?.href,viewportWidth=()=>globalThis.innerWidth || 1440,
   storage,store,
   browserFetch=globalThis.fetch,onStartupProgress,deferDemoModel=false,onError=()=>{},onProjectFirmware=()=>{},prepareFirmwareSource,recoverFirmwareSource,
@@ -105,6 +105,9 @@ export async function createWorkbenchServices({
     if(options.productId){const entry=firstFirmware(catalog.firmwares,catalog.products.find(item=>item.id===options.productId));if(entry?.source)selected.firmware=structuredClone(entry.source);}
     return createProject({...options,scene:selected,files:{...DEFAULT_FIRMWARE_TEMPLATE,...options.files}});
   };
+  // Old page logs have no project identity. Only the first import of the
+  // page itself can adopt them, never a selected, restored or shared project.
+  const importingPage=!initial&&!legacyProjectId&&!fragment.has('scene')&&!fragment.has('project');
   if (!initial) {
     initial = fresh({name:'设备实验台',scene:getScene()});
     if (!legacyProjectId && !fragment.has('scene')) {
@@ -545,7 +548,7 @@ export async function createWorkbenchServices({
     workbench:!!workbench, multicontroller:runtimes.multiple,
   });
   const registry = createCommandRegistry({
-    getContext:controller.getContext, getCapabilities:registryCapabilities,
+    getContext:controller.getContext, changeSince:controller.changeSince, getCapabilities:registryCapabilities,
     onEvent:event=>publish({...event,type:'command',commandEvent:event.type}),
   });
   const executeRegistered = registry.execute;
@@ -565,7 +568,11 @@ export async function createWorkbenchServices({
   };
   const execute = async (name,args={},options={}) => {
     const result = await registry.execute(name,args,options);
-    if (!result.ok) throw projectError(result.error.code,result.error.message);
+    if (!result.ok) {
+      const error=projectError(result.error.code,result.error.message);
+      if (result.error.details) error.details=result.error.details;
+      throw error;
+    }
     return result.value;
   };
   const runtimeAction = (transaction,effect,{advancesEpoch=false,operations=[],firmwareControllerId,resetControllers=false}={}) => exclusive(async()=>{
@@ -745,7 +752,7 @@ export async function createWorkbenchServices({
       ...(tx?{checkCurrent:()=>tx.assertCurrent(),commit:operation=>tx.commit(operation)}:{}),
     });
   };
-  const unbindTools = registerWorkbenchTools({registry,controller,api,catalog,runtimeAction,firmware,system,timeline,runtimes,
+  const unbindTools = registerWorkbenchTools({registry,controller,api,catalog,runtimeAction,firmware,system,timeline,runtimes,getAccessoryPreview,
     targets:{list:()=>listProjectTargets(controller.get()),add:addTarget,remove:removeTarget,configure:configureTarget,
       select:(id,options)=>workbench?.selectController ? workbench.selectController(id,options) : selectController(id,options)},
     meshTools,
@@ -762,6 +769,10 @@ export async function createWorkbenchServices({
     downloadProject:checkCurrent=>workbench.downloadProject({zipOnly:true,checkCurrent}),
     downloadManual:checkCurrent=>workbench.downloadManual({checkCurrent,flushSource:false}),
     getModelPresentation:()=>workbench?.modelPresentation?.() ?? null,
+    independentPositionM:sizeM=>workbench?.projectModels?.independentPositionM?.(sizeM),
+    // The model panel is already mounted. Fit it without dismissing chat
+    // on layouts that display the AI inspector as an overlay.
+    fitModelAssembly:()=>workbench?.projectModels?.focusSelection?.({whole:true,reveal:false}),
     getStickerService:()=>workbench?.projectStickers ?? null,
     getPlayground:()=>workbench?.playground ?? null,
     getKnowledge,getSkill:(id,signal)=>fetchStoredText(new URL(`./skills/${id}.md`,import.meta.url),signal),
@@ -986,7 +997,7 @@ export async function createWorkbenchServices({
   } finally { managed--; }
 
   return {
-    project, registry, firmware, workspace:layout, system, timeline, runtimes, execute,
+    project, registry, firmware, workspace:layout, system, timeline, runtimes, execute, importingPage,
     setWorkbench(value) { workbench=value;if(controller.get().workspace.ui)workbench?.restoreLayout?.(controller.get().workspace.ui); },
     subscribe(listener) { listeners.add(listener); return ()=>listeners.delete(listener); },
     get sourceRecovery() { return sourceRecovery ? {...sourceRecovery} : null; },

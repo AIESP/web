@@ -1,0 +1,106 @@
+// Run only on a disposable origin in a fresh headless browser context.
+// Never attach these write tests to a user's working project.
+async page=>{
+  const check=(ok,message)=>{if(!ok)throw Error(message);};
+  const close=(actual,expected)=>actual.length===expected.length&&actual.every((n,i)=>Math.abs(n-expected[i])<1e-6);
+  await page.evaluate(async()=>{const w=aiespWorkbench;const p=w.getProject();if(p.models?.length)throw Error('Use a new temporary browser context.');if(p.scene.productId!=='m5stack-stopwatch')await w.execute("controller_replace",{controllerId:"primary",productId:"m5stack-stopwatch"});await w.setSpace('build');w.showResource('models');w.openPanel("models");w.showAi()});
+  const panel=page.locator('.v3-mesh-panel');
+  const button=name=>panel.getByRole('button',{name,exact:true});
+  const field=(label,axis)=>panel.getByRole('group',{name:label,exact:true}).getByRole('spinbutton',{name:axis,exact:true});
+  const view=()=>page.evaluate(()=>aiespWorkbench.observerCamera.get());
+  const geometry=()=>page.evaluate(()=>aiespWorkbench.getProject().models);
+  const call=(name,args)=>page.evaluate(([name,args])=>aiespWorkbench.execute(name,args),[name,args]);
+  await page.waitForFunction(()=>aiespWorkbench.projectModels.getDeviceSizeMm()?.[0]===52&&!!aiespWorkbench.observerCamera.get());
+  await page.waitForFunction(()=>aiespWorkbench.projectModels.getPresentation().status==='ready');
+  const number=name=>panel.getByRole('spinbutton',{name,exact:true});
+  const select=name=>panel.getByRole('combobox',{name,exact:true});
+  const revision=()=>page.evaluate(()=>aiespWorkbench.getProject().revision);
+  const wait=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const noOverflow=()=>panel.evaluate(node=>[node,node.parentElement,...node.querySelectorAll('.v3-mesh-placement,.v3-mesh-primitive,.v3-mesh-save,.v3-case-builder')].every(n=>!n.clientWidth||n.scrollWidth<=n.clientWidth+1));
+
+  const add=async shape=>{
+    await select('新增部件形状').selectOption(shape);
+    await button('添加部件').click();await wait();
+  };
+  const edit=async(name,n)=>{await number(name).fill(String(n));await wait();};
+  const save=async()=>{await button('保存修改').click();await wait();};
+  const meta=()=>page.evaluate(()=>{
+    const models=aiespWorkbench.projectModels,mesh=models.getObject(models.getSelection());
+    const read=()=>{mesh.geometry.computeBoundingBox();return {bounds:mesh.geometry.boundingBox.max.toArray(),metal:mesh.material.metalness,vertices:mesh.geometry.attributes.position.count};};
+    return {saved:read(),draft:models.withPreview(read)};
+  });
+  await add('roundedBox');
+  const before=await revision(),modelId=(await geometry())[0].id;
+  const part=i=>geometry().then(g=>g[0].parts[i]);
+  const radius='圆角半径 · mm';
+  check((await part(0)).radiusM===.0008,'Wrong rounded box default');
+  await edit(radius,2.1);
+  check(await button('保存修改').isDisabled()&&(await panel.locator('.v3-part-error:visible').innerText()).includes('2 mm'),'Invalid radius not blocked');
+  await edit(radius,1.5);await select('材质预览').selectOption('metal');
+  await field('尺寸 · mm','X').fill('12');
+  await button('定位选中').click();await wait();
+  const info=await meta();
+  check(info.saved.bounds[0]===4&&info.draft.bounds[0]===6&&info.saved.metal===0&&info.draft.metal===.6,'Draft leaked or was not applied');
+  check(await revision()===before&&await noOverflow(),'Draft persisted or width overflowed');
+  await button('撤销输入').click();
+  check(await revision()===before&&(await meta()).draft.bounds[0]===4,'Reverting wrote to project or leaked preview');
+  await edit(radius,1.5);await select('材质预览').selectOption('metal');await save();
+  check((await part(0)).radiusM===.0015&&(await part(0)).finish==='metal','Fillet or surface lost');
+  await button('↶ 撤销').click();await wait();
+  check((await part(0)).radiusM===.0008,'Undo missed saved part edit');
+  await button('↷ 重做').click();await wait();
+  check((await part(0)).finish==='metal','Redo missed surface');
+  await panel.getByRole('tab',{name:'← 部件列表'}).click();
+  await select('添加到').selectOption('root');await add('ring');
+  const initial=await revision();
+  await edit('外径 · mm',20);
+  await edit('壁厚 · mm',10);
+  check(await button('保存修改').isDisabled(),'Zero opening allowed');
+  await edit('壁厚 · mm',2);await edit('深度 · mm',3);
+  await edit('起始角 · °',-1);check(await button('保存修改').isDisabled(),'Negative start accepted');
+  await edit('起始角 · °',45);
+  await edit('圆弧角 · °',361);check(await button('保存修改').isDisabled(),'Sweep > 360 allowed');
+  await button('180°').click();
+  await edit('边缘圆角 · mm',1.01);check(await button('保存修改').isDisabled(),'Oversized edge accepted');
+  await edit('边缘圆角 · mm',.45);
+  check((await panel.locator('.v3-part-diagram strong').textContent()).includes('16 mm'),'Inner Ø readout');
+  const draft=await meta();
+  check(await revision()===initial&&draft.draft.vertices!==draft.saved.vertices,'Ring preview is missing or already saved');
+  await save();
+  const savedArc=await part(1);
+  check(savedArc.startDeg===45&&savedArc.sweepDeg===180&&savedArc.wallM===.002&&savedArc.edgeRadiusM===.00045&&close(savedArc.sizeM,[.02,.02,.003]),'Wrong persisted arc');
+  await select('形状').selectOption('roundedBox');await save();
+  check(!('wallM' in await part(1))&&(await part(1)).radiusM>0,'Mixed new and stale parameters');
+  await button('↶ 撤销').click();await wait();
+  check((await part(1)).sweepDeg===180,'Undo shape change');
+  await field('相对位置 · mm','Y').fill('5');await button('Y 居中').click();await save();
+  check((await part(1)).positionM[1]===0,'Alignment');
+  await panel.locator('.v3-part-copies summary').click();
+  await button('左右镜像').click();await wait();
+  check((await part(2)).positionM[0]===-savedArc.positionM[0]&&(await part(2)).startDeg===315,'Mirrored sibling did not reflect arc');
+  await button('复制同级').click();await wait();
+  check((await part(3)).id!==(await part(2)).id,'Copy overwrote source');
+  await button('生成阵列').click();await wait();
+  check((await geometry())[0].parts.length===7,'Wrong radial count');
+  await button('↶ 撤销').click();await wait();
+  check((await geometry())[0].parts.length===4,'Undo must revert an array in one operation');
+  await button('↷ 重做').click();await wait();
+  const all=await geometry();
+  await call('model_select',{kind:'parametric',modelId,partId:savedArc.id});
+  await edit('圆弧角 · °',110);
+  await call('model_part_set',{modelId,part:{id:savedArc.id,shape:'ring',sizeM:savedArc.sizeM,color:'#123456'}});
+  check(await button('保存修改').isDisabled()&&await panel.locator('.v3-mesh-conflict').isVisible(),'Concurrent write allowed draft submit');
+  check(await number('圆弧角 · °').inputValue()==='110','Local inputs silently cleared');
+  await button('撤销输入').click();await wait();
+  check(await number('圆弧角 · °').inputValue()==='180'&&(await part(1)).color==='#123456','Reverting clobbered external write');
+  check(!await button('↶ 撤销').isVisible(),'Old history could overwrite external changes');
+  // Editing the angle must not round-trip an untouched precision dimension
+  // through what the numeric input can display.
+  const exact={wallM:.001912345678912,edgeRadiusM:0,sizeM:[.019333333333333,.019333333333333,.003111111111111]};
+  await call('model_part_set',{modelId,part:{id:savedArc.id,...exact}});
+  await call('model_select',{kind:'parametric',modelId,partId:savedArc.id});await wait();
+  await edit('圆弧角 · °',115);await save();
+  const precise=await part(1);
+  check(precise.sweepDeg===115&&precise.wallM===exact.wallM&&precise.edgeRadiusM===0&&precise.sizeM.every((n,i)=>n===exact.sizeM[i]),'Unrelated dimension rounded');
+  return {rounded:all[0].parts[0].radiusM,arc:savedArc,parts:all[0].parts.length,previewOnly:true,conflictProtected:true,exact:true};
+}

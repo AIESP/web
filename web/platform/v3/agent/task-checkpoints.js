@@ -196,3 +196,18 @@ export function createTaskCheckpointStore(options={}){
   api.load=context=>api.peek(context);
   return api;
 }
+
+// Stop can arrive during the metadata transaction, after the UI has already
+// left the model request. Retract only this task, even if another project or a
+// newer pause is active by the time storage settles.
+export async function saveTaskPause(store,checkpoint,operation){
+  if(operation.cancelled)return null;
+  const {context,taskId}=checkpoint.config;
+  try{
+    const receipt=await store.save(checkpoint);
+    return operation.cancelled?null:receipt;
+  }finally{
+    if(operation.cancelled&&context?.projectId&&taskId)
+      await store.clear(context.projectId,{taskId});
+  }
+}

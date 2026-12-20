@@ -1,4 +1,13 @@
+import {publicRuntimeError} from '../run-failure.js';
 import {assertSafeJson,assertProjectContext,projectContext,projectError,isProjectError} from './project.js';
+
+// Keep in-flight admission and the agent's history checks on the same allowlist.
+const sourceTools=new Set(['project_context','project_list_files','project_read_file','project_replace_text',
+  'project_write_file','project_apply_files','project_compare_source','firmware_status','firmware_build']);
+const referenceTools=new Set(['controller_list','catalog_search','knowledge_read','skill_read']);
+export function firmwareDependency(name){
+  return sourceTools.has(name)?'source':referenceTools.has(name)?'reference':null;
+}
 
 const outcome=Symbol('aiesp-command-outcome');
 const stages=new Set(['accepted','applied','executed','consumed','asserted']);
@@ -37,34 +46,40 @@ function schemaCheck(schema,depth=0) {
     try{new RegExp(schema.pattern,'u');}catch{fail('INVALID_TOOL_SCHEMA','Invalid schema pattern.');}
   }
 }
-function matches(schema,value) {
+// Keep alternative matching side-effect-free. Diagnose the first failure
+// using trusted schema keys only, never user text, filenames or unknown keys.
+function matches(schema,value,explain,path='arguments') {
+  const reject=reason=>{if(explain)explain(path.slice(0,140)+' '+reason);return false;};
   if(typeof schema==='boolean')return schema;
   const type=value===null?'null':Array.isArray(value)?'array':typeof value;
-  if(schema.type!==undefined&&!(Array.isArray(schema.type)?schema.type:[schema.type]).some(wanted=>wanted===type||(wanted==='integer'&&type==='number'&&Number.isInteger(value))))return false;
-  if(schema.enum&&!schema.enum.some(item=>equal(item,value)))return false;
+  if(schema.type!==undefined&&!(Array.isArray(schema.type)?schema.type:[schema.type]).some(wanted=>wanted===type||(wanted==='integer'&&type==='number'&&Number.isInteger(value))))return reject('must have type '+[schema.type].flat().join(' or ')+'.');
+  if(schema.enum&&!schema.enum.some(item=>equal(item,value)))return reject('must match one of the declared enum values.');
   if(Object.hasOwn(schema,'const')&&!equal(schema.const,value))return false;
   if(schema.anyOf&&!schema.anyOf.some(child=>matches(child,value)))return false;
   if(schema.oneOf&&schema.oneOf.filter(child=>matches(child,value)).length!==1)return false;
   if(schema.allOf&&!schema.allOf.every(child=>matches(child,value)))return false;
   if(schema.not&&matches(schema.not,value))return false;
   if(type==='object') {
-    if(schema.required?.some(key=>!Object.hasOwn(value,key)))return false;
+    const missing=schema.required?.filter(key=>!Object.hasOwn(value,key));
+    if(missing?.length)return reject('is missing required fields '+missing.join(', ').slice(0,160)+'.');
     const keys=Object.keys(value);
     if(keys.length<(schema.minProperties??0)||keys.length>(schema.maxProperties??Infinity))return false;
     for(const key of keys) {
-      if(Object.hasOwn(schema.properties||{},key)){if(!matches(schema.properties[key],value[key]))return false;}
-      else if(schema.additionalProperties!==undefined&&!matches(schema.additionalProperties,value[key]))return false;
+      if(Object.hasOwn(schema.properties||{},key)){if(!matches(schema.properties[key],value[key],explain,path+'.'+key))return false;}
+      else if(schema.additionalProperties!==undefined&&!matches(schema.additionalProperties,value[key],explain,path+'.*'))return reject('accepts only '+(Object.keys(schema.properties??{}).join(', ').slice(0,160)||'an empty object')+'.');
     }
   }
   if(type==='array') {
-    if(value.length<(schema.minItems??0)||value.length>(schema.maxItems??Infinity)||schema.items!==undefined&&!value.every(item=>matches(schema.items,item)))return false;
-    if(schema.uniqueItems&&value.some((item,index)=>value.slice(0,index).some(previous=>equal(previous,item))))return false;
+    if(value.length<(schema.minItems??0)||value.length>(schema.maxItems??Infinity))return reject('must have '+(schema.minItems??0)+' to '+(schema.maxItems??'unlimited')+' items.');
+    if(schema.items!==undefined&&!value.every((item,i)=>matches(schema.items,item,explain,path+'['+i+']')))return false;
+    if(schema.uniqueItems&&value.some((item,index)=>value.slice(0,index).some(previous=>equal(previous,item))))return reject('must have distinct items.');
   }
   if(type==='string') {
     const length=[...value].length;
-    if(length<(schema.minLength??0)||length>(schema.maxLength??Infinity)||schema.pattern!==undefined&&!new RegExp(schema.pattern,'u').test(value))return false;
+    if(length<(schema.minLength??0)||length>(schema.maxLength??Infinity))return reject('must be '+(schema.minLength??0)+' to '+(schema.maxLength??'unlimited')+' characters.');
+    if(schema.pattern!==undefined&&!new RegExp(schema.pattern,'u').test(value))return reject('must match the declared format.');
   }
-  if(type==='number'&&(value<(schema.minimum??-Infinity)||value>(schema.maximum??Infinity)||schema.exclusiveMinimum!==undefined&&value<=schema.exclusiveMinimum||schema.exclusiveMaximum!==undefined&&value>=schema.exclusiveMaximum))return false;
+  if(type==='number'&&(value<(schema.minimum??-Infinity)||value>(schema.maximum??Infinity)||schema.exclusiveMinimum!==undefined&&value<=schema.exclusiveMinimum||schema.exclusiveMaximum!==undefined&&value>=schema.exclusiveMaximum))return reject('is outside the allowed range '+(schema.minimum??schema.exclusiveMinimum??'-∞')+' to '+(schema.maximum??schema.exclusiveMaximum??'∞')+'.');
   return true;
 }
 
@@ -73,15 +88,18 @@ export function commandOutcome(stage,value) {
   return {[outcome]:true,stage,value};
 }
 
-export function createCommandRegistry({getContext,getCapabilities=()=>[],authorize=()=>true,maxHistory=128,maxInputBytes=256*1024,onEvent=()=>{}}={}) {
+export function createCommandRegistry({getContext,changeSince,getCapabilities=()=>[],authorize=()=>true,maxHistory=128,maxInputBytes=256*1024,onEvent=()=>{}}={}) {
   if(typeof getContext!=='function'||!Number.isSafeInteger(maxHistory)||maxHistory<1||maxHistory>2048)fail('INVALID_REGISTRY','A command registry needs project context and a bounded history.');
   const definitions=new Map(),pending=new Map(),history=new Map();let sequence=0,closed=false;
   const current=()=>projectContext(getContext());
   const emit=event=>{try{onEvent(clone(event));}catch{/* A view observer cannot change tool execution. */}};
   function failure(name,requestId,error,context) {
     const known=isProjectError(error)&&/^[A-Z][A-Z0-9_]{0,63}$/.test(error.code);
-    // Arbitrary native/model error text may contain secrets; callers can inspect their own host logs.
-    return {name,requestId,ok:false,stage:'rejected',context:context||null,error:{code:known?error.code:'TOOL_FAILED',message:known?error.message:'The command failed.'}};
+    // Keep runtime errors useful without forwarding arbitrary native or model text.
+    const runtime = !known && ['firmware_load','run_start','run_restart','run_pause','run_step'].includes(name)
+      ? publicRuntimeError(error) : null;
+    return {name,requestId,ok:false,stage:'rejected',context:context||null,error:runtime ??
+      (known ? {code:error.code,message:error.message} : {code:'TOOL_FAILED',message:'The command failed.'})};
   }
   const aborted=signal=>{if(signal?.aborted)fail('CANCELLED','The command was cancelled.');};
   const wait=(promise,signal)=>new Promise((resolve,reject)=>{
@@ -135,12 +153,23 @@ export function createCommandRegistry({getContext,getCapabilities=()=>[],authori
         if(pending.size>=maxHistory)fail('TOOL_BUSY','Too many tools are already running. Wait or cancel before retrying.');
         const registered=definitions.get(name);
         if(!registered)fail('TOOL_NOT_FOUND','This command is not registered.');
-        if(!matches(registered.definition.inputSchema,args))fail('INVALID_ARGUMENTS','Arguments do not match the tool input schema.');
+        let hint;
+        if(!matches(registered.definition.inputSchema,args,reason=>{hint=reason;}))fail('INVALID_ARGUMENTS',hint||'Arguments do not match the tool input schema.');
         if(!supported(registered.definition,context))fail('CAPABILITY_UNAVAILABLE',
           name==='firmware_build'?'No compatible ESP-IDF compiler is connected. Check firmware_status. Do not retry or use an older firmware to verify edited source.':'The current project does not support this tool.');
         const controller=new AbortController(),abort=()=>controller.abort();options.signal?.addEventListener('abort',abort,{once:true});
         let guard=context,committed=false;
-        const assertCurrent=()=>{aborted(controller.signal);return assertProjectContext(current(),guard);};
+        const assertCurrent=()=>{
+          aborted(controller.signal);
+          if(options.hasSourceDraft?.())fail('SOURCE_DRAFT','There is an unsaved source edit. Review it before continuing.');
+          // An accepted build hashes only the source set and writes the
+          // firmware receipt/resources. Leave initial admission, request
+          // deduplication, runtime actions and model writes strictly versioned.
+          const manualOrSourceBuild=options.sourceOnly!==false&&(name==='firmware_build'||name==='firmware_status');
+          const readSource=options.sourceOnly===true&&!registered.definition.mutates&&firmwareDependency(name);
+          if((manualOrSourceBuild||readSource)&&changeSince?.(guard)==='models')guard=current();
+          return assertProjectContext(current(),guard);
+        };
         const commit=fn=>{
           assertCurrent();
           if(!registered.definition.mutates||typeof fn!=='function'||fn.constructor?.name==='AsyncFunction')fail('INVALID_COMMIT','A mutating command needs a synchronous commit callback.');
@@ -156,7 +185,8 @@ export function createCommandRegistry({getContext,getCapabilities=()=>[],authori
             aborted(controller.signal);
             if(!await wait(authorize(clone(registered.definition),clone(args),clone(context)),controller.signal))fail('COMMAND_DENIED','This command is not authorized for the current project.');
             assertCurrent();
-            const output=await wait(registered.handler(clone(args),{context:clone(context),requestId,signal:controller.signal,assertCurrent,commit}),controller.signal);
+            const output=await wait(registered.handler(clone(args),{context:clone(context),requestId,signal:controller.signal,assertCurrent,commit,
+              readSource:options.readSource,newAssembly:options.newAssembly===true,createdHere:options.createdHere,presentedPart:options.presentedPart}),controller.signal);
             assertCurrent();
             if(registered.definition.mutates&&!committed)fail('UNCOMMITTED_WRITE','A mutating tool must use its guarded commit callback.');
             const stage=output?.[outcome]?output.stage:'executed',value=output?.[outcome]?output.value:output;

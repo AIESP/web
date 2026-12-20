@@ -1,3 +1,4 @@
+import {createVehicleReadouts} from './trial-readouts.js';
 import {TRIAL_METRICS,trialCsv,validateTrialRule} from './trial.js';
 
 const format=value=>Number.isFinite(value)?Number(value.toFixed(4)).toString():'—';
@@ -6,7 +7,7 @@ const comparable=(a,b)=>JSON.stringify([a.rule.metric,a.context.conditions,a.con
   a.context.vehicleScale,a.context.productId,a.rule.durationS])===JSON.stringify([b.rule.metric,b.context.conditions,b.context.controllerId,
   b.context.bodyId,b.context.vehicleScale,b.context.productId,b.rule.durationS]);
 
-export function mountTrialPanel({container,create,button,tr,trials,context,execute,openCourse,reset}){
+export function mountTrialPanel({container,create,button,tr,trials,context,execute,openCourse,reset,inspect,locate}){
   const doc=container.ownerDocument,win=doc.defaultView;
   const identity=create('div',null,'v3-trial-identity');
   const owner=create('strong'),hint=create('span',null,'v3-muted');
@@ -80,7 +81,8 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     create('p',tr('记录不会启动或停止固件。填写时长后，到达指定仿真时间的首个样本会结束记录，提前结束视为中断。留空上下限只记录数据，填写任一边界后按所选指标判定，含边界值。暂停期间仿真时间不变。','Recording does not control firmware. A duration ends recording at the first sample on or after that time. Ending early interrupts the trial. Leave bounds empty to record only. Limits are inclusive. Pausing freezes simulated time.')),
     create('p',tr('从点击开始记录时计量。水平位移取起点到终点在地面上的直线距离，沿初始朝向的位移以前进为正、后退为负。三维路程还包含上下起伏。读数按设备原尺寸计算，场地距离乘以放大比例。横轴为仿真用时，采样间的瞬时峰值可能遗漏。','The interval starts with Record. Horizontal displacement uses XZ endpoints. Motion along the initial heading is signed, positive forward. The 3D path includes vertical motion. Values use device metres. Course distances include magnification. The horizontal axis is simulated time. Peaks between samples may be missed.')),
     create('p',tr('在当前页面保留最近 8 次记录。切换项目或刷新前请下载。JSON 包含测试条件与固件摘要，CSV 包含采样值。超过 2048 点后等距抽取，统计仍使用所有样本。','The last 8 trials stay on this page. Download before changing projects or refreshing. JSON includes conditions and firmware hashes. CSV contains samples. Traces over 2048 points are thinned. Statistics include every sample.')));
-  container.replaceChildren(identity,actions,message,live,result,chart,summary,help);
+  const readouts=createVehicleReadouts({create,button,tr,context,inspect,locate});
+  container.replaceChildren(identity,readouts.root,actions,message,live,result,chart,summary,help);
   let selectedId=null,busy=false,timer=0,disposed=false;
   const outcomes={recording:tr('记录中','Recording'),recorded:tr('已记录','Recorded'),passed:tr('通过','Passed'),failed:tr('未通过','Failed'),insufficient:tr('有效样本不足','Insufficient samples'),interrupted:tr('已中断','Interrupted')};
   const reasons={'early-finish':tr('提前结束','Ended early'),'clock-reset':tr('时钟回退','Clock reset'),'no-sample':tr('物理读数中断','Missing physics data'),
@@ -132,6 +134,7 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     if(disposed)return;
     const info=context(),data=trials.status(),active=data.current;
     const previous=data.history;
+    readouts.render(info,active?null:data.latest);
     const run=active??previous.find(row=>row.id===selectedId)??previous[0];
     if(active||!run)showManual=false;
     const guided=run?.context.measurement==='guided-lap';
@@ -142,11 +145,11 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     back.hidden=!info?.id;
     owner.textContent=info?.id?[info.scenarioName??info.id,info.name,info.bodyId].filter(Boolean).join(' · '):tr('尚未选择场地','Choose a course first');
     hint.textContent=!info?.id?'':!info.controllerId?tr('场地预览。接入运动机构或启用飞行仿真后可记录。','Explore the course. Add a moving mechanism or enable flight to record.')
-      :!data.ready?tr('点击顶部「启动」，等载具落稳再开始记录。','Start the simulation and let the vehicle settle before recording.')
+      :!data.ready?tr('等待载具物理读数。请检查固件和接入状态。','Waiting for vehicle physics. Check firmware and connection.')
       :[tr('按原尺寸测量','Native scale'),tr('场地 ','Course ')+info.vehicleScale+'×',
         running?tr('运行中','Running'):info.status==='paused'?tr('已暂停','Paused'):tr('已就绪','Ready')].join(' · ');
     reposition.hidden=!info?.scenarioId||focused;
-    reposition.disabled=busy||!!active||!data.ready;
+    reposition.disabled=busy||!!active||!data.ready||!!info?.timeline;
     reposition.textContent=running?tr('暂停并回到起点','Pause and return'):tr('回到起点','Return to start');
     begin.hidden=!!active;finish.hidden=!active;
     begin.disabled=busy||!data.ready;finish.disabled=busy;
@@ -161,7 +164,7 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     actions.hidden=!info?.id||focused;
     result.hidden=chart.hidden=live.hidden=!run;
     if(!run){
-      summary.textContent=data.ready?tr('不填上下限只记录数据。记录后启动或继续仿真，再结束记录查看结果。','Leave limits blank to record only. Record, run or resume, then finish to review.'):'';return;
+      summary.textContent=data.ready?tr('不填上下限只记录数据。开始记录后运行固件，再结束记录查看结果。','Leave limits blank to record only. Record, run, then finish to review.'):'';return;
     }
     const entries=active?[active,...previous]:previous;
     const key=entries.map(item=>[item.id,item.outcome]).join('|');

@@ -1,5 +1,5 @@
 import {mountSerialCommands} from './serial-command-bar.js';
-import {createSignalTrace,telemetryValues} from './signals.js';
+import {createSignalHistory,signalCsv,SIGNAL_TRACE_LIMIT,telemetryValues} from './signals.js';
 
 const num=value=>Number.isFinite(value)?String(Number(value.toFixed(4))):'—';
 const display=row=>[num(row?.value),row?.unit].filter(Boolean).join(' ');
@@ -52,7 +52,9 @@ function mountScope(options){
   group.setAttribute('aria-label',tr('信号分组','Signal group'));
   channel.setAttribute('aria-label',tr('当前信号','Signal'));
   const download=button('CSV',exportTrace);
-  download.title=tr('下载此信号的最近采样','Download recent samples of this signal');
+  const hint=create('p',tr(
+    `面板可见时按仿真时间采样，每个信号保留最近 ${SIGNAL_TRACE_LIMIT} 个点。切换项目、主控或重启仿真会清空记录。`,
+    `While this panel is visible, each signal keeps its latest ${SIGNAL_TRACE_LIMIT} samples in simulation time. Changing projects or controllers, or restarting the simulation, clears the history.`),'helper v3-muted');
   const title=create('div',null,'v3-scope-values'),reading=create('output'),targetReading=create('span'),stats=create('span');
   title.append(reading,targetReading,stats,origin);
   const graph=create('div',null,'v3-scope-graph'),plot=tag=>doc.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -68,19 +70,21 @@ function mountScope(options){
   const rows=create('div',null,'v3-sensor-rows'),empty=create('p',null,'v3-muted');
   const groups={motion:tr('运动','Motion'),drive:tr('驱动','Drives'),device:tr('板载','Onboard'),
     sensor:tr('传感器','Sensors'),power:tr('供电','Power'),joint:tr('关节','Joints'),pwm:'PWM'};
-  const trace=createSignalTrace(),reference=createSignalTrace();
+  const history=createSignalHistory();
   let state=null,source='',frame=0,requested=null,displayed=null,desired=null,manual=false;
+  const started=()=>state?.status==='running'||state?.status==='paused';
   const picker=sourcePicker({...options,label:tr('传感器主控','Signal controller'),bind(target,guest){
     let active=true,received=false;
     source=target.id;manual=false;
     state=displayed=desired=requested=null;
-    trace.reset();reference.reset();for(const list of [group,channel,rows]){list.replaceChildren();delete list.dataset.list;}
+    history.reset();for(const list of [group,channel,rows]){list.replaceChildren();delete list.dataset.list;}
     render();
     const off=guest.subscribe(event=>{
       switch(event.type){
         case 'state':
           state=event.state;received=true;
-          if(['loading','error','disposed','configured'].includes(state.status)){trace.reset();reference.reset();}
+          // A whole restart can fit between two animation frames.
+          if(!started())history.reset();
           break;
         case 'product-system':state={...state,productSystem:event.system};break;
         case 'servos':case 'stats':case 'imu':case 'motors':
@@ -94,7 +98,7 @@ function mountScope(options){
     return ()=>{active=false;off();};
   }});
   top.append(picker.select,group,channel,download);
-  root.replaceChildren(top,empty,title,graph,rows);
+  root.replaceChildren(top,empty,title,graph,hint,rows);
   function optionsFor(node,items){
     const signature=JSON.stringify(items);
     if(signature===node.dataset.list)return;
@@ -104,7 +108,6 @@ function mountScope(options){
     node.dataset.list=signature;
   }
   function selectSignal(id){
-    if(channel.value!==id){trace.reset();reference.reset();}
     channel.value=id;
     manual=true;requested={id};render();
   }
@@ -115,25 +118,41 @@ function mountScope(options){
     if(row)selectSignal(row.dataset.signalId);
   });
   function draw(){
-    const list=trace.read(),other=reference.read();
-    const points=[...list,...other],values=points.map(p=>p.value);
+    const list=history.read(displayed.id);
     download.disabled=!list.length;
+    download.title=list.length?
+      tr('导出当前曲线','Export this trace')+' · '+displayed.name+' · '+displayed.id+' ('+displayed.unit+') · '+
+        num(list[0].timeS)+' – '+num(list.at(-1).timeS)+' s':
+      tr('有带时间戳的采样后即可导出','CSV requires a timestamped sample');
     graph.hidden=list.length<2;
-    if(list.length<2){stats.textContent='';return;}
-    const min=Math.min(...values),max=Math.max(...values);
+    if(list.length<2){
+      stats.textContent=list.length?tr('已采样 1 个点，收到下一点后绘图','1 sample · waiting for another point to plot'):
+        tr('暂无采样','No samples');
+      line.removeAttribute('points');setpoint.removeAttribute('points');
+      return;
+    }
     const first=list[0].timeS,last=list.at(-1).timeS;
-    const pointsOf=data=>data.filter(p=>p.timeS>=first&&p.timeS<=last)
-      .map(p=>`${(p.timeS-first)/(last-first)*480},${max===min?40:77-(p.value-min)/(max-min)*74}`).join(' ');
+    const other=history.read(desired?.id).filter(p=>p.timeS>=first&&p.timeS<=last);
+    const values=[...list,...other].map(p=>p.value);
+    const min=Math.min(...values),max=Math.max(...values);
+    const pointsOf=data=>data.map(p=>`${(p.timeS-first)/(last-first)*480},${max===min?40:77-(p.value-min)/(max-min)*74}`).join(' ');
     line.setAttribute('points',pointsOf(list));setpoint.setAttribute('points',pointsOf(other));
     high.textContent=num(max);low.textContent=min===max?'':num(min);
+    graph.toggleAttribute('data-flat',min===max);
     start.textContent=num(first)+' s';end.textContent=num(last)+' s';
     const observed=list.map(p=>p.value);
-    stats.textContent=`${tr('范围','Range')} ${num(Math.min(...observed))} – ${num(Math.max(...observed))} ${displayed.unit} · ${list.length} ${tr('个采样','samples')}`;
+    const a=Math.min(...observed),b=Math.max(...observed);
+    const extent=a===b?tr('恒定','Constant')+' '+num(a)
+      :tr('范围','Range')+' '+(num(a)===num(b)?a+' – '+b:num(a)+' – '+num(b));
+    stats.textContent=extent+' '+displayed.unit+' · '+list.length+' '+tr('个采样','samples');
     svg.setAttribute('aria-label',displayed.name+' · '+stats.textContent);
   }
-  function render(){
+  function render(sample=false){
     const data=telemetryValues(state,doc.documentElement.lang);
+    if(sample&&started())history.sample(data);
     empty.hidden=!!data.length;
+    hint.hidden=!data.length;
+    download.title='';
     empty.textContent=state?.productSystem?.plant?.fault?tr('物理计算异常，请检查机械结构。','Physics error. Check the mechanism.'):
       tr('还没有可用信号。装载设备固件后，启动仿真查看采样。','Load and run firmware to sample signals.');
     title.hidden=graph.hidden=rows.hidden=!data.length;
@@ -148,7 +167,7 @@ function mountScope(options){
     if(!data.length||waiting){
       displayed=desired=null;group.value='';
       delete reading.dataset.signalId;
-      optionsFor(channel,[['',tr('暂无采样','No samples')]]);trace.reset();reference.reset();
+      optionsFor(channel,[['',tr('暂无采样','No samples')]]);
       if(!waiting)return;
       // Do not substitute an unrelated first signal for a missing sensor.
       channel.disabled=download.disabled=true;
@@ -165,11 +184,12 @@ function mountScope(options){
     if(focus){channel.value=focus.id;requested={id:focus.id,name:focus.name};}
     displayed=visible.find(row=>row.id===channel.value)??visible[0];
     desired=visible.find(row=>row.id===signalTarget(displayed.id));
-    trace.push(displayed);reference.push(desired);
     reading.textContent=display(displayed);reading.dataset.signalId=displayed.id;
     targetReading.hidden=!desired;
     targetReading.textContent=desired?tr('目标 ','Target ')+display(desired):'';
-    origin.textContent=[displayed.source,Number.isFinite(displayed.timeS)?num(displayed.timeS)+' s':tr('无时间戳','No timestamp')].join(' · ');
+    const stamp=!started()?tr('预览值，启动仿真后采样','Preview · run to sample'):
+      Number.isFinite(displayed.timeS)?num(displayed.timeS)+' s':tr('等待仿真时间戳','Waiting for simulation time');
+    origin.textContent=[displayed.source,stamp].join(' · ');
     draw();
     if(rows.dataset.list!==channel.dataset.list){
       rows.dataset.list=channel.dataset.list;
@@ -187,17 +207,15 @@ function mountScope(options){
   }
   function exportTrace(){
     if(!displayed)return;
-    const targets=new Map(reference.read().map(p=>[p.timeS,p.value]));
-    const body=[['timeS',displayed.id+' ('+displayed.unit+')',...(desired?[desired.id+' ('+desired.unit+')']:[])],
-      ...trace.read().map(p=>[p.timeS,p.value,...(desired?[targets.get(p.timeS)??'']:[])])];
-    const csv=body.map(row=>row.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
-    const link=create('a'),url=win.URL.createObjectURL(new win.Blob([csv],{type:'text/csv'}));
-    link.href=url;link.download=('aiesp-'+source+'-'+displayed.id+'.csv').replace(/[^\w.-]/g,'-');link.click();
+    const file=signalCsv(source,history,displayed,desired);
+    if(!file)return;
+    const link=create('a'),url=win.URL.createObjectURL(new win.Blob([file.csv],{type:'text/csv;charset=utf-8'}));
+    link.href=url;link.download=file.filename;link.click();
     win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);
   }
   function schedule(){
     if(frame||!root.getClientRects().length)return;
-    frame=win.requestAnimationFrame(()=>{frame=0;render();});
+    frame=win.requestAnimationFrame(()=>{frame=0;if(root.getClientRects().length)render(true);});
   }
   const size=new win.ResizeObserver(schedule);size.observe(root);
   return {update:picker.update,
@@ -224,6 +242,61 @@ function mountConsole(options){
   const input=doc.getElementById('serial-input'),port=doc.getElementById('serial-port'),output=doc.getElementById('serial-output');
   const frames=doc.getElementById('frame-count'),bar=create('div',null,'v3-instrument-bar v3-console-instruments');
   const query=create('input'),raw=create('input'),label=create('label'),ending=create('select');
+  const runs=api.runs,batch=create('select',null,'v3-run-filter');
+  batch.setAttribute('aria-label',tr('串口运行批次','Serial run'));
+  batch.title=tr('本页项目主控最近 60 批，各端口保留最近 65536 个字符。选择批次只筛选显示，不改变断言范围。','Up to 60 primary runs in this tab and 65,536 characters per port. Filtering does not affect assertions.');
+  const clear=doc.getElementById('clear-console'),back=create('button',tr('历史日志 · 返回实时串口','History · Back to live serial'),'v3-button v3-run-current');
+  const info=create('div',null,'v3-run-info'),hint=create('span',null,'v3-run-hint');
+  hint.setAttribute('role','status');
+  info.append(back,hint);
+  back.type='button';
+  back.hidden=true;
+  back.addEventListener('click',()=>{batch.value='';chooseBatch();batch.focus();});
+  const historical=()=>!!batch.value&&Number(batch.value)!==runs?.active;
+  function syncBatch(){
+    const history=historical();
+    if(clear){
+      clear.disabled=!!batch.value;
+      clear.title=batch.value?tr('选择全部批次后可清空日志。','Select All runs to clear the log.'):'';
+    }
+    back.hidden=!history;
+    root.toggleAttribute('data-readonly-log',history);
+    input.readOnly=history;
+    input.form.querySelector('button[type="submit"]').disabled=history;
+  }
+  const setBatches=(preserve=false)=>{
+    const items=runs?.list()??[];
+    const selected=preserve?batch.value:'';
+    batch.hidden=root.dataset.controllerId!=='primary'||!items.length;
+    const option=(id,label)=>{
+      const node=create('option',label);
+      node.value=id;
+      return node;
+    };
+    const run=id=>tr('第 '+id+' 批','Run '+id);
+    batch.replaceChildren(option('',tr('全部批次','All runs')),
+      ...items.map(id=>option(String(id),run(id)+(id===runs.active?tr(' · 当前',' · Current'):tr(' · 历史',' · History')))));
+    if(runs?.active)batch.options[0].textContent=tr('全部 · 当前第 '+runs.active+' 批','All · Current '+runs.active);
+    if(selected&&!items.includes(Number(selected))){
+      const expired=option(selected,run(selected)+tr(' · 已超出范围',' · No longer retained'));
+      expired.disabled=true;
+      batch.append(expired);
+    }
+    batch.value=selected;
+    chooseBatch();
+  };
+  // Stay read-only even if a new run evicts the selected history entry.
+  // A different controller, project or explicit clear resets the selection.
+  const offRuns=runs?.subscribe(change=>setBatches(change==='begin'||change==='finish'));
+  function chooseBatch(){
+    // Never show the preceding run under the new selection while the
+    // animation-frame console renderer is pending.
+    output.textContent='';
+    hint.textContent='';
+    syncBatch();
+    api.render();
+  }
+  batch.addEventListener('change',chooseBatch);
   query.type='search';query.maxLength=128;query.placeholder=tr('筛选日志','Filter logs');
   query.setAttribute('aria-label',query.placeholder);
   raw.type='checkbox';label.append(raw,tr('链路帧','Link frames'));
@@ -285,10 +358,25 @@ function mountConsole(options){
     frames.style.display=frames.hidden?'none':'';
     input.placeholder=tr('发送到 ','Send to ')+target.name;
     root.dataset.controllerId=target.id;
+    setBatches();
     output.textContent='';
     const view={buffers:item.buffers,unread:item.unread,board:target.board,
-      filter:text=>filterSerial(text,query.value,raw.checked),
+      filter(text,address){
+        const id=target.id==='primary'&&Number(batch.value);
+        const span=id?runs.range(id,address):null;
+        const retained=id?(span?text.slice(span.start,span.end):''):text;
+        const filtered=filterSerial(retained,query.value,raw.checked);
+        let message='';
+        if(id&&!span)message=tr('此批次已超出最近 60 批的范围。','This run is outside the last 60 runs.');
+        else if(id&&!retained&&span.partial)message=tr('此批次的输出已超出此端口的缓存范围。','This run is outside the retained buffer for this port.');
+        else if(id&&!retained&&historical())message=tr('本批次在此端口没有保留的输出。','No output retained on this port for this run.');
+        else if(!filtered&&retained&&query.value.trim())message=tr('筛选后没有可见的日志行。','No visible log lines match this filter.');
+        else if(span?.partial)message=tr('缓存有限，仅显示本批次后段的输出。','Only the end of this run is still in the buffer.');
+        if(hint.textContent!==message)hint.textContent=message;
+        return filtered;
+      },
       async send(address,message){
+        if(historical())throw Error(tr('请先返回实时串口。','Return to the live console first.'));
         if(item!==active||item.port!==address)throw Error(tr('串口目标已变化，请重新确认。','The serial target changed. Check the destination.'));
         const data=message+endings[ending.value],limit=address==='usb'?4096:128;
         if(new TextEncoder().encode(data).length>limit)throw Error(tr(`含行尾最多 ${limit} 字节。`,`Maximum ${limit} bytes including the line ending.`));
@@ -308,8 +396,9 @@ function mountConsole(options){
   const refresh=()=>api.render();
   query.addEventListener('input',refresh);raw.addEventListener('change',refresh);
   port.addEventListener('change',changePort);
-  bar.append(picker.select,query,label);
+  bar.append(picker.select,batch,query,label);
   root.insertBefore(bar,output);
+  root.insertBefore(info,output);
   return {
     update(targets,selected,projectId){
       for(const [key,item] of stores){
@@ -318,7 +407,28 @@ function mountConsole(options){
       }
       picker.update(targets,selected,projectId);
     },
+    inspectSerial(id,address,run){
+      if(run){
+        const span=runs?.range(run,address);
+        if(id!=='primary'||!span||span.start===span.end)return false;
+      }
+      if(![...picker.select.options].some(option=>option.value===id))return false;
+      if(root.dataset.controllerId!==id)picker.pin(id);
+      if(root.dataset.controllerId!==id||![...port.options].some(option=>option.value===address&&!option.disabled))return false;
+      // Reuse the console's regular port-change path. It preserves unsent
+      // text per port and source, log filters and line endings.
+      if(port.value!==address){
+        port.value=address;
+        port.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));
+      }
+      batch.value=run?String(run):'';
+      chooseBatch();
+      if(query.value)workbench.announce(tr('沿用当前日志筛选条件。清空筛选框可查看保留的全部内容。','The current text filter is still active. Clear it to see all retained output.'));
+      return active?.port===address;
+    },
     dispose(){
+      offRuns?.();
+      batch.value='';syncBatch();info.remove();
       picker.dispose();
       for(const item of stores.values())item.off?.();
       stores.clear();
@@ -336,7 +446,7 @@ export function mountInstruments(options){
       scope.update(targets,selected,projectId);
       serial?.update(targets,selected,projectId);
     },
-    inspect:scope.inspect,followJoint:scope.followJoint,
+    inspect:scope.inspect,followJoint:scope.followJoint,inspectSerial:serial?.inspectSerial,
     dispose(){scope.dispose();serial?.dispose();},
   };
 }

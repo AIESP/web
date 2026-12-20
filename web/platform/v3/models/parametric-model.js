@@ -1,9 +1,10 @@
+import {SHAPE_FIELDS,partParameters} from './part-shapes.js';
 import {materialChannels} from './model-material.js';
 import {IMPORTED_MESH_KIND} from './imported-mesh-schema.js';
 
 export const MAX_PROJECT_MODELS = 24;
 export const MAX_MODEL_PARTS = 24;
-export const MODEL_SHAPES = Object.freeze(['box','sphere','cylinder']);
+export {MODEL_SHAPES} from './part-shapes.js';
 const ID = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
 const ZERO = [0,0,0];
 const IDENTITY = [0,0,0,1];
@@ -36,15 +37,15 @@ function quaternion(value,label) {
 }
 
 function part(value) {
-  properties(value,['id','name','shape','sizeM','positionM','rotation','color','opacity','parentId'],'Model part');
+  properties(value,['id','name','shape','sizeM','positionM','rotation','color','opacity','parentId','finish',...SHAPE_FIELDS],'Model part');
   if (typeof value.id!=='string' || !ID.test(value.id)) invalid('Use a stable model part ID.');
-  if (!MODEL_SHAPES.includes(value.shape)) invalid('Choose box, sphere, or cylinder for each model part.');
+  const sizeM=vector(value.sizeM,3,0.0005,1,'Model part dimensions');
   const {color,opacity}=materialChannels(value.color??'#71857c',value.opacity,invalid);
   if(opacity!==undefined&&(!Number.isFinite(opacity)||opacity<0||opacity>1))invalid('Opacity must be a number from 0 to 1.');
   if (typeof color!=='string' || !/^#[a-f\d]{6}$/i.test(color)) invalid('Model color must be #RRGGBB or #RRGGBBAA.');
   if (value.parentId!==undefined && (typeof value.parentId!=='string' || !ID.test(value.parentId))) invalid('Use a stable parent part ID.');
   if (value.name!==undefined && (typeof value.name!=='string' || !value.name.trim() || value.name.length>100)) invalid('Supply a short part name.');
-  return {id:value.id,shape:value.shape,sizeM:vector(value.sizeM,3,0.0005,1,'Model part dimensions'),
+  return {id:value.id,shape:value.shape,sizeM,...partParameters(value,invalid),
     positionM:vector(value.positionM ?? ZERO,3,-1,1,'Model part position'),
     rotation:quaternion(value.rotation,'Model part rotation'),color:color.toLowerCase(),
     ...(opacity===undefined?{}:{opacity}),

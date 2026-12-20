@@ -37,8 +37,12 @@ export async function confirmManualForward(buffer,{wait,send,signal}){
 
 export function mountStackomaDrives({workbench,project,runtimes,api,execute,subscribe,create,button,tr}) {
   const bar = create('section',null,'v3-drive-bar');
-  const hint = tr('前进最多 10 秒，可随时停车。','Forward runs for up to 10 s. Stop at any time.');
-  const feedback = create('output',hint,'v3-muted');
+  const hint=()=>{
+    const ground=project.get().workspace?.playground?.id==='ground';
+    return ground?tr('「启动」运行固件。「前进」直行最多 10 秒，可随时停车。','Start runs firmware. Forward drives straight for up to 10 s. Stop at any time.')
+      :tr('前进最多 10 秒，可随时停车。','Forward runs for up to 10 s. Stop at any time.');
+  };
+  const feedback = create('output',hint(),'v3-muted');
   feedback.setAttribute('role','status');
   const motion=create('span',null,'v3-drive-motion');
   motion.title=tr('按设备原尺寸计算，从底盘接受行驶指令起测量水平位移。','Native-size horizontal displacement since chassis acknowledgement.');
@@ -179,7 +183,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
     driving = false;serialTail = '';visibleProject = next;failure=null;clearMotion();
     radio.textContent = tr('断开控制链路','Disconnect control link');
     updateButtons();
-    report(hint);
+    report(hint());
   };
   const offSerial = api.subscribe(event=>{
     if (!inCurrentExample()) return;
@@ -229,7 +233,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
     if(event.type==='command'&&event.commandEvent==='completed'&&['playground_reset_start','playground_configure'].includes(event.name)){
       lapUI?.clear();
       clearMotion();
-      if(!driving)report(hint);
+      if(!driving)report(hint());
     }
   });
   const offProject = project.subscribe(refresh);

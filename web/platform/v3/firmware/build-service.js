@@ -51,10 +51,13 @@ export async function inspectFirmwareBuild(target,product) {
     builtFingerprint:artifact?.sourceFingerprint??null,profile:firmwareBuildTarget(product)?.profile??null};
 }
 
-function fileWithPath(bytes,path) {
+function fileWithPath(bytes,path,manifestPath) {
   safeProjectPath(path);
   const file = new File([bytes],path.split('/').at(-1));
-  Object.defineProperty(file,'webkitRelativePath',{value:path});
+  // A loose multi-file picker provides basenames only. Setting a synthetic
+  // directory path on those files disables ESP-IDF's unique basename match
+  // after save/reopen. Directory imports and build manifests stay strict.
+  if(manifestPath||path.includes('/'))Object.defineProperty(file,'webkitRelativePath',{value:path});
   return file;
 }
 
@@ -102,7 +105,7 @@ export async function restoreFirmwareSource(store,project,selection) {
     if (!bytes || bytes.byteLength !== resource.bytes) {
       throw projectError('MISSING_FIRMWARE_RESOURCE','A local firmware file is missing or has the wrong size.');
     }
-    files.push(fileWithPath(bytes,resource.path));
+    files.push(fileWithPath(bytes,resource.path,!!manifest));
   }
   if (selection.format === 'image') {
     if (files.length !== 1) throw projectError('INVALID_FIRMWARE_SOURCE','A merged image uses exactly one file.');
@@ -147,6 +150,26 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
     try { actual=contextFor(controllerId); }
     catch (error) { if (!routeEnabled(controllerId)) throw error; }
     return assertRouteContext(actual,expected,controllerId);
+  };
+  // A model-only commit also bumps the primary target's revision. Refresh
+  // those counters only when the controller can account for every intervening
+  // operation. Keep the target, firmware scope, generation and session pinned.
+  const sourceGuard = controllerId => {
+    const before=controller.getContext(),initial=contextFor(controllerId);
+    // In legacy single-board projects firmwareRevision aliases revision.
+    const inherited=routeEnabled(controllerId)&&!controller.get().controllers;
+    return ()=>{
+      if(controller.changeSince?.(before)!=='models'){
+        assertRouteCurrent(controllerId,initial);
+        return initial;
+      }
+      const current=contextFor(controllerId);
+      const expected={...initial,revision:current.revision};
+      if(inherited)expected.firmwareRevision=current.revision;
+      if(!routeEnabled(controllerId))assertProjectContext(current,expected);
+      else assertRouteContext(current,expected,controllerId);
+      return current;
+    };
   };
   const sourceScope = view => {
     if (!view.firmware) return {};
@@ -206,9 +229,9 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
         artifact:derived.lastBuild ?? null, localFirmware:!!derived.imported,selection:derived.selection??null};
     },
     async inspect(controllerId){
-      const project=targetView(controllerId),context=contextFor(controllerId),product=productFor(project);
+      const project=targetView(controllerId),check=sourceGuard(controllerId),product=productFor(project);
       const info=await inspectFirmwareBuild(project,product);
-      assertRouteCurrent(controllerId,context);
+      check();
       return {...info,hostTickHz,connected:!!client,canBuild:supportsProduct(product,{controllerId})};
     },
     attached:() => !!client,
@@ -237,11 +260,11 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
       const scoped = routeEnabled(controllerId);
       if (scoped && typeof applyTargetBuild!=='function') throw targetUnavailable();
       const source = targetView(controllerId);
-      const context = contextFor(controllerId);
+      const checkSource=sourceGuard(controllerId);
       const scope = sourceScope(source);
       const assertCurrent = () => {
         transaction.assertCurrent();
-        assertRouteCurrent(controllerId,context);
+        return checkSource();
       };
       const emitBuild = value => notify(emit,scoped ? {...value,controllerId} : value);
       const product = productFor(source), target = firmwareBuildTarget(product);
@@ -272,7 +295,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
       validateBuildDevice(product,result.receipt);
       assertCurrent();
       const encoded = await preserveFirmwareSource(store,result.source,{group:'build',kind:'derived',...scope});
-      assertCurrent();
+      const context=assertCurrent();
       const {resources,...selection} = encoded;
       const current = targetView(controllerId);
       const lastBuild = {...selection,sourceFingerprint,receipt:result.receipt};
@@ -296,7 +319,7 @@ export function createFirmwareBuildService({controller,store,api,catalog,configu
       emitBuild({type:'build-diagnostics',diagnostics:[]});
       emitBuild({type:'build-complete',receipt:result.receipt});
       return commandOutcome('executed',{
-        ...result.receipt, sourceFiles:Object.keys(source.files).length,...(scoped ? {controllerId,firmwareScopeId:scope.scopeId} : {}),
+        ...result.receipt, sourceFingerprint, sourceFiles:Object.keys(source.files).length,...(scoped ? {controllerId,firmwareScopeId:scope.scopeId} : {}),
       });
     },
     async load({source,firmwareId,remoteSource,controllerId,prepareSource=prepareDownloadSource,recoverSource=recoverDownloadSource},signal) {

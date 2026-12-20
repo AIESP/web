@@ -1,5 +1,7 @@
 import {firmwareEntry} from './firmware/source-navigation.js';
 import {peripheralRoute,tracePeripheral} from './system/peripheral-context.js';
+import {playgroundPreset} from './playground/presets.js';
+import {courseScenarios} from './playground/scenario-catalog.js';
 
 // Resolve the guide from the active project. The picker never guesses the
 // drivetrain from a controller name or the suffix of a mechanical part.
@@ -17,6 +19,17 @@ export function guideTargets(project){
     }
     return {id,name:context.name,role:context.roleLabel,path:firmwareEntry(target),drives};
   });
+}
+
+// The project is the source of truth. A camera preview or a previous visit
+// to this dialog does not apply a starting point or complete a trial.
+export function guideVenue(config,tr){
+  const preset=playgroundPreset(config?.id);
+  if(!preset)return null;
+  const scenario=courseScenarios(preset).find(item=>item.id===config.scenarioId);
+  const name=tr(...preset.name);
+  return scenario?name+' · '+tr('已设起点','Applied start')+' · '+tr(...scenario.name)
+    :name+' · '+tr('尚未设置起点','No start selected');
 }
 
 export function openWorkflowGuide({project,document,text,button,tr,onNavigate}){
@@ -78,12 +91,21 @@ export function openWorkflowGuide({project,document,text,button,tr,onNavigate}){
     row.append(select,action(tr('查看驱动与供电','Inspect drive and power'),()=>({step:'drive',...drives[select.selectedIndex]})));
     wiring.append(row);
   }
-  const configured=Boolean(workspace?.playground?.id&&workspace.playground.id!=='none');
+  const venue=guideVenue(workspace?.playground,tr);
   const trial=section(tr('做一次场地测试','Run a field trial'),tr(
     '选好场地和测试项目，先记录一次静止状态。回到起点后再记录行驶，停车后对比两次位移。计时结束只会停止记录。',
     'Select a course and record a stationary baseline. Reset the start, drive, stop and compare displacement. A timer only ends recording.'));
-  trial.append(action(configured?tr('打开当前场景','Open current scene'):tr('选择测试场地','Choose a venue'),()=>({step:'scene'})));
-  if(configured)trial.append(action(tr('场地测试','Field trials'),()=>({step:'trials'})));
+  const controls=text('div','v3-guide-actions');
+  controls.append(action(venue?tr('打开当前场景','Open current scene'):tr('选择测试场地','Choose a venue'),()=>({step:'scene'})));
+  if(venue){
+    trial.append(text('p','v3-guide-project',venue));
+    controls.append(action(tr('场地测试','Field trials'),()=>({step:'trials'})),
+      action(tr('照片与视频','Photos and video'),()=>({step:'camera'})),
+      action(tr('环境与光照','Environment and lighting'),()=>({step:'environment'})));
+    trial.append(text('p','',tr('保存项目会保留起点、环境和自定义机位。测试记录请在刷新前下载 CSV 或 JSON。',
+      'Saving the project keeps the start, conditions and custom cameras. Download trial results as CSV or JSON before reloading.')));
+  }
+  trial.append(controls);
   const more=section(tr('搭建自己的设备','Build your own device'),tr(
     '点页头的项目名，选「另存为副本」保留原项目。也可以新建「舵机与车轮」，从单主控练习接线、串口指令和角度反馈。',
     'Open the project menu and save a copy to preserve the original. Or create Servo and wheel to explore wiring, serial commands and angle feedback with one controller.'));

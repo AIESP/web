@@ -1,4 +1,5 @@
 import {UNCALIBRATED_MODEL_NOTICE} from './model-scale.js';
+import {accessoryIndex} from './catalog-selection.js';
 // A source-backed planning surface. No guest runtime or firmware loader is used here.
 const PAGE_SIZE=25,STORAGE_KEY='esp-online-tester:accessory-plan:v1';
 const collectionNames={unit:'Unit','for-stick':'For Stick','for-stack':'For Stack','for-atom':'For Atom','for-chain':'For Chain'};
@@ -22,9 +23,12 @@ export function accessoryPreviewLinkLabel(entry) {
 }
 const catalogued=item=>strings(item.catalogIds).length>0;
 const supportText=item=>typeof item.support==='string'?supportNames[item.support]||item.support:item.support?.label||supportNames[item.support?.status]||(catalogued(item)?'已收录':'待适配');
-export function filterAuditListings(listings,{search='',collection='',protocol='',support='',scope=''}={}) {
+export function filterAuditListings(listings,{search='',collection='',protocol='',support='',scope=''}={},findAccessories) {
   const query=search.trim().toLocaleLowerCase();
-  return listings.filter(item=>(!collection||item.collection===collection||strings(item.collections).includes(collection))&&(!scope||strings(item.skuCategories).includes(scope))&&(!protocol||strings(item.protocols).includes(protocol))&&(!support||(support==='catalogued'?catalogued(item):!catalogued(item)))&&(!query||[item.title,item.id,item.handle,...strings(item.skus),...strings(item.connectors),...strings(item.protocols),...strings(item.notes)].join(' ').toLocaleLowerCase().includes(query)));
+  // Keep literal storefront/notes search and all planner filters. Synonyms
+  // apply to linked catalog IDs, never to an arbitrary SKU in a family.
+  const ids=query&&findAccessories?new Set(findAccessories(query).map(item=>item.id)):null;
+  return listings.filter(item=>(!collection||item.collection===collection||strings(item.collections).includes(collection))&&(!scope||strings(item.skuCategories).includes(scope))&&(!protocol||strings(item.protocols).includes(protocol))&&(!support||(support==='catalogued'?catalogued(item):!catalogued(item)))&&(!query||ids&&strings(item.catalogIds).some(id=>ids.has(id))||[item.title,item.id,item.handle,...strings(item.skus),...strings(item.connectors),...strings(item.protocols),...strings(item.notes)].join(' ').toLocaleLowerCase().includes(query)));
 }
 export function officialPairAssessment(listing,hostSku) {
   const conflicts=(listing.officialIncompatibilities||[]).filter(pair=>pair.hostSku===hostSku&&strings(listing.skus).includes(pair.layerSku));
@@ -120,8 +124,9 @@ async function initialize() {
   const accessoryFor=id=>accessories.find(item=>item.id===id||item.id===getDefinition(id)?.catalogId);
   const currentFilter=()=>({search:$('audit-search').value,collection:$('collection-filter').value,protocol:$('protocol-filter').value,support:$('support-filter').value,scope:$('scope-filter').value});
 
+  let findAccessories;
   function renderAudit() {
-    const items=filterAuditListings(audit.listings,currentFilter()),pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));page=Math.min(page,pages-1);
+    const items=filterAuditListings(audit.listings,currentFilter(),findAccessories),pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));page=Math.min(page,pages-1);
     $('audit-count').textContent=`${items.length} / ${audit.listings.length} 个商品条目${audit.uniqueSkuCount?` · 全部 ${audit.uniqueSkuCount} 个独立 SKU`:''}`;$('page-count').textContent=`${page+1} / ${pages}`;$('previous-page').disabled=page===0;$('next-page').disabled=page>=pages-1;
     const rows=$('audit-rows');rows.replaceChildren();
     for(const item of items.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)){
@@ -234,6 +239,7 @@ async function initialize() {
   if(results[0].status==='fulfilled'&&Array.isArray(results[0].value.listings))audit=results[0].value;else failures.push('审计清单暂不可用');
   if(results[1].status==='fulfilled'&&Array.isArray(results[1].value.hosts)&&Array.isArray(results[1].value.definitions))connections=results[1].value;else failures.push('连接资料暂不可用');
   if(results[2].status==='fulfilled'&&Array.isArray(results[2].value.items))accessories=results[2].value.items;else failures.push('配件模型目录暂不可用');
+  findAccessories=accessoryIndex(accessories);
   if(results[3].status==='fulfilled'&&typeof results[3].value.analyzeConnectionTopology==='function')analyze=results[3].value.analyzeConnectionTopology;else failures.push('连接分析引擎暂不可用');
   if(results[4].status==='fulfilled'&&Array.isArray(results[4].value.items)){products=results[4].value.items;for(const product of products){const option=element('option','',product.name);option.value=product.id;$('audit-host').append(option);}}
   for(const collection of audit.collections||[]){const value=collection.id||collection.collection,option=element('option','',collectionNames[value]||collection.name||value);option.value=value;$('collection-filter').append(option);$('collection-counts').append(element('span','',`${collectionNames[value]||value} · ${collection.count}`));}

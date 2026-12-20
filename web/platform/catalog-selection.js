@@ -1,4 +1,5 @@
 import {firmwaresForProduct} from './firmware-target.js';
+import {buildAccessoryQuery} from './accessory-search.js';
 const collator = new Intl.Collator('zh-CN', {numeric:true,sensitivity:'base'});
 const manufacturerCollator = new Intl.Collator('en', {numeric:true,sensitivity:'base'});
 export function manufacturerLabel(name) {
@@ -74,9 +75,10 @@ export function productIdentityLabel(product) {
   const knownRevision = revision && !/^(?:unspecified|unknown)(?:\b|;)|^(?:未注明|未知)(?:$|[;；、，])/i.test(revision);
   return [manufacturerLabel(product.manufacturer),product.family?.name,product.sku,knownRevision ? `硬件：${revision}` : null].filter(Boolean).join(' / ');
 }
+const identityText = item => [item.name,item.manufacturer,...(Array.isArray(item.manufacturerAliases)?item.manufacturerAliases:[]),item.family?.name,item.family?.id,item.sku,item.id,item.module,item.chip,item.hardwareRevision,item.providers?.['lilygo-spark']?.productId,...(Array.isArray(item.aliases)?item.aliases:[])].filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
 export function searchProducts(products, query) {
   const words = String(query).normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
-  return orderProducts(products.filter(isPickerProduct).filter(item => { const text = [item.name,item.manufacturer,...(Array.isArray(item.manufacturerAliases)?item.manufacturerAliases:[]),item.family?.name,item.family?.id,item.sku,item.id,item.module,item.chip,item.hardwareRevision,item.providers?.['lilygo-spark']?.productId,...(Array.isArray(item.aliases)?item.aliases:[])].filter(Boolean).join(' ').normalize('NFKC').toLowerCase(); return words.every(word => text.includes(word)); }));
+  return orderProducts(products.filter(isPickerProduct).filter(item => { const text = identityText(item); return words.every(word => text.includes(word)); }));
 }
 export const accessoryBrand = item => item.manufacturer || 'DIY';
 export const accessoryInterface = item => item.connector?.type || '未标注';
@@ -85,8 +87,17 @@ export const accessoryInterfaces = items => [...new Set(items.map(accessoryInter
 export function filterAccessories(items, {brand='', connector=''} = {}) {
   return items.filter(item => (!brand || accessoryBrand(item) === brand) && (!connector || accessoryInterface(item) === connector)).sort((a,b) => collator.compare(a.name,b.name));
 }
+export function accessoryIndex(items,{agent=false}={}) {
+  const entries = items.filter(isPickerProduct).map(item => ({...item, manufacturer:accessoryBrand(item),
+    module:[item.controller,accessoryInterface(item),item.connector?.protocol].filter(Boolean).join(' ')}));
+  // The reference tool also searches public descriptions and keeps catalog
+  // order. Local DIY definitions never leave the browser through this index.
+  return agent
+    ? buildAccessoryQuery(entries,item=>[identityText(item),item.description,item.runtime?.board].filter(Boolean).join(' '))
+    : buildAccessoryQuery(orderProducts(entries), identityText);
+}
 export function searchAccessories(items, query) {
-  return searchProducts(items.map(item => ({...item, manufacturer:accessoryBrand(item), module:[item.controller,accessoryInterface(item),item.connector?.protocol].filter(Boolean).join(' ')})),query);
+  return accessoryIndex(items)(query);
 }
 export function firmwareGroups(firmwares, productOrId, defaultId) {
   const product=typeof productOrId==='string'?{id:productOrId}:productOrId;

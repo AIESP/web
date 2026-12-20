@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createAgentSession} from '../web/platform/v3/agent/session.js';
-import {createToolDiscovery} from '../web/platform/v3/agent/tool-discovery.js';
+import {createToolDiscovery,taskFocus} from '../web/platform/v3/agent/tool-discovery.js';
+import {createPartReview,partAdvice} from '../web/platform/v3/agent/part-review.js';
 import {createCommandRegistry} from '../web/platform/v3/commands.js';
 import {createMemoryProjectMetadata} from '../web/platform/v3/project-storage.js';
 import {createTaskCheckpointStore,validateSettledTaskCheckpoint} from '../web/platform/v3/agent/task-checkpoints.js';
@@ -251,4 +252,135 @@ test('a color request offers mesh inspection and editing on the first turn even 
     assert(!enabled.includes('firmware_build'));
     assert(discovery.search({query:'换色'}).exposed.includes('model_mesh_edit'));
   }
+});
+
+test('discovery charges only the selected schemas, but rejects an oversized selection before sending',async()=>{
+  const f=fixture(),requests=[];
+  const session=await createAgentSession({...f,wasmBytes,toolDiscovery:true,provider:{complete:async request=>{requests.push(request);return answer;}}});
+  try{
+    assert(bytes(f.definitions())>65536);
+    const prompt='检查项目 unusual_capability_20 unusual_capability_37';
+    assert.equal((await session.run(prompt,{maxContextBytes:65536})).status,'completed');
+    assert(bytes(requests[0])<65536&&bytes(requests[0])>4096);
+    for(const options of [{maxContextBytes:4096},{toolDiscovery:false,maxContextBytes:65536}]){
+      assert.equal((await session.run(prompt,options)).error?.code,'CONTEXT_BUDGET');
+    }
+    assert.equal(requests.length,1);
+    assert.equal((await session.checkpoint()).config.tools.length,f.definitions().length);
+  }finally{session.dispose();f.registry.close();}
+});
+
+test('exact IDs expose one schema, repeated results are short and Chinese lap searches are consistent',()=>{
+  const definitions=['model_mesh_color','model_mesh_edit','model_context','playground_lap_run','playground_lap_status','playground_lap_stop','firmware_build']
+    .map(name=>({name,description:'A detailed tool description for '+name}));
+  const d=createToolDiscovery(definitions,{prompt:'能跑一圈吗，先别开车'});
+  assert.deepEqual(d.snapshot().enabledNames,['playground_lap_status']);
+  const a=d.search({query:'model_mesh_color'}),b=d.search({query:'model_mesh_color'});
+  assert.deepEqual(a.exposed,['model_mesh_color']);
+  assert.deepEqual(a.exposed,b.exposed);
+  assert(bytes(b)<bytes(a));
+  assert(d.search({query:'跑一圈'}).exposed.includes('playground_lap_run'));
+  assert.deepEqual(d.providerRequest({finalTurn:true}).tools,[]);
+});
+
+test('the requested action takes precedence over a product name or a surface',()=>{
+  const definitions=['model_save','model_context','model_mesh_color','model_kit_mounts','project_read_file',
+    'firmware_build','sticker_surfaces','sticker_place_svg','accessory_test_targets','system_mount_targets'].map(name=>({name}));
+  for(const [prompt,expected] of [
+    ['为秒表做一个外壳','model_save'],['把秒表的外壳改成黄色','model_mesh_color'],
+    ['给秒表添加贴纸','sticker_place_svg'],['添加贴纸到外壳上','sticker_surfaces'],
+    ['Add a sticker to the case','sticker_place_svg'],['添加舵机到支架上','system_mount_targets'],
+    ['在 U3 拆下主控，不动固件','model_kit_mounts'],['实现秒表，保留模型','firmware_build'],
+    ['在主控实现秒表固件，保留电路和所有连接','project_read_file'],
+  ]){
+    const names=createToolDiscovery(definitions,{prompt}).snapshot().enabledNames;
+    assert(names.includes(expected),prompt);
+    if(!expected.startsWith('model_'))assert.equal(createPartReview(prompt),null,prompt);
+  }
+  assert(!taskFocus('Write a switch case in the source file').create);
+});
+
+test('mesh coverage hints retain valid JSON and never widen a scoped edit or turn opacity into color',()=>{
+  const parts=['左前腿','右前腿','左前腿臂','右前腿臂','车轮'].map((name,i)=>({name,nodeId:'part-'+i}));
+  const context={name:'model_context',ok:true,stage:'executed',value:{models:[{id:'robot',colorParts:parts,nextOffset:null}]}};
+  const applied=(group,color='#ffff00',other={})=>({name:'model_mesh_color',ok:true,stage:'applied',value:{id:'robot',
+    parts:group.map(({nodeId})=>({nodeId,effectiveColor:color})),...other}});
+  const expected={id:'robot',nodeIds:parts.slice(0,4).map(p=>p.nodeId)};
+  for(const prompt of ['前腿改成 #FFFF00','前腿改成 #FFFF00，保留固件','前腿改成 #FFFF00，不改固件']){
+    const r=createPartReview(prompt);
+    r.record(context);
+    const input={messages:[{role:'tool',name:context.name,content:JSON.stringify(context)}]};
+    assert.deepEqual(JSON.parse(partAdvice(input,r).messages[0].content).matchingPartsWithoutReceipt,expected);
+    assert.deepEqual(JSON.parse(input.messages[0].content),context);
+    r.record(applied(parts,null,{opacityOnly:true}));
+    assert.equal(r.unconfirmed,true);
+    assert.deepEqual(r.missing,expected);
+    r.record(applied(parts,'#000000'));
+    assert.deepEqual(r.missing,expected);
+    r.record(applied(parts.slice(0,2)));
+    assert.equal(r.unconfirmed,true);
+    assert.deepEqual(r.missing.nodeIds,['part-2','part-3']);
+    r.record(applied(parts.slice(2,4)));
+    assert.equal(r.unconfirmed,false);
+  }
+  for(const prompt of ['仅把左前腿改成黄色','前腿改成黄色，保留右前腿臂','除了车轮改成黄色','part-1 改成黄色']){
+    const review=createPartReview(prompt);review.record(context);
+    assert.equal(review.missing,null,prompt);
+  }
+  const opacity=createPartReview('前腿改成半透明');
+  opacity.record(context);
+  opacity.record(applied(parts));
+  assert.equal(opacity.unconfirmed,true);
+  opacity.record(applied(parts,null,{opacityOnly:true,parts:parts.map(p=>({...p,effectiveOpacity:.5}))}));
+  assert.equal(opacity.unconfirmed,false);
+  const create=createPartReview('新增绿色支架');
+  create.record({name:'model_part_set',ok:false,stage:'rejected'});
+  assert(create.unconfirmed);
+  create.record({name:'model_save',ok:true,stage:'applied'});
+  assert.equal(create.unconfirmed,false);
+});
+
+test('argument hints identify only trusted schema fields, never rejected input values',async()=>{
+  const f=fixture();
+  try{
+    f.registry.register({name:'nested',description:'Nested dimensions',mutates:false,inputSchema:{type:'object',required:['parts'],properties:{parts:{type:'array',items:{
+      type:'object',required:['width'],additionalProperties:false,properties:{width:{type:'number',minimum:.001,maximum:1}}
+    }}}}},()=>{throw Error('Invalid args accepted');});
+    for(const [part,expected] of [[{},'missing required fields width'],[{width:'sensitive-value'},'must have type number'],[{width:2},'outside the allowed range'],[{width:1,'sensitive-value':'sensitive-value'},'accepts only width']]){
+      const actual=await f.registry.execute('nested',{parts:[part]});
+      assert.equal(actual.error?.code,'INVALID_ARGUMENTS');
+      assert(actual.error.message.includes('arguments.parts[0]'));
+      assert(actual.error.message.includes(expected));
+      assert(!actual.error.message.includes('sensitive-value'));
+    }
+  }finally{f.registry.close();}
+});
+
+test('verification offers serial checks without needing extra directory turns',()=>{
+  const f=fixture();
+  try{
+    const names=prompt=>createToolDiscovery(f.definitions(),{prompt}).snapshot().enabledNames;
+    for(const prompt of ['请编译当前固件，验证串口输出','Check UART0 output of the firmware']){
+      assert.ok(names(prompt).includes('run_assert_serial'),prompt);
+      assert.ok(names(prompt).includes('run_read'),prompt);
+    }
+    assert.ok(!names('仅改固件中的串口文字，不要验证串口输出').includes('run_assert_serial'));
+    const runtime=names('实现秒表固件。保留启动日志，请编译，在仿真中装载本次固件并启动，验证串口输出。');
+    for(const name of ['firmware_build','firmware_load','run_start','run_assert_serial'])assert.ok(runtime.includes(name),name);
+  }finally{f.registry.close();}
+});
+
+test('focused file edits retain a project fallback and discovery without initial build or whole-file tools',()=>{
+  const defs=['project_context','project_list_files','project_read_file','project_write_file','project_replace_text','firmware_build','run_start','firmware_load'].map(name=>({name}));
+  for(const prompt of ['修改固件的启动文字，保留其他逻辑，不用编译','Edit the source without compiling',
+    '在 app_main 添加一行注释，不编译','将启动文字改成 READY，不用编译，不要运行固件']){
+    const d=createToolDiscovery(defs,{prompt});
+    assert.deepEqual(d.snapshot().enabledNames,['project_context','project_read_file','project_replace_text']);
+    assert(d.search({names:['project_list_files']}).exposed.includes('project_list_files'));
+  }
+  for(const prompt of ['修改固件请编译','修改固件这一步不用编译，随后请编译验证']){
+    assert(createToolDiscovery(defs,{prompt}).snapshot().enabledNames.includes('firmware_build'));
+  }
+  for(const prompt of ['只读，报告串口内容','Read-only: inspect the source.'])assert.ok(taskFocus(prompt).readOnly);
+  for(const prompt of ['请编写读取只读寄存器的固件','Show a read-only view in the app.'])assert.ok(!taskFocus(prompt).readOnly);
 });

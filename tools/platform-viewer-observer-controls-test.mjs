@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {deferredResizeNotice,pageScriptLocations} from '../web/platform/error-ui.js';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
 import {createViewerObserverCamera} from '../web/platform/viewer-observer-camera.js';
 import {createViewerObserverControls} from '../web/platform/viewer-observer-controls.js';
@@ -126,4 +127,63 @@ test('part editing requires an editable selection and observation exits editing 
   fire(button('移动部件'),'click');assert.equal(mode,'move');
   fire(button('观察'),'click');assert.equal(mode,'observe');assert.equal(button('观察').getAttribute('aria-pressed'),'true');
   assert.deepEqual(f.cameraController.getView(),before);
+});
+
+test('background resize keeps toolbar height stable and releases keys until foreground input',t=>{
+  const f=fixture();t.after(f.dispose);
+  f.controls.setMode('free');
+  fire(f.canvas,'keydown',{code:'KeyW'});assert.equal(f.frames.size,1);
+  const pose=f.cameraController.getView();
+  f.doc.hidden=true;fire(f.doc,'visibilitychange');f.controls.sync();
+  assert.equal(f.controls.element.hidden,false);
+  assert.equal(f.controls.isFree(),false);
+  assert.equal(f.frames.size,0);
+  assert.equal(fire(f.canvas,'keydown',{code:'KeyW'}).defaultPrevented,false);
+  f.advance(1000);
+  f.doc.hidden=false;fire(f.doc,'visibilitychange');
+  assert.equal(f.controls.isFree(),true);
+  assert.equal(f.controls.element.hidden,false);
+  f.advance(16);assert.deepEqual(f.cameraController.getView(),pose);
+  fire(f.canvas,'keydown',{code:'KeyW'});assert.equal(f.frames.size,1);
+  f.allow(false);f.controls.sync();assert.equal(f.controls.element.hidden,true);
+  f.controls.dispose();f.doc.hidden=true;fire(f.doc,'visibilitychange');assert.equal(f.mount.children.length,0);
+});
+
+test('only native window resize deferrals bypass the page failure dialog',()=>{
+  const win={};
+  for(const message of ['ResizeObserver loop completed with undelivered notifications.','ResizeObserver loop limit exceeded']){
+    const event={message,target:win,isTrusted:true,error:null};
+    assert.equal(deferredResizeNotice(event,win),true);
+    assert.equal(deferredResizeNotice({...event,lineno:0,colno:0},win),true);
+    for(const change of [{target:{}},{isTrusted:false},{lineno:23},{colno:1},{error:Error(message)},{error:0},
+      {message:message+' Other error'},{message:'Script error.'},{message:'Slow connection'}])
+      assert.equal(deferredResizeNotice({...event,...change},win),false);
+  }
+});
+
+test('page error locations keep local source positions only, without project paths, queries or duplicated frames',()=>{
+  const base='https://studio.test/web/platform/?lang=zh-CN';
+  const script=base.split('?')[0]+'v3/workbench.js?debug=private';
+  const event={filename:script,lineno:1120,colno:22};
+  const stack=[
+    'Error: text containing https://studio.test/web/platform/pseudo.js:2:3',
+    '    at run ('+script+':1120:22)',
+    '    at async open ('+script+':1130:3)',
+    '    at https://studio.test/web/platform/app.js?v=42:1620:19',
+    'run@https://studio.test/web/platform/v3/panels.js:4:7',
+    '@https://studio.test/web/platform/scene-view.mjs:5:10',
+    '    at file:///tmp/private/test.js:5:3',
+    '    at https://other.test/web/platform/foreign.js:2:2',
+    '    at https://studio.test/web/platform-external/private.js:30:40',
+    '    at https://studio.test/web/platform/%20name.js:5:3',
+  ].join('\n');
+  assert.deepEqual(pageScriptLocations({stack},event,base),[
+    'workbench.js:1120:22','workbench.js:1130:3','app.js:1620:19','panels.js:4:7','scene-view.mjs:5:10',
+  ]);
+  const many=Array.from({length:20},(_,i)=>'    at '+script+':'+(i+1)+':1').join('\n');
+  assert.equal(pageScriptLocations({stack:many},null,base).length,6);
+  const opaqueError={get stack(){throw Error('unreadable');}};
+  assert.deepEqual(pageScriptLocations(opaqueError,event,base),['workbench.js:1120:22']);
+  assert.deepEqual(pageScriptLocations(opaqueError,{filename:'not a URL',lineno:1},base),[]);
+  assert.deepEqual(pageScriptLocations(null,undefined,base),[]);
 });

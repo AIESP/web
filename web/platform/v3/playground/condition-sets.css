@@ -1,0 +1,20 @@
+.v3-condition-sets {
+  display:grid; gap:7px; min-width:0; padding-bottom:10px; border-bottom:1px solid var(--line);
+  color:var(--ink,inherit); font-size:12px; line-height:1.5; overflow-wrap:anywhere;
+}
+.v3-condition-sets[hidden],.v3-condition-sets [hidden],.v3-condition-message:empty { display:none }
+.v3-condition-sets p { margin:0; font-size:11px; color:var(--muted) }
+.v3-condition-choices,.v3-condition-actions { display:flex; gap:5px; flex-wrap:wrap }
+.v3-condition-sets .v3-button { min-width:0; min-height:32px; padding:5px 6px; font-size:11px; white-space:normal; flex:1 1 auto }
+.v3-condition-choices .v3-button { color:var(--green-dark); background:var(--green-soft,#edf7ef); border-color:var(--active-border,#bdd5c5) }
+.v3-condition-choices .v3-button:enabled:hover { border-color:var(--green) }
+.v3-condition-preview { display:grid; gap:6px; min-width:0; padding:8px; background:var(--well,#f4f7f5); border:1px solid var(--line); border-radius:6px }
+.v3-condition-preview dl {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 6px; min-width:0; max-height:14rem;
+  overflow:auto; margin:0; font-size:11px; font-variant-numeric:tabular-nums;
+}
+.v3-condition-preview dt { color:var(--secondary,#53675d) }
+.v3-condition-preview dd { margin:0; text-align:end; font-weight:500 }
+.v3-condition-preview .v3-condition-lamp { grid-column:1/-1; text-align:start }
+.v3-condition-preview dl:empty { display:none }
+@media(max-width:767px),(pointer:coarse){ .v3-condition-sets .v3-button { min-height:44px; font-size:12px } }

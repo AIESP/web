@@ -11,6 +11,38 @@ const parameterSteps = {
   rainIntensity:.05,snowIntensity:.05,roadWetness:.05,
 };
 
+// Match the renderer and the supported vehicle adapters. In particular,
+// rain alone does not change road grip, and pressure is a readout.
+const impacts = {
+  lightingLux:['调节场景和相机画面的环境亮度。太阳和其他光源可单独调整。','Sets ambient light for the scene and cameras. Adjust the sun and other lights separately.'],
+  windDirectionDeg:['风吹向的方向以场地为准，0° 沿 −Z，90° 沿 +X。','Wind flows along the course axes, toward −Z at 0° and +X at 90°.'],
+  visibilityM:['改变场景和相机画面的雾浓度，激光雷达仍按几何距离测量。','Changes fog in the scene and cameras. LiDAR still measures geometric distances.'],
+  rainIntensity:['调节画面中的雨量。模拟湿滑路面请另调「路面湿滑程度」。','Sets visible rainfall. Adjust Road wetness separately for slippery surfaces.'],
+  snowIntensity:['降雪越强，画面中的雪花越多，道路接触摩擦越小。','More snow adds visible flakes and reduces road contact friction.'],
+  roadWetness:['数值越大，模拟路面的接触摩擦越小。','Higher values reduce contact friction on simulated road surfaces.'],
+  waterLevelM:['改变水面高度，也会改变物体的浸没深度和浮力。','Changes the surface height, immersion depth and buoyancy.'],
+  waterPressureKpa:['用于估算水下压力。浮力按浸没体积计算。','Sets the reference for underwater pressure readings. Buoyancy depends on submerged volume.'],
+  currentMps:['水流沿场地 −Z 方向作用于浸入水中的部分。','Current flows toward −Z and acts on submerged parts.'],
+};
+const venueImpacts = {
+  ground:{
+    temperatureC:['地面有风时，按气温估算空气密度和风阻。','In windy conditions, air temperature affects air density and drag.'],
+    windSpeedMps:['有风时计算载具受到的风阻，设为 0 可关闭。','Enables aerodynamic drag on the vehicle. Set to 0 to turn it off.'],
+  },
+  air:{
+    temperatureC:['气温影响空气密度，参与飞行阻力计算。','Air temperature affects the air density used for flight drag.'],
+    windSpeedMps:['改变飞行器相对空气的速度，影响飞行阻力。','Changes the aircraft’s speed relative to the air and thus its drag.'],
+  },
+  water:{
+    temperatureC:['气温影响露出水面的部分所受的空气阻力。','Air temperature affects drag on parts above water.'],
+    windSpeedMps:['风作用于露出水面的部分。水下请调「水流速度」。','Wind acts above the surface. Adjust Current for underwater flow.'],
+    visibilityM:['影响水下相机画面。「清晰旁观」只改善旁观画面。','Affects underwater camera images. Clear observer only brightens and clarifies observer views.'],
+  },
+};
+export function parameterImpact(venue,key,tr) {
+  return tr(...(venueImpacts[venue]?.[key] ?? impacts[key]));
+}
+
 export function mountEnvironmentFields({container,create,button,tr,onApply}) {
   const doc = container.ownerDocument;
   const format = new Intl.NumberFormat(doc.documentElement.lang || undefined,{maximumFractionDigits:3});
@@ -47,7 +79,7 @@ export function mountEnvironmentFields({container,create,button,tr,onApply}) {
     }
   }
 
-  function range(title,min,max,step,onValue,name) {
+  function range(title,min,max,step,onValue,name,description) {
     const label = create('label',null,'v3-field v3-playground-range');
     const caption = create('span',null,'v3-playground-range-head');
     const output = create('output',null,'v3-playground-range-value');
@@ -57,6 +89,12 @@ export function mountEnvironmentFields({container,create,button,tr,onApply}) {
     if (name) input.name = name;
     caption.append(create('span',title),output);
     label.append(caption,input);
+    if(description){
+      const note=create('small',description,'v3-muted v3-parameter-impact');
+      note.id='v3-impact-'+name;
+      input.setAttribute('aria-describedby',note.id);
+      label.append(note);
+    }
     function paint(value) {output.value = format.format(value);}
     input.addEventListener('input',()=>{
       paint(input.valueAsNumber);
@@ -75,15 +113,17 @@ export function mountEnvironmentFields({container,create,button,tr,onApply}) {
 
   function renderParameters() {
     const keys = Object.keys(draft.parameters).filter(key=>key!=='backlight'&&Object.hasOwn(PLAYGROUND_FIELDS,key));
-    if (keys.length!==parameterInputs.size || keys.some(key=>!parameterInputs.has(key))) {
-      parameters.replaceChildren();
+    if (parameters.dataset.venue!==draft.id || keys.length!==parameterInputs.size || keys.some(key=>!parameterInputs.has(key))) {
+      parameters.dataset.venue=draft.id;
+      parameters.replaceChildren(create('p',tr('松开滑杆即应用。载具接入场地物理后，才能观察受力和运动变化。',
+        'Release a slider to apply. To observe forces and motion, connect a vehicle to course physics.'),'v3-muted v3-parameter-guide'));
       parameterInputs.clear();
       for (const key of keys) {
         const {min,max} = PLAYGROUND_FIELDS[key];
         const field = range(parameterTitle(key),min,max,parameterSteps[key]??'any',value=>{
           draft.parameters[key] = value;
           dirty = true;
-        },key);
+        },key,parameterImpact(draft.id,key,tr));
         parameterInputs.set(key,field);
         parameters.append(field.label);
       }

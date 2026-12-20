@@ -1,4 +1,5 @@
 import {isFirmwareSourcePath} from './client.js';
+import {controllerIdentity} from '../controller-identity.js';
 
 // Source scopes can outlive their last controller. Never bind a retained folder
 // to the primary by accident. Shared sources keep the user's chosen controller.
@@ -9,6 +10,25 @@ export function sourceBinding(project, path, activeId = 'primary') {
     scopes.find(item => !item.root);
   const owners = targets.filter(item => item.firmwareScopeId === scope?.id).map(item => item.id);
   return {root:scope?.root, scopeId:scope?.id, owners, controllerId:owners.includes(activeId) ? activeId : owners[0]};
+}
+
+// Resolve hardware names once per search. Looking up a full controller context
+// for every matching line would repeatedly clone the same sources and models.
+export function sourceMatchLabels(project, getProduct, tr) {
+  const targets = project.controllers?.targets ?? [{id:'primary'}];
+  const identities = targets.map(target => controllerIdentity(
+    target.id === 'primary' ? {...target,scene:project.scene} : target, getProduct));
+  const names = new Map(identities.map(({id,name}) => {
+    const duplicate = identities.some(item => item.id !== id && item.name === name);
+    return [id,duplicate ? `${name} (${id})` : name];
+  }));
+  return path => {
+    const {owners} = sourceBinding(project,path);
+    if (!owners.length) return {state:'unassigned',label:tr('无关联主控 · 仅编辑','Unassigned · edit only')};
+    const labels = owners.map(id => names.get(id));
+    if (owners.length > 1) return {state:'shared',label:tr('共享源码 · '+labels.join('、'),'Shared source · '+labels.join(', '))};
+    return {state:'assigned',label:tr('主控 · ','Controller · ')+labels[0]};
+  };
 }
 
 export function firmwareEntry(target) {

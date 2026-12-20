@@ -2,13 +2,13 @@ import {projectError} from './project.js';
 
 export const MAX_SERIAL_COMMANDS=8;
 const bytes=new TextEncoder();
-const ports=new Set(['uart0','uart1','usb']);
+export const GUEST_SERIAL_PORTS=Object.freeze(['uart0','uart1','usb']);
 const labelOk=s=>typeof s==='string'&&s.trim()&&s.length<=24&&!/[\u0000-\u001f\u007f]/.test(s);
 
 export function normalizeSerialCommands(items){
   if(!Array.isArray(items)||items.length>MAX_SERIAL_COMMANDS)throw projectError('INVALID_SERIAL_COMMANDS','Up to eight serial commands per controller.');
   return items.map(item=>{
-    if(!labelOk(item?.label)||item.labelEn!==undefined&&!labelOk(item.labelEn)||!ports.has(item.port)
+    if(!labelOk(item?.label)||item.labelEn!==undefined&&!labelOk(item.labelEn)||!GUEST_SERIAL_PORTS.includes(item.port)
       ||typeof item.data!=='string'||!item.data.trim()||bytes.encode(item.data).length>128||
       !/^[^\u0000-\u001f\u007f]+(?:\r\n?|\n)?$/u.test(item.data)){
       throw projectError('INVALID_SERIAL_COMMANDS','Supply a label and one line up to 128 UTF-8 bytes including its line ending.');

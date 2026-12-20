@@ -53,13 +53,20 @@ async page => {
   const next=before.device.logicVoltageV===3.2?3.3:3.2;
   await precise.fill(String(next));
   await precise.press('Tab');
-  await page.waitForFunction(async ({expected,...args})=>(await aiespWorkbench.execute('system_observe',args)).device.logicVoltageV===expected,
-    {controllerId:chassis.id,instanceId,expected:next});
+  const waitForVoltage=expected=>page.evaluate(async({expected,...args})=>{
+    const end=performance.now()+5000;
+    do{
+      const state=await aiespWorkbench.execute('system_observe',args);
+      if(state.device.logicVoltageV===expected)return;
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    }while(performance.now()<end);
+    throw Error('Voltage change did not reach the selected controller');
+  },{controllerId:chassis.id,instanceId,expected});
+  await waitForVoltage(next);
   const slider=page.getByRole('slider',{name:'设置 VCC',exact:true});
   assert(Number(await slider.inputValue())===next,'Numeric adjustment and slider share actual voltage readback');
   await slider.evaluate((input,value)=>{input.value=String(value);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));},before.device.logicVoltageV);
-  await page.waitForFunction(async ({expected,...args})=>(await aiespWorkbench.execute('system_observe',args)).device.logicVoltageV===expected,
-    {controllerId:chassis.id,instanceId,expected:before.device.logicVoltageV});
+  await waitForVoltage(before.device.logicVoltageV);
   const columns=await page.locator('.ps-runtime').evaluate(el=>new Set([...el.querySelectorAll(':scope > .ps-control:not([hidden])')].map(child=>Math.round(child.getBoundingClientRect().left))).size);
   assert(columns>1,'Wide mechanical panel uses multiple control columns');
   await page.evaluate(()=>aiespWorkbench.openPanel('mechanics').group.api.exitMaximized());

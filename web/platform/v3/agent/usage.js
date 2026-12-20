@@ -6,8 +6,8 @@ const fmt=n=>n.toLocaleString('en-US');
 export function workbenchUsageOptions(saved){
   const maxTurns=turns.includes(saved?.maxTurns)?saved.maxTurns:turns[0];
   const pauseEveryTokens=intervals.includes(saved?.pauseEveryTokens)?saved.pauseEveryTokens:null;
-  // The serialized request includes the whole local registry before discovery
-  // selects the much smaller set of schemas transmitted on this turn.
+  // Includes message history, receipts and the schemas selected for this turn.
+  // Discovery does not count unrelated tools in the local directory.
   return {maxTurns,maxOutputTokens:4096,maxContextBytes:256*1024,maxTotalTokens:null,pauseEveryTokens:pauseEveryTokens||null};
 }
 

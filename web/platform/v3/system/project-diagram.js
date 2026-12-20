@@ -277,7 +277,7 @@ function diagramLayout(graph,view,docked) {
 }
 
 /** A whole-project read-only view. Editing remains in the existing controller/system tools. */
-export function mountProjectConnectionDiagram({container,getProject,getCatalog=()=>({}),subscribe,onSelect=()=>{},onInspect,locale='zh-CN',
+export function mountProjectConnectionDiagram({container,getProject,getCatalog=()=>({}),subscribe,onSelect=()=>{},onInspect,onLocate,locale='zh-CN',
   scopeControllerId,getSystemOverride,compact=false,summaryHost}={}) {
   if(!container||typeof getProject!=='function')throw new TypeError('The connection diagram needs a container and project reader.');
   const doc=container.ownerDocument,win=doc.defaultView,tr=words(locale);
@@ -323,7 +323,11 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
   // joint, so keep separate, named actions for each driver.
   function driveRoutes(item){
     const from=(to,kind)=>graph.edges.filter(edge=>edge.to===to&&edge.kind===kind).map(edge=>graph.nodes.find(node=>node.id===edge.from));
-    const drivers=item.kind==='joint'?from(item.id,'actuator-joint'):item.kind==='actuator'?[item]:[];
+    // A joint on which a body is mounted drives that body. A joint for
+    // which it is the support does not establish such a drive route.
+    const joints=item.kind==='body'?from(item.id,'joint-child').filter(node=>node?.kind==='joint'):[];
+    const drivers=item.kind==='body'?joints.flatMap(node=>from(node.id,'actuator-joint')):
+      item.kind==='joint'?from(item.id,'actuator-joint'):item.kind==='actuator'?[item]:[];
     const routes=[];
     const add=(node,jointId)=>{
       if(node?.kind!=='device'||node.source==='draft'||routes.some(route=>route.nodeId===node.id&&route.jointId===jointId))return;
@@ -384,6 +388,9 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
         const suffix=routes.length>1?` · ${route.instanceId}`:'';
         heading.after(button(tr('查看驱动与供电','Inspect drive and power')+suffix,()=>onInspect(route)));
       }
+    }
+    if(onLocate&&item.source==='saved'&&['body','joint'].includes(item.kind)){
+      heading.after(button(tr('在机构运动中定位','Locate in mechanism'),()=>onLocate(selectionFor(item))));
     }
     if(docked&&item.from){
       const ends=[item.from,item.to].map(id=>graph.nodes.find(node=>node.id===id)).filter(Boolean);
@@ -484,7 +491,7 @@ export function mountProjectConnectionDiagram({container,getProject,getCatalog=(
     }
     const physical=graph.nodes.filter(node=>['joint','body'].includes(node.kind));
     if(physical.length){const details=make('details','pd-physical');details.append(make('summary','',tr(`全部刚体与关节 · ${physical.length}`,`All bodies and joints · ${physical.length}`)));for(const node of physical){
-      const entry=button(caption(node),()=>choose(node),'pd-relation-node');entry.dataset.nodeId=node.id;details.append(entry);
+      const entry=button(caption(node),()=>choose(node),'pd-relation-node');entry.dataset.nodeId=node.id;entry.dataset.kind=node.kind;details.append(entry);
     }body.append(details);}
     if(!body.children.length)body.append(make('p','pd-empty',tr('此范围未保存机械安装、执行器或传感器绑定。','No mechanical mounts, actuator or sensor bindings are saved in this scope.')));
     canvas.append(body);

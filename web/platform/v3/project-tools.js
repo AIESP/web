@@ -1,8 +1,11 @@
+import {publicRuntimeError,runFailure} from '../run-failure.js';
 import {lapControlsLocked} from '../stackoma-lap-entry.js';
 import {commandOutcome} from './commands.js';
 import {captureScene} from './agent/visual-tools.js';
 import {diffProjectFiles, projectError, safeProjectPath} from './project.js';
 import {createDefaultScene} from '../catalog.js';
+import {accessoryIndex} from '../catalog-selection.js';
+import {accessoryRole,actuatorQuery} from '../accessory-search.js';
 import {firmwaresForProduct} from '../firmware-target.js';
 import {MAX_STEP_CYCLES} from '../../wasm/guest-clock.mjs';
 import {mechanicalPartsByBody} from './models/mechanical-models.js';
@@ -10,14 +13,14 @@ import {tracePeripheral} from './system/peripheral-context.js';
 import {accessoryTestProject,accessoryTestStimuli,accessoryTestTargets,runAccessoryTest} from './accessory-tests.js';
 import {instantiateActuatorPreset,listActuatorPresets} from './system/actuator-presets.js';
 import {MAX_EXTERNAL_JOINT_TORQUE_NM} from './system/product-plant-spec.js';
-import {upsertParametricModel} from './models/parametric-model.js';
+import {roundCase,ROUND_DEVICE,caseFields} from './models/round-case.js';
+import {PART_GEOMETRY_HELP,partShapeFields} from './models/part-shapes.js';
+import {MODEL_SHAPES,upsertParametricModel} from './models/parametric-model.js';
 import {telemetryValues} from './signals.js';
-import {readSerialCommands,updateSerialCommands,MAX_SERIAL_COMMANDS} from './serial-commands.js';
+import {readSerialCommands,updateSerialCommands,MAX_SERIAL_COMMANDS,GUEST_SERIAL_PORTS} from './serial-commands.js';
 import {PROJECT_STARTERS} from './project-starters.js';
 import {TRIAL_METRICS} from './playground/trial.js';
-import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,normalizePlayground,playgroundPreset} from './playground/presets.js';
-import {resolveCourseScenario} from './playground/scenario-catalog.js';
-import {normalizeLights} from './playground/lighting.js';
+import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,plannedPlayground,playgroundPreset,conditionSetNames,conditionSetIds} from './playground/presets.js';
 import {ownsControllerRoster,describeControllerContext} from './controller-identity.js';
 import {materialFields} from './models/model-material.js';
 import {projectModelProductBindings} from './model-electronics.js';
@@ -31,7 +34,7 @@ const jsonObject = {type:'object',maxProperties:64};
 const textFile = {type:'string',maxLength:160_000};
 const vector=(length,low,high)=>({type:'array',items:{type:'number',minimum:low,maximum:high},minItems:length,maxItems:length});
 const modelPart=fields({
-  id:string(64),name:string(100),parentId:string(64),shape:option('box','sphere','cylinder'),sizeM:vector(3,.0005,1),
+  id:string(64),name:string(100),parentId:string(64),...partShapeFields(),sizeM:vector(3,.0005,1),
   positionM:vector(3,-1,1),rotation:vector(4,-1,1),...materialFields(),
 },['id','shape','sizeM']);
 const mountShape = extra => fields({
@@ -84,8 +87,15 @@ function describeFirmware(firmware) {
   };
 }
 
+function observedFirmware(firmware){
+  if(!firmware)return null;
+  return {...describeFirmware(firmware),segments:firmware.localLayout?.segments?.map(({offset,sha256})=>({offset,sha256}))};
+}
+
 export function summarizeRun(state) {
+  const lastError=state.status==='error' ? runFailure(state.lastError) ?? publicRuntimeError(state.lastError) : null;
   return {
+    ...(lastError ? {lastError} : {}),
     status:state.status, productId:state.scene?.productId ?? null, board:state.product?.runtime?.board ?? null,
     firmware:describeFirmware(state.firmware), time:state.stats?.time ?? null,
     cycles:state.stats?.cycles ?? null, frame:state.frame ?? null,
@@ -161,8 +171,8 @@ function misplacedNewline(path,source){
 
 export function registerWorkbenchTools({
   registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes, targets, meshTools,
-  openPanel,inspectObject,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,getStickerService=()=>null,getPlayground=()=>null,
-  setWorkbenchSpace,viewDevice,captureDevice,createStarter,saveLocalProject,downloadProject,downloadManual,applyAssembly,
+  openPanel,inspectObject,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,independentPositionM,fitModelAssembly,getStickerService=()=>null,getPlayground=()=>null,
+  setWorkbenchSpace,viewDevice,captureDevice,createStarter,saveLocalProject,downloadProject,downloadManual,applyAssembly,getAccessoryPreview,
 }) {
   const tools = [];
   const add = (name, description, inputSchema, handler, options={}) => {
@@ -193,6 +203,13 @@ export function registerWorkbenchTools({
   });
   const describeFiles = files => files.map(({path,addedLines,removedLines,startLine}) =>
     ({path,addedLines,removedLines,startLine}));
+  // Compare the committed project text with the intended final state. Do
+  // not send the file back to the model or imply a disk save or build.
+  function writeReceipt(files,operations){
+    const current=project().files;
+    const expected=new Map(operations.map(op=>[op.path,op.type==='deleteFile'?null:op.content]));
+    return describeFiles(files).map(file=>({...file,readBack:(current[file.path]??null)===expected.get(file.path)}));
+  }
   const sceneChange = (transaction,action,options) => runtimeAction(transaction,action,options);
   const playground = ()=>{
     const value=getPlayground();
@@ -242,14 +259,30 @@ export function registerWorkbenchTools({
     if(index!==source.lastIndexOf(oldText))throw projectError('TEXT_NOT_UNIQUE','Multiple matches. Include surrounding source lines to select one occurrence.');
     if(oldText===newText)throw projectError('NO_SOURCE_CHANGE','The replacement is identical. No file was changed.');
     const content=source.slice(0,index)+newText+source.slice(index+oldText.length);
-    const changes=apply([{type:'writeFile',path,content,expectedContent:source}],transaction);
-    return commandOutcome('applied',{files:describeFiles(changes.files),line:source.slice(0,index).split('\n').length});
+    const operations=[{type:'writeFile',path,content,expectedContent:source}];
+    const changes=apply(operations,transaction);
+    return commandOutcome('applied',{files:writeReceipt(changes.files,operations),line:source.slice(0,index).split('\n').length});
   },{mutates:true});
   add('project_write_file','Create a complete UTF-8 source file or intentionally replace the entire file. For a small edit use project_replace_text. Read existing files before updating.',fields({
     path:string(), content:textFile, expectedContent:{type:['string','null'],maxLength:160_000},
   },['path','content']),(input,transaction) => {
-    const changes = apply([{type:'writeFile',...input}],transaction);
-    return commandOutcome('applied',{files:describeFiles(changes.files)});
+    // Browser agents may create files without a preflight. An existing file
+    // needs either explicit compare-and-swap or a complete read in this run.
+    if(transaction.readSource){
+      const path=safeProjectPath(input.path),observed=transaction.readSource(path);
+      if(!Object.hasOwn(input,'expectedContent')){
+        if(Object.hasOwn(project().files,path)&&observed===undefined)
+          throw projectError('READ_BEFORE_WRITE','File unchanged. First read the complete file using project_read_file. For a partial read use project_replace_text on a short unique anchor.');
+        input.expectedContent=observed??null;
+      }else if(typeof observed==='string'&&observed===project().files[path]&&input.expectedContent!==observed){
+        // Reject the call. Only an unchanged, fully observed file lets us
+        // distinguish a bad precondition from an actual concurrent edit.
+        throw projectError('EXPECTED_CONTENT_MISMATCH','No change. Your expectedContent differs from the file you read. null is create-only. Recheck the path and file, then use project_replace_text with a unique anchor or omit expectedContent for a full rewrite after reading.');
+      }
+    }
+    const operations=[{type:'writeFile',...input}];
+    const changes=apply(operations,transaction);
+    return commandOutcome('applied',{files:writeReceipt(changes.files,operations)});
   },{mutates:true});
   add('project_apply_files','Apply an atomic set of source file writes or deletes. Each edit matches expectedContent.',fields({
     changes:{type:'array',minItems:1,maxItems:32,items:fields({
@@ -258,7 +291,7 @@ export function registerWorkbenchTools({
     },['type','path','expectedContent'])},
   },['changes']),({changes},transaction) => {
     const result = apply(changes,transaction);
-    return commandOutcome('applied',{files:describeFiles(result.files)});
+    return commandOutcome('applied',{files:writeReceipt(result.files,changes)});
   },{mutates:true});
   add('project_compare_source','Compare selected source text against the current file and return the changed line range.',fields({
     path:string(), previous:textFile,
@@ -309,13 +342,17 @@ export function registerWorkbenchTools({
     },{mutates:true,advancesEpoch:true});
   }
 
-  add('catalog_search','Search the installed controller, accessory, model or firmware catalog. Returned support fields are scoped to each entry.',fields({
+  let findAccessories;
+  add('catalog_search','Search the installed catalog in English or Chinese. Accessory roles describe hardware only. Check assembly_inspect before wiring. Use actuator_presets for generic simulated servos and motors.',fields({
     collection:option('controllers','accessories','models','firmware'),query:searchText, limit:integer(1,40),
   },['collection']),({collection,query='',limit=20}) => {
     const items = collection==='firmware' ? catalog.firmwares
       : collection==='accessories' ? catalog.accessories : catalog.products;
-    return items.filter(item => relevance(query,[item.id,item.name,item.sku,item.manufacturer,item.description,item.runtime?.board]))
-      .slice(0,limit).map(item => ({id:item.id, name:item.name, revision:item.revision ?? null,
+    const matches=collection==='accessories'
+      ? (findAccessories??=accessoryIndex(items,{agent:true}))(query)
+      : items.filter(item => relevance(query,[item.id,item.name,item.sku,item.manufacturer,item.description,item.runtime?.board]));
+    return matches.slice(0,limit).map(item => ({id:item.id, name:item.name, revision:item.revision ?? null,
+        ...(collection==='accessories'?{role:accessoryRole(item)??null,connector:item.connector?.type??null,simulation:item.model?.status??null}:{}),
         sku:item.sku ?? null, board:item.runtime?.board ?? null, support:item.runtime?.status ?? item.status ?? null,
         model:item.model?.id ?? item.model?.format ?? null, productIds:item.productIds ?? null,
         sources:(item.sources || []).slice(0,3).map(({title,url}) => ({title,url})),
@@ -347,8 +384,15 @@ export function registerWorkbenchTools({
       advancesEpoch:true,operations:[{type:'set',field:'system',value:{}}],
     });
   },{mutates:true,advancesEpoch:true});
-  add('assembly_inspect','Read the actual connection graph, port compatibility and pending applied revision.',fields(),
-    () => api.assemblyObserve(),{capabilities:['assembly']});
+  add('assembly_inspect','Read the connection graph, or pass a catalogId to preview Add on the primary draft without writing. A matching port does not prove firmware support.',fields({catalogId:string()}),
+    ({catalogId}) => {
+      if(!catalogId)return api.assemblyObserve();
+      const item=catalog.accessories.find(entry=>entry.id===catalogId);
+      if(!item)notFound('Use a catalog accessory ID, not an actuator preset.');
+      const preview=getAccessoryPreview?.();
+      return {catalogId,controllerId:'primary',productId:preview?.product?.id??null,simulation:item.model?.status??null,
+        proposedWiring:preview?.inspect(item)??{state:'unknown'}};
+    },{capabilities:['assembly']});
   add('assembly_add','Add an exact accessory ID to the existing connection editor draft.',fields({
     catalogId:string(),target:fields({nodeId:string(),portId:string()},['nodeId','portId']),
   },['catalogId']),({catalogId,target},transaction) =>
@@ -396,7 +440,10 @@ export function registerWorkbenchTools({
     const values=telemetryValues(state,'en').filter(row=>(!instanceId||instanceId===row.instanceId)&&(!id||row.id===id));
     return {controllerId,productId:state.scene?.productId??null,status:state.status,total:values.length,offset,signals:values.slice(offset,offset+limit)};
   });
-  add('run_read','Observe guest serial output, exact firmware, clock and signals. Omit controllerId to read the primary controller.',fields({controllerId:string(64)}),async ({controllerId}) => summarizeRun(await targetRuntime(controllerId).observe()));
+  add('run_read','Observe guest serial output, exact firmware, clock and signals. Omit controllerId to read the primary controller.',fields({controllerId:string(64)}),async ({controllerId}) => {
+    const state=await targetRuntime(controllerId).observe();
+    return {controllerId:controllerId??'primary',...summarizeRun(state),firmware:observedFirmware(state.firmware)};
+  });
   if (runtimes) {
     add('run_controllers','Read all controller identities, firmware digests, separate clocks and logical link counters.',fields(),()=>runtimes.observe());
     add('run_radio_link','Connect or disconnect a configured logical ESP-NOW link to test loss of communication.',fields({id:string(64),enabled:{type:'boolean'}},['id','enabled']),
@@ -430,20 +477,24 @@ export function registerWorkbenchTools({
   },['accelG','gyroDps']),(input,transaction) => sceneChange(transaction,()=>api.setRawImu(input)),
     {mutates:true,capabilities:['imu']});
   add('run_assert_serial','Verify a literal substring in the actual guest serial stream. Use fromNow=false for boot messages already in the current run, or true to require fresh serial after starting this check.',fields({
-    includes:string(300),port:option('uart0','uart1','usb'),timeoutMs:integer(1,120_000),fromNow:{type:'boolean'},controllerId:string(64),
+    includes:string(300),port:option(...GUEST_SERIAL_PORTS),timeoutMs:integer(1,120_000),fromNow:{type:'boolean'},controllerId:string(64),
   },['includes']),async ({includes,port,timeoutMs=15_000,fromNow=false,controllerId},transaction) => {
     try {
-      const result = await targetRuntime(controllerId).waitFor({serialIncludes:includes,port,timeoutMs,fromNow,signal:transaction.signal});
+      const result = await targetRuntime(controllerId).waitFor({serialIncludes:includes,port,serialPorts:GUEST_SERIAL_PORTS,
+        currentRunOnly:true,timeoutMs,fromNow,signal:transaction.signal});
       return commandOutcome('asserted',{
-        includes,port:port??'any',status:result.status, productId:result.scene?.productId ?? null,
-        firmware:describeFirmware(result.firmware), time:result.stats?.time ?? null,
+        controllerId:controllerId??'primary',includes,port:port??'any',fromNow,status:result.status, productId:result.scene?.productId ?? null,
+        firmware:observedFirmware(result.firmware),
+        time:result.stats?.time ?? null,
       });
     } catch (error) {
       if (transaction.signal.aborted) throw projectError('CANCELLED','The serial check was cancelled.');
       if (error.code==='WAIT_TIMEOUT') {
         throw projectError('WAIT_TIMEOUT',`The text did not appear in ${port ?? 'the guest serial stream'} within ${timeoutMs} ms${fromNow?' after this check started':''}.`);
       }
-      if (error.code==='WAIT_INTERRUPTED') throw projectError('WAIT_INTERRUPTED','The simulator stopped before the serial check matched.');
+      if (error.code==='WAIT_INTERRUPTED') throw projectError('WAIT_INTERRUPTED',error.details?.reason==='RUN_CHANGED'
+        ? 'The selected controller was reconfigured or reloaded. Run the serial check again for the new session.'
+        : 'The simulator stopped before the serial check matched.');
       throw error;
     }
   });
@@ -473,31 +524,42 @@ export function registerWorkbenchTools({
         body:response.body.slice(0,8192),truncated:response.body.length>8192};
     },{mutates:true});
   }
-  add('playground_presets','List built-in land, air and water courses and their environment controls.',fields(),()=>
+  // Only translate known catalogue and configuration failures. Do not
+  // forward native exceptions or arbitrary caller-supplied values to the agent.
+  function courseProblem(error){
+    if(error instanceof TypeError){
+      if(['INVALID_GROUND_SCENARIO','INVALID_PLAYGROUND_SCENARIO'].includes(error.code))
+        return projectError('INVALID_PLAYGROUND_SCENARIO','Use playground_course to look up a test, category or zone in this venue.');
+      if(error.code==='INVALID_PLAYGROUND_SENSOR')
+        return projectError(error.code,'Check the sensor, mount and sensor ID against the current playground.');
+      if(error.code==='INVALID_PLAYGROUND')
+        return projectError(error.code,'Check playground_presets for venue-specific parameters and condition sets. Use keepConditions only within the same venue. Specify one of conditionSet, keepConditions or explicit weather and lights.');
+    }
+    return error;
+  }
+  add('playground_presets','List land, air and water venues, controls and condition sets. conditionSets specifies the overrides and automatically toggles the sun at 100 lx.',fields(),()=>
     PLAYGROUND_IDS.map(id=>{
       const {name,features,defaults}=playgroundPreset(id);
-      return {id,name,features,defaults};
+      return {id,name,features,defaults,conditionSets:conditionSetNames(id)};
     }),{capabilities:['workbench']});
-  add('playground_configure','Select a land, air or water playground, a test scenario, environment, sensors or vehicle magnification. Selecting a new scenario applies its authored environmental conditions and starting pose. vehicleScale consistently scales the vehicle, mounts and contacts. Use none to clear.',fields({
-    id:option('none',...PLAYGROUND_IDS),parameters:fields(Object.fromEntries(Object.entries(PLAYGROUND_FIELDS).map(([key,{min,max}])=>
+  add('playground_configure','Apply a playground, start, environment, sensors or scale. A new scenario sets the starting pose and baseline conditions. To keep this venue’s weather and lights use keepConditions. Alternatively use a conditionSet from playground_presets while paused, or explicit parameters and lights. Use none to clear.',fields({
+    id:option('none',...PLAYGROUND_IDS),conditionSet:option(...conditionSetIds),keepConditions:{type:'boolean'},
+    parameters:fields(Object.fromEntries(Object.entries(PLAYGROUND_FIELDS).map(([key,{min,max}])=>
       [key,{type:'number',minimum:min,maximum:max}]))),
     lights:{type:'array',maxItems:8,items:jsonObject},sensors:{type:'array',maxItems:12,items:jsonObject},
     vehicleScale:{type:'number',minimum:1,maximum:30},scenarioId:{type:['string','null'],maxLength:64},
   },['id']),configurePlayground,{mutates:true,capabilities:['workbench']});
-  function configurePlayground({id,parameters,lights,sensors,vehicleScale,scenarioId},transaction){
+  function configurePlayground(changes,transaction){
     const workspace=project().workspace;
-    const prior=normalizePlayground(workspace.playground);
-    const same=prior?.id===id;
-    const selected=scenarioId&&(scenarioId!==prior?.scenarioId||!same)
-      ?resolveCourseScenario(scenarioId,playgroundPreset(id)):null;
-    const environment={...(selected?playgroundPreset(id).defaults:same?prior.parameters:{}),...selected?.environment,...parameters};
-    const selectedLights=selected&&lights===undefined ? normalizeLights(id,same?prior.lights:undefined)
-      .map(light=>light.type==='sun'?{...light,enabled:environment.lightingLux>=100}:light) : lights??(same?prior.lights:undefined);
-    const config=normalizePlayground(id==='none'?null:{id,parameters:environment,
-      lights:selectedLights,
-      vehicleScale:vehicleScale ?? (same?prior.vehicleScale:id==='ground'?10:1),
-      scenarioId:scenarioId===undefined ? (same?prior.scenarioId:null) : scenarioId,
-      sensors:sensors ?? (same?prior.sensors:prior?.sensors.filter(sensor=>sensor.mount.type==='vehicle'))});
+    let config;
+    try{config=plannedPlayground(workspace.playground,changes);}
+    catch(error){throw courseProblem(error);}
+    if(changes.conditionSet!==undefined||changes.keepConditions){
+      const vehicle=playground().vehicleSample();
+      if(timeline?.recording||vehicle.recording)throw projectError('TRIAL_IN_PROGRESS','Finish recording before changing conditions.');
+      if(['running','loading','disposed'].includes(vehicle.phase))
+        throw projectError('PLAYGROUND_PAUSE_REQUIRED','Pause the vehicle before changing conditions.');
+    }
     apply([{type:'set',field:'workspace',value:{...workspace,playground:config}}],transaction);
     return commandOutcome('applied',{playground:config});
   }
@@ -535,7 +597,7 @@ export function registerWorkbenchTools({
   },{capabilities:['workbench']});
   add('playground_lap_stop','Interrupt the active guided lap and request a confirmed stop. Does not start another lap. Manual driving is separate. Use scope="lap". Omit runRequestId unless targeting a specific request.',fields({scope:option('lap'),runRequestId:string(128)},['scope']),
     ({runRequestId},tx)=>tx.commit(()=>lapDriver().stop(runRequestId)),{mutates:true,capabilities:['workbench']});
-  add('playground_reset_start','Place the paused or ready course vehicle back at the selected scenario start. Preserve current environment, firmware, batteries and guest time. Interrupt an unfinished trial. Pause running firmware first.',fields(),
+  add('playground_reset_start','Return a paused or ready vehicle to the selected start, preserving environment, firmware, charge and guest time. Finish an active manual recording with playground_trial_finish or stop a guided lap with playground_lap_stop first. Pause running firmware with run_pause before resetting.',fields(),
     (_,transaction)=>transaction.commit(()=>playground().resetStart(transaction.assertCurrent)),{mutates:true,capabilities:['workbench']});
   add('playground_trial_start','Measure the simulated vehicle in native device metres, using simulated seconds. On ground use horizontalDisplacementM (default) to exclude suspension travel. Other courses default to distanceM (3D path). forwardDisplacementM measures signed travel along the initial heading. Bounds are inclusive. Omit bounds to record without grading. Optional durationS finishes on the first sample at or after that simulated time. Does not run or pause firmware.',fields({
     metric:option(...Object.keys(TRIAL_METRICS)),min:{type:'number'},max:{type:'number'},durationS:{type:'number',minimum:0.05,maximum:86400},
@@ -545,24 +607,35 @@ export function registerWorkbenchTools({
   add('playground_trial_read','Read the current vehicle sample and recent trial summaries. Supply an id to read a retained trace in pages. Distances are native device metres. Multiply by vehicleScale for course distances.',fields({
     id:integer(1,Number.MAX_SAFE_INTEGER),offset:integer(0,2048),limit:integer(1,100),
   }),args=>playground().readTrial(args),{capabilities:['workbench']});
-  add('playground_status','Read active course, physics, cameras and environment. Moving targets are bounded by limit; targetId selects one exact moving object. The browser API retains the full list.',fields({
-    positionM:vector(3,-5000,5000),targetId:string(64),limit:integer(1,24),
-  }),({positionM,targetId,limit=6})=>{
+  add('playground_status','Read course, physics, cameras and environment. Use scope selection alone for a compact start, conditions, observer preview (presentation.selection) and measurement.readings (device speed and scaled course coordinates). Otherwise limit bounds moving targets.',fields({
+    scope:option('selection','full'),positionM:vector(3,-5000,5000),targetId:string(64),limit:integer(1,24),
+  }),({scope,positionM,targetId,limit})=>{
+    if(scope==='selection'){
+      if(positionM!==undefined||targetId!==undefined||limit!==undefined)
+        throw projectError('INVALID_ARGUMENTS','Use scope selection alone. Omit scope for moving targets or position samples.');
+      return playground().observe(undefined,{selectionOnly:true});
+    }
     const state=playground().observe(positionM);
     const compact=value=>{
       if (!value?.movingTargets) return value;
       const targets=value.movingTargets;
-      const selected=targetId?targets.filter(item=>item.id===targetId):targets.slice(0,limit);
+      const selected=targetId?targets.filter(item=>item.id===targetId):targets.slice(0,limit??6);
       return {...value,movingTargets:selected,movingTargetCount:targets.length,omittedMovingTargets:targets.length-selected.length};
     };
     return {...state,course:compact(state.course),physics:state.physics.map(compact)};
   },{capabilities:['workbench']});
-  add('playground_course','Inspect land, air or water test areas. Search or paginate, read a scenario with a bounded object-ID sample and total count, or use objectId to inspect one actual contact proxy and its sampled pose. Omitted playgroundId uses the active course.',fields({
-    playgroundId:option(...PLAYGROUND_IDS),scenarioId:string(64),objectId:string(128),category:string(64),query:searchText,offset:integer(0,2000),limit:integer(1,12),
-  }),args=>playground().inspectCourse({...args,limit:args.limit??6}),{capabilities:['workbench']});
-  add('playground_view','Choose mode course for the active test area (entire lap), vehicle to locate, follow to track, or overview for the entire venue at map scale. Alternatively select a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
+  add('playground_course','Inspect land, air or water test areas. Search by name or zoneId without changing the project, paginate, read a scenario with a bounded object-ID sample and total count, or use objectId to inspect one actual contact proxy and its sampled pose. Omitted playgroundId uses the active course.',fields({
+    playgroundId:option(...PLAYGROUND_IDS),scenarioId:string(64),zoneId:string(64),objectId:string(128),category:string(64),query:searchText,offset:integer(0,2000),limit:integer(1,12),
+  }),args=>{
+    try{return playground().inspectCourse({...args,limit:args.limit??6});}
+    catch(error){throw courseProblem(error);}
+  },{capabilities:['workbench']});
+  add('playground_view','Use scenarioId to preview with the observer only. This keeps the actual start, conditions and vehicle unchanged. Choose mode course for the applied test area (entire lap), vehicle to locate, follow to track, or overview for the entire venue at map scale. Alternatively select a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
     mode:option('vehicle','follow','overview','course'),scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),observerClarity:{type:'boolean'},
-  }),args=>playground().viewCourse(args),{capabilities:['workbench']});
+  }),async args=>{
+    try{return await playground().viewCourse(args);}
+    catch(error){throw courseProblem(error);}
+  },{capabilities:['workbench']});
   if(captureDevice){
     add('workbench_capture','Screenshot only the visible 3D device or model view, including the assembly. No playground or running firmware required. For firmware pixels use run_capture. For a scene use playground_capture.',fields(),
       ()=>captureDevice(),{capabilities:['workbench']});
@@ -609,7 +682,8 @@ export function registerWorkbenchTools({
       throw error;
     }
   },{mutates:true});
-  add('actuator_presets','List generic simulation servos and geared motors, their connection requirements, and estimated physical parameters.',fields(),()=>listActuatorPresets({locale:'en'}));
+  add('actuator_presets','Find generic simulated servos or geared motors by Chinese or English name. Parameters are estimates. Use system_example or actuator_create, never assembly_add.',fields({query:searchText}),
+    ({query=''})=>actuatorQuery(listActuatorPresets({locale:'en'}))(query));
   add('actuator_create','Create an editable actuator specification from a preset, without applying it. Use its output in a valid system draft. For a brushed DC motor provide a distinct reverseChannel. For a position servo use the limits of its chosen revolute joint.',fields({
     presetId:string(80),id:string(64),jointId:string(64),pwmInstanceId:string(64),channel:integer(0,15),
     reverseChannel:integer(0,15),direction:{type:'integer',enum:[-1,1]},limitsRad:vector(2,-Math.PI,Math.PI),
@@ -624,11 +698,15 @@ export function registerWorkbenchTools({
     const size=product?.dimensions;
     const selectedCatalogDimensionsMm=size?.unit==='mm'&&[size.width,size.height,size.depth].every(Number.isFinite)?[size.width,size.height,size.depth]:null;
     return {productId:selected.productId,controllerId:selected.id,selectedController:selected,selectedCatalogDimensionsMm,
+      geometry:{shapes:MODEL_SHAPES,dimensions:PART_GEOMETRY_HELP,roundCase:{tool:'model_case_create',units:'mm',canAttach:matches&&selected.productId===ROUND_DEVICE},extrusion:{tool:'model_extrude',units:'mm',profiles:['rectangle','capsule','ellipse','polygon'],modes:['solid','frame','tray'],cut:'through plate or tray floor',singlePartStl:'model_part_stl'},partFrame:'parent-local',cylinderAxis:'Y',booleanSubtract:false,printMeshExport:false},
       presentation:matches?host:null,presentationControllerId:'primary',
       ...(!matches?{displayedHostPresentation:host,presentationUnavailableReason:'SELECTED_CONTROLLER_IS_NOT_DISPLAYED_HOST'}:{}),
       bindings:projectModelProductBindings(value).filter(binding=>binding.controllerId===selected.id),models:(value.models||[]).map(model=>{
       const {id,name,productId,anchor,jointId}=model;
-      if(model.kind!=='imported-mesh')return {id,name,productId,anchor,jointId:jointId??null};
+      if(model.kind!=='imported-mesh'){
+        const sketches=model.parts.filter(p=>p.shape==='extrusion').map(p=>({partId:p.id,name:p.name,mode:p.profile.mode}));
+        return {id,name,productId,anchor,jointId:jointId??null,...(sketches.length?{sketches}:{})};
+      }
       const page=model.nodes.slice(0,remainingNodes);
       remainingNodes-=page.length;
       const download=meshTools?.download?.(id);
@@ -637,17 +715,48 @@ export function registerWorkbenchTools({
         colorParts:meshParts(model,page),nextOffset:page.length<model.nodes.length?page.length:null};
     })};
   });
-  add('model_save','Create or replace a parametric mechanical assembly. Omit productId for an independent model in the assembly frame, or use the displayed product and an anchor for an attached part. Parts can name parentId within the model and use color #RRGGBB with optional opacity 0..1 or #RRGGBBAA. Dimensions/positions use metres, rotation uses xyzw quaternions; a body mount follows real physics, while unbound geometry has no collision until a body is explicitly created.',fields({
+  add('model_case_create','Create a NEW round housing and lanyard eye as editable parts. Use productId=m5stack-stopwatch only for a StopWatch host (fixed 52 × 15.6 mm with button and socket gaps). Omit productId for a detached case, default body 52 × 15.6 mm. Dimensions are mm including radial clearanceMm, wallMm, boreMm. Visual design only, no solid union or print verification.',fields({
+    id:string(64),name:string(100),productId:option(ROUND_DEVICE),...caseFields(),
+    color:{type:'string',pattern:'^#[0-9a-fA-F]{6}$'},
+  },['id']),(input,tx)=>{
+    const current=project();
+    if(current.models?.some(m=>m.id===input.id))throw projectError('MODEL_ID_IN_USE','Choose a new assembly ID. No existing part was changed.');
+    if(input.productId&&current.scene?.productId!==input.productId)throw projectError('INVALID_MODEL','The active host must be a StopWatch to use this fit.');
+    let saved;
+    try{
+      const model=roundCase(input,{independentPositionM,en:!globalThis.document?.documentElement?.lang?.startsWith('zh')});
+      saved=upsertParametricModel(current,model);
+    }catch(error){throw projectError('INVALID_MODEL',error.message);}
+    apply([{type:'set',field:'models',value:saved.models}],tx);
+    openPanel('models');
+    fitModelAssembly?.();
+    return commandOutcome('applied',{created:true,model:saved.model,render:compactModelPresentation(getModelPresentation())});
+  },{mutates:true});
+  add('model_save','Create or replace a parametric mechanical assembly. Omit productId for an independent model in the assembly frame, or use the displayed product and an anchor for an attached part. Parts can name parentId within the model and use color #RRGGBB with optional opacity 0..1 or #RRGGBBAA. Dimensions/positions use metres, rotation uses xyzw quaternions; a body mount follows real physics, while unbound geometry has no collision until a body is explicitly created. '+PART_GEOMETRY_HELP,fields({
     id:string(64),name:string(100),productId:string(128),anchor:option('top','origin'),
     jointId:string(64),positionM:vector(3,-1,1),rotation:vector(4,-1,1),scale:vector(3,.001,1000),mount:fields({bodyId:string(64)},['bodyId']),
     parts:{type:'array',items:modelPart,minItems:1,maxItems:24},
   },['id','name','parts']),(model,tx)=>{
+    const current=project();
+    const exists=current.models?.some(entry=>entry.id===model.id)===true;
+    if(tx.newAssembly&&exists)
+      throw projectError('MODEL_ID_IN_USE','Nothing was overwritten. Use a new unique model ID to create an assembly. For a new part in an existing assembly use model_part_set with a new part ID.');
+    if(exists&&tx.presentedPart&&!tx.presentedPart(model.id))
+      throw projectError('MODEL_READ_REQUIRED','Nothing was overwritten. For an addition choose a new ID. Before replacing an existing assembly, read the entire model with model_part_read using just modelId in a previous turn. For a color change edit only the target part.');
+    // For a new, unpositioned primitive, give the agent the same visible
+    // starting point as the editor. Never change an explicit pose or binding.
+    const [part]=model.parts;
+    if(tx.newAssembly&&model.parts.length===1&&!model.productId&&!model.mount&&!model.jointId&&
+        !model.anchor&&!model.positionM&&!model.rotation&&!model.scale&&!part.positionM&&!part.rotation&&!part.parentId){
+      const position=independentPositionM?.(part.sizeM);
+      if(position)model.positionM=position;
+    }
     let saved;
-    try { saved=upsertParametricModel(project(),model); }
+    try { saved=upsertParametricModel(current,model); }
     catch (error) { throw projectError('INVALID_MODEL',error.message); }
     apply([{type:'set',field:'models',value:saved.models}],tx);
     openPanel('models');
-    return commandOutcome('applied',{model:saved.model,render:compactModelPresentation(getModelPresentation())});
+    return commandOutcome('applied',{created:!exists,model:saved.model,render:compactModelPresentation(getModelPresentation())});
   },{mutates:true});
   if (meshTools) {
     add('model_mesh_inspect','Inspect GLB parts and transforms. effectiveColor and effectiveOpacity use the part override then the assembly setting. Null means original materials.',fields({
@@ -684,6 +793,7 @@ export function registerWorkbenchTools({
     const models=project().models ?? [];
     const model=models.find(model=>model.id===id);
     if (!model) notFound('This project has no model with that ID.');
+    if(tx.newAssembly&&!tx.createdHere?.(id))throw projectError('MODEL_ID_IN_USE','A new assembly task cannot remove an existing model.');
     if (model.kind==='imported-mesh' && meshTools) await meshTools.remove(id,tx);
     else apply([{type:'set',field:'models',value:models.filter(model=>model.id!==id)}],tx);
     return commandOutcome('applied',{id});

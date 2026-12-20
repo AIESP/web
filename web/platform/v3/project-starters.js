@@ -3,11 +3,13 @@ import {readTemplateAsset} from './examples/template-asset.js';
 import {readProjectZip} from './project-zip.js';
 
 const benchUrl=new URL('./examples/servo-bench/servo-bench.aiesp.zip',import.meta.url);
-const benchDigest='4494247047735c57e22ead30cac22274a7a8d3ba58b6f23766b6da69d270e62f';
+const benchDigest='b4e7d32d99c801e523b8360ac1c11bb72ee49dbfbcf5fab17e1e54680841afc1';
 export const PROJECT_STARTERS=['blank','copy','servo-bench','stackoma-v6','seeed-xiao-robot-kit'];
 
 async function readBench({fetchImpl,validateScene,onProgress}){
-  const bytes=await readTemplateAsset(benchUrl,{bytes:204937,sha256:benchDigest},{fetchImpl,onProgress});
+  const url=new URL(benchUrl);
+  url.searchParams.set('v',benchDigest.slice(0,12));
+  const bytes=await readTemplateAsset(url,{bytes:207361,sha256:benchDigest},{fetchImpl,onProgress});
   onProgress?.({phase:'verify'});
   const result=await readProjectZip(bytes,{validateScene});
   if(result.project.projectId!=='example-servo-bench')throw projectError('INVALID_EXAMPLE','Wrong bench project.');
