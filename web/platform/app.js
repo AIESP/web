@@ -5,6 +5,7 @@ import {appendPowerEnvironmentControls} from './power-environment-controls.js';
 import {mountThermalEnvironment} from './thermal-ui.js';
 import {currentLocale,t} from './i18n.js';
 import {firmwaresForProduct,firmwareTargetProduct} from './firmware-target.js';
+import {createConsoleRuns} from './console-runs.js';
 import {mountHardwareDiagnostics} from './hardware-diagnostics.js';
 import {mountAudioControls} from './audio-controls.js';
 import {mountCameraInput} from './camera-input-ui.js';
@@ -31,11 +32,11 @@ import {isC5Board,isSramOnlyBoard,isS2Board,isS31Board,validateAppImage} from '.
 import {installAutomation} from './automation.js';
 import {createSceneView, createHumanButtonController} from './scene-view.js';
 import {mountViewerLayout,visibleViewerOverlayRects,mountViewerHintLayout} from './viewer-layout.js';
-import {deviceStartHint} from './device-start-hint.js';
+import {deviceStartHint, isServoBenchFirmware} from './device-start-hint.js';
 import {installEmbedBridge} from './embed.js';
 import {createTransportUi, createKnowledgePanel, mountFirmwareUpdates, showFirmwareReferences} from './transport-ui.js';
 import {firmwareRunPolicy} from './firmware-policy.js';
-import {confirmFirmwareRun, buildRunIssueUrl} from './firmware-run-ui.js';
+import {confirmFirmwareRun, buildRunIssueUrl, redactIssueText} from './firmware-run-ui.js';
 import {recoverFirmwareDownload,firmwareRecoverySource} from './firmware-download-recovery.js';
 import {prepareBurnerSource} from './m5burner-download-ui.js';
 import {mountHeaderMenus} from './header-ui.js';
@@ -46,6 +47,7 @@ import {configureFirmwareRelay} from './firmware-relay.js';
 import {burnerProjectUrl} from './firmware-download-access.js';
 import {productOptionLabel, productIdentityLabel, productChronologyLabel, productFamilies, productFamilyGroups, manufacturerLabel, manufacturerNames, productsForManufacturer, firmwareGroups, firstFirmware} from './catalog-selection.js';
 import {mountDeviceSearch, mountAccessorySearch} from './device-search.js';
+import {accessorySelectionNote} from './accessory-search-ui.js';
 import {ALL_ACCESSORY_BRANDS,ALL_ACCESSORY_INTERFACES,accessoryBrowserChoices,accessorySearchPreference} from './accessory-selection.js';
 import {mountVisualVariantMenu} from './visual-variant-menu.js';
 import {encodeRecording, decodeRecording, validateRecording} from './recording.js';
@@ -82,6 +84,7 @@ let productChoiceManufacturer = '', productFamilyFilter = '', productChoiceTarge
 let imuLink, imuSceneSession = 0;
 let visualVariantMenu, lastRuntimeState, viewerLayout, c5WifiCompatUi;
 let localFiles = [], localSource = null, localSelectionToken = 0;
+const restoredBuilds = new WeakSet();
 let assemblyWorkbench,pageAutosave,pendingViewerRestore,localFileReference=null;
 let guidedLapStage=null;
 let deviceHint,chooseFirmware;
@@ -91,13 +94,14 @@ const gpsLookups = new Map(), gpsMessages = new Map();
 const heldKeys = new Map();
 const consoleBuffers = {usb: '', uart0: '', uart1: ''};
 const primaryUnread = new Set();
+const primaryRuns=createConsoleRuns(consoleBuffers);
 // V3 can pin the console to a secondary guest without moving the legacy UI
 // nodes. Primary events and saved page state always stay in their own buffer.
 let consoleView=null;
 const visibleBuffers=()=>consoleView?.buffers??consoleBuffers;
 function visibleSerial(port){
   const data=visibleBuffers()[port]??'';
-  return consoleView?.filter?consoleView.filter(data):data;
+  return consoleView?.filter?consoleView.filter(data,port):data;
 }
 function refreshConsolePorts(){
   const select=$('serial-port');
@@ -186,7 +190,7 @@ function appendConsole() {
     if (atBottom) output.scrollTop = output.scrollHeight;
   });
 }
-function log(message) { for (const port of Object.keys(consoleBuffers)) consoleBuffers[port] = (consoleBuffers[port] + message).slice(-65536); appendConsole(); }
+function log(message) { for (const port of Object.keys(consoleBuffers)) primaryRuns.append(port,message); appendConsole(); }
 // A controller can appear in several saved projects. Keep the displayed
 // project separate from the runtime device, which may switch first.
 let projectTransition=null;
@@ -215,12 +219,13 @@ function describeFailure(error) {
 function report(error,{kind='operation',event,explanation,retryOpen}={}) {
   error=error&&typeof error==='object'?error:{message:String(error||'未知错误')};
   if(expectedCancellation(error))return;
+  if(kind==='page')window.aiespWorkbench?.notePageIssue?.('exception');
   const failure = runFailure(error);
   const recovery = failure ? window.aiespWorkbench?.prepareRunRecovery?.(failure) : null;
   const message = explanation || describeFailure(error) || String(error);
   text('load-status', message);
   showFirmwareIssue(error);
-  log(`\n[${error.code || 'ERROR'}] ${error.message || message}\n`);
+  log('\n'+redactIssueText(`[${error.code || (kind==='page'?'PAGE_ERROR':'ERROR')}] ${error.message || message}`)+'\n');
   showErrorDialog({error,message,context:errorContext(error),kind,failure,recovery,
     project:activeProjectIdentity(),transition:projectTransition,event,retryOpen});
 }
@@ -409,7 +414,7 @@ function onRuntimeEvent(event) {
     if ($('capture-frame')) $('capture-frame').disabled = false;
   } else if (event.type === 'serial') {
     if (Object.hasOwn(consoleBuffers, event.source)) {
-      consoleBuffers[event.source] = (consoleBuffers[event.source] + event.data).slice(-65536);
+      primaryRuns.append(event.source,event.data);
       if (event.source === ($('serial-port')?.value || 'uart0')) appendConsole();
       else if(event.data&&!primaryUnread.has(event.source)){primaryUnread.add(event.source);if(!consoleView?.buffers)renderSerialActivity();}
     } else log(event.data);
@@ -437,7 +442,10 @@ function renderTransport() {
   if ($('clear-accessories')) $('clear-accessories').disabled = configurationBusy || !clearableAccessories?.length;
   const selected = currentCatalogFirmware();
   const lapLocked = lapControlsLocked(guidedLapStage,'run_start');
+  const benchProject = !frameCount && scene?.productId === 'm5stack-stopwatch' && !scene.firmware &&
+    v3ProjectServices?.project.controller.get();
   const hint = deviceStartHint({product:product(),status,canLoad,busy,sessionBusy,lapLocked,runAfterLoad,
+    servoBench:benchProject && isServoBenchFirmware({project:benchProject,status,firmware:loadedFirmware,restoredBuild:restoredBuilds.has(localSource)}),
     referenceOnly:selected && !selected.source,
     officialStopwatch:selected?.id === 'm5stack-stopwatch-official' && firmwareSourceMatches(selected.source,scene.firmware)});
   const start = $('start-runtime');
@@ -493,16 +501,18 @@ function renderTransport() {
     const label = status === 'configured' && (!executable || hint.chooseFirmware) ? hint.title : statuses[status] || status;
     badge.className = `runtime-badge ${status}`; badge.replaceChildren(element('span'), document.createTextNode(label));
   }
-  renderEmpty(hint);
+  renderEmpty(hint,benchProject);
   document.querySelectorAll('.device-button').forEach(button => { button.disabled = status !== 'running' || !!sceneView?.previewOnly; });
   transportUi?.refresh();
 }
-function renderEmpty(hint) {
+function renderEmpty(hint,benchProject) {
   if (!deviceHint || !product()) return;
   deviceHint.hidden = frameCount > 0;
   if (deviceHint.hidden) return;
   deviceHint.querySelector('#empty-title').textContent = hint.title;
   deviceHint.querySelector('#empty-description').textContent = hint.description;
+  deviceHint.toggleAttribute('data-bench-output',!!hint.benchOutput);
+  deviceHint.toggleAttribute('data-bench-motion',!!hint.benchOutput && !!benchProject.system?.plant?.joints?.some(joint=>joint.kind==='revolute'));
   if (chooseFirmware) chooseFirmware.hidden = !hint.chooseFirmware;
 }
 function mountDeviceHint(workbench) {
@@ -926,7 +936,20 @@ function defaultFirmware(next) {
 function allDefinitions() {
   const items = new Map([...catalog.accessories, ...localDefinitions, ...(scene.localAccessories || [])].map(item => [item.id, item])); return [...items.values()];
 }
-let accessoryChoiceProductId = '';
+let accessoryChoiceProductId = '', inspectedAccessoryId = '', lastAccessoryNote;
+function inspectAccessorySelection(id) {
+  inspectedAccessoryId=id;
+  const item=definition(id);
+  if(!item||!assemblyWorkbench)return;
+  // Sensor refreshes can repaint this panel many times per second.
+  const prior=lastAccessoryNote;
+  if(!prior||prior.item!==item||prior.productId!==scene.productId||prior.assembly!==scene.assembly||prior.applied!==scene.accessories){
+    const preview=assemblyWorkbench.accessoryPreview();
+    const note=accessorySelectionNote(item,preview.inspect(item));
+    lastAccessoryNote=preview.pending?null:{item,productId:scene.productId,assembly:scene.assembly,applied:scene.accessories,note};
+    text('accessory-filter-note',note);
+  }else text('accessory-filter-note',prior.note);
+}
 function renderAccessoryChoices(preferred = {}) {
   if (!$('accessory-select')) return;
   const sameProduct=accessoryChoiceProductId===scene.productId;
@@ -947,7 +970,8 @@ function renderAccessoryChoices(preferred = {}) {
   if(!choices.choices.length)selector.append(new Option('此分组暂无收录配件',''));
   selector.value=choices.id;selector.disabled=busy||status==='loading'||!choices.choices.length;
   $('add-accessory').disabled=busy||status==='loading'||!choices.id;
-  text('accessory-filter-note',choices.notice);
+  if(preferred.id || (sameProduct && inspectedAccessoryId && inspectedAccessoryId===choices.id))inspectAccessorySelection(choices.id);
+  else {inspectedAccessoryId='';lastAccessoryNote=null;text('accessory-filter-note',choices.notice);}
 }
 function renderAccessories() {
   renderAccessoryChoices();
@@ -990,7 +1014,7 @@ function renderAccessories() {
       toast('初始虚拟电源已保存，启动固件后生效。');
     }),
   });
-  if (!scene.accessories.length) list.append(element('p', 'empty-list', visualDevices.length?'配件已在拼搭草稿中；应用接线后，已适配的运行控件会显示在这里。':'连接 GPS、传感器，或设计自己的配件。'));
+  if (!scene.accessories.length && !v3ProjectServices) list.append(element('p', 'empty-list', visualDevices.length?'配件已在拼搭草稿中；应用接线后，已适配的运行控件会显示在这里。':'连接 GPS、传感器，或设计自己的配件。'));
   for (const instance of scene.accessories) {
     const item = definition(instance.catalogId); if (!item) continue;
     const route=physicalAccessoryRoute(product(),instance,item,scene,catalog),hub=route?.hub,rgb=route?.model==='sk6812-u003',angle=route?.control==='knob',environment=route?.control==='environment',light=route?.control==='illuminance',motion=route?.control==='motion';
@@ -1280,7 +1304,9 @@ function setupEvents() {
   searchButton?.addEventListener('click',()=>{currentControllerOperation=requestedControllerOperation;requestedControllerOperation=null;});
   requestControllerCatalog=(operation={action:'add'})=>{requestedControllerOperation=operation;searchButton?.click();};
   mountDeviceSearch({button:searchButton,products:catalog.products,onSelect:id=>{const operation=currentControllerOperation;currentControllerOperation=null;return action(()=>chooseProduct(id,false,operation));},onError:report});
-  mountAccessorySearch({button:$('search-accessories'),getItems:allDefinitions,onSelect:id=>{const item=definition(id);if(!item)return;renderAccessoryChoices(accessorySearchPreference(product(),item));$('add-accessory').focus();},onError:report});
+  mountAccessorySearch({button:$('search-accessories'),getItems:allDefinitions,
+    getActuators:()=>window.aiespWorkbench?.actuatorCatalog,getPreview:()=>assemblyWorkbench?.accessoryPreview(),
+    onSelect:id=>{const item=definition(id);if(!item)return;renderAccessoryChoices(accessorySearchPreference(product(),item));$('add-accessory').focus();},onError:report});
   bind('manufacturer-select', 'change', () => action(async () => { const choices = renderProductChoices($('manufacturer-select').value); if (choices.length) await chooseProduct(choices[0].id, true,{action:'legacy'}); }));
   bind('product-family-select', 'change', () => action(async () => {
     const choices = renderProductChoices($('manufacturer-select').value, {familyId:$('product-family-select').value,selectedId:scene.productId});
@@ -1315,7 +1341,7 @@ function setupEvents() {
   });
   bind('fullscreen', 'click', () => action(() => viewerLayout?.toggle()));
   bind('capture-frame', 'click', () => action(async () => { const frame = await runtime.capture({format: 'png'}); const link = element('a'); link.href = frame.dataUrl; link.download = `${scene.productId}-frame-${frame.frameNumber}.png`; link.click(); }));
-  bind('clear-console', 'click', () => { const buffers=visibleBuffers();for(const port of Object.keys(buffers))buffers[port]='';(consoleView?.unread??primaryUnread).clear();renderSerialActivity();text('serial-output',''); });
+  bind('clear-console', 'click', () => { const buffers=visibleBuffers();if(buffers===consoleBuffers)primaryRuns.clear();else for(const port of Object.keys(buffers))buffers[port]='';(consoleView?.unread??primaryUnread).clear();renderSerialActivity();text('serial-output',''); });
   for(const button of document.querySelectorAll('[data-copy-log]'))button.addEventListener('click',async()=>{
     const port=$('serial-port')?.value||'uart0',limit=button.dataset.copyLog;
     const result=prepareConsoleCopy(visibleSerial(port),limit==='all'?'all':Number(limit));
@@ -1338,6 +1364,7 @@ function setupEvents() {
   bind('add-accessory', 'click', () => action(() => addAccessory($('accessory-select').value)));
   bind('accessory-brand','change',()=>renderAccessoryChoices({group:ALL_ACCESSORY_INTERFACES}));
   bind('accessory-interface','change',()=>renderAccessoryChoices());
+  bind('accessory-select','change',()=>inspectAccessorySelection($('accessory-select').value));
   bind('clear-accessories','click',()=>action(async()=>{
     if(assemblyWorkbench){
       const {pending}=await assemblyWorkbench.edit({type:'clear'});
@@ -1416,6 +1443,7 @@ function reflectProjectFirmware(source,{productId}={}){
   if(!source){clearLocalFiles();reflectFirmwareSource();return;}
   localSelectionToken++;
   localSource=source;localFiles=source.files?[...source.files]:[source.file];localFile=localFiles[0]||null;
+  if (source.format==='build') restoredBuilds.add(source);
   for(const id of ['firmware-file','firmware-folder'])if($(id))$(id).value='';
   text('local-file-name',localFiles.length===1?localFiles[0].name:`已恢复 ${localFiles.length} 个项目固件文件`);
   text('local-build-status','已按项目内容摘要恢复本地固件；运行时仍会校验目标芯片、烧录布局与镜像。');
@@ -1432,8 +1460,16 @@ function recoverySnapshot(){
   const hub=source&&['m5burner','lilygo-spark'].includes(known.provider)?{url:source.manifestUrl||source.url,kind:source.manifestUrl?'manifest':'merged',sha256:source.sha256||'',productId:scene.productId,firmwareTargetId:known.sharedTargetId||scene.productId,lastUsedAt:Number.isFinite(known.lastUsedAt)?known.lastUsedAt:0,name:known.name||'',version:known.version||known.revision||'',provider:known.provider,deviceId:known.deviceId||'',firmwareId:known.firmwareId||'',...(source.bootMode?{bootMode:source.bootMode}:{}),...(source.archive?{archive:clone(source.archive)}:{})}:null;
   return {scene:clone(scene),ui:{dom:capturePageUi(document,window),firmwareTab,hub,remoteModeSelection:remoteModeSelection||null,manufacturer:productChoiceManufacturer,family:productFamilyFilter,viewer:pendingViewerRestore||{productId:$('scene-mount')?.dataset.visualProductId||scene.productId,state:sceneView.getPageView()},layout:viewerLayout?.getPageState(),assembly:assemblyWorkbench?.getViewState(),recording:recordingDocument,logs:Object.fromEntries(Object.entries(consoleBuffers).map(([port,value])=>[port,value.slice(-16384)])),files:localFileReference,localFileNames:localFiles.map(file=>file.name),wasRunning:status==='running'}};
 }
-async function restorePage(saved){
-  const ui=saved.ui;
+function restorePageLog(ui){
+  for(const port of Object.keys(consoleBuffers))if(typeof ui.logs?.[port]==='string')consoleBuffers[port]=ui.logs[port].slice(-65536);
+  log('[PAGE] 已恢复上次页面配置；固件保持未启动，串口内容为上次记录。\n');
+}
+async function restorePage(saved,{deferConsole=false}={}){
+  const ui=deferConsole?structuredClone(saved.ui):saved.ui;
+  if(deferConsole&&ui.dom?.inputs){
+    delete ui.dom.inputs['serial-port'];
+    delete ui.dom.inputs['serial-input'];
+  }
   if(ui.manufacturer===product().manufacturer){$('manufacturer-select').value=ui.manufacturer;renderProductChoices(ui.manufacturer,{familyId:ui.family===product().family?.id||!ui.family?ui.family:'',selectedId:scene.productId});}
   restorePageUi(document,window,ui.dom,{scroll:false});
   if(ui.hub){if(ui.hub.provider==='m5burner')burnerUi?.restore(ui.hub);else if(ui.hub.provider==='lilygo-spark')sparkUi?.restore(ui.hub);}
@@ -1446,9 +1482,8 @@ async function restorePage(saved){
   if(ui.viewer?.productId&&ui.viewer.state){pendingViewerRestore=ui.viewer;if(ui.viewer.productId!==scene.productId&&!visualVariantMenu?.select(ui.viewer.productId))pendingViewerRestore={productId:scene.productId,state:ui.viewer.state};restoreViewerPage();}
   viewerLayout?.restorePageState(ui.layout);
   if(ui.assembly)await assemblyWorkbench.restoreViewState(ui.assembly);
-  for(const port of Object.keys(consoleBuffers))if(typeof ui.logs?.[port]==='string')consoleBuffers[port]=ui.logs[port].slice(-65536);
+  if(!deferConsole)restorePageLog(ui);
   appendConsole();restorePageUi(document,window,ui.dom);sceneView.resize();
-  log('[PAGE] 已恢复上次页面配置；固件保持未启动，串口内容为上次记录。\n');
   text('load-status',configurationMessage('已恢复上次页面，点击启动以重新运行固件。'));
 }
 function pageStoreFor(params){
@@ -1481,10 +1516,10 @@ async function init(workbenchModules) {
   let restored, invalidRecording = false;
   const params = new URLSearchParams(location.hash.slice(1));
   const demo=workbenchModules&&!embedded?workbenchDemo(location.href):null;
-  const pageStore=demo?null:pageStoreFor(params),navigationType=performance.getEntriesByType('navigation')[0]?.type||(performance.navigation?.type===1?'reload':'navigate'),savedPage=canRecoverPage(location.hash,navigationType)?pageStore?.read():null;
+  const pageStore=demo||workbenchModules&&params.has('project')?null:pageStoreFor(params),navigationType=performance.getEntriesByType('navigation')[0]?.type||(performance.navigation?.type===1?'reload':'navigate'),savedPage=canRecoverPage(location.hash,navigationType)?pageStore?.read():null;
   // Register before component teardown: pagehide listeners on Window run in registration order.
   let pageRecoveryReady=false;
-  if(pageStore)pageAutosave=mountPageAutosave({window,snapshot:recoverySnapshot,store:pageStore,enabled:()=>pageRecoveryReady,onError:error=>{if(error?.code!=='PAGE_STATE_REVIEW_REQUIRED')toast('浏览器未能自动保存页面，请导出配置备份。',true);}});
+  if(pageStore&&!workbenchModules)pageAutosave=mountPageAutosave({window,snapshot:recoverySnapshot,store:pageStore,enabled:()=>pageRecoveryReady,onError:error=>{if(error?.code!=='PAGE_STATE_REVIEW_REQUIRED')toast('浏览器未能自动保存页面，请导出配置备份。',true);}});
   if (!savedPage&&params.has('scene')) {
     try { restored = decodeScene(params.get('scene')); validatePortable(restored); }
     catch (error) { restored = null; report(error); log('[SCENE] 无法加载共享配置，已回到默认设备。\n'); }
@@ -1592,11 +1627,14 @@ async function init(workbenchModules) {
   if (embedded) {
     if (product().runtime.status !== 'unavailable') text('empty-description', scene.firmware ? '点击启动，执行此场景中的固件。' : '可在工作台为此设备选择固件。');
   }
-  if(savedPage)await restorePage(savedPage);
+  if(savedPage)await restorePage(savedPage,{deferConsole:!!workbenchModules});
   if(pageStore){
-    const recovery=mountPageRecovery({statusNode:$('load-status'),menu:$('config-menu'),store:pageStore,snapshot:recoverySnapshot,download,onStatus:message=>{text('load-status',message);toast(message);},onContinue:()=>pageAutosave.schedule()});
+    const recovery=mountPageRecovery({statusNode:$('load-status'),menu:$('config-menu'),store:pageStore,snapshot:recoverySnapshot,download,onStatus:message=>{text('load-status',message);toast(message);},onContinue:()=>pageAutosave?.schedule()});
     window.addEventListener('pagehide',()=>recovery.dispose(),{once:true});
-    window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});pageRecoveryReady=true;pageAutosave.schedule();
+    window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
+    // A project has its own store. Do not write it over a legacy page while
+    // the V3 services are still establishing which project to activate.
+    pageRecoveryReady=!workbenchModules;pageAutosave?.schedule();
   }
   if(workbenchModules){
     connectionResize?.dispose();
@@ -1608,7 +1646,7 @@ async function init(workbenchModules) {
       return current;
     };
     const releaseViewInputs=async()=>{sceneView.releaseInputs();await releaseHumanInputs();};
-    const services=await createWorkbenchServices({api,catalog,getScene,onStartupProgress,deferDemoModel:true,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
+    const services=await createWorkbenchServices({api,catalog,getScene,getAccessoryPreview:()=>assemblyWorkbench?.accessoryPreview(),onStartupProgress,deferDemoModel:true,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
       prepareFirmwareSource:(source,options)=>prepareBurnerSource(source,options),
       recoverFirmwareSource:async(error,source)=>{
         if(!firmwareRecoverySource(error,source))return false;
@@ -1619,6 +1657,7 @@ async function init(workbenchModules) {
       defaultExample:!savedPage&&!restored&&!recordingDocument&&new URLSearchParams(location.search).get('example')!=='none',
       applyAssemblyGraph:apply=>assemblyWorkbench.apply({onApply:next=>configure(next,{configureProject:apply})}),
       viewportWidth:()=>document.documentElement.clientWidth,onError:report});
+    if(savedPage&&services.importingPage)restorePageLog(savedPage.ui);
     v3ProjectServices=services;
     renderTransport();
     const oldOverrides=window.aiespV3Services||{};
@@ -1637,7 +1676,7 @@ async function init(workbenchModules) {
     };
     phase('正在准备工作台…');
     const workbench=await mountV3Workbench({api,sceneView,networkMount,getScene,getCatalog:()=>({...catalog,accessories:allDefinitions()}),
-      actions:{beginProjectSwitch,setDeviceMode,consoleView:{set:setConsoleView,render:()=>{renderSerialActivity();appendConsole();}},configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
+      actions:{beginProjectSwitch,setDeviceMode,consoleView:{set:setConsoleView,render:()=>{renderSerialActivity();appendConsole();},runs:primaryRuns,selectProject(id){primaryRuns.select(id);primaryUnread.clear();renderSerialActivity();appendConsole();}},configure:next=>configure(next,{reflectSource:true}),validateScene:next=>validateScene(next,catalog),releaseViewInputs,
         bindWiringReview:assemblyWorkbench.bindWiringReview,resetWiringHistory:assemblyWorkbench.resetHistory,
         setGuidedLapStage:stage=>{guidedLapStage=stage;renderTransport();},
         start:doRun,
@@ -1702,7 +1741,10 @@ mountHeaderMenus();
 window.addEventListener('error',event=>{
   // Keep browser diagnostics and other listeners intact. This only controls
   // the workbench modal and the device log.
-  if(deferredResizeNotice(event,window))return;
+  if(deferredResizeNotice(event,window)){
+    window.aiespWorkbench?.notePageIssue?.('resize');
+    return;
+  }
   if(event.error||event.message)report(event.error||{code:'PAGE_ERROR',message:event.message},{kind:'page',event});
 });
 window.addEventListener('unhandledrejection',event=>{report(event.reason,{kind:'page'});});

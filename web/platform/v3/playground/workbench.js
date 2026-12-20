@@ -234,6 +234,39 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   image.alt=tr('仿真相机照片','Simulation camera still');image.hidden=true;
   const video=create('video');
   video.autoplay=true;video.muted=true;video.playsInline=true;video.controls=true;video.hidden=true;
+  // Share the current stream or snapshot. A larger view must not consume
+  // another camera slot, capture a later frame or request camera access.
+  const viewer=create('dialog',null,'v3-dialog v3-camera-preview');
+  const viewerHeader=create('header'),viewerTitle=create('h2');
+  viewerTitle.id='v3-camera-preview-title';
+  viewer.setAttribute('aria-labelledby',viewerTitle.id);
+  const shrink=button(tr('收起预览','Back to preview'),()=>viewer.close());
+  const stopVideo=button(tr('关闭视频','Close video'),closePreview);
+  viewerHeader.append(viewerTitle,shrink,stopVideo);
+  viewer.append(viewerHeader);
+  doc.body.append(viewer);
+  const enlarge=button(tr('放大预览','Enlarge preview'),()=>{
+    if(viewer.open||(!previewStream&&!previewImage))return;
+    viewerTitle.textContent=previewImage?captureInfo.textContent:cameraName(camera.value);
+    stopVideo.hidden=!previewStream;
+    const media=create(previewStream?'video':'img');
+    if(previewStream){
+      media.autoplay=true;media.muted=true;media.playsInline=true;media.controls=true;
+      media.srcObject=previewStream.mediaStream;
+    } else {
+      media.src=previewImage;media.alt=image.alt;
+    }
+    viewer.replaceChildren(viewerHeader,media);
+    viewer.showModal();
+  });
+  enlarge.setAttribute('aria-haspopup','dialog');
+  enlarge.hidden=true;
+  viewer.addEventListener('close',()=>{
+    if(viewer.open)return;
+    const media=viewer.querySelector('video');
+    if(media)media.srcObject=null;
+    viewer.replaceChildren(viewerHeader);
+  });
   const snapshot=button(tr('拍照','Take photo'),async()=>{
     closePreview();
     const epoch=previewEpoch,key=state.key;
@@ -247,7 +280,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       captureInfo.textContent=cameraName(shot.id)+' · '+(Number.isFinite(shot.simTimeS)
         ? tr('仿真时刻 ','Simulation time ')+shot.simTimeS.toFixed(3)+' s'
         : tr('仿真尚未开始','Simulation not started'));
-      captureInfo.hidden=false;
+      captureInfo.hidden=enlarge.hidden=false;
     }catch(error){if(epoch===previewEpoch&&key===state.key)throw error;}
     finally{snapshot.disabled=false;snapshot.textContent=tr('拍照','Take photo');}
   });
@@ -255,14 +288,15 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     if (previewStream) {closePreview();return;}
     closePreview();closeFeeds();
     previewStream=cameraService.stream({cameraId:camera.value,width:480,height:270,fps:8});
-    video.srcObject=previewStream.mediaStream;video.hidden=false;
+    video.srcObject=previewStream.mediaStream;video.hidden=enlarge.hidden=false;
     play.textContent=tr('关闭视频','Close video');
-    void video.play().catch(onError);
+    const epoch=previewEpoch;
+    void video.play().catch(error=>{if(epoch===previewEpoch){closePreview();onError(error);}});
   });
   const cameraBox=create('details',null,'v3-playground-disclosure v3-playground-camera');
   const cameraBody=create('div',null,'v3-playground-preview-body');
   const cameraActions=create('div',null,'v3-playground-commands');
-  cameraActions.append(snapshot,play);
+  cameraActions.append(snapshot,play,enlarge);
   cameraBody.append(cameraLabel,sourceHelp,cameraActions,captureInfo,video,image);
   cameraBox.append(create('summary',tr('照片与视频','Photos and video')),cameraBody);
   const gallery=create('section',null,'v3-playground-feeds');
@@ -360,7 +394,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const fly=button(tr('自由飞行','Free flight'),async()=>{
     await workbench.releaseViewInputs?.();
     stopTracking();course.markView(null);sceneView.startPlaygroundFlight();
-    camera.value='free';
+    setCameraSource('free');
   });
   const clarityLabel=create('label',null,'v3-playground-observer-clarity');
   const clarity=create('input');clarity.type='checkbox';clarity.checked=true;
@@ -376,7 +410,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   ];
   for(const [id,zh,en] of flightDirections) flightControls.append(button(tr(zh,en),()=>sceneView.movePlaygroundCamera(id),'v3-button v3-quiet'));
   flightControls.append(button(tr('退出自由飞行','Exit free flight'),()=>{
-    sceneView.stopPlaygroundFlight();if(camera.value==='free')camera.value='overview';
+    sceneView.stopPlaygroundFlight();if(camera.value==='free')setCameraSource('overview');
   },'v3-button'));
   flightControls.append(create('span',tr('拖动转头 · WASD 移动 · Q/E 升降 · 滚轮前后 · Esc 退出','Drag to look · WASD move · Q/E rise/lower · Scroll to move · Esc exit'),'v3-muted'));
   const mobileTrials=button(tr('场地测试','Course tests'),openTrials,'v3-button v3-mobile-trials');
@@ -399,12 +433,19 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
 
   function closePreview() {
     previewEpoch++;
+    if(viewer.open)viewer.close();
+    enlarge.hidden=true;
     previewStream?.close();previewStream=null;
     video.srcObject=null;video.hidden=true;
     play.textContent=tr('预览视频','Preview video');
     if (previewImage) URL.revokeObjectURL(previewImage);
     previewImage=null;image.removeAttribute('src');image.hidden=true;
     captureInfo.hidden=true;
+  }
+  function setCameraSource(id){
+    if(camera.value===id)return;
+    camera.value=id;
+    closePreview();updateCameraHelp();
   }
   function cameraName(id){
     const custom=state.config?.sensors.find(sensor=>sensor.type==='camera'&&sensor.id===id);
@@ -520,6 +561,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     ];
     camera.replaceChildren(...entries.map(([id,label])=>new Option(label,id)));
     if (entries.some(([id])=>id===selection)) camera.value=selection;
+    else if(selection)closePreview();
     updateCameraHelp();
   }
   function reportState() {
@@ -775,6 +817,15 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   }
   return {
     vehicleSample,setGuidedLapStage,
+    revealSettings(section){
+      const box=section==='camera'?cameraBox:environmentBox;
+      workbench.showResource('playground');
+      if(box.hidden){presetSelect.focus();return;}
+      box.open=true;
+      const summary=box.querySelector('summary');
+      summary.focus({preventScroll:true});
+      summary.scrollIntoView({block:'start'});
+    },
     startLapTrial:check=>startTrial({metric:'horizontalDistanceM'},check,'guided-lap'),
     finishLapTrial(id,result){
       const receipt=trials.finishLap(id,result);
@@ -795,7 +846,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       disposed=true;feedback.clear();
       offProject();offStage();offRuntimes();offPrimary();
       environment.dispose();conditionSets.dispose();rig.dispose();course.dispose();trialPanel?.dispose();trials.clear();
-      closePreview();closeFeeds();cameraService.dispose();
+      closePreview();viewer.remove();closeFeeds();cameraService.dispose();
       state.layer?.dispose();sceneView.setPlayground(null);
     },
   };

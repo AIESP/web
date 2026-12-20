@@ -3,6 +3,9 @@ import * as THREE from './vendor/three.module.min.js';
 export const OBSERVER_FOV_MIN=15;
 export const OBSERVER_FOV_MAX=110;
 const POLE=Math.PI/2-THREE.MathUtils.degToRad(.5);
+// Keep the model's diagonal at the orbit target at least 5% of the
+// shorter viewport dimension, independent of the model's physical units.
+const MIN_ORBIT_FRACTION=.05;
 const EPSILON=1e-10;
 const boundedNumber=value=>Number.isFinite(value)&&Math.abs(value)<=1e12;
 const finiteVector=value=>Array.isArray(value)&&value.length===3&&value.every(boundedNumber)
@@ -85,9 +88,13 @@ export function createViewerObserverCamera({camera,onChange=()=>{},rotateSpeed=.
     return direction.normalize();
   };
   const diagonal=()=>validBounds(bounds)?Math.max(.001,bounds.getSize(new THREE.Vector3()).length()):100;
-  const distanceLimits=()=>({min:Math.max(.0001,limits.minDistanceMm||diagonal()*.00005),
-    max:Math.max(diagonal()*2,Number.isFinite(limits.maxDistanceMm)?limits.maxDistanceMm:diagonal()*10000)});
   const tanHalfFov=()=>Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV()/2));
+  function distanceLimits() {
+    const size=diagonal(),aspect=Number.isFinite(camera.aspect)&&camera.aspect>0?camera.aspect:1;
+    const max=Number.isFinite(limits.maxDistanceMm)?limits.maxDistanceMm:
+      mode==='orbit'&&validBounds(bounds)?size/(2*tanHalfFov()*Math.min(1,aspect)*MIN_ORBIT_FRACTION):size*10000;
+    return {min:Math.max(.0001,limits.minDistanceMm||size*.00005),max:Math.max(size*2,max)};
+  }
   const currentBack=()=>{const back=eye().sub(target);return back.lengthSq()>EPSILON?back.normalize():camera.getWorldDirection(new THREE.Vector3()).negate();};
   const localPosition=position=>camera.parent?camera.parent.worldToLocal(position.clone()):position;
   const presentation=()=>({worldQuaternion:camera.getWorldQuaternion(new THREE.Quaternion()),viewOffset:camera.view?.enabled?{...camera.view}:null});
@@ -139,7 +146,14 @@ export function createViewerObserverCamera({camera,onChange=()=>{},rotateSpeed=.
     if(disposed)return false;
     const view=normalizedView(value);if(!view)return false;
     target.fromArray(view.targetMm);up.fromArray(view.up);camera.fov=view.fov;mode=view.mode;
-    apply(new THREE.Vector3(...view.eyeMm),target,{worldQuaternion:view.quaternion?new THREE.Quaternion(...view.quaternion):null,viewOffset:view.viewOffset});
+    // Old saved orbits could be thousands of model lengths away. Only
+    // constrain the radius, preserving the user's pan, orientation and FOV.
+    const position=new THREE.Vector3(...view.eyeMm);
+    if(mode==='orbit'&&validBounds(bounds)){
+      const {max}=distanceLimits();
+      if(position.distanceTo(target)>max)position.sub(target).setLength(max).add(target);
+    }
+    apply(position,target,{worldQuaternion:view.quaternion?new THREE.Quaternion(...view.quaternion):null,viewOffset:view.viewOffset});
     if(notify)return publish('restore');
     remember();return true;
   }
@@ -220,8 +234,11 @@ export function createViewerObserverCamera({camera,onChange=()=>{},rotateSpeed=.
 
   function dolly(factor) {
     if(disposed||!Number.isFinite(factor)||factor<=0||factor===1)return false;
-    const position=eye(),offset=position.clone().sub(target),range=distanceLimits(),distance=THREE.MathUtils.clamp(offset.length()*factor,range.min,range.max);
-    if(offset.lengthSq()<EPSILON||Math.abs(distance-offset.length())<EPSILON)return false;
+    const position=eye(),offset=position.clone().sub(target),range=distanceLimits(),current=offset.length();
+    // Resize and FOV changes keep the eye fixed. If that leaves it outside
+    // the new limits, never move in the opposite direction on the next scroll.
+    const distance=factor>1?Math.min(current*factor,Math.max(current,range.max)):Math.max(current*factor,Math.min(current,range.min));
+    if(offset.lengthSq()<EPSILON||Math.abs(distance-current)<EPSILON)return false;
     apply(target.clone().add(offset.setLength(distance)),target,presentation());return publish('dolly');
   }
 

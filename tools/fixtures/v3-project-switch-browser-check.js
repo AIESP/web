@@ -77,7 +77,15 @@ async page=>{
     }));
     try{
       await choose(bench);
-      await page.waitForFunction(async()=>(await navigator.locks.query()).pending.some(x=>x.name==='aiesp-projects:aiesp-projects-v1'),null,{timeout:5000});
+      await page.evaluate(async()=>{
+        const until=performance.now()+5000;
+        do{
+          const locks=await navigator.locks.query();
+          if(locks.pending.some(x=>x.name==='aiesp-projects:aiesp-projects-v1'))return;
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+        }while(performance.now()<until);
+        throw Error('No pending project lock for the selected target');
+      });
       check(await progress.isVisible()&&(await progress.innerText()).includes(bench),'No progress for a pending activation');
       await work();
     }finally{await page.evaluate(()=>{window.__releaseSwitch();delete window.__releaseSwitch;});}

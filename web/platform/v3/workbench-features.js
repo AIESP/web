@@ -7,6 +7,7 @@ import {mountAccessoryTests} from './accessory-tests-panel.js';
 import {mountProjectModels} from './models/model-preview.js';
 import {createProjectStickerService} from './project-stickers.js';
 import {mountActuatorCatalog} from './system/actuator-catalog-ui.js';
+import {benchBus} from './system/electronics.js';
 import {mountModelProducts} from './model-products.js';
 import {mountStackomaDrives} from './examples/stackoma-v6/drive-ui.js';
 import {hasStackomaV6Assembly} from './examples/stackoma-v6/products.js';
@@ -32,6 +33,19 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   let refreshSystemSelection=()=>{};
   const firmwareArgs=id=>project.controller.get().controllers ? {controllerId:id} : {};
   let testPanel,testOwner,testRuntime;
+  workbench.inspectRunSerial=(port,batch)=>showSerial('primary',port,batch);
+  function showSerial(id,port,batch){
+    if(!instruments.inspectSerial?.(id,port,batch)){
+      if(batch){
+        workbench.announce(tr('此批在该端口没有可查看的记录。可能没有输出、已清空或超出保留范围。','No retained output for this run on this port. It may have been silent, cleared or outside the buffer.'),true);
+        return;
+      }
+      workbench.announce(tr('串口已变化，请重新测试。','Serial source changed. Run the check again.'),true);
+      return;
+    }
+    showPanel('serial');
+    doc.getElementById('serial-port')?.focus({preventScroll:true});
+  }
   function bindTests(id,identity){
     if(!workbench.mounts.tests)return;
     const guest=runtimes.get(id);
@@ -41,14 +55,10 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     testOwner=key;testRuntime=guest;
     testPanel=mountAccessoryTests({container:workbench.mounts.tests,api:guest,
       project:accessoryTestProject(project.controller,id),controllerId:id,controllerName:identity.name,onError,
-      openSerial:workbench.consoleView?port=>{
+      serialRun:id==='primary'?()=>workbench.consoleView?.runs?.active:null,
+      openSerial:workbench.consoleView?(port,batch)=>{
         if(disposed||firmwareController!==id||testRuntime!==guest)return;
-        if(!instruments.inspectSerial?.(id,port)){
-          workbench.announce(tr('串口已变化，请重新测试。','Serial source changed. Run the check again.'),true);
-          return;
-        }
-        showPanel('serial');
-        doc.getElementById('serial-port')?.focus({preventScroll:true});
+        showSerial(id,port,batch);
       }:null});
   }
   cleanups.push(()=>testPanel?.());
@@ -647,6 +657,14 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
   if (systemMount) {
     const motion=workbench.mounts.motion;
     const openMotion=()=>{showPanel('motion');void ensureSystemPanel().catch(onError);};
+    const hint=workbench.mounts.device?.querySelector('#screen-empty');
+    if(hint&&workbench.consoleView){
+      const actions=create('div',null,'v3-bench-actions');
+      actions.append(button(tr('查看串口','View serial'),()=>showSerial('primary','uart0')),
+        button(tr('机构运动','Mechanism'),openMotion,'v3-button v3-bench-motion'));
+      hint.append(actions);
+      cleanups.push(()=>actions.remove());
+    }
     const container=create('div',null,'v3-product-system-mount');
     const targetRow=create('div',null,'v3-system-target');
     let codeDialog;
@@ -713,6 +731,16 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
       if(disposed||firmwareController!==id||systemPanelTarget!==id)return false;
       return panel?.inspectPeripheral(instanceId,jointId)??false;
     };
+    workbench.focusMotionObject=async (selection,{locate=false}={})=>{
+      const id=selection.controllerId;
+      if(locate)workbench.selectController(id,{focus:false,active:false});
+      const panel=await ensureSystemPanel();
+      if(disposed||firmwareController!==id||systemPanelTarget!==id)return false;
+      const selected=panel?.selectMotionObject(selection,{locate,notify:false});
+      if(locate&&selected)showPanel('motion');
+      else if(locate)workbench.announce(tr('当前预览与已保存的机构不一致。','The current preview differs from the saved mechanism.'));
+      return !!selected;
+    };
     const ensureSystemPanel=()=>{
       if (systemPanel && systemPanelTarget===firmwareController) return Promise.resolve(systemPanel);
       systemPending??=import('./system/system-panel.js').then(module=>{
@@ -739,6 +767,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
           }:null,
           attachCommands:container=>mountSerialCommands({container,project,controllerId:id,guest:runtimes.get(id),execute,create,tr,button,compact:true}),
           showPanel,onJointPick:(jointId,options)=>instruments.followJoint(id,jointId,options),
+          onMotionPick:selection=>workbench.focusMotionConnection?.({controllerId:id,...selection}),
           onJointSignal:jointId=>{instruments.inspect(id,jointId,'joint');showPanel('sensors');},
           onPeripheral:instanceId=>workbench.highlightObject(id,instanceId),
           onSignal:instanceId=>{instruments.inspect(id,instanceId);showPanel('sensors');},
@@ -797,7 +826,11 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
         const panel=await ensureSystemPanel();
         return panel?.configureActuator(id);
       }});
-      cleanups.push(()=>catalog.dispose());
+      workbench.actuatorCatalog={...catalog,target(){
+        const {name,productId}=controllerIdentity(project.controller.getTarget(firmwareController),getProduct);
+        return {name,bus:benchBus(getProduct(productId)?.runtime?.board)};
+      }};
+      cleanups.push(()=>{delete workbench.actuatorCatalog;catalog.dispose();});
     }
     if (typeof IntersectionObserver==='function') {
       const observer=new IntersectionObserver(entries=>{

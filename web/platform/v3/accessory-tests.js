@@ -1,10 +1,10 @@
-import {ACCESSORIES} from './accessory-evidence.js';
+import {ACCESSORIES, serialMatchExcerpt} from './accessory-evidence.js';
 import {accessoryPoweredPath, buttonControls} from '../accessory-routing.js';
 import {ENVIRONMENT_FIELDS, validEnvironment} from '../environment-input.js';
 
 const running = state => state.status === 'running';
 const booted = state => running(state) || state.status === 'paused';
-const sameSession = (left, right) => ['projectId','generation','targetId','epoch'].every(key=>left?.[key]===right?.[key]);
+export const sameTestSession = (left, right) => ['projectId','generation','targetId','epoch'].every(key=>left?.[key]===right?.[key]);
 
 export function accessoryTestProject(controller,id) {
   if(!controller?.getTargetContext)return controller;
@@ -188,25 +188,38 @@ function firmwareIdentity(state) {
     ({kind, sha256, bytes, ...(at === undefined ? {} : {at})}));
 }
 
-export async function runAccessoryTest({api, project, targetId, request, signal, assertContext, seenRgb = new Set()}) {
+export async function runAccessoryTest({api, project, targetId, request, signal, assertContext, onSerialMatch, seenRgb = new Set()}) {
   const context = project?.getContext();
+  if (project && !context) throw fail('TEST_SESSION_CHANGED', 'The selected controller is no longer available.');
   const controller = new AbortController();
-  let replaced = false;
+  let replaced = false, interruption, waitingPort, receivedOutput = false, freshSerial = '', excerpt;
   const cancel = () => controller.abort();
   const replace = () => { replaced = true; cancel(); };
   const assertCurrent = () => {
-    if (replaced || !sameSession(context, project?.getContext())) {
+    if (replaced || !sameTestSession(context, project?.getContext())) {
       throw fail('TEST_SESSION_CHANGED', 'The loaded firmware or project changed during the test.');
     }
+    if (interruption) throw interruption;
     if (controller.signal.aborted) throw fail('ABORTED', 'The accessory test was cancelled.');
     assertContext?.();
   };
   const unsubscribe = api.subscribe(event => {
-    if (event.type === 'state' && !booted(event.state)) replace();
-    else if (event.type === 'state' && request.mode === 'serial' && !running(event.state)) cancel();
+    if (event.type === 'state' && ['error','disposed'].includes(event.state.status)) {
+      interruption = fail('WAIT_INTERRUPTED', 'The simulator stopped during the test.');
+      cancel();
+    } else if (event.type === 'state' && !booted(event.state)) replace();
+    else if (event.type === 'state' && request.mode === 'serial' && !running(event.state)) {
+      interruption = fail('TEST_PAUSED', 'The firmware was paused during the serial check.');
+      cancel();
+    } else if (waitingPort && event.type === 'serial' && event.source === waitingPort && event.data) {
+      receivedOutput = true;
+      // Mirror waitFor's fresh window only for the local panel. Never use the
+      // snapshot or timeout tail, which may contain output before the input.
+      if (onSerialMatch) freshSerial = (freshSerial + event.data).slice(-65536);
+    }
   });
   const unsubscribeProject = project?.subscribe(() => {
-    if (!sameSession(context, project.getContext())) replace();
+    if (!sameTestSession(context, project.getContext())) replace();
   });
   signal?.addEventListener('abort', cancel, {once:true});
   if (signal?.aborted) cancel();
@@ -242,22 +255,29 @@ export async function runAccessoryTest({api, project, targetId, request, signal,
     }
     if (!['serial','buffer'].includes(request.mode)) throw fail('INVALID_EXPECTATION', 'Choose a supported test method.');
     const {port, serialIncludes, timeoutMs = 10_000} = request;
-    if (!capabilities?.input?.serialPorts?.includes(port) || typeof serialIncludes !== 'string' ||
-        !serialIncludes.trim() || serialIncludes.length > 256 || !limits(timeoutMs, 100, 120_000)) {
+    if (!['uart0','uart1','usb'].includes(port) || !capabilities?.input?.serialPorts?.includes(port) || typeof serialIncludes !== 'string' ||
+        !serialIncludes.trim() || serialIncludes.length > 256 || (request.mode === 'serial' && !limits(timeoutMs, 100, 120_000))) {
       throw fail('INVALID_EXPECTATION', 'Choose a serial port, a timing limit, and a short expected string.');
     }
 
     if (request.mode === 'buffer') {
-      const matched = (state.serialByPort?.[port] || '').includes(serialIncludes);
+      const text = state.serialByPort?.[port] || '';
+      const matched = text.includes(serialIncludes);
+      if (matched && onSerialMatch) excerpt = serialMatchExcerpt(text, serialIncludes, false);
       return {...base, mode:'buffer', expectation:{port, serialIncludes, fromNow:false},
-        outcome:matched ? 'passed' : 'failed', observed:{source:'serial-buffer', port, matched}};
+        outcome:matched ? 'passed' : 'failed', observed:{source:'serial-buffer', port, matched,
+          ...(!matched ? {reason:'NO_BUFFER_MATCH', receivedOutput:!!text} : {})}};
     }
     if (!running(state)) throw fail('TEST_NOT_RUNNING', 'Resume the firmware before waiting for new output.');
     const input = accessoryInput(target, request.stimulus);
     const expectation = {port, serialIncludes, fromNow:true, timeoutMs};
     let sourceInput = null;
-    const wait = () => api.waitFor({...expectation, signal:controller.signal}).then(
-      result => ({result}), error => ({error}));
+    const wait = async () => {
+      waitingPort = port;
+      try { return {result:await api.waitFor({...expectation, signal:controller.signal})}; }
+      catch (error) { return {error}; }
+      finally { waitingPort = undefined; }
+    };
     let pending;
     const waitAfter = matches => {
       stopWaitingForAcceptance = api.subscribe(event => {
@@ -294,11 +314,18 @@ export async function runAccessoryTest({api, project, targetId, request, signal,
     const {result, error} = await (pending || wait());
     assertCurrent();
     if (error && error.code !== 'WAIT_TIMEOUT') throw error;
+    if (!error && onSerialMatch) excerpt = serialMatchExcerpt(freshSerial, serialIncludes, true);
     return {...base, mode:'serial', expectation, input:sourceInput, outcome:error ? 'failed' : 'passed',
-      observed:{source:'guest-serial', port, matched:!error, guestTime:result?.stats?.time ?? error?.details?.stats?.time}};
+      observed:{source:'guest-serial', port, matched:!error, guestTime:result?.stats?.time ?? error?.details?.stats?.time,
+        ...(error ? {reason:'WAIT_TIMEOUT', receivedOutput} : {})}};
   } finally {
     try {
-      if (release && !replaced && sameSession(context, project?.getContext())) await api.input(release);
+      if (release && !replaced && interruption?.code !== 'WAIT_INTERRUPTED' && sameTestSession(context, project?.getContext())) {
+        await api.input(release);
+        assertCurrent();
+      }
+      // A button release can yield while the controller is replaced.
+      if (excerpt) onSerialMatch(excerpt);
     } finally {
       cancel();
       unsubscribe();

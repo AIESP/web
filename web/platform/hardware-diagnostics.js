@@ -71,6 +71,36 @@ const labels={
   CO5300_BRIGHTNESS_CONTROL:['屏幕亮度控制需要核对','核对亮度控制和亮度设置。参考资料中的默认值有差异，不能据此断言实机一定黑屏。'],
 };
 
+// Localize the known StopWatch worker messages only for display. Preserve
+// unknown evidence verbatim and leave the public diagnostic snapshot intact.
+const evidenceZh=new Map([
+  ['PM1 wake/sleep delays, retry tolerance and analog power are not simulated. A successful simulation does not verify real hardware startup.',
+    '未模拟 PM1 唤醒和休眠的延迟、通信重试容限及电源电路的模拟特性。仿真启动成功，仍需在实机上验证启动过程。'],
+  ['I2C rates are nominal controller settings. GPIO bit-banged clock rates and electrical signal quality are not measured.',
+    'I²C 速率取自控制器的标称设置，未测量 GPIO 软件模拟的时钟频率或线路信号质量。'],
+  ['CO5300 sleep/display and explicitly zero brightness affect visible output; physical brightness curves and uncertain reset defaults are not modeled.',
+    'CO5300 的休眠、显示开关和明确设为零的亮度会影响画面。未模拟实机亮度曲线及尚未确认的复位默认值。'],
+  ['PM1 register 0x49 bit 7 is set. Long-press download can be disabled on hardware. Remove this write from normal initialization; an ESP reset does not establish that an existing physical lock has cleared.',
+    'PM1 寄存器 0x49 的第 7 位已置位，实机可能无法通过长按进入下载模式。建议从常规初始化中移除这次写入。复位 ESP 后仍需确认实机是否已解锁。'],
+  ['The manufacturer library refuses clearing an already set lock until power cycling. This register model does not validate that a clear write unlocks a physical PM1.',
+    '按厂商库的逻辑，设置下载锁后需断电重启才能清除。寄存器仿真无法验证写入后实机上的 PM1 是否已解锁。'],
+  ['PM1 register 0x06 LED_EN is clear. This can be intentional, including in the factory firmware, and does not by itself mean the device is powered off.',
+    'PM1 寄存器 0x06 的 LED_EN 已清零，出厂固件也可能主动关闭指示灯。'],
+  ['Check OLED power/reset, sleep-out 0x11, display-on 0x29 and explicitly enabled brightness. Drawing before display-on can be intentional; raw display memory is not proof that the screen is lit.',
+    '请检查 OLED 的供电和复位、退出休眠命令 0x11、开启显示命令 0x29，以及亮度控制是否已启用。'],
+  ['Pixels were sent without 0x53 WRCTRLD. CO5300 V0.01 gives conflicting reset defaults, so this is a check rather than a guaranteed failure. The official StopWatch sequence explicitly writes 0x53=0x20 and 0x51 brightness.',
+    '发送像素前未写入 0x53 WRCTRLD。CO5300 V0.01 文档列出的复位默认值不一致。StopWatch 官方初始化流程会写入 0x53=0x20，并通过 0x51 设置亮度。'],
+  ['The CO5300 register 0x3A format at a pixel transfer was not RGB565. This model decodes two bytes per pixel; verify the configured format and actual wire payload before trusting its image.',
+    '传输像素时，CO5300 寄存器 0x3A 选择的格式并非 RGB565。当前模型按每像素两字节解码，请核对格式配置和实际传输的数据。'],
+]);
+
+function evidenceText(value) {
+  if(currentLocale()!=='zh-CN')return value;
+  const mismatch=/^Observed (\d+) Hz while PM1 register 0x09 allowed (\d+) Hz\. Use 100 kHz for initial communication and change both sides coherently\. Real hardware may NACK; this observation does not inject a failure\.$/.exec(value);
+  if(mismatch)return `观察到主机速率为 ${mismatch[1]} Hz，PM1 寄存器 0x09 允许的速率为 ${mismatch[2]} Hz。建议先以 100 kHz 通信，再同步调整两端速率。实机可能不应答（NACK），本次检查仅记录速率差异。`;
+  return evidenceZh.get(value)??value;
+}
+
 export function mountHardwareDiagnostics({container,runtime}) {
   const doc=container.ownerDocument;
   const element=(tag,className,content)=>{const node=doc.createElement(tag);if(className)node.className=className;if(content!==undefined)node.textContent=content;return node;};
@@ -113,10 +143,10 @@ export function mountHardwareDiagnostics({container,runtime}) {
       const item=element('li',`hardware-check-finding ${finding.severity}`),label=labels[finding.code];
       item.append(element('strong','',label?.[0]||finding.summary));
       if(label)item.append(element('p','',label[1]));
-      item.append(element('p','hardware-check-evidence',finding.detail),element('code','',`${finding.code} · ${finding.count} 次`));findings.append(item);
+      item.append(element('p','hardware-check-evidence',evidenceText(finding.detail)),element('code','',`${finding.code} · ${finding.count} 次`));findings.append(item);
     }
     const limits=element('div','hardware-check-limits');limits.append(element('p','hardware-check-limit','仅覆盖已建模检查，仍需实机验证。'));
-    for(const limit of snapshot.limits)limits.append(element('p','hardware-check-evidence',limit));
+    for(const limit of snapshot.limits)limits.append(element('p','hardware-check-evidence',evidenceText(limit)));
     body.replaceChildren(rows,findings,limits);
   }
   const unsubscribe=runtime.subscribe(event=>{

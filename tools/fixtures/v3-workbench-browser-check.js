@@ -48,7 +48,15 @@ async page => {
   assert(await page.evaluate(()=>document.activeElement?.dataset.projectAction==='new'),'Project menu supports keyboard navigation');
   await page.keyboard.press('Escape');assert(await page.locator('#v3-project-menu').isHidden(),'Escape closes the project menu');
   await page.locator('#v3-project-menu-button').click();await page.locator('[data-project-action="save"]').click();
-  await page.waitForFunction(async()=>{const stored=await __v3Check.store.load(__v3Check.project.get().projectId);return stored?.files['main/main.cpp']==='int value = 2;\n';});
+  await page.evaluate(async()=>{
+    const end=performance.now()+5000;
+    do{
+      const stored=await __v3Check.store.load(__v3Check.project.get().projectId);
+      if(stored?.files['main/main.cpp']==='int value = 2;\n')return;
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    }while(performance.now()<end);
+    throw Error('The draft did not reach project storage');
+  });
   const downloaded=page.waitForEvent('download');await page.locator('#v3-project-menu-button').click();await page.locator('[data-project-action="export"]').click();assert((await downloaded).suggestedFilename().endsWith('.aiesp.json'),'Project bundle exports through a real download');
   results.push('Project: real IndexedDB save, guarded source edit, same-file draft preservation, keyboard menu and bundle download');
 
@@ -60,9 +68,16 @@ async page => {
     await page.locator('#product-select').selectOption(id);
     await page.getByRole('dialog').getByRole('button',{name:'更换主控',exact:true}).click();
   };
-  await replaceController('m5stack-k130');
-  await page.waitForFunction(async()=> (await espTester.observe()).scene.productId==='m5stack-k130');
-  await replaceController(originalProduct);await page.waitForFunction(async id=>(await espTester.observe()).scene.productId===id,originalProduct);
+  const waitForController=id=>page.evaluate(async id=>{
+    const end=performance.now()+10000;
+    do{
+      if((await espTester.observe()).scene.productId===id)return;
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    }while(performance.now()<end);
+    throw Error('The runtime did not switch controllers');
+  },id);
+  await replaceController('m5stack-k130');await waitForController('m5stack-k130');
+  await replaceController(originalProduct);await waitForController(originalProduct);
   assert(await page.evaluate(()=>__v3Check.api===espTester),'Device changes still use the one runtime');
   results.push('Legacy controller selection and scene reflection still work after DOM relocation');
 

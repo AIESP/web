@@ -19,6 +19,7 @@
   border-radius: 7px;
   background: #fff;
 }
+.ac-card:focus-within { border-color:var(--green); box-shadow:inset 3px 0 var(--green); }
 .ac-card-heading { display: flex; gap: 7px; align-items: center; justify-content: space-between; }
 .ac-card-heading h4 { min-width: 0; margin: 0; font-size: 13px; }
 .ac-card summary {

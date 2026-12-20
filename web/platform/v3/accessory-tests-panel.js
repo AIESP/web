@@ -1,9 +1,9 @@
-import {accessoryEvidence,accessorySubject,metrics,ACCESSORIES} from './accessory-evidence.js';
+import {accessoryEvidence,accessorySubject,metrics,ACCESSORIES,serialDisplayText} from './accessory-evidence.js';
 import {ENVIRONMENT_FIELDS} from '../environment-input.js';
 import {buttonControls} from '../accessory-routing.js';
-import {accessoryTestStimuli, accessoryTestTargets, runAccessoryTest} from './accessory-tests.js';
+import {accessoryTestStimuli, accessoryTestTargets, runAccessoryTest, sameTestSession} from './accessory-tests.js';
 
-export function mountAccessoryTests({container, api, project, controllerId, controllerName, openSerial, onError = console.error}) {
+export function mountAccessoryTests({container, api, project, controllerId, controllerName, openSerial, serialRun, onError = console.error}) {
   const doc = container.ownerDocument;
   const en = doc.documentElement.lang.startsWith('en');
   const t = (zh, english) => en ? english : zh;
@@ -87,7 +87,7 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
   const previous = [...container.childNodes];
   container.replaceChildren(form);
 
-  let state, targets = [], signature, systemSignature, active, receipt, notice = false, generation = 0, disposed = false;
+  let state, targets = [], signature, systemSignature, active, receipt, receiptRun, notice = false, generation = 0, disposed = false;
   const seenRgb = new Set();
   let readStimulus = () => ({kind:'none'});
   const selected = () => targets.find(item => item.id === choice.value);
@@ -241,13 +241,20 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
   }
   const update = () => void refresh().catch(onError);
   const clearReceipt = () => {
-    receipt = null;
+    receipt = null;receiptRun = null;
     notice = false;
     copy.hidden = inspect.hidden = result.hidden = true;
     result.textContent = '';
     delete result.dataset.outcome;
     status.textContent = '';
   };
+  const receiptCurrent = () => receipt && !active && !disposed && (!project || sameTestSession(receipt,project.getContext()));
+  const unsubscribeProject = project?.subscribe(() => {
+    if (receipt && !sameTestSession(receipt,project.getContext())) {
+      clearReceipt();
+      update();
+    }
+  });
   // Never leave a previous green check next to a changed stimulus or bound.
   const edited=()=>{
     if(!active&&(receipt||notice)){clearReceipt();allowRun();}
@@ -259,12 +266,14 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
   stimulus.addEventListener('change', pickStimulus);
   stop.addEventListener('click', () => active?.abort());
   inspect.addEventListener('click', () => {
-    if(!active&&!disposed&&receipt?.observed.port)openSerial?.(receipt.observed.port);
+    if(receiptCurrent()&&receipt.observed.port)openSerial?.(receipt.observed.port,receiptRun);
   });
   copy.addEventListener('click', async () => {
+    if (!receiptCurrent()) return;
+    const original = receipt;
     try {
-      await doc.defaultView.navigator.clipboard.writeText(JSON.stringify(receipt, null, 2));
-      status.textContent = t('已复制回执。', 'Receipt copied.');
+      await doc.defaultView.navigator.clipboard.writeText(JSON.stringify(original, null, 2));
+      if (original === receipt && receiptCurrent()) status.textContent = t('已复制回执。', 'Receipt copied.');
     } catch (error) { onError(error); }
   });
   const unsub = api.subscribe(event => {
@@ -290,6 +299,7 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
     if (active || action.disabled) return;
     clearReceipt();
     const method = mode.value;
+    const run=serialRun?.();
     const request = method === 'range'
       ? {mode:method, metric:metric.value, min:min.valueAsNumber, max:max.valueAsNumber,
         ...(channelField.isConnected ? {channel:Number(channel.value)} : {})}
@@ -303,18 +313,25 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
     stop.hidden = false;
     status.textContent = t('测试进行中…', 'Running test…');
     try {
-      const value = await runAccessoryTest({api, project, targetId:choice.value, request, signal:controller.signal, seenRgb});
+      let excerpt;
+      const value = await runAccessoryTest({api, project, targetId:choice.value, request, signal:controller.signal, seenRgb,
+        onSerialMatch: text => { excerpt = text; }});
       if (disposed) return;
+      if (project && !sameTestSession(value,project.getContext())) throw Object.assign(new Error(), {code:'TEST_SESSION_CHANGED'});
       receipt = value;
+      receiptRun=receipt.observed.port?run:null;
       const info=accessoryEvidence(receipt,t);
       result.dataset.outcome = info.outcome;
-      result.textContent = info.state+' · '+info.source+info.time+'\n'+info.note+'\n'+
+      const scope=receiptRun?t(' · 第 '+receiptRun+' 批',' · Run '+receiptRun):'';
+      result.textContent = info.state+' · '+info.source+info.time+scope+'\n'+info.note+'\n'+
+        (info.outcome==='passed'&&excerpt ? t('匹配片段','Matched excerpt')+' · '+serialDisplayText(excerpt)+'\n' : '')+
         (receipt.model?accessorySubject(receipt,t,controllerName):[controllerName,name(selected())].filter(Boolean).join(' · '));
       result.hidden = copy.hidden = false;
       if(openSerial&&receipt.observed.port){
         const address=receipt.observed.port.toUpperCase();
         inspect.textContent=t('查看 ','View ')+address;
-        inspect.title=t('切换到对应主控的串口日志','Show the matching serial log')+' · '+controllerName+' · '+address;
+        inspect.title=[t('查看串口日志','View serial log')+scope,controllerName,address].filter(Boolean).join(' · ');
+        inspect.setAttribute('aria-description',inspect.title);
         inspect.hidden=false;
       }
       status.textContent = '';
@@ -326,11 +343,16 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
     } catch (error) {
       notice = true;
       if (!disposed) status.textContent = {
-        ABORTED:t('测试已取消或暂停。', 'Test cancelled or paused.'),
+        ABORTED:t('测试已取消，未得出结论。', 'Test cancelled. No verdict.'),
+        TEST_PAUSED:t('固件已暂停，等待中断。继续运行后请重新测试。', 'Firmware paused. Resume it and run the test again.'),
+        WAIT_INTERRUPTED:t('仿真已停止，测试中断。请检查运行状态后重试。', 'The simulation stopped. Check its status and retry.'),
         TEST_SESSION_CHANGED:t('运行会话已更换，请重新测试。', 'Session changed. Run the test again.'),
+        TEST_NOT_RUNNING:t('请先启动或继续运行固件。', 'Start or resume the firmware first.'),
+        TEST_UNSUPPORTED:t('请选择已连接且可运行的测试对象。', 'Select a connected, executable test target.'),
+        INVALID_STIMULUS:t('请检查输入动作和配件连接。', 'Check the stimulus and accessory connection.'),
         INVALID_EXPECTATION:t('请检查端口、期望文字或数值范围。', 'Check the port, expected text or range.'),
         BUTTON_BUSY:t('请先释放正在按住的按钮。', 'Release the button before testing.'),
-      }[error.code] || error.message;
+      }[error.code] || t('测试中断，请检查设备状态后重试。', 'Test interrupted. Check the device status and retry.');
     } finally {
       active = null;
       if (!disposed) {
@@ -345,6 +367,7 @@ export function mountAccessoryTests({container, api, project, controllerId, cont
     disposed = true;
     active?.abort();
     unsub();
+    unsubscribeProject?.();
     container.replaceChildren(...previous);
   };
   dispose.busy=()=>!!active;

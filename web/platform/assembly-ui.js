@@ -1,4 +1,5 @@
 import {reservedPinNames} from './external-pins.js';
+import {assemblyDevice,previewAccessory} from './accessory-preview.js';
 import {HOST_NODE,initialAssembly,assemblyContext,assemblyPair,assemblyPort,assemblyOccupant,assemblyCandidates,editAssembly,addAssemblyDevice,addAssemblyDeviceAtPort,createAssemblyHistory,assemblyKindLabel,assemblyDiagnostics} from './assembly.js';
 import {assemblyWireRoute} from './assembly-wires.js';
 import {projectAssemblyScene} from './assembly-runtime.js';
@@ -145,7 +146,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
     const brandLabel=el('label','','品牌'),brand=el('select');brand.setAttribute('aria-label','接口配件品牌');brand.append(new Option('不限','*'),...choices.brands.map(v=>new Option(v,v)));brand.value=choices.brand;brand.onchange=()=>{rememberBrowser(brand.value,'*');portBrowser={...portBrowser,brand:brand.value,group:'*',catalogId:null};render();};brandLabel.append(brand);
     const groupLabel=el('label','',choices.groupLabel),group=el('select');group.setAttribute('aria-label','接口配件'+choices.groupLabel);group.append(new Option('不限'+choices.groupLabel,'*'),...choices.groups.map(v=>new Option(v.name,v.id)));group.value=choices.group;group.onchange=()=>{rememberBrowser(choices.brand,group.value);portBrowser={...portBrowser,group:group.value,catalogId:null};render();};groupLabel.append(group);filters.append(brandLabel,groupLabel);box.append(filters);
     const search=el('input','assembly-browser-search');search.type='search';search.placeholder='搜索名称或型号';search.setAttribute('aria-label','搜索接口配件');search.value=portBrowser.query||'';
-    search.oninput=()=>{const at=search.selectionStart;portBrowser={...portBrowser,query:search.value,catalogId:null};render();const next=body.querySelector('.assembly-browser-search');next?.focus();try{next?.setSelectionRange(at,at);}catch{}};box.append(search);
+    search.oninput=search.oncompositionend=event=>{if(event.isComposing)return;const at=search.selectionStart;portBrowser={...portBrowser,query:search.value,catalogId:null};render();const next=body.querySelector('.assembly-browser-search');next?.focus();try{next?.setSelectionRange(at,at);}catch{}};box.append(search);
     box.append(el('p','assembly-browser-count',`${choices.choices.length} 款匹配配件 · 添加后自动连接此接口`));
     const list=el('div','assembly-browser-list');list.setAttribute('role','list');
     for(const option of choices.choices){
@@ -260,7 +261,7 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
   }
   async function addDevice(catalogId,options={}){
     const {scene,catalog,graph}=current(),definition=getDefinitions().find(d=>d.id===catalogId);if(!definition)throw Error('请先选择配件。');
-    const device={id:`accessory-${Date.now().toString(36)}-${++sequence}`,catalogId,parameters:structuredClone(definition.parameters||{}),...(!options.target&&definition.model?.id==='uart-nmea'?{binding:'logical-uart1'}:{})};
+    const device=assemblyDevice(definition,`accessory-${Date.now().toString(36)}-${++sequence}`,options.target);
     const result=options.target?addAssemblyDeviceAtPort(graph,device,options.target,scene,catalog,connections,options):addAssemblyDevice(graph,device,scene,catalog,connections);
     await commit(result.graph,{localDefinition:catalogId.startsWith('local:')?definition:undefined});render();
     if(!result.automatic&&!device.binding)openPicker(device.id);
@@ -271,6 +272,11 @@ export function mountAssemblyWorkbench({container,getScene,getCatalog,getDefinit
   ready=(async()=>{try{const response=await fetch(new URL('./catalog/accessory-connections.json',import.meta.url));if(!response.ok)throw Error(`连接资料 HTTP ${response.status}`);const text=await response.text();if(text.length>8*1024*1024)throw Error('连接资料超出 8 MiB。');connections=JSON.parse(text);try{const response=await fetch(new URL('./catalog/accessory-audit.json',import.meta.url));if(response.ok){const text=await response.text();if(text.length<=8*1024*1024)connections.audit=JSON.parse(text);}}catch{}}catch(error){onMessage(`连接资料未加载，暂按显式接口编辑：${error.message}`);}finally{loading=false;render();}})();
   css.addEventListener('load',()=>{if(!loading)render();},{once:true});
   return {ready,render,refreshControls,
+    accessoryPreview(){
+      const {scene,catalog,graph,ctx}=current();
+      const snapshot={scene,catalog,graph,connections};
+      return {product:ctx.product, pending:loading?ready:null, inspect:item=>previewAccessory(snapshot,item)};
+    },
     resetHistory(){history.clear();appliedWiring=undefined;resetSelection();render();},
     bindWiringReview(button,confirm){
       review={button,confirm};button.addEventListener('click',requestApply);render();

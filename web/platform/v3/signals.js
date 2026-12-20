@@ -88,7 +88,9 @@ export function telemetryValues(state,locale='zh-CN'){
   return rows;
 }
 
-export function createSignalTrace(limit=320){
+export const SIGNAL_TRACE_LIMIT=320;
+
+export function createSignalTrace(limit=SIGNAL_TRACE_LIMIT){
   let id=null,points=[];
   function reset(){id=null;points=[];}
   function push(signal){
@@ -100,4 +102,41 @@ export function createSignalTrace(limit=320){
     if(points.length>limit)points.shift();
   }
   return {reset,push,read:()=>points.map(p=>({...p}))};
+}
+
+// Sample the whole observation before filtering it for the panel. Only retain
+// channels that are still present, so a removed sensor cannot leave a stale
+// trace behind and a missing reading cannot turn into a zero.
+export function createSignalHistory(limit=SIGNAL_TRACE_LIMIT){
+  let traces=new Map();
+  function reset(){traces.clear();}
+  function sample(rows){
+    const next=new Map();
+    for(const row of rows){
+      if(!Number.isFinite(row.timeS)||!Number.isFinite(row.value))continue;
+      let entry=traces.get(row.id);
+      if(!entry||entry.unit!==row.unit||entry.source!==row.source){
+        entry={unit:row.unit,source:row.source,trace:createSignalTrace(limit)};
+      }
+      entry.trace.push(row);
+      next.set(row.id,entry);
+    }
+    traces=next;
+  }
+  return {reset,sample,read:id=>traces.get(id)?.trace.read()??[]};
+}
+
+export function signalCsv(controllerId,history,signal,target){
+  const list=history.read(signal.id);
+  if(!list.length)return null;
+  const targets=new Map(history.read(target?.id).map(p=>[p.timeS,p.value]));
+  const column=row=>row.id+' ('+row.unit+')';
+  const body=[['timeS',column(signal),...(target?[column(target)]:[])],
+    ...list.map(p=>[p.timeS,p.value,...(target?[targets.get(p.timeS)??'']:[])])];
+  const csv=body.map(row=>row.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+  // Keep the machine-readable CSV columns stable across locales.
+  const axis=/^(imu|gyro):([0-2])$/.exec(signal.id);
+  const suffix=axis?(axis[1]==='imu'?'-acceleration-'+'XYZ'[axis[2]]+'-g':'-angular-velocity-'+'XYZ'[axis[2]]+'-deg-s'):'';
+  const filename=('aiesp-'+controllerId+'-'+signal.id+suffix+'.csv').replace(/[^\w.-]/g,'-');
+  return {csv,filename};
 }

@@ -78,7 +78,9 @@ export function mountActuatorCatalog({container, locale = 'zh-CN', configure}) {
   catalog.append(element('h3', '', t.catalog), element('p', 'ac-hint', t.estimated), status);
   const fmt = new Intl.NumberFormat(locale || undefined, {maximumFractionDigits: 3});
   let pending = false;
-  for (const preset of listActuatorPresets({locale})) {
+  const presets = listActuatorPresets({locale});
+  const cards = new Map();
+  for (const preset of presets) {
     const card = element('article', 'ac-card');
     const heading = element('div', 'ac-card-heading');
     const open = button(t.configure, true);
@@ -109,9 +111,20 @@ export function mountActuatorCatalog({container, locale = 'zh-CN', configure}) {
     detail.append(element('p', 'ac-driver', preset.kind === 'dual-pwm-dc' ? t.dcDriver : t.rcDriver), values);
     card.append(heading, detail);
     catalog.append(card);
+    cards.set(preset.id, {card, detail, open});
   }
   container.append(catalog);
-  return {element: catalog, dispose: () => catalog.remove()};
+  return {element: catalog, presets, dispose: () => catalog.remove(),
+    reveal(id) {
+      const row = cards.get(id);
+      if (!row || !catalog.isConnected) return;
+      row.detail.open = true;
+      row.open.focus({preventScroll:true});
+      // scrollIntoView can scroll an overflow:hidden workbench above the
+      // resource list on short screens, hiding its heading and close button.
+      container.scrollTop += row.card.getBoundingClientRect().top - container.getBoundingClientRect().top - 8;
+    },
+  };
 }
 
 export function openActuatorBindingDialog({doc, locale, spec, preset, starter = false, validate, onClose}) {

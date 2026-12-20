@@ -4,7 +4,8 @@ import {createProject,applyProjectChanges} from '../web/platform/v3/project.js';
 import {applyProjectTargetChanges,resolveProjectTarget} from '../web/platform/v3/project-targets.js';
 import {createMemoryProjectMetadata,createProjectStore,hashProjectBytes} from '../web/platform/v3/project-storage.js';
 import {createProjectZip,readProjectZip} from '../web/platform/v3/project-zip.js';
-import {sourceBinding,newSourcePath,firmwareEntry,findProjectSource,defaultSourcePath} from '../web/platform/v3/firmware/source-navigation.js';
+import {sourceBinding,sourceMatchLabels,newSourcePath,firmwareEntry,findProjectSource,defaultSourcePath} from '../web/platform/v3/firmware/source-navigation.js';
+import {DEFAULT_FIRMWARE_TEMPLATE} from '../web/platform/v3/firmware/client.js';
 import {inspectFirmwareBuild} from '../web/platform/v3/firmware/build-service.js';
 import {firmwareRunContext,projectFirmwareType} from '../web/platform/v3/firmware/run-context.js';
 import {recoverMissingBuilds} from '../web/platform/v3/firmware/build-recovery.js';
@@ -54,6 +55,44 @@ test('search is literal, bounded, case insensitive and produces editor coordinat
   assert.deepEqual(results.map(r=>[r.line,r.column]),[[2,6],[3,1]]);
   assert.equal(findProjectSource(files,'MAIN.C').results[0].path,'main/main.c');
   assert.deepEqual(findProjectSource(files,'  ').results,[]);
+});
+
+test('source hits distinguish the controller from a retained copy without losing line or column',()=>{
+  const watch={...scene,productId:'m5stack-stopwatch'};
+  const initial=createProject({scene:watch,files:DEFAULT_FIRMWARE_TEMPLATE});
+  const product=id=>({id,name:'StopWatch'}),zh=text=>text,en=(_,text)=>text;
+  assert.deepEqual(sourceMatchLabels(initial,product,en)('main/main.c'),{state:'assigned',label:'Controller · StopWatch'});
+  const pair=next(initial,{type:'setFirmwareRoot',root:'firmware/primary/'},
+    {type:'add',target:{id:'extra',name:'Old alias',scene:watch},firmware:{files:DEFAULT_FIRMWARE_TEMPLATE}});
+  const primary='firmware/primary/main/main.c',extra='firmware/extra/main/main.c';
+  const both=sourceMatchLabels(pair,product,zh);
+  assert.equal(both(primary).label,'主控 · StopWatch (primary)');
+  assert.equal(both(extra).label,'主控 · StopWatch (extra)');
+  const retained=next(pair,{type:'remove',targetId:'extra'});
+  const label=sourceMatchLabels(retained,product,zh);
+  const {results}=findProjectSource(retained.files,'AIESP_BUILD_OK');
+  assert.deepEqual(results.map(({path,line,column,excerpt})=>[path,line,column,excerpt,label(path).state]),[
+    [extra,6,11,'puts("AIESP_BUILD_OK");','unassigned'],
+    [primary,6,11,'puts("AIESP_BUILD_OK");','assigned'],
+  ]);
+  assert.deepEqual(findProjectSource(retained.files,'main/main.c').results.map(hit=>label(hit.path).label),
+    ['无关联主控 · 仅编辑','主控 · StopWatch']);
+  assert.equal(sourceMatchLabels(retained,product,en)(extra).label,'Unassigned · edit only');
+  assert.equal(sourceBinding(retained,extra).controllerId,undefined);
+});
+
+test('shared search labels name every controller while the editor keeps the selected owner',()=>{
+  const peer=board('peer','primary'),other=board('other');
+  peer.target.scene={...scene,productId:'board-b'};
+  other.target.scene={...scene,productId:'board-c'};
+  const shared=next(single(),peer,other);
+  const product=id=>({id,name:{fixture:'Board A','board-b':'Board B','board-c':'Board C'}[id]});
+  const describe=sourceMatchLabels(shared,product,(_,en)=>en);
+  const path='main/main.c';
+  assert.deepEqual(describe(path),{state:'shared',label:'Shared source · Board A, Board B'});
+  assert.equal(sourceMatchLabels(shared,product,zh=>zh)(path).label,'共享源码 · Board A、Board B');
+  assert.equal(sourceBinding(shared,path,'peer').controllerId,'peer');
+  assert.deepEqual(describe('firmware/other/main/body.c'),{state:'assigned',label:'Controller · Board C'});
 });
 
 test('build freshness is about exact scoped sources and board binding, independent of selected import',async()=>{

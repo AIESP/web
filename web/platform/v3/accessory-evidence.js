@@ -41,6 +41,29 @@ const sources = {
   'servo-model-feedback':['舵机模型反馈', 'Servo model feedback'], 'product-physics':['物理模型', 'Physics model'],
 };
 
+// Local UI only. The tool and clipboard receipts must not acquire adjacent
+// serial text. Never reconstruct a match from the expectation or another line.
+export function serialMatchExcerpt(text,literal,fresh){
+  const start=fresh?text.indexOf(literal):text.lastIndexOf(literal);
+  if(!literal||start<0)return '';
+  const end=start+literal.length;
+  const left=Math.max(text.lastIndexOf('\n',start-1),text.lastIndexOf('\r',start-1))+1;
+  const next=text.slice(end).search(/[\r\n]/);
+  const right=next<0?text.length:end+next;
+  const line=text.slice(left,right);
+  // If a line appears to carry credentials, show only the literal that
+  // the user already supplied. Inspect the whole line before clipping.
+  if(/password|passwd|secret|token|api[-_]?key|authorization|bearer\s|ssid|https?:\/\/|gh[pousr]_/i.test(line))
+    return text.slice(start,end);
+  const from=Math.max(left,start-36),to=Math.min(right,end+80);
+  return (from>left?'…':'')+text.slice(from,to)+(to<right?'…':'');
+}
+
+// Escape controls visibly so terminal sequences and direction overrides
+// cannot create a second, misleading line in a verdict.
+export const serialDisplayText=value=>String(value).replace(/[\p{Cc}\p{Bidi_Control}\u2028\u2029]/gu,
+  c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+
 // A completed tool invocation can still be a failed test. Use only the
 // runtime's measured result. Never present the expected literal as received.
 export function accessoryEvidence(receipt,tr){
@@ -59,11 +82,22 @@ export function accessoryEvidence(receipt,tr){
     valid=typeof e.serialIncludes==='string'&&!!e.serialIncludes.trim()&&['uart0','uart1','usb'].includes(e.port)&&
       o.matched===true&&o.port===e.port&&o.source===(fresh?'guest-serial':'serial-buffer')&&e.fromNow===fresh;
     const label=valid?tr('已匹配','Matched'):o.matched===false?tr('未匹配','No match'):tr('未验证','Unverified');
-    note=String(e.port).toUpperCase()+' · '+label+' “'+String(e.serialIncludes)+'”';
+    note=String(e.port).toUpperCase()+' · '+label+' “'+serialDisplayText(e.serialIncludes)+'”';
+    if(receipt.outcome==='failed'&&o.matched===false){
+      if(fresh&&o.reason==='WAIT_TIMEOUT'&&Number.isFinite(e.timeoutMs)){
+        const seconds=e.timeoutMs/1000;
+        note+='\n'+tr('等待超时（'+seconds+' 秒）','Timed out after '+seconds+' s')+' · '+
+          (o.receivedOutput===false?tr('未收到新输出。','No new output received.'):
+            tr('新输出中没有期望文字。','New output did not contain the expected text.'));
+      }else if(!fresh&&o.reason==='NO_BUFFER_MATCH'){
+        note+='\n'+(o.receivedOutput===false?tr('当前串口日志为空。','The serial log is empty.'):
+          tr('已有日志中没有期望文字。','The existing log did not contain the expected text.'));
+      }
+    }
   }else return;
   const outcome=receipt.outcome==='failed'?'failed':valid&&receipt.outcome==='passed'?'passed':'unverified';
   const state=outcome==='passed'?tr('通过','Passed'):outcome==='failed'?tr('未通过','Failed'):tr('未验证','Unverified');
   const status=outcome==='passed'?'complete':outcome==='failed'?'error':'interrupted';
-  const time=Number.isFinite(o.guestTime)?' · '+o.guestTime.toFixed(3)+' s':'';
+  const time=Number.isFinite(o.guestTime)?' · '+tr('仿真时间 ','Simulation time ')+o.guestTime.toFixed(3)+' s':'';
   return {outcome,status,state,source,time,note};
 }

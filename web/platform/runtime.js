@@ -299,8 +299,20 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       cache(kind, url, bytes, storage) { send({ phase: 'cache', kind, url, storage, fileIndex: ++fileIndex, loadedBytes: bytes, totalBytes: bytes, done: true }); },
     };
   };
-  const setStatus = value => { status = value; emit({ type: 'state', state: snapshot() }); };
-  const report = e => { lastError = failure(e); emit({ type: 'error', error: clone(lastError) }); };
+  // Loads and worker exits can report a failure before or after the state
+  // transition. Correlate only the very same error, never nearby timestamps.
+  const errorRefs = new WeakMap();
+  let errorSequence = 0;
+  function eventRef(cause) {
+    if (!cause || typeof cause !== 'object') return {};
+    if (!errorRefs.has(cause)) errorRefs.set(cause, ++errorSequence);
+    return {errorRef:errorRefs.get(cause)};
+  }
+  const setStatus = (value, cause) => {
+    status = value;
+    emit({type:'state',state:snapshot(),...(value === 'error' ? eventRef(cause) : {})});
+  };
+  const report = e => { lastError = failure(e); emit({type:'error',error:clone(lastError),...eventRef(e)}); };
   const alive = () => requireValue(!disposing && status !== 'disposed', 'DISPOSED', 'This emulator session has been disposed.');
   const exclusive = fn => {
     const next = queue.then(() => { alive(); return fn(); });
@@ -322,7 +334,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     terminalError = e;
     rejectPending(e, true);
     report(e);
-    setStatus('error');
+    setStatus('error',e);
   };
   const clearHardwareDiagnostics = () => { if(hardwareDiagnostics!==null){hardwareDiagnostics=null;emit({type:'hardware-diagnostics',hardwareDiagnostics:null});} };
   const clearDriverCompatibility = () => { if(driverCompatibility!==null){driverCompatibility=null;emit({type:'driver-compatibility',driverCompatibility:null});} };
@@ -492,7 +504,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
   const storageFailure = (session, e) => {
     if (session !== storageSession || session.closed) return;
     storage.status = e.code === 'STORAGE_CONFLICT' ? 'conflict' : 'error'; storage.error = failure(e); storageEvent(); report(e);
-    if (['STORAGE_CONFLICT','STORAGE_WORKER_ERROR'].includes(e.code)) { session.closed=true; stopWorker(); setStatus('error'); }
+    if (['STORAGE_CONFLICT','STORAGE_WORKER_ERROR'].includes(e.code)) { session.closed=true; stopWorker(); setStatus('error',e); }
   };
   const persistFlash = session => {
     if (session.saving) return session.saving;
@@ -580,7 +592,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     sdCard={...emptySd(),slot:true,supported:hasSdCard(product.runtime?.board),present:true,scope:'prepared-product',bytes:r.image?.byteLength||DEFAULT_SD_BYTES,format:r.row.media?.format||'fat32',status:r.persistent?'prepared':'memory-only',backend:r.backend,restored:!!r.image,pristine:!r.image};sdEvent();
   };
   const sdAsk=async(op,fields={},transfer=[])=>{const requestId=++storageSequence;const result=await ask(`sd:${requestId}`,{op,requestId,...fields},transfer);requireValue(result.ok!==false,'STORAGE_WORKER_ERROR',result.error||'Cannot access virtual SD card.');return {...result,requestId};};
-  const sdFailure=(e,session=sdSession)=>{if(!session||session.closed||session!==sdSession||disposing||status==='disposed')return;sdCard.status=e.code==='STORAGE_CONFLICT'?'conflict':'error';sdCard.error=failure(e);sdEvent();report(e);if(e.code==='STORAGE_CONFLICT'){if(sdSession)sdSession.closed=true;stopWorker();setStatus('error');}};
+  const sdFailure=(e,session=sdSession)=>{if(!session||session.closed||session!==sdSession||disposing||status==='disposed')return;sdCard.status=e.code==='STORAGE_CONFLICT'?'conflict':'error';sdCard.error=failure(e);sdEvent();report(e);if(e.code==='STORAGE_CONFLICT'){if(sdSession)sdSession.closed=true;stopWorker();setStatus('error',e);}};
   const persistSd=session=>{
     if(session.saving)return session.saving;
     session.saving=(async()=>{while(!session.closed&&session.savedVersion<session.version){const version=session.version;
@@ -644,7 +656,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     const image=bytes?.slice().buffer||null,hash=image?await sha256(new Uint8Array(image)):null;active();
     await sdStorage.replace(session.key,{image,media:image?{format,origin,sha256:hash,bytes:image.byteLength}:null});active();session.closed=true;
     loadCancelled=false;aborter=new AbortController();serial='';serialByPort={};stats={};hostPace={};frame=null;frameNumber=0;lastError=null;setStatus('loading');
-    try{await initialize(bundle,loadReporter(++progressGeneration,aborter.signal));alive();setStatus('ready');return snapshot();}catch(e){stopWorker();if(!disposing&&status!=='disposed')setStatus('error');throw e;}
+    try{await initialize(bundle,loadReporter(++progressGeneration,aborter.signal));alive();setStatus('ready');return snapshot();}catch(e){stopWorker();if(!disposing&&status!=='disposed')setStatus('error',e);throw e;}
   };
   const pageHide=()=>{if(worker)void preserveStorage().catch(report);};
   globalThis.addEventListener?.('pagehide',pageHide);
@@ -853,7 +865,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     const current = workerFactory(new URL('wasm/worker.js', assetBaseUrl)); worker = current;
     const active=()=>{alive();requireValue(!signal.aborted&&!loadCancelled,'FETCH_ABORTED','Firmware load was cancelled.');requireValue(worker===current&&generation===progressGeneration,'SESSION_REPLACED','The firmware load belongs to a replaced session.');};
     current.onmessage = event => { if (worker === current) receive(event.data); };
-    current.onerror = event => { if(worker!==current)return;const e=error('WORKER_ERROR',event.message||'WebAssembly worker failed.');rejectPending(e);stopWorker();report(e);setStatus('error'); };
+    current.onerror = event => { if(worker!==current)return;const e=error('WORKER_ERROR',event.message||'WebAssembly worker failed.');rejectPending(e);stopWorker();report(e);setStatus('error',e); };
     const wasmBuffer = wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength);
     await ask('ready', { op: 'init', wasm: wasmBuffer, frameAck: true }, [wasmBuffer]);
     const result = await ask('created', { op: 'create', ...bundle.cfg, audioStreaming:true, ...(flightEnabled()?{flight:scene.flight,flightEpoch:++flightEpoch}:{}) });
@@ -1220,7 +1232,12 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
         const loadId=++progressGeneration;loadCancelled=false;aborter=new AbortController();const signal=aborter.signal;
         serial='';serialByPort={};stats={};hostPace={};frame=null;frameNumber=0;lastError=null;leds=[];servos=[];servoSupply=null;setStatus('loading');
         try {await initialize(bundle,loadReporter(loadId,signal));alive();requireValue(!signal.aborted&&!loadCancelled,'FETCH_ABORTED','Firmware configuration was saved; restarting was cancelled.');requireValue(loadId===progressGeneration,'SESSION_REPLACED','Firmware configuration was saved; the requested session changed.');setStatus('ready');return snapshot();}
-        catch(e){stopWorker();if(status!=='disposed')setStatus(loadCancelled?'configured':'error');throw error(loadCancelled?'FETCH_ABORTED':e.code||'RUNTIME_ERROR',loadCancelled?'Firmware configuration was saved; restarting was cancelled.':e.message,{configurationCommitted:true});}
+        catch(e){
+          stopWorker();
+          const failure=error(loadCancelled?'FETCH_ABORTED':e.code||'RUNTIME_ERROR',loadCancelled?'Firmware configuration was saved; restarting was cancelled.':e.message,{configurationCommitted:true});
+          if(status!=='disposed')setStatus(loadCancelled?'configured':'error',failure);
+          throw failure;
+        }
       });
     },
     async clearFirmwareCache() { return firmwareCache.clear(); },
@@ -1234,10 +1251,10 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       stopWorker(); session.closed=true;
       await session.saving?.catch(()=>{});
       try { await deviceStorage.clear(scope); configurationReceipts.delete(scope.key); }
-      catch(e) { session.closed=false; storageFailure(session,e); setStatus('error'); throw e; }
+      catch(e) { session.closed=false; storageFailure(session,e); setStatus('error',e); throw e; }
       loadCancelled=false; aborter=new AbortController(); serial=''; serialByPort={}; stats={}; hostPace={}; frame=null; frameNumber=0; lastError=null; setStatus('loading');
       try { await initialize(bundle,loadReporter(loadId,aborter.signal)); setStatus('ready'); return snapshot(); }
-      catch(e) { stopWorker(); if(status!=='disposed')setStatus('error'); throw e; }
+      catch(e) { stopWorker(); if(status!=='disposed')setStatus('error',e); throw e; }
     }); },
     subscribe(listener) { requireValue(typeof listener === 'function', 'INVALID_LISTENER', 'Event listener must be a function.'); listeners.add(listener); return () => listeners.delete(listener); },
     async observe() { return snapshot(); },
@@ -1364,7 +1381,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
         const loadId=++progressGeneration;loadCancelled=false;aborter=new AbortController();
         serial='';serialByPort={};stats={};hostPace={};frame=null;frameNumber=0;lastError=null;leds=[];servos=[];servoSupply=null;setStatus('loading');
         try{await initialize(loaded,loadReporter(loadId,aborter.signal));setStatus('ready');}
-        catch(e){stopWorker();if(status!=='disposed')setStatus('error');throw e;}
+        catch(e){stopWorker();if(status!=='disposed')setStatus('error',e);throw e;}
       }else{clearFlight();emit({type:'state',state:snapshot()});}
       return snapshot();
     }); },
@@ -1397,7 +1414,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
           : { url: bundle.receipt.artifacts[0].url, sha256: bundle.receipt.artifacts[0].sha256, ...(selected.archive?{archive:clone(selected.archive)}:{}), ...(bundle.receipt.appDirect?{bootMode:'app-direct'}:selected.bootMode?{bootMode:'rom'}:{}) };
         setStatus('ready'); return snapshot();
       }
-      catch (e) { stopWorker(); if(!sdSession&&hasTfSlot(product)&&!disposing&&status!=='disposed')await prepareSd().catch(report);if (status !== 'disposed') setStatus(loadCancelled ? 'configured' : 'error'); if (loadCancelled) throw error('FETCH_ABORTED', 'Firmware load was cancelled.'); throw e; }
+      catch (e) { stopWorker(); if(!sdSession&&hasTfSlot(product)&&!disposing&&status!=='disposed')await prepareSd().catch(report);if (status !== 'disposed') setStatus(loadCancelled ? 'configured' : 'error',e); if (loadCancelled) throw error('FETCH_ABORTED', 'Firmware load was cancelled.'); throw e; }
     }); },
     async cancelPendingLoad() {
       if (status !== 'loading') return snapshot();
@@ -1425,7 +1442,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       await preserveStorage();
       clearMotors(); clearHardwareDiagnostics();clearDriverCompatibility(); loadCancelled = false; aborter = new AbortController(); serial = ''; serialByPort = {}; stats = {}; hostPace = {}; frame = null; frameNumber = 0; lastError = null;leds=[];servos=[];servoSupply=null; setStatus('loading');
       try { await initialize(loaded, loadReporter(loadId, aborter.signal)); setStatus('ready'); return paused ? await bootPaused(rtcEpochMs) : await start(); }
-      catch (e) { stopWorker(); if (status !== 'disposed') setStatus(loadCancelled ? 'configured' : 'error'); if (loadCancelled) throw error('FETCH_ABORTED', 'Firmware load was cancelled.'); throw e; }
+      catch (e) { stopWorker(); if (status !== 'disposed') setStatus(loadCancelled ? 'configured' : 'error',e); if (loadCancelled) throw error('FETCH_ABORTED', 'Firmware load was cancelled.'); throw e; }
     }); },
     input(event) { return exclusive(() => input(event)); },
     setImu(options = {}) { const generation = imuGeneration, requestedAt = performance.now(); return exclusive(async () => {

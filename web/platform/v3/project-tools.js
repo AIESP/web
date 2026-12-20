@@ -4,6 +4,8 @@ import {commandOutcome} from './commands.js';
 import {captureScene} from './agent/visual-tools.js';
 import {diffProjectFiles, projectError, safeProjectPath} from './project.js';
 import {createDefaultScene} from '../catalog.js';
+import {accessoryIndex} from '../catalog-selection.js';
+import {accessoryRole,actuatorQuery} from '../accessory-search.js';
 import {firmwaresForProduct} from '../firmware-target.js';
 import {MAX_STEP_CYCLES} from '../../wasm/guest-clock.mjs';
 import {mechanicalPartsByBody} from './models/mechanical-models.js';
@@ -170,7 +172,7 @@ function misplacedNewline(path,source){
 export function registerWorkbenchTools({
   registry, controller, api, catalog, runtimeAction, firmware, system, timeline, runtimes, targets, meshTools,
   openPanel,inspectObject,getSelection,getKnowledge,getSkill,getControllerContext,getModelPresentation=()=>null,independentPositionM,fitModelAssembly,getStickerService=()=>null,getPlayground=()=>null,
-  setWorkbenchSpace,viewDevice,captureDevice,createStarter,saveLocalProject,downloadProject,downloadManual,applyAssembly,
+  setWorkbenchSpace,viewDevice,captureDevice,createStarter,saveLocalProject,downloadProject,downloadManual,applyAssembly,getAccessoryPreview,
 }) {
   const tools = [];
   const add = (name, description, inputSchema, handler, options={}) => {
@@ -340,13 +342,17 @@ export function registerWorkbenchTools({
     },{mutates:true,advancesEpoch:true});
   }
 
-  add('catalog_search','Search the installed controller, accessory, model or firmware catalog. Returned support fields are scoped to each entry.',fields({
+  let findAccessories;
+  add('catalog_search','Search the installed catalog in English or Chinese. Accessory roles describe hardware only. Check assembly_inspect before wiring. Use actuator_presets for generic simulated servos and motors.',fields({
     collection:option('controllers','accessories','models','firmware'),query:searchText, limit:integer(1,40),
   },['collection']),({collection,query='',limit=20}) => {
     const items = collection==='firmware' ? catalog.firmwares
       : collection==='accessories' ? catalog.accessories : catalog.products;
-    return items.filter(item => relevance(query,[item.id,item.name,item.sku,item.manufacturer,item.description,item.runtime?.board]))
-      .slice(0,limit).map(item => ({id:item.id, name:item.name, revision:item.revision ?? null,
+    const matches=collection==='accessories'
+      ? (findAccessories??=accessoryIndex(items,{agent:true}))(query)
+      : items.filter(item => relevance(query,[item.id,item.name,item.sku,item.manufacturer,item.description,item.runtime?.board]));
+    return matches.slice(0,limit).map(item => ({id:item.id, name:item.name, revision:item.revision ?? null,
+        ...(collection==='accessories'?{role:accessoryRole(item)??null,connector:item.connector?.type??null,simulation:item.model?.status??null}:{}),
         sku:item.sku ?? null, board:item.runtime?.board ?? null, support:item.runtime?.status ?? item.status ?? null,
         model:item.model?.id ?? item.model?.format ?? null, productIds:item.productIds ?? null,
         sources:(item.sources || []).slice(0,3).map(({title,url}) => ({title,url})),
@@ -378,8 +384,15 @@ export function registerWorkbenchTools({
       advancesEpoch:true,operations:[{type:'set',field:'system',value:{}}],
     });
   },{mutates:true,advancesEpoch:true});
-  add('assembly_inspect','Read the actual connection graph, port compatibility and pending applied revision.',fields(),
-    () => api.assemblyObserve(),{capabilities:['assembly']});
+  add('assembly_inspect','Read the connection graph, or pass a catalogId to preview Add on the primary draft without writing. A matching port does not prove firmware support.',fields({catalogId:string()}),
+    ({catalogId}) => {
+      if(!catalogId)return api.assemblyObserve();
+      const item=catalog.accessories.find(entry=>entry.id===catalogId);
+      if(!item)notFound('Use a catalog accessory ID, not an actuator preset.');
+      const preview=getAccessoryPreview?.();
+      return {catalogId,controllerId:'primary',productId:preview?.product?.id??null,simulation:item.model?.status??null,
+        proposedWiring:preview?.inspect(item)??{state:'unknown'}};
+    },{capabilities:['assembly']});
   add('assembly_add','Add an exact accessory ID to the existing connection editor draft.',fields({
     catalogId:string(),target:fields({nodeId:string(),portId:string()},['nodeId','portId']),
   },['catalogId']),({catalogId,target},transaction) =>
@@ -467,7 +480,8 @@ export function registerWorkbenchTools({
     includes:string(300),port:option(...GUEST_SERIAL_PORTS),timeoutMs:integer(1,120_000),fromNow:{type:'boolean'},controllerId:string(64),
   },['includes']),async ({includes,port,timeoutMs=15_000,fromNow=false,controllerId},transaction) => {
     try {
-      const result = await targetRuntime(controllerId).waitFor({serialIncludes:includes,port,serialPorts:GUEST_SERIAL_PORTS,timeoutMs,fromNow,signal:transaction.signal});
+      const result = await targetRuntime(controllerId).waitFor({serialIncludes:includes,port,serialPorts:GUEST_SERIAL_PORTS,
+        currentRunOnly:true,timeoutMs,fromNow,signal:transaction.signal});
       return commandOutcome('asserted',{
         controllerId:controllerId??'primary',includes,port:port??'any',fromNow,status:result.status, productId:result.scene?.productId ?? null,
         firmware:observedFirmware(result.firmware),
@@ -478,7 +492,9 @@ export function registerWorkbenchTools({
       if (error.code==='WAIT_TIMEOUT') {
         throw projectError('WAIT_TIMEOUT',`The text did not appear in ${port ?? 'the guest serial stream'} within ${timeoutMs} ms${fromNow?' after this check started':''}.`);
       }
-      if (error.code==='WAIT_INTERRUPTED') throw projectError('WAIT_INTERRUPTED','The simulator stopped before the serial check matched.');
+      if (error.code==='WAIT_INTERRUPTED') throw projectError('WAIT_INTERRUPTED',error.details?.reason==='RUN_CHANGED'
+        ? 'The selected controller was reconfigured or reloaded. Run the serial check again for the new session.'
+        : 'The simulator stopped before the serial check matched.');
       throw error;
     }
   });
@@ -666,7 +682,8 @@ export function registerWorkbenchTools({
       throw error;
     }
   },{mutates:true});
-  add('actuator_presets','List generic simulation servos and geared motors, their connection requirements, and estimated physical parameters.',fields(),()=>listActuatorPresets({locale:'en'}));
+  add('actuator_presets','Find generic simulated servos or geared motors by Chinese or English name. Parameters are estimates. Use system_example or actuator_create, never assembly_add.',fields({query:searchText}),
+    ({query=''})=>actuatorQuery(listActuatorPresets({locale:'en'}))(query));
   add('actuator_create','Create an editable actuator specification from a preset, without applying it. Use its output in a valid system draft. For a brushed DC motor provide a distinct reverseChannel. For a position servo use the limits of its chosen revolute joint.',fields({
     presetId:string(80),id:string(64),jointId:string(64),pwmInstanceId:string(64),channel:integer(0,15),
     reverseChannel:integer(0,15),direction:{type:'integer',enum:[-1,1]},limitsRad:vector(2,-Math.PI,Math.PI),

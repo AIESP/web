@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {deviceStartHint} from '../web/platform/device-start-hint.js';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {deviceStartHint,isServoBenchFirmware} from '../web/platform/device-start-hint.js';
+import {readProjectZip} from '../web/platform/v3/project-zip.js';
+import {restoreFirmwareSource} from '../web/platform/v3/firmware/build-service.js';
+import {assembleLocalFirmware} from '../web/platform/local-firmware.js';
 import {t} from '../web/platform/i18n.js';
 import en from '../web/platform/locales/en.js';
 
@@ -60,5 +65,48 @@ test('all guidance has an English translation', () => {
     {status:'running'},{status:'running',product:{...device,display:null}},{status:'error',canLoad:true}]) {
     const {title,description} = hint(options);
     for (const phrase of [title,description]) assert.doesNotMatch(t(phrase,en),/\p{Script=Han}/u,phrase);
+  }
+});
+
+test('only the bundled servo image gets UART guidance, before and after loading', async () => {
+  const folder = new URL('../web/platform/v3/examples/servo-bench/',import.meta.url);
+  const {project,assets} = await readProjectZip(await readFile(new URL('servo-bench.aiesp.zip',folder)));
+  assert.equal(project.files['main/main.c'],await readFile(new URL('main.c',folder),'utf8'));
+  assert.match(project.files['main/main.c'],/BENCH angle=/);
+  const store = {getAsset:hash=>assets.find(file=>file.sha256===hash).data};
+  const source = await restoreFirmwareSource(store,project,project.build.lastBuild);
+  const layout = await assembleLocalFirmware(source,{board:'stopwatch',flashBytes:4*1024*1024});
+  const segments = layout.segments.map(({offset,data})=>({offset,bytes:data.length,
+    sha256:createHash('sha256').update(data).digest('hex')}));
+  const firmware = {source:'local',localLayout:{format:source.format,segments}};
+  const selected = {project,status:'configured',restoredBuild:true};
+  const loaded = {project,status:'running',firmware};
+  for(const status of ['configured','ready','running','paused']){
+    const servoBench = isServoBenchFirmware(status==='configured'?selected:{...loaded,status});
+    assert.equal(servoBench,true,status);
+    const guidance = hint({servoBench,status,canLoad:true});
+    assert.equal(guidance.benchOutput,true);
+    assert.equal(Boolean(guidance.disabled),status==='running');
+    assert.match(guidance.description,/不显示画面.*UART0/);
+    assert.match(guidance.description,status==='running'?/BENCH angle/:status==='paused'?/继续/:/启动/);
+    assert.doesNotMatch(t(guidance.description,en),/\p{Script=Han}/u);
+  }
+  assert.equal(isServoBenchFirmware({...selected,restoredBuild:false}),false);
+  assert.equal(isServoBenchFirmware({...selected,firmware}),false);
+  for(const change of [
+    value=>value.project.scene.productId='m5stack-k010-v11',
+    value=>value.project.scene.firmware={url:'other.bin'},
+    value=>value.project.build.selection.type='import',
+    value=>value.project.build.lastBuild.receipt.artifacts[0].sha256='0'.repeat(64),
+    value=>value.project.build.lastBuild.receipt.artifacts[3].sha256='0'.repeat(64),
+    value=>value.firmware.localLayout.segments[2].sha256='0'.repeat(64),
+    value=>value.firmware.localLayout.segments[0].offset=4096,
+    value=>value.firmware.source='remote',
+    value=>delete value.firmware,
+    value=>value.status='error',
+  ]){
+    const copy=structuredClone(loaded);
+    change(copy);
+    assert.equal(isServoBenchFirmware(copy),false,String(change));
   }
 });

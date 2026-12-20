@@ -50,10 +50,15 @@ function trackDependencies(task,calls){
 export async function createAgentSession({registry,getContext,getControllerContext,changeSince,hasSourceDraft,provider,toolDiscovery=false,onEvent=()=>{},wasmBytes,worker}={}){
   if(typeof registry?.list!=='function'||typeof registry?.execute!=='function'||typeof getContext!=='function'||typeof provider?.complete!=='function'||typeof toolDiscovery!=='boolean')throw errorFor('INVALID_AGENT_HOST');
   const core=await createCoreClient({wasmBytes,worker});
-  let state={status:'idle',phase:'idle',output:'',usage:null,context:copy(getContext()),controllerContext:null};
+  const emptyState=()=>({status:'idle',phase:'idle',output:'',usage:null,context:copy(getContext()),controllerContext:null});
+  let state=emptyState();
   let disposed=false;let active=null;let lastCheckpoint=null;let taskCounter=0;let started=false;
   const redact=value=>provider.redact?provider.redact(value):value;
-  const emit=event=>{try{onEvent(redact(event));}catch{}};
+  // Optional UI correlation stays out of prompts, tool inputs and checkpoints.
+  const emit=event=>{try{
+    const message=redact(event);
+    onEvent(active?.eventScope===undefined?message:{...message,eventScope:active.eventScope});
+  }catch{}};
   const setState=next=>{state={...state,...redact(next)};emit({type:'state',state:copy(state)});};
   async function snapshot(){
     const saved=await core.snapshot();
@@ -90,7 +95,8 @@ export async function createAgentSession({registry,getContext,getControllerConte
     checkSource(task);
   }
   async function cancelled(){
-    await dispatch({type:'cancel',reason:'cancelled'});setState({status:'cancelled',phase:'idle'});
+    if(started)await dispatch({type:'cancel',reason:'cancelled'});
+    setState({status:'cancelled',phase:'idle'});
     return {...copy(state),checkpoint:lastCheckpoint};
   }
   async function paused(task,effect){
@@ -303,6 +309,10 @@ export async function createAgentSession({registry,getContext,getControllerConte
   async function taskFrom(first){
     if(disposed)throw errorFor('AGENT_DISPOSED');if(active)throw errorFor('AGENT_BUSY');
     const task={cancelController:new AbortController(),operation:null,phase:'starting',pauseRequested:false,interruptedModel:false,controllerContext:null,controllerContextProvided:false,discovery:null,sourceOnly:true,sawSource:false,reads:new Map(),pendingReads:new Map()};
+    // Publish only this operation while WASM starts or validates a resume.
+    // Either can fail without replacing the previous core snapshot.
+    state={...emptyState(),status:'running',phase:'starting'};
+    lastCheckpoint=null;started=false;
     task.done=new Promise(resolve=>task.settle=resolve);active=task;
     let outcome;
     try{outcome=await drive(await first(task),task);return outcome;}
@@ -330,9 +340,10 @@ export async function createAgentSession({registry,getContext,getControllerConte
     return copy(outcome.checkpoint);
   }
   return {
-    get state(){return copy(state);},
+    get state(){return disposed||state.context?.projectId===getContext().projectId?copy(state):emptyState();},
     run(prompt,options={}){
       return taskFrom(async task=>{
+        task.eventScope=options.eventScope;
         const context=copy(getContext());
         task.controllerContextProvided=Object.hasOwn(options,'controllerContext')||typeof getControllerContext==='function';
         task.controllerContext=normalizeControllerContext(Object.hasOwn(options,'controllerContext')?options.controllerContext:getControllerContext?.());
@@ -382,8 +393,9 @@ export async function createAgentSession({registry,getContext,getControllerConte
       }
       else{if(started){await dispatch({type:'cancel',reason:String(reason).slice(0,256)});}setState({status:'cancelled',phase:'idle'});}
     },
-    async checkpoint(){return lastCheckpoint?copy(lastCheckpoint):null;},
-    resume(saved=lastCheckpoint){return taskFrom(async task=>{
+    async checkpoint(){return lastCheckpoint&&lastCheckpoint.config?.context?.projectId===getContext().projectId?copy(lastCheckpoint):null;},
+    resume(saved=lastCheckpoint,options={}){return taskFrom(async task=>{
+      task.eventScope=options.eventScope;
       if(!saved)throw errorFor('AGENT_NO_CHECKPOINT');
       const coreSaved=copy(saved);
       // An interrupted batch can include tools that do not yet have receipts.

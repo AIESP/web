@@ -114,7 +114,8 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   const observerEnabled=()=>frontByDefault&&!previewOnly;
   let observerContext=null,editorStage='device',observerControls=null,modelEditor=null,modelSelectionStop=null,selectedObject=null,objectRotationDrag=null,objectEditRevision=0,objectEditMode='observe';
   const observerAnchors=new Map();
-  const observer=createViewerObserverCamera({camera,onChange(){updateRotationGizmo();observerControls?.sync();draw();}});
+  let observerScalePending=false;
+  const observer=createViewerObserverCamera({camera,onChange(){observerScalePending=true;updateRotationGizmo();observerControls?.sync();draw();}});
   const orbitGroup = new THREE.Group(), flightGroup = new THREE.Group(), group = new THREE.Group();
   const displayAssembly = new THREE.Group(), importedMeshRoot = new THREE.Group(),vehicleRoot=new THREE.Group();
   const playgroundRoot = new THREE.Group();
@@ -304,6 +305,9 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
       updatePortLabels();
       if (playgroundRoot.visible) withPlaygroundLighting(camera,()=>renderer.render(scene,camera));
       else renderModelDraft(()=>renderer.render(scene,camera));
+      // Direct observer commands and saved-view restoration can change the
+      // projection after frameCamera has already measured the ruler.
+      if(observerScalePending)updateScaleRuler();
       scaleRuler.render(renderer);
     });
   }
@@ -446,11 +450,15 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
           .map((value,axis)=>(value-playground.preset.bounds.minM[axis])*2)):150});
     } else playgroundOrbit?.deactivate();
     updatePortLabels();
-    const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
     rotationReference=viewerReferencePoint(framed);
-    scaleRuler.update({camera,assemblyHint,reference:rotationReference,width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d'&&!(playgroundRoot.visible&&(playgroundOverview||playgroundFlight))&&(importedMeshPreview||mount.dataset.modelScale!=='uncalibrated'),immersive:!!mount.closest?.('.viewer-immersive')});
+    updateScaleRuler();
     updateRotationGizmo();
     observerControls?.sync();
+  }
+  function updateScaleRuler(){
+    observerScalePending=false;
+    const previewState=assemblyPreview.getState(),assemblyHint=previewState.links.some(link=>['schematic','loose-schematic'].includes(link.rendering))||previewState.ports.some(port=>port.positionStatus==='schematic-position');
+    scaleRuler.update({camera,assemblyHint,reference:rotationReference,width:mount.clientWidth||500,height:mount.clientHeight||450,visible:!!renderer&&mode==='3d'&&!(playgroundRoot.visible&&(playgroundOverview||playgroundFlight))&&(importedMeshPreview||mount.dataset.modelScale!=='uncalibrated'),immersive:!!mount.closest?.('.viewer-immersive')});
   }
   function resize() {
     const width = mount.clientWidth || 500, height = mount.clientHeight || 450;
