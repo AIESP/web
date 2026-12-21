@@ -21,6 +21,10 @@ test('locale priority: saved > ?lang= > navigator > fallback', () => {
 test('translation: exact, interpolated, and untouched when partial', () => {
   setLocale('en');
   assert.equal(t('分享场景'), 'Share scene');
+  assert.equal(t('不限系列'), 'All series');
+  assert.equal(t('不限接口'), 'All ports');
+  assert.equal(t('比例尺 20 cm，视图中心参考平面'), 'Scale 20 cm at the centre of the view');
+  assert.equal(t('StackChan 官方出厂固件 · V1.5.1'), 'StackChan factory firmware · V1.5.1');
   assert.equal(t('  启动 '), '  Start ');
   assert.equal(t('已选择 3 个文件'), 'Selected 3 files');
   assert.equal(t('API v1'), 'API v1');

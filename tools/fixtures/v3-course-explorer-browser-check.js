@@ -25,6 +25,14 @@ async page=>{
   await preset.selectOption('ground');
   await wait(()=>aiespWorkbench.playground.observe().measurement?.ready&&aiespWorkbench.stage==='scene');
   const before=await snap();
+  for(const picker of [preset,area.locator('[aria-label="项目类别"]'),area.locator('[aria-label="测试项目"]')]){
+    check(await picker.evaluate(el=>{
+      const style=getComputedStyle(el);
+      if(matchMedia('(forced-colors: active)').matches)return style.appearance!=='none';
+      return style.appearance==='none'&&style.backgroundImage!=='none'&&style.backgroundPositionY==='50%'&&
+        parseFloat(style.paddingInlineEnd)>=parseFloat(style.backgroundSize)+10;
+    }),'Playground picker needs a visible, inset chevron');
+  }
   await area.locator('[aria-label="项目类别"]').selectOption('junctions');
   const select=area.locator('[aria-label="测试项目"]');
   await select.selectOption(signal);

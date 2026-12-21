@@ -67,11 +67,14 @@ test('the narrow workbench keeps the size selector visible and respects the chos
     globalThis.document={createElement:element};
     ruler=createViewerScaleRuler(element(),{workbench:true});
     const select=nodes.find(node=>node.className==='viewer-scale-reference-select');
-    const update=width=>ruler.update({width,height:350,camera:camera(),reference:new THREE.Vector3()});
+    const update=(width,height=350)=>ruler.update({width,height,camera:camera(),reference:new THREE.Vector3()});
     update(390);
     assert.equal(select.value,'');assert.equal(ruler.getState().reference,null);
     assert.equal(select.options[2].textContent,'尺寸参照');
+    assert.equal(select.options[0].textContent,'USB-C 参照');
     update(860);assert.equal(select.value,'usb-c');
+    assert.equal(select.options[0].textContent,'USB-C 参照');
+    update(860,500);assert.equal(select.options[0].textContent,'USB-C 尺寸参照');
     select.value='usb-a';select.change();update(390);
     assert.equal(ruler.getState().reference.id,'usb-a');
     select.value='';select.change();update(860);

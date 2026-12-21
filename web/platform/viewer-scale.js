@@ -32,8 +32,13 @@ export function createViewerScaleRuler(mount,{workbench=false,onChange=()=>{}}={
   root.className='viewer-scale-ruler';root.hidden=true;root.title='透视视图：以当前视图中心平面为参考；不同深度的物体比例会变化。';
   Object.assign(root.style,{position:'absolute',left:'16px',bottom:'48px',zIndex:'3',pointerEvents:'none',display:'none',gap:'4px',justifyItems:'center',color:'var(--ruler-ink,#567465)',fontSize:'10px',lineHeight:'1.2',fontVariantNumeric:'tabular-nums',textShadow:'0 1px 2px var(--ruler-shadow,#fff)',maxWidth:'180px'});
   Object.assign(bar.style,{display:'block',height:'6px',borderLeft:'1px solid currentColor',borderRight:'1px solid currentColor',borderBottom:'1px solid currentColor'});bar.className='viewer-scale-bar';text.className='viewer-scale-label';
-  select.className='viewer-scale-reference-select';select.setAttribute('aria-label','三维尺寸参照物');Object.assign(select.style,{pointerEvents:'auto',font:'inherit',color:'inherit',padding:'2px 6px',border:'1px solid var(--ruler-line,#c6d3ca)',borderRadius:'5px',background:'var(--ruler-bg,#f2f6f2)',maxWidth:'180px',minHeight:'22px',height:'22px',lineHeight:'1.2',boxSizing:'border-box'});
-  for(const [value,name]of [['usb-c','USB-C 尺寸参照'],['usb-a','USB-A 尺寸参照'],['','隐藏参照物']]){const option=document.createElement('option');option.value=value;option.textContent=name;select.append(option);}select.value='usb-c';
+  select.className='viewer-scale-reference-select';select.setAttribute('aria-label','三维尺寸参照物');Object.assign(select.style,{pointerEvents:'auto',font:'inherit',color:'inherit',paddingBlock:'2px',paddingInlineStart:'6px',border:'1px solid var(--ruler-line,#c6d3ca)',borderRadius:'5px',backgroundColor:'var(--ruler-bg,#f2f6f2)',maxWidth:'180px',minHeight:'22px',height:'22px',lineHeight:'1.2',boxSizing:'border-box'});
+  const referenceOptions=[];
+  for(const [value,name,short]of [['usb-c','USB-C 尺寸参照','USB-C 参照'],['usb-a','USB-A 尺寸参照','USB-A 参照'],['','隐藏参照物']]){
+    const option=document.createElement('option');option.value=value;option.textContent=name;select.append(option);
+    if(short)referenceOptions.push({option,name,short});
+  }
+  select.value='usb-c';
   stage.className='viewer-scale-reference-stage';Object.assign(stage.style,{width:'160px',height:'80px',borderRadius:'7px',overflow:'hidden'});stage.setAttribute('role','img');stage.setAttribute('aria-label','独立尺寸参照物；与产品接口选择无关');caption.style.textAlign='center';purpose.className='viewer-scale-reference-purpose';purpose.textContent='仅比较尺寸，不表示接口或插合';Object.assign(purpose.style,{textAlign:'center',color:'var(--ruler-ink,#18352a)',background:'var(--ruler-bg,#f4f7f4)',textShadow:'none',fontSize:'10px',lineHeight:'1.4',padding:'3px 6px',borderRadius:'4px',boxSizing:'border-box',maxWidth:'170px',minWidth:'0',whiteSpace:'normal',overflowWrap:'anywhere'});notice.style.textAlign='center';notice.style.maxWidth='170px';
   legend.className='viewer-assembly-legend';legend.textContent='虚线为位置／装配示意';legend.hidden=true;Object.assign(legend.style,{fontSize:'9px',textAlign:'center'});
   controls.className='viewer-scale-reference-controls';Object.assign(controls.style,{display:'flex',flexDirection:'column',alignItems:'center',gap:'4px'});controls.append(select,stage);root.append(controls,caption,purpose,notice,bar,text,legend);mount.append(root);let current=null,disposed=false;
@@ -61,7 +66,12 @@ export function createViewerScaleRuler(mount,{workbench=false,onChange=()=>{}}={
     current=visible&&point?measureViewerScale(camera,point,{width,height,targetPixels:narrow?55:100}):null;root.hidden=!current;root.style.display=current?'grid':'none';
     // A shallow workbench must keep its status/empty-state/footer legible.
     // Compact only the surrounding HUD, never the physical reference model.
-    legend.hidden=!assemblyHint;const compact=narrow||height<360||width<520;root.dataset.compact=String(compact);root.style.top=compact?'48px':'auto';root.style.bottom=compact?'auto':immersive?'16px':'48px';root.style.gap=compact?'2px':'4px';
+    legend.hidden=!assemblyHint;const compact=narrow||height<360||width<520;
+    if(root.dataset.compact!==String(compact)){
+      for(const {option,name,short}of referenceOptions)option.textContent=compact?short:name;
+      root.dataset.compact=String(compact);
+    }
+    root.style.top=compact?'48px':'auto';root.style.bottom=compact?'auto':immersive?'16px':'48px';root.style.gap=compact?'2px':'4px';
     controls.style.flexDirection=compact?'row':'column';controls.style.gap=compact?'6px':'4px';select.style.width=compact?'88px':'160px';stage.style.width=compact?'76px':'160px';stage.style.height=compact?'32px':'80px';caption.style.fontSize=notice.style.fontSize=compact?'8px':'10px';
     if(workbench){
       root.style.left=narrow?'8px':'16px';

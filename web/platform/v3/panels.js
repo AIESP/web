@@ -67,6 +67,11 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
   const schedule=()=>{if(scheduled||disposed)return;scheduled=win.requestAnimationFrame(()=>{scheduled=0;if(disposed)return;placeHeaderActions();syncVisiblePanels();resize();if(!restoring)onChange(getState());});};
   dock=createDockview(container,{
     theme:dockTheme(),disableFloatingGroups:true,disableDnd:band==='mobile',singleTabMode:'default',
+    // Dockview's tab zones use strict inequalities. At exactly 50%, neither
+    // side accepts a drop. Include the midpoint without changing other targets.
+    dropOverlayModel({location}){
+      if(location==='tab')return {activationSize:{type:'percentage',value:50.01},smallWidthBoundary:0,smallHeightBoundary:0};
+    },
     createRightHeaderActionComponent(group){
       const element=doc.createElement('div');element.className='v3-dock-header-actions';headerHolders.set(group.id,element);
       return {element,init(){placeHeaderActions();},dispose(){if(headerActions?.parentElement===element)parking.append(headerActions);headerHolders.delete(group.id);schedule();}};

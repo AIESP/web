@@ -1,6 +1,7 @@
 // Rendered UI templates. Captures are opaque unless their slot is listed in the
 // third item; those slots contain UI fragments, never user data or guest output.
 export default [
+ ["比例尺 {0}，视图中心参考平面", "Scale {0} at the centre of the view"],
  ["绕 {0} 轴拖动旋转；Shift 精细吸附", "Drag to rotate around {0}; hold Shift for fine snapping"],
  ["{0} 有新输出", "{0} has new output"],
  ["切换到 {0}，查看新输出", "Switch to {0} to view new output"],

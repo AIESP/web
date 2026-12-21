@@ -34,6 +34,22 @@ async page=>{
   }
   const help=page.locator('.v3-ai-progress .v3-model-help-link');
   await run('[data-error-code=MODEL_NETWORK_OR_CORS][data-ai-status=failed]');
+  // A failed request and a multiline draft must leave both actions reachable on a short screen.
+  const original=page.viewportSize();
+  await page.setViewportSize({width:736,height:380});
+  await page.waitForFunction(()=>document.body.dataset.responsiveBand==='mobile');
+  if(!await prompt.isVisible())await page.evaluate(()=>aiespWorkbench.showAi());
+  await prompt.fill('Next request\n'.repeat(18));
+  for(const action of [help,page.locator('.v3-composer-actions .v3-primary')]){
+    check(await action.evaluate(button=>{
+      const rect=button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+    }),'Failure obscured the connection guide or Send');
+  }
+  await prompt.fill('');
+  await page.setViewportSize(original);
+  await page.waitForFunction(mobile=>(document.body.dataset.responsiveBand==='mobile')===mobile,original.width<768);
+  if(!await prompt.isVisible())await page.evaluate(()=>aiespWorkbench.showAi());
   check(calls===1,'Browser transport failure replayed a POST');
   await help.click();
   const guide=dialog.locator('.v3-model-cors[open]');

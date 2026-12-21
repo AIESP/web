@@ -96,6 +96,7 @@
 }
 :root[data-theme=dark] dialog::backdrop { background:#02090bb3 }
 :root[data-theme=dark] :is(.v3-dialog .v3-dialog-heading,.v3-settings-list,.v3-settings-tabs,.v3-ai-tab) { background:var(--panel) }
+:root[data-theme=dark] .v3-ai-tab[aria-selected=true] { background:var(--green-soft) }
 :root[data-theme=dark] :is(.button,.icon-button,.v3-button,.v3-icon-button,.v3-ai-toggle,.device-button,.shell-settings>summary,.device-button-menu>summary,.segmented button),
 :root[data-theme=dark] .v3-global-actions>#share-scene {
   background:var(--raised); border-color:var(--control-line); color:var(--ink);
@@ -134,8 +135,6 @@
 :root[data-theme=dark] .v3-dock-mount .dockview-theme-dark {
   --dv-background-color:var(--canvas); --dv-paneview-header-border-color:var(--line);
   --dv-tabs-and-actions-container-background-color:var(--well); --dv-tab-divider-color:var(--line);
-  --dv-activegroup-visiblepanel-tab-background-color:var(--panel); --dv-activegroup-visiblepanel-tab-color:var(--green);
-  --dv-inactivegroup-visiblepanel-tab-background-color:var(--panel); --dv-inactivegroup-visiblepanel-tab-color:var(--ink);
   --dv-activegroup-hiddenpanel-tab-background-color:var(--well); --dv-activegroup-hiddenpanel-tab-color:var(--muted);
   --dv-inactivegroup-hiddenpanel-tab-background-color:var(--well); --dv-inactivegroup-hiddenpanel-tab-color:var(--muted);
   --dv-active-sash-color:var(--green);
@@ -155,7 +154,7 @@
 }
 :root[data-theme=dark] .stage-grid { background-image:radial-gradient(#70858a .7px,transparent .7px) }
 :root[data-theme=dark] :is(.inspection-control,.viewer-observer-controls button,.audio-toggle,.key-binding button,.browser-audio-controls .browser-audio-mode,.viewer-chrome-toggle) {
-  background:var(--raised); border-color:var(--control-line); color:var(--secondary);
+  background-color:var(--raised); border-color:var(--control-line); color:var(--secondary);
 }
 :root[data-theme=dark] :is(.scene-mount>.viewer-observer-controls,.device-stage>.viewer-observer-controls,.runtime-badge,.browser-audio-status,.workspace.viewer-immersive>.transport) { color:var(--secondary); background:var(--float); border-color:var(--control-line); text-shadow:none }
 :root[data-theme=dark] :is(.runtime-badge.running,.viewer-observer-controls button[aria-pressed=true],.audio-toggle[data-state=on],.key-binding button.recording) { background:var(--green-soft); color:var(--green-dark); border-color:var(--active-border) }

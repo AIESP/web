@@ -133,7 +133,7 @@ const CAPTURE_ERRORS={
   CAPTURE_UNAVAILABLE:['无法截取该画面。请检查主控的屏幕支持和当前视图。','Could not capture the image. Check the display and view.'],
   CAMERA_UNAVAILABLE:['相机尚未就绪，请检查场景是否已经加载。','The camera is not ready. Check whether the scene has loaded.'],
 };
-const ICONS={reset:'M4 10a8 8 0 1 1 2 7.3M4 4v6h6',search:'M19 19l-4-4 M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0',file:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h4',project:'M4 5h6l2 2h8v12H4z',controller:'M7 7h10v10H7z M4 9h3m-3 6h3m10-6h3m-3 6h3M9 4v3m6-3v3M9 17v3m6-3v3',accessories:'m12 3 8 5v9l-8 5-8-5V8z M4 8l8 5 8-5M12 13v9',models:'m12 3 9 5-9 5-9-5z M3 12l9 5 9-5M3 16l9 5 9-5',playground:'M3 18h18M4 15l5-7 4 5 3-8 5 10',firmware:'m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',ai:'M8 8h8l3 3v7H5v-7zM12 3v5M8 13h1m6 0h1M9 17h6',menu:'M4 6h16M4 12h16M4 18h16',close:'m6 6 12 12M18 6 6 18',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',save:'M5 3h12l4 4v14H3V3z M7 3v6h10V3M7 21v-8h10v8',plus:'M12 4v16M4 12h16',help:'M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3v1 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20'};
+const ICONS={split:'M3 4h18v16H3z M12 4v16',maximize:'M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5',reset:'M4 10a8 8 0 1 1 2 7.3M4 4v6h6',search:'M19 19l-4-4 M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0',file:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h4',project:'M4 5h6l2 2h8v12H4z',controller:'M7 7h10v10H7z M4 9h3m-3 6h3m10-6h3m-3 6h3M9 4v3m6-3v3M9 17v3m6-3v3',accessories:'m12 3 8 5v9l-8 5-8-5V8z M4 8l8 5 8-5M12 13v9',models:'m12 3 9 5-9 5-9-5z M3 12l9 5 9-5M3 16l9 5 9-5',playground:'M3 18h18M4 15l5-7 4 5 3-8 5 10',firmware:'m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',ai:'M8 8h8l3 3v7H5v-7zM12 3v5M8 13h1m6 0h1M9 17h6',menu:'M4 6h16M4 12h16M4 18h16',close:'m6 6 12 12M18 6 6 18',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',save:'M5 3h12l4 4v14H3V3z M7 3v6h10V3M7 21v-8h10v8',plus:'M12 4v16M4 12h16',help:'M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3v1 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20'};
 const text=(tag,cls,value)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
 function icon(name){const node=document.createElementNS('http://www.w3.org/2000/svg','svg');node.setAttribute('viewBox','0 0 24 24');node.setAttribute('fill','none');node.setAttribute('stroke','currentColor');node.setAttribute('stroke-width','1.7');node.setAttribute('stroke-linecap','round');node.setAttribute('stroke-linejoin','round');node.setAttribute('aria-hidden','true');const path=document.createElementNS(node.namespaceURI,'path');path.setAttribute('d',ICONS[name]||ICONS.project);node.append(path);return node;}
 function button(label,cls='v3-button',symbol){const node=text('button',cls);node.type='button';if(symbol)node.append(icon(symbol));if(label)node.append(text('span','',label));return node;}
@@ -223,8 +223,12 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   fileSearch.setAttribute('aria-label',fileSearch.placeholder);
   fileSearch.addEventListener('input',renderSourceMatches);
   fileSearch.addEventListener('keydown',event=>{
-    if(event.key==='Escape'){fileSearch.value='';renderSourceMatches();}
-    else if(event.key==='Enter')matches.querySelector('button')?.click();
+    // Enter and Escape belong to the input method while choosing or rejecting a candidate.
+    if(event.isComposing||event.keyCode===229){event.stopPropagation();return;}
+    if(event.key==='Escape'&&fileSearch.value){
+      event.preventDefault(); // Clear the search before dismissing the resource drawer.
+      fileSearch.value='';renderSourceMatches();
+    }else if(event.key==='Enter')matches.querySelector('button')?.click();
   });
   const sourceActions=mountSourceActions({document,tr:aiText,project:projectService,isBusy:()=>!!agentBusy,report,notify:announce,
     editorState:path=>selectedFile===path?{dirty:dirtyFile,baseline:fileBaseline,content:advancedEditor?.getValue?.()??editor.value}:null,
@@ -380,7 +384,40 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   codeToolbar.append(fileName,sourceStatus,saveCode,showBuild);editorMount.append(editor);code.append(codeToolbar,editorMount);
   const buildOutput=text('div','v3-build-output'),buildLog=text('pre','',aiText('编译环境未连接。源码编辑与导入已有固件仍可使用。',"Compiler not connected. You can still edit source and import existing firmware."));buildLog.id='v3-build-log';buildLog.setAttribute('aria-label',aiText('真实构建输出',"Compiler output"));buildOutput.append(buildLog);
   const testsPanel=text('section','v3-tests-panel'),testText=labelledInput(aiText('期望当前 UART0 包含',"Expected text in current UART0 output"),{placeholder:aiText('输入固件实际输出中的文字',"Enter text from the firmware output")}),testRun=button(aiText('检查运行输出',"Check runtime output"),'v3-button'),testResult=text('pre','v3-test-result',aiText('尚未执行断言。',"No assertion has run."));testRun.addEventListener('click',async()=>{if(!testText.input.value.trim())return;testRun.disabled=true;const context=currentContext();try{const state=await api.waitFor({port:'uart0',serialIncludes:testText.input.value.slice(0,1000),timeoutMs:10000});if(!sameContext(context,currentContext()))throw new Error(aiText('项目已更换，请重新检查。',"The project changed. Run the check again."));testResult.textContent=`${aiText('断言通过','Assertion passed')} · ${state.product?.id||state.scene?.productId}\n${aiText('固件','Firmware')}: ${state.firmware?.artifacts?.[0]?.sha256||state.firmware?.sha256||aiText('以当前运行产物为准',"Current runtime artifact")}\n${aiText('匹配内容','Matched text')}: ${testText.input.value.slice(0,1000)}`;}catch(error){testResult.textContent=`${aiText('断言失败','Assertion failed')}: ${error.message}`;}finally{testRun.disabled=false;}});testsPanel.append(text('p','helper',aiText('读取当前真实固件日志；此检查不会生成或替换测试固件。',"Checks the current firmware log. It does not create or replace firmware.")),testText.root,testRun,testResult);
-  const panelHeader=text('div','v3-dock-toolbar v3-tab-actions'),panelSelect=text('select','v3-panel-select');panelHeader.id='v3-panel-actions';panelHeader.setAttribute('role','toolbar');panelHeader.setAttribute('aria-label',aiText('中央面板操作',"Panel actions"));panelSelect.setAttribute('aria-label',aiText('选择功能面板',"Select a panel"));const addPanel=button(aiText('添加面板',"Add panel"),'v3-button v3-quiet','plus'),splitPanel=button(aiText('分组',"Split"),'v3-button v3-quiet'),maximize=button(aiText('最大化',"Maximize"),'v3-button v3-quiet'),resetPanels=button(aiText('恢复布局',"Reset layout"),'v3-button v3-quiet','reset');for(const [node,id,label]of [[addPanel,'add',aiText('打开所选面板',"Open selected panel")],[splitPanel,'split',aiText('分组显示所选面板',"Open selected panel in a new group")],[maximize,'maximize',aiText('最大化或还原当前组',"Maximize or restore the current group")],[resetPanels,'reset',aiText('恢复当前空间布局',"Reset the current workspace layout")]]){node.dataset.dockAction=id;node.setAttribute('aria-label',label);node.title=label;}panelHeader.append(panelSelect,addPanel,splitPanel,maximize,resetPanels);
+  const panelHeader=text('div','v3-dock-toolbar v3-tab-actions'),panelSelect=text('select','v3-panel-select');
+  const panelLabel=aiText('面板操作','Panel actions');
+  panelHeader.id='v3-panel-actions';panelHeader.setAttribute('role','toolbar');panelHeader.setAttribute('aria-label',aiText('中央面板操作','Panel actions'));
+  panelSelect.setAttribute('aria-label',aiText('选择功能面板','Select a panel'));
+  const addPanel=button(aiText('添加面板','Add panel'),'v3-button v3-quiet','plus');
+  const splitPanel=button(aiText('分组','Split'),'v3-button v3-quiet','split');
+  const maximize=button(aiText('最大化','Maximize'),'v3-button v3-quiet','maximize');
+  const resetPanels=button(aiText('恢复布局','Reset layout'),'v3-button v3-quiet','reset');
+  for(const [node,id,label]of [
+    [addPanel,'add',aiText('打开所选面板','Open selected panel')],
+    [splitPanel,'split',aiText('分组显示所选面板','Open selected panel in a new group')],
+    [maximize,'maximize',aiText('最大化或还原当前组','Maximize or restore the current group')],
+    [resetPanels,'reset',aiText('恢复当前空间布局','Reset the current workspace layout')],
+  ]){node.dataset.dockAction=id;node.setAttribute('aria-label',label);node.title=label;}
+  // In a very narrow split, lend the existing controls to a dialog so the
+  // selected tab, its Close action and the panel picker all remain reachable.
+  const panelTools=[panelSelect,addPanel,splitPanel,maximize,resetPanels];
+  const panelMore=button('','v3-button v3-quiet v3-dock-more','menu');
+  panelMore.title=panelLabel;panelMore.setAttribute('aria-label',panelLabel);panelMore.setAttribute('aria-haspopup','dialog');
+  panelHeader.append(...panelTools,panelMore);
+  const panelDialog=text('dialog','v3-dialog v3-panel-dialog'),panelTitle=text('div','v3-dialog-heading');
+  const closePanels=button(aiText('关闭','Close'),'v3-button');
+  panelTitle.append(text('h2','',panelLabel),closePanels);
+  panelDialog.setAttribute('aria-label',panelLabel);
+  panelDialog.append(panelTitle);
+  panelMore.addEventListener('click',()=>{
+    document.body.append(panelDialog);
+    panelDialog.append(...panelTools);
+    panelDialog.showModal();
+    panelSelect.focus();
+  });
+  panelDialog.addEventListener('click',event=>{if(event.target.closest('button'))panelDialog.close();});
+  panelDialog.addEventListener('close',()=>{panelHeader.prepend(...panelTools);panelDialog.remove();});
+  cleanups.push(()=>panelDialog.remove());
   const dockMount=text('div','v3-dock-mount');dockMount.id='v3-dock';workspace.replaceChildren(dockMount,...workspaceDialogs,...(viewerChrome?[viewerChrome]:[]));workspace.classList.add('v3-workspace');
   const motionMount=text('section','v3-motion-panel');
   const mechanicsMount=text('section','v3-mechanics-panel');mechanicsMount.id='v3-mechanics-mount';
