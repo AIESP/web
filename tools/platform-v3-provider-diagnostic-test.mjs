@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createProvider} from '../web/platform/v3/agent/provider.js';
 import {safeDiagnostic} from '../web/platform/v3/agent/request-diagnostic.js';
+import {gatewayChecklist,networkFailureMessage} from '../web/platform/v3/agent/connection-guide.js';
 
 const marker='discard-this-sentinel';
 const baseURL='https://fixture.invalid/proxy/v1';
@@ -10,6 +11,56 @@ const effect={maxOutputTokens:4096,messages:[{role:'user',content:marker}],
 const fixture=(fetchImpl,options={})=>createProvider({baseURL,model:'fixture',allowBrowserDirect:true,...options,fetchImpl});
 const chat=()=>Response.json({choices:[{message:{content:'ok'}}]});
 const sent=['model','messages','tools','stream','stream_options','max_tokens'];
+
+test('browser connection guidance uses only current request header names and the page origin',async()=>{
+  const origin='https://workbench.invalid:8050',en=(_,english)=>english;
+  for(const protocol of ['openai-compatible','openai','anthropic']){
+    for(const authenticated of [true,false]){
+      let calls=0,requestHeaders;
+      const provider=fixture(async(_,request)=>{
+        calls++;
+        requestHeaders=Object.keys(request.headers);
+        throw new TypeError(marker);
+      },{protocol,apiKey:authenticated?marker:'',model:marker,baseURL:baseURL+'/'+marker});
+      const info=provider.browserConnection(origin);
+      const note=gatewayChecklist(origin,info,en);
+      assert.equal(calls,0,'The guide must not probe the endpoint.');
+      assert.equal(info.crossOrigin,true);
+      assert.equal(info.mixedContent,false);
+      assert(!JSON.stringify({info,note}).includes(marker));
+      assert(!note.includes('fixture.invalid'));
+      assert(note.includes('Access-Control-Allow-Origin: '+origin));
+      assert(note.includes('Access-Control-Allow-Methods: POST'));
+      assert.equal(note.includes('Authorization'),authenticated&&protocol!=='anthropic');
+      assert.equal(note.includes('x-api-key'),authenticated&&protocol==='anthropic');
+      assert.equal(note.includes('anthropic-version'),protocol==='anthropic');
+      await assert.rejects(provider.complete(effect),{code:'MODEL_NETWORK_OR_CORS',retryable:false});
+      assert.equal(calls,1);
+      assert.deepEqual(info.headerNames,requestHeaders);
+      assert(note.includes('Access-Control-Allow-Headers: '+requestHeaders.join(', ')));
+    }
+  }
+});
+
+test('network guidance separates same origin, cross origin, offline and possible mixed content',()=>{
+  const en=(_,english)=>english,zh=chinese=>chinese;
+  const info=(baseURL,origin='https://workbench.invalid')=>fixture(chat,{baseURL}).browserConnection(origin);
+  const same=info('https://workbench.invalid:443/models/v1');
+  assert.equal(same.crossOrigin,false);
+  assert.doesNotMatch(networkFailureMessage(same,true,en),/CORS/);
+  const mixed=info('http://other.invalid:8080/v1');
+  assert.match(networkFailureMessage(mixed,true,en),/may be blocking/);
+  assert.match(networkFailureMessage(mixed,false,en),/offline/);
+  assert.match(networkFailureMessage(mixed,false,zh),/离线/);
+  for(const local of ['localhost','dev.localhost','127.0.0.1','127.0.0.2','[::1]']){
+    const profile=info('http://'+local+':8888/v1');
+    assert.equal(profile.mixedContent,false);
+    assert.match(networkFailureMessage(profile,true,zh),/可能.*跨域.*未自动重发/);
+  }
+  assert.equal(info('http://localhost.example/v1').mixedContent,true);
+  assert.equal(info('http://other.invalid/v1','http://workbench.invalid').mixedContent,false);
+  assert.equal(fixture(chat,{allowBrowserDirect:false}).browserConnection('https://host.invalid'),null);
+});
 
 async function rejected(response,options={},input=effect){
   let count=0,error;

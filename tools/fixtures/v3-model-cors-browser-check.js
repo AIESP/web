@@ -57,5 +57,31 @@ async page=>{
   reply='ok';
   await run('[data-ai-status=completed]');
   check(calls===3&&!await help.isVisible(),'Connection did not recover');
-  return {passed:true,calls};
+  // Use an intercepted, reserved origin. No live provider or browser credentials.
+  let blocked=0;
+  const cross='https://connection-check.invalid/private-path';
+  await page.route(cross+'/**',route=>{blocked++;return route.abort('failed');});
+  for(const protocol of ['anthropic','openai-compatible']){
+    await page.evaluate(()=>aiespWorkbench.openSettings('model'));
+    if(!await direct.locator('form').isVisible())await direct.locator('summary').click();
+    await direct.locator('select').selectOption(protocol);
+    await direct.locator('input[type=url]').fill(cross);
+    await direct.locator('input[type=text]').fill('connection-fixture');
+    await direct.locator('input[type=password]').fill(protocol==='anthropic'?'fixture-only-value':'');
+    await direct.locator('input[type=checkbox]').check();
+    await direct.locator('button[type=submit]').click();
+    await page.locator('.v3-input-dialog[open] button').first().click();
+    await run('[data-error-code=MODEL_NETWORK_OR_CORS][data-ai-status=failed]');
+    await help.click();
+    await guide.locator('.v3-gateway-checklist button').click();
+    const note=await page.evaluate(()=>window.copiedOrigin);
+    check(note.includes(base.origin)&&note.includes('POST')&&note.includes('Content-Type'),'Missing administrator checklist');
+    check(!['fixture-only-value','connection-fixture','Check the connection.','private-path','connection-check.invalid'].some(term=>note.includes(term)),'Checklist exposes connection details');
+    check(!note.includes('Authorization')&&note.includes('x-api-key')===(protocol==='anthropic'),'Stale or incorrect header advice');
+    check(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Checklist overflows');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+  }
+  check(blocked===2,'Blocked cross-origin requests were replayed');
+  return {passed:true,calls,blocked};
 }

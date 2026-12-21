@@ -19,6 +19,12 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
   const base=url.href.replace(/\/+$/,''),suffix=protocol==='anthropic'?'/messages':'/chat/completions';
   const endpoint=base.endsWith(suffix)?base:base+suffix;
   const redact=value=>redactValue(value,apiKey);
+  const headers={'Content-Type':'application/json'};
+  if(protocol==='anthropic'){
+    headers['anthropic-version']='2023-06-01';
+    if(allowBrowserDirect)headers['anthropic-dangerous-direct-browser-access']='true';
+    if(apiKey)headers['x-api-key']=apiKey;
+  }else if(apiKey)headers.Authorization=`Bearer ${apiKey}`;
   function streamMode(){
     const compatibility=protocol==='openai-compatible'?getCompatibility():null;
     const mode=compatibility?.stream;
@@ -27,14 +33,16 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
   return Object.freeze({
     describe:()=>({protocol,model,stream:streamMode().streaming,tools:true,images:typeof getImage==='function'}),
     redact,
+    // Only connection characteristics and header names may reach the help UI.
+    browserConnection(origin){
+      if(!allowBrowserDirect)return null;
+      const loopback=/^(?:localhost\.?|.*\.localhost\.?|127(?:\.\d+){3}|\[::1\])$/i.test(url.hostname);
+      return {protocol,crossOrigin:origin!==url.origin,
+        mixedContent:origin.startsWith('https:')&&url.protocol==='http:'&&!loopback,
+        headerNames:Object.keys(headers)};
+    },
     async complete(effect,{signal,onText=()=>{},onActivity=()=>{}}={}){
       if(signal?.aborted)throw failure('CANCELLED');
-      const headers={'Content-Type':'application/json'};
-      if(protocol==='anthropic'){
-        headers['anthropic-version']='2023-06-01';
-        if(allowBrowserDirect)headers['anthropic-dangerous-direct-browser-access']='true';
-        if(apiKey)headers['x-api-key']=apiKey;
-      }else if(apiKey)headers.Authorization=`Bearer ${apiKey}`;
       const images=capturedImages(effect.messages,getImage);
       // Only explicit compatible-Chat choices affect the wire format. Never
       // spread preferences into a request or retry a rejected POST.
@@ -62,7 +70,7 @@ export function createProvider({protocol='openai-compatible',baseURL,model,apiKe
         // A browser hides CORS failures behind the same error as a lost response.
         // The POST may already have reached the model. Don't replay it blindly.
         const response=await request.wait(()=>fetchImpl(endpoint,{
-          method:'POST',headers,body:JSON.stringify(body),signal:request.signal,credentials:'omit',redirect:'error',
+          method:'POST',headers:{...headers},body:JSON.stringify(body),signal:request.signal,credentials:'omit',redirect:'error',
         }),'MODEL_NETWORK_OR_CORS',!allowBrowserDirect);
         if(!response.ok){
           const {status}=response;

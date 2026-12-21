@@ -665,7 +665,7 @@ export default {
  "示意外壳 · 实际帧缓冲": "Illustrative shell · real framebuffer",
  "启动": "Start",
  "暂停": "Pause",
- "↻ 重启": "↻ Restart",
+ "重启": "Restart",
  "串口与事件": "Serial & events",
  "复制日志": "Copy logs",
  "复制当前所选串口保留的日志（含事件）": "Copy retained logs and events for the selected serial port",

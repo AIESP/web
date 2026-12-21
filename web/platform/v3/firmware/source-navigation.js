@@ -12,16 +12,40 @@ export function sourceBinding(project, path, activeId = 'primary') {
   return {root:scope?.root, scopeId:scope?.id, owners, controllerId:owners.includes(activeId) ? activeId : owners[0]};
 }
 
-// Resolve hardware names once per search. Looking up a full controller context
+// Resolve hardware names once per tree or search. Looking up a full controller context
 // for every matching line would repeatedly clone the same sources and models.
-export function sourceMatchLabels(project, getProduct, tr) {
+function sourceOwnerNames(project, getProduct) {
   const targets = project.controllers?.targets ?? [{id:'primary'}];
   const identities = targets.map(target => controllerIdentity(
     target.id === 'primary' ? {...target,scene:project.scene} : target, getProduct));
-  const names = new Map(identities.map(({id,name}) => {
+  return new Map(identities.map(({id,name}) => {
     const duplicate = identities.some(item => item.id !== id && item.name === name);
     return [id,duplicate ? `${name} (${id})` : name];
   }));
+}
+
+// Shorten labels only. Every action still receives the original project path.
+export function sourceFolders(project, getProduct) {
+  const names = sourceOwnerNames(project,getProduct);
+  const scopes = project.controllers?.firmwareScopes ?? [{id:'primary',root:''}];
+  const targets = project.controllers?.targets ?? [{id:'primary',firmwareScopeId:'primary'}];
+  const folders = new Map(scopes.map(({id,root}) => [root,{
+    root, owners:targets.filter(target=>target.firmwareScopeId===id).map(target=>names.get(target.id)), paths:[],
+  }]));
+  for (const path of Object.keys(project.files).sort()) {
+    const root = sourceBinding(project,path).root ?? '';
+    if (!folders.has(root)) folders.set(root,{root,owners:[],paths:[]});
+    folders.get(root).paths.push(path);
+  }
+  return [...folders.values()].map(folder=>{
+    const main = folder.root+'main/';
+    const prefix = folder.paths.length && folder.paths.every(path=>path.startsWith(main)) ? main : folder.root;
+    return {...folder,prefix};
+  });
+}
+
+export function sourceMatchLabels(project, getProduct, tr) {
+  const names = sourceOwnerNames(project,getProduct);
   return path => {
     const {owners} = sourceBinding(project,path);
     if (!owners.length) return {state:'unassigned',label:tr('无关联主控 · 仅编辑','Unassigned · edit only')};

@@ -4,7 +4,7 @@ import {createProject,applyProjectChanges} from '../web/platform/v3/project.js';
 import {applyProjectTargetChanges,resolveProjectTarget} from '../web/platform/v3/project-targets.js';
 import {createMemoryProjectMetadata,createProjectStore,hashProjectBytes} from '../web/platform/v3/project-storage.js';
 import {createProjectZip,readProjectZip} from '../web/platform/v3/project-zip.js';
-import {sourceBinding,sourceMatchLabels,newSourcePath,firmwareEntry,findProjectSource,defaultSourcePath} from '../web/platform/v3/firmware/source-navigation.js';
+import {sourceBinding,sourceFolders,sourceMatchLabels,newSourcePath,firmwareEntry,findProjectSource,defaultSourcePath} from '../web/platform/v3/firmware/source-navigation.js';
 import {DEFAULT_FIRMWARE_TEMPLATE} from '../web/platform/v3/firmware/client.js';
 import {inspectFirmwareBuild} from '../web/platform/v3/firmware/build-service.js';
 import {firmwareRunContext,projectFirmwareType} from '../web/platform/v3/firmware/run-context.js';
@@ -30,6 +30,27 @@ test('source binding follows an independent target and retains the chosen owner 
   assert.equal(removed.files[path],project.files[path]);
   assert.equal(sourceBinding(removed,path).controllerId,undefined);
   assert.equal(sourceBinding(removed,'main/main.c').controllerId,'primary');
+});
+
+test('file sidebar groups identical devices and retained code without changing paths',()=>{
+  const product=id=>({id,name:'StopWatch'});
+  const standalone=single();
+  assert.deepEqual(sourceFolders(standalone,product),[
+    {root:'',prefix:'main/',owners:['StopWatch'],paths:['main/main.c']},
+  ]);
+  const project=next(standalone,board('drive'),board('peer','primary'));
+  const path='firmware/drive/main/drivers/main.c';
+  const sample={...project,files:{...project.files,[path]:'void drive(){}'}};
+  const folders=sourceFolders(sample,product);
+  assert.deepEqual(folders.map(folder=>folder.owners),[['StopWatch (primary)','StopWatch (peer)'],['StopWatch (drive)']]);
+  assert.deepEqual(folders.map(folder=>folder.prefix),['main/','firmware/drive/main/']);
+  assert.deepEqual(folders.flatMap(folder=>folder.paths).sort(),Object.keys(sample.files).sort());
+  assert.equal(path.slice(folders[1].prefix.length),'drivers/main.c');
+  const retained=next(project,{type:'remove',targetId:'drive'});
+  const orphan=sourceFolders(retained,product).find(folder=>folder.root==='firmware/drive/');
+  assert.deepEqual(orphan.owners,[]);
+  assert.ok(orphan.paths.includes('firmware/drive/main/body.c'));
+  assert.equal(sourceFolders({...standalone,files:{...standalone.files,'README.md':'doc'}},product)[0].prefix,'');
 });
 
 test('entry detection ignores comments, prototypes, strings and headers, and scoped creation never escapes main/',()=>{
