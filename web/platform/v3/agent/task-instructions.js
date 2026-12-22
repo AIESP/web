@@ -14,7 +14,8 @@ export function taskInstructions(prompt,discovery,canBuild,custom){
   if(discovery)rules.push('Use the shown tools directly. Find missing tools with '+discovery.searchName+' by exact name or short query. Avoid directory scans. If unavailable, explain the missing prerequisite.');
   if(!canBuild)rules.push('This task has no compatible ESP-IDF compiler. Do not call or search for firmware_build. If needed, mark changes unverified and suggest Settings > Model > Local host. An included prebuilt demo can run without compiling.');
   if(focus.readOnly)rules.push('The user requested inspection only. Do not edit, compile or start a device.');
-  if(custom&&focus.ready)rules.push('Check lap readiness with playground_lap_status only. Do not drive.');
+  if(focus.reviewRun)rules.push('Read the requested result only. Use playground_lap_status with scenarioId="'+focus.routeId+'". If missing, check playground_trial_read history for the matching assessment.scenarioId. Report interruptions or missing evidence. Never start another run.');
+  if(custom&&focus.ready)rules.push('Check readiness with playground_lap_status only, scenarioId="'+focus.routeId+'". Do not drive.');
   if(custom)return rules.join('\n');
   if(requestsSerialCheck(prompt))rules.push('To check a serial message use run_assert_serial with the requested literal and port. Prefer this to repeated run_read polling. A successful build is not loaded. For requested simulation call firmware_load with source build, then run_start, then run_assert_serial. Stop on the matching receipt. Do not start an unrequested run.');
   if(focus.source&&focus.readOnly)rules.push('When a file is requested read entryFile directly via project_read_file and answer from its exact content.');
@@ -46,10 +47,14 @@ export function taskInstructions(prompt,discovery,canBuild,custom){
   if(has('model_part_set'))rules.push('For existing parametric parts call model_part_read then model_part_set with the part id and only changed fields. Keep unchanged fields by omitting them. For a part just created use its save receipt.');
   if(has('model_mesh_edit')&&!focus.color)rules.push('For GLB transforms inspect a small page with model_mesh_inspect and edit only a named node with model_mesh_edit.');
   if(has('sticker_place_svg'))rules.push('Use sticker_surfaces suggested placement then sticker_place_svg. rendered:true confirms the sticker, no source file required.');
-  if(focus.lap&&!focus.previewOnly&&has('playground_lap_status')){
-    if(focus.ready)rules.push('This is a readiness question. Only call playground_lap_status with {"scenarioId":"circle-lap"} once. Answer from canStart, block and nextStep. Never start, edit or drive. For old-firmware keep the project and suggest the separate new example.');
-    else rules.push('Read playground_lap_status for questions. Only for an explicit lap request call playground_lap_run with scenarioId="circle-lap" once. Never repeat or replace the project on failure. Only passed=true verifies a lap. Report simulated lapTimeS and lapDistanceM to the line, fromStartM at rest, maxErrorM and wheelStopConfirmed. Pose guidance, not vision. For a photo use the returned lapPhoto (cameraId course). To interrupt use playground_lap_stop with scope lap.');
-    rules.push('If requiresCompilation is false, the two binaries are included. No compiler needed. Manual route: Simulate > Scene > Run one lap (仿真 > 场景 > 跑一圈).');
+  if(focus.lap&&!focus.previewOnly&&!focus.reviewRun&&has('playground_lap_status')){
+    const bend=focus.routeId==='hairpin-turn';
+    const route='{"scenarioId":"'+focus.routeId+'"}';
+    if(focus.ready)rules.push('This is a readiness question. Only call playground_lap_status with '+route+' once. Answer from canStart, block and nextStep. Never start, edit or drive. For old-firmware keep the project and suggest the separate new example.');
+    else if(!focus.driveRequested)rules.push('Do not launch a new drive. Read playground_lap_status for a result query. To interrupt the current drive use playground_lap_stop with scope lap.');
+    else rules.push('For an explicit driving request call playground_lap_run with '+route+' once. Never repeat or replace the project on failure. Only passed=true verifies the requested route. Report simulated lapTimeS and lapDistanceM to the line, '+(bend?'fromFinishM at rest and entry/apex/exit gates':'fromStartM at rest')+', maxErrorM and wheelStopConfirmed. Pose guidance, not vision. For a photo use the returned lapPhoto (cameraId course). To interrupt use playground_lap_stop with scope lap.');
+    rules.push('If requiresCompilation is false, both binaries are included. No compiler needed. Manual route: Simulate > Scene > '+
+      (bend?'Run hairpin (仿真 > 场景 > 跑发卡弯). Flat 180° right turn. The mountain exercise is separate.':'Run one lap (仿真 > 场景 > 跑一圈).'));
   }
   if(has('accessory_test'))rules.push('Use accessory_test_targets first. Match the target and controller. Only on request use accessory_test. For a button request use mode serial, port, serialIncludes and stimulus {kind:"press",id:"button"} or the actual control ID. Only outcome passed verifies the expectation. Report failed or unverified results explicitly.');
   if(has('network_ap_http'))rules.push('Serve the web page and relative HTTP routes on guest firmware. Check SoftAP via network_ap_status and network_ap_http and show panel network.');

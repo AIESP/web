@@ -226,7 +226,13 @@ export async function createAgentSession({registry,getContext,getControllerConte
         }finally{task.cancelController.signal.removeEventListener('abort',abort);task.operation=null;task.modelRequestId=null;task.phase='ready';}
       }else if(effect.type==='tool'){
         task.phase='tool';setState({phase:'tool'});
-        const call=scopeControllerCall(effect.call,task.controllerContext,registry.list());
+        let call=scopeControllerCall(effect.call,task.controllerContext,registry.list());
+        const route=task.route;
+        // Scope an omitted read argument to the explicit hairpin request,
+        // including it in the visible log. Never infer a drive argument.
+        if(call.name==='playground_lap_status'&&route.routeId==='hairpin-turn'&&call.arguments?.scenarioId===undefined){
+          call={...call,arguments:{...call.arguments,scenarioId:route.routeId}};
+        }
         trackDependencies(task,[call]);
         await followModels(task,effect);
         task.discovery?.include(call.name);
@@ -236,12 +242,26 @@ export async function createAgentSession({registry,getContext,getControllerConte
         await dispatch({type:'tool_started',context:copy(getContext()),requestId:effect.requestId});
         await followModels(task,effect);
         const operation=new AbortController();task.operation=operation;
-        if(call.name==='playground_lap_run')task.lapRequest={id:effect.requestId,projectId:effect.context.projectId};
+        // A tool-shaped response is not permission to drive another route
+        // or replay a long-running action, including after a pause/resume.
+        const drive=call.name==='playground_lap_run';
+        const denyDrive=drive&&(!route.driveRequested||task.drove||
+          call.arguments?.scenarioId!==route.routeId);
+        if(drive&&!denyDrive){
+          task.drove=true;
+          task.lapRequest={id:effect.requestId,projectId:effect.context.projectId};
+        }
         const abort=()=>operation.abort();task.cancelController.signal.addEventListener('abort',abort,{once:true});
         if(task.cancelController.signal.aborted)operation.abort();
         let result;
         try{
-          if(task.discovery&&call.name===task.discovery.searchName){
+          if(denyDrive){
+            const message=task.drove?'This task already attempted a drive. Use its receipt. Do not retry.':
+              !route.driveRequested?'This request does not authorize a drive. Do not start the vehicle.':
+              'Wrong route. No drive started. The requested scenarioId is '+route.routeId+'.';
+            result={name:call.name,requestId:effect.requestId,ok:false,stage:'rejected',context:copy(effect.context),
+              error:{code:'DRIVE_NOT_REQUESTED',message}};
+          }else if(task.discovery&&call.name===task.discovery.searchName){
             const current=copy(getContext());
             if(['projectId','revision','epoch'].some(key=>current[key]!==effect.context[key]))throw errorFor('STALE_CONTEXT');
             try{result={name:call.name,requestId:effect.requestId,ok:true,stage:'executed',context:current,value:task.discovery.search(call.arguments)};}
@@ -352,7 +372,8 @@ export async function createAgentSession({registry,getContext,getControllerConte
         // Keep the public registry intact. A web session can have a working
         // LLM relay but no compiler. Do not advertise a build it cannot run.
         const text=String(prompt);
-        const focus=discover&&taskFocus(text),inspection=focus&&focus.readOnly;
+        task.route=taskFocus(text);
+        const focus=discover&&task.route,inspection=focus&&(focus.readOnly||focus.ready&&!focus.source);
         // Remove unrequested downloads from the full list, including tool search.
         const stl=!discover||!inspection&&!focus.source&&requestsSketchStl(text);
         // An explicit stand-alone “只读” also limits the Rust allowlist.
@@ -401,6 +422,9 @@ export async function createAgentSession({registry,getContext,getControllerConte
       // An interrupted batch can include tools that do not yet have receipts.
       // Remain strict on restored tasks, even when a new edit is model-only.
       task.sourceOnly=false;
+      task.route=taskFocus(coreSaved.config?.prompt??'');
+      task.drove=(saved.toolReceipts||[]).some(({result})=>
+        result?.name==='playground_lap_run'&&result.error?.code!=='DRIVE_NOT_REQUESTED');
       trackDependencies(task,(saved.toolReceipts||[]).map(item=>item.result));
       const captured=coreSaved.config&&Object.hasOwn(coreSaved.config,'controllerContext');
       task.controllerContextProvided=!!captured||typeof getControllerContext==='function';

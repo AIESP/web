@@ -2,6 +2,7 @@
 // contact proxies share metre-based, Y-up coordinates. A road point is the
 // pavement datum, so adjacent decks meet at the same top surface.
 import {circularRoadPath,minimumRoadRadiusM,roadSegmentFrame,sampleRoadAlignment,smoothRoadPath} from './road-geometry.js';
+import {hairpinCourse as bend,hairpinPoint,hairpinPath,hairpinMarkings} from './hairpin-course.js';
 import {circleCourse,coursePoint,padMarkings} from './circle-course.js';
 const WHITE = '#ecece5';
 const YELLOW = '#edc332';
@@ -141,9 +142,9 @@ function junctionCrossings(objects,id,centre,approaches,crosswalks) {
   }
 }
 
-function zone(id,name,positionM,roadIds,spawn,eyeOffset=[34,27,38]) {
+function zone(id,name,positionM,roadIds,spawn,eyeOffset=[34,27,38],fitAspect) {
   return {id,name,positionM,roadIds,spawn,headingDeg:spawn.headingDeg,
-    view:{eyeM:add(positionM,eyeOffset),targetM:add(positionM,[0,1,0])}};
+    view:{eyeM:add(positionM,eyeOffset),targetM:add(positionM,[0,1,0]),...(fitAspect?{fitAspect}:{})}};
 }
 
 function reverseLaneSpawn(road,atM) {
@@ -514,7 +515,16 @@ export function createGroundNetwork() {
   // Separate mechanical testing apron joins the urban start without occupying
   // its active lane. Rollers turn in the same contact world as the vehicle.
   objects.push(box('mechanical-apron',[40,.3,35],[-48,-.15,45],ASPHALT,{role:'road-surface',roadId:'dynamics-access'}));
-  objects.push(...padMarkings());
+  // A separate flat handling apron shares the west edge of the original pad.
+  objects.push(box('hairpin-apron',[40,.3,35],[-88,-.15,45],ASPHALT,{role:'road-surface',roadId:'dynamics-access'}));
+  objects.push(...padMarkings(),...hairpinMarkings());
+  const bendMarkers=[0,6,12,...bend.gatesM,bend.approachM+bend.arcM*.25,bend.approachM+bend.arcM*.75,
+    bend.lengthM-12,bend.lengthM-6,bend.lengthM];
+  for(const [i,at] of bendMarkers.entries())for(const side of [-1,1]){
+    objects.push(cylinder('hairpin-cone-'+i+'-'+(side>0?'r':'l'),.24,.78,
+      hairpinPoint(at,side*(bend.laneWidthM/2+.55),.39),'#de6320',
+      {role:'practice-cone',cone:true,testFixtureId:bend.id}));
+  }
   // Leave the entry from the connecting road clear. The cones sit beyond
   // the white edge, so the entire marked width remains usable.
   for(let i=0;i<16;i++){
@@ -589,6 +599,8 @@ export function createGroundNetwork() {
       ['moose-road','moose-start-access','moose-return'],laneSpawn(mooseRoad,10),[50,48,75]),
     zone('green-occlusion',['绿化遮挡与目标出现','Vegetation occlusion'],[-150,0,225],
       ['green-occlusion-road'],laneSpawn(greenRoad,220),[38,28,45]),
+    zone(bend.zoneId,['发卡弯试验区','Hairpin test pad'],[-88,0,bend.z],['dynamics-access'],
+      {positionM:hairpinPoint(0),headingDeg:90},[0,27,9],1.6),
     zone(circleCourse.zoneId,['定圆试验区','Circular test pad'],[circleCourse.x,0,circleCourse.z],['dynamics-access'],
       {positionM:coursePoint(0),headingDeg:0},[0,20,13]),
   ];
@@ -613,7 +625,8 @@ export function createGroundNetwork() {
       hedgeSizeM:[1.8,3,55],openingCentreM:[-156,0,225],openingWidthM:4},
   };
   return {objects,roads,zones,connections,railways,bridges,restrictions,landscapes,
-    testFixtures:{moose:{roadId:mooseRoad.id,pathM:moosePathM,corridorWidthM:3.5,lateralOffsetM:3.5,source:'adjustable-practice-course'}},
+    testFixtures:{[bend.zoneId]:{routeId:bend.id,roadId:'dynamics-access',pathM:hairpinPath(),corridorWidthM:bend.laneWidthM,source:'hairpin-practice-course'},
+      moose:{roadId:mooseRoad.id,pathM:moosePathM,corridorWidthM:3.5,lateralOffsetM:3.5,source:'adjustable-practice-course'}},
     camera:{eyeM:[1550,1450,1450],targetM:[0,0,-500]},
     bounds:{minM:[-1600,-35,-1760],maxM:[1760,140,560]},standards:CHINA_ROAD_STANDARDS,
     start:{positionM:[0,0,0],headingDeg:0},defaultVehicleScale:10};

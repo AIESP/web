@@ -45,7 +45,7 @@ export function localDiagram(doc,preset,item){
   if(item.spawn){
     const [x,y]=map.project(item.spawn.positionM);
     frame.append(svg(doc,'path',{d:'M0,-6 L5,5 L0,3 L-5,5 Z',class:'v3-area-start',
-      transform:'translate('+x+' '+y+') rotate('+(item.spawn.headingDeg??0)+')'}));
+      transform:'translate('+x+' '+y+') rotate('+(-(item.spawn.headingDeg??0))+')'}));
   }
   return {frame,map};
 }

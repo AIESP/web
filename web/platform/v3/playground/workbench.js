@@ -162,7 +162,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     publishTrial();return result;
   }
   function finishTrial(){
-    if(trials.guided)throw projectError('LAP_IN_PROGRESS',tr('请用「停车」结束绕圈。','Use Stop to end the guided lap.'));
+    if(trials.guided)throw projectError('LAP_IN_PROGRESS',tr('请用「停车」结束路线测试。','Use Stop to end the driving test.'));
     const result=trials.finish();
     publishTrial();return result;
   }
@@ -189,10 +189,11 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     stopTracking();
     sceneView.setPlaygroundView(view);
     if(view===null)display();
-    if(!sceneView.getPlaygroundViewPose?.())
+    const pose=sceneView.getPlaygroundViewPose?.();
+    if(!pose)
       throw projectError('INVALID_VIEW',tr('请先打开场景的 3D 视图。','Open the 3D scene first.'));
     course.markView(scenarioId);
-    return view;
+    return view?.fitAspect?{eyeM:pose.positionM,targetM:view.targetM}:view;
   }
   const scaleBox=create('details',null,'v3-playground-disclosure v3-playground-scale-box');
   const scaleSummary=create('summary'),scaleSummaryValue=create('small');
@@ -302,7 +303,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const gallery=create('section',null,'v3-playground-feeds');
   gallery.hidden=true;
   workbench.mounts.sensors?.prepend(gallery);
-  const lapNotice=create('p',tr('绕圈时保持测试条件不变。请先停车，再调整场地、比例或机位。','Stop the lap before changing the course, scale or sensor mounts.'),'v3-muted v3-lap-notice');
+  const lapNotice=create('p',tr('路线测试中请先停车，再调整场地、比例或机位。','Stop the driving test before changing the course, scale or sensor mounts.'),'v3-muted v3-lap-notice');
   lapNotice.hidden=true;
   container.append(presetLabel,lapNotice,emptyGuide,status,courseMount,scaleBox,rigMount,cameraBox,environmentBox);
   function setGuidedLapStage(stage){
@@ -451,6 +452,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const custom=state.config?.sensors.find(sensor=>sensor.type==='camera'&&sensor.id===id);
     if(custom)return custom.name+' · '+(custom.mount.type==='vehicle'?tr('车载机位','Vehicle mount'):tr('场地机位','World mount'));
     const area=state.config?.scenarioId==='circle-lap'?tr('旁观：整圈视角','Observer: lap overview')
+      :state.config?.scenarioId==='hairpin-turn'?tr('旁观：发卡弯全程','Observer: full hairpin')
       :state.config?.scenarioId?tr('旁观：当前测试区','Observer: test area'):tr('旁观：固定观察位','Observer: fixed course view');
     return ({overview:tr('旁观：场地全景','Observer: entire venue'),course:area,
       free:tr('旁观：当前视角','Observer: current view'),vehicle:tr('载具预设视角','Preset vehicle view')})[id]??id;
@@ -520,7 +522,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     fields.hidden=environmentBox.hidden=rigMount.hidden=cameraBox.hidden=status.hidden=stageTools.hidden=scaleBox.hidden=!show;
     emptyGuide.hidden=show;
     testView.hidden=!config?.scenarioId;
-    testView.textContent=config?.scenarioId==='circle-lap'?tr('整圈视角','Lap overview'):tr('当前测试区','Test area');
+    testView.textContent=config?.scenarioId==='circle-lap'?tr('整圈视角','Lap overview'):
+      config?.scenarioId==='hairpin-turn'?tr('发卡弯全程','Full hairpin'):tr('当前测试区','Test area');
     clarityLabel.hidden=config?.id!=='water';
     clarity.checked=sceneView.getPlaygroundPresentation().observerClarity;
     paintScale(config?.vehicleScale ?? 1);
@@ -730,8 +733,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       const id=state.config.scenarioId;
       if(!id)throw projectError('INVALID_VIEW',tr('请先选择测试项目。','Select a test area first.'));
       const item=course.select(id);
-      await showCourseView(item.view,id);
-      return {scenarioId:id,zoneId:item.zoneId,view:item.view,following:false,selection:course.state()};
+      const view=await showCourseView(item.view,id);
+      return {scenarioId:id,zoneId:item.zoneId,view,following:false,selection:course.state()};
     }
     if(mode==='overview'){
       await showCourseView(null);
@@ -745,8 +748,8 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const network=playgroundPreset(state.config.id);
     const item=scenarioId ? course.select(scenarioId) : network.zones.find(zone=>zone.id===zoneId);
     if (!item) throw projectError('INVALID_VIEW',tr('请选择当前场地中的区域。','Choose an area in this playground.'));
-    await showCourseView(item.view,scenarioId??null);
-    return {scenarioId:scenarioId ?? null,zoneId:zoneId ?? item.zoneId,view:item.view,selection:course.state()};
+    const view=await showCourseView(item.view,scenarioId??null);
+    return {scenarioId:scenarioId ?? null,zoneId:zoneId ?? item.zoneId,view,selection:course.state()};
   }
   async function chooseVenue(id,scenarioId) {
     const context=controller.getContext();

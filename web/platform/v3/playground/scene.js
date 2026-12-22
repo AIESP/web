@@ -3,6 +3,7 @@ import {playgroundPreset} from './presets.js';
 import {createPlaygroundAssets} from './render-assets.js';
 import {createPlaygroundLightRig} from './light-rig.js';
 import {createGroundTraffic} from './ground-traffic.js';
+import {fitCourseView} from './vehicle-scale.js';
 import {resolveCourseScenario} from './scenario-catalog.js';
 import {createGroundTrafficView} from './traffic-view.js';
 import {sampleCourseObject,sampleCourseObjects} from './object-motion.js';
@@ -229,7 +230,7 @@ export function setPlaygroundCamera(camera,layer,id,body,{followOrbit=true,pose=
     camera.clearViewOffset();camera.updateProjectionMatrix();camera.updateMatrixWorld();
     return;
   }
-  const {eyeM,targetM} = view ?? viewPose(layer,id,body);
+  const {eyeM,targetM}=fitCourseView(view??viewPose(layer,id,body),camera.aspect);
   const eye = toMm(eyeM), target = toMm(targetM);
   if (id==='overview' && !view && camera.aspect<1.35) eye.sub(target).multiplyScalar(1.35/camera.aspect).add(target);
   camera.up.set(0,1,0);

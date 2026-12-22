@@ -1,3 +1,21 @@
+import {hairpinCourse as bend} from './hairpin-course.js';
+
+const isBend=s=>(s?.scenarioId??s?.plannedOnStart?.scenarioId)===bend.id;
+const bendReasons={
+  'wrong-way':['检测到倒退或驶向相反方向。','Reversal or wrong heading detected.'],
+  'off-course':['底盘中心偏离线路超过 0.75 m。','Chassis centre more than 0.75 m off line.'],
+  'off-road':['底盘高度或倾角异常，请检查车辆姿态。','Check the chassis height and tilt.'],
+  'exit-heading':['过线后车头与出口方向偏差超过 12°。','More than 12° off the exit heading after crossing.'],
+  'finish-missed':['未过终点或停车距终点超过 1 m。','Finish missed or stopped more than 1 m from the finish.'],
+  'timeout':['110 秒内未通过终点。','Did not cross the line within 110 s.'],
+  'cancelled':['已取消发卡弯测试。','Hairpin test cancelled.'],
+};
+const driveFaultReasons={
+  2:['底盘因控制指令超时而停止，请检查两块主控的串口记录。','Drive disabled after command timeout. Check both serial logs.'],
+  3:['控制会话已变化，底盘停止驱动。','Control session changed. Drive disabled.'],
+  4:['底盘未收到完整反馈，请检查四轮、IMU 和 PWM。','Incomplete feedback. Check the wheels, IMU and PWM.'],
+  5:['固件已禁止驱动，请检查底盘串口记录。','Firmware drive lock. Check the chassis serial log.'],
+};
 const reasons={
   'assets':['场地加载超时，请检查网络并重试。','Course loading timed out. Check the connection and retry.'],
   'link-down':['请在「环境与设备工具」恢复控制链路。','Reconnect the control link in Environment and tools.'],
@@ -29,7 +47,9 @@ const reasons={
 
 export function lapProblem(s,tr){
   const reason=s.reason||s.block;
-  const text=tr(...(Object.hasOwn(reasons,reason)?reasons[reason]:reasons.runtime));
+  const messages=isBend(s)&&Object.hasOwn(bendReasons,reason)?bendReasons:reasons;
+  const text=reason==='drive-fault'&&Object.hasOwn(driveFaultReasons,s.driveFaultReason)?
+    tr(...driveFaultReasons[s.driveFaultReason]):tr(...(Object.hasOwn(messages,reason)?messages[reason]:reasons.runtime));
   return text+(s.stopped?tr(' 已停稳。',' Stopped.'):s.driveIssued?tr(' 请检查底盘是否停稳。',' Check that the chassis stopped.'):'');
 }
 
@@ -37,6 +57,7 @@ export function lapProblem(s,tr){
 // text from this call only, never from the current or a previous project.
 export function lapEvidence(s,tr){
   if(!s)return [];
+  if(s.stage==='idle'&&s.canStart&&isBend(s))return [tr('仿真 → 场景 → 跑发卡弯，自动选择平地试验区。','Simulate → Scene → Run hairpin selects the flat test pad automatically.')];
   if(s.stage==='idle'&&s.canStart)return [tr('仿真 → 场景 → 跑一圈，自动选择场地。','Simulate → Scene → Run one lap selects the course automatically.')];
   if(s.stage==='idle'&&s.block==='old-firmware'){
     const id=s.currentCourse?.playgroundId;
@@ -45,6 +66,12 @@ export function lapEvidence(s,tr){
     return [lapProblem(s,tr),path];
   }
   if(s.stage==='failed'||s.stage==='interrupted'||(s.stage==='idle'&&s.block))return [lapProblem(s,tr)];
+  if(isBend(s)){
+    if(!confirmedLap(s))return [];
+    return [tr('发卡弯过线 ','Hairpin finish ')+s.lapTimeS.toFixed(2)+' s · '+tr('场地 ','Course ')+s.lapDistanceM.toFixed(2)+' m ('+bend.scale+'×)',
+      tr('检查点 3/3 · 最大横向偏差 ','3/3 gates · Max lateral error ')+s.maxErrorM.toFixed(2)+' m',
+      tr('四轮停稳 · 距终点 ','Wheels stopped · From finish ')+s.fromFinishM.toFixed(2)+' m'];
+  }
   if(!s.passed||!Number.isFinite(s.lapTimeS)||!Number.isFinite(s.lapDistanceM))return [];
   const scale=Number.isFinite(s.vehicleScale)?' ('+s.vehicleScale+'×)':'';
   const lines=[tr('过线 ','Lap ')+s.lapTimeS.toFixed(2)+' s · '+tr('场地 ','Course ')+s.lapDistanceM.toFixed(2)+' m'+scale];
@@ -55,8 +82,20 @@ export function lapEvidence(s,tr){
 }
 
 export function confirmedLap(s){
-  return s?.stage==='passed'&&s.passed===true&&s.stopped===true&&s.wheelStopConfirmed===true&&
-    [s.lapTimeS,s.lapDistanceM,s.fromStartM].every(Number.isFinite)&&s.lapTimeS>0;
+  if(s?.stage!=='passed'||s.passed!==true||s.reason||s.stopped!==true||s.wheelStopConfirmed!==true||
+      ![s.lapTimeS,s.lapDistanceM].every(Number.isFinite)||s.lapTimeS<=0||s.lapDistanceM<=0)return false;
+  if(!isBend(s))return (s.scenarioId===undefined||s.scenarioId==='circle-lap')&&Number.isFinite(s.fromStartM);
+  return s.simulationPaused===true&&s.crossed===true&&s.checkpoints===3&&s.vehicleScale===bend.scale&&
+    s.lapTimeS<=bend.maxTimeS&&s.lapDistanceM>=bend.lengthM-Math.PI*bend.maxOffsetM-.45&&
+    [s.fromFinishM,s.headingErrorDeg,s.maxErrorM].every(Number.isFinite)&&
+    s.fromFinishM>=0&&s.fromFinishM<=bend.finishToleranceM&&Math.abs(s.headingErrorDeg)<=bend.headingToleranceDeg&&
+    s.maxErrorM>=0&&s.maxErrorM<=bend.maxOffsetM&&s.gates?.length===3&&
+    ['entry','apex','exit'].every((id,i)=>{
+      const gate=s.gates[i];
+      return gate?.id===id&&Number.isFinite(gate.elapsedS)&&gate.elapsedS>(i?s.gates[i-1].elapsedS:0)&&
+        gate.elapsedS<s.lapTimeS&&Number.isFinite(gate.speedMps)&&gate.speedMps>=0&&
+        Number.isFinite(gate.offsetM)&&Math.abs(gate.offsetM)<=s.maxErrorM;
+    });
 }
 
 // Use the measured crossing, stop and distance fields directly. The
@@ -64,13 +103,18 @@ export function confirmedLap(s){
 export function lapReadings(s,tr){
   if(!confirmedLap(s))return [];
   const scale=Number.isFinite(s.vehicleScale)?' · '+s.vehicleScale+'×':'';
+  const hairpin=isBend(s);
   return [
     [tr('过线用时','Crossing'),s.lapTimeS,'s'],
     [tr('含制动用时','Including braking'),s.totalSimTimeS,'s'],
-    [tr('场地单圈','Course lap')+scale,s.lapDistanceM,'m'],
-    [tr('原尺寸单圈','Unscaled lap'),s.nativeLapDistanceM,'m',3],
-    [tr('最大径向偏差','Max radial error'),s.maxErrorM,'m'],
-    [tr('停车距起点','Stop offset'),s.fromStartM,'m'],
+    [(hairpin?tr('过线里程','Path to finish'):tr('场地单圈','Course lap'))+scale,s.lapDistanceM,'m'],
+    [hairpin?tr('原尺寸里程','Unscaled distance'):tr('原尺寸单圈','Unscaled lap'),s.nativeLapDistanceM,'m',3],
+    [hairpin?tr('最大横向偏差','Max lateral error'):tr('最大径向偏差','Max radial error'),s.maxErrorM,'m'],
+    hairpin?[tr('停车距终点','From finish'),s.fromFinishM,'m']:[tr('停车距起点','Stop offset'),s.fromStartM,'m'],
+    ...(hairpin?[
+      [tr('进弯','Entry'),s.gates[0].elapsedS,'s'],[tr('弯心','Apex'),s.gates[1].elapsedS,'s'],
+      [tr('出弯','Exit'),s.gates[2].elapsedS,'s'],[tr('停车朝向偏差','Final heading error'),Math.abs(s.headingErrorDeg),'°'],
+    ]:[]),
   ].filter(([,v])=>Number.isFinite(v)).map(([label,v,unit,digits=2])=>[label,v.toFixed(digits)+' '+unit]);
 }
 
@@ -81,11 +125,12 @@ export function lapModelNote(s,chinese){
   const tr=(zh,en)=>chinese?zh:en;
   const average=(s.lapDistanceM/s.lapTimeS).toFixed(3);
   return [
-    tr('实测圈速为单圈过线用时。','Lap time is the crossing time.'),
+    isBend(s)?tr('平地右转发卡弯，仿真器根据底盘位姿引导固件转向。','Flat right hairpin. The simulator guides the firmware using the chassis pose.'):
+      tr('实测圈速为单圈过线用时。','Lap time is the crossing time.'),
     ...lapEvidence(s,tr),
     ...(Number.isFinite(s.nativeLapDistanceM)?[tr('设备原尺寸里程 ','Unscaled lap distance ')+s.nativeLapDistanceM.toFixed(3)+' m']:[]),
     ...(Number.isFinite(s.totalSimTimeS)?[tr('含制动用时 ','Including braking ')+s.totalSimTimeS.toFixed(2)+' s']:[]),
-    tr('单圈场地均速 ','Mean course speed ')+average+' m/s.',
+    (isBend(s)?tr('过线前场地均速 ','Mean speed to finish '):tr('单圈场地均速 ','Mean course speed '))+average+' m/s.',
     tr('工作台会显示实测结果。简短汇报，每项只引用一次。请勿重新换算里程或显示内部图片 ID。',
        'The workbench shows the measurements. Keep the summary brief. Quote each figure once. Do not recalculate distances or print internal image IDs.'),
     tr('speedMps 是停车时的瞬时读数。请用用户的语言汇报这些数据，不要重新发车。仅当用户要求照片时，先按 lapPhoto 拍摄。',

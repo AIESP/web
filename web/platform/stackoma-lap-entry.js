@@ -17,22 +17,22 @@ export function lapControlsLocked(stage,command) {
   return ['run_restart','firmware_load','playground_configure','playground_reset_start','playground_trial_start'].includes(command);
 }
 
-export async function runLapFromUi({execute,controller,lap}) {
+export async function runLapFromUi({execute,controller,lap,scenarioId='circle-lap'}) {
   const initial=controller.getContext();
-  try{return await execute('playground_lap_run',{scenarioId:'circle-lap'});}
+  try{return await execute('playground_lap_run',{scenarioId});}
   catch(error){
     if(error?.code!=='STALE_CONTEXT')throw error;
     // Keep the registry's rejection for agents. A UI lap already presents
     // its interruption and the verified braking result in the course bar.
     if(controller.getContext().projectId!==initial.projectId)return;
-    const status=lap?.status();
+    const status=lap?.status(scenarioId);
     if(status&&!status.active&&['failed','interrupted'].includes(status.stage))return status;
     throw error;
   }
 }
 
 export async function startStackomaLap(services,lap) {
-  if(services.project.demo?.runLap!==true)return;
+  if(services.project.demo?.runLap!==true||services.project.demo.viewOnly)return;
   // Use the same telemetry, stop control and braking checks as the UI and AI.
-  return runLapFromUi({execute:services.execute,controller:services.project.controller,lap});
+  return runLapFromUi({execute:services.execute,controller:services.project.controller,lap,scenarioId:services.project.demo.scenarioId});
 }

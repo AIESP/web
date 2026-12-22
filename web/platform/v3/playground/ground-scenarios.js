@@ -1,3 +1,4 @@
+import {hairpinCourse} from './hairpin-course.js';
 import {circleCourse} from './circle-course.js';
 
 const labels = {
@@ -495,6 +496,14 @@ export const GROUND_SCENARIO_GROUPS = [
         ['controller'],{guidedRun:{tool:'playground_lap_run',args:{scenarioId:circleCourse.id},availabilityTool:'playground_lap_status',
           guidance:'simulator-pose-to-firmware',vehicleScale:circleCourse.scale,radiusM:circleCourse.radiusM,
           maxErrorM:circleCourse.maxOffsetM,finishToleranceM:circleCourse.finishToleranceM}}),
+      task(hairpinCourse.id,['发卡弯测试','Hairpin drive'],hairpinCourse.zoneId,
+        ['沿直道入弯，向右回转 180°，驶出发夹弯后回正，在终点停稳。','Approach on the straight, turn right through 180°, straighten up and stop at the finish.'],
+        ['从平地试验区的起点线发车。','Start on the flat handling pad.'],
+        ['入口、弯心、出口、最大横向偏差、停车位置','Entry, apex, exit, peak cross-track error and stop position'],
+        ['controller'],{guidedRun:{tool:'playground_lap_run',args:{scenarioId:hairpinCourse.id},availabilityTool:'playground_lap_status',
+          guidance:'simulator-pose-to-firmware',vehicleScale:hairpinCourse.scale,radiusM:hairpinCourse.radiusM,
+          lengthM:hairpinCourse.lengthM,turnDeg:180,direction:'right',maxTimeS:hairpinCourse.maxTimeS,
+          headingToleranceDeg:hairpinCourse.headingToleranceDeg,maxErrorM:hairpinCourse.maxOffsetM,finishToleranceM:hairpinCourse.finishToleranceM}}),
     ],
   },
 ];

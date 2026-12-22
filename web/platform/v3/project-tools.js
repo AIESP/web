@@ -568,13 +568,13 @@ export function registerWorkbenchTools({
     if(!driver)throw projectError('LAP_UNAVAILABLE','The guided lap driver is unavailable.');
     return driver;
   };
-  add('playground_lap_run','Drive the current Stackoma V6 (StackChan and Core2) one guided lap, then stop. Selects the ground circle at 10×, loads project firmware as needed and resets the paused start. Waits for a measured result. No other setup or polling. Only passed=true means one verified lap. Use scenarioId="circle-lap" for simulator pose guidance.',fields({scenarioId:option('circle-lap')},['scenarioId']),(_,tx)=>{
+  add('playground_lap_run','Drive Stackoma V6 (StackChan and Core2) once. scenarioId="circle-lap" for a circle, "hairpin-turn" for the flat 180° right hairpin (发卡弯). Resets the start at 10× scale, loads project firmware, steers by simulator pose and waits for a measured stop. Only passed=true verifies this route. No other setup or polling.',fields({scenarioId:option('circle-lap','hairpin-turn')},['scenarioId']),({scenarioId},tx)=>{
     const driver=lapDriver();
     if(timeline?.read?.().recording)throw projectError('LAP_RECORDING','Finish the active timeline recording first.');
     // All setup effects share the outer transaction. Each advance is checked
     // here so a later user edit cannot silently become part of an AI command.
     return tx.commit(()=>driver.run({
-      requestId:tx.requestId,signal:tx.signal,check:tx.assertCurrent,
+      scenarioId,requestId:tx.requestId,signal:tx.signal,check:tx.assertCurrent,
       configure:config=>configurePlayground(config,tx),
       load:id=>sceneChange(tx,()=>firmware.load({source:'project',controllerId:id},tx.signal),
         {advancesEpoch:true,firmwareControllerId:id}),
@@ -582,8 +582,8 @@ export function registerWorkbenchTools({
       pause:()=>sceneChange(tx,()=>runtimes.pause()),
     }));
   },{mutates:true,advancesEpoch:true,capabilities:['workbench','multicontroller']});
-  add('playground_lap_status','Read guided lap readiness, selected firmware, live progress or the last result. No driving. canStart means an attempt is possible. Only passed verifies a lap.',fields({scenarioId:option('circle-lap')}),()=>{
-    const status=lapDriver().status();
+  add('playground_lap_status','Read guided driving readiness, firmware and progress without driving. Use scenarioId for a specific route (circle-lap or hairpin-turn). A different active route blocks starting. Only passed verifies that result.',fields({scenarioId:option('circle-lap','hairpin-turn')}),({scenarioId})=>{
+    const status=lapDriver().status(scenarioId);
     if(!status.available)return status;
     if(!status.active&&timeline?.read?.().recording){status.canStart=false;status.block='timeline-recording';}
     const images=project().controllers.targets.map(({id})=>{
@@ -591,7 +591,9 @@ export function registerWorkbenchTools({
       const selected=info.selection?.type??null;
       return {controllerId:id,selected,prebuilt:selected==='import'&&info.localFirmware===true};
     });
-    if(status.canStart&&status.stage==='idle')status.nextStep='Simulate > Scene > Run one lap (仿真 > 场景 > 跑一圈). One click automatically selects the circular course, loads both firmwares and stops at the finish. No manual course selection needed.';
+    if(status.canStart&&status.stage==='idle')status.nextStep=status.plannedOnStart?.scenarioId==='hairpin-turn'?
+      'Simulate > Scene > Run hairpin (仿真 > 场景 > 跑发卡弯). Selects the flat right hairpin, loads both firmwares, crosses three gates and stops at the finish.':
+      'Simulate > Scene > Run one lap (仿真 > 场景 > 跑一圈). One click automatically selects the circular course, loads both firmwares and stops at the finish. No manual course selection needed.';
     return {...status,firmware:{images,loadOnStart:true,requiresCompilation:images.every(item=>item.prebuilt)?false:null,
       verification:'The lap command checks the running firmware protocol and measures actual feedback.'}};
   },{capabilities:['workbench']});

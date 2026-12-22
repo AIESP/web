@@ -1,3 +1,4 @@
+import {lapProblem} from './lap-result.js';
 import {createVehicleReadouts} from './trial-readouts.js';
 import {TRIAL_METRICS,trialCsv,validateTrialRule} from './trial.js';
 
@@ -196,8 +197,16 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     draw(run);
     if(guided){
       const a=run.assessment;
-      const timings=Number.isFinite(a?.lapTimeS)?tr('过线 ','Lap ')+a.lapTimeS+' s · ':'';
+      const timings=Number.isFinite(a?.lapTimeS)?tr('过线 ',a.scenarioId==='hairpin-turn'?'Finish ':'Lap ')+a.lapTimeS+' s · ':'';
       summary.textContent=timings+run.samples+tr(' 个样本 · 以底盘的位置反馈引导转向，记录两块主控的固件摘要。',' samples · Steering uses chassis pose feedback. The record includes both firmware hashes.');
+      if(a?.scenarioId==='hairpin-turn'){
+        const gates={entry:tr('进弯','Entry'),apex:tr('弯心','Apex'),exit:tr('出弯','Exit')};
+        const samples=a.gates.map(g=>gates[g.id]+' '+g.elapsedS.toFixed(2)+' s'+
+          (Number.isFinite(g.speedMps)?' ('+g.speedMps.toFixed(2)+' m/s)':''));
+        if(Number.isFinite(a.headingErrorDeg))samples.push(tr('结束时朝向偏差 ','Final heading error ')+Math.abs(a.headingErrorDeg).toFixed(1)+'°');
+        if(a.reason)samples.unshift(lapProblem(a,tr));
+        summary.textContent=[...samples,summary.textContent].join(' · ');
+      }
     }
   }
   function schedule(){

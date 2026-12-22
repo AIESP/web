@@ -213,6 +213,10 @@ function toolContent(message,images,chinese){
     }
     const note=message.name==='playground_lap_run'&&lapModelNote(lap,chinese);
     if(note)return message.content+'\n'+note;
+    if(message.name==='playground_lap_run'&&lap?.scenarioId==='hairpin-turn'){
+      return message.content+'\n'+lapEvidence(lap,(zh,en)=>chinese?zh:en).join('\n')+
+        (chinese?' 本次发卡弯未通过验证。说明原因，勿自行再次发车。':' The hairpin was not verified. Report the reason and do not start another drive.');
+    }
   }
   if(!imageTools.has(message.name)||message.isError||images.has(message))return message.content;
   return message.content+'\nNo image is attached. Use only the measured metadata, such as sampled colors and exact solid rectangles if present. Explicitly say you received a summary, not an image. Never guess objects or text. Do not repeat a capture for a missing attachment.';

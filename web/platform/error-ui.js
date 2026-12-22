@@ -106,8 +106,9 @@ export function showErrorDialog({error,message,context={},kind='operation',failu
     back.href=workbenchEntry(location.href);dialog.append(back);
   }
   if(error?.code==='INCOMPLETE_IMAGE'&&context.product?.id==='m5stack-k151'&&document.body.dataset.mode==='studio'){
-    const demo=node('a','用内置双主控固件跑一圈 ↗','error-source-link');
-    demo.href=workbenchEntry(location.href,{demo:'stackoma-lap'});demo.target='_blank';demo.rel='noopener noreferrer';dialog.append(demo);
+    const hairpin=workbenchDemo(location.href)?.scenarioId==='hairpin-turn';
+    const demo=node('a',hairpin?'用内置双主控固件跑发卡弯 ↗':'用内置双主控固件跑一圈 ↗','error-source-link');
+    demo.href=workbenchEntry(location.href,{demo:hairpin?'stackoma-hairpin':'stackoma-lap'});demo.target='_blank';demo.rel='noopener noreferrer';dialog.append(demo);
   }
   const officialUrl=burnerProjectUrl(error?.details?.url);
   if(officialUrl&&['FIRMWARE_AUTH_REQUIRED','FIRMWARE_DOWNLOAD_RESPONSE'].includes(error?.code)){

@@ -39,7 +39,7 @@ function transportHint({product, status, canLoad, busy, sessionBusy, lapLocked,
   if (!product?.runtime?.board) return product?.model
     ? blocked('仅外观预览', '此设备的板级模型待实现，当前不能运行固件。')
     : blocked('资料与配置', '暂无已核验的 3D 模型与板级模拟器，当前提供产品资料。');
-  if (lapLocked) return blocked('绕圈测试正在控制设备');
+  if (lapLocked) return blocked('路线测试正在控制设备');
   if (status === 'loading') return blocked('正在准备设备', runAfterLoad
     ? '下载校验完成后，设备会自动启动。' : '正在准备所选固件，请稍候。');
   const serial = '此设备没有屏幕，请在串口查看固件输出。';

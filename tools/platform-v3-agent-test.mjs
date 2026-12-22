@@ -871,3 +871,51 @@ test('inline thinking does not replace actual tool calls, unblock DSML, or consu
     assert.equal(reply.text,value);assert.equal(visible,value);
   }
 });
+
+test('a model cannot substitute another drive or repeat a hairpin across pause and resume',async()=>{
+  const fixture=host(),events=[],run='playground_lap_run',status='playground_lap_status';
+  fixture.registry.list=()=>[run,status].map(name=>({name,mutates:name===run,inputSchema:{type:'object'}}));
+  fixture.registry.execute=async(name,args,{requestId})=>{
+    fixture.executions.push([name,args.scenarioId]);
+    return {name,requestId,ok:true,stage:'executed',context:fixture.getContext(),
+      value:{stage:name===run?'failed':'idle',scenarioId:args.scenarioId,passed:false,reason:'drive-fault'}};
+  };
+  const provider={complete:async({turn})=>{
+    if(turn===5)return {text:'The interrupted route was not verified.'};
+    const args=[{}, {scenarioId:'circle-lap'}, {scenarioId:'hairpin-turn'}, {scenarioId:'hairpin-turn'}][turn-1];
+    return {text:'',toolCalls:[{id:'tool-'+turn,name:turn===1?status:run,arguments:args}],
+      inputTokens:turn===4?16500:32,outputTokens:10};
+  }};
+  const open=()=>createAgentSession({...fixture,provider,wasmBytes,toolDiscovery:true,onEvent:e=>events.push(e)});
+  let session=await open();
+  try{
+    const first=await session.run('让 Stackoma 跑个发卡弯，检查结果',workbenchUsageOptions({pauseEveryTokens:16000}));
+    assert.equal(first.status,'paused');
+    assert.deepEqual(fixture.executions,[[status,'hairpin-turn'],[run,'hairpin-turn']]);
+    const checkpoint=first.checkpoint;
+    session.dispose();
+    session=await open();
+    const result=await session.resume(checkpoint);
+    assert.equal(result.status,'completed');
+    assert.deepEqual(fixture.executions,[[status,'hairpin-turn'],[run,'hairpin-turn']]);
+    const blocked=events.filter(e=>e.type==='tool_result'&&e.result.error?.code==='DRIVE_NOT_REQUESTED');
+    assert.equal(blocked.length,2);
+    assert.match(blocked[0].result.error.message,/Wrong route/);
+    assert.match(blocked[1].result.error.message,/already attempted/);
+  }finally{session.dispose();}
+});
+
+test('readiness, previews, mountain roads and a stop request do not authorize a proposed hairpin run',async()=>{
+  for(const prompt of ['能跑发卡弯吗，先别开车','只预览一下发夹弯','看看盘山公路发卡弯','停车','只检查发卡弯的准备条件',
+    '上次跑发卡弯用时多少？','Preview the hairpin test','Show me the hairpin test results']){
+    const fixture=host(),name='playground_lap_run';
+    fixture.registry.list=()=>[{name,inputSchema:{type:'object'},mutates:true}];
+    const provider={complete:async({turn})=>turn===1?{toolCalls:[{id:'drive',name,arguments:{scenarioId:'hairpin-turn'}}]}:{text:'No drive.'}};
+    const agent=await createAgentSession({...fixture,provider,wasmBytes});
+    try{
+      const value=await agent.run(prompt);
+      assert.equal(fixture.executions.length,0,prompt);
+      assert.equal(value.toolReceipts[0].result.error.code,'DRIVE_NOT_REQUESTED',prompt);
+    }finally{agent.dispose();}
+  }
+});

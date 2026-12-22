@@ -36,7 +36,7 @@ async page=>{
   try{
     await page.locator('[data-workspace="simulate"]').click();
     check(await page.locator('.v3-course-choice').count()===3,'Preserve all three venues');
-    await page.locator('.v3-lap-invite button').click();
+    await page.locator('.v3-lap-invite button[data-route="circle-lap"]').click();
     await next();
     const pose=()=>page.evaluate(()=>aiespWorkbench.playground.vehicleSample());
     const before=await pose();

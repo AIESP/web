@@ -133,7 +133,7 @@ const errorMessages = {
   FETCH_FAILED: '固件下载失败：网络或上游跨域限制。可下载原始文件后通过“本地文件”加载；本站无法修改上游 CORS 设置。',
   FIRMWARE_RELAY_FAILED: '固件下载中继暂时不可用，可稍后重试，或下载原文件后校验导入。',
   STALE_CONTEXT: '项目或运行状态已改变，原操作已停止。请确认当前项目后重试。',
-  LAP_IN_PROGRESS: '正在绕圈。请先点击「停车」或「取消」，再修改测试设置或重启。',
+  LAP_IN_PROGRESS: '路线测试中。请先点击「停车」或「取消」，再修改测试设置或重启。',
   EXAMPLE_UNAVAILABLE: '内置示例下载失败。请检查网络后重试，或返回工作台打开已有项目。',
   INVALID_EXAMPLE: '内置示例未通过完整性校验，已停止加载。请刷新后重试，或返回工作台打开已有项目。',
   INCOMPLETE_IMAGE: '请选择从地址 0 开始的合并镜像，或选择包含 flasher_args.json、引导程序、分区表和应用固件的构建目录。单独的 app.bin 无法从 ROM 启动。',
@@ -465,7 +465,7 @@ function renderTransport() {
   if ($('pause-runtime')) $('pause-runtime').disabled = lapControlsLocked(guidedLapStage,'run_pause') || busy || sessionBusy || status !== 'running';
   if ($('reset-runtime')) {
     $('reset-runtime').disabled = lapControlsLocked(guidedLapStage,'run_restart') || busy || sessionBusy || !['running', 'paused', 'ready'].includes(status);
-    if(v3ProjectServices)$('reset-runtime').title=t(guidedLapStage?'请先结束本次绕圈，再重启仿真':'重启仿真');
+    if(v3ProjectServices)$('reset-runtime').title=t(guidedLapStage?'请先结束路线测试，再重启仿真':'重启仿真');
   }
   if ($('load-firmware')) $('load-firmware').disabled = busy || sessionBusy || status === 'loading' || !executable || (firmwareTab === 'library' && !scopedFirmwares().find(item => item.id === $('firmware-select')?.value)?.source);
   if ($('load-firmware')) {
@@ -1645,7 +1645,7 @@ async function init(workbenchModules) {
     window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
     connectionResize?.dispose();
     const {mountV3Workbench,createWorkbenchServices,mountWorkbenchFeatures,usePulseBrand}=workbenchModules;
-    phase(demo?.runLap?'正在加载绕圈演示和双主控固件…':'正在打开项目…');
+    phase(demo?.scenarioId==='hairpin-turn'?'正在加载发卡弯演示和双主控固件…':demo?.runLap?'正在加载绕圈演示和双主控固件…':'正在打开项目…');
     const getScene=()=>{
       const current=portableScene();
       if (loadedFirmware?.source==='local') current.firmware=null;

@@ -1,5 +1,6 @@
 import {projectError} from '../../project.js';
-import {circleCourse as course,createLapMonitor,circleSteering} from '../../playground/circle-course.js';
+import {hairpinCourse,createHairpinMonitor,hairpinSteering} from '../../playground/hairpin-course.js';
+import {circleCourse,createLapMonitor,circleSteering} from '../../playground/circle-course.js';
 import {hasStackomaV6Assembly} from './products.js';
 
 export function isStackomaDrive(project){
@@ -22,26 +23,36 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const loaded=state=>['ready','paused','running'].includes(state);
 const stopLine='STACKOMA HEAD STOP confirmed by wheel feedback';
 
-function legacyStep(venueId){
+function legacyStep(venueId,course){
+  const guided=course===hairpinCourse?'跑发卡弯 (Run hairpin)':'跑一圈 (Run one lap)';
   const action=venueId&&venueId!=='ground'?'项目 > 新建项目 > Stackoma V6 (Project > New > Stackoma V6)':
     '仿真 > 场景 (Simulate > Scene) > '+(venueId==='ground'?'新建绕圈示例 (New lap example)':'用新版示例新建项目 (New example project)');
   return 'The saved example lacks the guided steering command. Recompiling that version will not add it. '+
     'Keep the original. Choose '+action+
-    ', then 跑一圈 (Run one lap) in the separate project. Both binaries are prebuilt. No compilation or build host is needed. Never switch projects automatically.';
+    ', then '+guided+' in the separate project. Both binaries are prebuilt. No compilation or build host is needed. Never switch projects automatically.';
 }
 const issue=reason=>Object.assign(new Error(reason),{reason});
 const round=n=>Number.isFinite(n)?Number(n.toFixed(4)):null;
 const linkReady=group=>group.logicalLinks.some(link=>link.id==='control-radio'&&link.enabled);
-const onCourse=s=>s.id==='ground'&&s.scenarioId===course.id&&s.scale===course.scale&&
+function selectCourse(id=circleCourse.id){
+  if(id===circleCourse.id)return circleCourse;
+  if(id===hairpinCourse.id)return hairpinCourse;
+  throw projectError('INVALID_GROUND_SCENARIO','Unknown guided route.');
+}
+const matchesCourse=(s,course)=>s.id==='ground'&&s.scenarioId===course.id&&s.scale===course.scale&&
   s.controllerId==='chassis'&&s.bodyId==='chassis'&&s.ready;
 
-function resultFor(stage,measured={},info={}){
+function resultFor(stage,measured={},info={},course=circleCourse){
   const m=measured;
   return {stage,passed:stage==='passed',active:!['idle','passed','failed','interrupted'].includes(stage),
     scenarioId:course.id,vehicleScale:course.scale,guidance:'simulator-pose-to-firmware',radiusM:course.radiusM,
     progress:round(m.progress??0),checkpoints:Math.min(m.checkpoints??0,3),crossed:m.crossed===true,
     totalSimTimeS:round(m.elapsedS),totalCourseDistanceM:round(m.distanceM),nativeTotalDistanceM:round(m.distanceM/course.scale),
     maxErrorM:round(m.maxErrorM),fromStartM:round(m.fromStartM),speedMps:round(m.speedMps),
+    ...(course===hairpinCourse?{stationM:round(m.stationM),routeLengthM:round(course.lengthM),fromFinishM:round(m.fromFinishM),
+      headingErrorDeg:Number.isFinite(m.headingError)?round(m.headingError*180/Math.PI):null,
+      gates:(m.gates??[]).map(g=>({id:g.id,elapsedS:round(g.elapsedS),offsetM:round(g.offsetM),speedMps:round(g.speedMps)})),
+      maxAllowedErrorM:course.maxOffsetM,headingToleranceDeg:course.headingToleranceDeg}:{}),
     samples:m.samples??0,wheelStopConfirmed:false,stopped:false,reason:null,...info};
 }
 
@@ -62,8 +73,9 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
     monitor=null;
     update(resultFor('idle'));
   }
-  function status(){
+  function status(scenarioId){
     reset();
+    const course=selectCourse(scenarioId??last.scenarioId);
     const value=project.get();
     const available=isStackomaDrive(value)&&value.controllers.targets.length===2;
     const venue=playground().vehicleSample();
@@ -72,15 +84,17 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       runtimes.logicalLinks&&!linkReady({logicalLinks:runtimes.logicalLinks()})?'link-down':null;
     const currentCourse=venue.id?{playgroundId:venue.id,scenarioId:venue.scenarioId??null,vehicleScale:venue.scale}:null;
     const readiness={available:available&&block!=='old-firmware',canStart:!block,block,currentCourse};
-    if(block==='old-firmware')readiness.nextStep=legacyStep(last.reason==='old-firmware'?null:venue.id);
+    if(block==='old-firmware')readiness.nextStep=legacyStep(last.reason==='old-firmware'?null:venue.id,course);
     if(block==='unsupported')readiness.nextStep='Requires the Stackoma V6 assembly, exactly two controllers (StackChan + Core2) and their control link. Keep the current project. A separate example is available in 项目 > 新建项目 (Project > New).';
-    if(last.stage==='idle'){
+    if(last.stage==='idle'||!current&&course.id!==last.scenarioId){
       return {...readiness,stage:'idle',active:false,passed:false,lastResult:null,
         plannedOnStart:{playgroundId:'ground',scenarioId:course.id,vehicleScale:course.scale,
           selectCourseAutomatically:true,guidance:'simulator-pose-to-firmware',radiusM:course.radiusM,
+          ...(course===hairpinCourse?{lengthM:round(course.lengthM),maxErrorM:course.maxOffsetM,finishToleranceM:course.finishToleranceM,
+            headingToleranceDeg:course.headingToleranceDeg,maxTimeS:course.maxTimeS,turnDeg:180,direction:'right'}:{}),
           checkpoints:3,stopAfterFinish:true}};
     }
-    return {...last,...readiness};
+    return {...last,...readiness,...(last.gates?{gates:last.gates.map(g=>({...g}))}:{})};
   }
   function stop(runRequestId){
     if(!current)return {requested:false,reason:'no-active-lap',stopped:false};
@@ -91,7 +105,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
   function run(operations){
     reset();
     if(current)throw projectError('LAP_IN_PROGRESS','A lap is already running. Check playground_lap_status or stop it.');
-    const job=current={id:projectId,requestId:operations.requestId,cancel:new AbortController()};
+    const job=current={id:projectId,course:selectCourse(operations.scenarioId),requestId:operations.requestId,cancel:new AbortController()};
     job.done=drive(job,operations).finally(()=>{if(current===job)current=null;});
     return job.done;
   }
@@ -105,9 +119,12 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       ops.check();
     };
     const sameProject=()=>!disposed&&project.getContext().projectId===job.id;
-    const lap=monitor=createLapMonitor();
+    const {course}=job,hairpin=course===hairpinCourse;
+    const onCourse=s=>matchesCourse(s,course);
+    const steer=hairpin?hairpinSteering:circleSteering;
+    const lap=monitor=hairpin?createHairpinMonitor():createLapMonitor();
     function publish(stage,info={}){
-      const result=resultFor(stage,lap.read(),info);
+      const result=resultFor(stage,lap.read(),info,course);
       if(sameProject())update(result);
       return result;
     }
@@ -121,7 +138,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       }
     };
     let head,chassis,armed=false,wheelStopConfirmed=false,stopped=false,reason=null,off;
-    let driveEpoch,fault=null,finish=null,trialId=null,simulationPaused=false,startedHere=false;
+    let driveEpoch,driveFaultReason=null,fault=null,finish=null,trialId=null,simulationPaused=false,startedHere=false;
     const send=command=>head.input({type:'serial',port:'uart0',data:'STACKOMA '+command+'\n'});
     const serial=(target,serialIncludes,fromNow=false,timeoutMs=25_000,abort=signal)=>
       target.waitFor({port:'uart0',serialIncludes,fromNow,timeoutMs,signal:abort});
@@ -225,6 +242,10 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       check();
       const start=sample();
       if(!onCourse(start))throw issue('wrong-start');
+      // Show both straights and all three timing gates together. The driver
+      // never takes the camera back once a user switches to Follow or orbits.
+      if(hairpin)await courseView.viewCourse({mode:'course'});
+      check();
       await ops.start();
       check();
       if(!linkReady(await runtimes.observe()))throw issue('link-down');
@@ -253,17 +274,21 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         tail=lines.pop().slice(-240);
         for(const line of lines){
           if(line.includes('STACKOMA HEAD STATUS state=2 '))received=true;
-          if(line.includes('STACKOMA HEAD STATUS state=3 '))fault='drive-fault';
+          if(line.includes('STACKOMA HEAD STATUS state=3 ')){
+            fault='drive-fault';
+            const reason=/state=3 reason=(\d+)\b/.exec(line);
+            if(reason)driveFaultReason??=Number(reason[1]);
+          }
           if(/STACKOMA HEAD (?:drive interrupted|link expired|command timed out|STOP confirmed)/.test(line))
             fault??='interrupted';
         }
       });
       publish('arming');
       armed=true;
-      await send('ARC '+circleSteering(lap.read()));
+      await send('ARC '+steer(lap.read()));
       await until(()=>{if(fault)throw issue(fault);return received;},12000,'no-ack');
       let previous=-Infinity,changedAt=performance.now(),lastTime=sample().timeS,lastMotion=lastTime;
-      const end=performance.now()+240000;
+      const end=performance.now()+(hairpin?310000:240000);
       for(;;){
         check();
         if(fault)throw issue(fault);
@@ -282,14 +307,14 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         if(trace.speedMps>.1)lastMotion=s.timeS;
         if(s.timeS-lastMotion>3)throw issue('stalled');
         if(s.timeS-previous>=.18){
-          await send('STEER '+circleSteering(trace));
+          await send('STEER '+steer(trace));
           previous=s.timeS;
         }
         publish('driving');
         await wait(100);
       }
     }catch(error){
-      const contextChanged=!sameProject()||head&&driveEpoch!==null&&!sameRuntime();
+      const contextChanged=!sameProject()||head&&driveEpoch!==undefined&&!sameRuntime();
       reason=signal.aborted?'cancelled':contextChanged?'course-changed':error.reason??({
         STALE_CONTEXT:'course-changed',WAIT_TIMEOUT:last.stage==='starting'?'no-firmware':'no-ack',
         TRIAL_IN_PROGRESS:'recording',INVALID_EXAMPLE:'old-firmware',NOT_RUNNING:'paused',
@@ -318,16 +343,18 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
     }
     const measured=lap.read();
     reason??=measured.failure;
-    if(!reason&&(!finish||!measured.crossed||measured.fromStartM>course.finishToleranceM))reason='finish-missed';
+    const stopError=hairpin?measured.fromFinishM:measured.fromStartM;
+    if(!reason&&(!finish||!measured.crossed||!Number.isFinite(stopError)||stopError>course.finishToleranceM))reason='finish-missed';
+    if(!reason&&!(armed&&stopped&&wheelStopConfirmed&&simulationPaused))reason='stop-unconfirmed';
     const stage=reason==='cancelled'?'interrupted':reason?'failed':'passed';
-    const nextStep=reason==='old-firmware'?legacyStep(null):
+    const nextStep=reason==='old-firmware'?legacyStep(null,course):
       reason==='link-down'?'Restore control-radio in Environment and tools. Do not retry automatically.':null;
-    const info={reason,nextStep,wheelStopConfirmed,stopped,driveIssued:armed,simulationPaused,trialId,lapTimeS:round(finish?.elapsedS),
+    const info={reason,nextStep,...(driveFaultReason===null?{}:{driveFaultReason}),wheelStopConfirmed,stopped,driveIssued:armed,simulationPaused,trialId,lapTimeS:round(finish?.elapsedS),
       ...(trialId!==null?{lapPhoto:{tool:'playground_capture',args:{cameraId:'course'}}}:{}),
       lapDistanceM:round(finish?.distanceM),nativeLapDistanceM:round(finish?.distanceM/course.scale),finishToleranceM:course.finishToleranceM};
     if(trialId!==null&&sameProject()){
       if(sample().recordingId!==trialId)return publish('failed',{...info,reason:'course-changed'});
-      courseView.finishLapTrial(trialId,resultFor(stage,measured,info));
+      courseView.finishLapTrial(trialId,resultFor(stage,measured,info,course));
     }
     return publish(stage,info);
   }

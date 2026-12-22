@@ -82,6 +82,7 @@ test('real exercise, rail and submerged routes stay distinct, without inferred w
   const active=(id,zoneId,kind)=>courseMap(playgroundPreset(id),{...card,zoneId}).paths
     .filter(line=>line.active&&line.kind===kind).map(line=>line.id);
   assert.deepEqual(active('ground','handling-pad','route'),['circle-lap']);
+  assert.deepEqual(active('ground','hairpin-pad','route'),['hairpin-turn']);
   assert.deepEqual(active('ground','moose','route'),['moose']);
   assert.deepEqual(active('ground','rail-crossing','railway'),['campus-level-crossing-rail']);
   assert.deepEqual(active('water','harbor','route'),[]);

@@ -6,6 +6,7 @@ export function workbenchDemo(pageUrl) {
     params.getAll('demo').length!==1||[...params.keys()].some(key=>!['workbench','lang','demo','v'].includes(key)))return null;
   const id=params.get('demo');
   switch(id){
+    case 'stackoma-hairpin':return {id,starter:'stackoma-v6',productId:'m5stack-k151',runLap:true,scenarioId:'hairpin-turn'};
     case 'stackoma-lap':return {id,starter:'stackoma-v6',productId:'m5stack-k151',runLap:true};
     case 'seeed-xiao-robot-kit':return {id,starter:'seeed-xiao-robot-kit',productId:'seeed-xiao-esp32s3-plus',runLap:false};
     default:return null;

@@ -11,10 +11,17 @@ test('only an explicit lap link drives, the XIAO robot link opens an isolated as
     id:'seeed-xiao-robot-kit',starter:'seeed-xiao-robot-kit',productId:'seeed-xiao-esp32s3-plus',runLap:false,
   });
   assert.equal(workbenchDemo(workbenchEntry(entry,{demo:'stackoma-lap'})).runLap, true);
+  const hairpin=workbenchEntry(entry,{demo:'stackoma-hairpin'});
+  assert.equal(hairpin,base+'?workbench=3&lang=zh-CN&demo=stackoma-hairpin');
+  assert.deepEqual(workbenchDemo(hairpin.replace('workbench=3','workbench=pro')),{
+    id:'stackoma-hairpin',starter:'stackoma-v6',productId:'m5stack-k151',runLap:true,scenarioId:'hairpin-turn',
+  });
+  assert.equal(workbenchDemo(hairpin.replace('workbench=3','workbench=basic')),null);
   assert.equal(workbenchEntry(entry), base + '?workbench=3&lang=zh-CN');
   assert.throws(() => workbenchEntry(entry,{demo:'random-project'}), /Unknown demo/);
   for (const extra of ['&workbench=3','&demo=stackoma-lap','&autostart=1','&example=none','#scene=other','&firmware=url']) {
     assert.equal(workbenchDemo(entry + extra), null, extra);
+    assert.equal(workbenchDemo(hairpin + extra), null, extra);
   }
   assert.equal(workbenchDemo(entry.replace('workbench=3&','')), null);
 });

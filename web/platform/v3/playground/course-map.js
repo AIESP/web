@@ -28,7 +28,7 @@ function geometry(preset) {
       pointsM:Array.from({length:64},(_,i)=>coursePoint(i*Math.PI/32))});
   }
   for(const [zoneId,fixture] of Object.entries(preset.testFixtures??{})){
-    if(fixture.pathM)add('route',{id:zoneId,zoneId,pointsM:fixture.pathM});
+    if(fixture.pathM)add('route',{id:fixture.routeId??zoneId,zoneId,pointsM:fixture.pathM});
   }
   const course={lines,features:footprints(preset),views:new Map()};
   courses.set(preset,course);
@@ -157,7 +157,8 @@ function localBounds(zone,start,lines,venue) {
   // and authored exercise routes, then clip the surrounding road network.
   for(const line of lines)if(line.kind==='route'&&line.zoneId===zone.id)points.push(...line.pointsM);
   const {left,right,top,bottom}=bounds(points);
-  const minimum=venue==='water'?10:zone.roadIds&&zone.id!==circleCourse.zoneId?16:1.5;
+  const hasRoute=lines.some(line=>line.kind==='route'&&line.zoneId===zone.id);
+  const minimum=venue==='water'?10:zone.roadIds&&!hasRoute?16:1.5;
   const margin=Math.max(minimum,Math.max(right-left,bottom-top)*.22);
   return {left:left-margin,right:right+margin,top:top-margin,bottom:bottom+margin};
 }

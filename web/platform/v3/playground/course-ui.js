@@ -108,6 +108,9 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     if(selected.id==='circle-lap')preparation.textContent=tr(
       '选择「跑一圈」可用 Stackoma V6 双主控固件测试。车辆放大 10 倍，半径 5.5 m。依次通过三个检查点，径向偏差不超过 1.15 m，70 秒内过线，在起点 0.8 m 内停稳。',
       'Run one lap uses the Stackoma V6 firmware at 10× scale on a 5.5 m radius. Pass all three checkpoints, stay within 1.15 m of the centreline, cross in 70 s and stop within 0.8 m of the start.');
+    if(selected.id==='hairpin-turn')preparation.textContent=tr(
+      '用 Stackoma V6 选择「跑发卡弯」。仿真器根据底盘位置引导双主控固件，车辆放大 10 倍。平地右转 180°，依次经过进弯、弯心和出弯，110 秒内过线。底盘中心横向偏差不超过 0.75 m，停车距终点不超过 1 m，过线后朝向偏差不超过 12°。',
+      'Select Run hairpin for Stackoma V6 at 10×. The simulator uses chassis pose to guide the two firmwares around a flat 180° right turn. Cross entry, apex, exit and finish within 110 s. Keep the chassis centre within 0.75 m of the path. Stop within 1 m of the finish and stay within 12° of the exit heading after crossing.');
     const delta=plannedCourseChanges(current,selectedId,tr);
     difference.hidden=!delta.length;
     changes.replaceChildren(create('summary',tr('将调整 '+delta.length+' 项条件',delta.length+' changes to review')),
@@ -130,7 +133,7 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     const start=applied?tr('起点仍在「','Start remains at “')+tr(...applied.name)+tr('」。','”.'):tr('尚未设置起点。','No start set.');
     const view=previewId===selectedId?tr('仅预览。','Preview only. '):tr('选项目可预览。','Select a test to preview. ');
     if(timeline)return tr('请先在事件时间轴停止记录。','Stop recording in the Timeline first.');
-    if(guided)return recording?tr('正在绕圈，点击「停车」可中止。','Use Stop to interrupt the lap.'):tr('正在准备绕圈，点击「取消」可结束。','Preparing the lap. Select Cancel to stop.');
+    if(guided)return recording?tr('路线测试中，点击「停车」可中止。','Use Stop to interrupt the test.'):tr('正在准备路线测试，点击「取消」可结束。','Preparing the driving test. Select Cancel to stop.');
     if(recording)return (active?'':start+' ')+tr('请在场地测试中结束记录再调整起点。','Finish recording in Course tests before changing the start.');
     if(!active)return view+start+(phase==='running'?tr('请先暂停再更换起点。',' Pause to change start.'):'');
     if(!ready)return tr('已保存起点。等待兼容载具的物理读数。','Start saved. Waiting for compatible vehicle physics.');

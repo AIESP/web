@@ -47,6 +47,12 @@ test('legacy shares keep their entry URL, strict demos still launch and demo tab
   }
   for(const edition of ['3','pro']){
     const lap=base+'?workbench='+edition+'&lang=zh-CN&demo=stackoma-lap';
+    const bend=lap.replace('stackoma-lap','stackoma-hairpin');
+    const test=readProLocation(bend);
+    assert.ok(test.keepEntry&&test.demo.runLap&&test.demo.scenarioId==='hairpin-turn'&&!test.demo.viewOnly);
+    const viewOnly=readProLocation(bend+'#space=simulate&panel=scene');
+    assert.ok(viewOnly.demo.viewOnly&&viewOnly.demo.id===test.demo.id&&!viewOnly.keepEntry);
+    assert.equal(readProLocation(bend+'#space=simulate&panel=scene&command=run_start').demo,null);
     const {demo,keepEntry}=readProLocation(lap);
     assert.ok(keepEntry&&demo.runLap&&!demo.viewOnly);
     const preview=readProLocation(lap+'#space=simulate&panel=scene');

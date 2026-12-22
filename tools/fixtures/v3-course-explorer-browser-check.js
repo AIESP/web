@@ -44,7 +44,7 @@ async page=>{
   await area.getByRole('button',{name:'只查看区域'}).click();
   check(same(await snap(),preview),'manual view must remain an idempotent reframe');
   await open();
-  check(await modal.locator('.v3-course-pin').count()===29&&!await modal.locator('canvas').count(),'map should use only small diagrams');
+  check(await modal.locator('.v3-course-pin').count()===30&&!await modal.locator('canvas').count(),'map should use only small diagrams');
   const search=modal.getByRole('searchbox');
   await search.fill('not-in-any-area');
   check(await modal.locator('.v3-preview-area').isDisabled(),'empty list offered a preview');

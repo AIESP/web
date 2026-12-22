@@ -72,3 +72,11 @@ export function unscaleWorldCollider(item,vehicleScale=1) {
     ...(item.radiusM===undefined ? {} : {radiusM:item.radiusM/factor}),
     ...(item.heightM===undefined ? {} : {heightM:item.heightM/factor})};
 }
+
+// Only authored overview poses opt into this adjustment. Orbit and zoom
+// supply absolute eye/target pairs, so a resize never discards a manual view.
+export function fitCourseView(view,aspect) {
+  if(!Number.isFinite(view?.fitAspect)||!Number.isFinite(aspect)||aspect<=0||aspect>=view.fitAspect)return view;
+  const {eyeM,targetM}=view,factor=view.fitAspect/Math.max(aspect,.1);
+  return {eyeM:eyeM.map((v,i)=>targetM[i]+(v-targetM[i])*factor),targetM:[...targetM]};
+}

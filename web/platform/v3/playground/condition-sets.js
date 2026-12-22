@@ -86,7 +86,7 @@ export function mountConditionSets({container,create,button,tr,read,apply,onErro
   let disposed=false,busy=false,venue,project,locked,entry=null,picker=null;
   const signature=state=>JSON.stringify([state.projectId,state.config]);
   function protect({recording,guided,phase}) {
-    if(recording||guided)return tr('请先结束记录或绕圈。','Finish the recording or guided lap first.');
+    if(recording||guided)return tr('请先结束记录或路线测试。','Finish the recording or driving test first.');
     if(phase==='running')return tr('请先暂停仿真。','Pause the simulation first.');
     if(phase==='loading'||phase==='disposed')return tr('请等待载具就绪。','Wait for the vehicle to be ready.');
     return '';

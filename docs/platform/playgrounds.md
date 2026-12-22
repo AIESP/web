@@ -2,6 +2,24 @@
 
 3.0 在左侧「场地」提供三套预设。「仿真」中的「设备」可查看整机和配件，点「场景」进入试验场及自由飞行视角。场地参数、光源和已配置的传感器会随项目包保存。
 
+## 让 StackChan 小车跑发卡弯
+
+[打开平地发卡弯演示](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN&demo=stackoma-hairpin)。也可以在项目菜单里选「Stackoma 发卡弯演示」。页面会新建临时项目、装载两块主控的内置固件并自动发车。刷新会重新开始，不改动已保存项目。
+
+在当前 Stackoma V6 项目中，点「仿真」→「场景」→「跑发卡弯」。已跑完定圆测试时，成绩旁也有这个按钮。点击后会切换到地面试验区并重置车辆位置，环境参数和传感器配置会保留。先看「发卡弯全程」，需要近看转向时点「跟随载具」。也可以用「停车」中止。
+
+| 观察位置 | 如何看结果 |
+| --- | --- |
+| 绿色起点线到入口 | 直行 16 m，看车身能否保持方向。 |
+| 进弯 → 弯心 → 出弯 | 半径 5.25 m，向右回转 180°。点成绩栏的「分段数据」，查看通过每个检查点后的首个实测时刻、场地速度和横向偏差。底盘中心距中心线最多 0.75 m。 |
+| 出弯到方格终点线 | 直行 16 m 回正。110 秒内依次通过三个检查点并过线，过线后车头偏差不超过 12°。停车位置距终点不超过 1 m，四轮和车身都确认停稳、仿真暂停才通过。 |
+
+全程约需 56 秒仿真时间。成绩栏按场地 10 倍比例计量，过线时间和里程不含制动段，停车位置在停稳后读取。「轨迹 CSV」包含到停车为止的场地坐标、速度、横向偏差（向右为正）、沿中心线的里程和朝向偏差。需要保存测试条件、两份固件摘要和检查点证据时，在「场地测试」里下载 JSON。
+
+可以让站内 AI「跑一次发卡弯，报告弯心速度、最大横向偏差和停车距终点的距离」。仅想看场地时说「只预览平地发卡弯，先别发车」。
+
+**测试范围**　仿真器读取底盘位姿，经 StackChan 串口和控制链路向 Core2 请求转向。固件沿用 140 mm/s 的速度设定，实际速度随车辆响应而变。合格只说明本次轨迹、朝向和停车满足条件，不能证明视觉识别、轮胎全程在线内、无碰撞或真实车辆的性能。盘山公路上的「发夹弯通行」和「发夹弯对向会车」仍可独立选择，需自行控制车辆。
+
 ## 让 StackChan 小车跑一圈
 
 [直接观看 Stackoma V6 跑一圈](https://aiesp.github.io/web/platform/?workbench=3&lang=zh-CN&demo=stackoma-lap)，或在项目菜单选择「Stackoma 跑一圈演示」。页面会校验内置示例，装载 StackChan 和 Core2 的完整固件，自动驶过三个检查点并停车。无需上传 BIN、连接编译服务或配置 AI。请保持演示页面在前台。
@@ -66,7 +84,7 @@
 
 | 场地 | 实景素材 | 仿真 |
 | --- | --- | --- |
-| 中国道路综合试验场 | 米制连通路网、实拍路面、中文标志、山海地形、路侧树木与绿化带 | 81 段公路、4 条独立铁路、29 个区域和 98 项测试。覆盖定圆绕圈、鬼探头、麋鹿双移线、盘山发夹弯、穿山隧道、跨海斜拉桥、拱桥、桁架桥、公铁两用桥、双层铁路、限高限宽及独立绕行。 |
+| 中国道路综合试验场 | 米制连通路网、实拍路面、中文标志、山海地形、路侧树木与绿化带 | 81 段公路、4 条独立铁路、30 个区域和 99 项测试。覆盖平地发卡弯、定圆绕圈、鬼探头、麋鹿双移线、盘山发夹弯、穿山隧道、跨海斜拉桥、拱桥、桁架桥、公铁两用桥、双层铁路、限高限宽及独立绕行。 |
 | 空中综合试飞场 | 残砖混凝土、锈蚀屋面、实扫管道、植被与岩壁 | 约 360 米尺度、19 个分区、76 项测试。包括 52 个实体开口、立体竞速、厂房窗洞、林间峡谷、桥下涵洞、玻璃镜面、网格线缆、移动障碍与着陆平台。StampFly 使用同一组旋转代理和仿真时间计算接触与测距。 |
 | 水面与水下综合试验场 | 实扫礁石、海床与风化木材、港湾、水草和可编辑巡检灯 | 19 个分区、76 项测试，海床延伸至 −62 米。覆盖港湾窄航道、多船交互、桥墩渔网、浅礁、水草峡谷、真实沉船舱门、涵洞侧出口、管线巡检及深沟。支持刚体近似浮力、阻力和静水压采样。 |
 
@@ -92,12 +110,18 @@
 
 ## 浏览器程序接口
 
-网页与 AI 共用工作台命令。绕圈指令会等待结果，同一时刻只能有一个驾驶任务。另一个调用方可以查询进度或中止。读取结果时，只有 `passed === true` 表示通过。
+网页与 AI 共用工作台命令。路线测试指令会等待结果，同一时刻只能有一个驾驶任务。另一个调用方可以查询进度或中止。读取结果时，只有 `passed === true` 表示通过。
 
 ```js
-const lap = await aiespWorkbench.execute('playground_lap_run', {scenarioId: 'circle-lap'});
+// 发卡弯传 hairpin-turn，定圆传 circle-lap。先只读检查，再决定是否发车。
+const route = {scenarioId: 'hairpin-turn'};
+const check = await aiespWorkbench.execute('playground_lap_status', route);
+if (!check.canStart) throw new Error(check.block);
+const lap = await aiespWorkbench.execute('playground_lap_run', route);
 if (lap.passed) {
-  console.log(lap.lapTimeS, lap.lapDistanceM, lap.nativeLapDistanceM, lap.fromStartM);
+  console.log(lap.lapTimeS, lap.lapDistanceM, lap.nativeLapDistanceM, lap.maxErrorM);
+  if (lap.scenarioId === 'hairpin-turn') console.log(lap.gates, lap.fromFinishM, lap.headingErrorDeg);
+  else console.log(lap.fromStartM);
   const photo = await aiespWorkbench.execute('playground_capture', {cameraId: 'course'});
   console.log(photo.framing, photo.frameId);
 } else {
@@ -109,8 +133,8 @@ if (lap.trialId != null) {
 }
 ```
 
-- `playground_lap_status` 查询当前或最近一次测试的阶段、进度和检查点数。查询定圆场地时可以传 `{scenarioId: 'circle-lap'}`，也可以省略参数。查询不会选择场地或发车。`canStart` 和 `block` 说明能否尝试发车。首次发车前，`currentCourse` 表示当前选中的场地，`plannedOnStart` 表示发车时将要使用的场地。示例已选中两份预编译固件，`firmware.requiresCompilation` 为 `false`。正式发车时仍要检查实际运行的固件与底盘回传。
-- `playground_lap_stop` 传入 `{scope: 'lap'}` 只中止正在进行的绕圈。没有活动测试时返回 `requested: false`。可选参数 `runRequestId` 只允许中止指定请求，避免误停新一圈。
+- `playground_lap_status` 查询当前或最近一次测试的阶段、进度和检查点数。传入 `{scenarioId: 'hairpin-turn'}` 查询平地发卡弯，传入 `{scenarioId: 'circle-lap'}` 查询定圆。省略参数返回当前或最近一次测试，若另一条路线正在运行，以返回的 `scenarioId` 为准。查询不会选择场地或发车。`canStart` 和 `block` 说明能否尝试发车。首次发车前，`currentCourse` 表示当前选中的场地，`plannedOnStart` 表示发车时将要使用的场地。示例已选中两份预编译固件，`firmware.requiresCompilation` 为 `false`。正式发车时仍要检查实际运行的固件与底盘回传。
+- `playground_lap_stop` 传入 `{scope: 'lap'}` 只中止正在进行的路线测试。没有活动测试时返回 `requested: false`。可选参数 `runRequestId` 只允许中止指定请求，避免误停新一圈。
 - `playground_view` 的 `mode: 'course'` 会回到当前测试区。拍摄整个圆环直接调用 `playground_capture`，传入 `cameraId: 'course'`，无需先切视角。`overview` 拍摄整个试验场，`free` 拍摄当前旁观视角。
 - `lapTimeS`、`lapDistanceM` 计至过线。单圈场地均速为 `lapDistanceM / lapTimeS`，单位为 m/s。停稳后的 `speedMps` 是末次采样的瞬时车速。`totalSimTimeS`、`totalCourseDistanceM` 包含停车采样。所有时间均为仿真秒，场地距离除以 `vehicleScale` 得设备原尺寸距离。屏幕上的任务耗时还包括加载、网络和模型生成。
 

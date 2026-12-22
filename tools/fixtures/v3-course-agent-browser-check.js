@@ -64,7 +64,7 @@ async page=>{
   ].includes(name))),'writing or driving after tool search');
   check(events[1].readback&&events[1].pageOnly&&events[2].hasPreview&&events[3].hasActive&&events[3].measured,'preview evidence missing');
   const query=await call('playground_course',{query:'无信号路口',limit:2});
-  check(query.scenarios.length===1&&query.zones.length===29&&!query.directoryHint,'public directory was pruned');
+  check(query.scenarios.length===1&&query.zones.length===30&&query.zones.some(z=>z.id==='hairpin-pad')&&!query.directoryHint,'public directory was pruned');
   const note=tool=>page.locator('.v3-inline-tool[data-tool-name="'+tool+'"] .v3-task-evidence').last().innerText();
   const preview=await note('playground_view');
   check(preview.includes('仅预览「无信号路口」')&&preview.includes('起点「信号灯路口」'),'ambiguous preview receipt');

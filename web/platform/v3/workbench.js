@@ -80,9 +80,9 @@ const AGENT_TOOL_LABELS = {
   playground_trial_finish: ['结束记录', 'Finish recording'],
   playground_trial_read: ['查看试验记录', 'Read trial results'],
   playground_capture: ['拍摄场景照片', 'Photographing the scene'],
-  playground_lap_run: ['定圆绕圈并验证停车', 'Driving one lap and verifying the stop'],
-  playground_lap_status: ['检查绕圈条件与结果', 'Check lap readiness and results'],
-  playground_lap_stop: ['中止绕圈并停车', 'Stopping the lap'],
+  playground_lap_run: ['运行路线测试并验证停车', 'Driving the route and verifying the stop'],
+  playground_lap_status: ['检查路线测试条件与结果', 'Check route readiness and results'],
+  playground_lap_stop: ['中止路线测试并停车', 'Stopping the driving test'],
   run_start: ['启动仿真', 'Starting simulation'],
   skill_read: ['读取工作台操作说明', 'Reading workbench instructions'],
 };
@@ -726,14 +726,17 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       download:modelDownload,actions:globalActions,projectMenu,entries:projectEntries,tr:aiText,text,button,
       onReady(){paintLayout();paintProject();scheduleSave();},
     }));
-    share.title=demo.runLap?aiText('分享从起点发车的演示链接','Share a link to a fresh lap')
+    share.title=demo.runLap?aiText('分享从起点发车的演示链接','Share a link to a fresh drive')
       :aiText('分享原始示例，不含当前修改','Share the original example without edits');
     projectButton.title=aiText('演示只保留到本页关闭。选择“另存为项目并打开”可保留修改。','Temporary demo. Save a copy to keep your edits.');
   }else{
     const demoLink=text('a','v3-menu-item v3-lap-demo-link',aiText('Stackoma 跑一圈演示 ↗','Stackoma lap demo ↗'));
     demoLink.setAttribute('role','menuitem');demoLink.href=workbenchEntry(win.location.href,{demo:'stackoma-lap'});
     demoLink.target='_blank';demoLink.rel='noopener noreferrer';demoLink.addEventListener('click',closeMenus);
-    projectEntries.example.after(demoLink);
+    const bendLink=text('a','v3-menu-item v3-hairpin-demo-link',aiText('Stackoma 发卡弯演示 ↗','Stackoma hairpin demo ↗'));
+    bendLink.setAttribute('role','menuitem');bendLink.href=workbenchEntry(win.location.href,{demo:'stackoma-hairpin'});
+    bendLink.target='_blank';bendLink.rel='noopener noreferrer';bendLink.addEventListener('click',closeMenus);
+    projectEntries.example.after(demoLink,bendLink);
   }
   const importInput=text('input','v3-project-import');
   importInput.type='file';
@@ -1458,7 +1461,11 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           announce(aiText('浏览器未允许复制，请从地址栏复制当前链接。','Copy the current link from the address bar. Clipboard access was denied.'),true);
         }
       }else if(demo&&action==='save'){
-        const name=await ask(aiText('另存为项目并打开','Save and open a copy'),aiText('项目名称','Project name'),demo.runLap?aiText('Stackoma V6 定圆测试','Stackoma V6 lap test'):service.controller.get().name);
+        const project=service.controller.get();
+        const route=project.workspace.playground?.scenarioId??demo.scenarioId;
+        const suggestedName=!demo.runLap?project.name:route==='hairpin-turn'?
+          aiText('Stackoma V6 发卡弯测试','Stackoma V6 hairpin test'):aiText('Stackoma V6 定圆测试','Stackoma V6 lap test');
+        const name=await ask(aiText('另存为项目并打开','Save and open a copy'),aiText('项目名称','Project name'),suggestedName);
         if(!name)return;
         finish=beginProjectSwitch(name);
         if(agentOperation)await stopAgent('project-changed');
@@ -1672,8 +1679,10 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if(code?.startsWith('MODEL_IMAGE_HTTP_'))detail=aiText('模型服务拒绝了带图片的请求。请检查模型是否支持图片、工具调用及当前图片大小。','The server rejected a request with images. Check vision support, tool support and image size.');
     if(code==='MODEL_NETWORK_OR_CORS')detail=connectionGuide.failure();
     if(feedback)detail=feedback.message;
-    if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lapChecked)detail=aiText('已检查绕圈条件。模型未返回说明，请查看上方工具结果。','The readiness check finished. The model returned no summary. See the tool result above.');
-    if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lap)detail=aiText('本次绕圈已通过并停稳。模型未返回说明，请查看上方实测结果。','The lap passed and the car stopped. The model returned no summary. See the measurements above.');
+    if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lapChecked)detail=aiText('已检查路线测试条件。模型未返回说明，请查看上方工具结果。','The readiness check finished. The model returned no summary. See the tool result above.');
+    if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lap)detail=agentOperation.lap.scenarioId==='hairpin-turn'?
+      aiText('发卡弯已通过并停稳。模型未返回说明，请查看上方实测结果。','The hairpin passed and the car stopped. The model returned no summary. See the measurements above.'):
+      aiText('本次绕圈已通过并停稳。模型未返回说明，请查看上方实测结果。','The lap passed and the car stopped. The model returned no summary. See the measurements above.');
     if(code==='REPEATED_CAPTURE_FAILURE'&&agentOperation?.lastCaptureError)detail=aiText('已停止重复截图。','Stopped repeated captures. ')+agentOperation.lastCaptureError;
     setAiProgress('failed',code ? `${bounded(detail,300)} · ${code}` : bounded(detail,300),code,feedback);
   }
@@ -1709,7 +1718,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const card=text('figure','v3-lap-receipt');
     const heading=text('figcaption');
     const trial=Number.isInteger(lap.trialId)?' #'+lap.trialId:'';
-    heading.append(text('strong','',aiText('仿真实测','Simulation result')+trial),
+    heading.append(text('strong','',(lap.scenarioId==='hairpin-turn'?aiText('发卡弯实测','Hairpin result'):aiText('仿真实测','Simulation result'))+trial),
       text('span','',aiText('四轮停稳','Wheels stopped')));
     const readings=text('dl');
     for(const [label,value] of lapReadings(lap,aiText)){
@@ -1719,7 +1728,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     card.append(heading,readings);
     if(image?.startsWith('data:image/jpeg;base64,')){
       const save=text('a'),thumb=text('img');
-      thumb.alt=aiText('环形测试区','Circular course');thumb.src=image;
+      thumb.alt=lap.scenarioId==='hairpin-turn'?aiText('平地发卡弯测试区','Flat hairpin course'):aiText('环形测试区','Circular course');thumb.src=image;
       save.href=image;save.download='aiesp-lap-'+lap.trialId+'.jpg';
       save.append(thumb,text('span','',aiText('保存场地照片','Save course photo')));
       card.append(save);
@@ -1786,7 +1795,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       if(operation.lap&&result?.ok&&result.name==='playground_capture'){
         const frame=result.value,last=controller.playground?.lap?.status?.();
         if(frame?.id==='course'&&frame.framing==='active-test-area'&&frame.scenarioId===operation.lap.scenarioId&&
-            confirmedLap(last)&&last.trialId===operation.lap.trialId)operation.lapPhoto=frame.frameId;
+            confirmedLap(last)&&last.scenarioId===operation.lap.scenarioId&&last.trialId===operation.lap.trialId)operation.lapPhoto=frame.frameId;
       }
     }
     recordCheck(operation,result,check);
@@ -1955,8 +1964,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
           if(result?.ok&&toolName==='playground_lap_run'){
             const lap=result.value;
             const interrupted=lap?.stage==='interrupted';
-            call.row.dataset.taskStatus=lap?.passed?'complete':interrupted?'interrupted':'error';
-            call.state.textContent=lap?.passed?aiText('通过','Passed'):interrupted?(lap.stopped?aiText('已中止并停稳','Stop confirmed'):aiText('已中止','Interrupted')):aiText('未通过','Not passed');
+            call.row.dataset.taskStatus=confirmedLap(lap)?'complete':interrupted?'interrupted':'error';
+            call.state.textContent=confirmedLap(lap)?aiText('通过','Passed'):interrupted?(lap.stopped?aiText('已中止并停稳','Stop confirmed'):aiText('已中止','Interrupted')):aiText('未通过','Not passed');
           }
           if(result?.ok&&['playground_lap_status','playground_lap_run'].includes(toolName)){
             call.time.after(...lapEvidence(result.value,aiText).map(note=>text('span','v3-task-evidence',note)));

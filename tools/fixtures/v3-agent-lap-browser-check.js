@@ -1,5 +1,6 @@
 // In a fresh default project, intercept only the model endpoint. The firmware,
 // vehicle, trial, agent session and workbench all run normally.
+// Exercise both routes in sequence, with a usage pause before the photo.
 async page=>{
   const check=(ok,why)=>{if(!ok)throw Error(why);};
   await page.waitForFunction(()=>window.aiespWorkbench?.playground?.lap&&document.querySelector('#scene-mount')?.dataset.modelStatus==='ready');
@@ -10,7 +11,7 @@ async page=>{
     requests.push(body.messages);
     const step=requests.length;
     const message=step===1||step===4?{role:'assistant',content:'Starting.',tool_calls:[
-      {id:'lap-'+step,type:'function',function:{name:'playground_lap_run',arguments:'{"scenarioId":"circle-lap"}'}},
+      {id:'lap-'+step,type:'function',function:{name:'playground_lap_run',arguments:JSON.stringify({scenarioId:step===1?'circle-lap':'hairpin-turn'})}},
     ]}:step===5?{role:'assistant',content:'',tool_calls:[
       {id:'photo',type:'function',function:{name:'playground_capture',arguments:'{"cameraId":"course"}'}},
     ]}:{role:'assistant',content:step===6?'原尺寸里程为 99.99 m':''};
@@ -60,14 +61,17 @@ async page=>{
     check(requests.length===3&&!/绕圈已通过并停稳|lap passed and the car stopped/.test(await progress.textContent()),'Do not reuse the previous receipt on another task');
     check(await card.count()===1,'No additional drive');
     check(await results.count()===1,'No stale receipt on the next response');
-    await run('再跑一圈。停稳后拍整圈照片并报告原尺寸单圈里程。',{pauseForPhoto:true,empty:false});
+    await run('再跑个发卡弯，停稳后拍发卡弯全程照片并报告原尺寸里程。',{pauseForPhoto:true,empty:false});
     const second=await page.evaluate(()=>aiespWorkbench.execute('playground_lap_status'));
-    check(requests.length===6&&second.passed&&second.trialId!==lap.trialId,'Only the requested second lap ran');
+    check(requests.length===6&&second.passed&&second.trialId!==lap.trialId&&second.scenarioId==='hairpin-turn',
+      'Only the requested hairpin ran');
+    check(requests[3].some(m=>m.role==='system'&&m.content.includes('hairpin-turn')),'Use the hairpin instructions');
+    check(requests[4].at(-1).content.includes('距终点')&&!requests[4].at(-1).content.includes('单圈过线用时'),'Ground the answer in hairpin measurements');
     check(await results.count()===2&&await results.first().innerText()===first,'Earlier result unchanged');
     const last=results.last(),native=second.nativeLapDistanceM.toFixed(3);
     check((await page.locator('.v3-message-assistant').last().innerText()).includes('99.99'),'Preserve model wording');
     const measurements=await last.locator('dd').allTextContents();
-    check(measurements.length===6&&measurements.includes(native+' m')&&!measurements.join('').includes('99.99'),'Source the receipt from the simulator');
+    check(measurements.length===10&&measurements.includes(native+' m')&&measurements.includes(second.fromFinishM.toFixed(2)+' m')&&measurements.includes(second.gates[1].elapsedS.toFixed(2)+' s')&&!measurements.join('').includes('99.99'),'Source the receipt from the simulator');
     check(await last.locator('img').evaluate(async n=>{await n.decode();return n.naturalWidth===480&&n.naturalHeight===270;}),'Show this trial’s course frame');
     const [download]=await Promise.all([page.waitForEvent('download',{timeout:8000}),last.locator('a[download]').click()]);
     check(!await download.failure()&&download.suggestedFilename()==='aiesp-lap-'+second.trialId+'.jpg','Download the course JPEG');
