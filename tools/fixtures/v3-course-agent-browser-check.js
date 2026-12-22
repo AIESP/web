@@ -84,6 +84,30 @@ async page=>{
     catch(error){return error.code;}
   });
   check(failure==='INVALID_ARGUMENTS','selection with a target must fail, received '+failure);
-  return {one,two,rev:[initial,rev1,await rev()],preview,applied,reading:await note('playground_status'),
+  const result={one,two,rev:[initial,rev1,await rev()],preview,applied,reading:await note('playground_status'),
     toolCharacters:events.map(e=>e.last),previewToolCount:events[0].tools.length};
+
+  // A guided route is also a normal selectable starting area. Moving the
+  // observer, configuring the pad and actually driving must stay independent.
+  const pad='hairpin-turn',previous=await rev(),offset=plan.length;
+  plan.push(
+    ['playground_view',{scenarioId:pad}],['playground_status',{scope:'selection'}],[null,'仅预览发卡弯。'],
+    ['playground_configure',{id,scenarioId:pad,keepConditions:true}],
+    ['tool_search',{names:['playground_lap_run','run_start','project_save']}],
+    ['playground_status',{scope:'selection'}],[null,'已切换起点，未发车。'],
+  );
+  check(await run('只预览平地发卡弯，不改起点。')==='completed','Hairpin preview');
+  const peek=await call('playground_status',{scope:'selection'});
+  check(await rev()===previous&&peek.presentation.selection.activeId===view&&
+    peek.presentation.selection.previewId===pad,'Preview must leave the selected start in place');
+  check(await run('把起点设在发卡弯，保留雨夜湿路，先不要启动。')==='completed','Hairpin start');
+  await page.waitForFunction(()=>aiespWorkbench.playground.vehicleSample().ready);
+  const configured=await call('playground_status',{scope:'selection'});
+  check(await rev()===previous+1&&configured.active.scenarioId===pad&&
+    configured.active.parameters.rainIntensity===.8&&configured.active.parameters.lightingLux===50,'Keep existing rain and light settings');
+  check(events.length===plan.length&&events.slice(offset).every(e=>e.tools.every(n=>
+    !['run_start','playground_lap_run','project_save','project_write_file'].includes(n))),'Setup must not enable driving or unrelated writes');
+  check((await call('playground_lap_status')).stage==='idle'&&
+    await page.locator('.v3-runtime-controls').getByRole('button',{name:/^▶ 启动/}).isEnabled(),'The car started during setup');
+  return {...result,pad:configured.active.scenarioId,setup:await note('playground_configure')};
 }

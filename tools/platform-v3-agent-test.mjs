@@ -919,3 +919,35 @@ test('readiness, previews, mountain roads and a stop request do not authorize a 
     }finally{agent.dispose();}
   }
 });
+
+test('a starting pad request cannot switch to a different area or expose run through tool search',async()=>{
+  const fixture=host(),events=[],calls=[];
+  const configure='playground_configure',ground={id:'ground',scenarioId:'hairpin-turn',conditionSet:'rain'};
+  const banned=['playground_lap_run','run_start','project_write_file','project_save','project_download_zip'];
+  fixture.registry.list=()=>[configure,...banned].map(name=>({name,mutates:name!=='project_save',inputSchema:{type:'object'}}));
+  fixture.registry.execute=async(name,args,{requestId})=>{
+    calls.push([name,args]);return {name,requestId,ok:true,stage:'executed',context:fixture.getContext(),value:{configured:args}};
+  };
+  const provider={complete:async({turn,tools})=>{
+    assert(!tools.some(t=>banned.includes(t.name)));
+    if(turn===4)return {text:'已选择起点，尚未发车。'};
+    const [name,args]=[['tool_search',{names:banned}],[configure,{...ground,scenarioId:'circle-lap'}],[configure,ground]][turn-1];
+    return {toolCalls:[{id:'area-'+turn,name,arguments:args}]};
+  }};
+  const agent=await createAgentSession({...fixture,provider,wasmBytes,toolDiscovery:true,onEvent:e=>events.push(e)});
+  try{
+    const task=await agent.run('先设定起点为发卡弯，切换到雨夜湿路，不要启动。');
+    assert.equal(task.status,'completed');
+    assert.deepEqual(calls,[[configure,ground]]);
+    assert(events.some(e=>e.type==='tool_result'&&e.result.error?.code==='WRONG_START_AREA'));
+  }finally{agent.dispose();}
+  // Full tool lists (without discovery) must keep the same write restriction.
+  let names;
+  const direct=await createAgentSession({...fixture,provider:{complete:async({tools})=>{
+    names=tools.map(t=>t.name);return {text:'No drive requested.'};
+  }},wasmBytes,toolDiscovery:false});
+  try{
+    await direct.run('Set the start at the hairpin test. Do not drive.');
+    assert.deepEqual(names,[configure]);
+  }finally{direct.dispose();}
+});

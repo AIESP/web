@@ -206,3 +206,28 @@ test('hairpin intent, preview and readiness remain separate from the circle and 
   assert(!taskFocus('盘山公路发卡弯').lap);
   assert.equal(taskFocus('跑一圈').routeId,'circle-lap');
 });
+
+test('choosing a guided start permits configuration without authorizing a drive',()=>{
+  const tools=['playground_lap_run','playground_lap_stop','playground_lap_status','playground_course','playground_view',
+    'playground_presets','playground_configure','playground_status','run_start'].map(name=>({name,inputSchema:{type:'object'}}));
+  for(const [prompt,id] of [
+    ['把地面试验场起点设在发卡弯测试，切换到雨夜湿路，先不要启动。','hairpin-turn'],
+    ['设置发卡弯的起点，不要启动固件','hairpin-turn'],
+    ['把定圆换成发卡弯','hairpin-turn'],
+    ['把起点从发卡弯换到定圆试验区','circle-lap'],
+    ['Set the start at the hairpin test. Do not drive.','hairpin-turn'],
+    ['Switch from the hairpin to the circle pad','circle-lap'],
+  ]){
+    const d=createToolDiscovery(tools,{prompt}),f=taskFocus(prompt);
+    assert(f.setupOnly&&!f.readOnly&&!f.ready&&!f.driveRequested,prompt);
+    assert.equal(f.routeId,id,prompt);
+    assert.deepEqual(d.snapshot().enabledNames.sort(),['playground_configure','playground_course','playground_presets','playground_status','playground_view']);
+    const note=taskInstructions(prompt,d,false);
+    assert(note.includes('scenarioId="'+id+'"')&&note.includes('Do not launch firmware or drive.'));
+  }
+  for(const prompt of ['只预览发卡弯，不设置起点','只读，设置发卡弯测试起点','如何把起点设为发卡弯？',
+    '查看发卡弯的起点设置','帮我检查发卡弯起点设置','Show the start setup for the hairpin','能否把发卡弯设为起点']){
+    const f=taskFocus(prompt);assert(!f.setupOnly&&!f.driveRequested,prompt);
+  }
+  assert(taskFocus('设置起点为发卡弯，然后跑一次').driveRequested);
+});

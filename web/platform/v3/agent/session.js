@@ -255,7 +255,11 @@ export async function createAgentSession({registry,getContext,getControllerConte
         if(task.cancelController.signal.aborted)operation.abort();
         let result;
         try{
-          if(denyDrive){
+          if(route.setupOnly&&call.name==='playground_configure'&&
+              (call.arguments?.id!=='ground'||call.arguments?.scenarioId!==route.routeId)){
+            result={name:call.name,requestId:effect.requestId,ok:false,stage:'rejected',context:copy(effect.context),
+              error:{code:'WRONG_START_AREA',message:'No change made. Set id="ground" and scenarioId="'+route.routeId+'".'}};
+          }else if(denyDrive){
             const message=task.drove?'This task already attempted a drive. Use its receipt. Do not retry.':
               !route.driveRequested?'This request does not authorize a drive. Do not start the vehicle.':
               'Wrong route. No drive started. The requested scenarioId is '+route.routeId+'.';
@@ -373,12 +377,15 @@ export async function createAgentSession({registry,getContext,getControllerConte
         // LLM relay but no compiler. Do not advertise a build it cannot run.
         const text=String(prompt);
         task.route=taskFocus(text);
-        const focus=discover&&task.route,inspection=focus&&(focus.readOnly||focus.ready&&!focus.source);
+        const focus=task.route,inspection=focus.setupOnly||discover&&(focus.readOnly||focus.ready&&!focus.source);
         // Remove unrequested downloads from the full list, including tool search.
-        const stl=!discover||!inspection&&!focus.source&&requestsSketchStl(text);
+        const stl=!inspection&&(!discover||!focus.source&&requestsSketchStl(text));
         // An explicit stand-alone “只读” also limits the Rust allowlist.
         // Tool search and a resumed checkpoint must not restore a write.
-        const registered=registry.list().filter(t=>t.name==='model_part_stl'?stl:!inspection||(!t.mutates&&
+        // A request to place the start may configure that pad only. Keep
+        // all other writes (including run_start) out of search and resume.
+        const registered=registry.list().filter(t=>t.name==='model_part_stl'?stl:!inspection||
+          (focus.setupOnly&&t.name==='playground_configure')||(!t.mutates&&
           !['project_save','project_download_zip','project_export_manual'].includes(t.name)));
         const noBuilder=discover&&registered.some(t=>t.name==='firmware_build')&&registry.available?.('firmware_build')===false;
         const definitions=registered.filter(t=>!noBuilder||t.name!=='firmware_build')

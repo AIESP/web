@@ -3218,8 +3218,8 @@
     },
     {
       "path": "docs/platform/playgrounds.md",
-      "sha256": "804a1f5b648a8f929102a3e21eb864b29d13bba6dc4b9eb9409d10d155140d80",
-      "bytes": 25150,
+      "sha256": "eb90d4aca3fcca7a78b6834b67b5b0e5357110a61c412a7dc3d1dcab762c8316",
+      "bytes": 25528,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "919eb597536e934a9b8115eb40e56c8b0d610e5d0f213ba862898d87a39195ae"
@@ -24164,8 +24164,8 @@
     },
     {
       "path": "tools/fixtures/v3-course-agent-browser-check.js",
-      "sha256": "d8a6f23fda7e401a22aa73bfb034f2e2021e5a57099a3d918a696993f1eef0e7",
-      "bytes": 6620,
+      "sha256": "cd9e8dd75ac203de0077c8c34003b9e8c690643c9cf261b45cd35a7c8cbeda77",
+      "bytes": 8566,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "b24f4704b72991f2eae236c2ca121c172766c7ed7ca1277be161881781a627fe"
@@ -30811,8 +30811,8 @@
     },
     {
       "path": "tools/platform-hairpin-test.mjs",
-      "sha256": "2433dedbe2d12c1b9866b7bc650e09cd20924e28f22e95f6b39c2578995e3896",
-      "bytes": 12578,
+      "sha256": "494b79c98ebe3dbe432d518b075a9c3ac6987e8597dabd9233eed5a666e63aa8",
+      "bytes": 14338,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "41fe2c54d74d64a5aed2fd73226960fe9c95566f4df4d51b4a0aecd1353b8788"
@@ -31864,8 +31864,8 @@
     },
     {
       "path": "tools/platform-v3-agent-test.mjs",
-      "sha256": "9551a2a4fb53ecc45aeb06c6e3f1ee2a96fa140bc958fa83be25c5ab1ea81257",
-      "bytes": 56922,
+      "sha256": "877ff59c4f8d528222a2f091064fb37b26a31b06645c4751aed7a71f4cd4ddb1",
+      "bytes": 58879,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "197fb6fb1962ceaf983b90916a64913f18eb93c471933900dc0bfafdc84340c2"
@@ -43848,8 +43848,8 @@
     },
     {
       "path": "web/platform/v3/agent/session.js",
-      "sha256": "d9069e2f119a7a060f0a8c3b0be292f7be1a5bf1fff5c758ee2f32de16c579d3",
-      "bytes": 31919,
+      "sha256": "45422f15d2f16a7aaabc9a0fde742e4e0260154fc7ac63bcca8b40692c31e87e",
+      "bytes": 32553,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "3432da0c931907ea6b2810af115ccde0763cc1011494f43782edee4fa70369ea"
@@ -43864,8 +43864,8 @@
     },
     {
       "path": "web/platform/v3/agent/task-instructions.js",
-      "sha256": "5242005f3a7c356b856914bf1803bef4aa3a1556de1f06a9680e3183e0b758ca",
-      "bytes": 13584,
+      "sha256": "22888bdb18f72c8621321edcf443902cab47bcd69cd203003023b0079e70d3cc",
+      "bytes": 14018,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "6799efe7c229f80f49e524859123acb71e4509f29803ae0e7d35072bcbd7db8d"
@@ -43880,8 +43880,8 @@
     },
     {
       "path": "web/platform/v3/agent/tool-discovery.js",
-      "sha256": "80a3a36e08e089eac605c50d6391381b366bf4e5c7c9e6a45d310018bf950902",
-      "bytes": 28443,
+      "sha256": "45622eef8c70cc492835d0e6635b58652e062f756d26a71dff1afd28d6066216",
+      "bytes": 30457,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "fbb84d08ca730ab5bab3f91bd3a033c94a7619ae149110984dafe6890589d209"

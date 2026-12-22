@@ -14,6 +14,10 @@ export function taskInstructions(prompt,discovery,canBuild,custom){
   if(discovery)rules.push('Use the shown tools directly. Find missing tools with '+discovery.searchName+' by exact name or short query. Avoid directory scans. If unavailable, explain the missing prerequisite.');
   if(!canBuild)rules.push('This task has no compatible ESP-IDF compiler. Do not call or search for firmware_build. If needed, mark changes unverified and suggest Settings > Model > Local host. An included prebuilt demo can run without compiling.');
   if(focus.readOnly)rules.push('The user requested inspection only. Do not edit, compile or start a device.');
+  if(focus.setupOnly){
+    rules.push('Only apply the requested start with playground_configure, id="ground", scenarioId="'+focus.routeId+'". For requested weather use a conditionSet from playground_presets. Otherwise preserve conditions with keepConditions within the same venue. Verify active.scenarioId with playground_status, scope selection. Do not launch firmware or drive.');
+    return rules.join('\n');
+  }
   if(focus.reviewRun)rules.push('Read the requested result only. Use playground_lap_status with scenarioId="'+focus.routeId+'". If missing, check playground_trial_read history for the matching assessment.scenarioId. Report interruptions or missing evidence. Never start another run.');
   if(custom&&focus.ready)rules.push('Check readiness with playground_lap_status only, scenarioId="'+focus.routeId+'". Do not drive.');
   if(custom)return rules.join('\n');
@@ -47,7 +51,7 @@ export function taskInstructions(prompt,discovery,canBuild,custom){
   if(has('model_part_set'))rules.push('For existing parametric parts call model_part_read then model_part_set with the part id and only changed fields. Keep unchanged fields by omitting them. For a part just created use its save receipt.');
   if(has('model_mesh_edit')&&!focus.color)rules.push('For GLB transforms inspect a small page with model_mesh_inspect and edit only a named node with model_mesh_edit.');
   if(has('sticker_place_svg'))rules.push('Use sticker_surfaces suggested placement then sticker_place_svg. rendered:true confirms the sticker, no source file required.');
-  if(focus.lap&&!focus.previewOnly&&!focus.reviewRun&&has('playground_lap_status')){
+  if(focus.lap&&!focus.previewOnly&&!focus.reviewRun&&!focus.setupOnly&&has('playground_lap_status')){
     const bend=focus.routeId==='hairpin-turn';
     const route='{"scenarioId":"'+focus.routeId+'"}';
     if(focus.ready)rules.push('This is a readiness question. Only call playground_lap_status with '+route+' once. Answer from canStart, block and nextStep. Never start, edit or drive. For old-firmware keep the project and suggest the separate new example.');
