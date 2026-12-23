@@ -1,6 +1,10 @@
 // The same driving test has one name in the map, launcher and report.
 export const roadTitles=Object.freeze({
   'road-series':['道路联测','Road tests'],
+  'straight-lane':['直道保持','Straight lane keeping'],
+  'pedestrian-crosswalk':['斑马线让行','Pedestrian crossing'],
+  'bridge-deck':['高架桥面','Bridge deck'],
+  'tunnel-entry':['穿越隧道','Tunnel crossing'],
   'hairpin':['山地发卡弯','Mountain hairpin'],
   's-bend':['连续 S 弯','S-bends'],
   'double-lane-change':['麋鹿双移线','Double lane change'],

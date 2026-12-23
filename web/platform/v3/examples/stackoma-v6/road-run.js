@@ -2,17 +2,24 @@ import {roadScenarioIds,roadScales} from './road-run-ids.js';
 import {prepareRoadRoute} from '../../playground/road-route.js';
 import {cornerRoute} from '../../playground/road-corners.js';
 import {mountainRoute} from '../../playground/road-mountain.js';
+import {pedestrianRoute} from '../../playground/road-pedestrian.js';
+import {straightRoute} from '../../playground/road-straight.js';
+import {tunnelRoute} from '../../playground/road-tunnel.js';
 import {brakeRoute} from '../../playground/road-brake.js';
 
 export {roadScenarioIds,roadScales};
 export const roadSeries=Object.freeze({id:'road-series'});
+const routes={
+  'straight-lane':straightRoute,'bridge-deck':straightRoute,'tunnel-entry':tunnelRoute,
+  'lead-braking':brakeRoute,'pedestrian-crosswalk':pedestrianRoute,
+  'grade-control':mountainRoute,hairpin:mountainRoute,
+  's-bend':cornerRoute,'double-lane-change':cornerRoute,
+};
 const prepared=new Map();
 export function roadRoute(id){
   if(!roadScenarioIds.includes(id))throw new TypeError('Unknown road test.');
   if(!prepared.has(id)){
-    const route=id==='lead-braking'?brakeRoute(id):
-      id==='hairpin'||id==='grade-control'?mountainRoute(id):cornerRoute(id);
-    prepared.set(id,prepareRoadRoute(route));
+    prepared.set(id,prepareRoadRoute(routes[id](id)));
   }
   return prepared.get(id);
 }

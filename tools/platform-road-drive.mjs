@@ -1,9 +1,11 @@
 import {createStackomaV6PlantSpec} from '../web/platform/v3/examples/stackoma-v6/plant.js';
 import {createProductPlant} from '../web/platform/v3/system/product-plant.js';
+import {straightRoute} from '../web/platform/v3/playground/road-straight.js';
 import {cornerRoute} from '../web/platform/v3/playground/road-corners.js';
 import {mountainRoute} from '../web/platform/v3/playground/road-mountain.js';
 import {prepareRoadRoute,createRoadMonitor,roadSteering} from '../web/platform/v3/playground/road-route.js';
-const uphillIds=['grade-control','hairpin'],flatIds=['s-bend','double-lane-change'];
+const straightIds=['straight-lane','bridge-deck'];
+const uphillIds=['grade-control','hairpin'],flatIds=['s-bend','double-lane-change',...straightIds];
 const wheels=['rf','lf','lr','rr'];
 
 // Mirror the actuator commands in examples/stackoma-v6/main/actuators.c.
@@ -63,13 +65,14 @@ async function compareParking(scenarioId,mode){
   }finally{plant.dispose();}
 }
 
-// node tools/platform-road-drive.mjs [hairpin grade-control s-bend double-lane-change]
+// node tools/platform-road-drive.mjs [hairpin grade-control s-bend double-lane-change straight-lane bridge-deck]
 // node tools/platform-road-drive.mjs --compare-parking [hairpin grade-control]
 // Without arguments, run both climbs. The workbench separately tests the
 // two guests, UART commands, watchdog, radio link and stop acknowledgement.
 async function run(scenarioId){
   const uphill=uphillIds.includes(scenarioId);
-  const course=prepareRoadRoute(uphill?mountainRoute(scenarioId):cornerRoute(scenarioId));
+  const course=prepareRoadRoute(uphill?mountainRoute(scenarioId):
+    straightIds.includes(scenarioId)?straightRoute(scenarioId):cornerRoute(scenarioId));
   const monitor=createRoadMonitor(course);
   const plant=await createProductPlant(createStackomaV6PlantSpec());
   const periodS=.2,delayS=uphill ? .15 : .1,sampleS=uphill ? .05 : .1;

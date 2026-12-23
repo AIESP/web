@@ -236,14 +236,20 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         await Promise.all([serial(head,stopLine(stopCommand),true,9_000,cancel.signal),send(stopCommand)]);
         if(!sameRuntime())return false;
         wheelStopConfirmed=true;
-        const end=performance.now()+3500;
+        let end=performance.now()+3500,holdingSince=null;
         while(sameRuntime()&&performance.now()<end){
           const s=sample();
           if(!onCourse(s)||s.recordingId!==trialId)return false;
           const result=lap.sample(s);
           recordRest(s);
-          if(stillSince!==null&&s.timeS-stillSince>=(road?.4:.2))return true;
           if(result.failure)reason??=result.failure;
+          if(stillSince!==null&&s.timeS-stillSince>=(road?.4:.2)){
+            if(!course.clearToFinish||reason||signal.aborted||ops.signal.aborted||course.clearToFinish(result))return true;
+            // Never extend the initial stop deadline. Only stationary,
+            // acknowledged wheels may wait for a crossing actor to clear.
+            if(holdingSince===null){holdingSince=s.timeS;end=performance.now()+90000;}
+            if(s.timeS-holdingSince>course.clearanceTimeoutS){reason='crossing-incomplete';return true;}
+          }else if(holdingSince!==null)return false;
           await wait(65);
         }
         return false;
@@ -345,7 +351,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         await ops.pause();
         check();
       }
-      await courseView.resetStart(check);
+      await courseView.resetStart(check,course.trafficProfile);
       check();
       const start=sample();
       if(!onCourse(start))throw issue('wrong-start');

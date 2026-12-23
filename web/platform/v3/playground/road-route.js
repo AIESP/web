@@ -11,7 +11,7 @@ const invalid=()=>{throw new TypeError('Invalid road test path or acceptance cri
 
 export function prepareRoadRoute(route){
   const {pathM,gates,scale,maxOffsetM,maxTimeS,headingToleranceDeg,finishToleranceM}=route;
-  const trafficStop=route.id==='lead-braking';
+  const trafficStop=route.id==='lead-braking'||route.trafficStop===true;
   if(!Array.isArray(pathM)||pathM.length<2||!pathM.every(point=>vector(point,3))||
       ![scale,maxOffsetM,maxTimeS,headingToleranceDeg].every(positive)||
       !(trafficStop?typeof route.createJudge==='function':positive(finishToleranceM)))invalid();
