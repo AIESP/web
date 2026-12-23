@@ -18458,10 +18458,11 @@
     },
     {
       "path": "tools/brand-asset-publication.mjs",
-      "sha256": "fc42216a9e825cf78638492013a4d433fcb1b5d28d4851df275daebd2adfd6b8",
-      "bytes": 4916,
+      "sha256": "637800a5ab0b8ac002f21e41607c8fa190fe5609afb18fbc2867f7b04e308acf",
+      "bytes": 5820,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "fc42216a9e825cf78638492013a4d433fcb1b5d28d4851df275daebd2adfd6b8"
     },
     {
       "path": "tools/brand-assets.mjs",
@@ -30383,8 +30384,8 @@
     },
     {
       "path": "tools/platform-brand-assets-test.mjs",
-      "sha256": "2b9272331ac60b1a93f6a0974a32a3b9e4b195bd1d500a03b07438a2c3db6e48",
-      "bytes": 26955,
+      "sha256": "5266ccc90c6f3a067ff5ed8e60326ddbe70604c8408200e2ebcdb2a3f4dada82",
+      "bytes": 29484,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a474fcf2ecb47ad75fe7751ff78518059a910be2d6e31c31d89a22e973ab1e48"

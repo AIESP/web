@@ -5,6 +5,8 @@ import {gzipSync} from 'node:zlib';
 import {mkdtemp,mkdir,writeFile,readFile,rm,access,cp,unlink} from 'node:fs/promises';
 import {join,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {verifiedPublicationDistribution} from './brand-asset-publication.mjs';
 import {execFileSync} from 'node:child_process';
 import {validateBrandAssetIndex,brandAssetRawUrl,createBrandAssetLoader,loadBrandTexture,assertSelfContainedBrandSvg} from '../web/platform/brand-assets.js';
 import {prepareDistribution,bindDistribution,assembleDistribution,createPendingDistribution,verifyPublicDistribution} from './brand-assets.mjs';
@@ -127,4 +129,52 @@ test('native distribution and final checker cover declared same-directory model 
   const path=join(f.web,'platform/assets',f.id,extra[0].binary),original=await readFile(path),wrong=Buffer.from(original);wrong[0]^=1;const published=join(root,'checker-copy');await cp(f.web,published,{recursive:true});await put(join(published,'platform/assets',f.id,extra[0].binary),wrong);
   assert.throws(()=>checker(published),/decoded vertex bytes|published geometry hash/,'Alternate model dependency corruption must be checked');
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('publication retries only a reset of the same pinned object and verifies the full response again',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'staged-asset-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const entry=texture(),body=Buffer.from(JSON.stringify(index({'fixture/set.png':entry})));
+  const file=join(dir,'brand-assets.json'),target=pathToFileURL(join(dir,'assets/fixture/set.png'));
+  await writeFile(file,body);
+  await writeFile(file+'.receipt.json',JSON.stringify({status:'PUBLIC_VERIFIED',index:bytes(body)}));
+  await writeFile(join(dir,'brand-asset-config.js'),'export const BRAND_ASSET_INDEX='+JSON.stringify(descriptor(body))+';');
+  const reset=()=>new TypeError('fetch failed',{cause:Object.assign(Error('connection reset'),{code:'ECONNRESET'})});
+  const run=async(get,signal)=>{
+    let count=0;
+    const {loader}=await verifiedPublicationDistribution(dir,file,{fetchImpl:(url,options)=>{
+      assert.equal(url.href,brandAssetRawUrl(entry).href);
+      assert.equal(options.credentials,'omit');
+      assert.equal(options.redirect,'error');
+      return get(url,++count);
+    }});
+    const read=()=>loader.mapped(target,entry.kind,entry.source.sha256,signal);
+    return {read,counts:()=>[count,loader.getTransfers().length]};
+  };
+  const ok=await run((url,n)=>{
+    if(n===1)throw reset();
+    if(n===2)return response(new ReadableStream({
+      start(controller){controller.enqueue(image.subarray(0,3));},
+      pull(controller){controller.error(reset());},
+    }),url);
+    return response(image,url);
+  });
+  assert.deepEqual(Buffer.from((await ok.read()).bytes),image);
+  assert.deepEqual(ok.counts(),[3,1]);
+  const lost=await run(()=>{throw reset();});
+  await assert.rejects(lost.read(),/fetch failed/);
+  assert.deepEqual(lost.counts(),[3,0]);
+  const corrupt=await run((url,n)=>{
+    if(n===1)throw reset();
+    return response(Buffer.alloc(image.length),url);
+  });
+  await assert.rejects(corrupt.read(),/SHA-256/);
+  assert.deepEqual(corrupt.counts(),[2,0]);
+  const failed=await run(url=>response(image,url,{status:503}));
+  await assert.rejects(failed.read(),/HTTP/);
+  assert.deepEqual(failed.counts(),[1,0]);
+  const ctl=new AbortController();
+  const aborted=await run(()=>{setImmediate(()=>ctl.abort());throw reset();},ctl.signal);
+  await assert.rejects(aborted.read(),{name:'AbortError'});
+  assert.deepEqual(aborted.counts(),[1,0]);
 });
