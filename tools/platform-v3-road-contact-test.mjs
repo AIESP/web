@@ -29,7 +29,7 @@ function fixture(t,{tilt=0,eccentric=0,axis=[1,0,0],mask=0xffffffff}={}){
     {kind:'revolute',axis,parentId:'cart',childId:'disc',childAnchorM:[0,eccentric,0]}]};
   world.step();
   const contacts=createRoadContacts(rapier,world,spec,new Map([['disc',wheel]]),[road]);
-  return {contacts,world,wheel,collider,road,other,unrelated};
+  return {contacts,world,wheel,collider,road,other,unrelated,spec};
 }
 
 test('only an aligned, concentric revolute cylinder with collisions can use a road face',t=>{
@@ -81,6 +81,54 @@ test('ramp normal is preserved and both surfaces remain finite at a junction',t=
   overlap.step();
   assert.deepEqual(overlap.active(),[]);
   overlap.dispose();
+});
+
+test('only the same flat apron and road with identical grip can share tyre support',t=>{
+  const {world,road,wheel,contacts,spec}=fixture(t);
+  contacts.dispose();
+  const pad=world.createCollider(rapier.ColliderDesc.cuboid(4,.1,3).setTranslation(0,-.1,0).setFriction(.8));
+  const check=(roadId='lot')=>{
+    world.step();
+    const sources=new Map([[road,{id:'lot-surface-1',roadId:'lot'}],[pad,{id:'apron',roadId}]]);
+    const pair=createRoadContacts(rapier,world,spec,new Map([['disc',wheel]]),[road,pad],sources);
+    try{pair.step();return pair.active();}
+    finally{pair.dispose();}
+  };
+  assert.deepEqual(check(),['disc']);
+  assert.deepEqual(check('other-road'),[]);
+  pad.setFriction(.15);assert.deepEqual(check(),[]);
+  pad.setFriction(.8);
+  road.setTranslation(position(0,-.096));assert.deepEqual(check(),[]);
+  road.setTranslation(position(0,-.1));road.setRotation({...flat,x:Math.sin(.003),w:Math.cos(.003)});
+  assert.deepEqual(check(),[]);
+});
+
+test('an unpowered Stackoma on the service apron settles below the 1 RPM rolling speed',async()=>{
+  for(const scenarioId of ['toll-barrier','charging-bay']){
+    const spec=createStackomaV6PlantSpec(),vehicleScale=10;
+    // Free wheels still move a little after suspension settling. Check the
+    // firmware arming speed in world metres with no drive or parking brake.
+    const radius=spec.bodies.find(b=>b.id==='wheel-rf').collision.radiusM;
+    const oneRpm=2*Math.PI*radius*vehicleScale/60;
+    const plant=await createProductPlant(spec);
+    try{
+      plant.setPlayground({id:'ground',scenarioId,vehicleScale});
+      const drive=['rf','lf','lr','rr'].map(id=>({instanceId:'wheel-'+id,enabled:false,
+        targetSpeedRadS:0,currentLimitA:.2,supplyVoltageV:12}));
+      const pwm=Array.from({length:14},(_,channel)=>({instanceId:'servo2',channel,frequencyHz:50,
+        pulseWidthUs:1500,enabled:false,signalEnabled:true,servoVoltageV:0}));
+      const read=()=>plant.snapshot().playground;
+      for(let i=0;i<200;i++)plant.step({pwm,drive});
+      const [x,,z]=read().worldVehicle.positionM;
+      for(let i=0;i<800;i++)plant.step({pwm,drive});
+      const {worldVehicle,planarWheelContacts}=read();
+      const [x1,,z1]=worldVehicle.positionM;
+      const [vx,,vz]=worldVehicle.linearVelocityMps;
+      assert(Math.hypot(x1-x,z1-z)<oneRpm*800*spec.stepSeconds,scenarioId+' average speed');
+      assert(Math.hypot(vx,vz)<oneRpm,scenarioId+' terminal speed');
+      assert.equal(planarWheelContacts.length,4);
+    }finally{plant.dispose();}
+  }
 });
 
 test('same low-current drive command on the straight road rolls both ways without a large scale bias',async()=>{

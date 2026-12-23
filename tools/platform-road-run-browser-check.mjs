@@ -9,7 +9,14 @@ async page=>page.evaluate(async()=>{
     Math.abs(actual-reported)<=.00005001;
   const expected=['straight-lane','lead-braking','pedestrian-crosswalk','grade-control','bridge-deck',
     'tunnel-entry','s-bend','double-lane-change','hairpin'];
-  const {roadRoute,roadPlan}=await import('./v3/examples/stackoma-v6/road-run.js');
+  // Match the running page even if Pages was deployed again during the drive.
+  const assets=new URL(document.getElementById('platform-bootstrap')?.src||document.baseURI);
+  const demoModule=name=>{
+    const url=new URL('./v3/examples/stackoma-v6/'+name+'.js',document.baseURI);
+    if(assets.searchParams.has('v'))url.searchParams.set('v',assets.searchParams.get('v'));
+    return import(url.href);
+  };
+  const {roadRoute,roadPlan}=await demoModule('road-run');
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const within=(value,min,max)=>Number.isFinite(value)&&value>=min&&value<=max;
   const positive=value=>Number.isFinite(value)&&value>0;

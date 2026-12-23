@@ -41,8 +41,20 @@ function roadFace(collider,source) {
   const half=vectorArray(collider.halfExtents());
   const top=add(center,normal.map(value=>value*half[1]));
   const deck=!!source?.roadId&&source.id?.startsWith(source.roadId+'-surface-');
-  return {collider,center,half,top,normal,inverse:inverseRotation(rotation),deck,
+  return {collider,center,half,top,normal,inverse:inverseRotation(rotation),deck,roadId:source?.roadId,
     across:rotate(rotation,[1,0,0]),along:rotate(rotation,[0,0,1])};
+}
+
+// The service and parking aprons extend under their own access roads.
+// A tyre fully supported by one flat face must not also be pushed by a
+// duplicate deck at the same height. Retain finite contacts for edges,
+// different roads, slopes, steps and patches with different friction.
+function sharedApron(face,tiles){
+  return !!face.roadId && tiles.some(tile=>tile.deck!==face.deck) &&
+    tiles.every(tile=>tile.roadId===face.roadId &&
+      Math.abs(tile.normal[0])<1e-6 && Math.abs(tile.normal[2])<1e-6 &&
+      Math.abs(tile.top[1]-face.top[1])<1e-6 &&
+      tile.collider.friction()===face.collider.friction());
 }
 
 // Cover the entire swept square in the tangent plane. Each road tile gives
@@ -130,7 +142,7 @@ export function createRoadContacts(rapier,world,spec,bodies,surfaces,sources) {
       candidate=tile;depth=clearance;
     }
     if(!candidate)return null;
-    if(touching.length===1&&depth>margin)return candidate;
+    if(depth>margin && (touching.length===1||sharedApron(candidate,touching)))return candidate;
     if(!candidate.deck)return null;
     return continuousDeck(candidate,collect(Math.sqrt(3)*margin),center,margin)?candidate:null;
   }

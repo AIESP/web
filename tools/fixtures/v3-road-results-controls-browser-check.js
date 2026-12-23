@@ -1,8 +1,15 @@
 // Isolate the launcher and its asynchronous callbacks from the actual driver.
 // No guest commands are sent. Use v3-road-results-browser-check.js on real runs.
 async page=>page.evaluate(async()=>{
-  const {roadScenarioIds}=await import('./v3/examples/stackoma-v6/road-run-ids.js');
-  const {mountLapUI}=await import('./v3/examples/stackoma-v6/lap-ui.js');
+  // Match the running page even if Pages was deployed again during the drive.
+  const assets=new URL(document.getElementById('platform-bootstrap')?.src||document.baseURI);
+  const demoModule=name=>{
+    const url=new URL('./v3/examples/stackoma-v6/'+name+'.js',document.baseURI);
+    if(assets.searchParams.has('v'))url.searchParams.set('v',assets.searchParams.get('v'));
+    return import(url.href);
+  };
+  const {roadScenarioIds}=await demoModule('road-run-ids');
+  const {mountLapUI}=await demoModule('lap-ui');
   const check=(ok,label)=>{if(!ok)throw Error(label);};
   const create=(tag,label,style)=>{
     const el=document.createElement(tag);

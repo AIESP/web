@@ -26,9 +26,17 @@ const cylinder = (id,radiusM,heightM,positionM,color,extra={}) => ({
 const roadFrame=roadSegmentFrame;
 const station=sampleRoadAlignment;
 
+// Use the lane tangent, not the height of this deck. An elevated bridge
+// may be level, and a reverse approach has the opposite signed grade.
+function lanePose(pose,direction){
+  const [x,y,z]=pose.forward;
+  const gradePct=direction*y*100/Math.hypot(x,z);
+  return {positionM:pose.point,headingDeg:Math.atan2(-direction*x,-direction*z)*180/Math.PI,
+    ...(Math.abs(gradePct)>.001?{gradePct}:{})};
+}
+
 function laneSpawn(road,atM) {
-  const pose=station(road,atM,road.bidirectional?(road.laneWidthM+road.medianWidthM)/2:0);
-  return {positionM:pose.point,headingDeg:Math.atan2(-pose.forward[0],-pose.forward[2])*180/Math.PI};
+  return lanePose(station(road,atM,road.bidirectional?(road.laneWidthM+road.medianWidthM)/2:0),1);
 }
 
 function deck(objects,road) {
@@ -148,8 +156,7 @@ function zone(id,name,positionM,roadIds,spawn,eyeOffset=[34,27,38],fitAspect) {
 }
 
 function reverseLaneSpawn(road,atM) {
-  const pose=station(road,atM,-(road.laneWidthM+road.medianWidthM)/2);
-  return {positionM:pose.point,headingDeg:Math.atan2(pose.forward[0],pose.forward[2])*180/Math.PI};
+  return lanePose(station(road,atM,-(road.laneWidthM+road.medianWidthM)/2),-1);
 }
 
 function tunnelObjects(objects,road,{heightM=6,widthM=road.widthM,prefix=road.id}={}) {
@@ -276,7 +283,7 @@ export function createGroundNetwork() {
   const four={lanes:4};
   const motorway={lanes:4,laneWidthM:MOTORWAY_LANE_WIDTH_M,medianWidthM:2,speedKph:60,dashLengthM:6,dashPeriodM:15,role:'arterial',guarded:false};
   makeRoad('urban-start',['城市起步道路','Urban starting avenue'],[A,B],four);
-  makeRoad('urban-main',['施工与交通测试大道','Construction and traffic avenue'],[B,C],four);
+  const urbanMain=makeRoad('urban-main',['施工与交通测试大道','Construction and traffic avenue'],[B,C],four);
   makeRoad('urban-north',['城市北段','North urban avenue'],[C,D],four);
   makeRoad('urban-underpass',['立交下穿道路','Interchange underpass'],[D,E],four);
   makeRoad('north-approach',['北部连接道','Northern connector'],[E,F],four);
@@ -627,6 +634,8 @@ export function createGroundNetwork() {
   // An approach before the bend, and a dry section of the grade. Keep other
   // tasks in the same zones at their original (including reverse) starts.
   const scenarioSpawns={
+    // Outer lane beyond the roadworks. Keep the adjacent through lane clear.
+    'emergency-yield':lanePose(station(urbanMain,urbanMain.lengthM-22,urbanMain.laneWidthM*1.5),1),
     hairpin:laneSpawn(mountainClimb,mountainClimb.lengthM-8),
     'grade-control':laneSpawn(surfaceLoop,203),
     'bridge-deck':laneSpawn(bridge,12),

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from '../web/platform/vendor/three.module.min.js';
+import {createGroundTrafficView} from '../web/platform/v3/playground/traffic-view.js';
+import {createGroundTraffic,GROUND_TRAFFIC_KINDS} from '../web/platform/v3/playground/ground-traffic.js';
 import {createGroundNetwork} from '../web/platform/v3/playground/ground-network.js';
 import {sampleRoadAlignment} from '../web/platform/v3/playground/road-geometry.js';
 import {createGroundFurniture,createGroundActorModel} from '../web/platform/v3/playground/ground-furniture.js';
@@ -170,9 +172,55 @@ test('a dense hedge physically hides the pedestrian and reveals the crossing tar
   clear(hedge);
 });
 
-test('moose and railway models fit their declared collision dimensions',()=>{
+test('every urban moving target has a dedicated rendering, including doors and service vehicles',()=>{
+  // Rail and opposite-direction templates depend on specific road paths and
+  // are covered separately. Exercise the actual target kinds, not their labels.
+  const seen=new Set();
+  for(const kind of GROUND_TRAFFIC_KINDS){
+    if(kind==='train-crossing'||kind==='oncoming-vehicle')continue;
+    const scenario={id:kind,zoneId:'town',trafficKind:kind};
+    const sim=createGroundTraffic({network,scenario});
+    for(const actor of sim.snapshot().actors){
+      if(seen.has(actor.kind))continue;
+      const model=createGroundActorModel({THREE,actor});
+      assert.ok(model?.isGroup,actor.kind+' would fall back to a plain box');
+      seen.add(actor.kind);clear(model);
+    }
+  }
+  for(const type of ['emergency','construction-vehicle','door'])assert(seen.has(type));
+});
+
+test('the emergency light bar follows simulation time and reuses lenses without changing the contact proxy',()=>{
+  const root=new THREE.Group(),view=createGroundTrafficView(root);
+  const sim=createGroundTraffic({network,scenario:{id:'emergency-yield',zoneId:'town',trafficKind:'emergency'}});
+  const first=sim.update({timeS:0,vehiclePositionM:network.scenarioSpawns['emergency-yield'].positionM});
+  const original=structuredClone(first);
+  view.update(first);
+  const car=root.getObjectByName(first.actors[0].id);
+  const lamps=[];let draws=0;
+  car.traverseVisible(part=>{
+    if(part.name==='warning-beacon')lamps.push(part.material);
+    if(part.isMesh)draws++;
+  });
+  assert.equal(lamps.length,2);assert.notEqual(lamps[0],lamps[1]);
+  assert(draws<=28,'batch repeated trim, hubs and tyres');
+  const levels=()=>lamps.map(m=>m.emissiveIntensity);
+  const a=levels();assert(a[0]>a[1]);
+  const next=sim.update({timeS:.25});
+  view.update(next);assert.deepEqual(levels(),[a[1],a[0]]);
+  assert.equal(root.getObjectByName(car.name),car);
+  assert.deepEqual(car.position.toArray(),next.actors[0].positionM);
+  view.update(first);assert.deepEqual(levels(),a);
+  assert.deepEqual(first,original);
+  let released=0;for(const m of lamps)m.addEventListener('dispose',()=>released++);
+  view.update(null);view.dispose();
+  assert.equal(released,2);assert.equal(root.children.length,0);
+});
+
+test('roadside, railway and traffic models fit their declared collision dimensions',()=>{
   for(const [kind,sizeM] of [['moose',[.9,2.25,2.6]],['train',[3.05,4.5,17]],['train-carriage',[3.05,4.15,19.5]],
-    ['hedge',[2.1,2.6,8]],['wall',[5.5,3.4,8]]]) {
+    ['hedge',[2.1,2.6,8]],['wall',[5.5,3.4,8]],['emergency',[1.95,2.25,5.2]],
+    ['construction-vehicle',[2.5,2.65,6]],['door',[.07,1,1.15]]]) {
     const model=createGroundActorModel({THREE,actor:{id:kind,kind,sizeM}});
     const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
     for(let axis=0;axis<3;axis++) assert.ok(size.getComponent(axis)<=sizeM[axis]+.015,kind+' axis '+axis+' exceeds proxy');

@@ -12,8 +12,16 @@ async (page,driveCase)=>{
   await page.waitForFunction(()=>!!window.aiespWorkbench?.playground?.lap);
   if(driveCase!==undefined)check(['lead-braking','road-series'].includes(driveCase),'Unknown test mode');
   const seriesPrompt='让 Stackoma 跑一圈，按顺序报告每段是否通过和停车证据。';
-  const cases=await page.evaluate(async()=>(await import('./v3/examples/stackoma-v6/road-run-ids.js')).roadScenarioIds);
-  const names=await page.evaluate(async()=>(await import('./v3/examples/stackoma-v6/road-titles.js')).roadTitles);
+  const {cases,names}=await page.evaluate(async()=>{
+    // Match the running page even if Pages was deployed again during the drive.
+    const assets=new URL(document.getElementById('platform-bootstrap')?.src||document.baseURI);
+    const demoModule=name=>{
+      const url=new URL('./v3/examples/stackoma-v6/'+name+'.js',document.baseURI);
+      if(assets.searchParams.has('v'))url.searchParams.set('v',assets.searchParams.get('v'));
+      return import(url.href);
+    };
+    return {cases:(await demoModule('road-run-ids')).roadScenarioIds,names:(await demoModule('road-titles')).roadTitles};
+  });
   await page.getByRole('button',{name:'仿真',exact:true}).click();
   const project=()=>page.evaluate(()=>{const p=aiespWorkbench.getProject();return {id:p.projectId,revision:p.revision};});
   const start='signalised-junction',id='ground';

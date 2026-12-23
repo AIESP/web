@@ -177,11 +177,17 @@ export function createGroundFurniture(network) {
   const construction=zone('construction');
   if(construction) {
     const [x,y,z]=construction.positionM;
-    for(let index=0;index<13;index++) {
-      const t=index/12;
-      objects.push({...cylinder('furniture-work-cone-'+index,.24,.72,[x+3.1-3.3*t,y+.36,z+19-30*t],
+    // Preserve the approach taper, but leave a gate for the full swept
+    // rectangle of the six-metre truck, including the tail swing.
+    const cones=[
+      [3.1,19],[2.68,16.5],[2.17,14],[1.9,11.5],[1.6,9],
+      [5.03,2.9],[4.16,.4],[4.16,-2],[4.16,-4.4],[3.4,-6],
+      [.35,-6],[.075,-8.5],[-.2,-11],
+    ];
+    cones.forEach(([dx,dz],index)=>{
+      objects.push({...cylinder('furniture-work-cone-'+index,.24,.72,[x+dx,y+.36,z+dz],
         'construction-cone',{color:'#de6320'}),cone:true});
-    }
+    });
     objects.push(box('furniture-work-barrier',[3.0,1.1,.38],[x+1.75,y+.55,z-17],
       'construction-barrier',{color:'#dd6a25'}));
     objects.push(box('furniture-work-excavator',[2.4,2.6,4.3],[x+1.5,y+1.3,z-10],
@@ -328,6 +334,93 @@ function builder(THREE,root) {
     root.add(group);return group;
   };
   return {part,material,assembly};
+}
+
+// Moving road users are drawn inside their existing collision boxes. Height is
+// measured from the tyre contact plane and the front faces local -Z.
+function serviceVehicle(THREE,build,item){
+  const {part,material}=build,group=build.assembly(item);
+  const [w,h,l]=item.sizeM,front=-l/2,rear=l/2,rescue=item.kind==='emergency';
+  group.position.y=-h/2;
+  const paint=item.color,glass='#193446',trim='#202b31',metal='#a9b8bb',warning='#f36924';
+  const panel=(name,size,pos,color,rotation)=>part(group,name,'box',size,pos,color,{rotation});
+  const rim=(name,r,length,pos,color)=>part(group,name,'cylinder',[r,r,length,20],pos,color,
+    {rotation:[0,0,Math.PI/2],metalness:color===metal ? .55:0});
+  const shell=(name,width,profile,color)=>{
+    const outline=new THREE.Shape(profile.map(([z,y])=>new THREE.Vector2(z,y)));
+    const shape=new THREE.ExtrudeGeometry(outline,{depth:width,steps:1,
+      bevelEnabled:true,bevelSegments:2,bevelSize:.025,bevelThickness:.025});
+    shape.translate(0,0,-width/2);shape.rotateY(-Math.PI/2);
+    const body=new THREE.Mesh(shape,material(color,.16,.36));
+    body.name=name;group.add(body);
+  };
+  const tire=rescue ? .36:.46,hoodY=h*.51,roof=h-.19;
+  const windshieldBottom=front+(rescue ? .64:.14),windshieldTop=windshieldBottom+(rescue ? .54:.36);
+  const cabEnd=front+(rescue?1.96:2.03);
+  panel('service-chassis',[w*.74,.27,l-.25],[0,tire,0],trim);
+  shell('service-cab',w-.19,[[front+.09,tire+.06],[front+.09,hoodY-.18],
+    [windshieldBottom,hoodY],[cabEnd,hoodY],[cabEnd,tire+.06]],paint);
+  shell('service-glass',w-.24,[[windshieldBottom,hoodY],[windshieldTop,roof-.07],
+    [cabEnd-.08,roof-.07],[cabEnd-.08,hoodY]],glass);
+  panel('cab-roof',[w-.12,.12,cabEnd-windshieldTop+.09],[0,roof-.06,(cabEnd+windshieldTop)/2-.02],paint);
+  panel('front-bumper',[w-.06,.22,.15],[0,tire+.08,front+.075],trim);
+  panel('radiator-grille',[w*.45,.27,.06],[0,tire+.34,front+.065],trim);
+  panel('rear-bumper',[w-.04,.18,.12],[0,tire+.04,rear-.06],trim);
+  const cargoZ=(cabEnd+rear)/2,cargoLength=rear-cabEnd-.12;
+  if(rescue){
+    shell('rescue-body',w-.12,[[cabEnd,tire+.07],[cabEnd,roof-.08],[cabEnd+.19,h-.08],
+      [rear-.18,h-.08],[rear-.09,h-.19],[rear-.09,tire+.07]],paint);
+    panel('rear-door-seal',[.027,h-tire-.29,.035],[0,(h+tire)/2,rear-.06],trim);
+    panel('rescue-roof-vent',[w*.42,.05,.57],[0,h-.025,cargoZ],metal);
+    panel('beacon-base',[w*.76,.06,.31],[0,roof+.03,windshieldTop+.28],trim);
+  }else{
+    panel('tipper-bed',[w-.08,.19,cargoLength],[0,2*tire+.11,cargoZ],trim);
+    panel('tipper-tailgate',[w-.12,1,.125],[0,1.57,rear-.12],paint);
+    panel('tipper-bulkhead',[w-.12,1.61,.12],[0,1.845,cabEnd+.11],paint);
+    panel('tipper-load',[w-.34,.79,cargoLength-.5],[0,1.49,cargoZ],'#736960');
+  }
+  for(const side of [-1,1]){
+    const x=side*(w/2-.046);
+    for(const z of [front+.94,...(rescue?[rear-.98]:[rear-1.8,rear-.74])]){
+      rim('service-tyre',tire,.24,[side*(w/2-.13),tire,z],'#161d22');
+      rim('service-hub',tire*.64,.25,[side*(w/2-.13),tire,z],metal);
+      rim('service-hub-centre',tire*.32,.26,[side*(w/2-.13),tire,z],trim);
+    }
+    panel('cab-pillar',[.065,roof-hoodY,.09],[x*.96,(roof+hoodY)/2,cabEnd-.08],paint);
+    const dz=windshieldTop-windshieldBottom,dy=roof-hoodY-.07;
+    panel('cab-pillar',[.068,Math.hypot(dy,dz),.07],[x*.96,hoodY+dy/2,windshieldBottom+dz/2],paint,
+      [Math.atan2(dz,dy),0,0]);
+    panel('cab-mirror',[.12,.22,.13],[x*.98,hoodY+.175,windshieldBottom+.16],trim);
+    panel('service-headlight',[w*.2,.145,.075],[side*w*.35,tire+.34,front+.064],'#fff3c9');
+    panel('service-tail-lamp',[.19,.2,.064],[side*w*.4,tire+.30,rear-.046],'#b22d22');
+    if(rescue){
+      panel('warning-beacon',[w*.33,.125,.27],[side*w*.18,roof+.122,windshieldTop+.28],
+        side<0?'#1264d7':'#cf202c');
+      panel('rescue-window',[.036,.39,1.52],[x,1.61,cargoZ+.24],glass);
+      panel('rescue-rear-window',[.71,.46,.04],[side*w*.22,1.6,rear-.049],glass);
+      panel('rescue-rear-stripe',[.865,.21,.04],[side*w*.235,1.1,rear-.05],warning);
+      panel('rescue-stripe',[.035,.23,cargoLength],[x,1.10,cargoZ],warning);
+      panel('rescue-sill',[.035,.08,cargoLength],[x,.884,cargoZ],'#137a87');
+      panel('rescue-door-stripe',[.04,.14,cabEnd-windshieldBottom],[x*.97,1.04,(cabEnd+windshieldBottom)/2],warning);
+      for(const z of [cabEnd+.32,cabEnd+.62])
+        panel('rescue-chevron',[.035,.37,.116],[x,1.62,z],'#137a87',[.48,0,0]);
+    }else{
+      panel('tipper-side',[.11,1.06,cargoLength],[x*.98,1.57,cargoZ],paint);
+      for(let n=1;n<=5;n++)
+        panel('tipper-rib',[.057,.93,.072],[x,1.59,cabEnd+n*cargoLength/6],'#b77a29');
+      panel('work-stripe',[.062,.11,cargoLength],[x,1.13,cargoZ],'#efe4c5');
+    }
+  }
+}
+
+function doorDetails(build,item){
+  const group=build.assembly(item),[w,h,l]=item.sizeM,{part}=build;
+  part(group,'opening-door-panel','box',[w,.51*h,l],[0,-.245*h,0],item.color);
+  part(group,'opening-door-window','box',[w*.42,.46*h,l*.92],[0,.24*h,0],'#203946');
+  part(group,'opening-door-header','box',[w,.04*h,l],[0,.48*h,0],item.color);
+  for(const side of [-1,1]){
+    part(group,'opening-door-frame','box',[w,.49*h,l*.045],[0,.255*h,side*l*.4775],item.color);
+  }
 }
 
 function carDetails(THREE,builder,item) {
@@ -542,6 +635,8 @@ export function createGroundActorModel({THREE,actor}) {
   root.name='traffic-model:'+actor.id;
   root.userData.dynamicScene=true;
   if(actor.kind==='car') carDetails(THREE,build,item);
+  else if(actor.kind==='emergency'||actor.kind==='construction-vehicle') serviceVehicle(THREE,build,item);
+  else if(actor.kind==='door') doorDetails(build,item);
   else if(actor.kind==='pedestrian') personDetails(THREE,build,item);
   else if(actor.kind==='child') {
     const model=personDetails(THREE,build,{...item,sizeM:[actor.sizeM[0],1.76,actor.sizeM[2]]});

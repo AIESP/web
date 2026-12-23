@@ -3218,8 +3218,8 @@
     },
     {
       "path": "docs/platform/playgrounds.md",
-      "sha256": "80c24c851b70ff1465facf7e94ce08af428170622e9641c4f9fe79edc6de3d85",
-      "bytes": 33355,
+      "sha256": "174b4ef1f6edcf4da2aaeea119b385e8e08cb1847a8cbb81d2d2f504e9cbe903",
+      "bytes": 34675,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "919eb597536e934a9b8115eb40e56c8b0d610e5d0f213ba862898d87a39195ae"
@@ -24507,8 +24507,16 @@
     },
     {
       "path": "tools/fixtures/v3-road-agent-browser-check.js",
-      "sha256": "640f21e70ef02e6e668c0c4ef663c247c6031c26508c2da54e1d8124863b431b",
-      "bytes": 11255,
+      "sha256": "6f4a82529a43d370288984e0c08d0007a57fe97836916a215483de2112b72c43",
+      "bytes": 11621,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "640f21e70ef02e6e668c0c4ef663c247c6031c26508c2da54e1d8124863b431b"
+    },
+    {
+      "path": "tools/fixtures/v3-road-manual-grade-browser-check.js",
+      "sha256": "ef18bb99b58d5bb3371cc8246f10dd9c2bc780db246a7cb990277c01bcc9455f",
+      "bytes": 3704,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -24535,10 +24543,11 @@
     },
     {
       "path": "tools/fixtures/v3-road-results-controls-browser-check.js",
-      "sha256": "b01303c4673e1dfe9d47f2ce4e8ae9f7c61227b8fe4aebcc7464a0710f526337",
-      "bytes": 5617,
+      "sha256": "4848308bf2cfb96ba43bd18a03ab725126b43d35c32e7be65a50ca78bd8a60d1",
+      "bytes": 5974,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "b01303c4673e1dfe9d47f2ce4e8ae9f7c61227b8fe4aebcc7464a0710f526337"
     },
     {
       "path": "tools/fixtures/v3-round-case-agent-browser-check.js",
@@ -30821,8 +30830,8 @@
     },
     {
       "path": "tools/platform-ground-landscape-test.mjs",
-      "sha256": "58c5f7576bcb9d2999c984fb48de40a48aec2e6d96e94f0c37c6fc1424ec4ea4",
-      "bytes": 13655,
+      "sha256": "2c35c0e4541331fd85cce7785489068f1ac4e5047a6709ddd47e55acf0929ef0",
+      "bytes": 16222,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "79411a0f739193cf36b895dd276f9ac5cc19714a05eb50e230ebf6eb4e057161"
@@ -30853,8 +30862,8 @@
     },
     {
       "path": "tools/platform-ground-traffic-test.mjs",
-      "sha256": "83eaafab306e207902ca28ecf8f8199ee822c20ca77f14667b3c5fd7c7744d5e",
-      "bytes": 14210,
+      "sha256": "55db7bbb55aff1cec4c0e93d94645aa19741ef81fdb2422aba0f93cd49aa39af",
+      "bytes": 18205,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "6c2c6db2d8f4647ad2da24bc32e14db51f0884727f29e1f01769e133005d21a5"
@@ -31692,6 +31701,13 @@
       "addedAfterImport": true
     },
     {
+      "path": "tools/platform-road-manual-grade-test.mjs",
+      "sha256": "937e68a44c9ad1c2af1637a01f590347cf1b292bc655690810c8934ebd947e27",
+      "bytes": 4747,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/platform-road-mountain-contact-test.mjs",
       "sha256": "9065dbc8fd5e1f8935743783b65e20e568f83bb09d8ddf83628fde76c76a6b44",
       "bytes": 6149,
@@ -31729,10 +31745,11 @@
     },
     {
       "path": "tools/platform-road-run-browser-check.mjs",
-      "sha256": "169d64fbeab4586a7f7dd1d4bed782ae05b3ce984af07337f202d1f9e021870f",
-      "bytes": 11147,
+      "sha256": "f27fa0cae3e6d5ac194a29bede023a39c44fef5f1be5de1f6b25fbbc5f9f5bc5",
+      "bytes": 11529,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "169d64fbeab4586a7f7dd1d4bed782ae05b3ce984af07337f202d1f9e021870f"
     },
     {
       "path": "tools/platform-road-run-guard-test.mjs",
@@ -32252,10 +32269,11 @@
     },
     {
       "path": "tools/platform-v3-road-contact-test.mjs",
-      "sha256": "9f5fde4755e3f12a5f4dd08ccc9110e786d3e018408daa8d62463e1d05ec1e64",
-      "bytes": 6268,
+      "sha256": "b5d26a5773d4e6790eebf9735a1046fdc768a3cc89cb3ccbaeb2de4b49a5d227",
+      "bytes": 8800,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "9f5fde4755e3f12a5f4dd08ccc9110e786d3e018408daa8d62463e1d05ec1e64"
     },
     {
       "path": "tools/platform-v3-run-assert-boundary-test.mjs",
@@ -44278,8 +44296,8 @@
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/drive-ui.js",
-      "sha256": "fca26b059b0a4df8fbfffd8c82d40e2774f04b486464868d37fc4ee0ff48f3da",
-      "bytes": 12517,
+      "sha256": "dfb6f287a20049c9a88f219de2e0cf8fbeb8906d77e7b11e87d38f94f0a1c937",
+      "bytes": 18793,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "0b2dd54b63f43c8bc643d1b7e96fa177061e537f1d12ad625829838d33c52152"
@@ -44306,6 +44324,13 @@
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "1db34d705fbf870055ef4aba365981db64d5b069b246917e0bf1bf34fe3446c7"
+    },
+    {
+      "path": "web/platform/v3/examples/stackoma-v6/manual-grade.js",
+      "sha256": "6aac57310486c8e90a0911437cce4eace811133a5f0b0a2ce23ccabfc644b9e6",
+      "bytes": 3286,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/plant.js",
@@ -45346,8 +45371,8 @@
     },
     {
       "path": "web/platform/v3/playground/ground-furniture.js",
-      "sha256": "a6ecba5163132fbf9319f1ffd5ec075bce375eef2a2df08245bd947472d91d18",
-      "bytes": 38663,
+      "sha256": "0cb00e72b5f7816041b827c6f99effb673dacf0b70fe75a8f8e3ef7208cdf71e",
+      "bytes": 44317,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "26f12e5a5dafa6a983c077b9fce2a802f3dcdfeb58956c1677311263bfb9046e"
@@ -45362,8 +45387,8 @@
     },
     {
       "path": "web/platform/v3/playground/ground-network.js",
-      "sha256": "3c49a7a54b48ee45f7ea37ca591d17e2c8bc06e5c68453483916e29abd237728",
-      "bytes": 45581,
+      "sha256": "8533aadecaee3815ceb7d31515fbf3d4751af51a24eb45f3d6c788573f1dd9d1",
+      "bytes": 45994,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "4b170a9cb6d17e8a12e7f6ca2c1b6778675a2ee217e281ed2228bb8fdb51c345"
@@ -45378,8 +45403,8 @@
     },
     {
       "path": "web/platform/v3/playground/ground-traffic.js",
-      "sha256": "3c2dbc7f283d9aaed07fdd66bdaa1575b6b8722f0bc6cd13a5723a69a0c8be7a",
-      "bytes": 26591,
+      "sha256": "26be872f1127e8542e159aefbb33fa821f665ad4b8ff89564b397bc844687430",
+      "bytes": 27526,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "b1b627248ac9a791a4d7aa436b7aa1bcf3b9774ae1fdf373c9c09a20c726e914"
@@ -45573,8 +45598,8 @@
     },
     {
       "path": "web/platform/v3/playground/road-contact.js",
-      "sha256": "0b11f3459ceb1a4416e120827b21a08c172aef29d3f46dc13bccbeb4bc7cf73e",
-      "bytes": 8052,
+      "sha256": "80e66b0f4b9c1ed7657e48d283c0e7616338c7dd4ad2c3a360e25f6129d9f68e",
+      "bytes": 8734,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "9794d45878dd0b08cef1e3d18e068541c7bc400b7bfc044746576b75c9c39717"
@@ -45690,8 +45715,8 @@
     },
     {
       "path": "web/platform/v3/playground/traffic-view.js",
-      "sha256": "78f42075b8d39f508561e0916c0645672f2ef729d1de76189c604ffb8c0a4b11",
-      "bytes": 2510,
+      "sha256": "be8228a9c6051d0b3d909335f033919cc3c30c826b3425fad3df52ed64432b18",
+      "bytes": 2896,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "bd2850f0128a45a54d123d29f9e422d8b670b16f8e9a92ce3ce660f750b21bb5"

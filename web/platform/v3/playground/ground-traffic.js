@@ -129,6 +129,23 @@ export function measureGroundOcclusion({eyeM,target,occluders}) {
     visibleFraction:(points.length-blockedCount)/points.length,fullyOccluded:blockedCount===points.length};
 }
 
+// A fixed, collidable trajectory. Clear the works at 4 m/s, move one lane
+// to the left before drawing alongside, then accelerate and slow to a stop.
+function emergencyPass(x0,z0){
+  return {durationS:11,sample(timeS){
+    const ramp=clamp(timeS-4,0,2),brake=clamp(timeS-9,0,2);
+    const travel=4*Math.min(timeS,6)+ramp*ramp+8*clamp(timeS-6,0,5)-2*brake*brake;
+    const speed=4+2*ramp-4*brake;
+    const x=x0-smoothShift(timeS,.5,2.5,3.5);
+    const lateralSpeed=-shiftSpeed(timeS,.5,2.5,3.5);
+    return [actor('emergency-vehicle','emergency',[1.95,2.25,5.2],[x,1.125,z0-travel],{
+      color:'#f4f1e7',velocityMps:[lateralSpeed,0,-speed],
+      rotationRad:[0,Math.atan2(-lateralSpeed,speed),0],
+      beaconOn:Math.floor(timeS*5)%2===0,
+    })];
+  }};
+}
+
 const templates = {
   'lead-brake':{
     durationS:7,
@@ -188,19 +205,7 @@ const templates = {
       ];
     },
   },
-  emergency:{
-    durationS:11,
-    sample(timeS) {
-      const travel = 9*Math.min(timeS,10);
-      const x = -smoothShift(timeS,1.5,2,3.5);
-      const lateralSpeed = -shiftSpeed(timeS,1.5,2,3.5);
-      return [actor('emergency-vehicle','emergency',[1.95,2.25,5.2],[x,1.125,48-travel],{
-        color:'#f4f1e7', velocityMps:[lateralSpeed,0,timeS<10?-9:0],
-        rotationRad:[0,Math.atan2(-lateralSpeed,9),0],
-        beaconOn:Math.floor(timeS*5)%2===0,
-      })];
-    },
-  },
+  emergency:emergencyPass(0,48),
   pedestrian:{durationS:10, sample:timeS=>[crossingPerson('crossing-pedestrian',timeS)]},
   'pedestrian-group':{
     durationS:13,
@@ -237,10 +242,14 @@ const templates = {
   'construction-vehicle':{
     durationS:12,
     sample(timeS) {
-      const x = advanceCrossing(-12,timeS,2,9);
-      return [actor('works-truck','construction-vehicle',[2.5,2.65,6],[x,1.325,0],{
-        color:'#d39934', rotationRad:[0,-Math.PI/2,0],
-        velocityMps:x<9?[2,0,0]:[0,0,0],
+      // Pull out of the coned work area and straighten in the adjacent
+      // through lane. Position, heading and velocity share the same curve.
+      const u=smoothShift(timeS,0,10,1),rate=shiftSpeed(timeS,0,10,1);
+      const run=13.5,offset=3.92,side=shiftSpeed(u,0,1,offset);
+      const x=offset-smoothShift(u,0,1,offset),z=11.5-run*u;
+      return [actor('works-truck','construction-vehicle',[2.5,2.65,6],[x,1.325,z],{
+        color:'#d39934',rotationRad:[0,Math.atan2(side,run),0],
+        velocityMps:[-side*rate,0,-run*rate],
       })];
     },
   },
@@ -498,6 +507,12 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0,cr
   if (kind==='oncoming-vehicle') template = createOncomingTemplate(network,zone);
   const {yaw,origin} = zone && template ? trafficFrame(network,zone,definition) : {yaw:0,origin:[0,0,0]};
   if(crosswalk)origin[2]=crosswalk.crossingZ;
+  const emergencyStart=kind==='emergency' && network.scenarioSpawns?.[selected.id]?.positionM;
+  if(vector(emergencyStart)){
+    const [x,,z]=rotate(emergencyStart.map((v,i)=>v-origin[i]),-yaw);
+    // Anchor once to the configured approach, never to the live ego pose.
+    template=emergencyPass(x,z+17);
+  }
   if(kind==='cross-traffic' && zone.junction){
     const cross=network.roads.find(item=>item.id===zone.junction.cross[0]);
     // Eastbound crossing traffic follows the right-hand lane, off the centre line.

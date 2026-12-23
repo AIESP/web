@@ -54,6 +54,14 @@ export function createGroundTrafficView(root) {
           part.material.emissiveIntensity=actor.braking?1.8:0;
         });
       }
+      if(typeof actor.beaconOn==='boolean' && model.userData.beaconOn!==actor.beaconOn){
+        model.userData.beaconOn=actor.beaconOn;
+        model.traverse(part=>{
+          if(part.name!=='warning-beacon')return;
+          part.material.emissive.copy(part.material.color);
+          part.material.emissiveIntensity=(part.position.x<0)===actor.beaconOn?2.4:.06;
+        });
+      }
       model.position.fromArray(actor.positionM);
       model.rotation.fromArray(actor.rotationRad??[0,0,0]);
     }

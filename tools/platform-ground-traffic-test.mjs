@@ -234,6 +234,82 @@ test('opposing vehicles use the other lane and follow the actual curved, graded 
   closeTo(bend.roadDistanceM-first.roadDistanceM,30);
 });
 
+test('the works truck pulls out through the cone opening without sweeping the kerb or work equipment',async()=>{
+  const {playgroundPreset}=await import('../web/platform/v3/playground/presets.js');
+  const {resolveGroundScenario}=await import('../web/platform/v3/playground/ground-scenarios.js');
+  const campus=playgroundPreset('ground');
+  const scenario=resolveGroundScenario('works-vehicle-entry',campus);
+  const props=campus.objects.filter(o=>o.solid&&o.id.startsWith('furniture-work-'));
+  assert.equal(props.filter(o=>o.role==='construction-cone').length,13);
+  const road=campus.roads.find(r=>r.id==='urban-main'),centre=road.pointsM[0][0];
+  const sim=createGroundTraffic({network:campus,scenario});
+  const read=timeS=>sim.update({timeS,vehiclePositionM:scenario.spawn.positionM}).actors[0];
+  const start=read(0);
+  assert(start.positionM[0]>road.laneWidthM);
+  let previous=start;
+  for(let i=0;i<=240;i++){
+    const truck=read(i*.05),[x,,z]=truck.positionM,angle=truck.rotationRad[1];
+    const c=Math.cos(angle),s=Math.sin(angle),[w,,l]=truck.sizeM;
+    const side=Math.abs(c)*w/2+Math.abs(s)*l/2;
+    assert(truck.solid && x-side>centre && x+side<centre+road.widthM/2);
+    assert(z<=previous.positionM[2] && x<=previous.positionM[0]);
+    assert(Math.abs(truck.velocityMps[0]*c-truck.velocityMps[2]*s)<1e-7);
+    for(const prop of props){
+      const dx=prop.positionM[0]-x,dz=prop.positionM[2]-z;
+      // Project the fixture into truck coordinates, padding by its footprint.
+      const padX=prop.radiusM??(Math.abs(c)*prop.sizeM[0]+Math.abs(s)*prop.sizeM[2])/2;
+      const padZ=prop.radiusM??(Math.abs(s)*prop.sizeM[0]+Math.abs(c)*prop.sizeM[2])/2;
+      const gapX=Math.abs(dx*c-dz*s)-w/2-padX;
+      const gapZ=Math.abs(dx*s+dz*c)-l/2-padZ;
+      assert(Math.max(gapX,gapZ)>.10,prop.id+' at '+truck.positionM);
+    }
+    previous=truck;
+  }
+  closeTo(previous.positionM[0],0);
+  assert(start.positionM[2]-previous.positionM[2]>10);
+  assert.equal(Math.hypot(...previous.velocityMps),0);
+  assert.deepEqual(read(0),start);
+});
+
+test('the urban emergency vehicle clears the roadworks and passes a yielding Stackoma in the adjacent same-direction lane',async()=>{
+  const {playgroundPreset}=await import('../web/platform/v3/playground/presets.js');
+  const {resolveGroundScenario}=await import('../web/platform/v3/playground/ground-scenarios.js');
+  const campus=playgroundPreset('ground');
+  const scenario=resolveGroundScenario('emergency-yield',campus);
+  const road=campus.roads.find(r=>r.id==='urban-main');
+  const barrier=campus.objects.find(o=>o.id==='furniture-work-barrier');
+  const vehiclePositionM=scenario.spawn.positionM;
+  const [x,,z]=vehiclePositionM;
+  const left=road.pointsM[0][0],right=left+road.widthM/2;
+  const sim=createGroundTraffic({network:campus,scenario});
+  const read=timeS=>sim.update({timeS,vehiclePositionM}).actors[0];
+  const first=read(0);
+  assert.equal(first.kind,'emergency');
+  closeTo(first.positionM[0],x);
+  const line=campus.objects.find(o=>o.id==='town-signal-urban-main-stop-line');
+  const crossing=campus.objects.find(o=>o.id==='town-signal-urban-main-zebra-1');
+  assert(z-2.7>line.positionM[2]+line.sizeM[2]/2+3);
+  assert(z-2.7>crossing.positionM[2]+crossing.sizeM[2]/2);
+  closeTo(first.positionM[2]-z,17);
+  assert(first.positionM[2]+first.sizeM[2]/2<barrier.positionM[2]-barrier.sizeM[2]/2);
+  let alongside=false;
+  for(let i=0;i<=220;i++){
+    const car=read(i*.05),[cx,,cz]=car.positionM;
+    const [w,,l]=car.sizeM,angle=car.rotationRad[1];
+    const span=(a,b)=>(a*Math.abs(Math.cos(angle))+b*Math.abs(Math.sin(angle)))/2;
+    assert(car.solid && cx-span(w,l)>left && cx+span(w,l)<right);
+    // Allow the whole body of the 10x vehicle, including fore and aft overhang.
+    if(Math.abs(cz-z)<span(l,w)+2.7){
+      assert(x-cx>span(w,l)+1.55);
+      alongside=true;
+    }
+  }
+  assert(alongside);
+  assert(read(11).positionM[2]<z-10);
+  closeTo(read(11).velocityMps[2],0);
+  assert.deepEqual(read(0),first);
+});
+
 test('all supported target kinds produce bounded, finite box proxies on the pavement',()=>{
   for (const kind of GROUND_TRAFFIC_KINDS) {
     const controller = traffic(kind);
