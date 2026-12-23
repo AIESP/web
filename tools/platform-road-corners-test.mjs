@@ -130,3 +130,16 @@ test('missed bends, waiting at the entry, straight shortcuts and lost wheel data
   for(const body of [point,...point.wheels])body.positionM[0]+=dx;
   assert.equal(observe(point).failure,'lane-departure');
 });
+
+test('passing the right location with an incorrect bend exit heading fails the turn gate',()=>{
+  const {pose,observe,route,judge}=fixture(sBend);
+  const gate=route.gates[0].stationM;
+  for(let at=0;at<gate;at+=.5)assert.equal(observe(pose(at)).failure,undefined);
+  const mismatch=pose(gate);
+  const heading=2*Math.atan2(mismatch.rotation[1],mismatch.rotation[3]);
+  mismatch.rotation=rotation(heading+(route.limits.turnToleranceDeg+2)*Math.PI/180);
+  const {failure,metrics}=observe(mismatch);
+  assert(metrics.minLaneClearanceM>0);
+  assert.equal(failure,'missed-turn');
+  assert.equal(judge.finish().failure,'missed-turn');
+});
