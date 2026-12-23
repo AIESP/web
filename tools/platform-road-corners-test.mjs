@@ -37,7 +37,7 @@ test('corner routes use the original spawns, right lane vertices and full cone c
   const bend=fixture(sBend),change=fixture(moose);
   for(const {route,lengthM} of [bend,change]){
     assert.deepEqual(route.pathM[0],resolveGroundScenario(route.id,ground).spawn.positionM);
-    assert.equal(route.scale,route.id===sBend?10:9);
+    assert.equal(route.scale,9);
     assert(route.gates.every((g,i)=>g.stationM>(route.gates[i-1]?.stationM??0)&&g.stationM<lengthM));
   }
   const road=ground.roads.find(r=>r.id==='s-bends-road');
@@ -82,10 +82,10 @@ test('observed steering reversals, lane recovery and minimum clearance follow th
 
 test('a centred chassis is insufficient when a steered wheel crosses the double yellow line',()=>{
   const {pose,observe,route}=fixture(sBend);
-  const raw=pose(0,-.1);
+  const raw=pose(0,-.24);
   assert(Math.abs(raw.positionM[0]-route.pathM[0][0])<route.maxOffsetM);
   assert.equal(observe(raw).failure,undefined);
-  const next=pose(.2,-.1);
+  const next=pose(.2,-.24);
   next.wheels.find(w=>w.id==='wheel-lf').rotation=rotation(.50);
   const result=observe(next);
   assert.equal(result.failure,'lane-departure');

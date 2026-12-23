@@ -184,8 +184,8 @@ function createJudge(course,scale){
 export function cornerRoute(id,network=playgroundPreset('ground')){
   const isBend=id==='s-bend';
   if(!isBend&&id!=='double-lane-change')throw new TypeError('Unknown cornering course.');
-  // Keep the original 3.5 m corridor and solid cone radii. At 9× the
-  // projected tyres have room to steer through both changes of direction.
+  // The 9× preset leaves space for turning tyre envelopes inside the
+  // original painted lane and the 3.5 m cone corridor.
   const zoneId=isBend?'s-bends':'moose',scale=roadScales[id];
   const spawn=network.zones.find(zone=>zone.id===zoneId).spawn.positionM.slice();
   const course=isBend?bends(network,spawn):laneChange(network,spawn);
