@@ -564,7 +564,7 @@ export function resolveGroundScenario(id,network) {
     categoryName:GROUND_SCENARIO_GROUPS.find(group => group.id===scenario.category).name,
     zone,
     view:(reverse ? zone?.reverseView : zone?.view) ?? null,
-    spawn:(reverse ? zone?.reverseSpawn : zone?.spawn) ?? null,
+    spawn:network?.scenarioSpawns?.[id] ?? (reverse ? zone?.reverseSpawn : zone?.spawn) ?? null,
     preparation:scenario.requirements.map(id => ({id,name:labels[id]})),
     support:{scene:!!zone,assessment:'not-run',automaticAssessment:false},
   });

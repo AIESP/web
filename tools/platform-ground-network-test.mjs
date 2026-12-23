@@ -21,6 +21,25 @@ function touchesPavement(point,objects=pavement) {
   });
 }
 
+test('mountain and hill-start approaches use their own road surfaces without moving nearby trials',()=>{
+  const bend=resolveGroundScenario('hairpin',network),hill=resolveGroundScenario('grade-control',network);
+  for(const {spawn,zone} of [bend,hill]){
+    assert.notDeepEqual(spawn,zone.spawn);
+    assert.ok(touchesPavement(spawn.positionM));
+  }
+  const [x,y,z]=bend.spawn.positionM;
+  assert.ok(x>-1113&&x<-1111&&y>21&&y<22&&z<-410);
+  assert.equal(bend.spawn.headingDeg,90);
+  assert.ok(hill.spawn.positionM[1]>1.45&&hill.spawn.positionM[1]<1.55);
+  assert.ok(Math.abs(hill.spawn.headingDeg)<1);
+  for(const id of ['mountain-hairpin-meeting','low-friction','hairpin-turn']){
+    const {spawn,zone}=resolveGroundScenario(id,network);
+    assert.deepEqual(spawn,zone.spawn);
+  }
+  bend.spawn.positionM[0]=0;
+  assert.equal(resolveGroundScenario('hairpin',network).spawn.positionM[0],x);
+});
+
 test('all road sections form one connected campus, with equal-height joins at every route station',()=>{
   const visited=new Set(['urban-start']),queue=['urban-start'];
   while (queue.length) {
