@@ -1,7 +1,8 @@
+import {roadScales} from '../examples/stackoma-v6/road-run-ids.js';
 import {playgroundPreset} from './presets.js';
 import {sampleRoadAlignment} from './road-geometry.js';
 
-const scale=10,deg=180/Math.PI,maxOffsetM=.45,turnToleranceDeg=12;
+const deg=180/Math.PI,maxOffsetM=.45,turnToleranceDeg=12;
 const round=value=>Number.isFinite(value)?Number(value.toFixed(4)):null;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2]);
@@ -75,21 +76,22 @@ function laneChange(network,spawn){
 // Plant dimensions in device metres, projected at course scale. Use the
 // full visible tyre, including steering and camber. The 12 mm crown used
 // for rolling contacts alone would understate the width at the cones.
-const tyreRadius=.05461*scale,tyreHalfWidth=.05334*scale/2;
 const vector=(p,n)=>Array.isArray(p)&&p.length===n&&p.every(Number.isFinite);
-function footprint(pos,yaw,wheels){
-  if(wheels===undefined){
-    // Pose-only traces can still be checked against the nominal overall box.
-    return [{pos,yaw,halfWidth:.101477*scale+tyreHalfWidth,front:.204*scale,rear:.173*scale}];
-  }
+function footprint(pos,yaw,wheels,scale){
   if(!Array.isArray(wheels)||wheels.length!==4)return null;
+  const tyreRadius=.05461*scale,tyreHalfWidth=.05334*scale/2;
+  const c=Math.cos(yaw),s=Math.sin(yaw);
   const boxes=[
     {pos,yaw,halfWidth:.099*scale,front:.081*scale,rear:.173*scale},
     {pos,yaw,halfWidth:.05*scale,front:.204*scale,rear:0},
   ];
-  for(const id of ['wheel-rf','wheel-lf','wheel-lr','wheel-rr']){
+  for(const [id,right,front] of [['wheel-rf',1,1],['wheel-lf',-1,1],['wheel-lr',-1,-1],['wheel-rr',1,-1]]){
     const wheel=wheels.find(w=>w?.id===id);
     if(!vector(wheel?.positionM,3)||!vector(wheel.rotation,4)||Math.abs(Math.hypot(...wheel.rotation)-1)>.01)return null;
+    // A stale or unscaled set of wheel poses cannot establish clearances.
+    // Allow suspension travel about the hub locations in the V6 plant.
+    const dx=(wheel.positionM[0]-pos[0])/scale,dz=(wheel.positionM[2]-pos[2])/scale;
+    if(Math.hypot(c*dx-s*dz-right*.101477,-s*dx-c*dz-front*.101477)>.05)return null;
     // The local X axle is independent of wheel spin.
     const [x,y,z,w]=wheel.rotation;
     const ax=1-2*(y*y+z*z),ay=2*(x*y+z*w),az=2*(x*z-y*w);
@@ -115,22 +117,22 @@ function clearance(course,{pos,yaw,halfWidth,front,rear}){
   return {lane,cone};
 }
 
-function createJudge(course){
+function createJudge(course,scale){
   const {gates,turns,shiftM}=course;
   const metrics={minLaneClearanceM:Infinity,maxYawRateDegS:0,...(turns?
     {peakLeftDeg:0,peakRightDeg:0}:{minConeClearanceM:Infinity,maxShiftM:0,returnErrorM:null})};
   let prior,initialYaw,next=0,failure;
   function result(){
     const values=Object.fromEntries(Object.entries(metrics).map(([key,value])=>[key,round(value)]));
-    if(prior)values.envelope=prior.boxes.length===1?'chassis-box':'wheel-poses';
+    if(prior)values.envelope='wheel-poses';
     return {failure,metrics:values};
   }
   function sample({positionM,rotation,stationM,timeS},raw){
     if(failure)return result();
     const [a,b,c,d]=rotation;
     const yaw=Math.atan2(2*(a*c+b*d),1-2*(a*a+b*b));
-    const boxes=footprint(positionM,yaw,raw?.wheels);
-    if(!boxes||prior&&prior.boxes.length!==boxes.length){failure='no-pose';return result();}
+    const boxes=footprint(positionM,yaw,raw?.wheels,scale);
+    if(!boxes){failure='no-pose';return result();}
     initialYaw??=yaw;
     const angle=wrap(yaw-initialYaw)*deg,shift=course.pathM[0][0]-positionM[0];
     if(turns){
@@ -182,7 +184,9 @@ function createJudge(course){
 export function cornerRoute(id,network=playgroundPreset('ground')){
   const isBend=id==='s-bend';
   if(!isBend&&id!=='double-lane-change')throw new TypeError('Unknown cornering course.');
-  const zoneId=isBend?'s-bends':'moose';
+  // Keep the original 3.5 m corridor and solid cone radii. At 9× the
+  // projected tyres have room to steer through both changes of direction.
+  const zoneId=isBend?'s-bends':'moose',scale=roadScales[id];
   const spawn=network.zones.find(zone=>zone.id===zoneId).spawn.positionM.slice();
   const course=isBend?bends(network,spawn):laneChange(network,spawn);
   const limits={minLaneClearanceM:0,...(isBend?{turnToleranceDeg}:
@@ -190,5 +194,5 @@ export function cornerRoute(id,network=playgroundPreset('ground')){
   // Feed the next bend through the shared bounded UART steering controller.
   const steering=isBend?{ahead:1.8,half:2.5,k:1900,ff:1.8,l:1.4}:{ahead:1.35,half:2.6,k:1650,ff:1.1,l:1.6};
   return {id,zoneId,scale,pathM:course.pathM,gates:course.gates,maxOffsetM,limits,steering,
-    finishToleranceM:1,headingToleranceDeg:8,maxTimeS:isBend?350:210,createJudge:()=>createJudge(course)};
+    finishToleranceM:1,headingToleranceDeg:8,maxTimeS:isBend?350:210,createJudge:()=>createJudge(course,scale)};
 }

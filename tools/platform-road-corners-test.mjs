@@ -37,7 +37,7 @@ test('corner routes use the original spawns, right lane vertices and full cone c
   const bend=fixture(sBend),change=fixture(moose);
   for(const {route,lengthM} of [bend,change]){
     assert.deepEqual(route.pathM[0],resolveGroundScenario(route.id,ground).spawn.positionM);
-    assert.equal(route.scale,10);
+    assert.equal(route.scale,route.id===sBend?10:9);
     assert(route.gates.every((g,i)=>g.stationM>(route.gates[i-1]?.stationM??0)&&g.stationM<lengthM));
   }
   const road=ground.roads.find(r=>r.id==='s-bends-road');
@@ -94,7 +94,7 @@ test('a centred chassis is insufficient when a steered wheel crosses the double 
 
 test('swept full-width tyre catches a cone between two clear poses without a centre-line violation',()=>{
   const {pose,observe,judge,route}=fixture(moose);
-  const at=route.gates[0].stationM-1.01477,side=.33;
+  const at=route.gates[0].stationM-.101477*route.scale,side=.446;
   assert(side<route.maxOffsetM);
   const first=pose(at-1.1,side),second=pose(at+1.1,side);
   assert(fixture(moose).observe(second).metrics.minConeClearanceM>0);
@@ -111,10 +111,17 @@ test('missed bends, waiting at the entry, straight shortcuts and lost wheel data
     const {judge,observe,pose}=fixture(id);
     observe(pose(0));
     assert.match(judge.finish().failure,/^missed-/);
-    const invalid=fixture(id),raw=invalid.pose(1);
-    invalid.observe(invalid.pose(0));
-    raw.wheels.pop();
-    assert.equal(invalid.observe(raw).failure,'no-pose');
+    for(const invalidate of [
+      raw=>delete raw.wheels,
+      raw=>raw.wheels.pop(),
+      raw=>raw.wheels[0].positionM[0]+=1,
+      raw=>raw.wheels[1].rotation.fill(0),
+    ]){
+      const invalid=fixture(id),raw=invalid.pose(1);
+      invalid.observe(invalid.pose(0));
+      invalidate(raw);
+      assert.equal(invalid.observe(raw).failure,'no-pose');
+    }
   }
   const {pose,observe}=fixture(moose);
   // Travel straight down the original lane instead of moving into the offset lane.
