@@ -72,7 +72,17 @@ export function createRoadLauncher({scene,actions,create,button,tr,start,newExam
     run.disabled=chooser.disabled=one.disabled=blocked;
     last.hidden=!hasReport||legacy;last.disabled=blocked;
   }
-  return {refresh,render,focus:()=>run.focus(),dispose(){invite.remove();options.remove();}};
+  // A map selection prepares a test only. The Run test button is the sole
+  // launcher for a selected road, including when the same road is reapplied.
+  function focusTest(scenarioId){
+    const option=Array.from(chooser.options).find(item=>item.value===scenarioId);
+    const ready=node=>!node.disabled&&!node.closest('[hidden],[inert]')&&
+      (node.checkVisibility?.({visibilityProperty:true})??node.getClientRects().length>0);
+    if(!option||option.matches(':disabled')||option.hidden||!ready(chooser)||!ready(one))return false;
+    chooser.value=scenarioId;describe();one.focus();
+    return one.ownerDocument.activeElement===one;
+  }
+  return {refresh,render,focusTest,focus:()=>run.focus(),dispose(){invite.remove();options.remove();}};
 }
 
 // Export only this run's physics evidence. Never copy project contents,
