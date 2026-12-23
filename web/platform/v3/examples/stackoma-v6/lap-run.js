@@ -13,7 +13,15 @@ export function isStackomaDrive(project){
 
 // Old saved examples keep their own binaries and contact geometry. Detect
 // that combination without assuming all copies use the example project ID.
-export function legacyStackomaLap(value){
+export function legacyStackomaLap(value,scenarioId){
+  // The prior ARC-only release remains valid on level roads. Check the
+  // imported images, never infer PARK capability from editable source text.
+  if(['road-series','hairpin','grade-control'].includes(scenarioId)){
+    const build=value.controllers?.firmwareScopes?.find(scope=>scope.id==='chassis')?.build;
+    const matches=(image,fingerprint)=>image?.selection?.type==='import'&&image.imported?.fingerprint===fingerprint;
+    if(matches(value.build,'07fa11b93c53fc1bfe453e2f6c82ab0ddd672b14344deaf1aa32962438c97cb7')||
+        matches(build,'07482bba8e7a893acf104e6a3ea767e6f0d6f961e76b4e4fd2a1d7f0ee6c557d'))return true;
+  }
   const chassis=value.controllers?.targets?.find(t=>t.id==='chassis');
   const file=value.files?.['firmware/primary/main/head.c'];
   return value.build?.selection?.type==='import'&&typeof file==='string'&&file.includes('STACKOMA HEAD MANUAL FORWARD')&&
@@ -26,6 +34,8 @@ const loaded=state=>['ready','paused','running'].includes(state);
 const stopLine=command=>'STACKOMA HEAD '+command+' confirmed by wheel feedback';
 
 function legacyStep(venueId,course){
+  if(course===roadSeries||course.park)return 'Uphill tests require both bundled firmwares with PARK and CLIMB support. '+
+    'Keep the saved project. Open a separate Stackoma V6 via 项目 > 新建项目 (Project > New). Never switch automatically.';
   const guided=course===hairpinCourse?'跑发卡弯 (Run hairpin)':'跑一圈 (Run one lap)';
   const action=venueId&&venueId!=='ground'?'项目 > 新建项目 > Stackoma V6 (Project > New > Stackoma V6)':
     '仿真 > 场景 (Simulate > Scene) > '+(venueId==='ground'?'新建绕圈示例 (New lap example)':'用新版示例新建项目 (New example project)');
@@ -85,7 +95,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
     const value=project.get();
     const available=isStackomaDrive(value)&&value.controllers.targets.length===2;
     const venue=playground().vehicleSample();
-    const block=!available?'unsupported':current?'in-progress':legacyStackomaLap(value)?'old-firmware':
+    const block=!available?'unsupported':current?'in-progress':legacyStackomaLap(value,course.id)?'old-firmware':
       manualBusy()?'manual-drive':venue.recording?'recording':venue.id&&venue.id!=='ground'?'other-venue':
       runtimes.logicalLinks&&!linkReady({logicalLinks:runtimes.logicalLinks()})?'link-down':null;
     const currentCourse=venue.id?{playgroundId:venue.id,scenarioId:venue.scenarioId??null,vehicleScale:venue.scale}:null;
@@ -234,7 +244,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       check();
       if(!linkReady(group))throw issue('link-down');
       if(group.targets.length!==2||group.targets.some(t=>!['primary','chassis'].includes(t.id)))throw issue('unsupported');
-      if(legacyStackomaLap(value)&&group.targets.every(t=>!loaded(t.status)))throw issue('old-firmware');
+      if(legacyStackomaLap(value,course.id)&&group.targets.every(t=>!loaded(t.status)))throw issue('old-firmware');
       publish('loading');
       for(const target of group.targets){
         check();
