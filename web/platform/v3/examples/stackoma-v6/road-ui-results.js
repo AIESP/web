@@ -60,7 +60,8 @@ function verifiedMetrics({scenarioId,metrics:m,limits:l,headingToleranceDeg}){
   switch(scenarioId){
     case 'hairpin':
     case 'grade-control':
-      return within(m.rollbackM,l.maxRollbackM)&&positive(l.minClimbM)&&positive(l.holdS)&&positive(m.climbM)&&m.climbM>=l.minClimbM&&
+      return clear(m.minWheelCentreClearanceM,l.minWheelCentreClearanceM)&&
+        within(m.rollbackM,l.maxRollbackM)&&positive(l.minClimbM)&&positive(l.holdS)&&positive(m.climbM)&&m.climbM>=l.minClimbM&&
         Number.isFinite(m.holdS)&&m.holdS>=l.holdS&&
         (scenarioId!=='hairpin'||Number.isFinite(m.turnDeg)&&Math.abs(m.turnDeg-180)<=headingToleranceDeg);
     case 's-bend':

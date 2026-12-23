@@ -4,12 +4,26 @@ import {mountainRoute} from '../web/platform/v3/playground/road-mountain.js';
 import {playgroundPreset} from '../web/platform/v3/playground/presets.js';
 import {resolveGroundScenario} from '../web/platform/v3/playground/ground-scenarios.js';
 import {sampleRoadAlignment} from '../web/platform/v3/playground/road-geometry.js';
+import {createRoadMonitor} from '../web/platform/v3/playground/road-route.js';
+import {roadRoute} from '../web/platform/v3/examples/stackoma-v6/road-run.js';
+import {createStackomaV6PlantSpec} from '../web/platform/v3/examples/stackoma-v6/plant.js';
 
 const ground=playgroundPreset('ground');
 const road=id=>ground.roads.find(r=>r.id===id);
 const hairpin=mountainRoute('hairpin'),grade=mountainRoute('grade-control');
 const close=(a,b,tolerance=1e-6)=>assert.ok(Math.abs(a-b)<tolerance,a+' differs from '+b);
 const rotation=angle=>[0,Math.sin(angle/2),0,Math.cos(angle/2)];
+const bodies=createStackomaV6PlantSpec().bodies;
+const chassisY=bodies.find(b=>b.id==='chassis').positionM[1];
+const hubs=bodies.filter(b=>b.id.startsWith('wheel-'));
+
+// Geometric monitor fixtures. Locate the four authored hubs in the measured
+// chassis frame rather than treating the chassis path as a wheel path.
+function wheelsAt([x,y,z],angle,scale){
+  const s=Math.sin(angle),c=Math.cos(angle);
+  return hubs.map(({id,positionM:[dx,dy,dz]})=>({id,positionM:[
+    x+scale*(c*dx+s*dz),y+scale*(dy-chassisY),z+scale*(c*dz-s*dx)]}));
+}
 
 test('the mountain route surveys the original west climb, right-hand hairpin lane and east climb',()=>{
   const {gates,pathM,lengthM,riseM}=hairpin;
@@ -42,7 +56,8 @@ test('the uphill launch is on the original 3.53% section, beyond the wet pad',()
 
 function pose(atM,{timeS=0,speedMps=0,phase='running',heightM=.25}={}){
   const [x,y,z]=grade.pathM[0];
-  return {positionM:[x,y+heightM,z-atM],timeS,speedMps,phase,rotation:rotation(0),stationM:atM};
+  const positionM=[x,y+heightM,z-atM];
+  return {positionM,timeS,speedMps,phase,rotation:rotation(0),stationM:atM,wheels:wheelsAt(positionM,0,grade.scale)};
 }
 
 function held(judge){
@@ -98,11 +113,13 @@ test('the original 180 degree bend requires a measured right turn in addition to
   for(const direction of [1,-1,0]){
     const judge=hairpin.createJudge();
     const p=hairpin.pathM[0];
-    for(let i=0;i<=12;i++)judge.start({positionM:p,timeS:i/10,phase:'running',speedMps:.01});
+    for(let i=0;i<=12;i++)judge.start({positionM:p,timeS:i/10,phase:'running',speedMps:.01,
+      wheels:wheelsAt(p,Math.PI/2,hairpin.scale)});
     let point;
     for(let i=0;i<=12;i++){
-      point={positionM:[p[0],p[1]+.25+hairpin.riseM*i/12,p[2]],stationM:hairpin.lengthM*i/12,
-        rotation:rotation(Math.PI/2-direction*Math.PI*i/12)};
+      const angle=Math.PI/2-direction*Math.PI*i/12;
+      const positionM=[p[0],p[1]+.25+hairpin.riseM*i/12,p[2]];
+      point={positionM,stationM:hairpin.lengthM*i/12,rotation:rotation(angle),wheels:wheelsAt(positionM,angle,hairpin.scale)};
       judge.sample(point);
     }
     const result=judge.finish(point);
@@ -111,13 +128,64 @@ test('the original 180 degree bend requires a measured right turn in addition to
   }
 });
 
-test('wheel-centre clearance is sampled separately and never equated with tyre width',()=>{
-  const judge=grade.createJudge({...grade,project:p=>({offsetM:p[0]-grade.pathM[0][0]})});
-  held(judge);
-  const at=pose(0);
-  const wheels=['rf','lf','lr','rr'].map((id,i)=>({id:'wheel-'+id,
-    positionM:[at.positionM[0]+(i===1||i===2?-1:1),0,at.positionM[2]]}));
-  const first=judge.sample(at,{wheels});
-  close(first.metrics.minWheelCentreClearanceM,.42);
-  assert.equal(judge.sample(at,{wheels:wheels.slice(1)}).failure,'no-pose');
+test('a chassis within tolerance cannot earn a finish after a wheel centre leaves the lane',()=>{
+  for(const [id,leftM,expectedMinM] of [['grade-control',.48,-.0748],['hairpin',.65,-.1332]]){
+    const course=roadRoute(id);
+    assert.equal(course.limits.minWheelCentreClearanceM,0);
+    for(const offset of [0,-leftM]){
+      const monitor=createRoadMonitor(course);
+      const raw=(stationM,timeS)=>{
+        const angle=course.tangent(stationM),[x,y,z]=course.at(stationM);
+        const d=offset*Math.max(0,Math.min(1,stationM/4,(course.lengthM-stationM)/4));
+        const positionM=[x+d*Math.cos(angle),y+course.scale*chassisY,z-d*Math.sin(angle)];
+        return {positionM,rotation:rotation(angle),wheels:wheelsAt(positionM,angle,course.scale),
+          phase:'running',timeS,speedMps:stationM>0?.5:0};
+      };
+      for(let i=0;i<=12;i++)monitor.start(raw(0,i/10));
+      let last;
+      for(let i=0;i<=Math.ceil(course.lengthM/.05);i++){
+        last=raw(i*.05,1.2+i*.1);
+        monitor.sample(last);
+      }
+      const result=monitor.finish(last);
+      assert(result.maxErrorM<course.maxOffsetM);
+      if(offset===0){
+        assert.equal(result.failure,null);
+        assert.equal(result.checkpoints,3);
+        assert(result.crossed&&result.metrics.minWheelCentreClearanceM>0);
+      }else{
+        assert.equal(result.failure,'lane-departure');
+        assert(!result.crossed);
+        close(result.metrics.minWheelCentreClearanceM,expectedMinM,.0001);
+      }
+    }
+  }
+});
+
+test('contact at either inner paint edge fails even at rest',()=>{
+  for(const offsetM of [grade.leftM,grade.rightM]){
+    const judge=grade.createJudge({...grade,project:()=>({offsetM})});
+    const result=judge.start(pose(0,{phase:'paused'}));
+    assert.equal(result.failure,'lane-departure');
+    assert.equal(result.metrics.minWheelCentreClearanceM,0);
+  }
+});
+
+test('all four measured hub positions are required at rest, during motion and at the stop',()=>{
+  for(const stage of ['start','sample','braking','finish'])for(const lose of [
+    p=>delete p.wheels,
+    p=>p.wheels.pop(),
+    p=>p.wheels[1]=p.wheels[0],
+    p=>p.wheels[3].positionM[0]=NaN,
+    p=>delete p.wheels[2].positionM[1],
+  ]){
+    const monitor=createRoadMonitor(roadRoute('grade-control'));
+    held(monitor);
+    const raw=pose(0,{timeS:1.3});
+    if(stage==='braking'||stage==='finish')monitor.sample(raw);
+    const bad=structuredClone(raw);
+    lose(bad);
+    assert.equal(monitor[stage](bad).failure,'no-pose',stage);
+    assert.equal(monitor.finish(raw).failure,'no-pose');
+  }
 });
