@@ -24520,6 +24520,13 @@
       "addedAfterImport": true
     },
     {
+      "path": "tools/fixtures/v3-road-pause-browser-check.js",
+      "sha256": "afc9d9660986faf8b9237df3c32f196199f6e24069f62171e5d2f5899cf06b34",
+      "bytes": 3044,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/fixtures/v3-road-results-browser-check.js",
       "sha256": "bbe2f3970bfa1327492d61d975ff8324f4bc3355c342b44fb994cab63816df3c",
       "bytes": 9566,
@@ -32063,8 +32070,8 @@
     },
     {
       "path": "tools/platform-v3-controller-runtimes-test.mjs",
-      "sha256": "779a7576567faf170124d280cfd9c92f65427f8cc746c593fc2303ac4a8e3181",
-      "bytes": 8500,
+      "sha256": "e9acd707f517d2823ba5ca65075b6649722c53c0dcba02eb0ddf6a336d8953a2",
+      "bytes": 10223,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "2829a5094ac78c58036819ae541fc003c3dd1200fcfbc9bf0f81e297608c319f"
@@ -44189,8 +44196,8 @@
     },
     {
       "path": "web/platform/v3/controller-runtimes.js",
-      "sha256": "937b14ac9f0c52ba12978160729ad185016e12be19aff97fbb42349d684d1cac",
-      "bytes": 16027,
+      "sha256": "d1cebec9b0ed3964b743088816e13a87f806b5e289a3749dda3be210e159eb47",
+      "bytes": 16399,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "fd9d6c58ea77c6ed4bbe1b418b904eee2bff733f816055fe1f093ebd9248d381"
@@ -44284,8 +44291,8 @@
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/lap-run.js",
-      "sha256": "e8515ac05d2718592eab00d082bc6c60bb3e5865222aca0426a654cfde7ab88c",
-      "bytes": 29246,
+      "sha256": "00b2be3807d887fbc55abab97e01e1ad93849306fdc2d10d99bc4a4986a7dc0f",
+      "bytes": 29799,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "011ebe4c14fa2e5341bb833c17ca3be67ec6ffda0c23260dbbc28fe7382df0bb"

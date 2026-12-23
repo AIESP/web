@@ -246,6 +246,16 @@ export function createControllerRuntimes({primary, createRuntime, onEvent=()=>{}
       });
     },
     logicalLinks:linkStates,
+    // Individual guests publish their state at different times (e.g. while
+    // flushing storage on pause). A control loop needs the whole transition,
+    // including any resume already queued behind it, before sampling again.
+    async waitForTransitions() {
+      let tail;
+      do {
+        tail = queue;
+        await tail;
+      } while (tail !== queue);
+    },
     async observe() {
       const guests = await observeGuests();
       return {targets:guests.map(({id,state}) => summarizeTarget(id,state)), logicalLinks:linkStates()};

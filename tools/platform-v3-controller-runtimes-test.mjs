@@ -132,3 +132,46 @@ for(const failure of ['flush','prepare','commit','cancel'])test(`atomic removal 
   assert.equal(committed,false);assert.equal(fleet.get('chassis'),secondary);assert.equal((await secondary.observe()).status,'running');
   assert.deepEqual(await primary.observe(),primaryBefore);assert.deepEqual((await fleet.observe()).logicalLinks,before.logicalLinks);
 });
+
+test('guided control waits for both pause acknowledgements and a queued resume before sampling', async () => {
+  const primary = guest('stackchan'), secondary = guest('core2');
+  const fleet = createControllerRuntimes({primary, createRuntime:() => secondary});
+  const hold = (runtime, action) => {
+    let release;
+    const blocked = new Promise(resolve => { release = resolve; });
+    const execute = runtime[action];
+    runtime[action] = async () => { await blocked; return execute(); };
+    return release;
+  };
+  let finishPause, finishResume;
+  try {
+    await fleet.configure(project());
+    await fleet.start();
+    finishPause = hold(secondary, 'pause');
+    finishResume = hold(primary, 'start');
+    const pause = fleet.pause();
+    let sample = null;
+    const control = fleet.waitForTransitions().then(async () => {
+      sample = (await fleet.observe()).targets.map(({status}) => status);
+    });
+    await tick();
+    assert.deepEqual((await fleet.observe()).targets.map(({status}) => status), ['paused','running']);
+    assert.equal(sample, null);
+    const resume = fleet.start();
+    finishPause();
+    await pause;
+    await tick();
+    assert.equal(sample, null, 'queued resume is still in flight');
+    finishResume();
+    await Promise.all([resume, control]);
+    assert.deepEqual(sample, ['running','running']);
+    await assert.rejects(fleet.startTarget('missing'), {code:'UNKNOWN_CONTROLLER'});
+    await fleet.waitForTransitions();
+    await Promise.all([fleet.pause(), fleet.waitForTransitions()]);
+    assert.deepEqual((await fleet.observe()).targets.map(({status}) => status), ['paused','paused']);
+  } finally {
+    finishPause?.();
+    finishResume?.();
+    await fleet.dispose();
+  }
+});

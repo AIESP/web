@@ -208,6 +208,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
     // Braking is independent of the caller's abort signal, but never sends
     // input to a different project or to newly loaded firmware.
     async function brake(){
+      await runtimes.waitForTransitions();
       if(!sameRuntime())return false;
       const {status}=await head.observe();
       if(!sameRuntime())return false;
@@ -446,15 +447,25 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       let previous=-Infinity,lastPaint=-Infinity,changedAt=performance.now(),lastTime=sample().timeS,lastMotion=lastTime;
       const end=performance.now()+(road?Math.max(600000,course.maxTimeS*4000):hairpin?310000:240000);
       for(;;){
+        // The chassis can still report running after pause has been queued
+        // on the head. Never enqueue a turn behind that pause or reuse a
+        // pre-pause sample on resume.
+        await runtimes.waitForTransitions();
         check();
         if(fault)throw issue(fault);
         const s=sample();
         if(!onCourse(s)||s.recordingId!==trialId)throw issue('course-changed');
         if(s.phase==='paused'){
-          if(last.stage!=='paused')publish('paused');
+          if(last.stage!=='paused'){
+            const {targets}=await runtimes.observe();
+            check();
+            if(targets.length!==2||targets.some(t=>t.status!=='paused'))throw issue('runtime');
+            publish('paused',{simulationPaused:true});
+          }
           if(performance.now()>end)throw issue('paused');
           await wait(120);changedAt=performance.now();continue;
         }
+        if(s.phase!=='running')throw issue('runtime');
         if(s.timeS!==lastTime){lastTime=s.timeS;changedAt=performance.now();}
         if(performance.now()>end||performance.now()-changedAt>7000)throw issue('stalled');
         const trace=lap.sample(s);
