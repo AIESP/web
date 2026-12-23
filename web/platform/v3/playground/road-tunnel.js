@@ -87,7 +87,7 @@ function vehicleBounds({positionM,rotation},boxes,scale){
 }
 
 function createJudge(geometry,scale){
-  const {laneLo,laneHi,left,right,roof:panels,entryZ,exitZ}=geometry;
+  const {laneLo,laneHi,left,right,roof:panels,entryZ,exitZ,finishZ}=geometry;
   let prior,failure,entered=false,midpoint=false,exited=false,insideSamples=0;
   let lane=Infinity,wall=Infinity,roof=Infinity,covered=0,rear;
   function result(){
@@ -130,7 +130,9 @@ function createJudge(geometry,scale){
     return result();
   }
   function finish(pose){
-    if(!exited||!(rear>0)||pose.fromFinishM>finishToleranceM||!close(covered,exitZ-entryZ))failure??='finish-missed';
+    if(!exited||!(rear>0)||pose.positionM[2]<finishZ||pose.fromFinishM>finishToleranceM||
+        !close(covered,exitZ-entryZ))failure??='finish-missed';
+    if(pose.speedMps>.06)failure??='stop-unconfirmed';
     return result();
   }
   return {sample,finish};

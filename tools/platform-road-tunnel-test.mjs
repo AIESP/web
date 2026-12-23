@@ -70,6 +70,8 @@ test('reaching the exit with the rear still in the tunnel does not complete the 
   assert.equal(through(10).sample(sample(81)).failure,'discontinuous');
   assert.equal(createRoadMonitor(course).sample(sample(15)).failure,'wrong-start');
   assert.equal(through(162).finish(sample(162)).failure,'finish-missed');
+  assert.equal(through(159).finish({...sample(159.8),speedMps:0}).failure,'finish-missed');
+  assert.equal(through(160).finish(sample(160)).failure,'stop-unconfirmed');
 });
 
 test('reject missing or stale wheel poses and lane incursions by either the body or a steered tyre',()=>{
