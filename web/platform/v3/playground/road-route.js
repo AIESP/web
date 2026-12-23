@@ -68,10 +68,11 @@ export function prepareRoadRoute(route){
 // 140 mm/s. Centre a short arc estimate ahead of the measured station to
 // anticipate actuator lag, including changes of curvature on an S-bend.
 export function roadSteering({stationM,headingError,offsetM},route){
-  const ahead=stationM+.28,half=.7;
-  const curvature=wrap(route.tangent(ahead+half)-route.tangent(ahead-half))/(2*half);
-  const correction=wrap(headingError+Math.atan2(offsetM,1.9));
-  return Math.round(clamp(140*route.scale*curvature+850*correction,-600,600));
+  const {ahead=.28,half=.7,k=850,ff=1,l=1.9}=route.steering??{};
+  const preview=stationM+ahead;
+  const curvature=wrap(route.tangent(preview+half)-route.tangent(preview-half))/(2*half);
+  const correction=wrap(headingError+Math.atan2(offsetM,l));
+  return Math.round(clamp(ff*140*route.scale*curvature+k*correction,-600,600));
 }
 
 export function createRoadMonitor(route){
