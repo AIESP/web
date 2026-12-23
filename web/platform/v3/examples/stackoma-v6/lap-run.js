@@ -301,6 +301,38 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       publish('preparing');
       await until(()=>sample().assets!=='loading',45000,'assets');
       courseView.showLapTrial();
+      // PARK holds the axles in an X. Do not release that stance on the
+      // slope. Changing to a level scenario already places its paused vehicle
+      // at the flat start. For a repeat on the same course, place it here too.
+      // Steering under load can move the body, so settle and verify all four
+      // axles before the final paused reset and before recording the drive.
+      if(releasePark){
+        if(prior?.scenarioId===course.id)await courseView.resetStart(check);
+        check();
+        if(!onCourse(sample()))throw issue('course-changed');
+        await ops.start();
+        const settle=async straight=>{
+          let since=null;
+          await until(()=>{
+            const s=sample();
+            if(!onCourse(s)||s.phase!=='running')throw issue('course-changed');
+            const angle=maxSteeringAngleDeg(s);
+            if(!Number.isFinite(s.speedMps)||s.speedMps>=.06||angle===null||straight&&angle>5){
+              since=null;return false;
+            }
+            since??=s.timeS;
+            return s.timeS-since>=.6;
+          },20000,'unstable-start');
+        };
+        await settle(false);
+        check();
+        await Promise.all([serial(head,stopLine('STOP'),true,9_000),send('STOP')]);
+        await settle(true);
+        check();
+        releaseConfirmed=true;
+        await ops.pause();
+        check();
+      }
       await courseView.resetStart(check);
       check();
       const start=sample();
@@ -334,14 +366,6 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       check();
       if(!linkReady(await runtimes.observe()))throw issue('link-down');
       check();
-      // Keep the parking stance until the next *level* scenario is loaded
-      // and has supplied its own start pose. Release with the guest's STOP,
-      // then wait for both its acknowledgement and measured straight axles.
-      if(releasePark){
-        if(!onCourse(sample()))throw issue('course-changed');
-        await Promise.all([serial(head,stopLine('STOP'),true,9_000),send('STOP')]);
-        releaseConfirmed=true;
-      }
       await until(()=>{
         const s=sample();
         observeStart(s);
