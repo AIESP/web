@@ -182,6 +182,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       }
     };
     let head,chassis,armed=false,wheelStopConfirmed=false,stopped=false,reason=null,off,offPose;
+    let stillSince=null;
     let driveEpoch,driveFaultReason=null,fault=null,finish=null,trialId=null,simulationPaused=false,startedHere=false;
     const send=command=>head.input({type:'serial',port:'uart0',data:'STACKOMA '+command+'\n'});
     const serial=(target,serialIncludes,fromNow=false,timeoutMs=25_000,abort=signal)=>
@@ -190,6 +191,10 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       head===runtimes.get('primary')&&chassis===runtimes.get('chassis');
     // Braking is independent of the caller's abort signal, but never sends
     // input to a different project or to newly loaded firmware.
+    function recordRest(s){
+      if(Number.isFinite(s.speedMps)&&s.speedMps<=.06)stillSince??=s.timeS;
+      else stillSince=null;
+    }
     async function brake(){
       if(!sameRuntime())return false;
       const {status}=await head.observe();
@@ -217,15 +222,12 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         if(!sameRuntime())return false;
         wheelStopConfirmed=true;
         const end=performance.now()+3500;
-        let stillSince=null;
         while(sameRuntime()&&performance.now()<end){
           const s=sample();
           if(!onCourse(s)||s.recordingId!==trialId)return false;
           const result=lap.sample(s);
-          if(Number.isFinite(s.speedMps)&&s.speedMps<=.06){
-            stillSince??=s.timeS;
-            if(s.timeS-stillSince>=(road?.4:.2))return true;
-          }else stillSince=null;
+          recordRest(s);
+          if(stillSince!==null&&s.timeS-stillSince>=(road?.4:.2))return true;
           if(result.failure)reason??=result.failure;
           await wait(65);
         }
@@ -301,6 +303,9 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       if(road){
         const initial=lap.start(start);
         if(initial.failure)throw issue(initial.failure);
+        offPose=courseView.subscribeVehicle?.(s=>{
+          if(onCourse(s)&&!s.recording)lap.start(s);
+        });
         await courseView.viewCourse({mode:'follow'});
       }
       // Show both straights and all three timing gates together. The driver
@@ -335,8 +340,11 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       driveEpoch=project.getContext().epoch;
       // Also observe motion while UART acknowledgement or STOP is pending.
       if(road){
+        offPose?.();
         const ingest=s=>{
-          if(onCourse(s)&&s.recordingId===trialId&&sameRuntime())lap.sample(s);
+          if(!onCourse(s)||s.recordingId!==trialId||!sameRuntime())return;
+          lap.sample(s);
+          if(wheelStopConfirmed)recordRest(s);
         };
         if(courseView.subscribeVehicle)offPose=courseView.subscribeVehicle(ingest);
         else{
@@ -409,7 +417,9 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
             const final=sample();
             if(onCourse(final)&&final.recordingId===trialId){
               if(road)lap.finish(final);else lap.sample(final);
-              if(!Number.isFinite(final.speedMps)||final.speedMps>.06)stopped=false;
+              if(!Number.isFinite(final.speedMps)||final.speedMps>.06||
+                  road&&(stillSince===null||final.timeS-stillSince<.4))stopped=false;
+              if(road&&final.phase!=='paused')simulationPaused=false;
             }
             else reason??='course-changed';
           }catch{reason??='runtime';}
