@@ -624,7 +624,13 @@ export function createGroundNetwork() {
     greenOcclusion:{zoneId:'green-occlusion',roadId:greenRoad.id,hedgeCentreM:[-156,1.5,225],
       hedgeSizeM:[1.8,3,55],openingCentreM:[-156,0,225],openingWidthM:4},
   };
-  return {objects,roads,zones,connections,railways,bridges,restrictions,landscapes,
+  // An approach before the bend, and a dry section of the grade. Keep other
+  // tasks in the same zones at their original (including reverse) starts.
+  const scenarioSpawns={
+    hairpin:laneSpawn(mountainClimb,mountainClimb.lengthM-8),
+    'grade-control':laneSpawn(surfaceLoop,203),
+  };
+  return {objects,roads,zones,connections,railways,bridges,restrictions,landscapes,scenarioSpawns,
     testFixtures:{[bend.zoneId]:{routeId:bend.id,roadId:'dynamics-access',pathM:hairpinPath(),corridorWidthM:bend.laneWidthM,source:'hairpin-practice-course'},
       moose:{roadId:mooseRoad.id,pathM:moosePathM,corridorWidthM:3.5,lateralOffsetM:3.5,source:'adjustable-practice-course'}},
     camera:{eyeM:[1550,1450,1450],targetM:[0,0,-500]},
