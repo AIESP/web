@@ -2,6 +2,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import {PLAYGROUND_CAMERAS} from './presets.js';
 import {resolveSensorPose,scanPlaygroundLidar} from './sensors.js';
 import {scaleVehicleSensor} from './vehicle-scale.js';
+import {groundFogFactor,groundObserverHome} from './road-overview.js';
 
 const failure=(code,message)=>Object.assign(new Error(message),{code});
 export const playgroundCameraRole=id=>['overview','course','free'].includes(id)?'observer':'sensor';
@@ -47,14 +48,20 @@ export function createPlaygroundCameras({document,sceneView,state,vehiclePose,ru
     const capture=view(options);
     const pixels=sceneView.capturePlayground(capture);
     context.putImageData(new ImageData(pixels,options.width,options.height),0,0);
+    const clarity=sceneView.getPlaygroundPresentation?.().observerClarity!==false;
+    const ground=state.config.id==='ground',fovDeg=capture.fovDeg??49;
+    const altitude=ground&&capture.cameraId==='overview'&&state.layer.preset?.bounds
+      ?groundObserverHome(state.layer.preset.bounds,options.width/options.height,fovDeg).eyeM[1]
+      :capture.pose?.positionM[1];
     return {id:options.cameraId,simTimeS:state.simTimeS,wallTimeMs:Date.now(),
       playgroundId:state.config.id,scenarioId:state.config.scenarioId??null,
       framing:options.cameraId==='overview'?'entire-venue':options.cameraId==='course'
         ?state.config.scenarioId?'active-test-area':'fixed-observer':options.cameraId==='free'?'current-view':'sensor',
-      cameraRole:capture.cameraRole,observerClarity:capture.cameraRole==='observer' &&
-        state.config.id==='water' && sceneView.getPlaygroundPresentation?.().observerClarity!==false,
+      cameraRole:capture.cameraRole,observerClarity:ground
+        ?groundFogFactor(capture.cameraRole,clarity,altitude,state.config.parameters.visibilityM)<1
+        :capture.cameraRole==='observer'&&state.config.id==='water'&&clarity,
       positionM:capture.pose?.positionM ?? null,rotation:capture.pose?.rotation ?? null,
-      fovDeg:capture.fovDeg ?? 49};
+      fovDeg};
   }
   async function ready() {
     const layer=state.layer;

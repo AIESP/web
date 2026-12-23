@@ -3218,8 +3218,8 @@
     },
     {
       "path": "docs/platform/playgrounds.md",
-      "sha256": "a6b4d8282ab732677cb5fab59d8ec1e1f183bfd87b454cc705031b1652956489",
-      "bytes": 32336,
+      "sha256": "5a33afa08efdd764f846e452eaaefa51506f1347ae873cbb867e30fd7e0a156e",
+      "bytes": 32901,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "919eb597536e934a9b8115eb40e56c8b0d610e5d0f213ba862898d87a39195ae"
@@ -24595,10 +24595,11 @@
     },
     {
       "path": "tools/fixtures/v3-shared-viewport-browser-check.js",
-      "sha256": "307ddee1e282b23dd52ff4cc3a35bc4d96f45a92e50c2456a60c41954e94c1c3",
-      "bytes": 8786,
+      "sha256": "5d829c3c5ffb6fba635f6c04506c88950a950771b58b00479556e237c14138cc",
+      "bytes": 9573,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "307ddee1e282b23dd52ff4cc3a35bc4d96f45a92e50c2456a60c41954e94c1c3"
     },
     {
       "path": "tools/fixtures/v3-signal-history-browser-check.js",
@@ -31706,8 +31707,8 @@
     },
     {
       "path": "tools/platform-road-overview-test.mjs",
-      "sha256": "01a6213b9cfccf0361d34d0a6c35a901e018fd585a8006321d06266fb7d8e4ad",
-      "bytes": 3352,
+      "sha256": "38fd1726e205b15533623e44c4fa8553a5e5927063e5d8bd2775166494f2657d",
+      "bytes": 4979,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "e8c2b71ec39ea4936411dea6d8756ec122b5aa4aefe67c3540e0e0dcfb10c96d"
@@ -43656,8 +43657,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "cdda6a25e28d0f3b34819db1270e825b8cc1241dcf84242db73a8161d17ac9a9",
-      "bytes": 106202,
+      "sha256": "d73012c75a50a64f3b0d5c4d10f0e50df12cd8c410d570fb761af6fc71640eac",
+      "bytes": 106998,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
@@ -45244,8 +45245,8 @@
     },
     {
       "path": "web/platform/v3/playground/cameras.js",
-      "sha256": "4a451556acb13be1c62d5e91668e6017c2e9286b4448764a5dde992dcd939a74",
-      "bytes": 8127,
+      "sha256": "a21238a2cc4fc21f64862ba6d92a3e33b6c46910d46b76f6b33bec4bd6415d02",
+      "bytes": 8596,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "4f3efb79628eb11c480b45b557e251a4e9325d6ccba59a6ee67279c99362a38e"
@@ -45607,10 +45608,11 @@
     },
     {
       "path": "web/platform/v3/playground/road-overview.js",
-      "sha256": "4579e7fe33a791ba295554609acef86b470225aad172162db3757ef511f50399",
-      "bytes": 1935,
+      "sha256": "cfba810802cf506a688806fa1019ccaa4c19951ebed6603db8db80ffcd694789",
+      "bytes": 3706,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "4579e7fe33a791ba295554609acef86b470225aad172162db3757ef511f50399"
     },
     {
       "path": "web/platform/v3/playground/road-pedestrian-meter.js",
@@ -45801,8 +45803,8 @@
     },
     {
       "path": "web/platform/v3/playground/workbench.js",
-      "sha256": "8dcc8c6711f5d0c3d9c789110743f9b836e8df1d451f6c94e7063b5c4e12cee5",
-      "bytes": 54989,
+      "sha256": "d7314bd34ed1e0fc1bec4980b82713447282ef73b124213af7ca31c2af714490",
+      "bytes": 55532,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a8b8811567d73afb23b47ec1ff6fdbf10166e196418c366ddc75af7ea07f3545"

@@ -27,6 +27,7 @@ import {createModelFocus} from './model-focus.js';
 import {createAssemblyPreview,normalizeAssemblyPresentation,planAssemblySceneLayout} from './assembly-preview.js';
 import {createViewerScaleRuler,viewerReferencePoint,measureViewerScale} from './viewer-scale.js';
 import {createCourseMarkers} from './v3/playground/course-markers.js';
+import {groundObserverHome,groundFogFactor} from './v3/playground/road-overview.js';
 import {createDeviceGroundReference} from './viewer-ground-reference.js';
 import {normalizeAssemblyPoses,normalizeAssemblyRotations,scenePointerIntent,createSceneEditGestures,dragOnCameraPlane} from './scene-edit-gestures.js';
 import {createViewerRotationGizmo} from './viewer-rotation-gizmo.js';
@@ -246,6 +247,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   const scaleNotice=createModelScaleNotice(mount);
   const refreshEstimateNotice=()=>scaleNotice.setEstimates([hostModelRoot,...(accessoryGroup?.children||[])].map(root=>root?.userData.modelEstimate).filter(Boolean));
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+  const overviewFog=new THREE.FogExp2(0);
   function withPlaygroundLighting(eye,render,viewportHeight=mount.clientHeight||450,cameraRole='observer') {
     const {background,fog,environment,backgroundIntensity,environmentIntensity}=scene;
     const bgRotation=scene.backgroundRotation.clone(),envRotation=scene.environmentRotation.clone();
@@ -267,6 +269,14 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     scene.environmentIntensity=under?presentation.environmentIntensity:.55*Math.min(1.8,strength);
     scene.environmentRotation.setFromQuaternion(rotation);
     scene.fog=under ? new THREE.FogExp2(scene.background,1/(Math.max(.5,presentation.fogVisibilityM)*1100)) : playground.fog;
+    if(playground.preset.id==='ground'){
+      const factor=groundFogFactor(cameraRole,observerClarity,local[1],visibilityM);
+      if(factor<1){
+        overviewFog.color.copy(playground.fog.color);
+        overviewFog.density=playground.fog.density*factor;
+        scene.fog=overviewFog;
+      }
+    }
     ambient.intensity=under?presentation.ambientIntensity:(panorama?.21:.52)*strength;
     light.intensity=0;
     rim.intensity=0;
@@ -408,12 +418,16 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     if (modelFocus.getSelectedId() && !focused) {modelFocus.reset(); onFocusChange(focusState());}
     group.updateWorldMatrix(true,true);if(navigationFrame)navigationFrame.matrix.copy(group.matrixWorld);
     const clipRoot=displayRoot(),framed=importedMeshPreview ? clipRoot : navigationFrame||focused||clipRoot;
+    let overview=playgroundView;
     if (playgroundRoot.visible && playgroundFlight) {
       const pose=playgroundNavigator.getPose();
       setPlaygroundCamera(camera,playground,'free',null,{pose:freePose(pose),fovDeg:courseFov});
     } else if (playgroundRoot.visible && playgroundOverview) {
       camera.fov=courseFov;
-      setPlaygroundCamera(camera,playground,'overview',null,{view:playgroundView});
+      if(!overview&&playground.preset.id==='ground'){
+        overview=groundObserverHome(playground.preset.bounds,camera.aspect,courseLensDefault);
+      }
+      setPlaygroundCamera(camera,playground,'overview',null,{view:overview});
     } else if(observerEnabled()&&!playgroundRoot.visible&&mount.dataset.modelStatus==='ready') {
       const bounds=visibleObserverBounds(framed),id=observerId();
       if(observerContext!==id&&!bounds.isEmpty()){
@@ -446,7 +460,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
           camera.updateProjectionMatrix();
           draw();
         }});
-      playgroundOrbit.update({view:playgroundView??playground.preset.camera,enabled:true,
+      playgroundOrbit.update({view:overview??playground.preset.camera,enabled:true,
         maxDistanceM:playground.preset.bounds?Math.max(150,...playground.preset.bounds.maxM
           .map((value,axis)=>(value-playground.preset.bounds.minM[axis])*2)):150});
     } else playgroundOrbit?.deactivate();
@@ -617,7 +631,9 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     vehicleRoot.scale.setScalar(playground.vehicleScale);
     deviceGround.root.visible=false;
     try {
-      setPlaygroundCamera(camera,playground,cameraId,body,{pose,fovDeg});
+      const view=cameraRole==='observer'&&cameraId==='overview'&&playground.preset.id==='ground'
+        ?groundObserverHome(playground.preset.bounds,camera.aspect,camera.fov):null;
+      setPlaygroundCamera(camera,playground,cameraId,body,{pose,fovDeg,view});
       return renderPlaygroundPixels(renderer,()=>withPlaygroundLighting(camera,()=>renderer.render(scene,camera),height,cameraRole),{width,height});
     } finally {
       playgroundRoot.visible=visible;

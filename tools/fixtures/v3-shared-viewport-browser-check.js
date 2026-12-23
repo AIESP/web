@@ -81,6 +81,15 @@ async page=>{
   check(await original.evaluate(c=>document.querySelector('#scene-mount>canvas:not(.flat-display)')===c),'Same canvas throughout');
   check(same(view.controls,['observe','fly','fit','out','in']),'Course hides device editing tools');
   check(await page.locator('.viewer-observer-controls').count()===1,'One navigation strip');
+  const relief=page.getByRole('checkbox',{name:'全景减雾',exact:true});
+  if(!await relief.isVisible())await page.locator('.v3-more-views:visible').click();
+  const start=(await course()).presentation;
+  check(start.enhanced,'High observer starts with distance relief');
+  await relief.uncheck();
+  const plain=(await course()).presentation;
+  check(!plain.enhanced&&same(plain.observerPose,start.observerPose),'Changing clarity leaves the camera in place');
+  await relief.check();
+  if(await page.locator('.v3-more-views[aria-expanded=true]').isVisible())await page.locator('.v3-more-views').click();
   await setFov(69);
   check((await course()).presentation.observerFovDeg===69,'Course lens updated');
   const pre=(await course()).presentation.observerPose;
@@ -95,7 +104,10 @@ async page=>{
   check((await course()).presentation.observerFovDeg===46,'Course fit restores the default lens');
   await fullscreen('scene');await download('scene');
   const before=await course();
-  await page.locator('.v3-browse-course').click();
+  // Compact workspaces collapse the drawer after leaving fullscreen.
+  const browse=page.locator('.v3-browse-course');
+  if(!await browse.isVisible())await page.locator('.v3-course-badge:visible').click();
+  await browse.click();
   const modal=page.locator('.v3-course-browser');
   await modal.locator('select[aria-label="按项目类别筛选"]').selectOption('road-series');
   const cards=modal.locator('.v3-course-card');

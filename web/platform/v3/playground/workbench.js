@@ -1,7 +1,7 @@
 import {isTrafficStop,roadScenarioIds} from '../examples/stackoma-v6/road-run-ids.js';
 import {roadRoute} from '../examples/stackoma-v6/road-run.js';
 import {gateName} from '../examples/stackoma-v6/road-ui-results.js';
-import {roadOverview} from './road-overview.js';
+import {roadOverview,groundFogFactor} from './road-overview.js';
 import {roadStopLabel} from '../examples/stackoma-v6/road-titles.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {createPlaygroundScene} from './scene.js';
@@ -448,11 +448,10 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   });
   const clarityLabel=create('label',null,'v3-playground-observer-clarity');
   const clarity=create('input');clarity.type='checkbox';clarity.checked=true;
-  clarity.setAttribute('aria-label',tr('水下清晰旁观','Clear underwater observer'));
-  clarityLabel.title=tr('只改善旁观画面，载具摄像头仍按水体能见度成像。','Only enhances observer views. Mounted cameras retain the water visibility.');
   clarityLabel.style.cssText='display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px';
   clarity.style.cssText='width:16px;min-height:16px;margin:0;accent-color:var(--green)';
-  clarityLabel.append(clarity,create('span',tr('清晰旁观','Clear observer')));
+  const clarityName=create('span');
+  clarityLabel.append(clarity,clarityName);
   clarity.addEventListener('change',()=>sceneView.setPlaygroundPresentation({observerClarity:clarity.checked}));
   const mobileTrials=button(tr('场地测试','Course tests'),openTrials,'v3-button v3-mobile-trials');
   const views=button(tr('视角 ⌄','Views ⌄'),()=>toggleViews(views.getAttribute('aria-expanded')!=='true'),'v3-button v3-more-views');
@@ -568,7 +567,13 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     testView.title=roadScenarioIds.includes(config?.scenarioId)
       ?tr('查看起点与检查点，拖动画面收起标记','Show the start and gates. Drag to hide the markers.')
       :testView.textContent;
-    clarityLabel.hidden=config?.id!=='water';
+    const ground=config?.id==='ground';
+    clarityLabel.hidden=!ground&&config?.id!=='water';
+    clarityName.textContent=ground?tr('全景减雾','Clear overview'):tr('清晰旁观','Clear observer');
+    clarity.setAttribute('aria-label',ground?clarityName.textContent:tr('水下清晰旁观','Clear underwater observer'));
+    clarityLabel.title=ground
+      ?tr('只在高空俯瞰时减淡远雾，低能见度测试和车载相机不受影响。','Reduce distant haze in high views. Low visibility tests and onboard cameras stay unchanged.')
+      :tr('只改善旁观画面，载具摄像头仍按水体能见度成像。','Only enhances observer views. Mounted cameras retain the water visibility.');
     chase.hidden=config?.id!=='ground';
     clarity.checked=sceneView.getPlaygroundPresentation().observerClarity;
     paintScale(config?.vehicleScale ?? 1);
@@ -720,9 +725,11 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const position=positionM ?? body?.positionM,parameters=config.parameters;
     const measurement={controllerId:state.vehicleControllerId,bodyId:state.vehicleBodyId,ready:trials.ready,recording:trials.recording,
       readings:vehicleReadouts(trialContext,trials.sample())};
-    const presentation={...sceneView.getPlaygroundPresentation(),cameraRole:'observer',followingVehicle:!!tracked,followingHeading:!!tracked?.chasing,
-      observerPose:sceneView.getPlaygroundViewPose?.()??null,selection:course.state(),
-      enhanced:config.id==='water'&&sceneView.getPlaygroundPresentation().observerClarity,
+    const lens=sceneView.getPlaygroundPresentation(),observerPose=sceneView.getPlaygroundViewPose?.()??null;
+    const presentation={...lens,cameraRole:'observer',followingVehicle:!!tracked,followingHeading:!!tracked?.chasing,
+      observerPose,selection:course.state(),
+      enhanced:config.id==='ground'?groundFogFactor('observer',lens.observerClarity,observerPose?.positionM[1],parameters.visibilityM)<1
+        :config.id==='water'&&lens.observerClarity,
       mountedCameras:'physical-visibility'};
     // A start/preview readback needs no contact receipts, camera rig or
     // moving target arrays. Full observations remain the public default.
