@@ -1,6 +1,7 @@
 import {normalizePlayground,playgroundPreset,playgroundWind,waterSample} from './presets.js';
 import {resolveCourseScenario} from './scenario-catalog.js';
 import {createRoadContacts,SOLID_CONTACTS} from './road-contact.js';
+import {createBrakeMeter} from './road-brake-meter.js';
 import {createGroundTraffic} from './ground-traffic.js';
 import {sampleCourseObject} from './object-motion.js';
 import {normalizeVehicleScale,scaleVehiclePose,unscalePosition,unscaleWorldCollider} from './vehicle-scale.js';
@@ -36,7 +37,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   let vehicleScale = 1;
   let originalGroundEnabled = !!ground;
   let spawn = null;
-  let traffic=null,timeS=0;
+  let traffic=null,timeS=0,brakeMeter=null,braking=false;
   const trafficBodies=new Map(),surfaceFriction=new Map();
   const surfaceSources=new Map();
   let contacts=null;
@@ -54,7 +55,11 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
 
   function updateTraffic() {
     const position=vehicle?.body.translation();
-    const sample=traffic?.update({timeS,vehiclePositionM:position?
+    const leadTest=active?.scenarioId==='lead-braking' && vehicle;
+    const velocity=leadTest?vehicle.body.linvel():null;
+    const sample=traffic?.update({timeS,vehicleVelocityMps:velocity?
+      [velocity.x*vehicleScale,velocity.y*vehicleScale,velocity.z*vehicleScale]:undefined,
+      vehiclePositionM:position?
       [position.x*vehicleScale,position.y*vehicleScale,position.z*vehicleScale]:undefined});
     const ids=new Set();
     for (const actor of sample?.actors??[]) {
@@ -67,7 +72,9 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
           .setTranslation(...item.positionM).setRotation(rotation));
         world.createCollider(rapier.ColliderDesc.cuboid(...item.sizeM.map(value=>value/2)).setFriction(.7).setCollisionGroups(SOLID_CONTACTS),body);
         trafficBodies.set(actor.id,body);
+        if(leadTest)brakeMeter=createBrakeMeter({rapier,world,deviceBodies,vehicle:vehicle.body,leader:body,scale:vehicleScale});
       }
+      if(leadTest)braking=actor.braking;
       body.setNextKinematicTranslation(vector(item.positionM));
       body.setNextKinematicRotation(rotation);
     }
@@ -106,7 +113,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     colliders = [];rollers = [];
     surfaceFriction.clear();surfaceSources.clear();
     for (const body of trafficBodies.values()) world.removeRigidBody(body);
-    trafficBodies.clear();
+    trafficBodies.clear();brakeMeter=null;braking=false;
     for (const body of movingBodies.values()) world.removeRigidBody(body);
     movingBodies.clear();movingSources.clear();
     ground?.setEnabled(true);
@@ -174,7 +181,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     if (reposition || next?.id!==active?.id || next?.scenarioId!==active?.scenarioId) {
       // Do not sweep old kinematic actors back across the track on the next step.
       for (const body of trafficBodies.values()) world.removeRigidBody(body);
-      trafficBodies.clear();
+      trafficBodies.clear();brakeMeter=null;braking=false;
       traffic=next?.id==='ground' && next.scenarioId ? createGroundTraffic({
         network:playgroundPreset('ground'),scenario:resolveCourseScenario(next.scenarioId,playgroundPreset('ground')),timeS,
       }) : null;
@@ -199,6 +206,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   }
 
   function step(guestTimeS=timeS+(spec.stepSeconds??.005)) {
+    brakeMeter?.sample(timeS,braking);
     timeS=guestTimeS;
     if (active) updateMoving();
     updateTraffic();
@@ -225,13 +233,18 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   function snapshot() {
     if (!active) return null;
     const {id,parameters}=active;
+    const targets=traffic?.snapshot();
+    if(brakeMeter){
+      brakeMeter.sample(timeS,braking);
+      targets.brake=brakeMeter.read();
+    }
     const position=vehicle?.body.translation();
     const water=id==='water' && position ? waterSample(parameters,[position.x*vehicleScale,position.y*vehicleScale,position.z*vehicleScale]) : null;
     const rotation=vehicle?.body.rotation(),velocity=vehicle?.body.linvel();
     const worldVehicle=position ? scaleVehiclePose({positionM:[position.x,position.y,position.z],
       rotation:[rotation.x,rotation.y,rotation.z,rotation.w],linearVelocityMps:[velocity.x,velocity.y,velocity.z]},vehicleScale) : null;
     return {id,parameters,vehicleScale,source:'rigid-body-course',solidObjects:colliders.length+rollers.length+movingBodies.size+(originalGroundEnabled?1:0),
-      ...(traffic?{traffic:traffic.snapshot()}:{}),
+      ...(targets?{traffic:targets}:{}),
       ...(contacts?{planarWheelContacts:contacts.active()}:{}),
       ...(movingSources.size?{movingTargets:[...movingSources.values()].map(item=>{
         const {positionM,rotationRad,velocityMps}=sampleCourseObject(item,timeS,parameters);

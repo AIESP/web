@@ -256,19 +256,48 @@ const templates = {
     },
   },
   'double-lane-change':{
-    durationS:8,
+    // Continue down the same road beyond the exit cones. Stopping at 7 s
+    // leaves a solid parked car in the returning driver's lane.
+    durationS:12,
     sample(timeS) {
-      const boundedS = Math.min(timeS,7);
+      const boundedS = Math.min(timeS,11);
       const out = smoothShift(boundedS,.6,1.15,3.5);
       const back = smoothShift(boundedS,2.7,1.15,3.5);
       const lateralSpeed = -shiftSpeed(boundedS,.6,1.15,3.5)+shiftSpeed(boundedS,2.7,1.15,3.5);
       return [car('double-lane-change-car',[-out+back,.75,26-10*boundedS],{
         color:'#537e9b',rotationRad:[0,Math.atan2(-lateralSpeed,10),0],
-        velocityMps:[lateralSpeed,0,timeS<7?-10:0],trajectory:'scripted-double-lane-change',
+        velocityMps:[lateralSpeed,0,timeS<11?-10:0],trajectory:'scripted-double-lane-change',
       })];
     },
   },
 };
+
+// A fixed 6 m/s demonstration leaves a slow follower far behind. On the
+// dynamics straight set the leader's cruising speed once, from the measured
+// approach. It then moves independently until the follower closes the gap.
+function createClosingLeader() {
+  const rampS=.4,brakeS=.3,separationM=5.5;
+  let cruise=0,brakeAt=null;
+  const travel=t=>cruise*(t<rampS?t*t/(2*rampS):t-rampS/2);
+  return {
+    get durationS(){return brakeAt===null?Infinity:brakeAt+brakeS;},
+    reset(){cruise=0;brakeAt=null;},
+    approach(t,local,speed) {
+      if(!cruise)cruise=clamp(speed*.75,.25,6);
+      if(brakeAt===null && local[2]-12+travel(t)<=separationM && Math.abs(local[0])<1.75 && Math.abs(local[1])<=3)brakeAt=t;
+    },
+    sample(t) {
+      // Bound an abandoned exercise to the available straight.
+      const at=brakeAt??(cruise?50/cruise:Infinity);
+      const braking=t>=at,dt=clamp(t-at,0,brakeS);
+      const initial=cruise*Math.min(1,at/rampS);
+      const distance=travel(Math.min(t,at))+initial*dt*(1-dt/(2*brakeS));
+      const speed=braking?initial*(1-dt/brakeS):cruise*Math.min(1,t/rampS);
+      return [car('leading-car',[0,.75,12-distance],{velocityMps:[0,0,-speed],
+        braking:brakeAt!==null,brakeElapsedS:brakeAt===null?null:brakeAt})];
+    },
+  };
+}
 
 function roadHeading(network, zone) {
   if (Number.isFinite(zone.headingDeg)) return radians(zone.headingDeg);
@@ -453,7 +482,8 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
   if (!network || !Number.isFinite(timeS) || timeS<0) throw invalid('Traffic targets need a network and nonnegative time.');
   const selected = resolveScenario(network,scenarioId,scenario);
   const {zone,kind,definition} = selected;
-  let template = templates[kind];
+  const leader = selected.id==='lead-braking' && kind==='lead-brake' ? createClosingLeader() : null;
+  let template = leader ?? templates[kind];
   if (kind==='train-crossing') template = createTrainTemplate(network,zone);
   if (kind==='oncoming-vehicle') template = createOncomingTemplate(network,zone);
   const {yaw,origin} = zone && template ? trafficFrame(network,zone,definition) : {yaw:0,origin:[0,0,0]};
@@ -462,7 +492,7 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
     // Eastbound crossing traffic follows the right-hand lane, off the centre line.
     if(cross?.bidirectional)origin[2]+=cross.laneWidthM/2;
   }
-  const triggerDistanceM = clamp(definition?.triggerDistanceM ?? 32,5,100);
+  const triggerDistanceM = clamp(definition?.triggerDistanceM ?? (leader?19:32),5,100);
   let currentTimeS = timeS, triggerTimeS = null;
 
   function snapshot() {
@@ -500,20 +530,26 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
     if (!Number.isFinite(timeS) || timeS<0) throw invalid('Traffic time must be nonnegative.');
     currentTimeS = timeS;
     triggerTimeS = null;
+    leader?.reset();
     return snapshot();
   }
 
-  function update({timeS=currentTimeS,vehiclePositionM}={}) {
-    if (!Number.isFinite(timeS) || timeS<0 || vehiclePositionM!==undefined && !vector(vehiclePositionM)) {
+  function update({timeS=currentTimeS,vehiclePositionM,vehicleVelocityMps}={}) {
+    if (!Number.isFinite(timeS) || timeS<0 || vehiclePositionM!==undefined && !vector(vehiclePositionM) ||
+        vehicleVelocityMps!==undefined && !vector(vehicleVelocityMps)) {
       throw invalid('Traffic update needs valid time and vehicle position.');
     }
-    if (timeS<currentTimeS) triggerTimeS = null;
+    if (timeS<currentTimeS) {triggerTimeS = null;leader?.reset();}
     currentTimeS = timeS;
-    if (template && triggerTimeS===null && vehiclePositionM) {
+    if (template && (triggerTimeS===null || leader) && vehiclePositionM) {
       const relative = vehiclePositionM.map((value,index)=>value-origin[index]);
       const local = rotate(relative,-yaw);
-      if (Math.hypot(local[0],local[2])<=triggerDistanceM && Math.abs(local[1])<=3 && local[2]>=-8) {
+      if (triggerTimeS===null && Math.hypot(local[0],local[2])<=triggerDistanceM && Math.abs(local[1])<=3 && local[2]>=-8) {
         triggerTimeS = currentTimeS;
+      }
+      if (leader && triggerTimeS!==null) {
+        const speed=vehicleVelocityMps?-rotate(vehicleVelocityMps,-yaw)[2]:0;
+        leader.approach(timeS-triggerTimeS,local,speed);
       }
     }
     return snapshot();
