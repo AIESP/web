@@ -1,3 +1,4 @@
+import {registerLinkClock} from './linked-clock.js';
 import {m5WiredProtocol} from './m5-wired-boards.js';
 import {hasFlight,FLIGHT_MODEL,parseFlightSnapshot} from './flight-state.js';
 import {normalizePlayground} from './v3/playground/presets.js';
@@ -396,6 +397,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
     return true;
   };
   const receive = message => {
+    if(message.linkBoundary){atLinkBoundary(message.linkBoundary);return;}
     if(message.flight&&flightEnabled()&&hasFlight(product?.runtime?.board)){
       const next=parseFlightSnapshot(message.flight);
       if(next&&next.epoch===flightEpoch&&(!flight||next.cycle>=flight.cycle)){flight=next;emit({type:'flight',flight:clone(flight)});}
@@ -1540,6 +1542,7 @@ export function createPlatformRuntime({ catalog: initialCatalog, onEvent, fetchI
       return snapshot();
     },
   };
+  const atLinkBoundary=registerLinkClock(api,()=>status==='running'&&!disposing?worker:null);
   // Keep this human clipboard action outside the enumerable automation API.
   bindNetworkPasswordCopy?.(()=>{alive();return network.copyPassword(text=>globalThis.navigator.clipboard.writeText(text));});
   return api;

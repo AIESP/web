@@ -1,3 +1,5 @@
+import {paceLinkedGuests} from '../../linked-clock.js';
+
 const PREFIX = '~AIESP_RADIO:';
 const MAX_PAYLOAD_BYTES = 56;
 const MAX_LINE_LENGTH = PREFIX.length + MAX_PAYLOAD_BYTES * 2 + 1;
@@ -45,6 +47,14 @@ export function createLogicalRadio({id, a, b}, runtimes) {
   let open = false;
   let disposed = false;
   let generation = 0;
+  let pacing=null;
+  function unpair(){
+    pacing?.close();
+    pacing=null;
+  }
+  async function idle(){
+    while (sides.some(side => side.sending)) await Promise.allSettled(sides.map(side => side.sending));
+  }
 
   function createSide(from, to) {
     const side = {from, to, receiver:runtimes.get(to), queue:[], sent:0, dropped:0, sending:null};
@@ -94,11 +104,13 @@ export function createLogicalRadio({id, a, b}, runtimes) {
 
   function observe() {
     return {id, kind:'esp-now-logical', a, b, open, enabled, physicalRf:false,
+      ...(pacing?{synchronizedIntervals:pacing.intervals}:{}),
       directions:sides.map(({from,to,sent,dropped}) => ({from,to,sent,dropped}))};
   }
 
   for (const side of sides) {
     side.unsubscribe = runtimes.get(side.from).subscribe(event => {
+      if (event.type==='state' && event.state.status!=='running') unpair();
       if (open && enabled && event.type === 'serial' && event.source === 'uart0' && typeof event.data === 'string') {
         side.reader.push(event.data);
       }
@@ -109,7 +121,8 @@ export function createLogicalRadio({id, a, b}, runtimes) {
     observe,
     setOpen(value) {
       open = value && !disposed;
-      if (!open) clearPending();
+      if (open) pacing??=paceLinkedGuests(runtimes.get(a),runtimes.get(b),idle);
+      else {unpair();clearPending();}
     },
     async setEnabled(value) {
       enabled = value;
@@ -119,10 +132,9 @@ export function createLogicalRadio({id, a, b}, runtimes) {
       }
       return observe();
     },
-    async idle() {
-      while (sides.some(side => side.sending)) await Promise.allSettled(sides.map(side => side.sending));
-    },
+    idle,
     dispose() {
+      unpair();
       disposed = true;
       open = false;
       clearPending();

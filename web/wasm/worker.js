@@ -1,10 +1,11 @@
 import {createFlightRunner} from './stampfly-flight-runner.js';
 import {realtimeInputPlan} from './audio-input-policy.js';
 import { createJitHost } from './jit.mjs';
-import { createPacing } from './pacing.mjs';
+import { createPacing, createLinkPacing, LINK_INTERVAL_MS } from './pacing.mjs';
 import { applyExperiments } from './experiments.mjs';
 import { guestClock, validRtcEpoch, validStepCycles } from './guest-clock.mjs';
 let pacing = createPacing();
+const linkPacing = createLinkPacing();
 // Optional host-stage diagnostics. Run entry is not controller consumption;
 // framebuffer output is not physical panel scanout. Epoch times match the page.
 let traceEnabled = false, pendingInputTrace = [];
@@ -168,6 +169,7 @@ function loop(generation = loopGeneration) {
   let cur = wasm.esp32sim_cycles(emu);
   let target = (now - t0) / 1000 * CPU_HZ;
   if (target - cur > CPU_HZ * 0.5) { t0 = now - cur / CPU_HZ * 1000; target = cur + CPU_HZ * 0.02; resyncs++; }   // hopelessly behind: skip, don't burst
+  target = linkPacing.limit(generation, target);
   const turnMs = pacing.turnMs(now);
   while (cur < target) {
     const before = performance.now();
@@ -193,6 +195,12 @@ function loop(generation = loopGeneration) {
     const speed = Math.max(0, cur - lastStat.cycles) / CPU_HZ / ((wall - lastStat.wall) / 1000);
     postMessage({ pace: { behind: Math.max(0, -aheadMs / 1000), resyncs, speed, mips: Math.max(0, (insns - lastStat.insns)) / (wall - lastStat.wall) / 1000 } });
     lastStat = { wall, insns, cycles: cur };
+  }
+  const linkBoundary = linkPacing.reached(generation, cur);
+  if (linkBoundary) {
+    // The normal input port stays live while we wait for the other guest.
+    postMessage({ linkBoundary });
+    return;
   }
   // Only yield immediately when this turn left catch-up work unfinished. Once we reach
   // its target, sleep even if running the guest has put us slightly behind wall time.
@@ -245,6 +253,17 @@ function netLoop(generation = loopGeneration) {
 onmessage = async (ev) => {
   const m = ev.data;
   try {
+    if (m.op === 'link-clock') {
+      if (!running || !emu || net) return;
+      const cur = wasm.esp32sim_cycles(emu);
+      if (linkPacing.update(m, loopGeneration, cur, CPU_HZ)) {
+        // If the UI was suspended, don't burst through seconds of catch-up.
+        const baseline = performance.now() - cur / CPU_HZ * 1000;
+        if (baseline - t0 > 2 * LINK_INTERVAL_MS) { t0 = baseline; resyncs++; }
+        loop();
+      }
+      return;
+    }
     if (m.op === 'frame-ack') {
       if (!frameAck) return;
       framesInFlight = Math.max(0, framesInFlight - 1);

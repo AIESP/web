@@ -1,3 +1,4 @@
+import {shareLinkClock} from './linked-clock.js';
 import {controlInput} from './control-input.js';
 // Stable automation surface shared by coding agents and the human interface.
 import { encodeScene } from './catalog.js';
@@ -156,6 +157,7 @@ export function installAutomation(runtime, { target = globalThis.window, assembl
       return url.href;
     },
   });
+  shareLinkClock(runtime,api);
   Object.defineProperty(target, 'espTester', { value: api, configurable: true, enumerable: true, writable: false });
   return api;
 }

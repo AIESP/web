@@ -20,3 +20,38 @@ export function createPacing() {
     },
   };
 }
+
+// Pairwise logical-radio pacing bounds the *advance* of each running guest,
+// without changing its clock rate, resetting its cycle count or changing any
+// firmware timeout. Old grants cannot revive a paused/replaced worker.
+export const LINK_INTERVAL_MS=25;
+export function createLinkPacing(){
+  let fence=null;
+  return {
+    update({action,id,turn},generation,cycle,hz){
+      if(action==='join'&&Number.isSafeInteger(id)&&id>0){
+        const wake=fence?.generation===generation&&fence.waiting;
+        const interval=Math.round(hz*LINK_INTERVAL_MS/1000);
+        fence={id,generation,interval,limit:cycle+interval,turn:0,waiting:false};
+        return wake;
+      }
+      if(!fence||fence.generation!==generation||fence.id!==id)return false;
+      const wake=fence.waiting;
+      if(action==='leave')fence=null;
+      else if(action==='advance'&&wake&&turn===fence.turn){
+        fence.limit+=fence.interval;
+        fence.turn++;
+        fence.waiting=false;
+      }else return false;
+      return wake;
+    },
+    limit(generation,target){
+      return fence?.generation===generation?Math.min(target,fence.limit):target;
+    },
+    reached(generation,cycle){
+      if(fence?.generation!==generation||cycle<fence.limit||fence.waiting)return null;
+      fence.waiting=true;
+      return {id:fence.id,turn:fence.turn};
+    },
+  };
+}
