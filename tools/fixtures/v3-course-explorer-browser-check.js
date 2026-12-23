@@ -65,7 +65,9 @@ async page=>{
   await wait(id=>aiespWorkbench.playground.observe().active.scenarioId===id&&aiespWorkbench.playground.vehicleSample().ready,junction);
   const applied=await snap();
   check(applied.rev>preview.rev&&Math.abs(applied.vehicle[0]-146.75)<.01&&Math.abs(applied.vehicle[2]+160)<.01,'spawn not applied');
-  check((await page.locator('.v3-lap-launch').innerText()).includes('切到定圆区'),'a lap would move to a different test pad');
+  const launch=page.locator('.v3-drive-actions .v3-road-launch');
+  check(await launch.isVisible()&&await launch.getAttribute('data-route')==='road-series'&&
+    (await launch.getAttribute('title')).includes('重新定位'),'a road series would reset each start');
   await open();
   await search.fill('路口');
   await modal.locator('[data-scenario-id="'+signal+'"]').click();

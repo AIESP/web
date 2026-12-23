@@ -1,4 +1,8 @@
 import {hairpinCourse as bend} from './hairpin-course.js';
+import {confirmedRoad,formatRoad,isRoadTest,lapTitle,outcomeLabel,roadCaseRows,roadMeasurements,roadReasons}
+  from '../examples/stackoma-v6/road-ui-results.js';
+
+export {isRoadTest,lapTitle};
 
 const isBend=s=>(s?.scenarioId??s?.plannedOnStart?.scenarioId)===bend.id;
 const bendReasons={
@@ -46,25 +50,72 @@ const reasons={
 };
 
 export function lapProblem(s,tr){
+  if(['road-series','hairpin','grade-control'].includes(s.scenarioId??s.plannedOnStart?.scenarioId)&&
+      (s.reason||s.block)==='old-firmware')return tr('坡道测试需要两块主控都支持驻坡和爬坡指令。用新版示例新建项目会保留原项目和固件。',
+        'Hill tests require PARK and CLIMB on both controllers. A new example preserves the original project and firmware.');
+  if(isRoadTest(s)&&s.stage==='passed'&&!confirmedRoad(s)){
+    return tr('实测记录不完整，无法确认通过。','Incomplete measurements. Pass not verified.');
+  }
   const reason=s.reason||s.block;
-  const messages=isBend(s)&&Object.hasOwn(bendReasons,reason)?bendReasons:reasons;
-  const text=reason==='drive-fault'&&Object.hasOwn(driveFaultReasons,s.driveFaultReason)?
-    tr(...driveFaultReasons[s.driveFaultReason]):tr(...(Object.hasOwn(messages,reason)?messages[reason]:reasons.runtime));
-  return text+(s.stopped?tr(' 已停稳。',' Stopped.'):s.driveIssued?tr(' 请检查底盘是否停稳。',' Check that the chassis stopped.'):'');
+  const current=s.scenarioId==='road-series'&&s.currentResult?s.currentResult:s;
+  if(reason==='cancelled'&&current!==s&&confirmedRoad(current)){
+    return tr('本段已停稳，在下一段发车前中止。','Stopped at the end of this section. Cancelled before the next start.');
+  }
+  const messages=isRoadTest(s)&&Object.hasOwn(roadReasons,reason)?roadReasons:
+    isBend(s)&&Object.hasOwn(bendReasons,reason)?bendReasons:reasons;
+  const text=reason==='drive-fault'&&Object.hasOwn(driveFaultReasons,current.driveFaultReason)?
+    tr(...driveFaultReasons[current.driveFaultReason]):tr(...(Object.hasOwn(messages,reason)?messages[reason]:reasons.runtime));
+  if(isRoadTest(s)&&current.driveIssued===false&&s.stage!=='idle'){
+    if(reason==='lane-departure')return tr('起点车身超出车道，未发车。','The vehicle was outside its lane at the start. No drive was issued.');
+    return tr('未发车。','Did not start. ')+text;
+  }
+  const stopped=current.stopped&&(!isRoadTest(s)||current.wheelStopConfirmed);
+  return text+(stopped?tr(' 已停稳。',' Stopped.'):current.driveIssued?tr(' 请检查底盘是否停稳。',' Check that the chassis stopped.'):'');
+}
+
+export function roadRows(s,tr){
+  return roadCaseRows(s,tr,lapProblem);
+}
+
+function roadEvidence(s,tr){
+  const title=lapTitle(s,tr),series=(s.scenarioId??s.plannedOnStart?.scenarioId)==='road-series';
+  const rows=roadRows(s,tr);
+  if(s.stage==='idle'){
+    if(!s.canStart)return [lapProblem(s,tr)];
+    return [tr('仿真 → 场景 → ','Simulate → Scene → ')+title+(series?
+      tr('，依次测试 5 段道路，每段重新定位。',' runs five tests, resetting at each start.'):
+      tr(' → 跑单项，自动定位到该段起点。',' → Run test resets to this start.'))];
+  }
+  if(s.active){
+    const index=series?s.caseIndex:0;
+    return [[title,series?(index+1)+'/'+rows.length+' '+rows[index]?.label:'',
+      s.stage==='switching'?tr('重新定位','Repositioning'):s.stage==='paused'?tr('已暂停','Paused'):tr('进行中','Running')].filter(Boolean).join(' · ')];
+  }
+  const valid=confirmedRoad(s),verdict=valid?tr('通过','Passed'):s.stage==='interrupted'?tr('已中止','Interrupted'):tr('未通过','Not passed');
+  const lines=[title+(series&&valid?'':' · '+verdict)+(series?' · '+rows.filter(row=>row.outcome==='passed').length+'/'+rows.length+tr(' 项通过',' passed'):'')];
+  if(!valid)lines.push(lapProblem(s,tr));
+  if(series)lines.push(...rows.map(row=>[row.label,row.assessment?.vehicleScale?row.assessment.vehicleScale+'×':'',
+    outcomeLabel(row.outcome,tr),row.detail].filter(Boolean).join(' · ')));
+  else if(valid)lines.push(rows[0].detail);
+  if(valid)lines.push(tr('含制动 ','Including braking ')+formatRoad(s.totalSimTimeS,'s')+
+    tr(' · 场地里程 ',' · Course ')+formatRoad(s.totalCourseDistanceM,'m')+(series?'':' ('+s.vehicleScale+'×)')+
+    tr(' · 四轮停稳，仿真已暂停',' · Wheel stop verified, simulation paused'));
+  return lines;
 }
 
 // Tool cards stay visible even if the next model turn is empty. Derive their
 // text from this call only, never from the current or a previous project.
 export function lapEvidence(s,tr){
   if(!s)return [];
-  if(s.stage==='idle'&&s.canStart&&isBend(s))return [tr('仿真 → 场景 → 跑发卡弯，自动选择平地试验区。','Simulate → Scene → Run hairpin selects the flat test pad automatically.')];
-  if(s.stage==='idle'&&s.canStart)return [tr('仿真 → 场景 → 跑一圈，自动选择场地。','Simulate → Scene → Run one lap selects the course automatically.')];
   if(s.stage==='idle'&&s.block==='old-firmware'){
     const id=s.currentCourse?.playgroundId;
     const path=id&&id!=='ground'?tr('项目 → 新建项目 → Stackoma V6','Project → New → Stackoma V6'):
-      tr('仿真 → 场景 → ','Simulate → Scene → ')+(id==='ground'?tr('新建绕圈示例','New lap example'):tr('用新版示例新建项目','New example project'));
+      tr('仿真 → 场景 → ','Simulate → Scene → ')+(id==='ground'&&!isRoadTest(s)?tr('新建绕圈示例','New lap example'):tr('用新版示例新建项目','New example project'));
     return [lapProblem(s,tr),path];
   }
+  if(isRoadTest(s))return roadEvidence(s,tr);
+  if(s.stage==='idle'&&s.canStart&&isBend(s))return [tr('仿真 → 场景 → 平地发卡弯 → 跑单项。','Simulate → Scene → Flat hairpin → Run test.')];
+  if(s.stage==='idle'&&s.canStart)return [tr('仿真 → 场景 → 定圆 → 跑单项。','Simulate → Scene → Circle → Run test.')];
   if(s.stage==='failed'||s.stage==='interrupted'||(s.stage==='idle'&&s.block))return [lapProblem(s,tr)];
   if(isBend(s)){
     if(!confirmedLap(s))return [];
@@ -82,6 +133,7 @@ export function lapEvidence(s,tr){
 }
 
 export function confirmedLap(s){
+  if(isRoadTest(s))return confirmedRoad(s);
   if(s?.stage!=='passed'||s.passed!==true||s.reason||s.stopped!==true||s.wheelStopConfirmed!==true||
       ![s.lapTimeS,s.lapDistanceM].every(Number.isFinite)||s.lapTimeS<=0||s.lapDistanceM<=0)return false;
   if(!isBend(s))return (s.scenarioId===undefined||s.scenarioId==='circle-lap')&&Number.isFinite(s.fromStartM);
@@ -102,6 +154,13 @@ export function confirmedLap(s){
 // unscaled distance at the line excludes the braking distance.
 export function lapReadings(s,tr){
   if(!confirmedLap(s))return [];
+  if(s.scenarioId==='road-series')return [
+    [tr('累计仿真用时','Total sim time'),formatRoad(s.totalSimTimeS,'s')],
+    [tr('累计场地里程','Total course distance'),formatRoad(s.totalCourseDistanceM,'m')],
+    [tr('累计原尺寸里程','Total native distance'),formatRoad(s.nativeTotalDistanceM,'m',3)],
+    ...roadRows(s,tr).map(row=>[row.label+' · '+row.assessment.vehicleScale+'×',row.detail]),
+  ];
+  if(isRoadTest(s))return roadMeasurements(s,tr);
   const scale=Number.isFinite(s.vehicleScale)?' · '+s.vehicleScale+'×':'';
   const hairpin=isBend(s);
   return [
@@ -121,8 +180,18 @@ export function lapReadings(s,tr){
 // Ground the model in the same crossing and parking measurements as the UI.
 // In a finished trial speedMps is a near-zero sample taken at rest.
 export function lapModelNote(s,chinese){
-  if(!confirmedLap(s))return '';
   const tr=(zh,en)=>chinese?zh:en;
+  if(isRoadTest(s)&&s.stage==='idle')return [
+    ...lapEvidence(s,tr),
+    tr('尚未发车。用户只询问准备情况时，说明能否运行及原因。不要自动切换项目。',
+      'No drive started. For a readiness question, explain whether the test can run and why. Do not switch projects automatically.'),
+  ].join('\n');
+  if(isRoadTest(s))return [
+    ...lapEvidence(s,tr),
+    tr('仿真器根据底盘位姿引导双主控固件。每段在起点重新定位，按项计量。按各项比例读取里程，区分未执行和未通过，只报告本次核实的结果，勿自行再次发车。',
+      'The simulator guides both controllers from chassis pose. Each section starts from a separate reset and uses its own scale. Distinguish skipped from failed tests. Report only verified results from this call. Do not start another run.'),
+  ].join('\n');
+  if(!confirmedLap(s))return '';
   const average=(s.lapDistanceM/s.lapTimeS).toFixed(3);
   return [
     isBend(s)?tr('平地右转发卡弯，仿真器根据底盘位姿引导固件转向。','Flat right hairpin. The simulator guides the firmware using the chassis pose.'):

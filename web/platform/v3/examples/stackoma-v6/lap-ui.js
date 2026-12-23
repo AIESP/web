@@ -1,7 +1,8 @@
 import {circleCourse as course} from '../../playground/circle-course.js';
 import {hairpinCourse as bend,hairpinPoint,hairpinPath} from '../../playground/hairpin-course.js';
 import {runLapFromUi} from '../../../stackoma-lap-entry.js';
-import {confirmedLap,lapProblem} from '../../playground/lap-result.js';
+import {createRoadLauncher,createRoadPanel} from './road-ui.js';
+import {confirmedLap,isRoadTest,lapProblem} from '../../playground/lap-result.js';
 import {legacyStackomaLap} from './lap-run.js';
 
 const stages={
@@ -64,38 +65,23 @@ export function lapCsv(points,scenarioId=course.id){
 export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,project}){
   const doc=bar.ownerDocument,win=doc.defaultView;
   const scene=workbench.mounts.sceneEmpty;
-  const title=tr('跑一圈','Run one lap');
-  const hairpinTitle=tr('跑发卡弯','Run hairpin');
+  const title=tr('定圆','Circle');
+  const hairpinTitle=tr('平地发卡弯','Flat hairpin');
   const hairpinHint=tr('切换到平地发卡弯，直行 16 m，右转 180°，再直行 16 m。过线停稳后暂停仿真。',
     'Reset to the flat hairpin. Drive 16 m, turn right 180°, then drive 16 m. Brake and pause after crossing.');
   const description=tr('切换到定圆试验区，按 10 倍比例从起点发车，过线停稳后暂停仿真。',
     'Reset to the circular test pad at 10× scale. Brake at the finish and pause the simulation.');
   const upgrade=tr('用新版示例新建项目','New example project');
-  const keep=tr('当前示例缺少绕圈固件。新建项目会保留原项目和固件。','This example lacks guided steering. A new copy preserves your original project and firmware.');
-  let state=lap.status(),dismissed=false,manual=false,legacy=false;
-  function start(scenarioId){
-    dismissed=false;
-    return runLapFromUi({execute,controller:project,lap,scenarioId});
+  let state=lap.status(),dismissed=false,manual=false,starting=false,stopping=false;
+  async function start(scenarioId){
+    if(manual||state.active||starting)return;
+    starting=true;
+    try{return await runLapFromUi({execute,controller:project,lap,scenarioId});}
+    finally{starting=false;render();}
   }
   const createExample=()=>workbench.newLapProject();
-  const begin=()=>legacy?createExample():start(course.id);
-  const turn=()=>start(bend.id);
-  const run=button(title,begin,'v3-button v3-primary v3-lap-launch');
-  const hairpinRun=button(hairpinTitle,turn,'v3-button v3-hairpin-launch');
-  hairpinRun.title=hairpinHint;
-  actions.prepend(run,hairpinRun);
-  const invite=create('div',null,'v3-lap-invite'),copy=create('div');
-  const launch=button(title,begin,'v3-button v3-primary');
-  const prompt=create('strong'),hint=create('span');
-  copy.append(prompt,hint);
-  launch.dataset.route=course.id;
-  const hairpinLaunch=button(hairpinTitle,turn);
-  hairpinLaunch.title=hairpinHint;
-  hairpinLaunch.dataset.route=bend.id;
-  const options=create('div',null,'v3-lap-options');
-  options.append(launch,hairpinLaunch);
-  invite.append(plotRoute(doc).svg,copy,options);
-  scene?.querySelector('.v3-course-intro')?.after(invite);
+  const launcher=createRoadLauncher({scene,actions,create,button,tr,start,newExample:createExample,
+    reopen:()=>{dismissed=false;render();close.focus();}});
   const panel=create('div',null,'v3-lap-panel');
   let map=plotRoute(doc);
   const summary=create('div',null,'v3-lap-summary'),heading=create('strong'),sub=create('span');
@@ -117,28 +103,35 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
   const timer=metric(tr('仿真用时','Sim time')),distance=metric(tr('场地里程','Course')),
     error=metric(tr('最大偏差','Max error')),delta=metric(tr('车速','Speed'));
   const controls=create('div',null,'v3-lap-actions');
-  const stop=button(tr('停车','Stop'),()=>execute('playground_lap_stop',{scope:'lap'}),'v3-button v3-lap-stop');
+  const stop=button(tr('停车','Stop'),async()=>{
+    if(!state.active||stopping)return;
+    stopping=true;render();
+    try{await execute('playground_lap_stop',{scope:'lap'});}
+    finally{stopping=false;render();}
+  },'v3-button v3-lap-stop');
   const rerun=button(tr('再跑一圈','Run again'),()=>start(state.scenarioId),'v3-button v3-primary');
   const alternate=button(hairpinTitle,()=>start(state.scenarioId===bend.id?course.id:bend.id),'v3-button v3-lap-alternate');
   const resume=button(tr('继续','Resume'),()=>execute('run_start'),'v3-button v3-primary');
   const fresh=button(upgrade,createExample,'v3-button v3-primary');
   const restore=button(tr('恢复链路并重试','Reconnect and retry'),async()=>{
+    const initial=project.getContext().projectId,receipt=state;
     restore.disabled=true;
     try{
       await execute('run_radio_link',{id:'control-radio',enabled:true});
-      await start(state.scenarioId);
+      if(project.getContext().projectId===initial&&receipt===state)await start(receipt.scenarioId);
     }finally{restore.disabled=false;}
   },'v3-button v3-primary');
-  const save=button(tr('轨迹 CSV','Path CSV'),()=>{
-    const url=win.URL.createObjectURL(new win.Blob([lapCsv(lap.trace(),state.scenarioId)],{type:'text/csv'}));
-    const a=create('a');a.href=url;a.download='aiesp-'+state.scenarioId+'.csv';a.click();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);
-  });
+  function download(name,type,content){
+    const url=win.URL.createObjectURL(new win.Blob([content],{type}));
+    const a=create('a');a.href=url;a.download=name;a.click();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);
+  }
+  const save=button(tr('轨迹 CSV','Path CSV'),()=>download('aiesp-'+state.scenarioId+'.csv','text/csv',lapCsv(lap.trace(),state.scenarioId)));
   save.title=tr('导出轨迹与车速','Download trajectory and speed');
-  const close=button('×',()=>{dismissed=true;render();(launch.offsetWidth?launch:state.scenarioId===bend.id?hairpinRun:run).focus();},'v3-button v3-lap-close');
-  close.setAttribute('aria-label',tr('收起绕圈结果','Dismiss lap result'));
-  close.title=close.getAttribute('aria-label');
-  controls.append(resume,stop,fresh,restore,rerun,alternate,save,close);
-  panel.append(map.svg,summary,stats,controls,review);
+  const close=button('×',()=>{dismissed=true;render();launcher.focus();},'v3-button v3-lap-close');
+  controls.append(resume,stop,fresh,restore,rerun,alternate,save);
+  const roads=createRoadPanel({create,button,tr,controls,download});
+  controls.append(close);
+  panel.append(map.svg,summary,stats,roads.main,controls,review,roads.details);
   bar.append(panel);
   const fmt=(number,unit,digits=2)=>Number.isFinite(number)?number.toFixed(digits)+' '+unit:'—';
   const put=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
@@ -166,9 +159,11 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
     const hasTrack=s.samples>1,done=!s.active;
     const isFailure=s.stage==='failed'||s.stage==='interrupted';
     const old=s.reason==='old-firmware'||s.reason==='unsupported';
-    const blocked=manual||s.active;
-    invite.hidden=bar.hidden||showing;
-    run.disabled=launch.disabled=hairpinLaunch.disabled=hairpinRun.disabled=rerun.disabled=alternate.disabled=blocked;
+    const road=isRoadTest(s),series=s.scenarioId==='road-series';
+    const blocked=manual||s.active||starting||stopping;
+    launcher.render({blocked,hidden:bar.hidden||showing,hasReport:road&&done&&s.stage!=='idle'});
+    rerun.disabled=alternate.disabled=blocked;
+    roads.render(showing&&road?s:null);
     panel.hidden=!showing;
     toggle.hidden=!showing||!hairpin||!confirmedLap(s);
     sub.hidden=!toggle.hidden;
@@ -181,30 +176,36 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
     }
     bar.classList.toggle('v3-lap-visible',showing);
     if(!showing)return;
-    panel.dataset.phase=s.stage;
+    panel.dataset.phase=s.stage==='passed'&&!confirmedLap(s)?'failed':s.stage;
     panel.dataset.route=s.scenarioId;
+    panel.dataset.active=String(!!s.active);
+    panel.classList.toggle('v3-road-panel',road);
+    map.svg.toggleAttribute('hidden',road);summary.hidden=road;stats.hidden=road||!hasTrack;
+    stop.hidden=done;
+    resume.hidden=s.stage!=='paused';resume.disabled=stopping;
+    stop.disabled=stopping||!road&&s.stage==='braking';
+    put(stop,stopping?tr('正在中止','Stopping'):series?tr('中止联测','Stop tests'):
+      ['checking','loading','starting','positioning','preparing'].includes(s.stage)?tr('取消','Cancel'):tr('停车','Stop'));
+    close.hidden=!done;
+    fresh.hidden=!done||!old;
+    const current=s.currentResult??s;
+    const stopPending=current.driveIssued&&(!current.stopped||!current.wheelStopConfirmed);
+    restore.hidden=!done||s.reason!=='link-down'||stopPending;
+    rerun.hidden=!done||old||stopPending||!!s.reason&&['link-down','manual-drive','other-venue','recording'].includes(s.reason);
+    put(rerun,series?tr('重跑联测','Rerun all'):isFailure?tr('重试','Retry'):road||hairpin?tr('再跑一次','Run again'):tr('再跑一圈','Run again'));
+    alternate.hidden=road||!done||!confirmedLap(s);
+    put(alternate,hairpin?title:hairpinTitle);
+    alternate.title=hairpin?description:hairpinHint;
+    close.title=road?tr('收起路测结果','Dismiss road test results'):hairpin?tr('收起发卡弯结果','Dismiss hairpin result'):tr('收起绕圈结果','Dismiss lap result');
+    close.setAttribute('aria-label',close.title);
+    save.hidden=road||!done||!hasTrack;
+    if(road)return;
     if(map.svg.getAttribute('data-route')!==s.scenarioId){
       const previous=map.svg;
       map=plotRoute(doc,hairpin);
       previous.replaceWith(map.svg);
     }
     map.draw(lap.trace(),s.checkpoints);
-    stats.hidden=!hasTrack;
-    stop.hidden=done;
-    resume.hidden=s.stage!=='paused';
-    stop.disabled=s.stage==='braking';
-    put(stop,['checking','loading','starting','positioning','preparing'].includes(s.stage)?tr('取消','Cancel'):tr('停车','Stop'));
-    close.hidden=!done;
-    fresh.hidden=!old;
-    restore.hidden=!done||s.reason!=='link-down';
-    rerun.hidden=!done||old||s.driveIssued&&!s.stopped||!!s.reason&&['link-down','manual-drive','other-venue','recording'].includes(s.reason);
-    put(rerun,isFailure?tr('重试','Retry'):hairpin?tr('再跑一次','Run again'):tr('再跑一圈','Run again'));
-    alternate.hidden=!done||!confirmedLap(s);
-    put(alternate,hairpin?title:hairpinTitle);
-    alternate.title=hairpin?description:hairpinHint;
-    close.title=hairpin?tr('收起发卡弯结果','Dismiss hairpin result'):tr('收起绕圈结果','Dismiss lap result');
-    close.setAttribute('aria-label',close.title);
-    save.hidden=!done||!hasTrack;
     const phase=s.stage==='failed'&&!s.driveIssued?tr('未发车','Did not start'):
       hairpin&&s.stage==='passed'?tr('发卡弯通过','Hairpin passed'):
       hairpin&&s.stage==='paused'?tr('发卡弯已暂停','Hairpin paused'):
@@ -239,20 +240,9 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
     const config=value.workspace.playground;
     // Offer a separate example before starting either guest of a known old
     // project. A custom firmware still goes through the live protocol check.
-    legacy=legacyStackomaLap(value);
-    put(prompt,legacy?tr('定圆绕圈 · 旧版示例','Guided lap · older example'):tr('双主控路线测试','Two-controller driving tests'));
-    put(hint,legacy?keep:tr('定圆约 40 秒，平地发卡弯约 56 秒。自动装载固件，通过 3 个检查点后停车并暂停。','Circle ≈ 40 s, flat hairpin ≈ 56 s. Loads firmware, passes three gates, then brakes and pauses.'));
-    put(launch,legacy?upgrade:title);
-    const switchPad=config?.id==='ground'&&config.scenarioId&&config.scenarioId!==course.id;
-    put(run,legacy?tr('新建绕圈示例','New lap example'):switchPad?tr('切到定圆区跑一圈','Switch to lap pad'):title);
-    run.classList.toggle('v3-primary',!switchPad);
-    run.title=launch.title=legacy?keep:description;
-    run.hidden=!!config&&config.id!=='ground';
-    hairpinRun.hidden=run.hidden||legacy;
-    hairpinLaunch.hidden=legacy;
-    hairpinRun.classList.toggle('v3-primary',config?.scenarioId===bend.id&&!legacy);
-    invite.hidden=bar.hidden||state.active||!dismissed&&state.stage!=='idle';
-    if(!state.active&&state.stage!=='idle'&&config?.scenarioId!==state.scenarioId&&state.samples)dismissed=true;
+    launcher.refresh(value,legacyStackomaLap(value),legacyStackomaLap(value,'road-series'));
+    const current=state.currentScenarioId??state.scenarioId;
+    if(!state.active&&state.stage!=='idle'&&config?.scenarioId!==current&&state.samples)dismissed=true;
     render();
   }
   refresh(project.get());
@@ -261,6 +251,6 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
     busy(value){if(value!==manual){manual=value;render();}},
     refresh,
     clear(){if(!state.active){dismissed=true;render();}},
-    dispose(){invite.remove();panel.remove();run.remove();hairpinRun.remove();},
+    dispose(){launcher.dispose();panel.remove();},
   };
 }
