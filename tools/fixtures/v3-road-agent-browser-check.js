@@ -7,8 +7,9 @@ async page=>{
   const view='playground_view',configure='playground_configure',selection=()=>call('playground_status',{scope:'selection'});
   const changes=[drive,stop,configure,'run_start','run_restart','run_send_serial','firmware_load','project_save','project_write_file','project_create'];
   const search=['tool_search',{names:changes}];
-  const cases=['hairpin','s-bend','double-lane-change','grade-control','lead-braking'];
   await page.waitForFunction(()=>!!window.aiespWorkbench?.playground?.lap);
+  const cases=await page.evaluate(async()=>(await import('./v3/examples/stackoma-v6/road-run-ids.js')).roadScenarioIds);
+  const names=await page.evaluate(async()=>(await import('./v3/examples/stackoma-v6/road-titles.js')).roadTitles);
   await page.getByRole('button',{name:'仿真',exact:true}).click();
   const project=()=>page.evaluate(()=>{const p=aiespWorkbench.getProject();return {id:p.projectId,revision:p.revision};});
   const start='signalised-junction',id='ground';
@@ -67,6 +68,21 @@ async page=>{
     if(readiness['road-series']==='old-firmware'){
       check(!scoped.canStart&&scoped.block==='old-firmware'&&query[1].content.includes('驻坡'),'Old firmware warning missing');
     }else check(scoped.canStart&&query[1].content.includes('道路联测'),'Road series instructions missing');
+    check(query[0].system.includes(cases.join(', ')),'The model did not receive the configured order');
+    const previews=[];
+    for(const scenarioId of cases){
+      if(!['straight-lane','pedestrian-crosswalk','bridge-deck','tunnel-entry'].includes(scenarioId))continue;
+      const title=names[scenarioId][0];
+      const logs=await run('查看上次跑'+title+'的记录。',[[status,{}],search,[null,'尚无记录。']]);
+      check(JSON.parse(logs[1].content.split('\n')[0]).value.plannedOnStart?.scenarioId===scenarioId,'Incorrect history scope '+title);
+      await run('只预览'+title+'，不要发车。',[[view,{scenarioId}],search,[null,'仅预览场地。']]);
+      const shown=await selection();
+      check(shown.presentation.selection.previewId===scenarioId&&shown.active.scenarioId===start,'Preview changed the start '+title);
+      previews.push(scenarioId);
+    }
+    for(const prompt of ['跑一圈，测试行人遮挡','Run a lap under the bridge']){
+      await run(prompt,[search,[null,'这里没有对应的自动驾驶测试。']]);
+    }
     const preview=await run('只预览山地发卡弯，不改起点。',[
       [view,{scenarioId:'hairpin-turn'}],[view,{scenarioId:'hairpin'}],['playground_status',{scope:'selection'}],
       search,[null,'仅预览山地发卡弯。']]);
@@ -100,7 +116,7 @@ async page=>{
     check(before.id===after.id&&after.revision===before.revision+1&&last.stage==='idle'&&!last.active&&
       await page.locator('.v3-runtime-controls').getByRole('button',{name:/^▶ 启动/}).isEnabled(),
       'Only the one requested start may have changed');
-    return {readiness,preview:peek.presentation.selection.previewId,applied:applied.active.scenarioId,
+    return {readiness,previews,preview:peek.presentation.selection.previewId,applied:applied.active.scenarioId,
       revisionChange:after.revision-before.revision,stage:last.stage,blockedWrongDrive:true};
   }finally{await page.unroute(url+'/**',handle);}
 }

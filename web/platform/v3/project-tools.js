@@ -580,7 +580,7 @@ export function registerWorkbenchTools({
     return current?.recording||current?.replaying;
   };
   const guidedRoute=option('road-series',...roadScenarioIds,'circle-lap','hairpin-turn');
-  add('playground_lap_run','Drive Stackoma V6 once, only on request. Use road-series for one lap (跑一圈, all five road tests with separate starts), hairpin for a mountain hairpin (发卡弯). Only explicit flat hairpin or circle practice uses hairpin-turn or circle-lap. Automatically loads both firmwares, guides by simulated pose and checks each stop. Wait for the receipt, never relaunch.',fields({scenarioId:guidedRoute},['scenarioId']),({scenarioId},tx)=>{
+  add('playground_lap_run','Drive Stackoma V6 once, only on request. Use road-series for one lap (跑一圈, all configured road tests with separate starts), hairpin for a mountain hairpin (发卡弯). Only explicit flat hairpin or circle practice uses hairpin-turn or circle-lap. Automatically loads both firmwares, guides by simulated pose and checks each stop. Wait for the receipt, never relaunch.',fields({scenarioId:guidedRoute},['scenarioId']),({scenarioId},tx)=>{
     const driver=lapDriver();
     if(timelineBusy())throw projectError('LAP_RECORDING','Finish the active timeline recording or wait for replay to end first.');
     // All setup effects share the outer transaction. Each advance is checked
@@ -594,7 +594,7 @@ export function registerWorkbenchTools({
       pause:()=>sceneChange(tx,()=>runtimes.pause()),
     }));
   },{mutates:true,advancesEpoch:true,capabilities:['workbench','multicontroller']});
-  add('playground_lap_status','Check readiness, progress or results without driving. Use road-series for all five cases, an individual scenarioId for one, or omit it for the current drive. During any active drive check the actual scenarioId. Check each result and the confirmed stop before reporting a pass.',fields({scenarioId:guidedRoute}),({scenarioId})=>{
+  add('playground_lap_status','Check readiness, progress or results without driving. Use road-series for all configured cases, an individual scenarioId for one, or omit it for the current drive. During any active drive check the actual scenarioId. Check each result and the confirmed stop before reporting a pass.',fields({scenarioId:guidedRoute}),({scenarioId})=>{
     const status=lapDriver().status(scenarioId);
     if(!status.available)return status;
     if(!status.active&&timelineBusy()){status.canStart=false;status.block='timeline-recording';}

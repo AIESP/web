@@ -8,10 +8,11 @@ import {taskFocus,createToolDiscovery} from '../web/platform/v3/agent/tool-disco
 import {taskInstructions} from '../web/platform/v3/agent/task-instructions.js';
 import {recordCheck,reviewChecks} from '../web/platform/v3/agent/check-review.js';
 import {workbenchUsageOptions} from '../web/platform/v3/agent/usage.js';
+import {roadScenarioIds as cases} from '../web/platform/v3/examples/stackoma-v6/road-run-ids.js';
 
 const wasmBytes=await readFile(new URL('../web/platform/v3/agent/wasm/aiesp_agent_wasm_bg.wasm',import.meta.url));
-const cases=['hairpin','s-bend','double-lane-change','grade-control','lead-braking'];
 const routes=['road-series',...cases,'circle-lap','hairpin-turn'];
+const moreRoads={'straight-lane':'直道保持','pedestrian-crosswalk':'斑马线让行','bridge-deck':'高架桥面','tunnel-entry':'穿越隧道'};
 const run='playground_lap_run',status='playground_lap_status',stop='playground_lap_stop';
 const configure='playground_configure',view='playground_view';
 const changes=[run,stop,configure,'run_start','run_restart','run_send_serial','project_save','project_download_zip','project_write_file'];
@@ -25,10 +26,16 @@ test('explicit drives bind one route in both languages, including both named pra
     'road-series':['让 Stackoma 跑一圈','让小车在原来的场地跑一圈，完成多个 case','执行道路联测','跑完整套道路测试',
       'Drive one lap with Stackoma.','Run the road tests and report the results.','Run road-series',
       '跑一圈，检查是否通过。','跑一圈试试，汇报每个 case 的用时','跑一圈，告诉我用了多少秒',
-      '跑一圈，包含发卡弯、连续 S 弯、双移线、坡道起步和前车急刹','Run the road tests and report how long each took.'],
+      '让 Stackoma 跑 '+cases.length+' 个 case','Run all '+cases.length+' road tests',
+      ...(cases.length>1?['跑一圈，包含'+cases.join('、')]:[]),'Run the road tests and report how long each took.'],
+    'straight-lane':['跑个直道','测试直道保持','试试直线保持','Run straight-lane','Drive straight','Run the straight lane keeping test'],
+    'pedestrian-crosswalk':['跑斑马线','测试斑马线让行','试试人行横道','跑一遍行人过街','Run pedestrian-crosswalk',
+      'Try the zebra crossing','Run the pedestrian crossing test','Test crosswalk yielding'],
+    'bridge-deck':['跑高架桥面','试试桥面通行','测试过桥','Run bridge-deck','Drive across the bridge','Cross the bridge'],
+    'tunnel-entry':['跑个隧道','测试穿越隧道','试试进入隧道','Run tunnel-entry','Drive through the tunnel','Go through a tunnel'],
     hairpin:['跑个发卡弯','带小车跑一次山路发夹弯','试试盘山公路发卡弯','Drive the mountain hairpin','Run a hairpin turn'],
     's-bend':['跑一下连续 S 弯','让车试跑 S 形弯','Run an S-bend','Drive the S curve'],
-    'double-lane-change':['跑一次麋鹿测试','测试双移线','Run double-lane-change','Try the moose test'],
+    'double-lane-change':['跑一次麋鹿测试','测试双移线','Run double-lane-change','Try the moose test','Run the double lane change test'],
     'grade-control':['测试坡道起步','运行上下坡测试','Run grade-control','Try the hill start'],
     'lead-braking':['跑一遍前车急刹','测试前车紧急制动','Run the lead vehicle braking test','Run lead-braking'],
     'circle-lap':['跑一次定圆','让车绕圈后停车','Drive one lap in a circle','Run circle-lap'],
@@ -37,9 +44,39 @@ test('explicit drives bind one route in both languages, including both named pra
   for(const [id,values] of Object.entries(prompts))for(const prompt of values){
     const focus=taskFocus(prompt),d=createToolDiscovery(definitions,{prompt});
     assert.equal(focus.routeId,id,prompt);
+    if(!routes.includes(id)){
+      assert(!focus.driveRequested&&focus.readOnly&&focus.unavailable,prompt);
+      assert(!d.snapshot().enabledNames.includes(run),prompt);
+      continue;
+    }
     assert.equal(focus.driveRequested,true,prompt);
     assert(d.snapshot().enabledNames.includes(run),prompt);
     assert(taskInstructions(prompt,d,false).includes(JSON.stringify({scenarioId:id})),prompt);
+  }
+  assert(taskInstructions('Stackoma 跑一圈',null,false).includes(cases.join(', ')));
+  assert(!taskFocus('Stackoma 跑 '+(cases.length+1)+' 个 case').driveRequested);
+});
+
+test('new scene names, setup, previews, logs and neighbouring map entries never imply a drive',()=>{
+  for(const [id,name] of Object.entries(moreRoads)){
+    for(const prompt of [name,id,'只预览'+name+'，先别发车。','能不能跑'+name+'？','解释一下怎么跑'+name,
+      '先别跑'+name,'看看跑'+name+'的日志','Preview '+id,'Do not run '+id,'Check the previous '+id+' run logs']){
+      const f=taskFocus(prompt);
+      assert.equal(f.routeId,id,prompt);
+      assert(!f.driveRequested&&!f.stopOnly&&!f.setupOnly,prompt);
+    }
+    for(const prompt of ['只把起点设在'+name,'切到'+name+'，先不发车','Set the start to '+id+'. Do not drive.']){
+      const f=taskFocus(prompt);
+      assert(f.setupOnly&&!f.driveRequested&&!f.stopOnly,prompt);
+      assert.equal(f.startId,id,prompt);
+    }
+  }
+  for(const prompt of ['跑桥下通道','跑一圈，走高架桥下','跑桥面下方','跑跨海桥面','跑个行人遮挡','跑斑马线鬼探头',
+    '跑一圈，测试墙角遮挡行人','测试隧道内行驶','跑穿山隧道入口','跑隧道出口','跑个弯曲隧道','跑隧道定位丢失',
+    'Drive one lap under the bridge','Run the bridge underpass','Run the occluded pedestrian crossing',
+    'Run the mountain tunnel entry','Try the curved tunnel','Run the tunnel exit test','Run a lap with GNSS loss in the tunnel']){
+    const f=taskFocus(prompt);
+    assert(!f.driveRequested&&!f.setupOnly&&!f.stopOnly&&f.readOnly,prompt);
   }
 });
 
@@ -48,7 +85,7 @@ test('queries, explanations, planning, negative language and quoted actions are 
     'Stackoma 能跑一圈吗？','只问跑一圈需要什么条件','解释一下 Stackoma 跑一圈会做什么','查一下 S 弯跑过没有',
     '告诉我怎么跑坡道起步','展示上次跑一圈的成绩','上次跑发卡弯的结果','前车急刹的停车距离是多少',
     '跑一圈是什么意思','跑一圈是几个 case','只想了解跑一圈有什么作用','跑一圈的测试报告','先别让小车跑一圈','让小车跑一圈，保留原配置，先别发车','“跑个发卡弯”',
-    '只预览发卡弯，不要改起点','帮我看一下小车跑一圈的路线','跑一次山路发夹弯对向会车','跑个发卡弯和 S 弯',
+    '只预览发卡弯，不要改起点','帮我看一下小车跑一圈的路线','跑一次山路发夹弯对向会车','跑个平地发卡弯和 S 弯',
     'Give an example of how to run a lap.','Do not run the road tests.','Can you drive through the hairpin?',
     'Where does the hill start test run?','What was the time on the last lap?','Check the road series progress',
     'Preview the lead braking test only.','Show me the double-lane-change test results.','Read only: run a lap',
@@ -66,7 +103,7 @@ test('queries, explanations, planning, negative language and quoted actions are 
   }
 });
 
-test('the project command schema accepts only the eight supported IDs and checks recording before starting',async t=>{
+test('the command schema follows the configured tests and checks recording before starting',async t=>{
   const registry=createCommandRegistry({getContext:()=>({projectId:'bench',revision:1,epoch:2}),
     getCapabilities:()=>['workbench','multicontroller']});
   let armed=false,recording=true;
@@ -79,7 +116,8 @@ test('the project command schema accepts only the eight supported IDs and checks
   for(const name of [run,status]){
     const tool=registry.list().find(t=>t.name===name);
     assert.deepEqual(tool.inputSchema.properties.scenarioId.enum,routes);
-    for(const scenarioId of ['mountain-hairpin-meeting','unknown','all',null]){
+    for(const scenarioId of ['mountain-hairpin-meeting','underpass','occluded-pedestrian','tunnel-exit',
+      ...Object.keys(moreRoads).filter(id=>!cases.includes(id)),'unknown','all',null]){
       assert.equal((await registry.execute(name,{scenarioId})).error?.code,'INVALID_ARGUMENTS');
     }
   }
@@ -149,10 +187,30 @@ test('read-only tasks scope status and exclude writes from all searches and dire
   }
 });
 
+test('individual drives bind to the configured route and inactive or lookalike names offer no writes',async t=>{
+  for(const [scenarioId,name] of Object.entries(moreRoads)){
+    const enabled=cases.includes(scenarioId),args={scenarioId};
+    const steps=enabled?[[status,{}],[run,{scenarioId:'road-series'}],[run,args],[run,args]]:[['tool_search',{names:changes}]];
+    const f=harness(t,steps),session=await f.open(),prompt='跑个'+name;
+    assert.equal((await session.run(prompt)).status,'completed',prompt);
+    assert.deepEqual(f.calls,enabled?[[status,args],[run,args]]:[],prompt);
+    assert(f.requests.every(r=>!r.tools.some(n=>changes.includes(n)&&(!enabled||n!==run))),prompt);
+    if(enabled)assert.deepEqual(f.receipts.filter(r=>!r.ok).map(r=>r.error.code),['DRIVE_NOT_REQUESTED','DRIVE_NOT_REQUESTED']);
+  }
+  for(const prompt of ['在高架桥下跑一圈','Run the occluded pedestrian crossing test']){
+    for(const discover of [true,false]){
+      const f=harness(t,discover?[['tool_search',{names:changes}]]:[],{discover}),session=await f.open();
+      assert.equal((await session.run(prompt)).status,'completed',prompt);
+      assert.deepEqual(f.calls,[],prompt);
+      assert(f.requests.every(r=>!r.tools.some(n=>changes.includes(n))),prompt);
+    }
+  }
+});
+
 test('a preview cannot move the vehicle and a setup applies one requested ground start only',async t=>{
   const area=scenarioId=>({id:'ground',scenarioId,keepConditions:true});
   for(const [prompt,id] of [['只在山地发卡弯设起点，别启动','hairpin'],['把起点设在 S 弯','s-bend'],
-    ['仅设起点为道路联测','hairpin'],['Set the start for the lead braking test. Do not drive.','lead-braking']]){
+    ['仅设起点为道路联测',cases[0]],['Set the start for the lead braking test. Do not drive.','lead-braking']]){
     const f=harness(t,[['tool_search',{names:changes}],[configure,area('hairpin-turn')],
       [configure,{...area(id),vehicleScale:30}],[configure,area(id)],[configure,area(id)]]);
     const session=await f.open(),result=await session.run(prompt);
@@ -208,7 +266,9 @@ test('a model claim, an incomplete series or a previous pass cannot verify this 
   assert(check().warning);
   record(run,value);
   assert(!check()?.warning);
-  assert(reviewChecks(op,'道路联测全部通过。',tr).warning);
+  for(const claim of ['道路联测全部通过。','九项全部通过。','8/8 passed.','All seven road tests passed.','6 项测试通过。']){
+    assert(reviewChecks(op,claim,tr).warning,claim);
+  }
   const stopping={prompt:'停车'};
   recordCheck(stopping,{name:stop,ok:true,stage:'executed',value:{requested:true}});
   assert(reviewChecks(stopping,'已停稳。',tr).warning);

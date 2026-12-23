@@ -46,8 +46,8 @@ export function reviewChecks(operation,output,tr){
   if(summary?.warning||!output)return summary;
   const focus=taskFocus(operation.prompt);
   if(focus.lap){
-    const claimsPass=/(?:测试|联测|路测|各项|全部|五项|[1-5] 项|发[夹卡]弯|[sＳ] 弯|项目|路线|本次|本轮|跑一圈|已)(?:均|全部|都|已|成功)*通过(?!时|后|才)|\b(?:passed|completed successfully)\b/i.test(output);
-    const claimsSeries=/(?:道路联测|[五5]项(?:测试)?)(?:均|全部|都|已|成功)*通过|\b(?:road series|all (?:five|5) (?:cases|tests)) (?:have |has )?passed\b/i.test(output);
+    const claimsSeries=/(?:道路联测|整套|全套|(?:[两二三四五六七八九十]+|[2-9]|[1-9]\d+)\s*项|\d+\s*\/\s*\d+)\s*(?:道路)?(?:测试|路测)?(?:均|全部|都|已|成功)*通过(?!时|后|才)|\b(?:road[- ](?:series|tests|suite)|all (?:\w+ )?(?:road )?(?:cases|tests)|\d+\s*\/\s*\d+) (?:have |has )?passed\b/i.test(output);
+    const claimsPass=claimsSeries||/(?:测试|联测|路测|各项|全部|1\s*项|直道(?:保持)?|斑马线(?:让行)?|桥面|隧道|发[夹卡]弯|[sＳ]\s*弯|双移线|坡道起步|前车急刹|项目|路线|本次|本轮|跑一圈|已)(?:均|全部|都|已|成功)*通过(?!时|后|才)|\b(?:passed|completed successfully)\b/i.test(output);
     const verified=focus.driveRequested?operation.verifiedDrive:operation.verifiedHistory;
     if((focus.driveRequested||claimsPass)&&(!verified||focus.routeId&&verified!==focus.routeId)||
         claimsSeries&&verified!=='road-series')
