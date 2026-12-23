@@ -32,6 +32,14 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const feedback=createCourseFeedback({state,runtimes:services.runtimes,ingestSystem,ingestFlight,tr,
     onChange:reportState,onDisconnect:()=>clearVehicle('runtime')});
   const trials=createCourseTrials();
+  const vehicleListeners=new Set();
+  function publishVehicle(){
+    // Judge each published physics sample, including motion while a firmware
+    // acknowledgement is pending. No animation or wall-clock interpolation.
+    if(!vehicleListeners.size)return;
+    const sample=vehicleSample();
+    for(const listener of vehicleListeners)listener(sample);
+  }
   let lapActive=false;
   let trialPanel,trialVersion=0,trialContext=null,tracked=null;
   const cameraService=createPlaygroundCameras({document:doc,sceneView,state,vehiclePose,runtimes:services.runtimes,onError});
@@ -642,6 +650,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     state.body=scaleVehiclePose(body,state.config.vehicleScale);
     state.simTimeS=sample.timeS;
     trials.ingest(sample);
+    publishVehicle();
     if (!wasReady) reportState();
     publishTrial();
     updateTrackedVehicle();
@@ -663,7 +672,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const wasReady=trials.ready;
     state.body=scaleVehiclePose(body,state.config.vehicleScale);
     feedback.poses.set('primary',[body]);state.simTimeS=flight.guestTime;
-    trials.ingest(trialSample({timeS:flight.guestTime,body}));publishTrial();
+    trials.ingest(trialSample({timeS:flight.guestTime,body}));publishVehicle();publishTrial();
     if (!wasReady) reportState();
     updateTrackedVehicle();
     state.layer.setTime(state.simTimeS);
@@ -812,14 +821,21 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   // cloning the entire playground (lights, cameras, assets) at control rate.
   function vehicleSample(){
     const v=state.body?.linearVelocityMps;
+    const wheels=(feedback.poses.get(state.vehicleControllerId)??[])
+      .filter(body=>body.id?.startsWith('wheel-'))
+      .map(body=>({id:body.id,positionM:scaleVehiclePose(body,state.config.vehicleScale).positionM,rotation:body.rotation?.slice()}));
     return {id:state.config?.id,scenarioId:state.config?.scenarioId,scale:state.config?.vehicleScale,
       controllerId:state.vehicleControllerId,bodyId:state.vehicleBodyId,phase:state.phase,
       recording:trials.recording,recordingId:trials.recordingId,ready:trials.ready,timeS:state.simTimeS,assets:state.layer?.assetStatus,
       positionM:state.body?.positionM?.slice(),rotation:state.body?.rotation?.slice(),
-      speedMps:v?Math.hypot(v[0],v[2]):null};
+      wheels,traffic:feedback.selected()?.traffic,speedMps:v?Math.hypot(v[0],v[2]):null};
   }
   return {
     vehicleSample,setGuidedLapStage,
+    subscribeVehicle(listener){
+      vehicleListeners.add(listener);
+      return ()=>vehicleListeners.delete(listener);
+    },
     revealSettings(section){
       const box=section==='camera'?cameraBox:environmentBox;
       workbench.showResource('playground');
@@ -846,7 +862,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     observe,inspectCourse,viewCourse,resetStart,startTrial,finishTrial,readTrial,capture:cameraService.capture,captureRig:cameraService.captureRig,stream:cameraService.stream,
     injectCamera:cameraService.injectCamera,scanLidar:cameraService.scan,image:cameraService.image,
     dispose(){
-      disposed=true;feedback.clear();
+      disposed=true;vehicleListeners.clear();feedback.clear();
       offProject();offStage();offRuntimes();offPrimary();
       environment.dispose();conditionSets.dispose();rig.dispose();course.dispose();trialPanel?.dispose();trials.clear();
       closePreview();viewer.remove();closeFeeds();cameraService.dispose();
