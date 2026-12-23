@@ -63,12 +63,19 @@ test('a complete series reports only its own stop, gates and simulated measureme
   assert(!lapReadings(s.results[4],en).flat().join(' ').includes('From finish'));
   assert.match(lapModelNote(s,true),/5\/5 项通过/);
   assert.match(lapModelNote(s,false),/Wheel stop verified/);
+  s.results[1].releaseConfirmed=true;
+  s.results[1].startWheelAngleDeg=1.25;
+  const timing={controllers:[{id:'primary',startTimeS:1,endTimeS:25,dropped:0}],maxSteerGapS:.15,maxPoseGapMs:122};
+  s.results[1].guidanceFeedback={...timing,interruptMessage:'private',logs:'private'};
   const report=roadReport({...s,firmware:{private:true},project:{private:true}});
   assert.equal(report.passedCount,5);
   assert.equal(report.transition,'reset-start');
   assert.deepEqual(report.results.at(-1).gates,s.results.at(-1).gates);
   assert.equal(report.results.at(-1).lapEndpoint,'brake-trigger');
   assert.equal(report.results[0].lapEndpoint,'finish-line');
+  assert.equal(report.results[1].releaseConfirmed,true);
+  assert.equal(report.results[1].startWheelAngleDeg,1.25);
+  assert.deepEqual(report.results[1].guidanceFeedback,timing);
   assert(!JSON.stringify(report).includes('private'));
 });
 
@@ -82,6 +89,9 @@ test('no missing, duplicated, stale, contradictory or out-of-range evidence can 
     s=>s.results[0].metrics.turnDeg=90,s=>s.results[0].metrics.holdS=.8,s=>s.results[0].metrics.climbM=0,
     s=>s.results[1].gates.reverse(),s=>s.results[1].gates[1].offsetM=null,s=>s.results[1].gates[2].elapsedS=1,
     s=>s.results[1].metrics.envelope='chassis-box',s=>s.results[2].metrics.envelope=null,
+    s=>s.results[1].releaseConfirmed=false,s=>Object.assign(s.results[1],{releaseConfirmed:true,startWheelAngleDeg:6}),
+    s=>s.results[1].limits.minLaneClearanceM=null,s=>s.results[2].limits.minConeClearanceM=null,
+    s=>s.results[2].limits.minShiftM=null,s=>s.results[4].limits.minTriggerSpeedMps=null,s=>s.results[4].limits.minGapM=null,
     s=>s.results[1].metrics.minLaneClearanceM=0,s=>s.results[1].maxErrorM=.5,s=>s.results[2].metrics.minConeClearanceM=-.1,
     s=>s.results[2].metrics.maxShiftM=1,s=>s.results[2].metrics.returnErrorM=.5,s=>s.results[2].gates[3].id='wrong',
     s=>s.results[3].metrics.rollbackM=.3,s=>s.results[3].fromFinishM=1.2,s=>s.results[3].headingErrorDeg=null,
@@ -94,6 +104,10 @@ test('no missing, duplicated, stale, contradictory or out-of-range evidence can 
     assert.deepEqual(lapReadings(s,zh),[]);
     assert(!roadReport(s)?.passed);
   }
+  const total=fixture();total.samples--;
+  assert.equal(lapEvidence(total,zh)[0],'道路联测 · 结果待核实');
+  assert.match(lapEvidence(total,en)[1],/Incomplete measurements/);
+  assert.equal(roadReport(total).reason,'incomplete-evidence');
 });
 
 test('during motion and an interrupted drive, previous outcomes and skipped roads stay distinct',()=>{

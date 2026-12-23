@@ -76,7 +76,7 @@ test('lap tool cards distinguish the run, previous readiness, unconfirmed brakin
   const old={stage:'idle',block:'old-firmware'};
   assert.match(lapEvidence(old,zh)[0],/另存/);
   assert.match(lapEvidence(old,zh)[1],/用新版示例新建项目/);
-  assert.match(lapEvidence({...old,currentCourse:{playgroundId:'ground'}},en)[1],/New lap example/);
+  assert.match(lapEvidence({...old,currentCourse:{playgroundId:'ground'}},en)[1],/New example project/);
   assert.match(lapEvidence({...old,currentCourse:{playgroundId:'water'}},zh)[1],/新建项目 → Stackoma V6/);
   assert.match(lapEvidence({stage:'idle',canStart:true},zh)[0],/仿真 → 场景 → 定圆 → 跑单项/);
   assert.match(lapEvidence({stage:'failed',reason:'link-down',driveIssued:true},en)[0],/Reconnect.*Check that the chassis stopped/);
