@@ -120,7 +120,8 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
     if(!current)return {requested:false,reason:'no-active-lap',stopped:false};
     if(runRequestId!==undefined&&runRequestId!==current.requestId)return {requested:false,reason:'different-lap',stopped:false};
     current.cancel.abort();
-    return current.done.then(receipt=>({...receipt,requested:true}));
+    const job=current;
+    return Promise.resolve().then(()=>job.done).then(receipt=>({...receipt,requested:true}));
   }
   function run(operations){
     reset();
@@ -146,7 +147,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       show(seriesResult(results,result,'switching'));
       // Leave an interruptible boundary while both firmwares are paused.
       // A failed or unconfirmed stop can never advance to another start.
-      await wait(250);
+      await wait(1000);
       if(job.cancel.signal.aborted||ops.signal.aborted)return show(seriesResult(results,result,'interrupted','cancelled'));
       try{ops.check();}
       catch{return show(seriesResult(results,result,'interrupted','course-changed'));}
@@ -189,12 +190,12 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       target.waitFor({port:'uart0',serialIncludes,fromNow,timeoutMs,signal:abort});
     const sameRuntime=()=>sameProject()&&driveEpoch===project.getContext().epoch&&
       head===runtimes.get('primary')&&chassis===runtimes.get('chassis');
-    // Braking is independent of the caller's abort signal, but never sends
-    // input to a different project or to newly loaded firmware.
     function recordRest(s){
       if(Number.isFinite(s.speedMps)&&s.speedMps<=.06)stillSince??=s.timeS;
       else stillSince=null;
     }
+    // Braking is independent of the caller's abort signal, but never sends
+    // input to a different project or to newly loaded firmware.
     async function brake(){
       if(!sameRuntime())return false;
       const {status}=await head.observe();
@@ -216,7 +217,9 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         if(!sameRuntime())return false;
         if(road){
           const s=sample();
-          if(onCourse(s)&&s.recordingId===trialId)lap.braking(s);
+          // A failed observer must not prevent the independent stop command.
+          try{if(onCourse(s)&&s.recordingId===trialId)lap.braking(s);}
+          catch{reason??='runtime';}
         }
         await Promise.all([serial(head,stopLine(stopCommand),true,9_000,cancel.signal),send(stopCommand)]);
         if(!sameRuntime())return false;
@@ -343,8 +346,11 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         offPose?.();
         const ingest=s=>{
           if(!onCourse(s)||s.recordingId!==trialId||!sameRuntime())return;
-          lap.sample(s);
-          if(wheelStopConfirmed)recordRest(s);
+          try{
+            const trace=lap.sample(s);
+            if(trace.crossed&&!trace.failure)finish??=trace;
+            if(wheelStopConfirmed)recordRest(s);
+          }catch{fault??='runtime';reason??='runtime';}
         };
         if(courseView.subscribeVehicle)offPose=courseView.subscribeVehicle(ingest);
         else{
@@ -364,7 +370,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
             const reason=/state=3 reason=(\d+)\b/.exec(line);
             if(reason)driveFaultReason??=Number(reason[1]);
           }
-          if(/STACKOMA HEAD (?:drive interrupted|link expired|command timed out|STOP confirmed)/.test(line))
+          if(/STACKOMA HEAD (?:drive interrupted|link expired|command timed out|STOP confirmed|PARK confirmed)/.test(line))
             fault??='interrupted';
         }
       });
@@ -388,7 +394,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         if(performance.now()>end||performance.now()-changedAt>7000)throw issue('stalled');
         const trace=lap.sample(s);
         if(trace.failure)throw issue(trace.failure);
-        if(trace.crossed){finish=trace;break;}
+        if(trace.crossed){finish??=trace;break;}
         if(trace.speedMps>.1)lastMotion=s.timeS;
         if(s.timeS-lastMotion>3)throw issue('stalled');
         if(s.timeS-previous>=.18){

@@ -77,7 +77,7 @@ export function roadSteering({stationM,headingError,offsetM},route){
 
 export function createRoadMonitor(route){
   const {pathM,lengthM,scale,maxOffsetM,maxTimeS,headingToleranceDeg,trafficStop}=route;
-  const judge=route.createJudge?.(),points=[],gates=[];
+  const judge=route.createJudge?.(route),points=[],gates=[];
   let first,last,distanceM=0,farthest=0,maxErrorM=0,crossed=false,failure=null;
   const metrics={};
   function assess(verdict){

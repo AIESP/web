@@ -20,7 +20,7 @@ export function roadRoute(id){
 export function roadCriteria(course){
   return {gateCount:course.gates.length,maxAllowedErrorM:course.maxOffsetM,maxTimeS:course.maxTimeS,
     headingToleranceDeg:course.headingToleranceDeg,finishToleranceM:course.trafficStop?null:course.finishToleranceM,
-    limits:course.limits??{},stopCommand:course.park?'PARK':'STOP'};
+    limits:structuredClone(course.limits??{}),stopCommand:course.park?'PARK':'STOP'};
 }
 
 const round=value=>Number(value.toFixed(4));
