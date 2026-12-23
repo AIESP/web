@@ -27,7 +27,7 @@ import {loadCatalog, createDefaultScene, validateScene, encodeScene, decodeScene
 import {createPlatformRuntime, validateMergedImage} from './runtime.js';
 import {createDeviceStorage} from './device-storage.js';
 import {createSdCardStorage} from './sd-card-storage.js';
-import {lapControlsLocked,startStackomaLap} from './stackoma-lap-entry.js';
+import {assertLapControl,lapAutomationApi,lapControlsLocked,startStackomaLap} from './stackoma-lap-entry.js';
 import {inspectLocalBuild} from './local-firmware.js';
 import {isC5Board,isSramOnlyBoard,isS2Board,isS31Board,validateAppImage} from './app-image.js';
 import {installAutomation} from './automation.js';
@@ -90,6 +90,8 @@ let assemblyWorkbench,pageAutosave,pendingViewerRestore,localFileReference=null;
 let guidedLapStage=null;
 let deviceHint,chooseFirmware;
 let v3ProjectServices=null,v3LocalSave=Promise.resolve(),requestControllerCatalog;
+const activeLapStage=()=>v3ProjectServices?.activeLapStage??guidedLapStage;
+const checkPrimaryControl=(command,event)=>assertLapControl(activeLapStage(),command,{controllerId:'primary',event});
 const pageFiles=createPageFileStore();
 const gpsLookups = new Map(), gpsMessages = new Map();
 const heldKeys = new Map();
@@ -300,7 +302,7 @@ async function downloadAndRun() {
   if (!await confirmSelectedRun()) return false;
   runAfterLoad = true;
   pendingRemoteHistory=null;
-  try { await loadSelected(); await runtime.start(); if(pendingRemoteHistory)firmwareHistory?.remember({...pendingRemoteHistory,lastUsedAt:Date.now()}); }
+  try { await loadSelected(); checkPrimaryControl('run_start'); await runtime.start(); if(pendingRemoteHistory)firmwareHistory?.remember({...pendingRemoteHistory,lastUsedAt:Date.now()}); }
   catch(error) { if(!expectedCancellation(error))throw error; text('load-status','已取消启动，可重新开始。');return false; }
   finally { pendingRemoteHistory=null;runAfterLoad = false; renderDownloadProgress(); }
   return true;
@@ -467,7 +469,7 @@ function renderTransport() {
     $('reset-runtime').disabled = lapControlsLocked(guidedLapStage,'run_restart') || busy || sessionBusy || !['running', 'paused', 'ready'].includes(status);
     if(v3ProjectServices)$('reset-runtime').title=t(guidedLapStage?'请先结束路线测试，再重启仿真':'重启仿真');
   }
-  if ($('load-firmware')) $('load-firmware').disabled = busy || sessionBusy || status === 'loading' || !executable || (firmwareTab === 'library' && !scopedFirmwares().find(item => item.id === $('firmware-select')?.value)?.source);
+  if ($('load-firmware')) $('load-firmware').disabled = lapControlsLocked(activeLapStage(),'firmware_load') || busy || sessionBusy || status === 'loading' || !executable || (firmwareTab === 'library' && !scopedFirmwares().find(item => item.id === $('firmware-select')?.value)?.source);
   if ($('load-firmware')) {
     $('load-firmware').hidden = !executable;
     $('load-firmware').textContent = firmwareTab === 'local' ? '加载并运行' : '下载并运行';
@@ -740,7 +742,7 @@ async function sendInput(event, source = 'scene') {
   await transportUi?.beforeHumanInput();
   if (status !== 'running' || sceneView?.previewOnly) return;
   if (event.type === 'button') return humanButtons.input(event, source);
-  try { await runtime.input(event); } catch (error) { report(error); }
+  try { checkPrimaryControl('run_input',event); await runtime.input(event); } catch (error) { report(error); }
 }
 function imuLinkContext() {
   return {session:imuSceneSession, available:!!imuModelForBoard(product()?.runtime?.board), status, mode:sceneView?.mode,
@@ -879,6 +881,7 @@ function configurationMessage(message) {
   return scene?.firmware || localSource ? message : '请先选择固件。';
 }
 async function loadSelected() {
+  checkPrimaryControl('firmware_load');
   if(v3ProjectServices&&firmwareTab==='local'){
     const selected=localSource,selectedProduct=scene.productId;
     await v3LocalSave;
@@ -900,10 +903,12 @@ async function loadSelected() {
   } : null;
   if (history && !history.provider) firmwareHistory?.remember(history);
   const next = clone(scene); next.firmware = source.file || source.files ? null : source;
+  checkPrimaryControl('firmware_load');
   await configure(next);
   let state;
   const recovered=new Set();
   for(;;) {
+    checkPrimaryControl('firmware_load');
     try {state=await runtime.loadFirmware(source);break;}
     catch(error) {
       const pinned=firmwareRecoverySource(error,source),key=JSON.stringify(pinned);
@@ -1327,9 +1332,9 @@ function setupEvents() {
   bind('clear-local-files', 'click', clearLocalFiles);
   bind('load-firmware', 'click', () => action(downloadAndRun,{kind:'startup'}));
   bind('clear-firmware-cache', 'click', () => action(async () => { await runtime.clearFirmwareCache(); toast('已清除当前浏览器的固件缓存。'); }));
-  bind('start-runtime', 'click', () => action(async () => { if (['ready', 'paused'].includes(status)) { if (await confirmSelectedRun()) await runtime.start(); } else await downloadAndRun(); },{kind:'startup'}));
-  bind('pause-runtime', 'click', () => action(async () => { await releaseHumanInputs(); await runtime.pause(); }));
-  bind('reset-runtime', 'click', () => action(async () => { await releaseHumanInputs(); await runtime.reset(); }));
+  bind('start-runtime', 'click', () => action(async () => { if (['ready', 'paused'].includes(status)) { if (await confirmSelectedRun()) { checkPrimaryControl('run_start'); await runtime.start(); } } else await downloadAndRun(); },{kind:'startup'}));
+  bind('pause-runtime', 'click', () => action(async () => { await releaseHumanInputs(); checkPrimaryControl('run_pause'); await runtime.pause(); }));
+  bind('reset-runtime', 'click', () => action(async () => { await releaseHumanInputs(); checkPrimaryControl('run_restart'); await runtime.reset(); }));
   for (const mode of ['2d', '3d']) bind(`view-${mode}`, 'click', () => action(()=>{
     const workbench=window.aiespWorkbench;
     // A 2D screen belongs to Device. The shared Model toolbar switches to
@@ -1364,6 +1369,7 @@ function setupEvents() {
     const view=consoleView,input=$('serial-input'),message=input.value,port=$('serial-port').value;
     if(!message)return;
     action(async()=>{
+      checkPrimaryControl('run_send_serial');
       if(view?.send)await view.send(port,message);
       else await runtime.input({type:'serial',port,data:message+'\n'});
       if(consoleView===view&&input.value===message&&$('serial-port').value===port)input.value='';
@@ -1559,6 +1565,13 @@ async function init(workbenchModules) {
     onVisual: (id, pressed) => document.querySelectorAll('.device-button').forEach(button => { if (button.dataset.control === id) button.classList.toggle('pressed', pressed); }),
   });
   api = installAutomation(runtime, {target: window,assembly:{observe:()=>assemblyWorkbench?.observe(),edit:command=>assemblyWorkbench.edit(command),add:(id,options)=>assemblyWorkbench.add(id,options),undo:()=>assemblyWorkbench.undo(),apply:()=>assemblyWorkbench.apply()}});
+  // The trusted controller group keeps the automation instance that owns
+  // the recorder and linked clock. External and UI calls share its guard.
+  const controllerApi=api;
+  if(workbenchModules){
+    api=lapAutomationApi(controllerApi,activeLapStage);
+    Object.defineProperty(window,'espTester',{value:api});
+  }
   const assemblyMount=$('connection-workbench-mount')||element('div');
   if(!assemblyMount.isConnected){if($('accessory-list'))$('accessory-list').before(assemblyMount);else $('session-tools-mount')?.after(assemblyMount);}
   assemblyWorkbench=mountAssemblyWorkbench({container:assemblyMount,getScene:()=>scene,getCatalog:()=>catalog,getDefinitions:allDefinitions,
@@ -1658,7 +1671,7 @@ async function init(workbenchModules) {
       return current;
     };
     const releaseViewInputs=async()=>{sceneView.releaseInputs();await releaseHumanInputs();};
-    const services=await createWorkbenchServices({api,catalog,getScene,replacePageUrl:null,getAccessoryPreview:()=>assemblyWorkbench?.accessoryPreview(),onStartupProgress,deferDemoModel:true,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
+    const services=await createWorkbenchServices({api:controllerApi,catalog,getScene,replacePageUrl:null,getAccessoryPreview:()=>assemblyWorkbench?.accessoryPreview(),onStartupProgress,deferDemoModel:true,legacyFirmware:localSource,releaseInputs:releaseViewInputs,onProjectFirmware:reflectProjectFirmware,
       prepareFirmwareSource:(source,options)=>prepareBurnerSource(source,options),
       recoverFirmwareSource:async(error,source)=>{
         if(!firmwareRecoverySource(error,source))return false;

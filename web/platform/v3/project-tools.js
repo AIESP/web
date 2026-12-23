@@ -1,5 +1,5 @@
 import {publicRuntimeError,runFailure} from '../run-failure.js';
-import {lapControlsLocked} from '../stackoma-lap-entry.js';
+import {assertLapControl} from '../stackoma-lap-entry.js';
 import {commandOutcome} from './commands.js';
 import {captureScene} from './agent/visual-tools.js';
 import {diffProjectFiles, projectError, safeProjectPath} from './project.js';
@@ -180,10 +180,9 @@ export function registerWorkbenchTools({
   const add = (name, description, inputSchema, handler, options={}) => {
     const {mutates=false, advancesEpoch=false, capabilities=[]} = options;
     const invoke=mutates?(args,tx)=>{
-      if(lapControlsLocked(getPlayground()?.lap?.activeStage,name)){
-        throw projectError('LAP_IN_PROGRESS','Use playground_lap_stop with scope=lap and wait for a stop before changing the active test.');
-      }
-      return handler(args,tx);
+      const checkLap=()=>assertLapControl(getPlayground()?.lap?.activeStage,name,args,projectError);
+      checkLap();
+      return handler(args,{...tx,checkLap});
     }:handler;
     tools.push(registry.register({name,description,inputSchema,mutates,advancesEpoch,capabilities},invoke));
   };
@@ -212,7 +211,13 @@ export function registerWorkbenchTools({
     const expected=new Map(operations.map(op=>[op.path,op.type==='deleteFile'?null:op.content]));
     return describeFiles(files).map(file=>({...file,readBack:(current[file.path]??null)===expected.get(file.path)}));
   }
-  const sceneChange = (transaction,action,options) => runtimeAction(transaction,action,options);
+  // A lap can start or enter braking while a transport command is queued.
+  // Recheck the original command here. A lap's own start, pause and load
+  // are private operations of playground_lap_run, not user commands.
+  const sceneChange = (transaction,action,options) => runtimeAction(transaction,()=>{
+    transaction.checkLap();
+    return action();
+  },options);
   const playground = ()=>{
     const value=getPlayground();
     if (!value) throw projectError('PLAYGROUND_UNAVAILABLE','The workbench playground is unavailable.');
@@ -570,10 +575,14 @@ export function registerWorkbenchTools({
     if(!driver)throw projectError('LAP_UNAVAILABLE','The guided lap driver is unavailable.');
     return driver;
   };
+  const timelineBusy=()=>{
+    const current=timeline?.read?.();
+    return current?.recording||current?.replaying;
+  };
   const guidedRoute=option('road-series',...roadScenarioIds,'circle-lap','hairpin-turn');
   add('playground_lap_run','Drive Stackoma V6 once, only on request. Use road-series for one lap (跑一圈, all five road tests with separate starts), hairpin for a mountain hairpin (发卡弯). Only explicit flat hairpin or circle practice uses hairpin-turn or circle-lap. Automatically loads both firmwares, guides by simulated pose and checks each stop. Wait for the receipt, never relaunch.',fields({scenarioId:guidedRoute},['scenarioId']),({scenarioId},tx)=>{
     const driver=lapDriver();
-    if(timeline?.read?.().recording)throw projectError('LAP_RECORDING','Finish the active timeline recording first.');
+    if(timelineBusy())throw projectError('LAP_RECORDING','Finish the active timeline recording or wait for replay to end first.');
     // All setup effects share the outer transaction. Each advance is checked
     // here so a later user edit cannot silently become part of an AI command.
     return tx.commit(()=>driver.run({
@@ -588,7 +597,7 @@ export function registerWorkbenchTools({
   add('playground_lap_status','Check readiness, progress or results without driving. Use road-series for all five cases, an individual scenarioId for one, or omit it for the current drive. During any active drive check the actual scenarioId. Check each result and the confirmed stop before reporting a pass.',fields({scenarioId:guidedRoute}),({scenarioId})=>{
     const status=lapDriver().status(scenarioId);
     if(!status.available)return status;
-    if(!status.active&&timeline?.read?.().recording){status.canStart=false;status.block='timeline-recording';}
+    if(!status.active&&timelineBusy()){status.canStart=false;status.block='timeline-recording';}
     const images=project().controllers.targets.map(({id})=>{
       const info=firmware.describe(firmwareTarget(id));
       const selected=info.selection?.type??null;
@@ -905,6 +914,14 @@ export function registerWorkbenchTools({
     return brief ? summarizeDevice(result,input.instanceId) : result;
   }),
     {mutates:true,capabilities:['system']});
+  if(timeline){
+    add('timeline_record','Start recording from the loaded firmware paused at a fixed RTC epoch.',fields(),
+      (_,tx)=>sceneChange(tx,()=>timeline.start(tx.context),{advancesEpoch:true}),{mutates:true,advancesEpoch:true});
+    add('timeline_stop','Stop recording controlled inputs and steps.',fields(),
+      (_,tx)=>tx.commit(()=>timeline.stop()),{mutates:true});
+    add('timeline_replay','Re-execute recorded input and steps from initial state with matching firmware and clean storage.',fields(),
+      (_,tx)=>sceneChange(tx,()=>timeline.replay(tx.context,tx.signal),{advancesEpoch:true}),{mutates:true,advancesEpoch:true});
+  }
   add('timeline_events','Read recent timestamped measurements, device transitions and input events.',fields({
     limit:integer(1,100),
   }),({limit=30}) => timeline.read(limit));

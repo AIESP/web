@@ -2,6 +2,7 @@ import {createDefaultScene,validateScene} from '../catalog.js';
 import {firstFirmware} from '../catalog-selection.js';
 import {stackomaDemoId,workbenchEntry} from '../shared-startup.js';
 import {lapTitle} from './examples/stackoma-v6/road-ui-results.js';
+import {assertLapControl} from '../stackoma-lap-entry.js';
 import {readProLocation} from './navigation.js';
 import {chipForBoard} from '../app-image.js';
 import {commandOutcome, createCommandRegistry} from './commands.js';
@@ -794,18 +795,13 @@ export async function createWorkbenchServices({
     getPlayground:()=>workbench?.playground ?? null,
     getKnowledge,getSkill:(id,signal)=>fetchStoredText(new URL(`./skills/${id}.md`,import.meta.url),signal),
   });
-  const noArgs={type:'object',properties:{},additionalProperties:false};
   const unbindEditorTools=registerModelEditorTools({registry,controller,store,system,catalog,configureTarget,
     getModelDownload:meshTools.download,
     getTargetScene:id=>id==='primary'?getScene():controller.getTarget(id).scene,
     openPanel:id=>!!workbench?.openPanel(id),getModelEditor:()=>workbench?.projectModels??null,
     getObserverCamera:()=>workbench?.observerCamera??null});
-  for (const [name,description,handler,advancesEpoch] of [
-    ['timeline_record','Start recording from the loaded firmware paused at a fixed RTC epoch.',(_,tx)=>runtimeAction(tx,()=>timeline.start(tx.context),{advancesEpoch:true}),true],
-    ['timeline_stop','Stop recording controlled inputs and steps.',(_args,tx)=>tx.commit(()=>timeline.stop()),false],
-    ['timeline_replay','Re-execute recorded input and steps from initial state with matching firmware and clean storage.',(_,tx)=>runtimeAction(tx,()=>timeline.replay(tx.context,tx.signal),{advancesEpoch:true}),true],
-  ]) registry.register({name,description,inputSchema:noArgs,mutates:true,advancesEpoch},handler);
 
+  const lapStage=()=>workbench?.playground?.lap?.activeStage;
   const project = {
     controller,store,modelDownload,createProject:fresh,createStarter,importProject,exportProject,openExample,
     listTargets:()=>listProjectTargets(controller.get()),
@@ -829,13 +825,17 @@ export async function createWorkbenchServices({
       });
     },
     async loadTargetFirmware(input,{signal,prepareSource,recoverSource}={}) {
+      const checkLap=()=>assertLapControl(lapStage(),'firmware_load',input,projectError);
+      checkLap();
       const controllerId=input.controllerId ?? 'primary',context=controller.getContext(),targetContext=controller.getTargetContext(controllerId);
       const assertCurrent=()=>{signal?.throwIfAborted();assertProjectContext(controller.getContext(),context);assertProjectTargetContext(controller.get(),targetContext);};
       const transaction={context,signal,assertCurrent,commit(action){assertCurrent();return action();}};
       // The same target loader and runtime transaction as firmware_load, with
       // optional human verification hooks kept out of model tool arguments.
-      await runtimeAction(transaction,()=>firmware.load({...input,controllerId,prepareSource,recoverSource},signal),
-        {advancesEpoch:true,firmwareControllerId:controllerId});
+      await runtimeAction(transaction,()=>{
+        checkLap();
+        return firmware.load({...input,controllerId,prepareSource,recoverSource},signal);
+      },{advancesEpoch:true,firmwareControllerId:controllerId});
       publish({type:'controller-firmware-loaded',controllerId});
       return runtimes.get(controllerId).observe();
     },
@@ -1022,6 +1022,7 @@ export async function createWorkbenchServices({
 
   return {
     project, registry, firmware, workspace:layout, system, timeline, runtimes, execute, importingPage,
+    get activeLapStage() { return lapStage(); },
     setWorkbench(value) { workbench=value;if(controller.get().workspace.ui)workbench?.restoreLayout?.(controller.get().workspace.ui); },
     subscribe(listener) { listeners.add(listener); return ()=>listeners.delete(listener); },
     get sourceRecovery() { return sourceRecovery ? {...sourceRecovery} : null; },
