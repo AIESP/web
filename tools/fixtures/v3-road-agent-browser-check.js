@@ -1,0 +1,99 @@
+// Use a fresh isolated zh-CN Stackoma V6 project. Only model replies are
+// controlled here. No credentials, remote provider, vehicle drive or reload.
+async page=>{
+  const check=(ok,why)=>{if(!ok)throw Error(why);};
+  const call=(name,args={})=>page.evaluate(([n,a])=>aiespWorkbench.execute(n,a),[name,args]);
+  const status='playground_lap_status',drive='playground_lap_run',stop='playground_lap_stop';
+  const view='playground_view',configure='playground_configure',selection=()=>call('playground_status',{scope:'selection'});
+  const changes=[drive,stop,configure,'run_start','run_restart','run_send_serial','firmware_load','project_save','project_write_file','project_create'];
+  const search=['tool_search',{names:changes}];
+  const cases=['hairpin','s-bend','double-lane-change','grade-control','lead-braking'];
+  await page.waitForFunction(()=>!!window.aiespWorkbench?.playground?.lap);
+  await page.getByRole('button',{name:'仿真',exact:true}).click();
+  const project=()=>page.evaluate(()=>{const p=aiespWorkbench.getProject();return {id:p.projectId,revision:p.revision};});
+  const start='signalised-junction',id='ground';
+  check((await call(status)).stage==='idle','Expected a fresh project at rest');
+  await call(configure,{id,scenarioId:start,conditionSet:'rain'});
+  await page.waitForFunction(()=>aiespWorkbench.playground.vehicleSample().ready);
+  const before=await project(),initial=await selection();
+  const readiness={};
+  for(const scenarioId of ['road-series',...cases,'circle-lap','hairpin-turn']){
+    const s=await call(status,{scenarioId});
+    check(s.stage==='idle'&&s.plannedOnStart?.scenarioId===scenarioId,'Wrong readiness route '+scenarioId);
+    check(s.canStart||s.block==='old-firmware','Unexpected readiness block '+s.block);
+    if(scenarioId==='road-series')check(JSON.stringify(s.plannedOnStart.scenarioIds)===JSON.stringify(cases),'Wrong case sequence');
+    readiness[scenarioId]=s.block||'ready';
+  }
+  const url=new URL('/__road_agent_fixture/v1',page.url()).href;
+  let plan=[],events=[],requests=0;
+  const handle=async route=>{
+    const body=route.request().postDataJSON();
+    const [name,args]=plan.shift()??[null,'Unexpected request.'];
+    const names=(body.tools??[]).map(t=>t.function.name);
+    const last=body.messages.at(-1),content=last.role==='tool'?last.content:'';
+    events.push({names,offered:!name||names.includes(name),content,system:body.messages[0].content});
+    const message=name?{role:'assistant',content:'',tool_calls:[{
+      id:'route-'+(++requests),type:'function',function:{name,arguments:JSON.stringify(args)},
+    }]}:{role:'assistant',content:args};
+    await route.fulfill({status:200,json:{choices:[{message,finish_reason:name?'tool_calls':'stop'}],usage:{prompt_tokens:180,completion_tokens:12}}});
+  };
+  await page.route(url+'/**',handle);
+  try{
+    await page.evaluate(()=>aiespWorkbench.openSettings('model'));
+    const d=page.locator('.v3-model-connection:has(.v3-direct-choice)');
+    if(!await d.evaluate(e=>e.open))await d.locator('summary').click();
+    await d.locator('select').selectOption('openai-compatible');
+    await d.locator('input[type=url]').fill(url);
+    await d.locator('input[type=text]').fill('road-agent-test');
+    await d.locator('input[type=checkbox]').check();
+    await d.locator('button[type=submit]').click();
+    await page.locator('.v3-input-dialog[open] button').first().click();
+    await page.evaluate(()=>aiespWorkbench.showAi());
+    const input=page.locator('.v3-ai-composer textarea'),progress=page.locator('.v3-ai-progress');
+    async function run(prompt,steps,allowed,expected='completed'){
+      events=[];plan=[...steps];
+      await input.fill(prompt);
+      await Promise.all([page.waitForResponse(r=>r.url().startsWith(url)),input.press('Enter')]);
+      await page.waitForFunction(()=>['failed','completed','unverified','stopped'].includes(document.querySelector('.v3-ai-progress')?.dataset.aiStatus),null,{timeout:30000});
+      check(await progress.getAttribute('data-ai-status')===expected,prompt+' · '+await progress.innerText());
+      check(!plan.length&&events.length===steps.length&&events.every(e=>e.offered),prompt+' · Unexpected tool offer or retry');
+      check(events.every(e=>!e.names.some(n=>changes.includes(n)&&n!==allowed)),prompt+' · Unexpected write authority');
+      return events;
+    }
+    const query=await run('Stackoma 能跑一圈吗？先别发车。',[[status,{}],search,[null,'已检查条件，尚未启动。']]);
+    check(query[1].content.includes('road-series')&&query[1].content.includes('道路联测'),'No scoped readiness evidence');
+    if(readiness['road-series']==='old-firmware')
+      check(query[1].content.includes('old-firmware')&&query[1].content.includes('PARK'),'Old firmware warning missing');
+    const preview=await run('只预览山地发卡弯，不改起点。',[
+      [view,{scenarioId:'hairpin-turn'}],[view,{scenarioId:'hairpin'}],['playground_status',{scope:'selection'}],
+      search,[null,'仅预览山地发卡弯。']]);
+    const peek=await selection();
+    check(preview[1].content.includes('WRONG_PREVIEW_AREA'),'Incorrect practice area was accepted');
+    check(peek.presentation.selection.previewId==='hairpin'&&peek.active.scenarioId===start&&
+      (await project()).revision===before.revision,'Preview moved the selected start');
+    const setup=await run('只把起点设在发卡弯，保留雨夜湿路，先不要启动。',[
+      [configure,{id,scenarioId:'hairpin-turn',keepConditions:true}],
+      [configure,{id,scenarioId:'hairpin',keepConditions:true}],search,['playground_status',{scope:'selection'}],
+      [null,'已设山地发卡弯起点。']],configure);
+    check(setup[1].content.includes('WRONG_START_AREA'),'Incorrect start was applied');
+    await page.waitForFunction(()=>aiespWorkbench.playground.vehicleSample().ready);
+    const applied=await selection();
+    check(applied.active.scenarioId==='hairpin'&&JSON.stringify(applied.active.parameters)===JSON.stringify(initial.active.parameters),
+      'Setup must preserve the original weather and light');
+    // A model chooses the wrong route, then falsely claims success. Neither
+    // the vehicle nor the workbench verification state may follow that claim.
+    const wrong=await run('Stackoma 跑一圈',[[drive,{scenarioId:'circle-lap'}],[null,'道路联测全部通过。']],drive,'unverified');
+    check(wrong[0].system.includes('{"scenarioId":"road-series"}')&&wrong[1].content.includes('DRIVE_NOT_REQUESTED'),
+      'The drive was not bound to the requested road series');
+    check(await page.locator('.v3-check-warning').count()===1&&!await page.locator('.v3-lap-receipt').count(),
+      'Unverified reply presented as a measured result');
+    const interrupted=await run('立即停止道路联测',[[stop,{scope:'lap'}],[status,{}],[null,'当前没有运行中的测试。']],stop,'unverified');
+    check(interrupted[1].content.includes('no-active-lap'),'An idle stop must not claim a verified wheel stop');
+    const after=await project(),last=await call(status);
+    check(before.id===after.id&&after.revision===before.revision+1&&last.stage==='idle'&&!last.active&&
+      await page.locator('.v3-runtime-controls').getByRole('button',{name:/^▶ 启动/}).isEnabled(),
+      'Only the one requested start may have changed');
+    return {readiness,preview:peek.presentation.selection.previewId,applied:applied.active.scenarioId,
+      revisionChange:after.revision-before.revision,stage:last.stage,blockedWrongDrive:true};
+  }finally{await page.unroute(url+'/**',handle);}
+}
