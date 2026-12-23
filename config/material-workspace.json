@@ -44114,8 +44114,8 @@
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/lap-run.js",
-      "sha256": "ac3f38421bbffea89916a285ca021bef831a14bab00437d47507f448289b87ae",
-      "bytes": 29003,
+      "sha256": "e8515ac05d2718592eab00d082bc6c60bb3e5865222aca0426a654cfde7ab88c",
+      "bytes": 29246,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "011ebe4c14fa2e5341bb833c17ca3be67ec6ffda0c23260dbbc28fe7382df0bb"
