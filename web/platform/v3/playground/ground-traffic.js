@@ -279,16 +279,20 @@ function createClosingLeader() {
   const rampS=.4,brakeS=.3,separationM=5.5;
   let cruise=0,brakeAt=null;
   const travel=t=>cruise*(t<rampS?t*t/(2*rampS):t-rampS/2);
+  // A driver who stops following should see the leader park down the
+  // straight. That end-of-path deceleration does not count as an incident.
+  const exitS=()=>cruise?50/cruise:Infinity;
   return {
-    get durationS(){return brakeAt===null?Infinity:brakeAt+brakeS;},
+    get durationS(){return (brakeAt??exitS())+brakeS;},
     reset(){cruise=0;brakeAt=null;},
     approach(t,local,speed) {
       if(!cruise)cruise=clamp(speed*.75,.25,6);
-      if(brakeAt===null && local[2]-12+travel(t)<=separationM && Math.abs(local[0])<1.75 && Math.abs(local[1])<=3)brakeAt=t;
+      const gap=local[2]-12+travel(t);
+      if(brakeAt===null && t<exitS() && gap>0 && gap<=separationM &&
+          Math.abs(local[0])<1.75 && Math.abs(local[1])<=3)brakeAt=t;
     },
     sample(t) {
-      // Bound an abandoned exercise to the available straight.
-      const at=brakeAt??(cruise?50/cruise:Infinity);
+      const at=brakeAt??exitS();
       const braking=t>=at,dt=clamp(t-at,0,brakeS);
       const initial=cruise*Math.min(1,at/rampS);
       const distance=travel(Math.min(t,at))+initial*dt*(1-dt/(2*brakeS));
@@ -544,7 +548,8 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
     if (template && (triggerTimeS===null || leader) && vehiclePositionM) {
       const relative = vehiclePositionM.map((value,index)=>value-origin[index]);
       const local = rotate(relative,-yaw);
-      if (triggerTimeS===null && Math.hypot(local[0],local[2])<=triggerDistanceM && Math.abs(local[1])<=3 && local[2]>=-8) {
+      const approaching=leader?Math.abs(local[0])<1.75 && local[2]>12:local[2]>=-8;
+      if (triggerTimeS===null && approaching && Math.hypot(local[0],local[2])<=triggerDistanceM && Math.abs(local[1])<=3) {
         triggerTimeS = currentTimeS;
       }
       if (leader && triggerTimeS!==null) {

@@ -43,16 +43,16 @@ export function createBrakeMeter({rapier,world,vehicle,deviceBodies,leader,scale
     const p=vehicle.translation(),v=vehicle.linvel();
     const speedMps=Math.hypot(v.x,v.z)*scale;
     const leadZ=leader.translation().z;
-    const leadTravelM=(leadZ-originZ)*scale;
+    const leadTravelM=(leadZ-originZ)*scale,leadSpeedMps=leader.linvel().z*scale;
     let front=-Infinity;
     for(const part of parts.values())front=Math.max(front,part.translation().z+frontExtent(rapier,part));
     const gapM=(leadZ-rear.halfExtents().z-front)*scale;
     minGapM=Math.min(gapM,minGapM);
     if(!collision)checkContact();
     const distanceM=last?last.distanceM+scale*Math.hypot(p.x-last.x,p.z-last.z):0;
-    last={timeS,x:p.x,z:p.z,distanceM,gapM,leadTravelM};
+    last={timeS,x:p.x,z:p.z,distanceM,gapM,leadTravelM,leadSpeedMps};
     if(!braking)return;
-    trigger??={timeS,distanceM,gapM,speedMps,leadTravelM,leadSpeedMps:leader.linvel().z*scale};
+    trigger??={timeS,distanceM,gapM,speedMps,leadTravelM,leadSpeedMps};
     // Discard transient dips. Only the sustained reduction leading to the
     // final stop counts as a response.
     if(speedMps<=.9*trigger.speedMps)responseS??=timeS;
@@ -61,8 +61,8 @@ export function createBrakeMeter({rapier,world,vehicle,deviceBodies,leader,scale
     else stop=null;
   }
   function read(){
-    const {timeS,distanceM,gapM,leadTravelM}=last;
-    return {source:'rapier-longitudinal',timeS,distanceM,gapM,minGapM,leadTravelM,collision,
+    const {timeS,distanceM,gapM,leadTravelM,leadSpeedMps}=last;
+    return {source:'rapier-longitudinal',timeS,distanceM,gapM,minGapM,leadTravelM,leadSpeedMps,collision,
       trigger:trigger&&{...trigger},responseS,stop:stop&&{...stop}};
   }
   return {sample,read};

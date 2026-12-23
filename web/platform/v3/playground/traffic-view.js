@@ -44,6 +44,16 @@ export function createGroundTrafficView(root) {
         models.set(actor.id,model);
         group.add(model);
       }
+      // Each car owns its materials. Only the two rear lenses share this
+      // paint, so no per-frame clones or extra disposal path are needed.
+      if(typeof actor.braking==='boolean' && model.userData.braking!==actor.braking){
+        model.userData.braking=actor.braking;
+        model.traverse(part=>{
+          if(part.name!=='rear-brake-light')return;
+          part.material.emissive.setHex(0xff1608);
+          part.material.emissiveIntensity=actor.braking?1.8:0;
+        });
+      }
       model.position.fromArray(actor.positionM);
       model.rotation.fromArray(actor.rotationRad??[0,0,0]);
     }
