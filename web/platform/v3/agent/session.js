@@ -3,6 +3,7 @@ import {createCoreClient} from './core-client.js';
 import {normalizeControllerContext,scopeControllerCall,controllerScopeInstructions} from './controller-scope.js';
 import {createToolDiscovery,taskFocus,requestsSketchStl} from './tool-discovery.js';
 import {taskInstructions} from './task-instructions.js';
+import {recordRoadReceipt,roadCallError,roadToolAllowed} from './road-intent.js';
 import {safeDiagnostic} from './request-diagnostic.js';
 import {hasPartRead} from './model-steps.js';
 import {createPartReview,partAdvice} from './part-review.js';
@@ -226,11 +227,12 @@ export async function createAgentSession({registry,getContext,getControllerConte
         }finally{task.cancelController.signal.removeEventListener('abort',abort);task.operation=null;task.modelRequestId=null;task.phase='ready';}
       }else if(effect.type==='tool'){
         task.phase='tool';setState({phase:'tool'});
-        let call=scopeControllerCall(effect.call,task.controllerContext,registry.list());
+        const tools=registry.list();
+        let call=scopeControllerCall(effect.call,task.controllerContext,tools);
         const route=task.route;
-        // Scope an omitted read argument to the explicit hairpin request,
+        // Scope an omitted read argument to the requested route,
         // including it in the visible log. Never infer a drive argument.
-        if(call.name==='playground_lap_status'&&route.routeId==='hairpin-turn'&&call.arguments?.scenarioId===undefined){
+        if(call.name==='playground_lap_status'&&route.routeId&&!route.stopOnly&&call.arguments?.scenarioId===undefined){
           call={...call,arguments:{...call.arguments,scenarioId:route.routeId}};
         }
         trackDependencies(task,[call]);
@@ -244,28 +246,21 @@ export async function createAgentSession({registry,getContext,getControllerConte
         const operation=new AbortController();task.operation=operation;
         // A tool-shaped response is not permission to drive another route
         // or replay a long-running action, including after a pause/resume.
-        const drive=call.name==='playground_lap_run';
-        const denyDrive=drive&&(!route.driveRequested||task.drove||
-          call.arguments?.scenarioId!==route.routeId);
-        if(drive&&!denyDrive){
+        const search=task.discovery&&call.name===task.discovery.searchName;
+        const denied=roadCallError(task,call)||(!search&&route.lap&&!roadToolAllowed(route,tools.find(t=>t.name===call.name))&&
+          {code:'COMMAND_DENIED',message:'This action is outside the requested driving task.'});
+        if(!denied&&call.name==='playground_lap_run'){
           task.drove=true;
           task.lapRequest={id:effect.requestId,projectId:effect.context.projectId};
         }
+        if(!denied&&call.name==='playground_lap_stop')task.askedStop=true;
         const abort=()=>operation.abort();task.cancelController.signal.addEventListener('abort',abort,{once:true});
         if(task.cancelController.signal.aborted)operation.abort();
         let result;
         try{
-          if(route.setupOnly&&call.name==='playground_configure'&&
-              (call.arguments?.id!=='ground'||call.arguments?.scenarioId!==route.routeId)){
-            result={name:call.name,requestId:effect.requestId,ok:false,stage:'rejected',context:copy(effect.context),
-              error:{code:'WRONG_START_AREA',message:'No change made. Set id="ground" and scenarioId="'+route.routeId+'".'}};
-          }else if(denyDrive){
-            const message=task.drove?'This task already attempted a drive. Use its receipt. Do not retry.':
-              !route.driveRequested?'This request does not authorize a drive. Do not start the vehicle.':
-              'Wrong route. No drive started. The requested scenarioId is '+route.routeId+'.';
-            result={name:call.name,requestId:effect.requestId,ok:false,stage:'rejected',context:copy(effect.context),
-              error:{code:'DRIVE_NOT_REQUESTED',message}};
-          }else if(task.discovery&&call.name===task.discovery.searchName){
+          if(denied){
+            result={name:call.name,requestId:effect.requestId,ok:false,stage:'rejected',context:copy(effect.context),error:denied};
+          }else if(search){
             const current=copy(getContext());
             if(['projectId','revision','epoch'].some(key=>current[key]!==effect.context[key]))throw errorFor('STALE_CONTEXT');
             try{result={name:call.name,requestId:effect.requestId,ok:true,stage:'executed',context:current,value:task.discovery.search(call.arguments)};}
@@ -275,7 +270,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
             readSource:path=>task.reads.get(path),newAssembly:task.parts?.creating===true,createdHere:task.parts?.createdHere,
             presentedPart:task.discovery?(id,partId)=>hasPartRead(lastCheckpoint,effect.requestId,id,partId):null});
         }
-        catch{result={ok:false,context:effect.context,error:{code:'TOOL_FAILED'},stage:'accepted'};}
+        catch{result={name:call.name,requestId:effect.requestId,ok:false,context:effect.context,error:{code:'TOOL_FAILED'},stage:'accepted'};}
         finally{task.cancelController.signal.removeEventListener('abort',abort);task.operation=null;task.lapRequest=null;}
         // Keep only the target of a failed verification for resume/review.
         // An unrelated successful check cannot erase this failure.
@@ -294,6 +289,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
             ' Check run_read. If configured, load the requested image with firmware_load (source "build" for the current build) before starting. Do not repeat run_start without a change.'}};
         }
         result=redact(result);
+        recordRoadReceipt(task,result);
         if(result.ok){
           const value=result.value;
           if(call.name==='project_read_file'&&value?.startLine===1&&value.truncated===false&&typeof value.content==='string')task.pendingReads.set(value.path,value.content);
@@ -377,15 +373,15 @@ export async function createAgentSession({registry,getContext,getControllerConte
         // LLM relay but no compiler. Do not advertise a build it cannot run.
         const text=String(prompt);
         task.route=taskFocus(text);
-        const focus=task.route,inspection=focus.setupOnly||discover&&(focus.readOnly||focus.ready&&!focus.source);
+        const focus=task.route,inspection=focus.lap||discover&&focus.readOnly;
         // Remove unrequested downloads from the full list, including tool search.
         const stl=!inspection&&(!discover||!focus.source&&requestsSketchStl(text));
         // An explicit stand-alone “只读” also limits the Rust allowlist.
         // Tool search and a resumed checkpoint must not restore a write.
         // A request to place the start may configure that pad only. Keep
         // all other writes (including run_start) out of search and resume.
-        const registered=registry.list().filter(t=>t.name==='model_part_stl'?stl:!inspection||
-          (focus.setupOnly&&t.name==='playground_configure')||(!t.mutates&&
+        const registered=registry.list().filter(t=>focus.lap?roadToolAllowed(focus,t):t.name==='model_part_stl'?stl:!inspection||
+          (!t.mutates&&
           !['project_save','project_download_zip','project_export_manual'].includes(t.name)));
         const noBuilder=discover&&registered.some(t=>t.name==='firmware_build')&&registry.available?.('firmware_build')===false;
         const definitions=registered.filter(t=>!noBuilder||t.name!=='firmware_build')
@@ -430,8 +426,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
       // Remain strict on restored tasks, even when a new edit is model-only.
       task.sourceOnly=false;
       task.route=taskFocus(coreSaved.config?.prompt??'');
-      task.drove=(saved.toolReceipts||[]).some(({result})=>
-        result?.name==='playground_lap_run'&&result.error?.code!=='DRIVE_NOT_REQUESTED');
+      for(const {result} of saved.toolReceipts||[])recordRoadReceipt(task,result);
       trackDependencies(task,(saved.toolReceipts||[]).map(item=>item.result));
       const captured=coreSaved.config&&Object.hasOwn(coreSaved.config,'controllerContext');
       task.controllerContextProvided=!!captured||typeof getControllerContext==='function';

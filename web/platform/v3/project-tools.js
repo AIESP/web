@@ -20,6 +20,8 @@ import {telemetryValues} from './signals.js';
 import {readSerialCommands,updateSerialCommands,MAX_SERIAL_COMMANDS,GUEST_SERIAL_PORTS} from './serial-commands.js';
 import {PROJECT_STARTERS} from './project-starters.js';
 import {TRIAL_METRICS} from './playground/trial.js';
+import {roadScenarioIds} from './examples/stackoma-v6/road-run-ids.js';
+import {lapEvidence} from './playground/lap-result.js';
 import {PLAYGROUND_IDS,PLAYGROUND_FIELDS,plannedPlayground,playgroundPreset,conditionSetNames,conditionSetIds} from './playground/presets.js';
 import {ownsControllerRoster,describeControllerContext} from './controller-identity.js';
 import {materialFields} from './models/model-material.js';
@@ -568,7 +570,8 @@ export function registerWorkbenchTools({
     if(!driver)throw projectError('LAP_UNAVAILABLE','The guided lap driver is unavailable.');
     return driver;
   };
-  add('playground_lap_run','Drive Stackoma V6 (StackChan and Core2) once. scenarioId="circle-lap" for a circle, "hairpin-turn" for the flat 180° right hairpin (发卡弯). Resets the start at 10× scale, loads project firmware, steers by simulator pose and waits for a measured stop. Only passed=true verifies this route. No other setup or polling.',fields({scenarioId:option('circle-lap','hairpin-turn')},['scenarioId']),({scenarioId},tx)=>{
+  const guidedRoute=option('road-series',...roadScenarioIds,'circle-lap','hairpin-turn');
+  add('playground_lap_run','Drive Stackoma V6 once, only on request. Use road-series for one lap (跑一圈, all five road tests with separate starts), hairpin for a mountain hairpin (发卡弯). Only explicit flat hairpin or circle practice uses hairpin-turn or circle-lap. Automatically loads both firmwares, guides by simulated pose and checks each stop. Wait for the receipt, never relaunch.',fields({scenarioId:guidedRoute},['scenarioId']),({scenarioId},tx)=>{
     const driver=lapDriver();
     if(timeline?.read?.().recording)throw projectError('LAP_RECORDING','Finish the active timeline recording first.');
     // All setup effects share the outer transaction. Each advance is checked
@@ -582,7 +585,7 @@ export function registerWorkbenchTools({
       pause:()=>sceneChange(tx,()=>runtimes.pause()),
     }));
   },{mutates:true,advancesEpoch:true,capabilities:['workbench','multicontroller']});
-  add('playground_lap_status','Read guided driving readiness, firmware and progress without driving. Use scenarioId for a specific route (circle-lap or hairpin-turn). A different active route blocks starting. Only passed verifies that result.',fields({scenarioId:option('circle-lap','hairpin-turn')}),({scenarioId})=>{
+  add('playground_lap_status','Check readiness, progress or results without driving. Use road-series for all five cases, an individual scenarioId for one, or omit it for the current drive. During any active drive check the actual scenarioId. Check each result and the confirmed stop before reporting a pass.',fields({scenarioId:guidedRoute}),({scenarioId})=>{
     const status=lapDriver().status(scenarioId);
     if(!status.available)return status;
     if(!status.active&&timeline?.read?.().recording){status.canStart=false;status.block='timeline-recording';}
@@ -591,13 +594,13 @@ export function registerWorkbenchTools({
       const selected=info.selection?.type??null;
       return {controllerId:id,selected,prebuilt:selected==='import'&&info.localFirmware===true};
     });
-    if(status.canStart&&status.stage==='idle')status.nextStep=status.plannedOnStart?.scenarioId==='hairpin-turn'?
-      'Simulate > Scene > Run hairpin (仿真 > 场景 > 跑发卡弯). Selects the flat right hairpin, loads both firmwares, crosses three gates and stops at the finish.':
-      'Simulate > Scene > Run one lap (仿真 > 场景 > 跑一圈). One click automatically selects the circular course, loads both firmwares and stops at the finish. No manual course selection needed.';
+    if(status.canStart&&status.stage==='idle'){
+      status.nextStep=[...lapEvidence(status,zh=>zh),...lapEvidence(status,(_,en)=>en)].join(' ');
+    }
     return {...status,firmware:{images,loadOnStart:true,requiresCompilation:images.every(item=>item.prebuilt)?false:null,
       verification:'The lap command checks the running firmware protocol and measures actual feedback.'}};
   },{capabilities:['workbench']});
-  add('playground_lap_stop','Interrupt the active guided lap and request a confirmed stop. Does not start another lap. Manual driving is separate. Use scope="lap". Omit runRequestId unless targeting a specific request.',fields({scope:option('lap'),runRequestId:string(128)},['scope']),
+  add('playground_lap_stop','Interrupt the current guided drive, including the remaining road tests, and request a confirmed stop. Manual driving is separate. Use scope="lap". Omit runRequestId unless targeting a specific request.',fields({scope:option('lap'),runRequestId:string(128)},['scope']),
     ({runRequestId},tx)=>tx.commit(()=>lapDriver().stop(runRequestId)),{mutates:true,capabilities:['workbench']});
   add('playground_reset_start','Return a paused or ready vehicle to the selected start, preserving environment, firmware, charge and guest time. Finish an active manual recording with playground_trial_finish or stop a guided lap with playground_lap_stop first. Pause running firmware with run_pause before resetting.',fields(),
     (_,transaction)=>transaction.commit(()=>playground().resetStart(transaction.assertCurrent)),{mutates:true,capabilities:['workbench']});
@@ -632,8 +635,9 @@ export function registerWorkbenchTools({
     try{return playground().inspectCourse({...args,limit:args.limit??6});}
     catch(error){throw courseProblem(error);}
   },{capabilities:['workbench']});
-  add('playground_view','Use scenarioId to preview with the observer only. This keeps the actual start, conditions and vehicle unchanged. Choose mode course for the applied test area (entire lap), vehicle to locate, follow to track, or overview for the entire venue at map scale. Alternatively select a test area or supply both eyeM and targetM. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
-    mode:option('vehicle','follow','overview','course'),scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),observerClarity:{type:'boolean'},
+  add('playground_view','Use scenarioId to preview with the observer only. This keeps the actual start, conditions and vehicle unchanged. Choose mode course for the applied test area (entire lap), vehicle to locate, follow to track, or overview for the entire venue at map scale. Alternatively select a test area or supply both eyeM and targetM. observerFovDeg sets the observer field of view in degrees (15 to 110), without changing sensor cameras. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
+    mode:option('vehicle','follow','overview','course'),scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),
+    observerFovDeg:{type:'number',minimum:15,maximum:110},observerClarity:{type:'boolean'},
   }),async args=>{
     try{return await playground().viewCourse(args);}
     catch(error){throw courseProblem(error);}

@@ -1,27 +1,8 @@
+import {courseArea,mentionsLap,roadIntent} from './road-intent.js';
+export {mentionsLap};
 import {patternIntent,caseIntent,sketchIntent,sketchCutEdit,requestedDimensions} from './part-intent.js';
 
 const clone=value=>structuredClone(value);
-const courseArea=/场地|场景|试验场|定圆|路口|道路|交叉口|路权|停车场|信号灯|隧道|匝道|发[卡夹]弯|盘山|海底|水域|浅礁|暗礁|礁洞|无人机赛|试飞场|雨夜湿路|雾中降雪|\b(?:playground|junction|intersection|roundabout|hairpin|circuit|underpass|test course|test area|scenario)\b/i;
-// The mountain road and meeting exercise have no guided drive. Keep them
-// searchable without turning a request for a viewpoint into a test launch.
-const hairpin=/发[卡夹]弯|\bhairpin\b/i;
-const mountain=/山路|盘山|山地|会车|对向|\b(?:mountain|oncoming|opposing)\b/i;
-const guidedBend=text=>hairpin.test(text)&&!mountain.test(text);
-const launchVerb=/跑|绕|驶|发车|启动|开车|走一趟|执行|(?:试试|来个|开个|测试一下|测试)发[卡夹]弯|测试一下|playground_lap_run|\b(?:run|drive|start|launch|try)\b|\b(?:test|take) (?:a |the )?hairpin\b/i;
-// “Hairpin test” also names a place. A previous result, map or preview
-// must not let an agent start the car, even if the model proposes a run.
-const previousRun=/(?:上[次回]|上一[圈次轮]|刚才|上一个|最近[一的]|历史|之前|刚刚)|\b(?:last|previous|earlier|past|prior|historical)\b/i;
-const resultRequest=/(?:展示|看|查询|分析|比较|读回|回顾|复盘|查看|对比|解读).{0,22}(?:结果|分段|成绩|轨迹|用时|横偏|圈速|记录)|\b(?:show|read|analyse|analyze|review|compare|what was)\b.{0,50}\b(?:results?|splits?|time|trace|offset|measurements?)\b/i;
-// A starting position is a course setting. In “set the start at the
-// hairpin test”, neither “start” nor “test” asks to drive the vehicle.
-const setPad=/起点.{0,12}(?:设置|设为|设在|换|选|移|放|调|改)|(?:设置|设定|设为|设成|设在|设到|作为|用作|切到|切换|改成|换到|移到|选为|放到|应用|选用|指定|选中|换成|改为|切至).{0,24}(?:起点|场地|试验区|发[卡夹]弯|定圆)|playground_configure|\b(?:set|place|move|switch|apply|change|select|configure)\b.{0,40}\b(?:start|hairpin|circle|lap|pad|course)\b/i;
-const switchToCircle=/(?:改|换|切换|移|切|设|调)(?:到|成|为|在|至)\s*(?:地面|平地)?定圆|\bto (?:the )?circle\b/i;
-const driveAfterSetup=/(?:跑|行驶|发车|开车|开一圈|试试|走一趟|启动(?:小车|测试|车辆|仿真))|playground_lap_run|\b(?:run|drive|launch|start (?:driving|the car|the vehicle|a lap))\b/i;
-const noDrive=/(?:别|不(?:需要|用|必|要)?|无需|禁止|暂不)(?:再|实际|自动)?(?:开车|发车|跑|启动|执行|试跑|行驶|开动|移动车辆)|\b(?:don't|do not|without|never|no)\s+(?:run|driv|start|launch)/i;
-const inspectPad=/^(?:请|帮我|给我|先|麻烦)*(?:查看|看看|看一下|显示|预览)|^(?:please )?(?:show|view|preview|locate|where)\b/i;
-const setupQuestion=/^(?:请|帮我|给我|先|麻烦)*(?:检查|了解|查询)|^(?:please )?(?:inspect|check|read)\b|(?:如何|怎么|是否|能否|能不能|可以吗|[么吗？?]$|不要(?:设置|改|换|动)|不改起点)|\b(?:how|can|could|would|why|should|do not (?:change|set|switch))\b/i;
-export const mentionsLap=text=>guidedBend(text)||/(?:\blaps?\b|drive (?:in )?a circle|绕圈|绕[一1]周|跑圈|[一1]圈|定圆|圈速|playground_lap_)/i.test(text)||
-  /停车/.test(text)&&!courseArea.test(text);
 const invalid=message=>{throw Object.assign(new Error(message),{code:'INVALID_TOOL_DISCOVERY'});};
 const namesPattern=/^[A-Za-z][A-Za-z0-9_.-]{0,95}$/;
 const fileTools=['project_list_files','project_read_file','project_replace_text','project_write_file','project_apply_files'];
@@ -138,27 +119,10 @@ export function requestsSketchStl(prompt){
 
 export function taskFocus(prompt) {
   const text=objective(modelObjective(prompt));
-  const lap=mentionsLap(text),wantsPad=lap&&setPad.test(text)&&!setupQuestion.test(text)&&!inspectPad.test(text);
-  const hairpinRun=guidedBend(text)&&!(wantsPad&&switchToCircle.test(text));
-  const routeId=hairpinRun?'hairpin-turn':'circle-lap';
-  // Looking at a junction or a test pad need not move the vehicle or
-  // configure a venue. Explicit preview-only requests get no write tools.
-  const reviewRun=lap&&(previousRun.test(text)||resultRequest.test(text))&&
-    !/(?:再|重新|接着|现在|然后)(?:试)?(?:跑|发车|启动)|\b(?:run|drive) (?:again|another)\b/i.test(text)&&
-    !/(?:跑|绕|驶|发车|启动).{0,20}(?:后|并|然后|再|，|,).{0,16}(?:展示|查看|读回|分析|对比)|\b(?:run|drive|start)\b.{0,50}\b(?:and|then)\b/i.test(text);
-  const previewOnly=courseArea.test(text)&&!reviewRun&&(lap&&inspectPad.test(text)||
-    !wantsPad&&hairpin.test(text)&&!launchVerb.test(text)&&
-    /预览|查看|看一下|定位|地图|\b(?:preview|show|locate|map)\b/i.test(text)||/(?:[仅只](?:需|要|想)?(?:预览|查看|看|定位)|\bpreview only\b|\bonly preview\b)/i.test(text));
-  const stopOnly=lap&&!/(?:跑|绕|驶|走)(?:完|过|好)?.{0,10}(?:后|再|并)停|\b(?:then|and) stop\b/i.test(text)&&
-    /^(?:请|立刻|马上|赶紧|现在|帮我|先|快|立即|给我|把车)*\s*(?:停车|停下|停住|中止|终止|停止|取消)|\b(?:stop|cancel|abort) (?:this |the )?(?:car|lap|drive|hairpin|run)\b|playground_lap_stop/i.test(text);
   // An instruction to inspect only also restricts the task's allowlist.
   // Do not mistake writing a driver for a read-only register for that request.
-  const readOnly=previewOnly||reviewRun||/(?:^|[\s,.;?!，。？！；：:])(?:请)?(?:只读(?=$|[\s,.;?!，。？！；：:]|检[查测]|查[看询]|分析)|只(?:要)?查[看询]|不要改项目(?=$|[\s,.;?!，。？！；：:])|inspect only\b|read[ -]only(?=$|[,.;?!：:]|\s+(?:inspect(?:ion)?|review|check|task)\b))/i.test(prompt);
-  const setupOnly=wantsPad&&!stopOnly&&!readOnly&&(noDrive.test(text)||!driveAfterSetup.test(text));
-  const ready=lap&&!previewOnly&&!reviewRun&&!stopOnly&&!setupOnly&&(hairpinRun&&!launchVerb.test(text)||
-    (hairpinRun||setPad.test(text))&&setupQuestion.test(text)||
-    noDrive.test(text)||/暂不|先别|能.{0,18}(?:弯|圈)(?:吗|么)|只(?:查|检查|问)/i.test(text)||
-    /准备好|能不能|能否|条件|怎么|如何|可[以否]|先别|别开车|能跑(?:[一1]圈)?吗|\b(?:ready|readiness|can|how|requirements?)\b/i.test(text));
+  const inspection=/(?:^|[\s,.;?!，。？！；：:])(?:请)?(?:只读(?=$|[\s,.;?!，。？！；：:]|检[查测]|查[看询]|分析)|只(?:要)?查[看询]|不要改项目(?=$|[\s,.;?!，。？！；：:])|inspect only\b|read[ -]only(?=$|[,.;?!：:]|\s+(?:inspect(?:ion)?|review|check|task)\b))/i.test(prompt);
+  const road=roadIntent(text,String(prompt),inspection),{readOnly}=road;
   // StopWatch is both a product name and a programming task. Prefer the
   // explicit action, e.g. "为秒表做一个外壳" or "添加贴纸到外壳".
   const create=newPart.test(text)&&(!source.test(text)||text.search(newPart)<=text.search(source))||
@@ -170,9 +134,7 @@ export function taskFocus(prompt) {
     skipBuild.test(prompt)&&!requestsBuild(prompt);
   const resize=!create&&!readOnly&&!source.test(text)&&(sketchCutEdit(text)||/(?:修改|调整|改为|改成|设为|设置为|调到|\b(?:edit|change|set|adjust)\b)/i.test(text)&&
     requestedDimensions(text).length>0);
-  const driveRequested=lap&&!stopOnly&&!previewOnly&&!readOnly&&!ready&&!setupOnly&&
-    (launchVerb.test(text)||/(?:开|来)(?:个|一)?(?:圈|发[卡夹]弯)|\bone lap\b/i.test(text));
-  return {lap,routeId,ready,driveRequested,reviewRun,setupOnly,create,color,resize,readOnly,previewOnly,smallEdit,capture:screenshots.test(text),source:(source.test(text)||timer)&&!create&&!color};
+  return {...road,create,color,resize,smallEdit,capture:screenshots.test(text),source:(source.test(text)||timer)&&!create&&!color&&!road.lap};
 }
 
 export function discoveryToolDefinition(name='tool_search') {
@@ -205,6 +167,7 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
   const initial=focus.previewOnly?['playground_course','playground_view','playground_status','playground_capture']
     :focus.setupOnly?['playground_course','playground_status','playground_presets','playground_configure','playground_view']
     :focus.reviewRun?['playground_lap_status','playground_trial_read']
+    :focus.stopOnly?['playground_lap_stop','playground_lap_status']
     :focus.lap&&!focus.source?focus.ready?['playground_lap_status']:lapTools
     :wantsStl&&!focus.create&&!focus.color&&!focus.resize?
       ['model_context','model_part_read','model_part_stl','project_context']
@@ -232,7 +195,7 @@ export function createToolDiscovery(definitions,{prompt='',saved}={}) {
     if(!focus.readOnly&&!focus.source&&!focus.resize&&(caseIntent(text)||/圆形外壳|秒表.{0,12}外壳|stopwatch.{0,16}(?:外壳|case)|round case/i.test(text)))offer(['model_context','model_case_create','model_part_read']);
     if(!focus.readOnly&&!focus.source&&patternIntent(text))offer(['model_context','model_part_read','model_part_pattern']);
     if(requestsSerialCheck(prompt))offer(['run_read','run_assert_serial']);
-    if(focus.lap&&!focus.ready&&!focus.previewOnly&&!focus.reviewRun&&!focus.setupOnly)offer(lapTools);
+    if(focus.driveRequested)offer(lapTools);
     if(focus.lap&&focus.ready)offer(['playground_lap_status']);
     if(/(?:[23]\s*d|二维|三维|立体)/i.test(text))offer(['workbench_device_view']);
     // “Keep the startup log” may precede a second instruction to run

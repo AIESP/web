@@ -100,7 +100,7 @@ async page=>{
   const peek=await call('playground_status',{scope:'selection'});
   check(await rev()===previous&&peek.presentation.selection.activeId===view&&
     peek.presentation.selection.previewId===pad,'Preview must leave the selected start in place');
-  check(await run('把起点设在发卡弯，保留雨夜湿路，先不要启动。')==='completed','Hairpin start');
+  check(await run('把起点设在平地发卡弯，保留雨夜湿路，先不要启动。')==='completed','Hairpin start');
   await page.waitForFunction(()=>aiespWorkbench.playground.vehicleSample().ready);
   const configured=await call('playground_status',{scope:'selection'});
   check(await rev()===previous+1&&configured.active.scenarioId===pad&&

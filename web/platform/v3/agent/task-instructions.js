@@ -1,5 +1,25 @@
 import {modelPlan} from './model-steps.js';
+import {roadScenarioIds} from '../examples/stackoma-v6/road-run-ids.js';
 import {taskFocus,modelObjective,requestsSerialCheck} from './tool-discovery.js';
+
+function roadInstructions(focus){
+  const {routeId,startId}=focus;
+  const series=routeId==='road-series',single=roadScenarioIds.includes(routeId);
+  const route=JSON.stringify(routeId?{scenarioId:routeId}:{});
+  const plan=series?'The road series runs '+roadScenarioIds.join(', ')+' in order. Each case resets to its own start on the existing ground network. ':
+    routeId==='hairpin'?'Use the mountain hairpin, not the flat practice area or oncoming traffic exercise. ':'';
+  if(focus.stopOnly)return 'Call playground_lap_stop once with {"scope":"lap"}. An accepted request alone does not confirm a stop. Check playground_lap_status without arguments for wheelStopConfirmed, stopped and simulationPaused. Never start or resume.';
+  if(focus.setupOnly){
+    const weather=focus.conditionSet?'Apply conditionSet="'+focus.conditionSet+'".':'Preserve conditions with keepConditions=true within the same venue.';
+    return plan+'Only apply the requested start with playground_configure, id="ground", scenarioId="'+startId+'". '+weather+' Verify active.scenarioId with playground_status, scope selection. Do not launch firmware or drive.';
+  }
+  if(focus.previewOnly)return plan+'Preview only. Use playground_course and playground_view with '+(series?'the individual scenarioIds above, beginning with '+startId:routeId?'scenarioId="'+routeId+'"':'the requested area')+'. Verify presentation.selection vs active.scenarioId via playground_status {"scope":"selection"}. Capture the observer with cameraId free only if requested. Do not configure, start or drive.';
+  if(focus.reviewRun)return plan+'Read the requested result only. Use playground_lap_status with '+route+'. Check the returned scenarioId. If missing, check playground_trial_read history for the matching assessment.scenarioId. Never combine separate trials into a series pass. Report interruptions or missing evidence. Never start another run.';
+  if(!focus.driveRequested)return plan+'Do not launch a drive or edit the project. For readiness or progress only call playground_lap_status with '+route+' once. Check the actual scenarioId, canStart, block and nextStep. For old-firmware keep this project and suggest the separate new example. If firmware.requiresCompilation is false, no compiler is needed.';
+  const measures=series?'Report the case results and skipped cases separately. Verify all five ordered results, wheel stops and simulation pauses. Use totalSimTimeS, totalCourseDistanceM and nativeTotalDistanceM as measured. Scales may differ by case. Never convert the whole series with one scale.':
+    'Report simulated lapTimeS and lapDistanceM to the line, '+(routeId==='circle-lap'?'fromStartM at rest':single?'fromFinishM, gates, headingErrorDeg and measured metrics':'fromFinishM at rest and entry/apex/exit gates')+', maxErrorM and wheelStopConfirmed.';
+  return plan+'Call playground_lap_run with '+route+' once and wait for its receipt. No separate setup or polling. Never repeat or replace the project on failure. Check the actual scenarioId. Only a verified passed=true result confirms this request. '+measures+' The simulator guides the firmware by chassis pose. Do not claim autonomous perception. Use lapPhoto only on a photo request.';
+}
 
 // Keep task-independent safety rules on every turn. Give the model recipes
 // for the relevant tools, not the entire manual for unrelated workspaces.
@@ -14,12 +34,10 @@ export function taskInstructions(prompt,discovery,canBuild,custom){
   if(discovery)rules.push('Use the shown tools directly. Find missing tools with '+discovery.searchName+' by exact name or short query. Avoid directory scans. If unavailable, explain the missing prerequisite.');
   if(!canBuild)rules.push('This task has no compatible ESP-IDF compiler. Do not call or search for firmware_build. If needed, mark changes unverified and suggest Settings > Model > Local host. An included prebuilt demo can run without compiling.');
   if(focus.readOnly)rules.push('The user requested inspection only. Do not edit, compile or start a device.');
-  if(focus.setupOnly){
-    rules.push('Only apply the requested start with playground_configure, id="ground", scenarioId="'+focus.routeId+'". For requested weather use a conditionSet from playground_presets. Otherwise preserve conditions with keepConditions within the same venue. Verify active.scenarioId with playground_status, scope selection. Do not launch firmware or drive.');
+  if(focus.lap){
+    rules.push(roadInstructions(focus));
     return rules.join('\n');
   }
-  if(focus.reviewRun)rules.push('Read the requested result only. Use playground_lap_status with scenarioId="'+focus.routeId+'". If missing, check playground_trial_read history for the matching assessment.scenarioId. Report interruptions or missing evidence. Never start another run.');
-  if(custom&&focus.ready)rules.push('Check readiness with playground_lap_status only, scenarioId="'+focus.routeId+'". Do not drive.');
   if(custom)return rules.join('\n');
   if(requestsSerialCheck(prompt))rules.push('To check a serial message use run_assert_serial with the requested literal and port. Prefer this to repeated run_read polling. A successful build is not loaded. For requested simulation call firmware_load with source build, then run_start, then run_assert_serial. Stop on the matching receipt. Do not start an unrequested run.');
   if(focus.source&&focus.readOnly)rules.push('When a file is requested read entryFile directly via project_read_file and answer from its exact content.');
@@ -51,15 +69,6 @@ export function taskInstructions(prompt,discovery,canBuild,custom){
   if(has('model_part_set'))rules.push('For existing parametric parts call model_part_read then model_part_set with the part id and only changed fields. Keep unchanged fields by omitting them. For a part just created use its save receipt.');
   if(has('model_mesh_edit')&&!focus.color)rules.push('For GLB transforms inspect a small page with model_mesh_inspect and edit only a named node with model_mesh_edit.');
   if(has('sticker_place_svg'))rules.push('Use sticker_surfaces suggested placement then sticker_place_svg. rendered:true confirms the sticker, no source file required.');
-  if(focus.lap&&!focus.previewOnly&&!focus.reviewRun&&!focus.setupOnly&&has('playground_lap_status')){
-    const bend=focus.routeId==='hairpin-turn';
-    const route='{"scenarioId":"'+focus.routeId+'"}';
-    if(focus.ready)rules.push('This is a readiness question. Only call playground_lap_status with '+route+' once. Answer from canStart, block and nextStep. Never start, edit or drive. For old-firmware keep the project and suggest the separate new example.');
-    else if(!focus.driveRequested)rules.push('Do not launch a new drive. Read playground_lap_status for a result query. To interrupt the current drive use playground_lap_stop with scope lap.');
-    else rules.push('For an explicit driving request call playground_lap_run with '+route+' once. Never repeat or replace the project on failure. Only passed=true verifies the requested route. Report simulated lapTimeS and lapDistanceM to the line, '+(bend?'fromFinishM at rest and entry/apex/exit gates':'fromStartM at rest')+', maxErrorM and wheelStopConfirmed. Pose guidance, not vision. For a photo use the returned lapPhoto (cameraId course). To interrupt use playground_lap_stop with scope lap.');
-    rules.push('If requiresCompilation is false, both binaries are included. No compiler needed. Manual route: Simulate > Scene > '+
-      (bend?'Run hairpin (仿真 > 场景 > 跑发卡弯). Flat 180° right turn. The mountain exercise is separate.':'Run one lap (仿真 > 场景 > 跑一圈).'));
-  }
   if(has('accessory_test'))rules.push('Use accessory_test_targets first. Match the target and controller. Only on request use accessory_test. For a button request use mode serial, port, serialIncludes and stimulus {kind:"press",id:"button"} or the actual control ID. Only outcome passed verifies the expectation. Report failed or unverified results explicitly.');
   if(has('network_ap_http'))rules.push('Serve the web page and relative HTTP routes on guest firmware. Check SoftAP via network_ap_status and network_ap_http and show panel network.');
   if(has('playground_course')||has('playground_configure')){

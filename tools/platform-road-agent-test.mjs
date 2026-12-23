@@ -1,0 +1,233 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import test from 'node:test';
+import {createCommandRegistry} from '../web/platform/v3/commands.js';
+import {registerWorkbenchTools} from '../web/platform/v3/project-tools.js';
+import {createAgentSession} from '../web/platform/v3/agent/session.js';
+import {taskFocus,createToolDiscovery} from '../web/platform/v3/agent/tool-discovery.js';
+import {taskInstructions} from '../web/platform/v3/agent/task-instructions.js';
+import {recordCheck,reviewChecks} from '../web/platform/v3/agent/check-review.js';
+import {workbenchUsageOptions} from '../web/platform/v3/agent/usage.js';
+
+const wasmBytes=await readFile(new URL('../web/platform/v3/agent/wasm/aiesp_agent_wasm_bg.wasm',import.meta.url));
+const cases=['hairpin','s-bend','double-lane-change','grade-control','lead-braking'];
+const routes=['road-series',...cases,'circle-lap','hairpin-turn'];
+const run='playground_lap_run',status='playground_lap_status',stop='playground_lap_stop';
+const configure='playground_configure',view='playground_view';
+const changes=[run,stop,configure,'run_start','run_restart','run_send_serial','project_save','project_download_zip','project_write_file'];
+const definitions=[...changes,status,view,'playground_status','playground_trial_read','playground_course'].map(name=>({
+  name,description:name,inputSchema:{type:'object'},mutates:changes.includes(name)&&!['project_save','project_download_zip'].includes(name),
+}));
+const tr=zh=>zh;
+
+test('explicit drives bind one route in both languages, including both named practice areas',()=>{
+  const prompts={
+    'road-series':['让 Stackoma 跑一圈','让小车在原来的场地跑一圈，完成多个 case','执行道路联测','跑完整套道路测试',
+      'Drive one lap with Stackoma.','Run the road tests and report the results.','Run road-series',
+      '跑一圈，检查是否通过。','跑一圈试试，汇报每个 case 的用时','跑一圈，告诉我用了多少秒',
+      '跑一圈，包含发卡弯、连续 S 弯、双移线、坡道起步和前车急刹','Run the road tests and report how long each took.'],
+    hairpin:['跑个发卡弯','带小车跑一次山路发夹弯','试试盘山公路发卡弯','Drive the mountain hairpin','Run a hairpin turn'],
+    's-bend':['跑一下连续 S 弯','让车试跑 S 形弯','Run an S-bend','Drive the S curve'],
+    'double-lane-change':['跑一次麋鹿测试','测试双移线','Run double-lane-change','Try the moose test'],
+    'grade-control':['测试坡道起步','运行上下坡测试','Run grade-control','Try the hill start'],
+    'lead-braking':['跑一遍前车急刹','测试前车紧急制动','Run the lead vehicle braking test','Run lead-braking'],
+    'circle-lap':['跑一次定圆','让车绕圈后停车','Drive one lap in a circle','Run circle-lap'],
+    'hairpin-turn':['跑一个平地发卡弯','来个平地发夹弯','Drive a flat hairpin','Run hairpin-turn'],
+  };
+  for(const [id,values] of Object.entries(prompts))for(const prompt of values){
+    const focus=taskFocus(prompt),d=createToolDiscovery(definitions,{prompt});
+    assert.equal(focus.routeId,id,prompt);
+    assert.equal(focus.driveRequested,true,prompt);
+    assert(d.snapshot().enabledNames.includes(run),prompt);
+    assert(taskInstructions(prompt,d,false).includes(JSON.stringify({scenarioId:id})),prompt);
+  }
+});
+
+test('queries, explanations, planning, negative language and quoted actions are never drive authorizations',()=>{
+  for(const prompt of [
+    'Stackoma 能跑一圈吗？','只问跑一圈需要什么条件','解释一下 Stackoma 跑一圈会做什么','查一下 S 弯跑过没有',
+    '告诉我怎么跑坡道起步','展示上次跑一圈的成绩','上次跑发卡弯的结果','前车急刹的停车距离是多少',
+    '跑一圈是什么意思','跑一圈是几个 case','只想了解跑一圈有什么作用','跑一圈的测试报告','先别让小车跑一圈','让小车跑一圈，保留原配置，先别发车','“跑个发卡弯”',
+    '只预览发卡弯，不要改起点','帮我看一下小车跑一圈的路线','跑一次山路发夹弯对向会车','跑个发卡弯和 S 弯',
+    'Give an example of how to run a lap.','Do not run the road tests.','Can you drive through the hairpin?',
+    'Where does the hill start test run?','What was the time on the last lap?','Check the road series progress',
+    'Preview the lead braking test only.','Show me the double-lane-change test results.','Read only: run a lap',
+    '给小车写一段跑一圈的代码','Write code to run a lap.',
+  ]){
+    const f=taskFocus(prompt);
+    assert(!f.driveRequested&&!f.stopOnly&&!f.setupOnly,prompt);
+  }
+  for(const text of ['请跑多个 case','跑全套测试','Run the unit test suite','Add a circle to the model'])
+    assert(!taskFocus(text).lap,text);
+  assert(taskFocus('给小车写一段跑一圈的代码').source);
+  for(const prompt of ['停止道路联测','立即停车','Stackoma，停下','Stop the road tests','Cancel the current lap']){
+    const f=taskFocus(prompt);
+    assert(f.stopOnly&&!f.driveRequested,prompt);
+  }
+});
+
+test('the project command schema accepts only the eight supported IDs and checks recording before starting',async t=>{
+  const registry=createCommandRegistry({getContext:()=>({projectId:'bench',revision:1,epoch:2}),
+    getCapabilities:()=>['workbench','multicontroller']});
+  let armed=false,recording=true;
+  const controller={get:()=>({controllers:{targets:[{id:'primary'},{id:'chassis'}]}})};
+  const lap={status:scenarioId=>({stage:'idle',available:true,canStart:true,plannedOnStart:{scenarioId}}),
+    run:()=>{armed=true;throw Error('unexpected drive');}};
+  const unbind=registerWorkbenchTools({registry,controller,api:{},getPlayground:()=>({lap}),timeline:{read:()=>({recording})},
+    firmware:{describe:()=>({selection:{type:'import'},localFirmware:true})}});
+  t.after(()=>{unbind();registry.close();});
+  for(const name of [run,status]){
+    const tool=registry.list().find(t=>t.name===name);
+    assert.deepEqual(tool.inputSchema.properties.scenarioId.enum,routes);
+    for(const scenarioId of ['mountain-hairpin-meeting','unknown','all',null]){
+      assert.equal((await registry.execute(name,{scenarioId})).error?.code,'INVALID_ARGUMENTS');
+    }
+  }
+  assert.equal((await registry.execute(run,{})).error?.code,'INVALID_ARGUMENTS');
+  for(const scenarioId of routes){
+    const s=await registry.execute(status,{scenarioId});
+    assert(s.ok&&!s.value.canStart&&s.value.block==='timeline-recording');
+    assert.equal((await registry.execute(run,{scenarioId})).error?.code,'LAP_RECORDING');
+  }
+  recording=false;
+  const {value}=await registry.execute(status,{scenarioId:'road-series'});
+  assert(value.canStart&&!value.firmware.requiresCompilation);
+  assert.equal(armed,false);
+});
+
+test('observer FOV accepts degrees from 15 through 110 and forwards only valid values',async t=>{
+  const registry=createCommandRegistry({getContext:()=>({projectId:'fov',revision:1,epoch:0}),getCapabilities:()=>['workbench']});
+  const calls=[];
+  const unbind=registerWorkbenchTools({registry,api:{},firmware:{},getPlayground:()=>({viewCourse:args=>calls.push(args)})});
+  t.after(()=>{unbind();registry.close();});
+  for(const observerFovDeg of [14.99,110.01,'60',null,false]){
+    assert.equal((await registry.execute(view,{observerFovDeg})).error?.code,'INVALID_ARGUMENTS');
+  }
+  const valid=[{observerFovDeg:15},{scenarioId:'hairpin',observerFovDeg:67.5},{observerFovDeg:110}];
+  for(const args of valid)assert((await registry.execute(view,args)).ok);
+  assert.deepEqual(calls,valid);
+});
+
+// Exercise the shipped WASM task core. The fixture records which calls reach
+// the host. Its synthetic interruptions deliberately never count as a pass.
+function harness(t,steps,{discover=true,execute}={}){
+  const calls=[],requests=[],receipts=[];
+  const getContext=()=>({projectId:'drive-guard',revision:1,epoch:2});
+  const registry={list:()=>definitions,execute:async(name,args,options)=>{
+    calls.push([name,args]);
+    const value=execute?await execute(name,args,options):{stage:'interrupted',scenarioId:args.scenarioId,passed:false};
+    return {name,requestId:options.requestId,context:getContext(),ok:true,stage:'executed',value};
+  }};
+  const provider={complete:async({tools,turn,messages})=>{
+    requests.push({tools:tools.map(t=>t.name),system:messages[0].content});
+    const step=steps[turn-1];
+    if(!step)return {text:'Done.'};
+    const [name,args,inputTokens=20]=step;
+    return {toolCalls:[{id:'step-'+turn,name,arguments:args}],inputTokens,outputTokens:10};
+  }};
+  async function open(){
+    const session=await createAgentSession({registry,getContext,provider,wasmBytes,toolDiscovery:discover,
+      onEvent:event=>{if(event.type==='tool_result')receipts.push(event.result);}});
+    t.after(()=>session.dispose());
+    return session;
+  }
+  return {open,calls,requests,receipts};
+}
+
+test('read-only tasks scope status and exclude writes from all searches and direct sessions',async t=>{
+  for(const [prompt,id] of [['跑一圈需要什么条件？','road-series'],['查上次山地发卡弯成绩','hairpin'],
+    ['Explain how to run a hill start.','grade-control'],['查看前车急刹的试跑结果','lead-braking']]){
+    for(const discover of [true,false]){
+      const steps=discover?[['tool_search',{names:changes}],[status,{}]]:[[status,{}]];
+      const f=harness(t,steps,{discover}),session=await f.open();
+      const result=await session.run(prompt);
+      assert.equal(result.status,'completed',prompt);
+      assert.deepEqual(f.calls,[[status,{scenarioId:id}]],prompt);
+      assert(f.requests.every(r=>!r.tools.some(name=>changes.includes(name))),prompt);
+      assert(!result.checkpoint.config.tools.some(t=>changes.includes(t.name)),prompt);
+    }
+  }
+});
+
+test('a preview cannot move the vehicle and a setup applies one requested ground start only',async t=>{
+  const area=scenarioId=>({id:'ground',scenarioId,keepConditions:true});
+  for(const [prompt,id] of [['只在山地发卡弯设起点，别启动','hairpin'],['把起点设在 S 弯','s-bend'],
+    ['仅设起点为道路联测','hairpin'],['Set the start for the lead braking test. Do not drive.','lead-braking']]){
+    const f=harness(t,[['tool_search',{names:changes}],[configure,area('hairpin-turn')],
+      [configure,{...area(id),vehicleScale:30}],[configure,area(id)],[configure,area(id)]]);
+    const session=await f.open(),result=await session.run(prompt);
+    assert.equal(result.status,'completed',prompt);
+    assert.deepEqual(f.calls,[[configure,area(id)]],prompt);
+    assert.deepEqual(f.receipts.filter(r=>!r.ok).map(r=>r.error.code),['WRONG_START_AREA','WRONG_START_AREA','START_ALREADY_SET']);
+    assert(f.requests.every(r=>!r.tools.some(name=>name!==configure&&changes.includes(name))),prompt);
+  }
+  const locked=harness(t,[[configure,{id:'ground',scenarioId:'hairpin',conditionSet:'rain'}],[configure,area('hairpin')]]);
+  assert.equal((await (await locked.open()).run('只设置山地发卡弯起点，保持当前天气。')).status,'completed');
+  assert.deepEqual(locked.calls,[[configure,area('hairpin')]]);
+  const f=harness(t,[[view,{scenarioId:'hairpin-turn'}],[view,{scenarioId:'hairpin'}],['tool_search',{names:changes}]]);
+  const session=await f.open();
+  assert.equal((await session.run('只预览发卡弯，别移动车辆')).status,'completed');
+  assert.deepEqual(f.calls,[[view,{scenarioId:'hairpin'}]]);
+  assert(f.requests.every(r=>!r.tools.some(name=>changes.includes(name))));
+});
+
+test('a series request allows one matching drive, never a retry after interruption or a budget pause',async t=>{
+  const args={scenarioId:'road-series'};
+  const f=harness(t,[[status,{}],[run,{}],[run,{scenarioId:'circle-lap'}],[run,args],[run,args,16200],[run,{scenarioId:'hairpin'}]]);
+  const first=await f.open();
+  const paused=await first.run('Stackoma 跑一圈',workbenchUsageOptions({pauseEveryTokens:16000}));
+  assert.equal(paused.status,'paused');
+  first.dispose();
+  const next=await f.open();
+  assert.equal((await next.resume(paused.checkpoint)).status,'completed');
+  assert.deepEqual(f.calls,[[status,args],[run,args]]);
+  assert.deepEqual(f.receipts.filter(r=>!r.ok).map(r=>r.error.code),Array(4).fill('DRIVE_NOT_REQUESTED'));
+  assert(f.requests.every(r=>!r.tools.some(name=>name!==run&&changes.includes(name))));
+});
+
+test('explicit stop only interrupts once and checks the active drive without choosing a different route',async t=>{
+  const f=harness(t,[[stop,{scope:'lap'}],[stop,{scope:'lap'}],[status,{}]]);
+  const session=await f.open();
+  assert.equal((await session.run('立即停止道路联测')).status,'completed');
+  assert.deepEqual(f.calls,[[stop,{scope:'lap'}],[status,{}]]);
+  assert(f.requests.every(r=>!r.tools.some(name=>name!==stop&&changes.includes(name))));
+});
+
+test('a model claim, an incomplete series or a previous pass cannot verify this drive',()=>{
+  const value={scenarioId:'circle-lap',stage:'passed',passed:true,stopped:true,wheelStopConfirmed:true,
+    lapTimeS:33,lapDistanceM:38,fromStartM:.15,simulationPaused:true};
+  const op={prompt:'Stackoma 跑一圈'},record=(name,v)=>recordCheck(op,{name,value:v,ok:true,stage:'executed'});
+  const check=()=>reviewChecks(op,'测试全部通过。',tr);
+  assert(check().warning);
+  record(run,value);
+  assert(check().warning);
+  record(run,{...value,scenarioId:'road-series',results:[value]});
+  assert(check().warning);
+  op.prompt='跑一次定圆';delete op.verifiedDrive;
+  record(status,value);
+  assert(check().warning);
+  record(run,value);
+  assert(!check()?.warning);
+  assert(reviewChecks(op,'道路联测全部通过。',tr).warning);
+  const stopping={prompt:'停车'};
+  recordCheck(stopping,{name:stop,ok:true,stage:'executed',value:{requested:true}});
+  assert(reviewChecks(stopping,'已停稳。',tr).warning);
+  recordCheck(stopping,{name:stop,ok:true,stage:'executed',value:{requested:true,stopped:true,wheelStopConfirmed:true,simulationPaused:true}});
+  assert(!reviewChecks(stopping,'已停稳。',tr)?.warning);
+});
+
+test('a reported firmware block survives resume and cannot be worked around by starting or replacing the project',async t=>{
+  const args={scenarioId:'road-series'};
+  const f=harness(t,[[status,{}],[run,args,16200],['tool_search',{names:changes}]],{execute:()=>({
+    stage:'idle',available:false,block:'old-firmware',canStart:false,plannedOnStart:args,
+  })});
+  const first=await f.open();
+  const paused=await first.run('跑一圈',workbenchUsageOptions({pauseEveryTokens:16000}));
+  assert.equal(paused.status,'paused');
+  first.dispose();
+  const next=await f.open();
+  assert.equal((await next.resume(paused.checkpoint)).status,'completed');
+  assert.deepEqual(f.calls,[[status,args]]);
+  assert.match(f.receipts[1].error.message,/canStart=false/);
+  assert(f.requests.every(r=>!r.tools.some(name=>name!==run&&changes.includes(name))));
+});
