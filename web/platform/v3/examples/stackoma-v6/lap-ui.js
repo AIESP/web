@@ -74,8 +74,8 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
   const upgrade=tr('用新版示例新建项目','New example project');
   let state=lap.status(),dismissed=false,manual=false,starting=false,stopping=false;
   async function start(scenarioId){
-    if(manual||state.active||starting)return;
-    starting=true;
+    if(manual||state.active||starting||stopping)return;
+    starting=true;render();
     try{return await runLapFromUi({execute,controller:project,lap,scenarioId});}
     finally{starting=false;render();}
   }

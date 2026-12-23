@@ -28,7 +28,7 @@ const reasons={
   'timeline-recording':['请先在事件时间轴结束录制。','Finish recording in the event timeline first.'],
   'other-venue':['请先切换到地面场地。','Select the ground playground first.'],
   'unsupported':['需要 StackChan 和 Core2 双主控及对应底盘。','Use a StackChan and Core2 pair with a compatible chassis.'],
-  'old-firmware':['当前固件缺少绕圈指令。新版示例会另存为独立项目，自带双主控固件，无需编译。','This firmware lacks guided steering. The new example opens separately and includes both prebuilt binaries. No build required.'],
+  'old-firmware':['当前固件不支持引导转向。新版示例会另存为独立项目，自带双主控固件，无需编译。','This firmware lacks guided steering. The new example opens separately and includes both prebuilt binaries. No build required.'],
   'no-firmware':['两块主控未就绪，请检查固件与串口输出。','Check both firmware images and their serial output.'],
   'no-ack':['底盘未确认行驶，请检查控制链路。','No drive acknowledgement. Check the control link.'],
   'no-pose':['未收到底盘位置，请检查机械结构。','No chassis pose. Check the assembly.'],
@@ -77,6 +77,15 @@ export function roadRows(s,tr){
   return roadCaseRows(s,tr,lapProblem);
 }
 
+export function roadVerdict(s,rows,tr){
+  const title=lapTitle(s,tr),valid=confirmedRoad(s),series=s.scenarioId==='road-series';
+  if(!valid&&s.stage==='passed')return title+' · '+tr('结果待核实','Unverified');
+  const outcome=valid?'passed':s.stage==='interrupted'?'interrupted':'failed';
+  const passed=rows.filter(row=>row.outcome==='passed').length;
+  return [title,series&&valid?'':outcomeLabel(outcome,tr),
+    series?passed+'/'+rows.length+tr(' 项通过',' passed'):''].filter(Boolean).join(' · ');
+}
+
 function roadEvidence(s,tr){
   const title=lapTitle(s,tr),series=(s.scenarioId??s.plannedOnStart?.scenarioId)==='road-series';
   const rows=roadRows(s,tr);
@@ -91,8 +100,7 @@ function roadEvidence(s,tr){
     return [[title,series?(index+1)+'/'+rows.length+' '+rows[index]?.label:'',
       s.stage==='switching'?tr('重新定位','Repositioning'):s.stage==='paused'?tr('已暂停','Paused'):tr('进行中','Running')].filter(Boolean).join(' · ')];
   }
-  const valid=confirmedRoad(s),verdict=valid?tr('通过','Passed'):s.stage==='interrupted'?tr('已中止','Interrupted'):tr('未通过','Not passed');
-  const lines=[title+(series&&valid?'':' · '+verdict)+(series?' · '+rows.filter(row=>row.outcome==='passed').length+'/'+rows.length+tr(' 项通过',' passed'):'')];
+  const valid=confirmedRoad(s),lines=[roadVerdict(s,rows,tr)];
   if(!valid)lines.push(lapProblem(s,tr));
   if(series)lines.push(...rows.map(row=>[row.label,row.assessment?.vehicleScale?row.assessment.vehicleScale+'×':'',
     outcomeLabel(row.outcome,tr),row.detail].filter(Boolean).join(' · ')));
@@ -110,7 +118,7 @@ export function lapEvidence(s,tr){
   if(s.stage==='idle'&&s.block==='old-firmware'){
     const id=s.currentCourse?.playgroundId;
     const path=id&&id!=='ground'?tr('项目 → 新建项目 → Stackoma V6','Project → New → Stackoma V6'):
-      tr('仿真 → 场景 → ','Simulate → Scene → ')+(id==='ground'&&!isRoadTest(s)?tr('新建绕圈示例','New lap example'):tr('用新版示例新建项目','New example project'));
+      tr('仿真 → 场景 → 用新版示例新建项目','Simulate → Scene → New example project');
     return [lapProblem(s,tr),path];
   }
   if(isRoadTest(s))return roadEvidence(s,tr);

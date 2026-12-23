@@ -39,7 +39,7 @@ async page=>page.evaluate(async()=>{
     select.value='s-bend';select.dispatchEvent(new Event('change'));
     check(!calls.length&&single.dataset.route==='s-bend','Selection alone cannot drive');
     const test=single.onclick();run.click();
-    check(calls.length===1&&calls[0].args.scenarioId==='s-bend','Start exactly one selected test');
+    check(run.disabled&&single.disabled&&calls.length===1&&calls[0].args.scenarioId==='s-bend','Start exactly one selected test');
     resolve();await test;
     value.workspace.playground={id:'ground',scenarioId:'s-bend'};ui.refresh(value);
     check(actions.contains(run)&&select.value==='s-bend','Keep the controls on the configured ground');
@@ -54,6 +54,11 @@ async page=>page.evaluate(async()=>{
     resolve();await job;
     find('lap-close').click();
     check(!find('road-last').hidden,'Report survives dismissal');
+    ui.update({scenarioId:'lead-braking',stage:'driving',active:true,vehicleScale:10,samples:210,
+      totalCourseDistanceM:18.44,stationM:18.5,routeLengthM:35,metrics:{minGapM:1.41},speedMps:1.2,totalSimTimeS:18.7});
+    const braking=find('road-line').textContent;
+    check(braking.includes('18.44 m')&&braking.includes('最小净距 1.41 m')&&!braking.includes('35.00 m'),
+      'Follow the lead vehicle without promising an end-of-lane target');
     ui.update({scenarioId:'s-bend',stage:'checking',active:true});
     ui.update({scenarioId:'s-bend',stage:'failed',active:false,reason:'link-down',driveIssued:false});
     const restore=find('lap-actions').querySelector('button.v3-primary:not([hidden])');

@@ -63,6 +63,7 @@ export const roadReasons={
 
 const positive=n=>Number.isFinite(n)&&n>0;
 const within=(n,limit)=>Number.isFinite(n)&&n>=0&&Number.isFinite(limit)&&n<=limit;
+const clear=(n,min)=>Number.isFinite(min)&&min>=0&&Number.isFinite(n)&&n>min;
 function verifiedMetrics({scenarioId,metrics:m,limits:l,headingToleranceDeg}){
   if(!m||!l)return false;
   switch(scenarioId){
@@ -72,14 +73,15 @@ function verifiedMetrics({scenarioId,metrics:m,limits:l,headingToleranceDeg}){
         Number.isFinite(m.holdS)&&m.holdS>=l.holdS&&
         (scenarioId!=='hairpin'||Number.isFinite(m.turnDeg)&&Math.abs(m.turnDeg-180)<=headingToleranceDeg);
     case 's-bend':
-      return m.envelope==='wheel-poses'&&positive(m.minLaneClearanceM)&&m.minLaneClearanceM>l.minLaneClearanceM&&
+      return m.envelope==='wheel-poses'&&clear(m.minLaneClearanceM,l.minLaneClearanceM)&&
         positive(m.peakLeftDeg)&&positive(m.peakRightDeg);
     case 'double-lane-change':
-      return m.envelope==='wheel-poses'&&positive(m.minLaneClearanceM)&&m.minLaneClearanceM>l.minLaneClearanceM&&
-        positive(m.minConeClearanceM)&&m.minConeClearanceM>l.minConeClearanceM&&
+      return m.envelope==='wheel-poses'&&clear(m.minLaneClearanceM,l.minLaneClearanceM)&&
+        clear(m.minConeClearanceM,l.minConeClearanceM)&&positive(l.minShiftM)&&
         positive(m.maxShiftM)&&m.maxShiftM>=l.minShiftM&&within(m.returnErrorM,l.maxReturnErrorM);
     case 'lead-braking':
-      return m.collision===false&&m.leadStopped===true&&positive(m.triggerSpeedMps)&&m.triggerSpeedMps>=l.minTriggerSpeedMps&&
+      return m.collision===false&&m.leadStopped===true&&positive(l.minTriggerSpeedMps)&&positive(l.minGapM)&&
+        positive(m.triggerSpeedMps)&&m.triggerSpeedMps>=l.minTriggerSpeedMps&&
         positive(m.triggerGapM)&&m.triggerGapM>=l.minGapM&&positive(m.leadSpeedMps)&&positive(m.leadTravelM)&&
         within(m.stopCommandDelayS,m.reactionTimeS)&&within(m.reactionTimeS,m.stoppingTimeS)&&
         within(m.reactionTimeS,l.maxReactionTimeS)&&positive(m.brakingDistanceM)&&within(m.brakingDistanceM,l.maxBrakingDistanceM)&&
@@ -96,6 +98,7 @@ function verifiedCase(s){
   if(!verifiedStop(s)||!roadScenarioIds.includes(s.scenarioId))return false;
   const ids=gateIds[s.scenarioId];
   return s.driveIssued===true&&s.crossed===true&&Number.isInteger(s.trialId)&&s.trialId>0&&
+    (!('releaseConfirmed' in s)||s.releaseConfirmed===true&&within(s.startWheelAngleDeg,5))&&
     positive(s.vehicleScale)&&positive(s.lapTimeS)&&within(s.lapTimeS,s.maxTimeS)&&positive(s.lapDistanceM)&&
     positive(s.nativeLapDistanceM)&&Math.abs(s.lapDistanceM/s.vehicleScale-s.nativeLapDistanceM)<.0001&&
     positive(s.nativeTotalDistanceM)&&Math.abs(s.totalCourseDistanceM/s.vehicleScale-s.nativeTotalDistanceM)<.0001&&
@@ -142,6 +145,8 @@ export function roadMeasurements(s,tr){
     add('制动距离','Braking distance',m.brakingDistanceM);
     add('触发车速','Trigger speed',m.triggerSpeedMps,'m/s');
     add('触发净距','Trigger clearance',m.triggerGapM);
+    add('前车触发时车速','Lead speed at trigger',m.leadSpeedMps,'m/s');
+    add('发出停车指令用时','Stop command delay',m.stopCommandDelayS,'s',3);
     add('制动至停稳','Time to stop',m.stoppingTimeS,'s');
     add('最小净距','Min clearance',m.minGapM);
     if(typeof m.collision==='boolean')rows.push([tr('碰撞','Collision'),m.collision?tr('是','Yes'):tr('否','No')]);
@@ -166,6 +171,7 @@ export function roadMeasurements(s,tr){
   if(s.samples>0){
     const braking=s.scenarioId==='lead-braking';
     add('最大横摆角速度','Peak yaw rate',m.maxYawRateDegS,'°/s');
+    add('起步前最大转向角','Max steering at start',s.startWheelAngleDeg,'°',1);
     add(braking?'制动触发用时':'过线用时',braking?'Time to trigger':'Crossing time',s.lapTimeS,'s');
     add(braking?'制动触发里程':'过线里程',braking?'To trigger':'To finish',s.lapDistanceM);
     add('最大横偏','Max offset',s.maxErrorM);

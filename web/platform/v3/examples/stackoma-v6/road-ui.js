@@ -1,6 +1,6 @@
 import {roadScenarioIds} from './road-run-ids.js';
 import {formatRoad as fmt,gateName,outcomeLabel,roadMeasurements} from './road-ui-results.js';
-import {confirmedLap,isRoadTest,lapProblem,lapTitle,roadRows} from '../../playground/lap-result.js';
+import {confirmedLap,isRoadTest,lapProblem,lapTitle,roadRows,roadVerdict} from '../../playground/lap-result.js';
 
 const put=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
 const roadSeries='road-series';
@@ -58,7 +58,7 @@ export function createRoadLauncher({scene,actions,create,button,tr,start,newExam
     options.hidden=!!config&&config.id!=='ground';
     single.hidden=old;
     run.dataset.route=legacy?'':roadSeries;
-    put(run,legacy?(placed&&old?tr('新建绕圈示例','New lap example'):tr('用新版示例新建项目','New example project')):
+    put(run,legacy?tr('用新版示例新建项目','New example project'):
       tr('道路联测','Road tests')+' · '+roadScenarioIds.length+tr(' 项',''));
     put(prompt,legacy?tr('旧版 Stackoma 示例','Older Stackoma example'):list);
     put(hint,old?tr('当前固件不支持引导转向。新建项目会保留原项目和固件。',
@@ -93,12 +93,18 @@ export function roadReport(s){
   const results=roadRows(s,(_,en)=>en).map(({scenarioId,outcome,assessment})=>{
     const row={scenarioId,outcome,passed:outcome==='passed'};
     if(assessment&&outcome!=='skipped'){
-      for(const key of ['trialId','reason','driveFaultReason','vehicleScale','samples','driveIssued',
+      for(const key of ['trialId','reason','driveFaultReason','vehicleScale','samples','driveIssued','releaseConfirmed','startWheelAngleDeg',
         'wheelStopConfirmed','stopped','stopCommand','simulationPaused','crossed','gateCount','checkpoints','gates',
         'lapTimeS','lapDistanceM','nativeLapDistanceM','totalSimTimeS','totalCourseDistanceM','nativeTotalDistanceM',
         'routeLengthM','stationM','speedMps','maxErrorM','maxAllowedErrorM','headingErrorDeg','headingToleranceDeg',
         'fromFinishM','finishToleranceM','maxTimeS','metrics','limits']){
         if(assessment[key]!==undefined)row[key]=assessment[key];
+      }
+      const feedback=assessment.guidanceFeedback;
+      if(Array.isArray(feedback?.controllers)){
+        const {maxSteerGapS,maxPoseGapMs}=feedback;
+        const controllers=feedback.controllers.map(({id,startTimeS,endTimeS,dropped})=>({id,startTimeS,endTimeS,dropped}));
+        row.guidanceFeedback={controllers,maxSteerGapS,maxPoseGapMs};
       }
       row.lapEndpoint=scenarioId==='lead-braking'?'brake-trigger':'finish-line';
     }
@@ -169,10 +175,12 @@ export function createRoadPanel({create,button,tr,controls,download}){
     if(info.length)body.append(create('div',info.join(' · '),'v3-road-proof'));
     const limits=[];
     const add=(name,value,unit='m')=>{if(Number.isFinite(value))limits.push(name+' '+value+' '+unit);};
+    add(a.scenarioId==='lead-braking'?tr('制动触发用时 ≤','Time to trigger ≤'):tr('过线用时 ≤','Time to finish ≤'),a.maxTimeS,'s');
     add(tr('横偏 ≤','Offset ≤'),a.maxAllowedErrorM);
     add(tr('停车距终点 ≤','Stop offset ≤'),a.finishToleranceM);
     add(tr('朝向偏差 ≤','Heading error ≤'),a.headingToleranceDeg,'°');
     const l=a.limits??{};
+    add(tr('过弯朝向偏差 ≤','Heading error at gates ≤'),l.turnToleranceDeg,'°');
     add(tr('驻坡 ≥','Hold ≥'),l.holdS,'s');add(tr('爬升 ≥','Climb ≥'),l.minClimbM);
     add(tr('溜车 ≤','Rollback ≤'),l.maxRollbackM);
     add(tr('车道净距 >','Lane margin >'),l.minLaneClearanceM);add(tr('锥桶净距 >','Cone clearance >'),l.minConeClearanceM);
@@ -187,6 +195,9 @@ export function createRoadPanel({create,button,tr,controls,download}){
       'Response starts when the lead vehicle brakes and ends at a sustained 10% drop in speed. Braking distance runs from the stop command to rest.'),'v3-road-limits'));
     if(Number.isFinite(a.metrics?.minWheelCentreClearanceM))body.append(create('div',tr(
       '轮心距离量到标线内缘，未计入轮胎宽度。','Wheel-centre clearance is measured to the inner edge of the marking and excludes tyre width.'),'v3-road-limits'));
+    if(a.metrics?.envelope==='wheel-poses')body.append(create('div',tr(
+      '净距按车身和四个车轮的外轮廓计算，包含转向时扫过的范围。',
+      'Clearance accounts for the body and all four tyres, including their path during steering.'),'v3-road-limits'));
     return body;
   }
   function review(rows){
@@ -214,6 +225,17 @@ export function createRoadPanel({create,button,tr,controls,download}){
     if(rows.length>1)details.append(create('p',tr('每段开始前重新定位到起点，换段不计入里程。点击已测路段可查看数据。',
       'Each road starts from a reset. Distances exclude resets. Select a tested road for readings.')));
   }
+  function readings(now){
+    if(!now?.samples||!Number.isFinite(now.stationM))return tr(
+      '每段重新定位到起点，由仿真器引导转向。','Resets at each start. Simulator-guided steering.');
+    // A moving leader determines when to brake. The end of the lane is
+    // only a safety boundary, never a target for the driver.
+    const position=now.scenarioId==='lead-braking'?
+      [fmt(now.totalCourseDistanceM,'m'),tr('最小净距 ','Min gap ')+fmt(now.metrics?.minGapM,'m')]:
+      [tr('本段 ','')+now.stationM.toFixed(2)+' / '+fmt(now.routeLengthM,'m'),
+        tr('检查点 ','Gates ')+now.checkpoints+'/'+now.gateCount];
+    return [...position,fmt(now.speedMps,'m/s'),fmt(now.totalSimTimeS,'s')].join(' · ');
+  }
   function render(s){
     main.hidden=toggle.hidden=!s;
     if(!s){
@@ -222,21 +244,16 @@ export function createRoadPanel({create,button,tr,controls,download}){
     }
     const series=s.scenarioId===roadSeries,now=series?s.currentResult:s;
     const rows=roadRows(s,tr),index=series?s.caseIndex:0;
-    const passed=rows.filter(row=>row.outcome==='passed').length;
     const valid=!s.active&&confirmedLap(s);
     const count=(index+1)+'/'+rows.length,route=rows[index]?.label??lapTitle(s,tr);
     if(s.active){
       const phase=s.stage==='driving'&&now?.vehicleScale?tr('场地 '+now.vehicleScale+'×',now.vehicleScale+'× course'):tr(...stages[s.stage]);
       put(heading,[series?count:'',route,phase].filter(Boolean).join(' · '));
       const next=rows[index+1];
-      const message=s.stage==='switching'&&next?tr('已停稳，即将重新定位到 ','Stopped. Resetting to ')+next.label:
-        now?.samples>0&&Number.isFinite(now.stationM)?[tr('本段 ','')+now.stationM.toFixed(2)+' / '+fmt(now.routeLengthM,'m'),
-          tr('检查点 ','Gates ')+now.checkpoints+'/'+now.gateCount,fmt(now.speedMps,'m/s'),fmt(now.totalSimTimeS,'s')].join(' · '):
-          tr('每段重新定位到起点，由仿真器引导转向。','Resets at each start. Simulator-guided steering.');
+      const message=s.stage==='switching'&&next?tr('已停稳，即将重新定位到 ','Stopped. Resetting to ')+next.label:readings(now);
       put(line,message);
     }else{
-      const outcome=valid?'passed':s.stage==='interrupted'?'interrupted':'failed';
-      put(heading,[lapTitle(s,tr),series&&valid?'':outcomeLabel(outcome,tr),series?passed+'/'+rows.length+tr(' 项通过',' passed'):''].filter(Boolean).join(' · '));
+      put(heading,roadVerdict(s,rows,tr));
       put(line,valid?[tr('四轮停稳，仿真已暂停','Wheels stopped, paused'),fmt(s.totalSimTimeS,'s'),fmt(s.totalCourseDistanceM,'m')].join(' · '):
         (series?count+' '+route+' · ':'')+lapProblem(s,tr));
     }
