@@ -60,6 +60,44 @@ test('staging two binary sources preserves both workers and keeps target assets 
   assert.equal(peers.length,1);
 });
 
+test('the target panel and timeline obey the same drive lock as registered commands without replacing guests',async t=>{
+  const {services,primary,peer,peers}=await fixture(t);
+  const lap={activeStage:null};
+  services.setWorkbench({playground:{lap}});
+  for(const controllerId of ['primary','chassis']){
+    await services.project.importTargetFirmware(controllerId,binary(controllerId+'.bin',[1,2,3]));
+    await services.project.loadTargetFirmware({source:'project',controllerId});
+  }
+  await services.execute('run_start');
+  const before=[...primary.calls,...peer.calls],context=services.project.controller.getContext();
+  lap.activeStage='driving';
+  assert.equal(services.activeLapStage,'driving');
+  for(const controllerId of ['primary','chassis']){
+    await assert.rejects(services.project.loadTargetFirmware({source:'project',controllerId}),{code:'LAP_IN_PROGRESS'});
+    await assert.rejects(services.execute('firmware_load',{source:'project',controllerId}),{code:'LAP_IN_PROGRESS'});
+    await assert.rejects(services.execute('run_pause',{controllerId}),{code:'LAP_IN_PROGRESS'});
+  }
+  for(const name of ['timeline_record','timeline_replay','run_restart']){
+    await assert.rejects(services.execute(name),{code:'LAP_IN_PROGRESS'});
+  }
+  assert.deepEqual([...primary.calls,...peer.calls],before);
+  assert.deepEqual(services.project.controller.getContext(),context);
+  await services.execute('run_pause');
+  for(const api of [primary,peer])assert.equal((await api.observe()).status,'paused');
+  lap.activeStage='paused';
+  await services.execute('run_start');
+  for(const api of [primary,peer])assert.equal((await api.observe()).status,'running');
+  lap.activeStage=null;
+  await services.project.loadTargetFirmware({source:'project',controllerId:'chassis'});
+  assert.equal((await peer.observe()).status,'ready');
+  assert.equal((await primary.observe()).status,'running');
+  assert((await services.execute('timeline_record')).recording);
+  assert(!(await services.execute('timeline_stop')).recording);
+  assert.equal(services.runtimes.get('primary'),primary);
+  assert.equal(services.runtimes.get('chassis'),peer);
+  assert.equal(peers.length,1);
+});
+
 test('target run, pause and reset never change the other clock, worker, firmware or target epoch',async t=>{
   const {services,primary,peer,peers}=await fixture(t);
   await services.project.importTargetFirmware('primary',binary('a.bin',[1,2,3]));
