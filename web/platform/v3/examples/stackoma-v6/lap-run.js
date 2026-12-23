@@ -36,9 +36,10 @@ const stopLine=command=>'STACKOMA HEAD '+command+' confirmed by wheel feedback';
 function legacyStep(venueId,course){
   if(course===roadSeries||course.park)return 'Uphill tests require both bundled firmwares with PARK and CLIMB support. '+
     'Keep the saved project. Open a separate Stackoma V6 via 项目 > 新建项目 (Project > New). Never switch automatically.';
-  const guided=course===hairpinCourse?'跑发卡弯 (Run hairpin)':'跑一圈 (Run one lap)';
+  const guided=course===hairpinCourse?'平地发卡弯 → 跑单项 (Flat hairpin → Run test)':
+    course===circleCourse?'定圆 → 跑单项 (Circle → Run test)':'选择该路段 → 跑单项 (Select this road → Run test)';
   const action=venueId&&venueId!=='ground'?'项目 > 新建项目 > Stackoma V6 (Project > New > Stackoma V6)':
-    '仿真 > 场景 (Simulate > Scene) > '+(venueId==='ground'?'新建绕圈示例 (New lap example)':'用新版示例新建项目 (New example project)');
+    '仿真 > 场景 (Simulate > Scene) > 用新版示例新建项目 (New example project)';
   return 'The saved example lacks the guided steering command. Recompiling that version will not add it. '+
     'Keep the original. Choose '+action+
     ', then '+guided+' in the separate project. Both binaries are prebuilt. No compilation or build host is needed. Never switch projects automatically.';

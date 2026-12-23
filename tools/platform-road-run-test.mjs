@@ -126,6 +126,14 @@ test('readiness distinguishes independent routes and the parked versus moving fi
     for(const id of ['s-bend','double-lane-change','lead-braking','circle-lap','hairpin-turn']){
       assert(!legacyStackomaLap(doc,id));assert.equal(driver.status(id).block,null);
     }
+    doc.files={'firmware/primary/main/head.c':'STACKOMA HEAD MANUAL FORWARD'};
+    doc.controllers.targets[1].system={plant:{bodies:[{id:'wheel-rf',collision:{heightM:.05334}}]}};
+    for(const [id,label] of [['hairpin-turn','Flat hairpin'],['circle-lap','Circle'],['s-bend','Select this road']]){
+      const status=driver.status(id);
+      assert.equal(status.block,'old-firmware');
+      assert(status.nextStep.includes('New example project'));
+      assert(status.nextStep.includes(label+' → Run test'));
+    }
     assert.deepEqual(doc.workspace,{});
   }finally{driver.dispose();}
 });
