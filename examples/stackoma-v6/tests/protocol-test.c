@@ -105,9 +105,72 @@ static void drive_lifecycle(void) {
     assert(drive.reason == STACKOMA_REASON_PERIPHERAL);
 }
 
+static void hill_start(void) {
+    stackoma_drive_t drive = { 0 };
+    stackoma_lock(&drive, STACKOMA_REASON_BOOT, 42);
+    stackoma_intent_t park = intent(1, 42, STACKOMA_STOP);
+    park.posture = STACKOMA_PARK_POSE;
+    // An older receiver treats PARK as STOP. A hardware build stays neutral.
+    assert(stackoma_accept(&drive, &park, 0, true, 43) == STACKOMA_STOPPED);
+    assert(drive.state == STACKOMA_DISARMED && !drive.deadline_us && drive.challenge == 43);
+    assert(stackoma_accept(&drive, &park, 1, true, 44) == STACKOMA_REJECTED);
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    assert(drive.posture == STACKOMA_PARK_POSE);
+#else
+    assert(drive.posture == 0);
+#endif
+    stackoma_intent_t arm = intent(2, 43, STACKOMA_ARM);
+    arm.posture = STACKOMA_PARK_POSE;
+    assert(stackoma_accept(&drive, &arm, 2, true, 44) == STACKOMA_REJECTED);
+    arm.posture = 0;
+    arm.wheel_mode = STACKOMA_CLIMB_MODE;
+    assert(stackoma_accept(&drive, &arm, 2, true, 44) == STACKOMA_REJECTED);
+    arm.wheel_mode = 0;
+    assert(stackoma_accept(&drive, &arm, 2, true, 44) == STACKOMA_ARMED);
+    stackoma_intent_t climb = intent(3, 43, 0);
+    climb.wheel_mode = STACKOMA_CLIMB_MODE;
+    climb.vx_mm_s = 100;
+    assert(stackoma_accept(&drive, &climb, 3, true, 44) == STACKOMA_REJECTED);
+    climb.vx_mm_s = STACKOMA_ARC_MM_S;
+    climb.posture = 1;
+    assert(stackoma_accept(&drive, &climb, 3, true, 44) == STACKOMA_REJECTED);
+    climb.posture = 0;
+    climb.yaw_mrad_s = STACKOMA_MAX_YAW_MRAD_S + 1;
+    assert(stackoma_accept(&drive, &climb, 3, true, 44) == STACKOMA_REJECTED);
+    climb.yaw_mrad_s = 0;
+    climb.wheel_mode = 2;
+    assert(stackoma_accept(&drive, &climb, 3, true, 44) == STACKOMA_REJECTED);
+    climb.wheel_mode = STACKOMA_CLIMB_MODE;
+    uint8_t bytes[STACKOMA_INTENT_BYTES];
+    stackoma_intent_t decoded;
+    stackoma_encode_intent(&climb, bytes);
+    assert(stackoma_decode_intent(bytes, sizeof(bytes), &decoded));
+    assert(decoded.wheel_mode == STACKOMA_CLIMB_MODE);
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    assert(drive.posture == STACKOMA_PARK_POSE);
+    assert(stackoma_accept(&drive, &decoded, 3, true, 44) == STACKOMA_SETPOINT);
+    assert(drive.state == STACKOMA_DRIVING && drive.wheel_mode == STACKOMA_CLIMB_MODE && !drive.posture);
+    decoded.sequence++;
+    decoded.yaw_mrad_s = -STACKOMA_MAX_YAW_MRAD_S;
+    assert(stackoma_accept(&drive, &decoded, 4, true, 44) == STACKOMA_SETPOINT);
+    stackoma_drive_t lost = drive;
+    assert(stackoma_expire(&lost, 250004, 44) && !lost.wheel_mode && !lost.vx_mm_s && !lost.posture);
+    park.sequence = 5;
+    park.challenge = 43;
+    assert(stackoma_accept(&drive, &park, 5, true, 44) == STACKOMA_STOPPED);
+    assert(!stackoma_is_armed(&drive) && !drive.wheel_mode && drive.posture == STACKOMA_PARK_POSE);
+    stackoma_intent_t stop = intent(6, 44, STACKOMA_STOP);
+    assert(stackoma_accept(&drive, &stop, 6, false, 45) == STACKOMA_STOPPED);
+    assert(!drive.posture && drive.state == STACKOMA_DISARMED);
+#else
+    assert(stackoma_accept(&drive, &decoded, 3, true, 44) == STACKOMA_REJECTED);
+#endif
+}
+
 int main(void) {
     wire_formats();
     drive_lifecycle();
+    hill_start();
     puts("Stackoma wire layout, CRC and guarded drive lifecycle passed");
     return 0;
 }

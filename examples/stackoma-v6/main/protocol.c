@@ -137,6 +137,7 @@ void stackoma_lock(stackoma_drive_t *drive, stackoma_reason_t reason, uint32_t c
     drive->vx_mm_s = 0;
     drive->yaw_mrad_s = 0;
     drive->posture = 0;
+    drive->wheel_mode = 0;
 }
 
 bool stackoma_expire(stackoma_drive_t *drive, int64_t now_us, uint32_t new_challenge) {
@@ -155,15 +156,21 @@ stackoma_result_t stackoma_accept(stackoma_drive_t *drive, const stackoma_intent
         drive->session = intent->session;
         drive->sequence = intent->sequence;
         stackoma_lock(drive, STACKOMA_REASON_STOP, new_challenge);
+#ifdef CONFIG_STACKOMA_SIMULATOR
+        // A STOP always cuts drive. Only a zero-motion PARK requests X steering.
+        if (intent->posture == STACKOMA_PARK_POSE && !intent->wheel_mode &&
+            !intent->vx_mm_s && !intent->vy_mm_s && !intent->yaw_mrad_s) drive->posture = STACKOMA_PARK_POSE;
+#endif
         return STACKOMA_STOPPED;
     }
-    if (intent->flags > STACKOMA_ARM || intent->wheel_mode || intent->posture > 1 ||
+    if (intent->flags > STACKOMA_ARM || intent->posture > 1 ||
         intent->vx_mm_s > STACKOMA_MAX_SPEED_MM_S || intent->vx_mm_s < -STACKOMA_MAX_SPEED_MM_S ||
         intent->vy_mm_s || intent->lease_ms < 50 ||
         intent->lease_ms > STACKOMA_MAX_LEASE_MS) return STACKOMA_REJECTED;
-    if (intent->yaw_mrad_s) {
+    if (intent->yaw_mrad_s || intent->wheel_mode) {
 #ifdef CONFIG_STACKOMA_SIMULATOR
-        // A nonzero turn is valid only for the bounded, forward arc profile.
+        // Higher current is available only for a forward, neutral-pose climb.
+        if (intent->wheel_mode && (intent->wheel_mode != STACKOMA_CLIMB_MODE || intent->posture)) return STACKOMA_REJECTED;
         if (intent->flags || intent->vx_mm_s != STACKOMA_ARC_MM_S ||
             intent->yaw_mrad_s > STACKOMA_MAX_YAW_MRAD_S ||
             intent->yaw_mrad_s < -STACKOMA_MAX_YAW_MRAD_S) return STACKOMA_REJECTED;
@@ -195,6 +202,8 @@ stackoma_result_t stackoma_accept(stackoma_drive_t *drive, const stackoma_intent
     drive->reason = STACKOMA_REASON_BOOT;
     drive->vx_mm_s = intent->vx_mm_s;
     drive->yaw_mrad_s = intent->yaw_mrad_s;
-    drive->posture = intent->posture;
+    drive->wheel_mode = intent->wheel_mode;
+    // Hold the parked steering through the arm handshake until the first motion.
+    if (drive->posture != STACKOMA_PARK_POSE || intent->vx_mm_s) drive->posture = intent->posture;
     return intent->flags == STACKOMA_ARM ? STACKOMA_ARMED : STACKOMA_SETPOINT;
 }
