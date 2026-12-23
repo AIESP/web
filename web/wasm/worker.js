@@ -340,7 +340,8 @@ onmessage = async (ev) => {
     }
     else if (m.op === 'system-playground') {
       try {
-        const options={reposition:m.reposition===true};
+        if(m.trafficProfile!==undefined&&!systemRunner)throw new Error('Traffic profiles require a ground vehicle.');
+        const options={reposition:m.reposition===true,trafficProfile:m.trafficProfile};
         const playground = systemRunner ? systemRunner.setPlayground(m.config,options).plant.playground
           : flight ? flight.setPlayground(m.config,options) : null;
         postMessage({systemReply:m.requestId,ok:true,playground:playground ?? null,

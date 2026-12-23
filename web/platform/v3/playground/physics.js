@@ -1,6 +1,7 @@
 import {normalizePlayground,playgroundPreset,playgroundWind,waterSample} from './presets.js';
 import {resolveCourseScenario} from './scenario-catalog.js';
 import {createRoadContacts,SOLID_CONTACTS} from './road-contact.js';
+import {createPedestrianMeter,crosswalkProfile,pedestrianSite} from './road-pedestrian-meter.js';
 import {createBrakeMeter} from './road-brake-meter.js';
 import {createGroundTraffic} from './ground-traffic.js';
 import {sampleCourseObject} from './object-motion.js';
@@ -37,7 +38,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   let vehicleScale = 1;
   let originalGroundEnabled = !!ground;
   let spawn = null;
-  let traffic=null,timeS=0,brakeMeter=null,braking=false;
+  let traffic=null,timeS=0,brakeMeter=null,braking=false,crosswalk=null,pedestrianMeter=null;
   const trafficBodies=new Map(),surfaceFriction=new Map();
   const surfaceSources=new Map();
   let contacts=null;
@@ -73,6 +74,8 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
         world.createCollider(rapier.ColliderDesc.cuboid(...item.sizeM.map(value=>value/2)).setFriction(.7).setCollisionGroups(SOLID_CONTACTS),body);
         trafficBodies.set(actor.id,body);
         if(leadTest)brakeMeter=createBrakeMeter({rapier,world,deviceBodies,vehicle:vehicle.body,leader:body,scale:vehicleScale});
+        if(crosswalk&&vehicle)pedestrianMeter=createPedestrianMeter({rapier,world,deviceBodies,
+          vehicle:vehicle.body,pedestrian:body,site:crosswalk,scale:vehicleScale});
       }
       if(leadTest)braking=actor.braking;
       body.setNextKinematicTranslation(vector(item.positionM));
@@ -113,7 +116,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     colliders = [];rollers = [];
     surfaceFriction.clear();surfaceSources.clear();
     for (const body of trafficBodies.values()) world.removeRigidBody(body);
-    trafficBodies.clear();brakeMeter=null;braking=false;
+    trafficBodies.clear();brakeMeter=null;braking=false;pedestrianMeter=null;
     for (const body of movingBodies.values()) world.removeRigidBody(body);
     movingBodies.clear();movingSources.clear();
     ground?.setEnabled(true);
@@ -121,8 +124,14 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     for (const {body} of actors) body.resetForces(false);
   }
 
-  function configure(value,guestTimeS=timeS,{reposition=false}={}) {
+  function configure(value,guestTimeS=timeS,{reposition=false,trafficProfile}={}) {
     const next = normalizePlayground(value);
+    // Ephemeral guided traffic is selected only by a paused placement.
+    // Reject mismatches before discarding a live world or resetting motion.
+    if(trafficProfile!==undefined && (trafficProfile!==crosswalkProfile||reposition!==true||
+        next?.id!=='ground'||next.scenarioId!=='pedestrian-crosswalk'||next.vehicleScale!==10||!vehicle)){
+      throw Object.assign(new TypeError('Traffic profile does not match the vehicle start.'),{code:'INVALID_GROUND_TRAFFIC'});
+    }
     timeS=guestTimeS;
     const nextScale = normalizeVehicleScale(next?.vehicleScale);
     const place=next?.scenarioId && (reposition || active?.id!==next.id || active.scenarioId!==next.scenarioId);
@@ -178,12 +187,13 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
         }
       }
     }
-    if (reposition || next?.id!==active?.id || next?.scenarioId!==active?.scenarioId) {
+    if (reposition || next?.id!==active?.id || next?.scenarioId!==active?.scenarioId || crosswalk&&nextScale!==vehicleScale) {
       // Do not sweep old kinematic actors back across the track on the next step.
       for (const body of trafficBodies.values()) world.removeRigidBody(body);
-      trafficBodies.clear();brakeMeter=null;braking=false;
+      trafficBodies.clear();brakeMeter=null;braking=false;pedestrianMeter=null;
+      crosswalk=trafficProfile===crosswalkProfile?pedestrianSite(playgroundPreset('ground')):null;
       traffic=next?.id==='ground' && next.scenarioId ? createGroundTraffic({
-        network:playgroundPreset('ground'),scenario:resolveCourseScenario(next.scenarioId,playgroundPreset('ground')),timeS,
+        network:playgroundPreset('ground'),scenario:resolveCourseScenario(next.scenarioId,playgroundPreset('ground')),timeS,crosswalk,
       }) : null;
     }
     active = next;
@@ -207,6 +217,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
 
   function step(guestTimeS=timeS+(spec.stepSeconds??.005)) {
     brakeMeter?.sample(timeS,braking);
+    pedestrianMeter?.sample(timeS);
     timeS=guestTimeS;
     if (active) updateMoving();
     updateTraffic();
@@ -234,6 +245,10 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     if (!active) return null;
     const {id,parameters}=active;
     const targets=traffic?.snapshot();
+    if(pedestrianMeter){
+      pedestrianMeter.sample(timeS);
+      targets.crosswalk=pedestrianMeter.read();
+    }
     if(brakeMeter){
       brakeMeter.sample(timeS,braking);
       targets.brake=brakeMeter.read();
