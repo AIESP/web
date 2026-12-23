@@ -40,7 +40,12 @@ function bends(network,spawn){
   const centre=segments(road.pointsM),start=nearest(centre,spawn).stationM;
   // Stop before the shared junction, after the third bend has fully unwound.
   const end=road.lengthM-12;
-  const lane=at=>sampleRoadAlignment(road,at,(road.medianWidthM+road.laneWidthM)/2).positionM;
+  // The double yellow marking extends farther into the lane than the
+  // outside stripe. Centre the moving target between the two inside edges.
+  const paint=name=>network.objects.find(o=>o.roadId===road.id&&o.marking===name);
+  const left=paint('opposing-right'),right=paint('right-edge');
+  const lo=left.offsetM+left.widthM/2,hi=right.offsetM-right.widthM/2;
+  const lane=at=>sampleRoadAlignment(road,at,(lo+hi)/2).positionM;
   const pathM=[spawn,...centre.filter(p=>p.stationM>start&&p.stationM<end).map(p=>lane(p.stationM)),lane(end)];
   const turns=[];
   for(let i=1;i<centre.length;i++){
@@ -54,9 +59,7 @@ function bends(network,spawn){
   const track=segments(pathM);
   const gates=turns.map(({at},i)=>({id:['right-bend','left-bend','final-right'][i],
     stationM:nearest(track,lane(at)).stationM}));
-  const paint=name=>network.objects.find(o=>o.roadId===road.id&&o.marking===name);
-  const left=paint('opposing-right'),right=paint('right-edge');
-  return {pathM,gates,turns,centre,lo:left.offsetM+left.widthM/2,hi:right.offsetM-right.widthM/2};
+  return {pathM,gates,turns,centre,lo,hi};
 }
 
 function laneChange(network,spawn){
@@ -184,6 +187,8 @@ export function cornerRoute(id,network=playgroundPreset('ground')){
   const course=isBend?bends(network,spawn):laneChange(network,spawn);
   const limits={minLaneClearanceM:0,...(isBend?{turnToleranceDeg}:
     {minConeClearanceM:0,minShiftM:course.shiftM-maxOffsetM,maxReturnErrorM:maxOffsetM})};
-  return {id,zoneId,scale,pathM:course.pathM,gates:course.gates,maxOffsetM,limits,
+  // Feed the next bend through the shared bounded UART steering controller.
+  const steering=isBend?{ahead:1.8,half:2.5,k:1900,ff:1.8,l:1.4}:{ahead:1.35,half:2.6,k:1650,ff:1.1,l:1.6};
+  return {id,zoneId,scale,pathM:course.pathM,gates:course.gates,maxOffsetM,limits,steering,
     finishToleranceM:1,headingToleranceDeg:8,maxTimeS:isBend?350:210,createJudge:()=>createJudge(course)};
 }

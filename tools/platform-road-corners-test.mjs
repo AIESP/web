@@ -43,12 +43,15 @@ test('corner routes use the original spawns, right lane vertices and full cone c
   const road=ground.roads.find(r=>r.id==='s-bends-road');
   assert.deepEqual(bend.route.gates.map(g=>g.id),['right-bend','left-bend','final-right']);
   assert.equal(bend.route.pathM.length,road.pointsM.length);
+  const paint=name=>ground.objects.find(o=>o.roadId===road.id&&o.marking===name);
+  const left=paint('opposing-right'),right=paint('right-edge');
+  const laneMiddle=(left.offsetM+left.widthM/2+right.offsetM-right.widthM/2)/2;
   for(const [i,p] of bend.route.pathM.entries()){
     if(!i||i===road.pointsM.length-1)continue;
     const [x,,z]=road.pointsM[i];
-    close(Math.hypot(p[0]-x,p[2]-z),road.laneWidthM/2);
+    close(Math.hypot(p[0]-x,p[2]-z),laneMiddle);
   }
-  assert.deepEqual(bend.route.pathM.at(-1),sampleRoadAlignment(road,road.lengthM-12,road.laneWidthM/2).positionM);
+  assert.deepEqual(bend.route.pathM.at(-1),sampleRoadAlignment(road,road.lengthM-12,laneMiddle).positionM);
   assert.deepEqual(change.route.gates.map(g=>g.id),['entry','avoid','hold','return']);
   assert.deepEqual(change.route.pathM.slice(1),ground.testFixtures.moose.pathM);
   assert.throws(()=>cornerRoute('moose-intrusion'),/Unknown/);
