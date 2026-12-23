@@ -38,6 +38,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
   let spawn = null;
   let traffic=null,timeS=0;
   const trafficBodies=new Map(),surfaceFriction=new Map();
+  const surfaceSources=new Map();
   let contacts=null;
   const movingBodies=new Map(),movingSources=new Map();
 
@@ -103,7 +104,7 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
     for (const collider of colliders) world.removeCollider(collider,true);
     for (const roller of rollers) world.removeRigidBody(roller.body);
     colliders = [];rollers = [];
-    surfaceFriction.clear();
+    surfaceFriction.clear();surfaceSources.clear();
     for (const body of trafficBodies.values()) world.removeRigidBody(body);
     trafficBodies.clear();
     for (const body of movingBodies.values()) world.removeRigidBody(body);
@@ -156,11 +157,14 @@ export function createPlaygroundPhysics(rapier,world,bodies,spec) {
               shape.setRotation(playgroundRotation(item.rotationRad));
               const collider=world.createCollider(shape.setTranslation(...item.positionM));
               colliders.push(collider);
-              if (item.role==='road-surface') surfaceFriction.set(collider,item.friction??.72);
+              if (item.role==='road-surface') {
+                surfaceFriction.set(collider,item.friction??.72);
+                surfaceSources.set(collider,item);
+              }
             }
           }
           ground?.setEnabled(originalGroundEnabled);
-          if(connectedGround)contacts=createRoadContacts(rapier,world,spec,bodies,surfaceFriction.keys());
+          if(connectedGround)contacts=createRoadContacts(rapier,world,spec,bodies,surfaceFriction.keys(),surfaceSources);
         } catch (error) {
           remove();active=null;
           throw error;
