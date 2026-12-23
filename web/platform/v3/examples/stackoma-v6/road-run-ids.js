@@ -1,4 +1,5 @@
-// The series resets at the start of each independent ground scenario.
-export const roadScenarioIds=Object.freeze([
-  'hairpin','s-bend','double-lane-change','grade-control','lead-braking',
-]);
+// In test order. Reset at each independent start with that scenario's scale.
+export const roadScales=Object.freeze({
+  hairpin:10,'s-bend':9,'double-lane-change':9,'grade-control':10,'lead-braking':10,
+});
+export const roadScenarioIds=Object.freeze(Object.keys(roadScales));

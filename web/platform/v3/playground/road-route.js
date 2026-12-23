@@ -154,3 +154,22 @@ export function createRoadMonitor(route){
   function finish(raw){sample(raw);if(last)assess(judge?.finish?.(last,raw));return read();}
   return {sample,read,start,braking,finish,trace:()=>points.map(point=>({...point}))};
 }
+
+// A PARK acknowledgement holds each axle at an angle. After STOP has been
+// confirmed on the next level start, measure all four steering angles in the
+// chassis frame. Wheel spin about the local X axis does not change this axis.
+export function maxSteeringAngleDeg({rotation,wheels}){
+  const valid=q=>vector(q,4)&&Math.abs(Math.hypot(...q)-1)<=.01;
+  if(!valid(rotation)||!Array.isArray(wheels)||wheels.length!==4)return null;
+  const [x,y,z,w]=rotation;
+  const heading=Math.atan2(2*(x*z+y*w),1-2*(x*x+y*y));
+  let max=0;
+  for(const id of ['wheel-rf','wheel-lf','wheel-lr','wheel-rr']){
+    const q=wheels.find(wheel=>wheel?.id===id)?.rotation;
+    if(!valid(q))return null;
+    const [a,b,c,d]=q;
+    const axleYaw=Math.atan2(2*(b*d-a*c),1-2*(b*b+c*c));
+    max=Math.max(max,Math.abs(wrap(axleYaw-heading)));
+  }
+  return max*180/Math.PI;
+}

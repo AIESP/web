@@ -1,7 +1,7 @@
 import {projectError} from '../../project.js';
 import {hairpinCourse,createHairpinMonitor,hairpinSteering} from '../../playground/hairpin-course.js';
 import {circleCourse,createLapMonitor,circleSteering} from '../../playground/circle-course.js';
-import {createRoadMonitor,roadSteering} from '../../playground/road-route.js';
+import {createRoadMonitor,roadSteering,maxSteeringAngleDeg} from '../../playground/road-route.js';
 import {roadScenarioIds,roadSeries,roadRoute,roadPlan,roadCriteria,seriesResult} from './road-run.js';
 import {hasStackomaV6Assembly} from './products.js';
 
@@ -183,7 +183,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       }
     };
     let head,chassis,armed=false,wheelStopConfirmed=false,stopped=false,reason=null,off,offPose;
-    let stillSince=null;
+    let stillSince=null,releasePark=false,releaseConfirmed=false,startWheelAngleDeg=null;
     let driveEpoch,driveFaultReason=null,fault=null,finish=null,trialId=null,simulationPaused=false,startedHere=false;
     const send=command=>head.input({type:'serial',port:'uart0',data:'STACKOMA '+command+'\n'});
     const serial=(target,serialIncludes,fromNow=false,timeoutMs=25_000,abort=signal)=>
@@ -275,7 +275,9 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         const [reply]=await Promise.all([serial(head,'STACKOMA HEAD commands:',true,4000),send('HELP')]);
         if(!reply.serialByPort.uart0.includes(capability))throw issue('old-firmware');
       }
-      if(/state=[12] /.test(c.serialByPort.uart0.split('STACKOMA CHASSIS STATUS').at(-1)))throw issue('manual-drive');
+      const chassisStatus=c.serialByPort.uart0.split('STACKOMA CHASSIS STATUS').at(-1);
+      if(/state=[12] /.test(chassisStatus))throw issue('manual-drive');
+      releasePark=!course.park&&(/ posture=2 /.test(chassisStatus)||job.results?.at(-1)?.stopCommand==='PARK');
       check();
       publish('positioning');
       // On a grade put the stopped wheels in the X stance before resetting
@@ -299,41 +301,77 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       publish('preparing');
       await until(()=>sample().assets!=='loading',45000,'assets');
       courseView.showLapTrial();
+      // PARK holds the axles in an X. Do not release that stance on the
+      // slope. Changing to a level scenario already places its paused vehicle
+      // at the flat start. For a repeat on the same course, place it here too.
+      // Steering under load can move the body, so settle and verify all four
+      // axles before the final paused reset and before recording the drive.
+      if(releasePark){
+        if(prior?.scenarioId===course.id)await courseView.resetStart(check);
+        check();
+        if(!onCourse(sample()))throw issue('course-changed');
+        await ops.start();
+        const settle=async straight=>{
+          let since=null;
+          await until(()=>{
+            const s=sample();
+            if(!onCourse(s)||s.phase!=='running')throw issue('course-changed');
+            const angle=maxSteeringAngleDeg(s);
+            if(!Number.isFinite(s.speedMps)||s.speedMps>=.06||angle===null||straight&&angle>5){
+              since=null;return false;
+            }
+            since??=s.timeS;
+            return s.timeS-since>=.6;
+          },20000,'unstable-start');
+        };
+        await settle(false);
+        check();
+        await Promise.all([serial(head,stopLine('STOP'),true,9_000),send('STOP')]);
+        await settle(true);
+        check();
+        releaseConfirmed=true;
+        await ops.pause();
+        check();
+      }
       await courseView.resetStart(check);
       check();
       const start=sample();
       if(!onCourse(start))throw issue('wrong-start');
+      let stableSince=null,previousSample=null;
+      const observeStart=s=>{
+        if(!onCourse(s)||s.recording){stableSince=null;return;}
+        if(road)lap.start(s);
+        // Shader compilation or a missed update can leave a long gap. Time
+        // only continuous stationary feedback, in simulated seconds.
+        if(previousSample===null||s.timeS-previousSample>.18)stableSince=null;
+        previousSample=s.timeS;
+        if(releasePark)startWheelAngleDeg=maxSteeringAngleDeg(s);
+        if(s.phase!=='running'||s.timeS<=start.timeS||!Number.isFinite(s.speedMps)||s.speedMps>=.06||
+            releasePark&&(!releaseConfirmed||startWheelAngleDeg===null||startWheelAngleDeg>5)){
+          stableSince=null;return;
+        }
+        stableSince??=s.timeS;
+      };
       if(road){
-        const initial=lap.start(start);
-        if(initial.failure)throw issue(initial.failure);
-        offPose=courseView.subscribeVehicle?.(s=>{
-          if(onCourse(s)&&!s.recording)lap.start(s);
-        });
+        observeStart(start);
+        const {failure}=lap.read();
+        if(failure)throw issue(failure);
+        offPose=courseView.subscribeVehicle?.(observeStart);
         await courseView.viewCourse({mode:'follow'});
       }
-      // Show both straights and all three timing gates together. The driver
-      // never takes the camera back once a user switches to Follow or orbits.
+      // The observer may switch to another camera after this point.
       if(hairpin)await courseView.viewCourse({mode:'course'});
       check();
       await ops.start();
       check();
       if(!linkReady(await runtimes.observe()))throw issue('link-down');
-      // On first scene load shader compilation can delay the first running
-      // update by several guest seconds. Do not time that gap as driving.
-      let stableSince=null,previousSample=null;
+      check();
       await until(()=>{
         const s=sample();
-        if(road&&onCourse(s)){
-          const hold=lap.start(s);
-          if(hold.failure)throw issue(hold.failure);
-        }
-        if(previousSample===null||s.timeS-previousSample>.18)stableSince=null;
-        previousSample=s.timeS;
-        if(!onCourse(s)||s.phase!=='running'||s.timeS<=start.timeS||!Number.isFinite(s.speedMps)||s.speedMps>=.06){
-          stableSince=null;return false;
-        }
-        stableSince??=s.timeS;
-        return s.timeS-stableSince>=(course.holdS??.6);
+        observeStart(s);
+        const {failure}=lap.read();
+        if(failure)throw issue(failure);
+        return stableSince!==null&&s.timeS-stableSince>=(course.holdS??.6);
       },12000,'unstable-start');
       const trial=await courseView.startLapTrial(check);
       trialId=trial.id;
@@ -375,6 +413,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         }
       });
       publish('arming');
+      check();
       armed=true;
       await send((course.park?'CLIMB ':'ARC ')+steer(lap.read()));
       await until(()=>{if(fault)throw issue(fault);return received;},12000,'no-ack');
@@ -446,6 +485,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
     const nextStep=reason==='old-firmware'?legacyStep(null,course):
       reason==='link-down'?'Restore control-radio in Environment and tools. Do not retry automatically.':null;
     const info={reason,nextStep,...(driveFaultReason===null?{}:{driveFaultReason}),wheelStopConfirmed,stopped,driveIssued:armed,simulationPaused,trialId,lapTimeS:round(finish?.elapsedS),
+      ...(releasePark?{releaseConfirmed,startWheelAngleDeg:round(startWheelAngleDeg)}:{}),
       ...(trialId!==null?{lapPhoto:{tool:'playground_capture',args:{cameraId:'course'}}}:{}),
       lapDistanceM:round(finish?.distanceM),nativeLapDistanceM:round(finish?.distanceM/course.scale),finishToleranceM:course.trafficStop?null:course.finishToleranceM};
     if(trialId!==null&&sameProject()){

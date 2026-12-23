@@ -1,11 +1,11 @@
-import {roadScenarioIds} from './road-run-ids.js';
+import {roadScenarioIds,roadScales} from './road-run-ids.js';
 import {prepareRoadRoute} from '../../playground/road-route.js';
 import {cornerRoute} from '../../playground/road-corners.js';
 import {mountainRoute} from '../../playground/road-mountain.js';
 import {brakeRoute} from '../../playground/road-brake.js';
 
-export {roadScenarioIds};
-export const roadSeries=Object.freeze({id:'road-series',scale:10});
+export {roadScenarioIds,roadScales};
+export const roadSeries=Object.freeze({id:'road-series'});
 const prepared=new Map();
 export function roadRoute(id){
   if(!roadScenarioIds.includes(id))throw new TypeError('Unknown road test.');
@@ -25,7 +25,12 @@ export function roadCriteria(course){
 
 const round=value=>Number(value.toFixed(4));
 export function roadPlan(course){
-  if(course===roadSeries)return {scenarioIds:[...roadScenarioIds],caseCount:roadScenarioIds.length,transition:'reset-start'};
+  if(course===roadSeries){
+    const vehicleScales={...roadScales};
+    const scales=new Set(Object.values(vehicleScales));
+    return {scenarioIds:[...roadScenarioIds],caseCount:roadScenarioIds.length,transition:'reset-start',
+      vehicleScales,vehicleScale:scales.size===1?[...scales][0]:null};
+  }
   return {...roadCriteria(course),lengthM:round(course.lengthM),checkpoints:course.gates.length,
     gates:course.gates.map(({id,stationM})=>({id,stationM:round(stationM)}))};
 }
@@ -41,7 +46,7 @@ export function seriesResult(results,currentResult,stage=currentResult.stage,rea
   return {
     scenarioId:roadSeries.id,...roadPlan(roadSeries),caseIndex,currentScenarioId:currentResult.scenarioId,
     currentResult,results:[...results],stage,reason,passed,active:!['failed','passed','interrupted'].includes(stage),
-    guidance:'simulator-pose-to-firmware',vehicleScale:currentResult.vehicleScale,
+    guidance:'simulator-pose-to-firmware',
     progress:round((caseIndex+currentResult.progress)/caseCount),samples:sum('samples'),
     totalSimTimeS:sum('totalSimTimeS'),totalCourseDistanceM:sum('totalCourseDistanceM'),
     nativeTotalDistanceM:sum('nativeTotalDistanceM'),wheelStopConfirmed:cases.every(r=>r.wheelStopConfirmed),
