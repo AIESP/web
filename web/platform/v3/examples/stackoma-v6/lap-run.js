@@ -36,9 +36,10 @@ const stopLine=command=>'STACKOMA HEAD '+command+' confirmed by wheel feedback';
 function legacyStep(venueId,course){
   if(course===roadSeries||course.park)return 'Uphill tests require both bundled firmwares with PARK and CLIMB support. '+
     'Keep the saved project. Open a separate Stackoma V6 via 项目 > 新建项目 (Project > New). Never switch automatically.';
-  const guided=course===hairpinCourse?'跑发卡弯 (Run hairpin)':'跑一圈 (Run one lap)';
+  const guided=course===hairpinCourse?'平地发卡弯 → 跑单项 (Flat hairpin → Run test)':
+    course===circleCourse?'定圆 → 跑单项 (Circle → Run test)':'选择该路段 → 跑单项 (Select this road → Run test)';
   const action=venueId&&venueId!=='ground'?'项目 > 新建项目 > Stackoma V6 (Project > New > Stackoma V6)':
-    '仿真 > 场景 (Simulate > Scene) > '+(venueId==='ground'?'新建绕圈示例 (New lap example)':'用新版示例新建项目 (New example project)');
+    '仿真 > 场景 (Simulate > Scene) > 用新版示例新建项目 (New example project)';
   return 'The saved example lacks the guided steering command. Recompiling that version will not add it. '+
     'Keep the original. Choose '+action+
     ', then '+guided+' in the separate project. Both binaries are prebuilt. No compilation or build host is needed. Never switch projects automatically.';
@@ -184,6 +185,16 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
     };
     let head,chassis,armed=false,wheelStopConfirmed=false,stopped=false,reason=null,off,offPose;
     let stillSince=null,releasePark=false,releaseConfirmed=false,startWheelAngleDeg=null;
+    let firstGroup,lastGroup,interruptMessage,lastSteerS,lastPoseAt,maxSteerGapS=0,maxPoseGapMs=0;
+    const diagnostics=()=>{
+      const clock=(group,id)=>group?.targets.find(t=>t.id===id)?.time;
+      const dropped=(group,id)=>group?.logicalLinks.find(l=>l.id==='control-radio')?.directions?.find(d=>d.from===id)?.dropped;
+      const controllers=['primary','chassis'].map(id=>({
+        id,startTimeS:round(clock(firstGroup,id)),endTimeS:round(clock(lastGroup,id)),
+        dropped:round(dropped(lastGroup,id)-dropped(firstGroup,id)),
+      }));
+      return {controllers,maxSteerGapS:round(maxSteerGapS),maxPoseGapMs:round(maxPoseGapMs),interruptMessage:interruptMessage??null};
+    };
     let driveEpoch,driveFaultReason=null,fault=null,finish=null,trialId=null,simulationPaused=false,startedHere=false;
     const send=command=>head.input({type:'serial',port:'uart0',data:'STACKOMA '+command+'\n'});
     const serial=(target,serialIncludes,fromNow=false,timeoutMs=25_000,abort=signal)=>
@@ -207,7 +218,8 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       if(!sameRuntime())return false;
       const cancel=new AbortController();
       try{
-        if(!linkReady(await runtimes.observe())){
+        lastGroup=await runtimes.observe();
+        if(!linkReady(lastGroup)){
           reason='link-down';
           // With no route to the head, observe the chassis watchdog locally.
           // Do not report the missing four-wheel acknowledgement as success.
@@ -364,7 +376,8 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       check();
       await ops.start();
       check();
-      if(!linkReady(await runtimes.observe()))throw issue('link-down');
+      firstGroup=await runtimes.observe();
+      if(!linkReady(firstGroup))throw issue('link-down');
       check();
       await until(()=>{
         const s=sample();
@@ -385,6 +398,9 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         const ingest=s=>{
           if(!onCourse(s)||s.recordingId!==trialId||!sameRuntime())return;
           try{
+            const now=performance.now();
+            if(lastPoseAt!==undefined&&s.phase==='running')maxPoseGapMs=Math.max(maxPoseGapMs,now-lastPoseAt);
+            lastPoseAt=now;
             const trace=lap.sample(s);
             if(trace.crossed&&!trace.failure)finish??=trace;
             if(wheelStopConfirmed)recordRest(s);
@@ -408,8 +424,8 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
             const reason=/state=3 reason=(\d+)\b/.exec(line);
             if(reason)driveFaultReason??=Number(reason[1]);
           }
-          if(/STACKOMA HEAD (?:drive interrupted|link expired|command timed out|STOP confirmed|PARK confirmed)/.test(line))
-            fault??='interrupted';
+          const notice=/STACKOMA HEAD (drive interrupted|link expired|command timed out|STOP confirmed|PARK confirmed)/.exec(line);
+          if(notice){interruptMessage??=notice[1];fault??='interrupted';}
         }
       });
       publish('arming');
@@ -417,7 +433,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
       armed=true;
       await send((course.park?'CLIMB ':'ARC ')+steer(lap.read()));
       await until(()=>{if(fault)throw issue(fault);return received;},12000,'no-ack');
-      let previous=-Infinity,changedAt=performance.now(),lastTime=sample().timeS,lastMotion=lastTime;
+      let previous=-Infinity,lastPaint=-Infinity,changedAt=performance.now(),lastTime=sample().timeS,lastMotion=lastTime;
       const end=performance.now()+(road?Math.max(600000,course.maxTimeS*4000):hairpin?310000:240000);
       for(;;){
         check();
@@ -437,10 +453,16 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         if(trace.speedMps>.1)lastMotion=s.timeS;
         if(s.timeS-lastMotion>3)throw issue('stalled');
         if(s.timeS-previous>=.18){
+          if(lastSteerS!==undefined)maxSteerGapS=Math.max(maxSteerGapS,s.timeS-lastSteerS);
+          lastSteerS=s.timeS;
           await send('STEER '+steer(trace));
           previous=s.timeS;
         }
-        publish('driving');
+        // The logical radio shares the UI thread. Throttle only display
+        // updates; steering and every reported physics sample remain live.
+        if(!road||last.stage!=='driving'||performance.now()-lastPaint>=180){
+          publish('driving');lastPaint=performance.now();
+        }
         await wait(road?50:100);
       }
     }catch(error){
@@ -485,6 +507,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
     const nextStep=reason==='old-firmware'?legacyStep(null,course):
       reason==='link-down'?'Restore control-radio in Environment and tools. Do not retry automatically.':null;
     const info={reason,nextStep,...(driveFaultReason===null?{}:{driveFaultReason}),wheelStopConfirmed,stopped,driveIssued:armed,simulationPaused,trialId,lapTimeS:round(finish?.elapsedS),
+      ...(road&&armed?{guidanceFeedback:diagnostics()}:{}),
       ...(releasePark?{releaseConfirmed,startWheelAngleDeg:round(startWheelAngleDeg)}:{}),
       ...(trialId!==null?{lapPhoto:{tool:'playground_capture',args:{cameraId:'course'}}}:{}),
       lapDistanceM:round(finish?.distanceM),nativeLapDistanceM:round(finish?.distanceM/course.scale),finishToleranceM:course.trafficStop?null:course.finishToleranceM};
