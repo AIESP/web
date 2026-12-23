@@ -68,6 +68,14 @@ static bool pwm_init(void) {
 }
 
 static bool pwm_pose(bool on, uint8_t pose, const int16_t *steering_us) {
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    // About ±35 degrees in RF, LF, LR, RR order. Keep the arms neutral.
+    static const int16_t park_us[STACKOMA_WHEELS] = { 1889, 1111, 1889, 1111 };
+    if (pose == STACKOMA_PARK_POSE) {
+        steering_us = park_us;
+        pose = 0;
+    }
+#endif
     const int16_t pulse[14] = {
         1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500,
         pose ? 1680 : 1500, pose ? 1320 : 1500, 1500, 1500, pose ? 1580 : 1500, pose ? 1420 : 1500,
@@ -214,7 +222,7 @@ bool stackoma_actuators_ready(const stackoma_actuators_t *parts, int64_t now_us)
 }
 
 bool stackoma_actuators_arm(stackoma_actuators_t *parts) {
-    parts->pwm_ack = pwm_pose(true, 0, NULL);
+    parts->pwm_ack = pwm_pose(true, parts->pose, NULL);
     if (!parts->pwm_ack) return false;
     for (unsigned wheel = 0; wheel < STACKOMA_WHEELS; ++wheel) {
         if (!roller_set(parts, wheel, ROLLER_MODE, 1, 0) || !roller_speed(parts, wheel, 0) ||
@@ -224,9 +232,12 @@ bool stackoma_actuators_arm(stackoma_actuators_t *parts) {
     return true;
 }
 
-bool stackoma_actuators_apply(stackoma_actuators_t *parts, int16_t vx_mm_s, int16_t yaw_mrad_s, uint8_t posture) {
+bool stackoma_actuators_apply(stackoma_actuators_t *parts, const stackoma_drive_t *drive) {
     if (!parts->enabled) return false;
-    if (parts->target_speed == vx_mm_s && parts->target_yaw == yaw_mrad_s && parts->pose == posture) return true;
+    const int16_t vx_mm_s = drive->vx_mm_s, yaw_mrad_s = drive->yaw_mrad_s;
+    const uint8_t posture = drive->posture;
+    if (parts->target_speed == vx_mm_s && parts->target_yaw == yaw_mrad_s &&
+        parts->pose == posture && parts->target_mode == drive->wheel_mode) return true;
     // Wheel order RF, LF, LR, RR. Each hub is 101.477 mm from both axes.
     // Project one yaw rate onto four rolling directions about the same centre.
     // The rear axle counter-steers. Positive yaw turns left (about +Y).
@@ -246,24 +257,31 @@ bool stackoma_actuators_apply(stackoma_actuators_t *parts, int16_t vx_mm_s, int1
         if (!parts->pwm_ack) return false;
         parts->pose = posture;
     }
+    int32_t current_cma = vx_mm_s == STACKOMA_ARC_MM_S ? 62000 : ROLLER_MAX_CURRENT_CMA;
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    if (drive->wheel_mode == STACKOMA_CLIMB_MODE) current_cma = 73000;
+#endif
     for (unsigned wheel = 0; wheel < STACKOMA_WHEELS; ++wheel) {
-        const int32_t current_cma = vx_mm_s == STACKOMA_ARC_MM_S ? 62000 : ROLLER_MAX_CURRENT_CMA;
         if (!roller_set(parts, wheel, ROLLER_SPEED, speed_crpm[wheel], current_cma)) return false;
     }
     parts->target_speed = vx_mm_s;
     parts->target_yaw = yaw_mrad_s;
+    parts->target_mode = drive->wheel_mode;
     return true;
 }
 
-uint8_t stackoma_actuators_stop(stackoma_actuators_t *parts) {
+uint8_t stackoma_actuators_stop(stackoma_actuators_t *parts, uint8_t posture) {
     uint8_t acknowledged = 0;
     for (unsigned wheel = 0; wheel < STACKOMA_WHEELS; ++wheel) {
         roller_speed(parts, wheel, 0);
         if (roller_set(parts, wheel, ROLLER_ENABLE, 0, 0)) acknowledged |= 1 << wheel;
+        // A stationary reading from before drive disable cannot confirm PARK.
+        if (posture == STACKOMA_PARK_POSE) parts->wheels[wheel].sampled_us = 0;
     }
     parts->enabled = false;
     parts->target_speed = parts->target_yaw = 0;
-    parts->pose = 0;
-    if (parts->pwm_ready) parts->pwm_ack = pwm_pose(hold_disarmed_pose, 0, NULL);
+    parts->target_mode = 0;
+    parts->pose = posture;
+    if (parts->pwm_ready) parts->pwm_ack = pwm_pose(hold_disarmed_pose, posture, NULL);
     return acknowledged;
 }

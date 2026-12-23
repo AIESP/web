@@ -19,7 +19,9 @@ static int64_t last_status_us, stage_until_us, next_send_us, drive_duration_us;
 static uint8_t drive_posture;
 static int16_t drive_speed, drive_yaw;
 #ifdef CONFIG_STACKOMA_SIMULATOR
-static bool guided;
+enum { GUIDED_LIMIT_US = 600000000 };
+static bool guided, climbing, parking;
+static int64_t guided_until_us;
 
 // Strict, bounded decimal input. The test runner renews steering using the
 // measured vehicle pose. Missing updates cause a normal stop in guest time.
@@ -44,6 +46,9 @@ static void begin(head_stage_t next, int64_t until) {
     stage_until_us = until;
     next_send_us = 0;
     first_request = 0;
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    parking = false;
+#endif
 }
 
 static void command(const char *value) {
@@ -52,23 +57,30 @@ static void command(const char *value) {
         begin(HEAD_STOP, now + ARM_TIMEOUT_US);
         puts("STACKOMA HEAD STOP requested");
 #ifdef CONFIG_STACKOMA_SIMULATOR
+    } else if (strcmp(value, "PARK") == 0) {
+        begin(HEAD_STOP, now + ARM_TIMEOUT_US);
+        parking = true;
+        puts("STACKOMA HEAD PARK requested");
     } else if (strncmp(value, "STEER ", 6) == 0) {
         int16_t yaw;
         if (stage == HEAD_DRIVE && guided && now < stage_until_us && read_yaw(value + 6, &yaw)) {
             drive_yaw = yaw;
             stage_until_us = now + ARC_LEASE_US;
+            if (stage_until_us > guided_until_us) stage_until_us = guided_until_us;
         }
     } else if (strcmp(value, "FORWARD") == 0 || strcmp(value, "DEMO") == 0 ||
                strcmp(value, "LEFT") == 0 || strcmp(value, "RIGHT") == 0 ||
-               strcmp(value, "REVERSE") == 0 || strncmp(value, "ARC ", 4) == 0) {
+               strcmp(value, "REVERSE") == 0 || strncmp(value, "ARC ", 4) == 0 ||
+               strncmp(value, "CLIMB ", 6) == 0) {
         if (stage != HEAD_IDLE) {
             puts("STACKOMA HEAD busy; stop first");
             return;
         }
         const bool demo = strcmp(value, "DEMO") == 0;
-        guided = strncmp(value, "ARC ", 4) == 0;
+        climbing = strncmp(value, "CLIMB ", 6) == 0;
+        guided = climbing || strncmp(value, "ARC ", 4) == 0;
         drive_yaw = strcmp(value,"LEFT") == 0 ? 255 : (strcmp(value,"RIGHT") == 0 ? -255 : 0);
-        if (guided && !read_yaw(value + 4, &drive_yaw)) {
+        if (guided && !read_yaw(value + (climbing ? 6 : 4), &drive_yaw)) {
             puts("STACKOMA HEAD invalid arc");
             return;
         }
@@ -84,7 +96,8 @@ static void command(const char *value) {
     } else if (strcmp(value, "HELP") == 0) {
 #ifdef CONFIG_STACKOMA_SIMULATOR
         puts("STACKOMA HEAD GUIDED ARC v1");
-        puts("STACKOMA HEAD commands: STACKOMA FORWARD | REVERSE | LEFT | RIGHT | DEMO | ARC <mrad/s> | STEER <mrad/s> | STOP | CUT | HELP");
+        puts("STACKOMA HEAD PARK v1");
+        puts("STACKOMA HEAD commands: STACKOMA FORWARD | REVERSE | LEFT | RIGHT | DEMO | ARC <mrad/s> | CLIMB <mrad/s> | STEER <mrad/s> | PARK | STOP | CUT | HELP");
 #else
         puts("STACKOMA HEAD commands: STACKOMA STOP | STACKOMA HELP");
 #endif
@@ -116,12 +129,25 @@ static void receive(const stackoma_packet_t *packet, int64_t now) {
     const bool confirmed = first_request && status.session == session && status.sequence >= first_request;
     if (stage == HEAD_ARM && confirmed && status.state == STACKOMA_ARMED_IDLE) {
         begin(HEAD_DRIVE, now + drive_duration_us);
+#ifdef CONFIG_STACKOMA_SIMULATOR
+        guided_until_us = now + GUIDED_LIMIT_US;
+#endif
         puts("STACKOMA HEAD ARM confirmed");
     } else if (stage == HEAD_DRIVE && (status.session != session || status.state == STACKOMA_LOCKED ||
                                      status.state == STACKOMA_DISARMED)) {
         begin(HEAD_IDLE, 0);
         puts("STACKOMA HEAD drive interrupted; rearm required");
     } else if (stage == HEAD_STOP && confirmed && status.state == STACKOMA_DISARMED && at_rest(&status)) {
+#ifdef CONFIG_STACKOMA_SIMULATOR
+        if (parking) {
+            // An older chassis understands the stop flag, but cannot park.
+            if (status.reason != STACKOMA_REASON_STOP || status.posture != STACKOMA_PARK_POSE ||
+                status.sensor_flags != (STACKOMA_IMU_VALID | STACKOMA_PWM_ACK)) return;
+            begin(HEAD_IDLE, 0);
+            puts("STACKOMA HEAD PARK confirmed by wheel feedback");
+            return;
+        }
+#endif
         begin(HEAD_IDLE, 0);
         puts("STACKOMA HEAD STOP confirmed by wheel feedback");
     }
@@ -147,12 +173,16 @@ static void send_intent(int64_t now, bool live) {
     if (stage == HEAD_STOP && first_request && status.session == session && status.sequence >= first_request &&
         status.state == STACKOMA_DISARMED) return;
 
-    const stackoma_intent_t intent = {
+    stackoma_intent_t intent = {
         .session = session, .sequence = ++sequence, .challenge = status.challenge, .lease_ms = STACKOMA_MAX_LEASE_MS,
         .flags = stage == HEAD_ARM ? STACKOMA_ARM : (stage == HEAD_STOP ? STACKOMA_STOP : 0),
         .vx_mm_s = stage == HEAD_DRIVE ? drive_speed : 0, .posture = stage == HEAD_DRIVE ? drive_posture : 0,
         .yaw_mrad_s = stage == HEAD_DRIVE ? drive_yaw : 0,
     };
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    if (stage == HEAD_DRIVE && climbing) intent.wheel_mode = STACKOMA_CLIMB_MODE;
+    if (stage == HEAD_STOP && parking) intent.posture = STACKOMA_PARK_POSE;
+#endif
     uint8_t bytes[STACKOMA_INTENT_BYTES];
     stackoma_encode_intent(&intent, bytes);
     if (stackoma_link_send(bytes, sizeof(bytes)) && !first_request) first_request = intent.sequence;
@@ -173,6 +203,7 @@ void app_main(void) {
 #ifdef CONFIG_STACKOMA_SIMULATOR
     puts("STACKOMA HEAD MANUAL FORWARD available");
     puts("STACKOMA HEAD GUIDED ARC v1");
+    puts("STACKOMA HEAD PARK v1");
 #endif
 
     for (;;) {

@@ -16,6 +16,8 @@ enum {
     STACKOMA_MAX_YAW_MRAD_S = 600,
     STACKOMA_ARM = 1,
     STACKOMA_STOP = 2,
+    STACKOMA_PARK_POSE = 2,
+    STACKOMA_CLIMB_MODE = 1,
     STACKOMA_IMU_VALID = 1,
     STACKOMA_PWM_ACK = 2,
 };
@@ -61,7 +63,7 @@ typedef struct {
     uint32_t session, sequence, challenge;
     int64_t deadline_us;
     int16_t vx_mm_s, yaw_mrad_s;
-    uint8_t state, reason, posture;
+    uint8_t state, reason, posture, wheel_mode;
 } stackoma_drive_t;
 
 uint8_t stackoma_crc8(const uint8_t *bytes, size_t length);

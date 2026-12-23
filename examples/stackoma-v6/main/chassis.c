@@ -15,7 +15,13 @@ static stackoma_drive_t drive;
 static bool publish_now;
 
 static void stop_motion(void) {
-    const uint8_t ack = stackoma_actuators_stop(&parts);
+    const uint8_t ack = stackoma_actuators_stop(&parts, drive.posture);
+#ifdef CONFIG_STACKOMA_SIMULATOR
+    if (drive.posture == STACKOMA_PARK_POSE && (ack != 0x0f || !parts.pwm_ack)) {
+        stackoma_lock(&drive, STACKOMA_REASON_PERIPHERAL, stackoma_nonce());
+        stackoma_actuators_stop(&parts, 0);
+    }
+#endif
     printf("STACKOMA CHASSIS STOP reason=%u sequence=%" PRIu32 " disable_ack=0x%x\n",
            drive.reason, drive.sequence, ack);
     publish_now = true;
@@ -41,7 +47,7 @@ static void accept_packet(const stackoma_packet_t *packet, int64_t now) {
             stackoma_lock(&drive, STACKOMA_REASON_PERIPHERAL, stackoma_nonce());
             stop_motion();
         }
-    } else if (result == STACKOMA_SETPOINT && !stackoma_actuators_apply(&parts, drive.vx_mm_s, drive.yaw_mrad_s, drive.posture)) {
+    } else if (result == STACKOMA_SETPOINT && !stackoma_actuators_apply(&parts, &drive)) {
         stackoma_lock(&drive, STACKOMA_REASON_PERIPHERAL, stackoma_nonce());
         stop_motion();
     }
@@ -61,7 +67,7 @@ static void publish_status(int64_t now, bool log) {
                " valid=0x%x faults=0x%x sensors=0x%x posture=%u"
                " crpm=%d,%d,%d,%d accel=%d,%d,%d"
 #ifdef CONFIG_STACKOMA_SIMULATOR
-               " guided=1"
+               " guided=1 park=1"
 #endif
                "\n",
                status.state, status.reason, status.sequence, status.wheel_valid, status.wheel_fault,

@@ -44,7 +44,7 @@ The simulator profile uses a project-declared logical peer link for application 
 - Send `STACKOMA STOP` to stop the demonstration. Confirmation requires a disarmed report and fresh readings showing the four wheels at rest.
 - Send `STACKOMA CUT` during active movement to stop sending fresh intent in the simulator profile. The chassis lease expires after 250 ms of guest time and the chassis requests zero speed and drive disable. Restarting the link requires another explicit arm.
 
-The nominal simulator geometry uses a 54.61 mm wheel radius and maps positive wheel rate to the forward rolling axis in the initial stance. A 100 mm/s request produces `1749` centi-RPM commands with a 200 mA motor-current limit. The simulator profile holds the neutral 1500 µs pose while disarmed, including at boot, with the wheel drives disabled. The hardware profile keeps all PWM outputs off while disarmed. CH08/09 switch to 1680/1320 µs and CH12/13 to 1580/1420 µs for the demonstration. CH10/11 stay neutral and CH14/15 stay off. The chassis uses actual guest I²C writes and Roller485 RS485 responses. It reports pulse-write acknowledgement separately from wheel and IMU readback. Joint calibration and physical sign verification are hardware work. [V6 channel and axis map](https://stackchan-v6-assembly.zhuzhe1983.chatgpt.site/firmware/Core2_Chassis_Control.md) · [Roller485 RS485 protocol](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/776/Unit-Roller485-RS485-Protocol-EN.pdf)
+The nominal simulator geometry uses a 54.61 mm wheel radius and maps positive wheel rate to the forward rolling axis in the initial stance. A 100 mm/s request produces `1749` centi-RPM commands with a 200 mA motor-current limit. The simulator profile holds the neutral 1500 µs pose on boot and ordinary stops, with the wheel drives disabled. The explicit PARK command changes only the steering angles. The hardware profile keeps all PWM outputs off while disarmed. CH08/09 switch to 1680/1320 µs and CH12/13 to 1580/1420 µs for the demonstration. CH10/11 stay neutral and CH14/15 stay off. The chassis uses actual guest I²C writes and Roller485 RS485 responses. It reports pulse-write acknowledgement separately from wheel and IMU readback. Joint calibration and physical sign verification are hardware work. [V6 channel and axis map](https://stackchan-v6-assembly.zhuzhe1983.chatgpt.site/firmware/Core2_Chassis_Control.md) · [Roller485 RS485 protocol](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/776/Unit-Roller485-RS485-Protocol-EN.pdf)
 
 ## Guided driving in the simulator
 
@@ -52,7 +52,11 @@ Select **Simulate → Scene → Run hairpin** for the [flat right turn](https://
 
 Select **Simulate → Scene → Run one lap** in the current example. The browser uses the measured chassis pose to request a yaw rate. Only the paused start is placed by the host. The head firmware transmits the motion request, and Core2 drives the steering servos on channels 4–7 and the four roller speeds about a common turning centre. The 54.61 mm wheel radius and full-width visual tyres are preserved. A 12 mm contact band approximates the loaded tyre crown. These are simulator estimates.
 
-The simulator build accepts newline-terminated `STACKOMA LEFT`, `STACKOMA RIGHT`, `STACKOMA REVERSE` and `STACKOMA ARC <mrad/s>`. The automatic driver sends `STACKOMA STEER <mrad/s>` while the arc is active. Steering is bounded to ±600 mrad/s at 140 mm/s with a 620 mA drive limit. The firmware requests a stop after two guest seconds without a steering update. The chassis packet lease remains 250 ms. The uncalibrated hardware build keeps the drive lock.
+The simulator build accepts newline-terminated `STACKOMA LEFT`, `STACKOMA RIGHT`, `STACKOMA REVERSE` and `STACKOMA ARC <mrad/s>`. The automatic driver sends `STACKOMA STEER <mrad/s>` while the arc is active. Steering is bounded to ±600 mrad/s at 140 mm/s with a 620 mA drive limit. The simulator-only `STACKOMA CLIMB <mrad/s>` uses the same steering commands with a 730 mA limit per drive. Each guided run stops after two guest seconds without a steering update or 600 guest seconds from arm confirmation, whichever comes first. The chassis packet lease remains 250 ms. The uncalibrated hardware build keeps the drive lock.
+
+For a simulated hill start, first check for `STACKOMA HEAD PARK v1` at boot or in the reply to `STACKOMA HELP` and `park=1` in a fresh chassis status. The latter indicates support for the command. To engage parking, send `STACKOMA PARK` and wait for `STACKOMA HEAD PARK confirmed by wheel feedback`. The chassis disables all four wheel drives and commands an X steering pattern on CH4–7 (1889, 1111, 1889, 1111 µs before PCA9685 quantization). The arms remain neutral. Confirmation requires a disarmed parking status, four drive-disable acknowledgements, acknowledged PWM writes, valid IMU and fresh, fault-free wheel readings within ±1 RPM after disable. Check the simulated chassis displacement separately to detect sliding.
+
+From this pose send `STACKOMA CLIMB 0` to start straight uphill, then renew steering. The wheels stay in the X pattern during the zero-speed arm handshake until the first motion command. `STACKOMA ARC 0` starts straight at the normal limit. `STACKOMA STOP` returns to a neutral stop, including when already parked. Older chassis builds handle a parking request as a normal stop and reject the higher-current mode. Existing examples can continue to use their original guided commands.
 
 The workbench checks three intermediate gates, measured travel, the finish crossing and a stationary pose near the start. It requires the head's fresh four-wheel acknowledgement before reporting a pass. The trial report includes controller digests, samples and the course assessment. See [course controls and API](../../docs/platform/playgrounds.md).
 
@@ -62,13 +66,15 @@ All integers on the wire are little-endian. Both packets use version 1, a source
 
 | Offset | DriveIntent (28 bytes) | ChassisStatus (56 bytes) |
 | --- | --- | --- |
-| 0–3 | version, type `1`, flags (`1` arm, `2` stop), wheel mode `0` | version, type `2`, reserved `0`, state (`0` disarmed, `1` armed idle, `2` driving, `3` locked) |
+| 0–3 | version, type `1`, flags (`1` arm, `2` stop), wheel mode (`0` normal, `1` simulator climb) | version, type `2`, reserved `0`, state (`0` disarmed, `1` armed idle, `2` driving, `3` locked) |
 | 4–15 | source session, sequence, current chassis challenge (three `u32`) | last accepted session and sequence, current chassis challenge (three `u32`) |
 | 16–27 | lease in ms (`u16`); vx/vy in mm/s and yaw in mrad/s (three `i16`); posture, source `1`, reserved `0`, CRC | chassis sample time modulo 2³² in µs (`u32`); four measured centi-RPM values (`i16`) |
 | 28–47 | | four measured currents in mA (`i16`), raw acceleration XYZ (`i16` at ±2 g), angular rate XYZ (`i16` at ±250 °/s) |
 | 48–55 | | wheel-valid mask, wheel-fault mask, sensor flags (`1` IMU, `2` PWM-write acknowledgement), stop reason, commanded posture, source `2`, reserved `0`, CRC |
 
-The chassis supports longitudinal travel at up to 150 mm/s and two arm-pose commands in this example. It requires fresh zero wheel readback, working I²C peripherals and a neutral command when arming. Duplicate, expired and wrong-challenge packets cannot renew permission to drive. A session change during motion or a local peripheral fault revokes permission. The reported wheel samples are valid only with their corresponding bit set. Wheel-only motion, configured nominal geometry, and command acknowledgement do not establish calibrated physical posture, wheel load or terrain performance.
+Posture `0` selects neutral arms and `1` selects the demo pose. Posture `2` requests simulator parking only on a zero-motion STOP with wheel mode `0`. The chassis reports this posture while parked and during the following zero-speed arm handshake. Climb mode requires a forward setpoint at 140 mm/s and posture `0`.
+
+The chassis supports longitudinal travel at up to 150 mm/s. It requires fresh zero wheel readback, working I²C peripherals and a neutral command when arming. Duplicate, expired and wrong-challenge packets cannot renew permission to drive. A session change during motion or a local peripheral fault revokes permission. The reported wheel samples are valid only with their corresponding bit set. Wheel-only motion, configured nominal geometry, and command acknowledgement do not establish calibrated physical posture, wheel load or terrain performance.
 
 ## Run the protocol test
 
@@ -76,8 +82,12 @@ The chassis supports longitudinal travel at up to 150 mm/s and two arm-pose comm
 mkdir -p .host-tests
 cc -std=c11 -Wall -Wextra -Werror -Imain main/protocol.c tests/protocol-test.c -o .host-tests/protocol
 .host-tests/protocol
+cc -std=c11 -Wall -Wextra -Werror -DCONFIG_STACKOMA_SIMULATOR=1 -Imain main/protocol.c tests/protocol-test.c -o .host-tests/protocol-simulator
+.host-tests/protocol-simulator
 ```
 
-With a built WASM runtime and the mask ROMs available, run `node tests/probe-boot.mjs ../.. build/head build/chassis`. The probe boots both real images in isolated workers, relays an actual chassis status packet to the head, checks the SPI framebuffer and verifies the unwired chassis cannot arm. The complete wired example uses the project's PCA/RS485 connections and plant.
+With a built WASM runtime and the mask ROMs available, run `node tests/probe-boot.mjs ../.. build/head build/chassis`. The probe boots both real images in isolated workers, relays an actual chassis status packet to the head, checks the SPI framebuffer and verifies the unwired chassis cannot arm.
+
+Run `node tests/probe-road.mjs ../.. build/head build/chassis` for the wired digital path. It steps both images over the workbench's logical radio, checks the PCA9685 and Roller485 outputs through parking, climbing, steering and stopping, and tests both lease expirations and a missing drive. This probe omits mechanical dynamics. Use the assembled workbench project for tyre contact, stopping distance and hill-start measurements.
 
 The display initialization uses the same pin map and operations as the existing [K151 internal protocol fixture](../platform-stackchan/README.md). This example source is MIT and builds with ESP-IDF's Apache-2.0 runtime and vendor Wi-Fi components.
