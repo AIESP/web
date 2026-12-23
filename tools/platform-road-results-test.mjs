@@ -8,14 +8,14 @@ const zh=(a,b)=>a,en=(a,b)=>b;
 // Synthetic receipts exercise the reader, not simulated driving or firmware.
 function fixture(){
   const cases=[
-    ['hairpin',['entry','apex','exit'],{rollbackM:0,holdS:1.1,climbM:4.54,turnDeg:179.4},
-      {maxRollbackM:.25,minClimbM:4.3,holdS:1}],
+    ['hairpin',['entry','apex','exit'],{rollbackM:0,holdS:1.1,climbM:4.54,turnDeg:179.4,minWheelCentreClearanceM:.30},
+      {maxRollbackM:.25,minClimbM:4.3,holdS:1,minWheelCentreClearanceM:0}],
     ['s-bend',['right-bend','left-bend','final-right'],{envelope:'wheel-poses',minLaneClearanceM:.08,peakLeftDeg:17,peakRightDeg:22},
       {minLaneClearanceM:0}],
     ['double-lane-change',['entry','avoid','hold','return'],{envelope:'wheel-poses',minLaneClearanceM:.12,minConeClearanceM:.27,maxShiftM:3.45,returnErrorM:.1},
       {minLaneClearanceM:0,minConeClearanceM:0,minShiftM:3.05,maxReturnErrorM:.45}],
-    ['grade-control',['launch','climb','upper'],{rollbackM:.016,holdS:1.2,climbM:.6},
-      {maxRollbackM:.25,minClimbM:.54,holdS:1}],
+    ['grade-control',['launch','climb','upper'],{rollbackM:.016,holdS:1.2,climbM:.6,minWheelCentreClearanceM:.27},
+      {maxRollbackM:.25,minClimbM:.54,holdS:1,minWheelCentreClearanceM:0}],
     ['lead-braking',['approach','following'],{triggerSpeedMps:1.17,collision:false,leadStopped:true,minGapM:.54,
       triggerGapM:1.12,leadSpeedMps:.48,leadTravelM:4.42,stopCommandDelayS:.07,stoppingTimeS:.80,
       stoppingGapM:.55,brakingDistanceM:.32,reactionTimeS:.22},
@@ -85,6 +85,24 @@ test('braking and hill hold times preserve measured milliseconds',()=>{
   s.results[0].metrics.holdS=1.025;
   assert.match(lapEvidence(s,zh).join(' '),/制动响应 0.155 s/);
   assert.match(lapReadings(s.results[0],en).flat().join(' '),/Hold 1.025 s/);
+});
+
+test('both climbs require positive measured wheel-centre clearance in single and series reports',()=>{
+  for(const index of [0,3])for(const change of [
+    r=>delete r.metrics.minWheelCentreClearanceM,
+    r=>r.metrics.minWheelCentreClearanceM=0,
+    r=>r.metrics.minWheelCentreClearanceM=-.0748,
+    r=>r.metrics.minWheelCentreClearanceM=Infinity,
+    r=>delete r.limits.minWheelCentreClearanceM,
+    r=>r.limits.minWheelCentreClearanceM=-1,
+  ]){
+    const series=fixture(),row=series.results[index];
+    change(row);
+    assert(!confirmedLap(row));
+    assert(!confirmedLap(series));
+    assert(!roadReport(row).passed);
+    assert(!roadReport(series).passed);
+  }
 });
 
 test('no missing, duplicated, stale, contradictory or out-of-range evidence can certify the series',()=>{
