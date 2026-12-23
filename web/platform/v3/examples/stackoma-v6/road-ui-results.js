@@ -156,6 +156,7 @@ export function roadMeasurements(s,tr){
   }
   if(s.samples>0){
     const braking=s.scenarioId==='lead-braking';
+    add('最大横摆角速度','Peak yaw rate',m.maxYawRateDegS,'°/s');
     add(braking?'制动触发用时':'过线用时',braking?'Time to trigger':'Crossing time',s.lapTimeS,'s');
     add(braking?'制动触发里程':'过线里程',braking?'To trigger':'To finish',s.lapDistanceM);
     add('最大横偏','Max offset',s.maxErrorM);

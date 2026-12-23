@@ -249,7 +249,7 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
   return {
     update(next){state=next;if(state.active)dismissed=false;render();},
     busy(value){if(value!==manual){manual=value;render();}},
-    refresh,
+    refresh,focusTest:launcher.focusTest,
     clear(){if(!state.active){dismissed=true;render();}},
     dispose(){launcher.dispose();panel.remove();},
   };

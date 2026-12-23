@@ -142,16 +142,21 @@ test('cancelling between starts preserves the finished trial without certifying 
 });
 
 test('mixed-scale tests retain the measured native totals and wheel-based clearance',()=>{
-  const s=fixture(),row=s.results[2];
+  const s=fixture();
   s.vehicleScale=null;
-  row.vehicleScale=9;row.nativeLapDistanceM=2.2222;row.nativeTotalDistanceM=2.2444;
+  for(const row of s.results.slice(1,3)){
+    row.vehicleScale=9;row.nativeLapDistanceM=2.2222;row.nativeTotalDistanceM=2.2444;
+    row.metrics.maxYawRateDegS=5.308;
+  }
   s.vehicleScales=Object.fromEntries(s.results.map(r=>[r.scenarioId,r.vehicleScale]));
-  s.nativeTotalDistanceM=10.3244;
+  s.nativeTotalDistanceM=10.5488;
   assert(confirmedLap(s));
   assert.match(lapEvidence(s,zh).join(' '),/麋鹿双移线 · 9×/);
-  assert.match(lapReadings(s,en).flat().join(' '),/Total native distance 10.324 m/);
+  assert.match(lapEvidence(s,zh).join(' '),/连续 S 弯 · 9×/);
+  assert.match(lapReadings(s.results[2],en).flat().join(' '),/Peak yaw rate 5.31 °\/s/);
+  assert.match(lapReadings(s,en).flat().join(' '),/Total native distance 10.549 m/);
   assert.equal(roadReport(s).results[2].vehicleScale,9);
-  assert.equal(roadReport(s).nativeTotalDistanceM,10.3244);
+  assert.equal(roadReport(s).nativeTotalDistanceM,10.5488);
   s.vehicleScales['double-lane-change']=10;
   assert(!confirmedLap(s));
 });

@@ -61,7 +61,14 @@
 @container venue (max-width:650px) {
   .v3-road-invite>.v3-road-options { flex:1 1 100%; }
   .v3-road-invite .v3-road-single { flex:1 1 175px; }
-  .v3-road-invite .v3-road-single:lang(en) { flex-basis:236px; }
+  .v3-road-invite .v3-road-single:lang(en) { flex-basis:211px; }
+  .v3-road-invite .v3-road-chooser:lang(en) { font-size:11px; padding-left:4px; }
+}
+@container venue (max-width:330px) {
+  .v3-road-invite .v3-road-launch:lang(en) { flex:1 0 100%; }
+}
+@container venue (max-width:283px) {
+  .v3-road-invite .v3-road-launch { flex:1 0 100%; }
 }
 @container drive (max-width:520px) {
   .v3-lap-panel.v3-road-panel[data-active=true] {
@@ -85,6 +92,10 @@
 @container drive (max-width:385px) {
   .v3-road-panel[data-active=true] .v3-road-review-toggle { font-size:10px; padding-inline:4px; }
   .v3-road-panel[data-phase=paused] .v3-road-review-toggle[aria-expanded=false] { display:none; }
+}
+@container drive (max-width:335px) {
+  .v3-road-options .v3-road-chooser:lang(en) { width:144px; padding-left:3px; }
+  .v3-road-options .v3-road-launch { padding-inline:4px; }
 }
 @media (pointer:coarse) {
   .v3-road-options :is(button,select),.v3-road-panel .v3-lap-actions button { min-height:40px; }
