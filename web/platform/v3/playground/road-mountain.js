@@ -84,6 +84,7 @@ function slopeJudge(course){
   function sample(point,raw){
     // Measure from the fully loaded chassis at launch, not from the
     // unloaded CAD height immediately after placement on the incline.
+    if(firstY===null&&holdS<limits.holdS)return {...receipt(),failure:'no-hold'};
     firstY??=point.positionM[1];
     observe(point.stationM);
     const angle=yaw(point.rotation);
@@ -117,6 +118,10 @@ export function mountainRoute(id,network=playgroundPreset('ground')){
   const geometry=survey(id,network),bend=id==='hairpin',holdS=1;
   const course={id,zoneId:bend?'hairpin':'surfaces',scale:10,...geometry,park:true,holdS,
     maxOffsetM:bend?.75:.5,finishToleranceM:1,headingToleranceDeg:bend?12:8,maxTimeS:bend?600:90,
+    // On the climbing hairpin the wheel drives spend much of the bend
+    // at their current limit. Use a longer curvature preview and stronger
+    // heading feedback to reduce alternating corrections under load.
+    ...(bend?{steering:{l:2.6,k:2000,half:2.5,ff:3.6,ahead:1.4}}:{}),
     limits:{holdS,maxRollbackM:.25,minClimbM:bend?4.3:.54},
     createJudge:(prepared=course)=>slopeJudge(prepared)};
   return course;

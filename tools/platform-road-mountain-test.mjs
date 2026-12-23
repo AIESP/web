@@ -55,7 +55,7 @@ test('a slope start needs an uninterrupted running hold, excluding pause and obs
     const judge=grade.createJudge();
     held(judge);
     judge.start(pose(0,{timeS:1.3,...params}));
-    judge.sample(pose(0));
+    assert.equal(judge.sample(pose(0)).failure,'no-hold');
     const end=pose(17,{heightM:.85});
     judge.sample(end);
     assert.equal(judge.finish(end).failure,'no-hold');
@@ -113,6 +113,7 @@ test('the original 180 degree bend requires a measured right turn in addition to
 
 test('wheel-centre clearance is sampled separately and never equated with tyre width',()=>{
   const judge=grade.createJudge({...grade,project:p=>({offsetM:p[0]-grade.pathM[0][0]})});
+  held(judge);
   const at=pose(0);
   const wheels=['rf','lf','lr','rr'].map((id,i)=>({id:'wheel-'+id,
     positionM:[at.positionM[0]+(i===1||i===2?-1:1),0,at.positionM[2]]}));
