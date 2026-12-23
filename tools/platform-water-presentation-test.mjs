@@ -19,6 +19,23 @@ test('water clarity is a camera presentation choice and mounted sensors always k
   }
 });
 
+test('water overview clears the air path for observers and preserves depth cues and sensor range',()=>{
+  for(const visibilityM of [.1,2,30,300]){
+    const args={visibilityM,cameraRole:'observer',observerClarity:true};
+    const wet=waterPresentationStyle({...args,heightAboveWaterM:-8});
+    const surface=waterPresentationStyle({...args,heightAboveWaterM:0});
+    const middle=waterPresentationStyle({...args,heightAboveWaterM:18});
+    const high=waterPresentationStyle({...args,heightAboveWaterM:1250});
+    assert.deepEqual(wet,surface);
+    assert.ok(middle.mediumExtinction>wet.mediumExtinction&&middle.mediumExtinction<high.mediumExtinction);
+    assert.ok(high.mediumExtinction<waterPresentationStyle({visibilityM}).mediumExtinction);
+    assert.ok(high.fogVisibilityM>1250&&high.fogVisibilityM>wet.fogVisibilityM);
+    for(const opt of [{cameraRole:'sensor'},{observerClarity:false}]){
+      assert.deepEqual(waterPresentationStyle({...args,...opt,heightAboveWaterM:1250}),waterPresentationStyle({visibilityM}));
+    }
+  }
+});
+
 test('shared water scene restores sensor attenuation after an observer render without changing water parameters',async t=>{
   const parameters=Object.freeze({waterLevelM:.35,visibilityM:2,currentMps:.12,lightingLux:6500});
   const root=new THREE.Group(),meshes=new Map();
@@ -45,6 +62,10 @@ test('shared water scene restores sensor attenuation after an observer render wi
   assert.equal(waves.lagoonObserver.value,1);assert.equal(waves.lagoonClarity.value,2);
   assert.ok(waves.lagoonExtinction.value<.01);
   assert.equal(root.getObjectByName('harbor-suspended-matter').material.uniforms.opacity.value,.18);
+  result.update({parameters,cameraM:[0,400,-2],cameraRole:'observer',observerClarity:true});
+  assert.equal(waves.lagoonExtinction.value,waterPresentationStyle({...parameters,cameraRole:'observer',heightAboveWaterM:399.65}).mediumExtinction);
+  result.update({parameters,cameraM:[0,400,-2],cameraRole:'sensor',observerClarity:true});
+  assert.equal(waves.lagoonExtinction.value,2);
   result.update({parameters,cameraM:[0,-3,-2],cameraRole:'sensor',observerClarity:true});
   assert.equal(waves.lagoonObserver.value,0);assert.equal(waves.lagoonExtinction.value,2);
   assert.equal(root.getObjectByName('harbor-suspended-matter').material.uniforms.opacity.value,1);

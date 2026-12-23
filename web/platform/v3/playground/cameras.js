@@ -2,7 +2,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import {PLAYGROUND_CAMERAS} from './presets.js';
 import {resolveSensorPose,scanPlaygroundLidar} from './sensors.js';
 import {scaleVehicleSensor} from './vehicle-scale.js';
-import {groundFogFactor,groundObserverHome} from './road-overview.js';
+import {groundFogFactor,venueObserverHome} from './road-overview.js';
 
 const failure=(code,message)=>Object.assign(new Error(message),{code});
 export const playgroundCameraRole=id=>['overview','course','free'].includes(id)?'observer':'sensor';
@@ -49,10 +49,11 @@ export function createPlaygroundCameras({document,sceneView,state,vehiclePose,ru
     const pixels=sceneView.capturePlayground(capture);
     context.putImageData(new ImageData(pixels,options.width,options.height),0,0);
     const clarity=sceneView.getPlaygroundPresentation?.().observerClarity!==false;
-    const ground=state.config.id==='ground',fovDeg=capture.fovDeg??49;
-    const altitude=ground&&capture.cameraId==='overview'&&state.layer.preset?.bounds
-      ?groundObserverHome(state.layer.preset.bounds,options.width/options.height,fovDeg).eyeM[1]
-      :capture.pose?.positionM[1];
+    const ground=state.config.id==='ground';
+    const home=capture.cameraId==='overview'&&state.layer.preset?.bounds
+      ?venueObserverHome(state.layer.preset.bounds,options.width/options.height,49):null;
+    const fovDeg=home?.fovDeg??capture.fovDeg??49;
+    const altitude=home?.eyeM[1]??capture.pose?.positionM[1];
     return {id:options.cameraId,simTimeS:state.simTimeS,wallTimeMs:Date.now(),
       playgroundId:state.config.id,scenarioId:state.config.scenarioId??null,
       framing:options.cameraId==='overview'?'entire-venue':options.cameraId==='course'

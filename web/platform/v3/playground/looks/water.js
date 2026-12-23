@@ -556,15 +556,15 @@ export async function decorate({THREE,root,meshes,preset,texture,model,signal,pa
     lagoonWind.value.set(Math.sin(wind),-Math.cos(wind));
     lagoonRipples.value=.66+Math.min(2.1,(current.windSpeedMps||0)*.19);
     lagoonTime.value=timeS;lagoonLevel.value=height;lagoonClarity.value=current.visibilityM;
-    const presentation=waterPresentationStyle({cameraRole,observerClarity,...current});
+    if(Array.isArray(cameraM))lagoonEye.value.fromArray(cameraM);
+    else if(cameraM?.isVector3)lagoonEye.value.copy(cameraM);
+    const {x,y,z}=lagoonEye.value;
+    const presentation=waterPresentationStyle({...current,cameraRole,observerClarity,heightAboveWaterM:y-height});
     medium.uniforms.lagoonObserver.value=presentation.enhanced?1:0;
     medium.uniforms.lagoonExtinction.value=presentation.mediumExtinction;
     lagoonSunPower.value=sunStrength;lagoonSkyPower.value=Math.min(2,Math.sqrt((current.lightingLux??6500)/6500));
     if(Array.isArray(sunDirection))lagoonSun.value.fromArray(sunDirection).normalize();
     else if(sunDirection?.isVector3)lagoonSun.value.copy(sunDirection).normalize();
-    if(Array.isArray(cameraM))lagoonEye.value.fromArray(cameraM);
-    else if(cameraM?.isVector3)lagoonEye.value.copy(cameraM);
-    const {x,y,z}=lagoonEye.value;
     const submerged=y<height&&x>=bounds.minM[0]&&x<=bounds.maxM[0]&&z>=bounds.minM[2]&&z<=bounds.maxM[2];
     waves.position.y=height;horizon.visible=particles.visible=submerged;
     horizon.material.color.set(presentation.enhanced?presentation.background:waterHorizon)

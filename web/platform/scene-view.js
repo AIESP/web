@@ -27,7 +27,7 @@ import {createModelFocus} from './model-focus.js';
 import {createAssemblyPreview,normalizeAssemblyPresentation,planAssemblySceneLayout} from './assembly-preview.js';
 import {createViewerScaleRuler,viewerReferencePoint,measureViewerScale} from './viewer-scale.js';
 import {createCourseMarkers} from './v3/playground/course-markers.js';
-import {groundObserverHome,groundFogFactor} from './v3/playground/road-overview.js';
+import {venueObserverHome,venueOrbitLimit,groundFogFactor} from './v3/playground/road-overview.js';
 import {createDeviceGroundReference} from './viewer-ground-reference.js';
 import {normalizeAssemblyPoses,normalizeAssemblyRotations,scenePointerIntent,createSceneEditGestures,dragOnCameraPlane} from './scene-edit-gestures.js';
 import {createViewerRotationGizmo} from './viewer-rotation-gizmo.js';
@@ -126,7 +126,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   let importedMeshPreview = false;
   let playgroundView=null;
   const courseLensDefault=46;
-  let observerClarity=true,courseFov=courseLensDefault,courseActions=null;
+  let observerClarity=true,courseFov=courseLensDefault,manualCourseLens=false,courseActions=null;
   let playgroundOrbit=null;
   let rotationGizmo=null,rotationReference=null;
   orbitGroup.name='viewer-orbit';flightGroup.name='flight-pose';group.name='device-assembly';
@@ -256,9 +256,11 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     const {lightingLux,visibilityM}=playground.parameters;
     const sky=playground.environment;
     const strength=Math.sqrt(lightingLux/12_000);
-    const depth=playground.preset.id==='water'?waterSample(playground.parameters,local).depthM:0;
-    const under=depth>.02;
-    const presentation=waterPresentationStyle({cameraRole,observerClarity,visibilityM,lightingLux});
+    const water=playground.preset.id==='water';
+    const under=water&&waterSample(playground.parameters,local).depthM>.02;
+    const presentation=waterPresentationStyle({cameraRole,observerClarity,visibilityM,lightingLux,
+      heightAboveWaterM:water?local[1]-playground.parameters.waterLevelM:0});
+    const waterLighting=under||water&&presentation.enhanced;
     const panorama=sky?.equirectangular ?? null;
     const rotation=playgroundRoot.getWorldQuaternion(new THREE.Quaternion()).multiply(
       new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),THREE.MathUtils.degToRad(sky?.rotationDeg??0)));
@@ -266,10 +268,16 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     scene.backgroundIntensity=Math.min(1,Math.max(.025,strength));
     scene.backgroundRotation.setFromQuaternion(rotation);
     scene.environment=panorama;
-    scene.environmentIntensity=under?presentation.environmentIntensity:.55*Math.min(1.8,strength);
+    scene.environmentIntensity=waterLighting?presentation.environmentIntensity:.55*Math.min(1.8,strength);
     scene.environmentRotation.setFromQuaternion(rotation);
-    scene.fog=under ? new THREE.FogExp2(scene.background,1/(Math.max(.5,presentation.fogVisibilityM)*1100)) : playground.fog;
-    if(playground.preset.id==='ground'){
+    scene.fog=playground.fog;
+    if(waterLighting){
+      // A surface overview used to apply the underwater range to the entire
+      // air path. Use a separate fog object for this draw, never the sensor's.
+      overviewFog.color.set(presentation.background);
+      overviewFog.density=1/(Math.max(.5,presentation.fogVisibilityM)*1100);
+      scene.fog=overviewFog;
+    }else if(playground.preset.id==='ground'){
       const factor=groundFogFactor(cameraRole,observerClarity,local[1],visibilityM);
       if(factor<1){
         overviewFog.color.copy(playground.fog.color);
@@ -277,7 +285,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
         scene.fog=overviewFog;
       }
     }
-    ambient.intensity=under?presentation.ambientIntensity:(panorama?.21:.52)*strength;
+    ambient.intensity=waterLighting?presentation.ambientIntensity:(panorama?.21:.52)*strength;
     light.intensity=0;
     rim.intensity=0;
     renderer.shadowMap.enabled=playground.hasShadows;
@@ -423,10 +431,11 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
       const pose=playgroundNavigator.getPose();
       setPlaygroundCamera(camera,playground,'free',null,{pose:freePose(pose),fovDeg:courseFov});
     } else if (playgroundRoot.visible && playgroundOverview) {
-      camera.fov=courseFov;
-      if(!overview&&playground.preset.id==='ground'){
-        overview=groundObserverHome(playground.preset.bounds,camera.aspect,courseLensDefault);
+      if(!overview&&playground.preset.bounds){
+        overview=venueObserverHome(playground.preset.bounds,camera.aspect,courseLensDefault);
+        if(!manualCourseLens)courseFov=overview.fovDeg;
       }
+      camera.fov=courseFov;
       setPlaygroundCamera(camera,playground,'overview',null,{view:overview});
     } else if(observerEnabled()&&!playgroundRoot.visible&&mount.dataset.modelStatus==='ready') {
       const bounds=visibleObserverBounds(framed),id=observerId();
@@ -461,8 +470,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
           draw();
         }});
       playgroundOrbit.update({view:overview??playground.preset.camera,enabled:true,
-        maxDistanceM:playground.preset.bounds?Math.max(150,...playground.preset.bounds.maxM
-          .map((value,axis)=>(value-playground.preset.bounds.minM[axis])*2)):150});
+        maxDistanceM:venueOrbitLimit(playground.preset.bounds,camera.aspect)});
     } else playgroundOrbit?.deactivate();
     courseMarkers.update(playgroundRoot.visible&&playgroundOverview&&!playgroundFlight&&mode==='3d'
       ?playgroundView?.markers:null);
@@ -493,7 +501,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
       if (renderer) releasePlaygroundTargets(renderer);
       playgroundRoot.clear();
       if (layer) playgroundRoot.add(layer.group);
-      if(layer?.preset.id!==playground?.preset.id)courseFov=courseLensDefault;
+      if(layer?.preset.id!==playground?.preset.id){courseFov=courseLensDefault;manualCourseLens=false;}
       playground=layer;
       playgroundView=null;
     }
@@ -631,8 +639,9 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     vehicleRoot.scale.setScalar(playground.vehicleScale);
     deviceGround.root.visible=false;
     try {
-      const view=cameraRole==='observer'&&cameraId==='overview'&&playground.preset.id==='ground'
-        ?groundObserverHome(playground.preset.bounds,camera.aspect,camera.fov):null;
+      const view=cameraRole==='observer'&&cameraId==='overview'&&playground.preset.bounds
+        ?venueObserverHome(playground.preset.bounds,camera.aspect,camera.fov):null;
+      if(view)camera.fov=view.fovDeg;
       setPlaygroundCamera(camera,playground,cameraId,body,{pose,fovDeg,view});
       return renderPlaygroundPixels(renderer,()=>withPlaygroundLighting(camera,()=>renderer.render(scene,camera),height,cameraRole),{width,height});
     } finally {
@@ -981,7 +990,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     }
     if(clarity!==undefined)observerClarity=clarity;
     if(fov!==undefined){
-      courseFov=fov;
+      courseFov=fov;manualCourseLens=true;
       if(playgroundRoot.visible)frameCamera();
     }
     draw();
@@ -1005,7 +1014,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
       stopPlaygroundFlight();
     },
     fit(){
-      courseFov=courseLensDefault;
+      courseFov=courseLensDefault;manualCourseLens=false;
       return courseActions?.fit();
     },
     move:movePlaygroundCamera,zoom:zoomPlaygroundCamera,

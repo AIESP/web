@@ -3218,8 +3218,8 @@
     },
     {
       "path": "docs/platform/playgrounds.md",
-      "sha256": "5a33afa08efdd764f846e452eaaefa51506f1347ae873cbb867e30fd7e0a156e",
-      "bytes": 32901,
+      "sha256": "80c24c851b70ff1465facf7e94ce08af428170622e9641c4f9fe79edc6de3d85",
+      "bytes": 33355,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "919eb597536e934a9b8115eb40e56c8b0d610e5d0f213ba862898d87a39195ae"
@@ -31707,8 +31707,8 @@
     },
     {
       "path": "tools/platform-road-overview-test.mjs",
-      "sha256": "38fd1726e205b15533623e44c4fa8553a5e5927063e5d8bd2775166494f2657d",
-      "bytes": 4979,
+      "sha256": "7dfcd163f39d1dc89e31cac4c160f51cbfe372db662abf6de9d1af3cd5c4c110",
+      "bytes": 5403,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "e8c2b71ec39ea4936411dea6d8756ec122b5aa4aefe67c3540e0e0dcfb10c96d"
@@ -32478,10 +32478,11 @@
     },
     {
       "path": "tools/platform-water-presentation-test.mjs",
-      "sha256": "9be5a3cd118e1bf2ecfe827a9df92faeffec53493ea5135fdd147db2ce922d5d",
-      "bytes": 5550,
+      "sha256": "e8efe330bd707c2c2e1fba7ab09ed4a4056303cc544c04318fadee30a73cf858",
+      "bytes": 6971,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "9be5a3cd118e1bf2ecfe827a9df92faeffec53493ea5135fdd147db2ce922d5d"
     },
     {
       "path": "tools/platform-waveshare-c5-core-test.mjs",
@@ -43657,8 +43658,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "d73012c75a50a64f3b0d5c4d10f0e50df12cd8c410d570fb761af6fc71640eac",
-      "bytes": 106998,
+      "sha256": "afa534b93cbc4b3abd0b2c4017c6623af0cd9171f485e29008b49f998a62f86b",
+      "bytes": 107490,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
@@ -45245,8 +45246,8 @@
     },
     {
       "path": "web/platform/v3/playground/cameras.js",
-      "sha256": "a21238a2cc4fc21f64862ba6d92a3e33b6c46910d46b76f6b33bec4bd6415d02",
-      "bytes": 8596,
+      "sha256": "9dd776002986875d4bbc1a018bbf67784c426e339285cca86c3d5f60dc3e430f",
+      "bytes": 8628,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "4f3efb79628eb11c480b45b557e251a4e9325d6ccba59a6ee67279c99362a38e"
@@ -45454,8 +45455,8 @@
     },
     {
       "path": "web/platform/v3/playground/looks/water.js",
-      "sha256": "f0ee8f958eb80af8c21bf96c04386a18d836580373797c2fff5b22286179a7f9",
-      "bytes": 30271,
+      "sha256": "101adacb7ea1ce5d7e905f70d9e75fe31e3b4f37661a3b5f7794e5216ec2f546",
+      "bytes": 30298,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "05ead4f8e39add340db29a0aaa9bf0c8c268da6ee5640649e35e2949864fd703"
@@ -45608,8 +45609,8 @@
     },
     {
       "path": "web/platform/v3/playground/road-overview.js",
-      "sha256": "cfba810802cf506a688806fa1019ccaa4c19951ebed6603db8db80ffcd694789",
-      "bytes": 3706,
+      "sha256": "c39d264ca3c914fa60111ce949df0ed6210bc20cf35a089a3ec1f05f36642705",
+      "bytes": 4688,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "4579e7fe33a791ba295554609acef86b470225aad172162db3757ef511f50399"
@@ -45780,10 +45781,11 @@
     },
     {
       "path": "web/platform/v3/playground/water-presentation.js",
-      "sha256": "b2d791ea7e5dcd6a6b675a3609a2f5226b03e3f089e2e141a4c803cdf52a9036",
-      "bytes": 998,
+      "sha256": "514acb65a1e5dd76071a87b93919b30c321d64c2820c2d24b8bd9576ce33b007",
+      "bytes": 1379,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "b2d791ea7e5dcd6a6b675a3609a2f5226b03e3f089e2e141a4c803cdf52a9036"
     },
     {
       "path": "web/platform/v3/playground/water-scenarios.js",
@@ -45803,8 +45805,8 @@
     },
     {
       "path": "web/platform/v3/playground/workbench.js",
-      "sha256": "d7314bd34ed1e0fc1bec4980b82713447282ef73b124213af7ca31c2af714490",
-      "bytes": 55532,
+      "sha256": "3dc6141908cf933a710bef34e700eef0b8539c56ec1df9d150a8f2494d395089",
+      "bytes": 55585,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a8b8811567d73afb23b47ec1ff6fdbf10166e196418c366ddc75af7ea07f3545"

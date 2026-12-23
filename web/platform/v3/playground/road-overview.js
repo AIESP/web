@@ -44,12 +44,13 @@ export function roadOverview(route,fovDeg=46){
   };
 }
 
-// Keep the whole road network in view, including the nearest two corners.
+// Frame the whole site, including both front corners of the air and water campuses.
 // Use the home lens, not the zoom chosen by the user afterwards. A tall
 // viewport looks along the longer dimension to stay inside the flight limits.
-export function groundObserverHome(bounds,aspect,fovDeg=46){
+export function venueObserverHome(bounds,aspect,fovDeg=46){
   const {minM,maxM}=bounds;
-  const portrait=aspect<.98,across=portrait?2:0,along=portrait?0:2;
+  const portrait=aspect<.98,wideX=maxM[0]-minM[0]>=maxM[2]-minM[2];
+  const across=portrait===wideX?2:0,along=2-across;
   const width=(maxM[across]-minM[across])/2,depth=(maxM[along]-minM[along])/2;
   const lens=Math.tan(fovDeg*Math.PI/360)*.9;
   const angle=portrait?50:Math.min(76,Math.max(46,108-30*aspect));
@@ -57,18 +58,35 @@ export function groundObserverHome(bounds,aspect,fovDeg=46){
   const targetM=[(minM[0]+maxM[0])/2,0,(minM[2]+maxM[2])/2];
   // Centre the projected ground plane, compensating for perspective.
   targetM[along]+=depth*back*lens/up;
-  let distance=0;
+  // Keep a valid flight pose even if the panel is almost collapsed. If
+  // dollying back is exhausted, widen only the automatic overview lens.
+  const maxDistance=Math.min(venueOrbitLimit(bounds,aspect),4999/up,(4999-targetM[along])/back);
+  let distance=0,required=lens;
   for(const y of [minM[1],maxM[1]])for(const z of [minM[along],maxM[along]]){
     const dz=z-targetM[along];
     const extent=Math.max(width/Math.max(.1,aspect),Math.abs(y*back-dz*up));
-    distance=Math.max(distance,y*up+dz*back+extent/lens);
+    const toward=y*up+dz*back;
+    distance=Math.max(distance,toward+extent/lens);
+    required=Math.max(required,extent/Math.max(1,maxDistance-toward));
   }
-  // A nearly collapsed panel must still have an orbit and a valid flight pose.
-  distance=Math.min(distance,4999/up,(4999-targetM[along])/back);
+  distance=Math.min(distance,maxDistance);
+  const lensDeg=required>lens?Math.min(110,Math.ceil(360/Math.PI*Math.atan(required/.9))):fovDeg;
   const eyeM=[...targetM];
   eyeM[1]=distance*up;
   eyeM[along]+=distance*back;
-  return {eyeM,targetM};
+  return {eyeM,targetM,fovDeg:lensDeg};
+}
+
+// Keep older users of the ground fit helper working.
+export {venueObserverHome as groundObserverHome};
+
+// OrbitControls applies its radius cap on the first frame too. Narrow panels
+// need more distance for a square campus. Keep a margin inside the 2.5 km
+// far plane for the smaller sites and the original limit on the large road map.
+export function venueOrbitLimit(bounds,aspect){
+  if(!bounds)return 150;
+  const limit=Math.max(150,...bounds.maxM.map((v,i)=>(v-bounds.minM[i])*2));
+  return Math.max(limit,Math.min(2000,limit/Math.max(.1,aspect)));
 }
 
 // Only an elevated observer gets distance relief. Keep the actual scene fog

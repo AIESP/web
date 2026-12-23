@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Group,PerspectiveCamera,Vector3} from '../web/platform/vendor/three.module.min.js';
 import {roadRoute,roadScenarioIds} from '../web/platform/v3/examples/stackoma-v6/road-run.js';
 import {placeCourseMarkers} from '../web/platform/v3/playground/course-markers.js';
-import {roadOverview,groundObserverHome,groundFogFactor} from '../web/platform/v3/playground/road-overview.js';
+import {roadOverview,groundObserverHome,venueObserverHome,venueOrbitLimit,groundFogFactor} from '../web/platform/v3/playground/road-overview.js';
 import {setPlaygroundCamera} from '../web/platform/v3/playground/scene.js';
 import {playgroundPreset} from '../web/platform/v3/playground/presets.js';
 
@@ -66,15 +66,18 @@ test('A collapsed pane and out-of-frame or depth-clipped pins do not leak badges
   assert.equal(placeCourseMarkers([[-15,30,.5],[100,120,1.1],[80,90,-1.1]],300,200).filter(Boolean).length,0);
 });
 
-test('ground observer frames the entire network on phones and wide screens, with the saved venue untouched',()=>{
-  const {bounds,camera:authored}=layer.preset,original=structuredClone({bounds,authored});
-  for(const aspect of [.55,.8,.975,1,390/350,1.6,2,2.4,4.5]){
+for(const id of ['ground','air','water'])test(id+' overview fits the site without changing the saved camera',()=>{
+  const site={preset:playgroundPreset(id),group:layer.group};
+  const {bounds,camera:authored}=site.preset,original=structuredClone({bounds,authored});
+  for(const aspect of [.42,.55,.8,.975,1,390/350,4/3,1.6,16/9,2,1070/516,2.4,4.5]){
     for(const fov of [46,49]){
-      const camera=new PerspectiveCamera(fov,aspect);
-      const view=groundObserverHome(bounds,aspect,fov);
+      const view=venueObserverHome(bounds,aspect,fov);
+      if(id==='ground'&&aspect===.42)assert.ok(view.fovDeg>fov&&view.fovDeg<=110);
+      else assert.equal(view.fovDeg,fov);
+      const camera=new PerspectiveCamera(view.fovDeg,aspect);
       assert.ok(view.eyeM.every(n=>Number.isFinite(n)&&Math.abs(n)<5000));
-      assert.ok(Math.hypot(...view.eyeM.map((x,i)=>x-view.targetM[i]))<=6720);
-      setPlaygroundCamera(camera,layer,'overview',null,{view});
+      assert.ok(Math.hypot(...view.eyeM.map((x,i)=>x-view.targetM[i]))<=venueOrbitLimit(bounds,aspect)+1e-6);
+      setPlaygroundCamera(camera,site,'overview',null,{view});
       for(let mask=0;mask<8;mask++){
         const corner=bounds.minM.map((n,i)=>mask&(1<<i)?bounds.maxM[i]:n);
         const v=root.localToWorld(new Vector3(...corner).multiplyScalar(1000)).project(camera);
@@ -84,7 +87,10 @@ test('ground observer frames the entire network on phones and wide screens, with
     }
   }
   assert.deepEqual({bounds,authored},original);
-  assert.ok(groundObserverHome(bounds,.01).eyeM.every(n=>Math.abs(n)<5000));
+  const tiny=venueObserverHome(bounds,.01);
+  assert.ok(tiny.eyeM.every(n=>Math.abs(n)<5000));
+  assert.ok(tiny.fovDeg<=110);
+  if(id==='ground')assert.deepEqual(groundObserverHome(bounds,1),venueObserverHome(bounds,1));
 });
 
 test('ground haze changes only for clear, elevated observer views',()=>{

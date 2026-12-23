@@ -573,7 +573,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     clarity.setAttribute('aria-label',ground?clarityName.textContent:tr('水下清晰旁观','Clear underwater observer'));
     clarityLabel.title=ground
       ?tr('只在高空俯瞰时减淡远雾，低能见度测试和车载相机不受影响。','Reduce distant haze in high views. Low visibility tests and onboard cameras stay unchanged.')
-      :tr('只改善旁观画面，载具摄像头仍按水体能见度成像。','Only enhances observer views. Mounted cameras retain the water visibility.');
+      :tr('从水面上方或水下看清设施。仅增强旁观画面，不改变载具摄像头的能见度。','See structures from above and below the surface. Mounted cameras keep the original visibility.');
     chase.hidden=config?.id!=='ground';
     clarity.checked=sceneView.getPlaygroundPresentation().observerClarity;
     paintScale(config?.vehicleScale ?? 1);
